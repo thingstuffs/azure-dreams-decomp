@@ -68,11 +68,11 @@ are represented by [row records](../../ledger/rows.jsonl),
 
 The README's source census uses
 [`tools/readability/score.py`](../../tools/readability/score.py), schema
-`readability-v1`. It reads every physical `.c`/`.h` file under `src/` once,
+`readability-v2`. It reads every physical `.c`/`.h` file under `src/` once,
 including local headers, static helpers, K&R definitions and both sides of
 conditional compilation, without expanding includes or multiplying placements.
-At snapshot `f4f4ed991` it finds 6,257 files (6,255 C files and 2 headers) and
-8,252 function definitions. Of those, 8,117 (98.4%) have names other than
+At snapshot `a2a6b38c13` it finds 5,955 files (5,953 C files and 2 headers) and
+8,555 function definitions. Of those, 8,533 (99.7%) have names other than
 address placeholders: identifiers matching
 `(?:func_|w_|sub_)[0-9A-Fa-f]{8}(?:_.*)?` in full are excluded. This measures
 spelling, not recovered original names or reviewed gameplay meanings.

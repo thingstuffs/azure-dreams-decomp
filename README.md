@@ -12,25 +12,52 @@ does not grant rights in Konami's work. See [NOTICE](NOTICE) and
 
 ## Current status
 
-Snapshot at `f4f4ed991`, from [generated status](STATUS.md) and a fresh run of
-[the readability census](tools/readability/score.py):
+Snapshot at `a2a6b38c13`, from [generated status](STATUS.md), the
+[disc census](docs/evidence/physical_coverage.md), the
+[readability census](tools/readability/score.py) and the
+[declaration and cast counters](tools/lint/debt_check.py):
 
 | Measurement | Result |
 | --- | --- |
-| Registered function and data rows | **21,432**, covering **8,028,304 bytes**, all recorded byte-identical |
-| Registered build images | **1,490/1,490** matched in the recorded image proof |
-| Overlay code reconstructed as C | **99.0%**, or **99.5%** including proven copies of C |
-| Readability levels, by registered bytes | **L3 90.6%, L4 12.6%, L5 12.2%**; **zero pin sites** |
-| Physical source census | **6,255 C files + 2 local headers**, **8,252 function definitions**; **8,117 (98.4%)** have names other than address placeholders |
+| Registered function and data rows | **21,692**, covering **8,285,440 bytes**; **21,098** rows (8,018,560 bytes) are recorded byte-identical, **594** rows are not yet verified in that record |
+| Registered build images | **1,494/1,494** matched in the recorded image proof |
+| Overlay code reconstructed as C | **7,779,672 of 7,781,272** classified code bytes (99.98%) in MAIN, TOWN, DUNGEON and OVMOVIE; the other 1,600 are Sony library code kept as assembler. SLUS: 181,104 of 225,000 code bytes, with 43,872 library bytes and 24 bytes of hand assembler |
+| Compressed menu program | **431** functions built from C and compared with the disc's compressed streams; **2,104** bytes (text 1,964, alignment 128, data 12; no code) are still imported from your disc |
+| Readability levels, by registered bytes | **L3 87.8%, L4 12.5%, L5 12.1%**; **zero pin sites** |
+| Source census | **5,953 C files + 2 local headers**, **8,555 function definitions**; **8,533 (99.7%)** have names other than address placeholders |
+| Disc census, 50,952,192 bytes | **7,973,717** with C, **24,236,575** in checked classes, **84,560** in declared classes, **18,657,340** unclassed |
+| Ownership report (report only, no gate) | game code without C: **0** bytes; unknown bytes **16**; **14** stale lines; **16** open detector hits |
 
-These measurements have different denominators. The overlay C percentage
-covers 7,619,712 classified or estimated code bytes in MAIN, TOWN, DUNGEON and
-OVMOVIE; SLUS is accounted separately. The source census counts physical
-spellings, including helpers and conditional definitions, without expanding
-includes or multiplying placements. Names describe evidence-backed behavior;
-they are not claimed to be recovered original identifiers. See
+These measurements have different denominators. The overlay C figure covers
+classified or estimated code bytes; the disc census covers all 50,952,192 bytes
+it reads from the disc and assigns each to one class. "Checked" means a class's
+extent agrees with a table, loader rule or hash read from the disc; it does not
+mean decompiled, and the unclassed bytes are not yet explained. The ownership
+report sorts code bytes into compiled C, recorded lines or unknown; it shows
+the records agree with the tree and the disc, not that the list is final. The
+source census counts physical spellings, including helpers and conditional
+definitions, without expanding includes or multiplying placements. Names
+describe evidence-backed behavior; they are not claimed to be recovered
+original identifiers. See
 [counting conventions](docs/guide/README.md#counts-and-identities) and
 [readability methodology](docs/READABILITY.md).
+
+Typing and declarations are the open work, counted rather than scored:
+
+| Counter | Now |
+| --- | --- |
+| Pointer casts | **18,455**, plus **5,996** accessor-macro casts (5,045 in headers, 951 file-local) |
+| Generated layout views / union definitions | **4,080** / **1,139** |
+| Parameters declared `void *`, as a byte pointer or as a generated view | **2,805** |
+| Local `extern` declarations / prototype names with several signatures | **5,853** / **443** |
+| `goto` / `volatile` sites | **223** / **49** |
+
+Since October a tree-wide rename gave records, functions and data names that
+say what they hold or do, and the compressed menu program is rebuilt from C and
+compared with the disc (`make decoded-images`, part of `make all` and
+`make check`; see [decoded images](docs/DECODED_IMAGES.md)). The disc census
+and the [ownership check](docs/CLOSURE.md) say which bytes the tree owns and
+which it does not yet.
 
 Byte-exact means that compiled output matches the corresponding retail bytes.
 The complete build also imports unresolved gaps, data and library spans from
