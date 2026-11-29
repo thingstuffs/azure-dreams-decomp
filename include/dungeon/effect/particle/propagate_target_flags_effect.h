@@ -200,16 +200,6 @@ typedef struct {
     s16 value;
     u8 pad2[10];
 } S16Global;
-typedef struct S_8196ACE4_0 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_08;   /* overlapping accesses */
-} S_8196ACE4_0;
 typedef struct S_8196ACE4_2 {
     u8 pad_00[0x69B4];
     s16 unk_69B4;
@@ -280,7 +270,6 @@ void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, Obje
 void create_staged_rectangle_sprite(void *source, s32 unused_position, s32 unused_render);
 void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner);
 void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg);
-void advance_colliding_particle_sprite(void *effect, S_8196ACE4_0 *position, SpriteFrameState *sprite);
 void create_brief_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16 x, s16 y, s16 z);
 void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
 void draw_effect_and_restore_clip(StagedRectangleSpriteBody *effect, s32 unused, u8 *primitive);
@@ -289,21 +278,23 @@ void spawn_jittered_point_child(ObjectNodeHeader *source, s32 state_14_value, s3
 s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first_position);
 void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unused_2, s16 x, s16 y, s16 z);
 
-/* Timer, palette seed, and source parameters for a randomized paletted sprite. */
+/* Collision state, countdown, and motion for a randomized paletted sprite. */
 typedef struct RandomizedPalettedSpriteBody {
     u8 pad_00[0x2A];
-    s16 unk_2A;
-    s16 unk_2C;
-    s16 unk_2E;
+    s16 bounced;
+    s16 remaining_ticks;
+    s16 initial_ticks;
     u8 pad_30[0x4];
-    u16 unk_34;
+    u16 animation_ticks;
     u8 pad_36[0x56];
-    s32 unk_8C;
-    s32 unk_90;
-    s32 unk_94;
-    s32 unk_98;
-    s32 unk_9C;
-    s32 unk_A0;
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
+    s32 accel_x;
+    s32 accel_y;
+    s32 accel_z;
 } RandomizedPalettedSpriteBody;
+
+void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
 #endif

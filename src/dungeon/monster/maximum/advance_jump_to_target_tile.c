@@ -32,7 +32,7 @@ void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, 
             break;
         }
         motion->action_state_flags |= 8;
-        position->velocity_z = 0xFFEE0000;
+        position->velocity_z.v = 0xFFEE0000;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         motion->unk_A4.value = 0;
         motion->action_phase++;
@@ -48,12 +48,12 @@ void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, 
 
             coord = target_tile->tile_x << 6;
             axis_origin = position->x.w.i - 0x20;
-            position->velocity_x = ((coord - axis_origin) << 16) / frames_left;
+            position->velocity_x.v = ((coord - axis_origin) << 16) / frames_left;
             coord2 = target_tile->tile_y << 6;
             axis_origin2 = position->y.w.i - 0x20;
-            position->velocity_y = ((coord2 - axis_origin2) << 16) / motion->action_timer;
-            motion->unk_A4.value += position->velocity_z;
-            position->velocity_z += 0x40000;
+            position->velocity_y.v = ((coord2 - axis_origin2) << 16) / motion->action_timer;
+            motion->unk_A4.value += position->velocity_z.v;
+            position->velocity_z.v += 0x40000;
         }
         motion->unk_90.value += motion->unk_A4.value;
         if (motion->action_timer < 3) {
@@ -66,9 +66,9 @@ void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, 
     case 2:
         if (entity->flags1C & ACTOR_GROUNDED) {
             motion->action_state_flags &= 0xFFF7;
-            position->velocity_z = 0;
-            position->velocity_y = 0;
-            position->velocity_x = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(position, target_tile->tile_x, target_tile->tile_y);
             motion->action_phase++;
         }
@@ -78,9 +78,9 @@ void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, 
     next_frames = motion->action_timer - 1;
     motion->action_timer = next_frames;
     if ((next_frames << 16) <= 0) {
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, target_tile->tile_x, target_tile->tile_y);
         spend_actor_mp(entity, 5);
         advance_status_timers(entity);

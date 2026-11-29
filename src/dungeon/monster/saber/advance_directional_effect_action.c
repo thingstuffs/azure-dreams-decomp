@@ -23,9 +23,9 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
 
     switch (action->action_phase) {
     case 0:
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->action_timer = 0x14;
         action->action_phase++;
         break;
@@ -90,9 +90,9 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
 
     case 2:
         if (sprite->flags & 0xE000) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion,
                 sprite->tile_x, sprite->tile_y);
             if (*(u8 **)&sprite->frameTable != saber_direction_frames) {

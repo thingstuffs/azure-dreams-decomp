@@ -35,9 +35,9 @@ void perform_stealth_directional_attack(ActorRecord *action, ObjectPosition *mot
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         animation->frameTable = stealth_attack_direction_frames;
         select_sprite_entry(animation,
             stealth_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

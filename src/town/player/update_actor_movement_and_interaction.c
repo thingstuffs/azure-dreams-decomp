@@ -2,12 +2,10 @@
 #include "shared/position_query.h"
 #include "town/scene/collision.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
 #include "shared/game_work.h"
 #include "m2c_compat.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"
-#include "records/Rec_D_800CFCC4.h"
 #include "town/player/coordinates.h"
 #include "engine/script.h"
 #include "town.h"
@@ -30,8 +28,6 @@ void initialize_busy_checked_countdown_action(TownObjectRecord *record,void *unu
 #include "town/event/motion.h"
 #include "town/player/action_initializers.h"
 
-extern ColliderView town_actor_control;
-extern void *town_target_record;
 extern s32 town_interaction_pending[];
 extern s32 *town_player_action_callback;
 
@@ -53,12 +49,12 @@ void update_actor_movement_and_interaction(void *actor, ObjectPosition *position
     apply_velocity_friction(position);
     ground_height = query_capped_surface_height(position, &position_query_scratch);
     if ((ground_height - position->z.w.i) >= 4) {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             init_radial_effects_action(actor, position, context);
             return;
         }
     } else {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             set_height_and_slope_velocity((position), ground_height, (struct TownVec * *)(&position_query_scratch));
         }
     }
@@ -67,7 +63,7 @@ void update_actor_movement_and_interaction(void *actor, ObjectPosition *position
         return;
     }
     if ((input->pressed_buttons) & 0x80) {
-        if ((town_target_record != NULL) && (((Rec_D_800CFCC4 *)town_target_record)->unk_14 == 4)) {
+        if ((town_actor_control.collider.head.selected != NULL) && (town_actor_control.collider.head.selected->mode == 4)) {
             sync_collision_motion_xyz(position);
             init_timed_dispatch_action(actor, position, context);
             town_interaction_pending[0] = 1;
@@ -85,8 +81,8 @@ void update_actor_movement_and_interaction(void *actor, ObjectPosition *position
             initialize_busy_checked_countdown_action(actor, position, context);
             return;
         }
-        if ((get_status_active_entry_matching_direction(&town_actor_control) == -1) && (is_map_state_in_special_range() == 0)) {
-            select_entry_by_input_direction(&town_actor_control);
+        if ((get_status_active_entry_matching_direction(&town_actor_control.collider) == -1) && (is_map_state_in_special_range() == 0)) {
+            select_entry_by_input_direction(&town_actor_control.collider);
             store_input_angle(actor);
             init_motion_action_callback(actor, position, context);
             target_handler = ((S_800927EC_5 *)(((TownObjectRecord *)actor)->carried_object))->unk_50;
@@ -95,12 +91,12 @@ void update_actor_movement_and_interaction(void *actor, ObjectPosition *position
                     ((TownObjectRecord *)actor)->carried_object = NULL;
                 }
             }
-            response_script = select_response_text(town_actor_control.selected_entry,
+            response_script = select_response_text(town_actor_control.collider.head.selected,
                 ((TownObjectRecord *)actor)->carried_object);
             if (response_script != 0) {
                 call_script(response_script);
             } else {
-                submit_object_resource_data(town_actor_control.selected_entry);
+                submit_object_resource_data(town_actor_control.collider.head.selected);
             }
             town_player_action_callback = &begin_town_actor_interaction;
             return;

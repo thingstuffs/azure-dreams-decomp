@@ -131,7 +131,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         in0->state.s = 1;
     case 1:
         if (primitive->flags & 0x6000) {
-            motion->velocity_y = 0x80000;
+            motion->velocity_y.v = 0x80000;
             animation_descriptor = D_802892EC;
         }
         if (in0->flags & 1) {
@@ -143,7 +143,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         }
         if (motion->y.v > 0x0477FFFF) {
             primitive->flags = (u16) (primitive->flags | 1);
-            motion->velocity_x = 0x80000;
+            motion->velocity_x.v = 0x80000;
             animation_descriptor = D_80289334;
             in0->state.s = 2;
         }
@@ -158,7 +158,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         if (motion->y.v > 0x048FFFFF) {
             tmpx = 3;
             animation_descriptor = D_8028937C;
-            motion->velocity_y = 0;
+            motion->velocity_y.v = 0;
             in0->state.s = tmpx;
         }
         break;
@@ -167,7 +167,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             animation_descriptor = D_802893C4;
         }
         if (motion->x.v > 0x03DFFFFF) {
-            motion->velocity_z = -0x100000;
+            motion->velocity_z.v = -0x100000;
             animation_descriptor = D_80289454;
             in0->state.s = 4;
         }
@@ -175,11 +175,11 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
     case 4:
         x_before_acceleration = motion->x.v;
         state4_a1 = 0x48000;
-        state4_v0 = motion->velocity_z + state4_a1;
-        motion->velocity_z = state4_v0;
+        state4_v0 = motion->velocity_z.v + state4_a1;
+        motion->velocity_z.v = state4_v0;
         if (x_before_acceleration > 0x041FFFFF) {
-            motion->velocity_z = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_x.v = 0;
             in0->scene_active = 1;
             in0->state.s = 5;
         }
@@ -193,21 +193,21 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         }
         break;
     case 6:
-        motion->velocity_x = (s32) ((s32) (town_motion_state.x.v - motion->x.v) >> 1);
-        motion->velocity_y = (s32) ((s32) (town_motion_state.y.v - motion->y.v) >> 1);
+        motion->velocity_x.v = ((s32) (town_motion_state.x.v - motion->x.v) >> 1);
+        motion->velocity_y.v = ((s32) (town_motion_state.y.v - motion->y.v) >> 1);
         state6_v0 = town_motion_state.z.v + D_8029070C[0];
         state6_v1 = motion->z.v + 0x80000;
         state6_v0 -= state6_v1;
-        motion->velocity_z = state6_v0 >> 1;
+        motion->velocity_z.v = state6_v0 >> 1;
         func_80245C10(motion);
         global_s5[0] = (s32)D_80243200;
         approach_ticks = in0->timer.u - 1;
         in0->timer.u = approach_ticks;
         if ((approach_ticks << 0x10) <= 0) {
             global_s5[0] = (s32)D_80243200;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             in0->state.s = 7;
         }
         break;
@@ -226,7 +226,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
                     sequence->speed = tmpx;
                 } else {
                     global_s5[0] = (s32)D_802434B0;
-                    motion->velocity_z = 0x100000;
+                    motion->velocity_z.v = 0x100000;
                 }
             } else {
                 global_s5[0] = (s32)D_80243200;
@@ -242,12 +242,12 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
     case 10:
         velocity_component = (s32) (((s32) sequence->speed
             >> 0xC) * func_8006A3A4(sequence->angle.s));
-        motion->velocity_x = velocity_component;
+        motion->velocity_x.v = velocity_component;
         velocity_component = ((s32) (0 - sequence->speed)
             >> 0xC) * func_8006A470(sequence->angle.s);
-        motion->velocity_y = velocity_component;
+        motion->velocity_y.v = velocity_component;
         if (velocity_component > -0x40000) {
-            motion->velocity_y = -0x40000;
+            motion->velocity_y.v = -0x40000;
         }
         sequence->angle.s = (s16) ((u16) sequence->angle.s
             - ((s32) (sequence->angle_step.u << 0x10) >> 0x14));
@@ -302,9 +302,9 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
                 in0->flags = (s32) (in0->flags & ~1);
             }
             animation_descriptor = D_802894AC;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             in0->timer.u = 0x14U;
             in0->state.s = 0xB;
         }
@@ -331,12 +331,12 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             primitive->flags = (u16) (primitive->flags & 0xF7FF);
             current_x = motion->x.v;
             if (current_x > 0x03A80000) {
-                motion->velocity_x = -0x80000;
+                motion->velocity_x.v = -0x80000;
             } else if (current_x <= 0x0397FFFF) {
-                motion->velocity_x = 0x80000;
+                motion->velocity_x.v = 0x80000;
             } else {
                 animation_descriptor = D_8028937C;
-                motion->velocity_x = 0;
+                motion->velocity_x.v = 0;
                 motion->x.v = 0x03A00000;
             }
         }
@@ -350,9 +350,9 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         if ((abs(delta)) <= 0x80000) {
             if (((s32) (s16) in0->timer.u) < 0) {
                 sequence->flags = (u16) (sequence->flags | 2);
-                motion->velocity_z = 0;
-                motion->velocity_y = 0;
-                motion->velocity_x = 0;
+                motion->velocity_z.v = 0;
+                motion->velocity_y.v = 0;
+                motion->velocity_x.v = 0;
                 in0->state.s = 0;
                 break;
             }
@@ -375,7 +375,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
             func_80050BD8(0x5DA);
         }
         animation_descriptor = D_802892EC;
-        motion->velocity_y = 0x80000;
+        motion->velocity_y.v = 0x80000;
         in0->timer.u = 0x1EU;
         in0->state.s = (s16) ((u16) in0->state.s + 1);
     case 0x100:
@@ -383,19 +383,19 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         high_phase_ticks = in0->timer.u - 1;
         in0->timer.u = high_phase_ticks;
         if ((high_phase_ticks << 0x10) <= 0) {
-            motion->velocity_y = 0;
-            motion->velocity_z = -0x100000;
+            motion->velocity_y.v = 0;
+            motion->velocity_z.v = -0x100000;
             phase_before_increment = in0->state.u;
             in0->state.s = (s16) (phase_before_increment + 1);
         }
         break;
     case 0x101:
     case 0x103:
-        high_v0 = motion->velocity_z + 0x20000;
-        motion->velocity_z = high_v0;
+        high_v0 = motion->velocity_z.v + 0x20000;
+        motion->velocity_z.v = high_v0;
         if (motion->z.v > 0x1FFFFF) {
             motion->z.v = 0x200000;
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             phase_before_increment = in0->state.u;
             in0->state.s = (s16) (phase_before_increment + 1);
         }
@@ -417,7 +417,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         break;
     case 0x107:
         count_sum_or_color = 0xC0C0C0;
-        motion->velocity_y = -0x80000;
+        motion->velocity_y.v = -0x80000;
         primitive_flags = primitive->flags;
         primitive->tpage_abr = 0x60;
         primitive->color.word = count_sum_or_color;

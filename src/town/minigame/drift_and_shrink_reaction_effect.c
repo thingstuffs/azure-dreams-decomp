@@ -19,7 +19,7 @@ void drift_and_shrink_reaction_effect(void *effect_arg, ObjectPosition *motion, 
 
     render_state = effect->target;
     motion->x.v = (s32) (motion->x.v + effect->drift_x);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y);
+    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
     render_state->flags = (u16) (render_state->flags | 1);
     scale = transform->scale_y - 0x100;
     transform->scale_y = scale;

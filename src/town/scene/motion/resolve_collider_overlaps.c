@@ -10,7 +10,7 @@
  * motion covers its separation; otherwise chooses the least penetration, then clears the per-face
  * response flags.
  */
-void resolve_collider_overlaps(ColliderView *collider, ObjectPosition *position) {
+void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *position) {
     CollisionScratch *scratch;
     CollisionBounds *bounds;
     CollisionBounds *other_bounds;
@@ -23,7 +23,7 @@ void resolve_collider_overlaps(ColliderView *collider, ObjectPosition *position)
     CollisionBounds *box_operand;
     register s32 axis_operand;
 
-    bounds = collider->bounds;
+    bounds = collider->head.bounds;
     scratch = (CollisionScratch *)0x1F800000;
     scratch->face_index = 0;
     scratch->self_bounds = bounds;
@@ -33,18 +33,18 @@ void resolve_collider_overlaps(ColliderView *collider, ObjectPosition *position)
         scratch->face_index = face_index;
     } while (face_index < 6);
 
-    scratch->other = collider->linked;
-    for (; scratch->other != collider; scratch->other = scratch->other->linked) {
+    scratch->other = collider->head.next;
+    for (; scratch->other != &collider->head; scratch->other = scratch->other->next) {
         {
-            ColliderView *other;
-            ColliderView *object_ref;
+            SceneCollider *other;
+            SceneCollider *object_ref;
 
             scratch->other_position = scratch->other->position;
             other = scratch->other;
             other_bounds = other->bounds;
             scratch->other_bounds = other_bounds;
             object_ref = scratch->other;
-            if (object_ref->enabled == 0) {
+            if (object_ref->active == 0) {
                 continue;
             }
         }
@@ -261,7 +261,7 @@ void resolve_collider_overlaps(ColliderView *collider, ObjectPosition *position)
             continue;
         }
         shift_z = scratch->z_near;
-        if (shift_z > 0 && position->velocity_z >= shift_z && shift_x != 0 && shift_y != 0) {
+        if (shift_z > 0 && position->velocity_z.v >= shift_z && shift_x != 0 && shift_y != 0) {
             apply_collider_z_response(collider, position, scratch);
             continue;
         }

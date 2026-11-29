@@ -43,6 +43,20 @@ extern void take_header(ObjectNodeHeader *);
 extern void take_other(Other *);
 extern Actor *actor_ring;
 extern void *make_actor(void);
+extern void *make_other(void);
+typedef struct EntityRec {
+    s32 w;
+} EntityRec;
+typedef struct Timer {
+    s16 state;
+    s16 timer;
+} Timer;
+typedef struct NodeCb {
+    u8 pad_00[0x10];
+    void (*update_callback)(Timer *);
+} NodeCb;
+extern void timer_cb(Timer *);
+extern void take_pair(void *, void *);
 extern void take_actor(Actor *);
 typedef struct Box {
     Other *other;
@@ -75,6 +89,42 @@ typedef struct S_80012345_1 {
     s16 unk_0A;
     signed char unk_0B;
 } S_80012345_1;
+
+typedef struct S_80012345_2 {
+    u8 pad[0x40];
+    s32 unk_40;
+} S_80012345_2;
+
+void self_stepped(Actor *a) {
+    u8 *x;
+
+    x = (u8 *)a;
+    x = (u8 *)x + 4;
+    ((Actor *)x)->hp = 1;
+}
+
+void view_past_the_end(Actor *a) {
+    void *x;
+
+    x = a;
+    ((Actor *)x)->hp = 1;
+    ((S_80012345_2 *)x)->unk_40 = 1;
+}
+
+void legacy_record(EntityRec *e) {
+    void *x;
+
+    x = e;
+    ((EntityRec *)x)->w = 1;
+}
+
+void installed(ObjectNodeHeader *h) {
+    void *body;
+
+    body = NODE_BODY(h);
+    ((NodeCb *)h)->update_callback = timer_cb;
+    ((Actor *)body)->hp = 1;
+}
 
 void walk(Actor *in_actor) {
     void *actor;
@@ -224,6 +274,84 @@ void reused_local(Box *b) {
     x = make_actor();
     ((Actor *)x)->hp = 1;
     x = b->any;
+    ((Actor *)x)->hp = 2;
+}
+
+/* a typed source and a member load of another record, uses naming the first one's record */
+void typed_then_member(Actor *in_actor, Box *b) {
+    void *x;
+
+    x = in_actor;
+    take_actor(x);
+    x = b->any;
+    ((Actor *)x)->hp = 1;
+}
+
+/* no typed source: a load, then a member of another record read through the local itself */
+typedef struct Link {
+    void *prev;
+    s32 pad;
+} Link;
+
+void member_chain(Box *b) {
+    void *x;
+
+    x = b->any;
+    x = ((Link *)x)[-1].prev;
+    ((Actor *)x)->hp = 1;
+}
+
+void two_calls_of_one_kind(void) {
+    void *x;
+
+    x = make_actor();
+    ((Actor *)x)->hp = 1;
+    x = make_other();
+    ((Actor *)x)->hp = 2;
+}
+
+void two_params(void *p, void *q) {
+    void *x;
+
+    x = p;
+    take_actor(x);
+    x = q;
+    take_actor(x);
+}
+
+void second_in_branch_after_use(Box *b, s32 n) {
+    void *x;
+
+    x = make_actor();
+    take_actor(x);
+    while (n-- > 0) {
+        if (n == 3) {
+            x = make_other();
+        }
+        take_actor(x);
+    }
+}
+
+void conditional_of_two(Box *b, s32 n) {
+    void *x;
+
+    x = n ? make_actor() : b->any;
+    take_actor(x);
+}
+
+void conditional_same_value(s32 n) {
+    void *x;
+
+    x = n ? make_actor() : make_actor();
+    ((Actor *)x)->hp = 1;
+}
+
+void same_call_twice(void) {
+    void *x;
+
+    x = make_actor();
+    ((Actor *)x)->hp = 1;
+    x = make_actor();
     ((Actor *)x)->hp = 2;
 }
 
@@ -473,6 +601,57 @@ class Fixture(unittest.TestCase):
         self.assertEqual(rows['x']['reason'], 'uses_disagree')
         self.assertEqual(rows['x']['records'], ['Actor', 'Other'])
 
+    def test_reused_typed_source_next_to_a_member_load(self):
+        # a typed source and a member load of another record: uses naming one record do not make one object
+        _, rows = self.plan('typed_then_member')
+        self.assertEqual(rows['x']['reason'], 'reused')
+        _, rows = self.plan('typed_then_member', allow_untyped=True)
+        self.assertEqual(rows['x']['reason'], '')
+
+    def test_reused_member_chain_through_the_local(self):
+        # two member loads (one kind), the second read through the local itself
+        _, rows = self.plan('member_chain')
+        self.assertEqual(rows['x']['reason'], 'reused')
+        self.assertEqual(rows['x']['untyped_kinds'], {'member': 2})
+
+    def test_reused_two_calls_of_one_kind(self):
+        _, rows = self.plan('two_calls_of_one_kind')
+        self.assertEqual(rows['x']['reason'], 'reused')
+
+    def test_reused_two_parameters(self):
+        _, rows = self.plan('two_params')
+        self.assertEqual(rows['x']['reason'], 'reused')
+
+    def test_reused_assignment_in_a_loop_branch_after_a_use(self):
+        _, rows = self.plan('second_in_branch_after_use')
+        self.assertEqual(rows['x']['reason'], 'reused')
+
+    def test_reused_conditional_of_two_expressions(self):
+        _, rows = self.plan('conditional_of_two')
+        self.assertEqual(rows['x']['reason'], 'reused')
+        _, rows = self.plan('conditional_same_value')
+        self.assertEqual(rows['x']['reason'], '')
+
+    def test_same_expression_twice_is_one_object_kind(self):
+        _, rows = self.plan('same_call_twice')
+        self.assertEqual(rows['x']['reason'], '')
+
+    def test_self_advance_is_a_cursor(self):
+        _, rows = self.plan('self_stepped')
+        self.assertEqual(rows['x']['reason'], 'cursor_stride:4 vs 20')
+
+    def test_view_member_past_the_record_end_refuses(self):
+        _, rows = self.plan('view_past_the_end')
+        self.assertEqual(rows['x']['reason'], 'beyond_record')
+
+    def test_denylisted_record_is_refused_with_its_reason(self):
+        _, rows = self.plan('legacy_record')
+        self.assertTrue(rows['x']['reason'].startswith('denylist:legacy overlay'), rows['x']['reason'])
+
+    def test_installed_callback_parameter_names_the_object(self):
+        _, rows = self.plan('installed')
+        self.assertEqual(rows['body']['reason'], 'callback_param:timer_cb')
+
     def test_raw_read_outside_the_record_refuses(self):
         _, rows = self.plan('offsets_inside_and_out')
         self.assertEqual(rows['x']['reason'], 'offset_beyond_record')
@@ -561,6 +740,62 @@ class NodeBodyPass(unittest.TestCase):
             self.assertEqual(spelled, ['NODE_BODY(actor->next_header)', 'NODE_BODY(x->next_header)'])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class HostCheck(unittest.TestCase):
+    """The host-build warning check and the cast-gain filter (synthetic units only)."""
+
+    def test_host_rises_names_function_and_class(self):
+        before = {('a.c', 'f', '-Wint-conversion'): (1, 1, {})}
+        after = {('a.c', 'f', '-Wint-conversion'): (1, 1, {}),
+                 ('a.c', 'g', '-Wincompatible-pointer-types'): (1, 1, {}),
+                 ('a.c', '', '-Wshadow'): (1, 1, {})}
+        self.assertEqual(T.host_rises(before, after),
+                         {'g': {'-Wincompatible-pointer-types'}, '': {'-Wshadow'}})
+        # more sites at an old group, or a higher count at the same sites, also rises
+        self.assertEqual(T.host_rises(before, {('a.c', 'f', '-Wint-conversion'): (2, 2, {})}),
+                         {'f': {'-Wint-conversion'}})
+        self.assertEqual(T.host_rises(before, {('a.c', 'f', '-Wint-conversion'): (1, 3, {})}),
+                         {'f': {'-Wint-conversion'}})
+        self.assertEqual(T.host_rises(before, {}), {})
+
+    def test_gcc_unit_gains_an_incompatible_pointer_warning(self):
+        gcc = shutil.which('gcc')
+        if not gcc:
+            self.skipTest('gcc not available')
+        import lint_build as LB
+        import lint_closure as LC
+        tmp = Path(tempfile.mkdtemp(prefix='host-check-'))
+        try:
+            (tmp / 'src').mkdir()
+            (tmp / 'port').mkdir()
+            old = 'typedef struct A { int a; } A;\ntypedef struct B { int b; } B;\n' \
+                  'extern void take_a(A *);\nvoid f(void *x) {\n    take_a(x);\n}\n'
+            new = old.replace('void *x', 'B *x')
+            (tmp / 'src/u.c').write_text(old)
+            saved = LB.native_flags
+            LB.native_flags = lambda port, root, version='gcc': ['-std=gnu99', '-Wall']
+            try:
+                before, bf = LC.lint_tree(tmp, ['src/u.c'], tmp / 'port', jobs=1)
+                (tmp / 'src/u.c').write_text(new)
+                after, af = LC.lint_tree(tmp, ['src/u.c'], tmp / 'port', jobs=1)
+            finally:
+                LB.native_flags = saved
+            self.assertEqual((bf, af), ([], []))
+            self.assertEqual(T.host_rises(LC.group_sites(before), LC.group_sites(after)),
+                             {'f': {'-Wincompatible-pointer-types'}})
+            self.assertEqual(T.host_rises(LC.group_sites(after), LC.group_sites(after)), {})
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_functions_below_gain(self):
+        before = ('void f(void *a) { int *p; p = (int *)a; *p = 1; *(int *)a = 2; }\n'
+                  'void g(void *a) { int *p; p = (int *)a; *p = 1; }\n')
+        after = ('void f(int *a) { int *p; p = a; *p = 1; *a = 2; }\n'
+                 'void g(void *a) { int *p; p = (int *)a; *p = 1; }\n')
+        self.assertEqual(T.functions_below_gain('src/u.c', before, after, {'f', 'g'}, 0), set())
+        self.assertEqual(T.functions_below_gain('src/u.c', before, after, {'f', 'g'}, 1), {'g'})
+        self.assertEqual(T.functions_below_gain('src/u.c', before, after, {'f', 'g'}, 3), {'f', 'g'})
 
 
 if __name__ == '__main__':

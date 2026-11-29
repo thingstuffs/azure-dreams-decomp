@@ -18,7 +18,6 @@ extern u8 resident_globals_page[];
    /* other in update_saber_effect_depth_and_lifetime */
 
 extern s32 object_flag_block __attribute__((section(".data")));
-extern s16 view_facing_angle_alias __attribute__((section(".data")));
 extern s8 view_direction_depth_biases[8];
 
 /* Adjusts a Saber effect's draw depth relative to its stored origin and facing, advances animation, and
@@ -31,7 +30,7 @@ void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *state,
     s32 reference_value;
     s8 *angle_bias;
     u32 angle_page;
-    MovingPosition *reference_pos;
+    ObjectPosition *reference_pos;
 
     work.position.vx = position->x;
     work.position.vy = position->y;
@@ -39,14 +38,14 @@ void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *state,
     position_value = RotTransPers(&work.position, &work.screen_xy, &work.depth_cue, &work.gte_flag);
 
     reference_pos = state->reference_position;
-    work.position.vx = reference_pos->x;
-    work.position.vy = reference_pos->y;
-    work.position.vz = reference_pos->z;
+    work.position.vx = reference_pos->x.w.i;
+    work.position.vy = reference_pos->y.w.i;
+    work.position.vz = reference_pos->z.w.i;
     reference_value = RotTransPers(&work.position, &work.screen_xy, &work.depth_cue, &work.gte_flag);
     angle_page = (u32)resident_globals_page;
     angle_bias = &view_direction_depth_biases[
         ((*(s16 *)(angle_page + 0x3228) +
-          state->facing.s + 0x100) >> 9) & 7];
+          state->facing + 0x100) >> 9) & 7];
     result->unk_06.as_s16 = position_value - reference_value - *angle_bias * 2;
 
     advance_sprite_animation_and_textures(result);

@@ -31,7 +31,9 @@ void clear_item_slot(DungeonItemEntry *slot) {
         if (slot == &temporary_item_record || slot == ((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry) {
             s16 record_index;
             *(u32 *)&temporary_item_record = 0;
-            record_index = get_bounded_stride_index(((s32 *)((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry), ((u8 *)dungeon_ground_items), 4, 0x40);
+            record_index = get_bounded_stride_index(
+                (unsigned long)((PlayerRecord *)dungeon_actor_ring_anchor)->selected_floor_entry,
+                (unsigned long)dungeon_ground_items, 4, 0x40);
             if (record_index >= 0) {
                 update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[record_index].x, dungeon_ground_item_positions[record_index].y, TILE_HAS_ITEM);
             }

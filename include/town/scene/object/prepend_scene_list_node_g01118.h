@@ -11,10 +11,8 @@
 #define NULL 0
 #endif
 
-/* Entry zero is the circular-list sentinel prefix of a larger control object.
- * The unsized view preserves its non-small-data addressing; no Node-array
- * extent or enclosing control-record size is asserted. */
-extern TownSceneListNode town_actor_control[];
+/* Legacy link-only sentinel alias for append. */
+extern TownSceneListNode D_800CFCB4[];
 
 /* Functions defined in this translation unit. */
 

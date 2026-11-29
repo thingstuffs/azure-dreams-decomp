@@ -15,13 +15,13 @@ void advance_damped_animated_sprite(void *entry, ObjectPosition *motion, SpriteF
     s32 velocity_y;
     s32 velocity_x;
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
     motion->z.v += 0xFFFE8000;
-    velocity_x = motion->velocity_x;
-    velocity_y = motion->velocity_y;
-    motion->velocity_x = (velocity_x * 4) / 5;
-    motion->velocity_y = (velocity_y * 4) / 5;
+    velocity_x = motion->velocity_x.v;
+    velocity_y = motion->velocity_y.v;
+    motion->velocity_x.v = (velocity_x * 4) / 5;
+    motion->velocity_y.v = (velocity_y * 4) / 5;
     advance_sprite_animation_and_textures(object);
     if (object->flags & 0x6000) {
         (*(u16 *)((u8 *)entry + -2)) = (u16) (NODE_HEADER(entry)->flags | NODE_REMOVE);

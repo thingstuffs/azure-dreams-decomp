@@ -1,7 +1,7 @@
 #include "town/player/position_handlers.h"
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
+#include "town/scene/collision.h"
 #include "town/player/coordinates.h"
 #include "town/player.h"
 #include "town/player/position.h"
@@ -34,8 +34,8 @@ void update_airborne_object_until_ground(void *context, ObjectPosition *object, 
         return;
     }
 
-    if (town_action_state_flag != 0) {
-        object->velocity_z = 0;
+    if (town_actor_control.collider.pending_flags[1] != 0) {
+        object->velocity_z.v = 0;
         copy_z_to_collision_motion(object);
         initialize_scene_action_record(context, object, update_data);
     } else {

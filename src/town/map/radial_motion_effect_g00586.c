@@ -38,10 +38,10 @@ void *create_reverse_motion_effect(StackRecord *source_motion, u32 flags) {
         motion->z.w.i = (u16) source_motion->y;
         velocity_x = 0 - (source_motion->velocity_x * ((rand() & 1) + 2));
         launch = ((void *)effect) + 0x20;
-        motion->velocity_x = (s32) (velocity_x / 16);
+        motion->velocity_x.v = (velocity_x / 16);
         velocity_y = 0 - (source_motion->velocity_y * ((rand() & 1) + 2));
-        motion->velocity_y = (s32) (velocity_y / 16);
-        motion->velocity_z = (s32) ((~rand() & 1) << 0xF);
+        motion->velocity_y.v = (velocity_y / 16);
+        motion->velocity_z.v = ((~rand() & 1) << 0xF);
         select_record_entry_and_value(sprite, &map_animation_sprite_entries, 0);
         sprite->color.c.b = 0xFF;
         sprite->color.c.g = 0xFF;
@@ -53,7 +53,7 @@ void *create_reverse_motion_effect(StackRecord *source_motion, u32 flags) {
         speed_roll = scale_random_by_limit(7);
         launch_speed = speed_roll + scale_random_by_limit(7);
         launch->timer.launch_speed = launch_speed;
-        motion->velocity_z = (s32) (0 - (launch_speed << 0x10));
+        motion->velocity_z.v = (0 - (launch_speed << 0x10));
         stored_speed = launch->timer.launch_speed;
         launch->velocity_z_acceleration = (s32) ((s32) (stored_speed * stored_speed) / 2);
     }
@@ -61,7 +61,7 @@ void *create_reverse_motion_effect(StackRecord *source_motion, u32 flags) {
 }
 
 /* Spawns objects at randomized positions around a center with evenly spaced angles. */
-void spawn_radial_effect_objects(MovingPosition *center, S_800A895C_1 *spread, s32 count) {
+void spawn_radial_effect_objects(ObjectPosition *center, S_800A895C_1 *spread, s32 count) {
 
     StackRecord record;
     s32 angle;
@@ -76,17 +76,17 @@ void spawn_radial_effect_objects(MovingPosition *center, S_800A895C_1 *spread, s
     if (count != 0) {
         angle_step = 0x1000 / count;
         angle = rand();
-        initial_y = center->z;
+        initial_y = center->z.w.i;
         record.field16 = -4;
         record.y = initial_y;
         for (spawn_index = 0; spawn_index < count; spawn_index++) {
-            record.x = (center->x +
+            record.x = (center->x.w.i +
                         scale_random_by_limit(spread->unk_00.u16)) -
                        (spread->unk_00.s32 / 2);
-            record.z = (center->y +
+            record.z = (center->y.w.i +
                         scale_random_by_limit(spread->unk_04.u16)) -
                        (spread->unk_04.s32 / 2);
-            y = (center->z +
+            y = ((u16)center->z.w.i +
                  scale_random_by_limit(spread->unk_08.u16)) -
                 (spread->unk_08.s32 / 2);
             record.y = y;
@@ -103,7 +103,7 @@ void spawn_radial_effect_objects(MovingPosition *center, S_800A895C_1 *spread, s
                 if (angle_value < 0) {
                     angle_value = -angle_value;
                 }
-                ((ObjectPosition *)object->unk_08)->velocity_z = -angle_value;
+                ((ObjectPosition *)object->unk_08)->velocity_z.v = -angle_value;
             }
             angle += angle_step;
         }

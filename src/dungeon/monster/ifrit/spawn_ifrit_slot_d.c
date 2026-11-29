@@ -29,7 +29,7 @@ extern M2C_UNK ifrit_slot_d_action_resume_address;
 /* The row begins with a 132-byte data bank; the executable body follows it. */
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
-/* Creates Ifrit with default frames at D_80162820, applies spawn flags, and attempts valid tile placement. */
+/* Creates Ifrit with default frames at ifrit_slot_d_direction_frames, applies spawn flags, and attempts valid tile placement. */
 void *spawn_ifrit_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 {
     s32 kind;

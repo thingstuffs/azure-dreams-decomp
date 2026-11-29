@@ -23,31 +23,6 @@ typedef struct GlowPoint {
     u16 x, y, z, pad;
 } GlowPoint;
 
-typedef struct Scratch {
-    GlowPoint point;
-    u8 pad08[0x10];
-    void *current;
-    u8 pad1c[4];
-    u32 *table;
-    u8 pad24[0x4c];
-    u32 value70;
-    u16 half74;
-    u8 pad76[2];
-    u32 value78;
-    u16 half7c;
-    u8 pad7e[2];
-    u32 value80;
-    u16 half84;
-    u8 pad86[2];
-    u32 value88;
-    u16 half8c;
-    u8 pad8e[2];
-    u32 out90;
-    u32 out94;
-    u8 pad98[0x28];
-    s32 index;
-} Scratch;
-
 struct Actor; struct Motion;
 /* The effect's colour record: three bytes fading toward black. */
 typedef struct EffectColor {
@@ -62,8 +37,8 @@ void *create_offset_particle_emitter(ObjectPosition *, s16, s16, s16, ObjectNode
 void update_offset_particle_emitter(struct GradientLineParticleBody *, ObjectPosition *, SpriteFrameState *);
 struct RadialQuadWork;
 void update_rotating_quad_effect(struct RadialQuadWork *, ObjectPosition *, SpriteFrameState *);
-struct S_80025E4C_1;
-s32 queue_linked_shaded_quads(struct S_80025E4C_1 *);
+struct RadialQuadPacketSource;
+s32 queue_linked_shaded_quads(struct RadialQuadPacketSource *);
 extern u16 D_80026324[];
 extern u16 D_80026326;
 extern s16 D_80026328[];

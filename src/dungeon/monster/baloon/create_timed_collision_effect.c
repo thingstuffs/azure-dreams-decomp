@@ -31,7 +31,7 @@ typedef struct S_80D65810_0 {
 void create_timed_collision_effect(ActorRecord *unused_0, ObjectPosition *origin_ptr_in, SpriteFrameState *unused_2, u16 offset_x, s16 offset_y, s16 offset_z) {
     void *origin_ptr;
     u16 render_flags;
-    MovingPosition *origin;
+    ObjectPosition *origin;
     u16 x;
     s16 y;
     s16 z;
@@ -75,9 +75,9 @@ void create_timed_collision_effect(ActorRecord *unused_0, ObjectPosition *origin
         }
         motion->unk_38 = (s32)(0 - ((s32)motion->unk_2C >> 4));
         motion->unk_3C = (s32)(0 - ((s32)motion->unk_30 >> 4));
-        position->x.w.i = (u16)(((u16)(position->x.w.i)) + origin->x);
-        position->y.w.i = (u16)(((u16)(position->y.w.i)) + origin->y);
-        position->z.w.i = (u16)(((u16)(position->z.w.i)) + origin->z);
+        position->x.w.i = (u16)(((u16)(position->x.w.i)) + origin->x.w.i);
+        position->y.w.i = (u16)(((u16)(position->y.w.i)) + origin->y.w.i);
+        position->z.w.i = (u16)(((u16)(position->z.w.i)) + origin->z.w.i);
         sprite = effect->sprite;
         sprite->scale_x = 0xC00;
         sprite->scale_y = 0xC00;

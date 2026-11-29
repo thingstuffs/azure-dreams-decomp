@@ -130,9 +130,9 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         sequence->timer_or_angle.u = 4U;
         sequence->state.s = 1;
         sequence->saved_y.u = start_y;
-        town_motion_state.velocity_z = 0xFFE00000;
-        town_motion_state.velocity_y = -0x200000;
-        town_motion_state.velocity_x = -0x200000;
+        town_motion_state.velocity_z.v = 0xFFE00000;
+        town_motion_state.velocity_y.v = -0x200000;
+        town_motion_state.velocity_x.v = -0x200000;
         (*(s32 *)((u8 *)render_or_counts + (0))) = (s32) &func_802483B8;
         ((S_80527D5C_3 *)(&collection_round_work))->unk_04 = (s32) &advance_accumulator_reset_lowering_stored;
 
@@ -144,11 +144,11 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         if ((start_ticks << 0x10) <= 0) {
             sequence->timer_or_angle.u = 0x10U;
             sequence->state.s = 2;
-            town_motion_state.velocity_x = (s32) ((0x420 - (s16) sequence->saved_x.u)
+            town_motion_state.velocity_x.v = (s32) ((0x420 - (s16) sequence->saved_x.u)
                 << 0x10) / (s16) sequence->timer_or_angle.u;
-            town_motion_state.velocity_y = (s32) ((0x460 - (s16) sequence->saved_y.u)
+            town_motion_state.velocity_y.v = (s32) ((0x460 - (s16) sequence->saved_y.u)
                 << 0x10) / (s16) sequence->timer_or_angle.u;
-            town_motion_state.velocity_z = 0xFFF40000;
+            town_motion_state.velocity_z.v = 0xFFF40000;
         }
         break;
 
@@ -161,8 +161,8 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         move_ticks = sequence->timer_or_angle.u - 1;
         sequence->timer_or_angle.u = move_ticks;
         if ((move_ticks << 0x10) <= 0) {
-            town_motion_state.velocity_y = 0;
-            town_motion_state.velocity_x = 0;
+            town_motion_state.velocity_y.v = 0;
+            town_motion_state.velocity_x.v = 0;
             sequence->state.s = 3;
         }
         break;
@@ -326,10 +326,10 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
                     s32 distance_x;
                     s32 delta_x;
 
-                    delta_x = ((SignedPositionView *)((void *) coord_or_sound))->x;
+                    delta_x = ((ObjectPosition *)coord_or_sound)->x.w.i;
                     coord_delta = position->x.w.i;
                     delta_x -= coord_delta;
-                    coord_delta = ((SignedPositionView *)((void *) coord_or_sound))->y;
+                    coord_delta = ((ObjectPosition *)coord_or_sound)->y.w.i;
                     coord_or_sound = position->y.w.i;
                     distance_x = __builtin_abs(delta_x);
                     coord_delta -= coord_or_sound;

@@ -185,9 +185,9 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             select_sprite_entry(effect_sprite, effect_anim, 0);
             return;
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             g_dungeon_status.active_actor = 0;
             (*(u16 *)((u8 *)&primary_actor_record->unk_A4.value + 2)) = (u16) (primary_actor_record->unk_A4.halves.high.u - 1);
@@ -231,12 +231,12 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if ((*(M2C_UNK * *)&sprite->frameTable) != &maximum_frame_set_4) {
-            sprite->frameTable = &maximum_frame_set_4;
+            sprite->frameTable = maximum_frame_set_4;
             select_sprite_entry(sprite, maximum_frame_set_4[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + action->facing + 0x100) >> 9) & 7], 0);
         }
         if ((g_dungeon_status.active_actor) != 0) {

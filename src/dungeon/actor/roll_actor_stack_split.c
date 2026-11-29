@@ -9,9 +9,6 @@
 #include "dungeon/data.h"
 
 
-extern char stack_split_opening_text[];
-extern char stack_split_named_text[];
-extern char stack_split_unnamed_text[];
 
 /* Roll the actor's stack-split chance; on a hit decrement the stack and post the split message. */
 s32 roll_actor_stack_split(ActorRecord *actor, s32 chance)

@@ -134,7 +134,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             update_actor_status_and_mp(actor);
             return;
         }
-        if (*(u16 *)&sprite->tile_x == reference_tile_object.tile_position.word) {
+        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             choose_block_move_slot_a(body, position, sprite, actor);
             return;
         }

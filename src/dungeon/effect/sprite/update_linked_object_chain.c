@@ -140,12 +140,12 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                     || (steps_left = effect_in->steps_left - 1,
                         effect_in->steps_left = steps_left, (steps_left << 0x10) <= 0)) {
                     effect_in->phase = 0x10;
-                    ((Fixed1616 *)&motion_in->velocity_x)->w.i =
+                    ((Fixed1616 *)&motion_in->velocity_x.v)->w.i =
                         dir_step_x[effect_in->direction] * 8;
-                    ((Fixed1616 *)&motion_in->velocity_y)->w.i =
+                    ((Fixed1616 *)&motion_in->velocity_y.v)->w.i =
                         dir_step_y[effect_in->direction] * 8;
                     x_step = 8;
-                    ((Fixed1616 *)&motion_in->velocity_z)->w.i = x_step;
+                    ((Fixed1616 *)&motion_in->velocity_z.v)->w.i = x_step;
                     effect_in->ticks_left = x_step;
                 } else {
                     update_ptr = &dir_step_x[effect_in->direction];
@@ -192,12 +192,12 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
             func_8002589C(NODE_HEADER(effect_in), effect_in->direction, 0xF0);
             break;
         case 0x10:
-            motion_in->x.v += motion_in->velocity_x;
-            motion_in->y.v += motion_in->velocity_y;
-            motion_in->z.v += motion_in->velocity_z;
-            motion_in->velocity_x -= motion_in->velocity_x
+            motion_in->x.v += motion_in->velocity_x.v;
+            motion_in->y.v += motion_in->velocity_y.v;
+            motion_in->z.v += motion_in->velocity_z.v;
+            motion_in->velocity_x.v -= motion_in->velocity_x.v
             >> 2;
-            motion_in->velocity_y -= motion_in->velocity_x
+            motion_in->velocity_y.v -= motion_in->velocity_x.v
             >> 2;
             if (((s16) effect_in->ground_height - 0x10)
                 < motion_in->z.w.i) {

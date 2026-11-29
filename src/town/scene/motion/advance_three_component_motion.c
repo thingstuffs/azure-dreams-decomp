@@ -19,9 +19,9 @@ void advance_three_component_motion(void *timer_state_arg, void *motion_arg) {
     S_8081508C_1 *timer_state = timer_state_arg;
     u16 ticks_left;
 
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y);
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z);
+    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
+    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
     ticks_left = timer_state->unk_0E - 1;
     timer_state->unk_0E = ticks_left;
     if ((ticks_left << 0x10) <= 0) {

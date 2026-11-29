@@ -13,5 +13,5 @@ void init_reaction_object_with_z_velocity(TownObjectRecord *object, ObjectPositi
     initialize_object_entries((object), sprite, person_reaction_object_entries);
     person_slot_reset_byte = 0;
     object->handler = &D_800CE780;
-    motion->velocity_z = 0xFFF60000;
+    motion->velocity_z.v = 0xFFF60000;
 }

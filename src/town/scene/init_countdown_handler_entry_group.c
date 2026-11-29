@@ -8,7 +8,7 @@
 extern s32 D_800D77B0[];
 
 /*
- * Initializes entries from D_800D77B0, clears the indexed object slot, and installs func_800C3BB8
+ * Initializes entries from D_800D77B0, clears the indexed object slot, and installs install_handler_on_timer_expiry
  * with count 13.
  */
 void init_countdown_handler_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *output)

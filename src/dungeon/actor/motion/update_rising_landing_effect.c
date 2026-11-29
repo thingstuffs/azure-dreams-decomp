@@ -382,7 +382,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
                     u32 color;
                     void *sprite_template = 0;
                     color = 0x00100000u;
-                    (particle->position)->velocity_z =
+                    (particle->position)->velocity_z.v =
                         (s32)0xFFE60000 - (result << 2);
                     sprite->scale_y = 0x800;
                     sprite->scale_x = 0x800;
@@ -656,9 +656,9 @@ void move_sprite_until_animation_ends(void *render_entry, ObjectPosition *motion
     s32 delta_z;
     S_8197D3B8_2 *primitive;
 
-    delta_y = motion->velocity_y;
-    delta_z = motion->velocity_z;
-    motion->x.v += motion->velocity_x;
+    delta_y = motion->velocity_y.v;
+    delta_z = motion->velocity_z.v;
+    motion->x.v += motion->velocity_x.v;
     motion->y.v += delta_y;
     motion->z.v += delta_z;
 
@@ -718,15 +718,15 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
     switch (state) {
     case 0:
         motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z);
+            + motion->velocity_z.v);
         rise_random = rand();
-        rise_velocity = motion->velocity_z + 0x1A000;
+        rise_velocity = motion->velocity_z.v + 0x1A000;
         rise_velocity += rise_random >> 1;
-        motion->velocity_z = rise_velocity;
+        motion->velocity_z.v = rise_velocity;
         if ((u8) sprite->color.c.r < 0x40) {
             sprite->color.word = (s32) ((s32) sprite->color.word + 0x40404);
         }
-        if (motion->velocity_z > 0) {
+        if (motion->velocity_z.v > 0) {
             sprite->frame_entry = &landing_sprite_entries;
             sprite_frames = ((S_8197D468_4 *)(&landing_sprite_entries))->unk_04;
             sprite_flags = sprite->flags;
@@ -762,11 +762,11 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
             sprite->source = effect_data;
         }
         motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z);
+            + motion->velocity_z.v);
         fall_random = rand();
-        fall_velocity = motion->velocity_z + 0x1C000;
+        fall_velocity = motion->velocity_z.v + 0x1C000;
         fall_velocity += fall_random >> 1;
-        motion->velocity_z = fall_velocity;
+        motion->velocity_z.v = fall_velocity;
         if ((u8) sprite->color.c.r < 0x80) {
             sprite->color.word = (s32) ((s32) sprite->color.word + 0x40404);
         }
@@ -786,13 +786,13 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
                         (s32) (motion->y.v + (((rand() & 0x3FF) - 0x1FF) << 0xA));
                     (particle->position)->z.v =
                         (s32) (motion->z.v + (((rand() & 0x3FF) - 0x1FF) << 0xA));
-                    (particle->position)->velocity_x =
-                        (s32) (((rand() & 0x3FF) - 0x1FF) << 0xA);
-                    (particle->position)->velocity_y =
-                        (s32) (((rand() & 0x3FF) - 0x1FF) << 0xA);
+                    (particle->position)->velocity_x.v =
+                        (((rand() & 0x3FF) - 0x1FF) << 0xA);
+                    (particle->position)->velocity_y.v =
+                        (((rand() & 0x3FF) - 0x1FF) << 0xA);
                     particle_work = NODE_BODY(particle);
-                    (particle->position)->velocity_z =
-                        (s32) (0 - ((rand() & 0x3FF) << 8));
+                    (particle->position)->velocity_z.v =
+                        (0 - ((rand() & 0x3FF) << 8));
                     particle_color = 0xC00000;
                     particle_sprite->scale_y = 0xC00;
                     particle_sprite->scale_x = 0xC00;

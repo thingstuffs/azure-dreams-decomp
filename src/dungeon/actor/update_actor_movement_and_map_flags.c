@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/game_state.h"
 #include "slus.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sys_flags.h"
@@ -40,13 +41,11 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
         obj->action_phase = 0;
         update_map_cell_flags_with_item_limit(actor->tile_x, actor->tile_y, 0x300);
         {
-            u8 *x_offsets;
             s16 step_index;
 
             step_index = (map->facing >> 8) & 0xE;
-            x_offsets = ((u8 *)dir_step_x);
-            actor->tile_x = actor->tile_x + x_offsets[step_index];
-            actor->tile_y = actor->tile_y + ((u8 *)dir_step_y)[step_index];
+            actor->tile_x = actor->tile_x + dir_step_x[step_index >> 1];
+            actor->tile_y = actor->tile_y + dir_step_y[step_index >> 1];
         }
         cycle_map_cell_flags(actor->tile_x, actor->tile_y, 0x300);
 
@@ -55,7 +54,7 @@ void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_
         obj->unk_8C.word = 0;
 
         if (movement_kind != 4) {
-            if (system_update_flags & 2) {
+            if (GAME_STATE->log.head.flags & 2) {
                 void *anim_entry;
 
                 move_state[1] |= 0x80;

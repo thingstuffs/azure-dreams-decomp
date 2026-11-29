@@ -66,11 +66,11 @@ void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {
         motion->y.w.i =
             (s16)(source->unk_06 - (*y_offset * 0x10));
         motion->z.w.i = source->unk_0A;
-        motion->velocity_x =
+        motion->velocity_x.v =
             0 - (source->unk_0C * ((rand() & 1) + 2));
-        motion->velocity_y =
+        motion->velocity_y.v =
             0 - (source->unk_10 * ((rand() & 1) + 2));
-        motion->velocity_z = (~rand() & 1) << 0xF;
+        motion->velocity_z.v = (~rand() & 1) << 0xF;
         select_record_entry_and_value(sprite, &secondary_sprite, 0);
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;

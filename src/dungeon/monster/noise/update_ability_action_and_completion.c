@@ -132,9 +132,9 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
             body->action_phase = (u8) (body->action_phase + 1);
             return;
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             g_dungeon_status.active_actor = 0;
             (*(u16 *)((u8 *)&primary_actor_record->unk_A4.value + 2)) = (u16) (primary_actor_record->unk_A4.halves.high.u - 1);
@@ -189,9 +189,9 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if ((*(M2C_UNK * *)&sprite->frameTable) != noise_direction_frames) {
             sprite->frameTable = noise_direction_frames;

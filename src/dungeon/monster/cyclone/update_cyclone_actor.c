@@ -126,16 +126,16 @@ void update_cyclone_actor(Actor *input_actor, ObjectPosition *input_motion, Spri
         try_move_actor_to_valid_position(input_actor, input_motion, input_entity, subject);
     }
 
-    input_motion->x.v += input_motion->velocity_x;
-    input_motion->y.v += input_motion->velocity_y;
+    input_motion->x.v += input_motion->velocity_x.v;
+    input_motion->y.v += input_motion->velocity_y.v;
 
     if (!(subject->flags & 0x00040000) && !(input_actor->state98 & 8)) {
-        input_motion->velocity_z += (s8)input_actor->counter9D * 0x14000;
+        input_motion->velocity_z.v += (s8)input_actor->counter9D * 0x14000;
         input_actor->counter9D++;
     } else {
         input_actor->counter9D = 0;
     }
-    input_actor->position90.value += input_motion->velocity_z;
+    input_actor->position90.value += input_motion->velocity_z.v;
 
     if (!(input_entity->flags & 0x8000)) {
         actor_flags = subject->flags;
@@ -178,7 +178,7 @@ void update_cyclone_actor(Actor *input_actor, ObjectPosition *input_motion, Spri
                 if (ground < input_actor->position90.halves.high.s) {
                     input_actor->position90.halves.high.s = ground;
                     input_actor->counter9D = 0;
-                    input_motion->velocity_z = 0;
+                    input_motion->velocity_z.v = 0;
                     subject->flags |= 0x08000000;
                 }
             }
@@ -201,7 +201,7 @@ void update_cyclone_actor(Actor *input_actor, ObjectPosition *input_motion, Spri
                 if (ground < input_actor->position90.halves.high.s) {
                     input_actor->position90.halves.high.s = ground;
                     input_actor->counter9D = 0;
-                    input_motion->velocity_z = 0;
+                    input_motion->velocity_z.v = 0;
                     subject->flags |= 0x08000000;
                 }
             }

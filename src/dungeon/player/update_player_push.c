@@ -74,8 +74,8 @@ void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *spri
         actor->unk_8C.run = handle_player_input;
         return;
     case 16:
-        ((S_80092018_3 *)motion)->unk_0C.at02.v = (s16) (dir_step_x[(model->facing >> 9) & 7] * 8);
-        ((S_80092018_3 *)motion)->unk_10.at02.v = (s16) (dir_step_y[(model->facing >> 9) & 7] * 8);
+        ((S_80092018_3 *)motion)->unk_0C.at02.v = dir_step_x[(model->facing >> 9) & 7] * 8;
+        ((S_80092018_3 *)motion)->unk_10.at02.v = dir_step_y[(model->facing >> 9) & 7] * 8;
         start_frames_left = actor->action_timer - 1;
         actor->action_timer = start_frames_left;
         if ((start_frames_left << 0x10) > 0) {

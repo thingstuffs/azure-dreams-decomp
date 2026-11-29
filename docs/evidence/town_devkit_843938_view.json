@@ -1,0 +1,37 @@
+{
+ "schema": "town-devkit-block-view.v1",
+ "container": "town",
+ "foff": "0x843938",
+ "end": "0x843a84",
+ "base": "0x80007938",
+ "bounds": "Zero fill on either side of the four entries.",
+ "functions": [
+  {
+   "foff": "0x843938",
+   "size": 80,
+   "home": "town/func_80878670",
+   "name": "shop_set_indexed_flag"
+  },
+  {
+   "foff": "0x843988",
+   "size": 84,
+   "home": "town/func_808786C0",
+   "name": "shop_clear_indexed_flag"
+  },
+  {
+   "foff": "0x8439dc",
+   "size": 96,
+   "home": "town/func_80878714",
+   "name": "shop_test_indexed_flag",
+   "base_evidence": "Both in-function jumps land on the copy's epilogue with base low bits 0x7938 (instance ledger lists the copy at 0x800079DC)."
+  },
+  {
+   "foff": "0x843a3c",
+   "size": 72,
+   "home": "town/func_808834DC",
+   "name": "copy_scene_buffer_data"
+  }
+ ],
+ "base_rule": "The flag-word table is addressed at 0x7A88 and the buffer page at 0x6C50. Both addresses fall in zero fill beyond the linked view.",
+ "qualification": "Four placed copies between zero fill (TOWN +0x8438F4..+0x843938 and +0x843A84..+0x844000). The flag-test copy's two in-function jumps to its epilogue fix the low 28 bits of the base. The top bits follow the other devkit views linked at 0x80000000. The other three copies carry no absolute code address. No call, jump or address pair names an entry in TOWN, MAIN, DUNGEON, OVMOVIE or SLUS. Words equal to an entry\u2019s low address occur only in data. No load record names this region. Retail load and execution are unestablished."
+}

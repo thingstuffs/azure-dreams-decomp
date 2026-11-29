@@ -250,9 +250,9 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                 }
             }
             if (state->frame & 1) {
-                pos->velocity_x += (pos->x.v - pos->velocity_x) >> 2;
-                pos->velocity_y += (pos->y.v - pos->velocity_y) >> 2;
-                pos->velocity_z += (pos->z.v - pos->velocity_z) >> 2;
+                pos->velocity_x.v += (pos->x.v - pos->velocity_x.v) >> 2;
+                pos->velocity_y.v += (pos->y.v - pos->velocity_y.v) >> 2;
+                pos->velocity_z.v += (pos->z.v - pos->velocity_z.v) >> 2;
             }
             return;
         }
@@ -267,9 +267,9 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
         pos->z.v += (target->z.v - pos->z.v) >> 2;
 
         if (state->frame & 1) {
-            pos->velocity_x += (pos->x.v - pos->velocity_x) >> 2;
-            pos->velocity_y += (pos->y.v - pos->velocity_y) >> 2;
-            pos->velocity_z += (pos->z.v - pos->velocity_z) >> 2;
+            pos->velocity_x.v += (pos->x.v - pos->velocity_x.v) >> 2;
+            pos->velocity_y.v += (pos->y.v - pos->velocity_y.v) >> 2;
+            pos->velocity_z.v += (pos->z.v - pos->velocity_z.v) >> 2;
         }
 
         node = state->node;
@@ -289,9 +289,9 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
         return;
     case 2:
         if (state->frame & 1) {
-            pos->velocity_x += (pos->x.v - pos->velocity_x) >> 2;
-            pos->velocity_y += (pos->y.v - pos->velocity_y) >> 2;
-            pos->velocity_z += (pos->z.v - pos->velocity_z) >> 2;
+            pos->velocity_x.v += (pos->x.v - pos->velocity_x.v) >> 2;
+            pos->velocity_y.v += (pos->y.v - pos->velocity_y.v) >> 2;
+            pos->velocity_z.v += (pos->z.v - pos->velocity_z.v) >> 2;
         }
         fade = tint->color.c.r;
         fade -= fade / state->steps;

@@ -102,6 +102,9 @@ def main(a, N, complete, scopes):
         fresh = rewrite(texts[p], pat, local)
         if fresh != texts[p]:
             changed[p] = fresh
+    from rename_precheck import validate_plan
+    validate_plan(N.ROOT, proposed, texts, changed, identities=identities,
+                  restored=getattr(a, 'restored_uses', None))
     metadata, rebases = inline_plan(N.ROOT, texts, changed, None, {}, path_mappings=per_path)
     affected = consumer_paths(N.ROOT, {p.relative_to(N.ROOT).as_posix() for p in changed})
     touched = sorted(row_ids_for_paths(affected, N.ROOT))

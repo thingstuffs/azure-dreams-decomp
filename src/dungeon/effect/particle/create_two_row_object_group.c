@@ -15,10 +15,6 @@
 
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
-typedef struct {
-    u32 words[2];
-} __attribute__((packed)) Copy8;
-
 /* Creates up to sixteen objects in two rows with a shared payload. */
 void create_two_row_object_group(void *payload, s16 value_scale) {
     s32 row = 1;
@@ -28,11 +24,11 @@ void create_two_row_object_group(void *payload, s16 value_scale) {
             ObjectNodeHeader *object = allocate_flagged_object_node(2);
             if (object != 0) {
                 TwoRowObjectGroupBody *data = NODE_BODY(object);
-                *(s16 *)(NODE_BODY(object)) = 0;
+                data->unk_00 = 0;
                 data->unk_02 = 0x20;
                 data->row = row;
                 data->angle = (column << 9) + (row == 0 ? 0x100 : 0);
-                *(Copy8 *)(((u8 *)object) + 0x40) = *(Copy8 *)payload;
+                __builtin_memcpy(&data->unk_20, payload, sizeof(data->unk_20));
                 data->unk_06 = GetClut(value_scale << 4, 0x1F8);
                 object->update_callback = update_rotating_effect_vertices;
                 register_node(object, draw_linked_textured_quads);
@@ -49,25 +45,6 @@ typedef struct S_800DA93C_1_pre {
     u8 pad_04[0x4];
 } S_800DA93C_1_pre;   /* the 0x8 bytes before walker in draw_linked_textured_quads, addressed as walker[-1] */
 
-
-typedef struct S_800DA93C_2 {
-    u32 unk_00;
-    s32 unk_04;
-    u8 pad_08[0x4];
-    s8 unk_0C;
-    s8 unk_0D;
-    u16 unk_0E;
-    u8 pad_10[0x4];
-    s8 unk_14;
-    s8 unk_15;
-    u16 unk_16;
-    u8 pad_18[0x4];
-    s8 unk_1C;
-    s8 unk_1D;
-    u8 pad_1E[0x6];
-    s8 unk_24;
-    s8 unk_25;
-} S_800DA93C_2;   /* record in draw_linked_textured_quads */
 
 typedef struct S_800DA93C_3 {
     u8 pad_00[0xB0];
@@ -106,15 +83,15 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
 
     do {
         packet = render_state->draw_buffer->packetCursor;
-        render_state->draw_buffer->packetCursor = (u8 *)packet + 0x28;
+        render_state->draw_buffer->packetCursor = packet + 1;
 
-        depth = RotTransPers((u8 *)quad_data + 0x28,
+        depth = RotTransPers(&quad_data->points[0],
                               &packet->xy0, &scratch, &scratch);
-        depth += RotTransPers((u8 *)quad_data + 0x30,
+        depth += RotTransPers(&quad_data->points[1],
                                &packet->xy1, &scratch, &scratch);
-        depth += RotTransPers((u8 *)quad_data + 0x38,
+        depth += RotTransPers(&quad_data->points[2],
                                &packet->xy2, &scratch, &scratch);
-        depth += RotTransPers((u8 *)quad_data + 0x40,
+        depth += RotTransPers(&quad_data->points[3],
                                &packet->xy3, &scratch, &scratch);
         depth = (depth >> 2) - 8;
 
@@ -148,7 +125,7 @@ s32 draw_linked_textured_quads(TwoRowObjectGroupBody *first_quad) {
 
             link_addr = depth << 2;
             packet->tag =
-                (((S_800DA93C_2 *)packet)->unk_00 & tag_mask) |
+                (packet->tag & tag_mask) |
                 (((S_800DA93C_3 *)((u8 *)((u32)link_addr + (unsigned long)render_state->draw_buffer)))->unk_B0 & addr_mask);
             link_addr += (s32)render_state->draw_buffer;
             ((S_800DA93C_4 *)((u8 *)link_addr))->unk_B0 =
@@ -390,7 +367,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
             divisor = (rand() & 3) + 4;
             height_delta = position->z.v;
             height_delta -= owner->ground_height << 16;
-            object->position->velocity_z = height_delta / divisor;
+            object->position->velocity_z.v = height_delta / divisor;
 
             node->flags |= 0xC;
             node->scale_x = 0x1000;
@@ -452,7 +429,7 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
     case 1:
         visual->color.word = (s32) (visual->color.word
             + 0xFFF3F3F4);
-        motion->velocity_z = (s32) (motion->velocity_z - ((rand() & 0xFF)
+        motion->velocity_z.v = (motion->velocity_z.v - ((rand() & 0xFF)
             << 0xA));
         if (motion->z.w.i < effect->landing_height) {
             phase = 4;
@@ -472,7 +449,7 @@ void update_timed_effect_animation(ScatteredTimedEffectBody *effect, ObjectPosit
 
     if (effect->phase != 0) {
         motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z);
+            + motion->velocity_z.v);
         advance_sprite_animation_and_textures(visual);
     }
 }
@@ -583,15 +560,15 @@ void advance_jittered_effect_modes(JitteredGroupEffectBody *state, ObjectPositio
 }
 
 /* Subtracts the limit when available, otherwise marks the record and global flags. */
-void expire_node_when_counter_below_limit(void *record) {
-    s32 current = *(s32 *)((s8 *)record + 0x18);
-    s32 limit = *(s32 *)((s8 *)record + 0x1C);
+void expire_node_when_counter_below_limit(ViperTrailBody *trail) {
+    s32 current = trail->color;
+    s32 limit = trail->color_step;
 
     if (current >= limit) {
-        *(s32 *)((s8 *)record + 0x18) = current - limit;
+        trail->color = current - limit;
         return;
     }
-    *(u16 *)((s8 *)record - 2) |= NODE_REMOVE;
+    NODE_HEADER(trail)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
@@ -603,41 +580,6 @@ typedef struct
     s16 pad;
 }
 Vec16;
-typedef struct
-{
-    u8 u0;
-    u8 pad01;
-    u8 v0;
-    u8 pad03;
-    u8 du;
-    u8 pad05;
-    u8 dv;
-    u8 pad07;
-    s16 x0;
-    s16 y0;
-    s16 z0;
-    s16 pad0e;
-    s16 x1;
-    s16 y1;
-    s16 z1;
-    s16 pad16;
-    u32 color;
-    s16 pad18;
-    s16 pad1a;
-    s16 angle;
-    s16 depth;
-    s16 depth_step;
-    s16 scale;
-    s16 base_angle;
-    s16 angle_step;
-    u16 tpage;
-    s16 width;
-    s16 height;
-    u16 clut;
-    u16 tex;
-    s16 count;
-}
-Item;
 typedef struct
 {
     s16 x;
@@ -676,7 +618,7 @@ Dungeon;
 extern s32 rsin(s32);
 extern s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 /* Draw linked items as fading textured quads along interpolated, oscillating paths. */
-s32 draw_fading_linked_quads(Item *item)
+s32 draw_fading_linked_quads(ViperTrailBody *item)
 {
     Vec16 local_vertices[4];
     Vec16 quad_vertices[4];
@@ -702,8 +644,8 @@ s32 draw_fading_linked_quads(Item *item)
         s32 far_z;
         s32 color;
         s32 offset_phase;
-        Item *current_item;
-        Item *next_node;
+        ViperTrailBody *current_item;
+        ObjectNodeHeader *next_node;
         local_vertices[1].x = left_x;
         local_vertices[0].x = left_x;
         near_z = (-item->height) >> 1;
@@ -721,8 +663,8 @@ s32 draw_fading_linked_quads(Item *item)
         local_vertices[0].y = 0;
         quad_index = 0;
         current_item = item;
-        z_phase = item->depth;
-        offset_phase = item->base_angle;
+        z_phase = item->vertical.phase;
+        offset_phase = item->horizontal.phase;
         color = item->color;
         delta_x = item->x1 - item->x0;
         delta_y = item->y1 - item->y0;
@@ -746,17 +688,17 @@ s32 draw_fading_linked_quads(Item *item)
                 u8 v_start;
                 u8 v_end;
                 wave_value = rsin(offset_phase);
-                transform.x = (wave_value * current_item->scale) >> 12;
+                transform.x = (wave_value * current_item->horizontal.amplitude) >> 12;
                 transform.z = 0;
                 transform.y = 0;
                 transform.p0 = &transform.x;
                 transform.p1 = &transform.x;
-                transform.sx = current_item->tpage;
+                transform.sx = current_item->facing;
                 transform.sy = current_item->x0 + (accum_x / current_item->count);
                 transform.sz = current_item->y0 + (accum_y / current_item->count);
                 wave_value = rsin(z_phase);
                 transform.value = (current_item->z0 + (accum_z / current_item->count))
-                    + ((wave_value * current_item->angle) >> 12);
+                    + ((wave_value * current_item->vertical.amplitude) >> 12);
                 transform.one = 1;
                 transform.zero = 0;
                 transform_rotated_vertices( (&transform.p0));
@@ -776,12 +718,12 @@ s32 draw_fading_linked_quads(Item *item)
                 quad_vertices[2].y = quad_vertices[3].y;
                 quad_vertices[1].y = quad_vertices[2].y;
                 quad_vertices[0].y = quad_vertices[1].y;
-                z_phase += current_item->depth_step;
+                z_phase += current_item->vertical.phase_step;
                 vertex_1 = vertex_bytes + 8;
                 {
                     Dungeon *dungeon = *dungeon_ptr;
                     primitive = dungeon->next_primitive;
-                    offset_phase += current_item->angle_step;
+                    offset_phase += current_item->horizontal.phase_step;
                     dungeon->next_primitive = (Primitive *) (((u8 *) primitive) + 0x34);
                 }
                 ordering_index = RotTransPers4(vertex_0, vertex_1, vertex_2, vertex_3, ((u8 *) primitive) + 8,
@@ -791,8 +733,8 @@ s32 draw_fading_linked_quads(Item *item)
                     primitive->color = color;
                     SetPolyFT4(primitive);
                     SetSemiTrans(primitive, 1);
-                    *((u16 *) (((u8 *) primitive) + 0x16)) = current_item->clut;
-                    *((u16 *) (((u8 *) primitive) + 0x0E)) = current_item->tex;
+                    *((u16 *) (((u8 *) primitive) + 0x16)) = current_item->tpage;
+                    *((u16 *) (((u8 *) primitive) + 0x0E)) = current_item->clut;
                     u_start = current_item->u0;
                     primitive->data[12] = u_start;
                     primitive->data[4] = u_start;
@@ -828,11 +770,11 @@ s32 draw_fading_linked_quads(Item *item)
             }
             while (quad_index <= current_item->count);
         }
-        next_node = *((Item **) (((u8 *) item) - 8));
+        next_node = NODE_HEADER(item)->chain_next;
         if (next_node == 0) {
             break;
         }
-        item = (Item *) (((u8 *) next_node) + 0x20);
+        item = NODE_BODY(next_node);
     }
 
     return 0;

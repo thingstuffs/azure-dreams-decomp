@@ -226,7 +226,7 @@ void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context,
         }
 
         if (turn_or_height == 0 &&
-            reference_tile_object.tile_position.word != *(u16 *)&tile_in->tile_x) {
+            (reference_tile_object.tile_position.parts.tile_x != tile_in->tile_x || reference_tile_object.tile_position.parts.tile_y != tile_in->tile_y)) {
             {
                 ObjectNodeHeader *previous_node;
                 void *previous_body;

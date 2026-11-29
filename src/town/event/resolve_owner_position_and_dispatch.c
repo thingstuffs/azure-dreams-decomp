@@ -21,7 +21,7 @@
 #include "town/player/input.h"
 #include "town/scene/active_object_overlap_g00529.h"
 
-extern Box view_reference_bounds;
+extern CollisionBounds view_reference_bounds;
 
 
 typedef struct {
@@ -60,7 +60,7 @@ extern TownState scene_object_payload_alias;
 extern u8 town_input_motion_address[];
 
 /* Resolve the owner position and dispatch its handler for the current town state. */
-void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, ColliderView *owner, ObjectPosition *resolved_pos, s32 dispatch_param)
+void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param)
 {
     TownState *state = &scene_object_payload_alias;
     s32 previous_owner = state->previous_owner;
@@ -70,16 +70,16 @@ void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, ColliderView *o
 
     resolved_pos->x.v = view_reference_entity.x.v;
     resolved_pos->y.v = view_reference_entity.y.v;
-    resolved_pos->z.v = view_reference_entity.z.v + view_reference_bounds.z;
+    resolved_pos->z.v = view_reference_entity.z.v + view_reference_bounds.offset_z;
 
     get_min_surface_probe_capped(resolved_pos, ((u8 *)&position_query_scratch));
     apply_bound_adjustments(owner, resolved_pos);
     resolve_collider_overlaps(owner, resolved_pos);
 
-    target_z = view_reference_entity.z.v + view_reference_bounds.z;
+    target_z = view_reference_entity.z.v + view_reference_bounds.offset_z;
     if (target_z - resolved_pos->z.v >= 0x10) {
         resolved_pos->z.v =
-            target_z + owner->bounds->size_z;
+            target_z + owner->head.bounds->size_z;
     }
 
     current_state = scene_object_payload_alias.current;

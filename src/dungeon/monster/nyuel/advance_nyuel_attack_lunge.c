@@ -26,9 +26,9 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
     switch (phase) {
     case 0:
         action->action_state_flags = (u16) (action->action_state_flags | 8);
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         if (sprite->flags & 0x8000) {
             action->action_phase = 5U;
             action->action_timer = 0U;
@@ -37,13 +37,13 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        motion->velocity_x = (s32) (dir_step_x[(actor->facing >> 9) & 7] << 0x14);
-        motion->velocity_y = (s32) (dir_step_y[(actor->facing >> 9) & 7] << 0x14);
+        motion->velocity_x.v = (dir_step_x[(actor->facing >> 9) & 7] << 0x14);
+        motion->velocity_y.v = (dir_step_y[(actor->facing >> 9) & 7] << 0x14);
         action->action_phase++;
         return;
     case 1:
-        motion->velocity_x = (s32) ((s32) motion->velocity_x >> 1);
-        motion->velocity_y = (s32) ((s32) motion->velocity_y >> 1);
+        motion->velocity_x.v = ((s32) motion->velocity_x.v >> 1);
+        motion->velocity_y.v = ((s32) motion->velocity_y.v >> 1);
         if (!(sprite->flags & 0xE000)) {
             return;
         }
@@ -53,8 +53,8 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
         action->action_phase++;
         return;
     case 2:
-        motion->velocity_x = (s32) ((s32) motion->velocity_x >> 1);
-        motion->velocity_y = (s32) ((s32) motion->velocity_y >> 1);
+        motion->velocity_x.v = ((s32) motion->velocity_x.v >> 1);
+        motion->velocity_y.v = ((s32) motion->velocity_y.v >> 1);
         if (!(sprite->flags & 0xE000)) {
             return;
         }
@@ -93,17 +93,17 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
             {
                 s32 target_coord = sprite->tile_x << 6;
                 s32 current_coord = motion->x.w.i - 0x20;
-                motion->velocity_x = ((target_coord - current_coord) << 0x10) / (s16) move_ticks;
+                motion->velocity_x.v = ((target_coord - current_coord) << 0x10) / (s16) move_ticks;
             }
             {
                 s32 target_coord = sprite->tile_y << 6;
                 s32 current_coord = motion->y.w.i - 0x20;
-                motion->velocity_y = ((target_coord - current_coord) << 0x10) / action->action_timer;
+                motion->velocity_y.v = ((target_coord - current_coord) << 0x10) / action->action_timer;
             }
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
         }
         if (!(sprite->flags & 0xE000)) {
             return;
@@ -120,25 +120,25 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
             {
                 s32 target_coord = sprite->tile_x << 6;
                 s32 current_coord = motion->x.w.i - 0x20;
-                motion->velocity_x = ((target_coord - current_coord) << 0x10) / (s16) settle_ticks;
+                motion->velocity_x.v = ((target_coord - current_coord) << 0x10) / (s16) settle_ticks;
             }
             {
                 s32 target_coord = sprite->tile_y << 6;
                 s32 current_coord = motion->y.w.i - 0x20;
-                motion->velocity_y = ((target_coord - current_coord) << 0x10) / action->action_timer;
+                motion->velocity_y.v = ((target_coord - current_coord) << 0x10) / action->action_timer;
             }
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
         }
         if (!(sprite->flags & 0xE000)) {
             return;
         }
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->action_state_flags = (u16) (action->action_state_flags & 0xFFF7);
         spend_actor_mp(actor, 0x100);
         action->unk_8C.address = &update_nyuel_behavior;

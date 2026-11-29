@@ -56,9 +56,9 @@ void update_boss_timed_animation(ActorRecord *actor, ObjectPosition *transform, 
             return;
         }
         actor->action_state_flags &= 0xFFF7;
-        transform->velocity_z = 0;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
+        transform->velocity_z.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, animation->tile_x, animation->tile_y);
         actor->action_phase++;
         return;

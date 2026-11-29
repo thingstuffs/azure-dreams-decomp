@@ -148,16 +148,16 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
         sprite->flags = updated_flags;
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (entity->action_state_flags & 8) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z += (entity->fall_ticks) * 0x14000;
+        motion->velocity_z.v += (entity->fall_ticks) * 0x14000;
         entity->fall_ticks++;
     }
-    entity->unk_90.value += motion->velocity_z;
+    entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height(((u16) motion->x.w.i),
@@ -173,7 +173,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
                 } else {
                     entity->unk_90.parts.high = floor_height - actor_height;
                 }
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 actor->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
             }

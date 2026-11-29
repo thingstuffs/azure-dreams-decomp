@@ -43,9 +43,9 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
         axis_pos = motion->x.w.i;
         target_x <<= 6;
         axis_pos -= 0x20;
-        motion->velocity_x = (s32) ((s32) ((target_x - axis_pos) << 0x10) / move_ticks);
+        motion->velocity_x.v = ((s32) ((target_x - axis_pos) << 0x10) / move_ticks);
         axis_pos = motion->y.w.i - 0x20;
-        motion->velocity_y = (s32) ((s32) (((tile_pos->tile_y << 6) - axis_pos)
+        motion->velocity_y.v = ((s32) (((tile_pos->tile_y << 6) - axis_pos)
             << 0x10) / move_state->action_timer);
     }
     ticks_left = move_state->action_timer - 1;
@@ -57,9 +57,9 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
             apply_attack_power_and_element_effects(hit_object, 8, 1, 8, (s32) (actor->movement_facing), 0, 1);
             move_state->action_state_flags =
                 (u16) (move_state->action_state_flags & 0xFFF7);
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             actor->flags1C = (actor->flags1C | ACTOR_REFRESH_GROUND);
             move_state->route_room = tile_pos->room_index;
             tile_pos->room_index = find_active_rect_containing_point(tile_pos->tile_x, tile_pos->tile_y);
@@ -88,13 +88,13 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
             }
         }
         if ((check_neighbor_tile_blocking((actor->movement_facing), motion, tile_pos) << 0x10) != 0 && --actor->unk_8A > 0) {
-            tile_pos->tile_x = (u8) (tile_pos->tile_x + *((actor->movement_facing >> 9 & 7) + dir_step_x));
-            tile_pos->tile_y = (u8) (tile_pos->tile_y + *((actor->movement_facing >> 9 & 7) + dir_step_y));
+            tile_pos->tile_x = (u8) (tile_pos->tile_x + dir_step_x[actor->movement_facing >> 9 & 7]);
+            tile_pos->tile_y = (u8) (tile_pos->tile_y + dir_step_y[actor->movement_facing >> 9 & 7]);
             move_state->action_timer = 2;
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             move_state->action_state_flags =
                 (u16) (move_state->action_state_flags & 0xFFF7);
             move_state->route_room = tile_pos->room_index;

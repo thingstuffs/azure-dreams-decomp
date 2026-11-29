@@ -1,16 +1,18 @@
 /* Rotated sprite scanline rendering and clipping rectangle setup. */
 #include "shared/sprite_frame_state.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "dungeon/effect/particle/get_a_random_sign_either.h"
 #include "dungeon/effect/sprite/render_rotated_effect_quads.h"
 #include "shared/game_work.h"
 #include "dungeon/effect/sprite.h"
+#include "dungeon/effect.h"
 #include "shared/sprite_part_command.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/object_node.h"
 
 /* Projects rotated sprite parts as waving scanline quads and links their packets into the ordering table. */
-void render_rotated_effect_quads(void *screen_pos, void *effect, u32 *ordering_tag, u32 draw_mode)
+void render_rotated_effect_quads(void *screen_pos, OrbChildEffect *effect, u32 *ordering_tag, u32 draw_mode)
 {
     POLY_FT4 quad_copies[2]; /* the projected part quad, then the scanline strip being advanced */
     u16 saved_draw_mode;
@@ -61,6 +63,7 @@ void render_rotated_effect_quads(void *screen_pos, void *effect, u32 *ordering_t
     SpriteQuadScratch *scratch;
     SpritePartCommand *frame;
     void *row_effect;
+    const s32 values_offset = (u8 *)effect->values - (u8 *)effect;
     SpriteFrameState *sprite;
     void *setup_arg;
     u8 *context_addr;
@@ -261,7 +264,7 @@ void render_rotated_effect_quads(void *screen_pos, void *effect, u32 *ordering_t
             *((Blk8 *) copy_dst) = *((Blk8 *) copy_src);
         }
         row_index = 0;
-        wave_phase = *((s16 *) (((s8 *) effect) + 0x8C));
+        wave_phase = effect->ramp_level;
         do {
             ((GpuLinkTag *) &packet->tag)->len = 9;
             {
@@ -274,19 +277,19 @@ void render_rotated_effect_quads(void *screen_pos, void *effect, u32 *ordering_t
                 *((Blk8 *) packet_dst) = *((Blk8 *) packet_src);
             }
             wave_value = rsin(wave_phase);
-            row_effect = effect + row_index;
+            row_effect = (u8 *)effect + row_index;
             packet->x0 = (packet->x0
-                + (((s32) (wave_value * (*((u8 *) (((s8 *) row_effect) + 0x50))))) >> 0x10));
+                + (((s32) (wave_value * (*((u8 *) (((s8 *) row_effect) + values_offset))))) >> 0x10));
             packet->x1 = (packet->x1
-                + (((s32) (rsin(wave_phase) * (*((u8 *) (((s8 *) row_effect) + 0x50))))) >> 0x10));
-            wave_phase = wave_phase + (*((s16 *) (((s8 *) effect) + 0x8E)));
+                + (((s32) (rsin(wave_phase) * (*((u8 *) (((s8 *) row_effect) + values_offset))))) >> 0x10));
+            wave_phase = wave_phase + (effect->value_8e);
             if (wave_phase >= 0x1001) {
                 wave_phase -= 0x1000;
             }
             packet->x2 = (packet->x2
-                + (((s32) (rsin(wave_phase) * (*((u8 *) (((s8 *) row_effect) + 0x50))))) >> 0x10));
+                + (((s32) (rsin(wave_phase) * (*((u8 *) (((s8 *) row_effect) + values_offset))))) >> 0x10));
             packet->x3 = (packet->x3
-                + (((s32) (rsin(wave_phase) * (*((u8 *) (((s8 *) row_effect) + 0x50))))) >> 0x10));
+                + (((s32) (rsin(wave_phase) * (*((u8 *) (((s8 *) row_effect) + values_offset))))) >> 0x10));
             packet->y0 = quad_copies[1].y0;
             packet->y1 = quad_copies[1].y0;
             packet->y2 = (quad_copies[1].y0 + 1);
@@ -315,7 +318,7 @@ void render_rotated_effect_quads(void *screen_pos, void *effect, u32 *ordering_t
             next_row_y = quad_copies[1].y0 + 1;
             quad_copies[1].y0 = next_row_y;
             quad_copies[1].v0 += 1;
-            wave_phase = wave_phase + (*((s16 *) (((s8 *) effect) + 0x8E)));
+            wave_phase = wave_phase + (effect->value_8e);
             packet++;
             if (wave_phase >= 0x1001) {
                 wave_phase -= 0x1000;
@@ -350,7 +353,7 @@ void render_rotated_effect_quads(void *screen_pos, void *effect, u32 *ordering_t
 }
 
 /* Queues clipping packets around the effect draw and optionally clears the supplied rectangle. */
-void draw_effect_and_restore_clip(s32 draw_data, Row_818ED25C_S_80024A5C_5 *clip_rect, void *screen_pos, u16 clear_rect, s16 draw_param)
+void draw_effect_and_restore_clip(OrbChildEffect *draw_data, RECT *clip_rect, void *screen_pos, u16 clear_rect, s16 draw_param)
 {
     u16 draw_pos[2];
     u16 clear_enabled;
@@ -366,7 +369,7 @@ void draw_effect_and_restore_clip(s32 draw_data, Row_818ED25C_S_80024A5C_5 *clip
     GpuContext *packet_page;
     s16 offset_y;
     void *call_pos;
-    s32 call_data;
+    OrbChildEffect *call_data;
     void *call_order_table;
     s32 call_param;
 
@@ -408,13 +411,13 @@ void draw_effect_and_restore_clip(s32 draw_data, Row_818ED25C_S_80024A5C_5 *clip
         packet_page->packetCursor = (u8 *)fill_packet + 0x10;
         fill_packet->unk_04 = 0x60000000;
         fill_packet->unk_00.at03.v = 3;
-        fill_packet->unk_08 = clip_rect->unk_00;
-        rect_y = clip_rect->unk_02;
+        fill_packet->unk_08 = clip_rect->x;
+        rect_y = clip_rect->y;
         if (offset_y != 0) {
             rect_y -= 0xE0;
         }
         fill_packet->unk_0A = rect_y;
-        fill_packet->unk_0C = clip_rect->unk_04;
+        fill_packet->unk_0C = *(s32 *)&clip_rect->w;
         fill_packet->unk_00.at00.v = (fill_packet->unk_00.at00.v & tag_mask) |
                                  (order_table->unk_00 & 0x00FFFFFFU);
         order_table->unk_00 = (order_table->unk_00 & tag_mask) |

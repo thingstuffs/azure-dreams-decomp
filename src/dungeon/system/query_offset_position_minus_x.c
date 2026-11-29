@@ -1,9 +1,9 @@
 #include "common.h"
+#include "town/map/surface_queries.h"
 #include "dungeon/system.h"
 
 
 
-extern s32 find_greatest_cell_intersection_at(s32 *);
 
 typedef struct S_8008C570_0 {
     s32 unk_00;
@@ -19,7 +19,7 @@ typedef struct S_8008C570_1 {
 
 /* Evaluates the summed vector and subtracts the entry's integer first component on success. */
 s32 query_offset_position_minus_x(S_8008C570_0 *vector, s32 entry_base, s32 entry_index) {
-    s32 summed_vector[5];
+    struct { SurfaceQueryPosition position; s32 work[2]; } summed_vector;
     s32 entry_offset;
     s32 result;
     s32 first_fixed;
@@ -28,10 +28,10 @@ s32 query_offset_position_minus_x(S_8008C570_0 *vector, s32 entry_base, s32 entr
 
     entry_offset = entry_index * 0x10;
     entry = entry_offset + entry_base;
-    summed_vector[0] = vector->unk_00 + entry->unk_00;
-    summed_vector[1] = vector->unk_04 + entry->unk_04;
-    summed_vector[2] = vector->unk_08 + entry->unk_08;
-    result = find_greatest_cell_intersection_at(summed_vector);
+    summed_vector.position.x.v = vector->unk_00 + entry->unk_00;
+    summed_vector.position.y.v = vector->unk_04 + entry->unk_04;
+    summed_vector.position.z.v = vector->unk_08 + entry->unk_08;
+    result = find_greatest_cell_intersection_at(&summed_vector.position);
     if ((result << 0x10) == 0) {
         return 0;
     }

@@ -8,7 +8,7 @@
 extern s32 D_800D6EFC[];
 
 /*
- * Initializes entries from D_800D6EFC, clears the indexed object slot, and installs func_800C3B7C
+ * Initializes entries from D_800D6EFC, clears the indexed object slot, and installs run_setup_on_timer_expiry
  * with count 28.
  */
 void init_countdown_entry_group_28(struct TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *output)

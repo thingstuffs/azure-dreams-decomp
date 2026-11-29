@@ -125,7 +125,7 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
             update_actor_status_and_mp(actor);
             return;
         }
-        if (!( *(u16 *)&map_entity->tile_x ==reference_tile_object.tile_position.word)) {
+        if (!( (map_entity->tile_x == reference_tile_object.tile_position.parts.tile_x && map_entity->tile_y == reference_tile_object.tile_position.parts.tile_y))) {
             if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     {

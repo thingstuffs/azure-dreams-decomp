@@ -20,21 +20,21 @@ void update_minigame_approach_motion(ApproachMotionObject *motion_state, ObjectP
             return;
         }
         motion_state->phase = 0;
-        motion->velocity_z = -0x40000;
+        motion->velocity_z.v = -0x40000;
         motion_state->state = 1;
         return;
     case 1:
-        motion->z.v += motion->velocity_z;
-        motion->velocity_z += 0x4000;
-        if (motion->velocity_z != 0x40000) {
+        motion->z.v += motion->velocity_z.v;
+        motion->velocity_z.v += 0x4000;
+        if (motion->velocity_z.v != 0x40000) {
             return;
         }
         motion_state->state = 2;
         return;
     case 2:
-        motion->z.v += motion->velocity_z;
-        motion->velocity_z -= 0x8000;
-        if (motion->velocity_z != -0x40000) {
+        motion->z.v += motion->velocity_z.v;
+        motion->velocity_z.v -= 0x8000;
+        if (motion->velocity_z.v != -0x40000) {
             return;
         }
         motion_state->state = 1;

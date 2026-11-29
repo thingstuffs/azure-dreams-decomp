@@ -14,7 +14,6 @@ struct SpriteFrameState;
 #include "m2c_compat.h"
 #include "records/Rec_D_80082D58.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_D_800CFCC4.h"
 #include "shared/town_object.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
@@ -220,8 +219,8 @@ s32 update_object_and_clear_status_fields();
 extern void set_state_bytes_from_flags(s32 flags, u8 *state);
 extern s32 update_state_when_active(s32 state);
 void register_node_if_unregistered(void *block_data, void *registration_id);
-struct ColliderView;
-void initialize_object_and_maybe_play_sound(TownObjectRecord *object, struct ColliderView *collider, ObjectPosition *motion, struct SpriteFrameState *unused);
+struct MovingCollider;
+void initialize_object_and_maybe_play_sound(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused);
 extern void del_t_item_w_ptr(DungeonItemEntry *entry);
 void restore_actor_stats_from_snapshot();
 struct ActorRecord;

@@ -239,13 +239,13 @@ void create_coordinate_sprite_object(void *owner, ovl_188898c_81868E84_S_81868E8
         state->unk_04 = owner_value;
         coord_pairs = object->position;
         x = coords->unk_02;
-        *((u16 *)&coord_pairs->velocity_x + 1) = x;
+        coord_pairs->velocity_x.w.i = x;
         coord_pairs->x.w.i = x;
         y = coords->unk_06;
-        *((u16 *)&coord_pairs->velocity_y + 1) = y;
+        coord_pairs->velocity_y.w.i = y;
         coord_pairs->y.w.i = y;
         z = coords->unk_0A;
-        *((u16 *)&coord_pairs->velocity_z + 1) = z;
+        coord_pairs->velocity_z.w.i = z;
         coord_pairs->z.w.i = z;
     }
 }
@@ -532,7 +532,7 @@ s32 interpolate_shade_and_queue_line(void *line_data, SpriteFrameState *unused_r
 void move_linked_effect_along_path(ovl_188898c_818694D4_Controller *input_ctrl, ovl_188898c_818694D4_Motion *input_motion, void *input_render_data)
 {
     u8 *root;
-    void *render_data;
+    SpriteFrameState *render_data;
     ovl_188898c_818694D4_RootPrefix *root_prefix;
     ovl_188898c_818694D4_Lookup *lookup;
     SpriteFrameState *lookup_2;
@@ -565,7 +565,7 @@ void move_linked_effect_along_path(ovl_188898c_818694D4_Controller *input_ctrl, 
         input_ctrl->state++;
         input_ctrl->angle = (*(u16 *)(root + 0x2A) >> 9) & 7;
         input_ctrl->ready = 0;
-        ((s32 *)render_data)[3] = 0x00808080;
+        render_data->color.word = 0x00808080;
 
     case 1:
         root_prefix = (ovl_188898c_818694D4_RootPrefix *)(root - 0x20);

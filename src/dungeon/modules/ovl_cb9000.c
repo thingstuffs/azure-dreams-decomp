@@ -247,17 +247,17 @@ void update_block_motion_and_facing_slot_f(ActorRecord *entity, ObjectPosition *
         }
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (entity->action_state_flags & 8) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z += (entity->fall_ticks) * 0x14000;
+        motion->velocity_z.v += (entity->fall_ticks) * 0x14000;
         entity->fall_ticks++;
     }
 
-    entity->unk_90.value += motion->velocity_z;
+    entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
@@ -274,7 +274,7 @@ void update_block_motion_and_facing_slot_f(ActorRecord *entity, ObjectPosition *
                     entity->unk_90.parts.high = floor_height - actor->ground_height;
                 }
 
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 actor->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
             }
@@ -915,20 +915,20 @@ void update_block_hop_slot_f(ActorRecord *action, ObjectPosition *motion, Sprite
             move_operand -= 0x20;
             move_value = ((move_value - move_operand) << 0x10) / move_frames;
             move_operand = motion->y.w.i;
-            motion->velocity_x = move_value;
+            motion->velocity_x.v = move_value;
             move_value = map_entry->tile_y;
             move_operand -= 0x20;
             move_value <<= 6;
             move_value -= move_operand;
             move_operand = action->unk_9E;
             move_value = (move_value << 0x10) / move_operand;
-            motion->velocity_y = move_value;
+            motion->velocity_y.v = move_value;
             if (action->unk_A4.halves.low.s == 3) {
                 action->unk_A0.value = (s32) ((0 - rsin(action->unk_9E * 0x155))
                     << 9);
                 action->unk_90.value += action->unk_A0.value;
             } else {
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 height_frame = (action->unk_9E);
                 switch (height_frame) {
                 case 6:
@@ -973,9 +973,9 @@ void update_block_hop_slot_f(ActorRecord *action, ObjectPosition *motion, Sprite
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             action->action_state_flags = (u16) (action->action_state_flags & 0xFFF7);
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, map_entry->tile_x, map_entry->tile_y);
             map_entry->frameTable = block_slot_f_landing_direction_frames;
             select_sprite_entry(map_entry, block_slot_f_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
@@ -990,9 +990,9 @@ void update_block_hop_slot_f(ActorRecord *action, ObjectPosition *motion, Sprite
     timer_or_flags = action->action_timer - 1;
     action->action_timer = timer_or_flags;
     if ((timer_or_flags << 0x10) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, map_entry->tile_x, map_entry->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
@@ -1050,9 +1050,9 @@ void update_block_attack_slot_f(ActorRecord *action, ObjectPosition *motion, Spr
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         sprite->frameTable = block_slot_f_attack_direction_frames;
         select_sprite_entry(sprite,
             block_slot_f_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -1182,9 +1182,9 @@ void update_block_spell_slot_f(ActorRecord *work, ObjectPosition *position, Spri
         } else {
             CL_CB9000_80172BCC_S_func_80C953CC_5 *active_actor;
 
-            position->velocity_z = 0;
-            position->velocity_y = 0;
-            position->velocity_x = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(position, entity->tile_x,
                           entity->tile_y);
             active_actor = primary_actor_record;
@@ -1253,9 +1253,9 @@ void update_block_spell_slot_f(ActorRecord *work, ObjectPosition *position, Spri
             break;
         }
 
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, entity->tile_x,
                       entity->tile_y);
         if (entity->frameTable != block_slot_f_direction_frames) {
@@ -1283,7 +1283,7 @@ void update_block_spell_slot_f(ActorRecord *work, ObjectPosition *position, Spri
 
 /* Applies the actor value change, emits impact visuals, and returns to normal behavior after the timed
    reaction. */
-void update_block_value_reaction_slot_f(CL_CB9000_801730E0_S_801730E0_0 *state, ObjectPosition *motion, SpriteFrameState *action, EntityRec *entity) {
+void update_block_value_reaction_slot_f(CL_CB9000_801730E0_S_801730E0_0 *state, ObjectPosition *motion, SpriteFrameState *action, ActorRecord *entity) {
     s16 phase;
     u16 ticks_left;
     s16 wait_ticks;
@@ -1293,15 +1293,15 @@ void update_block_value_reaction_slot_f(CL_CB9000_801730E0_S_801730E0_0 *state, 
     switch (phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         emit_scattered_effects_unless_blocked(motion);
         emit_scattered_effects_unless_blocked(motion);
         emit_scattered_effects_unless_blocked(motion);
         emit_scattered_effects_unless_blocked(motion);
         initialize_timed_motion_step(4, 6);
         state->phase = state->phase + 1;
-        if (entity->unk_28 != 0) {
+        if (entity->hp != 0) {
             if (action->flags & 0x8000) {
                 state->timer.s = 0;
                 state->phase = 2;
@@ -1312,9 +1312,9 @@ void update_block_value_reaction_slot_f(CL_CB9000_801730E0_S_801730E0_0 *state, 
                 wait_ticks = 8;
             state->timer.s = wait_ticks;
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(state, motion, action, &block_slot_f_defeat_direction_frames);
             return;
         }
@@ -1328,10 +1328,10 @@ void update_block_value_reaction_slot_f(CL_CB9000_801730E0_S_801730E0_0 *state, 
         }
         if (state->timer.u != 0)
             return;
-        if (entity->unk_28 == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+        if (entity->hp == 0) {
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(state, motion, action, &block_slot_f_defeat_direction_frames);
             return;
         }
@@ -1344,9 +1344,9 @@ void update_block_value_reaction_slot_f(CL_CB9000_801730E0_S_801730E0_0 *state, 
         state->timer.s = ticks_left;
         if ((ticks_left << 0x10) > 0)
             return;
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, action->tile_x, action->tile_y);
         if (((s32)g_dungeon_status.pending_display_owner) == ((u8 *)entity - 0x20)) {
             g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7FFFFFFF;
@@ -1368,7 +1368,7 @@ void update_block_hop_shrink_slot_f(ActorRecord *state,ObjectPosition *position,
 }
 
 /* Runs the shared actor removal sequence with the supplied callback arguments. */
-void update_block_removal_slot_f(void *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity) {
+void update_block_removal_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity) {
     advance_actor_removal(state,position,render_state,entity);
 }
 
@@ -1665,9 +1665,9 @@ void finish_block_thrown_travel_slot_f(ActorRecord *body, ObjectPosition *positi
  * Runs interpolate_actor_to_terrain_tile and installs dispatch_block_turn_actions_slot_f when it
  * returns nonzero.
  */
-void finish_block_terrain_move_slot_f(S_80173B64_0 *state,void *position,void *render_state,void *entity) {
+void finish_block_terrain_move_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity) {
     if (interpolate_actor_to_terrain_tile(state,position,render_state,entity) != 0) {
-        state->CL_CB9000_80173B64_handler = dispatch_block_turn_actions_slot_f;
+        state->unk_8C.run = dispatch_block_turn_actions_slot_f;
     }
 }
 
@@ -1675,9 +1675,9 @@ void finish_block_terrain_move_slot_f(S_80173B64_0 *state,void *position,void *r
  * Runs update_spinning_actor_fall and installs dispatch_block_turn_actions_slot_f when it returns
  * nonzero.
  */
-void finish_block_spinning_fall_slot_f(S_80173B9C_0 *state,void *position,void *render_state,void *entity) {
+void finish_block_spinning_fall_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity) {
     if (update_spinning_actor_fall(state,position,render_state,entity) != 0) {
-        state->CL_CB9000_80173B9C_handler = dispatch_block_turn_actions_slot_f;
+        state->unk_8C.run = dispatch_block_turn_actions_slot_f;
     }
 }
 
@@ -2233,32 +2233,32 @@ void begin_block_action_23_slot_f(S_80174B3C_1 *state, ObjectPosition *unused_po
 
 /* Waits for sprite animation to finish, then restores the scene tint over 16 updates and removes the
    effect. */
-void restore_scene_tint_slot_f(u8 *task, ObjectPosition *context, SpriteFrameState *input)
+void restore_scene_tint_slot_f(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input)
 {
     s16 frames_left;
     GameWork *fade_state = &g_game_work;
 
-    if (task[0x9A] == 0) {
+    if (task->phase == 0) {
         block_slot_f_replacement_source_word = *(s32 *)&input->source;
         advance_sprite_animation_and_textures(input);
         if (input->flags & 0xE000) {
-            unlink_node(task - 0x20);
-            *(s16 *)(task + 0x96) = 0x10;
-            task[0x9A]++;
+            unlink_node(NODE_HEADER(task));
+            task->ticks = 0x10;
+            task->phase++;
             return;
         }
     } else {
         fade_state->view.tint.parts.tint_r = (u8)(fade_state->view.tint.parts.tint_r +
-            ((s32)(0x80 - fade_state->view.tint.parts.tint_r) / *(s16 *)(task + 0x96)));
+            ((s32)(0x80 - fade_state->view.tint.parts.tint_r) / task->ticks));
         fade_state->view.tint.parts.tint_g = (u8)(fade_state->view.tint.parts.tint_g +
-            ((s32)(0x80 - fade_state->view.tint.parts.tint_g) / *(s16 *)(task + 0x96)));
+            ((s32)(0x80 - fade_state->view.tint.parts.tint_g) / task->ticks));
         fade_state->view.tint.parts.tint_b = (u8)(fade_state->view.tint.parts.tint_b +
-            ((s32)(0x80 - fade_state->view.tint.parts.tint_b) / *(s16 *)(task + 0x96)));
+            ((s32)(0x80 - fade_state->view.tint.parts.tint_b) / task->ticks));
 
-        frames_left = *(u16 *)(task + 0x96) - 1;
-        *(s16 *)(task + 0x96) = frames_left;
+        frames_left = task->ticks - 1;
+        task->ticks = frames_left;
         if (frames_left <= 0) {
-            *(u16 *)(task - 2) |= NODE_REMOVE;
+            NODE_HEADER(task)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
@@ -2420,16 +2420,16 @@ void update_block_replacement_slot_f(CL_CB9000_80174D14_S_80C97514_0 *state, Obj
  * Runs resolve_actor_floor_trap_once and installs dispatch_block_turn_actions_slot_f when it
  * returns positive.
  */
-void finish_block_floor_trap_slot_f(CL_CB9000_8017523C_CallbackState *state,void *position,void *sprite,void *entity) {
+void finish_block_floor_trap_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity) {
  if(resolve_actor_floor_trap_once(state,position,sprite,entity) > 0)
-  state->handler=dispatch_block_turn_actions_slot_f;
+  state->unk_8C.address = dispatch_block_turn_actions_slot_f;
 }
 
 /*
  * Runs propagate_actor_action_flag and installs dispatch_block_turn_actions_slot_f when it returns
  * nonzero.
  */
-void finish_block_action_flag_slot_f(CL_CB9000_80175274_CallbackState *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity) {
+void finish_block_action_flag_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity) {
  if(propagate_actor_action_flag(state,position,sprite,entity) != 0)
-  state->handler=dispatch_block_turn_actions_slot_f;
+  state->unk_8C.address = dispatch_block_turn_actions_slot_f;
 }

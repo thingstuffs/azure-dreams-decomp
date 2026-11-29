@@ -7,7 +7,6 @@
 #include "engine/entity.h"
 #include "engine/graphics.h"
 #include "sdk/libgte.h"
-#include "shared/scratchpad.h"
 #include "engine/graphics/sprite_scratch.h"
 
 /* Projects coordinates and processes linked entries whose 0x80 flag is clear. */
@@ -24,7 +23,7 @@ s32 project_and_draw_sprite_node_chain(u8 *first_data, ObjectPosition *first_coo
             scratch->vertices[0].vx = coords->x.w.i;
             scratch->vertices[0].vy = coords->y.w.i;
             scratch->vertices[0].vz = coords->z.w.i;
-            RotTransPers(&scratch->vertices[0], &((ScratchPad *)scratch)->sw[0], &scratch->depth_cue, &scratch->gte_flag);
+            RotTransPers(&scratch->vertices[0], (s32 *)&scratch->position, &scratch->depth_cue, &scratch->gte_flag);
             draw_sprite_parts(node_data, entry, entry->depth_bias);
             if (is_frame_packet_arena_overflowed(g_game_work.draw_buffer->packetCursor)) {
                 return 0;

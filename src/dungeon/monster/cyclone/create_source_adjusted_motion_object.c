@@ -93,9 +93,9 @@ void *create_source_adjusted_motion_object(S_80175D04_0 *actor, Copy24 *start_po
             child_pos->z.w.i = motion->path.z.unsigned_parts.integer;
         }
 
-        motion->path.velocity_x =
+        motion->path.velocity_x.v =
             ((s32)target_pos.words[0] - motion->path.x.v) / 0x20;
-        motion->path.velocity_y =
+        motion->path.velocity_y.v =
             ((s32)target_pos.words[1] - motion->path.y.v) / 0x20;
 
         return object;

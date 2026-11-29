@@ -13,7 +13,7 @@
 #include "dungeon/effect/screen.h"
 
 
-extern void create_action_sprite_effect(void *);
+#include "dungeon/monster/manoeva/action_sprite_effect.h"
 
 extern u8 manoeva_action_resume_address[];
 extern u8 D_80176600[];
@@ -41,9 +41,9 @@ void advance_actor_sprite_action(ActorRecord *action, ObjectPosition *motion, Sp
         }
 
         if (sprite_flags & 0x6000) {
-            motion->velocity_x =
-                motion->velocity_y =
-                motion->velocity_z = 0;
+            motion->velocity_x.v =
+                motion->velocity_y.v =
+                motion->velocity_z.v = 0;
             sprite->frameTable = D_80176600;
             select_sprite_entry(sprite,
                 D_80176600[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

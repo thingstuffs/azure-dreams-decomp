@@ -1,0 +1,63 @@
+{
+  "schema": "azure-clean.linklist.v0",
+  "image": "town/ll34_843938_80007938",
+  "container": "town",
+  "foff": "0x843938",
+  "size": "0x14c",
+  "vma": "0x80007938",
+  "evidence": "docs/evidence/town_devkit_843938_view.json. Four placed copies between zero fill (TOWN +0x8438F4..+0x843938 and +0x843A84..+0x844000). The flag-test copy's two in-function jumps to its epilogue fix the low 28 bits of the base. The top bits follow the other devkit views linked at 0x80000000. The other three copies carry no absolute code address. No call, jump or address pair names an entry in TOWN, MAIN, DUNGEON, OVMOVIE or SLUS. Words equal to an entry\u2019s low address occur only in data. No load record names this region. Retail load and execution are unestablished.",
+  "load_evidence": {
+    "path": "ledger/instance_load_regions.jsonl",
+    "record_sha256": "c8f35e86f3f74a645156b73e7c467968dc1cbc0d5812b199d235d6b225a6f78c"
+  },
+  "entries": [
+    {
+      "row": "town/func_808C3938",
+      "home": "town/func_80878670",
+      "tu": "src/town/shop/state/shop_set_indexed_flag.c",
+      "foff": "0x843938",
+      "vma": "0x80007938",
+      "size": 80,
+      "evidence": "Placed copy of shop_set_indexed_flag. The copy addresses the flag-word table at 0x7A88, outside every link view and data record.",
+      "bindings": {
+        "0x807030A4": "0x00007A88"
+      }
+    },
+    {
+      "row": "town/func_808C3988",
+      "home": "town/func_808786C0",
+      "tu": "src/town/shop/state/shop_clear_indexed_flag.c",
+      "foff": "0x843988",
+      "vma": "0x80007988",
+      "size": 84,
+      "evidence": "Placed copy of shop_clear_indexed_flag. The copy addresses the flag-word table at 0x7A88, outside every link view and data record.",
+      "bindings": {
+        "0x807030A4": "0x00007A88"
+      }
+    },
+    {
+      "row": "town/func_808C39DC",
+      "home": "town/func_80878714",
+      "tu": "src/town/shop/state/shop_test_indexed_flag.c",
+      "foff": "0x8439dc",
+      "vma": "0x800079dc",
+      "size": 96,
+      "evidence": "Placed copy of shop_test_indexed_flag. The copy addresses the flag-word table at 0x7A88, outside every link view and data record.",
+      "bindings": {
+        "0x807030A4": "0x00007A88"
+      }
+    },
+    {
+      "row": "town/func_808C3A3C",
+      "home": "town/func_808834DC",
+      "tu": "src/town/devkit/copy_scene_buffer_data.c",
+      "foff": "0x843a3c",
+      "vma": "0x80007a3c",
+      "size": 72,
+      "evidence": "Placed copy of copy_scene_buffer_data. The copy addresses the buffer page at 0x6C50, outside every link view and data record.",
+      "bindings": {
+        "0x80700000": "0x00006C50"
+      }
+    }
+  ]
+}

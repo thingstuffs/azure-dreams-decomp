@@ -43,7 +43,7 @@ void animate_orbiting_effect_particle(EffectState *state, ObjectPosition *work, 
         pair_value = old_pair_value + (((state->mode != 0 ? 0x100 : 0x400) - old_pair_value) / ((s16 *)state)[1]);
         color->scale_y = pair_value;
         color->scale_x = pair_value;
-        work->velocity_z -= 0x200;
+        work->velocity_z.v -= 0x200;
     }
         if (((state->count = state->count - 1) << 16) <= 0) {
             state->count = 8;
@@ -55,7 +55,7 @@ void animate_orbiting_effect_particle(EffectState *state, ObjectPosition *work, 
     {
         u8 brightness;
 
-        work->velocity_z += 0x1800;
+        work->velocity_z.v += 0x1800;
         if (state->mode != 0) {
             if (rand() & 3) {
                 brightness = 0x10;
@@ -78,7 +78,7 @@ void animate_orbiting_effect_particle(EffectState *state, ObjectPosition *work, 
         u8 brightness;
         s16 ticks_left;
 
-        work->velocity_z += 0x2000;
+        work->velocity_z.v += 0x2000;
         if (state->mode != 0) {
             if ((rand() & 3) == 0) {
                 ticks_left = state->count;
@@ -124,6 +124,6 @@ void animate_orbiting_effect_particle(EffectState *state, ObjectPosition *work, 
 
         height_product = rsin((s16)state->angle) * state->current;
         work->y.w.i = state->work->y.w.i + (height_product >> 12);
-        work->z.v += work->velocity_z;
+        work->z.v += work->velocity_z.v;
     }
 }

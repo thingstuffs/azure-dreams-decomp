@@ -36,12 +36,6 @@ typedef struct Row_818ED25C_S_80024A5C_4 {
     s32 unk_0C;
 } Row_818ED25C_S_80024A5C_4;   /* packet2 in func_80024A5C */
 
-typedef struct Row_818ED25C_S_80024A5C_5 {
-    u16 unk_00;
-    s16 unk_02;
-    s32 unk_04;
-} Row_818ED25C_S_80024A5C_5;   /* arg1 in func_80024A5C */
-
 typedef struct Row_818ED25C_S_80024A5C_6 {
     u32 unk_00;
 } Row_818ED25C_S_80024A5C_6;   /* ot in func_80024A5C */
@@ -55,6 +49,7 @@ typedef struct Row_818ED25C_S_80024A5C_7 {
  * reproduce the retail allocation and call-argument order. */
 void PushMatrix();
 void PopMatrix();
-void render_rotated_effect_quads(void *screen_pos, void *effect, u32 *ordering_tag, u32 draw_mode);
-void draw_effect_and_restore_clip(s32 draw_data, Row_818ED25C_S_80024A5C_5 *clip_rect, void *screen_pos, u16 clear_rect, s16 draw_param);
+struct OrbChildEffect;
+void render_rotated_effect_quads(void *screen_pos, struct OrbChildEffect *effect, u32 *ordering_tag, u32 draw_mode);
+void draw_effect_and_restore_clip(struct OrbChildEffect *draw_data, RECT *clip_rect, void *screen_pos, u16 clear_rect, s16 draw_param);
 #endif

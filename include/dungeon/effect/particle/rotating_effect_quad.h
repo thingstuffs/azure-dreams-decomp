@@ -3,15 +3,22 @@
 
 #include "common.h"
 
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+struct TargetParticleStatusSpellBody;
+
 /* Quad body allocated by the animated target travel effect. */
 typedef struct RotatingEffectQuadBody {
     u8 pad_00[0xA];
-    s16 unk_0A;
-    s16 unk_0C;
-    u8 pad_0E[0x36];
-    void *unk_44;
-    void *unk_48;
-    void *unk_4C;
+    s16 radius;
+    s16 angle;
+    u8 pad_0E[0x2A];
+    struct ActorRecord *source_actor;
+    u8 pad_3C[8];
+    struct ObjectPosition *source_position;
+    struct SpriteFrameState *source_sprite;
+    struct TargetParticleStatusSpellBody *owner;
     u16 unk_50;
     s16 unk_52;
     u16 unk_54;

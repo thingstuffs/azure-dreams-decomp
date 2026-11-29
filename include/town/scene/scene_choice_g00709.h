@@ -7,7 +7,5 @@
 #include "modules/town_ovl_3ef1c8.h"
 
 /* Functions defined in this translation unit. */
-void invoke_handler_with_code_79_e(void);
-void prepare_progress_choice_table(void);
 
 #endif

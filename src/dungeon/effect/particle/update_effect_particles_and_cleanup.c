@@ -172,7 +172,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     s32 origin_tile;
     u16 sprite_flags;
     s32 source_id;
-    MovingTile *origin;
+    SpriteFrameState *origin;
     ObjectPosition *hit_target;
     ObjectPosition *released_target;
     SpriteFrameState *parent_sprite;
@@ -182,7 +182,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     SpriteFrameState *first_sprite;
     SpriteFrameState *second_sprite;
     ParticleCleanupEffectBody *child_effect;
-    MovingPosition *parent_position;
+    ObjectPosition *parent_position;
     S_818FF710_2 *parent;
     ObjectNodeHeader *third_object;
     ObjectNodeHeader *fourth_object;
@@ -202,7 +202,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
     direction_steps.packed = D_80024038;
     state = effect->state;
     parent_object = NODE_HEADER(parent);
-    parent_position = (MovingPosition *)parent_object->position;
+    parent_position = parent_object->position;
     switch ((u32)(state)) {
     case 0:
         sprite->color.word = 0x808080;
@@ -218,9 +218,9 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             && !(parent_object->sprite->flags & 0x8000)) {
             return;
         }
-        motion->x.unsigned_parts.integer = (u16) parent_position->x;
-        motion->y.unsigned_parts.integer = (u16) parent_position->y;
-        parent_height = parent_position->z;
+        motion->x.unsigned_parts.integer = (u16) parent_position->x.w.i;
+        motion->y.unsigned_parts.integer = (u16) parent_position->y.w.i;
+        parent_height = parent_position->z.w.i;
         motion->z.unsigned_parts.integer = parent_height;
         if (!(parent_object->sprite->flags & 0x8000)) {
             motion->x.unsigned_parts.integer = (u16) (motion->x.unsigned_parts.integer + ((u16)offset.vx));
@@ -249,8 +249,8 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             effect->target_height = (s16) (target_pos_or_step->z.unsigned_parts.integer
                 - (entity_height_offsets[flight_target->species] + 0x40));
             origin = ((SpriteLinkPrefixView *)parent)[-1].sprite;
-            effect->next_tile_x = (s8) (origin->tile_x + ((u8 *)dir_step_x)[effect->direction * 2]);
-            effect->next_tile_y = (s8) (origin->tile_y + ((u8 *)dir_step_y)[effect->direction * 2]);
+            effect->next_tile_x = (s8) (origin->tile_x + dir_step_x[effect->direction]);
+            effect->next_tile_y = (s8) (origin->tile_y + dir_step_y[effect->direction]);
             parent_tile = parent->unk_72;
             tile_distance = parent_tile;
             origin_tile = origin->tile_x;
@@ -270,10 +270,10 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             effect->target_height = (s16) (parent->unk_88 - 0x50);
             effect->flight_ticks = 0x20;
         }
-        motion->velocity_x = (s32) (direction_steps.pair[effect->direction].first << 0x10);
-        motion->velocity_y = (s32) (direction_steps.pair[effect->direction].second
+        motion->velocity_x.v = (direction_steps.pair[effect->direction].first << 0x10);
+        motion->velocity_y.v = (direction_steps.pair[effect->direction].second
             << 0x10);
-        motion->velocity_z = (s32) ((s32) ((effect->target_height << 0x10)
+        motion->velocity_z.v = ((s32) ((effect->target_height << 0x10)
             - motion->z.v) / (s8) effect->flight_ticks);
         flight_ticks = (u8) effect->flight_ticks;
         effect->timer = 0U;
@@ -332,7 +332,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
                 if ((u32) (impact_target->species - 0x33) >= 4U) {
                     target_hit_flags->flags = (u16) (target_hit_flags->flags | 0x800);
                     hit_target = parent->unk_60;
-                    hit_target->velocity_z = (s32) (hit_target->velocity_z | 0x100000);
+                    hit_target->velocity_z.v = (hit_target->velocity_z.v | 0x100000);
                 }
                 target_pos_or_step = ((S_818FF710_31_pre *)(parent->unk_60))[-1].unk_00;
                 motion->x.unsigned_parts.integer = (u16) target_pos_or_step->x.unsigned_parts.integer;
@@ -349,9 +349,9 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             create_owner_linked_mirrored_sprite(effect, motion, sprite);
             return;
         }
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         create_owner_linked_mirrored_sprite(effect, motion, sprite);
         return;
     case 3:
@@ -608,7 +608,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         target_release_flags = ((S_818FF710_31_pre *)(parent->unk_60))[-1].unk_04;
         target_release_flags->unk_14 = (u16) (target_release_flags->unk_14 & 0xF7FF);
         released_target = parent->unk_60;
-        released_target->velocity_z = (s32) (released_target->velocity_z & 0xFFEFFFFF);
+        released_target->velocity_z.v = (released_target->velocity_z.v & 0xFFEFFFFF);
         effect->state = 8;
         effect->timer = 0x1EU;
         return;

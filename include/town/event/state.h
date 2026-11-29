@@ -9,8 +9,8 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/vector.h"
 
-struct ColliderView;
-struct Box;
+struct MovingCollider;
+struct CollisionBounds;
 struct ObjectNodeHeader;
 struct S_8009C46C_0;
 struct S_8009C4E8_2;
@@ -32,10 +32,10 @@ void init_trigger_action_object(TownObjectRecord *record_data, ObjectPosition *p
 void init_item_flag_check_object(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite);
 
 /* select_object_state_by_mode.c */
-void select_object_state_by_mode(TownObjectRecord *record, ObjectPosition *context, SpriteFrameState *state, void *default_value, void *alternate_value, struct Box *bounds);
+void select_object_state_by_mode(TownObjectRecord *record, ObjectPosition *context, SpriteFrameState *state, void *default_value, void *alternate_value, struct CollisionBounds *bounds);
 
 /* set_actor_drop_state.c */
-void set_actor_drop_state(TownObjectRecord *object, struct ColliderView *state, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+void set_actor_drop_state(TownObjectRecord *object, struct MovingCollider *state, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* spawn_and_flag_object_parts_g01128.c */
 void spawn_and_flag_object_parts(unsigned short *object, s32 unused, s32 action_id);

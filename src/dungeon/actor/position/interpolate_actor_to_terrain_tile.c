@@ -8,7 +8,7 @@
 #include "dungeon/player/object.h"
 
 /* Update movement toward the target tile and finalize position and height when the timer expires. */
-s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, MovingTile *target_tile, ActorRecord *height_state) {
+s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state) {
     s32 delta;
     s32 coord;
     s32 x_step;
@@ -24,18 +24,18 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *m
         delta -= coord;
         x_step = (delta << 0x10) / ticks_left;
         coord = motion->y.w.i;
-        motion->velocity_x = x_step;
+        motion->velocity_x.v = x_step;
         delta = target_tile->tile_y << 6;
         coord -= 0x20;
         delta -= coord;
-        motion->velocity_y = (delta << 0x10) / (s16) move_state->action_timer;
+        motion->velocity_y.v = (delta << 0x10) / (s16) move_state->action_timer;
     }
     next_ticks = (u16) move_state->action_timer - 1;
     move_state->action_timer = next_ticks;
     if ((next_ticks << 0x10) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, target_tile->tile_x, target_tile->tile_y);
         target_height = sample_terrain_surface_height((target_tile->tile_x << 6) | 0x20, (target_tile->tile_y << 6) | 0x20,
             (s16) (height_state->ground_height - 0x20));

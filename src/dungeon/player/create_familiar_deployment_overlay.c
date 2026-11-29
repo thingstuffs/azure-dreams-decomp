@@ -29,15 +29,15 @@ void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source
     ObjectNodeHeader *owner_node = owner_body - 0x20;
     SpriteFrameState *sprite;
     S_80093D8C_0 *effect;
-    MovingPosition *position;
+    ObjectPosition *position;
 
     effect = allocate_list_node(0x310, &owner_node->next);
     if (effect != NULL) {
         position = effect->unk_08;
         effect->unk_10 = &dungeon_familiar_deploy_update_address;
-        position->x = (u16)source_pos->x.w.i;
-        position->y = (u16)source_pos->y.w.i;
-        position->z = (u16)source_pos->z.w.i;
+        position->x.w.i = (u16)source_pos->x.w.i;
+        position->y.w.i = (u16)source_pos->y.w.i;
+        position->z.w.i = (u16)source_pos->z.w.i;
         sprite = effect->unk_0C;
         sprite->animation_resource = owner->animation_resource;
         sprite->scale_y = 0x1000;

@@ -30,8 +30,8 @@ typedef struct {
 
 
 extern void update_mandara_motion_and_facing(void);
-extern void func_80175258(void);
-extern void func_80175298(void);
+extern u8 func_80175258[];
+extern u8 func_80175298[];
 
 typedef struct S_80FB1000_2 {
     u8 pad_00[0x6];

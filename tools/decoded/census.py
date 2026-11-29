@@ -24,42 +24,51 @@ def discover(data):
     command_roots = 0
     # A command's offset is relative to the entire resource's base, including
     # when it is the second command in a list. Do not assume offset == 20.
-    for hit in re.finditer(b'[\x01-\x09]\x00(?:\x00|\x10)\x00', data):
+    for hit in re.finditer(b'[\x01-\x09]\x00', data):
         root = hit.start()
         if root & 3:
             continue
-        cursor, pending, chain = root, [], []
+        cursor, pending = root, []
+        payload = len(data)
+        closed = False
         for _ in range(64):
-            if cursor + 16 > len(data):
+            if cursor + 4 > payload:
                 break
-            command, step, offset, a, b, c, d = struct.unpack_from('<HHIhhhh', data, cursor)
+            command, step = struct.unpack_from('<HH', data, cursor)
             if command == 0:
-                if pending and root + min(p[0] for p in pending) >= cursor + 4:
-                    command_roots += 1
-                    for source, evidence in pending:
-                        starts.setdefault(root + source, []).append(dict(kind='command', base=root, **evidence))
+                closed = True
                 break
-            if command not in range(1, 10) or step not in (0, 16):
+            if command not in range(1, 10):
                 break
-            if not 16 <= offset <= 0x100000 or root + offset >= len(data):
+            rectangle = command in (1, 5)
+            minimum = 16 if rectangle else 12
+            if step and (step < minimum or step % 4):
                 break
+            end = cursor + (step or minimum)
+            if end > payload:
+                break
+            offset, destination = struct.unpack_from('<II', data, cursor + 4)
+            if not minimum <= offset <= 0x100000 or not end <= root + offset < len(data):
+                break
+            payload = min(payload, root + offset)
             evidence = dict(command=command, command_offset=cursor, offset=offset,
-                            destination=hex((b & 0xffff) << 16 | (a & 0xffff)))
-            if command in (1, 5):
+                            destination=hex(destination))
+            if rectangle:
+                a, b, c, d = struct.unpack_from('<hhhh', data, cursor + 8)
                 if not (0 <= a < 1024 and 0 <= b < 512 and 0 < c <= 1024 and 0 < d <= 512):
                     break
                 evidence['rectangle'] = [a, b, c, d]
                 evidence['input_limit'] = min(0x10000, c*d*2) if command == 5 else 0x8000
             if command in (1, 3, 5):
                 pending.append((offset, evidence))
-            chain.append(cursor)
             if not step:
-                if pending and root + min(p[0] for p in pending) >= cursor + 16:
-                    command_roots += 1
-                    for source, evidence in pending:
-                        starts.setdefault(root + source, []).append(dict(kind='command', base=root, **evidence))
+                closed = True
                 break
-            cursor += step
+            cursor = end
+        if closed and pending:
+            command_roots += 1
+            for source, evidence in pending:
+                starts.setdefault(root + source, []).append(dict(kind='command', base=root, **evidence))
     return starts, command_roots
 
 

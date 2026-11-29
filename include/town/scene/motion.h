@@ -8,17 +8,17 @@
 
 struct TownObjectSet;
 
-struct ColliderView;
+struct MovingCollider;
 struct CollisionOverlap;
 struct CollisionScratch;
 struct S_80019DE0_0;
 struct ScenePositionEntry;
 struct SpriteFrameState;
 
-void apply_bound_adjustments(struct ColliderView *collider, ObjectPosition *position);
+void apply_bound_adjustments(struct MovingCollider *collider, ObjectPosition *position);
 
 /* clamp_position_y_to_bounds.c */
-void clamp_position_y_to_bounds(struct ColliderView *collider, ObjectPosition *position);
+void clamp_position_y_to_bounds(struct MovingCollider *collider, ObjectPosition *position);
 
 /* advance_player_position_by_step.c */
 void advance_player_position_by_step(void);
@@ -62,13 +62,13 @@ struct CollisionOverlap *get_box_overlap_axis(void *first_box, void *second_box)
 s16 min_sampled_position_minus_x_offset(void *position);
 
 /* resolve_collider_overlaps.c */
-void resolve_collider_overlaps(struct ColliderView *collider, ObjectPosition *position);
+void resolve_collider_overlaps(struct MovingCollider *collider, ObjectPosition *position);
 
 /* motion.c */
 void play_timed_sound_sequence(void *record);
 
 /* place_player_at_fixed_position.c */
-void set_ghosh_shop_exit_target(void);
+#include "town/scene/fixed_position.h"
 
 /* run_scene_callback_with_position_shift.c */
 void run_scene_callback_with_position_shift(void);
@@ -92,13 +92,13 @@ void submit_player_position_record(void);
 void submit_position_record_copy(void);
 
 /* apply_collider_y_response.c */
-void apply_collider_y_response(struct ColliderView *collider, ObjectPosition *position, struct CollisionScratch *entry);
+void apply_collider_y_response(struct MovingCollider *collider, ObjectPosition *position, struct CollisionScratch *entry);
 
 /* update_motion_and_brightness.c */
 void update_motion_and_brightness(void *object, void *motion, void *visual);
 
 /* apply_collider_z_response.c */
-void apply_collider_z_response(struct ColliderView *collider, ObjectPosition *position, struct CollisionScratch *entry);
+void apply_collider_z_response(struct MovingCollider *collider, ObjectPosition *position, struct CollisionScratch *entry);
 
 void shift_scene_position_left_down(void);
 

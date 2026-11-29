@@ -118,11 +118,6 @@ typedef struct R03_80172A24_S_80172A24_0 {
     u8 unk_9B;
 } R03_80172A24_S_80172A24_0;
 
-typedef struct R03_80172A24_S_80172A24_7 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} R03_80172A24_S_80172A24_7;
 typedef struct R03_80172F14_S_80172F14_1 {
     u8 pad_00[0x8C];
     void * unk_8C;
@@ -181,7 +176,7 @@ void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance();
 
 s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosition *position, Rec_D_80082E80 *tile, void *actor);
-s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, MovingTile *target_tile, ActorRecord *height_state);
+s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
 s32 update_spinning_actor_fall();
 s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 extern u8 dragon_direction_frames[];

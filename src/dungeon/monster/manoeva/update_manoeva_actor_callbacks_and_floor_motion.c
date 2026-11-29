@@ -99,17 +99,17 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
             (monster_flags & 0x0800) ? (monster_flags & 0x8FFF) : (monster_flags | 0x7000);
     }
 
-    position->x.v += position->velocity_x;
-    position->y.v += position->velocity_y;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     if (body->action_state_flags & 8) {
         body->fall_ticks = 0;
     } else {
-        position->velocity_z += (body->fall_ticks) * 0x14000;
+        position->velocity_z.v += (body->fall_ticks) * 0x14000;
         body->fall_ticks++;
     }
 
-    body->unk_90.value += position->velocity_z;
+    body->unk_90.value += position->velocity_z.v;
 
     if (!(body->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height(position->x.w.i,
@@ -126,7 +126,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
                     body->unk_90.parts.high = floor_height - actor->ground_height;
                 }
 
-                position->velocity_z = 0;
+                position->velocity_z.v = 0;
                 body->fall_ticks = 0;
                 actor->flags1C |= 0x08000000;
             }

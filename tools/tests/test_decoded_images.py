@@ -20,6 +20,24 @@ from tools.decoded.census import discover, signatures
 from tools.decoded.genuine import linked_data
 
 
+class CommandCensusTests(unittest.TestCase):
+    def test_discovers_twelve_byte_type_three_commands(self):
+        data = (struct.pack('<HHIhh', 3, 12, 28, 0, 0)
+                + struct.pack('<HHIhh', 3, 12, 44, 0, 0)
+                + bytes(48))
+
+        starts, _ = discover(data)
+        for offset in (28, 44):
+            self.assertTrue(any(site['kind'] == 'command' and site['base'] == 0
+                                for site in starts[offset]))
+
+    def test_rejects_a_short_rectangle_command(self):
+        data = struct.pack('<HHIhh', 1, 12, 16, 0, 0) + bytes(32)
+
+        starts, _ = discover(data)
+        self.assertNotIn(16, starts)
+
+
 class CodecTests(unittest.TestCase):
     def test_empty_and_literal_overlap_vectors(self):
         self.assertEqual(decode(bytes([1, 0, 0]), 0), (b'', 3))
@@ -58,6 +76,40 @@ class CodecTests(unittest.TestCase):
         starts, _ = discover(header + b'\0' * 0x8000)
         self.assertTrue(any(c.get('base') == 0 for c in starts[36+0x4000]))
 
+    def test_twelve_byte_commands_and_short_terminator(self):
+        first = struct.pack('<HHII', 3, 12, 28, 0)
+        second = struct.pack('<HHII', 3, 12, 36, 8192)
+        starts, _ = discover(first + second + bytes(4) + bytes(16))
+        self.assertEqual(starts[28], [dict(kind='command', base=0, command=3,
+                                          command_offset=0, offset=28, destination='0x0')])
+        self.assertEqual([c['destination'] for c in starts[36] if c['base'] == 0], ['0x2000'])
+
+    def test_larger_step_and_twelve_byte_terminal_record(self):
+        first = struct.pack('<HHII', 3, 20, 32, 0) + bytes(8)
+        last = struct.pack('<HHII', 3, 0, 40, 8192)
+        starts, _ = discover(first + last + bytes(16))
+        self.assertTrue(any(c['base'] == 0 for c in starts[32]))
+        self.assertTrue(any(c['base'] == 0 and c['command_offset'] == 20 for c in starts[40]))
+
+    def test_invalid_lists_do_not_publish_partial_results(self):
+        first = struct.pack('<HHII', 3, 12, 28, 0)
+        bad_tails = (
+            struct.pack('<HHII', 1, 12, 32, 0),  # Rectangle cannot fit.
+            struct.pack('<HHII', 3, 14, 32, 0),  # Next record is unaligned.
+            struct.pack('<HHII', 3, 16, 32, 0),  # No room for the terminator.
+            struct.pack('<HHII', 3, 20, 36, 0),  # Step crosses the first payload.
+            struct.pack('<HHII', 3, 0, 20, 0),   # Terminal payload begins inside its record.
+        )
+        for tail in bad_tails:
+            with self.subTest(tail=tail):
+                starts, _ = discover(first + tail + bytes(32))
+                self.assertFalse(any(c['kind'] == 'command' and c['base'] == 0
+                                     for contexts in starts.values() for c in contexts))
+
+    def test_truncated_twelve_byte_terminal_record(self):
+        terminal = struct.pack('<HHI', 3, 0, 12)
+        self.assertEqual(discover(terminal), ({0: [dict(kind='sector', base=0)]}, 0))
+
 
 class BindingIdentityTests(unittest.TestCase):
     def setUp(self):
@@ -82,6 +134,32 @@ class BindingIdentityTests(unittest.TestCase):
         self.image['units'][0]['bindings']['home_entry'] = 0x80016004
         with self.assertRaisesRegex(ValueError, 'points to the decoded export different_entry'):
             bindings.audit(self.image, self.homes, self.evidence, data=self.data)
+
+    def test_source_spelling_and_emitted_alias_agree(self):
+        self.image['units'][0]['bindings'] = {'helper_entry': 0x80016000}
+        for index, unit in enumerate(self.image['units']):
+            unit['source'] = f'source_{index}.c'
+        tokens = {
+            'source_0.c': {'helper_entry', 'read_message', 'timer'},
+            'source_1.c': set(),
+            'source_2.c': set(),
+        }
+        aliases = {'helper_entry': 'home_entry'}
+        self.assertEqual(bindings.emitted_keys(self.image['units'][0]['bindings'], aliases),
+                         {'home_entry': 0x80016000})
+        bindings.audit(self.image, self.homes, self.evidence, aliases=aliases, source_tokens=tokens)
+        tokens['source_0.c'].remove('helper_entry')
+        tokens['source_1.c'].add('helper_entry')
+        with self.assertRaisesRegex(ValueError, 'caller: binding helper_entry is not spelled in its source'):
+            bindings.audit(self.image, self.homes, self.evidence, aliases=aliases, source_tokens=tokens)
+
+    def test_comments_and_literals_do_not_count_as_source_spellings(self):
+        source = 'live(); /* stale */ // old\n "quoted"; \'x\'; continuously_\\\nspelled();'
+        self.assertEqual(bindings.source_identifiers(source), {'live', 'continuously_spelled'})
+
+    def test_aliases_cannot_bind_the_same_emitted_symbol_to_different_targets(self):
+        with self.assertRaisesRegex(ValueError, 'conflicting decoded binding spellings'):
+            bindings.emitted_keys({'source_name': 4, 'emitted_name': 8}, {'source_name': 'emitted_name'})
 
     def test_global_binding_to_a_different_address_fails(self):
         self.image['symbols']['timer'] += 4
@@ -421,7 +499,7 @@ class RegistryTests(RegistryFixture):
     def test_menu_cache_import_classes(self):
         image = D.manifests(self.root)[0]
         classes = image['import_classes']
-        self.assertEqual(classes, dict(code=264, text=1964, alignment=128, data=12))
+        self.assertEqual(classes, dict(code=0, text=1964, alignment=128, data=12))
         self.assertEqual(sum(classes.values()), image['coverage']['imported_bytes'])
 
     def test_no_cannot_silently_become_an_import(self):
@@ -607,11 +685,11 @@ class RetailTests(unittest.TestCase):
     def test_whole_image_streams_container_and_tampered_artifact(self):
         proofs = D.build_all(ROOT)
         proof = next(record for record in proofs if record['image'] == 'dungeon/menu_cache')
-        self.assertEqual(len(proof['functions']), 430)
-        self.assertEqual(proof['decoded_c_text_bytes'], 56904)
+        self.assertEqual(len(proof['functions']), 431)
+        self.assertEqual(proof['decoded_c_text_bytes'], 57168)
         self.assertEqual(proof['decoded_c_data_bytes'], 920)
         self.assertEqual(proof['compressed_stream_bytes'], 28662)
-        self.assertEqual(proof['decoded_imported_bytes'], 2368)
+        self.assertEqual(proof['decoded_imported_bytes'], 2104)
         self.assertEqual((ROOT/'build/decoded/disc/DUNGEON/DUNGEON.BIN').read_bytes(),
                          (ROOT/'work/disc/containers/DUNGEON_DUNGEON.BIN').read_bytes())
         stream = proof['compressed_streams'][0]

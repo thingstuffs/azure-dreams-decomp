@@ -243,6 +243,15 @@
       "bindings": {
         "0x807030A4": "0xA0700B3C"
       }
+    },
+    {
+      "row": "town/func_808B97B0",
+      "home": "town/func_808B97B0",
+      "tu": "src/town/devkit/trace_work_record_kinds.c",
+      "foff": "0x8397b0",
+      "vma": "0xa07007b0",
+      "size": 252,
+      "evidence": "The first word of this image (TOWN +0x839000) holds this entry's address."
     }
   ]
 }

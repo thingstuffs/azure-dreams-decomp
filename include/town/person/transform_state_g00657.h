@@ -12,12 +12,12 @@
 
 #include "town/scene/active_object_overlap_g00529.h"
 
-extern Box D_800D4FB8[];
+extern CollisionBounds D_800D4FB8[];
 extern void D_800C2A10(void *object);
 extern s16 D_800FE4A6;
 
 /* Functions defined in this translation unit. */
-Box *get_transform_entry_by_index(s32 entry_index);
+CollisionBounds *get_transform_entry_by_index(s32 entry_index);
 void update_transform_motion_page(TownObjectRecord *object_data, ObjectPosition *motion);
 void update_transform_state_value(TownObjectRecord *object);
 

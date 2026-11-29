@@ -170,6 +170,10 @@ def main(a,N):
   if local_pattern.search(t):
    current=rewrite(t,local_pattern,local_mapping,True)
    if current!=t:changed[p]=current;file_rules[p.relative_to(N.ROOT).as_posix()]=(local_pattern,local_mapping)
+ from rename_precheck import validate_plan
+ validate_plan(N.ROOT, proposed, texts, changed, identities=identities,
+               restored=getattr(a,'restored_uses',None),
+               previous_names={old: previous for old,(previous,_) in renames.items()})
  if not changed and not new and not renames:
   deferred=getattr(a,'defer_verification',False)
   print('batch: 0 new aliases, 0 files, 0 rows'+('; UNVERIFIED staging' if deferred else ''),flush=True)

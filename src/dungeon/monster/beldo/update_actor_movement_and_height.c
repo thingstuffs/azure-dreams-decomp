@@ -137,8 +137,8 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
         try_move_actor_to_valid_position(body, position, sprite, actor);
     }
 
-    position->x.v += position->velocity_x;
-    position->y.v += position->velocity_y;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
 
     view_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100;
     state_direction = (view_angle >> 9) & 7;
@@ -173,7 +173,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
                 height_gap = height_fixed + 8;
                 position->z.w.i = height_gap;
             } else {
-                height_delta = position->velocity_z;
+                height_delta = position->velocity_z.v;
                 height_fixed = position->z.v;
                 divisor_magic |= 0x6667;
                 height_delta -= height_fixed;

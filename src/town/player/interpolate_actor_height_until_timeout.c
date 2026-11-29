@@ -16,14 +16,14 @@ void interpolate_actor_height_until_timeout(TownObjectRecord *state, ObjectPosit
     target_pos = state->move_target_z << 0x10;
     state->unk_0A = ticks_left;
     if ((s16) ticks_left <= 0) {
-        motion->velocity_x = 0;
-        motion->velocity_y = 0;
-        motion->velocity_z = 0;
+        motion->velocity_x.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_z.v = 0;
         motion->z.v = (s32) (state->move_target_z << 0x10);
         initialize_scene_action_record(state, motion, context);
         return;
     }
-    motion->velocity_z =
-        (s32) ((s32) (target_pos - motion->z.v) /
+    motion->velocity_z.v =
+        ((s32) (target_pos - motion->z.v) /
                (s16) ticks_left);
 }

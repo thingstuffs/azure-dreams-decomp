@@ -241,9 +241,9 @@ void update_betting_game(S_func_8080F4A4_1 *game) {
             betting_round_handle[0] = round_handle;
             game->unk_10 = odds;
             if (func_80052374(odds) == 0) {
-                town_motion_state.velocity_z = 0;
-                town_motion_state.velocity_y = 0;
-                town_motion_state.velocity_x = 0;
+                town_motion_state.velocity_z.v = 0;
+                town_motion_state.velocity_y.v = 0;
+                town_motion_state.velocity_x.v = 0;
                 animated_sprite->unk_10 = 0U;
                 func_802445FC((s32)betting_sprite_animation);
                 animated_sprite->unk_00 = (s32)D_802483B8;
@@ -283,7 +283,7 @@ void update_betting_game(S_func_8080F4A4_1 *game) {
             if (game->unk_14 > 0) {
                 game->unk_18 = 3;
                 game->unk_1A = 9U;
-                town_motion_state.velocity_z = -0x240000;
+                town_motion_state.velocity_z.v = -0x240000;
             }
         } else if (state_or_buttons & 0x40) {
             if (game_data->unk_70 != 0) {
@@ -299,8 +299,8 @@ void update_betting_game(S_func_8080F4A4_1 *game) {
         game->unk_1A = spin_delay;
         if ((spin_delay << 0x10) <= 0) {
             game->unk_1A = 0xAU;
-            town_motion_state.velocity_x = (s32) (0x03600000 - town_motion_state.x.v) / (s16) game->unk_1A;
-            town_motion_state.velocity_y = (s32) (0x02A00000 - town_motion_state.y.v) / (s16) game->unk_1A;
+            town_motion_state.velocity_x.v = (s32) (0x03600000 - town_motion_state.x.v) / (s16) game->unk_1A;
+            town_motion_state.velocity_y.v = (s32) (0x02A00000 - town_motion_state.y.v) / (s16) game->unk_1A;
             game->unk_18 = 0xB;
         }
         break;
@@ -311,9 +311,9 @@ void update_betting_game(S_func_8080F4A4_1 *game) {
         if ((move_delay << 0x10) <= 0) {
             town_motion_state.x.v = 0x03600000;
             town_motion_state.y.v = 0x02A00000;
-            town_motion_state.velocity_z = 0x180000;
-            town_motion_state.velocity_y = 0;
-            town_motion_state.velocity_x = 0;
+            town_motion_state.velocity_z.v = 0x180000;
+            town_motion_state.velocity_y.v = 0;
+            town_motion_state.velocity_x.v = 0;
             game->unk_18 = 0xC;
         }
         break;
@@ -336,17 +336,17 @@ void update_betting_game(S_func_8080F4A4_1 *game) {
     case 4:
         if ((input->unk_10 & 0x20) && (game_data->unk_70 == 2)) {
             func_802445FC((s32)D_80290290);
-            town_motion_state.velocity_y = 0x48000;
-            town_motion_state.velocity_z = -0xC0000;
+            town_motion_state.velocity_y.v = 0x48000;
+            town_motion_state.velocity_z.v = -0xC0000;
             game->unk_1C = 0U;
             game->unk_18 = 5;
         }
         break;
     case 5:
-        town_motion_state.y.v += town_motion_state.velocity_y;
-        town_motion_state.z.v += town_motion_state.velocity_z;
-        if (town_motion_state.velocity_z <= 0x9FFFF) {
-            town_motion_state.velocity_z += 0x20000;
+        town_motion_state.y.v += town_motion_state.velocity_y.v;
+        town_motion_state.z.v += town_motion_state.velocity_z.v;
+        if (town_motion_state.velocity_z.v <= 0x9FFFF) {
+            town_motion_state.velocity_z.v += 0x20000;
         }
         bounce_frame = game->unk_1C;
         game->unk_1C = (u16) (bounce_frame + 1);
@@ -362,8 +362,8 @@ void update_betting_game(S_func_8080F4A4_1 *game) {
         case 0x14:
             bounce_y_speed = 0x18000;
             bounce_anim = (s32)betting_sprite_animation;
-            town_motion_state.velocity_z = -0xC0000;
-            town_motion_state.velocity_y = bounce_y_speed;
+            town_motion_state.velocity_z.v = -0xC0000;
+            town_motion_state.velocity_y.v = bounce_y_speed;
             func_802445FC(bounce_anim);
             break;
         case 0x19:
@@ -381,27 +381,27 @@ void update_betting_game(S_func_8080F4A4_1 *game) {
             break;
         case 0x24:
             bounce_anim = (s32)betting_sprite_animation;
-            town_motion_state.velocity_z = -0x80000;
-            town_motion_state.velocity_y = 0x20000;
+            town_motion_state.velocity_z.v = -0x80000;
+            town_motion_state.velocity_y.v = 0x20000;
             func_802445FC(bounce_anim);
             break;
         case 0x30:
             bounce_speed = -0x40000;
-            town_motion_state.velocity_z = bounce_speed;
+            town_motion_state.velocity_z.v = bounce_speed;
             bounce_anim = (s32)betting_sprite_animation;
             func_802445FC(bounce_anim);
             break;
         case 0x3D:
             bounce_speed = -0x38000;
-            town_motion_state.velocity_z = bounce_speed;
+            town_motion_state.velocity_z.v = bounce_speed;
             bounce_anim = (s32)betting_sprite_animation;
             func_802445FC(bounce_anim);
             break;
         }
 bounce_done:
         if (game_data->unk_70 == 3) {
-            town_motion_state.velocity_z = -0x50000;
-            town_motion_state.velocity_y = 0;
+            town_motion_state.velocity_z.v = -0x50000;
+            town_motion_state.velocity_y.v = 0;
             town_motion_state.z.v = -0x400000;
             func_802445FC((s32)betting_sprite_animation);
             game->unk_1C = 0U;
@@ -409,8 +409,8 @@ bounce_done:
         }
         break;
     case 6:
-        town_motion_state.z.v += town_motion_state.velocity_z;
-        town_motion_state.velocity_z += 0x10000;
+        town_motion_state.z.v += town_motion_state.velocity_z.v;
+        town_motion_state.velocity_z.v += 0x10000;
         settle_frame = game->unk_1C;
         game->unk_1C = (u16) (settle_frame + 1);
         switch ((s16) settle_frame) {
@@ -426,13 +426,13 @@ bounce_done:
             break;
         case 10:
             settle_speed = -0x40000;
-            town_motion_state.velocity_z = settle_speed;
+            town_motion_state.velocity_z.v = settle_speed;
             settle_anim = (s32)betting_sprite_animation;
             func_802445FC(settle_anim);
             break;
         case 18:
             settle_speed = -0x30000;
-            town_motion_state.velocity_z = settle_speed;
+            town_motion_state.velocity_z.v = settle_speed;
         case 26:
             settle_anim = (s32)betting_sprite_animation;
             func_802445FC(settle_anim);
@@ -441,7 +441,7 @@ bounce_done:
 settle_done:
         if ((s16) game->unk_1C == 0x1C) {
             game_data->unk_70 = 4;
-            town_motion_state.velocity_z = 0;
+            town_motion_state.velocity_z.v = 0;
             town_motion_state.z.v = -0x400000;
             func_802445FC((s32)betting_sprite_animation);
             game->unk_1C = 3U;

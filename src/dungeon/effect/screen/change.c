@@ -638,8 +638,8 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
         if ((check_diagonal_side_height((a->facing >> 9) & 7, b->tile_x, b->tile_y,
                            (s16)(((u16)(a->ground_height)) - 0x20)) << 16) != 0) {
             ent2 = find_eligible_actor_at_tile_and_height(a,
-                                 (u16)(b->tile_x + *(u16 *)((u8 *)dir_step_x + off) * savedMult),
-                                 (u16)(b->tile_y + *(u16 *)((u8 *)dir_step_y + off) * savedMult),
+                                 (u16)(b->tile_x + (u16)dir_step_x[off >> 1] * savedMult),
+                                 (u16)(b->tile_y + (u16)dir_step_y[off / 2] * savedMult),
                                  a->ground_height);
             a->target = ent2;
             if (ent2 == 0) {
@@ -1138,20 +1138,14 @@ typedef struct S_8009D6F4_1 {
     u16 unk_02;
 } S_8009D6F4_1;   /* ((((row << shift) + col) * 6) + table) in refresh_packed_grid_nibbles */
 
-typedef struct S_8009D6F4_0 {
-    u8 pad_00[0x14];
-    s16 unk_14;
-    s16 unk_16;
-} S_8009D6F4_0;
-
 /* Refresh nonzero packed grid nibbles from clamped table values, then pass on the saved data. */
 void refresh_packed_grid_nibbles(void) {
     TransitionWords saved_data;
     TransitionWords *data_source;
     register u8 *base;
     u8 *cursor;
-    u8 *state;
-    S_8009D6F4_0 *grid_dims;
+    GameWork *state;
+    MapGrid *grid_dims;
     register u8 *table;
     s32 first_col;
     s32 dimension_unit;
@@ -1167,9 +1161,9 @@ void refresh_packed_grid_nibbles(void) {
     base = packed_tile_heights;
     cursor = base;
     row_index = 0;
-    state = ((u8 *)(&g_game_work));
-    grid_dims = (S_8009D6F4_0 *)(state + 0x1DC);
-    if ((1 << grid_dims->unk_16) > 0) {
+    state = &g_game_work;
+    grid_dims = &state->map;
+    if ((1 << grid_dims->shiftY) > 0) {
         s32 col_index;
         s32 nibble_mask;
         s32 next_col;
@@ -1179,7 +1173,7 @@ void refresh_packed_grid_nibbles(void) {
         table = (u8 *)generation_cells;
         do {
             col_index = 0;
-            if (first_col < (dimension_unit << grid_dims->unk_14)) {
+            if (first_col < (dimension_unit << grid_dims->shiftX)) {
                 nibble_mask = row_index << 16;
                 row = nibble_mask >> 16;
                 do {
@@ -1200,7 +1194,7 @@ void refresh_packed_grid_nibbles(void) {
                         register s16 shift;
 
                         col = (s16) col_index;
-                        shift = grid_dims->unk_14;
+                        shift = grid_dims->shiftX;
                         value_bits_2 = (s16) (((S_8009D6F4_1 *)(((((row << shift) + col) * 6) + table)))->unk_02 + 0x200) / 64;
                         clamped_level = value_bits_2;
                         level = value_bits_2;
@@ -1229,28 +1223,22 @@ void refresh_packed_grid_nibbles(void) {
                         next_col = col_index + 1;
                         col_index = next_col;
                     }
-                } while ((s16) next_col < (dimension_unit << grid_dims->unk_14));
+                } while ((s16) next_col < (dimension_unit << grid_dims->shiftX));
             }
             next_row = row_index + 1;
             row_index = next_row;
-        } while (next_row < (dimension_unit << grid_dims->unk_16));
+        } while (next_row < (dimension_unit << grid_dims->shiftY));
     }
     LoadImage(&saved_data, base);
 }
 struct Object;
 struct Other;
 
-typedef struct {
-    u8 pad0[0x14];
-    s16 shift_x;
-    s16 shift_y;
-} DungeonConfig;
-
 /* Pack dungeon cell height levels into nibbles and submit the buffer. */
 void pack_and_submit_cell_height_levels(void) {
     TransitionWords upload_pair;
-    DungeonConfig *config;
-    u8 *dungeon_data;
+    MapGrid *config;
+    GameWork *dungeon_data;
     u8 *buffer;
     u8 *write_ptr;
     u8 *cells;
@@ -1272,20 +1260,20 @@ void pack_and_submit_cell_height_levels(void) {
     upload_pair = tile_height_upload_rect;
     buffer = packed_tile_heights;
     write_ptr = buffer;
-    dungeon_data = ((u8 *)(&g_game_work));
-    config = (DungeonConfig *)(dungeon_data + 0x1DC);
+    dungeon_data = &g_game_work;
+    config = &dungeon_data->map;
     row = 0;
-    if ((1 << config->shift_y) > 0) {
+    if ((1 << config->shiftY) > 0) {
         zero = 0;
         one = 1;
         cells = (u8 *)generation_cells;
         do {
             column = 0;
             {
-                s32 first_width_shift = config->shift_x;
+                s32 first_width_shift = config->shiftX;
                 u16 stride_shift;
                 s32 row_index;
-                stride_shift = config->shift_x;
+                stride_shift = config->shiftX;
                 if (zero < (one << first_width_shift)) {
                     row_index = row;
                     row_index = (s16)row_index;
@@ -1340,8 +1328,8 @@ void pack_and_submit_cell_height_levels(void) {
                         column = value_2;
                         value_2 = (u32)value_2 << 16;
                         value_2 >>= 16;
-                        width_shift = config->shift_x;
-                        stride_shift = config->shift_x;
+                        width_shift = config->shiftX;
+                        stride_shift = config->shiftX;
                         width_shift = one << width_shift;
                         if (value_2 >= width_shift) {
                             break;
@@ -1354,7 +1342,7 @@ void pack_and_submit_cell_height_levels(void) {
             row = next_row;
             value_2 = (u32)next_row << 16;
             value_2 >>= 16;
-            width_shift = config->shift_y;
+            width_shift = config->shiftY;
             width_shift = one << width_shift;
         } while (value_2 < width_shift);
     }

@@ -34,16 +34,16 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
     switch (state) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[direction] << 16;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[direction] << 16;
         body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, target, stealth_defeat_direction_frames);
             return;
         }
@@ -59,18 +59,18 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
         }
         body->action_timer = initial_timer;
 
-        velocity_x = motion->velocity_x;
+        velocity_x = motion->velocity_x.v;
         biased_x = velocity_x;
-        motion->velocity_x = velocity_x - (biased_x / 4);
+        motion->velocity_x.v = velocity_x - (biased_x / 4);
 
-        velocity_y = motion->velocity_y;
+        velocity_y = motion->velocity_y.v;
         biased_y = velocity_y;
-        motion->velocity_y = velocity_y - (biased_y / 4);
+        motion->velocity_y.v = velocity_y - (biased_y / 4);
 
     case 1:
-        motion->velocity_x -=
+        motion->velocity_x.v -=
             dir_step_x[direction] << 13;
-        motion->velocity_y -=
+        motion->velocity_y.v -=
             dir_step_y[direction] << 13;
 
         if (body->action_timer > 0) {
@@ -83,9 +83,9 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, target, stealth_defeat_direction_frames);
         } else {
             body->action_timer = 8;
@@ -98,11 +98,11 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
         if (return_timer != 0) {
             target_x = target->tile_x << 6;
             origin_x = motion->x.w.i - 0x20;
-            motion->velocity_x =
+            motion->velocity_x.v =
                 ((target_x - origin_x) << 15) / return_timer;
             target_y = target->tile_y << 6;
             origin_y = motion->y.w.i - 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 ((target_y - origin_y) << 15) /
                 body->action_timer;
         }
@@ -113,9 +113,9 @@ void update_directional_motion_and_target_tile(ActorRecord *body, ObjectPosition
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, target->tile_x, target->tile_y);
 
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity)) {

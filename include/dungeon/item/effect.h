@@ -57,8 +57,18 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused);
 /* tick_paired_particle_emitter.c */
 void tick_paired_particle_emitter(PairedParticleEmitterState *source);
 
-/* tick_height_restore_effect.c */
-void tick_height_restore_effect(u16 *entity);
+/* Restores the familiar's saved height when the relocation timer expires. */
+typedef struct HeightRestoreTask {
+    u8 pad_00[2];
+    s16 remaining_ticks;
+    s16 tile_x;
+    s16 tile_y;
+    u16 height;
+    u8 pad_0A[2];
+    ActorRecord *target;
+} HeightRestoreTask;
+
+void tick_height_restore_effect(HeightRestoreTask *task);
 
 /* update_orbiting_teleport_effect.c */
 void update_orbiting_teleport_effect(void *anim, ObjectPosition *position, struct SpriteFrameState *transform);

@@ -29,7 +29,7 @@ void zero_words(void *dst, s32 count);
 void copy_words_forward(int *dst, int *src, int count);
 void select_record_entry_and_value(void *state, void *entries, short index);
 void swap_int_values(int *left, int *right);
-void set_byte_one(unsigned char *flag);
+#include "shared/slus_cd_callback.h"
 int identity_int(int value);
 int *read_sound_stream_cue_pointer(void);
 int read_sound_payload_slot(void);
@@ -40,7 +40,6 @@ void push_node_onto_free_list(struct ObjectNodeHeader *node);
 void flag_all_active_nodes(void);
 int count_null_terminated_pointers(void **entries);
 void append_terminated_runtime_word(void (*value)(void));
-short get_bounded_stride_index(unsigned int value, unsigned int base, unsigned short stride, unsigned short limit);
 void apply_actor_template_and_class(void *entity, int value, void *source);
 void set_cd_cue_and_submit_sound_command(int first, int second, int third, int fourth);
 int read_stream_cue_start_offset(void);
@@ -124,7 +123,7 @@ int select_audio_mode_attenuation(int mode);
 void func_800555FC(void);
 void func_80055604(void);
 void stop_matching_effect_voices(s32 packed_key, s32 packed_channel);
-void clear_audio_command_queue(void);
+#include "engine/audio/commands.h"
 void initialize_audio_ramp_defaults(SoundTask *state);
 void func_80055CEC(void);
 void func_80055E6C(void);
@@ -212,7 +211,7 @@ s32 is_message_byte_in_lookup_set(s8 value);
 
 /* sound_dma_lifecycle.c */
 s32 _spu_init(s32 warm);
-void _spu_FwriteByIO(u16 *src, u32 bytes_left);
+#include "engine/audio/spu/sound_transfer_frontends.h"
 void _spu_FiDMA(void);
 void _spu_Fr_(s32 ram_address, s16 spu_address, s32 block_count);
 void _spu_Fw1ts(void);

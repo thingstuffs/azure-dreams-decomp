@@ -1,6 +1,7 @@
 #include "common.h"
 #include "dungeon/player/item.h"
 #include "engine/scene.h"
+#include "shared/game_state.h"
 
 typedef struct DungeonSlot {
     s8 pad_00[0x13];
@@ -21,7 +22,7 @@ void snapshot_inventory_familiar_records(void)
     s32 count;
     u32 slot_index;
 
-    slot = (DungeonSlot *)0x800102F0;
+    slot = (DungeonSlot *)GAME_STATE->item_monsters;
     count = 0x13;
     do {
         slot->species = 0;

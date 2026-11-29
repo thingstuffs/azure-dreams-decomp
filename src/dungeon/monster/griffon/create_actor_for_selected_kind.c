@@ -24,7 +24,7 @@ extern u8 griffon_slot_a_direction_frames[];
 extern u8 griffon_slot_a_sleep_direction_frames[];
 
 /* Creates an actor and initializes its parts and flags for the selected kind. */
-/* Creates Griffon with default frames at D_80150C3C, applies spawn flags, and attempts valid tile
+/* Creates Griffon with default frames at griffon_slot_a_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *create_actor_for_selected_kind(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_value)
 {

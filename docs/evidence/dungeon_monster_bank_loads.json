@@ -73,6 +73,28 @@
     {"resource_id":49,"entry":"dungeon/func_813236DC"},
     {"resource_id":56,"entry":"dungeon/func_81332D28"}
   ],
+  "overlay_local_entries": [
+    {"resource_id":5,"slot":1,"entry":"dungeon/func_80A23000","entry_word":"dungeon/D_80A23000"},
+    {"resource_id":5,"slot":3,"entry":"dungeon/func_80A2F000","entry_word":"dungeon/D_80A2F000"},
+    {"resource_id":5,"slot":6,"entry":"dungeon/func_80A41000","entry_word":"dungeon/D_80A41000"},
+    {"resource_id":16,"slot":3,"entry":"dungeon/func_80BFD000","entry_word":"dungeon/D_80BFD000"},
+    {"resource_id":26,"slot":4,"entry":"dungeon/func_80DA7000","entry_word":"dungeon/D_80DA7000"},
+    {"resource_id":26,"slot":5,"entry":"dungeon/func_80DAD000","entry_word":"dungeon/D_80DAD000"},
+    {"resource_id":35,"slot":6,"entry":"dungeon/func_80F2D000","entry_word":"dungeon/D_80F2D000"},
+    {"resource_id":36,"slot":3,"entry":"dungeon/func_80F45000","entry_word":"dungeon/D_80F45000"},
+    {"resource_id":39,"slot":1,"entry":"dungeon/func_80FB7000","entry_word":"dungeon/D_80FB7000"},
+    {"resource_id":39,"slot":3,"entry":"dungeon/func_80FC3000","entry_word":"dungeon/D_80FC3000"},
+    {"resource_id":39,"slot":4,"entry":"dungeon/func_80FC9000","entry_word":"dungeon/D_80FC9000"},
+    {"resource_id":39,"slot":6,"entry":"dungeon/func_80FD5000","entry_word":"dungeon/D_80FD5000"},
+    {"resource_id":40,"slot":1,"entry":"dungeon/func_80FE1000","entry_word":"dungeon/D_80FE1000"},
+    {"resource_id":40,"slot":3,"entry":"dungeon/func_80FED000","entry_word":"dungeon/D_80FED000"},
+    {"resource_id":40,"slot":4,"entry":"dungeon/func_80FF3000","entry_word":"dungeon/D_80FF3000"},
+    {"resource_id":40,"slot":5,"entry":"dungeon/func_80FF9000","entry_word":"dungeon/D_80FF9000"},
+    {"resource_id":41,"slot":6,"entry":"dungeon/func_81029000","entry_word":"dungeon/D_81029000"},
+    {"resource_id":43,"slot":3,"entry":"dungeon/func_8106B000","entry_word":"dungeon/D_8106B000"},
+    {"resource_id":43,"slot":4,"entry":"dungeon/func_81071000","entry_word":"dungeon/D_81071000"},
+    {"resource_id":43,"slot":6,"entry":"dungeon/func_8107D000","entry_word":"dungeon/D_8107D000"}
+  ],
   "registered_entries": [
     {"resource_id":1,"slot":0,"entry":"dungeon/func_809753B0"},
     {"resource_id":1,"slot":1,"entry":"dungeon/func_8097B3B0"},

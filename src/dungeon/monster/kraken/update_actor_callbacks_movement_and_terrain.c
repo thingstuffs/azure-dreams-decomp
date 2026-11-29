@@ -76,11 +76,11 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
         if ((s16)previous_state != body->pending_turn_updates) {
             try_move_actor_to_valid_position(body, motion, sprite_arg, body);
         }
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
         if (!(body->flags1C & 0x40000) &&
             !(body->action_state_flags & 8)) {
-            motion->velocity_z = motion->velocity_z +
+            motion->velocity_z.v = motion->velocity_z.v +
                 ((body->fall_ticks) * 0x14000);
             body->fall_ticks++;
         } else {
@@ -88,7 +88,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
         }
 
         body->unk_90.value = body->unk_90.value +
-            motion->velocity_z;
+            motion->velocity_z.v;
         sprite_flags = sprite_arg->flags;
         if (!(sprite_flags & 0x8000)) {
             view_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing + 0x100) >> 9) & 7;
@@ -159,7 +159,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                     if (floor_offset < body->unk_90.parts.high) {
                         body->unk_90.parts.high = floor_offset;
                         body->fall_ticks = 0;
-                        motion->velocity_z = 0;
+                        motion->velocity_z.v = 0;
                         actor_base->flags1C |= 0x08000000;
                     }
                 }
@@ -186,7 +186,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                     if (floor_offset < body->unk_90.parts.high) {
                         body->unk_90.parts.high = floor_offset;
                         body->fall_ticks = 0;
-                        motion->velocity_z = 0;
+                        motion->velocity_z.v = 0;
                         actor_base->flags1C |= 0x08000000;
                     }
                 }

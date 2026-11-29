@@ -19,16 +19,16 @@ void update_offset_motion_object(void *object_arg, ObjectPosition *motion_data, 
     u16 ticks_left;
     SpriteFrameState *rotation = rotation_arg;
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
-    velocity_x = motion->velocity_x;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    velocity_x = motion->velocity_x.v;
     accel_x = velocity_x >> 5;
-    velocity_y = motion->velocity_y;
+    velocity_y = motion->velocity_y.v;
     next_velocity_y = velocity_y;
-    motion->velocity_x = velocity_x + accel_x;
+    motion->velocity_x.v = velocity_x + accel_x;
     next_velocity_y += next_velocity_y >> 5;
-    motion->velocity_y = next_velocity_y;
+    motion->velocity_y.v = next_velocity_y;
     ticks_left = object->remaining_ticks - 1;
     object->remaining_ticks = ticks_left;
     if ((ticks_left << 0x10) <= 0) {

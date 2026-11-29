@@ -83,25 +83,6 @@ typedef void (*func_80092C9C_ObjectCallback)(void *, s32, s32);
 
 typedef void (*func_80092C9C_ActorCallback)(void *, void *, s32);
 
-typedef struct func_80092C9C_S_800903FC_2 {
-    u8 pad_00[0x20];
-    void * unk_20;
-    u8 pad_24[0x17];
-    u8 unk_3B;
-} func_80092C9C_S_800903FC_2;
-
-typedef struct func_80092C9C_S_800903FC_3 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} func_80092C9C_S_800903FC_3;
-
-typedef struct func_80092C9C_S_800903FC_4 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} func_80092C9C_S_800903FC_4;
-
 void initialize_scene_for_mode(void);
 void synchronize_mode_and_pending_callback(void);
 void initialize_global_scene_record(void);
@@ -145,7 +126,6 @@ extern u32 view_relative_angle_sector(s32 angle);
 extern s32 loaded_sprite_bundle_attributes;
 
 
-extern u8 town_actor_control[];
 extern u8 town_position_reference_state[];
 extern s32 camera_turn_lock[];
 extern s32 camera_height_mode[];
@@ -164,6 +144,6 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, st
 
 
 #include "town/scene/active_object_overlap_g00529.h"
-extern Box view_reference_bounds;
+extern CollisionBounds view_reference_bounds;
 
 #endif

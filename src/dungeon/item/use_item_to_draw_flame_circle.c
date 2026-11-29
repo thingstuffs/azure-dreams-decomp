@@ -38,7 +38,7 @@ extern u8 flame_circle_message[];
 
 /* Handles an object operation and updates its state or triggers its effect. */
 s32 use_item_to_draw_flame_circle(ActorRecord *object, DungeonItemEntry *value, s16 operation, s32 context) {
-    MovingTile *object_data;
+    SpriteFrameState *object_data;
     s32 result;
 
     if (operation == 0xD) {

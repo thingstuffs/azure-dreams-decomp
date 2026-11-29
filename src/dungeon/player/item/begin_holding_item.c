@@ -116,8 +116,8 @@ print_message:
 
         result->update_callback = player_item_render_update_address;
         primitive = result->position;
-        primitive->x.w.i = (((MovingTile *)target)->tile_x << 6) + 0x20;
-        primitive->y.w.i = (((MovingTile *)target)->tile_y << 6) + 0x20;
+        primitive->x.w.i = (((SpriteFrameState *)target)->tile_x << 6) + 0x20;
+        primitive->y.w.i = (((SpriteFrameState *)target)->tile_y << 6) + 0x20;
         height = ((u16)actor_state->ground_height);
         message = target;
         primitive->z.w.i = height - 0x30;

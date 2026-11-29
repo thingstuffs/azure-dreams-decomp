@@ -8,11 +8,11 @@
 #include "town/event/object.h"
 
 /* Update target-relative motion and advance when the countdown expires. */
-void update_motion_toward_town_target(TownObjectRecord *state, struct ColliderView *context, ObjectPosition *motion, struct SpriteFrameState *sprite) {
+void update_motion_toward_town_target(TownObjectRecord *state, struct MovingCollider *context, ObjectPosition *motion, struct SpriteFrameState *sprite) {
     u16 ticks_left;
 
-    motion->velocity_x = (view_reference_entity.x.v - motion->x.v) / 2;
-    motion->velocity_y = (view_reference_entity.y.v - motion->y.v) / 2;
+    motion->velocity_x.v = (view_reference_entity.x.v - motion->x.v) / 2;
+    motion->velocity_y.v = (view_reference_entity.y.v - motion->y.v) / 2;
     add_motion_deltas_to_position(motion);
     apply_bound_adjustments(context, motion);
     resolve_collider_overlaps(context, motion);

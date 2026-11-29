@@ -37,7 +37,7 @@ void *create_item_drop_effect(u32 x, u32 y, s32 z, void *effect_data) {
         position->x.w.i = x;
         position->y.w.i = y;
         position->z.w.i = z;
-        *((s16 *)&position->velocity_z + 1) = -0x12;
+        position->velocity_z.w.i = -0x12;
         appearance = effect->sprite;
         appearance->color.word = 0x808080;
         appearance->scale_y = 0xC90;

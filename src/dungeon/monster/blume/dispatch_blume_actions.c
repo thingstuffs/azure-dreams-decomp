@@ -131,7 +131,7 @@ void dispatch_blume_actions(ActorRecord *actor_in, ObjectPosition *actor_data_in
             update_actor_status_and_mp(status_in);
             return;
         }
-        if (*(u16 *)&sprite_in->tile_x == reference_tile_object.tile_position.word) {
+        if ((sprite_in->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite_in->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             set_action_sprite_frame(actor_in, actor_data_in, sprite_in, status_in);
             return;
         }

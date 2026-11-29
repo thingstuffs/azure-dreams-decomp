@@ -33,10 +33,10 @@ s32 create_directional_sprite_effect(void *position, s16 angle) {
 
             angle_short = (s16) saved_angle;
             data_ptr->z.v = position_z;
-            effect->position->velocity_x =
-                (s32) (rcos(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
-            effect->position->velocity_y =
-                (s32) (rsin(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
+            effect->position->velocity_x.v =
+                (rcos(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
+            effect->position->velocity_y.v =
+                (rsin(angle_short + world_state->view.camera_rotation.parts.viewAngle) * 0x30);
         }
         {
             s32 init_value;
@@ -47,7 +47,7 @@ s32 create_directional_sprite_effect(void *position, s16 angle) {
             init_value_2 = 0x1000;
             sprite->scale_y = init_value_2;
             sprite->scale_x = init_value_2;
-            init_value = effect->position->velocity_x;
+            init_value = effect->position->velocity_x.v;
             if (init_value > 0) {
                 sprite->flags = (u16) (sprite->flags | 1);
             }
@@ -66,8 +66,8 @@ s32 create_directional_sprite_effect(void *position, s16 angle) {
 /* Advance the two coordinates and propagate status flags to the object and global state. */
 void move_directional_sprite_effect(void *object_data, ObjectPosition *motion, SpriteFrameState *status) {
     advance_sprite_animation_and_textures(status);
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y);
+    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
+    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
     if (status->flags & 0x6000) {
         (*(u16 *)((u8 *)object_data + -2)) = (u16) (((ObjectStatusPrefix16 *)object_data)[-1].flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

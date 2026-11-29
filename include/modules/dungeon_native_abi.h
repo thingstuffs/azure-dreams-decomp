@@ -5,7 +5,7 @@
 /* Retail 8003FD64: links through *head and returns the allocated 0x20-byte node header.
  * Retail 8004491C: stores/compares a callback address key and returns 0 or 1.
  * Retail 800478B8: updates the supplied render entry in place; callers discard no value.
- * The registration key may carry a callback's address (func_80045340).
+ * The registration key may carry a callback's address (project_sprite_chain).
  */
 void *allocate_list_node(s32 flags, ObjectNodeHeader **head);
 ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **head);

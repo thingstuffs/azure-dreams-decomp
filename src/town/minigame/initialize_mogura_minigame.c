@@ -20,7 +20,7 @@ typedef struct S_80024100_1 {
     u8 pad_06[0x4];
     s16 unk_0A;
     u16 unk_0C;
-} S_80024100_1;   /* root in initialize_mogura_minigame */
+} S_80024100_1;   /* root in initialize_mole_minigame */
 
 typedef struct S_80024100_2 {
     u8 pad_00[0x4];
@@ -40,7 +40,7 @@ typedef struct S_80024100_2 {
     u16 unk_16;
     s16 unk_18;
     s16 unk_1A;
-} S_80024100_2;   /* part in initialize_mogura_minigame */
+} S_80024100_2;   /* part in initialize_mole_minigame */
 
 extern TownRewardValues D_80020090;
 extern TownRewardValues D_800200A8;

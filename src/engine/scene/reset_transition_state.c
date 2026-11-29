@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/game_state.h"
 #include "shared/sys_flags.h"
 #include "shared/transition_slots.h"
 #include "engine/audio.h"
@@ -21,7 +22,7 @@ void reset_transition_state(void)
         }
     }
 
-    system_update_flags = 0;
+    GAME_STATE->log.head.flags = 0;
 
     invalidate_four_sprite_resource_slots();
     select_sound_stream(0x2A, 0);

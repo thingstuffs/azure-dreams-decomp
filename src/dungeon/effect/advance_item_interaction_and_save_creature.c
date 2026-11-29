@@ -161,11 +161,7 @@ struct EntityLinkNode;
 extern s32 monster_species_table;
 
 
-extern u8 item_interaction_start_direction_frames[];
-extern u8 item_interaction_followup_direction_frames[];
 extern s32 D_800814A0;
-extern u8 creature_summon_infix_text[9];
-extern u8 creature_summon_suffix_text[15];
 extern u8 active_actor_command_code;
 extern void *familiar_record_slots[];
 extern u8 familiar_record_storage[];

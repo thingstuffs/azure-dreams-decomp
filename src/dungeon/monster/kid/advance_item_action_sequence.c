@@ -149,9 +149,9 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
             action->action_phase = state_value + 1;
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         {
             ActorRecord *player = primary_actor_record;
@@ -192,8 +192,8 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
 
     case 3:
         if (action->action_timer < 4) {
-            motion->velocity_x = -step_x << 18;
-            motion->velocity_y = -step_z << 18;
+            motion->velocity_x.v = -step_x << 18;
+            motion->velocity_y.v = -step_z << 18;
         }
         if (action->action_timer > 0) {
             return;
@@ -209,21 +209,21 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
         s32 target_x = sprite->tile_x << 6;
         s32 current_x = motion->x.w.i - 0x20;
 
-        motion->velocity_x = (target_x - current_x) << 14;
+        motion->velocity_x.v = (target_x - current_x) << 14;
     }
         {
             s32 target_z = sprite->tile_y << 6;
             s32 current_z = motion->y.w.i - 0x20;
 
-            motion->velocity_y = (target_z - current_z) << 14;
+            motion->velocity_y.v = (target_z - current_z) << 14;
         }
         if (!(owner_sprite->flags & 0x8000) &&
             action->action_timer > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         {
             u8 *animation = sprite->frameTable;

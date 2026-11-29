@@ -34,7 +34,7 @@ typedef struct S_7FFFE25C_4 {
 
 
 extern TownState scene_object_payload_alias;
-extern Box D_800D0420;
+extern CollisionBounds D_800D0420;
 
 extern u8 town_actor_interaction_address[];
 extern s32 town_threshold_interaction_address;
@@ -47,10 +47,10 @@ extern s32 check_object_type_and_data_tag(void *);
 extern void retry_sound_sequence_when_ready(void);
 
 /* Adjusts the position and dispatches the current state handler for the owner. */
-void track_player_and_dispatch_handler(Rec_D_80082D58 *context, ColliderView *owner, ObjectPosition *adjusted_pos, s32 dispatch_param)
+void track_player_and_dispatch_handler(Rec_D_80082D58 *context, MovingCollider *owner, ObjectPosition *adjusted_pos, s32 dispatch_param)
 {
     TownState *state = &scene_object_payload_alias;
-    Box *offset = &D_800D0420;
+    CollisionBounds *offset = &D_800D0420;
     s32 previous_owner = state->previous_owner;
     s32 current;
     s32 target_z;
@@ -58,16 +58,16 @@ void track_player_and_dispatch_handler(Rec_D_80082D58 *context, ColliderView *ow
 
     adjusted_pos->x.v = view_reference_entity.x.v;
     adjusted_pos->y.v = view_reference_entity.y.v;
-    adjusted_pos->z.v = view_reference_entity.z.v + offset->z;
+    adjusted_pos->z.v = view_reference_entity.z.v + offset->offset_z;
 
     get_min_surface_probe_capped(adjusted_pos, (&position_query_scratch));
     apply_bound_adjustments(owner, adjusted_pos);
     resolve_collider_overlaps(owner, adjusted_pos);
 
-    target_z = view_reference_entity.z.v + offset->z;
+    target_z = view_reference_entity.z.v + offset->offset_z;
     if (target_z - adjusted_pos->z.v >= 0x10) {
         adjusted_pos->z.v =
-            target_z + owner->bounds->size_z;
+            target_z + owner->head.bounds->size_z;
     }
 
     current = scene_object_payload_alias.current;

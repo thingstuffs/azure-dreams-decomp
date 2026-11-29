@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/game_state.h"
 #include "engine/menu.h"
 #include "shared/sys_flags.h"
 #include "shared/tile_object.h"
@@ -29,7 +30,7 @@ void apply_pending_actor_updates(ActorRecord *controller, ObjectPosition *move_s
         apply_pending_byte_increase(controller, move_state, entity, actor);
     }
 
-    if (!(system_update_flags & 1) && (input_state->buttons & 0x80)) {
+    if (!(GAME_STATE->log.head.flags & 1) && (input_state->buttons & 0x80)) {
         actor->unk_8A = 2;
         menu_action_argument = 2;
         begin_player_menu_action(controller, move_state, entity, create_animated_selection_menu_owner);

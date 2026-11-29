@@ -1,4 +1,5 @@
 #include "dungeon/level/unlink_entity_node_api.h"
+#include "shared/game_state.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/sys_flags.h"
@@ -9,15 +10,6 @@
 #include "dungeon/monster/beldo_large.h"
 #include "dungeon/monster/beldo_large_data.h"
 #include "dungeon/data.h"
-
-typedef struct {
-    u8 pad[0x3714];
-    u16 flags;        /* 0x3714 */
-    s16 f3716;
-    s16 f3718;
-    s16 f371A;
-    void *handler;    /* 0x371C */
-} SysWork;
 
 typedef struct {
     u8 pad[0xA];
@@ -36,7 +28,7 @@ void begin_multi_form_directional_script(void)
     s32 slot;
     u16 direction;
     u8 *work_page;
-    SysWork *sys_work;
+    GameState *sys_work;
     ObjectNodeHeader *active_object;
     u8 *object_state;
     SpriteFrameState *position_data;
@@ -48,19 +40,19 @@ void begin_multi_form_directional_script(void)
 
     slot = 0;
     work_page = (u8 *)0x800E0000;
-    sys_work = (SysWork *)0x80010000;
+    sys_work = GAME_STATE;
     high_bit = 0x80000000;
     control = NODE_BODY(beldo_actor_nodes);
     control->script_active = 1;
-    sys_work->f371A = 0;
-    sys_work->f3718 = 0;
-    sys_work->f3716 = 0;
+    sys_work->log.head.cursor = 0;
+    sys_work->log.head.repeat = 0;
+    sys_work->log.head.length = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
     active_object = beldo_actor_nodes;
-    sys_work->flags = (sys_work->flags | 9) & 0xFFEF;
+    sys_work->log.head.flags = (sys_work->log.head.flags | 9) & 0xFFEF;
     handler_index = actor_direction_dispatch_key >> 7;
     handler_table = D_80173C8C;
-    sys_work->handler = *(void **)(handler_table + (handler_index & 0x1C));
+    sys_work->log.data = (u8 *)(unsigned long)*(u32 *)(handler_table + (handler_index & 0x1C));
     position_data = active_object->sprite;
     dungeon_floor_flags |= 0x200000;
     object_state = NODE_BODY(active_object);
@@ -74,7 +66,7 @@ void begin_multi_form_directional_script(void)
 
         direction_table = D_80173D74;
         direction &= 0x1C;
-        encounter_script_cursor = *(u8 **)(direction_table + direction);
+        encounter_script_cursor = (u8 *)(unsigned long)*(u32 *)(direction_table + direction);
     }
 
     do {

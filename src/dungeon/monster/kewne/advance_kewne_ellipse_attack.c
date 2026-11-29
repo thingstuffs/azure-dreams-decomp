@@ -46,9 +46,9 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
         sprite->frame_ticks -= 2;
         {
             u32 direction_offset = (actor->facing >> 8) & 0xE;
-            movement->velocity_x -=
+            movement->velocity_x.v -=
                 (s32)dir_step_x[direction_offset >> 1] << 16;
-            movement->velocity_y -=
+            movement->velocity_y.v -=
                 (s32)dir_step_y[direction_offset >> 1] << 16;
         }
         if (sprite->flags & 0x6000) {
@@ -67,16 +67,16 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
         body->unk_A0.parts.high = height;
         if ((s16)height >= 0x31) {
             body->unk_A0.parts.high = 0x30;
-            movement->velocity_y = 0;
-            movement->velocity_x = 0;
+            movement->velocity_y.v = 0;
+            movement->velocity_x.v = 0;
         }
     }
         if (!(sprite->flags & 0x6000)) {
             return;
         }
-        movement->velocity_z = 0;
-        movement->velocity_y = 0;
-        movement->velocity_x = 0;
+        movement->velocity_z.v = 0;
+        movement->velocity_y.v = 0;
+        movement->velocity_x.v = 0;
         if (body->unk_A0.parts.high < 0x30) {
             return;
         }
@@ -90,7 +90,7 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
         }
         play_sound_if_enabled(0x808);
         body->action_phase++;
-        create_ellipse_ring_effect((EntityRec *)NODE_HEADER(body), &actor->facing,
+        create_ellipse_ring_effect(NODE_HEADER(body), &actor->facing,
                       &body->action_phase);
         return;
 
@@ -100,11 +100,11 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
         u8 *direction_y = (u8 *)dir_step_y;
         u16 timer;
 
-        movement->velocity_x +=
+        movement->velocity_x.v +=
             (s32)*(s16 *)(direction_x +
                 ((actor->facing >> 8) & 0xE)) << 17;
 
-        movement->velocity_y +=
+        movement->velocity_y.v +=
             (s32)*(s16 *)(direction_y +
                 ((actor->facing >> 8) & 0xE)) << 17;
 
@@ -122,23 +122,23 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
             kewne_ellipse_attack_strike_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
 
-        movement->velocity_x =
+        movement->velocity_x.v =
             -*(s16 *)(direction_x +
                 ((actor->facing >> 8) & 0xE)) << 20;
 
-        movement->velocity_y =
+        movement->velocity_y.v =
             -*(s16 *)(direction_y +
                 ((actor->facing >> 8) & 0xE)) << 20;
-        (*(s32 *)&body->unk_A8) = movement->velocity_x / 6;
-        body->unk_AC.value = movement->velocity_y / 6;
+        (*(s32 *)&body->unk_A8) = movement->velocity_x.v / 6;
+        body->unk_AC.value = movement->velocity_y.v / 6;
         body->action_timer = 0;
         body->action_phase++;
         return;
     }
 
     case 4:
-        movement->velocity_x -= (*(s32 *)&body->unk_A8);
-        movement->velocity_y -= body->unk_AC.value;
+        movement->velocity_x.v -= (*(s32 *)&body->unk_A8);
+        movement->velocity_y.v -= body->unk_AC.value;
         body->unk_A0.value =
             rsin(body->action_timer * 146) * 160 + 0x100000;
 
@@ -151,9 +151,9 @@ void advance_kewne_ellipse_attack(ActorRecord *body, ObjectPosition *movement, S
             return;
         }
     }
-        movement->velocity_z = 0;
-        movement->velocity_y = 0;
-        movement->velocity_x = 0;
+        movement->velocity_z.v = 0;
+        movement->velocity_y.v = 0;
+        movement->velocity_x.v = 0;
         set_record_integer_tile_center(movement, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
         body->unk_8C.address = kewne_action_resume_address;

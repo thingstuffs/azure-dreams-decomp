@@ -44,42 +44,42 @@ void *create_actor_status_panel(ActorRecord *owner)
     s32 red_color;
     s32 red_color_2;
     u16 text_id;
-    void *owner_pos;
+    ObjectPosition *owner_pos;
     ObjectPosition *panel_pos;
     void *digits;
     void *prim;
-    void *panel_data;
+    ActorStatusPanel *panel_data;
     s32 *color_ptr;
     ActorRecord *entity;
-    ObjectNodeHeader *panel;
+    ActorStatusPanelNode *panel;
     SpriteFrameState *transform;
     entity = owner;
     panel = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (panel != 0) {
         color_or_addr = 0x808080;
-        transform = panel->sprite;
-        panel_pos = panel->position;
+        transform = panel->header.sprite;
+        panel_pos = panel->header.position;
         transform->scale_x = 0x1000;
         transform->scale_y = 0x1000;
         transform->color.word = color_or_addr;
         transform->angle_y = 0xFC00;
-        owner_pos = *((void **) (((s8 *) entity) + (-0x18)));
-        panel_pos->x.w.i = (u16) (*((u16 *) (((s8 *) owner_pos) + 2)));
-        panel_pos->y.w.i = (u16) (*((u16 *) (((s8 *) owner_pos) + 6)));
-        panel_pos->z.w.i = (s16) ((*((u16 *) (((s8 *) owner_pos) + 0xA)))
+        owner_pos = NODE_HEADER(entity)->position;
+        panel_pos->x.w.i = owner_pos->x.w.i;
+        panel_pos->y.w.i = owner_pos->y.w.i;
+        panel_pos->z.w.i = (s16) (owner_pos->z.w.i
             - (entity_height_offsets[entity->species] + 0x50));
-        panel->update_callback = update_attached_effect_position;
-        register_node(panel, transform_linked_quad_batches);
+        panel->header.update_callback = update_attached_effect_position;
+        register_node(&panel->header, transform_linked_quad_batches);
         panel_data = NODE_BODY(panel);
-        *((void **) (((s8 *) panel_data) + 0x14)) = entity;
-        *((void **)NODE_BODY(panel)) = (((void *)panel) + 0x70);
-        *((void **) (((s8 *) panel_data) + 4)) = (((void *)panel) + 0x58);
-        *((s32 **) (((s8 *) panel) + 0x70)) = &actor_status_panel_frame_records;
-        *((s32 *) (((s8 *) panel) + 0x58)) = color_or_addr;
+        panel_data->actor = entity;
+        panel->body.command_list = panel->body.commands;
+        panel_data->tint_list = panel->body.tints;
+        panel->body.commands[0] = &actor_status_panel_frame_records;
+        panel->body.tints[0].word = color_or_addr;
         prim = allocate_text_record_buffer();
-        *((void **) (((s8 *) panel_data) + 0x28)) = prim;
+        panel_data->text_buffers[0] = prim;
         if (prim != 0) {
-            void *child_position;
+            s32 child_position;
             count_or_color = 3;
             {
                 s32 text_style;
@@ -97,15 +97,15 @@ void *create_actor_status_panel(ActorRecord *owner)
             offset_record_coordinates(prim, 8, ((s32) (0 - (((s32) ((*((u8 *) (((s8 *) prim) + 3))) << 0x18)) >> 8))) >> 0x10);
             set_record_flags_and_negate_x(prim, 8);
             prim += 0x24;
-            *((s32 *) (((s8 *) panel) + 0x5C)) = color_or_addr;
+            panel->body.tints[1].word = color_or_addr;
             format_int_space_padded(entity->mp, 3, digits);
             *((s32 *) (((s8 *) panel) + 0x78)) = build_positioned_text_glyphs(prim, text_buf, 0);
             offset_record_coordinates(prim, 8, (s32) ((s16) ((0 - ((s8) (*((u8 *) (((s8 *) prim) + 3))))) + 8)));
             set_record_flags_and_negate_x(prim, 8);
             prim += 0x24;
-            *((s32 *) (((s8 *) panel) + 0x60)) = color_or_addr;
+            panel->body.tints[2].word = color_or_addr;
             text_id = entity->action_flags;
-            color_ptr = (s32 *)((u8 *)panel + 0x64);
+            color_ptr = &panel->body.tints[3].word;
             if (text_id & 0x8000) {
                 *((s32 *) (((s8 *) panel) + 0x7C)) = decode_fullwidth_text(prim, dungeon_menu_text_entries[text_id & 0x3FFF] + 1, 0);
                 text_addr = dungeon_menu_text_entries[entity->action_flags & 0x3FFF];
@@ -126,7 +126,7 @@ void *create_actor_status_panel(ActorRecord *owner)
                 set_record_flags_and_negate_x(prim, 8);
                 prim += 0x30;
             *color_ptr = 0x808080;
-            *((void **) (((s8 *) ((prim_index * 4) + panel_data)) + 0x50)) = prim;
+            panel_data->commands[prim_index] = prim;
             *((u8 *) (((s8 *) prim) + 1)) = 0x38U;
             *((((s8 *) prim) + 2)) = -2;
             *((((s8 *) prim) + 3)) = -2;
@@ -140,24 +140,24 @@ void *create_actor_status_panel(ActorRecord *owner)
             blue_color = 0x402020;
             child_position = 0x204020;
             red_color = 0x200000;
-            *((s32 *) (((s8 *) panel_data) + 0x18)) = count_or_color;
+            panel_data->box_colors[0] = count_or_color;
             red_color |= 0x2040;
-            *((s32 *) (((s8 *) panel_data) + 0x1C)) = blue_color;
-            *((s32 *) (((s8 *) panel_data) + 0x20)) = child_position;
-            *((s32 *) (((s8 *) panel_data) + 0x24)) = red_color;
-            vertex_color = *((s32 *) (((s8 *) panel_data) + 0x18));
+            panel_data->box_colors[1] = blue_color;
+            panel_data->box_colors[2] = child_position;
+            panel_data->box_colors[3] = red_color;
+            vertex_color = panel_data->box_colors[0];
             *((s32 *) (((s8 *) prim) + 4)) = vertex_color;
-            vertex_color = *((s32 *) (((s8 *) panel_data) + 0x1C));
+            vertex_color = panel_data->box_colors[1];
             *((s32 *) (((s8 *) prim) + 0xC)) = vertex_color;
-            vertex_color = *((s32 *) (((s8 *) panel_data) + 0x20));
+            vertex_color = panel_data->box_colors[2];
             prim_index++;
             *((s32 *) (((s8 *) prim) + 0x10)) = vertex_color;
-            red_color_2 = *((s32 *) (((s8 *) panel_data) + 0x24));
+            red_color_2 = panel_data->box_colors[3];
             vertex_color = (u8) ((*((u8 *) (((s8 *) prim) + 1))) | 2);
             *((u8 *) (((s8 *) prim) + 1)) = vertex_color;
             *((s32 *) (((s8 *) prim) + 0x14)) = red_color_2;
             prim += 0x18;
-            *((void **) (((s8 *) ((prim_index * 4) + panel_data)) + 0x50)) = prim;
+            panel_data->commands[prim_index] = prim;
             *((u8 *) (((s8 *) prim) + 1)) = 0x81;
             *((s16 *) (((s8 *) prim) + 4)) = 0x40;
             *((s16 *) (((s8 *) prim) + 6)) = 0;
@@ -345,13 +345,37 @@ s32 check_current_record_value_not_29(void) {
 }
 #include "shared/object_flags.h"
 
-typedef struct S_800B14FC_0 {
-    u8 pad_00[0x20];
-    s16 unk_20;
-    s16 unk_22;
-    s16 unk_24;
-    u16 unk_26;
-} S_800B14FC_0;   /* base in update_fading_effect_scale */
+/* Body of the floating number / icon widget (allocate_list_node flags 0x12): build_floating_number_widget and
+ * build_owned_floating_number_widget create it, install update_fading_effect_scale and register
+ * transform_linked_quad_batches, which reads the first three members as its batch head. */
+typedef struct FloatingNumberWidget FloatingNumberWidget;
+
+struct FloatingNumberWidget {
+    void *field00;
+    void *field04;
+    u16 projection_mode;
+    s16 field0A;
+    s16 field0C;
+    u8 pad0E[2];
+    u32 box_color0;
+    u32 box_color1;
+    u32 box_color2;
+    u32 box_color3;
+    s16 fade_state; /* HUD_FADE_IN, then HUD_FADE_HOLD; HUD_FADE_OUT once the dismiss predicate holds */
+    s16 fade_steps; /* frames left in the current fade; the updater divides the remaining scale and brightness by it */
+    s16 dismiss_predicate_id; /* index into hud_widget_fade_predicates */
+    u16 fade_in_delay; /* frames before the fade-in starts */
+    void *text_buffers[4]; /* text records of the widget (the first from allocate_text_record_buffer); the updater marks each nonzero one for removal */
+    u32 icon_tint_color;
+    u32 field3C;
+    u8 pad40[0x10];
+    void *slots[4];
+};
+
+typedef struct FloatingNumberWidgetNode {
+    ObjectNodeHeader node;
+    FloatingNumberWidget sub;
+} FloatingNumberWidgetNode;
 
 typedef struct S_800B14FC_1 {
     u8 pad_00[0xC];
@@ -367,14 +391,6 @@ typedef struct S_800B14FC_1 {
     void * unk_50;
 } S_800B14FC_1;   /* render.p in update_fading_effect_scale */
 
-typedef struct S_800B14FC_2 {
-    u8 pad_00[0x28];
-    void * unk_28;
-} S_800B14FC_2;   /* slot in update_fading_effect_scale */
-
-typedef struct S_800B14FC_3_pre {
-    u16 unk_00;
-} S_800B14FC_3_pre;   /* the 0x2 bytes before object in update_fading_effect_scale, addressed as object[-1] */
 
 #include "dungeon/menu/panel_callbacks.h"
 
@@ -387,7 +403,7 @@ enum HudFadeState {
 extern void func_8004E994(void *object);
 
 /* Updates effect scale and brightness, then releases its objects when fading out ends. */
-void update_fading_effect_scale(S_800B14FC_0 *effect, ObjectPosition *unused, void *render_arg)
+void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *unused, void *render_arg)
 {
     struct { void *p; } render = {render_arg};
     hud_fade_predicate_fn *dispatch_table;
@@ -395,32 +411,32 @@ void update_fading_effect_scale(S_800B14FC_0 *effect, ObjectPosition *unused, vo
     s16 state;
 
     dispatch_table = hud_widget_fade_predicates;
-    dispatch_entry = effect->unk_24;
+    dispatch_entry = effect->dismiss_predicate_id;
     dispatch_entry = (u32)&dispatch_table[dispatch_entry];
 
     if ((*(hud_fade_predicate_fn *)dispatch_entry)() != 0 &&
-        effect->unk_20 < HUD_FADE_OUT) {
-        effect->unk_22 = 4;
-        effect->unk_20 = HUD_FADE_OUT;
+        effect->fade_state < HUD_FADE_OUT) {
+        effect->fade_steps = 4;
+        effect->fade_state = HUD_FADE_OUT;
     }
 
-    state = effect->unk_20;
+    state = effect->fade_state;
     switch (state) {
     case HUD_FADE_HOLD:
         return;
     case HUD_FADE_IN:
         {
             s16 steps;
-            s16 countdown = effect->unk_26;
-            u16 countdown_value = effect->unk_26;
+            s16 countdown = effect->fade_in_delay;
+            u16 countdown_value = effect->fade_in_delay;
 
             if (countdown != 0) {
                 countdown_value -= 1;
-                effect->unk_26 = countdown_value;
+                effect->fade_in_delay = countdown_value;
                 return;
             }
 
-            steps = effect->unk_22;
+            steps = effect->fade_steps;
             if (steps == 0) {
                 return;
             }
@@ -432,7 +448,7 @@ void update_fading_effect_scale(S_800B14FC_0 *effect, ObjectPosition *unused, vo
 
             {
                 u8 brightness = ((S_800B14FC_1 *)render.p)->unk_0C.at02.v;
-                steps = effect->unk_22;
+                steps = effect->fade_steps;
                 brightness += (0x80 - brightness) / steps;
                 ((S_800B14FC_1 *)render.p)->unk_0C.at02.v = brightness;
                 ((S_800B14FC_1 *)render.p)->unk_0C.at01.v = brightness;
@@ -440,8 +456,8 @@ void update_fading_effect_scale(S_800B14FC_0 *effect, ObjectPosition *unused, vo
             }
 
             {
-                s16 remaining_steps = effect->unk_22 - 1;
-                effect->unk_22 = remaining_steps;
+                s16 remaining_steps = effect->fade_steps - 1;
+                effect->fade_steps = remaining_steps;
                 if ((s16)remaining_steps != 0) {
                     return;
                 }
@@ -449,21 +465,21 @@ void update_fading_effect_scale(S_800B14FC_0 *effect, ObjectPosition *unused, vo
 
             ((S_800B14FC_1 *)render.p)->unk_1E = 0x1000;
             ((S_800B14FC_1 *)render.p)->unk_0C.at00u.v = 0x00808080;
-            (*(u16 *)&effect->unk_20) = effect->unk_20 + 1;
+            effect->fade_state = effect->fade_state + 1;
             return;
         }
 
     case HUD_FADE_OUT:
         {
             s16 steps;
-            steps = effect->unk_22;
+            steps = effect->fade_steps;
             if (steps != 0) {
                 u16 scale = ((S_800B14FC_1 *)render.p)->unk_1E;
                 ((S_800B14FC_1 *)render.p)->unk_1E = scale + (-(s32)scale / steps);
 
                 {
                     u8 brightness = ((S_800B14FC_1 *)render.p)->unk_0C.at02.v;
-                    steps = effect->unk_22;
+                    steps = effect->fade_steps;
                     brightness += (-(s32)brightness / steps);
                     ((S_800B14FC_1 *)render.p)->unk_0C.at02.v = brightness;
                     ((S_800B14FC_1 *)render.p)->unk_0C.at01.v = brightness;
@@ -472,8 +488,8 @@ void update_fading_effect_scale(S_800B14FC_0 *effect, ObjectPosition *unused, vo
             }
 
             {
-                u16 remaining_steps = effect->unk_22 - 1;
-                effect->unk_22 = remaining_steps;
+                u16 remaining_steps = effect->fade_steps - 1;
+                effect->fade_steps = remaining_steps;
                 if ((s16)remaining_steps > 0) {
                     return;
                 }
@@ -497,12 +513,11 @@ void update_fading_effect_scale(S_800B14FC_0 *effect, ObjectPosition *unused, vo
             {
                 s32 slot_index = 0;
                 u32 *flags_page = (u32 *)0x80080000;
-                void *slot = effect;
-                for (; slot_index < 4; slot_index++, slot = (u8 *)slot + 4) {
-                    S_800B14FC_3_pre *object = ((S_800B14FC_2 *)slot)->unk_28;
+                for (; slot_index < 4; slot_index++) {
+                    void *object = effect->text_buffers[slot_index];
 
                     if (object != (void *)0) {
-                        object[-1].unk_00 |= 0x8000;
+                        NODE_HEADER(object)->flags |= 0x8000;
                         flags_page[0x14A0 / 4] |= 0x8000;
                     }
                 }
@@ -536,38 +551,9 @@ typedef struct AcMeta {
     s16 field1C;
 } AcMeta;
 
-typedef struct AcSub AcSub;
 
-struct AcSub {
-    void *field00;
-    void *field04;
-    u16 projection_mode;
-    s16 field0A;
-    s16 field0C;
-    u8 pad0E[2];
-    u32 box_color0;
-    u32 box_color1;
-    u32 box_color2;
-    u32 box_color3;
-    u8 pad20[2];
-    u16 fade_steps;
-    s16 dismiss_predicate_id;
-    u16 fade_in_delay;
-    void *text_buffer;
-    u8 pad2C[0x0C];
-    u32 icon_tint_color;
-    u32 field3C;
-    u8 pad40[0x10];
-    void *slots[4];
-};
-
-typedef struct AcObject {
-    ObjectNodeHeader node;
-    AcSub sub;
-} AcObject;
 
 extern void *hud_icon_record_lists[];
-extern void update_fading_effect_scale(S_800B14FC_0 *effect, ObjectPosition *unused, void *render_arg);
 extern s32 hud_button_labels[];
 
 extern s32 allocate_text_record_buffer(void);
@@ -587,10 +573,10 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
     s32 style_hold = style;
     s32 count = 0;
     s16 style_byte;
-    AcObject *obj;
+    FloatingNumberWidgetNode *obj;
     ObjectPosition *header;
     SpriteFrameState *meta;
-    AcSub *sub;
+    FloatingNumberWidget *sub;
     s32 *table_entry;
     u8 *base;
     u8 * base_2;
@@ -628,7 +614,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
         sub->field00 = &sub->slots[0];
         sub->field04 = cursor;
         buf = allocate_text_record_buffer();
-        sub->text_buffer = buf;
+        sub->text_buffers[0] = buf;
         if (buf != NULL) {
             if (icon_held != 0) {
                 count = 1;
@@ -744,7 +730,7 @@ typedef struct S_800B1B10_0 {
     u8 pad_00[0x8];
     void * unk_08;
     void * unk_0C;
-    void (*unk_10)(S_800B14FC_0 *, ObjectPosition *, void *);
+    void (*unk_10)(FloatingNumberWidget *, ObjectPosition *, void *);
     u8 pad_14[0xC];
     void * unk_20;
     u8 pad_24[0x34];
@@ -805,7 +791,6 @@ typedef struct S_800B1B10_6 {
 } S_800B1B10_6;   /* ((style_held++ * 4) + sub) in build_owned_floating_number_widget */
 
 extern s32 allocate_text_record_buffer(void);
-extern void update_fading_effect_scale(S_800B14FC_0 *effect, ObjectPosition *unused, void *render_arg);
 
 /* Build the floating number/icon widget for the owner: allocate it and lay out its digit sprites. */
 void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags) {
@@ -1018,7 +1003,7 @@ void advance_timed_panel_motion(S_800B1F34_0 *animation, ObjectPosition *motion)
         animation->unk_06 = 0x10;
         animation->unk_04++;
     case PANEL_MOTION_ACCELERATE:
-        motion->velocity_z -= 0x4000;
+        motion->velocity_z.v -= 0x4000;
         countdown = animation->unk_06 - 1;
         animation->unk_06 = countdown;
         if ((s16)countdown < 0) {
@@ -1027,7 +1012,7 @@ void advance_timed_panel_motion(S_800B1F34_0 *animation, ObjectPosition *motion)
         }
         break;
     case PANEL_MOTION_REVERSE:
-        motion->velocity_z += 0x6000;
+        motion->velocity_z.v += 0x6000;
         countdown = animation->unk_06 - 1;
         animation->unk_06 = countdown;
         if ((s16)countdown < 0) {
@@ -1038,14 +1023,14 @@ void advance_timed_panel_motion(S_800B1F34_0 *animation, ObjectPosition *motion)
         countdown = animation->unk_06 - 1;
         animation->unk_06 = countdown;
         if ((s16)countdown < 0) {
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             animation->unk_06 = 0x3C;
             animation->unk_04++;
         }
         break;
     }
     update_state = primary_actor_record;
-    motion->z.v -= motion->velocity_z;
+    motion->z.v -= motion->velocity_z.v;
     update_state->flags1C |= 0x40000000;
     *animation->unk_00 = 0x20 - motion->z.unsigned_parts.integer;
 }
@@ -1101,7 +1086,7 @@ s32 create_map_position_object(s32 world_x, s32 world_z) {
         render_state->source = 2;
         render_state->color.word = 0x808080;
         transform = object->position;
-        *((s16 *)&transform->velocity_z + 1) = 6;
+        transform->velocity_z.w.i = 6;
         transform->x.w.i = pos_x;
         transform->y.w.i = pos_z;
         tile_addr += (((s32) (pos_x << 0xA) >> 0x10) + (((s32) (pos_z << 0xA) >> 0x10) << g_game_work.map.shiftX)) * 6;

@@ -45,11 +45,11 @@ typedef struct S_7FFE7BE8_5 {
 extern s32 D_8004136C;
 
 /* Initialize the object from its source and position, then configure its display state. */
-void initialize_source_position_object(S_7FFE7BE8_0 *object, S_7FFE7BE8_5 *source, MovingPosition *position)
+void initialize_source_position_object(S_7FFE7BE8_0 *object, S_7FFE7BE8_5 *source, ObjectPosition *position)
 {
     S_7FFE7BE8_1 *display_flags;
     S_7FFE7BE8_4 *display_state;
-    MovingPosition *object_position;
+    ObjectPosition *object_position;
     s32 source_value;
 
     object->unk_44 = source;
@@ -58,9 +58,9 @@ void initialize_source_position_object(S_7FFE7BE8_0 *object, S_7FFE7BE8_5 *sourc
     display_flags->unk_10 = 0x20;
     display_flags->unk_14 = display_flags->unk_14 | 0xC;
     object_position = object->unk_08;
-    object_position->x = position->x;
-    object_position->y = position->y;
-    object_position->z = position->z;
+    object_position->x.w.i = position->x.w.i;
+    object_position->y.w.i = position->y.w.i;
+    object_position->z.w.i = position->z.w.i;
     display_state = object->unk_0C;
     display_state->unk_1E = 0x800;
     display_state->unk_1C = 0x800;

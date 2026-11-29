@@ -22,7 +22,7 @@ void advance_player_toward_target(void *state_arg, ObjectPosition *motion, void 
     target_index = town_player_target_adjustment;
     target_bases = player_target_y_bases;
     target_base = target_bases + target_index;
-    motion->velocity_y = (s32) ((u32) (state->move_target_y * 0x10000) + (u32) *target_base
+    motion->velocity_y.v = (s32) ((u32) (state->move_target_y * 0x10000) + (u32) *target_base
         - (u32) motion->y.v) / (s16)state->timer;
     ticks_left = (u16) state->timer - 1;
     state->timer = ticks_left;

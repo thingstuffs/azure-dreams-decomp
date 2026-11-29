@@ -16,8 +16,8 @@ void initialize_object_transform_and_handler(TownObjectRecord *object, ObjectPos
     dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, object, ptr2);
     object->unk_04 = &update_actor_and_select_ground_handler;
     clear_object_velocity(transform);
-    transform->velocity_x = 0xFFFE0000;
-    transform->velocity_y = 0x40000;
-    transform->velocity_z = 0xFFF90000;
+    transform->velocity_x.v = 0xFFFE0000;
+    transform->velocity_y.v = 0x40000;
+    transform->velocity_z.v = 0xFFF90000;
     object->player_facing = 0xE00;
 }

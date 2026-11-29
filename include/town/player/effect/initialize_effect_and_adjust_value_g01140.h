@@ -26,7 +26,6 @@ struct ObjectPosition;
 /* extern */
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
-#include "shared/town_action_flag.h"
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 
 typedef struct S_800A55CC_0_pre {
@@ -96,7 +95,6 @@ extern s32 D_800D0CC0[];
 /* extern */
 /* extern */
 s32 update_object_and_clear_status_fields();
-extern Rec_D_800CFCB4 town_actor_control;
 extern s32 D_800A5A98;
 extern s16 town_scene_effect_flips[];
 extern u8 town_position_reference_state[];
@@ -117,7 +115,6 @@ extern s32 map_view_transition_address;
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern u8 D_800903FC[];
-extern u8 town_blocked_directions[];
 extern s32 town_movement_speed;
 
 /* Functions defined in this translation unit. */

@@ -48,20 +48,20 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
     }
 
     x = motion->x.v;
-    dx = motion->velocity_x;
+    dx = motion->velocity_x.v;
     y = motion->y.v;
-    dy = motion->velocity_y;
+    dy = motion->velocity_y.v;
     motion->x.v = x + dx;
     motion->y.v = y + dy;
 
     if (body->action_state_flags & 8) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z += (body->fall_ticks) * 0x14000;
+        motion->velocity_z.v += (body->fall_ticks) * 0x14000;
         body->fall_ticks++;
     }
     fall_offset = body->unk_90.value;
-    fall_speed = motion->velocity_z;
+    fall_speed = motion->velocity_z.v;
     fall_flags = body->action_state_flags;
     body->unk_90.value = fall_offset + fall_speed;
 
@@ -80,7 +80,7 @@ void dispatch_actor_actions_and_integrate_gravity(ActorRecord *body, ObjectPosit
                 } else {
                     body->unk_90.parts.high = ground_height - base_height_u;
                 }
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 update_obj->flags1C |= 0x08000000;
                 body->fall_ticks = 0;
             }

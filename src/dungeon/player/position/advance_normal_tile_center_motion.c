@@ -37,9 +37,9 @@ void advance_normal_tile_center_motion(void *entity, ObjectPosition *motion, Spr
              motion->x.v) /
             timer;
         y_position = motion->y.v;
-        motion->velocity_x = x_velocity;
+        motion->velocity_x.v = x_velocity;
         move_frames = g_dungeon_status.movement_frames_left;
-        motion->velocity_y =
+        motion->velocity_y.v =
             ((((sprite->tile_y << 6) + 0x20) << 16) -
              y_position) /
             move_frames;
@@ -77,9 +77,9 @@ continue_update:
     }
 
     late_status->movement_frames_left = 0;
-    motion->velocity_z = 0;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_z.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
     sprite->flags |= 0x4000;

@@ -4,7 +4,7 @@
 #include "slus/map_state.h"
 #include "town/event/item_query_checks_g01145.h"
 #include "shared/object_node.h"
-#include "shared/dungeon_item_entries.h"
+#include "shared/game_state.h"
 #include "town/event.h"
 #include "town/person/object.h"
 #include "town/person/person_object_lifecycle_g00659.h"
@@ -45,13 +45,11 @@ s32 get_query_result_for_check_type(s32 check_type)
 /* Checks whether a slot's indexed value is at least three or slot three passes the helper check. */
 s32 check_slot_threshold_or_fallback(s32 slot) {
     s16 *entry_indices;
-    u8 *data_page;
     s32 entry_index;
 
     entry_indices = town_query_group_ids;
     entry_index = entry_indices[slot];
-    data_page = (u8 *) 0x80010000;
-    if (data_page[(entry_index * 4) + 0x35C4] >= 3U) {
+    if (GAME_STATE->unk_35C4[entry_index][0] >= 3U) {
         return 1;
     }
     if (slot == 3) {

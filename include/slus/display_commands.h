@@ -10,6 +10,47 @@
  * GPU semi-transparency bit of the emitted triangles).  A shaded command is followed by one 12-byte
  * slot of extra vertex colours. */
 
+/* Every display command is twelve bytes and begins with the same frame.  draw_tinted_node_sprites and
+ * transform_linked_quad_batches place every kind from x/y and width/height before they dispatch on the
+ * code; the bytes between hold the kind's own data (the records below). */
+typedef struct DisplayCommand {
+    /* 0x00 */ u8 flags;  /* 0x80 last command; 1 / 2 mirror x / y; the batch walker also reads 4 (reverse winding) and 8 (facing test) */
+    /* 0x01 */ u8 code;   /* GPU primitive code (0x28, 0x2C, 0x38, 0x3C, 0x48), or 0x80 plus an escape */
+    /* 0x02 */ s8 x;      /* left edge, relative to the node position */
+    /* 0x03 */ s8 y;      /* top edge, relative to the node position */
+    /* 0x04 */ u8 pad_04[6];
+    /* 0x0A */ u8 width;
+    /* 0x0B */ u8 height;
+} DisplayCommand;
+
+/* Flat quad (0x28), shaded quad (0x38) and three-point line (0x48): the colour of the first corner.  A
+ * shaded command is followed by one PacketColorWords slot with the other three corners' colours. */
+typedef struct ColorCommand {
+    /* 0x00 */ u8 flags;
+    /* 0x01 */ u8 code;
+    /* 0x02 */ s8 x;
+    /* 0x03 */ s8 y;
+    /* 0x04 */ s32 color;
+    /* 0x08 */ u8 pad_08[2];
+    /* 0x0A */ u8 width;
+    /* 0x0B */ u8 height;
+} ColorCommand;
+
+/* Textured quad (0x2C) and textured shaded quad (0x3C, followed by a colour slot): texture page, palette
+ * and the texel rectangle. */
+typedef struct TexturedCommand {
+    /* 0x00 */ u8 flags;
+    /* 0x01 */ u8 code;
+    /* 0x02 */ s8 x;
+    /* 0x03 */ s8 y;
+    /* 0x04 */ u16 tpage;
+    /* 0x06 */ u16 clut;
+    /* 0x08 */ u8 u0;
+    /* 0x09 */ u8 v0;
+    /* 0x0A */ u8 width;
+    /* 0x0B */ u8 height;
+} TexturedCommand;
+
 /* Shaded ellipse fan (opcode 0xB0 | 2) with its colour slot; build_elliptical_triangle_fan expands it. */
 typedef struct EllipseFanCommand {
     /* 0x00 */ u8 flags;        /* 0x80 last command; 0x40 quarter ellipse; 0x20 / 0x10 64 / 32 segments; 1 / 2 mirror x / y */

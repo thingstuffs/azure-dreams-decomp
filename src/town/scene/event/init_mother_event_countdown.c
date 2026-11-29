@@ -12,7 +12,7 @@ extern s32 primary_reaction_entries;
 
 
 /*
- * Initializes entries from D_800D64DC, clears D_800826B8, and installs D_800CA0D4 with count ten
+ * Initializes entries from primary_reaction_entries, clears D_800826B8, and installs D_800CA0D4 with count ten
  * and angle 0x400.
  */
 void init_mother_event_countdown(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *init_data) {

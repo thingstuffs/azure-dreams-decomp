@@ -132,9 +132,9 @@ void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transfo
             return;
         }
 
-        transform->velocity_z = 0;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
+        transform->velocity_z.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         (*(u16 *)((u8 *)&primary_actor_record->unk_A4.value + 2)) = primary_actor_record->unk_A4.halves.high.u - 1;
@@ -173,9 +173,9 @@ void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transfo
         if ((sprite->flags & 0xE000) == 0) {
             return;
         }
-        transform->velocity_z = 0;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
+        transform->velocity_z.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
         {
             u8 *direction_frames = viper_frame_set_2;

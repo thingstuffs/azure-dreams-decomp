@@ -19,16 +19,16 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
     switch (action->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(actor);
-        motion->velocity_x =
+        motion->velocity_x.v =
             -dir_step_x[((actor->movement_facing) >> 9) & 7] << 15;
-        motion->velocity_y =
+        motion->velocity_y.v =
             -dir_step_y[((actor->movement_facing) >> 9) & 7] << 15;
         action->action_phase++;
 
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, entity, D_801748C0);
             return;
         }
@@ -43,13 +43,13 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
             frames_left = -1;
         }
         action->action_timer = frames_left;
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
 
     case 1:
-        motion->velocity_x +=
+        motion->velocity_x.v +=
             dir_step_x[((actor->movement_facing) >> 9) & 7] << 10;
-        motion->velocity_y +=
+        motion->velocity_y.v +=
             dir_step_y[((actor->movement_facing) >> 9) & 7] << 10;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
@@ -60,9 +60,9 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
             return;
         }
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, entity, D_801748C0);
             return;
         } else {
@@ -78,14 +78,14 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
                 s32 target_x = entity->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_x =
+                motion->velocity_x.v =
                     ((target_x - current_x) << 15) / frames_left;
             }
             {
                 s32 target_y = entity->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
 
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((target_y - current_y) << 15) /
                     action->action_timer;
             }
@@ -95,9 +95,9 @@ void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, Sp
         if ((s32)(frames_left << 16) > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, entity->tile_x, entity->tile_y);
 
         tracked_actor = ((s32)g_dungeon_status.pending_display_owner);

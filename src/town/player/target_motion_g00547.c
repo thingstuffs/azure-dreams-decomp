@@ -11,7 +11,7 @@ void move_player_toward_target(TownPlayerRecord *state_arg_arg, ObjectPosition *
 
     u16 ticks_left;
 
-    object->velocity_z = (player_target_position[2] - object->z.v) / 2;
+    object->velocity_z.v = (player_target_position[2] - object->z.v) / 2;
     ticks_left = state->timer - 1;
     state->timer = ticks_left;
     if ((s16) ticks_left < 0) {
@@ -30,9 +30,9 @@ void approach_player_target_position(TownPlayerRecord *state_arg, ObjectPosition
     u16 ticks_left;
 
     state->facing = (u16)(state->facing + 0x200);
-    motion->velocity_x =
+    motion->velocity_x.v =
         (player_target_position[0] - motion->x.v) / 2;
-    motion->velocity_y =
+    motion->velocity_y.v =
         (player_target_position[1] - motion->y.v) / 2;
     ticks_left = state->timer - 1;
     state->timer = ticks_left;

@@ -73,7 +73,7 @@ void select_directional_object_effect_tables(ActorRecord *owner, ObjectPosition 
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &D_80151DC4;
+        display->frameTable = D_80151DC4;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&D_80151DC4), 0);
         return;
@@ -82,7 +82,7 @@ void select_directional_object_effect_tables(ActorRecord *owner, ObjectPosition 
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &D_80151DCC;
+        display->frameTable = D_80151DCC;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&D_80151DCC), 0);
         return;
@@ -91,7 +91,7 @@ void select_directional_object_effect_tables(ActorRecord *owner, ObjectPosition 
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &D_80151DD4;
+        display->frameTable = D_80151DD4;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&D_80151DD4), 0);
         return;

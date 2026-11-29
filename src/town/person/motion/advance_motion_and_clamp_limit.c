@@ -14,13 +14,13 @@ void func_800CDF94(TownObjectRecord *object, ObjectPosition *unusedArg, SpriteFr
 void advance_motion_and_clamp_limit(TownObjectRecord *entity, ObjectPosition *motion, SpriteFrameState *context) {
     s16 steps_left;
 
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z);
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);
         steps_left = entity->unk_90 - 1;
         entity->unk_90 = steps_left;
         if (steps_left <= 0) {
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             func_800CDF94(entity, motion, context);
             return;
         }

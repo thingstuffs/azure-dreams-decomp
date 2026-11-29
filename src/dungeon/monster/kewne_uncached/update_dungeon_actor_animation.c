@@ -148,7 +148,7 @@ void update_dungeon_actor_animation(ActorRecord *actor, ObjectPosition *context,
             update_actor_status_and_mp(entity);
             return;
         }
-        if ( *(u16 *)&sprite->tile_x !=reference_tile_object.tile_position.word) {
+        if ( (sprite->tile_x != reference_tile_object.tile_position.parts.tile_x || sprite->tile_y != reference_tile_object.tile_position.parts.tile_y)) {
             if (!(entity->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     {

@@ -31,7 +31,7 @@ void *create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 m
     }
     object = allocate_flagged_object_node(alloc_flags);
     if (object != NULL) {
-        position = *(void **)((u8 *)object + 8);
+        position = object->position;
         object->update_callback = &update_map_marker_reveal;
         scratchpad->rotated[0].vx = 0;
         scratchpad->rotated[0].vy = 0;
@@ -49,9 +49,9 @@ void *create_map_marker(s32 x, s32 y, s32 initial_value, s32 update_param, s32 m
         scratchpad->vertices[0].vz = 0;
         scratchpad->vertices[0].vx = x - ((s32)(1 << view_config->shiftX) / 2);
         scratchpad->vertices[0].vy = y - ((s32)(1 << view_config->shiftY) / 2);
-        RotTransPers(&SPRITE_SCRATCH->vertices[0], (void *)0x1F8000F0,
+        RotTransPers(&SPRITE_SCRATCH->vertices[0], (s32 *)&scratchpad->projected_vertices[0],
                       &SPRITE_SCRATCH->depth_cue, &SPRITE_SCRATCH->gte_flag);
-        *(u16 *)((u8 *)position + 2) = scratchpad->projected_vertices[0].x;
+        position->x.w.i = scratchpad->projected_vertices[0].x;
         position->y.w.i = scratchpad->projected_vertices[0].y;
         render_data = object->sprite;
         render_data->flags = 0xC;

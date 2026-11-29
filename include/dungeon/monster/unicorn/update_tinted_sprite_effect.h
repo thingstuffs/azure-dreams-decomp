@@ -8,36 +8,20 @@
 #include "sdk/libgte.h"
 #include "engine/node.h"
 
-   /* arg1 in func_80173FF4 */
-
-typedef struct T_80173FF4_S_80173FF4_1 {
-    u16 unk_00;
-    u8 pad_02[0x1A];
-    u16 unk_1C;
-} T_80173FF4_S_80173FF4_1;   /* arg0 in func_80173FF4; pointer addresses record offset 0x2 */
+/* Color and position retained by the rising tinted sprite. */
+typedef struct TintedSpriteEffectBody {
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 pad_03[0x17];
+    s16 remaining_ticks;
+    u8 pad_1C[0x24];
+    s32 origin_x;
+    s32 origin_y;
+} TintedSpriteEffectBody;
 
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-
-typedef struct T_8017406C_S_8017406C_0 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-    u8 unk_02;
-    u8 pad_03[0x17];
-    s16 unk_1A;
-    u8 pad_1C[0x24];
-    s32 unk_40;
-    s32 unk_44;
-} T_8017406C_S_8017406C_0;   /* temp_s0 in func_8017406C */
-
-typedef struct T_8017406C_S_8017406C_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    u8 unk_20;
-} T_8017406C_S_8017406C_1;   /* temp_v0 in func_8017406C */
 
 #include "records/Rec_D_80082E80.h"
 
@@ -70,7 +54,7 @@ typedef void (*unicorn_orbit_update_fn)(void *effect, ObjectPosition *position, 
 extern void select_record_entry_and_value(void *state, void *entries, short index);
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/effect/sprite/directional_entries.h"
-void update_tinted_sprite_effect(void *record_data, DelayMotionZ *state, SpriteFrameState *update_arg);
+void update_tinted_sprite_effect(TintedSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_tinted_sprite_effect_at(void *unused, ObjectPosition *position_data, SpriteFrameState *unused_primitive);
 void update_orbit_height_and_fade_effect(AngularOffsetEffectBody *effect, ObjectPosition *position, SpriteFrameState *primitive);
 void create_orbiting_tinted_sprite(void *unused_context, ObjectPosition *origin, SpriteFrameState *unused_param_2, ActorRecord *unused_param_3,

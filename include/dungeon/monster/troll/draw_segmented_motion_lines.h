@@ -15,28 +15,14 @@ typedef struct SegmentedLineState {
     Fixed1616 vector_z;
 } SegmentedLineState;
 
-/* Flat-shaded two-point line packet (LINE_F2, three command words). */
-typedef struct SegmentedLinePacket {
-    GpuLinkTag tag;
-    SpriteColor color;
-    s32 xy0;
-    s32 xy1;
-} SegmentedLinePacket;
-
-/* Draw-mode packet queued after the lines (two command words). */
-typedef struct SegmentedLineDrawMode {
-    GpuLinkTag tag;
-    s32 command[2];
-} SegmentedLineDrawMode;
-
 /* Projection workspace in the scratchpad while the lines are built. */
 typedef struct SegmentedLineScratch {
     u8 pad_00[0x24];
-    union { u32 *words; GpuLinkTag *links; } ordering_table;
+    GpuLinkTag *ordering_table;
     u16 flags;
     u8 pad_2A[0xA];
-    IntVector3 scale;
-    u8 pad_40[0x14];
+    VECTOR scale;
+    u8 pad_44[0x10];
     MATRIX transform;
     MATRIX rotation;
     u8 pad_94[0x10];

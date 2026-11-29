@@ -20,7 +20,7 @@ extern u8 D_80100B3B;
 /* extern */
 
 /* Functions defined in this translation unit. */
-void retarget_entity_to_nearest_entry(void *object, struct ColliderView *status, ObjectPosition *position, s32 unused_finish_ctx);
-void update_entity_until_countdown_ends(S_8009ECF0_0 *state, struct ColliderView *update_ctx, ObjectPosition *position, s32 finish_ctx);
+void retarget_entity_to_nearest_entry(void *object, struct MovingCollider *status, ObjectPosition *position, s32 unused_finish_ctx);
+void update_entity_until_countdown_ends(S_8009ECF0_0 *state, struct MovingCollider *update_ctx, ObjectPosition *position, s32 finish_ctx);
 
 #endif

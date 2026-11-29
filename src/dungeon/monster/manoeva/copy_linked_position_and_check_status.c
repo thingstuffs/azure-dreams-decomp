@@ -10,20 +10,14 @@
 
    /* arg1 in copy_linked_position_and_check_status */
 
-typedef struct S_801745F0_2 {
-    u16 unk_00;
-} S_801745F0_2;   /* arg0 in copy_linked_position_and_check_status; pointer addresses record offset 0x2 */
-
-
 /* Copy three object fields and set object and global flags from the processed status. */
-void copy_linked_position_and_check_status(ActionSpriteEffectBody *object, MovingPosition *dest, SpriteFrameState *status) {
-    dest->x = (u16) ((MovingPosition *)object->linked_position.pointer)->x;
-    dest->y = (u16) ((MovingPosition *)object->linked_position.pointer)->y;
-    dest->z = (u16) ((MovingPosition *)object->linked_position.pointer)->z;
+void copy_linked_position_and_check_status(ActionSpriteEffectBody *object, ObjectPosition *dest, SpriteFrameState *status) {
+    dest->x.w.i = object->linked_position->x.w.i;
+    dest->y.w.i = object->linked_position->y.w.i;
+    dest->z.w.i = object->linked_position->z.w.i;
     advance_sprite_animation_and_textures(status);
     if (status->flags & 0x6000) {
-        ((S_801745F0_2 *)((u8 *)object - 0x2))->unk_00 = (u16) (((S_801745F0_2 *)((u8 *)object - 0x2))->unk_00
-            | 0x8000);
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }

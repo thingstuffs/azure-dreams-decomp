@@ -111,9 +111,6 @@ void card_background_layout_entries(struct CardBackgroundBody *owner);
 /* card_background_set_word.c */
 void card_background_set_word(struct CardBackgroundBody *object, struct ObjectNodeHeader *owner);
 
-/* card_boot_jump_to_menu_code_entry.c */
-void card_boot_jump_to_menu_code_entry(void);
-
 /* card_boot_update_slot_outputs.c */
 void card_boot_update_slot_outputs(CardDevSlotMenu *panel, s32 *enabled, s32 *selected);
 

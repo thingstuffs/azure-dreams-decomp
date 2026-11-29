@@ -20,9 +20,9 @@ void update_settings_effect_object(SettingsEffectObjectBody *object, ObjectPosit
         u16 ticks_left = object->ticks - 1;
         object->ticks = ticks_left;
         if ((s32)(ticks_left << 16) <= 0) {
-            motion->x.v = motion->x.v + motion->velocity_x;
-            motion->velocity_x = motion->velocity_x - 0x10000;
-            if (motion->velocity_x == 0) {
+            motion->x.v = motion->x.v + motion->velocity_x.v;
+            motion->velocity_x.v = motion->velocity_x.v - 0x10000;
+            if (motion->velocity_x.v == 0) {
                 object->ticks = 4;
                 object->state = 2;
             }
@@ -46,7 +46,7 @@ void update_settings_effect_object(SettingsEffectObjectBody *object, ObjectPosit
             if (owner->selected_item == object->index)
                 object->state = 32;
             else {
-                motion->velocity_x = 0xFFF80000;
+                motion->velocity_x.v = 0xFFF80000;
                 object->state = 33;
             }
         }
@@ -61,8 +61,8 @@ void update_settings_effect_object(SettingsEffectObjectBody *object, ObjectPosit
     {
         s32 position = motion->x.v;
         if (position <= 0x1FFFFFF) {
-            motion->x.v = position + motion->velocity_x;
-            motion->velocity_x = motion->velocity_x + 0x20000;
+            motion->x.v = position + motion->velocity_x.v;
+            motion->velocity_x.v = motion->velocity_x.v + 0x20000;
         }
     }
         break;

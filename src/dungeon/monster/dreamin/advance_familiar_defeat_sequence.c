@@ -50,9 +50,9 @@ void advance_familiar_defeat_sequence(ActorRecord *work, ObjectPosition *part_a,
             0);
         play_sound_if_enabled(0x812);
         work->action_phase = work->action_phase + 1;
-        part_a->velocity_z = 0;
-        part_a->velocity_y = 0;
-        part_a->velocity_x = 0;
+        part_a->velocity_z.v = 0;
+        part_a->velocity_y.v = 0;
+        part_a->velocity_x.v = 0;
         return;
     case 1:
         if (!(part_b->flags & 0xE000)) {

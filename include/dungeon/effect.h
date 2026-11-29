@@ -81,7 +81,7 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/dungeon_moving_views.h"
-void update_oriented_offset_effect_position(PayloadObjectBody *state, MovingPosition *position);
+void update_oriented_offset_effect_position(PayloadObjectBody *state, ObjectPosition *position);
 
 struct Object;
 struct Other;

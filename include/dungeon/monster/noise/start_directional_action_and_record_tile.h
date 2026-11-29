@@ -87,7 +87,7 @@ extern void * find_eligible_actor_at_tile_and_height();
 extern s32 resolve_record_orientation_or_fallback(s32, void *, s16 *, s16);
 
 
-extern void try_apply_magic_bind_scaled(void *, void *);
+u32 try_apply_magic_bind_scaled(ActorRecord *record, void *target);
 extern u8 D_80174EC8;
 extern s8 view_direction_depth_biases[];
 #include "dungeon/monster/noise_frames.h"

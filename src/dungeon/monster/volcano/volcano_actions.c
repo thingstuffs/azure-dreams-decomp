@@ -158,17 +158,17 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         try_move_actor_to_valid_position(entity, motion, monster, actor);
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (entity->action_state_flags & 8) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z += entity->fall_ticks * 0x14000;
+        motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks++;
     }
 
-    entity->unk_90.value += motion->velocity_z;
+    entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer,
@@ -185,7 +185,7 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                     entity->unk_90.parts.high = floor_height - actor->ground_height;
                 }
 
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 actor->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
             }
@@ -1023,9 +1023,9 @@ void update_actor_hop_to_tile(ActorRecord *anim, ObjectPosition *motion, SpriteF
         hop_frames = anim->unk_9E;
         anim->unk_90.value -= anim->unk_A0.value;
         if (hop_frames != 0) {
-            motion->velocity_x =
+            motion->velocity_x.v =
                 (((actor->tile_x << 6) - ({ motion->x.w.i - 0x20; })) << 16) / hop_frames;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (((actor->tile_y << 6) - (tile_origin_y = motion->y.w.i - 0x20)) << 16) /
                 anim->unk_9E;
             anim->unk_A0.value =
@@ -1045,9 +1045,9 @@ void update_actor_hop_to_tile(ActorRecord *anim, ObjectPosition *motion, SpriteF
     case 2:
         if ((actor_state->flags1C) & ACTOR_GROUNDED) {
             anim->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
             actor->frameTable = volcano_frame_set_1;
             select_sprite_entry(
@@ -1064,9 +1064,9 @@ void update_actor_hop_to_tile(ActorRecord *anim, ObjectPosition *motion, SpriteF
     move_frames = anim->action_timer - 1;
     anim->action_timer = move_frames;
     if ((s16)move_frames <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
         spend_actor_mp(actor_state, 4);
         advance_status_timers(actor_state);
@@ -1123,9 +1123,9 @@ void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, Sp
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         body->action_phase =
             (u8)(body->action_phase + 1);
         return;
@@ -1166,7 +1166,7 @@ void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, Sp
 
 /* Starts a targeted spell and linked effect, then restores movement and status after loading and
  * animation. */
-void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, E_80172A58_S_80172A58_6 *position, E_80172A58_S_80172A58_5 *sprite, ActorRecord *actor) {
+void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *position, E_80172A58_S_80172A58_5 *sprite, ActorRecord *actor) {
     s32 result;
     s32 next_ticks;
     s16 use_player_target;
@@ -1227,9 +1227,9 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, E_80172A58_S_8017
             }
             return;
         }
-        position->unk_14 = 0;
-        position->unk_10 = 0;
-        position->unk_0C = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->unk_24, sprite->unk_25);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u = (u16) (primary_actor_record->unk_A4.halves.high.u - 1);
@@ -1260,9 +1260,9 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, E_80172A58_S_8017
             sprite->unk_14 = (u16) (sprite->unk_14 & 0xF7FF);
         }
         if (sprite->unk_14 & 0xE000) {
-            position->unk_14 = 0;
-            position->unk_10 = 0;
-            position->unk_0C = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(position, sprite->unk_24, sprite->unk_25);
             if (sprite->unk_2C != volcano_frame_set_1) {
                 sprite->unk_2C = volcano_frame_set_1;
@@ -1294,16 +1294,16 @@ void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, 
     switch (action->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[(entity->movement_facing >> 9) & 7] << 19;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[(entity->movement_facing >> 9) & 7] << 19;
         action->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, tile_state, &volcano_frame_set_8);
             return;
         }
@@ -1321,12 +1321,12 @@ void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, 
 
     case 1:
     {
-        s32 velocity_x = motion->velocity_x;
-        motion->velocity_x = velocity_x - velocity_x / 4;
+        s32 velocity_x = motion->velocity_x.v;
+        motion->velocity_x.v = velocity_x - velocity_x / 4;
     }
         {
-            s32 velocity_y = motion->velocity_y;
-            motion->velocity_y = velocity_y - velocity_y / 4;
+            s32 velocity_y = motion->velocity_y.v;
+            motion->velocity_y.v = velocity_y - velocity_y / 4;
         }
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
@@ -1341,9 +1341,9 @@ void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, 
             action->action_phase++;
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         begin_actor_display_action(action, motion, tile_state, &volcano_frame_set_8);
         return;
 
@@ -1353,13 +1353,13 @@ void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, 
             {
                 s32 target_x = tile_state->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
-                motion->velocity_x =
+                motion->velocity_x.v =
                     ((target_x - current_x) << 16) / timer;
             }
             {
                 s32 target_y = tile_state->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((target_y - current_y) << 16) / action->action_timer;
             }
         }
@@ -1370,15 +1370,15 @@ void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, 
         }
         if ((tile_state->flags & 0x6000) &&
             entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, tile_state, &volcano_frame_set_8);
             return;
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, tile_state->tile_x, tile_state->tile_y);
 
             tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
@@ -1396,19 +1396,19 @@ void dampen_actor_movement_to_tile(ActorRecord *action, ObjectPosition *motion, 
 #include "dungeon/monster/volcano.h"
 
 /* Runs the shared actor defeat and removal sequence with the supplied callback arguments. */
-void remove_defeated_volcano(void *state,void *position,void *render_state,void *entity) {
+void remove_defeated_volcano(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity) {
     update_actor_defeat_removal(state,position,render_state,entity);
 }
 #include "dungeon/monster/volcano.h"
 
 /* Runs the shared hop and shrink sequence for the actor with the supplied callback arguments. */
-void shrink_hopping_volcano(void *state,void *motion,void *sprite,void *actor) {
+void shrink_hopping_volcano(ActorRecord *state,ObjectPosition *motion,SpriteFrameState *sprite,ActorRecord *actor) {
  update_actor_hop_and_shrink(state,motion,sprite,actor);
 }
 #include "dungeon/monster/volcano.h"
 
 /* Runs the shared actor removal sequence with the supplied callback arguments. */
-void advance_volcano_removal(void *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target) {
+void advance_volcano_removal(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target) {
     advance_actor_removal(state, action, source, target);
 }
 

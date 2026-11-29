@@ -17,7 +17,7 @@
 typedef struct Motion Motion;
 
 
-typedef void (*TownCallback)(TownObjectRecord *, struct ColliderView *, ObjectPosition *, SpriteFrameState *);
+typedef void (*TownCallback)(TownObjectRecord *, struct MovingCollider *, ObjectPosition *, SpriteFrameState *);
 
 struct Motion {
     u16 field_00;
@@ -28,14 +28,6 @@ struct Motion {
     s16 height;
 };
 
-
-typedef struct TownControl {
-    u8 pad_00[0x10];
-    struct ColliderView *subject;
-    u8 pad_14[4];
-    s32 index;
-    u8 pad_1C[0x80];
-} TownControl;
 
 typedef struct TownState {
     u8 pad_00[8];
@@ -50,15 +42,14 @@ typedef struct MotionDelta {
 } MotionDelta;
 
 extern TownState scene_object_list_anchor;
-extern TownControl town_actor_control;
 extern MotionDelta D_800CFDF0[];
 extern MotionDelta D_800CFE08[];
 
 /* Update town movement and height, then copy the actor value into the context. */
-void update_actor_with_controlled_motion(TownObjectRecord *actor, struct ColliderView *subject, ObjectPosition *motion,
+void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion,
                    SpriteFrameState *context)
 {
-    TownControl *control = &town_actor_control;
+    MovingCollider *control = &town_actor_control.collider;
     TownState *town_state;
     TownCallback *town_callback;
     MotionDelta *x_deltas;
@@ -68,7 +59,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct Collide
     s32 control_index;
     HeightBandValues *actor_value;
 
-    if ((control->subject != subject) || ((control_index = control->index), ((u8 *)control)[control_index + 0x3A] != 1)
+    if ((control->head.selected != &subject->head) || ((control_index = control->selected_face), control->pending_flags[control_index] != 1)
         || ((town_callback = &scene_object_list_anchor.current), (*town_callback != update_actor_input_actions))) {
         select_object_value_by_height_band(actor, subject, motion, context);
     } else {
@@ -76,9 +67,9 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct Collide
         x_deltas = D_800CFDF0;
         motion->x.w.i += x_deltas[control_index].x;
         y_deltas = D_800CFE08;
-        motion->y.w.i += y_deltas[control->index].x;
-        town_state->target->x += x_deltas[control->index].x;
-        town_state->target->y += y_deltas[control->index].x;
+        motion->y.w.i += y_deltas[control->selected_face].x;
+        town_state->target->x += x_deltas[control->selected_face].x;
+        town_state->target->y += y_deltas[control->selected_face].x;
     }
     surface_height = get_min_surface_probe_capped(motion, ((u8 *)&position_query_scratch));
     apply_bound_adjustments(subject, motion);

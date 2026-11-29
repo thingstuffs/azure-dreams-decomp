@@ -21,7 +21,7 @@ extern const u8 D_8016A854[20];
 extern u8 zu_slot_f_roar_direction_frames[];
 
 /* Start the actor's hit reaction, then build and post the damage message for it. */
-void begin_actor_hit_reaction(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, EntityRec *actor) {
+void begin_actor_hit_reaction(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 flags;
     void *call_arg;
     void *pass_result;
@@ -30,7 +30,7 @@ void begin_actor_hit_reaction(ActorRecord *body, ObjectPosition *position, Sprit
     s32 field_60;
     u8 *table_base;
 
-    actor->unk_71 = (u8)(actor->unk_71 & 0x7F);
+    actor->movement_queue_state = (u8)(actor->movement_queue_state & 0x7F);
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(actor) << 0x10) == 0)) {
         body->unk_8C.word = 0;
         body->action_id = 0x17;
@@ -50,7 +50,7 @@ void begin_actor_hit_reaction(ActorRecord *body, ObjectPosition *position, Sprit
         sprite->frameTable = table_base;
         func_80047784(sprite, table_base[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + (s16)((u16)actor->facing) + 0x100)
             >> 9) & 7], 0);
-        actor->unk_6D = (u8)(((u8)actor->unk_6D) - 1);
+        actor->pending_turn_updates = (u8)(((u8)actor->pending_turn_updates) - 1);
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
         raw_result = get_unused_text_buffer();
         call_arg = actor;

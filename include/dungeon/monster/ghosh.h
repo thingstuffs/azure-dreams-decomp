@@ -6,7 +6,6 @@ struct ActorRecord;
 #include "shared/object_node.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-#include "shared/dungeon_moving_views.h"
 
 /* Twelve copied sprite-source bytes; aggregate alignment remains one byte. */
 typedef struct GhoshSpriteTemplate {
@@ -73,7 +72,7 @@ extern ObjectNodeHeader *ghosh_boss_node;
 extern u8 ghosh_direction_frames[];
 extern u8 ghosh_ready_action_frames[];
 
-void create_directional_child_effect(ActorRecord *parent_data, MovingPosition *source_pos, void *sprite_template);
+void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *source_pos, SpriteFrameState *sprite_template);
 void create_ghosh_spread_particle(void *source, s16 angle, s32 initial_value, s32 unused, s16 spread_mode);
 void release_scripted_ghosh_actor(void);
 
@@ -140,7 +139,10 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
 
 void resume_ghosh_action_when_idle(void *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
-void create_tracked_fade_sprite(void *owner, MovingPosition *source_pos, void *unused);
+struct GhoshTrackedFadeBody;
+void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, void *unused);
+void update_boss_effect_growth(struct GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *transform);
+void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
 void create_fixed_offset_effect_sprite(void *unused, ObjectPosition *origin, void *unused_sprite);
 

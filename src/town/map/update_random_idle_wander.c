@@ -94,8 +94,8 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
             actor->ticks = walk_ticks;
             actor->tile_offset_x += *step_x;
             actor->tile_offset_y += *step_y;
-            motion->velocity_x = *step_x << 16;
-            motion->velocity_y = *step_y << 16;
+            motion->velocity_x.v = *step_x << 16;
+            motion->velocity_y.v = *step_y << 16;
             actor->state = 0xA0;
             if ((actor->previous_state != 0xA0) ||
                 ((choice >> 1) != actor->direction)) {
@@ -140,8 +140,8 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
         actor->state = 0xF0;
         break;
     case 0xA0:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
         if (actor->ticks > 0) {
             break;
         }

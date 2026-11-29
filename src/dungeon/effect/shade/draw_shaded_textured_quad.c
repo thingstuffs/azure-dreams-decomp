@@ -29,7 +29,7 @@ typedef struct S_818C29D4_6 {
 
 
 /* Builds and queues a shaded textured quad with texture-window commands. */
-s32 draw_shaded_textured_quad(S_818C29D4_6 *sprite, MovingPosition *position)
+s32 draw_shaded_textured_quad(S_818C29D4_6 *sprite, ObjectPosition *position)
 {
     ProjectedQuadScratch *scratch = PROJECTED_QUAD_SCRATCH;
     s32 angle;
@@ -46,23 +46,23 @@ s32 draw_shaded_textured_quad(S_818C29D4_6 *sprite, MovingPosition *position)
     angle = g_game_work.view.camera_rotation.parts.viewAngle;
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     axis_offset = ((rcos(angle) >> 4) * 36) >> 8;
-    vertex_coord = position->x - axis_offset;
+    vertex_coord = (u16)position->x.w.i - axis_offset;
     scratch->vertices[2].vx = vertex_coord;
     scratch->vertices[0].vx = vertex_coord;
-    vertex_coord = position->x + axis_offset;
+    vertex_coord = (u16)position->x.w.i + axis_offset;
     scratch->vertices[3].vx = vertex_coord;
     scratch->vertices[1].vx = vertex_coord;
     axis_offset = ((rsin(angle) >> 4) * 36) >> 8;
-    vertex_coord = position->y + axis_offset;
+    vertex_coord = (u16)position->y.w.i + axis_offset;
     scratch->vertices[2].vy = vertex_coord;
     scratch->vertices[0].vy = vertex_coord;
-    vertex_coord = position->y - axis_offset;
+    vertex_coord = (u16)position->y.w.i - axis_offset;
     scratch->vertices[3].vy = vertex_coord;
     scratch->vertices[1].vy = vertex_coord;
-    vertex_coord = position->z - 0x80;
+    vertex_coord = (u16)position->z.w.i - 0x80;
     scratch->vertices[1].vz = vertex_coord;
     scratch->vertices[0].vz = vertex_coord;
-    vertex_coord = position->z;
+    vertex_coord = (u16)position->z.w.i;
     scratch->vertices[2].vz = vertex_coord;
     scratch->vertices[3].vz = vertex_coord;
     poly = g_game_work.draw_buffer->packetCursor;

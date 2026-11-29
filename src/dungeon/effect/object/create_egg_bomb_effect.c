@@ -31,9 +31,9 @@ extern void advance_egg_bomb_sequence();
 /* Allocates an object, copies the source coordinates, and increments the object counter. */
 void *create_egg_bomb_effect(void *source, s32 *init_value, s16 unused_dispatch_mode) {
     u16 coord_z;
-    MovingPosition *src_coords;
+    ObjectPosition *src_coords;
     S_800B7B60_0 *object;
-    MovingPosition *dst_coords;
+    ObjectPosition *dst_coords;
 
     object = allocate_flagged_object_node(0x12);
     if (object != NULL) {
@@ -41,11 +41,11 @@ void *create_egg_bomb_effect(void *source, s32 *init_value, s16 unused_dispatch_
         object->unk_20 = *init_value;
         src_coords = ((S_800B7B60_1_pre *)source)[-1].unk_00;
         dst_coords = object->unk_08;
-        dst_coords->x = src_coords->x;
-        dst_coords->y = src_coords->y;
-        coord_z = src_coords->z;
-        dst_coords->z = coord_z;
-        spawn_directed_and_scattered_particles((s16) dst_coords->x, (s16) dst_coords->y, (s16) coord_z);
+        dst_coords->x.w.i = src_coords->x.w.i;
+        dst_coords->y.w.i = src_coords->y.w.i;
+        coord_z = src_coords->z.w.i;
+        dst_coords->z.w.i = coord_z;
+        spawn_directed_and_scattered_particles((s16) dst_coords->x.w.i, (s16) dst_coords->y.w.i, (s16) coord_z);
         g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
     return object;

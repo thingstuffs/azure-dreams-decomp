@@ -12,7 +12,5 @@
 #include "slus/animation_tick_data.h"
 
 /* Functions defined in this translation unit. */
-void set_sprite_frame_by_view_angle(u8 *sourceBytes, s32 selection, u8 *destination);
-void store_entry_and_set_frame(s32 value, Rec_D_80082D58 *record, void *destination);
 
 #endif

@@ -301,13 +301,13 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
 
         primitive_2 = object->position;
         word_x = source->pos_x;
-        primitive_2->velocity_x = word_x;
+        primitive_2->velocity_x.v = word_x;
         primitive_2->x.v = word_x;
         word_y = source->pos_y;
-        primitive_2->velocity_y = word_y;
+        primitive_2->velocity_y.v = word_y;
         primitive_2->y.v = word_y;
         word_z = source->pos_z;
-        primitive_2->velocity_z = word_z;
+        primitive_2->velocity_z.v = word_z;
         primitive_2->z.v = word_z;
 
         local_offset[0] = ((rsin(data->unk_2E) >> 4) *

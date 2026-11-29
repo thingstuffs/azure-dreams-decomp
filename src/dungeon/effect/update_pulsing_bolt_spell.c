@@ -157,9 +157,9 @@ void update_pulsing_bolt_spell(PulsingBoltSpell *spell, ObjectPosition *position
             spell->target_height = caster->ground_height - 80;
             spell->flight_ticks = 32;
         }
-        position->velocity_x = steps[spell->direction][0] << 16;
-        position->velocity_y = steps[spell->direction][1] << 16;
-        position->velocity_z = ((spell->target_height << 16) - position->z.v) / spell->flight_ticks;
+        position->velocity_x.v = steps[spell->direction][0] << 16;
+        position->velocity_y.v = steps[spell->direction][1] << 16;
+        position->velocity_z.v = ((spell->target_height << 16) - position->z.v) / spell->flight_ticks;
         spell->timer = 0;
         spell->shrinking = 0;
         spell->pulse_ticks = 0;
@@ -173,7 +173,7 @@ void update_pulsing_bolt_spell(PulsingBoltSpell *spell, ObjectPosition *position
         for (i = 0; i < 16; i++) {
             /* The effect's definition still takes the stand-in actor record and an untyped payload: it is given the
                spell's node and the colour word. */
-            create_jittered_countdown_effect((EntityRec *)NODE_HEADER(spell), spell->direction, (void *)0xFF4040, (rand() & 63) | 64, 0, 0, 0);
+            create_jittered_countdown_effect(NODE_HEADER(spell), spell->direction, (void *)0xFF4040, (rand() & 63) | 64, 0, 0, 0);
         }
         if (check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i, position->z.w.i, caster->target)) {
             spell->effect.phase = 8;
@@ -253,9 +253,9 @@ void update_pulsing_bolt_spell(PulsingBoltSpell *spell, ObjectPosition *position
             sprite->scale_x = sprite->scale_y = 0;
             break;
         }
-        position->x.v += position->velocity_x;
-        position->y.v += position->velocity_y;
-        position->z.v += position->velocity_z;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         break;
     case 3:
         if (++spell->timer == 4) {

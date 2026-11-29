@@ -11,6 +11,6 @@ extern s32 reaction_movement_heading_entries[];
 void initialize_reaction_movement(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     initialize_object_entries(object, sprite, reaction_movement_heading_entries);
     object->state_callback.as_pm = D_800C9AD4;
-    position->velocity_z = 0xFFF60000;
+    position->velocity_z.v = 0xFFF60000;
     object->unk_90 = (s16)(scale_random_by_limit(3) + 1);
 }

@@ -174,8 +174,8 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
                 direction.y = (*(u16 *)(direction_entry + (2)));
 
                 body->unk_90.value += scaled_speed << 4;
-                motion->velocity_x = (direction.x * radial_speed) >> 4;
-                motion->velocity_y = (direction.y * radial_speed) >> 4;
+                motion->velocity_x.v = (direction.x * radial_speed) >> 4;
+                motion->velocity_y.v = (direction.y * radial_speed) >> 4;
             }
         }
 
@@ -186,12 +186,12 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_timer = 0;
         body->action_phase++;
         sprite->angle_z = 0x800;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         motion->x.w.i = (sprite->tile_x << 6) + 0x20;
         motion->y.w.i = (sprite->tile_y << 6) + 0x20;
         motion->z.w.i = body->unk_B4.halves.high.u;
-        motion->velocity_z = 0x280000;
+        motion->velocity_z.v = 0x280000;
         body->unk_A0.value = 0;
         body->unk_90.parts.high = body->unk_B4.halves.high.u - 0x12C;
         sprite->scale_x = 0x600;
@@ -240,7 +240,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         }
 
         body->action_phase = 4;
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         sprite->flags |= 0x80;
         return;
 

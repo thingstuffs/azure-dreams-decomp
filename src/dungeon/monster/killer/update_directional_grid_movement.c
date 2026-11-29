@@ -23,16 +23,16 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
     switch (action->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(source);
-        motion->velocity_x =
+        motion->velocity_x.v =
             -dir_step_x[(source->movement_facing >> 9) & 7] << 15;
-        motion->velocity_y =
+        motion->velocity_y.v =
             -dir_step_y[(source->movement_facing >> 9) & 7] << 15;
         action->action_phase++;
 
         if (source->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, entity, killer_defeat_direction_frames);
             return;
         }
@@ -47,12 +47,12 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
             timer = -1;
         }
         action->action_timer = timer;
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
 
     case 1:
-        motion->velocity_x +=
+        motion->velocity_x.v +=
             dir_step_x[(source->movement_facing >> 9) & 7] << 14;
         {
             s16 table_offset;
@@ -60,7 +60,7 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
 
             table_offset = (source->movement_facing >> 8) & 0xE;
             y_table = (u8 *)dir_step_y;
-            motion->velocity_y +=
+            motion->velocity_y.v +=
                 *(s16 *)(y_table + table_offset) << 14;
         }
         if (action->action_timer > 0) {
@@ -72,9 +72,9 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
             return;
         }
         if (source->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, entity, killer_defeat_direction_frames);
             return;
         }
@@ -87,10 +87,10 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
             target_x = entity->tile_x << 6;
             current_x = motion->x.w.i - 0x20;
             current_y = motion->y.w.i - 0x20;
-            motion->velocity_x =
+            motion->velocity_x.v =
                 ((target_x - current_x) << 15) /
                 action->action_timer;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (((entity->tile_y << 6) - current_y) << 15) /
                 action->action_timer;
         }
@@ -99,9 +99,9 @@ void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motio
         if ((s32)(timer << 16) > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, entity->tile_x, entity->tile_y);
 
         tracked_addr = ((s32)g_dungeon_status.pending_display_owner);

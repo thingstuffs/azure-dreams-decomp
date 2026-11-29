@@ -14,95 +14,51 @@
 
 extern M2C_UNK D_80024330[];
 
-typedef struct S_8185CE28_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    M2C_UNK * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_8185CE28_0;
-
-typedef struct S_8185CE28_1 {
-    u8 pad_00[0x6];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    u8 pad_0C[0x2];
-    u16 unk_0E;
-    u8 pad_10[0xC];
-    s16 unk_1C;
-    s16 unk_1E;
-    s16 unk_20;
-    s16 unk_22;
-    s16 unk_24;
-} S_8185CE28_1;
-
-   /* arg1 in create_expanding_spiral_effect */
-
-typedef struct S_8185CE28_3 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    u16 unk_10;
-    s16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_8185CE28_3;
-
 /* Creates an effect at an indexed radial offset from the supplied position. */
-void * create_expanding_spiral_effect(s32 effect_param, MovingPosition *position, s16 effect_index)
+ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, ObjectPosition *position, s16 effect_index)
 {
     s16 phase_index;
     s32 phase_step;
-    S_8185CE28_3 *component;
-    S_8185CE28_1 *state;
+    SpriteFrameState *sprite;
+    ObjectPosition *effect_position;
+    ExpandingSpiralBody *state;
     ObjectNodeHeader *effect;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
         phase_step = effect_index * 3;
-        ((S_8185CE28_0 *)effect)->unk_20 = effect_param;
         state = NODE_BODY(effect);
+        state->owner = owner;
         effect->update_callback = D_80024330;
         phase_index = phase_step % 8;
-        state->unk_1C = phase_index << 9;
-        state->unk_20 = 0x20;
-        state->unk_1E = 0;
-        state->unk_22 = -8;
-        state->unk_24 = phase_index;
-        state->unk_06 = position->x;
-        state->unk_0A = position->y;
-        state->unk_0E = position->z;
-        component = effect->sprite;
-        component->unk_0E = 0x80;
-        component->unk_0D = 0x80;
-        component->unk_0C = 0x80;
-        select_record_entry_and_value(component, ribbon_sprite_entries, 0);
-        component->unk_1E = 0x1800;
-        component->unk_1C = 0x1800;
-        component->unk_12 = 0x7E0B;
-        component->unk_14 |= 0xC;
-        component->unk_10 |= 0x20;
-        component->unk_14 |= 0x100;
+        state->angle = phase_index << 9;
+        state->radius = 0x20;
+        state->angle_step = 0;
+        state->cycle_tick = -8;
+        state->cycle_index = phase_index;
+        state->center_x = position->x.w.i;
+        state->center_y = position->y.w.i;
+        state->center_z = position->z.w.i;
+        sprite = effect->sprite;
+        sprite->color.c.b = 0x80;
+        sprite->color.c.g = 0x80;
+        sprite->color.c.r = 0x80;
+        select_record_entry_and_value(sprite, ribbon_sprite_entries, 0);
+        sprite->scale_y = 0x1800;
+        sprite->scale_x = 0x1800;
+        sprite->clut = 0x7E0B;
+        sprite->flags |= 0xC;
+        sprite->tpage_abr |= 0x20;
+        sprite->flags |= 0x100;
         register_node(effect, project_sprite_chain);
-        component = effect->position;
-        component->unk_02 = state->unk_06 +
-            ((rsin(state->unk_1C) >> 4) *
-             state->unk_20 >> 8);
-        component->unk_06 = state->unk_0A +
-            ((rcos(state->unk_1C) >> 4) *
-             state->unk_20 >> 8);
-        component->unk_0A = state->unk_0E - 8;
+        effect_position = effect->position;
+        effect_position->x.w.i = state->center_x +
+            ((rsin(state->angle) >> 4) *
+             state->radius >> 8);
+        effect_position->y.w.i = state->center_y +
+            ((rcos(state->angle) >> 4) *
+             state->radius >> 8);
+        effect_position->z.w.i = state->center_z - 8;
         return effect;
     }
     return 0;

@@ -9,6 +9,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/monster/beldo.h"
 #include "dungeon/data.h"
+#include "engine/scene.h"
 
 
 
@@ -23,7 +24,6 @@ typedef struct {
 } Copy4;
 
 extern void *beldo_object_callback[];
-extern s32 resolve_record_orientation_or_fallback();
 extern void *allocate_list_node();
 extern s32 register_node();
 
@@ -46,7 +46,7 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         object_data = NODE_BODY(object);
         object->update_callback = beldo_object_callback;
         object_data->offset_id = offset_id;
-        object_data->unk_AC.integer = (s32)NODE_HEADER(owner_data);
+        object_data->owner = NODE_HEADER(owner_data);
         object_data->unk_94 = owner_data->facing;
         copy_src = sprite_template;
         object_data->facing = owner_data->facing;
@@ -56,9 +56,9 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
             *(Copy4 *)copy_dst = *(Copy4 *)copy_src;
             copy_src += 0x10;
             copy_dst += 0x10;
-        } while (copy_src != (((void *)sprite_template) + 0x30));
+        } while (copy_src != (void *)sprite_template + sizeof(*sprite_template));
         register_node(object, project_sprite_chain, copy_dst, copy_src);
-        sprite->frameTable = &beldo_frame_set_3;
+        sprite->frameTable = beldo_frame_set_3;
         select_sprite_entry(sprite, *((u8 *)&beldo_frame_set_3 + ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle
             + owner_data->facing + 0x100) >> 9) & 7))), 0);
         sprite_flags = sprite->flags | 0xC;
@@ -70,10 +70,10 @@ void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition 
         position->y.w.i = base_position->y.w.i;
         position->z.w.i = base_position->z.w.i;
         owner_model = NODE_HEADER(owner_data)->sprite;
-        if (resolve_record_orientation_or_fallback((s32)owner_model->source, owner_model, &object_data->unk_B0, saved_offset_id) != 0) {
-            position->x.w.i = (u16) ((u16)position->x.w.i + object_data->unk_B0.u);
-            position->y.w.i = (u16) ((u16)position->y.w.i + object_data->unk_B2.u);
-            position->z.w.i = (u16) ((u16)position->z.w.i + object_data->unk_B4.u);
+        if (resolve_record_orientation_or_fallback(owner_model->source, owner_model, (SVECTOR *)&object_data->previous_offset_x, saved_offset_id) != 0) {
+            position->x.w.i = position->x.w.i + object_data->previous_offset_x;
+            position->y.w.i = position->y.w.i + object_data->previous_offset_y;
+            position->z.w.i = position->z.w.i + object_data->previous_offset_z;
         }
         sprite->scale_x = (u16) sprite_template->scale_x;
         sprite_height = (u16) sprite_template->scale_y;

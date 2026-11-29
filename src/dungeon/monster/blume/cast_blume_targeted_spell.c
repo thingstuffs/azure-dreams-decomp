@@ -145,9 +145,9 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, action_sprite->tile_x, action_sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -268,9 +268,9 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
             if (!(action_sprite->flags & 0xE000)) {
                 return;
             }
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, action_sprite->tile_x, action_sprite->tile_y);
             if (*(u8 * *)&action_sprite->frameTable != blume_direction_frames) {
                 u8 *facing_frames;

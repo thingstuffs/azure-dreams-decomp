@@ -4,6 +4,7 @@
 #include "m2c_compat.h"
 #include "shared/object_flags.h"
 #include "shared/entity.h"
+#include "shared/object_node.h"
 #include "dungeon/effect/sprite.h"
 #include "sdk/rand.h"
 /* Subtracts 12 from the object counter and sets flags when it reaches zero. */
@@ -41,6 +42,6 @@ void *allocate_list_node(s32, void *);
 extern s16 D_800259AC;
 void decrement_effect_counter_by_twelve(RandomOffsetEffectObjectBody *object);
 void create_jittered_countdown_effect(
-    EntityRec *source, s16 field_14_value, void *payload, s16 field_32_value,
+    ObjectNodeHeader *source, s16 field_14_value, void *payload, s16 field_32_value,
     s16 x_offset, s16 y_offset, s16 z_offset);
 #endif

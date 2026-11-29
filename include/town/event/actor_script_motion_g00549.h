@@ -20,22 +20,9 @@ struct Motion;
 struct Subject;
 
 typedef struct {
-    u8 pad_00[0x10];
-    void *selected_entry;
-    u8 pad_14[4];
-    s32 index;
-    void *owner;
-    u8 pad_20[0x1A];
-    u8 state;
-    u8 state_3B;
-    /* Six slot flags at +0x3A and six at +0x40 are read by the slot loop. */
-    u8 pad_3C[0xA];
-} TownControl;
-
-typedef struct {
-    void (*func0)(void *, ColliderView *, ObjectPosition *, struct SpriteFrameState *);
+    void (*func0)(void *, MovingCollider *, ObjectPosition *, struct SpriteFrameState *);
     void *pad_04[5];
-    void (*func18)(void *, ColliderView *, ObjectPosition *, struct SpriteFrameState *);
+    void (*func18)(void *, MovingCollider *, ObjectPosition *, struct SpriteFrameState *);
 } TownVtable;
 
 typedef struct {
@@ -43,7 +30,7 @@ typedef struct {
     TownVtable *vtable;
 } TownObject;
 
-extern void initialize_target_motion(TownObjectRecord *owner, struct ColliderView *target, ObjectPosition *parameters, void *unused); /* Unprototyped: retail call passes more arguments than the callee reads */
+extern void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *target, ObjectPosition *parameters, void *unused); /* Unprototyped: retail call passes more arguments than the callee reads */
 extern s32 scene_object_payload_alias;
 extern s32 D_80091F64;
 extern u8 D_800920F4[];
@@ -56,10 +43,8 @@ extern void actor_output_update_address(void *state_owner, void *update_target, 
 
 extern void set_actor_motion_state(TownObjectRecord *object, Rec_D_800CFCB4 *state, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite); /* Unprototyped: retail call passes more arguments than the callee reads */
 
-extern TownControl town_actor_control;
-
 /* Functions defined in this translation unit. */
-s32 dispatch_active_town_object_script(TownObjectRecord *object, ColliderView *owner, ObjectPosition *context, struct SpriteFrameState *extra_ptr);
+s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *context, struct SpriteFrameState *extra_ptr);
 void update_actor_surface_motion(TownObjectRecord *actor, void *subject, ObjectPosition *motion, struct SpriteFrameState *context);
 void update_actor_slots_and_output(TownObjectRecord *state_owner, void *update_target, ObjectPosition *update_context, struct SpriteFrameState *output);
 

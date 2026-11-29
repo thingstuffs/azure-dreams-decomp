@@ -64,7 +64,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteF
         if (sprite->frameTable == &nyuel_frame_set_1) {
             return;
         }
-        (sprite->frameTable) = &nyuel_frame_set_3;
+        (sprite->frameTable) = nyuel_frame_set_3;
         select_sprite_entry(sprite, *(u8 *)((((s32)(g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
             >> 9) & 7) + (u32)&nyuel_frame_set_3), 0);
         return;
@@ -126,7 +126,7 @@ void update_nyuel_behavior(ActorRecord *entity, ObjectPosition *context, SpriteF
             update_actor_status_and_mp(state);
             return;
         }
-        if (*(u16 *)&sprite->tile_x == reference_tile_object.tile_position.word) {
+        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             update_actor_movement_and_tile_position(entity, context, sprite, state);
             return;
         }

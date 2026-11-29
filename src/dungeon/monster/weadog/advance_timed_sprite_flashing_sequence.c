@@ -42,9 +42,9 @@ void advance_timed_sprite_flashing_sequence(ActorRecord *action, ObjectPosition 
             resolve_attack_damage_and_effects(call_actor, call_sprite, call_actor->facing, 1);
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         sprite->frameTable = weadog_frame_set_2;
         select_sprite_entry(sprite,
             weadog_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

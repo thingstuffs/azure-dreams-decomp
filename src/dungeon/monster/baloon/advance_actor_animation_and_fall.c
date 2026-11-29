@@ -27,9 +27,9 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
     }
     switch (state) {
     case 0:
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         if (sprite->flags & 0x8000) {
             action->action_phase = 4;
             sprite->flags |= 0x6000;

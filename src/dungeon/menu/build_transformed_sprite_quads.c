@@ -2,61 +2,14 @@
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "shared/vector.h"
+#include "shared/sprite_part_command.h"
 #include "dungeon/menu.h"
 #include "shared/game_work.h"
 #include "records/Rec_D_80083160.h"
 #include "slus.h"
 #include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 #include "sdk/libgte.h"
-
-typedef struct S_8009E798_5_pre {
-    u32 unk_00;
-    u8 pad_04[0x4];
-    u32 unk_08;
-    u8 pad_0C[0x4];
-    u32 unk_10;
-    u8 pad_14[0x4];
-    u32 unk_18;
-    u8 pad_1C[0x4];
-} S_8009E798_5_pre;   /* 0x20-byte header immediately before the payload. */
-
-typedef struct S_8009E798_5 {
-    u8 pad_00[0x2];
-    u8 unk_02;
-    u8 unk_03;
-    union {
-        struct { s16 v; } at00;
-        struct { u32 v; } at00u;
-        struct { u8 v; } at00p;
-        struct { u8 pad[0x1]; u8 v; } at01;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; u8 v; } at02u;
-        struct { u8 pad[0x3]; u8 v; } at03;
-    } unk_04;   /* overlapping accesses */
-    union {
-        struct { u8 v; } at00;
-        struct { u32 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-        struct { u8 pad[0x2]; u8 v; } at02;
-        struct { u8 pad[0x3]; u8 v; } at03;
-    } unk_08;   /* overlapping accesses */
-    u32 unk_0C;
-    u32 unk_10;
-    u32 unk_14;
-} S_8009E798_5;
-
-typedef struct S_8009E798_6 {
-    u8 pad_00[0x4];
-    union { struct { s32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_04;   /* overlapping accesses */
-    u8 pad_08[0x4];
-    u16 unk_0C;
-    u16 unk_0E;
-    u8 pad_10[0x12];
-    u16 unk_22;
-    u16 unk_24;
-} S_8009E798_6;   /* packet in build_transformed_sprite_quads */
-
-   /* ret_state in build_transformed_sprite_quads */
 
 
 /* Build and enqueue transformed sprite quads and restore the drawing area. */
@@ -66,24 +19,24 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     GpuContext *state = state_ptr->draw_buffer;
     ViewportSpriteQuadScratch *scratch = VIEWPORT_SPRITE_QUAD_SCRATCH;
     u8 *packet = state->packetCursor;
-    S_8009E798_6 *packet_view;
-    S_8009E798_5 *frame;
+    POLY_FT4 *packet_view;
+    SpritePartCommand *frame;
     u8 *copy;
     u8 *prim;
-    S_8009E798_5 *quad;
-    S_8009E798_5_pre *quad_source;
-    PolyFT4 *copied_quad;
+    POLY_F4 *quad;
+    POLY_FT4 *quad_source;
+    POLY_FT4 *copied_quad;
     s16 lower_buffer = state != upper_draw_context;
     s16 vertex_y;
     s16 vertex_x;
     u16 rect[4];
 
-    scratch->order_table = (u8 *)&state->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->scale.z = 0x1000;
     scratch->unk_48 = 0;
 
     SetDrawArea(packet, &state->draw.clip);
-    AddPrim(scratch->order_table + placement->z.w.i * 4,
+    AddPrim(scratch->ordering_table + placement->z.w.i,
                   packet);
 
     scratch->scale.x = sprite->scale_x;
@@ -109,26 +62,26 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     scratch->center_offset.vx = 0x20 - sprite->offset_x;
     scratch->center_offset.vy = 0x20 - sprite->offset_y;
     scratch->center_offset.vz = 0;
-    RotTransSV(&scratch->center_offset, &scratch->center_x, &scratch->gte_flags);
+    RotTransSV(&scratch->center_offset, &scratch->center, &scratch->gte_flags);
 
     packet += 0xC;
-    packet_view = (S_8009E798_6 *)packet;
-    scratch->center_x -= scratch->origin_x;
-    scratch->center_y -= scratch->origin_y;
+    packet_view = (POLY_FT4 *)packet;
+    scratch->center.vx -= scratch->origin_x;
+    scratch->center.vy -= scratch->origin_y;
 
-    scratch->tex_u = frame->unk_08.at00.v;
-    scratch->tex_v = frame->unk_08.at01.v;
-    scratch->tex_width = frame->unk_08.at02.v;
-    scratch->tex_height = frame->unk_08.at03.v;
+    scratch->tex_u = frame->data.texture.u0;
+    scratch->tex_v = frame->data.texture.v0;
+    scratch->tex_width = frame->data.texture.width;
+    scratch->tex_height = frame->data.texture.height;
 
-    vertex_x = (s8)frame->unk_02;
+    vertex_x = frame->offset_x;
     scratch->corners[2].vx = vertex_x;
     scratch->corners[0].vx = vertex_x;
     vertex_x += scratch->tex_width;
     scratch->corners[3].vx = vertex_x;
     scratch->corners[1].vx = vertex_x;
 
-    vertex_y = (s8)frame->unk_03;
+    vertex_y = frame->offset_y;
     scratch->corners[3].vz = 0;
     scratch->corners[2].vz = 0;
     scratch->corners[1].vz = 0;
@@ -139,69 +92,73 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     scratch->corners[3].vy = vertex_y;
     scratch->corners[2].vy = vertex_y;
 
-    RotTransSV(&scratch->corners[0], packet + 8, &scratch->gte_flags);
-    RotTransSV(&scratch->corners[1], packet + 0x10, &scratch->gte_flags);
-    RotTransSV(&scratch->corners[2], packet + 0x18, &scratch->gte_flags);
-    RotTransSV(&scratch->corners[3], packet + 0x20, &scratch->gte_flags);
+    /* The projected Z values occupy the UV slots until the texture coordinates are filled. */
+    RotTransSV(&scratch->corners[0], (SVECTOR *)&packet_view->x0, &scratch->gte_flags);
+    RotTransSV(&scratch->corners[1], (SVECTOR *)&packet_view->x1, &scratch->gte_flags);
+    RotTransSV(&scratch->corners[2], (SVECTOR *)&packet_view->x2, &scratch->gte_flags);
+    RotTransSV(&scratch->corners[3], (SVECTOR *)&packet_view->x3, &scratch->gte_flags);
 
-    (*(u16 *)(packet + 8)) += scratch->center_x;
-    (*(u16 *)(packet + 0x10)) += scratch->center_x;
-    (*(u16 *)(packet + 0x18)) += scratch->center_x;
-    (*(u16 *)(packet + 0x20)) += scratch->center_x;
-    (*(u16 *)(packet + 0xA)) += scratch->center_y;
-    (*(u16 *)(packet + 0x12)) += scratch->center_y;
-    (*(u16 *)(packet + 0x1A)) += scratch->center_y;
-    packet_view->unk_22 += scratch->center_y;
+    packet_view->x0 += scratch->center.vx;
+    packet_view->x1 += scratch->center.vx;
+    packet_view->x2 += scratch->center.vx;
+    packet_view->x3 += scratch->center.vx;
+    packet_view->y0 += scratch->center.vy;
+    packet_view->y1 += scratch->center.vy;
+    packet_view->y2 += scratch->center.vy;
+    packet_view->y3 += scratch->center.vy;
 
     scratch->tex_width += scratch->tex_u;
     scratch->tex_height =
         (scratch->tex_height + scratch->tex_v) << 8;
     scratch->tex_v <<= 8;
 
-    packet_view->unk_0E = sprite->clut
-        + frame->unk_04.at02.v;
-    packet_view->unk_0C = scratch->tex_v + scratch->tex_u;
-    (*(s32 *)(packet + 0x14)) = scratch->tex_v +
+    packet_view->clut = sprite->clut
+        + frame->clut;
+    /* BYTES: Write the prepared UV pairs as packed values. */
+    (*(u16 *)&packet_view->u0) = scratch->tex_v + scratch->tex_u;
+    (*(s32 *)&packet_view->u1) = scratch->tex_v +
         scratch->tex_width +
-        ((sprite->tpage_abr | frame->unk_04.at00.v) << 16);
-    (*(u16 *)(packet + 0x1C)) = scratch->tex_height + scratch->tex_u;
-    packet_view->unk_24 = scratch->tex_height + scratch->tex_width;
-    packet_view->unk_04.at00.v = sprite->color.word;
+        ((sprite->tpage_abr | (s16)frame->tpage) << 16);
+    (*(u16 *)&packet_view->u2) = scratch->tex_height + scratch->tex_u;
+    (*(u16 *)&packet_view->u3) = scratch->tex_height + scratch->tex_width;
+    /* BYTES: Copy the color word before SetPolyFT4 sets the command. */
+    (*(s32 *)&packet_view->r0) = sprite->color.word;
     SetPolyFT4(packet);
 
     copy = packet + 0x28;
     copy_words_forward(copy, packet, 0xA);
-    packet_view->unk_04.at03.v |= 2;
+    packet_view->code |= 2;
     packet = copy;
     prim = packet + 0x28;
-    copied_quad = (PolyFT4 *)packet;
+    copied_quad = (POLY_FT4 *)packet;
     copied_quad->v0 = (copied_quad->v1 += 0x40);
     copied_quad->v2 = (copied_quad->v3 += 0x40);
     copied_quad->tpage |= 0x100;
 
-    AddPrim(scratch->order_table + placement->z.w.i * 4,
+    AddPrim(scratch->ordering_table + placement->z.w.i,
                   packet);
-    AddPrim(scratch->order_table + placement->z.w.i * 4,
+    AddPrim(scratch->ordering_table + placement->z.w.i,
                   packet - 0x28);
 
-    quad = (S_8009E798_5 *)prim;
-    quad_source = (S_8009E798_5_pre *)prim;
-    quad->unk_04.at00u.v = 0x00606060;
-    quad->unk_08.at00u.v = quad_source[-1].unk_00;
-    quad->unk_0C = quad_source[-1].unk_08;
-    quad->unk_10 = quad_source[-1].unk_10;
-    quad->unk_14 = quad_source[-1].unk_18;
-    quad->unk_04.at00p.v >>= 1;
-    quad->unk_04.at01.v >>= 1;
-    quad->unk_04.at02u.v >>= 1;
+    quad = (POLY_F4 *)prim;
+    quad_source = copied_quad + 1;
+    /* BYTES: Keep the fill and the four packed corner copies in their original order. */
+    *(u32 *)&quad->red = 0x00606060;
+    *(u32 *)&quad->x0 = *(u32 *)&quad_source[-1].x0;
+    *(u32 *)&quad->x1 = *(u32 *)&quad_source[-1].x1;
+    *(u32 *)&quad->x2 = *(u32 *)&quad_source[-1].x2;
+    *(u32 *)&quad->x3 = *(u32 *)&quad_source[-1].x3;
+    quad->red >>= 1;
+    quad->green >>= 1;
+    quad->blue >>= 1;
     SetPolyF4(prim);
-    quad->unk_04.at03.v |= 2;
+    quad->code |= 2;
 
-    AddPrim(scratch->order_table + placement->z.w.i * 4,
+    AddPrim(scratch->ordering_table + placement->z.w.i,
                   prim);
     prim = packet + 0x40;
     SetDrawMode(prim, 0, 0, 0x40, 0);
-    AddPrim(scratch->order_table + placement->z.w.i * 4,
+    AddPrim(scratch->ordering_table + placement->z.w.i,
                   prim);
 
     rect[0] = draw_area->view_x;
@@ -214,7 +171,7 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
     }
 
     SetDrawArea(prim, rect);
-    AddPrim(scratch->order_table + placement->z.w.i * 4,
+    AddPrim(scratch->ordering_table + placement->z.w.i,
                   prim);
     prim = packet + 0x58;
     PopMatrix();

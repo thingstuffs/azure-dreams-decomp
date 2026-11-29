@@ -4,5 +4,6 @@
 #include "common.h"
 
 void *get_menu_count_template(int count);
+short get_bounded_stride_index(unsigned int value, unsigned int base, unsigned short stride, unsigned short limit);
 
 #endif

@@ -8,8 +8,8 @@
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
 #include "town/player.h"
 #include "town/player/position_handlers.h"
+#include "town/scene/collision.h"
 struct EntityRec; void update_position_upper_bound(ObjectPosition *);                      /* extern */
-extern u8 town_blocked_directions[];
 
 
 /* Update the actor record and dispatch follow-up processing when its state is nonnegative. */
@@ -18,13 +18,13 @@ void update_actor_and_dispatch_state(TownPlayerRecord *actor, ObjectPosition *re
     resolve_collision_axis_order(record);
     store_input_angle(actor);
     accelerate_toward_input_keep_speed(record);
-    if (town_blocked_directions[0] != 0) {
-        record->velocity_z = 0;
+    if (town_actor_control.collider.pending_flags[0] != 0) {
+        record->velocity_z.v = 0;
         copy_z_to_collision_motion((record));
     } else {
         add_vertical_gravity(record);
     }
-    if (record->velocity_z >= 0) {
+    if (record->velocity_z.v >= 0) {
         initialize_threshold_interaction_action(actor, record, context);
     }
 }

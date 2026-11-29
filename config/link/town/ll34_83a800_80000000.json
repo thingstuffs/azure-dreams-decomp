@@ -49,6 +49,41 @@
       "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes; TU view gather: moved from town/ll34_83af54_80000754 (same load delta) so the merged file's members share one view"
     },
     {
+      "row": "town/func_808BB238",
+      "home": "town/func_808BB238",
+      "tu": "src/town/scene/dispatch_first_rejected_entry_b.c",
+      "foff": "0x83b238",
+      "vma": "0x80000a38",
+      "size": 128,
+      "evidence": "The placement of reset_cursor_and_redraw_list at TOWN +0x83B310 calls this entry at +0x83B328."
+    },
+    {
+      "row": "town/func_808BB2B8",
+      "home": "town/func_808BB2B8",
+      "tu": "src/town/scene/flags/pass_pair_bit_table.c",
+      "foff": "0x83b2b8",
+      "vma": "0x80000ab8",
+      "size": 88,
+      "evidence": "The placement of reset_cursor_and_redraw_list at TOWN +0x83B310 calls this entry at +0x83B320."
+    },
+    {
+      "row": "town/func_808BB310",
+      "home": "town/func_80881424",
+      "tu": "src/town/devkit/reset_cursor_and_redraw_list.c",
+      "foff": "0x83b310",
+      "vma": "0x80000b10",
+      "size": 84,
+      "evidence": "No caller found in any image searched: no call, jump or address pair names this entry, at its link address or its low or uncached alias, in TOWN, MAIN, DUNGEON, OVMOVIE or SLUS; words equal to its low alias occur only in data (one in a run of consecutive record numbers at TOWN +0x8221C0, seven in DUNGEON data). The 21 words equal reset_cursor_and_redraw_list after relocation; its four callees bind to this image's entries at +0x83AF54, +0x83B2B8, +0x83B238 and +0x83B5EC and its two cursor words to this image's at 0xF08 and 0xF0C.",
+      "bindings": {
+        "0x80700630": "0x00000F08",
+        "0x80700634": "0x00000F0C",
+        "0x80700B4C": "0x80000A38",
+        "0x80700BCC": "0x80000AB8",
+        "0x80700ED8": "0x80000DEC",
+        "0x8070207C": "0x80000754"
+      }
+    },
+    {
       "row": "town/func_808BB3C8",
       "home": "town/func_80878670",
       "tu": "src/town/shop/state/shop_set_indexed_flag.c",
@@ -83,6 +118,33 @@
         "0x807030a4": "0x102c"
       },
       "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_808BB4CC",
+      "home": "town/func_808B97B0",
+      "tu": "src/town/devkit/trace_work_record_kinds.c",
+      "foff": "0x83b4cc",
+      "vma": "0x80000ccc",
+      "size": 252,
+      "evidence": "No caller found in any image searched: no call, jump or address pair names this entry, at its link address or its low or uncached alias, in TOWN, MAIN, DUNGEON, OVMOVIE or SLUS; words equal to its low alias occur only in data (TOWN +0x83AE14 lies inside a verified data slice of this image, +0x826030 in a run of consecutive record numbers, the rest in DUNGEON data). The 63 words equal trace_work_record_kinds after relocation, its trace line number included; its labels, work record and trace method table bind to this image's data.",
+      "bindings": {
+        "0xA0700140": "0x00000650",
+        "0xA070014C": "0x0000065C",
+        "0xA0700154": "0x00000664",
+        "0xA0700164": "0x00000674",
+        "0xA0700178": "0x00000688",
+        "0xA0700B38": "0x00001028",
+        "0xA0700B50": "0x00001040"
+      }
+    },
+    {
+      "row": "town/func_808BB5EC",
+      "home": "town/func_808BB5EC",
+      "tu": "src/town/scene/setup_data_resolve_record_indices.c",
+      "foff": "0x83b5ec",
+      "vma": "0x80000dec",
+      "size": 236,
+      "evidence": "The placement of reset_cursor_and_redraw_list at TOWN +0x83B310 calls this entry at +0x83B344."
     }
   ]
 }

@@ -414,7 +414,6 @@
 {"id":"main/func_800210A4","path":"src/frontend/card/menu/card_boot_update_object_state_and_callback.c"}
 {"id":"main/func_800211AC","path":"src/frontend/card/menu/card_boot_handle_menu_selection_input.c"}
 {"id":"main/func_80021394","path":"src/frontend/card/card_dev_set_record_fields.c"}
-{"id":"main/func_80021848","path":"src/frontend/card/card_boot_jump_to_menu_code_entry.c"}
 {"id":"town/func_8008D54C","path":"src/town/scene/copy_words_backward_from_offset.c"}
 {"id":"town/func_8008D588","path":"src/town/scene/resource/sum_resource_bytes.c"}
 {"id":"town/func_8008D5BC","path":"src/town/scene/resource/find_resource_index_by_key.c"}
@@ -7174,10 +7173,8 @@
 {"id":"town/func_8081AAC0","path":"src/town/scene/flags/decrement_timer_set_completion_flag.c"}
 {"id":"town/func_80874D54","path":"src/town/scene/set_devkit_flag_by_index.c"}
 {"id":"town/func_808753FC","path":"src/town/scene/hooks/return_argument_b.c"}
-{"id":"town/func_80875510","path":"src/town/scene/hooks/noop_hook_i.c"}
 {"id":"town/func_80875518","path":"src/town/scene/advance_stage_2_when_ready.c"}
 {"id":"town/func_8087568C","path":"src/town/scene/call_indexed_callback_failed_test.c"}
-{"id":"town/func_80875800","path":"src/town/scene/hooks/noop_hook_j.c"}
 {"id":"town/func_80875808","path":"src/town/scene/flags/set_indexed_flag_bit.c"}
 {"id":"town/func_80875858","path":"src/town/scene/flags/clear_indexed_flag_bit.c"}
 {"id":"town/func_808758AC","path":"src/town/scene/flags/test_indexed_flag_bit.c"}
@@ -7199,7 +7196,6 @@
 {"id":"town/func_80883524","path":"src/town/scene/shift_index_and_add_offset.c"}
 {"id":"town/func_80883548","path":"src/town/devkit/redraw_devkit_list_and_rekey_rows.c"}
 {"id":"town/func_808B2AA4","path":"src/town/scene/hooks/forward_indexed_table_value.c"}
-{"id":"town/func_808B2E6C","path":"src/town/devkit/noop_hook_k.c"}
 {"id":"town/func_808B2F24","path":"src/town/map/state/select_flag_test_page_and_redraw_grid.c"}
 {"id":"town/func_808B310C","path":"src/town/scene/dispatch_first_failed_entry.c"}
 {"id":"town/func_808B3220","path":"src/town/scene/refresh_status_when_gate_passes.c"}
@@ -7861,4 +7857,10 @@
 {"id":"town/func_808811B4","path":"src/town/devkit/advance_devkit_entry_step_278.c"}
 {"id":"town/func_808B9394","path":"src/town/devkit/advance_devkit_entry_step_152.c"}
 {"id":"town/func_808B942C","path":"src/town/devkit/select_first_unset_devkit_entry.c"}
-{"id":"town/func_80881068","path":"src/town/devkit/propagate_devkit_entry_flag_pair.c"}
+{"id":"town/func_808754F0","path":"src/town/devkit/state/run_devkit_page_1_failure_callback.c"}
+{"id":"town/func_80875778","path":"src/town/devkit/state/run_devkit_page_2_failed_test_callback.c"}
+{"id":"town/func_808757B4","path":"src/town/devkit/store_callback_result_for_key.c"}
+{"id":"town/func_808B2E4C","path":"src/town/devkit/run_flag_pair_3_leading_id_dispatch.c"}
+{"id":"town/func_808B31F8","path":"src/town/devkit/run_flag_pair_1_first_failed_dispatch.c"}
+{"id":"town/func_808B3468","path":"src/town/devkit/run_flag_pair_2_first_failed_dispatch.c"}
+{"id":"town/func_808784FC","path":"src/town/devkit/read_flag_row_report_2.c"}

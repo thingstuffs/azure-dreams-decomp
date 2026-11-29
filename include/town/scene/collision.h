@@ -3,35 +3,53 @@
 
 #include "shared/entity.h"
 
-/* Linked-collider records used by the overlap resolver and its three responses.
- * The resolver loads bounds/position through +0x0C/+0x08. Each response stores
- * the other collider into the selected +0x1C slot and increments +0x3A + face.
- * These are observed extents; the allocation size is not established here. */
+/* Collision bounds of a scene collider: offsets from its position, then sizes. */
 typedef struct CollisionBounds {
     int offset_x, offset_y, offset_z;
     int size_x, size_y, size_z;
 } CollisionBounds;
 
-typedef struct ColliderView {
-    /* 0x00 */ void *unused_00;
-    /* 0x04 */ struct ColliderView *linked;
+/* The head every member of the collider ring begins with. The ring helpers link
+ * prev/next; init_scene_list_node stores position and bounds and marks it active;
+ * the resolver reads other members only through these members. Three body records
+ * embed it by value. */
+typedef struct SceneCollider {
+    /* 0x00 */ struct SceneCollider *prev;
+    /* 0x04 */ struct SceneCollider *next;
     /* 0x08 */ ObjectPosition *position;
     /* 0x0C */ CollisionBounds *bounds;
-    /* 0x10 */ struct ColliderView *selected_entry;
+    /* 0x10 */ struct SceneCollider *selected; /* the collider in contact */
     /* 0x14 */ unsigned char mode;
-    /* 0x15 */ unsigned char enabled;
+    /* 0x15 */ unsigned char active;
     /* 0x16 */ unsigned char pad_16[2];
+} SceneCollider;
+
+/* A moving collider: the head, then the per-face contact state the overlap
+ * resolver and its three responses keep for the collider being moved. Each
+ * response stores the other collider into the face's slot and increments the
+ * face's pending flag. */
+typedef struct MovingCollider {
+    /* 0x00 */ SceneCollider head;
     /* 0x18 */ int selected_face;
-    /* 0x1C */ struct ColliderView *slots[6];
+    /* 0x1C */ SceneCollider *slots[6];
     /* 0x34 */ unsigned char response_flags[6];
     /* 0x3A */ unsigned char pending_flags[6];
-} ColliderView;
+} MovingCollider;
+
+/* The player's moving collider; it is also the sentinel of the collider ring. */
+typedef struct TownColliderSentinel {
+    MovingCollider collider;
+    unsigned char queued_flags[6];
+    unsigned char pad_46[6];
+} TownColliderSentinel;
+
+extern TownColliderSentinel town_actor_control;
 
 /* Scratchpad record at 0x1F800000. Near/far are the signed separations computed
  * for each axis; the chosen face indices select the collider's six slots. */
 typedef struct CollisionScratch {
     /* 0x00 */ CollisionBounds *self_bounds;
-    /* 0x04 */ ColliderView *other;
+    /* 0x04 */ SceneCollider *other;
     /* 0x08 */ ObjectPosition *other_position;
     /* 0x0C */ CollisionBounds *other_bounds;
     /* 0x10 */ int x_near, x_far;
@@ -49,8 +67,8 @@ typedef struct CollisionOverlap {
 
 CollisionOverlap *get_box_overlap_axis(void *first_box, void *second_box);
 
-void apply_collision_entry_adjustment(ColliderView *collider, ObjectPosition *position, CollisionScratch *entry);
-void apply_collider_y_response(ColliderView *collider, ObjectPosition *position, CollisionScratch *entry);
-void apply_collider_z_response(ColliderView *collider, ObjectPosition *position, CollisionScratch *entry);
+void apply_collision_entry_adjustment(MovingCollider *collider, ObjectPosition *position, CollisionScratch *entry);
+void apply_collider_y_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *entry);
+void apply_collider_z_response(MovingCollider *collider, ObjectPosition *position, CollisionScratch *entry);
 
 #endif

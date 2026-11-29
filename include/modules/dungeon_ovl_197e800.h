@@ -3,6 +3,7 @@
 struct SpriteFrameState;
 #include "common.h"
 #include "shared/scratchpad.h"
+#include "engine/graphics/sprite_scratch.h"
 #include "m2c_compat.h"
 #include "modules/dungeon_native_abi.h"
 #include "modules/dungeon_draw_chain.h"
@@ -78,12 +79,6 @@ typedef struct S_func_819615E4_2 {
 typedef struct S_func_819615E4_3 {
     void *unk_00;
 } S_func_819615E4_3;
-typedef struct S_func_819615E4_5 {
-    s16 unk_00;
-} S_func_819615E4_5;
-typedef struct S_func_819615E4_6 {
-    s16 unk_00;
-} S_func_819615E4_6;
 typedef struct {
     u8 pad0[8];
     void *field8;
@@ -222,29 +217,12 @@ typedef struct {
     u8 pad0[0x20];
     s32 value;
     u8 pad24[4];
-    u16 h28;
-    u16 h2A;
-    u16 h2C;
-    u8 pad2E[0x22];
-    s32 w50;
-    u8 pad54[0x10];
-    s32 w64;
-    s32 w68;
-    s32 w6C;
-    s32 w70;
-    u16 h74;
-    u16 pad76;
-    s32 w78;
-    u16 h7C;
-    u16 pad7E;
-    s32 w80;
-    u16 h84;
-    u16 pad86;
-    s32 w88;
-    u16 h8C;
-    u16 pad8E;
-    s32 w90;
-    s32 w94;
+    SVECTOR rotation;
+    u8 pad30[0x20];
+    MATRIX matrix;
+    PackedQuadVertex vertices[4];
+    s32 depth_cue;
+    s32 gte_flag;
 } Bank56_8196096C_Scratch;
 typedef struct TableEntry {
     s32 value;
@@ -359,18 +337,7 @@ typedef struct S_8195FD40_0 {
     u32 unk_38;
     u8 pad_3C[0x14];
     MATRIX composed_matrix; /* CompMatrix of the view matrix and object_matrix, scaled and installed */
-    u32 unk_70;
-    u16 unk_74;
-    u8 pad_76[0x2];
-    u32 unk_78;
-    u16 unk_7C;
-    u8 pad_7E[0x2];
-    u32 unk_80;
-    u16 unk_84;
-    u8 pad_86[0x2];
-    u32 unk_88;
-    u16 unk_8C;
-    u8 pad_8E[0x2];
+    PackedQuadVertex vertices[4];
     s32 depth_cue; /* RotAverage4 depth-cue output */
     s32 gte_flag; /* RotAverage4 GTE flag output */
     u8 pad_98[0x28];
@@ -451,43 +418,30 @@ typedef struct S_8195FB34_3 {
     u8 pad_06[0x46];
     s16 unk_4C;
 } S_8195FB34_3;
-typedef struct S_8195F43C_0 {
-    u8 pad_00[0x20];
-    u8 * unk_20;
+typedef struct HeightGridQuadScratch {
+    u8 pad_00[8];
+    s32 texture_u;
+    s32 texture_v;
+    s32 texture_width;
+    s32 texture_height;
+    u8 pad_18[8];
+    u32 *ordering_table;
     u8 pad_24[0xC];
     IntVector3 scale; /* ScaleMatrix vector: twice the sprite scale_x and scale_y, then 0x2000 */
     u8 pad_3C[0x14];
-    s16 unk_50;
-    u8 pad_52[0x6];
-    s16 unk_58;
-    u8 pad_5A[0x16];
-    s16 unk_70;
-    s16 unk_72;
-    s16 unk_74;
-    u8 pad_76[0x2];
-    s16 unk_78;
-    s16 unk_7A;
-    s16 unk_7C;
-    u8 pad_7E[0x2];
-    s16 unk_80;
-    s16 unk_82;
-    s16 unk_84;
-    u8 pad_86[0x2];
-    s16 unk_88;
-    s16 unk_8A;
-    s16 unk_8C;
-    u8 pad_8E[0x2];
+    MATRIX composed_matrix;
+    SVECTOR vertices[4];
     s32 depth_cue; /* RotAverage4 depth-cue output */
     s32 gte_flag; /* RotAverage4 GTE flag output */
     u8 pad_98[0x28];
-    u32 unk_C0;
+    u32 sort_depth;
     u8 pad_C4[0xC];
     MATRIX object_matrix; /* RotMatrix of object_angles; its translation is the tile origin */
     u8 pad_F0[0x10];
     SVECTOR object_angles; /* rotation angles passed to RotMatrix */
     u8 pad_108[0x14];
     MATRIX camera_matrix; /* current GTE rotation saved by ReadRotMatrix */
-} S_8195F43C_0;
+} HeightGridQuadScratch;
 typedef struct S_8195F43C_2 {
     u16 unk_00;
     u16 unk_02;
@@ -496,17 +450,6 @@ typedef struct S_8195F43C_3 {
     u16 unk_00;
     u16 unk_02;
 } S_8195F43C_3;
-typedef struct S_8195F43C_5 {
-    u8 pad_00[0x8];
-    u8 * unk_08;
-    u32 unk_0C;
-    u16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_8195F43C_5;
 typedef struct S_8195F43C_6 {
     u8 pad_00[0x2];
     u8 unk_02;
@@ -518,27 +461,6 @@ typedef struct S_8195F43C_6 {
     u8 unk_0A;
     u8 unk_0B;
 } S_8195F43C_6;
-typedef struct S_8195F43C_7 {
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_00;   /* overlapping accesses */
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_04;   /* overlapping accesses */
-    union { u16 u; s16 s; } unk_08;   /* accessed as both */
-    union { u16 u; s16 s; } unk_0A;   /* accessed as both */
-    u8 pad_0C[0x2];
-    u16 unk_0E;
-    u16 unk_10;
-    u16 unk_12;
-    u8 unk_14;
-    u8 pad_15[0x3];
-    u16 unk_18;
-    u16 unk_1A;
-    u8 pad_1C[0x1];
-    u8 unk_1D;
-    u8 pad_1E[0x2];
-    union { u16 u; s16 s; } unk_20;   /* accessed as both */
-    union { u16 u; s16 s; } unk_22;   /* accessed as both */
-    u8 unk_24;
-    u8 unk_25;
-} S_8195F43C_7;
 typedef struct {
     u8 pad0[0x48];
     s16 active;

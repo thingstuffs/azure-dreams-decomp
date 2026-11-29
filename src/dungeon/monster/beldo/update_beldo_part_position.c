@@ -7,38 +7,10 @@
 #include "shared/object_flags.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/monster/beldo.h"
+#include "engine/scene.h"
+#include "shared/object_node.h"
 #include "dungeon/system.h"
 
-typedef struct S_81275000_0_pre {
-    u16 unk_00;
-} S_81275000_0_pre;   /* the 0x2 bytes before root in func_8014C898, addressed as root[-1] */
-
-typedef struct S_81275000_0 {
-    u8 pad_00[0xAC];
-    void * unk_AC;
-    s16 unk_B0;
-    s16 unk_B2;
-    s16 unk_B4;
-    s16 unk_B6;
-} S_81275000_0;   /* root in func_8014C898 */
-
-typedef struct S_81275000_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    u8 pad_10[0xE];
-    u16 unk_1E;
-} S_81275000_1;   /* owner in func_8014C898 */
-
-typedef struct S_81275000_2 {
-    u8 pad_00[0x4];
-    union { s8 s8; u16 u16; } unk_04;   /* accessed as both */
-    u8 pad_06[0xE];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_81275000_2;   /* part in func_8014C898 */
 
    /* out in func_8014C898 */
 
@@ -52,59 +24,55 @@ typedef struct S_81275000_5 {
     u16 unk_0A;
 } S_81275000_5;   /* copy in func_8014C898 */
 
-typedef struct S_81275000_6 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} S_81275000_6;   /* callee_part in func_8014C898 */
 
-extern s32 resolve_record_orientation_or_fallback(s32, void *, s16 *, s16);
+
 
 /* Updates part position, brightness, and flags from the owner and motion state. */
-void update_beldo_attached_part(S_81275000_0 *root_data, void *position_data, void *render_data)
+void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *render_data)
 {
-    s16 motion_offset[3];
-    register MovingPosition *out_pos = position_data;
+    SVECTOR motion_offset;
     SpriteFrameState *render_part= render_data;
-    S_81275000_2 *source_pos;
-    S_81275000_1 *owner;
+    SpriteFrameState *source_pos;
+    ObjectNodeHeader *owner;
     S_81275000_5 *transform;
-    S_81275000_6 *motion_part;
+    ObjectPosition *owner_position;
+    SpriteFrameState *motion_part;
     s8 phase;
 
-    owner = root_data->unk_AC;
-    source_pos = owner->unk_0C;
-    transform = owner->unk_08;
+    owner = root_data->owner;
+    source_pos = owner->sprite;
+    owner_position = owner->position;
 
-    if (!(source_pos->unk_14 & 0x80)) {
+    if (!(source_pos->flags & 0x80)) {
         render_part->flags &= 0xFF7F;
     }
 
-    out_pos->x = transform->unk_02;
-    out_pos->y = transform->unk_06;
-    out_pos->z = transform->unk_0A;
+    position_data->x.w.i = owner_position->x.w.i;
+    position_data->y.w.i = owner_position->y.w.i;
+    position_data->z.w.i = owner_position->z.w.i;
 
-    motion_part = owner->unk_0C;
-    if (resolve_record_orientation_or_fallback(motion_part->unk_08, motion_part, motion_offset,
-                      root_data->unk_B6) != 0) {
-        out_pos->x +=
-            (motion_offset[0] + root_data->unk_B0) / 2;
-        out_pos->y +=
-            (motion_offset[1] + root_data->unk_B2) / 2;
-        out_pos->z +=
-            (motion_offset[2] + root_data->unk_B4) / 2;
-        root_data->unk_B0 = motion_offset[0];
-        root_data->unk_B2 = motion_offset[1];
-        root_data->unk_B4 = motion_offset[2];
+    motion_part = owner->sprite;
+    if (resolve_record_orientation_or_fallback(motion_part->source, motion_part, &motion_offset,
+                      root_data->offset_id) != 0) {
+        position_data->x.w.i +=
+            (motion_offset.vx + root_data->previous_offset_x) / 2;
+        position_data->y.w.i +=
+            (motion_offset.vy + root_data->previous_offset_y) / 2;
+        position_data->z.w.i +=
+            (motion_offset.vz + root_data->previous_offset_z) / 2;
+        root_data->previous_offset_x = motion_offset.vx;
+        root_data->previous_offset_y = motion_offset.vy;
+        root_data->previous_offset_z = motion_offset.vz;
     }
 
     transform = render_part->source;
-    render_part->scale_x = source_pos->unk_1C;
-    render_part->scale_y = source_pos->unk_1E;
-    render_part->flags = source_pos->unk_14;
+    render_part->scale_x = source_pos->scale_x;
+    render_part->scale_y = source_pos->scale_y;
+    render_part->flags = source_pos->flags;
     transform->unk_01 &= 0xFE;
 
-    if (root_data->unk_B6 == 1) {
-        phase = source_pos->unk_04.s8;
+    if (root_data->offset_id == 1) {
+        phase = source_pos->unk_04;
         {
             s32 intensity;
 
@@ -117,14 +85,14 @@ void update_beldo_attached_part(S_81275000_0 *root_data, void *position_data, vo
             render_part->color.c.g = intensity;
             render_part->color.c.r = intensity;
         }
-        if (!(source_pos->unk_14 & 0x8000) &&
-            source_pos->unk_04.u16 == 0x10C) {
+        if (!(source_pos->flags & 0x8000) &&
+            source_pos->unk_04 == 0xC && source_pos->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
-    if (root_data->unk_B6 == 2) {
-        phase = source_pos->unk_04.s8;
+    if (root_data->offset_id == 2) {
+        phase = source_pos->unk_04;
         {
             s32 intensity;
 
@@ -137,15 +105,15 @@ void update_beldo_attached_part(S_81275000_0 *root_data, void *position_data, vo
             render_part->color.c.g = intensity;
             render_part->color.c.r = intensity;
         }
-        if (!(source_pos->unk_14 & 0x8000) &&
-            source_pos->unk_04.u16 == 0x104) {
+        if (!(source_pos->flags & 0x8000) &&
+            source_pos->unk_04 == 0x4 && source_pos->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     advance_sprite_animation_and_textures(render_part);
-    if (owner->unk_1E & 0x8000) {
-        ((S_81275000_0_pre *)root_data)[-1].unk_00 |= 0x8000;
+    if (owner->flags & 0x8000) {
+        NODE_HEADER(root_data)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

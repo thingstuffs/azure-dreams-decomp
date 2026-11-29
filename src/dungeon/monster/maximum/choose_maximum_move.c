@@ -295,7 +295,7 @@ loop_setup:
         }
 
         if (turn_index == 0) {
-            if (reference_tile_object.tile_position.word != *(u16 *)&position_arg->tile_x) {
+            if ((reference_tile_object.tile_position.parts.tile_x != position_arg->tile_x || reference_tile_object.tile_position.parts.tile_y != position_arg->tile_y)) {
                 {
                     ObjectNodeHeader *previous_node;
                     void *previous_body;

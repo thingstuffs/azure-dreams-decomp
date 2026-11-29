@@ -60,7 +60,7 @@ void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectP
                 particle_motion->y.w.i = coord + tick_or_offset;
                 tick_or_offset = rand() & 0x1F;
                 particle_motion->z.w.i = (s16) (particle_motion->z.w.i - tick_or_offset);
-                particle_motion->velocity_z = (s32) ((0 - ((rand() & 0xFFFF) + 0x10000)) * 2);
+                particle_motion->velocity_z.v = ((0 - ((rand() & 0xFFFF) + 0x10000)) * 2);
             }
             particle_index += 1;
         } while (particle_index < 4);

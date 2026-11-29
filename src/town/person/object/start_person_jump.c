@@ -14,5 +14,5 @@ extern s32 D_800D627C[];
 void start_person_jump(TownObjectRecord *object, ObjectPosition *state, struct SpriteFrameState *sprite) {
     initialize_object_entries(object, sprite, D_800D627C);
     object->handler = &D_800C8788;
-    state->velocity_z = 0xFFF60000;
+    state->velocity_z.v = 0xFFF60000;
 }

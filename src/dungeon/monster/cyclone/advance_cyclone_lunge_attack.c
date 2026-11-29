@@ -29,10 +29,10 @@ void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, S
     switch (state) {
     case 0:
         action->unk_AC.halves.high.s = 6;
-        motion->velocity_x =
+        motion->velocity_x.v =
             -(((rcos(actor->facing) >> 4) << 13) /
               action->unk_AC.halves.high.s);
-        motion->velocity_y =
+        motion->velocity_y.v =
             -(((rsin(actor->facing) >> 4) << 13) /
               action->unk_AC.halves.high.s);
         action->action_phase++;
@@ -40,9 +40,9 @@ void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, S
     case 1:
         if (animation->flags & 0x8000) {
             action->action_phase = 3;
-            motion->velocity_x =
-                motion->velocity_y =
-                    motion->velocity_z = 0;
+            motion->velocity_x.v =
+                motion->velocity_y.v =
+                    motion->velocity_z.v = 0;
             animation->flags |= 0x6000;
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
@@ -51,9 +51,9 @@ void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, S
         timer = action->unk_AC.halves.high.u - 1;
         action->unk_AC.halves.high.u = timer;
         if ((s16)timer < 0) {
-            motion->velocity_x =
-                motion->velocity_y =
-                    motion->velocity_z = 0;
+            motion->velocity_x.v =
+                motion->velocity_y.v =
+                    motion->velocity_z.v = 0;
         }
 
         if (animation->flags & 0x6000) {
@@ -65,10 +65,10 @@ void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, S
                 direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             action->unk_AC.halves.high.s = 6;
-            motion->velocity_x =
+            motion->velocity_x.v =
                 ((rcos(actor->facing) >> 4) << 14) /
                 action->unk_AC.halves.high.s;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 ((rsin(actor->facing) >> 4) << 14) /
                 action->unk_AC.halves.high.s;
             action->unk_AC.halves.high.u--;
@@ -84,9 +84,9 @@ void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, S
         timer = action->unk_AC.halves.high.u - 1;
         action->unk_AC.halves.high.u = timer;
         if ((s16)timer < 0) {
-            motion->velocity_x =
-                motion->velocity_y =
-                    motion->velocity_z = 0;
+            motion->velocity_x.v =
+                motion->velocity_y.v =
+                    motion->velocity_z.v = 0;
         }
 
         timer = action->action_timer + 1;
@@ -100,9 +100,9 @@ void advance_cyclone_lunge_attack(ActorRecord *action, ObjectPosition *motion, S
         if (animation->flags & 0xE000) {
             spend_actor_mp(actor, 0x100);
             set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
-            motion->velocity_x =
-                motion->velocity_y =
-                    motion->velocity_z = 0;
+            motion->velocity_x.v =
+                motion->velocity_y.v =
+                    motion->velocity_z.v = 0;
             action->unk_8C.address = dispatch_cyclone_actions;
             g_dungeon_status.active_actor = 0;
             (actor->action_flags) &= 0x7FFF;

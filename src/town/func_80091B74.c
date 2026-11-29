@@ -10,7 +10,7 @@
  * Computes the upper and lower fixed-point bounds and starts the corresponding boundary adjustment
  * when the value reaches either bound.
  */
-void start_adjustment_at_value_bounds(struct ColliderView *collider, ObjectPosition *position) {
+void start_adjustment_at_value_bounds(struct MovingCollider *collider, ObjectPosition *position) {
     s32 upper_bound;
     s32 lower_bound;
 

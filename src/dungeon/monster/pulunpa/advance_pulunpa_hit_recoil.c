@@ -26,16 +26,16 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
     switch (body->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[(entity->movement_facing >> 9) & 7] << 19;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[(entity->movement_facing >> 9) & 7] << 19;
         body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             if (body->unk_A4.bytes[3] != 0) {
                 begin_actor_display_action(body, motion, sprite, D_80176378);
                 if ((u8)(body->unk_A8) != 0) {
@@ -62,8 +62,8 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
                         /* fall through */
 
     case 1:
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
 
         if (body->action_timer > 0) {
             body->action_timer = body->action_timer - 1;
@@ -75,9 +75,9 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             if (body->unk_A4.bytes[3] != 0) {
                 begin_actor_display_action(body, motion, sprite, D_80176378);
                 if ((u8)(body->unk_A8) != 0) {
@@ -111,9 +111,9 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             x_step = (x_step - position_offset) << 16;
             x_step = x_step / frames_left;
             position_offset = motion->y.w.i - 0x20;
-            motion->velocity_x = x_step;
+            motion->velocity_x.v = x_step;
             y_distance = (sprite->tile_y << 6) - position_offset;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (y_distance << 16) / body->action_timer;
         }
 
@@ -123,9 +123,9 @@ void advance_pulunpa_hit_recoil(ActorRecord *body, ObjectPosition *motion, Sprit
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);

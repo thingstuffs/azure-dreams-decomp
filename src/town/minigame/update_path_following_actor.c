@@ -204,7 +204,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
             }
         }
         if ((waypoint->flags & 4) && (reached_point != 0)) {
-            motion->velocity_z = -0x140000;
+            motion->velocity_z.v = -0x140000;
         }
         bias_step = turn_step >> 4;
         actor_ref->facing.s = (s16) ((u16) actor_ref->facing.s + turn_step);
@@ -252,19 +252,19 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     }
     {
         Stack24 ground_probe = *(Stack24 *)motion;
-        surface_kind = model_base->slot[actor->lane];
+        surface_kind = model_base->runner_zone[actor->lane];
         if ((surface_kind == 2) || (surface_kind == 6)) {
             ground_probe.z = 0xFE000000;
         }
         ground_height = query_lowered_transform_position(&ground_probe);
-        motion->velocity_x =
-            (s32) (rcos(actor_ref->facing.s) * ((s32) actor->speed >> 0xC));
-        motion->velocity_y =
-            (s32) (rsin(actor_ref->facing.s) * ((s32) actor->speed >> 0xC));
+        motion->velocity_x.v =
+            (rcos(actor_ref->facing.s) * ((s32) actor->speed >> 0xC));
+        motion->velocity_y.v =
+            (rsin(actor_ref->facing.s) * ((s32) actor->speed >> 0xC));
         if (ground_height < motion->z.w.i) {
             motion->z.w.i = ground_height;
-            if (motion->velocity_z >= 0) {
-                motion->velocity_z = 0;
+            if (motion->velocity_z.v >= 0) {
+                motion->velocity_z.v = 0;
             }
             if (actor->flags & 1) {
                 spawn_person_radial_effects(motion);
@@ -281,7 +281,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
         } else {
             actor->speed = 0;
         }
-        motion->velocity_z = (s32) (motion->velocity_z + 0x20000);
+        motion->velocity_z.v = (motion->velocity_z.v + 0x20000);
         final_state = actor->state.s;
         if (final_state != 0) {
             update_directional_record(actor_ref, actor, sprite);

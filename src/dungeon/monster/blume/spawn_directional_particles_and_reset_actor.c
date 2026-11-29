@@ -65,9 +65,9 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
 
     switch (state->action_phase) {
     case 0:
-        source_pos->velocity_z = 0;
-        source_pos->velocity_y = 0;
-        source_pos->velocity_x = 0;
+        source_pos->velocity_z.v = 0;
+        source_pos->velocity_y.v = 0;
+        source_pos->velocity_x.v = 0;
         state->action_timer = 0;
         state->action_phase++;
         source_render->flags &= 0x9FFF;
@@ -278,9 +278,9 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
         if (source_render->flags & 0xE000) {
             s32 direction_index;
 
-            source_pos->velocity_z = 0;
-            source_pos->velocity_y = 0;
-            source_pos->velocity_x = 0;
+            source_pos->velocity_z.v = 0;
+            source_pos->velocity_y.v = 0;
+            source_pos->velocity_x.v = 0;
             set_record_integer_tile_center(source_pos, source_render->tile_x, source_render->tile_y);
             if (*(u8 * *)&source_render->frameTable != blume_direction_frames) {
                 source_render->frameTable = blume_direction_frames;

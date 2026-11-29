@@ -18,13 +18,28 @@ void *create_motion_copy_sprite(void *node_value, ObjectPosition *initial_data);
 void *create_fading_particle_ring(void *owner_body, void *source, int unused, int object_value);
 
 /* Callback entry points. */
-int build_sorted_effect_quads(void *quad_entry);
+struct RotatingFadeQuadBody;
+int build_sorted_effect_quads(struct RotatingFadeQuadBody *quad_entry);
 void advance_damped_effect_and_expire(struct FadeEffect *effect, int *motion);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 short check_forward_collision_and_height(ObjectPosition *position, ActorRecord *orientation);
 
 #include "shared/object_node.h"
+
+/* Direction and owner link for the U-Boat's tracked sprite. */
+typedef struct OwnerFacingEffectBody {
+    u8 pad_00[0x2A];
+    s16 facing;
+    u8 pad_2C[0x68];
+    s16 view_sector; /* starts at the owner angle, then tracks the camera sector */
+    s16 unk_96;
+    u8 pad_98[0x14];
+    ObjectNodeHeader *owner;
+} OwnerFacingEffectBody;
+
+void update_owner_sprite_facing(OwnerFacingEffectBody *effect, ObjectPosition *position_data, SpriteFrameState *entity);
+
 void spawn_randomized_directional_effect(ObjectNodeHeader *source, short angle, int effect_value, int unused_particle_value);
 
 #include "records/Rec_func_800247B8_arg0.h"
@@ -48,13 +63,13 @@ void finish_actor_effect_action(ActorRecord *action_state, ObjectPosition *unuse
 /* The source object a colored effect follows. */
 typedef struct ColorEffectSource {
     u8 pad_00[8];
-    MovingPosition *position;
+    ObjectPosition *position;
 } ColorEffectSource;
 
 /* The colored effect object; update_callback takes the object node header's callback slot type. */
 typedef struct SourceColorEffect {
     u8 pad_00[8];
-    MovingPosition *position;
+    ObjectPosition *position;
     SpriteFrameState *render;
     void *update_callback;
     u8 pad_14[0x18];

@@ -137,7 +137,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             update_actor_status_and_mp(move_data);
             return;
         }
-        if (*(u16 *)&sprite->tile_x != reference_tile_object.tile_position.word) {
+        if ((sprite->tile_x != reference_tile_object.tile_position.parts.tile_x || sprite->tile_y != reference_tile_object.tile_position.parts.tile_y)) {
             if (!(move_data->action_flags & 0x8000)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     {

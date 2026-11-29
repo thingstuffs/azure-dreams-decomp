@@ -21,7 +21,6 @@ typedef struct TimedModelTintSpellBody {
 void update_directional_actor_effect(TimedModelTintSpellBody *, void *);
 void update_spiraling_effect_growth_and_fade(SpiralingBody *, ObjectPosition *, struct SpriteFrameState *);
 void spawn_spiral_effect(void *, s16, s16, void *, s32);
-void update_spiral_spawner(void *);
 void create_spiral_spawner(ObjectNodeHeader *, s16, s16, ActorRecord *);
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"

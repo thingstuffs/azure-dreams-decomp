@@ -48,9 +48,9 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
     values = D_80526760;
     valuep = values.v;
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
 
     obj->owner->blink_flags |= 2;
     state = ((s16)obj->state);
@@ -58,21 +58,21 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
     switch (state) {
     case 0:
         func_8003EA54(part);
-        motion->velocity_z += 0x40000;
+        motion->velocity_z.v += 0x40000;
         obj->unk_1D = 0;
         if (motion->z.v < 0) {
             return;
         }
         motion->z.v = 0;
         obj->timer = 15;
-        motion->velocity_x = ((func_80071494() % 448) - 128) << 12;
-        motion->velocity_y = ((func_80071494() % 160) + 64) << 12;
-        motion->velocity_z = -0x100000;
+        motion->velocity_x.v = ((func_80071494() % 448) - 128) << 12;
+        motion->velocity_y.v = ((func_80071494() % 160) + 64) << 12;
+        motion->velocity_z.v = -0x100000;
         obj->state++;
         return;
     case 1:
         func_8003EA54(part);
-        motion->velocity_z += 0x40000;
+        motion->velocity_z.v += 0x40000;
         timer1 = obj->timer - 1;
         obj->timer = timer1;
         if (motion->z.v < 0) {
@@ -80,19 +80,19 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
         }
         if ((s16)timer1 > 0) {
             motion->z.v = 0;
-            motion->velocity_z = -motion->velocity_z;
+            motion->velocity_z.v = -motion->velocity_z.v;
             return;
         }
         motion->z.v = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
-        motion->velocity_z = ((func_80071494() & 0xFF) << 11) + 0xFFEB0000;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
+        motion->velocity_z.v = ((func_80071494() & 0xFF) << 11) + 0xFFEB0000;
         obj->timer = (func_80071494() & 0xF) + 30;
         obj->state++;
         return;
     case 2:
         func_8003EA54(part);
-        motion->velocity_z += 0x30000;
+        motion->velocity_z.v += 0x30000;
         obj->timer--;
         if (motion->z.v >= 0) {
             motion->z.v = 0;
@@ -102,11 +102,11 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
                 part->unk_04 = 0;
                 part->frame_ticks = 0;
                 part->source = object_value;
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 obj->timer = 150;
                 obj->state++;
             } else {
-                motion->velocity_z = -motion->velocity_z >> 1;
+                motion->velocity_z.v = -motion->velocity_z.v >> 1;
             }
         }
         call_result = func_80240810(falling_object_update_address, motion, score_bounce_motion_data, &town_motion_state);

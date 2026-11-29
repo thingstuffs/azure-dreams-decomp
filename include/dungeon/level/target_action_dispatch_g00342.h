@@ -32,7 +32,6 @@ typedef struct {
 
 /* extern */
 /* extern */
-void clear_slot_and_detach_entity(s32 slot_index);
 /* extern */
 #include "dungeon/actor/status.h"
 extern s32 get_entity_effect_value(void *entry, s32 effect_id);
@@ -45,7 +44,6 @@ extern u8 floor_objects[16];
 #include "dungeon/level/floor_object_sprite_sources.h"
 
 /* Functions defined in this translation unit. */
-s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, s32 entry_value);
 s32 apply_speed_status_to_target(void *target);
 s32 clear_confusion_status(void *object);
 

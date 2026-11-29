@@ -9,7 +9,6 @@
 #include "shared/dir_step.h"
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/dungeon_moving_views.h"
-#include "shared/object_links.h"
 #include "shared/actor_status.h"
 #include "dungeon/level.h"
 #include "dungeon/item/state.h"
@@ -81,7 +80,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
     s32 limit_turns;
     u8 *x_offsets;
     ActorRecord *target;
-    MovingTile *target_position;
+    SpriteFrameState *target_position;
 
     limit_turns = 0;
     if ((g_dungeon_status.flags & 0x4000) || (((S_8016FCE4_0 *)actor_in)->unk_71 >= 0)) {
@@ -96,7 +95,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
                 target = find_adjacent_actor(actor_in, sprite->tile_x,
                     sprite->tile_y);
                 if (target != 0) {
-                    target_position = ((SpriteLinkPrefixView *)target)[-1].sprite;
+                    target_position = NODE_HEADER(target)->sprite;
                     ((S_8016FCE4_0 *)actor_in)->unk_2A = get_rounded_facing_and_rounding_flag(sprite->tile_x,
                         sprite->tile_y, target_position->tile_x, target_position->tile_y,
                         &move_state->action_state_flags);
@@ -207,7 +206,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
                     break;
                 }
             }
-            if ((turn_index != 0) || (reference_tile_object.tile_position.word == *(u16 *)&sprite->tile_x)
+            if ((turn_index != 0) || ((reference_tile_object.tile_position.parts.tile_x == sprite->tile_x && reference_tile_object.tile_position.parts.tile_y == sprite->tile_y))
                 || ((check_entity_relation(actor_in, (previous_node = primary_actor_record->previous_actor_header,
                     previous_body = NODE_BODY(previous_node), previous_actor = previous_body)) << 0x10) == 0)) {
                 turn_index += 1;

@@ -17,14 +17,14 @@ void damp_death_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
     switch (action->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(actor_data);
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->action_phase++;
 
         if (actor_data->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, action_info, death_frame_set);
             return;
         }
@@ -42,8 +42,8 @@ void damp_death_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
                         /* fall through */
 
     case 1:
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
         } else if (action_info->flags & 0x6000) {
@@ -53,9 +53,9 @@ void damp_death_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
             return;
         }
         if (actor_data->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, action_info, death_frame_set);
             return;
         } else {
@@ -66,17 +66,17 @@ void damp_death_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
 
     case 2:
         if (action->action_timer != 0) {
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
         }
         delay = action->action_timer - 1;
         action->action_timer = delay;
         if ((s32)(delay << 16) > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, action_info->tile_x, action_info->tile_y);
 
         tracked_actor = ((s32)g_dungeon_status.pending_display_owner);

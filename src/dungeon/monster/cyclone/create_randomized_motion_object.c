@@ -71,8 +71,8 @@ void * create_randomized_motion_object(ActorRecord *owner, ObjectPosition *initi
             state = object->position;
             *state = *initial_state;
             copy_word_1 = state->y.v;
-            state->velocity_x = state->x.v;
-            state->velocity_y = copy_word_1;
+            state->velocity_x.v = state->x.v;
+            state->velocity_y.v = copy_word_1;
         }
         height = owner->ground_height;
         state->z.w.i = height;

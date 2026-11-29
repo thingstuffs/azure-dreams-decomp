@@ -3,7 +3,6 @@
 #include "script_symbols.h"
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
 #include "shared/game_work.h"
 #include "m2c_compat.h"
 #include "shared/entity.h"
@@ -21,7 +20,6 @@ void initialize_actor_movement_interaction_action(s32 **record, void *ptr, void 
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"                      /* extern */
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
-extern ColliderView town_actor_control;
 
    /* &D_800CFCEF in update_actor_movement_actions */
 
@@ -37,11 +35,11 @@ void update_actor_movement_actions(TownObjectRecord *action, ObjectPosition *act
     apply_velocity_friction(actor);
     reference_value = query_capped_surface_height(actor, &position_query_scratch);
     if ((reference_value - actor->z.w.i) >= 4) {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             initialize_action_object(action, actor, sprite);
             return;
         }
-    } else if (town_action_state_flag == 0) {
+    } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity((actor), reference_value, (struct TownVec * *)(&position_query_scratch));
     }
     if ((state->pressed_buttons) & 0x10) {
@@ -55,7 +53,7 @@ void update_actor_movement_actions(TownObjectRecord *action, ObjectPosition *act
         return;
     }
     if ((state->pressed_buttons) & 0x40) {
-        action_result = select_adjacent_source_entry(action, &town_actor_control);
+        action_result = select_adjacent_source_entry(action, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
                 initialize_actor_movement_interaction_action(action, actor, sprite);
@@ -68,7 +66,7 @@ void update_actor_movement_actions(TownObjectRecord *action, ObjectPosition *act
             init_threshold_countdown_action(action, actor, sprite);
             return;
         }
-    } else if (select_entry_by_input_direction(&town_actor_control) <= 0) {
+    } else if (select_entry_by_input_direction(&town_actor_control.collider) <= 0) {
         initialize_interaction_fallback_action(action, actor, sprite);
     }
     return;

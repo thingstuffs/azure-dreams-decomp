@@ -88,11 +88,6 @@ typedef struct S_80167C74_12 {
     s16 unk_04;
 } S_80167C74_12;
 
-typedef struct S_80167C74_13 {
-    u8 pad_00[0x18];
-    s16 unk_18;
-    s16 unk_1A;
-} S_80167C74_13;
 
 
 typedef struct {
@@ -102,7 +97,6 @@ typedef struct {
     u8 pad[0x5A];
 } PositionTableEntry;
 
-struct EntityRec; void create_jittered_child_effect(struct EntityRec *, s32, s16, s16, s16, s16);
 extern s32 D_80166D14(void *initial_state, void *context, void *data);
 
 extern s16 ribbon_vertices[][8][2][3];
@@ -125,7 +119,7 @@ void update_targeted_ribbon_trail(Rec_func_80167A98_arg0 *effect_data, Rec_func_
     s32 velocity_y;
     s32 copy_axis_offset;
     s32 object_axis_offset;
-    void *effect_object;
+    ObjectNodeHeader *effect_object;
     s32 color_weight;
     s16 particle_life;
     s32 step_y;
@@ -175,7 +169,7 @@ void update_targeted_ribbon_trail(Rec_func_80167A98_arg0 *effect_data, Rec_func_
     S_80167C74_6 *pos_x1;
     S_80167C74_7 *pos_y1;
     S_80167C74_8 *pos_z1;
-    u8 *object_data;
+    RibbonSegmentBody *object_data;
     S_80167C74_1 *target_pos;
     u8 *copy_row;
     S_80167C74_9 *trail_row;
@@ -389,8 +383,8 @@ copy_pairs:
             object = allocate_flagged_object_node(0x212);
             if (object != NULL) {
                 object_data = NODE_BODY(object);
-                ((S_80167C74_13 *)object_data)->unk_18 = 1;
-                ((S_80167C74_13 *)object_data)->unk_1A = 1;
+                object_data->ticks_left = 1;
+                object_data->unk_1A = 1;
                 object->update_callback = expire_ribbon_segment;
                 register_node(object, &D_80166D14);
                 object_flags = object->sprite;
@@ -410,18 +404,19 @@ copy_pairs:
                 object_render->color.c.r = 0x80;
                 do {
                     scaled_red = (u8) color->unk_0C.at00.v * color_weight;
-                    (object_data + history_index * 4)[0] = (s8) (scaled_red / 8);
+                    object_data->colors[history_index].c.r = scaled_red / 8;
                     scaled_green = color->unk_0C.at01.v * color_weight;
-                    (object_data + history_index * 4)[1] = (s8) (scaled_green / 8);
+                    object_data->colors[history_index].c.g = scaled_green / 8;
                     scaled_blue = color->unk_0C.at02.v * color_weight;
-                    (object_data + history_index * 4)[2] = (s8) (scaled_blue / 8);
+                    object_data->colors[history_index].c.b = scaled_blue / 8;
                     history_index += 1;
                 } while (history_index < 4);
                 object_render->depth_bias = 0;
                 select_record_entry_and_value(object_render, ribbon_sprite_entries, 0);
                 object_pair = 0;
                 object_offset = history_offset;
-                copy_row_offset = object_data;
+                /* BYTES: Named vertex rows change the copy-loop setup and earlier history accesses. */
+                copy_row_offset = (u8 *)object_data;
                 table_base = object_pair;
                 do {
                     object_axis = 0;

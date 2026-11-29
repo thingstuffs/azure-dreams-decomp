@@ -1,4 +1,5 @@
 #include "shared/object_node.h"
+#include "shared/game_state.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -100,7 +101,7 @@ static __inline__ s32 position_delta_abs(u8 a, u8 b) {
 }
 
 /* Return whether two positions share a row, column, or diagonal. */
-s32 check_row_column_or_diagonal_alignment(MovingTile *source, MovingTile *target) {
+s32 check_row_column_or_diagonal_alignment(SpriteFrameState *source, SpriteFrameState *target) {
     s32 aligned;
     s32 y_delta;
     s32 x_delta;
@@ -581,22 +582,22 @@ s32 find_familiar_slot_index(DungeonSlot *targetSlot) {
     s32 recordIndex;
     s32 requiredRecordType;
     DungeonSlot **slotTable;
-    u8 *recordSlotByte;
+    DungeonItemEntry *record;
     s32 slotIndex;
 
     recordIndex = 0;
     requiredRecordType = 0x13;
     slotTable = familiar_record_slots;
-    recordSlotByte = (u8 *) 0x8001024B;
+    record = GAME_STATE->items;
     do {
-        if (recordSlotByte[-2] == requiredRecordType) {
-            slotIndex = recordSlotByte[0] & 0x1F;
+        if (record->kind == requiredRecordType) {
+            slotIndex = record->unk_03 & 0x1F;
             if (slotTable[slotIndex] == targetSlot) {
                 return slotIndex;
             }
         }
         recordIndex++;
-        recordSlotByte += 4;
+        record++;
     } while (recordIndex < 0x14);
     return -1;
 }

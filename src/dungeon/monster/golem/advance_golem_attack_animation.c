@@ -20,9 +20,9 @@ void advance_golem_attack_animation(ActorRecord *body, ObjectPosition *motion, S
             sprite->flags |= 0x6000;
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         body->action_phase = (u8) (body->action_phase + 1);
     }
     if (((sprite->unk_04 == 5) && (sprite->flags & 0x1000)) || (sprite->flags & 0x8000)) {
@@ -31,9 +31,9 @@ void advance_golem_attack_animation(ActorRecord *body, ObjectPosition *motion, S
     if (sprite->flags & 0xE000) {
         body->unk_AC.bytes[2] = 1;
         actor->flags14 = (s32) (actor->flags14 | 0x40000000);
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         body->unk_8C.address = &update_golem_actor_behavior;
         g_dungeon_status.active_actor = 0;

@@ -147,6 +147,5 @@ extern s16 current_dungeon_floor;
 extern s32 scene_object_payload_alias;
 
 
-extern ColliderView town_actor_control;
 
 #endif

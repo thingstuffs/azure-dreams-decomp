@@ -77,11 +77,11 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
             world_x = motion->x.w.i;
             target_x <<= 6;
             world_x -= 0x20;
-            motion->velocity_x = ((target_x - world_x) << 16) / move_ticks;
+            motion->velocity_x.v = ((target_x - world_x) << 16) / move_ticks;
 
             world_y = motion->y.w.i;
             world_y -= 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (((sprite->tile_y << 6) - world_y) << 16) /
                 action->unk_B0.halves.low.s;
 
@@ -113,9 +113,9 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
             break;
         }
         action->action_state_flags &= 0xFFF7;
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         (sprite->frameTable) = garuda_frame_set_4;
         facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
@@ -133,9 +133,9 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
         return;
     }
 
-    motion->velocity_z = 0;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_z.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(entity, 4);
     advance_status_timers(entity);

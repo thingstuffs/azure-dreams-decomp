@@ -47,7 +47,7 @@ svc175	obj_disp23_cancel_sw_set	src/engine/object/obj_cancel_sw_set.c	retail tow
 svc186	kewn_namewin_open	src/town/menu/window.c	retail town service table 0x8009e3ec
 svc194	kewn_namewin_close_check	src/town/menu/window.c	retail town service table 0x8009e424
 svc199	sb01_over_push	src/town/scene/over_push.c	retail town service table 0x800c1bd0
-svc200	store_scene_image_pair	src/town/scene/store_scene_image_pair.c	retail town service table 0x800c1c1c
+svc200	sb01_over_pull	src/town/scene/store_scene_image_pair.c	retail town service table 0x800c1c1c
 svc203	mes_skip_disable_set	src/engine/message/mes_skip_disable_set.c	retail town service table 0x80038000
 svc206	to_camera_zero_00	src/town/player/initialize_scene_for_mode.c	retail town service table 0x800909a0
 svc207	present_flower_set	src/town/menu/flower_part_positions_g00582.c	retail town service table 0x800a7fd8

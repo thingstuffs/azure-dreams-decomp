@@ -34,11 +34,11 @@ void update_actor_action_state(TownObjectRecord *state, ObjectPosition *motion, 
     ticks_left = (u16)state->unk_0A - 1;
     state->unk_0A = ticks_left;
     if ((s32)((u32)(u16)ticks_left << 16) <= 0) {
-        motion->velocity_x = 0;
-        motion->velocity_y = 0;
-        motion->velocity_z = 0;
+        motion->velocity_x.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_z.v = 0;
         init_height_interpolation_action(state, motion, callback_arg);
         return;
     }
-    motion->velocity_z = target_position - motion->z.v;
+    motion->velocity_z.v = target_position - motion->z.v;
 }

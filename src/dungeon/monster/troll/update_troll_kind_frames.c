@@ -73,7 +73,7 @@ void update_troll_kind_frames(ActorRecord *owner, ObjectPosition *context, Sprit
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &D_8016FDC4;
+        display->frameTable = D_8016FDC4;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&D_8016FDC4), 0);
         return;
@@ -82,7 +82,7 @@ void update_troll_kind_frames(ActorRecord *owner, ObjectPosition *context, Sprit
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &D_8016FDCC;
+        display->frameTable = D_8016FDCC;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&D_8016FDCC), 0);
         return;
@@ -91,7 +91,7 @@ void update_troll_kind_frames(ActorRecord *owner, ObjectPosition *context, Sprit
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &D_8016FDD4;
+        display->frameTable = D_8016FDD4;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&D_8016FDD4), 0);
         return;

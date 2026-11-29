@@ -64,9 +64,9 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, stru
                 spawned_transform->x.v = pos_x;
                 spawned_transform->y.v = transform->y.v;
                 pos_z = transform->z.v;
-                spawned_transform->velocity_y = 0;
-                spawned_transform->velocity_x = 0;
-                spawned_transform->velocity_z = 0xFFEE0000;
+                spawned_transform->velocity_y.v = 0;
+                spawned_transform->velocity_x.v = 0;
+                spawned_transform->velocity_z.v = 0xFFEE0000;
                 spawned_transform->z.v = pos_z;
                 angle = 0xC90;
                 register_node(init_obj, project_sprite_chain);

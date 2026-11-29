@@ -19,27 +19,6 @@
 #include "dungeon/data.h"
 
 typedef struct {
-    Fixed1616 x;
-    Fixed1616 y;
-    u8 pad08[2];
-    s16 height;
-    s32 velocity_x;
-    s32 velocity_y;
-} Motion;
-
-typedef struct {
-    u8 pad00[0x8C];
-    ActorActionHandler callback;
-    u8 pad90[6];
-    s16 timer;
-    u8 pad98[3];
-    u8 state;
-    u8 pad9C[12];
-    s16 saved_x;
-    s16 saved_y;
-} Entity;
-
-typedef struct {
     u8 pad00[0x14];
     u16 flags;
     u8 pad16[0xE];
@@ -76,7 +55,7 @@ struct SpriteFrameState;
 extern void spend_actor_mp(Object *, s32);
 
 /* Moves the entity forward, then returns it to its saved position and restores its callback. */
-void update_viper_item_grab(Entity *entity, Motion *motion, SpriteFrameState *effect, Object *object)
+void update_viper_item_grab(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *effect, Object *object)
 {
     s32 direction;
     s32 index;
@@ -87,11 +66,11 @@ void update_viper_item_grab(Entity *entity, Motion *motion, SpriteFrameState *ef
     ViperTimedEffectNode *spawned;
     s32 distance;
 
-    switch (entity->state) {
+    switch (entity->action_phase) {
     case 0:
         direction = (object->angle >> 9) & 7;
-        entity->saved_x = motion->x.w.i;
-        entity->saved_y = motion->y.w.i;
+        entity->unk_A8 = motion->x.w.i;
+        entity->unk_AA = motion->y.w.i;
         index = (s16)find_floor_item_at_world_position(effect->tile_x + dir_step_x[direction],
                                    effect->tile_y + dir_step_y[direction], object->height);
         records = ((PackedRecord *)dungeon_ground_items);
@@ -101,7 +80,7 @@ void update_viper_item_grab(Entity *entity, Motion *motion, SpriteFrameState *ef
             tiles = dungeon_ground_item_positions;
             tile = &tiles[index];
             spawned = create_item_render_object((u8 *)entity - 0x20, record, (tile->x << 6) | 0x20,
-                                    (tile->y << 6) | 0x20, motion->height);
+                                    (tile->y << 6) | 0x20, motion->z.w.i);
             if (spawned != 0) {
                 spawned->header.update_callback = update_timed_effect_size_and_position;
                 spawned->body.state = 0;
@@ -111,68 +90,68 @@ void update_viper_item_grab(Entity *entity, Motion *motion, SpriteFrameState *ef
             update_map_cell_flags_with_item_limit(tile->x, tile->y, TILE_HAS_ITEM);
         }
         if (effect->flags & 0x8000) {
-            entity->state = 3;
-            entity->timer = 0;
+            entity->action_phase = 3;
+            entity->action_timer = 0;
             break;
         }
-        motion->velocity_x = (dir_step_x[direction] << 16) + (dir_step_x[direction] << 15);
-        motion->velocity_y = (dir_step_y[direction] << 16) + (dir_step_y[direction] << 15);
+        motion->velocity_x.v = (dir_step_x[direction] << 16) + (dir_step_x[direction] << 15);
+        motion->velocity_y.v = (dir_step_y[direction] << 16) + (dir_step_y[direction] << 15);
         effect->frameTable = (void (*)(void))viper_frame_set_1;
         select_sprite_entry(effect, viper_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + (s16)object->angle + 0x100) >> 9) & 7], 0);
         play_sound_if_enabled(0x51E);
-        entity->timer = 2000;
-        entity->state++;
+        entity->action_timer = 2000;
+        entity->action_phase++;
         break;
 
     case 1:
-        if ((effect->flags & 0x6000) && entity->timer >= 1001) {
-            motion->velocity_x = 0;
-            motion->velocity_y = 0;
-            entity->timer = 10;
+        if ((effect->flags & 0x6000) && entity->action_timer >= 1001) {
+            motion->velocity_x.v = 0;
+            motion->velocity_y.v = 0;
+            entity->action_timer = 10;
         }
-        entity->timer--;
-        if (entity->timer >= 0) {
+        entity->action_timer--;
+        if (entity->action_timer >= 0) {
             break;
         }
         effect->frameTable = (void (*)(void))viper_frame_set_5;
         select_sprite_entry(effect, viper_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + (s16)object->angle + 0x100) >> 9) & 7], 0);
-        entity->timer = 2000;
-        entity->state++;
+        entity->action_timer = 2000;
+        entity->action_phase++;
         break;
 
     case 2:
-        if ((effect->flags & 0x6000) && entity->timer >= 1001) {
-            entity->timer = 12;
+        if ((effect->flags & 0x6000) && entity->action_timer >= 1001) {
+            entity->action_timer = 12;
         }
-        entity->timer--;
-        if (entity->timer >= 0) {
+        entity->action_timer--;
+        if (entity->action_timer >= 0) {
             break;
         }
         index = (object->angle >> 9) & 7;
-        motion->velocity_x = -dir_step_x[index] << 16;
-        motion->velocity_y = -dir_step_y[index] << 16;
+        motion->velocity_x.v = -dir_step_x[index] << 16;
+        motion->velocity_y.v = -dir_step_y[index] << 16;
         effect->frameTable = (void (*)(void))D_80174A74;
         select_sprite_entry(effect, D_80174A74[((g_game_work.view.camera_rotation.parts.viewAngle + (s16)object->angle + 0x100) >> 9) & 7], 0);
-        direction = abs(entity->saved_y - motion->y.w.i);
-        distance = abs(entity->saved_x - motion->x.w.i);
+        direction = abs(entity->unk_AA - motion->y.w.i);
+        distance = abs(entity->unk_A8 - motion->x.w.i);
         if (distance < direction) {
             distance = direction;
         }
-        entity->timer = distance;
-        entity->state++;
+        entity->action_timer = distance;
+        entity->action_phase++;
         break;
 
     case 3:
-        entity->timer--;
-        if (entity->timer > 0) {
+        entity->action_timer--;
+        if (entity->action_timer > 0) {
             break;
         }
-        motion->x.v = entity->saved_x << 16;
-        motion->y.v = entity->saved_y << 16;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->x.v = entity->unk_A8 << 16;
+        motion->y.v = entity->unk_AA << 16;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         spend_actor_mp(object, 0x100);
-        entity->callback = update_golem_actor_behavior;
+        entity->unk_8C.handler = func_80170E94;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         advance_status_timers(object);
         if (object->flag6D == 0) {

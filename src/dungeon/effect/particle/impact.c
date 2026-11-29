@@ -243,112 +243,89 @@ void *find_impact_surface_polygon(s32 world_x, s32 world_y, s16 min_height) {
 
 #include "shared/object_flags.h"
 
-typedef struct S_80024398_0_pre {
-    u16 unk_00;
-} S_80024398_0_pre;   /* the 0x2 bytes before arg0 in scale_effect_by_phase, addressed as arg0[-1] */
-
-typedef struct S_80024398_0 {
+typedef struct ScalingImpactBody {
     u8 pad_00[0x20];
-    void * unk_20;
-    u8 pad_24[0x4];
-    s16 unk_28;
-} S_80024398_0;   /* arg0 in scale_effect_by_phase */
-
-typedef struct S_80024398_1 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_80024398_1;   /* parent in scale_effect_by_phase */
-
-typedef struct S_80024398_2 {
-    u8 pad_00[0x1C];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_80024398_2;   /* node in scale_effect_by_phase */
+    ObjectNodeHeader *scale_target;
+    u8 pad_24[4];
+    s16 ticks_left;
+    s16 unk_2A;
+} ScalingImpactBody;
 
 /* Adjusts node scale by countdown phase, restoring unity and setting completion flags at the end. */
-void scale_effect_by_phase(void *effect_arg)
+void scale_effect_by_phase(ScalingImpactBody *effect)
 {
-    S_80024398_0 *effect = effect_arg;
     u32 scale_x;
     u32 scale_y;
     s32 ticks_left;
     s16 next_ticks;
     u16 old_scale;
     u16 new_scale;
-    S_80024398_2 *node;
+    SpriteFrameState *sprite;
 
-    ticks_left = effect->unk_28;
+    ticks_left = effect->ticks_left;
     impact_effect_update_flag = 1;
 
     {
-        S_80024398_1 *parent;
+        ObjectNodeHeader *parent;
 
-        parent = effect->unk_20;
-        node = parent->unk_0C;
+        parent = effect->scale_target;
+        sprite = parent->sprite;
     }
 
     if (ticks_left >= 0x1F) {
-        scale_x = node->unk_1C;
-        scale_y = node->unk_1E;
+        scale_x = sprite->scale_x;
+        scale_y = sprite->scale_y;
         scale_x += 0x88;
         scale_y += 0x88;
-        node->unk_1C = scale_x;
-        node->unk_1E = scale_y;
+        sprite->scale_x = scale_x;
+        sprite->scale_y = scale_y;
     } else if (ticks_left >= 0x19) {
-        scale_x = node->unk_1C - 0x88;
-        scale_y = node->unk_1E - 0x88;
-        node->unk_1C = scale_x;
-        node->unk_1E = scale_y;
+        scale_x = sprite->scale_x - 0x88;
+        scale_y = sprite->scale_y - 0x88;
+        sprite->scale_x = scale_x;
+        sprite->scale_y = scale_y;
     } else if (ticks_left >= 0x10) {
-        scale_x = node->unk_1C + 0x88;
-        scale_y = node->unk_1E + 0x88;
-        node->unk_1C = scale_x;
-        node->unk_1E = scale_y;
+        scale_x = sprite->scale_x + 0x88;
+        scale_y = sprite->scale_y + 0x88;
+        sprite->scale_x = scale_x;
+        sprite->scale_y = scale_y;
     } else if (ticks_left >= 0xA) {
-        scale_x = node->unk_1C - 0x88;
-        scale_y = node->unk_1E - 0x88;
-        node->unk_1C = scale_x;
-        node->unk_1E = scale_y;
+        scale_x = sprite->scale_x - 0x88;
+        scale_y = sprite->scale_y - 0x88;
+        sprite->scale_x = scale_x;
+        sprite->scale_y = scale_y;
     } else {
-        old_scale = node->unk_1C;
+        old_scale = sprite->scale_x;
         if (old_scale < 0x1000U) {
             new_scale = old_scale + 0x88;
-            node->unk_1C = new_scale;
+            sprite->scale_x = new_scale;
             if ((u16)new_scale >= 0x1001U) {
-                node->unk_1C = 0x1000U;
+                sprite->scale_x = 0x1000U;
             }
         }
 
-        old_scale = node->unk_1E;
+        old_scale = sprite->scale_y;
         if (old_scale < 0x1000U) {
             new_scale = old_scale + 0x88;
-            node->unk_1E = new_scale;
+            sprite->scale_y = new_scale;
             if ((u16)new_scale >= 0x1001U) {
-                node->unk_1E = 0x1000U;
+                sprite->scale_y = 0x1000U;
             }
         }
     }
 
-    next_ticks = effect->unk_28 - 1;
-    effect->unk_28 = next_ticks;
+    next_ticks = effect->ticks_left - 1;
+    effect->ticks_left = next_ticks;
     if ((next_ticks << 16) <= 0) {
-        node->unk_1E = 0x1000U;
-        node->unk_1C = 0x1000U;
-        ((S_80024398_0_pre *)effect)[-1].unk_00 |= 0x8000;
+        sprite->scale_y = 0x1000U;
+        sprite->scale_x = 0x1000U;
+        NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
-
-typedef struct S_800244BC_0 {
-    u8 pad_00[0x20];
-    s32 unk_20;
-    u8 pad_24[0x4];
-    s16 unk_28;
-    s16 unk_2A;
-} S_800244BC_0;
 
 typedef struct S_800244BC_3 {
     s32 unk_00;
@@ -357,10 +334,10 @@ typedef struct S_800244BC_3 {
 } S_800244BC_3;   /* arg1 in func_800244BC */
 
 /* Creates an object at the supplied position and initializes its state and appearance. */
-void create_scaling_impact_sprite(s32 state_value, S_800244BC_3 *source_pos)
+void create_scaling_impact_sprite(ObjectNodeHeader *scale_target, S_800244BC_3 *source_pos)
 {
     ObjectNodeHeader *object;
-    S_800244BC_0 *state;
+    ScalingImpactBody *state;
     ObjectPosition *position;
     SpriteFrameState *appearance;
     u16 render_flags;
@@ -368,9 +345,9 @@ void create_scaling_impact_sprite(s32 state_value, S_800244BC_3 *source_pos)
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {
         state = NODE_BODY(object);
-        state->unk_28 = 0x27;
+        state->ticks_left = 0x27;
         state->unk_2A = 0x27;
-        state->unk_20 = state_value;
+        state->scale_target = scale_target;
         object->update_callback = (void *)scale_effect_by_phase;
         register_node(object, project_sprite_chain);
         position = object->position;
@@ -1349,7 +1326,7 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
             s32 biased_x;
             s32 biased_y;
 
-            position_in->velocity_z = position_in->z.v;
+            position_in->velocity_z.v = position_in->z.v;
             rise_speed = effect_in->rise_speed + effect_in->rise_accel;
             effect_in->rise_speed = rise_speed;
             position_in->z.v += rise_speed;
@@ -1386,7 +1363,7 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
                     check_height_and_burst(NODE_HEADER(effect_in),
                                   (s16)((u16)position_in->x.w.i + (offset_x << 6)),
                                   (s16)((u16)position_in->y.w.i + ((s32)(point->y << 16) >> 10)),
-                                  position_in->z.w.i, (s16)(position_in->velocity_z >> 16));
+                                  position_in->z.w.i, (s16)(position_in->velocity_z.v >> 16));
                     row++;
                 } while (row < 3);
             } while (++column < 3);

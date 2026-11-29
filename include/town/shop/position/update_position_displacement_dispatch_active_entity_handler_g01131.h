@@ -30,12 +30,7 @@ typedef struct S_8009EE9C_0 {
     s32 unk_14;
 } S_8009EE9C_0;
 
-typedef struct S_8009F1C0_0 {
-    u8 pad_00[0x14];
-    s8 unk_14;
-    s8 unk_15;
-} S_8009F1C0_0;
-
+struct SceneCollider;
 
 /* extern */
 struct TownObjectRecord;
@@ -119,16 +114,15 @@ extern struct ActorRecord town_actor_scratch;
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern s32 scene_object_payload_alias[3];
-extern s32 town_target_record[3];
 
 /* Functions defined in this translation unit. */
 void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *motion, struct SpriteFrameState *sprite);
-void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, s32 entity_id, ObjectPosition *motion, struct SpriteFrameState *context);
-void start_slot_entity_move_toward_view(Rec_func_8009EE9C_arg0 *entity, S_8009F1C0_0 *action, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
+void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, struct SceneCollider *selected, ObjectPosition *motion, struct SpriteFrameState *context);
+void start_slot_entity_move_toward_view(Rec_func_8009EE9C_arg0 *entity, struct SceneCollider *action, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
 s32 get_target_itemp(void);
 void jitter_and_pulse_entity_scale(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite);
-void bob_entity_and_wait_for_event(TownObjectRecord *state, s32 event_id, ObjectPosition *target, struct SpriteFrameState *context);
-void unlink_entity_and_set_bob_handler(Rec_func_8009EE9C_arg0 *record, s32 value, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
-void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, s32 unused_arg1, ObjectPosition *unused_position, struct SpriteFrameState *context);
+void bob_entity_and_wait_for_event(TownObjectRecord *state, struct SceneCollider *event, ObjectPosition *target, struct SpriteFrameState *context);
+void unlink_entity_and_set_bob_handler(Rec_func_8009EE9C_arg0 *record, struct SceneCollider *unused_entry, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
+void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, struct SceneCollider *unused_entry, ObjectPosition *unused_position, struct SpriteFrameState *context);
 
 #endif

@@ -115,9 +115,9 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 particle_data->trail.motion.unk_1C = motion->x.v;
                 particle_data->trail.motion.unk_20 = motion->y.v;
                 particle_data->trail.motion.unk_24 = motion->z.v;
-                particle_data->trail.motion.unk_34 = motion->velocity_x;
-                particle_data->trail.motion.unk_38 = motion->velocity_y;
-                particle_data->trail.motion.unk_3C = motion->velocity_z;
+                particle_data->trail.motion.unk_34 = motion->velocity_x.v;
+                particle_data->trail.motion.unk_38 = motion->velocity_y.v;
+                particle_data->trail.motion.unk_3C = motion->velocity_z.v;
                 particle_data->trail.motion.unk_48 = effect->ticks_left.u;
 
                 {
@@ -205,11 +205,11 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 abs_y = velocity_y + 32;
                 velocity_y = motion->y.w.i;
                 state = delta_x << 16;
-                motion->velocity_x = state;
+                motion->velocity_x.v = state;
                 delta_x = effect->ticks_left.s;
                 velocity_y = abs_y - velocity_y;
                 velocity_y /= delta_x;
-                motion->velocity_y = velocity_y << 16;
+                motion->velocity_y.v = velocity_y << 16;
                 tile_x = (actor->target_tile_x << 6) & 0xffc0;
                 tile_y = (actor->target_tile_y << 6) & 0xffc0;
                 distance = (s16)sample_terrain_surface_height(tile_x, tile_y, (u16)actor_header->position->z.w.i - 48) - 192;
@@ -219,7 +219,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                     velocity_z = motion->z.w.i;
                     travel_frames = effect->ticks_left.s;
                     velocity_z = (distance - velocity_z) / travel_frames;
-                    motion->velocity_z = velocity_z << 16;
+                    motion->velocity_z.v = velocity_z << 16;
                 }
                 effect->frame = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -233,9 +233,9 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         {
             s16 frame_counter;
             if (effect->ticks_left.s >= 0) {
-                motion->x.v += motion->velocity_x;
-                motion->y.v += motion->velocity_y;
-                motion->z.v += motion->velocity_z;
+                motion->x.v += motion->velocity_x.v;
+                motion->y.v += motion->velocity_y.v;
+                motion->z.v += motion->velocity_z.v;
             }
             frame_counter = effect->frame + 1;
             effect->frame = (u16)frame_counter;

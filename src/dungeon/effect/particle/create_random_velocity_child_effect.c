@@ -48,12 +48,12 @@ void create_random_velocity_child_effect(ObjectNodeHeader *parent, s32 state_val
         (effect->position)->z.w.i = (s16)
         ((u16)parent->position->z.w.i + offset_z);
         effect->sprite->depth_bias = 6;
-        (effect->position)->velocity_x = (s32)
+        (effect->position)->velocity_x.v =
         (((rand() & 0x7FFF) - 0x4000) << 6);
-        (effect->position)->velocity_y = (s32)
+        (effect->position)->velocity_y.v =
         (((rand() & 0x7FFF) - 0x4000) << 6);
         effect_data = NODE_BODY(effect);
-        (effect->position)->velocity_z = (s32)
+        (effect->position)->velocity_z.v =
         (((rand() & 0x7FFF) - 0x4000) << 6);
         effect_data->unk_32 = pair_value;
         effect_data->unk_34 = pair_value;

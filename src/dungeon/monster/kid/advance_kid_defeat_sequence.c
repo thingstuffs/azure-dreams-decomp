@@ -55,14 +55,14 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         entity_flags &= clear_bit_27;
         entity_flags &= clear_bit_18;
         entity_view->flags1C = entity_flags;
-        motion->velocity_x = direction_x << 0x10;
-        motion->velocity_y = direction_y << 0x10;
-        motion->velocity_z = 0xFFF40000;
+        motion->velocity_x.v = direction_x << 0x10;
+        motion->velocity_y.v = direction_y << 0x10;
+        motion->velocity_z.v = 0xFFF40000;
         play_sound_if_enabled(0x805);
         body->action_phase = body->action_phase + 1;
     }
     case 1:
-        (motion->velocity_z) += 0x1C000;
+        (motion->velocity_z.v) += 0x1C000;
         if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
@@ -78,7 +78,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         sprite->flags |= 0xC;
         body->action_phase = body->action_phase + 1;
     case 3:
-        motion->velocity_z += 0x1C000;
+        motion->velocity_z.v += 0x1C000;
         if (!(sprite->flags & 0x6000)) {
             return;
         }
@@ -89,7 +89,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
     {
         ActorRecord *entity_view = entity;
         entity_view->flags1C |= 0x10000000;
-        motion->velocity_z += 0x20000;
+        motion->velocity_z.v += 0x20000;
         brightness = body->action_timer;
         sprite->color.c.b = brightness;
         sprite->color.c.g = brightness;

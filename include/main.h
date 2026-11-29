@@ -114,13 +114,11 @@ void card_boot_refresh_directory_summary(void);
 s32 card_boot_get_remaining_block_summary(void);
 
 /* func_8000F160.c */
-s32 card_boot_count_cached_slots(void);
+#include "modules/main_server_ship_interfaces.h"
 
 /* func_8000F19C.c */
-s32 card_boot_erase_slot_file(s32 file_index);
 
 /* func_8000F23C.c */
-void card_boot_erase_temporary_file(void);
 
 /* func_80012B38.c */
 void card_boot_set_slot_menu_request(struct S_80025B38_0 *object, s32 value);

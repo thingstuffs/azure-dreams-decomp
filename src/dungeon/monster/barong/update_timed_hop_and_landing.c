@@ -67,11 +67,11 @@ void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, S
             pos_x = motion->x.w.i;
             target_x <<= 6;
             pos_x -= 0x20;
-            motion->velocity_x = ((target_x - pos_x) << 16) / move_ticks;
+            motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
 
             pos_y = motion->y.w.i;
             pos_y -= 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (((sprite->tile_y << 6) - pos_y) << 16) /
                 action->unk_9E;
 
@@ -99,9 +99,9 @@ void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, S
 
         if (actor->flags1C & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             phase_anims = D_8016F57C;
             (sprite->frameTable) = phase_anims;
@@ -131,9 +131,9 @@ void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, S
         return;
     }
 
-    motion->velocity_z = 0;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_z.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     sprite->scale_y = 0x1000;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 3);

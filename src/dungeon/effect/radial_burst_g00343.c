@@ -79,12 +79,12 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
                 motion->y.w.i =
                     (u16)origin->y.w.i + (rsin(angle) >> 11);
                 motion->z.w.i = (u16)origin->z.w.i;
-                motion->velocity_x = rcos(angle) << 6;
-                motion->velocity_y = rsin(angle) << 6;
-                motion->velocity_z = 0xFFFD0000;
+                motion->velocity_x.v = rcos(angle) << 6;
+                motion->velocity_y.v = rsin(angle) << 6;
+                motion->velocity_z.v = 0xFFFD0000;
                 effect_state = NODE_BODY(particle);
-                effect_state->acceleration_x = -motion->velocity_x >> 6;
-                velocity_y = motion->velocity_y;
+                effect_state->acceleration_x = -motion->velocity_x.v >> 6;
+                velocity_y = motion->velocity_y.v;
                 effect_state->acceleration_z = 0x2000;
                 effect_state->acceleration_y = -velocity_y >> 6;
                 select_record_entry_and_value(sprite, directional_sprite_entries, 0);

@@ -57,8 +57,8 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
         position->x.v = caster_node->position->x.v;
         position->y.v = caster_node->position->y.v;
         position->z.v = caster_node->position->z.v;
-        position->velocity_x = dx << 19;
-        position->velocity_y = dy << 19;
+        position->velocity_x.v = dx << 19;
+        position->velocity_y.v = dy << 19;
         caster->target = scan_actor_along_heading(caster, caster_sprite->tile_x,
             caster_sprite->tile_y, caster->facing, get_spell_range(4));
         if (!caster->target) {
@@ -203,8 +203,8 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
         break;
     case 1:
         if (spell->timer >= 22) {
-            position->x.v += position->velocity_x;
-            position->y.v += position->velocity_y;
+            position->x.v += position->velocity_x.v;
+            position->y.v += position->velocity_y.v;
             position->z.w.i = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
                                                             caster_node->position->z.w.i - 48);
             if (position->z.w.i > 0) {

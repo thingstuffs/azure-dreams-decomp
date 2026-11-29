@@ -58,7 +58,7 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRec
     S_800CB82C_4 *object_state;
     ObjectPosition *position;
     ObjectNodeHeader *object;
-    MovingTile *owner_map;
+    SpriteFrameState *owner_map;
     u16 object_count;
 
     object = allocate_flagged_object_node(0x102);

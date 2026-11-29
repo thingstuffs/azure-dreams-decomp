@@ -63,7 +63,7 @@ void create_settings_controller(void) {
             register_node(object, &draw_linked_sprites);
             object->position->x.w.i = -0x40;
             object->position->y.w.i = sprite_y;
-            object->position->velocity_x = 0x150000;
+            object->position->velocity_x.v = 0x150000;
             sprite->scale_y = unit_scale;
             sprite->scale_x = unit_scale;
             sprite_id = *(s32 *)((s8 *)sprite_ids + (s32)id_offset);
@@ -107,14 +107,14 @@ void create_settings_controller(void) {
             object->position->y.w.i = 0xE9;
             if (child_index != 0) {
                 object->position->x.w.i = -0x15;
-                object->position->velocity_x = 0x160000;
+                object->position->velocity_x.v = 0x160000;
                 select_record_entry_and_value(sprite, &D_8008B270, 0);
             } else {
                 object->position->x.w.i = 0x155;
-                object->position->velocity_x = 0xFFEA0000;
+                object->position->velocity_x.v = 0xFFEA0000;
                 select_record_entry_and_value(sprite, &D_8008B230, 0);
             }
-            object->position->velocity_y = 0xFFF80000;
+            object->position->velocity_y.v = 0xFFF80000;
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
             sprite->color.word = 0x808080;

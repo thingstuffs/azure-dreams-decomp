@@ -10,42 +10,25 @@
 #include "engine/node/allocation.h"
 #include "dungeon/monster/manoeva.h"
 
-typedef struct S_80047784 S_80047784;
-
-typedef struct S_80174690_5 {
-    u8 pad_00[0x28];
-    s32 unk_28;
-} S_80174690_5;
-
-typedef struct S_80174690_2 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    void * unk_0C;
-} S_80174690_2;   /* arg0 in create_action_sprite_effect */
-
 /* Creates an effect from the source and initializes its sprite and callbacks. */
-void create_action_sprite_effect(S_80174690_2 *source) {
-    void *allocation_head_address;
-    ObjectNodeHeader **allocation_head;
+void create_action_sprite_effect(ObjectNodeHeader *source) {
     SpriteFrameState *sprite;
     ActionSpriteEffectBody *effect_data;
     ObjectNodeHeader *effect;
 
-    allocation_head_address = source;
-    allocation_head = allocation_head_address;
-    effect = allocate_list_node(0x112,allocation_head);
+    effect = allocate_list_node(0x112, &source->next);
     if (effect != 0) {
         sprite = effect->sprite;
         effect->update_callback = &copy_linked_position_and_check_status;
         effect_data = NODE_BODY(effect);
-        effect_data->source = source->unk_0C;
-        effect_data->linked_position.value = source->unk_08;
+        effect_data->source = source->sprite;
+        effect_data->linked_position = source->position;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->color.word = 0x808080;
         sprite->clut = (u16) (sprite->clut - 0x80);
         sprite->flags = (u16) (sprite->flags | 0xC);
-        sprite->animation_resource = (s32) ((S_80174690_5 *)effect_data->source)->unk_28;
+        sprite->animation_resource = effect_data->source->animation_resource;
         select_sprite_entry(sprite, 0x44, 0);
         register_node(effect, project_sprite_chain);
     }

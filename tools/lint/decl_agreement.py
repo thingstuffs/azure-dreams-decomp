@@ -301,11 +301,12 @@ def find_matching(text, start):
     return -1
 
 
-def declarations(text, names, aliases):
+def declarations(text, names, aliases, *, positions=False):
     """[(name, line, kind, return type, params, static)] for each declaration/definition of a wanted name.
 
     kind is 'def' when a body follows, 'decl' when ';' follows.  Calls, address-of uses
-    and initializers are not declarations: a declaration's head is only type words."""
+    and initializers are not declarations: a declaration's head is only type words.
+    With positions=True, return offsets in the cleaned text instead of line numbers."""
     clean = '\n'.join(' ' * len(l) if l.lstrip().startswith('#') else l
                       for l in C.strip_comments(text).replace('\\\n', ' \n').split('\n'))
     wanted = '|'.join(re.escape(n) for n in sorted(names))
@@ -329,8 +330,8 @@ def declarations(text, names, aliases):
             continue
         if not any(re.match(r'[A-Za-z_]', w) and w not in STORAGE for w in words):
             continue
-        line = clean.count('\n', 0, match.start()) + 1
-        found.append((match[1], line, 'def' if tail[0] == '{' else 'decl',
+        site = match.start() if positions else clean.count('\n', 0, match.start()) + 1
+        found.append((match[1], site, 'def' if tail[0] == '{' else 'decl',
                       normalize_type(head, aliases),
                       normalize_params(clean[open_paren + 1:close], aliases), 'static' in words))
     return found

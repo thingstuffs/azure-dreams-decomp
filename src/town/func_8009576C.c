@@ -2,7 +2,7 @@
 /* Recovered retail twin. */
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
+#include "town/scene/collision.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
 #include "town/person/effects.h"
@@ -35,9 +35,9 @@ void update_actor_movement_with_radial_effects(s32 object_id, ObjectPosition *ob
         set_height_and_slope_velocity((object), update_threshold, (struct TownVec * *)(&position_query_scratch));
         spawn_person_radial_effects(object);
         initialize_actor_movement_interaction_action(object_id, object, update_context);
-    } else if (town_action_state_flag != 0) {
+    } else if (town_actor_control.collider.pending_flags[1] != 0) {
         play_overlay_height_sound();
-        object->velocity_z = 0;
+        object->velocity_z.v = 0;
         copy_z_to_collision_motion((object));
         initialize_actor_movement_interaction_action(object_id, object, update_context);
     } else {

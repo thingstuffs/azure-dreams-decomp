@@ -86,19 +86,19 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
         }
         motion_arg->x.v =
             (s32) (motion_arg->x.v
-            + motion_arg->velocity_x);
+            + motion_arg->velocity_x.v);
         motion_arg->y.v =
             (s32) (motion_arg->y.v
-            + motion_arg->velocity_y);
+            + motion_arg->velocity_y.v);
         if (!(actor_arg->flags1C & 0x40000) && !(actor_arg->action_state_flags & 8)) {
-            motion_arg->velocity_z = (s32) (motion_arg->velocity_z
+            motion_arg->velocity_z.v = (motion_arg->velocity_z.v
                 + ((actor_arg->fall_ticks) * 0x14000));
             actor_arg->fall_ticks =  (actor_arg->fall_ticks + 1);
         } else {
             actor_arg->fall_ticks = 0;
         }
         actor_arg->unk_90.value = (s32) (actor_arg->unk_90.value
-            + motion_arg->velocity_z);
+            + motion_arg->velocity_z.v);
         object_flags = object_arg->flags;
         if (!(object_flags & 0x8000)) {
             facing = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing + 0x100) >> 9) & 7;
@@ -196,7 +196,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     if (ground_offset_2 < actor_arg->unk_90.parts.high) {
                         actor_arg->unk_90.parts.high = ground_offset_2;
                         actor_arg->fall_ticks = 0;
-                        motion_arg->velocity_z = 0;
+                        motion_arg->velocity_z.v = 0;
                         actor_base->flags1C = actor_base->flags1C | 0x08000000;
                     }
                 }
@@ -221,7 +221,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     if (ground_offset_4 < actor_arg->unk_90.parts.high) {
                         actor_arg->unk_90.parts.high = ground_offset_4;
                         actor_arg->fall_ticks = 0;
-                        motion_arg->velocity_z = 0;
+                        motion_arg->velocity_z.v = 0;
                         actor_base->flags1C = actor_base->flags1C | 0x08000000;
                     }
                 }

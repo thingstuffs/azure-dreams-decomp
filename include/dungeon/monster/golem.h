@@ -74,7 +74,7 @@ void update_copied_render_object(CopiedRenderObjectBody *state, void *output, Sp
 void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, RandomizedOffsetVector *trajectory, void *context);
 
 void update_golem_actor_behavior(struct GolemActionWork *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *stats);
-void func_80170E94(struct GolemActionWork *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *stats); /* the viper bank's spelling: another function sits at this address there */
+void func_80170E94(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *stats); /* Viper's bank-local action dispatcher. */
 
 /* Directional frame entries; the full allocation extent is not inferred. */
 extern u8 golem_frame_set_1[];

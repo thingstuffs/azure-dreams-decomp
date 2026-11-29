@@ -24,16 +24,16 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
     switch (state) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[(entity->movement_facing >> 9) & 7] << 19;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[(entity->movement_facing >> 9) & 7] << 19;
         motion_state->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(motion_state, motion, tile, &cyclone_defeat_direction_frames);
             return;
         }
@@ -48,16 +48,16 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
         }
         motion_state->action_timer = frames_left;
     case 1:
-        velocity_or_entity = motion->velocity_x;
+        velocity_or_entity = motion->velocity_x.v;
         division_bias = velocity_or_entity;
         if (velocity_or_entity < 0) {
             division_bias = velocity_or_entity + 3;
         }
-        y_velocity = motion->velocity_y;
-        motion->velocity_x = velocity_or_entity - (division_bias >> 2);
+        y_velocity = motion->velocity_y.v;
+        motion->velocity_x.v = velocity_or_entity - (division_bias >> 2);
 
         division_bias = y_velocity;
-        motion->velocity_y = y_velocity - (division_bias / 4);
+        motion->velocity_y.v = y_velocity - (division_bias / 4);
 
         if (motion_state->action_timer > 0) {
             motion_state->action_timer = motion_state->action_timer - 1;
@@ -69,9 +69,9 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(motion_state, motion, tile, &cyclone_defeat_direction_frames);
             return;
         } else {
@@ -88,12 +88,12 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
             tile_coord = tile->tile_x << 6;
             coord_offset = motion->x.w.i;
             coord_offset -= 0x20;
-            motion->velocity_x = ((tile_coord - coord_offset) << 16) / frames_left;
+            motion->velocity_x.v = ((tile_coord - coord_offset) << 16) / frames_left;
 
             coord_offset = motion->y.w.i;
             coord_offset -= 0x20;
             tile_coord = tile->tile_y << 6;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 ((tile_coord - coord_offset) << 16) / motion_state->action_timer;
         }
 
@@ -103,9 +103,9 @@ void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, Sp
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, tile->tile_x,
             tile->tile_y);
         {

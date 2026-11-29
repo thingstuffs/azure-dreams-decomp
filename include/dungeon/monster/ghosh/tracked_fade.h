@@ -3,6 +3,9 @@
 
 #include "common.h"
 
+struct ActorRecord;
+struct ObjectPosition;
+
 /* create_tracked_fade_sprite installs update_boss_effect_growth for this body.
  * The callback brightens the sprite, tracks the supplied position, then fades it. */
 typedef struct GhoshTrackedFadeBody {
@@ -12,8 +15,8 @@ typedef struct GhoshTrackedFadeBody {
     u16 phase_ticks;
     s16 phase_duration;
     u8 pad_1A[6];
-    void *owner;
-    void *source_position; /* MovingPosition supplied by the creator. */
+    struct ActorRecord *owner;
+    struct ObjectPosition *source_position;
 } GhoshTrackedFadeBody;
 
 #endif

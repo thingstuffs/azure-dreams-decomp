@@ -96,7 +96,7 @@ void create_tracking_fade_sprite(void *unused, ObjectPosition *source_pos, void 
         sprite->offset_y = 0xFFF1;
         sprite->flags = (u16) (sprite->flags | 0xC);
         register_node(effect, project_sprite_chain);
-        sprite->frameTable = &D_80174128;
+        sprite->frameTable = D_80174128;
         select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + facing_source->unk_2A + 0x100) >> 9) & 7)
             + D_80174128), 0);
         effect_pos = effect->position;

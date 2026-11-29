@@ -209,9 +209,9 @@ void * create_scaled_rotating_effect(void *params_input, void *transform_input) 
             transform = object->position;
             *(Blk24 *) transform = *source_transform;
             depth_scale = state->move_frames;
-            adjusted_depth = ((transform->velocity_z * depth_scale) -
+            adjusted_depth = ((transform->velocity_z.v * depth_scale) -
                               (params->unk_10 << 0x13)) / depth_scale;
-            transform->velocity_z = adjusted_depth;
+            transform->velocity_z.v = adjusted_depth;
             return object;
         }
     }
@@ -368,7 +368,6 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
                 s32 signed_tile_y;
                 s32 x_adjust;
                 s32 y_adjust;
-                s16 *x_adjust_table;
 
                 tile_y = map_data->tile_y;
                 tile_x = map_data->tile_x;
@@ -381,17 +380,17 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
                                        actor->ground_height,
                                        (s16)(effect->direction << 9)) << 16) == 0) {
                         s16 floor = sample_terrain_surface_height(
-                            ((signed_tile_x + ((s16 *)((u8 *)dir_step_x))[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
-                            ((signed_tile_y + ((s16 *)((u8 *)dir_step_y))[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
+                            ((signed_tile_x + dir_step_x[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
+                            ((signed_tile_y + dir_step_y[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
                             (s16)(actor->ground_height - 0x20));
                         if ((floor < 513) && ((s16)(floor - actor->ground_height) >= -63)) {
                             u16 next_tile_x;
                             s32 next_tile_y;
 
                             index++;
-                            next_tile_x = tile_x + ((u16 *)((u8 *)dir_step_x))[(s16)effect->direction];
+                            next_tile_x = tile_x + (u16)dir_step_x[(s16)effect->direction];
                             tile_x = next_tile_x;
-                            next_tile_y = tile_y + ((u16 *)((u8 *)dir_step_y))[(s16)effect->direction];
+                            next_tile_y = tile_y + (u16)dir_step_y[(s16)effect->direction];
                             last_tile_y = (u16)next_tile_y;
                             tile_y = next_tile_y;
                             last_tile_x = next_tile_x;
@@ -407,16 +406,15 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
                 x_base = (last_tile_x << 16) >> 10;
                 floor_x = (x_base + 0x20);
                 floor_x &= 0xFFE0;
-                x_adjust_table = (s16 *)((u8 *)dir_step_x);
                 floor_limit = -0x400;
 
                 tile_y_bits = last_tile_y;
                 y_base = (s32)tile_y_bits << 16;
                 y_base >>= 10;
                 floor_y = y_base + 0x20;
-                x_adjust = x_adjust_table[(s16)effect->direction];
+                x_adjust = dir_step_x[(s16)effect->direction];
                 work_base->unk_00.parts_02.unk_02 = (u16)(x_base + ((x_adjust + 1) << 5));
-                y_adjust = ((s16 *)((u8 *)dir_step_y))[(s16)effect->direction];
+                y_adjust = dir_step_y[(s16)effect->direction];
                 floor_y &= 0xFFE0;
                 work_base->unk_04.parts_06.unk_06 = (u16)(y_base + ((y_adjust + 1) << 5));
                 final_floor = sample_terrain_surface_height(floor_x, floor_y, floor_limit);

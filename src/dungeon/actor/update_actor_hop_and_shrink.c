@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/game_state.h"
 #include "dungeon/actor/motion.h"
 #include "shared/entity.h"
 #include "shared/entity_objects.h"
@@ -36,7 +37,7 @@ s32 update_actor_hop_and_shrink(void *animation, ObjectPosition *motion, SpriteF
         ((ActorRecord *)animation)->action_timer = 0x10;
         render->unk_1C &= 0xFFFBFFFF;
         (*(u16 *)((u8 *)animation + 0x98)) |= 8;
-        if (system_update_flags & 2) {
+        if (GAME_STATE->log.head.flags & 2) {
             ((ActorRecord *)animation)->action_phase = 2;
             break;
         }
@@ -49,16 +50,16 @@ s32 update_actor_hop_and_shrink(void *animation, ObjectPosition *motion, SpriteF
         if (move_frames > 0) {
             ObjectPosition *target = &view_reference_entity;
 
-            motion->velocity_x =
+            motion->velocity_x.v =
                 ((target->x.w.i - motion->x.w.i) << 16) / move_frames;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 ((target->y.w.i - motion->y.w.i) << 16) /
                 ((((ActorRecord *)animation)->action_timer) - 2);
         } else {
             ObjectPosition *target = &view_reference_entity;
 
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             motion->x.unsigned_parts.integer = ((u16)(target->x.w.i));
             motion->y.unsigned_parts.integer = ((u16)(target->y.w.i));
         }
@@ -69,7 +70,7 @@ s32 update_actor_hop_and_shrink(void *animation, ObjectPosition *motion, SpriteF
                 s16 *target_height = &actor_hop_target_height;
 
                 height_offset = rsin(frames_left << 6) >> 4;
-                motion->velocity_z =
+                motion->velocity_z.v =
                     ((*target_height - height_offset - motion->z.w.i) << 16) /
                     (((ActorRecord *)animation)->action_timer);
             }

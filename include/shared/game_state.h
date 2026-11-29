@@ -93,7 +93,7 @@ typedef struct GameState {
     char kewne_name[16];          /* 0x0238 default "Kewne" */
     DungeonItemEntry items[20];   /* 0x0248 */
     DungeonItemEntry pickup_item; /* 0x0298 */
-    DungeonItemEntry *item_list[21]; /* 0x029C town_item_list, zero-terminated (the 21st word has no decoded access) */
+    DungeonItemEntry *item_list[21]; /* 0x029C town_item_list, up to 20 entries plus a terminator slot */
     TownSlotSnapshot item_monsters[20]; /* 0x02F0 */
     DungeonItemEntry town_monster_entries[64]; /* 0x0980 */
     TownSlotSnapshot town_monsters[64]; /* 0x0A80 monster hut records */

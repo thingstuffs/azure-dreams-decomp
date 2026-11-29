@@ -1161,9 +1161,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             self->target_y = target_pos->z.unsigned_parts.integer - (target_height >> 1);
             parent_data = ((ParentHead *)parent)[-1].sprite;
             self->tile_x = parent_data->tile_x
-            + (u8)dir_step_x[self->direction];
+            + dir_step_x[self->direction];
             self->tile_y = parent_data->tile_y
-            + (u8)dir_step_y[self->direction];
+            + dir_step_y[self->direction];
             flags = (s8)parent->target_tile_x;
             tile = parent_data->tile_x;
             if (flags != tile) {
@@ -1179,9 +1179,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             self->target_y = parent->ground_height - 0x50;
             self->frames_left = 0x20;
         }
-        position->velocity_x = (s32)velocities.entries[self->direction].x << 16;
-        position->velocity_y = (u32)velocities.entries[self->direction].y << 16;
-        position->velocity_z = (((s32)self->target_y << 16)
+        position->velocity_x.v = (s32)velocities.entries[self->direction].x << 16;
+        position->velocity_y.v = (u32)velocities.entries[self->direction].y << 16;
+        position->velocity_z.v = (((s32)self->target_y << 16)
             - position->z.v)
         / (s8)self->frames_left;
         self->timer = 0;
@@ -1345,9 +1345,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             render_data->scale_x = 0;
             return;
         }
-        position->x.v += position->velocity_x;
-        position->y.v += position->velocity_y;
-        position->z.v += position->velocity_z;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         return;
     }
 

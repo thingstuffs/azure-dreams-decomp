@@ -117,24 +117,24 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
             child_obj = allocate_list_node(274, &scene_object_list_anchor.next);
             ((R06_8017087C_S_8017087C_4 *)slot)->unk_A4 = child_obj;
             if (child_obj != 0) {
-                R06_8017087C_S_8017087C_6 *child_work = (R06_8017087C_S_8017087C_6 *)NODE_BODY(child_obj);
+                BlockSpriteBody *child_work = NODE_BODY(child_obj);
 
                 if (child_index != 0) {
-                    child_work->unk_02 = 1;
+                    child_work->entry_count = 1;
                 } else {
-                    child_work->unk_02 = 2;
+                    child_work->entry_count = 2;
                 }
                 entry_index = 0;
-                if (entry_index < child_work->unk_02) {
-                    s32 entry_offset;
+                if (entry_index < child_work->entry_count) {
+
                     s32 child_id_fixed;
 
                     child_slot = slot;
                     child_id_fixed = entry_id_fixed;
-                    entry_offset = 8;
+
                     do {
-                        SpriteFrameState *entry= (u8 *)child_work + entry_offset;
-                        R06_8017087C_S_8017087C_9 *callback_obj;
+                        SpriteFrameState *entry = &child_work->entries[entry_index];
+                        ObjectNodeHeader *callback_obj;
                         s32 field_value;
 
                         field_value = part_b->animation_resource;
@@ -144,18 +144,18 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
                         entry->animation_resource = field_value;
                         entry_mode = 0;
                         callback_obj = child_slot->unk_A4;
-                        callback_obj->unk_10 = advance_block_sprite_entries;
+                        callback_obj->update_callback = advance_block_sprite_entries;
                         setup_value = entry->flags;
                         setup_value |= 0xC;
                         entry->flags = setup_value;
                         select_sprite_entry(alloc_or_entry, entry_id, entry_mode);
-                        entry_offset += 48;
+
                         entry->tpage_abr = 96;
                         entry->clut = part_b->clut - 128;
-                        child_work->unk_06 = child_index + 1;
-                        set_animation_child_source(part_b, child_texture_entries, child_work->unk_06);
-                        child_work->unk_98 = (u8 *)obj + 30;
-                    } while (++entry_index < child_work->unk_02);
+                        child_work->source_id = child_index + 1;
+                        set_animation_child_source(part_b, child_texture_entries, child_work->source_id);
+                        child_work->owner_flags = &obj->flags;
+                    } while (++entry_index < child_work->entry_count);
                 }
             }
             entry_id_fixed += 0x10000;
@@ -224,17 +224,17 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                 try_move_actor_to_valid_position(actor, motion, entity, actor);
             }
 
-            motion->x.v += motion->velocity_x;
-            motion->y.v += motion->velocity_y;
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
 
             if (!(actor->flags1C & 0x00040000) &&
                 !(actor->action_state_flags & 8)) {
-                motion->velocity_z += actor->fall_ticks * 0x14000;
+                motion->velocity_z.v += actor->fall_ticks * 0x14000;
                 actor->fall_ticks++;
             } else {
                 actor->fall_ticks = 0;
             }
-            actor->unk_90.value += motion->velocity_z;
+            actor->unk_90.value += motion->velocity_z.v;
 
             if (subject->flags1C & 0x200) {
                 if (actor->action_state_flags & 0x4000) {
@@ -406,7 +406,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                             if (reset_floor_offset < actor->unk_90.parts.high) {
                                 actor->unk_90.parts.high = reset_floor_offset;
                                 actor->fall_ticks = 0;
-                                motion->velocity_z = 0;
+                                motion->velocity_z.v = 0;
                                 subject->flags1C |= 0x08000000;
                             }
                         }
@@ -439,7 +439,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                         if (floor_offset < actor->unk_90.parts.high) {
                             actor->unk_90.parts.high = floor_offset;
                             actor->fall_ticks = 0;
-                            motion->velocity_z = 0;
+                            motion->velocity_z.v = 0;
                             subject->flags1C |= 0x08000000;
                         }
                     }
@@ -604,7 +604,7 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
             update_actor_status_and_mp(creature);
             return;
         }
-        if (*(u16 *)&sprite->tile_x != reference_tile_object.tile_position.word) {
+        if ((sprite->tile_x != reference_tile_object.tile_position.parts.tile_x || sprite->tile_y != reference_tile_object.tile_position.parts.tile_y)) {
             if (!(creature->action_flags & 0x8000)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     if ((check_entity_relation(creature,
@@ -937,7 +937,7 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
         }
 
         if (turn_index == 0 &&
-            reference_tile_object.tile_position.word != *(u16 *)&position_data->tile_x) {
+            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x || reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
             if (((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
                 do {
@@ -1145,9 +1145,9 @@ void complete_flame_attack_animation(R06_8017278C_S_8017278C_0 *action, ObjectPo
             return;
         }
         direction_frames = flame_frame_set;
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         sprite->frameTable = direction_frames;
         select_sprite_entry(sprite,(u8)(direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
             >> 9) & 7]), 0);
@@ -1282,9 +1282,9 @@ void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, Sp
             return;
         }
 
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -1316,9 +1316,9 @@ void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, Sp
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (*(u8 **)&sprite->frameTable != flame_direction_frames) {
             (sprite->frameTable) = flame_direction_frames;
@@ -1363,16 +1363,16 @@ void damp_flame_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
     switch (action->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[direction] << 18;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[direction] << 18;
         action->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, tile_state, flame_direction_frames);
             return;
         }
@@ -1387,14 +1387,14 @@ void damp_flame_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
             timer = -1;
         }
         action->action_timer = timer;
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
 
     case 1:
-        motion->velocity_x -=
+        motion->velocity_x.v -=
             dir_step_x[direction] << 14;
-        motion->velocity_y -=
+        motion->velocity_y.v -=
             dir_step_y[direction] << 14;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
@@ -1406,9 +1406,9 @@ void damp_flame_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
         }
         if (entity->hp == 0) {
             action->action_phase = 0;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, tile_state, flame_frame_set_1);
             return;
         }
@@ -1422,25 +1422,25 @@ void damp_flame_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
                 s32 target_coord = tile_state->tile_x << 6;
                 s32 current_coord = motion->x.w.i - 0x20;
 
-                motion->velocity_x = ((target_coord - current_coord) << 15) >> 1;
+                motion->velocity_x.v = ((target_coord - current_coord) << 15) >> 1;
             }
             {
                 s32 target_coord = tile_state->tile_y << 6;
                 s32 current_coord = motion->y.w.i - 0x20;
 
-                motion->velocity_y = ((target_coord - current_coord) << 15) >> 1;
+                motion->velocity_y.v = ((target_coord - current_coord) << 15) >> 1;
             }
-            motion->velocity_x += motion->velocity_x >> 1;
-            motion->velocity_y += motion->velocity_y >> 1;
+            motion->velocity_x.v += motion->velocity_x.v >> 1;
+            motion->velocity_y.v += motion->velocity_y.v >> 1;
         }
         timer = action->action_timer - 1;
         action->action_timer = timer;
         if ((s32)(timer << 16) > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, tile_state->tile_x, tile_state->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);
@@ -2160,7 +2160,7 @@ void spawn_jittered_shaded_point(
 }
 
 /* Projects an effect quad, clips it by depth and screen bounds, and queues a colored textured polygon. */
-void project_and_queue_textured_quad(ActorRecord *quad, ObjectPosition *position, SpriteFrameState *draw_state, s16 depth_bias)
+void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *position, SpriteFrameState *draw_state, s16 depth_bias)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     R06_80174334_S_80174334_5 *packet;
@@ -2209,19 +2209,18 @@ void project_and_queue_textured_quad(ActorRecord *quad, ObjectPosition *position
     }
 
     {
-        R06_80174334_S_80174334_4 *quad_view = (R06_80174334_S_80174334_4 *)quad;
-        scratch->vertices[0].vx = quad_view->unk_64;
-        scratch->vertices[1].vx = quad->movement_facing;
-        scratch->vertices[2].vx = quad_view->unk_70;
-        scratch->vertices[3].vx = quad_view->unk_76;
-        scratch->vertices[0].vy = quad_view->unk_66;
-        scratch->vertices[1].vy = quad_view->unk_6C;
-        scratch->vertices[2].vy = quad_view->unk_72;
-        scratch->vertices[3].vy = quad_view->unk_78;
-        scratch->vertices[0].vz = quad_view->unk_68;
-        scratch->vertices[1].vz = quad_view->unk_6E;
-        scratch->vertices[2].vz = quad_view->unk_74;
-        scratch->vertices[3].vz = quad_view->unk_7A;
+        scratch->vertices[0].vx = quad->vertices[0][0];
+        scratch->vertices[1].vx = quad->vertices[1][0];
+        scratch->vertices[2].vx = quad->vertices[2][0];
+        scratch->vertices[3].vx = quad->vertices[3][0];
+        scratch->vertices[0].vy = quad->vertices[0][1];
+        scratch->vertices[1].vy = quad->vertices[1][1];
+        scratch->vertices[2].vy = quad->vertices[2][1];
+        scratch->vertices[3].vy = quad->vertices[3][1];
+        scratch->vertices[0].vz = quad->vertices[0][2];
+        scratch->vertices[1].vz = quad->vertices[1][2];
+        scratch->vertices[2].vz = quad->vertices[2][2];
+        scratch->vertices[3].vz = quad->vertices[3][2];
 
     }
     ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
@@ -2291,11 +2290,10 @@ void project_and_queue_textured_quad(ActorRecord *quad, ObjectPosition *position
             }
 
             {
-                R06_80174334_S_80174334_4 *quad_view = (R06_80174334_S_80174334_4 *)quad;
-                packet->unk_04.at00.v = quad_view->unk_04;
-                packet->unk_10 = quad_view->unk_08;
-                packet->unk_1C = quad_view->unk_0C;
-                packet->unk_28 = quad_view->unk_10;
+                packet->unk_04.at00.v = quad->colors[0].word;
+                packet->unk_10 = quad->colors[1].word;
+                packet->unk_1C = quad->colors[2].word;
+                packet->unk_28 = quad->colors[3].word;
 
             }
             SetPolyGT4(packet);
@@ -2323,19 +2321,19 @@ void project_and_queue_textured_quad(ActorRecord *quad, ObjectPosition *position
 
 
 /* Traverses linked effect nodes and projects each node's textured quad into render packets. */
-s32 project_textured_quad_chain(void *initial_state, ObjectPosition *context, SpriteFrameState *data) {
-    void *state = initial_state;
-    R06_8017489C_Func800C138CData *next_node;
+s32 project_textured_quad_chain(FlameStripPiece *initial_state, ObjectPosition *context, SpriteFrameState *data) {
+    FlameStripPiece *state = initial_state;
+    ObjectNodeHeader *next_node;
 
     for (;;) {
         project_and_queue_textured_quad(state, context, data,(s16)(0));
-        next_node = *((void **)state - 2);
+        next_node = NODE_HEADER(state)->chain_next;
         if (next_node == 0) {
             return 0;
         }
-        state = (u8 *)next_node + 0x20;
-        context = next_node->context;
-        data = next_node->data;
+        state = NODE_BODY(next_node);
+        context = next_node->position;
+        data = next_node->sprite;
     }
 }
 
@@ -2343,20 +2341,19 @@ s32 project_textured_quad_chain(void *initial_state, ObjectPosition *context, Sp
  * Decrements the 16-bit lifetime and sets local and global removal flags when the signed result is
  * zero or negative.
  */
-void tick_effect_lifetime(void *record_data) {
-    u16 remaining_count;
+void tick_effect_lifetime(FlameStripPiece *piece) {
+    s16 remaining_count;
 
-    remaining_count = ((R06_801748F0_S_801748F0_0 *)((u8 *)record_data - 0x2))->unk_1C - 1;
-    ((R06_801748F0_S_801748F0_0 *)((u8 *)record_data - 0x2))->unk_1C = remaining_count;
-    if ((remaining_count << 0x10) <= 0) {
-        ((R06_801748F0_S_801748F0_0 *)((u8 *)record_data - 0x2))->unk_00 = (u16) (((R06_801748F0_S_801748F0_0 *)((u8 *)record_data
-            - 0x2))->unk_00 | 0x8000);
+    remaining_count = piece->remaining_ticks - 1;
+    piece->remaining_ticks = remaining_count;
+    if (remaining_count <= 0) {
+        NODE_HEADER(piece)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
 
 /* Fades a four-strip textured effect, emits randomized particles, and flags it for removal on timeout. */
-void update_fading_four_strip_effect(u8 *effect, ObjectPosition *origin, SpriteFrameState *render_data)
+void update_fading_four_strip_effect(FlameRingSegment *effect, ObjectPosition *origin, SpriteFrameState *render_data)
 {
     s16 phase;
     u16 phase_bits;
@@ -2376,37 +2373,31 @@ void update_fading_four_strip_effect(u8 *effect, ObjectPosition *origin, SpriteF
     s32 particle_strength;
     ObjectNodeHeader *strip_obj;
     ObjectNodeHeader *init_obj;
-    u8 *strip_data;
-    R06_80174934_S_80174934_3 *render_ctl;
+    FlameStripPiece *strip_data;
+    SpriteFrameState *render_ctl;
     ObjectPosition *position;
     u8 *frame_data;
     void *callback;
-    u32 *vertex_color;
+    u8 *vertex_color;
 
-    {
-        R06_80174934_S_80174934_0 *phase_view = (R06_80174934_S_80174934_0 *)effect;
-        phase_bits = phase_view->unk_16.u;
-        phase = phase_view->unk_16.s;
-    }
+    phase_bits = effect->phase;
+    phase = effect->phase;
     switch (phase) {
     case 0: {
-        R06_80174934_S_80174934_0 *fade_view = (R06_80174934_S_80174934_0 *)effect;
-        render_data->color.c.r = (u8)((effect[4] *
-            (0x32 - fade_view->unk_1A.s)) / 10);
-        render_data->color.c.g = (u8)((effect[5] *
-            (0x32 - fade_view->unk_1A.s)) / 10);
-        fade_level = 0x32 - fade_view->unk_1A.s;
-        render_data->color.c.b = (u8)((effect[6] * fade_level) / 10);
-        if (fade_view->unk_1A.s < 0x29) {
-            fade_view->unk_16.p =
-                fade_view->unk_16.u + 1;
+        render_data->color.c.r = (u8)((effect->red *
+            (0x32 - effect->remaining_ticks)) / 10);
+        render_data->color.c.g = (u8)((effect->green *
+            (0x32 - effect->remaining_ticks)) / 10);
+        fade_level = 0x32 - effect->remaining_ticks;
+        render_data->color.c.b = (u8)((effect->blue * fade_level) / 10);
+        if (effect->remaining_ticks < 0x29) {
+            effect->phase = effect->phase + 1;
         }
         break;
     }
     case 1: {
-        R06_80174934_S_80174934_0 *particle_view = (R06_80174934_S_80174934_0 *)effect;
-        if (particle_view->unk_1A.s < 0xC) {
-            particle_view->unk_16.s = phase_bits + 1;
+        if (effect->remaining_ticks < 0xC) {
+            effect->phase = phase_bits + 1;
         }
 
         if (rand() & 1) {
@@ -2414,96 +2405,90 @@ void update_fading_four_strip_effect(u8 *effect, ObjectPosition *origin, SpriteF
             particle_strength = rand() & 0xFF;
             particle_strength = particle_strength | 0x80;
             random_offset = rand();
-            spawn_jittered_shaded_point(effect - 0x20, particle_variant, 0xF0, particle_strength,
-                particle_view->unk_64, particle_view->unk_66,
+            spawn_jittered_shaded_point(NODE_HEADER(effect), particle_variant, 0xF0, particle_strength,
+                effect->vertices[0][0], effect->vertices[0][1],
                 (s16)(-0x70 - (random_offset & 0x1F)));
         } else {
             particle_variant = rand() & 7;
             particle_strength = rand() & 0xFF;
             particle_strength = particle_strength | 0x80;
             random_offset = rand();
-            spawn_jittered_shaded_point(effect - 0x20, particle_variant, 0xF0, particle_strength,
-                particle_view->unk_64, particle_view->unk_66,
+            spawn_jittered_shaded_point(NODE_HEADER(effect), particle_variant, 0xF0, particle_strength,
+                effect->vertices[0][0], effect->vertices[0][1],
                 (s16)(-0x40 - (random_offset & 0x1F)));
         }
         break;
     }
     case 2: {
-        R06_80174934_S_80174934_0 *restore_view = (R06_80174934_S_80174934_0 *)effect;
-        render_data->color.c.r = (u8)((effect[4] * restore_view->unk_1A.s) / 10);
-        render_data->color.c.g = (u8)((effect[5] * restore_view->unk_1A.s) / 10);
-        render_data->color.c.b = (u8)((effect[6] * restore_view->unk_1A.s) / 10);
+        render_data->color.c.r = (u8)((effect->red * effect->remaining_ticks) / 10);
+        render_data->color.c.g = (u8)((effect->green * effect->remaining_ticks) / 10);
+        render_data->color.c.b = (u8)((effect->blue * effect->remaining_ticks) / 10);
         break;
     }
     }
 
-    {
-        R06_80174934_S_80174934_0 *tick_view = (R06_80174934_S_80174934_0 *)effect;
-        tick_view->unk_20 = tick_view->unk_20 + 1;
-    }
+    effect->texture_tick = effect->texture_tick + 1;
     for (strip_index = 0; strip_index < 4; strip_index++) {
         strip_obj = allocate_flagged_object_node(0x12);
         if (strip_obj != 0) {
             init_obj = strip_obj;
             callback = ((u8 *)project_textured_quad_chain);
             strip_data = NODE_BODY(strip_obj);
-            ((R06_80174934_S_80174934_1 *)strip_data)->unk_1A = 1;
-            ((R06_80174934_S_80174934_1 *)strip_data)->unk_1C = 1;
+            strip_data->remaining_ticks = 1;
+            strip_data->unk_1C = 1;
             strip_obj->update_callback = ((u8 *)tick_effect_lifetime);
             register_node(init_obj, callback);
 
-            render_ctl = (R06_80174934_S_80174934_3 *)*(u8 * *)&strip_obj->sprite;
-            render_ctl->unk_10 = 0x20;
-            render_ctl->unk_14 |= 0xC;
+            render_ctl = strip_obj->sprite;
+            render_ctl->tpage_abr = 0x20;
+            render_ctl->flags |= 0xC;
 
             position = strip_obj->position;
             position->x.v = origin->x.v;
             position->y.v = origin->y.v;
             position->z.v = origin->z.v;
 
-            render_ctl = (R06_80174934_S_80174934_3 *)*(u8 * *)&strip_obj->sprite;
-            render_ctl->unk_1E = 0x1000;
-            render_ctl->unk_1C = 0x1000;
-            ((u8 *)render_ctl)[0xE] = 0x80;
-            ((u8 *)render_ctl)[0xD] = 0x80;
-            ((u8 *)render_ctl)[0xC] = 0x80;
+            render_ctl = strip_obj->sprite;
+            render_ctl->scale_y = 0x1000;
+            render_ctl->scale_x = 0x1000;
+            render_ctl->color.c.b = 0x80;
+            render_ctl->color.c.g = 0x80;
+            render_ctl->color.c.r = 0x80;
 
             vertex_index = 0;
+            /* BYTES: Starting the cursor at the first color changes the compiled strip loop. */
             do {
-                vertex_color = (u32 *)strip_data + vertex_index;
-                ((u8 *)vertex_color)[4] = render_data->color.c.r;
-                ((u8 *)vertex_color)[5] = render_data->color.c.g;
+                vertex_color = (u8 *)strip_data + vertex_index * sizeof(SpriteColor);
+                vertex_color[4] = render_data->color.c.r;
+                vertex_color[5] = render_data->color.c.g;
                 next_vertex = vertex_index + 1;
                 vertex_index = next_vertex;
-                ((u8 *)vertex_color)[6] = render_data->color.c.b;
+                vertex_color[6] = render_data->color.c.b;
             } while (next_vertex < 4);
 
             if (strip_index == 3) {
-                strip_data[0xA] = 0;
-                strip_data[9] = 0;
-                strip_data[8] = 0;
-                strip_data[6] = 0;
-                strip_data[5] = 0;
-                strip_data[4] = 0;
+                strip_data->colors[1].c.b = 0;
+                strip_data->colors[1].c.g = 0;
+                strip_data->colors[1].c.r = 0;
+                strip_data->colors[0].c.b = 0;
+                strip_data->colors[0].c.g = 0;
+                strip_data->colors[0].c.r = 0;
             }
 
-            render_ctl->unk_06 = 0;
-            memcpy(strip_data + 0x28, D_80175910, 12);
-            frame_data = strip_data + 0x28;
-            render_ctl->unk_08 = frame_data;
-            {
-                R06_80174934_S_80174934_0 *texture_view = (R06_80174934_S_80174934_0 *)effect;
-                frame_data[8] = (u8)(frame_data[8] + texture_view->unk_1E * 4);
-                frame_data = render_ctl->unk_08;
-                frame_data[9] = (u8)(frame_data[9] + ((texture_view->unk_20 & 3) * 8));
-            }
+            render_ctl->depth_bias = 0;
+            memcpy(strip_data->texture_entry, D_80175910, 12);
+            frame_data = strip_data->texture_entry;
+            render_ctl->source = frame_data;
+            frame_data[8] = (u8)(frame_data[8] + effect->texture_offset * 4);
+            frame_data = render_ctl->source;
+            frame_data[9] = (u8)(frame_data[9] + ((effect->texture_tick & 3) * 8));
 
             row_index = 0;
             do {
                 axis_index = 0;
                 do {
-                    ((R06_80174934_Rows *)strip_data)->row[row_index][axis_index] =
-                        ((R06_80174934_Rows *)effect)->row[row_index][axis_index];
+                    strip_data->vertices[row_index][axis_index] =
+                        effect->vertices[row_index][axis_index];
                     next_axis = axis_index + 1;
                     axis_index = next_axis;
                 } while (next_axis < 3);
@@ -2513,20 +2498,17 @@ void update_fading_four_strip_effect(u8 *effect, ObjectPosition *origin, SpriteF
 
             top = 0 - ((strip_index + 1) * 0x10);
             bottom = 0 - (strip_index * 0x10);
-            ((R06_80174934_S_80174934_1 *)strip_data)->unk_6E = top;
-            ((R06_80174934_S_80174934_1 *)strip_data)->unk_68 = top;
-            ((R06_80174934_S_80174934_1 *)strip_data)->unk_7A = bottom;
-            ((R06_80174934_S_80174934_1 *)strip_data)->unk_74 = bottom;
+            strip_data->vertices[1][2] = top;
+            strip_data->vertices[0][2] = top;
+            strip_data->vertices[3][2] = bottom;
+            strip_data->vertices[2][2] = bottom;
         }
     }
 
-    {
-        R06_80174934_S_80174934_0 *tail_view = (R06_80174934_S_80174934_0 *)effect;
-        frames_left = tail_view->unk_1A.u - 1;
-        tail_view->unk_1A.s = frames_left;
-    }
+    frames_left = effect->remaining_ticks - 1;
+    effect->remaining_ticks = frames_left;
     if (frames_left <= 0) {
-        (*(u16 *)(effect + -2)) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return;
@@ -2536,7 +2518,7 @@ void update_fading_four_strip_effect(u8 *effect, ObjectPosition *origin, SpriteF
 void create_sixteen_segment_ring(ActorRecord *source, ObjectPosition *center, SpriteFrameState *unused_context)
 {
     s16 segment_index;
-    void (*update_callback)(void);
+    void (*update_callback)(FlameRingSegment *, ObjectPosition *, SpriteFrameState *);
     s32 base_level;
 
     segment_index = 0;
@@ -2544,8 +2526,8 @@ void create_sixteen_segment_ring(ActorRecord *source, ObjectPosition *center, Sp
     base_level = 32;
     for (; segment_index < 16; segment_index++) {
         ObjectNodeHeader *entity;
-        void *body_storage;
-        R06_80174E78_Sub *sub;
+        FlameRingSegment *body_storage;
+        FlameRingSegment *sub;
         ObjectPosition *position;
         SpriteFrameState *prim;
         s32 angle;
@@ -2564,12 +2546,12 @@ void create_sixteen_segment_ring(ActorRecord *source, ObjectPosition *center, Sp
             continue;
         }
 
-        body_storage = entity + 1;
+        body_storage = NODE_BODY(entity);
         sub = body_storage;
         initial_count = 50;
         setup_entity = entity;
-        sub->field_1A = initial_count;
-        sub->field_1C = source->action_timer;
+        sub->remaining_ticks = initial_count;
+        sub->source_action_timer = source->action_timer;
         entity->update_callback = update_callback;
         register_node(setup_entity, project_sprite_chain);
 
@@ -2588,34 +2570,34 @@ void create_sixteen_segment_ring(ActorRecord *source, ObjectPosition *center, Sp
         position->y.v = center->y.v;
         position->z.v = center->z.v;
 
-        sub->field_6E = -64;
-        sub->field_68 = -64;
-        sub->field_7A = 0;
-        sub->field_74 = 0;
+        sub->vertices[1][2] = -64;
+        sub->vertices[0][2] = -64;
+        sub->vertices[3][2] = 0;
+        sub->vertices[2][2] = 0;
 
         trig_value = rcos(next_angle);
         angle = segment_index << 8;
         trig_angle = angle;
         radial_offset = (trig_value * 24) >> 12;
-        sub->field_70 = radial_offset;
-        sub->field_64 = radial_offset;
+        sub->vertices[2][0] = radial_offset;
+        sub->vertices[0][0] = radial_offset;
 
         trig_value = rcos(trig_angle);
         trig_angle = next_angle;
         radial_offset = (trig_value * 24) >> 12;
-        sub->field_76 = radial_offset;
-        sub->field_6A = radial_offset;
+        sub->vertices[3][0] = radial_offset;
+        sub->vertices[1][0] = radial_offset;
 
         trig_value = rsin(trig_angle);
         trig_angle = angle;
         radial_offset = (trig_value * 24) >> 12;
-        sub->field_72 = radial_offset;
-        sub->field_66 = radial_offset;
+        sub->vertices[2][1] = radial_offset;
+        sub->vertices[0][1] = radial_offset;
 
         trig_value = rsin(trig_angle);
         radial_offset = (trig_value * 24) >> 12;
-        sub->field_78 = radial_offset;
-        sub->field_6C = radial_offset;
+        sub->vertices[3][1] = radial_offset;
+        sub->vertices[1][1] = radial_offset;
 
         prim = entity->sprite;
         prim->color.c.r = 128;
@@ -2624,9 +2606,9 @@ void create_sixteen_segment_ring(ActorRecord *source, ObjectPosition *center, Sp
         prim->scale_x = unit_scale;
         prim->color.c.g = base_level;
         prim->color.c.b = base_level;
-        sub->field_04 = prim->color.c.r;
-        sub->field_05 = prim->color.c.g;
-        sub->field_06 = prim->color.c.b;
+        sub->red = prim->color.c.r;
+        sub->green = prim->color.c.g;
+        sub->blue = prim->color.c.b;
     }
 }
 
@@ -2653,39 +2635,38 @@ void wait_for_flame_action_slot(ActorRecord *entity_data, ObjectPosition *unused
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void fade_flame_transition_tint(void *entity_data, ObjectPosition *unused, SpriteFrameState *source_data)
+void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *unused, SpriteFrameState *source_data)
 {
-    u8 *entity = entity_data;
     SpriteFrameState *source= source_data;
     GameWork *colors = &g_game_work;
     u16 frame_count;
     u16 fade_left;
 
-    if (entity[0x9A] == 0) {
+    if (entity->phase == 0) {
         ((s32 *)D_80175928)[0] = *(s32 *)&source->source;
         advance_sprite_animation_and_textures(source);
 
         if (source->flags & 0xE000) {
-            unlink_node(entity - 0x20);
-            *(u16 *)(entity + 0x96) = 0x10;
-            entity[0x9A]++;
+            unlink_node(NODE_HEADER(entity));
+            entity->ticks = 0x10;
+            entity->phase++;
         }
 
-        frame_count = *(u16 *)(entity + 0x96);
-        *(u16 *)(entity + 0x96) = frame_count + 1;
+        frame_count = entity->ticks;
+        entity->ticks = frame_count + 1;
         if ((frame_count & 3) == 1) {
             ((u16 *)D_8017591C)[0]++;
             return;
         }
     } else {
-        colors->view.tint.parts.tint_r += (0x80 - colors->view.tint.parts.tint_r) / *(s16 *)(entity + 0x96);
-        colors->view.tint.parts.tint_g += (0x80 - colors->view.tint.parts.tint_g) / *(s16 *)(entity + 0x96);
-        colors->view.tint.parts.tint_b += (0x80 - colors->view.tint.parts.tint_b) / *(s16 *)(entity + 0x96);
+        colors->view.tint.parts.tint_r += (0x80 - colors->view.tint.parts.tint_r) / entity->ticks;
+        colors->view.tint.parts.tint_g += (0x80 - colors->view.tint.parts.tint_g) / entity->ticks;
+        colors->view.tint.parts.tint_b += (0x80 - colors->view.tint.parts.tint_b) / entity->ticks;
 
-        fade_left = *(u16 *)(entity + 0x96) - 1;
-        *(u16 *)(entity + 0x96) = fade_left;
+        fade_left = entity->ticks - 1;
+        entity->ticks = fade_left;
         if ((fade_left << 16) <= 0) {
-            *(u16 *)(entity - 2) |= 0x8000;
+            NODE_HEADER(entity)->flags |= 0x8000;
             object_flag_block.flags |= 0x8000;
         }
     }

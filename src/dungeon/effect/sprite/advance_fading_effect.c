@@ -507,9 +507,9 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
             ctrl->target[2].h.lo = 0;
             ctrl->target[2].h.hi = diff;
 
-            motion->velocity_x = (ctrl->target[0].val - motion->x.v) / 15;
-            motion->velocity_y = (ctrl->target[1].val - motion->y.v) / 15;
-            motion->velocity_z = (ctrl->target[2].val - motion->z.v) / 15;
+            motion->velocity_x.v = (ctrl->target[0].val - motion->x.v) / 15;
+            motion->velocity_y.v = (ctrl->target[1].val - motion->y.v) / 15;
+            motion->velocity_z.v = (ctrl->target[2].val - motion->z.v) / 15;
         } else {
             step = 0;
             lookup_2 = prefix->lookup;
@@ -578,9 +578,9 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
                 }
             }
 
-            motion->velocity_x = (ctrl->target[0].val - motion->x.v) / 15;
-            motion->velocity_y = (ctrl->target[1].val - motion->y.v) / 15;
-            motion->velocity_z = (ctrl->target[2].val - motion->z.v) / 15;
+            motion->velocity_x.v = (ctrl->target[0].val - motion->x.v) / 15;
+            motion->velocity_y.v = (ctrl->target[1].val - motion->y.v) / 15;
+            motion->velocity_z.v = (ctrl->target[2].val - motion->z.v) / 15;
             ctrl->cell_x = final_x;
             ctrl->cell_y = final_y;
         }
@@ -590,9 +590,9 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
         break;
 
     case 2:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         project_and_queue_shaded_line(ctrl, render_data);
         if (ctrl->timer < 15) {
             break;

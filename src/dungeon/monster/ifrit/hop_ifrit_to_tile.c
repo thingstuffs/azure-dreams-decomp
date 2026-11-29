@@ -47,7 +47,7 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
     case 0:
         if (motion->action_timer < 8) {
             motion->action_state_flags |= 8;
-            position->velocity_z = 0xFFEE0000;
+            position->velocity_z.v = 0xFFEE0000;
             actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             phase_value = motion->action_phase;
             motion->unk_A0.value = 0;
@@ -66,15 +66,15 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
                 current_x = position->x.w.i;
                 target_x <<= 6;
                 current_x -= 0x20;
-                position->velocity_x =
+                position->velocity_x.v =
                     ((target_x - current_x) << 16) / frames_left;
             }
             current_y = position->y.w.i - 0x20;
-            position->velocity_y =
+            position->velocity_y.v =
                 (((sprite->tile_y << 6) - current_y) << 16) /
                 motion->action_timer;
-            motion->unk_A0.value += position->velocity_z;
-            position->velocity_z += 0x40000;
+            motion->unk_A0.value += position->velocity_z.v;
+            position->velocity_z.v += 0x40000;
         }
         motion->unk_90.value += motion->unk_A0.value;
         if (motion->action_timer < 3) {
@@ -87,9 +87,9 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             motion->action_state_flags &= 0xFFF7;
-            position->velocity_z = 0;
-            position->velocity_y = 0;
-            position->velocity_x = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = ifrit_direction_frames;
             select_sprite_entry(
@@ -105,9 +105,9 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
     timer = (motion->action_timer) - 1;
     motion->action_timer = timer;
     if ((timer << 16) <= 0) {
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);

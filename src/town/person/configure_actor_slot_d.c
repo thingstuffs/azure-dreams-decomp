@@ -10,7 +10,7 @@ extern u8 etto_state_handlers[];
 extern u8 etto_script_action_handlers[];
 
 
-/* Calls func_800C3050 with actor, 0x20, D_800D5818, D_800D581C, D_800D57E8, D_800D57F0. */
+/* Calls func_800C3050 with actor, 0x20, etto_state_handlers, etto_script_action_handlers, etto_animation_lists, etto_descriptor. */
 void configure_actor_slot_32(TownObjectRecord *actor, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     register_object_slot_with_tables(actor, 0x20, etto_state_handlers, etto_script_action_handlers, etto_animation_lists, etto_descriptor);
 }

@@ -47,7 +47,7 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             0);
         body->action_state_flags |= 8;
         actor->flags1C &= 0xF7FFFFFF;
-        motion->velocity_z = 0xFFF00000;
+        motion->velocity_z.v = 0xFFF00000;
         body->unk_A0.value = 0;
         body->action_phase++;
     case 1:
@@ -58,15 +58,15 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             target_x = sprite->tile_x << 6;
             origin_x = motion->x.w.i - 0x20;
             origin_y = motion->y.w.i - 0x20;
-            motion->velocity_x =
+            motion->velocity_x.v =
                 ((target_x - origin_x) << 16) /
                 move_ticks;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (((sprite->tile_y << 6) - origin_y) << 16) /
                 (s16)body->unk_A4.halves.low.s;
             arc_ticks = body->unk_A4.halves.low.s;
-            motion->velocity_z += (arc_ticks << 15) + (arc_ticks << 13);
-            body->unk_A0.value += motion->velocity_z;
+            motion->velocity_z.v += (arc_ticks << 15) + (arc_ticks << 13);
+            body->unk_A0.value += motion->velocity_z.v;
         }
         height = body->unk_90.value;
         height_offset = body->unk_A0.value;
@@ -83,9 +83,9 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case 2:
         if (actor->flags1C & 0x08000000) {
             body->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = D_8017388C;
             select_sprite_entry(
@@ -99,9 +99,9 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     remaining_ticks = body->action_timer - 1;
     body->action_timer = remaining_ticks;
     if ((remaining_ticks << 16) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);

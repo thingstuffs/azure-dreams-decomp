@@ -8,10 +8,6 @@
 #include "shared/entity.h"
 #include "shared/object_flags.h"
 #include "shared/vector.h"
-#include "shared/dungeon_moving_views.h"
-#include "shared/dungeon_projectile_views.h"
-#include "shared/dungeon_delay_views.h"
-#include "shared/position_views.h"
 #include "shared/object_node.h"
 #include "sdk/libc.h"
 struct ObjectNodeHeader;
@@ -53,26 +49,12 @@ typedef struct SteeringEffectWork {
     Fixed1616 target_x, target_y, target_z;
 } SteeringEffectWork;
 
-/* effect in create_random_color_offset_effect */
-typedef struct S_80171498_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_80171498_1;
-
-/* arg0 in create_random_color_offset_effect */
-
-/* base in create_random_color_offset_effect */
-/* ((S_80171498_0 *)effect)->unk_08 in create_random_color_offset_effect */
-/* ((S_80171498_1 *)arg0)->unk_08 in create_random_color_offset_effect */
 void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
-s32 resolve_record_orientation_or_fallback();
 extern u8 D_80170ED8[];
 extern u8 D_801712C4[];
 
 /* Functions defined in this translation unit. */
 void steer_effect_toward_target(SteeringEffectWork *motion, ObjectPosition *position, void *unused);
 void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosition *position, s32 update_param);
-void create_random_color_offset_effect( void *parent, s16 initial_14, s32 unused, s16 initial_32, s16 offset_x, s16 offset_y, s16 offset_z);
 
 #endif

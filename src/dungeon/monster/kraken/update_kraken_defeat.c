@@ -52,17 +52,17 @@ void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFram
         entity_flags &= clear_bit_27;
         entity_flags &= clear_bit_18;
         entity_view->flags1C = entity_flags;
-        motion->velocity_x = velocity_x << 0x10;
-        motion->velocity_y = velocity_y << 0x10;
-        motion->velocity_z = 0xFFF40000;
+        motion->velocity_x.v = velocity_x << 0x10;
+        motion->velocity_y.v = velocity_y << 0x10;
+        motion->velocity_z.v = 0xFFF40000;
         state->action_phase = state->action_phase + 1;
     }
     case 1:
-        motion->velocity_z += 0x1C000;
+        motion->velocity_z.v += 0x1C000;
         if ((s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer, motion->z.w.i) >= 0x200) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
         }
         if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
@@ -81,7 +81,7 @@ void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFram
         sprite->clut -= 0x80;
         state->action_phase = state->action_phase + 1;
     case 3:
-        motion->velocity_z += 0x1C000;
+        motion->velocity_z.v += 0x1C000;
         if (!(sprite->flags & 0x6000)) {
             return;
         }

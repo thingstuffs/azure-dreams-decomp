@@ -23,11 +23,11 @@ void advance_cyclone_bobbing_effect(CycloneBobbingMotionBody *motion, ObjectPosi
     case 0:
         output->scale_y = output->scale_y + 0x40;
         output->scale_x = output->scale_y;
-        motion->path.x.v = motion->path.x.v + motion->path.velocity_x;
+        motion->path.x.v = motion->path.x.v + motion->path.velocity_x.v;
         position->x.v = motion->path.x.v;
-        motion->path.y.v = motion->path.y.v + motion->path.velocity_y;
+        motion->path.y.v = motion->path.y.v + motion->path.velocity_y.v;
         position->y.v = motion->path.y.v;
-        motion->path.z.v = motion->path.z.v + motion->path.velocity_z;
+        motion->path.z.v = motion->path.z.v + motion->path.velocity_z.v;
         position->z.v = motion->path.z.v - ((rsin((s16)motion->count << 6) >> 4) * 0xC000);
         if ((s16)motion->count >= 0x20) {
             motion->count = 0;

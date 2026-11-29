@@ -17,12 +17,12 @@
 
 /* Copy three 16-bit components from the current nested record to the output. */
 void copy_scene_payload_position(void *output) {
-    MovingPosition *source_record;
+    ObjectPosition *source_record;
     u16 *components;
 
     components = output;
     source_record = ((ObjectPayloadView *)(town_scene_root->unk_24->unk_68))->unk_08;
-    components[0] = (u16) source_record->x;
-    components[1] = (u16) source_record->y;
-    components[2] = (u16) source_record->z;
+    components[0] = source_record->x.w.i;
+    components[1] = source_record->y.w.i;
+    components[2] = source_record->z.w.i;
 }

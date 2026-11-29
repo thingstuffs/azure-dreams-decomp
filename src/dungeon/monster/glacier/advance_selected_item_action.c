@@ -25,11 +25,6 @@ typedef struct {
     u16 field_A6;
 } ActiveFieldView_810318E4;
 
-typedef struct Copy48 {
-    u32 words[12];
-} Copy48;
-
-
 extern u8 D_801708D4;
 
 #include "dungeon/monster/glacier.h"
@@ -41,35 +36,12 @@ extern u8 D_801760FC[];
 
 
 
-typedef struct S_801730E4_7 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    u16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-    u8 pad_20[0xC];
-    void * unk_2C;
-} S_801730E4_7;   /* target in advance_glacier_spell_action */
-
-
-
 /* Advances the selected item's action, visual effect, and cleanup states. */
 /* Starts a targeted spell with an attached copied sprite, waits for its animation, then recenters and
  * updates status. */
 void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    u16 position_delta[3];
+    SVECTOR position_delta;
     s16 is_special;
     void *active;
     u32 linked;
@@ -171,9 +143,9 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             play_sound_if_enabled(0x703);
             return;
         }
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         {
             ActorRecord *inner_active_actor;
@@ -204,7 +176,8 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
             effect_object = allocate_list_node(0x112, &scene_object_list_anchor.next);
             if (effect_object != 0) {
                 SelectedItemActionEffectBody *effect_state;
-                S_801730E4_7 *effect_data;
+                SpriteFrameState *effect_sprite;
+                ObjectPosition *effect_position;
                 SpriteFrameState *owner_sprite;
                 u8 animation_id;
 
@@ -212,31 +185,31 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
                 effect_state->ticks_remaining = 0xF;
                 effect_object->update_callback = &D_801708D4;
                 effect_state->reference_position = position;
-                effect_state->facing.u = (actor->facing);
-                effect_data = (S_801730E4_7 *)*(u8 * *)&effect_object->sprite;
-                *(Copy48 *)effect_data = *(Copy48 *)sprite;
-                effect_data->unk_1E = 0x1000;
-                effect_data->unk_1C = 0x1000;
-                effect_data->unk_0E = 0x80;
-                effect_data->unk_0D = 0x80;
-                effect_data->unk_0C = 0x80;
+                effect_state->facing = (actor->facing);
+                effect_sprite = effect_object->sprite;
+                *effect_sprite = *sprite;
+                effect_sprite->scale_y = 0x1000;
+                effect_sprite->scale_x = 0x1000;
+                effect_sprite->color.c.b = 0x80;
+                effect_sprite->color.c.g = 0x80;
+                effect_sprite->color.c.r = 0x80;
                 register_node(effect_object, project_sprite_chain);
                 animation_id = D_801760FC[0];
-                effect_data->unk_2C = D_801760FC;
-                select_sprite_entry(effect_data, animation_id, 0);
-                effect_data->unk_10 = 0x20;
-                effect_data->unk_12 = 0xFF80;
-                effect_data->unk_14 |= 0xC;
+                effect_sprite->frameTable = D_801760FC;
+                select_sprite_entry(effect_sprite, animation_id, 0);
+                effect_sprite->tpage_abr = 0x20;
+                effect_sprite->clut = 0xFF80;
+                effect_sprite->flags |= 0xC;
 
                 owner_sprite = owner_object->sprite;
-                effect_data = (S_801730E4_7 *)*(u8 * *)&effect_object->position;
-                if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, position_delta, 0) != 0) {
-                    effect_data->unk_02 = ((u16)position->x.w.i);
-                    effect_data->unk_06 = ((u16)position->y.w.i);
-                    effect_data->unk_0A = ((u16)position->z.w.i);
-                    effect_data->unk_02 += position_delta[0];
-                    effect_data->unk_06 += position_delta[1];
-                    effect_data->unk_0A += position_delta[2];
+                effect_position = effect_object->position;
+                if (resolve_record_orientation_or_fallback(owner_sprite->source, owner_sprite, &position_delta, 0) != 0) {
+                    effect_position->x.w.i = position->x.w.i;
+                    effect_position->y.w.i = position->y.w.i;
+                    effect_position->z.w.i = position->z.w.i;
+                    effect_position->x.w.i += position_delta.vx;
+                    effect_position->y.w.i += position_delta.vy;
+                    effect_position->z.w.i += position_delta.vz;
                 }
             }
         }
@@ -278,9 +251,9 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
                 return;
             }
 
-            position->velocity_z = 0;
-            position->velocity_y = 0;
-            position->velocity_x = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             if (*(u8 * *)&sprite->frameTable != glacier_direction_frames) {
                 s32 direction_index;

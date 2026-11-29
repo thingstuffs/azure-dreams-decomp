@@ -238,10 +238,10 @@ void mark_tiles_in_view_direction(void) {
             diagonal_x_step = dir_step_x;
             diagonal_x_step = &diagonal_x_step[direction];
             scan_flagged_tiles_along_direction(next_direction, (u32) (s16) (diagonal_x + ((s16) *diagonal_x_step * 0xA)),
-                (u32) (s16) (diagonal_y + ((s16) dir_step_y[direction] * 0xA)));
+                (u32) (s16) (diagonal_y + (dir_step_y[direction] * 0xA)));
             last_direction = (direction - 3) & 7;
             last_x = (s16) (diagonal_x + ((s16) *diagonal_x_step * 0xA));
-            last_y = (s16) (diagonal_y + ((s16) dir_step_y[direction] * 0xA));
+            last_y = (s16) (diagonal_y + (dir_step_y[direction] * 0xA));
             scan_flagged_tiles_along_direction(last_direction, last_x, last_y);
         } else {
             axis_index = direction;
@@ -258,7 +258,7 @@ void mark_tiles_in_view_direction(void) {
             axis_index *= 2;
             x_step = (u16 *) ((s8 *) x_step + axis_index);
             offset_x_high = (s32) ((u32) (coord_x + ((s16) *x_step * 0xA)) << 16);
-            y_step = (u16 *)((s8 *)dir_step_y + axis_index);
+            y_step = (u16 *)&dir_step_y[axis_index >> 1];
             scan_flagged_tiles_along_direction(next_direction, offset_x_high >> 16, (u32) (s16) (coord_y
                 + ((s16) *y_step * 0xA)));
             scan_flagged_tiles_along_direction(next_axis_direction, (u32) (s16) (coord_x + ((s16) *x_step * 0xA)),

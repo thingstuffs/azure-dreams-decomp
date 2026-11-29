@@ -58,16 +58,16 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     if (((s16) old_state) != actor->pending_turn_updates) {
         try_move_actor_to_valid_position(actor, position, sprite, actor);
     }
-    position->x.v += position->velocity_x;
-    position->y.v += position->velocity_y;
+    position->x.v += position->velocity_x.v;
+    position->y.v += position->velocity_y.v;
     if ((!(actor->flags1C & 0x40000)) && (!(actor->action_state_flags & 8))) {
-        position->velocity_z += actor->fall_ticks * 0x14000;
+        position->velocity_z.v += actor->fall_ticks * 0x14000;
         actor->fall_ticks++;
     }
     else {
         actor->fall_ticks = 0;
     }
-    actor->unk_90.value += position->velocity_z;
+    actor->unk_90.value += position->velocity_z.v;
     view_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing) + 0x100) >> 9;
     bob_step = view_direction & 7;
     direction_index = bob_step;
@@ -154,7 +154,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
                 if (((s16) ground_offset) < actor->unk_90.parts.high) {
                     actor->unk_90.parts.high = ground_offset;
                     actor->fall_ticks = 0;
-                    position->velocity_z = 0;
+                    position->velocity_z.v = 0;
                     actor_base->flags1C |= 0x08000000;
                 }
             }

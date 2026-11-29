@@ -75,9 +75,9 @@ void create_picket_held_item_sprite(ObjectPosition *source, Rec_func_800AD058_ar
         transform->x.v = coord_value;
         transform->y.v = data_base_2->y.v;
         coord_z = data_base_2->z.v;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
-        transform->velocity_z = 0xFFEE0000;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
+        transform->velocity_z.v = 0xFFEE0000;
         transform->z.v = coord_z;
         register_node(init_object, project_sprite_chain);
         sprite->unk_0C = 0x808080;

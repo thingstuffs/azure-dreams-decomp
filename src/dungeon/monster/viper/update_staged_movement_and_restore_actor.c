@@ -25,42 +25,14 @@
 #include "dungeon/monster/viper.h"
 
 typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-} Vec3s;
-typedef struct {
-    Vec3s item[3];
+    ViperTrailWave item[3];
 } Vec3sTable;
 
 extern Vec3sTable D_80170838;
 extern Vec3sTable D_8017084C;
 extern u8 viper_action_continuation_address[];
-extern s32 draw_fading_linked_quads();
-extern u8 D_80174A8C;
-extern u8 D_80174A94;
-
-typedef struct S_801727B4_4 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    u16 unk_08;
-    u16 unk_0A;
-    u16 unk_0C;
-    u8 pad_0E[0x2];
-    u16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x2];
-    s32 unk_18;
-    s32 unk_1C;
-    u8 pad_20[0xC];
-    u16 unk_2C;
-    s16 unk_2E;
-    s16 unk_30;
-    s16 unk_32;
-    s16 unk_34;
-    s16 unk_36;
-} S_801727B4_4;
+extern u8 D_80174A8C[8];
+extern u8 D_80174A94[8];
 
 /* Updates a staged movement animation, emits effects, and restores the actor at its starting position. */
 /* Animates Viper's backward leap and forward strike, draws its attack trail, then returns, spends MP, and
@@ -82,8 +54,8 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
     u16 ticks_left;
     u8 state;
     u8 previous_state;
-    S_801727B4_4 *effect_data;
-    void *effect;
+    ViperTrailBody *effect_data;
+    ObjectNodeHeader *effect;
 
     effect_vectors_a = D_80170838;
     effect_vectors_b = D_8017084C;
@@ -107,10 +79,10 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
             wrapped_facing = facing + 0xB;
         }
         direction_index = reverse_facing - (wrapped_facing & 0x18);
-        motion->velocity_x = (s32) ((s16) dir_step_x[direction_index] * 0x30000);
-        motion->velocity_y = (s32) ((s16) dir_step_y[direction_index] * 0x30000);
-        sprite->frameTable = &D_80174A8C;
-        select_sprite_entry(sprite, (&D_80174A8C)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        motion->velocity_x.v = (dir_step_x[direction_index] * 0x30000);
+        motion->velocity_y.v = (dir_step_y[direction_index] * 0x30000);
+        sprite->frameTable = D_80174A8C;
+        select_sprite_entry(sprite, D_80174A8C[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         previous_state = body->action_phase;
         body->action_phase = (u8) (previous_state + 1);
         return;
@@ -118,23 +90,23 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        sprite->frameTable = &D_80174A94;
-        select_sprite_entry(sprite, (&D_80174A94)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        sprite->frameTable = D_80174A94;
+        select_sprite_entry(sprite, D_80174A94[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         body->unk_90.value = 0;
         body->action_state_flags = (u16) (body->action_state_flags | 8);
-        motion->velocity_z = 0xFFF40000;
+        motion->velocity_z.v = 0xFFF40000;
         previous_state = body->action_phase;
         body->action_phase = (u8) (previous_state + 1);
         return;
     case 2:
-        vertical_speed = motion->velocity_z + 0x20000;
-        motion->velocity_z = vertical_speed;
+        vertical_speed = motion->velocity_z.v + 0x20000;
+        motion->velocity_z.v = vertical_speed;
         body->unk_90.value = (s32) (body->unk_90.value + vertical_speed);
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_x = (s32) ((s32) (0 - motion->velocity_x) >> 1);
-        motion->velocity_y = (s32) ((s32) (0 - motion->velocity_y) >> 1);
+        motion->velocity_x.v = ((s32) (0 - motion->velocity_x.v) >> 1);
+        motion->velocity_y.v = ((s32) (0 - motion->velocity_y.v) >> 1);
         sprite->frameTable = viper_frame_set_4;
         select_sprite_entry(sprite, viper_frame_set_4[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         body->action_timer = 7;
@@ -153,12 +125,12 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         } else {
             effect = allocate_list_node(1, &scene_object_list_anchor.next);
             if (effect != NULL) {
-                (((ObjectNodeHeader *)effect)->update_callback) = &expire_node_when_counter_below_limit;
+                effect->update_callback = &expire_node_when_counter_below_limit;
                 register_node(effect, &draw_fading_linked_quads);
-                effect_data = effect + 0x20;
-                effect_data->unk_10 = (u16) body->unk_AC.halves.low.u;
-                effect_data->unk_12 = (u16) body->unk_AC.halves.high.u;
-                effect_data->unk_14 = (u16) body->unk_B0.halves.low.u;
+                effect_data = NODE_BODY(effect);
+                effect_data->x1 = (u16) body->unk_AC.halves.low.u;
+                effect_data->y1 = (u16) body->unk_AC.halves.high.u;
+                effect_data->z1 = (u16) body->unk_B0.halves.low.u;
                 has_offset = resolve_record_orientation_or_fallback(sprite->source, sprite, ((void *)body) + 0xAC, 0);
                 if (has_offset == 0) {
                     body->unk_B0.halves.low.u = 0U;
@@ -166,34 +138,35 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
                     body->unk_AC.halves.low.u = 0U;
                 }
                 {
-                    s32 purple;
+                    s32 texture_span;
                     s32 light_gray;
                     s32 base_gray;
 
-                    purple = 0x200020;
+                    texture_span = 0x200020;
                     light_gray = 0xC0C0C0;
                     effect_coord = body->unk_AC.halves.low.u + ((u16)motion->x.w.i);
                     body->unk_AC.halves.low.u = effect_coord;
-                    effect_data->unk_08 = effect_coord;
+                    effect_data->x0 = effect_coord;
                     effect_coord = body->unk_AC.halves.high.u + ((u16)motion->y.w.i);
                     body->unk_AC.halves.high.u = effect_coord;
-                    effect_data->unk_0A = effect_coord;
+                    effect_data->y0 = effect_coord;
                     effect_coord = body->unk_B0.halves.low.u + ((u16)motion->z.w.i);
                     body->unk_B0.halves.low.u = effect_coord;
-                    effect_data->unk_0C = effect_coord;
-                    effect_data->unk_2C = actor->facing;
-                    effect_data->unk_2E = 0x10;
-                    effect_data->unk_30 = 0x10;
-                    effect_data->unk_36 = 0x10;
-                    effect_data->unk_04 = purple;
-                    effect_data->unk_18 = light_gray;
+                    effect_data->z0 = effect_coord;
+                    effect_data->facing = actor->facing;
+                    effect_data->width = 0x10;
+                    effect_data->height = 0x10;
+                    effect_data->count = 0x10;
+                    /* BYTES: A copy through the byte field adds a temporary for the packed texture extents. */
+                    *(s32 *)&effect_data->du = texture_span;
+                    effect_data->color = light_gray;
                     fade_steps = 6 - sprite->unk_04;
                     base_gray = 0x141414;
-                    effect_data->unk_1C = (s32) ((fade_steps * 0x30303) + base_gray);
-                    (*(Vec3s *)((u8 *)effect + 0x40)) = effect_vectors_a.item[sprite->unk_04 - 3];
-                    (*(Vec3s *)((u8 *)effect + 0x46)) = effect_vectors_b.item[sprite->unk_04 - 3];
-                    effect_data->unk_32 = GetTPage(0, 1, 0x2C0, 0x100);
-                    effect_data->unk_34 = GetClut(0, 0x1F8);
+                    effect_data->color_step = (s32) ((fade_steps * 0x30303) + base_gray);
+                    effect_data->vertical = effect_vectors_a.item[sprite->unk_04 - 3];
+                    effect_data->horizontal = effect_vectors_b.item[sprite->unk_04 - 3];
+                    effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
+                    effect_data->clut = GetClut(0, 0x1F8);
                 }
             }
         }
@@ -249,8 +222,8 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         if ((s16) ((u16)motion->y.w.i) != body->unk_AA) {
             return;
         }
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
         body->unk_8C.byte_ptr = viper_action_continuation_address;

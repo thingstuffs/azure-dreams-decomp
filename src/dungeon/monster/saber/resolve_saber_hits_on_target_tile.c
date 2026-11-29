@@ -59,7 +59,7 @@ void resolve_saber_hits_on_target_tile(void *node, s32 target_x, s32 target_y, s
     s32 match_y;
     register void *owner_data = ((S_801745BC_0_pre *)head)[-1].unk_04;
     void *next_link = ((S_801745BC_0 *)head)->unk_5C;
-    MovingPosition *position = ((S_801745BC_0_pre *)head)[-1].unk_00;
+    ObjectPosition *position = ((S_801745BC_0_pre *)head)[-1].unk_00;
     u16 height_arg = target_height;
     s32 center_height;
     s32 low_height;
@@ -97,10 +97,10 @@ void resolve_saber_hits_on_target_tile(void *node, s32 target_x, s32 target_y, s
                         offset = (SaberTileOffset *)((u8 *)&offsets +
                             (((s16)angle >> 7) & 0x1C));
                         spawn_radial_particle_burst(
-                            (s16)(position->x + (offset->x * 32)),
-                            (s16)(position->y +
+                            (s16)(position->x.w.i + (offset->x * 32)),
+                            (s16)(position->y.w.i +
                                   ((s32)(offset->y.u << 16) >> 11)),
-                            (s16)(position->z - 0x20),
+                            (s16)(position->z.w.i - 0x20),
                             owner->unk_14,
                             (s32)(s16)angle);
                     } else {

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/map/surface_queries.h"
 #include "town/map.h"
 #include "town/player/position_upper_bound_g00540.h"
 
@@ -10,9 +11,7 @@ typedef struct {
 } S_8008ECC0;
 
 typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
+    SurfaceQueryPosition position;
     s32 pad[3];
 } S_8008ECC0_Vec;
 
@@ -25,10 +24,10 @@ s16 query_offset_position_minus_z(LocalVec *position, S_8008ECC0 *offsets, s32 o
 
     offset_index *= sizeof(S_8008ECC0);
     offset = (S_8008ECC0 *)(offset_index + (unsigned long)offsets);
-    query_position.x = position->x + offset->x;
-    query_position.y = position->y + offset->y;
-    query_position.z = position->z + offset->z;
-    result = find_highest_surface_within_range_at(&query_position);
+    query_position.position.x.v = position->x + offset->x;
+    query_position.position.y.v = position->y + offset->y;
+    query_position.position.z.v = position->z + offset->z;
+    result = find_highest_surface_within_range_at(&query_position.position);
 
     if (result == (s16)0x8001) {
         return (u16)0x8001;

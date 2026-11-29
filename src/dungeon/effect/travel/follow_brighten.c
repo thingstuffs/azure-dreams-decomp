@@ -109,12 +109,12 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
                 {
                     SpriteFrameState *target_record = NODE_HEADER(owner)->sprite;
                     u8 x = target_record->tile_x +
-                           ((u8 *)dir_step_x)[self->direction * 2];
+                           dir_step_x[self->direction];
                     self->current_tile.tile.x.u = x;
                     self->previous_tile.tile.x.u = x;
                     {
                         u8 y = target_record->tile_y +
-                               ((u8 *)dir_step_y)[self->direction * 2];
+                               dir_step_y[self->direction];
                         self->current_tile.tile.y.u = y;
                         self->previous_tile.tile.y.u = y;
                     }
@@ -139,9 +139,9 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
                 self->target_z = owner->ground_height - 80;
             }
         }
-        *((s16 *)&motion->velocity_x + 1) =
+        motion->velocity_x.w.i =
             (dir_step_x[self->direction]) * 8;
-        *((s16 *)&motion->velocity_y + 1) =
+        motion->velocity_y.w.i =
             (dir_step_y[self->direction]) * 8;
         self->spell.phase++;
         break;
@@ -150,41 +150,41 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
     {
         s32 position;
         s32 adjusted;
-        velocity = motion->velocity_x;
+        velocity = motion->velocity_x.v;
         position = motion->x.v;
         position += velocity;
         motion->x.v = position;
-        adjusted = motion->velocity_x;
+        adjusted = motion->velocity_x.v;
         position = adjusted >> 4;
         adjusted += position;
         velocity = abs(adjusted);
-        motion->velocity_x = adjusted;
+        motion->velocity_x.v = adjusted;
         if (velocity > 0x200000) {
             s32 limit = -0x200000;
             if (adjusted > 0) {
                 limit = 0x200000;
             }
-            motion->velocity_x = limit;
+            motion->velocity_x.v = limit;
         }
     }
         {
             s32 position;
             s32 adjusted;
-            velocity = motion->velocity_y;
+            velocity = motion->velocity_y.v;
             position = motion->y.v;
             position += velocity;
             motion->y.v = position;
-            adjusted = motion->velocity_y;
+            adjusted = motion->velocity_y.v;
             position = adjusted >> 4;
             adjusted += position;
             velocity = abs(adjusted);
-            motion->velocity_y = adjusted;
+            motion->velocity_y.v = adjusted;
             if (velocity > 0x200000) {
                 s32 limit = -0x200000;
                 if (adjusted > 0) {
                     limit = 0x200000;
                 }
-                motion->velocity_y = limit;
+                motion->velocity_y.v = limit;
             }
         }
         {
@@ -264,8 +264,8 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         break;
 
     case 3:
-        ratan2(*((s16 *)&motion->velocity_x + 1),
-            *((s16 *)&motion->velocity_y + 1));
+        ratan2(motion->velocity_x.w.i,
+            motion->velocity_y.w.i);
         self->child =
             create_effect_object_groups(motion->x.w.i,
                 motion->y.w.i,
@@ -294,8 +294,8 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         break;
 
     case 16:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
         {
             s32 height_step = ((s32)self->target_z << 16) -
                         motion->z.v;

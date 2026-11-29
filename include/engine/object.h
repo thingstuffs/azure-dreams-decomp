@@ -43,7 +43,7 @@ s32 get_speaker_name(s32 entry_index);
 void initialize_attached_message_window_node(void *node_storage, void *attached_object, s32 *init_data, s16 object_id, void *owner);
 
 /* obj_cancel_sw_set.c */
-s32 obj_disp23_cancel_sw_set(s32 cancel_switch);
+#include "slus/gp_shared_8099c.h"
 struct WindowRenderPrefix;
 s32 draw_linked_sprite_nodes(struct WindowRenderPrefix *first_node, ObjectPosition *first_transform, SpriteFrameState *first_context);
 

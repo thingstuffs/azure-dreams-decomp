@@ -63,8 +63,8 @@ void update_player_spun_object(void *object_arg, ObjectPosition *origin, LitMesh
     dy = abs(dy);
 
     if (near_x && ((s16)dy < 0x81)) {
-        speed_sq = (((Fixed1616 *)&town_state->velocity_x)->w.i * ((Fixed1616 *)&town_state->velocity_x)->w.i) +
-              (((Fixed1616 *)&town_state->velocity_y)->w.i * ((Fixed1616 *)&town_state->velocity_y)->w.i);
+        speed_sq = (((Fixed1616 *)&town_state->velocity_x.v)->w.i * ((Fixed1616 *)&town_state->velocity_x.v)->w.i) +
+              (((Fixed1616 *)&town_state->velocity_y.v)->w.i * ((Fixed1616 *)&town_state->velocity_y.v)->w.i);
         object->unk_66 =
             ((u16)object->unk_66) +
             ((s32)(speed_sq + ((u32)speed_sq >> 31)) >> 1);

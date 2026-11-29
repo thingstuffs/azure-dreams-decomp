@@ -25,7 +25,7 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
     switch (phase) {
     case 0:
         action->action_state_flags |= 8;
-        motion->velocity_z = 0xFFEE0000;
+        motion->velocity_z.v = 0xFFEE0000;
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_A0.value = 0;
         action->action_phase++;
@@ -37,17 +37,17 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
                 s32 target_x = destination->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_x = ((target_x - current_x) << 16) / frames_left;
+                motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
             }
             {
                 s32 target_y = destination->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
 
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((target_y - current_y) << 16) / action->action_timer;
             }
-            action->unk_A0.value += motion->velocity_z;
-            motion->velocity_z += 0x40000;
+            action->unk_A0.value += motion->velocity_z.v;
+            motion->velocity_z.v += 0x40000;
         }
 
         action->unk_90.value += action->unk_A0.value;
@@ -60,18 +60,18 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
     case 2:
         if (entity->flags1C & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, destination->tile_x, destination->tile_y);
             action->action_phase++;
         }
     }
 
     if (--action->action_timer <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, destination->tile_x, destination->tile_y);
         spend_actor_mp(entity, 4);
         advance_status_timers(entity);

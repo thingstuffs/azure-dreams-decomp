@@ -131,9 +131,9 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
             return;
         }
 
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         (*(u16 *)((u8 *)&primary_actor_record->unk_A4.value + 2)) = primary_actor_record->unk_A4.halves.high.u - 1;
@@ -169,9 +169,9 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
         if ((sprite->flags & 0xE000) == 0) {
             return;
         }
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         {
             u8 *direction_table = battnel_direction_frames;

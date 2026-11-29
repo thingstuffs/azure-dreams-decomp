@@ -89,8 +89,8 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
         monster->flags = model_flags | 0x7000;
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (entity->unk_9A == ACTOR_STATE_NO_OP) {
         s16 hop_timer;
@@ -104,13 +104,13 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
         }
 
         if (entity->unk_A0.s16 == 0) {
-            motion->velocity_z = (s32)0xFFE00000;
+            motion->velocity_z.v = 0xFFE00000;
         }
 
         if ((u16)(entity->unk_A0.u16 + 7) < 8) {
-            motion->velocity_z += 0x40000;
+            motion->velocity_z.v += 0x40000;
         } else {
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
         }
 
         if (entity->unk_A0.s16 < -7) {
@@ -124,11 +124,11 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
     if (entity->unk_98 & 8) {
         entity->unk_9D = 0;
     } else {
-        motion->velocity_z +=
+        motion->velocity_z.v +=
             ((s8)entity->unk_9D * 5) << 14;
         entity->unk_9D++;
     }
-    entity->unk_90.s32 += motion->velocity_z;
+    entity->unk_90.s32 += motion->velocity_z.v;
 
     if (!(entity->unk_98 & 4)) {
         floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer,
@@ -139,11 +139,11 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
                 actor->unk_1C &= ACTOR_GROUNDED_CLEAR_MASK;
             } else if (floor_height >= actor->unk_88.s16) {
                 entity->unk_90.s32 = 0;
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 actor->unk_1C |= ACTOR_GROUNDED;
                 entity->unk_9D = 0;
             } else {
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 actor->unk_1C |= ACTOR_GROUNDED;
                 entity->unk_9D = 0;
                 entity->unk_90.half.unk_92.u16 = floor_height - actor->unk_88.u16;
@@ -234,7 +234,7 @@ void update_actor_facing_animation(ActorRecord *actor, ObjectPosition *motion, S
             if ((status->flags1C) & ACTOR_LIFTED) {
                 actor->unk_90.value = 0;
                 actor->action_state_flags &= 0xFFFE;
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 /*
                  * BUG: Tumna leaves an already lifted familiar on Koh's tile. Restarting lift setup here
                  * clears Koh's occupancy; resume the attachment without clearing the tile.
@@ -434,8 +434,8 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *contex
 
                         target_direction = (actor->approach_direction
                             + ((s32) (((S_800D92C0_1 *)(((int)primary_actor_record)))->unk_2A << 0x10) >> 0x19)) & 7;
-                        target_x = D_80082E80_initial.tile_position.parts.tile_x + ((u16 *)dir_step_x)[target_direction];
-                        target_y = D_80082E80_initial.tile_position.parts.tile_y + ((u16 *)dir_step_y)[target_direction];
+                        target_x = D_80082E80_initial.tile_position.parts.tile_x + (u16)dir_step_x[target_direction];
+                        target_y = D_80082E80_initial.tile_position.parts.tile_y + (u16)dir_step_y[target_direction];
                     }
                     if ((position->tile_x != (target_x & 0xFFFF))
                         || (position->tile_y != (target_y & 0xFFFF))) {
@@ -501,12 +501,11 @@ try_heading:
                                   (actor->flags1C & 0x2000) ? 0x300 : 0x3000);
                     direction_or_x = (actor->facing >> 8) & 0xE;
                     {
-                        u8 *x_table_base = (u8 *)dir_step_x;
                         u8 next_x = position->tile_x;
-                        next_x += x_table_base[direction_or_x];
+                        next_x += dir_step_x[direction_or_x >> 1];
                         position->tile_x = (u8) next_x;
                     }
-                    position->tile_y = (u8) (position->tile_y + ((u8 *)dir_step_y)[direction_or_x]);
+                    position->tile_y = (u8) (position->tile_y + dir_step_y[direction_or_x >> 1]);
                     direction_or_x = position->tile_x;
                     next_y = position->tile_y;
                     tile_mask = 0x3000;
@@ -518,8 +517,7 @@ try_heading:
                 }
             }
             if (turn_index == 0) {
-                /* BYTES: retail compares the packed tile column/row pair as one halfword (lhu) against the reference tile word */
-                if (reference_tile_object.tile_position.word == (*(u16 *)&position->tile_x)) {
+                if (reference_tile_object.tile_position.parts.tile_x == position->tile_x && reference_tile_object.tile_position.parts.tile_y == position->tile_y) {
                     if (++turn_index < 8) {
                         goto try_heading;
                     }

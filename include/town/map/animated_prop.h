@@ -7,7 +7,7 @@ struct SpriteSourceEntry;
 
 /* The Yorozu and default prop initializers install the same three-source animation. */
 typedef struct TownPropAnimationActor {
-    TownSceneListNode scene;
+    SceneCollider scene;
     u8 pad_18[0x30];
     const u8 *interaction_script;
     u8 pad_4C[4];

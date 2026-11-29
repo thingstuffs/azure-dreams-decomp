@@ -1,5 +1,6 @@
 #include "shared/monster_ids.h"
 #include "shared/dungeon_floor.h"
+#include "shared/game_state.h"
 #include "dungeon/level/tile_flags.h"
 /* Floor layout loading, random room and corridor generation, and special room placement. */
 #include "shared/dungeon_status.h"
@@ -238,9 +239,8 @@ void place_random_floor_elevators(void) {
     DungeonFloorMarker *entries;
 
     {
-        u8 *state_page;
-        state_page = (u8 *)0x80010000;
-        state = *(s32 *)(state_page + 0x2090);
+        GameState *state_page = GAME_STATE;
+        state = state_page->dungeon_mode_state;
     }
     config = &g_game_work.map;
     map = *(floor_generate_isolated_8028484C_MapCell **)((u8 *)(&g_game_work.map));
@@ -800,7 +800,7 @@ void load_dungeon_layout(s16 layout_number)
 /* Seeds floor generation, loads a fixed or random layout, and places elevators and border tiles. */
 void build_dungeon_floor(void) {
     floor_generate_isolated_80285A70_State13710 *state;
-    floor_generate_isolated_80285A70_Page8001 *page1;
+    GameState *state_page;
     floor_generate_isolated_80285A70_TrackRecord *track;
     s16 *clearp;
     s32 value;
@@ -827,7 +827,7 @@ void build_dungeon_floor(void) {
             state->seed += r & 0xFFFF;
             floor_generation_state.seed = state->seed;
             fl = state->flags;
-            floor_generation_state.floor_number = ((floor_generate_isolated_80285A70_LevelPage *)0x80010000)->level;
+            floor_generation_state.floor_number = (u16)GAME_STATE->dungeon_floor;
             fl &= 0xFFFC;
             state->flags = fl;
             bind_view_triplet_source(((&view_reference_entity)));
@@ -836,7 +836,7 @@ void build_dungeon_floor(void) {
             state->field8 = 0;
             state->fieldA = 0;
             floor_generation_state.seed = state->seed;
-            floor_generation_state.floor_number = ((floor_generate_isolated_80285A70_LevelPage *)0x80010000)->level;
+            floor_generation_state.floor_number = (u16)GAME_STATE->dungeon_floor;
             bind_view_triplet_source(((&view_reference_entity)));
         } else {
             u32 hi;
@@ -871,9 +871,9 @@ void build_dungeon_floor(void) {
         clearp -= 4;
     } while (i >= 0);
 
-    page1 = (floor_generate_isolated_80285A70_Page8001 *)0x80010000;
-    if ((u32)page1->level >= 100U) {
-        page1->level = 99;
+    state_page = GAME_STATE;
+    if ((u32)state_page->dungeon_floor >= 100U) {
+        state_page->dungeon_floor = 99;
     }
 
     track_no = setup_dungeon_floor_encounters();
@@ -899,7 +899,7 @@ void build_dungeon_floor(void) {
             ((floor_generate_isolated_80285A70_Page800E *)0x800E0000)->flags &= ~0x20000000;
         }
     } else {
-        if (page1->mode != 2) {
+        if (state_page->dungeon_mode_state != 2) {
             create_circular_segment_object(floor_generation_track_variant % 24 + 3);
             action = floor_variant_resource_descriptors[floor_generation_track_variant % 24];
         } else {

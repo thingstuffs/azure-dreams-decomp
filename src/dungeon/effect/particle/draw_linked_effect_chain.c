@@ -235,9 +235,9 @@ void fade_moving_effect(RotatingDirectionalSpriteBody *effect, ObjectPosition *m
     primitive->color.c.g = brightness;
     primitive->color.c.r = brightness;
     x = motion->x.v;
-    dx = motion->velocity_x;
+    dx = motion->velocity_x.v;
     y = motion->y.v;
-    dy = motion->velocity_y;
+    dy = motion->velocity_y.v;
     motion->x.v = x + dx;
     motion->y.v = y + dy;
     if (effect->ticks_left <= 0) {
@@ -421,10 +421,10 @@ void create_rotating_directional_sprite(Row_819A1450_S_819A1450_4 *source, Objec
         coords->z.w.i += source->unk_88;
 
         direction = source->unk_36;
-        coords->velocity_x =
+        coords->velocity_x.v =
             (s32)direction_table.entries[direction].first << 20;
         direction = source->unk_36;
-        coords->velocity_y =
+        coords->velocity_y.v =
             (s32)direction_table.entries[direction].second << 20;
 
         part = node->sprite;

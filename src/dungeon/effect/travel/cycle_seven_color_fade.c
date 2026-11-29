@@ -625,9 +625,9 @@ void update_seven_color_spark_effect(B28_818B78E8_S818B78E8_Obj *obj, ObjectPosi
     phase = obj->state;
     switch (phase) {
     case 0:
-        vec_x10 = motion->velocity_y;
-        vec_x14 = motion->velocity_z;
-        motion->x.v = (s32) (motion->x.v + motion->velocity_x);
+        vec_x10 = motion->velocity_y.v;
+        vec_x14 = motion->velocity_z.v;
+        motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
         motion->y.v = (s32) (motion->y.v + vec_x10);
         motion->z.v = (s32) (motion->z.v + vec_x14);
         elapsed = (s16) obj->field10;
@@ -763,9 +763,9 @@ void advance_spinning_effect_motion(B28_818B7D3C_OwnerState *owner, ObjectPositi
     advance_sprite_animation_and_textures(entity);
     entity->angle_z += 0x300;
 
-    vec->x.v += vec->velocity_x;
-    vec->y.v += vec->velocity_y;
-    vec->z.v += vec->velocity_z;
+    vec->x.v += vec->velocity_x.v;
+    vec->y.v += vec->velocity_y.v;
+    vec->z.v += vec->velocity_z.v;
 
     if ((s16)owner->counter > owner->limit) {
         ((u16 *)owner)[-1] |= NODE_REMOVE;
@@ -934,12 +934,12 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             if (target_ticks == 0) {
                 state->travel_ticks = 1;
             }
-            motion_in->velocity_x = (s32) ((s32) (destination->unk_00.at00.v
+            motion_in->velocity_x.v = ((s32) (destination->unk_00.at00.v
                 - motion_in->x.v) / state->travel_ticks);
-            motion_in->velocity_y = (s32) ((s32) (destination->unk_04.at00.v
+            motion_in->velocity_y.v = ((s32) (destination->unk_04.at00.v
                 - motion_in->y.v) / state->travel_ticks);
-            motion_in->velocity_z =
-                (s32) ((s32) ((((B28_818B7F38_S_80025738_14 *)(owner->target))->unk_88 << 0x10)
+            motion_in->velocity_z.v =
+                ((s32) ((((B28_818B7F38_S_80025738_14 *)(owner->target))->unk_88 << 0x10)
                 - motion_in->z.v) / state->travel_ticks);
             spawn_owner_random_variant_effect(state, motion_in);
             next_phase = state->spell.phase + 1;
@@ -998,11 +998,11 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             if (path_ticks == 0) {
                 state->travel_ticks = 1;
             }
-            motion_in->velocity_x = (s32) ((s32) (destination->unk_00.at00.v
+            motion_in->velocity_x.v = ((s32) (destination->unk_00.at00.v
                 - motion_in->x.v) / state->travel_ticks);
-            motion_in->velocity_y = (s32) ((s32) (destination->unk_04.at00.v
+            motion_in->velocity_y.v = ((s32) (destination->unk_04.at00.v
                 - motion_in->y.v) / state->travel_ticks);
-            motion_in->velocity_z = (s32) ((s32) (destination->unk_08.at00.v
+            motion_in->velocity_z.v = ((s32) (destination->unk_08.at00.v
                 - motion_in->z.v) / state->travel_ticks);
             spawn_owned_random_spin_effect(state, motion_in);
             next_phase = 6;
@@ -1011,9 +1011,9 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
         state->phase_ticks = 0U;
         break;
     case 2:
-        motion_in->x.v += motion_in->velocity_x;
-        motion_in->y.v += motion_in->velocity_y;
-        motion_in->z.v += motion_in->velocity_z;
+        motion_in->x.v += motion_in->velocity_x.v;
+        motion_in->y.v += motion_in->velocity_y.v;
+        motion_in->z.v += motion_in->velocity_z.v;
         if ((s16) state->phase_ticks < state->travel_ticks) {
             break;
         }
@@ -1044,11 +1044,11 @@ advance_phase:
         break;
     case 6:
         motion_in->x.v = (s32) (motion_in->x.v
-            + motion_in->velocity_x);
+            + motion_in->velocity_x.v);
         motion_in->y.v = (s32) (motion_in->y.v
-            + motion_in->velocity_y);
+            + motion_in->velocity_y.v);
         motion_in->z.v = (s32) (motion_in->z.v
-            + motion_in->velocity_z);
+            + motion_in->velocity_z.v);
         if ((s16) state->phase_ticks < state->travel_ticks) {
             break;
         }

@@ -26,16 +26,16 @@ typedef struct S_800ADC4C_0 {
 void *create_status_linked_render_effect(ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status) {
     S_800ADC4C_0 *object;
     SpriteFrameState *render_data;
-    MovingPosition *position;
+    ObjectPosition *position;
 
     object = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->unk_10 = &retire_effect_when_status_set;
         register_node(object, &render_actor_sprite_chain);
         position = object->unk_08;
-        position->x = (u16) ((u16)source_pos->x.w.i);
-        position->y = (u16) ((u16)source_pos->y.w.i);
-        position->z = (u16) ((u16)source_pos->z.w.i);
+        position->x.w.i = (u16) ((u16)source_pos->x.w.i);
+        position->y.w.i = (u16) ((u16)source_pos->y.w.i);
+        position->z.w.i = (u16) ((u16)source_pos->z.w.i);
         render_data = object->unk_0C;
         render_data->source = render_param;
         render_data->color.word = 0x808080;

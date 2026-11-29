@@ -35,16 +35,16 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
     case 0:
         spawn_manoeva_particle_burst(motion, tile);
         apply_clamped_actor_value_delta(actor);
-        motion->velocity_x =
+        motion->velocity_x.v =
             -dir_step_x[(actor->movement_facing >> 9) & 7] << 15;
-        motion->velocity_y =
+        motion->velocity_y.v =
             -dir_step_y[(actor->movement_facing >> 9) & 7] << 15;
         script->action_phase++;
 
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(script, motion, tile, manoeva_frame_set);
             return;
         }
@@ -70,16 +70,16 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
         }
                         /* fall through */
     case 1:
-        value = motion->velocity_x;
+        value = motion->velocity_x.v;
         adjusted = value;
         if (value < 0) {
             adjusted = value + 3;
         }
-        value2 = motion->velocity_y;
-        motion->velocity_x = value - (adjusted >> 2);
+        value2 = motion->velocity_y.v;
+        motion->velocity_x.v = value - (adjusted >> 2);
 
         adjusted = value2;
-        motion->velocity_y = value2 - (adjusted / 4);
+        motion->velocity_y.v = value2 - (adjusted / 4);
 
         timer = script->unk_A8 - 1;
         script->unk_A8 = timer;
@@ -97,9 +97,9 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
             return;
         }
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(script, motion, tile, manoeva_frame_set);
         } else {
             script->action_timer = 8;
@@ -113,9 +113,9 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
             m = tile->tile_x;
             m <<= 6;
             sub = motion->x.w.i - 0x20;
-            motion->velocity_x = ((m - sub) << 15) / timer;
+            motion->velocity_x.v = ((m - sub) << 15) / timer;
             sub = motion->y.w.i - 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (((tile->tile_y << 6) - sub) << 15) /
                 script->action_timer;
         }
@@ -132,9 +132,9 @@ void update_actor_knockback(ActorRecord *script, ObjectPosition *motion, SpriteF
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, tile->tile_x,
             tile->tile_y);
         {

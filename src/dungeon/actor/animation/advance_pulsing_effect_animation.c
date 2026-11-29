@@ -32,7 +32,7 @@ typedef struct {
 #include "dungeon/player/object.h"
 
 /* Animate a staged shrinking and fading effect, then release its object. */
-void advance_pulsing_effect_animation(State *state, Position *position, Motion *motion, void *object) {
+void advance_pulsing_effect_animation(State *state, ObjectPosition *position, SpriteFrameState *motion, void *object) {
     u16 counter;
     u8 shade;
     s32 one = 1;
@@ -49,8 +49,8 @@ void advance_pulsing_effect_animation(State *state, Position *position, Motion *
     case 1:
         counter = state->value_96 + 1;
         state->value_96 = counter;
-        motion->value_1c = motion->value_1c + rsin((counter << 16) >> 11);
-        motion->value_1e = motion->value_1e - rsin((s16)state->value_96 << 5);
+        motion->scale_x = motion->scale_x + rsin((counter << 16) >> 11);
+        motion->scale_y = motion->scale_y - rsin((s16)state->value_96 << 5);
         counter = state->value_b2 - 1;
         state->value_b2 = counter;
         if ((counter << 16) <= 0) {
@@ -63,14 +63,14 @@ void advance_pulsing_effect_animation(State *state, Position *position, Motion *
         if ((counter << 16) <= 0) {
             state->value_96 = one;
         }
-        motion->value_1c = motion->value_1c - rsin((s16)state->value_96 << 5) * 2;
-        motion->value_1e = motion->value_1e + rsin((s16)state->value_96 << 5) * 4;
-        position->value_14 = position->value_14 + (s32)0xfffe0000;
-        shade = motion->value_0e - 4;
-        motion->value_0e = shade;
-        motion->g = shade;
-        motion->r = shade;
-        if ((s16)motion->value_1c <= 0) {
+        motion->scale_x = motion->scale_x - rsin((s16)state->value_96 << 5) * 2;
+        motion->scale_y = motion->scale_y + rsin((s16)state->value_96 << 5) * 4;
+        position->velocity_z.v = position->velocity_z.v + (s32)0xfffe0000;
+        shade = motion->color.c.b - 4;
+        motion->color.c.b = shade;
+        motion->color.c.g = shade;
+        motion->color.c.r = shade;
+        if ((s16)motion->scale_x <= 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
             detach_record_and_update_slot_state(object);
             unlink_entity_node(object);

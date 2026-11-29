@@ -1,15 +1,14 @@
 #include "dungeon/player/special_table_index_g00320.h"
+#include "shared/game_state.h"
 #include "dungeon/player.h"
 
 /* Returns the index of a matching table entry address, or -1. */
 s32 find_item_slot_index(s32 entry_address) {
     s32 entry_index = 0x13;
-    s8 *entry = (s8 *)0x80010294;
 
     do {
-        if ((s32)entry != entry_address) {
+        if (&GAME_STATE->items[entry_index] != (DungeonItemEntry *)(unsigned long)(u32)entry_address) {
             entry_index -= 1;
-            entry -= 4;
             continue;
         }
         return (s16)entry_index;

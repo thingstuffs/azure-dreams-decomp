@@ -44,15 +44,15 @@ void spawn_salam_particles(ObjectNodeHeader *source, s16 effect_param, s32 rende
             motion->y.w.i = (s16) ((source->position->y.w.i + (rand() & 0x3F)) - 0x20);
             motion->z.w.i = (s16) ((source->position->z.w.i + (rand() & 0x3F)) - 0x20);
             angle = rand();
-            motion->velocity_x = rcos(angle) << 5;
-            motion->velocity_y = rsin(angle) << 5;
-            *((s16 *)&motion->velocity_z + 1) = (s16) ((0 - (rand() & 7)) - 8);
+            motion->velocity_x.v = rcos(angle) << 5;
+            motion->velocity_y.v = rsin(angle) << 5;
+            motion->velocity_z.w.i = (s16) ((0 - (rand() & 7)) - 8);
             render = particle->sprite;
             effect_state = NODE_BODY(particle);
             render->scale_y = 0x1000;
             render->scale_x = 0x1000;
             /*
-             * BUG: D_800E03B0 supplies a 1x1 command at unit scale. The perspective renderer treats those
+             * BUG: salam_particle_sprite_source supplies a 1x1 command at unit scale. The perspective renderer treats those
              * extents as world units, making these particles too small at the combat camera distance.
              * Found and documented by the Azure Dreams community
              * (adrando.com/guide/bugs.html).

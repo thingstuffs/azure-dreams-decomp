@@ -20,9 +20,9 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
     u32 blue;
     s16 state;
 
-    velocity_y = motion->velocity_y;
-    velocity_z = motion->velocity_z;
-    motion->x.v += motion->velocity_x;
+    velocity_y = motion->velocity_y.v;
+    velocity_z = motion->velocity_z.v;
+    motion->x.v += motion->velocity_x.v;
     motion->y.v += velocity_y;
     motion->z.v += velocity_z;
 
@@ -42,7 +42,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
             ((rcos((s16)effect->angle) *
               effect->unk_1C.at02.v) >> 12));
 
-        motion->velocity_z += 0xFFFE0000 +
+        motion->velocity_z.v += 0xFFFE0000 +
             ((rand() & 0xFF) << 9);
         effect->angle = (s16)(effect->angle + 0x80 +
             (rand() & 0x3F));

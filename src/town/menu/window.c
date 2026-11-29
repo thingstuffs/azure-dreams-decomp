@@ -1,4 +1,5 @@
 #include "shared/dungeon_item_entries.h"
+#include "shared/game_state.h"
 /* Builds town display entries, checks their bounds, dispatches object updates, and opens menu windows. */
 #include "slus/map_state.h"
 #include "engine/message/data.h"
@@ -415,9 +416,9 @@ void initialize_town_resource_context(TownRectangle **entries) {
         state->field20 = D_800D3CC8;
         state->field24 = D_800D401C;
         state->field30 = D_800D381C;
-        state->field38 = (void *)0x80010000;
-        state->field18 = (void *)0x80012D70;
-        state->field40 = (void *)0x80013188;
+        state->field38 = GAME_STATE;
+        state->field18 = GAME_STATE->event_flags;
+        state->field40 = GAME_STATE->unk_3188;
         state->field3C = town_building_slot_rectangles;
         TOWN_SYSTEM_SCRATCH->state = (void *)state;
         set_script_text_pointer(controller, TOWN_SYSTEM_SCRATCH->payload);
@@ -842,7 +843,7 @@ s32 get_current_high_bit_flag(void) {
 /* kewn_namewin_open: Open the name window and store its handle. */
 s32 kewn_namewin_open(void) {
     active_item_view = create_item_view_for_entry(0, (void *)0x80010AB4,
-                                  *(u8 *)0x80010980);
+                                  GAME_STATE->town_monster_entries[0].unk_00);
     return 0;
 }
 
@@ -853,7 +854,7 @@ s32 kewn_namewin_close_check(void) {
 
     close_flag = active_item_view->unk_1E & 0x8000 & 0xFFFF;
     if (close_flag != 0) {
-        strcpy((void *)0x80010238, (void *)0x80010AB4);
+        strcpy(GAME_STATE->kewne_name, (void *)0x80010AB4);
         matched_item = find_item_by_kind_and_type(2, 0x13);
         if (matched_item != 0) {
             strcpy(

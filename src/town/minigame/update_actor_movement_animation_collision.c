@@ -80,9 +80,9 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
     HalfTable scale_y = D_800200F0;
     s32 duration_roll;
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     actor->timerA2--;
     owner->flagsC |= 1;
 
@@ -113,13 +113,13 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
         duration = duration_roll + 14;
         actor->timerA2 = duration;
         actor->initialA6 = duration;
-        motion->velocity_y = -0x400000 / actor->timerA2;
+        motion->velocity_y.v = -0x400000 / actor->timerA2;
         if (actor->typeA0 < 2) {
             anim->flags |= 1;
         }
         if (actor->typeA0 & 1) {
             anim->depth_bias = -0x100;
-            motion->velocity_y = -motion->velocity_y;
+            motion->velocity_y.v = -motion->velocity_y.v;
         } else {
             anim->depth_bias = -0x40;
             select_record_entry_and_value(anim, D_800F7DD4, 0);
@@ -132,12 +132,12 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
     {
         s32 initial_duration;
         if (actor->timerA2 <= 0) {
-            motion->velocity_y = 0;
+            motion->velocity_y.v = 0;
             initial_duration = actor->initialA6;
             actor->timerA2 = initial_duration * 2;
-            motion->velocity_x = 0x800000 / (s16)(initial_duration * 2);
+            motion->velocity_x.v = 0x800000 / (s16)(initial_duration * 2);
             if (actor->typeA0 < 2) {
-                motion->velocity_x = -motion->velocity_x;
+                motion->velocity_x.v = -motion->velocity_x.v;
             }
             select_record_entry_and_value(anim, D_800F7D64, 0);
             actor->state68 = 2;
@@ -165,11 +165,11 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
                     } else {
                         x_speed = -duration_roll;
                     }
-                    motion->velocity_x = x_speed;
-                    motion->velocity_y = 0;
+                    motion->velocity_x.v = x_speed;
+                    motion->velocity_y.v = 0;
                 } else {
-                    motion->velocity_x = 0;
-                    motion->velocity_y = duration_roll;
+                    motion->velocity_x.v = 0;
+                    motion->velocity_y.v = duration_roll;
                 }
             }
             actor->state68 = 3;
@@ -179,8 +179,8 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
 
     case 3:
         if (actor->timerA2 <= 0) {
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             motion->y.v += -0x40000;
             anim->frame_entry = minigame_sprite_entries;
             anim->source = ((AnimData *)minigame_sprite_entries)->data4;
@@ -189,7 +189,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
             if (rand() & 7) {
                 actor->timerA2 = 16;
                 actor->timerA2 = actor->initialA6;
-                motion->velocity_z = (-0x700000 - motion->z.v) / actor->timerA2;
+                motion->velocity_z.v = (-0x700000 - motion->z.v) / actor->timerA2;
                 actor->state68 = 4;
             } else {
                 s32 height_offset;
@@ -197,7 +197,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
                 actor->timerA2 = 12;
                 height_offset = (rand() & 0xFF) << 12;
                 height_delta = motion->z.v + 0x580000;
-                motion->velocity_z = (height_offset - height_delta) / actor->timerA2;
+                motion->velocity_z.v = (height_offset - height_delta) / actor->timerA2;
                 actor->state68 = 5;
             }
         }
@@ -218,7 +218,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
             anim->frame_ticks = 0;
         }
         if (actor->timerA2 <= 0) {
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             actor->state68 = 7;
             actor->timerA2 = actor->initialA6 * 2 + 20;
         }
@@ -227,7 +227,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
     case 5:
         if (actor->timerA2 <= 0) {
             actor->timerA2 = 6;
-            motion->velocity_z = (-0x280000 - motion->z.v) / actor->timerA2;
+            motion->velocity_z.v = (-0x280000 - motion->z.v) / actor->timerA2;
             actor->state68 = 6;
         }
         break;
@@ -235,7 +235,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
     case 6:
         if (actor->timerA2 <= 0) {
             actor->timerA2 = 8;
-            motion->velocity_z = (-0x700000 - motion->z.v) / actor->timerA2;
+            motion->velocity_z.v = (-0x700000 - motion->z.v) / actor->timerA2;
             actor->state68 = 4;
         }
         break;
@@ -261,11 +261,11 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
                     } else {
                         x_speed = duration_roll;
                     }
-                    motion->velocity_x = x_speed;
-                    motion->velocity_y = 0;
+                    motion->velocity_x.v = x_speed;
+                    motion->velocity_y.v = 0;
                 } else {
-                    motion->velocity_x = 0;
-                    motion->velocity_y = duration_roll;
+                    motion->velocity_x.v = 0;
+                    motion->velocity_y.v = duration_roll;
                 }
             }
             actor->state68 = 8;
@@ -300,9 +300,9 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
     }
     advance_sprite_animation_and_textures(anim);
     if ((actor->flagsA4 & 2) && test_three_axis_box_overlap(minigame_actor_bounds, motion)) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         actor->ownerAC->count6++;
         actor->flagsA4 &= ~2;
         anim->frame_entry = minigame_sprite_entries;

@@ -386,7 +386,7 @@ void update_fading_quad_effect(QuarterColorFadeBody *effect, ObjectPosition *mot
     render_data->color.c.b = intensity;
     render_data->color.c.g = intensity;
     render_data->color.c.r = intensity;
-    motion->z.v += motion->velocity_z;
+    motion->z.v += motion->velocity_z.v;
     if (effect->timer <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -570,7 +570,7 @@ void create_fading_jittered_sprite(FadingSpriteSequenceBody *source, ObjectPosit
             position->y.w.i = y;
         }
         random_value = rand();
-        position->velocity_z = 0x20000;
+        position->velocity_z.v = 0x20000;
         {
             u16 z = position->z.w.i;
             z -= 7;
@@ -607,6 +607,7 @@ void create_origin_following_fade_sprite(void *unused_0, ObjectPosition *origin,
     SpriteFrameState *render_data;
     OriginFollowingFadeSpriteBody *effect_state;
     ObjectNodeHeader *effect;
+    ObjectPosition *position;
     s32 initial_y = offset_yz.y;
     s32 initial_z = offset_yz.z;
     effect = allocate_flagged_object_node(0x212);
@@ -638,12 +639,13 @@ void create_origin_following_fade_sprite(void *unused_0, ObjectPosition *origin,
         jittered_x = effect_state->offset_x;
         coord -= 0x10;
         effect_state->offset_z = coord + (random_value & 0x1F);
-        ((MovingPosition *)offset_x)->x = jittered_x;
-        ((MovingPosition *)offset_x)->y = effect_state->offset_y;
-        ((MovingPosition *)offset_x)->z = effect_state->offset_z;
-        ((MovingPosition *)offset_x)->x += origin->x.w.i;
-        ((MovingPosition *)offset_x)->y += origin->y.w.i;
-        ((MovingPosition *)offset_x)->z += origin->z.w.i;
+        position = (ObjectPosition *)offset_x;
+        position->x.w.i = jittered_x;
+        position->y.w.i = effect_state->offset_y;
+        position->z.w.i = effect_state->offset_z;
+        position->x.w.i += origin->x.w.i;
+        position->y.w.i += origin->y.w.i;
+        position->z.w.i += origin->z.w.i;
         render_data = effect->sprite;
         render_data->scale_y = 0x800;
         render_data->scale_x = 0x800;
@@ -716,7 +718,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
     FadingSequenceChildBody *effect_data_m;
     ObjectNodeHeader *effect_obj;
     u32 state;
-    MovingPosition *state_2;
+    ObjectPosition *origin;
     void *context;
     u32 light_color;
     u32 light_color_2;
@@ -735,11 +737,11 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
         ((PlayerRecord *)player)->trail_sprite_source = 0;
         player->action_timer = 20;
         reference_tile_object.depth_bias = 6;
-        state_2 = (MovingPosition *)(&view_reference_entity);
+        origin = &view_reference_entity;
         effect->spell.phase = effect->spell.phase + 1;
-        effect->origin_x = state_2->x;
-        effect->origin_y = state_2->y;
-        coord_z = state_2->z;
+        effect->origin_x = origin->x.w.i;
+        effect->origin_y = origin->y.w.i;
+        coord_z = origin->z.w.i;
         ((S_8197192C_4 *)&fading_quad_effect_updated)->unk_00 = 1;
         effect->origin_z = coord_z;
     case 1:
@@ -784,7 +786,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                     (u8 *)effect + 0x2E, 0) != 0) {
                     step = 0;
                     do {
-                        spawn_jittered_rising_quad((u8 *)(*(void **)&((EntityRec *)((void **)(&primary_actor_record)))->x) - 0x20, 0,
+                        spawn_jittered_rising_quad(NODE_HEADER(primary_actor_record), 0,
                                       0xE04040, (rand() & 0x3F) | 0x40,
                                       effect->unk_2E,
                                       effect->unk_30,
@@ -1126,7 +1128,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
         if ((s16)effect->countdown != 16) {
             status_page = (S_8197192C_12 *)0x80080000;
         } else {
-        source_obj = ((ActorRecord *)((*(void **)&((EntityRec *)((void **)(&primary_actor_record)))->x)))->target;
+        source_obj = primary_actor_record->target;
         if (source_obj != 0) {
             angle_table = entity_height_offsets;
             angle_count = angle_table[source_obj->species];

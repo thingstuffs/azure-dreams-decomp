@@ -31,12 +31,18 @@
     },
     {
       "row": "town/func_80881068",
-      "home": "town/func_80881068",
-      "tu": "src/town/devkit/propagate_devkit_entry_flag_pair.c",
+      "tu": "src/town/devkit/shop_dispatch_entry_value.c",
+      "home": "town/func_8087807C",
       "foff": "0x801068",
       "vma": "0x80700868",
       "size": 148,
-      "evidence": "reset_cursor_and_redraw_list calls this entry at TOWN +0x80142c and read_selected_table_value at +0x801484. Not a placement of propagate_indexed_flag_pair: that home reaches its pair table through the page base plus a member offset, which no address binding can move to this image's table."
+      "bindings": {
+        "0x80701DCC": "0x80700638",
+        "0x807026C0": "0x80700D20",
+        "0x80702670": "0x80700CD0",
+        "0x80702714": "0x80700D74"
+      },
+      "evidence": "reset_cursor_and_redraw_list calls this entry at TOWN +0x80142c and read_selected_table_value at +0x801484. The 37 words equal propagate_indexed_flag_pair after relocation; its pair table binds to this image's table at 0x80700638 and its three flag callees to this image's copies at 0x80700D74, 0x80700CD0 and 0x80700D20."
     },
     {
       "row": "town/func_808810FC",

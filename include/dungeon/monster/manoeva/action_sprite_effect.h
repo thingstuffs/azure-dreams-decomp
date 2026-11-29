@@ -2,15 +2,17 @@
 #define DUNGEON_MONSTER_MANOEVA_ACTION_SPRITE_EFFECT_H
 
 #include "common.h"
-#include "shared/dungeon_moving_views.h"
+#include "shared/object_node.h"
+#include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
 typedef struct ActionSpriteEffectBody {
     u8 pad_00[0x18];
-    void *source;
-    union { void *pointer; s32 value; } linked_position;
+    SpriteFrameState *source;
+    ObjectPosition *linked_position;
 } ActionSpriteEffectBody;
 
-void copy_linked_position_and_check_status(ActionSpriteEffectBody *object, MovingPosition *dest, SpriteFrameState *status);
+void create_action_sprite_effect(ObjectNodeHeader *source);
+void copy_linked_position_and_check_status(ActionSpriteEffectBody *object, ObjectPosition *dest, SpriteFrameState *status);
 
 #endif

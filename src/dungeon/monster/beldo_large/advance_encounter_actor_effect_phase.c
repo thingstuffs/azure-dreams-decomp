@@ -198,14 +198,14 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
         table_angle = heading->unk_2A;
         table_ptr = ((table_angle >> 7) & 0x1C);
         table_ptr += table_page;
-        position->velocity_x = (s32)(((S_8016FC4C_7 *)((u8 *)table_ptr))->unk_00 * 0x30000);
+        position->velocity_x.v = (((S_8016FC4C_7 *)((u8 *)table_ptr))->unk_00 * 0x30000);
         table_ptr = (((u16)heading->unk_2A >> 7) & 0x1C);
         table_ptr += table_page;
-        position->velocity_y = (s32)(((S_8016FC4C_7 *)((u8 *)table_ptr))->unk_02 * 0x30000);
+        position->velocity_y.v = (((S_8016FC4C_7 *)((u8 *)table_ptr))->unk_02 * 0x30000);
         break;
     case 5:
-        position->x.v = (s32)(position->x.v + position->velocity_x);
-        position->y.v = (s32)(position->y.v + position->velocity_y);
+        position->x.v = (s32)(position->x.v + position->velocity_x.v);
+        position->y.v = (s32)(position->y.v + position->velocity_y.v);
         move_ticks = effect->action_timer + 1;
         effect->action_timer = move_ticks;
         if ((s16)move_ticks < 6)

@@ -4,7 +4,7 @@
    Per row: try r+p+f, then r+p, then r (a row that needs r must land with the header even if its fold misses).
    check() = listing identity (lane inc/ = post-apply shared headers) + verify.py byte score.
    flag: hdr = the src spells a renamed GameWork member, so the row MUST land with the header update; post = the text
-   needs the new headers (gameWork.map / buttons / dirSpriteFlag) but the old src still compiles after the update (lands
+   needs the new headers (gameWork.map / buttons / dir_sprite_flag) but the old src still compiles after the update (lands
    in the full run, skipped when busy / stale); opt = compiles against either header.
    -> draft10/<row>.c, results/plan10.json"""
 import json, re, sys, hashlib, collections, glob
@@ -21,7 +21,7 @@ from source_layout import row_path as layout_row_path, source_items as layout_so
 LANE = Path(__file__).resolve().parent.parent; R = row_index()
 SKIP = {"slus/code", "slus/code2", "slus/w_8003E34C", "dungeon/func_800AFA68", "slus/w_8004D5D0"}
 PINFREE = {"dungeon/func_8195A480": ["ASM_MEM_BARRIER"]}   # pins2 (results/pins10.jsonl): freed by the typed objectFlagBlock access
-NEEDS = re.compile(r"\bgameWork\s*\.\s*(map|randSeed|buttons)\b|\bMapGrid\b|->\s*(map|randSeed|buttons)\b|\bdirSpriteFlag\b")
+NEEDS = re.compile(r"\bgameWork\s*\.\s*(map|randSeed|buttons)\b|\bMapGrid\b|->\s*(map|randSeed|buttons)\b|\b(?:dir_sprite_flag|dirSpriteFlag)\b")
 def variants(t):
     a, nr = respell(t); b, npre = pre8333C(a)
     c, notes, ref = fold(b)

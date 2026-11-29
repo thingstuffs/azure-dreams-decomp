@@ -15,7 +15,7 @@
 #include "town/data.h"
 #include "shared/sprite_source.h"
 
-extern Box view_reference_bounds;
+extern CollisionBounds view_reference_bounds;
 
 
 
@@ -86,17 +86,17 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
 
     case 2:
         advance_sprite_animation_and_textures(sprite);
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
-        motion->velocity_z += 0x30000;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
+        motion->velocity_z.v += 0x30000;
         timer = --pickup->timer;
         if ((s16)timer > 0) {
             return;
         }
         SD_Call(0x501);
         motion->z.v = 0xFFC00000;
-        motion->velocity_z = ((rand() & 0xFF) << 11) + 0xFFE80000;
+        motion->velocity_z.v = ((rand() & 0xFF) << 11) + 0xFFE80000;
         pickup->timer = (rand() & 0xF) + 30;
         pickup->kind = 3;
         return;
@@ -107,12 +107,12 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         s32 idle_frame;
 
         advance_sprite_animation_and_textures(sprite);
-        motion->z.v += motion->velocity_z;
-        motion->velocity_z += 0x30000;
+        motion->z.v += motion->velocity_z.v;
+        motion->velocity_z.v += 0x30000;
         if (floor_z < motion->z.v) {
             SD_Call(0x501);
             motion->z.v = floor_z;
-            motion->velocity_z = -motion->velocity_z >> 1;
+            motion->velocity_z.v = -motion->velocity_z.v >> 1;
         }
         if (offset_boxes_overlap(minigame_source_bounds, motion, &view_reference_bounds, &view_reference_entity) != 0) {
             SD_Call(0x516);

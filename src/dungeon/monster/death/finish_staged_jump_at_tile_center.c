@@ -33,9 +33,9 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         if (action->unk_A4.value != 0) {
             return;
         }
@@ -65,9 +65,9 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         action->unk_AC.value = 0x80000;
         action->unk_B0.value = (s32)0xFFFE0000;
         action->action_phase++;
-        motion->velocity_x =
+        motion->velocity_x.v =
             -dir_step_x[(actor->facing >> 9) & 7] << 18;
-        motion->velocity_y =
+        motion->velocity_y.v =
             -dir_step_y[(actor->facing >> 9) & 7] << 18;
         return;
 
@@ -75,9 +75,9 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         action->unk_A4.value += action->unk_AC.value;
         action->unk_AC.value += action->unk_B0.value;
         if (action->action_timer < 2) {
-            motion->velocity_x =
+            motion->velocity_x.v =
                 dir_step_x[(actor->facing >> 9) & 7] << 19;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 dir_step_y[(actor->facing >> 9) & 7] << 19;
         }
         {
@@ -104,8 +104,8 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
             death_frame_set_5[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->action_phase++;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->unk_A4.value = 0;
         return;
 
@@ -124,14 +124,14 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
             s32 target_x = sprite->tile_x << 6;
             s32 current_x = motion->x.w.i - 0x20;
 
-            motion->velocity_x = ((target_x - current_x) << 16)
+            motion->velocity_x.v = ((target_x - current_x) << 16)
             / action->action_timer;
         }
         {
             s32 target_y = sprite->tile_y << 6;
             s32 current_y = motion->y.w.i - 0x20;
 
-            motion->velocity_y = ((target_y - current_y) << 16)
+            motion->velocity_y.v = ((target_y - current_y) << 16)
             / action->action_timer;
         }
         return;
@@ -145,13 +145,13 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
                 s32 target_x = sprite->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_x = ((target_x - current_x) << 16) / timer;
+                motion->velocity_x.v = ((target_x - current_x) << 16) / timer;
             }
             {
                 s32 target_y = sprite->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
 
-                motion->velocity_y = ((target_y - current_y) << 16)
+                motion->velocity_y.v = ((target_y - current_y) << 16)
                 / action->action_timer;
             }
         }
@@ -164,8 +164,8 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
         action->unk_8C.address = &death_action_resume_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         motion->x.w.i = (sprite->tile_x << 6) + 0x20;
         motion->y.w.i = (sprite->tile_y << 6) + 0x20;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

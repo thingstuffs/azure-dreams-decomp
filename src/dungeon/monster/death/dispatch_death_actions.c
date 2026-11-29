@@ -147,7 +147,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
             update_actor_status_and_mp(actor_in);
             return;
         }
-        if (*(u16 *)&entity_in->tile_x == reference_tile_object.tile_position.word) {
+        if ((entity_in->tile_x == reference_tile_object.tile_position.parts.tile_x && entity_in->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             choose_hikewne_move(motion_in, context_in, entity_in, actor_in);
             return;
         }

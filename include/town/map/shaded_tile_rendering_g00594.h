@@ -24,7 +24,7 @@ typedef struct S_func_800AED64_4 {
     s32 unk_18;
     ScanEdge edges[4];
     s32 unk_BC;
-    s32 unk_C0;
+    s32 tile_index;
     u8 pad_C4[0x4];
     s32 unk_C8;
     u8 pad_CC[0x8];
@@ -40,10 +40,7 @@ typedef struct S_func_800AED64_4 {
     s32 unk_120;
     s32 unk_124;
     s32 unk_128;
-    union {
-        s32 s32;
-        u16 u16;
-    } unk_12C;
+    s32 face_height;
     u8 pad_130[0x4];
     s32 unk_134;
     s32 unk_138;
@@ -53,45 +50,19 @@ typedef struct S_func_800AED64_4 {
     s32 unk_14C;
     u8 pad_150[0x14];
     s32 unk_164;
-    union {
-        s32 s32;
-        u16 u16;
-        struct {
-            u8 pad_168[0x2];
-            u16 unk_16A;
-        } at_16A;
-    } unk_168;
-    union {
-        s32 s32;
-        struct {
-            u8 pad_16C[0x2];
-            u8 unk_16E;
-        } at_16E;
-        struct {
-            u8 pad_16C[0x3];
-            u8 unk_16F;
-        } at_16F;
-    } unk_16C;
-    union {
-        s32 s32;
-        struct {
-            u8 pad_170[0x2];
-            u16 unk_172;
-        } at_172;
-    } unk_170;
+    u16 face_vertex_x;
+    u16 face_vertex_y;
+    u16 face_uv3;
+    u8 face_skip;
+    u8 face_flags;
+    u16 face_normal;
+    u16 face_uv2;
     u16 unk_174;
     u16 unk_176;
     u16 unk_178;
     u8 pad_17A[0x2];
-    s32 unk_17C;
+    s32 tile_flags;
 } S_func_800AED64_4;
-
-typedef struct S_func_800AED64_5 {
-    u8 pad_00[0x3180];
-    s32 unk_3180;
-    u8 unk_3184;
-    u8 unk_3185;
-} S_func_800AED64_5;
 
 
 /* The tile-texture setter fills these fields in the order copied to a textured quad. */
@@ -251,8 +222,8 @@ typedef struct MapQuadScratch {
     u8 pad_148[0x28];
     u16 edge_count;
     u8 pad_172[0xA];
-    s16 normal_x, normal_y, normal_z;
-    u8 pad_182[0x8A];
+    SVECTOR normal;
+    u8 pad_184[0x88];
     union { u16 value; u8 low_byte; } uv_scroll;
 } MapQuadScratch;
 

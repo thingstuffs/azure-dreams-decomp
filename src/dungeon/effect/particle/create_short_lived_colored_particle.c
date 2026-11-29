@@ -60,9 +60,9 @@ void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration,
         effect_state->unk_42 = (u16) source->position->x.unsigned_parts.integer;
         effect_state->unk_44 = (u16) source->position->y.unsigned_parts.integer;
         effect_state->unk_46 = (u16) source->position->z.unsigned_parts.integer;
-        effect->position->velocity_x = (s32) (((rand() & 0x7FFF) - 0x4000) * 0x10);
-        effect->position->velocity_y = (s32) (((rand() & 0x7FFF) - 0x4000) * 0x10);
-        effect->position->velocity_z = velocity_z;
+        effect->position->velocity_x.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
+        effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
+        effect->position->velocity_z.v = velocity_z;
         effect_state->unk_14 = duration;
         effect_state->unk_32 = 8;
         effect_state->unk_34 = 8;

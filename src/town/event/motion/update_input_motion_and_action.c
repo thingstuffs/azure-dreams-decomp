@@ -3,7 +3,7 @@
 #include "common.h"
 #include "town/event/motion_step_data.h"
 #include "town/event/saved_motion_data.h"
-#include "shared/town_action_flag.h"
+#include "town/scene/collision.h"
 #include "shared/game_work.h"
 #include "town/player/coordinates.h"
 #include "town/event.h"
@@ -34,12 +34,12 @@ void update_input_motion_and_action(void *controller, ObjectPosition *object, s3
     apply_velocity_friction(object);
     angle = query_capped_surface_height(object, &position_query_scratch);
     if (angle - object->z.w.i >= 4) {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             initialize_action_object(controller, object, saved_arg);
             town_saved_motion_pointer = 0;
             return;
         }
-    } else if (town_action_state_flag == 0) {
+    } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity(object, angle, &position_query_scratch);
     }
 

@@ -82,7 +82,7 @@ typedef struct ViewportSpriteQuadScratch {
     /* 0x10 */ s32 tex_width; /* frame texture width, then advanced to the right U */
     /* 0x14 */ s32 tex_height; /* frame texture height, then advanced to the bottom V */
     u8 pad_18[0x8];
-    /* 0x20 */ u8 *order_table; /* ordering table of the current draw context */
+    /* 0x20 */ u32 *ordering_table; /* ordering table of the current draw context */
     /* 0x24 */ u16 sprite_flags; /* copy of the sprite's flags */
     u8 pad_26[0x2];
     /* 0x28 */ SVECTOR center_offset; /* offset of the sprite center from its extent, rotated to find the screen center */
@@ -97,8 +97,7 @@ typedef struct ViewportSpriteQuadScratch {
     u8 pad_A0[0x30];
     /* 0xD0 */ MATRIX transform; /* rotation, scale and placement translation */
     u8 pad_F0[0x10];
-    /* 0x100 */ u16 center_x; /* projected sprite center X, made relative to the placement */
-    /* 0x102 */ u16 center_y; /* projected sprite center Y, made relative to the placement */
+    /* 0x100 */ SVECTOR center; /* transformed sprite center, with X and Y made relative to the placement */
 } ViewportSpriteQuadScratch;
 #define VIEWPORT_SPRITE_QUAD_SCRATCH ((ViewportSpriteQuadScratch *)0x1F800000)
 

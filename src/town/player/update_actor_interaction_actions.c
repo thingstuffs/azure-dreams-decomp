@@ -1,6 +1,6 @@
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
+#include "town/scene/collision.h"
 #include "shared/game_work.h"
 #include "shared/position_views.h"
 #include "town/player/coordinates.h"
@@ -37,11 +37,11 @@ void update_actor_interaction_actions(void *self_arg, ObjectPosition *target_arg
     if (is_map_state_in_special_range() == 0) {
         target_value = query_capped_surface_height(target_arg, &position_query_scratch);
         if ((target_value - target_arg->z.w.i) >= 4) {
-            if (town_action_state_flag == 0) {
+            if (town_actor_control.collider.pending_flags[1] == 0) {
                 initialize_action_object(self, target_arg, context);
                 return;
             }
-        } else if (town_action_state_flag == 0) {
+        } else if (town_actor_control.collider.pending_flags[1] == 0) {
             set_height_and_slope_velocity(target_arg, target_value, &position_query_scratch);
         }
         countdown = self->unk_0A - 1;

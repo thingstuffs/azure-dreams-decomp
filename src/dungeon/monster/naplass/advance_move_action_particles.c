@@ -167,9 +167,9 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
             return;
         }
 
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -280,9 +280,9 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
         if ((sprite->flags & 0xE000) == 0) {
             return;
         }
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != naplass_frame_set_1) {
             sprite->frameTable = naplass_frame_set_1;

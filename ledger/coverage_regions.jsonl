@@ -5618,3 +5618,284 @@
 {"schema":"azure-clean.coverage-region.v1","container":"town","foff":8392884,"size":184,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"4deb2380d3f8f64a523e901c80664c9a4e47a1979040dbf96d86672780ba3fad","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x801068, +0x8010FC and +0x80116C; the estimate began inside a function"}
 {"schema":"azure-clean.coverage-region.v1","container":"town","foff":8622736,"size":184,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"58148f9880aecfcbba19250f729f99e78bc1149daa31d2687eb8d971341c89cf","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x839244, +0x8392D8 and +0x839348; the estimate began inside a function"}
 {"schema":"azure-clean.coverage-region.v1","container":"town","foff":8623076,"size":164,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"53850bdfe4bdd2698101ad782240ec9d03c136cd112607360133b38852de4857","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x839394 and +0x83942C; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8630176,"size":184,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"010d1d7e179cf75827f887acf91d106f9642482c7a9d69e7ae1eeb72fb56048c","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x83AF54, TOWN +0x83AFE8; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8630512,"size":72,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"52f806020ebec569f43d85d864af8652b504c4976e803be96d39ee51a48a16f4","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x83B0A0; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8630896,"size":72,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"fddae2cafa2348a463fa15b203eb6cbe69b0b2c954cb2c9e6000610f8890182b","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x83B238; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8631068,"size":72,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"0c141fc12e581933d34317ccf7bff2d3eeaf3349cde877dc782fe23d37d2af55","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x83B310; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8631248,"size":504,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"910849fd3f02b46be572ce5db8e5deb86e31378fdeece30e39aa14efec250cb2","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x83B3C8, TOWN +0x83B418, TOWN +0x83B46C, TOWN +0x83B4CC; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"main","foff":2562120,"size":20,"category":"sdk_asm","active":true,"evidence":"docs/evidence/main_libcard_patch_original.json","basis":"Identified text within the verified card library object member.","retail_sha256":"c3acdf6c237834b9a6e0266536aafd676f93f6ca556dd021f6ef2ff5acd6ad7c"}
+{"schema":"azure-clean.coverage-region.v1","container":"main","foff":2562344,"size":48,"category":"sdk_asm","active":true,"evidence":"docs/evidence/main_libcard_patch_original.json","basis":"Identified text within the verified card library object member.","retail_sha256":"34995d7615c1d966160988bc127fd514c41a109d0330c41313ffd7d3d88b0a6e"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8345148,"size":356,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"de56eec20d0e9a85b30e9b67caa7ec6d017dc676b7ada4d9853c48d660b0cf93","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x7F5618, TOWN +0x7F5684, TOWN +0x7F568C, TOWN +0x7F5778; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8345536,"size":420,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"756ac6f23842568e48df176697ba22b467043c69d6a4bca9341301a31a5ca6d3","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x7F57B4, TOWN +0x7F5808, TOWN +0x7F5858, TOWN +0x7F58AC, TOWN +0x7F590C; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8357120,"size":72,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"005569480a4b1aa70947c61705a2944c82d784feeb19d3245cfbfb6b270ace77","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x7F84FC; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8598316,"size":356,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"bb860e0cd570f60fcc729291baf137572d75e0dc08ed1c6a9cd23a64be0e6460","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x833310, TOWN +0x833374, TOWN +0x83337C, TOWN +0x833468; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"dungeon","foff":669696,"size":1576,"category":"unported","basis":"audit split-listed code outside existing row intervals (engine duplicate view subtracted)","retail_sha256":"542f6c2411a86e655bf3af935623d2558440990377db82eae64b7b96111a3340","active":false,"reason":"Retired because its code bytes belong to a C row. The other 1,344 bytes hold pointer tables and data slices with no return or frame setup."}
+{"schema":"azure-clean.coverage-region.v1","container":"dungeon","foff":9246296,"size":72,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"71606d5aadd48dc1c74e7e21169e34da5adfa2d694f691788de7e0fdd56e5276","active":false,"reason":"Retired because the first 60 bytes are data with no return or frame setup. Ten of fifteen words decode, below the estimator's 90% threshold. The last 12 bytes are in the stale TOWN copy."}
+{"schema":"azure-clean.coverage-region.v1","container":"main","foff":2560948,"size":996,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"4c7914939088852cacd181cdce87666cb394f58c91723bdd8144ca5a8463d649","active":false,"reason":"retired: the extent is C rows, sdk_asm records and verified zero fill"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8388176,"size":72,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"1494b3fa642709b26ba0a62f3452290c7c4439a8813fe84d5d77ba940d931973","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x7FFE3C; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8401120,"size":1020,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"51b414da7b3500ef4e1526871cef853719bcf29b71bfaeafc06ff01b3652c3df","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x803094, TOWN +0x803128, TOWN +0x803198, TOWN +0x8031E0, TOWN +0x803278, TOWN +0x8032D4, TOWN +0x80332C, TOWN +0x803380, TOWN +0x8033D8, TOWN +0x803428, TOWN +0x80347C; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":8665408,"size":324,"category":"estimated_code","basis":"jr-ra span heuristic <=3072 bytes and >=90% valid MIPS-I opcodes; refs/coverage/est.py","retail_sha256":"3cfbbfaee51919d26f45cf7509159a4855fc20d9e9b24a5193e4023d4f252d8a","active":false,"reason":"retired: the extent lies inside the registered rows at TOWN +0x843938, +0x843988, +0x8439DC and +0x843A3C; the estimate began inside a function"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16662528,"size":6144,"category":"town_runtime_resource_read","group":0,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"c1d29493c9e6ed1237754e1a7ce968334a90661d6fa9c5fce14ceb72a0ffeb8d"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16668672,"size":8192,"category":"town_runtime_resource_read","group":1,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"0d5592acf4c3905e273f2d367997cd40f17d6a952dfb4d3b3ab682dca8a5e630"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16676864,"size":8192,"category":"town_runtime_resource_read","group":2,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"025346b6548f333f6dacb87bc52f34f98c012a524b056f73b488200a811a08f7"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16685056,"size":4096,"category":"town_runtime_resource_read","group":3,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"19e9c054bf90819f71ca9973fdb2ce844e55c76fb07603af2ab67c2a10dca752"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16689152,"size":8192,"category":"town_runtime_resource_read","group":4,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"867ab76f894af4e1601f3d8f3976f79f793db18df3d3b847b1c6c28880ad34d4"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16697344,"size":8192,"category":"town_runtime_resource_read","group":5,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"e1bd0d4b9cfaf6487cd0e2492de9bb1a9675707c6a89f816fd056bfd59a47187"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16705536,"size":4096,"category":"town_runtime_resource_read","group":6,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"b565e32d53977c483cbb389795c67d092b4a7f33bd90b4c15d0198d7ef827408"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16709632,"size":4096,"category":"town_runtime_resource_read","group":7,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"8b6130389369d484ea037763fcf69b93a5b6d370b185530d9d4dbc839129937d"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16713728,"size":6144,"category":"town_runtime_resource_read","group":8,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"361b652edd66c3b82795c0b877115ecd887f87e0a748e8547b3a5250c6da6cdc"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16719872,"size":4096,"category":"town_runtime_resource_read","group":9,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"fdc91e0efa3752debb8d00dff1f907376ae8fcf62b422d675cc60d54fc33704c"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16723968,"size":6144,"category":"town_runtime_resource_read","group":10,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"f61d2a6877969d6ed114bc50e6a0aca8b2512b93e21c4f567905a86d294283c4"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16730112,"size":8192,"category":"town_runtime_resource_read","group":11,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"3cf26d62a23a109fa1ac0015557f667af9d8e17b4cc617d1fee1ab362c0dba41"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16738304,"size":4096,"category":"town_runtime_resource_read","group":12,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"f799a3cdec3bc248daaf0440595ed1dc10c68eeb152201c1d108de44362d679f"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16742400,"size":8192,"category":"town_runtime_resource_read","group":13,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"c6243bb5fbb345bf5048165f32b7fbcc217ed8247697f63b5e0a2bff94822636"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16750592,"size":8192,"category":"town_runtime_resource_read","group":14,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"dd1544908e24c10ccf31c462a1896af40a76c6f853128d7edbf9397bd4493516"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16758784,"size":8192,"category":"town_runtime_resource_read","group":15,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"572e44a7c38080649f1b90e445130ccaaad0cbbc199519b25c96a61a91d8a7a8"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16766976,"size":4096,"category":"town_runtime_resource_read","group":16,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"01d07ef24e9547d8340b1e99722d20405491737221c6706f951895db7df56dff"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16771072,"size":4096,"category":"town_runtime_resource_read","group":17,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"871eb252b943050489355b75e11582b62870d9c3d4ad6b6e1adf11e124565cdf"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16775168,"size":8192,"category":"town_runtime_resource_read","group":18,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"827a79ed7e1f3a8ed184ffbdba6c67e9655ee52ffc7ee1980692ec7409931327"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16783360,"size":6144,"category":"town_runtime_resource_read","group":19,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"cc87059ae7ef37cf39d918dda9b8fe3e02c178ba33fb7456b8c619b70a609e86"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16789504,"size":8192,"category":"town_runtime_resource_read","group":20,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"3629b660b67247c4bc25cdf0a923e4e7e2f9c35ce53bfff29d74483abd440232"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16797696,"size":4096,"category":"town_runtime_resource_read","group":21,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"dd7b6e4c0c2ba340835caecdbb04d3c1fabc94f477e7a1ab9845b2ebaba2ff9f"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16801792,"size":8192,"category":"town_runtime_resource_read","group":22,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"2fecd9de7d6bb60d19917adf9ce99ac1a82b693329ca03f4ec9e76c19f845354"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16809984,"size":4096,"category":"town_runtime_resource_read","group":23,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"ab391d6a0170a045d10e33fba439bc43d6eda8d042d5d6c38db344e1abb71726"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16814080,"size":4096,"category":"town_runtime_resource_read","group":24,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"7ae42d108f8d6fd05ab5b733cd2b21d0e8c22fcbe989f6d829b4bd06f1f7faaa"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16818176,"size":8192,"category":"town_runtime_resource_read","group":25,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"ff321129bf057da3baabab242581718a766fba2d240120f7d1a842c55e633fef"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16826368,"size":4096,"category":"town_runtime_resource_read","group":26,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"29683305ef684b72a1a40ca8c5d34b69e30719243a4403370c3804d25bd0fbf5"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16830464,"size":6144,"category":"town_runtime_resource_read","group":27,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"65ef1a9e77fe5abb8e2d3e5e8ca520a31e0a3cbcd21a3d06831b8cd94a2b9e92"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16836608,"size":6144,"category":"town_runtime_resource_read","group":28,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"dd7cc76ebd4f40fccf653d3a5fe96235bbc9a85fe4c42646d5ed4b656c868ad1"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16842752,"size":4096,"category":"town_runtime_resource_read","group":29,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"05992aefcb864675fc82af705774381b6552bc6e68820669f89ec2fbff58e250"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16846848,"size":4096,"category":"town_runtime_resource_read","group":30,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"69ec44ed84b4950194617d7fa0621ae97d78725ed5e62d262819b245c8bd4e13"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16850944,"size":8192,"category":"town_runtime_resource_read","group":31,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"6399c1c914fa11167514d029bd90160fdd910db045a586bba92dd322e094e8e6"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16859136,"size":8192,"category":"town_runtime_resource_read","group":32,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"e73cc1748803cd505fdb0daa484c2a578fe03f086bc39688e80d7ed022af2516"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16867328,"size":8192,"category":"town_runtime_resource_read","group":33,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"b3f89050c95a5dffe78c3609531eb1b67718d5f182c62e84d0e3193a8175077e"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16875520,"size":4096,"category":"town_runtime_resource_read","group":34,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"e11292cc10296c2cc342f0d9ae77ccf78902709d9fd32e474e2f22dd962d02b2"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16879616,"size":6144,"category":"town_runtime_resource_read","group":35,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"64b115d427f01504303a83fa20f84977060a291476a66e7d3536560d7c6ba4af"}
+{"schema":"azure-clean.coverage-region.v1","container":"town","foff":16885760,"size":4096,"category":"town_runtime_resource_read","group":36,"basis":"Executable runtime resource descriptor table read through load_indexed_resource_record and file_load_com","retail_sha256":"ad3f5418169187160f1f661bae03b7e0ff160c8009b621df832eff284b67899c"}
+{"category":"dungeon_callback_module_read","container":"dungeon","foff":8185856,"group":0,"size":24576}
+{"category":"dungeon_callback_module_read","container":"dungeon","foff":9703424,"group":1,"size":4096}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26953728,"group":64,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25454592,"group":3,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25602048,"group":9,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25970688,"group":24,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25380864,"group":0,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25675776,"group":12,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25774080,"group":16,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25921536,"group":22,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25995264,"group":25,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26167296,"group":32,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26241024,"group":35,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26314752,"group":38,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26388480,"group":41,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26560512,"group":48,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25405440,"group":1,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25700352,"group":13,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25724928,"group":14,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25749504,"group":15,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25798656,"group":17,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25896960,"group":21,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":25946112,"group":23,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26019840,"group":26,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26118144,"group":30,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26142720,"group":31,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26216448,"group":34,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26265600,"group":36,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26290176,"group":37,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26339328,"group":39,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26363904,"group":40,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":27002880,"group":66,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26658816,"group":52,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26830848,"group":59,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26707968,"group":54,"size":24576}
+{"category":"dungeon_spell_module_read","container":"dungeon","foff":26806272,"group":58,"size":24576}
+{"container":"dungeon","foff":4861952,"size":16384,"category":"dungeon_startup_resource_read","group":0,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":4878336,"size":16384,"category":"dungeon_startup_resource_read","group":1,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":4894720,"size":43008,"category":"dungeon_startup_resource_read","group":2,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":4937728,"size":30720,"category":"dungeon_startup_resource_read","group":3,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":4968448,"size":6144,"category":"dungeon_startup_resource_read","group":4,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":4974592,"size":20480,"category":"dungeon_startup_resource_read","group":5,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":9650176,"size":18432,"category":"dungeon_floor_package_read","group":1,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":651264,"size":16384,"category":"dungeon_floor_package_read","group":2,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8257536,"size":16384,"category":"dungeon_floor_package_read","group":3,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8286208,"size":10240,"category":"dungeon_floor_package_read","group":4,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8333312,"size":16384,"category":"dungeon_floor_package_read","group":5,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8390656,"size":14336,"category":"dungeon_floor_package_read","group":6,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8441856,"size":14336,"category":"dungeon_floor_package_read","group":7,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8491008,"size":16384,"category":"dungeon_floor_package_read","group":8,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8544256,"size":16384,"category":"dungeon_floor_package_read","group":9,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8593408,"size":10240,"category":"dungeon_floor_package_read","group":10,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8642560,"size":10240,"category":"dungeon_floor_package_read","group":11,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8689664,"size":18432,"category":"dungeon_floor_package_read","group":12,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8742912,"size":14336,"category":"dungeon_floor_package_read","group":13,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8794112,"size":10240,"category":"dungeon_floor_package_read","group":14,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8841216,"size":14336,"category":"dungeon_floor_package_read","group":15,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8892416,"size":10240,"category":"dungeon_floor_package_read","group":16,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8941568,"size":18432,"category":"dungeon_floor_package_read","group":17,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":8996864,"size":14336,"category":"dungeon_floor_package_read","group":18,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":9043968,"size":10240,"category":"dungeon_floor_package_read","group":19,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":9089024,"size":10240,"category":"dungeon_floor_package_read","group":20,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":9132032,"size":14336,"category":"dungeon_floor_package_read","group":21,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":9181184,"size":14336,"category":"dungeon_floor_package_read","group":22,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":9232384,"size":14336,"category":"dungeon_floor_package_read","group":23,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":9285632,"size":14336,"category":"dungeon_floor_package_read","group":24,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":9338880,"size":14336,"category":"dungeon_floor_package_read","group":25,"evidence":"tools/scene_read_spans.py"}
+{"container":"dungeon","foff":9394176,"size":16384,"category":"dungeon_floor_package_read","group":26,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9316352,"size":100352,"category":"town_catalog_module_read","group":0,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9416704,"size":16384,"category":"town_catalog_texture_read","group":0,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9431040,"size":16384,"category":"town_catalog_texture_read","group":1,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9441280,"size":16384,"category":"town_catalog_texture_read","group":2,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9455616,"size":16384,"category":"town_catalog_texture_read","group":3,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9469952,"size":16384,"category":"town_catalog_texture_read","group":4,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9480192,"size":16384,"category":"town_catalog_texture_read","group":5,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9490432,"size":16384,"category":"town_catalog_texture_read","group":6,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9502720,"size":16384,"category":"town_catalog_texture_read","group":7,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9519104,"size":16384,"category":"town_catalog_texture_read","group":8,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9531392,"size":16384,"category":"town_catalog_texture_read","group":9,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9545728,"size":16384,"category":"town_catalog_texture_read","group":10,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9560064,"size":16384,"category":"town_catalog_texture_read","group":11,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9572352,"size":16384,"category":"town_catalog_texture_read","group":12,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9582592,"size":16384,"category":"town_catalog_texture_read","group":13,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9594880,"size":16384,"category":"town_catalog_texture_read","group":14,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9607168,"size":16384,"category":"town_catalog_texture_read","group":15,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9617408,"size":16384,"category":"town_catalog_texture_read","group":16,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9629696,"size":16384,"category":"town_catalog_texture_read","group":17,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9641984,"size":16384,"category":"town_catalog_texture_read","group":18,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9650176,"size":16384,"category":"town_catalog_texture_read","group":19,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9658368,"size":16384,"category":"town_catalog_texture_read","group":20,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9670656,"size":16384,"category":"town_catalog_texture_read","group":21,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9682944,"size":16384,"category":"town_catalog_texture_read","group":22,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9697280,"size":16384,"category":"town_catalog_texture_read","group":23,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9709568,"size":16384,"category":"town_catalog_texture_read","group":24,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9723904,"size":16384,"category":"town_catalog_texture_read","group":25,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9736192,"size":16384,"category":"town_catalog_texture_read","group":26,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9748480,"size":16384,"category":"town_catalog_texture_read","group":27,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9756672,"size":16384,"category":"town_catalog_texture_read","group":28,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9766912,"size":16384,"category":"town_catalog_texture_read","group":29,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9781248,"size":16384,"category":"town_catalog_texture_read","group":30,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9793536,"size":16384,"category":"town_catalog_texture_read","group":31,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9803776,"size":16384,"category":"town_catalog_texture_read","group":32,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9820160,"size":16384,"category":"town_catalog_texture_read","group":33,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9830400,"size":16384,"category":"town_catalog_texture_read","group":34,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9842688,"size":16384,"category":"town_catalog_texture_read","group":35,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9854976,"size":16384,"category":"town_catalog_texture_read","group":36,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9867264,"size":16384,"category":"town_catalog_texture_read","group":37,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9877504,"size":16384,"category":"town_catalog_texture_read","group":38,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9887744,"size":16384,"category":"town_catalog_texture_read","group":39,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9895936,"size":16384,"category":"town_catalog_texture_read","group":40,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9908224,"size":16384,"category":"town_catalog_texture_read","group":41,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9920512,"size":16384,"category":"town_catalog_texture_read","group":42,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9930752,"size":16384,"category":"town_catalog_texture_read","group":43,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9945088,"size":16384,"category":"town_catalog_texture_read","group":44,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9957376,"size":16384,"category":"town_catalog_texture_read","group":45,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9969664,"size":16384,"category":"town_catalog_texture_read","group":46,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9979904,"size":16384,"category":"town_catalog_texture_read","group":47,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":9994240,"size":16384,"category":"town_catalog_texture_read","group":48,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":10004480,"size":16384,"category":"town_catalog_texture_read","group":49,"evidence":"tools/scene_read_spans.py"}
+{"container":"town","foff":4083712,"size":40960,"category":"town_door_scene_read","group":1}
+{"container":"town","foff":5365760,"size":16384,"category":"town_door_scene_read","group":13}
+{"container":"town","foff":5578752,"size":18432,"category":"town_door_scene_read","group":14}
+{"container":"town","foff":5771264,"size":10240,"category":"town_door_scene_read","group":15}
+{"container":"town","foff":5971968,"size":8192,"category":"town_door_scene_read","group":17}
+{"container":"town","foff":6141952,"size":10240,"category":"town_door_scene_read","group":19}
+{"container":"town","foff":6287360,"size":12288,"category":"town_door_scene_read","group":20}
+{"container":"town","foff":6385664,"size":12288,"category":"town_door_scene_read","group":21}
+{"container":"town","foff":4124672,"size":24576,"category":"town_door_scene_read","group":22}
+{"container":"town","foff":6459392,"size":6144,"category":"town_door_scene_read","group":23}
+{"container":"town","foff":6590464,"size":8192,"category":"town_door_scene_read","group":25}
+{"container":"town","foff":6598656,"size":8192,"category":"town_door_scene_read","group":26}
+{"container":"town","foff":6606848,"size":8192,"category":"town_door_scene_read","group":27}
+{"container":"town","foff":6615040,"size":8192,"category":"town_door_scene_read","group":28}
+{"container":"town","foff":6623232,"size":6144,"category":"town_door_scene_read","group":29}
+{"container":"town","foff":6868992,"size":24576,"category":"town_door_scene_read","group":32}
+{"container":"town","foff":7129088,"size":8192,"category":"town_door_scene_read","group":33}
+{"container":"town","foff":6635520,"size":14336,"category":"town_door_scene_read","group":34}
+{"container":"town","foff":6649856,"size":14336,"category":"town_door_scene_read","group":35}
+{"container":"town","foff":7215104,"size":8192,"category":"town_door_scene_read","group":36}
+{"container":"town","foff":6664192,"size":8192,"category":"town_door_scene_read","group":44}
+{"container":"town","foff":7954432,"size":30720,"category":"town_minigame_module_read","group":0}
+{"container":"town","foff":9252864,"size":18432,"category":"town_minigame_module_read","group":1}
+{"container":"town","foff":7985152,"size":18432,"category":"town_minigame_module_read","group":2}
+{"container":"town","foff":7292928,"size":8192,"category":"town_transition_scene_read","group":0}
+{"container":"town","foff":4194304,"size":14336,"category":"town_transition_scene_read","group":1}
+{"container":"town","foff":4186112,"size":8192,"category":"town_script_scene_read","group":53}
+{"container":"town","foff":7303168,"size":6144,"category":"town_script_scene_read","group":54}
+{"container":"town","foff":7301120,"size":2048,"category":"town_script_cache_read","group":52}
+{"container":"town","foff":4356096,"size":4096,"category":"town_script_cache_read","group":53}
+{"container":"town","foff":7321600,"size":2048,"category":"town_script_cache_read","group":54}
+{"container":"town","foff":4843520,"size":16384,"category":"town_door_scene_read","group":11}
+{"container":"town","foff":5214208,"size":8192,"category":"town_door_scene_read","group":12}
+{"container":"town","foff":5851136,"size":14336,"category":"town_door_scene_read","group":16}
+{"container":"town","foff":6057984,"size":8192,"category":"town_door_scene_read","group":18}
+{"container":"town","foff":6574080,"size":16384,"category":"town_door_scene_read","group":24}
+{"category":"town_building_resource_read","container":"town","foff":2148352,"group":0,"size":55296}
+{"category":"town_building_resource_read","container":"town","foff":2203648,"group":1,"size":32768}
+{"category":"town_map_file_read","container":"town","foff":2310144,"group":0,"size":20480}
+{"category":"town_map_file_read","container":"town","foff":8896512,"group":1,"size":116736}
+{"category":"town_map_file_read","container":"town","foff":9013248,"group":2,"size":45056}
+{"category":"town_map_file_read","container":"town","foff":3774464,"group":3,"size":61440}
+{"category":"town_map_file_read","container":"town","foff":3899392,"group":4,"size":20480}
+{"category":"town_home_cache_read","container":"town","foff":4282368,"group":3,"size":28672}
+{"category":"town_map_file_read","container":"town","foff":6320128,"group":5,"size":65536}
+{"category":"town_map_file_read","container":"town","foff":6209536,"group":6,"size":77824}
+{"category":"town_map_file_read","container":"town","foff":5713920,"group":7,"size":57344}
+{"category":"town_map_file_read","container":"town","foff":3102720,"group":8,"size":61440}
+{"category":"town_map_file_read","container":"town","foff":5490688,"group":9,"size":88064}
+{"category":"town_map_file_read","container":"town","foff":6803456,"group":10,"size":65536}
+{"category":"town_map_file_read","container":"town","foff":6084608,"group":11,"size":57344}
+{"category":"town_map_file_read","container":"town","foff":6518784,"group":12,"size":55296}
+{"category":"town_map_file_read","container":"town","foff":7153664,"group":13,"size":61440}
+{"category":"town_map_file_read","container":"town","foff":6414336,"group":14,"size":45056}
+{"category":"town_map_file_read","container":"town","foff":5308416,"group":15,"size":57344}
+{"category":"town_map_file_read","container":"town","foff":5781504,"group":16,"size":69632}
+{"category":"town_map_file_read","container":"town","foff":5996544,"group":17,"size":61440}
+{"category":"town_map_file_read","container":"town","foff":7063552,"group":18,"size":65536}
+{"category":"town_map_file_read","container":"town","foff":4784128,"group":19,"size":59392}
+{"category":"town_map_file_read","container":"town","foff":5158912,"group":20,"size":55296}
+{"category":"town_map_file_read","container":"town","foff":5916672,"group":21,"size":55296}
+{"category":"town_door_scene_read","container":"town","foff":4554752,"group":43,"size":8192}
+{"category":"town_door_scene_read","container":"town","foff":4421632,"group":7,"size":14336}
+{"category":"town_door_scene_read","container":"town","foff":4653056,"group":8,"size":8192}
+{"category":"town_door_scene_read","container":"town","foff":4718592,"group":9,"size":6144}
+{"category":"town_door_scene_read","container":"town","foff":5044224,"group":10,"size":8192}
+{"category":"town_map_file_read","container":"town","foff":4464640,"group":22,"size":59392}
+{"category":"town_map_file_read","container":"town","foff":4997120,"group":23,"size":47104}
+{"category":"town_map_file_read","container":"town","foff":4626432,"group":24,"size":26624}
+{"category":"town_map_file_read","container":"town","foff":3919872,"group":25,"size":53248}
+{"category":"town_map_file_read","container":"town","foff":4683776,"group":26,"size":34816}
+{"category":"town_staged_cache_read","container":"town","foff":4442112,"group":7,"size":16384}
+{"category":"town_staged_cache_read","container":"town","foff":4665344,"group":8,"size":6144}
+{"category":"town_staged_cache_read","container":"town","foff":4923392,"group":9,"size":2048}
+{"category":"town_staged_cache_read","container":"town","foff":5117952,"group":10,"size":6144}
+{"category":"town_staged_cache_read","container":"town","foff":4612096,"group":43,"size":6144}
+{"category":"town_staged_cache_read","container":"town","foff":2996224,"group":287,"size":6144}
+{"category":"town_staged_cache_read","container":"town","foff":3002368,"group":289,"size":8192}
+{"category":"town_map_file_read","container":"town","foff":4530176,"group":27,"size":22528}
+{"category":"town_map_file_read","container":"town","foff":4552704,"group":28,"size":2048}
+{"category":"town_map_file_read","container":"town","foff":4724736,"group":29,"size":51200}
+{"category":"town_door_scene_read","container":"town","foff":4524032,"group":6,"size":6144}
+{"category":"town_door_scene_read","container":"town","foff":4775936,"group":42,"size":8192}
+{"category":"town_staged_cache_read","container":"town","foff":4603904,"group":6,"size":4096}
+{"category":"town_staged_cache_read","container":"town","foff":4931584,"group":42,"size":4096}
+{"category":"town_staged_cache_read","container":"town","foff":4941824,"group":11,"size":30720}
+{"category":"town_staged_cache_read","container":"town","foff":5294080,"group":12,"size":4096}
+{"category":"town_staged_cache_read","container":"town","foff":5451776,"group":13,"size":26624}
+{"category":"town_staged_cache_read","container":"town","foff":5672960,"group":14,"size":32768}
+{"category":"town_staged_cache_read","container":"town","foff":5883904,"group":15,"size":6144}
+{"category":"town_staged_cache_read","container":"town","foff":5896192,"group":16,"size":20480}
+{"category":"town_staged_cache_read","container":"town","foff":5984256,"group":17,"size":10240}
+{"category":"town_staged_cache_read","container":"town","foff":6076416,"group":18,"size":4096}
+{"category":"town_staged_cache_read","container":"town","foff":6203392,"group":19,"size":6144}
+{"category":"town_staged_cache_read","container":"town","foff":6305792,"group":20,"size":8192}
+{"category":"town_staged_cache_read","container":"town","foff":6402048,"group":21,"size":6144}
+{"category":"town_staged_cache_read","container":"town","foff":4239360,"group":22,"size":28672}
+{"category":"town_staged_cache_read","container":"town","foff":6471680,"group":23,"size":45056}
+{"category":"town_staged_cache_read","container":"town","foff":6711296,"group":27,"size":2048}
+{"category":"town_staged_cache_read","container":"town","foff":6950912,"group":32,"size":28672}
+{"category":"town_staged_cache_read","container":"town","foff":7143424,"group":33,"size":2048}
+{"category":"town_staged_cache_read","container":"town","foff":6719488,"group":34,"size":12288}
+{"category":"town_staged_cache_read","container":"town","foff":7231488,"group":36,"size":6144}
+{"category":"town_staged_cache_read","container":"town","foff":2951168,"group":261,"size":6144}
+{"category":"transition_resource_read","container":"main","foff":2459648,"group":0,"size":18432}
+{"category":"transition_resource_read","container":"main","foff":2478080,"group":1,"size":49152}
+{"category":"town_staged_cache_read","container":"town","foff":6731776,"group":35,"size":8192}
+{"category":"town_staged_cache_read","container":"town","foff":4268032,"group":1,"size":14336}

@@ -32,7 +32,7 @@ typedef struct S_80165018_4 {
 extern u8 D_80164DA4[];
 
 /* Create an effect at a randomized offset from its parent and initialize its state. */
-void create_jittered_child_effect(EntityRec *parent, s32 effect_value, s16 effect_size, s16 offset_x, s16 offset_y,
+void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s16 effect_size, s16 offset_x, s16 offset_y,
                    s16 offset_z) {
     ObjectNodeHeader *effect;
     SpriteFrameState *state;
@@ -45,17 +45,17 @@ void create_jittered_child_effect(EntityRec *parent, s32 effect_value, s16 effec
     if (effect != 0) {
         effect->update_callback = D_80164DA4;
         jitter = rand() & 7;
-        coordinate = ((MovingPosition *)((*(void * *)&parent->z)))->x + offset_x;
+        coordinate = parent->position->x.w.i + offset_x;
         coordinate -= 3;
         coordinate += jitter;
         (effect->position)->x.w.i = (s16)coordinate;
         jitter = rand() & 7;
-        coordinate = ((MovingPosition *)((*(void * *)&parent->z)))->y + offset_y;
+        coordinate = parent->position->y.w.i + offset_y;
         coordinate -= 3;
         coordinate += jitter;
         (effect->position)->y.w.i = (s16)coordinate;
         jitter = rand() & 7;
-        coordinate = ((MovingPosition *)((*(void * *)&parent->z)))->z + offset_z;
+        coordinate = parent->position->z.w.i + offset_z;
         coordinate -= 3;
         coordinate += jitter;
         (effect->position)->z.w.i = (s16)coordinate;
@@ -65,9 +65,9 @@ void create_jittered_child_effect(EntityRec *parent, s32 effect_value, s16 effec
         state->flags = state->flags | 0xC;
         effect->sprite->tpage_abr = 0x20;
         transform = effect->position;
-        transform->velocity_z = 0;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
+        transform->velocity_z.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
         effect_data->unk_32 = effect_size;
         effect_data->unk_34 = effect_size;
         register_node(effect, child_particle_draw_address);

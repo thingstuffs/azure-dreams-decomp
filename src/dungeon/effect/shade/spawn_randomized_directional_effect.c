@@ -51,17 +51,17 @@ void spawn_randomized_directional_effect(ObjectNodeHeader *source, short angle, 
         pos_y = effect->position;
         pos_y->y.w.i = (u16)pos_y->y.w.i + (direction->unk_02 * 0x10);
         effect->sprite->depth_bias = 6;
-        (effect->position)->velocity_x =
+        (effect->position)->velocity_x.v =
             ((rand() & 0x7FFF) - 0x4000) << 6;
-        (effect->position)->velocity_y =
+        (effect->position)->velocity_y.v =
             ((rand() & 0x7FFF) - 0x4000) << 6;
-        (effect->position)->velocity_z =
+        (effect->position)->velocity_z.v =
             ((rand() & 0x7FFF) - 0x4000) << 5;
         velocity_x = effect->position;
-        velocity_x->velocity_x += direction->unk_00 * 0x160000;
+        velocity_x->velocity_x.v += direction->unk_00 * 0x160000;
         effect_state = NODE_BODY(effect);
         velocity_y = effect->position;
-        velocity_y->velocity_y += direction->unk_02 * 0x160000;
+        velocity_y->velocity_y.v += direction->unk_02 * 0x160000;
         effect_state->angle = angle;
         effect_state->remaining = 7;
         effect_state->total = 7;

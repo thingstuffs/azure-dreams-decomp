@@ -25,9 +25,9 @@ void update_projected_effect_points(TownRingProjection *object, s32 phase, Objec
     phase_bits = (u32) phase + 0x800;
     offset_phase = (s16)(phase_bits + 0);
     double_phase = offset_phase << 1;
-    object->color.c.r = ((rsin((source->velocity_x >> 16) + double_phase) + 0x1000) / 128);
-    object->color.c.g = ((rsin((source->velocity_y >> 16) + double_phase) + 0x1000) / 128);
-    object->color.c.b = ((rsin((source->velocity_z >> 16) + double_phase) + 0x1000) / 128);
+    object->color.c.r = ((rsin((source->velocity_x.v >> 16) + double_phase) + 0x1000) / 128);
+    object->color.c.g = ((rsin((source->velocity_y.v >> 16) + double_phase) + 0x1000) / 128);
+    object->color.c.b = ((rsin((source->velocity_z.v >> 16) + double_phase) + 0x1000) / 128);
     start_point = &object->start_point;
     copy_position_integer_parts(start_point, source);
     mid_point = &object->mid_point;

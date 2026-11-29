@@ -18,7 +18,7 @@ typedef struct S_8016E998_1 {
 } S_8016E998_1;
 
 /* Creates sixteen radial effect segments around the supplied position. */
-void create_multi_form_segment_ring(EntityRec *origin) {
+void create_multi_form_segment_ring(ObjectPosition *origin) {
     s32 origin_z;
     s32 start_angle;
     s32 end_x;

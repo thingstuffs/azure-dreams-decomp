@@ -2,6 +2,7 @@
 #define TOWN_MINIGAME_TAKO_CHILD_BODY_H
 
 #include "common.h"
+#include "shared/object_node.h"
 
 /* Body of a Tako target: initialize_tako_minigame allocates three and installs update_tako_target, which throws the
  * projectiles (TakoProjectileBody) that keep the target in their first word. */
@@ -18,5 +19,12 @@ typedef struct TakoChildBody {
                          * removed; 0x2: set on each update of a deflected projectile, cleared by update_tako_target;
                          * 0x4: set while the projectile's wind-up timer reads 0x10, cleared on its other wind-up updates */
 } TakoChildBody;
+
+/* A target node as the minigame state keeps it: initialize_tako_minigame stores each allocated node in
+ * TakoMinigameState.objects[] and fills its body; update_tako_minigame reads and restarts the bodies. */
+typedef struct TakoChildNode {
+    ObjectNodeHeader header;
+    TakoChildBody body;
+} TakoChildNode;
 
 #endif

@@ -50,9 +50,9 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
     switch (body->action_phase) {
     case 0:
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         if (sprite->flags & 0x8000) {
             body->action_phase = 7;
             sprite->flags |= 0x6000;
@@ -106,7 +106,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         particle_index = 0;
         body->action_timer = 0;
         body->action_phase++;
-        position->velocity_z = 0;
+        position->velocity_z.v = 0;
         body->unk_AC.value = 0;
         do {
             burst_x = (s16)(random_below_limit(0x2C) - 0x16);
@@ -120,18 +120,18 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
     case 5:
         switch (body->action_timer) {
         case 0:
-            position->velocity_z = -0x140000;
+            position->velocity_z.v = -0x140000;
             body->unk_AC.value = 0x30000;
             break;
         case 6:
-            position->velocity_z = -0x180000;
+            position->velocity_z.v = -0x180000;
             body->unk_AC.value = -0x10000;
             break;
         case 12:
             body->unk_AC.value = -0x20000;
             break;
         }
-        position->velocity_z += body->unk_AC.value;
+        position->velocity_z.v += body->unk_AC.value;
 
         if (body->action_timer < 2) {
             particle_index = 0;
@@ -212,9 +212,9 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         spend_actor_mp(object, 0x1000);
         body->unk_8C.address = update_baloon_turn_action;
         g_dungeon_status.active_actor = 0;
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         body->unk_90.parts.high = height_offset;
         object->flags1C |= 0x40000;
         body->action_state_flags |= 8;

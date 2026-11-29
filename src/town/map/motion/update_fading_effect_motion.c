@@ -17,10 +17,10 @@ void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPositio
     u8 shade;
     u16 ticks_left;
 
-    motion->velocity_z = motion->velocity_z + effect->velocity_z_acceleration;
-    motion->x.v = motion->x.v + motion->velocity_x;
-    motion->y.v = motion->y.v + motion->velocity_y;
-    motion->z.v = motion->z.v + motion->velocity_z;
+    motion->velocity_z.v = motion->velocity_z.v + effect->velocity_z_acceleration;
+    motion->x.v = motion->x.v + motion->velocity_x.v;
+    motion->y.v = motion->y.v + motion->velocity_y.v;
+    motion->z.v = motion->z.v + motion->velocity_z.v;
     advance_sprite_animation_and_textures(primitive);
     shade = primitive->color.c.r;
     if (shade != 0) {

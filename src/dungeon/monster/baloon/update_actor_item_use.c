@@ -22,7 +22,6 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 
-extern void spawn_directional_random_velocity_effect(void *, s32);
 
 
 extern u8 D_800E2398[8];
@@ -134,9 +133,9 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             body->action_phase++;
             return;
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             g_dungeon_status.active_actor = 0;
             primary_actor_record->unk_A4.halves.high.u--;
@@ -162,9 +161,9 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         body->action_phase++;
         body->action_state_flags &= 0xFFF7;
         actor->flags1C = (actor->flags1C & (0xFFFBFFFF));
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         sprite->tpage_abr = 0x20;
         sprite->flags |= 0xC;
 
@@ -210,7 +209,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         body->action_phase++;
         effect_count = 0;
         do {
-            spawn_angled_random_velocity_effect((u8 *)body - 0x20,
+            spawn_angled_random_velocity_effect(NODE_HEADER(body),
                           actor->facing, 0xE0E0E0);
             effect_count++;
         } while ((s16)effect_count < 3);
@@ -223,7 +222,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (body->action_timer >= 10) {
             effect_count = 0;
             do {
-                spawn_angled_random_velocity_effect((u8 *)body - 0x20,
+                spawn_angled_random_velocity_effect(NODE_HEADER(body),
                               actor->facing, 0xE0E0E0);
                 effect_count++;
             } while ((s16)effect_count < 3);
@@ -273,9 +272,9 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (*(u8 * *)&sprite->frameTable != baloon_default_frames) {
             sprite->frameTable = baloon_default_frames;

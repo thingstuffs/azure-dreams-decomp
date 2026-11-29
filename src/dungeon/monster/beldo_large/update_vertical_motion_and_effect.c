@@ -30,7 +30,7 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
         phase >>= 4;
         motion->height_offset = (0 - rsin(phase / 80)) << 7;
         height_offset = motion->height_offset - 0x200000;
-        position->z.v = position->velocity_z + height_offset;
+        position->z.v = position->velocity_z.v + height_offset;
 
         return;
     case 1:
@@ -40,7 +40,7 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
         phase >>= 4;
         motion->height_offset = (0 - rsin(phase / 80)) << 7;
         height_offset = motion->height_offset - 0x200000;
-        position->z.v = position->velocity_z + height_offset;
+        position->z.v = position->velocity_z.v + height_offset;
 
         elapsed = motion->elapsed_frames;
         motion->elapsed_frames = elapsed + 1;
@@ -54,11 +54,11 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
         return;
     case 2:
         position->z.v += 0x20000;
-        if (position->z.v < position->velocity_z) {
+        if (position->z.v < position->velocity_z.v) {
             return;
         }
 
-        position->z.v = position->velocity_z;
+        position->z.v = position->velocity_z.v;
         effect_args[1] = 0x12;
         effect_args[0] = 1;
         effect_args[2] = 0x32;

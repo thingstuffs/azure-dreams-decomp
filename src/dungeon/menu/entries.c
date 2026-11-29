@@ -7,6 +7,7 @@
 #include "engine/resource.h"
 #include "engine/texture.h"
 #include "slus/data.h"
+#include "shared/game_state.h"
 
 
 /* Clears the two words referenced by the menu state destination pointers. */
@@ -68,11 +69,10 @@ s32 count_menu_entry_matches(s32 target_value) {
     s32 index;
     s32 count;
     u8 value;
-    u8 *page = (u8 *)0x80010000;
 
     count = 0;
     for (index = 0; index < 0x40; index++) {
-        value = page[0x57D2 + index * 0x13];
+        value = GAME_STATE->text_records[index].type;
         if (value == 0) {
             break;
         }
@@ -88,15 +88,14 @@ s32 count_menu_entry_pair_matches(s32 target_value, s32 prefix_value) {
     s32 index;
     s32 count;
     u8 value;
-    u8 *page = (u8 *)0x80010000;
 
     count = 0;
     for (index = 0; index < 0x40; index++) {
-        value = page[0x57D2 + index * 0x13];
+        value = GAME_STATE->text_records[index].type;
         if (value == 0) {
             break;
         }
-        if ((value == target_value) && (page[0x57D1 + index * 0x13] == prefix_value)) {
+        if ((value == target_value) && (GAME_STATE->text_records[index].text[17] == prefix_value)) {
             count++;
         }
     }
@@ -107,11 +106,10 @@ s32 count_menu_entry_pair_matches(s32 target_value, s32 prefix_value) {
 s32 find_menu_entry_occurrence(s32 target_value, s32 target_occurrence) {
     s32 occurrence;
     s32 index;
-    u8 *page = (u8 *)0x80010000;
 
     occurrence = 0;
     for (index = 0; index < 0x40; index++) {
-        if (page[0x57D2 + index * 0x13] == target_value) {
+        if (GAME_STATE->text_records[index].type == target_value) {
             if (occurrence == target_occurrence) {
                 return index;
             }
@@ -130,7 +128,7 @@ s32 find_menu_entry_from_index(s32 target_value, s32 start_index)
     s32 index;
 
     for (index = start_index; index < 0x40; index++) {
-        if (((ovl_1831cd8_81811F04_S_func_80026F04_0 *)((u8 *)0x80010000 + index * 19))->unk_57D2 == target_value) {
+        if (GAME_STATE->text_records[index].type == target_value) {
             return index;
         }
     }
@@ -142,14 +140,13 @@ s32 find_menu_entry_pair_occurrence(s32 target_value, s32 prefix_value, s32 targ
 {
     s32 occurrence;
     s32 index;
-    s32 offset;
 
     occurrence = 0;
     index = occurrence;
 
     do {
-        offset = index * 0x13;
-        if ((((u8 *)0x800157C0)[offset + 0x12] == target_value) && (((u8 *)0x800157C0)[offset + 0x11] == prefix_value)) {
+        if (GAME_STATE->text_records[index].type == target_value &&
+            GAME_STATE->text_records[index].text[17] == prefix_value) {
             if (occurrence == target_occurrence) {
                 return index;
             }
@@ -168,8 +165,8 @@ s32 find_menu_entry_by_pair_from_index(s32 match_byte_2, s32 match_byte_1, s32 s
 {
     s32 i;
     for (i = start_index; i < 0x40; i++) {
-        u8 *e = (u8 *)0x80010000 + i * 19;
-        if (e[0x57D2] == match_byte_2 && e[0x57D1] == match_byte_1) {
+        if (GAME_STATE->text_records[i].type == match_byte_2 &&
+            GAME_STATE->text_records[i].text[17] == match_byte_1) {
             return i;
         }
     }

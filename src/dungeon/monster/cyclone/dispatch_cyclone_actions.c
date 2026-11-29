@@ -137,7 +137,7 @@ void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_ar
             update_actor_status_and_mp(stats);
             return;
         }
-        if (*(u16 *)&sprite_arg->tile_x == reference_tile_object.tile_position.word) {
+        if ((sprite_arg->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite_arg->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             update_actor_movement_and_tile_position(actor_arg, context_arg, sprite_arg, stats);
             return;
         }

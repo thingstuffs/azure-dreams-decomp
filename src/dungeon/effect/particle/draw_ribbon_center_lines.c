@@ -6,57 +6,20 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
+#include "engine/graphics/line_packet.h"
+#include "dungeon/effect/shaded_quad_scratch.h"
 
-typedef struct S_80166968_0 {
-    u8 pad_00[0x24];
-    u8 *unk_24;
-    u16 unk_28;
-    u8 pad_2A[0xA];
-    VECTOR scale; /* ScaleMatrix scale of the composed matrix */
-    u8 pad_44[0x10];
-    MATRIX composed_matrix; /* CompMatrix of the view matrix and object_matrix, scaled by +0x34 and installed */
-    MATRIX object_matrix; /* RotMatrix of the angles at +0xA4; its translation is the integer position */
-    u8 pad_94[0x10];
-    SVECTOR angles; /* RotMatrix angles of object_matrix */
-    u8 pad_AC[0x4];
-    SVECTOR points[4]; /* RotAverage4 inputs: the two edge midpoints, each given twice */
-    s32 depth_cue; /* RotAverage4 depth-cue output */
-    s32 gte_flag; /* RotAverage4 GTE flag output */
-    u8 pad_D8[0x28];
-    s32 unk_100;
-} S_80166968_0;   /* scratch in draw_ribbon_center_lines */
-
-typedef struct RibbonLineGeometry {
-    u32 line_color;
-    u8 pad_04[0x70];
-    s16 v0_x;
-    s16 v0_y;
-    s16 v0_z;
-    s16 v1_x;
-    s16 v1_y;
-    s16 v1_z;
-    s16 v2_x;
-    s16 v2_y;
-    s16 v2_z;
-    s16 v3_x;
-    s16 v3_y;
-    s16 v3_z;
-} RibbonLineGeometry;   /* arg0 in draw_ribbon_center_lines */
-
-typedef struct S_80166968_5 {
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_00;   /* overlapping accesses */
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_04;   /* overlapping accesses */
-} S_80166968_5;   /* packet in draw_ribbon_center_lines */
 
 
 /* Project edge midpoints and queue line and draw-mode packets in the ordering table. */
-void draw_ribbon_center_lines(RibbonLineGeometry *geometry, ObjectPosition *position, SpriteFrameState *render_data, s32 depth_bias)
+void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_data, s32 depth_bias)
 {
-    S_80166968_0 *scratch = (S_80166968_0 *)0x1F800000;
+    ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *render_state = g_game_work.draw_buffer;
     u32 draw_flags;
     GpuContext **render_state_ref;
-    S_80166968_5 *packet;
+    ShadedLinePacket *packet;
+    DR_MODE *mode;
     s8 *texture_entry;
     u32 color;
     s32 zero;
@@ -77,13 +40,12 @@ void draw_ribbon_center_lines(RibbonLineGeometry *geometry, ObjectPosition *posi
     s32 saved_depth_bias;
     MATRIX matrix;
 
-    /* BYTES: the bucket base is kept as a byte pointer; indexing it as words moves loads */
-    scratch->unk_24 = (u8 *)&render_state->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
     address_mask = 0x00FFFFFF;
-    scratch->object_matrix.t[0] = position->x.w.i;
-    scratch->object_matrix.t[1] = position->y.w.i;
+    scratch->local_matrix.t[0] = position->x.w.i;
+    scratch->local_matrix.t[1] = position->y.w.i;
     saved_depth_bias = depth_bias;
-    scratch->object_matrix.t[2] = position->z.w.i;
+    scratch->local_matrix.t[2] = position->z.w.i;
     render_data->flags |= 0x8000;
     render_state_ref = &g_game_work.draw_buffer;
     PushMatrix();
@@ -94,51 +56,51 @@ void draw_ribbon_center_lines(RibbonLineGeometry *geometry, ObjectPosition *posi
     scratch->angles.vx = render_data->angle_x;
     scratch->angles.vz = render_data->angle_z;
     scratch->angles.vy = render_data->angle_y;
-    RotMatrix(&scratch->angles, &scratch->object_matrix);
+    RotMatrix(&scratch->angles, &scratch->local_matrix);
     ReadRotMatrix(&matrix);
-    CompMatrix(&matrix, &scratch->object_matrix, &scratch->composed_matrix);
+    CompMatrix(&matrix, &scratch->local_matrix, &scratch->composed_matrix);
     ScaleMatrix(&scratch->composed_matrix, &scratch->scale);
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
     texture_entry = render_data->source;
     length_mask = 0xFF000000;
-    scratch->unk_28 = render_data->flags;
+    scratch->render_flags = render_data->flags;
 
     for (;;) {
         packet = (*render_state_ref)->packetCursor;
-        (*render_state_ref)->packetCursor = (u8 *)packet + 0x10;
+        (*render_state_ref)->packetCursor = packet + 1;
 
-        point_a = &scratch->points[0];
-        mid_a_x = (geometry->v0_x + geometry->v1_x) / 2;
-        scratch->points[2].vx = mid_a_x;
-        scratch->points[0].vx = mid_a_x;
-        point_b = &scratch->points[1];
-        mid_b_x = (geometry->v2_x + geometry->v3_x) / 2;
-        scratch->points[3].vx = mid_b_x;
-        scratch->points[1].vx = mid_b_x;
-        point_a_copy = &scratch->points[2];
-        mid_a_y = (geometry->v0_y + geometry->v1_y) / 2;
-        scratch->points[2].vy = mid_a_y;
-        scratch->points[0].vy = mid_a_y;
-        point_b_copy = &scratch->points[3];
-        mid_b_y = (geometry->v2_y + geometry->v3_y) / 2;
-        scratch->points[3].vy = mid_b_y;
-        scratch->points[1].vy = mid_b_y;
-        mid_a_z = (geometry->v0_z + geometry->v1_z) / 2;
-        scratch->points[2].vz = mid_a_z;
-        scratch->points[0].vz = mid_a_z;
-        mid_b_z = (geometry->v2_z + geometry->v3_z) / 2;
-        scratch->points[3].vz = mid_b_z;
-        scratch->points[1].vz = mid_b_z;
+        point_a = &scratch->vertices[0];
+        mid_a_x = (geometry->start[0][0] + geometry->start[1][0]) / 2;
+        scratch->vertices[2].vx = mid_a_x;
+        scratch->vertices[0].vx = mid_a_x;
+        point_b = &scratch->vertices[1];
+        mid_b_x = (geometry->end[0][0] + geometry->end[1][0]) / 2;
+        scratch->vertices[3].vx = mid_b_x;
+        scratch->vertices[1].vx = mid_b_x;
+        point_a_copy = &scratch->vertices[2];
+        mid_a_y = (geometry->start[0][1] + geometry->start[1][1]) / 2;
+        scratch->vertices[2].vy = mid_a_y;
+        scratch->vertices[0].vy = mid_a_y;
+        point_b_copy = &scratch->vertices[3];
+        mid_b_y = (geometry->end[0][1] + geometry->end[1][1]) / 2;
+        scratch->vertices[3].vy = mid_b_y;
+        scratch->vertices[1].vy = mid_b_y;
+        mid_a_z = (geometry->start[0][2] + geometry->start[1][2]) / 2;
+        scratch->vertices[2].vz = mid_a_z;
+        scratch->vertices[0].vz = mid_a_z;
+        mid_b_z = (geometry->end[0][2] + geometry->end[1][2]) / 2;
+        scratch->vertices[3].vz = mid_b_z;
+        scratch->vertices[1].vz = mid_b_z;
 
         ot_index = RotAverage4(point_a, point_b, point_a_copy, point_b_copy,
-                                 (u8 *)packet + 8, (u8 *)packet + 0xC,
-                                 (u8 *)packet + 8, (u8 *)packet + 0xC,
+                                 (s32 *)&packet->x0, (s32 *)&packet->x1,
+                                 (s32 *)&packet->x0, (s32 *)&packet->x1,
                                  &scratch->depth_cue, &scratch->gte_flag) - (s16)saved_depth_bias - 6;
-        scratch->unk_100 = ot_index;
+        scratch->ot_index = ot_index;
 
-        render_flags = scratch->unk_28;
+        render_flags = scratch->render_flags;
         if (render_flags & 8) {
             if (render_flags & 4) {
                 draw_flags = render_data->color.c.code | 2;
@@ -149,31 +111,33 @@ void draw_ribbon_center_lines(RibbonLineGeometry *geometry, ObjectPosition *posi
         }
 
         zero = 0;
-        color = geometry->line_color;
-        packet->unk_00.at03.v = 3;
-        packet->unk_04.at00.v = color;
-        packet->unk_04.at03.v = 0x42;
+        color = geometry->colors[0].unsigned_word;
+        packet->tag.bytes.len = 3;
+        /* BYTES: Copy the color word before setting the line command. */
+        *(u32 *)&packet->r0 = color;
+        packet->code = 0x42;
 
-        packet->unk_00.at00.v = (packet->unk_00.at00.v & length_mask) |
-            ((*(u32 *)((scratch->unk_24)
-                + scratch->unk_100 * 4)) & address_mask);
-        (*(u32 *)((scratch->unk_24) + scratch->unk_100 * 4)) =
-            ((*(u32 *)((scratch->unk_24)
-                + scratch->unk_100 * 4)) & length_mask) |
-            ((u32)packet & address_mask);
+        packet->tag.word = (packet->tag.word & length_mask) |
+            (scratch->ordering_table[scratch->ot_index] & address_mask);
+        /* BYTES: The scaled bucket address keeps the link writes in order. */
+        *(u32 *)((unsigned long)scratch->ordering_table
+                 + scratch->ot_index * sizeof(*scratch->ordering_table)) =
+            (*(u32 *)((unsigned long)scratch->ordering_table
+                + scratch->ot_index * sizeof(*scratch->ordering_table)) & length_mask) |
+            ((unsigned long)packet & address_mask);
 
-        packet = (*render_state_ref)->packetCursor;
-        (*render_state_ref)->packetCursor = (u8 *)packet + 0xC;
-        SetDrawMode(packet, zero, zero, GetTPage(zero, 1, zero, zero) & 0xFFFF, zero);
+        mode = (*render_state_ref)->packetCursor;
+        (*render_state_ref)->packetCursor = mode + 1;
+        SetDrawMode(mode, zero, zero, GetTPage(zero, 1, zero, zero) & 0xFFFF, 0);
 
-        packet->unk_00.at00.v = (packet->unk_00.at00.v & length_mask) |
-            ((*(u32 *)((scratch->unk_24)
-                + scratch->unk_100 * 4)) & address_mask);
-        packet = (S_80166968_5 *)((u32)packet & address_mask);
-        (*(u32 *)((scratch->unk_24) + scratch->unk_100 * 4)) =
-            ((*(u32 *)((scratch->unk_24)
-                + scratch->unk_100 * 4)) & length_mask) |
-            (u32)packet;
+        mode->tag = (mode->tag & length_mask) |
+            (scratch->ordering_table[scratch->ot_index] & address_mask);
+        /* BYTES: The scaled bucket address keeps the link writes in order. */
+        *(u32 *)((unsigned long)scratch->ordering_table
+                 + scratch->ot_index * sizeof(*scratch->ordering_table)) =
+            (*(u32 *)((unsigned long)scratch->ordering_table
+                + scratch->ot_index * sizeof(*scratch->ordering_table)) & length_mask) |
+            ((unsigned long)mode & address_mask);
 
         if (*texture_entry < 0) {
             break;

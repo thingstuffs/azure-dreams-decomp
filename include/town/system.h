@@ -33,7 +33,7 @@ void clear_object_status_and_dispatch_target(TownObjectRecord *object, struct Sp
 void run_setup_on_timer_expiry(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void install_handler_on_timer_expiry(TownObjectRecord *object);
 
-/* randomize_keima_payout_factors.c */
+/* randomize_race_track_payout_factors.c */
 s32 randomize_race_track_payout_factors(void);
 
 /* play_overlay_height_sound.c */

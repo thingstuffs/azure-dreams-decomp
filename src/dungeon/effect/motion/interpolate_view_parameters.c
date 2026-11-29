@@ -648,9 +648,9 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         state->timer = 0;
         state->radius = 0;
         state->orbit_angle = (s16) (saved_index * 0x600);
-        state->target_x = src_transform->velocity_x;
-        state->target_y = src_transform->velocity_y;
-        state->target_z = src_transform->velocity_z;
+        state->target_x = src_transform->velocity_x.v;
+        state->target_y = src_transform->velocity_y.v;
+        state->target_z = src_transform->velocity_z.v;
         object = effect->sprite;
         ((Rec_D_80082E80 *)object)->unk_0C.at02_s8.v = 0x20;
         ((Rec_D_80082E80 *)object)->unk_0C.at01_s8.v = 0x20;
@@ -673,8 +673,8 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         *transform = *src_transform;
         first_word = transform->x.v;
         second_word = transform->y.v;
-        transform->velocity_x = first_word;
-        transform->velocity_y = second_word;
+        transform->velocity_x.v = first_word;
+        transform->velocity_y.v = second_word;
         return effect;
     }
     return 0;
@@ -735,9 +735,9 @@ void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, 
         target = actor->target;
         if (target) {
             target_motion = NODE_HEADER(target)->position;
-            motion->velocity_x = target_motion->x.v;
-            motion->velocity_y = target_motion->y.v;
-            motion->velocity_z = target_motion->z.v - (entity_height_offsets[((u8 *)actor->target)[0x13]] << 15);
+            motion->velocity_x.v = target_motion->x.v;
+            motion->velocity_y.v = target_motion->y.v;
+            motion->velocity_z.v = target_motion->z.v - (entity_height_offsets[((u8 *)actor->target)[0x13]] << 15);
         } else {
             scan_visual = node->sprite;
             tile_x = scan_visual->tile_x;
@@ -755,8 +755,8 @@ void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, 
                 if ((s16)height > 0x200 || (s16)(height - actor->unk_88) < -0x3F)
                     break;
                 steps++;
-                tile_x += (u16)dir_step_x[action->direction];
-                tile_y += (u16)dir_step_y[action->direction];
+                tile_x += dir_step_x[action->direction];
+                tile_y += dir_step_y[action->direction];
                 dest_tile_y = tile_y;
                 dest_tile_x = tile_x;
             } while (steps < 8);
@@ -764,9 +764,9 @@ void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, 
             target_motion->x.w.i = (dest_tile_x * 64) + ((dir_step_x[action->direction] + 1) * 32);
             target_motion->y.w.i = (dest_tile_y * 64) + ((dir_step_y[action->direction] + 1) * 32);
             target_motion->z.w.i = motion->z.w.i;
-            motion->velocity_x = target_motion->x.v;
-            motion->velocity_y = target_motion->y.v;
-            motion->velocity_z = motion->z.v - 0x200000;
+            motion->velocity_x.v = target_motion->x.v;
+            motion->velocity_y.v = target_motion->y.v;
+            motion->velocity_z.v = motion->z.v - 0x200000;
         }
         create_blue_decelerating_sprite(action, motion, actor);
         action->ticks = 0;
@@ -797,22 +797,22 @@ void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, 
         target = actor->target;
         if (target) {
             target_motion = NODE_HEADER(target)->position;
-            motion->velocity_x = (target_motion->x.v - motion->x.v) / 32;
-            motion->velocity_y = (target_motion->y.v - motion->y.v) / 32;
-            motion->velocity_z = (target_motion->z.v -
+            motion->velocity_x.v = (target_motion->x.v - motion->x.v) / 32;
+            motion->velocity_y.v = (target_motion->y.v - motion->y.v) / 32;
+            motion->velocity_z.v = (target_motion->z.v -
                 (entity_height_offsets[((u8 *)actor->target)[0x13]] << 15) - motion->z.v) / 32;
         } else {
-            motion->velocity_x = (motion->velocity_x - motion->x.v) / 32;
-            motion->velocity_y = (motion->velocity_y - motion->y.v) / 32;
-            motion->velocity_z = (motion->velocity_z - motion->z.v) / 32;
+            motion->velocity_x.v = (motion->velocity_x.v - motion->x.v) / 32;
+            motion->velocity_y.v = (motion->velocity_y.v - motion->y.v) / 32;
+            motion->velocity_z.v = (motion->velocity_z.v - motion->z.v) / 32;
         }
         action->ticks = 0;
         action->phase++;
         break;
     case 4:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         if (action->ticks >= 0x20) {
             action->ticks = 0;
             action->phase++;

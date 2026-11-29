@@ -4,6 +4,12 @@
 
 #include "common.h"
 
+/* run_devkit_page_1_failure_callback.c */
+void run_devkit_page_1_failure_callback(void);
+
+/* run_devkit_page_2_failed_test_callback.c */
+void run_devkit_page_2_failed_test_callback(void);
+
 /* shop_check_selected_entry_state.c */
 s32 get_selected_flag_state(s32 unused_selection);
 

@@ -138,9 +138,9 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             return;
         }
 
-        transform->velocity_z = 0;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
+        transform->velocity_z.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -180,9 +180,9 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             return;
         }
 
-        transform->velocity_z = 0;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
+        transform->velocity_z.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
 
         switch (action->unk_AC.byte) {

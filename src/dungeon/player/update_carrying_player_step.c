@@ -45,7 +45,7 @@ void update_carrying_player_step(u8 *entity_in, ObjectPosition *motion_in, Sprit
                 vertical_speed = 0xFFF80000;
             }
         }
-        motion->velocity_z = vertical_speed;
+        motion->velocity_z.v = vertical_speed;
         if (*(s32 *)((u8 *)actor + 0x1C) & 0x100000) {
             anim_table = player_throw_frame_set;
         } else {
@@ -70,9 +70,9 @@ void update_carrying_player_step(u8 *entity_in, ObjectPosition *motion_in, Sprit
             target_x <<= 6;
             start_x = motion->x.w.i;
             start_x -= 0x20;
-            motion->velocity_x = ((target_x - start_x) << 0x10) / (s16) g_dungeon_status.movement_frames_left;
+            motion->velocity_x.v = ((target_x - start_x) << 0x10) / (s16) g_dungeon_status.movement_frames_left;
             start_y = motion->y.w.i - 0x20;
-            motion->velocity_y = (s32) ((s32) ((sprite->tile_y << 6) - start_y)
+            motion->velocity_y.v = (s32) ((s32) ((sprite->tile_y << 6) - start_y)
                 << 0x10) / (s16) g_dungeon_status.movement_frames_left;
         }
         frames_left = (u16) g_dungeon_status.movement_frames_left - 1;
@@ -81,8 +81,8 @@ void update_carrying_player_step(u8 *entity_in, ObjectPosition *motion_in, Sprit
             return;
         }
         g_dungeon_status.movement_frames_left = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (*(s32 *)((u8 *)actor + 0x1C) & 0x100000) {
             if ((collect_ground_item(entity, motion, sprite, actor) << 0x10) <= 0) {

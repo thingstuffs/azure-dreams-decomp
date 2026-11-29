@@ -1,5 +1,6 @@
 #ifndef DUNGEON_RESOURCE06_SLOT0_H
 #define DUNGEON_RESOURCE06_SLOT0_H
+
 #include "shared/dungeon_effect_status.h"
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
@@ -76,23 +77,11 @@ typedef struct R06_8017087C_S_8017087C_5 {
     u8 pad_9D[0x1];
     s16 unk_9E;
 } R06_8017087C_S_8017087C_5;
-typedef struct R06_8017087C_S_8017087C_6 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x90];
-    void * unk_98;
-} R06_8017087C_S_8017087C_6;
 
 typedef struct R06_8017087C_S_8017087C_8 {
     u8 pad_00[0xA4];
     void * unk_A4;
 } R06_8017087C_S_8017087C_8;
-typedef struct R06_8017087C_S_8017087C_9 {
-    u8 pad_00[0x10];
-    void * unk_10;
-} R06_8017087C_S_8017087C_9;
 typedef void (*R06_80170BB8_Callback)(void *, void *, void *, void *);
 typedef struct R06_80170BB8_S_80170BB8_2 {
     u8 pad_00[0xC];
@@ -288,26 +277,6 @@ typedef struct R06_80174334_S_80174334_1 {
     u8 pad_08[0x2];
     s16 unk_0A;
 } R06_80174334_S_80174334_1;
-typedef struct R06_80174334_S_80174334_4 {
-    u8 pad_00[0x4];
-    u32 unk_04;
-    u32 unk_08;
-    u32 unk_0C;
-    u32 unk_10;
-    u8 pad_14[0x50];
-    u16 unk_64;
-    u16 unk_66;
-    u16 unk_68;
-    u16 unk_6A;
-    u16 unk_6C;
-    u16 unk_6E;
-    u16 unk_70;
-    u16 unk_72;
-    u16 unk_74;
-    u16 unk_76;
-    u16 unk_78;
-    u16 unk_7A;
-} R06_80174334_S_80174334_4;
 typedef struct R06_80174334_S_80174334_5 {
     u32 unk_00;
     union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_04;   
@@ -352,107 +321,23 @@ typedef struct {
     s16 pad;
     s32 t[3];
 } R06_80174334_MATRIX;
-typedef struct R06_8017489C_Func800C138CData {
-    u8 pad0[8];
-    void *context;
-    void *data;
-} R06_8017489C_Func800C138CData;
-typedef struct R06_801748F0_S_801748F0_0 {
-    u16 unk_00;
-    u8 pad_02[0x1A];
-    u16 unk_1C;
-} R06_801748F0_S_801748F0_0;
-typedef struct R06_80174934_S_80174934_0 {
-    u8 pad_00[0x16];
-    union { s16 s; u16 u; u16 p; } unk_16;   
-    u8 pad_18[0x2];
-    union { s16 s; u16 u; } unk_1A;   
-    u8 pad_1C[0x2];
-    s16 unk_1E;
-    u16 unk_20;
-    u8 pad_22[0x42];
-    s16 unk_64;
-    s16 unk_66;
-} R06_80174934_S_80174934_0;
-typedef struct R06_80174934_S_80174934_1 {
-    u8 pad_00[0x1A];
-    s16 unk_1A;
-    s16 unk_1C;
-    u8 pad_1E[0x4A];
-    s16 unk_68;
-    u8 pad_6A[0x4];
-    s16 unk_6E;
-    u8 pad_70[0x4];
-    s16 unk_74;
-    u8 pad_76[0x4];
-    s16 unk_7A;
-} R06_80174934_S_80174934_1;
 
-typedef struct R06_80174934_S_80174934_3 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    u8 * unk_08;
-    u8 pad_0C[0x4];
-    s16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} R06_80174934_S_80174934_3;
-
-typedef struct R06_80174934_Rows {
-    u8 pad[0x64];
-    u16 row[4][3];
-} R06_80174934_Rows;
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} R06_80174E78_Vec3i;
-typedef struct {
-    u8 pad_00[0x0C];
-    u8 field_0C;
-    u8 field_0D;
-    u8 field_0E;
-    u8 pad_0F;
-    u16 field_10;
-    u8 pad_12[2];
-    u16 field_14;
-    u8 pad_16[6];
-    s16 field_1C;
-    s16 field_1E;
-} R06_80174E78_Prim;
-typedef struct {
+/* One ring segment owns its tint, fade timer and the four corners copied to the strips. */
+typedef struct FlameRingSegment {
     u8 pad_00[4];
-    u8 field_04;
-    u8 field_05;
-    u8 field_06;
-    u8 pad_07[0x13];
-    s16 field_1A;
-    u16 field_1C;
-    u8 pad_1E[0x46];
-    s16 field_64;
-    s16 field_66;
-    s16 field_68;
-    s16 field_6A;
-    s16 field_6C;
-    s16 field_6E;
-    s16 field_70;
-    s16 field_72;
-    s16 field_74;
-    s16 field_76;
-    s16 field_78;
-    s16 field_7A;
-} R06_80174E78_Sub;
-typedef struct {
-    u8 pad_00[8];
-    R06_80174E78_Vec3i *vec;
-    R06_80174E78_Prim *prim;
-    void (*callback)(void);
-    u8 pad_14[0x0C];
-    R06_80174E78_Sub sub;
-} R06_80174E78_Entity;
+    u8 red;
+    u8 green;
+    u8 blue;
+    u8 pad_07[0xF];
+    s16 phase;
+    u8 pad_18[2];
+    s16 remaining_ticks;
+    u16 source_action_timer;
+    s16 texture_offset;
+    u16 texture_tick;
+    u8 pad_22[0x42];
+    s16 vertices[4][3];
+} FlameRingSegment;
 typedef struct R06_80175270_S_80175270_0_pre {
     u16 unk_00;
 } R06_80175270_S_80175270_0_pre;
@@ -549,7 +434,7 @@ s32 get_tile_chebyshev_distance();
 
 void on_actor_status_updated(void *actor);
 s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosition *position, Rec_D_80082E80 *tile, void *actor);
-s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, MovingTile *target_tile, ActorRecord *height_state);
+s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
 s32 update_spinning_actor_fall();
 s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *entry, s16 depth_bias);
@@ -616,13 +501,26 @@ void spawn_jittered_shaded_point(
     s16 x_offset,
     s16 y_offset,
     s16 z_offset);
-void project_and_queue_textured_quad(ActorRecord *quad, ObjectPosition *position, SpriteFrameState *draw_state, s16 depth_bias);
-s32 project_textured_quad_chain(void *initial_state, ObjectPosition *context, SpriteFrameState *data);
-void tick_effect_lifetime(void *record_data);
-void update_fading_four_strip_effect(u8 *effect, ObjectPosition *origin, SpriteFrameState *render_data);
+/* Textured strip built by the ring updater for the quad draw chain. */
+typedef struct FlameStripPiece {
+    u8 pad_00[4];
+    SpriteColor colors[4];
+    u8 pad_14[6];
+    s16 remaining_ticks;
+    s16 unk_1C;
+    u8 pad_1E[0xA];
+    u8 texture_entry[12];
+    u8 pad_34[0x30];
+    s16 vertices[4][3];
+} FlameStripPiece;
+
+void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *position, SpriteFrameState *draw_state, s16 depth_bias);
+s32 project_textured_quad_chain(FlameStripPiece *initial_state, ObjectPosition *context, SpriteFrameState *data);
+void tick_effect_lifetime(FlameStripPiece *piece);
+void update_fading_four_strip_effect(FlameRingSegment *effect, ObjectPosition *origin, SpriteFrameState *render_data);
 void create_sixteen_segment_ring(ActorRecord *source, struct ObjectPosition *center, struct SpriteFrameState *unused_context);
 void wait_for_flame_action_slot(ActorRecord *entity_data, ObjectPosition *unused_1, SpriteFrameState *unused_2, void *other_data);
-void fade_flame_transition_tint(void *entity_data, ObjectPosition *unused, SpriteFrameState *source_data);
+void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *unused, SpriteFrameState *source_data);
 void advance_flame_transition(ActorRecord *action, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void finish_flame_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_flame_action_flag(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

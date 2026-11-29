@@ -6,6 +6,7 @@
 #include "shared/object_flags.h"
 #include "engine/runtime.h"
 #include "town/data.h"
+#include "shared/game_state.h"
 #include "slus.h"
 
 typedef struct {
@@ -208,14 +209,14 @@ void update_race_track_selection_menu(TownEntity *menu)
         }
         if ((input->buttons & 0x2000) &&
             (entity->quantity < 10) &&
-            ((u32)town_money >= 100U)) {
+            ((u32)GAME_STATE->town_money >= 100U)) {
             SD_Call(AUDIO_CURSOR_MOVE);
             set_resident_bit(0x592);
             set_resident_bit(0x594);
             entity->quantity = (u16)entity->quantity + 1;
             do {
             } while (0);
-            town_money -= 100;
+            GAME_STATE->town_money -= 100;
             entity->timer = 0x10;
             entity->state = (u16)entity->state - 1;
             return;
@@ -257,7 +258,7 @@ void update_race_track_selection_menu(TownEntity *menu)
         }
         if ((input->pressed_buttons) & 0x20) {
             SD_Call(AUDIO_CANCEL);
-            town_money += entity->quantity * 100;
+            GAME_STATE->town_money += entity->quantity * 100;
             set_advance_inner_value_callback(keima_panel_object[0]);
             set_resident_bit(0x592);
             set_resident_bit(0x593);

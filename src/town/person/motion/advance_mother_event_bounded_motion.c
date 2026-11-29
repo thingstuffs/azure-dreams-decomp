@@ -28,9 +28,9 @@ void advance_mother_event_bounded_motion(TownObjectRecord *entity, ObjectPositio
         s32 step_y;
 
         pos_x = motion_state->x.v;
-        step_x = motion_state->velocity_x;
+        step_x = motion_state->velocity_x.v;
         pos_y = motion_state->y.v;
-        step_y = motion_state->velocity_y;
+        step_y = motion_state->velocity_y.v;
         pos_x += step_x;
         pos_y += step_y;
         motion_state->x.v = pos_x;
@@ -74,16 +74,16 @@ void advance_mother_event_bounded_motion(TownObjectRecord *entity, ObjectPositio
         break;
     }
     step_x = 0x20000;
-    speed = motion_state->velocity_x + town_x_acceleration[quadrant];
-    motion_state->velocity_x = speed;
+    speed = motion_state->velocity_x.v + town_x_acceleration[quadrant];
+    motion_state->velocity_x.v = speed;
     speed = abs(speed);
     speed = step_x < speed;
     if (speed != 0)
-        motion_state->velocity_x = town_x_speed_limits[quadrant];
-    speed = motion_state->velocity_y + town_y_acceleration[quadrant];
-    motion_state->velocity_y = speed;
+        motion_state->velocity_x.v = town_x_speed_limits[quadrant];
+    speed = motion_state->velocity_y.v + town_y_acceleration[quadrant];
+    motion_state->velocity_y.v = speed;
     speed = abs(speed);
     speed = step_x < speed;
     if (speed != 0)
-        motion_state->velocity_y = town_y_speed_limits[quadrant];
+        motion_state->velocity_y.v = town_y_speed_limits[quadrant];
 }

@@ -66,15 +66,14 @@ s32 collect_ground_item(Ctx *ctx, char *text, SpriteFrameState *sprite, Unit *un
     DungeonItemEntry *stored_item;
     DungeonItemEntry *consumed_item;
     s32 unused_three;
-    void **inventory_slot;
+    DungeonItemEntry *inventory_slot;
     u8 *active_effect;
     s32 consumed_id;
     s16 stored_id;
-    u32 *pickup_slot;
+    DungeonItemEntry *pickup_slot;
     DungeonItemEntry *ground_items;
     DungeonItemEntry *special_items;
     DungeonItemEntry *consumed_items;
-    u8 *inventory_page;
     s32 item_kind;
 
     sys = &g_game_work;
@@ -145,10 +144,11 @@ s32 collect_ground_item(Ctx *ctx, char *text, SpriteFrameState *sprite, Unit *un
             create_actor_value_popup(151, unit, (s16) pickup_value, 1);
         }
         consumed_id = (s16) item_lookup;
-        pickup_slot = (u32 *) 0x80010298;
+        pickup_slot = &GAME_STATE->pickup_item;
         consumed_items = dungeon_ground_items;
         consumed_item = &consumed_items[consumed_id];
-        *pickup_slot = *(u32 *) consumed_item;
+        /* BYTES: Copy the four item bytes with a single word transfer. */
+        *(u32 *)pickup_slot = *(u32 *)consumed_item;
         consumed_item->unk_00 = 0;
         consumed_item->kind = ITEM_KIND_NONE;
         update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[consumed_id].x, dungeon_ground_item_positions[consumed_id].y, TILE_HAS_ITEM);
@@ -163,10 +163,10 @@ s32 collect_ground_item(Ctx *ctx, char *text, SpriteFrameState *sprite, Unit *un
             stored_id = item_lookup;
             stored_item = &dungeon_ground_items[stored_id];
             message = expand_text_control_codes(dungeon_ground_item_obtained_second_tail_message, append_item_name_with_value(stored_item, message));
-            inventory_slot = (void **) 0x80010248 + slot_index;
-            *inventory_slot = *(void **) stored_item;
-            inventory_page = (u8 *) 0x80010000;
-            *(void ***) (inventory_page + (entry_index * 4) + 0x29C) = inventory_slot;
+            inventory_slot = &GAME_STATE->items[slot_index];
+            /* BYTES: Copy the four item bytes with a single word transfer. */
+            *(u32 *)inventory_slot = *(u32 *)stored_item;
+            GAME_STATE->item_list[entry_index] = inventory_slot;
             ctx->flags |= 0x80;
             stored_item->unk_00 = 0;
             stored_item->kind = ITEM_KIND_NONE;

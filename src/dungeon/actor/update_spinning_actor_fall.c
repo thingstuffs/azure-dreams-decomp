@@ -41,7 +41,7 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
                 /* fall through */
     case 1:
         ((Rec_D_80082E80 *)object)->unk_28.at02_u16.v += 0x200;
-        position->velocity_z -= 0x10000;
+        position->velocity_z.v -= 0x10000;
 
         ticks_left = animation->action_timer - 1;
         animation->action_timer = ticks_left;
@@ -49,7 +49,7 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
             return 0;
         }
 
-        position->velocity_z = 0;
+        position->velocity_z.v = 0;
         set_record_integer_tile_center(position, tile->tile_x, tile->tile_y);
         animation->action_timer = 0x10;
 

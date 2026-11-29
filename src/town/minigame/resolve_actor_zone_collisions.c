@@ -26,8 +26,8 @@ extern Box D_800240E0[];
 #define CANDIDATE_ZONE(F) (D_80024020[candidate].F)
 
 #define PUSH(PUSH_Y, PUSH_X)            \
-    abs_dx = actor->velocity_x;                 \
-    abs_dy = actor->velocity_y;                 \
+    abs_dx = actor->velocity_x.v;                 \
+    abs_dy = actor->velocity_y.v;                 \
     if (abs_dx < 0) {                   \
         abs_dx = -abs_dx;               \
     }                                   \
@@ -103,8 +103,8 @@ check_zone:
                         if (box_x + box->w >= actor_role_x) {
                             if (height_or_box_y + box->h >= actor_role_y) {
                                 if (((Zone *)zone_y_m)->kind == 0) {
-                                    *offset_y -= actor->velocity_y;
-                                    velocity = actor->velocity_y;
+                                    *offset_y -= actor->velocity_y.v;
+                                    velocity = actor->velocity_y.v;
                                     if (velocity > 0) {
                                         actor->y.w.i = box->y;
                                         do {
@@ -124,8 +124,8 @@ check_zone:
                                     actor->y.w.i = (u16)box->y + (u16)box->h;
                                     return 2;
                                 } else {
-                                    *offset_x -= actor->velocity_x;
-                                    velocity = actor->velocity_x;
+                                    *offset_x -= actor->velocity_x.v;
+                                    velocity = actor->velocity_x.v;
                                     if (velocity > 0) {
                                         edge_x = (u16)box->x;
                                     } else if (velocity < 0) {
@@ -298,8 +298,8 @@ zone_found:
         default:
             break;
         }
-        *offset_x -= actor->velocity_x * 3;
-        *offset_y -= actor->velocity_y * 3;
+        *offset_x -= actor->velocity_x.v * 3;
+        *offset_y -= actor->velocity_y.v * 3;
         return 1;
 
     }
@@ -313,7 +313,7 @@ zone_found:
         } else if (zone_x + OLD_ZONE(w) < actor_x) {
             actor->x.w.i = OLD_ZONE(x) + OLD_ZONE(w) - 8;
         }
-        *offset_x -= actor->velocity_x * 3;
+        *offset_x -= actor->velocity_x.v * 3;
     }
     if (OLD_ZONE(kind) != 0) {
         s32 actor_y = actor->y.w.i;
@@ -323,7 +323,7 @@ zone_found:
         } else if (zone_y + OLD_ZONE(h) < actor_y) {
             actor->y.w.i = OLD_ZONE(y) + OLD_ZONE(h) - 8;
         }
-        *offset_y -= actor->velocity_y * 3;
+        *offset_y -= actor->velocity_y.v * 3;
     }
     {
         s32 scratch;

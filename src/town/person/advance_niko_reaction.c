@@ -9,9 +9,9 @@
 
 #include "town/scene/object/unlink_scene_list_node_api.h"                      /* extern */
 
-   /* arg1 in advance_niko_reaction */
+   /* arg1 in advance_nico_reaction */
 
-   /* arg2 in advance_niko_reaction */
+   /* arg2 in advance_nico_reaction */
 
 /* Advance two accumulators and invoke handlers when flag 0x8000 is set. */
 void advance_nico_reaction(TownObjectRecord *context, ObjectPosition *accumulators, SpriteFrameState *flagState) {

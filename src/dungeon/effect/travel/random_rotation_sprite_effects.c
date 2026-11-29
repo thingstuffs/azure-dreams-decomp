@@ -10,7 +10,7 @@
 #include "dungeon/item.h"
 #include "dungeon/level.h"
 
-void (*const dungeon_ovl_18b8824_entry)(LaunchedEffectBody *state, ObjectPosition *motion, ovl_18b8824_81898EBC_ColorPart *part) = advance_launched_effect;
+void (*const dungeon_ovl_18b8824_entry)(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part) = advance_launched_effect;
 
 /* Advances and spins a particle, increments its owner's counter, and removes it after its lifetime. */
 void interpolate_view_parameters(RandomRotationSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *transform)
@@ -21,11 +21,11 @@ void interpolate_view_parameters(RandomRotationSpriteEffectBody *state, ObjectPo
     linked_state = state->owner;
     linked_state->child_updates++;
     motion->x.v =
-        motion->x.v + motion->velocity_x;
+        motion->x.v + motion->velocity_x.v;
     motion->y.v =
-        motion->y.v + motion->velocity_y;
+        motion->y.v + motion->velocity_y.v;
     motion->z.v =
-        motion->z.v + motion->velocity_z;
+        motion->z.v + motion->velocity_z.v;
     transform->angle_z += 0x300;
     tick_count = state->ticks + 1;
     state->ticks = tick_count;
@@ -116,9 +116,9 @@ void *create_tilted_launched_sprite(LaunchedEffectBody *owner, ObjectPosition *i
         state->x.v = initial_state->x.v;
         state->y.v = initial_state->y.v;
         state->z.v = initial_state->z.v + 0x500000;
-        state->velocity_x = initial_state->velocity_x;
-        state->velocity_y = initial_state->velocity_y;
-        state->velocity_z = initial_state->velocity_z;
+        state->velocity_x.v = initial_state->velocity_x.v;
+        state->velocity_y.v = initial_state->velocity_y.v;
+        state->velocity_z.v = initial_state->velocity_z.v;
         return object;
     } else {
         return NULL;
@@ -186,9 +186,9 @@ void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *in
         state->x.v = initial_state->x.v;
         state->y.v = initial_state->y.v;
         state->z.v = initial_state->z.v;
-        state->velocity_x = initial_state->velocity_x;
-        state->velocity_y = initial_state->velocity_y;
-        state->velocity_z = initial_state->velocity_z;
+        state->velocity_x.v = initial_state->velocity_x.v;
+        state->velocity_y.v = initial_state->velocity_y.v;
+        state->velocity_z.v = initial_state->velocity_z.v;
         result = object;
         return result;
     } else {
@@ -239,9 +239,9 @@ ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, Obje
         data->x.v = initial_data->x.v;
         data->y.v = initial_data->y.v;
         data->z.v = initial_data->z.v + 0xA00000;
-        data->velocity_x = initial_data->velocity_x;
-        data->velocity_y = initial_data->velocity_y;
-        data->velocity_z = initial_data->velocity_z;
+        data->velocity_x.v = initial_data->velocity_x.v;
+        data->velocity_y.v = initial_data->velocity_y.v;
+        data->velocity_z.v = initial_data->velocity_z.v;
         return obj;
     }
 
@@ -249,7 +249,7 @@ ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, Obje
 }
 
 /* Launches an effect toward a checked tile, emits timed visuals, and creates an actor there when allowed. */
-void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, ovl_18b8824_81898EBC_ColorPart *part)
+void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part)
 {
     void *owner;
     ObjectNodeHeader *owner_header;
@@ -261,8 +261,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
     s32 state_id;
     u16 source_z;
     s32 axis;
-    u8 *delta_ptr;
-    s16 *target_pos;
+    ObjectPosition *target_pos;
     s32 target_z;
 
     state->timer++;
@@ -283,7 +282,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         state->state++;
         state->direction = (ovl_18b8824_81898EBC_U16_AT(owner, 0x2A) >> 9) & 7;
         state->status = 0;
-        part->color = 0x00808080;
+        part->color.word = 0x00808080;
 
     case 1:
         owner_header = NODE_HEADER(owner);
@@ -306,16 +305,16 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         } else {
             motion->z.w.i = source_z - 0x40;
         }
-        if (!(ovl_18b8824_81898EBC_U16_AT(state->image, 0) & 0x80)) {
+        if (!(*state->context_flags & 0x80)) {
             break;
         }
 
-        target_pos = scratch.work;
+        target_pos = &scratch.target;
         if ((owner_header->flags | 0x2000) != 0) {
-            void *direction_node = primary_actor_record;
+            ActorRecord *direction_node = primary_actor_record;
 
-            state->x = reference_tile_object.tile_position.parts.tile_x + dir_step_x[(ovl_18b8824_81898EBC_U16_AT(direction_node, 0x2A) >> 9) & 7];
-            state->y = reference_tile_object.tile_position.parts.tile_y + dir_step_y[(ovl_18b8824_81898EBC_U16_AT(direction_node, 0x2A) >> 9) & 7];
+            state->x = reference_tile_object.tile_position.parts.tile_x + dir_step_x[(direction_node->facing >> 9) & 7];
+            state->y = reference_tile_object.tile_position.parts.tile_y + dir_step_y[(direction_node->facing >> 9) & 7];
         } else {
             state->x = reference_tile_object.tile_position.parts.tile_x + dir_step_x[state->direction];
             state->y = reference_tile_object.tile_position.parts.tile_y + dir_step_y[state->direction];
@@ -323,50 +322,50 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
 
         {
             {
-                void *height_node;
+                ActorRecord *height_node;
                 s32 tile_coord;
 
                 tile_coord = state->x;
                 global_page = (u8 *)0x80080000;
-                ovl_18b8824_81898EBC_S16_AT(target_pos, 2) = tile_coord * 64 + 0x20;
+                target_pos->x.w.i = tile_coord * 64 + 0x20;
                 tile_coord = state->y;
                 height_node = ovl_18b8824_81898EBC_PTR_AT(global_page, 0x14A8);
-                ovl_18b8824_81898EBC_S16_AT(target_pos, 6) = tile_coord * 64 + 0x20;
-                ovl_18b8824_81898EBC_S16_AT(target_pos, 0xA) = ((s16 *)height_node)[0x44] - 0x20;
+                target_pos->y.w.i = tile_coord * 64 + 0x20;
+                target_pos->z.w.i = height_node->ground_height - 0x20;
             }
-            ovl_18b8824_81898EBC_S16_AT(target_pos, 0xA) = get_surface_height_at_record(target_pos);
-            state->z = ovl_18b8824_81898EBC_S16_AT(target_pos, 0xA);
+            target_pos->z.w.i = get_surface_height_at_record(target_pos);
+            state->z = target_pos->z.w.i;
             get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &ovl_18b8824_81898EBC_map_flags);
             if (ovl_18b8824_81898EBC_map_flags & 0x3300) {
                 s32 fallback_value;
 
                 fallback_value =
                     ((s16 *)ovl_18b8824_81898EBC_PTR_AT(global_page, 0x14A8))[0x44] << 16;
-                ovl_18b8824_81898EBC_S32_AT((u8 *)target_pos, 8) = fallback_value;
+                target_pos->z.v = fallback_value;
                 state->state = 6;
             } else {
-                target_z = ovl_18b8824_81898EBC_S16_AT(target_pos, 0xA);
+                target_z = target_pos->z.w.i;
 
                 if (target_z >= 0x201) {
                     s32 fallback_value;
 
                     fallback_value =
                         ((s16 *)ovl_18b8824_81898EBC_PTR_AT(global_page, 0x14A8))[0x44] << 16;
-                    ovl_18b8824_81898EBC_S32_AT((u8 *)target_pos, 8) = fallback_value;
+                    target_pos->z.v = fallback_value;
                     state->state = 6;
-                } else if ((check_left_tile_and_center_height(ovl_18b8824_81898EBC_U16_AT(target_pos, 2), ovl_18b8824_81898EBC_U16_AT(target_pos, 6), target_z) << 16) != 0) {
+                } else if ((check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) << 16) != 0) {
                     s32 fallback_value;
 
                     fallback_value =
                         ((s16 *)ovl_18b8824_81898EBC_PTR_AT(global_page, 0x14A8))[0x44] << 16;
-                    ovl_18b8824_81898EBC_S32_AT((u8 *)target_pos, 8) = fallback_value;
+                    target_pos->z.v = fallback_value;
                     state->state = 6;
                 } else if ((increment_bounded_counter() << 16) == 0) {
                     s32 fallback_value;
 
                     fallback_value =
                         ((s16 *)ovl_18b8824_81898EBC_PTR_AT(global_page, 0x14A8))[0x44] << 16;
-                    ovl_18b8824_81898EBC_S32_AT((u8 *)target_pos, 8) = fallback_value;
+                    target_pos->z.v = fallback_value;
                     state->state = 6;
                 } else {
                     if ((owner_header->flags | 0x2000) != 0) {
@@ -385,15 +384,14 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
                 s32 delta_z;
 
                 axis = 1;
-                delta_ptr = (u8 *)&scratch + 2;
-                delta_x = ovl_18b8824_81898EBC_S16_AT(target_pos, 2) - motion->x.w.i;
+                delta_x = target_pos->x.w.i - motion->x.w.i;
                 delta_x = abs(delta_x);
                 ovl_18b8824_81898EBC_probe[0] = delta_x;
-                delta_y = ovl_18b8824_81898EBC_S16_AT(target_pos, 6) - motion->y.w.i;
+                delta_y = target_pos->y.w.i - motion->y.w.i;
                 delta_y = abs(delta_y);
                 ovl_18b8824_81898EBC_probe[1] = delta_y;
                 raised_z = motion->z.w.i + 160;
-                delta_z = ovl_18b8824_81898EBC_S16_AT(target_pos, 0xA) - raised_z;
+                delta_z = target_pos->z.w.i - raised_z;
                 delta_z = abs(delta_z);
                 ovl_18b8824_81898EBC_probe[2] = delta_z;
                 state->duration = delta_x;
@@ -401,30 +399,29 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
             do {
                 s32 axis_delta;
 
-                axis_delta = ovl_18b8824_81898EBC_S16_AT(delta_ptr, 24);
+                axis_delta = ovl_18b8824_81898EBC_probe[axis];
                 if (state->duration < axis_delta) {
-                    state->duration = ovl_18b8824_81898EBC_U16_AT(delta_ptr, 24);
+                    state->duration = ovl_18b8824_81898EBC_probe[axis];
                 }
                 axis++;
-                delta_ptr += 2;
             } while (axis < 3);
             state->duration =
                 (state->duration >> 4) + (state->duration >> 5);
             if (state->duration == 0) {
                 state->duration = 1;
             }
-            motion->velocity_x =
-                (ovl_18b8824_81898EBC_S32_AT(target_pos, 0) - motion->x.v) / state->duration;
+            motion->velocity_x.v =
+                (target_pos->x.v - motion->x.v) / state->duration;
             {
                 s32 current_y;
                 s32 y_step;
                 s32 move_frames;
 
                 current_y = motion->y.v;
-                y_step = ovl_18b8824_81898EBC_S32_AT(target_pos, 4) - current_y;
+                y_step = target_pos->y.v - current_y;
                 move_frames = state->duration;
                 y_step /= move_frames;
-                motion->velocity_y = y_step;
+                motion->velocity_y.v = y_step;
             }
             {
                 s32 raised_z;
@@ -432,8 +429,8 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
 
                 z_offset = 0x00A00000;
                 raised_z = motion->z.v + z_offset;
-                motion->velocity_z =
-                    (ovl_18b8824_81898EBC_S32_AT(target_pos, 8) - raised_z) / state->duration;
+                motion->velocity_z.v =
+                    (target_pos->z.v - raised_z) / state->duration;
             }
             create_random_rotation_sprite_effect(state, motion, state->duration);
             create_random_rotation_sprite_effect(state, motion, state->duration);
@@ -443,9 +440,9 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         }
 
     case 2:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         if (state->timer < state->duration) {
             break;
         }
@@ -469,7 +466,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
             break;
         }
         if (state->status != 0) {
-            void *effect = create_actor_sprite_at_tile(state->status, state->x, state->y,
+            ActorRecord *effect = create_actor_sprite_at_tile(state->status, state->x, state->y,
                                          state->z);
             s32 intensity;
             s16 clamped_intensity;
@@ -487,8 +484,8 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
             if (intensity >= 256) {
                 clamped_intensity = 255;
             }
-            ovl_18b8824_81898EBC_U8_AT(effect, 0x28) = clamped_intensity;
-            ovl_18b8824_81898EBC_U8_AT(effect, 0x29) = clamped_intensity;
+            effect->hp = clamped_intensity;
+            effect->max_hp = clamped_intensity;
         }
         state->timer = 0;
         state->state++;
@@ -504,8 +501,8 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         break;
 
     case 6:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
         if (state->timer >= state->duration) {
             state->state = 5;
             state->timer = 0;

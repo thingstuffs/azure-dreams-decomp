@@ -23,14 +23,14 @@ void update_viper_dash_motion(ActorRecord *action, ObjectPosition *motion, Sprit
     switch (action->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x = dir_step_x[direction] << 17;
-        motion->velocity_y = dir_step_y[direction] << 17;
+        motion->velocity_x.v = dir_step_x[direction] << 17;
+        motion->velocity_y.v = dir_step_y[direction] << 17;
         action->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, tile, viper_frame_set);
             return;
         }
@@ -45,14 +45,14 @@ void update_viper_dash_motion(ActorRecord *action, ObjectPosition *motion, Sprit
             timer = -1;
         }
         action->action_timer = timer;
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
 
     case 1:
-        motion->velocity_x -=
+        motion->velocity_x.v -=
             dir_step_x[direction] << 14;
-        motion->velocity_y -=
+        motion->velocity_y.v -=
             dir_step_y[direction] << 14;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
@@ -63,9 +63,9 @@ void update_viper_dash_motion(ActorRecord *action, ObjectPosition *motion, Sprit
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, tile, viper_frame_set);
             return;
         }
@@ -79,13 +79,13 @@ void update_viper_dash_motion(ActorRecord *action, ObjectPosition *motion, Sprit
             {
                 s32 target_x = tile->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
-                motion->velocity_x =
+                motion->velocity_x.v =
                     ((target_x - current_x) << 15) / timer;
             }
             {
                 s32 target_y = tile->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((target_y - current_y) << 15) /
                     action->action_timer;
             }
@@ -95,9 +95,9 @@ void update_viper_dash_motion(ActorRecord *action, ObjectPosition *motion, Sprit
         if ((s32)(timer << 16) > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, tile->tile_x,
                       tile->tile_y);
 

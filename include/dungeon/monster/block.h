@@ -1,5 +1,6 @@
 #ifndef MODULE_DUNGEON_OVL_CB3000_H
 #define MODULE_DUNGEON_OVL_CB3000_H
+
 #include "shared/dungeon_effect_status.h"
 #include "shared/sound_state.h"
 #include "dungeon/globals.h"
@@ -449,13 +450,12 @@ typedef struct {
     u32 word[3];
 } __attribute__((packed)) CB_80173CFC_Copy12;
 
-typedef struct CB_80173CFC_S_80173CFC_0 {
-    u8 pad_00[0x1];
-    s8 unk_01;
-    s8 unk_02;
+/* Color and lifetime of the rotating primitive created by the Block burst. */
+typedef struct TimedPrimitiveFade {
+    u8 red, green, blue;
     u8 pad_03[0x21];
-    s16 unk_24;
-} CB_80173CFC_S_80173CFC_0;   /* part in func_80173CFC */
+    s16 ticks;
+} TimedPrimitiveFade;
 
 /* Creates an effect at an offset from the source position with randomized rotation. */
 
@@ -549,7 +549,7 @@ typedef struct CB_80174B3C_S_80174B3C_2 {
     u16 unk_02;
     u8 pad_04[0x6];
     u16 unk_0A;
-} CB_80174B3C_S_80174B3C_2;   /* &D_80083460 in func_80174B3C */
+} CB_80174B3C_S_80174B3C_2;   /* &g_dungeon_status in func_80174B3C */
 
 /* Enter action 23, then release the state CB_80174B3C_handler when the entity action completes. */
 
@@ -763,7 +763,7 @@ void finish_actor_throw_and_trap(ActorRecord *state, ObjectPosition *position, S
 void finish_block_terrain_move(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 void resume_actor_after_spinning_fall(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 void resume_actor_after_fade(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
-void fade_timed_primitive_effect(void *effect, ObjectPosition *unused_position, SpriteFrameState *primitive);
+void fade_timed_primitive_effect(TimedPrimitiveFade *effect, ObjectPosition *unused_position, SpriteFrameState *primitive);
 void create_randomized_rotated_effect(void *unused_context, ObjectPosition *source_pos, s32 unused_value, s16 scale);
 struct RadialBandSegment;
 void project_visible_effect_quad(struct RadialBandSegment *body, ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
@@ -771,7 +771,7 @@ s32 project_linked_effect_quads(void *point, ObjectPosition *position, SpriteFra
 void update_radial_effect_band(struct RadialBandSegment *effect, ObjectPosition *position, s32 effect_param);
 void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, struct ObjectPosition *origin, void *entity);
 void wait_actor_activity_then_complete(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
-void finish_sprite_and_restore_tint(u8 *task, void *context, struct SpriteFrameState *input);
+void finish_sprite_and_restore_tint(MonsterTintTransition *task, void *context, struct SpriteFrameState *input);
 void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, struct ObjectPosition *position, SpriteFrameState *entity, void *actor);
 void resume_actor_after_floor_trap(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void resume_actor_after_action_flag(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);

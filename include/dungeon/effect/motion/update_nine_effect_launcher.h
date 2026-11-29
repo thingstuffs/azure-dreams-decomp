@@ -150,21 +150,24 @@ typedef struct ovl_19a332c_8198332C_Actor {
     u8 pad14[0x50 - 0x14];
     s16 unk50;
 } ovl_19a332c_8198332C_Actor;
-typedef struct { s32 a, b; } __attribute__((packed)) ovl_19a332c_819835AC_M2C_PACKED_PAIR;
 typedef struct { s16 x, y, z; } ovl_19a332c_819835AC_M2C_VEC3S;
 typedef struct { s32 sf; } ovl_19a332c_819835AC_M2C_S32F;
-typedef struct ovl_19a332c_819835AC_S_819835AC_1 {
-    u8 pad_00[0x20];
-    s32 parent_link;
-    u8 pad_24[0x4];
-    union {
-        s16 s16;
-        u16 u16;
-    } target_x;
-    union {
-        s16 s16;
-        u16 u16;
-    } target_y;
+/* Previous positions stored by the parent and read by attached copies. */
+typedef struct LinkedHomingPosition {
+    u16 x;
+    u16 y;
+    u16 z;
+    u16 pad_06;
+} __attribute__((packed, aligned(2))) LinkedHomingPosition;
+
+/* Animation, movement phases, and links for the launcher's nine parts. */
+typedef struct LinkedHomingEffectBody {
+    AnimFrame frame;
+    /* The high bit selects the saved-position path and is restored in the node address. */
+    u32 parent_link;
+    ObjectNodeHeader *next_part;
+    s16 target_x;
+    s16 target_y;
     u16 target_z;
     u8 pad_2E[0x2];
     s16 phase;
@@ -174,15 +177,12 @@ typedef struct ovl_19a332c_819835AC_S_819835AC_1 {
     u16 heading;
     s16 max_frame;
     s16 min_frame;
-    s16 unk_3E;
+    s16 fade_height;
     s16 tile_x;
     s16 tile_y;
     u16 attack_direction;
     u16 tiles_left;
-    u16 previous_x;
-    u16 previous_y;
-    u16 previous_z;
-    u8 pad_4E[0x3A];
+    LinkedHomingPosition history[8];
     s16 part_index;
     u16 phase_counter;
     u8 pad_8C[0x8];
@@ -192,7 +192,7 @@ typedef struct ovl_19a332c_819835AC_S_819835AC_1 {
     u8 previous_tile_y;
     u16 aim_timer;
     void * target;
-} ovl_19a332c_819835AC_S_819835AC_1;
+} LinkedHomingEffectBody;
 typedef struct ovl_19a332c_819835AC_S_819835AC_2 {
     /* UNION: src/dungeon/effect/motion/update_nine_effect_launcher.c:463,574,666,671 - the callback's motion pointer supplies X halfword and full-word accesses. */
     union {
@@ -243,11 +243,6 @@ typedef struct ovl_19a332c_819835AC_S_819835AC_2 {
         } half;
     } velocity_z;
 } ovl_19a332c_819835AC_S_819835AC_2;
-typedef struct ovl_19a332c_819835AC_S_819835AC_4 {
-    u8 pad_00[0x48];
-    ovl_19a332c_819835AC_M2C_PACKED_PAIR unk_48;
-    ovl_19a332c_819835AC_M2C_PACKED_PAIR unk_50;
-} ovl_19a332c_819835AC_S_819835AC_4;
 typedef struct ovl_19a332c_819835AC_S_819835AC_5 {
     u8 pad_00[0x2A];
     union {
@@ -270,72 +265,11 @@ typedef struct ovl_19a332c_819835AC_S_819835AC_6 {
     u8 pad_98[0xE];
     u16 unk_A6;
 } ovl_19a332c_819835AC_S_819835AC_6;
-typedef struct ovl_19a332c_819835AC_S_819835AC_7 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0x3];
-    s32 unk_08;
-    s32 unk_0C;
-    u8 pad_10[0x4];
-    u16 unk_14;
-    u16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-    u16 unk_1C;
-    u16 unk_1E;
-    u16 unk_20;
-    u8 pad_22[0x2];
-    u8 unk_24;
-    u8 unk_25;
-} ovl_19a332c_819835AC_S_819835AC_7;
-typedef struct ovl_19a332c_819835AC_S_819835AC_8 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    u8 pad_10[0xE];
-    u16 unk_1E;
-} ovl_19a332c_819835AC_S_819835AC_8;
-typedef struct ovl_19a332c_819835AC_S_819835AC_9 {
-    u8 pad_00[0x50];
-    u16 unk_50;
-    u16 unk_52;
-    u16 unk_54;
-} ovl_19a332c_819835AC_S_819835AC_9;
-typedef struct ovl_19a332c_819835AC_S_819835AC_10 {
-    u16 unk_00;
-} ovl_19a332c_819835AC_S_819835AC_10;
-typedef struct ovl_19a332c_819835AC_S_819835AC_11 {
-    void * unk_00;
-} ovl_19a332c_819835AC_S_819835AC_11;
+/* BYTES: Direct reads of the resident actor slots change the callback address setup. */
+typedef struct ActorPointerSlotView {
+    void * actor;
+} ActorPointerSlotView;
 #define M2C_SFIELD(expr, offset) (((ovl_19a332c_819835AC_M2C_S32F *)((s8 *)(expr) + (offset)))->sf)
-typedef struct ovl_19a332c_81984754_History {
-    u16 x;
-    u16 y;
-    u16 z;
-    u16 pad6;
-} ovl_19a332c_81984754_History;
-typedef struct ovl_19a332c_81984754_Entity {
-    u8 pad0[0x20];
-    void *parent;
-    void *next;
-    u8 pad28[0x34 - 0x28];
-    s16 f34;
-    s16 f36;
-    s16 angle;
-    s16 f3A;
-    s16 f3C;
-    u8 pad3E[0x44 - 0x3E];
-    s16 f44;
-    u8 pad46[2];
-    ovl_19a332c_81984754_History history[8];
-    s16 index;
-    u8 pad8A[0x96 - 0x8A];
-    s16 direction;
-} ovl_19a332c_81984754_Entity;
-typedef struct ovl_19a332c_81984754_Object {
-    ObjectNodeHeader header;
-    ovl_19a332c_81984754_Entity entity;
-} ovl_19a332c_81984754_Object;
 /* The launcher assigns one 16-byte slot per child; its final word points to 22-byte animation entries. */
 typedef struct LauncherAnimationSlot {
     u8 pad_00[0xC];
@@ -427,7 +361,7 @@ void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPositi
 void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unused_context);
 void fade_effect_color_by_quarter(u16 *effect_data, s32 unused, SpriteFrameState *color);
 void *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);
-void update_homing_effect_and_attached_copies(ovl_19a332c_819835AC_S_819835AC_1 *effect, ovl_19a332c_819835AC_S_819835AC_2 *motion, SpriteFrameState *visual);
+void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, ovl_19a332c_819835AC_S_819835AC_2 *motion, SpriteFrameState *visual);
 void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle);
 void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src);
 void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_index);

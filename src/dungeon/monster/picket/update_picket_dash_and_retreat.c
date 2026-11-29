@@ -67,8 +67,8 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
         sprite->frameTable = picket_frame_set_2;
         select_sprite_entry(sprite,
             picket_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
-        motion->velocity_x = (x_step << 19) + (x_step << 18);
-        motion->velocity_y = (y_step << 19) + (y_step << 18);
+        motion->velocity_x.v = (x_step << 19) + (x_step << 18);
+        motion->velocity_y.v = (y_step << 19) + (y_step << 18);
         state->action_timer = 4;
         play_sound_if_enabled(0x80E);
         state->action_phase++;
@@ -79,16 +79,16 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
                 return;
             }
         }
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         /* The byte-pointer store retains the retail scheduling. */
         (*(u8 **)((u8 *)sprite + 0x2C)) = picket_frame_set_8;
         select_sprite_entry(sprite,
             picket_frame_set_8[((*(s16 *)(((u8 *)(&reference_tile_object)) + 0x3A8) +
                 actor->facing + 0x100) >> 9) & 7], 0);
         state->action_timer = 0;
-        motion->velocity_x = (-x_step) << 18;
-        motion->velocity_y = (-y_step) << 18;
+        motion->velocity_x.v = (-x_step) << 18;
+        motion->velocity_y.v = (-y_step) << 18;
         state->action_phase++;
         return;
 
@@ -96,8 +96,8 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         sprite->frameTable = picket_frame_set_1;
         select_sprite_entry(sprite,
             picket_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);

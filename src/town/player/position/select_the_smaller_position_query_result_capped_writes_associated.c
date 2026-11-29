@@ -27,12 +27,12 @@ s16 query_capped_surface_height(ObjectPosition *position, s32 *out_value) {
     query_value_ptr = &query_value;
     local_pos.x = position->x.v;
     local_pos.y = position->y.v;
-    local_pos.z = position->z.v - motion->velocity_z;
+    local_pos.z = position->z.v - motion->velocity_z.v;
     min_result = find_min_qualifying_plane_height_at(&local_pos, query_value_ptr);
     *out_value = query_value;
     local_pos.x = position->x.v;
     local_pos.y = position->y.v;
-    local_pos.z = position->z.v - motion->velocity_z;
+    local_pos.z = position->z.v - motion->velocity_z.v;
     candidate_result = select_lowest_corrected_probe(&local_pos, town_corrected_probe_samples, 4, query_value_ptr, min_result, *out_value);
     if (candidate_result < min_result) {
         min_result = candidate_result;

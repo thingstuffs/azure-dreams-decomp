@@ -37,7 +37,7 @@ typedef struct S_800D34CC_2 {
 
 /* Waits for pending actions, shrinks and darkens the actor sprite, then detaches the actor and clears
    its map occupancy. */
-void update_actor_fade_state(ActorRecord *state, void *unused, S_800D34CC_2 *data, ActorRecord *entity) {
+void update_actor_fade_state(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *data, ActorRecord *entity) {
     s32 selectedValue;
     s16 countdown;
     s16 countdownNext;
@@ -60,35 +60,35 @@ void update_actor_fade_state(ActorRecord *state, void *unused, S_800D34CC_2 *dat
         }
         entity->flags1C = (entity->flags1C | 0x10000000);
         play_sound_if_enabled(0x805);
-        data->unk_0C.at00.v = 0x808080;
+        data->color.word = 0x808080;
         state->action_timer = 0x10;
         state->action_phase = (u8) (state->action_phase + 1);
     case 1:
-        byte0 = (u8) data->unk_0C.at00.v;
-        data->unk_0C.at00u.v = (u8) (byte0 + ((0x20
+        byte0 = (u8) data->color.word;
+        data->color.c.r = (u8) (byte0 + ((0x20
             - byte0) / state->action_timer));
-        byte1 = data->unk_0C.at01.v;
+        byte1 = data->color.c.g;
         countdown = state->action_timer;
         byte1Next = byte1 + ((0x20 - byte1) / countdown);
-        byte2 = data->unk_0C.at02.v;
-        data->unk_0C.at01.v = (u8) byte1Next;
-        data->unk_0C.at02u.v = (u8) (byte2 + ((0x20
+        byte2 = data->color.c.b;
+        data->color.c.g = (u8) byte1Next;
+        data->color.c.b = (u8) (byte2 + ((0x20
             - byte2) / state->action_timer));
-        value1C = data->unk_1C;
-        data->unk_1C = (u16) (value1C - (value1C / state->action_timer));
-        value1E = data->unk_1E;
-        data->unk_1E = (u16) (value1E - (value1E / state->action_timer));
+        value1C = data->scale_x;
+        data->scale_x = (u16) (value1C - (value1C / state->action_timer));
+        value1E = data->scale_y;
+        data->scale_y = (u16) (value1E - (value1E / state->action_timer));
         countdownNext = state->action_timer - 1;
         state->action_timer = countdownNext;
-        if (((countdownNext << 0x10) <= 0) || ((data->unk_14 & 0x8000) != 0)) {
+        if (((countdownNext << 0x10) <= 0) || ((data->flags & 0x8000) != 0)) {
             statusValue = ((s32)g_dungeon_status.pending_display_owner);
             if (statusValue == NODE_HEADER(entity)) {
                 g_dungeon_status.pending_display_owner = (s32) (statusValue & 0x7FFFFFFF);
             }
             detach_record_and_update_slot_state(entity);
             if ((get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
-                value24 = data->unk_24;
-                value25 = data->unk_25;
+                value24 = data->tile_x;
+                value25 = data->tile_y;
                 selectedValue = 0x3000;
                 if (entity->flags1C & ACTOR_PLAYER_SIDE) {
                     selectedValue = 0x300;

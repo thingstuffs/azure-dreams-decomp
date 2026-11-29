@@ -8227,14 +8227,27 @@
   {
    "kind": "code_region",
    "foff": "0x271848",
-   "size": 16,
-   "evidence": "ledger/splits/main.jsonl:func_80021848 MATCH",
-   "census_label": "proven_code"
+   "size": 20,
+   "evidence": "ledger/sdk_objects.jsonl:main/psyq_PATCH_271848",
+   "census_label": "library_code"
   },
   {
    "kind": "unresolved",
-   "foff": "0x271858",
-   "size": 364,
+   "foff": "0x27185c",
+   "size": 204,
+   "evidence": "coverage-prototype: census2 span export absent; classification held"
+  },
+  {
+   "kind": "code_region",
+   "foff": "0x271928",
+   "size": 48,
+   "evidence": "ledger/sdk_objects.jsonl:main/psyq_PATCH_271928",
+   "census_label": "library_code"
+  },
+  {
+   "kind": "unresolved",
+   "foff": "0x271958",
+   "size": 108,
    "evidence": "coverage-prototype: census2 span export absent; classification held"
   },
   {
@@ -8348,17 +8361,17 @@
   }
  ],
  "census": {
-  "proven_code": 71640,
-  "library_code": 72,
+  "proven_code": 71624,
+  "library_code": 140,
   "strongly_code": 0,
   "proven_data": 0,
   "noncode_typing_pending": 0,
   "padding_leftover": 102523,
-  "unknown": 2404197
+  "unknown": 2404145
  },
  "provenance": {
   "labels_sha256": "38e8e13b775802242be29c9c78265ed06877fca3dbcec734f7a6a70775790e7f",
   "coverage_sha256": "d5c352f8c79dfe959a7d0c347bf3c0442eca40bf48d603d19b6fe2e0a00a634c",
-  "source": "coverage-prototype-v1: staged MATCH code/data rows + zero-run padding; residual unknown; NOT census2 Reviewed menu callback carves: docs/evidence/r124w_carve1.md; baseline export hashes retained as provenance, current totals conserve the new code intervals. Reviewed choice constructor source gaps: docs/evidence/r124w_carve1_run2.md; baseline export hashes retained as provenance, current totals conserve the new source intervals."
+  "source": "coverage-prototype-v1: staged MATCH code/data rows + zero-run padding; residual unknown; NOT census2 Reviewed menu callback carves. baseline export hashes retained as provenance, current totals conserve the new code intervals. Reviewed choice constructor source gaps. baseline export hashes retained as provenance, current totals conserve the new source intervals."
  }
 }

@@ -46,9 +46,9 @@ void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 duration, s
         effect_state->origin_x = (u16) source->position->x.unsigned_parts.integer;
         effect_state->origin_y = (u16) source->position->y.unsigned_parts.integer;
         effect_state->origin_z = (u16) source->position->z.unsigned_parts.integer;
-        effect->position->velocity_x = (s32) (((rand() & 0x7FFF) - 0x4000) * 8);
-        effect->position->velocity_y = (s32) (((rand() & 0x7FFF) - 0x4000) * 8);
-        effect->position->velocity_z = (s32) (velocity_z + 0xFFFC0000);
+        effect->position->velocity_x.v = (((rand() & 0x7FFF) - 0x4000) * 8);
+        effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) * 8);
+        effect->position->velocity_z.v = (velocity_z + 0xFFFC0000);
         effect_state->gravity = 0x10000;
         effect_state->unk_14 = duration;
         effect_state->ticks = 0;

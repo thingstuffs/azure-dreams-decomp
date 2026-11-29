@@ -25,16 +25,16 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
     switch (motion_state->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x =
+        motion->velocity_x.v =
             -dir_step_x[(entity->movement_facing >> 9) & 7] << 15;
-        motion->velocity_y =
+        motion->velocity_y.v =
             -dir_step_y[(entity->movement_facing >> 9) & 7] << 15;
         motion_state->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(motion_state, motion, tile_state, &hikewne_motion_frame_set);
             return;
         }
@@ -51,16 +51,16 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
                         /* fall through */
 
     case 1:
-        x_speed_or_entity = motion->velocity_x;
+        x_speed_or_entity = motion->velocity_x.v;
         rounded_velocity = x_speed_or_entity;
         if (x_speed_or_entity < 0) {
             rounded_velocity = x_speed_or_entity + 3;
         }
-        velocity_z = motion->velocity_y;
-        motion->velocity_x = x_speed_or_entity - (rounded_velocity >> 2);
+        velocity_z = motion->velocity_y.v;
+        motion->velocity_x.v = x_speed_or_entity - (rounded_velocity >> 2);
 
         rounded_velocity = velocity_z;
-        motion->velocity_y = velocity_z - (rounded_velocity / 4);
+        motion->velocity_y.v = velocity_z - (rounded_velocity / 4);
 
         if (motion_state->action_timer > 0) {
             motion_state->action_timer = motion_state->action_timer - 1;
@@ -72,9 +72,9 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(motion_state, motion, tile_state, &hikewne_motion_frame_set);
             return;
         }
@@ -91,12 +91,12 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
             tile_coord = tile_state->tile_x << 6;
             offset_coord = motion->x.w.i;
             offset_coord -= 0x20;
-            motion->velocity_x = ((tile_coord - offset_coord) << 15) / timer;
+            motion->velocity_x.v = ((tile_coord - offset_coord) << 15) / timer;
 
             offset_coord = motion->y.w.i;
             offset_coord -= 0x20;
             tile_coord = tile_state->tile_y << 6;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 ((tile_coord - offset_coord) << 15) / motion_state->action_timer;
         }
 
@@ -106,9 +106,9 @@ void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, Sp
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, tile_state->tile_x,
             tile_state->tile_y);
         {

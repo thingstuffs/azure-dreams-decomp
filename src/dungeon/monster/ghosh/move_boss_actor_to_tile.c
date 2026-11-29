@@ -59,8 +59,8 @@ void move_boss_actor_to_tile(ActorRecord *action, ObjectPosition *motion, Sprite
 
             x_step = (s32) ((x_step - x_offset) << 0x10) / frames_left;
             y_offset = motion->y.w.i - 0x20;
-            motion->velocity_x = x_step;
-            motion->velocity_y = (s32) ((s32) (((tile->tile_y << 6) - y_offset) << 0x10) / action->unk_9E);
+            motion->velocity_x.v = x_step;
+            motion->velocity_y.v = ((s32) (((tile->tile_y << 6) - y_offset) << 0x10) / action->unk_9E);
             action->unk_A4.value = (s32) ((0 - rsin(action->unk_9E * 0x199)) << 0xA);
         }
         height = action->unk_90.value;
@@ -79,9 +79,9 @@ void move_boss_actor_to_tile(ActorRecord *action, ObjectPosition *motion, Sprite
     case 2:
         if (entity->flags1C & ACTOR_GROUNDED) {
             action->action_state_flags = (u16) (action->action_state_flags & 0xFFF7);
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
             action->action_phase = action->action_phase + 1;
         }
@@ -96,9 +96,9 @@ void move_boss_actor_to_tile(ActorRecord *action, ObjectPosition *motion, Sprite
     action_timer = action->action_timer - 1;
     action->action_timer = action_timer;
     if ((action_timer << 0x10) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
         advance_status_timers(entity);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {

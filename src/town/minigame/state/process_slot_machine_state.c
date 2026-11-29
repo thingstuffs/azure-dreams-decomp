@@ -454,9 +454,9 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
                 coin->position->z.v =
                     position->z.v + (s32)0xFFC00000;
                 primitive = coin->position;
-                primitive->velocity_y = 0;
-                primitive->velocity_x = 0;
-                coin->position->velocity_z = 0x40000;
+                primitive->velocity_y.v = 0;
+                primitive->velocity_x.v = 0;
+                coin->position->velocity_z.v = 0x40000;
                 payout_state = NODE_BODY(coin);
                 register_node(payout_obj, project_sprite_chain);
                 sprite = coin->sprite;

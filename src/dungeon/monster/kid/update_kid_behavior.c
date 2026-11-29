@@ -122,7 +122,7 @@ void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFram
             update_actor_status_and_mp(entity);
             return;
         }
-        if (*(u16 *)&sprite_in->tile_x == reference_tile_object.tile_position.word) {
+        if ((sprite_in->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite_in->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             select_zu_movement(actor, context, sprite_in, entity);
             return;
         }

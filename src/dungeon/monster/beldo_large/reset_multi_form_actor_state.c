@@ -1,6 +1,7 @@
 
 struct ObjectNodeHeader;
 #include "common.h"
+#include "shared/game_state.h"
 #include "dungeon/monster/beldo_large_data.h"
 #include "shared/sys_flags.h"
 #include "shared/record_ptrs.h"
@@ -22,7 +23,7 @@ void reset_multi_form_actor_state(s32 reset_arg_a, s32 reset_arg_b, s32 reset_ar
     body = NODE_BODY(beldo_actor_nodes);
     control = (BeldoScriptControl *)body;
     *(u16 *)(body + 0x46) &= 0x7FFF;
-    system_update_flags &= 0xFFF6;
+    GAME_STATE->log.head.flags &= 0xFFF6;
     reset_timed_sequence_data();
     control->script_active = 0;
     do {

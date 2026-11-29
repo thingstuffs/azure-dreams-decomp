@@ -74,12 +74,12 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
         select_sprite_entry(status_record, killer_jump_attack_leap_direction_frames[index & 7], 0);
         action_record->unk_90.value = 0;
         action_record->action_state_flags |= 8;
-        motion_data->velocity_z = 0xFFF00000;
+        motion_data->velocity_z.v = 0xFFF00000;
         action_record->action_phase++;
         break;
     case 1:
-        value = motion_data->velocity_z + 0x20000;
-        motion_data->velocity_z = value;
+        value = motion_data->velocity_z.v + 0x20000;
+        motion_data->velocity_z.v = value;
         action_record->unk_90.value += value;
         if (!(status_record->flags & 0xE000)) {
             break;
@@ -108,8 +108,8 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
         break;
     case 3:
         if (status_record->flags & 0xE000) {
-            motion_data->velocity_y = 0;
-            motion_data->velocity_x = 0;
+            motion_data->velocity_y.v = 0;
+            motion_data->velocity_x.v = 0;
             spend_actor_mp(entity_data_arg, 0x1000);
             action_record->unk_8C.address = &killer_action_resume_address;
             g_dungeon_status.active_actor = 0;

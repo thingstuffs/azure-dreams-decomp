@@ -83,4 +83,6 @@ void create_actor_linked_effect(ActorRecord *source_data);
 
 #include "dungeon/effect/tracked_sprite.h"
 
+void *create_screen_ellipse_effect(ObjectPosition *source_part, s32 offset_base);
+
 #endif

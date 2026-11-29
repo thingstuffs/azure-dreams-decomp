@@ -11,9 +11,9 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
     SpriteQuadScratch *scratch;
     s32 index;
 
-    u8 *sprite;
+    BlockSpriteBody *sprite;
     POLY_FT4 *packet;
-    u8 *part;
+    SpriteFrameState *part;
     u8 *quad;
     s32 bottom_y;
 
@@ -25,10 +25,10 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
         s16 sprite_count;
         sprite_count = *((s16 *) (sprite_list + 0x9E));
         for (; index < sprite_count; index++) {
-            u8 *sprite_entry = *((u8 **) (sprite_list + 0xA4));
+            ObjectNodeHeader *sprite_entry = *((ObjectNodeHeader **)(sprite_list + 0xA4));
             if (sprite_entry != 0) {
-                sprite = sprite_entry + 0x20;
-                if ((*((u16 *) (placement + 6))) == (*((u16 *) (sprite + 6)))) {
+                sprite = NODE_BODY(sprite_entry);
+                if ((*((u16 *) (placement + 6))) == sprite->source_id) {
                     break;
                 }
             }
@@ -36,13 +36,10 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
         }
     }
     index = 0;
-    if ((*((s16 *) (sprite + 2))) > 0) {
+    if (sprite->entry_count > 0) {
         do {
-            s32 part_offset;
-            part_offset = (index * 3) << 4;
-            part_offset += 8;
-            part = sprite + part_offset;
-            quad = *((u8 **) (part + 8));
+            part = &sprite->entries[index];
+            quad = part->source;
             for (;;) {
                 if (!(quad[0] & 0x20)) {
                     scratch->uv_u_start = quad[8];
@@ -234,9 +231,9 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                             {
                                 u16 part_flags;
                                 u8 flags;
-                                part_flags = *((u16 *) (part + 0x14));
+                                part_flags = part->flags;
                                 flags = quad[1];
-                                *((part + 0xF)) = flags;
+                                part->color.c.code = flags;
                                 if (part_flags & 8) {
                                     u8 draw_flags;
                                     if (part_flags & 4) {
@@ -245,22 +242,22 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                                     else {
                                         draw_flags = flags & 0xFD;
                                     }
-                                    *((part + 0xF)) = draw_flags;
+                                    part->color.c.code = draw_flags;
                                 }
                             }
                             {
                                 u8 flags;
-                                if ((*((u16 *) (part + 0x14))) & 0x10) {
-                                    flags = (*((part + 0xF))) | 1;
+                                if ((part->flags) & 0x10) {
+                                    flags = (part->color.c.code) | 1;
                                 }
                                 else {
-                                    flags = (*((part + 0xF))) & 0xFE;
+                                    flags = (part->color.c.code) & 0xFE;
                                 }
-                                *((part + 0xF)) = flags;
+                                part->color.c.code = flags;
                             }
                             /* BYTES: Sprite RGB and command are copied with one word load and store. Separate members copy four individual bytes. */
-                            *(s32 *)&packet->r0 = *((s32 *) (part + 0xC));
-                            if (!((*((u16 *) (sprite + 4))) & 0x8000)) {
+                            *(s32 *)&packet->r0 = part->color.word;
+                            if (!(sprite->flags & 0x8000)) {
                                 ((GpuLinkTag *)&packet->tag)->addr = ((GpuLinkTag *)(scratch->ordering_table + scratch->sort_depth))->addr;
                                 ((GpuLinkTag *)(scratch->ordering_table + scratch->sort_depth))->addr = (u32)packet;
                             }
@@ -274,7 +271,7 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                 quad += 0xC;
             }
             index += 1;
-        } while (index < (*((s16 *) (sprite + 2))));
+        } while (index < sprite->entry_count);
 
     }
     return packet;

@@ -21,6 +21,35 @@
       "evidence": "Recorded in the production link map."
     },
     {
+      "row": "town/func_80883094",
+      "home": "town/func_8087807C",
+      "tu": "src/town/devkit/shop_dispatch_entry_value.c",
+      "foff": "0x803094",
+      "vma": "0x80700894",
+      "size": 148,
+      "evidence": "Called from TOWN +0x803334 and +0x80338C in this image. The 37 words equal propagate_indexed_flag_pair after relocation (a proven instance); its pair table binds to this image's and its three flag callees to this image's copies.",
+      "bindings": {
+        "0x80701DCC": "0x80700714",
+        "0x807026C0": "0x80700C28",
+        "0x80702670": "0x80700BD8",
+        "0x80702714": "0x80700C7C"
+      }
+    },
+    {
+      "row": "town/func_80883128",
+      "home": "town/func_80878110",
+      "tu": "src/town/devkit/shop_skip_accepted_entries.c",
+      "foff": "0x803128",
+      "vma": "0x80700928",
+      "size": 112,
+      "evidence": "Called from TOWN +0x803218 in this image. The 28 words equal test_flag_list_terminator after relocation (a proven instance); its flag test binds to this image's copy and its two tables to this image's.",
+      "bindings": {
+        "0x80701DEC": "0x80700720",
+        "0x80701DFC": "0x80700724",
+        "0x80702714": "0x80700C7C"
+      }
+    },
+    {
       "row": "town/func_80883198",
       "home": "town/func_80883198",
       "tu": "src/town/scene/post_slot_ready_code.c",
@@ -37,6 +66,20 @@
       "vma": "0x807009E0",
       "size": 152,
       "evidence": "Recorded in the production link map."
+    },
+    {
+      "row": "town/func_80883278",
+      "home": "town/func_80878260",
+      "tu": "src/town/devkit/shop_find_first_eligible_entry.c",
+      "foff": "0x803278",
+      "vma": "0x80700a78",
+      "size": 92,
+      "evidence": "Called from TOWN +0x803244 and +0x803344 in this image. The 23 words equal shop_find_first_eligible_entry after relocation (a proven instance); its callees bind to this image's entries and its flag-link table to this image's.",
+      "bindings": {
+        "0x807021C8": "0x807009E0",
+        "0x80701DFC": "0x80700724",
+        "0x80702714": "0x80700C7C"
+      }
     },
     {
       "row": "town/func_808832D4",

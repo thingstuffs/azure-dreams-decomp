@@ -41,7 +41,7 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             naplass_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         jump->action_state_flags |= 8;
-        motion->velocity_z = 0xFFEE0000;
+        motion->velocity_z.v = 0xFFEE0000;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         jump->unk_A4.value = 0;
         jump->action_phase++;
@@ -54,17 +54,17 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
                 s32 target_x = map_entity->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_x = ((target_x - current_x) << 16) / jump_ticks;
+                motion->velocity_x.v = ((target_x - current_x) << 16) / jump_ticks;
             }
             {
                 s32 target_y = map_entity->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
 
-                motion->velocity_y = ((target_y - current_y) << 16) /
+                motion->velocity_y.v = ((target_y - current_y) << 16) /
                     jump->action_timer;
             }
-            jump->unk_A4.value += motion->velocity_z;
-            motion->velocity_z += 0x40000;
+            jump->unk_A4.value += motion->velocity_z.v;
+            motion->velocity_z.v += 0x40000;
         }
         jump->unk_90.value += jump->unk_A4.value;
         if (jump->action_timer < 2) {
@@ -77,9 +77,9 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
     case 2:
         if ((actor->flags1C) & ACTOR_GROUNDED) {
             jump->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, map_entity->tile_x, map_entity->tile_y);
             (map_entity->frameTable) = naplass_frame_set_3;
             select_sprite_entry(
@@ -96,9 +96,9 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
     ticks_left = jump->action_timer - 1;
     jump->action_timer = ticks_left;
     if ((ticks_left << 16) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, map_entity->tile_x, map_entity->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);

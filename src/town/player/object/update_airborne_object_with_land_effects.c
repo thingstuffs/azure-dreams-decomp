@@ -1,6 +1,6 @@
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
+#include "town/scene/collision.h"
 #include "town/person/effects.h"
 #include "town/player/coordinates.h"
 #include "town/player.h"
@@ -35,9 +35,9 @@ void update_airborne_object_with_land_effects(void *context, ObjectPosition *obj
         set_height_and_slope_velocity(object, table_value, (&position_query_scratch));
         spawn_person_radial_effects(object);
         initialize_scene_action_record(context, object, update_arg);
-    } else if (town_action_state_flag != 0) {
+    } else if (town_actor_control.collider.pending_flags[1] != 0) {
         play_overlay_height_sound();
-        object->velocity_z = 0;
+        object->velocity_z.v = 0;
         copy_z_to_collision_motion(object);
         initialize_scene_action_record(context, object, update_arg);
     } else {

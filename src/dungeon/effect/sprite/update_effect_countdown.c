@@ -15,14 +15,14 @@
 
 
 /* Copy stored values, run the update, and flag completion when the count reaches zero. */
-void update_effect_countdown(AnchoredDirectionalObjectBody *object, MovingPosition *output, void *update_arg) {
+void update_effect_countdown(AnchoredDirectionalObjectBody *object, ObjectPosition *output, void *update_arg) {
     u16 remaining;
-    MovingPosition *source;
+    ObjectPosition *source;
 
     source = object->source_position;
-    output->x = (u16) source->x;
-    output->y = (u16) source->y;
-    output->z = (u16) source->z;
+    output->x.w.i = (u16) source->x.w.i;
+    output->y.w.i = (u16) source->y.w.i;
+    output->z.w.i = (u16) source->z.w.i;
     advance_sprite_animation_and_textures(update_arg);
     remaining = object->remaining - 1;
     object->remaining = remaining;

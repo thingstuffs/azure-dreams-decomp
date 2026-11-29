@@ -151,7 +151,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
             update_actor_status_and_mp(entity);
             return;
         }
-        if (*(u16 *)&sprite->tile_x == reference_tile_object.tile_position.word) {
+        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             select_zu_movement(actor, context, sprite, entity);
             return;
         }

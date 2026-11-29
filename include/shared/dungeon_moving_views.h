@@ -43,14 +43,6 @@ typedef struct OriginOffsetView {
     u16 z;
 } OriginOffsetView;   /* scratch in func_80024050 */
 
-/* Map-tile view of the sprite record reached through an actor header.
- * Sprite constructors initialize these coordinates; item effects read them. */
-typedef struct MovingTile {
-    u8 pad_00[0x24];
-    u8 tile_x; /* map column; world tile center is (column << 6) + 32 */
-    u8 tile_y; /* map row; world tile center is (row << 6) + 32 */
-} MovingTile;   /* target_record in func_80024050 */
-
 typedef struct MovingHeight {
     u16 target_height;
 } MovingHeight;   /* D_800269C8 in func_80024050 */

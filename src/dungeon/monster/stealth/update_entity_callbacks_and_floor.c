@@ -148,17 +148,17 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
             }
         }
 
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
 
         if (body->action_state_flags & 8) {
             body->fall_ticks = 0;
         } else {
-            motion->velocity_z += (body->fall_ticks) * 0x14000;
+            motion->velocity_z.v += (body->fall_ticks) * 0x14000;
             body->fall_ticks++;
         }
 
-        body->unk_90.value += motion->velocity_z;
+        body->unk_90.value += motion->velocity_z.v;
         if (!(body->action_state_flags & 4)) {
             sample_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,
                                           (s16)(state_alias->ground_height - 0x20));
@@ -169,11 +169,11 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
                 } else {
                     if ((s16)sample_height >= base_height) {
                         body->unk_90.value = 0;
-                        motion->velocity_z = 0;
+                        motion->velocity_z.v = 0;
                         state_alias->flags1C |= 0x08000000;
                         body->fall_ticks = 0;
                     } else {
-                        motion->velocity_z = 0;
+                        motion->velocity_z.v = 0;
                         state_alias->flags1C |= 0x08000000;
                         body->fall_ticks = 0;
                         body->unk_90.parts.high = (s16)sample_height - state_alias->ground_height;

@@ -26,12 +26,12 @@ s32 get_min_surface_probe_capped(ObjectPosition *source, s32 *out_detail) {
 
     query.unk0 = source->x.v;
     query.unk4 = source->y.v;
-    query.unk8 = source->z.v - source->velocity_z;
+    query.unk8 = source->z.v - source->velocity_z.v;
     minimum = find_min_qualifying_plane_height_at(&query, &detail);
     *out_detail = detail;
     query.unk0 = source->x.v;
     query.unk4 = source->y.v;
-    query.unk8 = source->z.v - source->velocity_z;
+    query.unk8 = source->z.v - source->velocity_z.v;
     candidate = select_lowest_corrected_probe(&query, &D_800CFD18, 4, &detail, (s32) minimum, *out_detail);
     if (candidate < minimum) {
         minimum = candidate;

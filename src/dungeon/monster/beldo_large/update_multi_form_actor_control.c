@@ -102,7 +102,7 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
             if (*(s32 **)&sprite->frameTable == (s32 *)(&beldo_large_frame_set_9 + 0x70)) {
                 return;
             }
-            (sprite->frameTable) = &beldo_large_frame_set_13;
+            (sprite->frameTable) = beldo_large_frame_set_13;
             table_index = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
             table_index += (unsigned long)&beldo_large_frame_set_13;
             select_sprite_entry(sprite, *(u8 *)table_index, 0);
@@ -256,7 +256,7 @@ block_37:
             update_actor_status_and_mp(entity);
             return;
         }
-        if (*(u16 *)&sprite->tile_x == reference_tile_object.tile_position.word) {
+        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             advance_actor_movement_step(actor, context, sprite, entity);
             return;
         }

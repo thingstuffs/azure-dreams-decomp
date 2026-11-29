@@ -28,9 +28,9 @@ void *create_randomized_offset_effect(StackRecord *source, u32 angle) {
         motion->x.w.i = (u16)source->x - dir_step_x[direction] * 0x10;
         motion->y.w.i = (u16)source->z - dir_step_y[direction] * 0x10;
         motion->z.w.i = source->y;
-        motion->velocity_x = -(source->velocity_x * ((rand() & 1) + 2)) / 16;
-        motion->velocity_y = -(source->velocity_y * ((rand() & 1) + 2)) / 16;
-        motion->velocity_z = (~rand() & 1) << 0xF;
+        motion->velocity_x.v = -(source->velocity_x * ((rand() & 1) + 2)) / 16;
+        motion->velocity_y.v = -(source->velocity_y * ((rand() & 1) + 2)) / 16;
+        motion->velocity_z.v = (~rand() & 1) << 0xF;
         select_record_entry_and_value(appearance, &radial_sprite_entries, 0);
         appearance->color.c.b = 0xFF;
         appearance->color.c.g = 0xFF;
@@ -45,7 +45,7 @@ void *create_randomized_offset_effect(StackRecord *source, u32 angle) {
 }
 
 /* Spawn objects at randomized positions around an origin with evenly spaced angles. */
-void spawn_radial_objects(MovingPosition *origin, S_80097AD0_1 *spread, s32 count) {
+void spawn_radial_objects(ObjectPosition *origin, S_80097AD0_1 *spread, s32 count) {
     StackRecord record;
     s32 angle;
     s32 angle_step;
@@ -59,17 +59,17 @@ void spawn_radial_objects(MovingPosition *origin, S_80097AD0_1 *spread, s32 coun
     if (count != 0) {
         angle_step = 0x1000 / count;
         angle = rand();
-        initial_y = origin->z;
+        initial_y = origin->z.w.i;
         record.field16 = -4;
         record.y = initial_y;
         for (object_index = 0; object_index < count; object_index++) {
-            record.x = (origin->x +
+            record.x = (origin->x.w.i +
                         scale_random_by_limit(spread->unk_00.u16)) -
                        (spread->unk_00.s32 / 2);
-            record.z = (origin->y +
+            record.z = (origin->y.w.i +
                         scale_random_by_limit(spread->unk_04.u16)) -
                        (spread->unk_04.s32 / 2);
-            y = (origin->z -
+            y = ((u16)origin->z.w.i -
                  scale_random_by_limit(spread->unk_08.u16)) -
                 (spread->unk_08.s32 / 2);
             record.y = y;
@@ -86,7 +86,7 @@ void spawn_radial_objects(MovingPosition *origin, S_80097AD0_1 *spread, s32 coun
                 if (angle_component < 0) {
                     angle_component = -angle_component;
                 }
-                ((ObjectPosition *)object->unk_08)->velocity_z = -angle_component;
+                ((ObjectPosition *)object->unk_08)->velocity_z.v = -angle_component;
             }
             angle += angle_step;
         }

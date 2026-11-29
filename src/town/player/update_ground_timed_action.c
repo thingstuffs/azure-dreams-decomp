@@ -1,6 +1,6 @@
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
+#include "town/scene/collision.h"
 #include "shared/town_handler_entries.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"
@@ -29,11 +29,11 @@ void update_ground_timed_action(TownObjectRecord *state, ObjectPosition *entity,
     apply_velocity_friction(entity);
     sampled_value = query_capped_surface_height(entity, &position_query_scratch);
     if ((sampled_value - entity->z.w.i) >= 4) {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             initialize_action_object(state, entity, context);
             return;
         }
-    } else if (town_action_state_flag == 0) {
+    } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity((entity), sampled_value, (struct TownVec * *)(&position_query_scratch));
     }
     if (state->unk_0A == 0) {

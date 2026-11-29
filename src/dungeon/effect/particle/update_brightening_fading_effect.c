@@ -16,6 +16,7 @@
 #include "shared/object_flags.h"
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
+#include "sdk/libgpu_packets.h"
 #include "dungeon/system.h"
 
    /* obj in update_directional_actor_effect */
@@ -301,9 +302,9 @@ void update_shaking_tile_mesh(SettlingTileMeshBody *state, ObjectPosition *motio
             return;
         }
     } else {
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
     }
 }
 
@@ -478,23 +479,22 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
    /* *global in project_height_grid_object_quad */
 
 #define VFIELD(p, type, offset) (*(volatile type *)((u8 *)(p) + (offset)))
-#define PFIELD(p, type, offset) (*(type *)((u8 *)(p) + (offset)))
 
-/* Stores the rectangle width at offset 0x10 and the V coordinate in word 3. */
-static __inline__ void set_v_width(s32 *rect, s32 v, s32 width)
+/* Updates the texture V coordinate and the adjusted width. */
+static __inline__ void set_v_width(HeightGridQuadScratch *scratch, s32 v, s32 width)
 {
-    VFIELD(rect, s32, 0x10) = width;
-    rect[3] = v;
+    VFIELD(scratch, s32, 0x10) = width;
+    scratch->texture_v = v;
 }
 
 /* Project a textured object quad onto the height grid and add it to the ordering table. */
 void project_height_grid_object_quad(void *unused, ObjectPosition *origin, SpriteFrameState *object, s16 tile_x, s16 tile_y)
 {
-    u8 **render_state = (u8 **)((u8 *)(&g_game_work));
-    S_8195F43C_0 *scratch = (S_8195F43C_0 *)0x1F800000;
+    GpuContext **render_state = &g_game_work.draw_buffer;
+    HeightGridQuadScratch *scratch = (HeightGridQuadScratch *)0x1F800000;
     u8 *height_grid = ((u8 *)terrain_effect_height_grid);
-    u8 *render_ctx;
-    u8 *packet;
+    GpuContext *render_ctx;
+    POLY_FT4 *packet;
     S_8195F43C_6 *texture;
     S_8195F43C_2 *height_row;
     S_8195F43C_3 *next_height_row;
@@ -517,7 +517,7 @@ void project_height_grid_object_quad(void *unused, ObjectPosition *origin, Sprit
 
     (void)unused;
     render_ctx = *render_state;
-    scratch->unk_20 = render_ctx + 0xB0;
+    scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->object_matrix.t[0] = origin->x.w.i + ((tile_x - 3) << 6);
     scratch->object_matrix.t[1] = origin->y.w.i + ((tile_y - 3) << 6);
     scratch->object_matrix.t[2] = origin->z.w.i;
@@ -530,15 +530,16 @@ void project_height_grid_object_quad(void *unused, ObjectPosition *origin, Sprit
     {
 
         depth = height_row->unk_00;
-        scratch->unk_74 = (s16)depth / 2;
+        scratch->vertices[0].vz = (s16)depth / 2;
     }
-    scratch->unk_7C = (s16)next_height_row->unk_00 / 2;
-    scratch->unk_84 = (s16)height_row->unk_02 / 2;
-    scratch->unk_8C = (s16)next_height_row->unk_02 / 2;
+    scratch->vertices[1].vz = (s16)next_height_row->unk_00 / 2;
+    scratch->vertices[2].vz = (s16)height_row->unk_02 / 2;
+    scratch->vertices[3].vz = (s16)next_height_row->unk_02 / 2;
 
-    packet = ((GpuContext *)render_ctx)->packetCursor;
+    packet = render_ctx->packetCursor;
     PushMatrix();
 
+    /* BYTES: Keep the scale read between the two word stores and the angle clears. */
     VFIELD(scratch, u32, 0x30) = object->scale_x * 2;
     scale_y = object->scale_y;
     VFIELD(scratch, u32, 0x38) = 0x2000;
@@ -548,84 +549,84 @@ void project_height_grid_object_quad(void *unused, ObjectPosition *origin, Sprit
     scratch->scale.y = scale_y * 2;
     RotMatrix(&scratch->object_angles, &scratch->object_matrix);
     ReadRotMatrix(&scratch->camera_matrix);
-    CompMatrix(&scratch->camera_matrix, &scratch->object_matrix, &scratch->unk_50);
-    ScaleMatrix(&scratch->unk_50, &scratch->scale);
-    SetTransMatrix(&scratch->unk_50);
-    SetRotMatrix(&scratch->unk_50);
+    CompMatrix(&scratch->camera_matrix, &scratch->object_matrix, &scratch->composed_matrix);
+    ScaleMatrix(&scratch->composed_matrix, &scratch->scale);
+    SetTransMatrix(&scratch->composed_matrix);
+    SetRotMatrix(&scratch->composed_matrix);
 
-    texture = (S_8195F43C_6 *)((S_8195F43C_5 *)object)->unk_08;
+    texture = object->source;
     left = (s8)texture->unk_02;
-    scratch->unk_80 = left;
-    scratch->unk_70 = left;
+    scratch->vertices[2].vx = left;
+    scratch->vertices[0].vx = left;
     right = left + texture->unk_0A;
-    scratch->unk_88 = right;
-    scratch->unk_78 = right;
+    scratch->vertices[3].vx = right;
+    scratch->vertices[1].vx = right;
     top = (s8)texture->unk_03;
-    scratch->unk_7A = top;
-    scratch->unk_72 = top;
+    scratch->vertices[1].vy = top;
+    scratch->vertices[0].vy = top;
     bottom = top + texture->unk_0B;
-    scratch->unk_8A = bottom;
-    scratch->unk_82 = bottom;
+    scratch->vertices[3].vy = bottom;
+    scratch->vertices[2].vy = bottom;
 
-    depth = RotAverage4(&scratch->unk_70, &scratch->unk_78,
-                          &scratch->unk_80, &scratch->unk_88,
-                          packet + 8, packet + 0x10,
-                          packet + 0x18, packet + 0x20,
+    depth = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
+                          &scratch->vertices[2], &scratch->vertices[3],
+                          (s32 *)&packet->x0, (s32 *)&packet->x1,
+                          (s32 *)&packet->x2, (s32 *)&packet->x3,
                           &scratch->depth_cue, &scratch->gte_flag);
-    scratch->unk_C0 = depth;
+    scratch->sort_depth = depth;
 
     if (depth < 0x1E0U) {
         visible_0 = 0;
-        if ((u16)(((S_8195F43C_7 *)packet)->unk_08.u + 0x20) < 0x181U) {
-            visible_0 = (u16)(((S_8195F43C_7 *)packet)->unk_0A.u + 0x20) < 0x121U;
+        if ((u16)(packet->x0 + 0x20) < 0x181U) {
+            visible_0 = (u16)(packet->y0 + 0x20) < 0x121U;
         }
         visible_1 = 0;
-        if ((u16)(((S_8195F43C_7 *)packet)->unk_10 + 0x20) < 0x181U) {
-            visible_1 = (u16)(((S_8195F43C_7 *)packet)->unk_12 + 0x20) < 0x121U;
+        if ((u16)(packet->x1 + 0x20) < 0x181U) {
+            visible_1 = (u16)(packet->y1 + 0x20) < 0x121U;
         }
         visible_01 = visible_0 | visible_1;
         visible_2 = 0;
-        if ((u16)(((S_8195F43C_7 *)packet)->unk_18 + 0x20) < 0x181U) {
-            visible_2 = (u16)(((S_8195F43C_7 *)packet)->unk_1A + 0x20) < 0x121U;
+        if ((u16)(packet->x2 + 0x20) < 0x181U) {
+            visible_2 = (u16)(packet->y2 + 0x20) < 0x121U;
         }
         visible_012 = visible_01 | visible_2;
         visible_3 = 0;
-        if ((u16)(((S_8195F43C_7 *)packet)->unk_20.u + 0x20) < 0x181U) {
-            visible_3 = (u16)(((S_8195F43C_7 *)packet)->unk_22.u + 0x20) < 0x121U;
+        if ((u16)(packet->x3 + 0x20) < 0x181U) {
+            visible_3 = (u16)(packet->y3 + 0x20) < 0x121U;
         }
 
         if ((visible_012 | visible_3) != 0) {
-            PFIELD(scratch, s32, 8) = texture->unk_08;
-            PFIELD(scratch, s32, 0x10) = texture->unk_0A;
-            PFIELD(scratch, s32, 0xC) = texture->unk_09;
-            PFIELD(scratch, s32, 0x14) = texture->unk_0B;
+            scratch->texture_u = texture->unk_08;
+            scratch->texture_width = texture->unk_0A;
+            scratch->texture_v = texture->unk_09;
+            scratch->texture_height = texture->unk_0B;
 
-            ((S_8195F43C_7 *)packet)->unk_0E = object->clut + (*(u16 *)((u8 *)texture + 6));
+            packet->clut = object->clut + (*(u16 *)((u8 *)texture + 6));
             page_offset = object->tpage_abr;
             if (page_offset != 0) {
-                (*(u16 *)(packet + 0x16)) = page_offset + (texture->unk_04 & 0xFF9F);
+                packet->tpage = page_offset + (texture->unk_04 & 0xFF9F);
             } else {
-                (*(u16 *)(packet + 0x16)) = texture->unk_04;
+                packet->tpage = texture->unk_04;
             }
 
             {
                 s32 u;
                 s32 width;
 
-                u = PFIELD(scratch, s32, 8);
-                width = PFIELD(scratch, s32, 0x10);
+                u = scratch->texture_u;
+                width = scratch->texture_width;
                 if (u + width >= 0x100) {
-                    PFIELD(scratch, s32, 0x10) = width - 1;
+                    scratch->texture_width = width - 1;
                 }
             }
             {
                 s32 v;
                 s32 height;
 
-                v = PFIELD(scratch, s32, 0xC);
-                height = PFIELD(scratch, s32, 0x14);
+                v = scratch->texture_v;
+                height = scratch->texture_height;
                 if (v + height >= 0x100) {
-                    PFIELD(scratch, s32, 0x14) = height - 1;
+                    scratch->texture_height = height - 1;
                 }
             }
 
@@ -640,82 +641,81 @@ void project_height_grid_object_quad(void *unused, ObjectPosition *origin, Sprit
                     {
                         s32 width;
 
-                        width = PFIELD(scratch, s32, 0x10);
-                        edge_uv = PFIELD(scratch, s32, 8);
-                        v = *(s32 *)((u8 *)scratch + 0xC);
+                        width = scratch->texture_width;
+                        edge_uv = scratch->texture_u;
+                        v = scratch->texture_v;
                         width += edge_uv;
                         edge_uv = v;
-                        set_v_width((s32 *)scratch, edge_uv, width);
+                        set_v_width(scratch, edge_uv, width);
                     }
                     {
 
                         v_end = VFIELD(scratch, s32, 0x14);
                         edge_uv <<= 8;
-                        PFIELD(scratch, s32, 0xC) = edge_uv;
+                        scratch->texture_v = edge_uv;
                         uv_row = VFIELD(scratch, u16, 0xC);
                         v_end += v;
                     }
                 }
                 VFIELD(scratch, s32, 0x14) = v_end;
-                packed_u = *(u16 *)((u8 *)scratch + 8);
-                PFIELD(scratch, s32, 0x14) = v_end << 8;
-                (*(u16 *)(packet + 0xC)) = uv_row + packed_u;
+                packed_u = (u16)scratch->texture_u;
+                scratch->texture_height = v_end << 8;
+                (*(u16 *)&packet->u0) = uv_row + packed_u;
             }
-            (*(u16 *)(packet + 0x14)) = PFIELD(scratch, u16, 0xC) + PFIELD(scratch, u16, 0x10);
-            (*(u16 *)(packet + 0x1C)) = PFIELD(scratch, u16, 0x14) + PFIELD(scratch, u16, 8);
-            (*(u16 *)(packet + 0x24)) = PFIELD(scratch, u16, 0x14) + PFIELD(scratch, u16, 0x10);
+            (*(u16 *)&packet->u1) = (u16)scratch->texture_v + (u16)scratch->texture_width;
+            (*(u16 *)&packet->u2) = (u16)scratch->texture_height + (u16)scratch->texture_u;
+            (*(u16 *)&packet->u3) = (u16)scratch->texture_height + (u16)scratch->texture_width;
 
-            if (scratch->unk_50 >= 0x1800) {
-                edge_uv = ((S_8195F43C_7 *)packet)->unk_24;
+            if (scratch->composed_matrix.m[0][0] >= 0x1800) {
+                edge_uv = packet->u3;
                 {
                     s32 edge_uv_prev;
 
                     edge_uv_prev = edge_uv + 0xFF;
-                    ((S_8195F43C_7 *)packet)->unk_24 = edge_uv_prev;
+                    packet->u3 = edge_uv_prev;
                 }
-                ((S_8195F43C_7 *)packet)->unk_14 = edge_uv;
+                packet->u1 = edge_uv;
             }
-            if (scratch->unk_58 >= 0x1800) {
-                edge_uv = ((S_8195F43C_7 *)packet)->unk_25;
+            if (scratch->composed_matrix.m[1][1] >= 0x1800) {
+                edge_uv = packet->v3;
                 {
                     s32 edge_uv_prev;
 
                     edge_uv_prev = edge_uv + 0xFF;
-                    ((S_8195F43C_7 *)packet)->unk_25 = edge_uv_prev;
+                    packet->v3 = edge_uv_prev;
                 }
-                ((S_8195F43C_7 *)packet)->unk_1D = edge_uv;
+                packet->v2 = edge_uv;
             }
-            if (((S_8195F43C_7 *)packet)->unk_08.s > ((S_8195F43C_7 *)packet)->unk_20.s) {
-                ((S_8195F43C_7 *)packet)->unk_14--;
-                ((S_8195F43C_7 *)packet)->unk_24--;
+            if (packet->x0 > packet->x3) {
+                packet->u1--;
+                packet->u3--;
             }
-            if (((S_8195F43C_7 *)packet)->unk_0A.s > ((S_8195F43C_7 *)packet)->unk_22.s) {
-                ((S_8195F43C_7 *)packet)->unk_1D--;
-                ((S_8195F43C_7 *)packet)->unk_25--;
+            if (packet->y0 > packet->y3) {
+                packet->v2--;
+                packet->v3--;
             }
 
-            ((S_8195F43C_7 *)packet)->unk_04.at00.v = object->color.word;
-            ((S_8195F43C_7 *)packet)->unk_00.at03.v = 9;
-            ((S_8195F43C_7 *)packet)->unk_04.at03.v = 0x2C;
+            /* BYTES: Copy the complete color word before setting the primitive command. */
+            *(u32 *)&packet->r0 = object->color.word;
+            ((GpuLinkTag *)&packet->tag)->len = 9;
+            packet->code = 0x2C;
             if (object->flags & 4) {
-                ((S_8195F43C_7 *)packet)->unk_04.at03.v = 0x2E;
+                packet->code = 0x2E;
             }
 
             address_mask = 0x00FFFFFF;
             tag_mask = 0xFF000000;
-            ((S_8195F43C_7 *)packet)->unk_00.at00.v = (((S_8195F43C_7 *)packet)->unk_00.at00.v & tag_mask) |
-                ((*(u32 *)((scratch->unk_20)
-                    + scratch->unk_C0 * 4)) & address_mask);
-            (*(u32 *)((scratch->unk_20) + scratch->unk_C0 * 4)) =
-                ((*(u32 *)((scratch->unk_20)
-                    + scratch->unk_C0 * 4)) & tag_mask) |
+            packet->tag = (packet->tag & tag_mask) |
+                (scratch->ordering_table[scratch->sort_depth] & address_mask);
+            scratch->ordering_table[scratch->sort_depth] =
+                (scratch->ordering_table[scratch->sort_depth] & tag_mask) |
                 ((u32)packet & address_mask);
-            packet += 0x28;
+            packet++;
         }
     }
 
     PopMatrix();
-    ((GpuContext *)(*render_state))->packetCursor = packet;
+    (*render_state)->packetCursor = packet;
 }
 
 /* Sets tile bounds and dispatches tiles for a seven-by-seven grid. */
@@ -822,10 +822,10 @@ void advance_ballistic_fading_effect(u16 *state, ObjectPosition *motion, SpriteF
 
     terrain_effect_update_count++;
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
-    motion->velocity_z += 0x40000;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_z.v += 0x40000;
 
     effect->angle_x += effect->offset_x;
     effect->angle_y += effect->offset_y;
@@ -886,16 +886,16 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
-    scratch->unk_78 = 0x20;
-    scratch->unk_88 = 0x200000;
-    scratch->unk_80 = 0x200000;
-    scratch->unk_70 = 0;
-    scratch->unk_8C = 0;
-    scratch->unk_84 = 0;
-    scratch->unk_7C = 0;
-    scratch->unk_74 = 0;
-    depth = RotAverage4(&scratch->unk_70, &scratch->unk_78,
-                          &scratch->unk_80, &scratch->unk_88,
+    scratch->vertices[1].xy = 0x20;
+    scratch->vertices[3].xy = 0x200000;
+    scratch->vertices[2].xy = 0x200000;
+    scratch->vertices[0].xy = 0;
+    scratch->vertices[3].z = 0;
+    scratch->vertices[2].z = 0;
+    scratch->vertices[1].z = 0;
+    scratch->vertices[0].z = 0;
+    depth = RotAverage4(&scratch->vertices[0].xy, &scratch->vertices[1].xy,
+                          &scratch->vertices[2].xy, &scratch->vertices[3].xy,
                           packet + 8, packet + 0x10,
                           packet + 0x18, packet + 0x20,
                           &scratch->depth_cue, &scratch->gte_flag) - depth_bias;
@@ -1006,9 +1006,9 @@ void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s
         position->x.w.i = x;
         position->y.w.i = y;
         position->z.w.i = z;
-        *((s16 *)&position->velocity_x + 1) = (rand() & 0xF) - 8;
-        *((s16 *)&position->velocity_y + 1) = (rand() & 0xF) - 8;
-        *((s16 *)&position->velocity_z + 1) = -0x10 - (rand() & 0xF);
+        position->velocity_x.w.i = (rand() & 0xF) - 8;
+        position->velocity_y.w.i = (rand() & 0xF) - 8;
+        position->velocity_z.w.i = -0x10 - (rand() & 0xF);
         render = object->sprite;
         render->scale_y = 0x400;
         render->scale_x = 0x400;
@@ -1332,8 +1332,6 @@ void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s
     GameWork *globals;
     TableEntry *vertex_table;
     Bank56_8196096C_Scratch *scratch;
-    register void *rotation;
-    register void *matrix;
     s32 saved_y_offset = y_offset;
     TextureConfig *texture_config;
     u16 texture_word;
@@ -1347,26 +1345,24 @@ void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s
     scratch->value = draw_depth;
     vertex_table = globals->map.vertices;
     PushMatrix();
-    rotation = (void *)0x1F800028;
-    matrix = (void *)0x1F800050;
-    scratch->w6C = 0;
-    scratch->w68 = 0;
-    scratch->w64 = 0;
-    scratch->h2C = 0;
-    scratch->h2A = 0;
-    scratch->h28 = 0;
-    RotMatrix(rotation, matrix);
-    SetTransMatrix(&scratch->w50);
-    SetRotMatrix(&scratch->w50);
-    scratch->h8C = 0x800;
-    scratch->h84 = 0x800;
-    scratch->h7C = 0x800;
-    scratch->h74 = 0x800;
+    scratch->matrix.t[2] = 0;
+    scratch->matrix.t[1] = 0;
+    scratch->matrix.t[0] = 0;
+    scratch->rotation.vz = 0;
+    scratch->rotation.vy = 0;
+    scratch->rotation.vx = 0;
+    RotMatrix(&scratch->rotation, &scratch->matrix);
+    SetTransMatrix(&scratch->matrix);
+    SetRotMatrix(&scratch->matrix);
+    scratch->vertices[3].z = 0x800;
+    scratch->vertices[2].z = 0x800;
+    scratch->vertices[1].z = 0x800;
+    scratch->vertices[0].z = 0x800;
     if (quad_input != 0) {
-        scratch->w70 = vertex_table[quad_input->index0].value;
-        scratch->w78 = vertex_table[quad_input->index1].value;
-        scratch->w80 = vertex_table[quad_input->index2].value;
-        scratch->w88 = vertex_table[quad_input->index3].value;
+        scratch->vertices[0].xy = vertex_table[quad_input->index0].value;
+        scratch->vertices[1].xy = vertex_table[quad_input->index1].value;
+        scratch->vertices[2].xy = vertex_table[quad_input->index2].value;
+        scratch->vertices[3].xy = vertex_table[quad_input->index3].value;
         record->fC.w = quad_input->value8;
         record->f14.w = quad_input->valueC;
         record->f1C.h[0] = quad_input->value12;
@@ -1377,10 +1373,10 @@ void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s
         record->f24.h[0] = corner_uv;
         SetPolyFT4(record);
     } else {
-        scratch->w78 = 0x40;
-        scratch->w70 = 0;
-        scratch->w80 = 0x400000;
-        scratch->w88 = 0x400040;
+        scratch->vertices[1].xy = 0x40;
+        scratch->vertices[0].xy = 0;
+        scratch->vertices[2].xy = 0x400000;
+        scratch->vertices[3].xy = 0x400040;
         texture_config = (TextureConfig *)bright_effect_palette_work;
         texture_word = texture_config->word4;
         record->f14.h[1] = texture_word;
@@ -1400,13 +1396,13 @@ void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s
         *&record->f4.b[1] = shade;
         SetPolyFT4(record);
     }
-    RotTransPers4((void *)((u32)scratch | 0x70),
-                  (void *)((u32)scratch | 0x78),
-                  (void *)((u32)scratch | 0x80),
-                  (void *)((u32)scratch | 0x88),
+    RotTransPers4(&scratch->vertices[0],
+                  &scratch->vertices[1],
+                  &scratch->vertices[2],
+                  &scratch->vertices[3],
                   &record->f8.h[0], &record->f10.h[0],
                   &record->f18.h[0], &record->f20.h[0],
-                  &scratch->w90, &scratch->w94);
+                  &scratch->depth_cue, &scratch->gte_flag);
 
     record->f8.h[0] = translate_x(record->f8.h[0], origin->index0);
     record->f18.h[0] = translate_x(record->f18.h[0], origin->index0);
@@ -1583,7 +1579,7 @@ s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, S
     slot = &g_game_work.draw_buffer;
     packet = (*slot)->packetCursor;
     scratch = PACKED_SHADED_QUAD_SCRATCH;
-    scratch->ordering_table = (u8 *)&(*slot)->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &(*slot)->orderTag[GPU_ORDER_DEPTH_BASE];
     for (;;) {
         scratch->vertices[0].xy = quad->v[0].xy;
         scratch->vertices[1].xy = quad->v[1].xy;
@@ -1614,7 +1610,7 @@ s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, S
             draw_packet = packet;
             packet->code |= 2;
             packet++;
-            AddPrim(scratch->ordering_table + (scratch->ot_index << 2), draw_packet);
+            AddPrim(scratch->ordering_table + scratch->ot_index, draw_packet);
         }
         link = NODE_HEADER(quad)->chain_next;
         if (link == 0) {
@@ -1895,7 +1891,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
 
     case 3:
     {
-        s32 direction_offset;
+        s32 direction;
         TileObject *table;
 
         table = &reference_tile_object;
@@ -1905,12 +1901,12 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         if ((s16)phase_value > 0) {
             return;
         }
-        direction_offset = ((((S_func_819615E4_2 *)((u8 *)dungeon_actor_ring_anchor))->unk_2A.u16_value >> 8) & 0xE);
+        direction = ((((S_func_819615E4_2 *)((u8 *)dungeon_actor_ring_anchor))->unk_2A.u16_value >> 9) & 7);
         create_animated_tile_grid(
             (s16)(((table->tile_position.parts.tile_x +
-                    (((S_func_819615E4_5 *)((u8 *)((s8 *)dir_step_x) + direction_offset))->unk_00 * 4)) << 6) + 0x20),
+                    (dir_step_x[direction] * 4)) << 6) + 0x20),
             (s16)(((table->tile_position.parts.tile_y +
-                    (((S_func_819615E4_6 *)((u8 *)((s8 *)dir_step_y) + direction_offset))->unk_00 * 4)) << 6) + 0x20),
+                    (dir_step_y[direction] * 4)) << 6) + 0x20),
             dungeon_actor_ring_anchor->ground_height);
         *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -1957,15 +1953,15 @@ void *allocate_nine_position_objects(ObjectPosition *position)
             pos_x = position->x.w.i;
             state = NODE_BODY(object);
             positions->x.w.i = pos_x;
-            *((u16 *)&positions->velocity_x + 1) = pos_x;
+            positions->velocity_x.w.i = pos_x;
             state->unk_38 = pos_x;
             pos_y = position->y.w.i;
             positions->y.w.i = pos_y;
-            *((u16 *)&positions->velocity_y + 1) = pos_y;
+            positions->velocity_y.w.i = pos_y;
             state->unk_3A = pos_y;
             pos_z = position->z.w.i;
             positions->z.w.i = pos_z;
-            *((u16 *)&positions->velocity_z + 1) = pos_z;
+            positions->velocity_z.w.i = pos_z;
             state->unk_3C = pos_z;
             control = object->sprite;
             control->source = control_handler;

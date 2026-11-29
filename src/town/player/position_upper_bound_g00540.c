@@ -20,7 +20,7 @@ s32 query_position_upper_bound(ObjectPosition *position) {
 void set_player_z_and_sync_collision(ObjectPosition *record, s32 value) {
     D_800CFCE8 = 1;
     record->z.v = value;
-    record->velocity_z = 0;
+    record->velocity_z.v = 0;
     copy_z_to_collision_motion(record);
 }
 

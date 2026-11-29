@@ -46,7 +46,7 @@ void store_recalled_familiar(s32 slot_table, void *unused_arg1, void *unused_arg
     void *unused_ptr;
     void *record_storage;
     ActorRecord *owner_record;
-    MovingTile *position;
+    SpriteFrameState *position;
     void *unused_ptr2;
     void *unused_ptr3;
 

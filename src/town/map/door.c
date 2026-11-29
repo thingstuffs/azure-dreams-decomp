@@ -347,7 +347,7 @@ void into_dn_door_jobs(void) {
 
 /* Tests the input and object angle against either supported global state. */
 s32 check_door_input_and_angle(TownObjectRecord *object, TownObjectRecord *collision_body) {
-    if (get_box_overlap_axis(collision_body, &town_actor_control) != 0) {
+    if (get_box_overlap_axis(collision_body, &town_actor_control.collider) != 0) {
         s32 *global_base = &scene_object_payload_alias;
         s32 global_angle = ((u16)((TownObjectRecord *)global_base)->player_facing) & 0xFFF;
         s32 object_angle = object->heading & 0xFFF;

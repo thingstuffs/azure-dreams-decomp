@@ -27,7 +27,7 @@ extern Callback death_slot_f_callbacks[];
 
 
 /* Runs actor callbacks and updates animation, movement, and ground height. */
-/* Runs Death state callbacks from D_8016E6A0, updates sprite facing and height offsets, and resolves
+/* Runs Death state callbacks from death_slot_f_callbacks, updates sprite facing and height offsets, and resolves
  * ground contact. */
 void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
@@ -80,22 +80,22 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
         state_compare >>= 16;
         if (state_compare != body->pending_turn_updates) {
             try_move_actor_to_valid_position(body, motion, sprite, body);
-            motion->x.v += motion->velocity_x;
-            motion->y.v += motion->velocity_y;
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
         } else {
-            motion->x.v += motion->velocity_x;
-            motion->y.v += motion->velocity_y;
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
         }
     }
 
     if (!(body->flags1C & 0x40000) &&
         !(body->action_state_flags & 8)) {
-        motion->velocity_z += (body->fall_ticks) * 0x14000;
+        motion->velocity_z.v += (body->fall_ticks) * 0x14000;
         body->fall_ticks++;
     } else {
         body->fall_ticks = 0;
     }
-    body->unk_90.value += motion->velocity_z;
+    body->unk_90.value += motion->velocity_z.v;
     initial_flags = sprite->flags;
 
     if (!(initial_flags & 0x8000)) {
@@ -186,7 +186,7 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
                 if (ground_height < body->unk_90.parts.high) {
                     body->unk_90.parts.high = ground_height;
                     body->fall_ticks = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     entity_base->flags1C |= 0x08000000;
                 }
             }
@@ -217,7 +217,7 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
                 if (ground_height < body->unk_90.parts.high) {
                     body->unk_90.parts.high = ground_height;
                     body->fall_ticks = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     entity_base->flags1C |= 0x08000000;
                 }
             }

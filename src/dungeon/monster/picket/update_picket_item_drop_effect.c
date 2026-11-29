@@ -46,9 +46,9 @@ void update_picket_item_drop_effect(S_80174978_0 *actor, ObjectPosition *motion,
             ((target_x - current_x) >> 1);
     }
         z_step = actor->unk_AA;
-        speed_or_z = motion->velocity_z + 0x30000;
+        speed_or_z = motion->velocity_z.v + 0x30000;
         next_height = motion->z.v + speed_or_z;
-        motion->velocity_z = speed_or_z;
+        motion->velocity_z.v = speed_or_z;
         current_z = motion->y.w.i - 0x20;
         z_step <<= 6;
         motion->z.v = next_height;
@@ -65,7 +65,7 @@ void update_picket_item_drop_effect(S_80174978_0 *actor, ObjectPosition *motion,
         if ((timer << 16) != 0) {
             return;
         }
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         actor->unk_9B = actor->unk_9B + 1;
         return;
 

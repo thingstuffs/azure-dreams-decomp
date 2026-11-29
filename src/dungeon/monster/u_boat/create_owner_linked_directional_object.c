@@ -2,14 +2,14 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
-#include "dungeon/monster/u_boat/create_owner_linked_directional_object.h"
+#include "dungeon/effect/shade.h"
 #include "dungeon/monster/u_boat.h"
 
 /* Copies the owner's sprite and position into a tracked directional display with a view-dependent depth
  * offset. */
 void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosition *source_position, SpriteFrameState *source_sprite) {
     ObjectNodeHeader *object;
-    S_80D3B0B8_0 *object_data;
+    OwnerFacingEffectBody *object_data;
     SpriteFrameState *sprite;
     ObjectPosition *position;
     u8 *direction_table;
@@ -19,9 +19,9 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
     if (object != 0) {
         object_data->unk_96 = 0x78;
         object->update_callback = D_800D5594;
-        object_data->unk_AC = NODE_HEADER(owner_data);
-        object_data->unk_94 = owner_data->facing;
-        object_data->unk_2A = owner_data->facing;
+        object_data->owner = NODE_HEADER(owner_data);
+        object_data->view_sector = owner_data->facing;
+        object_data->facing = owner_data->facing;
         sprite = object->sprite;
 
         *(Copy48 *)sprite = *(Copy48 *)source_sprite;
@@ -53,6 +53,6 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
             view_direction_depth_biases[((g_game_work.view.camera_rotation.parts.viewAngle +
                 owner_data->facing + 0x100) >> 9) & 7] * 4;
         owner_data->unk_B0.bytes[0]++;
-        create_tracked_effect(object, 0, &sprite->frameTable, &object_data->unk_2A);
+        create_tracked_effect(object, 0, &sprite->frameTable, &object_data->facing);
     }
 }

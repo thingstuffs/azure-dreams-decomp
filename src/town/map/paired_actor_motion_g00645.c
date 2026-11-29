@@ -61,25 +61,25 @@ case 0:
             sprite->flags |= 0x800;
             actor->timer = (rand() & 1) + 2;
             limit = 0x1FFFFF;
-            motion->velocity_z = -0x30000;
+            motion->velocity_z.v = -0x30000;
             home_dx = motion->x.v;
             home_dx -= actor->unk_A0;
             home_distance = __builtin_abs(home_dx);
             limit = limit < home_distance;
             if (!limit) {
-                motion->velocity_x = 0x10000;
+                motion->velocity_x.v = 0x10000;
                 if (rand() & 1) {
-                    hop_vx = -motion->velocity_x;
-                    motion->velocity_x = hop_vx;
+                    hop_vx = -motion->velocity_x.v;
+                    motion->velocity_x.v = hop_vx;
                 }
             } else {
                 hop_vx = -0x10000;
                 if (home_dx < 0) {
                     hop_vx = 0x10000;
                 }
-                motion->velocity_x = hop_vx;
+                motion->velocity_x.v = hop_vx;
             }
-            if (motion->velocity_x > 0) {
+            if (motion->velocity_x.v > 0) {
                 sprite->flags |= 1;
             } else {
                 sprite->flags &= 0xFFFE;
@@ -99,7 +99,7 @@ case 0:
             random_speed = rand();
             limit = 0xFFFFF;
             vx = (random_speed & 0x1FF) << 8;
-            motion->velocity_x = vx;
+            motion->velocity_x.v = vx;
             home_dx = motion->x.v;
             home_dx -= actor->unk_A0;
             home_distance = __builtin_abs(home_dx);
@@ -107,20 +107,20 @@ case 0:
             if (!limit) {
                 s32 t;
                 if (rand() & 1) {
-                    t = motion->velocity_x;
+                    t = motion->velocity_x.v;
                 } else {
-                    t = -motion->velocity_x;
+                    t = -motion->velocity_x.v;
                 }
-                motion->velocity_x = t;
+                motion->velocity_x.v = t;
             } else if (home_dx > 0) {
-                motion->velocity_x = -vx;
+                motion->velocity_x.v = -vx;
             }
-            if (motion->velocity_x > 0) {
+            if (motion->velocity_x.v > 0) {
                 sprite->flags |= 1;
             } else {
                 sprite->flags &= 0xFFFE;
             }
-            motion->velocity_z = -0x20000;
+            motion->velocity_z.v = -0x20000;
             break;
         }
 
@@ -156,12 +156,12 @@ case 0x20:
         register u16 timer;
 
         x = motion->x.v;
-        vx = motion->velocity_x;
+        vx = motion->velocity_x.v;
         y = motion->z.v;
-        vy = motion->velocity_z;
+        vy = motion->velocity_z.v;
         motion->x.v = x + vx;
         motion->z.v = y + vy;
-        motion->velocity_z += 0x10000;
+        motion->velocity_z.v += 0x10000;
         home_dx = query_lowered_transform_position(motion);
         state = home_dx < motion->z.w.i;
         if (state) {
@@ -169,12 +169,12 @@ case 0x20:
             timer = actor->timer - 1;
             actor->timer = timer;
             if ((s16)timer <= 0) {
-                motion->velocity_z = 0;
-                motion->velocity_x = 0;
+                motion->velocity_z.v = 0;
+                motion->velocity_x.v = 0;
                 sprite->flags &= 0xF7FF;
                 actor->phase = 0;
             } else {
-                motion->velocity_z = -0x30000;
+                motion->velocity_z.v = -0x30000;
             }
         }
         break;
@@ -188,12 +188,12 @@ case 0x30:
         s32 y;
 
         x = motion->x.v;
-        vx = motion->velocity_x;
-        vy = motion->velocity_z;
+        vx = motion->velocity_x.v;
+        vy = motion->velocity_z.v;
         motion->x.v = x + vx;
         y = motion->z.v;
         motion->z.v = y + vy;
-        motion->velocity_z -= 0x4000;
+        motion->velocity_z.v -= 0x4000;
         if (sprite->flags & 0x6000) {
             sequence = D_800E9E34;
             actor->phase = glide_state;
@@ -211,9 +211,9 @@ case 0x31:
         register u16 timer;
 
         x = motion->x.v;
-        vx = motion->velocity_x;
+        vx = motion->velocity_x.v;
         y = motion->z.v;
-        vy = motion->velocity_z;
+        vy = motion->velocity_z.v;
         motion->x.v = x + vx;
         motion->z.v = y + vy;
         if (sprite->flags & 0x6000) {
@@ -221,8 +221,8 @@ case 0x31:
             actor->timer = timer;
             if ((s16)timer <= 0) {
                 sequence = D_800E9E34;
-                motion->velocity_z = -0x10000;
-                motion->velocity_x >>= 1;
+                motion->velocity_z.v = -0x10000;
+                motion->velocity_x.v >>= 1;
                 actor->phase = 0x32;
                 actor->timer = (rand() & 3) + 3;
             }
@@ -243,9 +243,9 @@ case 0x32:
         register u16 timer;
 
         x = motion->x.v;
-        vx = motion->velocity_x;
+        vx = motion->velocity_x.v;
         y = motion->z.v;
-        vy = motion->velocity_z;
+        vy = motion->velocity_z.v;
         motion->x.v = x + vx;
         motion->z.v = y + vy;
         if (sprite->flags & 0x6000) {
@@ -253,8 +253,8 @@ case 0x32:
             actor->timer = timer;
             if ((s16)timer <= 0) {
                 actor->timer = 8;
-                new_vx = -motion->velocity_x;
-                motion->velocity_x = new_vx;
+                new_vx = -motion->velocity_x.v;
+                motion->velocity_x.v = new_vx;
                 if (new_vx > 0) {
                     sprite->flags |= 1;
                 } else {
@@ -263,7 +263,7 @@ case 0x32:
                 floor = query_lowered_transform_position(motion);
                 floor_fixed = (s32)floor << 16;
                 height = motion->z.v + 0x100000;
-                motion->velocity_z =
+                motion->velocity_z.v =
                     (floor_fixed - height) /
                     (s16)actor->timer;
                 sequence = D_800E9E14;
@@ -282,9 +282,9 @@ case 0x33:
         register u16 timer;
 
         x = motion->x.v;
-        vx = motion->velocity_x;
+        vx = motion->velocity_x.v;
         y = motion->z.v;
-        vy = motion->velocity_z;
+        vy = motion->velocity_z.v;
         motion->x.v = x + vx;
         motion->z.v = y + vy;
         if (sprite->flags & 0x6000) {
@@ -294,8 +294,8 @@ case 0x33:
         actor->timer = timer;
         if ((s16)timer <= 0) {
             sequence = D_800E9E54;
-            motion->velocity_z = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_x.v = 0;
             actor->phase = 0x34;
         }
         break;
@@ -305,7 +305,7 @@ case 0x34:
     {
         register s16 floor;
 
-        motion->x.v += motion->velocity_x;
+        motion->x.v += motion->velocity_x.v;
         floor = query_lowered_transform_position(motion);
         motion->z.w.i =
             (u16)motion->z.w.i + ((floor - motion->z.w.i) >> 1);
@@ -422,14 +422,14 @@ void update_tori_pair_motion(EventToriInBody *pair) {
                         random_value = rand();
                         member_motion = *member_slot;
                         x_speed = (random_value & 0x1FF) << 8;
-                        if (member_motion->velocity_x > speed_limit) {
+                        if (member_motion->velocity_x.v > speed_limit) {
                             x_speed = 0 - x_speed;
                         }
-                        member_motion->velocity_x = x_speed;
+                        member_motion->velocity_x.v = x_speed;
                         x_motion = *member_slot;
                         member_slot--;
                         member_index -= 1;
-                        x_motion->velocity_x = (s32)(x_motion->velocity_x + speed_bias);
+                        x_motion->velocity_x.v = (x_motion->velocity_x.v + speed_bias);
                     } while (member_index >= 0);
                 }
             }
@@ -440,13 +440,13 @@ void update_tori_pair_motion(EventToriInBody *pair) {
                 member_index -= 1;
                 y_motion = *member_slot;
                 member_slot--;
-                y_motion->velocity_y = (s32)(((random_value & 0x1FF) - 0x100) << 9);
+                y_motion->velocity_y.v = (((random_value & 0x1FF) - 0x100) << 9);
             } while (member_index >= 0);
-            pair->child_positions[0]->velocity_z = (s32)(((rand() & 0x1FF) - 0x100) << 8);
-            pair->child_positions[1]->velocity_z = (s32)((rand() & 0x1FF) << 7);
+            pair->child_positions[0]->velocity_z.v = (((rand() & 0x1FF) - 0x100) << 8);
+            pair->child_positions[1]->velocity_z.v = ((rand() & 0x1FF) << 7);
             second_depth = pair->child_positions[1];
             if (pair->child_positions[0]->z.v < second_depth->z.v) {
-                second_depth->velocity_z = (s32)(0 - second_depth->velocity_z);
+                second_depth->velocity_z.v = (0 - second_depth->velocity_z.v);
             }
         }
         first_motion = pair->child_positions[0];
@@ -454,8 +454,8 @@ void update_tori_pair_motion(EventToriInBody *pair) {
         if (first_motion->x.v < stop_x) {
             second_motion = pair->child_positions[1];
             if (second_motion->x.v < stop_x) {
-                second_motion->velocity_x = 0;
-                first_motion->velocity_x = 0;
+                second_motion->velocity_x.v = 0;
+                first_motion->velocity_x.v = 0;
                 pair->state.u += 1;
             }
         }
@@ -473,20 +473,20 @@ void update_tori_child_sprite(EventToriChildBody *actor, ObjectPosition *motion,
     u16 tick;
 
     advance_sprite_animation_and_textures(actor_id);
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
 
     tick = (actor->counter + 1) & 7;
     actor->counter = tick;
     if (tick == 0) {
-        if (motion->velocity_z < 0) {
+        if (motion->velocity_z.v < 0) {
             select_record_entry_and_value(actor_id, (struct Elem *)(D_800E9E34), 0);
         } else {
             select_record_entry_and_value(actor_id, (struct Elem *)(D_800E9E14), 0);
         }
     }
-    if (motion->velocity_x == 0) {
+    if (motion->velocity_x.v == 0) {
         NODE_HEADER(actor)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -555,7 +555,7 @@ s32 event_tori_in(void *source) {
             }
             z_offset = (child_index << 0x13) + 0xFF800000;
             transform->z.v = (s32) (source_data->position.z.v + z_offset);
-            transform->velocity_x = (s32) (motion_base - (child_index << 0x10));
+            transform->velocity_x.v = (motion_base - (child_index << 0x10));
             render_state->scale_y = 0x1000;
             render_state->scale_x = 0x1000;
             render_state->color.word = color;

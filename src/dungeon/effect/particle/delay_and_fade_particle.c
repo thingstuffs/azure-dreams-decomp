@@ -169,7 +169,7 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
     u32 base_y;
     s16 ground_height;
     S_81850800_1 *caster_data;
-    MovingTile *caster_sprite;
+    SpriteFrameState *caster_sprite;
     SpriteFrameState *work;
     S_81850800_9 *obj;
     S_81850800_1 *target;
@@ -187,7 +187,7 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
     step_x_table = (u8 *)dir_step_x;
     magnitude = (u16)caster_data->unk_2A;
     facing_shift = magnitude >> 8;
-    caster_sprite = (MovingTile *)NODE_HEADER(caster_data)->sprite;
+    caster_sprite = NODE_HEADER(caster_data)->sprite;
     base_y = facing_shift & 0xE;
     step_x_table = (base_y + step_x_table);
     step_x = *(s16 *)step_x_table;

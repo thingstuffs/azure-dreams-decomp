@@ -23,7 +23,7 @@ typedef struct {
 extern s8 view_direction_depth_biases[];
 
 /* Apply a relative projected depth with a direction bias and propagate output status flags. */
-void apply_relative_projected_depth(void *entity_arg, MovingPosition *position, void *output) {
+void apply_relative_projected_depth(void *entity_arg, ObjectPosition *position, void *output) {
     GlacierProjectedDepthBody *entity = entity_arg;
     Stack3 coords;
     s32 projection_flags;
@@ -35,9 +35,9 @@ void apply_relative_projected_depth(void *entity_arg, MovingPosition *position, 
     SpriteFrameState *result;
 
     result = output;
-    coords.x0 = position->x;
-    coords.x1 = position->y;
-    coords.x2 = position->z;
+    coords.x0 = position->x.w.i;
+    coords.x1 = position->y.w.i;
+    coords.x2 = position->z.w.i;
     depth_delta = RotTransPers(&coords.x0, screen_xy, &depth_cue, &projection_flags);
     base_position = entity->reference_position;
     coords.x0 = base_position->x.unsigned_parts.integer;

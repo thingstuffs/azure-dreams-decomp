@@ -23,55 +23,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 
-/* Body of the spell node: a pulsing sprite that flies from the caster to the caster's target. */
-typedef struct PulsingOrbSpell {
-    SpellEffectHeader effect;
-    u8 reserved_0c[0x6C];
-    s16 target_height;
-    u8 flags;
-    s8 flight_ticks;
-    u8 reserved_7c[2];
-    s16 direction;
-    u8 reserved_80[2];
-    s16 timer;
-    u8 reserved_84[4];
-    s16 initial_ticks;
-    s16 ticks_squared;
-    u8 reserved_8c[4];
-    s16 shrinking;
-    s16 pulse_ticks;
-    s16 pulse_period;
-    u16 pulse_step;
-    u8 reserved_98[4];
-    s16 flash_done;
-    u8 reserved_9e[4];
-    SpritePartTexture part;
-    u8 reserved_ae[0xC];
-    s8 next_tile_x;
-    s8 next_tile_y;
-} PulsingOrbSpell;
-
-/* Body shared by the three child effects (update_timed_value_ramp_effect, update_timed_rectangle_effect and
- * update_grayscale_fade_effect each use part of it). */
-typedef struct OrbChildEffect {
-    s16 reserved_00;
-    s16 ticks;
-    s16 age;
-    u8 reserved_06[4];
-    s16 interval;
-    s16 count;
-    u8 reserved_0e[0x12];
-    SpritePartTexture parts[2];
-    ActorRecord *caster;
-    ActorRecord *target;
-    PulsingOrbSpell *spell;
-    struct OrbChildEffect *reserved_44;
-    struct OrbChildEffect *ramp;
-    u8 reserved_4c[4];
-    u8 values[60];
-    s16 reserved_8c;
-    s16 value_8e;
-} OrbChildEffect;
 
 /* The JAL at DUNGEON +0x190ead0 uses the three-argument chance-action ABI. */
 s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
@@ -162,9 +113,9 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             spell->target_height = caster->ground_height - 80;
             spell->flight_ticks = 32;
         }
-        position->velocity_x = steps[spell->direction][0] << 16;
-        position->velocity_y = steps[spell->direction][1] << 16;
-        position->velocity_z = ((spell->target_height << 16) - position->z.v) / spell->flight_ticks;
+        position->velocity_x.v = steps[spell->direction][0] << 16;
+        position->velocity_y.v = steps[spell->direction][1] << 16;
+        position->velocity_z.v = ((spell->target_height << 16) - position->z.v) / spell->flight_ticks;
         spell->timer = 0;
         spell->shrinking = 0;
         spell->pulse_ticks = 0;
@@ -218,9 +169,9 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             }
             break;
         }
-        position->x.v += position->velocity_x;
-        position->y.v += position->velocity_y;
-        position->z.v += position->velocity_z;
+        position->x.v += position->velocity_x.v;
+        position->y.v += position->velocity_y.v;
+        position->z.v += position->velocity_z.v;
         break;
     case 3:
         sprite->angle_z += 400;

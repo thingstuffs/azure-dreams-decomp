@@ -51,12 +51,12 @@ void create_short_lived_child_particle(ObjectNodeHeader *source, s16 effect_para
         (effect->position)->z.w.i = (s16)
         ((u16)source->position->z.w.i + offset_z);
         effect->sprite->depth_bias = 6;
-        (effect->position)->velocity_x = (s32)
+        (effect->position)->velocity_x.v =
         (((rand() & 0x7FFF) - 0x4000) << 4);
-        (effect->position)->velocity_y = (s32)
+        (effect->position)->velocity_y.v =
         (((rand() & 0x7FFF) - 0x4000) << 4);
         effect_state = NODE_BODY(effect);
-        (effect->position)->velocity_z = motion_z;
+        (effect->position)->velocity_z.v = motion_z;
         effect_state->unk_14 = effect_param;
         effect_state->unk_32 = 8;
         effect_state->unk_34 = 8;

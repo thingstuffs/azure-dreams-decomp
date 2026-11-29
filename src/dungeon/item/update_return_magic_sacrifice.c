@@ -125,7 +125,7 @@ void update_return_magic_sacrifice(S_800C2824_0 *effect, S_800C2824_3 *vertices,
     u16 vertex_y;
     u16 vertex_z;
     u8 shade;
-    MovingTile *object_coords;
+    SpriteFrameState *object_coords;
     ObjectNodeHeader *object_base;
     void *source_object;
 
@@ -207,8 +207,8 @@ void update_return_magic_sacrifice(S_800C2824_0 *effect, S_800C2824_3 *vertices,
             release_status = release_object->unk_1C;
             release_coord = (u32)NODE_HEADER(release_object)->sprite;
             release_status &= 0x2000;
-            release_x = ((MovingTile *)((void *)release_coord))->tile_x;
-            release_coord = ((MovingTile *)((void *)release_coord))->tile_y;
+            release_x = ((SpriteFrameState *)((void *)release_coord))->tile_x;
+            release_coord = ((SpriteFrameState *)((void *)release_coord))->tile_y;
             release_flags = 0x3000;
             if (release_status) {
                 release_flags = 0x300;
@@ -272,8 +272,8 @@ void update_return_magic_sacrifice(S_800C2824_0 *effect, S_800C2824_3 *vertices,
             expired_status = expired_object->unk_1C;
             expired_coord = (u32)NODE_HEADER(expired_object)->sprite;
             expired_status &= 0x2000;
-            expired_x = ((MovingTile *)((void *)expired_coord))->tile_x;
-            expired_coord = ((MovingTile *)((void *)expired_coord))->tile_y;
+            expired_x = ((SpriteFrameState *)((void *)expired_coord))->tile_x;
+            expired_coord = ((SpriteFrameState *)((void *)expired_coord))->tile_y;
             tile_flags = 0x3000;
             if (expired_status) {
                 tile_flags = 0x300;

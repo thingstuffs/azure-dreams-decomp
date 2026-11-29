@@ -16,17 +16,13 @@
 #include "dungeon/system.h"
 
 #define U8_AT(p, off) (*(u8 *)((u8 *)(p) + (off)))
-#define U16_AT(p, off) (*(u16 *)((u8 *)(p) + (off)))
 #define U32_AT(p, off) (*(u32 *)((u8 *)(p) + (off)))
-#define S16_AT(p, off) (*(s16 *)((u8 *)(p) + (off)))
-#define PTR_AT(p, off) (*(void **)((u8 *)(p) + (off)))
 
 extern u8 D_80024A64[];
 extern u16 child_effects_alive_count[];
 
 extern u8 resident_globals_page[];
 
-#define MANAGER_PTR() ((void *)(u32)U32_AT(((u8 *)(&primary_actor_record)), 0))
 
 
 
@@ -50,14 +46,13 @@ void update_directional_actor_effect(TargetTintWork *state_data)
     effect_flags = &g_game_work;
     switch (phase) {
     case 0:
-        U32_AT(MANAGER_PTR(), 0xF4) = (u32)D_80024A64;
+        U32_AT(primary_actor_record, 0xF4) = (u32)D_80024A64;
         create_linked_effect_controller(NODE_HEADER(state->owner), state->animation);
         result = (u16)state->phase;
         result++;
         state->phase = result;
     case 1:
-        result = (s32)state->animation;
-        if ((U16_AT((void *)result, 0) & 0x80) == 0) {
+        if ((state->animation->flags & 0x80) == 0) {
             break;
         }
         {
@@ -74,8 +69,8 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         } else {
             play_sound_if_enabled(AUDIO_RESUME_CD);
         }
-        U8_AT(MANAGER_PTR(), 0xA8) = state->variant;
-        state->facing = U16_AT(MANAGER_PTR(), 0x2A);
+        U8_AT(primary_actor_record, 0xA8) = state->variant;
+        state->facing = primary_actor_record->facing;
         state->phase++;
         break;
 
@@ -89,7 +84,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         break;
 
     case 3:
-        entry = PTR_AT(MANAGER_PTR(), 0x60);
+        entry = primary_actor_record->target;
         if (entry != 0) {
             s32 entry_flags = entry->flags1C | 0x10000000;
             u32 tint = 0;
@@ -107,7 +102,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
                 break;
             }
         }
-        entry = PTR_AT(MANAGER_PTR(), 0x60);
+        entry = primary_actor_record->target;
         if (entry != 0) {
             u32 clear_effect_mask = 0xEFFFFFFF;
             u32 tint = 0x00808080;
@@ -122,7 +117,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         break;
 
     case 4:
-        if (S16_AT(child_effects_alive_count, 0) == 0) {
+        if ((s16)child_effects_alive_count[0] == 0) {
             {
                 DungeonGlobalStatus *sequence_state = &g_dungeon_status;
                 sequence_state->activity_counts.parts.pending_action_count--;
@@ -153,12 +148,6 @@ void update_directional_actor_effect(TargetTintWork *state_data)
 #endif
 
 
-typedef struct S_8199AAD4_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x8];
-    u16 unk_14;
-} S_8199AAD4_1;   /* source in update_delayed_arc_effect */
 
 
 
@@ -175,23 +164,6 @@ typedef struct S_8199AAD4_5 {
     void * unk_08;
 } S_8199AAD4_5;   /* entry in update_delayed_arc_effect */
 
-typedef struct S_8199AAD4_6 {
-    s32 unk_00;
-    s32 unk_04;
-} S_8199AAD4_6;   /* target_node in update_delayed_arc_effect */
-
-typedef struct S_8199AAD4_8 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} S_8199AAD4_8;   /* call_node in update_delayed_arc_effect */
-
-typedef struct S_8199AAD4_10 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_8199AAD4_10;   /* ((S_8199AAD4_0 *)self)->unk_00 in update_delayed_arc_effect */
-
-#define source source_or_step
 
 typedef struct Vec3s {
     s16 x;
@@ -215,13 +187,13 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     s32 start_y;
     s32 start_z;
     s16 state;
-    void *source_or_step;
+    SpriteFrameState *sprite;
     s32 iteration;
-    S_8199AAD4_6 *target_node;
-    S_8199AAD4_8 *call_node;
-    MovingPosition *position;
+    ObjectPosition *target_node;
+    ObjectNodeHeader *call_node;
+    ObjectPosition *position;
     void *entry_base;
-    S_8199AAD4_5 *object_entry;
+    ObjectNodeHeader *object_entry;
     ObjectNodeHeader *created;
     SpritePartCommand *table_end;
     SpritePartCommand *table_start_2;
@@ -239,29 +211,29 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     state = self->state.s;
     switch (state) {
     case 0:
-        source = ((S_8199AAD4_10 *)(self->field00))->unk_0C;
-        if ((((S_8199AAD4_1 *)source)->unk_14 & 0x8000) ||
-            resolve_record_orientation_or_fallback(((S_8199AAD4_1 *)source)->unk_08, source, delta, 0)) {
-            position = ((S_8199AAD4_10 *)(self->field00))->unk_08;
-            coords->x.unsigned_parts.integer = position->x;
-            coords->y.unsigned_parts.integer = position->y;
-            position_z = position->z;
-            coords->z.unsigned_parts.integer = position_z;
+        sprite = self->owner_node->sprite;
+        if ((sprite->flags & 0x8000) ||
+            resolve_record_orientation_or_fallback(sprite->source, sprite, delta, 0)) {
+            position = self->owner_node->position;
+            coords->x.w.i = position->x.w.i;
+            coords->y.w.i = position->y.w.i;
+            position_z = (u16)position->z.w.i;
+            coords->z.w.i = position_z;
 
-            if (!(((S_8199AAD4_1 *)source)->unk_14 & 0x8000)) {
-                coords->x.unsigned_parts.integer += delta[0];
-                coords->y.unsigned_parts.integer += delta[1];
-                tail_z_2 = coords->z.unsigned_parts.integer;
+            if (!(sprite->flags & 0x8000)) {
+                coords->x.w.i += delta[0];
+                coords->y.w.i += delta[1];
+                tail_z_2 = coords->z.w.i;
                 tail_z_2 += delta[2];
-                coords->z.unsigned_parts.integer = tail_z_2;
+                coords->z.w.i = tail_z_2;
             } else {
                 tail_z = position_z - 0x20;
 
-                coords->z.unsigned_parts.integer = tail_z;
+                coords->z.w.i = tail_z;
             }
         }
 
-        if (((u16 *)(self->animation))[0] & 0x80) {
+        if (*self->context & 0x80) {
             self->arc_steps_left.s = 8;
             tail_z = self->state.u;
             target_node = 9;
@@ -284,9 +256,9 @@ finish:
         coords->z.v = target[2];
         spawn_blinking_sprite_flash(coords->x.w.i, coords->y.w.i,
                       coords->z.w.i);
-        tail_z = ((u16 *)self)[-1];
+        tail_z = NODE_HEADER(self)->flags;
         global_flags = (s32 *)0x80080000;
-        ((u16 *)self)[-1] = tail_z | 0x8000;
+        NODE_HEADER(self)->flags = tail_z | 0x8000;
         count = self->state.p;
         flags_value = ((S_8199AAD4_4 *)global_flags)->unk_14A0;
         count++;
@@ -300,21 +272,21 @@ finish:
         table_end = (SpritePartCommand *)jitter_phase_amplitudes;
         table_start_2 = table_end - 7;
 loop_top:
-        object_entry = self->field04;
+        object_entry = self->anchor;
         start_x = coords->x.w.i;
         start_y = coords->y.w.i;
-        target_node = object_entry->unk_08;
+        target_node = object_entry->position;
         start_z = coords->z.w.i;
-        target[0] = target_node->unk_00;
-        target[1] = target_node->unk_04;
+        target[0] = target_node->x.v;
+        target[1] = target_node->y.v;
         target[2] = (self->ground_height - 0x50) << 16;
 
         entry_offset = (g_game_work.view.camera_rotation.parts.viewAngle + primary_actor_record->facing + 0x100) >> 7;
         delta_out = delta;
         entry_base = actor_direction_sprites;
         entry_offset &= 0x1C;
-        call_node = self->field04;
-        if (resolve_record_orientation_or_fallback(((S_8199AAD4_5 *)(entry_offset + (long)entry_base))->unk_00, call_node->unk_0C, delta_out,
+        call_node = self->anchor;
+        if (resolve_record_orientation_or_fallback(((S_8199AAD4_5 *)(entry_offset + (long)entry_base))->unk_00, call_node->sprite, delta_out,
             0)) {
             target[0] += (s32)(s16)delta[0] << 16;
             target[1] += (s32)(s16)delta[1] << 16;
@@ -330,11 +302,11 @@ loop_top:
             (target[2] - coords->z.v) / self->arc_steps_left.u -
             (arc_height << 7);
 
-        created = create_jittering_effect(self->field08, start_x, start_y, start_z,
+        created = create_jittering_effect(self->last_node, start_x, start_y, start_z,
                                 coords, self->command, 4,
                                 self->last_position, iteration);
         if (created != NULL) {
-            self->field08 = created;
+            self->last_node = created;
             self->last_position = created->position;
         }
 
@@ -378,11 +350,11 @@ void create_linked_effect_controller(ObjectNodeHeader *node_value, void *child_v
         command = arc_trail_part_commands;
         source = primary_actor_record;
         child->command = command;
-        child->field00 = node_value;
-        child->field04 = &scene_object_list_anchor.next;
+        child->owner_node = node_value;
+        child->anchor = &scene_object_list_anchor;
         source_value = source->ground_height;
-        child->animation = child_value;
-        child->field08 = node;
+        child->context = child_value;
+        child->last_node = node;
         child->ground_height = source_value;
     }
 }

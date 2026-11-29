@@ -2,6 +2,7 @@
  * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800A2ACC, CL:town/func_800A2B1C, CL:town/func_800A2CA4, CL:town/func_800A2D54, PD:town/engine:80100AA0.
  */
 #include "town/shop/position_object_initialization_g01134.h"
+#include "town/scene/collision.h"
 #include "town/shop.h"
 #include "town/scene.h"
 #include "town/event/state.h"
@@ -11,15 +12,15 @@
 /* Initialize the record and active flag, then install the object handler. */
 void start_item_object_motion(S_800A022C_2 *object, S_800A022C_0 *state, ObjectPosition *record, struct SpriteFrameState *unused_render) {
     state->unk_15 = 1;
-    record->velocity_x = 0;
-    record->velocity_y = 0;
-    record->velocity_z = 0xFFF20000;
+    record->velocity_x.v = 0;
+    record->velocity_y.v = 0;
+    record->velocity_z.v = 0xFFF20000;
     add_motion_deltas_to_position(record);
     object->unk_50 = &D_8009BC44;
 }
 
 /* Creates an object at the supplied position and initializes its graphics and state. */
-void *create_item_object_at(S_800A027C_5 *config, MovingPosition *position) {
+void *create_item_object_at(S_800A027C_5 *config, ObjectPosition *position) {
     u8 type;
     S_800A027C_4 *state;
     SpriteFrameState *render;
@@ -32,10 +33,10 @@ void *create_item_object_at(S_800A027C_5 *config, MovingPosition *position) {
     }
     coords = object->position;
     render = object->sprite;
-    coords->x.w.i = (u16) position->x;
-    coords->y.w.i = (u16) position->y;
+    coords->x.w.i = position->x.w.i;
+    coords->y.w.i = position->y.w.i;
     state = NODE_BODY(object);
-    coords->z.w.i = (u16) position->z;
+    coords->z.w.i = position->z.w.i;
     render->scale_y = 0x1000;
     render->scale_x = 0x1000;
     render->color.word = 0x808080;
@@ -150,7 +151,7 @@ void spawn_queued_item_object(s32 check_value) {
 /* Process active type-4 town links that have no associated object. */
 void enqueue_unlinked_item_entries(void)
 {
-    TownLink *sentinel = (TownLink *)&town_actor_control;
+    TownLink *sentinel = (TownLink *)&town_actor_control.collider.head;
     TownLink *link = sentinel->next;
 
     if (is_map_state_in_special_range() != 0) {

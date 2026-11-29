@@ -7,8 +7,8 @@ extern CollisionOverlap box_overlap[];
 /* Returns the smallest signed overlap axis and amount for two intersecting object boxes. */
 CollisionOverlap *get_box_overlap_axis(void *first_box, void *second_box)
 {
-    ColliderView *box_a = first_box;
-    ColliderView *box_b = second_box;
+    SceneCollider *box_a = first_box;
+    SceneCollider *box_b = second_box;
     register s32 *a_bounds = &box_a->bounds->offset_x;
     register s32 *b_bounds = &box_b->bounds->offset_x;
     register s32 *a_position = &box_a->position->x.v;

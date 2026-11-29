@@ -102,8 +102,8 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
             x_velocity = ((target_x - x_origin) << 16) /
                          body->unk_9E;
             y_origin = motion->y.w.i - 0x20;
-            motion->velocity_x = x_velocity;
-            motion->velocity_y = (((sprite->tile_y << 6) - y_origin) << 16) /
+            motion->velocity_x.v = x_velocity;
+            motion->velocity_y.v = (((sprite->tile_y << 6) - y_origin) << 16) /
                          body->unk_9E;
             body->unk_A0.value = -rsin(body->unk_9E * 0x199) << 9;
         }
@@ -121,9 +121,9 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
             break;
         }
         body->action_state_flags &= 0xFFF7;
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         sprite->frameTable = (u32)blume_landing_direction_frames;
         facing_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->direction2A + 0x100) >> 9;
@@ -140,9 +140,9 @@ end_state:
         return;
     }
 
-    motion->velocity_z = 0;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_z.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(entity, 4);
     advance_status_timers(entity);

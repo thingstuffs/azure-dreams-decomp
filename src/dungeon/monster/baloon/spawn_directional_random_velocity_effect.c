@@ -4,26 +4,15 @@
 #include "common.h"
 #include "shared/dungeon_sprite_data.h"
 #include "shared/slus_callbacks.h"
-#include "shared/dungeon_moving_views.h"
 #include "engine/node.h"
 #include "dungeon/monster/baloon.h"
 #include "sdk/libc.h"
-
-   /* node in spawn_directional_random_velocity_effect */
-
-typedef struct S_80D65C5C_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_80D65C5C_1;   /* arg0 in spawn_directional_random_velocity_effect */
-
-   /* ((S_80D65C5C_1 *)arg0)->unk_08 in spawn_directional_random_velocity_effect */
-
 
 #include "dungeon/data.h"
 extern u8 D_80171384[];
 
 /* Spawns a directional sprite effect near the source with randomized velocity. */
-void spawn_directional_random_velocity_effect(S_80D65C5C_1 *source, s32 angle)
+void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angle)
 {
     ObjectNodeHeader *node;
     DirectionalRandomVelocityEffectBody *sprite;
@@ -33,28 +22,28 @@ void spawn_directional_random_velocity_effect(S_80D65C5C_1 *source, s32 angle)
     if (node != 0) {
         node->update_callback = D_80171384;
 
-        node->position->x.unsigned_parts.integer =
-            ((MovingPosition *)(source->unk_08))->x;
-        node->position->y.unsigned_parts.integer =
-            ((MovingPosition *)(source->unk_08))->y;
+        node->position->x.w.i =
+            source->position->x.w.i;
+        node->position->y.w.i =
+            source->position->y.w.i;
         node->position->z.w.i =
-            ((MovingPosition *)(source->unk_08))->z - 0x58;
+            source->position->z.w.i - 0x58;
 
         direction_step = (s16 *)((u8 *)actor_direction_step_pairs + (((u32)angle >> 7) & 0x1C));
-        node->position->x.unsigned_parts.integer += direction_step[0] * 0x12;
-        node->position->y.unsigned_parts.integer += direction_step[1] * 0x12;
+        node->position->x.w.i += direction_step[0] * 0x12;
+        node->position->y.w.i += direction_step[1] * 0x12;
 
         node->sprite->depth_bias = 6;
-        node->position->velocity_x =
+        node->position->velocity_x.v =
             ((rand() & 0x7FFF) - 0x4000) * 0x10;
-        node->position->velocity_y =
+        node->position->velocity_y.v =
             ((rand() & 0x7FFF) - 0x4000) * 0x10;
-        node->position->velocity_z =
+        node->position->velocity_z.v =
             ((rand() & 0x7FFF) - 0x4000) * 0x10;
 
-        node->position->velocity_x +=
+        node->position->velocity_x.v +=
             direction_step[0] * 0x1C0000;
-        node->position->velocity_y +=
+        node->position->velocity_y.v +=
             direction_step[1] * 0x1C0000;
 
         sprite = NODE_BODY(node);

@@ -1,5 +1,6 @@
 #include "shared/entity.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect/rotating_quad.h"
 #include "dungeon/effect/shade/row_quad_colors.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -11,26 +12,6 @@
 #ifndef NULL
 #define NULL 0
 #endif
-
-typedef struct S_func_80025BA0_3 {
-    u8 pad_00[0x1A];
-    s16 unk_1A;
-    u8 pad_1C[0x18];
-    s32 unk_34;
-    u16 unk_38;
-    u8 pad_3A[0x2];
-    s32 unk_3C;
-    u16 unk_40;
-    u8 pad_42[0x2];
-    s32 unk_44;
-    u16 unk_48;
-    u8 pad_4A[0x2];
-    s32 unk_4C;
-    u16 unk_50;
-    u8 pad_52[0x2];
-    s32 unk_54;
-    s32 unk_58;
-} S_func_80025BA0_3;
 
 extern s16 D_80026476;
 extern SVECTOR D_80026648[];
@@ -44,7 +25,7 @@ void spawn_randomized_quad_effects(void) {
     ObjectNodeHeader *effect;
     ObjectPosition *motion;
     SpriteFrameState *angles;
-    S_func_80025BA0_3 *quad_data;
+    RotatingFadeQuadBody *quad_data;
     s32 quad_index;
     s32 row_start;
     s32 index_or_coord;
@@ -64,9 +45,8 @@ void spawn_randomized_quad_effects(void) {
         vertices = particle_quad_vertices;
         effect = allocate_flagged_object_node(0x202);
         if (effect != NULL) {
-            effect_or_x = (s32)effect;
             effect->update_callback = update_rotating_effect_fade;
-            register_node((void *)effect_or_x, build_sorted_effect_quads);
+            register_node(effect, build_sorted_effect_quads);
 
             row_start = quad_index & ~0xF;
             index_or_coord = (quad_index + 1) & 0xF;
@@ -82,31 +62,33 @@ void spawn_randomized_quad_effects(void) {
             motion->y.w.i = right_y;
             motion->z.w.i = below_y;
 
-            motion->velocity_x = ((rand() & 0xF) - 8) << 0x10;
-            motion->velocity_y = ((rand() & 0xF) - 8) << 0x10;
-            motion->velocity_z = ((rand() & 0xF) - 8) << 0x10;
+            motion->velocity_x.v = ((rand() & 0xF) - 8) << 0x10;
+            motion->velocity_y.v = ((rand() & 0xF) - 8) << 0x10;
+            motion->velocity_z.v = ((rand() & 0xF) - 8) << 0x10;
 
             angles = effect->sprite;
             angles->angle_x = (rand() & 0x1FF) - 0x100;
             angles->angle_y = (rand() & 0x1FF) - 0x100;
 
             quad_data = NODE_BODY(effect);
-            quad_data->unk_1A = 0x20;
-            quad_data->unk_34 = *(s32 *)&vertices[quad_index];
-            quad_data->unk_38 = vertices[quad_index].vz;
-            quad_data->unk_3C = *(s32 *)right;
-            quad_data->unk_40 = right->vz;
-            quad_data->unk_44 = *(s32 *)&D_80026648[quad_index];
-            quad_data->unk_48 = below->vz;
-            quad_data->unk_4C = *(s32 *)((u8 *)D_80026648 + right_offset);
-            quad_data->unk_50 = diagonal->vz;
+            quad_data->frames_left = 0x20;
+            /* BYTES: Separate X and Y stores change the packed vertex copies. */
+            *(s32 *)&quad_data->vertices[0] = *(s32 *)&vertices[quad_index];
+            quad_data->vertices[0].z = vertices[quad_index].vz;
+            *(s32 *)&quad_data->vertices[1] = *(s32 *)right;
+            quad_data->vertices[1].z = right->vz;
+            *(s32 *)&quad_data->vertices[2] = *(s32 *)&D_80026648[quad_index];
+            quad_data->vertices[2].z = below->vz;
+            *(s32 *)&quad_data->vertices[3] = *(s32 *)((u8 *)D_80026648 + right_offset);
+            quad_data->vertices[3].z = diagonal->vz;
 
+            /* BYTES: Using the named color member for both stores changes their setup. */
             if ((quad_index % 32) < 0x10) {
                 *(s32 *)((u8 *)quad_data + 0x54) = row_quad_top_color;
-                quad_data->unk_58 = row_quad_bottom_color;
+                quad_data->colors[1].word = row_quad_bottom_color;
             } else {
                 *(s32 *)((u8 *)quad_data + 0x58) = row_quad_top_color;
-                quad_data->unk_54 = row_quad_bottom_color;
+                quad_data->colors[0].word = row_quad_bottom_color;
             }
         }
     }

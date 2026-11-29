@@ -26,8 +26,8 @@ ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCa
     transform->x.v = (s32) position->x;
     transform->y.v = (s32) position->y;
     (*(s32 *)((u8 *)transform + 8)) = (s32) (position->z + 0xFFDC0000);
-    transform->velocity_x = (s32) D_800D0DF0;
-    transform->velocity_y = (s32) ((ObjectPosition *)(&D_800D0DF0))->y.v;
+    transform->velocity_x.v = D_800D0DF0;
+    transform->velocity_y.v = ((ObjectPosition *)(&D_800D0DF0))->y.v;
     object->update_callback = &invoke_emote_object_callback;
     object_state->on_ground = on_ground;
     object_state->frame = 2;
@@ -42,7 +42,7 @@ ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCa
 
 /* Copy the indexed table value to the output and advance the object state. */
 void load_emote_launch_velocity(EmoteCallbackObject *object, ObjectPosition *output, SpriteFrameState *unused) {
-    output->velocity_z = D_800D0DF8[object->frame];
+    output->velocity_z.v = D_800D0DF8[object->frame];
     object->callback = &D_800A7360;
 }
 
@@ -53,11 +53,11 @@ void invoke_emote_object_callback(EmoteCallbackObject *object, ObjectPosition *m
 
 /* Accumulate motion offsets and switch the object handler when the final offset is nonnegative. */
 void advance_emote_motion(EmoteCallbackObject *object, ObjectPosition *motion, struct SpriteFrameState *unused) {
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y);
-    motion->z.v = (s32) (motion->z.v + (motion->velocity_z));
+    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
+    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
+    motion->z.v = (s32) (motion->z.v + (motion->velocity_z.v));
     add_vertical_gravity(motion);
-    if (motion->velocity_z >= 0) {
+    if (motion->velocity_z.v >= 0) {
         object->callback = &advance_position_and_handle_ground_contact;
     }
 }
@@ -72,9 +72,9 @@ void advance_position_and_handle_ground_contact(EmoteCallbackObject *entity, Obj
     EmoteObjectCallback callback;
 
     x = motion->x.v;
-    velocity_x = motion->velocity_x;
-    velocity_y = motion->velocity_y;
-    velocity_z = motion->velocity_z;
+    velocity_x = motion->velocity_x.v;
+    velocity_y = motion->velocity_y.v;
+    velocity_z = motion->velocity_z.v;
     x += velocity_x;
     motion->x.v = x;
     motion->y.v += velocity_y;

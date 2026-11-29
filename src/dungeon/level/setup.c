@@ -1,4 +1,5 @@
 #include "dungeon/player/held_item_kind_data.h"
+#include "shared/game_state.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/player/camera_depth_presets_data.h"
 #include "shared/dungeon_floor.h"
@@ -168,7 +169,7 @@ void initialize_dungeon_floor_state(void) {
     s32 floor_index;
     u32 saved_init_value;
     RuntimeDispatchState *dungeon_state;
-    u8 *globals_base;
+    GameState *globals;
 
     initialize_dungeon_record_kinds();
     clear_dungeon_state_bytes();
@@ -182,34 +183,32 @@ void initialize_dungeon_floor_state(void) {
         init_koh_properties_and_entry_tables();
         clear_floor_resource_state_table();
     } else {
-        saved_init_value = 0x80010000;
-
-        saved_init_value = *(u16 *)(saved_init_value + 0x234);
+        saved_init_value = (u16)GAME_STATE->dungeon_floor;
 
         current_dungeon_floor = (u16)saved_init_value;
     }
-    globals_base = (u8 *)0x80010000;
+    globals = GAME_STATE;
     if (sprite_bundle_loaded == 0) {
         loaded_sprite_bundle_attributes = load_dungeon_sprite_bundle();
         sprite_bundle_loaded = 1;
     }
-    if ((*(u16 *)(globals_base + 0x3714) & 3) == 0) {
-        *(s32 *)(globals_base + 0x3628) = rand();
-        *(s16 *)(globals_base + 0x3624) = rand() & 0xFF;
-        *(s16 *)(globals_base + 0x209C) = rand() & 0xFF;
-        mark_category_items(*(s32 *)(globals_base + 0x2090));
+    if ((globals->log.head.flags & 3) == 0) {
+        globals->dungeon_seed = rand();
+        globals->egg_counter_saved = rand() & 0xFF;
+        globals->fruit_counter_saved = rand() & 0xFF;
+        mark_category_items(globals->dungeon_mode_state);
     }
     shuffle_enabled_item_categories();
     dungeon_state = &runtime_dispatch_state;
     if (dungeon_state->current_entry >= 0x12) {
         floor_index = dungeon_state->current_entry - 0x12;
         request_scene_dispatch_state(0x11);
-        pack_tagged_resource_descriptor(0xC, (void *)0x80010000, &floor_data,
+        pack_tagged_resource_descriptor(0xC, GAME_STATE, &floor_data,
                       (floor_index * 0xC) + 0x399D);
         Control_CD(6, &floor_data, 0);
         drain_cd_command_queue();
         D_800E3D1C = 0x384;
-        *(u16 *)(globals_base + 0x3714) |= 5;
+        globals->log.head.flags |= 5;
     } else {
         request_scene_dispatch_state(0x11);
         D_800E3D1C = 0;
@@ -740,10 +739,10 @@ void init_koh_properties_and_entry_tables(void)
     slot_index = 19;
     entry_page_offset = 0x3E48;
     {
-        u8 *ram_page = (u8 *) 0x80010000;
-        ram_page[0x21E0] = 0xFF;
-        ram_page[0x21E1] = 0xFF;
-        *((s32 *) (ram_page + 0x21E4)) = 0;
+        GameState *state = GAME_STATE;
+        state->carry.player.f4C = 0xFF;
+        state->carry.player.f4D = 0xFF;
+        state->carry.player.f50 = 0;
     }
     do {
     init_entry = &((dungeon_setup_80284068_Entry *)familiar_record_storage)[slot_index];
@@ -767,9 +766,11 @@ void init_koh_properties_and_entry_tables(void)
         word_cursor.raw = (u8 *) 0x80010050;
         do {
             word_cursor.entry->dest = word_cursor.entry->src;
-            index_ptr[0x2238] = get_bounded_stride_index(word_cursor.entry->arg, (void *) 0x80010248, 4, 20);
+            index_ptr[0x2238] = get_bounded_stride_index((unsigned long)word_cursor.entry->arg,
+                                                         (unsigned long)GAME_STATE->items, 4, 20);
             *((dungeon_setup_80284068_Entry *) (copy_dest + 0x2260)) = *copy_entry;
-            index_ptr[0x224C] = get_bounded_stride_index(*copy_table_slot, ram_page + 0x3E48, 0x8C, 20);
+            index_ptr[0x224C] = get_bounded_stride_index((unsigned long)*copy_table_slot,
+                                                         (unsigned long)(ram_page + 0x3E48), 0x8C, 20);
             copy_table_slot--;
             copy_entry--;
             copy_dest -= 0x8C;
@@ -779,9 +780,9 @@ void init_koh_properties_and_entry_tables(void)
         while ((--slot_index) >= 0);
     }
     {
-        u8 *ram_page = (u8 *) 0x80010000;
-        *((s32 *) (ram_page + 0x2D58)) = 0;
-        *((s16 *) (ram_page + 0x2D50)) = 0;
+        GameState *state = GAME_STATE;
+        state->carry.dungeon_money = 0;
+        state->carry.player_F8 = 0;
     }
 }
 

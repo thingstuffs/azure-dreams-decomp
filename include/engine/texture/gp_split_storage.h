@@ -6,7 +6,7 @@
 #include "shared/game_work.h"
 
 /* S_80083164: state/generation counter global; only offset 0 (u16) is
- * ever read across the sibling family (func_80047338/func_80047468/
+ * ever read across the sibling family (pack_texture_into_vram_wide/pack_texture_into_vram_narrow/
  * func_8003E758). Declared >8 bytes (padded out to the next known
  * symbol D_80083170) to force %hi/%lo addressing instead of $gp-rel. */
 struct S_80083164 {

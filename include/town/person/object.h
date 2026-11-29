@@ -125,7 +125,7 @@ void initialize_object_tables(TownObjectRecord *object, ObjectPosition *unused_p
 void init_reaction_object_with_z_velocity(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
 /* initialize_reaction_object.c */
-void initialize_reaction_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+#include "town/person/state_updates.h"
 
 /* initialize_reaction_object_type.c */
 void init_reaction_object_with_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);

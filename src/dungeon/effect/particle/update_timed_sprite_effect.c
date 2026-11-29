@@ -53,7 +53,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
     s32 travel_frames;
     s32 state;
 
-    u8 *direction_x = ((u8 *)dir_step_x);
+    u8 *direction_x;
     s32 direction_offset;
     caster = effect->caster;
     target = (ProjectileActor *)caster->facing.u;
@@ -61,8 +61,8 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
     caster_sprite = NODE_HEADER(caster)->sprite;
     direction_offset = ((u32)target) >> 8;
     direction_offset &= 0xE;
-    step_x = *(s16 *)(direction_x + direction_offset);
-    step_y = *(s16 *)(((u8 *)dir_step_y) + direction_offset);
+    step_x = dir_step_x[direction_offset >> 1];
+    step_y = dir_step_y[direction_offset >> 1];
 
     if ((u32)(effect->phase.u - 1) < 3) {
         index_or_x = 9;
@@ -78,10 +78,10 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
                 child->position->z.v =
                     motion->z.v + (((rand() & 0x3FF) - 511) << 9);
                 if (effect->phase.s == 2) {
-                    child->position->velocity_x =
-                        motion->velocity_x >> 2;
-                    child->position->velocity_y =
-                        motion->velocity_y >> 2;
+                    child->position->velocity_x.v =
+                        motion->velocity_x.v >> 2;
+                    child->position->velocity_y.v =
+                        motion->velocity_y.v >> 2;
                     child->position->x.v +=
                         (step_x << 21) -
                         (((step_x * effect->phase_ticks.s) << 20) / 12);
@@ -92,7 +92,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
                 } else {
                     particle_data = NODE_BODY(child);
                 }
-                child->position->velocity_z = -rand() << 1;
+                child->position->velocity_z.v = -rand() << 1;
                 ((ProjectileSprite *)sprite_or_x)->scale_y = 0x1000;
                 ((ProjectileSprite *)sprite_or_x)->scale_x = 0x1000;
                 ((ProjectileSprite *)sprite_or_x)->unk_14 |= 0xC;
@@ -200,9 +200,9 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         travel_frames = distance / 8;
         travel_frames++;
         effect->travel_ticks.s = travel_frames;
-        motion->velocity_x = (index_or_x << 16) / effect->travel_ticks.s;
-        motion->velocity_y = (offset_y << 16) / effect->travel_ticks.s;
-        motion->velocity_z = (target_pos.z.v - motion->z.v) /
+        motion->velocity_x.v = (index_or_x << 16) / effect->travel_ticks.s;
+        motion->velocity_y.v = (offset_y << 16) / effect->travel_ticks.s;
+        motion->velocity_z.v = (target_pos.z.v - motion->z.v) /
                                  effect->travel_ticks.s;
         effect->phase_ticks.s = 8;
         effect->travel_ticks.u = effect->travel_ticks.u + effect->phase_ticks.u;
@@ -222,12 +222,12 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
     case 2:
         effect->phase_ticks.s = effect->phase_ticks.s - 1;
         if (effect->phase_ticks.s > 0) {
-            motion->velocity_x += step_x << 16;
-            motion->velocity_y += step_y << 16;
+            motion->velocity_x.v += step_x << 16;
+            motion->velocity_y.v += step_y << 16;
         }
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         world_x = motion->x.w.i;
         if (world_x < 0) {
             world_x += 63;
@@ -245,14 +245,14 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
             return;
         }
         effect->phase.u = effect->phase.u + 1;
-        motion->velocity_x = step_x << 16;
-        motion->velocity_y = step_y << 16;
+        motion->velocity_x.v = step_x << 16;
+        motion->velocity_y.v = step_y << 16;
         return;
 
     case 3:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         if (caster->target.s != 0) {
             apply_attack_power_and_element_effects(caster->target.p, 10, effect->spell_variant, 1,
                           caster->facing.s, caster, 2);
@@ -263,9 +263,9 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
 
     case 4:
         unlink_node((u8 *)effect - 0x20);
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         effect->phase.u = effect->phase.u + 1;
         return;
 
@@ -394,9 +394,9 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
     ProjectileOwnerFlags *owner;
 
     pos_x = motion->x.v;
-    vel_x = motion->velocity_x;
-    vel_y = motion->velocity_y;
-    vel_z = motion->velocity_z;
+    vel_x = motion->velocity_x.v;
+    vel_y = motion->velocity_y.v;
+    vel_z = motion->velocity_z.v;
     motion->x.v = pos_x + vel_x;
     motion->y.v = motion->y.v + vel_y;
     motion->z.v = motion->z.v + vel_z;
@@ -406,9 +406,9 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
     if ((rounded_x / 64) == effect->target_tile_x) {
         rounded_y = motion->y.w.i;
         if ((rounded_y / 64) == effect->target_tile_y) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
         }
     }
     state = effect->phase.s;
@@ -430,9 +430,9 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
             sprite->frame_ticks = 0;
         }
         if (sprite->color.c.r <= effect->fade_step) {
-            motion->velocity_x = motion->velocity_x * 5;
-            motion->velocity_y = motion->velocity_y * 5;
-            motion->velocity_z = motion->velocity_z * 8;
+            motion->velocity_x.v = motion->velocity_x.v * 5;
+            motion->velocity_y.v = motion->velocity_y.v * 5;
+            motion->velocity_z.v = motion->velocity_z.v * 8;
             sprite->scale_y = 0xC00U;
             sprite->scale_x = 0xC00U;
             sprite->color.word = sprite->color.word * 4;

@@ -91,7 +91,7 @@ void update_encounter_retreat_fade(void) {
             initialize_timed_motion_step(6, 12);
             create_fixed_offset_effect_sprite(effect, position, sprite);
             play_sound_if_enabled(0x601);
-            position->velocity_x = -0x200000;
+            position->velocity_x.v = -0x200000;
             sprite->tpage_abr = 0x20;
             sprite->frameTable = D_80174B30;
             sprite->flags |= 0xC;
@@ -101,8 +101,8 @@ void update_encounter_retreat_fade(void) {
         break;
 
     case 2:
-        position->x.v += position->velocity_x;
-        position->velocity_x /= 2;
+        position->x.v += position->velocity_x.v;
+        position->velocity_x.v /= 2;
         duration = effect->fade_duration;
         intensity = ((s32)(s16)(effect->action_timer - 1) << 7) / duration;
         effect->action_timer--;

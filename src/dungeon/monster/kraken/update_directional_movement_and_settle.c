@@ -56,8 +56,8 @@ void update_directional_movement_and_settle(ActorRecord *action, ObjectPosition 
             select_sprite_entry(sprite,
                 kraken_frame_set_4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
-            motion->velocity_x = (dir_x << 18) + (dir_x << 17);
-            motion->velocity_y = (dir_y << 18) + (dir_y << 17);
+            motion->velocity_x.v = (dir_x << 18) + (dir_x << 17);
+            motion->velocity_y.v = (dir_y << 18) + (dir_y << 17);
             action->action_timer = 8;
             play_sound_if_enabled(0x607);
             action->action_phase++;
@@ -73,16 +73,16 @@ void update_directional_movement_and_settle(ActorRecord *action, ObjectPosition 
     {
         s32 target_x = sprite->tile_x << 6;
         s32 current_x = motion->x.w.i - 0x20;
-        motion->velocity_x = ((target_x - current_x) << 0xF) >> 1;
+        motion->velocity_x.v = ((target_x - current_x) << 0xF) >> 1;
     }
         {
             s32 target_y = sprite->tile_y << 6;
             s32 current_y = motion->y.w.i - 0x20;
-            motion->velocity_y = ((target_y - current_y) << 0xF) >> 1;
+            motion->velocity_y.v = ((target_y - current_y) << 0xF) >> 1;
         }
         if (sprite->flags & 0xE000) {
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             actor->flags1C = ((actor->flags1C) | (0x40000));
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, 0x100);

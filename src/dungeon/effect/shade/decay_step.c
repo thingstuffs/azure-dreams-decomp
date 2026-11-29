@@ -24,8 +24,8 @@ typedef struct S_800D6804_1 {
 /* Adds the current velocity to the position and reduces the velocity to three quarters. */
 static __inline__ void decay_step(ObjectPosition *s)
 {
-    s->z.v += s->velocity_z;
-    s->velocity_z = s->velocity_z * 3 / 4;
+    s->z.v += s->velocity_z.v;
+    s->velocity_z.v = s->velocity_z.v * 3 / 4;
 }
 
 /* Advance the state with a decaying delta and fade the effect color until its timer expires. */

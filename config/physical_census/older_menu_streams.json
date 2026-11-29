@@ -1,0 +1,16 @@
+[
+  {
+    "foff": 63524,
+    "size": 16384,
+    "decoded_size": 33474,
+    "retail_sha256": "13772b2cd2bf679e508a2dff591f9c95956e0483c3697f9b8993ce883a517b6b",
+    "decoded_sha256": "7d4dc740a5be04428400a5ba03897a263793065b247f66d989c26c2faff6be1f"
+  },
+  {
+    "foff": 79908,
+    "size": 12996,
+    "decoded_size": 28150,
+    "retail_sha256": "4e1ed4301913b85f6a3c49663d6cf9b5660352e6eefb8be645622628844dfbad",
+    "decoded_sha256": "fe0b1c7aa1599c694b5df29ff2ed2c74b353588bef5860c87c46a3f52bd0d448"
+  }
+]

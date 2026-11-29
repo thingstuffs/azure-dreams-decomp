@@ -65,18 +65,18 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
         }
     }
 
-    motion_arg->x.v += motion_arg->velocity_x;
-    motion_arg->y.v += motion_arg->velocity_y;
+    motion_arg->x.v += motion_arg->velocity_x.v;
+    motion_arg->y.v += motion_arg->velocity_y.v;
 
     if (!(object_arg->flags1C & 0x40000) &&
         !(object_arg->action_state_flags & 8)) {
-        motion_arg->velocity_z += object_arg->fall_ticks * 0x14000;
+        motion_arg->velocity_z.v += object_arg->fall_ticks * 0x14000;
         object_arg->fall_ticks++;
     } else {
         object_arg->fall_ticks = 0;
     }
 
-    object_arg->unk_90.value += motion_arg->velocity_z;
+    object_arg->unk_90.value += motion_arg->velocity_z.v;
     part_flags = part_arg->flags;
 
     if (!(part_flags & 0x8000)) {
@@ -130,7 +130,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
                 if (landing_delta < object_arg->unk_90.parts.high) {
                     object_arg->unk_90.parts.high = landing_delta;
                     object_arg->fall_ticks = 0;
-                    motion_arg->velocity_z = 0;
+                    motion_arg->velocity_z.v = 0;
                     base->flags1C |= 0x08000000;
                 }
             }
@@ -187,7 +187,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
                 if (ground_height < object_arg->unk_90.parts.high) {
                     object_arg->unk_90.parts.high = ground_height;
                     object_arg->fall_ticks = 0;
-                    motion_arg->velocity_z = 0;
+                    motion_arg->velocity_z.v = 0;
                     base->flags1C |= 0x08000000;
                 }
             }

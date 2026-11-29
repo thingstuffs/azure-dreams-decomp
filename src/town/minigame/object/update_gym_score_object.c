@@ -17,9 +17,9 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
     u16 state;
 
     child = obj->child;
-    motion->x.v += motion->velocity_x;
-    motion->z.v += motion->velocity_z;
-    motion->velocity_z += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_z.v += motion->velocity_y.v;
 
     ticks_left = obj->timer - 1;
     obj->timer = ticks_left;
@@ -32,7 +32,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         u16 score;
         s16 signed_score;
 
-        if (motion->velocity_z < 0) {
+        if (motion->velocity_z.v < 0) {
             break;
         }
 
@@ -77,9 +77,9 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
             obj->timer = 4;
         }
         apply_global_scene_value(countdown_action_handler_table);
-        motion->velocity_y = 0;
-        motion->velocity_z = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_x.v = 0;
         obj->state = obj->state + 1;
         return;
     }
@@ -89,8 +89,8 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
             break;
         }
         obj->timer = 8;
-        motion->velocity_x = ((s32)0x02A00000 - motion->x.v) / obj->timer;
-        motion->velocity_z = ((s32)0xFFC00000 - motion->z.v) / obj->timer;
+        motion->velocity_x.v = ((s32)0x02A00000 - motion->x.v) / obj->timer;
+        motion->velocity_z.v = ((s32)0xFFC00000 - motion->z.v) / obj->timer;
         obj->state = obj->state + 1;
         return;
 
@@ -100,7 +100,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         }
         SD_Call(0x525);
         obj->timer = 6;
-        motion->velocity_x = motion->velocity_z = motion->velocity_y;
+        motion->velocity_x.v = motion->velocity_z.v = motion->velocity_y.v;
         obj->state = 0xFF;
         return;
 

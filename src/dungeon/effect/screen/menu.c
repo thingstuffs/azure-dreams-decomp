@@ -354,7 +354,7 @@ void update_arcing_effect(ArcingEffectBody *motion, S_800B8830_3 *coords, S_800B
     s16 state;
     s16 one;
     S_800B8830_2 *source;
-    MovingPosition *pos_record;
+    ObjectPosition *pos_record;
     s32 curve;
     u16 render_flags;
     u16 counter;
@@ -377,9 +377,9 @@ void update_arcing_effect(ArcingEffectBody *motion, S_800B8830_3 *coords, S_800B
             u16 source_z;
 
             pos_record = ((S_800B8830_10 *)(motion->unk_00))->unk_08;
-            coords->unk_00.at02.v = pos_record->x;
-            coords->unk_04.at02.v = pos_record->y;
-            source_z = pos_record->z;
+            coords->unk_00.at02.v = pos_record->x.w.i;
+            coords->unk_04.at02.v = pos_record->y.w.i;
+            source_z = pos_record->z.w.i;
             coords->unk_08.at02.v = source_z;
 
             if (!(source->unk_14 & 0x8000)) {
@@ -762,14 +762,14 @@ typedef struct {
 
 extern void AddPrim(void *, void *, ...);
 extern void SetDrawArea(void *, void *);
-extern void draw_transformed_sprite_parts(void *position, void *context, s32 depth, s16 draw_mode);
+extern void draw_transformed_sprite_parts(void *position, void *context, unsigned long bucket_address, s16 draw_mode);
 /* Queue a clipped sprite with an optional black background, adjusting Y for the active buffer. */
 void draw_transformed_sprite_with_clip_rect(void *sprite, Position *clip_rect, Position *screen_pos, s32 clear_bg, s16 draw_flags)
 {
     Position draw_pos;
     GpuContext *context;
     void *draw_context;
-    void *ordering_table;
+    u32 *ordering_table;
     Packet *area_packet;
     u16 saved_clear_bg;
     s16 shift_y;
@@ -795,7 +795,7 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, Position *clip_rect, P
         }
         context_slot = &g_game_work.draw_buffer;
         draw_pos.y = y;
-        draw_transformed_sprite_parts(&draw_pos, sprite, ordering_table, draw_flags);
+        draw_transformed_sprite_parts(&draw_pos, sprite, (unsigned long)ordering_table, draw_flags);
 
         if ((u16)saved_clear_bg != 0) {
             Packet *clear_packet;
@@ -824,64 +824,29 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, Position *clip_rect, P
 }
 
 
-/* Scratchpad used by draw_transformed_sprite_parts. The projection helper
- * writes one XY/depth pair per corner; texture arithmetic also reads the low
- * halfwords of its 32-bit working values. */
-typedef struct SpritePartWork {
-    s16 input_x;
-    s16 input_y;
-    u8 pad_04[4];
-    union { s32 value; u16 low; } texture_u;
-    union { s32 value; u16 low; } texture_v;
-    union { s32 value; u16 low; } texture_width;
-    union { s32 value; u16 low; } texture_height;
-    u8 pad_18[8];
-    s32 ordering_table;
-    u16 sprite_flags;
-    u8 pad_26[0xA];
-    s32 scale_x;
-    s32 scale_y;
-    s32 scale_z;
-    u8 pad_3C[4];
-    s32 translate_x;
-    s32 translate_y;
-    s32 translate_z;
-    u8 pad_4C[4];
-    u8 matrix[0x20];
-    struct { u16 x, y, z, pad; } corners[4];
-    u8 pad_90[4];
-    s32 unk_94;
-    struct { s32 xy, depth; } projected[4];
-    u8 pad_B8[8];
-    s32 unk_C0;
-    u8 pad_C4[0x44];
-    u16 sprite_width;
-    u16 sprite_height;
-} SpritePartWork;
-
 void PushMatrix(void);
 extern void PopMatrix(void);
 extern void TransMatrix(void *, void *, s32, s32);
 extern struct MATRIX *ScaleMatrix(void *, void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
-extern void func_80065320(void *, void *, void *);
+/* SDK RotTransSV import. */
+extern void func_80065320(SVECTOR *, SVECTOR *, s32 *);
 extern struct MATRIX *RotMatrix(void *, void *);
 extern void AddPrim(void *, void *, ...);
 extern void SetPriority(void *, s32, s32);
 
 /* Build transformed textured quads from sprite parts and append them to the draw list. */
-void draw_transformed_sprite_parts(void *position, void *context, s32 depth, s16 draw_mode)
+void draw_transformed_sprite_parts(void *position, void *context, unsigned long bucket_address, s16 draw_mode)
 {
     SpritePartCallback callback;
-    SpritePartWork *scratch = (SpritePartWork *)0x1F800000;
+    SpriteQuadScratch *scratch = (SpriteQuadScratch *)0x1F800000;
     SpriteFrameState *sprite = NODE_HEADER(context)->sprite;
     ObjectPosition *callback_arg = NODE_HEADER(context)->position;
     s16 saved_mode = draw_mode;
     GpuContext *root = g_game_work.draw_buffer;
     SpritePartCommand *part = sprite->source;
     GpuContext **global_slot = ((GpuContext * *)(&g_game_work));
-    u8 *scratch_base;
     SpritePartQuad *packet;
     s32 mode_bits;
     s32 extent;
@@ -889,14 +854,14 @@ void draw_transformed_sprite_parts(void *position, void *context, s32 depth, s16
     s32 tex_result;
     s32 y_component;
 
-    scratch->corners[3].z = 0;
-    scratch->corners[2].z = 0;
-    scratch->corners[1].z = 0;
-    scratch->corners[0].z = 0;
+    scratch->vertices[3].vz = 0;
+    scratch->vertices[2].vz = 0;
+    scratch->vertices[1].vz = 0;
+    scratch->vertices[0].vz = 0;
     packet = root->packetCursor;
     mode_bits = draw_mode << 16;
-    scratch->ordering_table = depth;
-    scratch->unk_C0 = 0;
+    scratch->ordering_table = (u32 *)bucket_address;
+    scratch->sort_depth = 0;
     if (mode_bits != 0) {
         SetPriority(packet, 0, 0);
         AddPrim(scratch->ordering_table, packet);
@@ -913,76 +878,74 @@ void draw_transformed_sprite_parts(void *position, void *context, s32 depth, s16
         s32 x_component;
 
         raw_x = input[0];
-        scratch->input_x = raw_x;
+        scratch->position.vx = raw_x;
         raw_y = input[1];
         x = (s16)raw_x;
-        scratch->input_y = raw_y;
-        scratch_base = (u8 *)0x1F800000;
+        scratch->position.vy = raw_y;
         x_component = sprite->scale_x;
         y = (s16)raw_y;
-        scratch->scale_x = x_component;
+        scratch->input.vx = x_component;
         y_component = sprite->scale_y;
         x_component = 0x1000;
-        scratch->scale_z = x_component;
-        scratch->scale_y = y_component;
+        scratch->input.vz = x_component;
+        scratch->input.vy = y_component;
         x_component = sprite->offset_x;
-        scratch->sprite_width = x_component;
+        scratch->extent_x = x_component;
         x_component = (s16)x_component;
         y_component = sprite->offset_y;
         x += x_component;
-        scratch->translate_x = x;
-        scratch->translate_z = 0;
-        scratch->sprite_height = y_component;
+        scratch->translation.vx = x;
+        scratch->translation.vz = 0;
+        scratch->extent_y = y_component;
         y_component <<= 16;
         y_component >>= 16;
         y += y_component;
-        scratch->translate_y = y;
-        TransMatrix(scratch->matrix, &scratch->translate_x,
+        scratch->translation.vy = y;
+        TransMatrix(&scratch->matrix_50, &scratch->translation,
                       x, y);
-        RotMatrix(&sprite->angle_x, scratch_base + 0x50);
-        ScaleMatrix(scratch_base + 0x50, &scratch->scale_x);
-        SetRotMatrix(scratch_base + 0x50);
-        SetTransMatrix(scratch_base + 0x50);
+        RotMatrix(&sprite->angle_x, &scratch->matrix_50);
+        ScaleMatrix(&scratch->matrix_50, &scratch->input);
+        SetRotMatrix(&scratch->matrix_50);
+        SetTransMatrix(&scratch->matrix_50);
         scratch->sprite_flags = sprite->flags;
-        scratch_base += 0x94;
     }
 
     do {
-        scratch = (SpritePartWork *)0x1F800000;
+        scratch = (SpriteQuadScratch *)0x1F800000;
         if (!(part->flags & 0x20)) {
             s32 edge;
             s16 edge1;
             s16 edge2;
-            scratch->texture_u.value = part->data.texture.u0;
-            scratch->texture_v.value = part->data.texture.v0;
-            scratch->texture_width.value = part->data.texture.width;
-            scratch->texture_height.value = part->data.texture.height;
+            scratch->uv_u_start = part->data.texture.u0;
+            scratch->uv_v_start = part->data.texture.v0;
+            scratch->uv_u_extent = part->data.texture.width;
+            scratch->uv_v_extent = part->data.texture.height;
 
             {
                 if (((part->flags ^ scratch->sprite_flags) & 1) != 0) {
 
                     edge_byte = part->offset_x;
-                    y_component = scratch->sprite_width;
-                    extent = scratch->texture_width.low;
+                    y_component = scratch->extent_x;
+                    extent = (u16)scratch->uv_u_extent;
                     edge1 = (s8)edge_byte;
                     edge1 = -edge1 - y_component;
-                    scratch->corners[2].x = edge1;
-                    scratch->corners[0].x = edge1;
+                    scratch->vertices[2].vx = edge1;
+                    scratch->vertices[0].vx = edge1;
                     edge1 -= extent;
-                    scratch->corners[3].x = edge1;
-                    scratch->corners[1].x = edge1;
+                    scratch->vertices[3].vx = edge1;
+                    scratch->vertices[1].vx = edge1;
                 } else {
 
                     edge_byte = part->offset_x;
-                    y_component = scratch->sprite_width;
-                    extent = scratch->texture_width.low;
+                    y_component = scratch->extent_x;
+                    extent = (u16)scratch->uv_u_extent;
                     edge1 = (s8)edge_byte;
                     edge1 -= y_component;
-                    scratch->corners[2].x = edge1;
-                    scratch->corners[0].x = edge1;
+                    scratch->vertices[2].vx = edge1;
+                    scratch->vertices[0].vx = edge1;
                     edge1 += extent;
-                    scratch->corners[3].x = edge1;
-                    scratch->corners[1].x = edge1;
+                    scratch->vertices[3].vx = edge1;
+                    scratch->vertices[1].vx = edge1;
                 }
             }
 
@@ -990,79 +953,89 @@ void draw_transformed_sprite_parts(void *position, void *context, s32 depth, s16
                 if (((part->flags ^ scratch->sprite_flags) & 2) != 0) {
 
                     edge_byte = part->offset_y;
-                    y_component = scratch->sprite_height;
-                    extent = scratch->texture_height.low;
+                    y_component = scratch->extent_y;
+                    extent = (u16)scratch->uv_v_extent;
                     edge2 = (s8)edge_byte;
                     edge2 = -edge2 - y_component;
-                    scratch->corners[1].y = edge2;
-                    scratch->corners[0].y = edge2;
+                    scratch->vertices[1].vy = edge2;
+                    scratch->vertices[0].vy = edge2;
                     edge2 -= extent;
-                    scratch->corners[3].y = edge2;
-                    scratch->corners[2].y = edge2;
+                    scratch->vertices[3].vy = edge2;
+                    scratch->vertices[2].vy = edge2;
                 } else {
 
                     edge_byte = part->offset_y;
-                    y_component = scratch->sprite_height;
-                    extent = scratch->texture_height.low;
+                    y_component = scratch->extent_y;
+                    extent = (u16)scratch->uv_v_extent;
                     edge2 = (s8)edge_byte;
                     edge2 -= y_component;
-                    scratch->corners[1].y = edge2;
-                    scratch->corners[0].y = edge2;
+                    scratch->vertices[1].vy = edge2;
+                    scratch->vertices[0].vy = edge2;
                     edge2 += extent;
-                    scratch->corners[3].y = edge2;
-                    scratch->corners[2].y = edge2;
+                    scratch->vertices[3].vy = edge2;
+                    scratch->vertices[2].vy = edge2;
                 }
             }
 
-            func_80065320(&scratch->corners[0], &scratch->projected[0], scratch_base);
-            func_80065320(&scratch->corners[1], &scratch->projected[1], scratch_base);
-            func_80065320(&scratch->corners[2], &scratch->projected[2], scratch_base);
-            func_80065320(&scratch->corners[3], &scratch->projected[3], scratch_base);
+            func_80065320(&scratch->vertices[0], &scratch->rotated[0], &scratch->gte_flag);
+            func_80065320(&scratch->vertices[1], &scratch->rotated[1], &scratch->gte_flag);
+            func_80065320(&scratch->vertices[2], &scratch->rotated[2], &scratch->gte_flag);
+            func_80065320(&scratch->vertices[3], &scratch->rotated[3], &scratch->gte_flag);
 
             {
                 s32 vertex_xy;
 
-                vertex_xy = scratch->projected[0].xy;
+                /* BYTES: Transfer each transformed XY pair as one word. */
+                vertex_xy = *(s32 *)&scratch->rotated[0].vx;
                 packet->vertex[0].xy.word = vertex_xy;
-                vertex_xy = scratch->projected[1].xy;
+                vertex_xy = *(s32 *)&scratch->rotated[1].vx;
                 packet->vertex[1].xy.word = vertex_xy;
-                vertex_xy = scratch->projected[2].xy;
+                vertex_xy = *(s32 *)&scratch->rotated[2].vx;
                 packet->vertex[2].xy.word = vertex_xy;
-                depth = scratch->projected[3].xy;
+#if defined(__mips__)
+                /* BYTES: Reuse the incoming address value for the last packed XY word. */
+                bucket_address = *(s32 *)&scratch->rotated[3].vx;
                 vertex_xy = 9;
                 packet->tag.bytes.length = vertex_xy;
-                packet->vertex[3].xy.word = depth;
+                packet->vertex[3].xy.word = bucket_address;
+#else
+                {
+                    s32 last_vertex_xy = *(s32 *)&scratch->rotated[3].vx;
+                    packet->tag.bytes.length = 9;
+                    packet->vertex[3].xy.word = last_vertex_xy;
+                }
+#endif
             }
 
             {
                 s32 tex_extent;
 
-                tex_extent = scratch->texture_width.value;
-                y_component = scratch->texture_u.value;
+                tex_extent = scratch->uv_u_extent;
+                y_component = scratch->uv_u_start;
                 tex_extent -= 1;
                 tex_result = tex_extent + y_component;
-                scratch->texture_width.value = tex_result;
+                scratch->uv_u_extent = tex_result;
                 if (tex_result & 0x100) {
                     tex_extent = tex_result - 1;
-                    scratch->texture_width.value = tex_extent;
+                    scratch->uv_u_extent = tex_extent;
                 }
             }
             {
                 s32 tex_extent;
 
-                tex_extent = scratch->texture_height.value;
-                y_component = scratch->texture_v.value;
+                tex_extent = scratch->uv_v_extent;
+                y_component = scratch->uv_v_start;
                 tex_extent -= 1;
                 tex_result = tex_extent + y_component;
-                scratch->texture_height.value = tex_result;
+                scratch->uv_v_extent = tex_result;
                 if (tex_result & 0x100) {
                     tex_extent = tex_result - 1;
-                    scratch->texture_height.value = tex_extent;
+                    scratch->uv_v_extent = tex_extent;
                 }
             }
 
-            scratch->texture_height.value <<= 8;
-            scratch->texture_v.value <<= 8;
+            scratch->uv_v_extent <<= 8;
+            scratch->uv_v_start <<= 8;
 
             {
                 s32 clut;
@@ -1080,8 +1053,8 @@ void draw_transformed_sprite_parts(void *position, void *context, s32 depth, s16
                 }
             }
 
-            packet->vertex[0].uv.pair = scratch->texture_v.low + scratch->texture_u.low;
-            packet->vertex[1].uv.pair = scratch->texture_v.low + scratch->texture_width.low;
+            packet->vertex[0].uv.pair = scratch->uv_v_start + scratch->uv_u_start;
+            packet->vertex[1].uv.pair = scratch->uv_v_start + scratch->uv_u_extent;
 
             {
                 s32 page_input;
@@ -1102,13 +1075,13 @@ void draw_transformed_sprite_parts(void *position, void *context, s32 depth, s16
                 u16 right_u;
                 s32 left_x;
 
-                edge_work = scratch->texture_height.low;
-                uv_work = scratch->texture_u.low;
+                edge_work = scratch->uv_v_extent;
+                uv_work = (u16)scratch->uv_u_start;
                 left_x = packet->vertex[0].xy.parts.x;
                 edge_work |= uv_work;
                 packet->vertex[2].uv.pair = edge_work;
-                uv_work_2 = scratch->texture_height.low;
-                right_u = scratch->texture_width.low;
+                uv_work_2 = (u16)scratch->uv_v_extent;
+                right_u = scratch->uv_u_extent;
                 edge_work = packet->vertex[3].xy.parts.x;
                 uv_work_2 |= right_u;
                 edge_work = edge_work < left_x;
@@ -2240,7 +2213,7 @@ typedef struct S_800BABA8_0 {
 struct Scratch_800B5448 {
     u16 values[3];
     u8 pad06[0x1A];
-    u8 *base;
+    u32 *ordering_table;
     u8 pad24[0x4C];
     u16 x70;
     u16 y72;
@@ -2262,8 +2235,7 @@ extern s16 func_80069EF8(void);
 
 /* Advances particle levels and emits colored effect primitives into the dungeon display list. */
 s32 draw_particle_effect_primitives(DungeonObject *object, u16 *position) {
-    GpuContext *root =
-        *(GpuContext **)((u8 *)(&g_game_work));
+    GpuContext *root = g_game_work.draw_buffer;
     GameWork *root_slot = &g_game_work;
     u8 *packet_cursor = root->packetCursor;
     Scratch_800B5448 *scratch;
@@ -2274,7 +2246,7 @@ s32 draw_particle_effect_primitives(DungeonObject *object, u16 *position) {
 
     object->count = 0;
     scratch = (Scratch_800B5448 *)0x1F800000;
-    scratch->base = (u8 *)&root_slot->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &root_slot->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->values[0] = position[1];
     scratch->values[1] = position[3];
     scratch_94 = (u8 *)0x1F800094;
@@ -2339,11 +2311,11 @@ s32 draw_particle_effect_primitives(DungeonObject *object, u16 *position) {
             ((S_800BABA8_0_pre *)((void *)(packet_cursor + 7)))[-1].unk_00 = 8;
             ((S_800BABA8_0 *)((void *)(packet_cursor + 7)))->unk_00 = 58;
             packet = ((s8 *)((void *)((s8 *)((void *)(packet_cursor + 7)) + 36)) + 12);
-            AddPrim((void *)(scratch->base + scratch->length * 4),
+            AddPrim(&scratch->ordering_table[scratch->length],
                 (void *)packet_cursor);
             packet_cursor += 36;
             SetDrawMode((void *)packet_cursor, 0, 0, 96, 0);
-            AddPrim((void *)(scratch->base + scratch->length * 4),
+            AddPrim(&scratch->ordering_table[scratch->length],
                 (void *)packet_cursor);
             {
                 u8 drawn_count = object->count;
@@ -2705,23 +2677,19 @@ typedef struct FivePointEffectBody {
     u8 pad_52[0x6];
     s16 orbit_speed;
     u8 pad_5A[0x2];
-    s32 particle_color;
+    SpriteColor particle_color; /* colour of the orbiting particles (the creator's argument); each channel fades
+                                 * by channel / phase_timer per update in the last phase */
     s32 (*unk_60)();
     u16 phase_timer;
 } FivePointEffectBody;   /* arg0 in update_five_point_effect */
 
    /* arg1 in update_five_point_effect */
 
-typedef struct S_800BB55C_3 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-} S_800BB55C_3;
 
    /* global_ptr in update_five_point_effect */
 
 /* Draws a growing five-point pattern and updates its rotating fade-out effect. */
-void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, s32 restore_link) {
+void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 draw_params[2];
     s16 start_xy[2];
     s16 end_xy[2];
@@ -2734,7 +2702,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
     s32 radius_decay;
     register s32 packet_or_angle;
     SpriteFrameState *packet_or_angle_2;
-    s32 saved_link;
+    SpriteFrameState *saved_sprite;
     s32 segment_index;
     s32 point_index;
     u16 rotation;
@@ -2744,13 +2712,13 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
     u8 red;
     u8 green;
     u8 blue;
-    S_800BB55C_3 *color;
+    SpriteColor *color;
 
     draw_params[0] = 0x01000340;
     draw_params[1] = 0x460044;
     packet_or_angle_2 = (SpriteFrameState *)&effect->pad_00[0xC];
     advance_sprite_animation_and_textures(packet_or_angle_2);
-    saved_link = restore_link;
+    saved_sprite = sprite;
     NODE_HEADER(effect)->sprite = packet_or_angle_2;
     draw_sprite_or_fill_rect(NULL, NULL, draw_params, 0, effect);
     base_angle = start_angle;
@@ -2807,7 +2775,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
         }
     }
     draw_sprite_or_fill_rect(NULL, NULL, draw_params, 1, NULL);
-    NODE_HEADER(effect)->sprite = (SpriteFrameState *)(unsigned long)saved_link;
+    NODE_HEADER(effect)->sprite = saved_sprite;
     if (effect->phase != 0) {
         effect->orbit_angle = (u16) (effect->orbit_angle + 0x100);
         point_index = 0;
@@ -2817,7 +2785,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
             effect->orbit_angle = rotation;
             create_orbiting_color_particle(position->x.w.i, position->y.w.i, position->z.w.i, (s16) rotation,
                 (s32) effect->particle_height, (s32) effect->orbit_speed,
-                effect->particle_color, 6);
+                effect->particle_color.word, 6);
         } while (point_index < 4);
         if (effect->orbit_speed < 0x20) {
             effect->orbit_speed = (s16) ((u16) effect->orbit_speed + 1);
@@ -2832,13 +2800,13 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
                 return;
             }
         } else {
-            red = (u8) effect->particle_color;
-            color = (S_800BB55C_3 *)&effect->particle_color;
-            color->unk_00 = (u8) (red - ((s32) red / (s16) effect->phase_timer));
-            green = color->unk_01;
-            color->unk_01 = (u8) (green - ((s32) green / (s16) effect->phase_timer));
-            blue = color->unk_02;
-            color->unk_02 = (u8) (blue - ((s32) blue / (s16) effect->phase_timer));
+            red = effect->particle_color.c.r;
+            color = &effect->particle_color;
+            color->c.r = (u8) (red - ((s32) red / (s16) effect->phase_timer));
+            green = color->c.g;
+            color->c.g = (u8) (green - ((s32) green / (s16) effect->phase_timer));
+            blue = color->c.b;
+            color->c.b = (u8) (blue - ((s32) blue / (s16) effect->phase_timer));
             radius_decay = (s16) effect->particle_height / (s16) effect->phase_timer;
             effect->particle_height = (s16) ((u16) effect->particle_height - radius_decay);
             fade_ticks = effect->phase_timer - 1;
@@ -2860,7 +2828,7 @@ s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameSt
     return 0;
 }
 
-extern void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, s32 restore_link);
+extern void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 extern s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameState *data);
 
 /* Creates an effect at the tile center and initializes its rendering and five angles. */
@@ -2896,14 +2864,14 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
         render_data->scale_x = 0x1000;
         render_data->color.word = 0x808080;
         render_data->depth_bias = 8;
-        setup_base = (u8 *)effect + 0x20;
+        setup_base = NODE_BODY(effect);
         select_record_entry_and_value((u8 *)effect + 0x2C, held_transform, 0);
         setup_cursor = setup_base;
         setup_cursor->scale_y = (s16) scale;
         setup_cursor->scale_x = (s16) scale;
         setup_cursor->initial_color = 0x808080;
         angle = -0x400;
-        setup_cursor->particle_color = setup_word_5c;
+        setup_cursor->particle_color.word = setup_word_5c;
         angle_index = 0;
         setup_cursor->unk_60 = (s32 (*)())(unsigned long)setup_word_60;
         do {
@@ -2986,10 +2954,6 @@ void update_orbiting_color_particle(OrbitingColorParticleBody *state, ObjectPosi
 
 #include "sdk/libgte_matrix.h"
 
-typedef struct S_800BBDEC_0 {
-    u8 pad_00[0x20];
-    u32 *ordering_table; /* the current draw context's depth buckets */
-} S_800BBDEC_0;   /* scratch in draw_shaded_vertical_quad */
 
    /* arg1 in draw_shaded_vertical_quad */
 
@@ -3031,7 +2995,6 @@ extern void SetDrawMode(void *, s32, s32, s32, s32);
 /* Projects and queues a shaded quad with optional semitransparency. */
 void draw_shaded_vertical_quad(OrbitingColorParticleBody *object, ObjectPosition *position, SpriteFrameState *appearance, s32 unused_draw_value)
 {
-    S_800BBDEC_0 *legacy = (S_800BBDEC_0 *)0x1F800000;
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GpuContext **render_ctx = &g_game_work.draw_buffer;
     u8 *prim;
@@ -3039,7 +3002,7 @@ void draw_shaded_vertical_quad(OrbitingColorParticleBody *object, ObjectPosition
     s32 color_word;
     s16 end_z;
 
-    legacy->ordering_table = &(*render_ctx)->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &(*render_ctx)->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->matrix_D0.t[0] = position->x.w.i;
     scratch->matrix_D0.t[1] = position->y.w.i;
     scratch->matrix_D0.t[2] = position->z.w.i;
@@ -3090,12 +3053,12 @@ void draw_shaded_vertical_quad(OrbitingColorParticleBody *object, ObjectPosition
             ((S_800BBDEC_5 *)prim)->unk_04.at03.v |= 2;
         }
 
-        AddPrim(legacy->ordering_table + scratch->sort_depth, prim);
+        AddPrim(scratch->ordering_table + scratch->sort_depth, prim);
         prim += 0x24;
 
         if (appearance->flags & 4) {
             SetDrawMode(prim, 0, 0, 0x20, 0);
-            AddPrim(legacy->ordering_table + scratch->sort_depth, prim);
+            AddPrim(scratch->ordering_table + scratch->sort_depth, prim);
             prim += 0xC;
         }
     }

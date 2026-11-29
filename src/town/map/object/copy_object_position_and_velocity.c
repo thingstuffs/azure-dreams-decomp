@@ -9,7 +9,7 @@ void copy_object_position_and_velocity(ObjectPosition *destination, ObjectPositi
     destination->x.v = (s32) source->x.v;
     destination->y.v = (s32) source->y.v;
     destination->z.v = (s32) source->z.v;
-    destination->velocity_x = (s32) source->velocity_x;
-    destination->velocity_y = (s32) source->velocity_y;
-    destination->velocity_z = (s32) source->velocity_z;
+    destination->velocity_x.v = source->velocity_x.v;
+    destination->velocity_y.v = source->velocity_y.v;
+    destination->velocity_z.v = source->velocity_z.v;
 }

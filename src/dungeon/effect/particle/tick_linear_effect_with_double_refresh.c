@@ -20,9 +20,9 @@ void tick_linear_effect_with_double_refresh(ShortLivedRedSparkBody *state, Objec
     s32 dz;
     u16 timer;
 
-    dy = pos->velocity_y;
-    dz = pos->velocity_z;
-    pos->x.v += pos->velocity_x;
+    dy = pos->velocity_y.v;
+    dz = pos->velocity_z.v;
+    pos->x.v += pos->velocity_x.v;
     pos->y.v += dy;
     pos->z.v += dz;
     advance_sprite_animation_and_textures(handle);

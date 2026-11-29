@@ -1,4 +1,5 @@
 #include "shared/scratchpad.h"
+#include "shared/game_state.h"
 #include "dungeon/globals.h"
 #include "dungeon/system.h"
 #include "engine/resource.h"
@@ -30,6 +31,7 @@ struct ObjectPosition;
 #include "sdk/libgte_matrix.h"
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "dungeon/effect/shaded_quad_scratch.h"
 #include "shared/sprite_part_command.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/data.h"
@@ -56,15 +58,8 @@ typedef struct S_800C55F4_1 {
     u32 unk_38;
     u8 pad_3C[0x14];
     MATRIX local_matrix; /* RotMatrix and ScaleMatrix output; its translation takes the mesh position */
-    u32 unk_70;
-    u16 unk_74;
-    u8 pad_76[0x2];
-    u32 unk_78;
-    u16 unk_7C;
-    u8 pad_7E[0x2];
-    u32 unk_80;
-    u16 unk_84;
-    u8 pad_86[0x3A];
+    PackedQuadVertex vertices[3];
+    u8 pad_88[0x38];
     s32 unk_C0;
     s32 unk_C4;
     s32 unk_C8;
@@ -196,34 +191,34 @@ void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_a
 
     for (;;) {
         vertex_index = face->v0;
-        scratch->unk_70 = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_00;
+        scratch->vertices[0].xy = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_00;
         vertex_index = face->v1;
-        scratch->unk_78 = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_00;
+        scratch->vertices[1].xy = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_00;
         vertex_index = face->v2;
-        scratch->unk_80 = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_00;
+        scratch->vertices[2].xy = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_00;
         vertex_index = face->v0;
-        scratch->unk_74 = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_04;
+        scratch->vertices[0].z = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_04;
         vertex_index = face->v1;
-        scratch->unk_7C = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_04;
+        scratch->vertices[1].z = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_04;
         vertex_index = face->v2;
         perspective_arg = perspective_out;
         flags_arg = flags_out;
-        scratch->unk_84 = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_04;
+        scratch->vertices[2].z = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_04;
 
         {
             s32 depth;
 
-            depth = RotTransPers(&scratch->unk_70, prim + 8,
+            depth = RotTransPers(&scratch->vertices[0].xy, prim + 8,
                                         perspective_arg, flags_arg);
             perspective_arg = perspective_out;
             flags_arg = flags_out;
             scratch->unk_C0 = depth;
-            depth = RotTransPers(&scratch->unk_78, prim + 0x10,
+            depth = RotTransPers(&scratch->vertices[1].xy, prim + 0x10,
                                         perspective_arg, flags_arg);
             perspective_arg = perspective_out;
             flags_arg = flags_out;
             scratch->unk_C4 = depth;
-            depth = RotTransPers(&scratch->unk_80, prim + 0x18,
+            depth = RotTransPers(&scratch->vertices[2].xy, prim + 0x18,
                                         perspective_arg, flags_arg);
             scratch->unk_C8 = depth;
         }
@@ -410,9 +405,9 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 sprite_data, u16 
                 position->x.w.i = (u16) x;
                 position->y.w.i = y;
                 position->z.w.i = z;
-                position->velocity_x = (s32) (position->velocity_x + (((rand() & 0x1F) - 0x10) << 0xE));
-                position->velocity_y = (s32) (position->velocity_y + (((rand() & 0x1F) - 0x10) << 0xE));
-                position->velocity_z = (s32) ((0 - ((rand() & 0xF) + 0x18)) << 0xD);
+                position->velocity_x.v = (position->velocity_x.v + (((rand() & 0x1F) - 0x10) << 0xE));
+                position->velocity_y.v = (position->velocity_y.v + (((rand() & 0x1F) - 0x10) << 0xE));
+                position->velocity_z.v = ((0 - ((rand() & 0xF) + 0x18)) << 0xD);
                 sprite = particle->sprite;
                 select_record_entry_and_value(sprite, &secondary_sprite, 0);
                 sprite->color.word = sprite_data;
@@ -444,8 +439,8 @@ void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data, Obje
     s16 ticks_left;
     u8 brightness;
 
-    motion->z.v += motion->velocity_z;
-    motion->velocity_z += 0x2000;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_z.v += 0x2000;
     advance_sprite_animation_and_textures(primitive);
     brightness = primitive->color.c.r
         - ((s32) primitive->color.c.r / (s16) effect_data->remaining_ticks);
@@ -507,7 +502,7 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_
             transform->x.w.i = x;
             transform->y.w.i = y;
             transform->z.w.i = z;
-            transform->velocity_z = effect_offset;
+            transform->velocity_z.v = effect_offset;
             sprite = effect->sprite;
             select_record_entry_and_value(sprite, sprite_id, 0);
             sprite_flags = sprite->flags;
@@ -541,9 +536,6 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_
 #include "shared/entity.h"
 
 extern s16 current_dungeon_floor;
-extern u8 floor_collapse_first_warning_text[];
-extern u8 floor_collapse_second_warning_text[];
-extern u8 floor_collapse_third_warning_text[];
 
 s32 get_entity_class();
 struct EntityLinkNode;
@@ -552,7 +544,7 @@ struct EntityLinkNode;
 
 void process_active_slots_at_coordinates(s16, s16);
 
-/* Room-collapse work in the static node D_800E58B8: create_record_with_effect_callback clears its 0x10 words and
+/* Room-collapse work in the static node floor_collapse_node: create_record_with_effect_callback clears its 0x10 words and
  * installs dispatch_action_callback_by_opcode as the update callback, which reads every field below as a halfword. */
 typedef struct FloorCollapseWork {
     s16 phase; /* 0: count down and show the three warnings, then pick the room; 1: lower it; 2: leave the floor */
@@ -577,7 +569,7 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
     u8 *cells;
     MapGrid *fld;
     s32 st;
-    u8 *sys;
+    GameState *sys;
     u8 *room;
     DungeonFloorGenerationState *cnt;
     DungeonFloorGenerationState *cnt2;
@@ -622,7 +614,7 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
         if (!(a & 0x200)) {
             return;
         }
-        if ((((u32)ctx->buttons) & 0x800) && !(*(u16 *)0x80013714 & 8)) {
+        if ((((u32)ctx->buttons) & 0x800) && !(GAME_STATE->log.head.flags & 8)) {
             return;
         }
         if (*(s32 *)((u8 *) st + 12) != 0) {
@@ -658,8 +650,8 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
         initialize_timed_motion_step(0x20, 8);
         /* BYTES: This spelling writes the message step before reading the update flags. A plain member store is scheduled after the flag read. */
         *(u16 *) &w->message_step = w->message_step + 1;
-        sys = (u8 *)0x80010000;
-        if (!(*(u16 *)(sys + 0x3714) & 1)) {
+        sys = GAME_STATE;
+        if (!(sys->log.head.flags & 1)) {
             ic = *(u16 *)((u8 *) st + 10);
             dungeon_event_pending_flag = 1;
             *(u16 *)((u8 *) st + 10) = ic + 1;
@@ -669,7 +661,7 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
         v = w->message_step;
         if (v == phase) {
             r = expand_text_control_codes(floor_collapse_first_warning_text, hnd);
-            if (!(*(u16 *)(sys + 0x3714) & 1)) {
+            if (!(sys->log.head.flags & 1)) {
                 r = write_text_byte_and_advance(0x11, r);
                 r = write_text_byte_and_advance(0x4C, r);
                 r = copy_four_text_bytes(familiar_defeat_text, r);
@@ -683,7 +675,7 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
             goto L_third;
         }
         r = expand_text_control_codes(floor_collapse_second_warning_text, hnd);
-        if (!(*(u16 *)(sys + 0x3714) & 1)) {
+        if (!(sys->log.head.flags & 1)) {
             r = write_text_byte_and_advance(0x11, r);
             r = write_text_byte_and_advance(0x4C, r);
             r = copy_four_text_bytes(familiar_defeat_text, r);
@@ -707,7 +699,7 @@ L_third:
         r = expand_text_control_codes(floor_collapse_third_warning_text, hnd);
         /* BYTES: as at message_step, a plain struct store is scheduled after the system_update_flags load; retail stores first */
         *(u16 *) &w->message_delay = 0;
-        if (!(*(u16 *)(sys + 0x3714) & 1)) {
+        if (!(sys->log.head.flags & 1)) {
             r = write_text_byte_and_advance(0x11, r);
             r = write_text_byte_and_advance(0x4C, r);
             r = copy_four_text_bytes(familiar_defeat_text, r);
@@ -934,7 +926,6 @@ L_zero:
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
-extern s32 floor_collapse_node[];
 
 /* Install the effect opcode dispatcher on a node in caller-owned storage. */
 void create_record_with_effect_callback(void) {
@@ -1344,7 +1335,6 @@ extern u8 central_effect_image[];
 extern void update_timed_tile_effect();
 extern void update_pulsing_color_fade();
 extern u8 D_800D0774[];
-extern u8 central_effect_child_image_template[];
 
 /* Creates a dungeon effect with a central object and up to eleven surrounding children. */
 CentralChildEffectObject *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 height, s16 speed) {
@@ -1743,7 +1733,6 @@ typedef struct CallbackEntry {
 } CallbackEntry;
 
 extern CallbackEntry *special_floor_callback_lists[4];
-extern u8 special_floor_callback_modules[9];
 
 /* Runs the selected callback list (after submitting its CD entry) with each entry's stored arguments. */
 void run_indexed_callback_list(s16 list_index) {

@@ -14,7 +14,7 @@
       "foff": "0x8CF13C",
       "vma": "0x8001613C",
       "size": 196,
-      "evidence": "docs/evidence/r124w_carve1_run7.md",
+      "evidence": "Linked placement. Source: src/town/scene/find_entry_index_or_assert.c.",
       "bindings": {
         "0x80016000": "0x80016000",
         "0x80016080": "0x80016080",

@@ -266,6 +266,45 @@ void place_party_choice_focus(CachedPartyChoice *choice)
     }
 }
 
+/* Move each entry a quarter of the way toward this step's target, then ease the spacing. */
+void ease_cached_party_choice_focus(CachedPartyChoice *choice)
+{
+    s32 row;
+
+    for (row = 0; row < choice->actor_count; row++) {
+        s32 column = choice->focus_column;
+        s32 step = choice->focus_step;
+        s32 target = cached_party_focus_targets[column][step - 1];
+        MenuDisplayBlock *block = choice->entries[row]->display->block;
+        s32 x = block->fields.x;
+        s32 distance;
+        s32 adjusted;
+        s32 current;
+
+        /* BYTES: X corrected as its own value, subtracted in both arms; one subtraction after them is 12 bytes shorter, correcting X in place differs in 15 words. */
+        if (column != 0) {
+            adjusted = x - 3;
+            distance = target - adjusted;
+        } else {
+            adjusted = x + 3;
+            distance = target - adjusted;
+        }
+        /* BYTES: Read X through the entry again. Using block makes the function 28 bytes shorter. */
+        current = choice->entries[row]->display->block->fields.x;
+        /* BYTES: the store is written in each arm; one store after the arms places three loop values differently (21 words). */
+        if (row != 0) {
+            block->fields.x = current + (distance + choice->spacing) / 4;
+        } else {
+            block->fields.x = current + distance / 4;
+        }
+    }
+    if (choice->focus_step == 1) {
+        choice->spacing -= (choice->spacing + 4) >> 2;
+    } else {
+        choice->spacing += (32 - choice->spacing) >> 2;
+    }
+}
+
 void advance_party_choice_focus(CachedPartyChoice *choice)
 {
     if (choice->focus_ticks > 0) {

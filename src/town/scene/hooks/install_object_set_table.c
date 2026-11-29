@@ -6,7 +6,7 @@
 extern M2C_UNK D_800160D0;
 extern s32 *installed_object_sets;
 
-/* Stores the address of D_800160D0 in D_80016E40. */
+/* Stores the address of D_800160D0 in installed_object_sets. */
 void install_object_set_table(void) {
     installed_object_sets = &D_800160D0;
 }

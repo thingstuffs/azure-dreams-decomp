@@ -1,6 +1,6 @@
 /* Rec_func_800381D0_arg0: record class from the struct census (tools/gen_records.py).
- * Provenance: param:slus:func_800381D0:arg0; 2 functions (slus 2); span 0x2F.
- * Reached as a parameter in: func_800381D0:arg0 (1), func_80039148:arg0 (1)
+ * Provenance: param:slus:select_message_wait_handler:arg0; 2 functions (slus 2); span 0x2F.
+ * Reached as a parameter in: select_message_wait_handler:arg0 (1), func_80039148:arg0 (1)
  * Every view here is one some function reads the offset with; member names are offsets
  * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
 #ifndef REC_FUNC_800381D0_ARG0_H

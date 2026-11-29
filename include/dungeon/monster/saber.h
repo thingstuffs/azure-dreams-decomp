@@ -17,11 +17,32 @@ typedef struct SaberTileOffsets {
 /* Lifetime, facing, and reference position for selected-item effects. */
 typedef struct SelectedItemActionEffectBody {
     u8 pad_00[0x94];
-    union { s16 s; u16 u; } facing;
+    s16 facing;
     u16 ticks_remaining;
     u8 pad_98[0x10];
     void *reference_position;
 } SelectedItemActionEffectBody;
+
+/* The sprite moves toward its origin as its color and size fade. */
+typedef struct ReturningSpriteEffect {
+    SpriteColor color;
+    u8 pad_04[4];
+    s32 effect_value;
+    u8 pad_0C[8];
+    s16 effect_id;
+    u8 pad_16[0x1C];
+    s16 fade;
+    s16 fade_duration;
+    s16 origin_x;
+    s16 origin_y;
+    s16 origin_z;
+    u8 pad_3C[4];
+    s32 step[3];
+    s32 step_delta[3];
+} ReturningSpriteEffect;
+
+void update_shrinking_sprite_effect(ReturningSpriteEffect *effect, ObjectPosition *position,
+                                    SpriteFrameState *sprite);
 
 extern SaberTileOffsets saber_direction_tile_offsets;
 

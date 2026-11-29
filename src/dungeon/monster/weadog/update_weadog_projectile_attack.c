@@ -44,9 +44,9 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
     state = action_work->action_phase;
     switch (state) {
     case 0:
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         timer = action_work->action_timer + 1;
         action_work->action_timer = timer;
         if (((s16)timer < 0x14) && !(sprite->flags & 0x8000)) {
@@ -131,9 +131,9 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable == weadog_frame_set_3) {
             return;

@@ -82,17 +82,17 @@ void *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position
             delta += 31;
         }
         delta >>= 5;
-        part->path.velocity_x = delta;
+        part->path.velocity_x.v = delta;
         delta = reference->unk_04 - part->path.y.v;
         if (delta < 0) {
             delta += 31;
         }
         delta >>= 5;
-        part->path.velocity_y = delta;
+        part->path.velocity_y.v = delta;
         delta = (reference->unk_08 -
                  ((s32)entity_height_offsets[((ActorRecord *)(owner->target))->species] << 15) -
                  part->path.z.v) / 32;
-        part->path.velocity_z = delta;
+        part->path.velocity_z.v = delta;
         return obj;
     }
     return 0;

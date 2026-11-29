@@ -22,7 +22,7 @@ void update_gym_lane_selection(void *unused, EntityRec *object)
     height_limit = (s16)query_lowered_transform_position(object);
     if (gym_lane_delay > 0) {
         gym_lane_delay--;
-        view_reference_entity.velocity_x -= view_reference_entity.velocity_x >> 1;
+        view_reference_entity.velocity_x.v -= view_reference_entity.velocity_x.v >> 1;
     } else {
         s16 choice_index;
         u16 choice_id;
@@ -34,16 +34,16 @@ void update_gym_lane_selection(void *unused, EntityRec *object)
         choice_id = gym_lane_positions[choice_index];
         buttons = (button_base->pressed_buttons);
 
-        record_base->velocity_x = 0;
+        record_base->velocity_x.v = 0;
         record_base->x.w.i = choice_id;
         if ((buttons & 0x8000) && choice_index != 0) {
             gym_lane--;
-            record_base->velocity_x = (s32)0xFFD00000;
+            record_base->velocity_x.v = 0xFFD00000;
             gym_lane_delay = 3;
             apply_global_scene_value(D_800D00C0);
         } else if (((button_base->pressed_buttons) & 0x2000) && gym_lane < 2) {
             gym_lane++;
-            view_reference_entity.velocity_x = 0x300000;
+            view_reference_entity.velocity_x.v = 0x300000;
             gym_lane_delay = 3;
             apply_global_scene_value(D_800D00C0);
         } else if (reference_tile_object.sprite_flags & 0x6000) {

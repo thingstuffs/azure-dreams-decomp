@@ -13,7 +13,7 @@ extern TownMotionListNode town_motion_list;
 void append_secondary_list_node(TownMotionListNode *node);
 void prepend_secondary_list_node(TownMotionListNode *node);
 
-void init_secondary_list_record(TownMotionListNode *record, ObjectPosition *position, Box *bounds);
+void init_secondary_list_record(TownMotionListNode *record, ObjectPosition *position, CollisionBounds *bounds);
 void update_record_overlap_node(TownMotionListNode *record);
 s32 has_attached_state_type_1_or_3(TownMotionListNode *record);
 

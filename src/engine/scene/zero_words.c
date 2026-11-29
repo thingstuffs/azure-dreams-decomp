@@ -1,4 +1,5 @@
 #include "shared/object_node.h"
+#include "shared/game_state.h"
 #include "common.h"
 #include "engine/node.h"
 #include "engine/scene.h"
@@ -9,7 +10,6 @@
  * bytes (zeroed via zero_words(node, 0x49) on allocation). */
 
 
-extern struct { u16 flags; u8 pad[8]; } system_update_flags;
 extern ObjectNodeHeader *free_node_list_head;   /* freelist head */
 extern ObjectNodeHeader *active_node_list_head;   /* active list head */
 
@@ -26,7 +26,7 @@ void *allocate_flagged_object_node(s32 flags)
 
     freelist_ptr = &free_node_list_head;
     active_ptr_early = &active_node_list_head;
-    if ((system_update_flags.flags & 0x2) && (flags & 0x200)) {
+    if ((GAME_STATE->log.head.flags & 0x2) && (flags & 0x200)) {
         return 0;
     }
 

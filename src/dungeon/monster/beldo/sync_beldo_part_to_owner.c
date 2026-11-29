@@ -11,23 +11,6 @@
    /* the 0x2 bytes before root in sync_beldo_part_to_owner, addressed as root[-1] */
 
 
-typedef struct S_81263000_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    u8 pad_10[0xE];
-    u16 unk_1E;
-} S_81263000_1;   /* owner in sync_beldo_part_to_owner */
-
-typedef struct S_81263000_2 {
-    u8 pad_00[0x4];
-    union { s8 s8; u16 u16; } unk_04;   /* accessed as both */
-    u8 pad_06[0xE];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_81263000_2;   /* part in sync_beldo_part_to_owner */
 
    /* out in sync_beldo_part_to_owner */
 
@@ -44,53 +27,53 @@ typedef struct S_81263000_5 {
 
 
 /* Update part position, shading, and flags from its owner. */
-void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, void *output_pos_arg, SpriteFrameState *target_data)
+void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *target_data)
 {
-    MovingPosition *output_pos = output_pos_arg;
     SVECTOR offset;
-    S_81263000_2 *position_data;
+    SpriteFrameState *position_data;
     SpriteFrameState *target_part= target_data;
-    S_81263000_1 *owner;
+    ObjectNodeHeader *owner;
     S_81263000_5 *pos_data;
+    ObjectPosition *owner_position;
     SpriteFrameState *motion_part;
     s8 phase;
     s16 shade_a;
     s32 reverse_phase;
 
-    owner = root->unk_AC.pointer;
-    position_data = owner->unk_0C;
-    pos_data = owner->unk_08;
+    owner = root->owner;
+    position_data = owner->sprite;
+    owner_position = owner->position;
 
-    if (!(position_data->unk_14 & 0x80)) {
+    if (!(position_data->flags & 0x80)) {
         target_part->flags &= 0xFF7F;
     }
 
-    output_pos->x = pos_data->unk_02;
-    output_pos->y = pos_data->unk_06;
-    output_pos->z = pos_data->unk_0A;
+    output_pos->x.w.i = owner_position->x.w.i;
+    output_pos->y.w.i = owner_position->y.w.i;
+    output_pos->z.w.i = owner_position->z.w.i;
 
-    motion_part = owner->unk_0C;
+    motion_part = owner->sprite;
     if (resolve_record_orientation_or_fallback(motion_part->source, motion_part, &offset,
                       root->offset_id) != 0) {
-        output_pos->x +=
-            (offset.vx + root->unk_B0.s) / 2;
-        output_pos->y +=
-            (offset.vy + root->unk_B2.s) / 2;
-        output_pos->z +=
-            (offset.vz + root->unk_B4.s) / 2;
-        root->unk_B0.s = offset.vx;
-        root->unk_B2.s = offset.vy;
-        root->unk_B4.s = offset.vz;
+        output_pos->x.w.i +=
+            (offset.vx + root->previous_offset_x) / 2;
+        output_pos->y.w.i +=
+            (offset.vy + root->previous_offset_y) / 2;
+        output_pos->z.w.i +=
+            (offset.vz + root->previous_offset_z) / 2;
+        root->previous_offset_x = offset.vx;
+        root->previous_offset_y = offset.vy;
+        root->previous_offset_z = offset.vz;
     }
 
     pos_data = target_part->source;
-    target_part->scale_x = position_data->unk_1C;
-    target_part->scale_y = position_data->unk_1E;
-    target_part->flags = position_data->unk_14;
+    target_part->scale_x = position_data->scale_x;
+    target_part->scale_y = position_data->scale_y;
+    target_part->flags = position_data->flags;
     pos_data->unk_01 &= 0xFE;
 
     if (root->offset_id == 1) {
-        phase = position_data->unk_04.s8;
+        phase = position_data->unk_04;
         if (phase < 8) {
             shade_a = (phase * 14) + 0x20;
             target_part->color.c.b = shade_a;
@@ -102,14 +85,14 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, void *output_p
             target_part->color.c.g = shade_a;
             target_part->color.c.r = shade_a;
         }
-        if (!(position_data->unk_14 & 0x8000) &&
-            position_data->unk_04.u16 == 0x10C) {
+        if (!(position_data->flags & 0x8000) &&
+            position_data->unk_04 == 0xC && position_data->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     if (root->offset_id == 2) {
-        phase = position_data->unk_04.s8;
+        phase = position_data->unk_04;
         if (phase < 8) {
             reverse_phase = 7;
             reverse_phase -= phase;
@@ -124,14 +107,14 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, void *output_p
             target_part->color.c.g = shade;
             target_part->color.c.r = shade;
         }
-        if (!(position_data->unk_14 & 0x8000) &&
-            position_data->unk_04.u16 == 0x104) {
+        if (!(position_data->flags & 0x8000) &&
+            position_data->unk_04 == 0x4 && position_data->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     advance_sprite_animation_and_textures(target_part);
-    if (owner->unk_1E & 0x8000) {
+    if (owner->flags & 0x8000) {
         NODE_HEADER(root)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

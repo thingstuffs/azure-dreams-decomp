@@ -26,9 +26,9 @@ void move_player_halfway_to_target(TownObjectRecord *state, ObjectPosition *posi
     IntVector3 *target;
 
     target = &player_halfway_target;
-    position->velocity_x = (target->x - position->x.v) / 2;
-    position->velocity_y = (target->y - position->y.v) / 2;
-    position->velocity_z = (target->z - position->z.v) / 2;
+    position->velocity_x.v = (target->x - position->x.v) / 2;
+    position->velocity_y.v = (target->y - position->y.v) / 2;
+    position->velocity_z.v = (target->z - position->z.v) / 2;
 
     timer = ((u16)state->unk_0A) - 1;
     state->unk_0A = timer;

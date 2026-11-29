@@ -11,7 +11,7 @@
 #include "shared/item_menu.h"
 
 struct S_8009EE9C_0;
-struct S_8009F1C0_0;
+struct SceneCollider;
 struct S_800B5264_0;
 struct S_800B6C94_0;
 struct ShopWindow;
@@ -39,12 +39,12 @@ void update_item_menu_page_bounds(ItemMenuObject *obj);
 /* update_position_displacement_dispatch_active_entity_handler_g01131.c */
 void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *motion, struct SpriteFrameState *sprite);
 void start_entity_bob(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *unused_sprite);
-void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, s32 entity_id, ObjectPosition *motion, struct SpriteFrameState *context);
-void start_slot_entity_move_toward_view(Rec_func_8009EE9C_arg0 *entity, struct S_8009F1C0_0 *action, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
+void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, struct SceneCollider *selected, ObjectPosition *motion, struct SpriteFrameState *context);
+void start_slot_entity_move_toward_view(Rec_func_8009EE9C_arg0 *entity, struct SceneCollider *action, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
 s32 get_target_itemp(void);
 void jitter_and_pulse_entity_scale(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite);
-void bob_entity_and_wait_for_event(TownObjectRecord *state, s32 event_id, ObjectPosition *target, struct SpriteFrameState *context);
-void unlink_entity_and_set_bob_handler(Rec_func_8009EE9C_arg0 *record, s32 value, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
-void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, s32 unused_arg1, ObjectPosition *unused_position, struct SpriteFrameState *context);
+void bob_entity_and_wait_for_event(TownObjectRecord *state, struct SceneCollider *event, ObjectPosition *target, struct SpriteFrameState *context);
+void unlink_entity_and_set_bob_handler(Rec_func_8009EE9C_arg0 *record, struct SceneCollider *unused_entry, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
+void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, struct SceneCollider *unused_entry, ObjectPosition *unused_position, struct SpriteFrameState *context);
 
 #endif

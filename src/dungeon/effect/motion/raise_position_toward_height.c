@@ -707,10 +707,10 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             owner_sprite = ((S_func_8190B2D0_2 *)((u8 *)owner - 32))->unk_C;
             effect->unk_A2 =
                 owner_sprite->tile_x +
-                ((u8 *)dir_step_x)[effect->unk_7E * 2];
+                dir_step_x[effect->unk_7E];
             effect->unk_A3 =
                 owner_sprite->tile_y +
-                ((u8 *)dir_step_y)[effect->unk_7E * 2];
+                dir_step_y[effect->unk_7E];
 
             coordinate_steps = owner->unk_72;
             target_coord = owner_sprite->tile_x;

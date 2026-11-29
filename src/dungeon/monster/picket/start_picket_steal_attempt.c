@@ -44,7 +44,7 @@ typedef struct S_80174234_2 {
     u8 unk_71;
 } S_80174234_2;
 
-/* the counter block at D_80083460 */
+/* the counter block at g_dungeon_status */
 
 
 #include "dungeon/player/object/action_state.h"

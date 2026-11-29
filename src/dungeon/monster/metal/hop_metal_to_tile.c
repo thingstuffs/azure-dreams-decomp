@@ -98,8 +98,8 @@ void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameS
             x_velocity = ((target_x - current_x) << 16) /
                          action->unk_9E;
             current_y = motion->y.w.i - 0x20;
-            motion->velocity_x = x_velocity;
-            motion->velocity_y = (((actor->tile_y << 6) - current_y) << 16) /
+            motion->velocity_x.v = x_velocity;
+            motion->velocity_y.v = (((actor->tile_y << 6) - current_y) << 16) /
                          action->unk_9E;
             action->unk_A0.value = -rsin(action->unk_9E * 0x199) << 10;
         }
@@ -117,9 +117,9 @@ void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameS
             break;
         }
         action->action_state_flags &= 0xFFF7;
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
         actor->frameTable = metal_frame_set_2;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + entity->direction2A + 0x100) >> 9;
@@ -135,9 +135,9 @@ void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameS
         return;
     }
 
-    motion->velocity_z = 0;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_z.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
     spend_actor_mp(entity, 4);
     advance_status_timers(entity);

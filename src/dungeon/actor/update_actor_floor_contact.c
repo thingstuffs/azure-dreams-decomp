@@ -43,16 +43,16 @@ void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, Sprit
         }
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (object->action_state_flags & 8) {
         object->fall_ticks = 0;
     } else {
-        motion->velocity_z += (object->fall_ticks) * 0x14000;
+        motion->velocity_z.v += (object->fall_ticks) * 0x14000;
         object->fall_ticks++;
     }
-    object->unk_90.value += motion->velocity_z;
+    object->unk_90.value += motion->velocity_z.v;
 
     if (!(object->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,
@@ -66,7 +66,7 @@ void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, Sprit
                 } else {
                     object->unk_90.parts.high = floor_height - (object_base->ground_height);
                 }
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 object_base->flags1C |= 0x08000000;
                 object->fall_ticks = 0;
             }

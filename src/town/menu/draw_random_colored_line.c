@@ -31,7 +31,7 @@ void draw_random_colored_line(s32 end_point, void *start_point)
     s32 texture_y;
 
     draw_ctx = g_game_work.draw_buffer;
-    scratch->order_table.words = &draw_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &draw_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
     line = draw_ctx->packetCursor;
     draw_ctx->packetCursor = (u8 *)line + 0x14;
 
@@ -81,25 +81,25 @@ void draw_random_colored_line(s32 end_point, void *start_point)
     {
         u32 *ot_entry;
         ot_entry = (u32 *)(((u32)scratch->depth << 2) +
-            (u32)scratch->order_table.words);
+            (u32)scratch->ordering_table);
         draw_mode[0] = (draw_mode[0] & length_mask) | (*ot_entry & low_mask);
     }
     {
         s32 ot_index = scratch->depth;
-        u32 ot_tag = scratch->order_table.words[ot_index];
-        *(u32 *)((u8 *)scratch->order_table.words + ot_index * 4) =
+        u32 ot_tag = scratch->ordering_table[ot_index];
+        scratch->ordering_table[ot_index] =
             (ot_tag & length_mask) | ((u32)draw_mode & low_mask);
     }
 
     {
         u32 ot_tag;
-        ot_tag = scratch->order_table.words[scratch->depth];
+        ot_tag = scratch->ordering_table[scratch->depth];
         line->tag = (line->tag & length_mask) | (ot_tag & low_mask);
     }
     {
         s32 ot_index = scratch->depth;
-        u32 ot_tag = scratch->order_table.words[ot_index];
-        scratch->order_table.words[ot_index] =
+        u32 ot_tag = scratch->ordering_table[ot_index];
+        scratch->ordering_table[ot_index] =
             (ot_tag & length_mask) | ((u32)line & low_mask);
     }
 
@@ -112,12 +112,12 @@ void draw_random_colored_line(s32 end_point, void *start_point)
     {
         u32 *ot_entry =
             (u32 *)(((u32)scratch->depth << 2) +
-                    (u32)scratch->order_table.words);
+                    (u32)scratch->ordering_table);
         draw_mode[0] = (draw_mode[0] & length_mask) | (*ot_entry & low_mask);
     }
     {
-        u32 ot_tag = scratch->order_table.words[scratch->depth];
-        scratch->order_table.words[scratch->depth] =
+        u32 ot_tag = scratch->ordering_table[scratch->depth];
+        scratch->ordering_table[scratch->depth] =
             (ot_tag & length_mask) | ((u32)draw_mode & low_mask);
     }
 }

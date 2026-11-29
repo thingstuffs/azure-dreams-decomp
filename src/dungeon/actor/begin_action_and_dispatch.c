@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/game_state.h"
 #include "shared/sys_flags.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
@@ -20,7 +21,7 @@ void begin_action_33_and_dispatch(ActorRecord *object_arg, void *unused_1, void 
         saved_target = target;
     } while (0);
 
-    if ((system_update_flags & 2) || ((g_game_work.buttons & 0x20) && check_action_available_without_nearby_actor())) {
+    if ((GAME_STATE->log.head.flags & 2) || ((g_game_work.buttons & 0x20) && check_action_available_without_nearby_actor())) {
         g_dungeon_status.flags |= 0x80;
     }
     append_packed_action_record(saved_target, 0x10, 0, 0);

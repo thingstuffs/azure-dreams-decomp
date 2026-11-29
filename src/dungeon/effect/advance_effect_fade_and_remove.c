@@ -24,14 +24,14 @@ void advance_effect_fade_and_remove(VariantEffectWithRandomMotionBody *effect, O
             select_record_entry_and_value(primitive, effect->sprite_entries, 0);
         }
     }
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y);
-    velocity_x = motion->velocity_x;
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z);
-    motion->velocity_x = (s32) (velocity_x - (velocity_x >> 4));
-    motion->velocity_y = (s32) (motion->velocity_y - (motion->velocity_y
+    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
+    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
+    velocity_x = motion->velocity_x.v;
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+    motion->velocity_x.v = (velocity_x - (velocity_x >> 4));
+    motion->velocity_y.v = (motion->velocity_y.v - (motion->velocity_y.v
         >> 4));
-    motion->velocity_z = (s32) (motion->velocity_z + 0x40000);
+    motion->velocity_z.v = (motion->velocity_z.v + 0x40000);
     if (effect->fade_color != 0) {
         brightness = primitive->color.c.r;
         if (brightness != 0) {

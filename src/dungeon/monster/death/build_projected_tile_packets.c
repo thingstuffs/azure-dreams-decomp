@@ -128,12 +128,12 @@ void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition
 void advance_damped_motion_and_fade_effect(FadeEffect *effect,ObjectPosition *motion) {
  s32 red,green,blue;
  s16 remaining;
- motion->x.v+=motion->velocity_x;
- motion->y.v+=motion->velocity_y;
- motion->z.v+=motion->velocity_z;
- motion->velocity_x/=2;
- motion->velocity_y/=2;
- motion->velocity_z/=2;
+ motion->x.v+=motion->velocity_x.v;
+ motion->y.v+=motion->velocity_y.v;
+ motion->z.v+=motion->velocity_z.v;
+ motion->velocity_x.v/=2;
+ motion->velocity_y.v/=2;
+ motion->velocity_z.v/=2;
  red=effect->base_color.c.r*effect->remaining;
  effect->current.color.red=red/effect->total;
  green=effect->base_color.c.g*effect->remaining;
@@ -155,7 +155,7 @@ void create_parent_return_effect(
     void *parent_obj, s16 effect_param, s32 initial_value, s16 duration,
     s16 offset_x, s16 offset_y, s16 offset_z)
 {
-    ObjectPayloadView *parent = parent_obj;
+    ObjectNodeHeader *parent = parent_obj;
     ObjectNodeHeader *effect;
     ParentReturnEffectBody *effect_data;
     s32 step_x;
@@ -169,16 +169,16 @@ void create_parent_return_effect(
         effect->update_callback = advance_effect_toward_target;
 
         effect->position->x.w.i =
-            ((MovingPosition *)(parent->unk_08))->x + offset_x;
+            parent->position->x.w.i + offset_x;
         effect->position->y.w.i =
-            ((MovingPosition *)(parent->unk_08))->y + offset_y;
+            parent->position->y.w.i + offset_y;
         effect->position->z.w.i =
-            ((MovingPosition *)(parent->unk_08))->z + offset_z - 100;
+            parent->position->z.w.i + offset_z - 100;
 
         effect_data = NODE_BODY(effect);
-        effect_data->target_x.u = ((MovingPosition *)(parent->unk_08))->x;
-        effect_data->target_y.u = ((MovingPosition *)(parent->unk_08))->y;
-        effect_data->target_z = ((MovingPosition *)(parent->unk_08))->z;
+        effect_data->target_x.u = parent->position->x.w.i;
+        effect_data->target_y.u = parent->position->y.w.i;
+        effect_data->target_z = parent->position->z.w.i;
 
         step_x = -(offset_x << 16) / (duration / 8);
         effect_data->velocity_x = step_x / 2;
@@ -215,7 +215,7 @@ void create_parent_return_effect(
 /* Creates a short-lived colored point effect offset from its owner with randomized velocity. */
 void spawn_parent_offset_random_motion_effect(void *parent_arg, register s16 effect_param_arg, register s32 state_value_arg,
     register s32 unused_arg, register s32 offset_x_arg, register s32 offset_y_arg, register s32 offset_z_arg) {
-    register ObjectPayloadView *parent = parent_arg;
+    register ObjectNodeHeader *parent = parent_arg;
     register s16 effect_param = effect_param_arg;
     register s32 state_value = state_value_arg;
     register s32 offset_x = offset_x_arg;
@@ -230,18 +230,18 @@ void spawn_parent_offset_random_motion_effect(void *parent_arg, register s16 eff
         effect->update_callback = advance_damped_motion_and_fade_effect;
         /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: dungeon/func_80BC172C). */
         do {
-            parent_x = ((MovingPosition *)(parent->unk_08))->x;
+            parent_x = parent->position->x.w.i;
             effect->position->x.w.i = (s16) (parent_x + offset_x);
             effect->position->y.w.i =
-                (s16) (((MovingPosition *)(parent->unk_08))->y + offset_y);
+                (s16) (parent->position->y.w.i + offset_y);
             effect->position->z.w.i =
-                (s16) ((((MovingPosition *)(parent->unk_08))->z + offset_z) - 0x64);
+                (s16) ((parent->position->z.w.i + offset_z) - 0x64);
         } while (0);
         effect->sprite->depth_bias = 6;
-        effect->position->velocity_x = (s32) (((rand() & 0x7FFF) - 0x4000) << 7);
-        effect->position->velocity_y = (s32) (((rand() & 0x7FFF) - 0x4000) << 7);
+        effect->position->velocity_x.v = (((rand() & 0x7FFF) - 0x4000) << 7);
+        effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) << 7);
         effect_data = NODE_BODY(effect);
-        effect->position->velocity_z = (s32) (((rand() & 0x7FFF) - 0x4000) << 7);
+        effect->position->velocity_z.v = (((rand() & 0x7FFF) - 0x4000) << 7);
         effect_data->unk_14 = effect_param;
         effect_data->unk_32 = 5;
         effect_data->unk_34 = 5;
@@ -253,7 +253,7 @@ void spawn_parent_offset_random_motion_effect(void *parent_arg, register s16 eff
 
 /* Shrinks and rotates the effect, updates its color and projected depth, and removes it when its timer
  * expires. */
-void update_shrinking_fading_death_effect(void *effect_arg, MovingPosition *position, S_80BC1880_0 *render_state)
+void update_shrinking_fading_death_effect(void *effect_arg, ObjectPosition *position, S_80BC1880_0 *render_state)
 {
     S_80BC1880_1 *effect = effect_arg;
     DepthProjectionWork projection;
@@ -276,9 +276,9 @@ void update_shrinking_fading_death_effect(void *effect_arg, MovingPosition *posi
         (effect->unk_1C - effect->unk_1A.s) /
         effect->unk_1C;
 
-    projection.position.vx = position->x;
-    projection.position.vy = position->y;
-    projection.position.vz = position->z;
+    projection.position.vx = position->x.w.i;
+    projection.position.vy = position->y.w.i;
+    projection.position.vz = position->z.w.i;
     render_state->unk_06 =
         RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag) - 8;
 

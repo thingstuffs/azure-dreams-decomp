@@ -1337,9 +1337,9 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             effect->target_z = owner->ground_height - 0x50;
         }
 
-        motion->velocity_x = direction_steps.p[effect->direction].x << 16;
-        motion->velocity_y = direction_steps.p[effect->direction].y << 16;
-        motion->velocity_z = ((effect->target_z << 16) - motion->z.v) / effect->travel_ticks;
+        motion->velocity_x.v = direction_steps.p[effect->direction].x << 16;
+        motion->velocity_y.v = direction_steps.p[effect->direction].y << 16;
+        motion->velocity_z.v = ((effect->target_z << 16) - motion->z.v) / effect->travel_ticks;
         effect->timer = 0;
         effect->state += 1;
         return;
@@ -1416,12 +1416,12 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                 return;
             }
 
-            motion->velocity_x = ((effect->target_x << 16) - motion->x.v) / effect->travel_ticks;
-            motion->velocity_y = ((effect->target_y << 16) - motion->y.v) / effect->travel_ticks;
-            motion->velocity_z = ((effect->target_z << 16) - motion->z.v) / effect->travel_ticks;
-            motion->x.v += motion->velocity_x;
-            motion->y.v += motion->velocity_y;
-            motion->z.v += motion->velocity_z;
+            motion->velocity_x.v = ((effect->target_x << 16) - motion->x.v) / effect->travel_ticks;
+            motion->velocity_y.v = ((effect->target_y << 16) - motion->y.v) / effect->travel_ticks;
+            motion->velocity_z.v = ((effect->target_z << 16) - motion->z.v) / effect->travel_ticks;
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
+            motion->z.v += motion->velocity_z.v;
         } while (1);
 
     case 3:

@@ -20,8 +20,6 @@
 
 typedef s32 M2C_UNK;
 
-typedef DirectionalGridEffectBody S_81988800_3;
-
 typedef struct S_81988800_4 {
     u8 pad_00[0xA6];
     u16 unk_A6;
@@ -64,6 +62,7 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
     s16 offset[3];
     ObjectNodeHeader *object;
     u8 *work;
+    ObjectNodeHeader *caster_node;
     ActorRecord *source;
     void *list_head;
     S_81988800_4 *actor;
@@ -74,16 +73,16 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
     source = state_data->spell.caster;
     timer--;
     state_data->ticks_left = timer;
-    work = (u8 *)source - 0x20;
+    caster_node = NODE_HEADER(source);
 
     switch (state_data->spell.phase) {
     case 0:
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
-        position_data->x.v = ((ObjectPosition *)(((S_81988800_3 *)work)->unk_08.p32))->x.v;
-        position_data->y.v = ((ObjectPosition *)(((S_81988800_3 *)work)->unk_08.p32))->y.v;
+        position_data->x.v = caster_node->position->x.v;
+        position_data->y.v = caster_node->position->y.v;
         position_data->z.v =
-            ((ObjectPosition *)(((S_81988800_3 *)work)->unk_08.p32))->z.v;
+            caster_node->position->z.v;
         state_data->spell.phase++;
     case 1:
     {
@@ -96,8 +95,8 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
 
             object = allocate_list_node(0x302, &scene_object_list_anchor.next);
             if (object != 0) {
-                if (resolve_record_orientation_or_fallback(((SpriteFrameState *)(((S_81988800_3 *)work)->unk_0C.p))->source,
-                                  ((S_81988800_3 *)work)->unk_0C.p, offset, 0) == 0) {
+                if (resolve_record_orientation_or_fallback(caster_node->sprite->source,
+                                  caster_node->sprite, offset, 0) == 0) {
                     offset[2] = 0;
                     offset[1] = 0;
                     offset[0] = 0;
@@ -108,15 +107,15 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
                 spawn_data = NODE_BODY(object);
 
                 position_data->x.v =
-                    ((ObjectPosition *)(((S_81988800_3 *)work)->unk_08.p32))->x.v +
+                    caster_node->position->x.v +
                                       ((s32)offset[0] << 16);
                 spawn_data->unk_1C = position_data->x.v;
                 position_data->y.v =
-                    ((ObjectPosition *)(((S_81988800_3 *)work)->unk_08.p32))->y.v +
+                    caster_node->position->y.v +
                                       ((s32)offset[1] << 16);
                 spawn_data->unk_20 = position_data->y.v;
                 position_data->z.v =
-                    ((ObjectPosition *)(((S_81988800_3 *)work)->unk_08.p32))->z.v +
+                    caster_node->position->z.v +
                                       ((s32)offset[2] << 16);
                 spawn_data->unk_24 = position_data->z.v;
             }
@@ -153,15 +152,15 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
                 actor = (void *)((u8 *)(&reference_tile_object));
                 offset[0] = (primary_actor_record->facing >> 9) & 7;
                 work = NODE_BODY(object);
-                ((S_81988800_3 *)work)->unk_04 = (((u8 *)actor)[0x24] << 6) + 0x20;
-                ((S_81988800_3 *)work)->center_y = (((u8 *)actor)[0x25] << 6) + 0x20;
-                ((S_81988800_3 *)work)->unk_08.u16 = position_data->z.unsigned_parts.integer;
+                ((DirectionalGridEffectBody *)work)->origin.vx = (((u8 *)actor)[0x24] << 6) + 0x20;
+                ((DirectionalGridEffectBody *)work)->origin.vy = (((u8 *)actor)[0x25] << 6) + 0x20;
+                ((DirectionalGridEffectBody *)work)->origin.vz = position_data->z.unsigned_parts.integer;
                 for (entry_index = 7; entry_index >= 0; entry_index--) {
-                    ((S_81988800_3 *)work)->entries[entry_index].unk_02 = 0;
-                    ((S_81988800_3 *)work)->entries[entry_index].unk_00 = 0;
+                    ((DirectionalGridEffectBody *)work)->entries[entry_index].unk_02 = 0;
+                    ((DirectionalGridEffectBody *)work)->entries[entry_index].unk_00 = 0;
                 }
-                ((S_81988800_3 *)work)->unk_00 = state_data;
-                ((S_81988800_3 *)work)->stage = 0;
+                ((DirectionalGridEffectBody *)work)->unk_00 = state_data;
+                ((DirectionalGridEffectBody *)work)->stage = 0;
             }
             state_data->ticks_left = 0x3D;
             state_data->spell.phase++;
@@ -575,12 +574,6 @@ void mark_referenced_object_and_update_flags(FragmentSpawningEffectBody *entry, 
 }
 
 
-typedef struct S_80024B20_1 {
-    u8 pad_00[0x10];
-    u16 unk_10;
-} S_80024B20_1;   /* src in update_directional_grid_segments */
-
-
 typedef struct S_80024B20_3 {
     u8 pad_00[0x12];
     u16 unk_12;
@@ -599,50 +592,31 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
     u16 state;
     s32 base_speed;
     u8 *segment;
-    {
-        s32 doubled_index;
-        segment_index = 0;
-        do {
-            s32 next_index;
-            s32 word_offset, src_offset, dst_offset;
-            u8 *src_segment;
-            u8 *dst_segment;
-            doubled_index = segment_index * 2;
-            word_offset = doubled_index + segment_index;
-            next_index = segment_index + 1;
-            dst_offset = word_offset * 2;
-            src_offset = next_index * 6;
-            segment_index = next_index;
-            src_segment = effect;
-            dst_segment = effect;
-            src_segment += src_offset;
-            dst_segment += dst_offset;
-            ((DirectionalGridEffectBody *)dst_segment)->entries[0].unk_00 = ((S_80024B20_1 *)src_segment)->unk_10;
-        } while (segment_index < 7);
-    }
+    segment_index = 0;
+    do {
+        effect->entries[segment_index].unk_00 = effect->entries[segment_index + 1].unk_00;
+        segment_index++;
+    } while (segment_index < 7);
 
-    {
-        u16 *segments = (u16 *)effect;
-        for (segment_index = 7; segment_index >= 0; segment_index--) {
-            segments[segment_index * 3 + 9] += segments[segment_index * 3 + 10];
-        }
+    for (segment_index = 7; segment_index >= 0; segment_index--) {
+        effect->entries[segment_index].unk_02 += effect->entries[segment_index].unk_04;
     }
 
     effect->stage_ticks = effect->stage_ticks - 1;
     switch (effect->stage) {
     case 0:
         effect->stage_ticks = 0;
-        effect->unk_0C.word = 0;
+        effect->color = 0;
         effect->stage = effect->stage + 1;
                         /* fallthrough */
     case 1:
     {
-        s32 color = effect->unk_0C.word;
+        s32 color = effect->color;
         s32 phase = effect->stage_ticks;
         color += 0xC0C0C;
-        effect->unk_0C.word = color;
+        effect->color = color;
         effect->entries[7].unk_00 = rsin(phase << 9) >> 7;
-        if (effect->unk_0C.word > 0x60605F) {
+        if (effect->color > 0x60605F) {
             effect->stage_ticks = 0x38;
             effect->stage++;
             return;
@@ -653,15 +627,13 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
     {
         segment_index = 7;
         base_speed = 0xD0;
-        segment = (u8 *)effect + 0x2A;
         do {
             s32 index_squared = segment_index * segment_index;
             s32 speed_bias;
-            segment_index--;
             speed_bias = base_speed - (u16)effect->stage_ticks;
             base_speed -= 0x18;
-            ((S_80024B20_3 *)segment)->unk_14 = speed_bias + ((index_squared >> 2) * 0x14);
-            segment -= 6;
+            effect->entries[segment_index].unk_04 = speed_bias + ((index_squared >> 2) * 0x14);
+            segment_index--;
         } while (segment_index >= 0);
     }
         {
@@ -683,7 +655,7 @@ void update_directional_grid_segments(DirectionalGridEffectBody *effect) {
             }
         }
         if (effect->stage_ticks < 8) {
-            effect->unk_0C.word += (s32)0xFFF3F3F4;
+            effect->color += (s32)0xFFF3F3F4;
         }
         if (effect->stage_ticks <= 0) {
             state = effect->stage;

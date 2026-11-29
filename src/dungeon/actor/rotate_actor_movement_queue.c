@@ -13,7 +13,7 @@
    /* arg0 in rotate_actor_movement_queue */
 
 /* Rotates queued coordinates into the current position and updates tile flags. */
-void rotate_actor_movement_queue(MovingTile *position, ActorRecord *state) {
+void rotate_actor_movement_queue(SpriteFrameState *position, ActorRecord *state) {
     s32 clear_mask;
     s32 set_mask;
     s32 status_result;

@@ -31,7 +31,7 @@ void initialize_building_scene_assets(void) {
     u8 *asset_data;
     TownMapVariantRecord *scene_table;
     TownMapVariantRecord *kind_table;
-    u8 *state_base;
+    GameWork *state_base;
     MapGrid *asset_state;
     RuntimeDispatchState *shared_state;
     RECT *upload_rect;
@@ -39,8 +39,8 @@ void initialize_building_scene_assets(void) {
 
     upload_rect = &building_upload_rect;
     image_data = building_texture_frame_zero;
-    state_base = ((u8 *)(&g_game_work));
-    asset_state = (MapGrid *)(state_base + 0x1DC);
+    state_base = &g_game_work;
+    asset_state = &state_base->map;
     limit = 0x7F;
     size = 0x2000;
     asset_state->shiftX = 7;

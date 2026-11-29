@@ -30,8 +30,8 @@ void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectP
             direction = (actor->facing >> 9) & 7;
             actor->target = find_eligible_actor_at_tile_and_height(
                 actor,
-                (sprite->tile_x + ((u16 *)dir_step_x)[direction]) & 0xFFFF,
-                (sprite->tile_y + ((u16 *)dir_step_y)[direction]) & 0xFFFF,
+                (sprite->tile_x + (u16)dir_step_x[direction]) & 0xFFFF,
+                (sprite->tile_y + (u16)dir_step_y[direction]) & 0xFFFF,
                 actor->ground_height);
         }
     }
@@ -65,9 +65,9 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
     phase = effect_state->action_phase;
     switch (phase) {
     case 0:
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         timer = effect_state->action_timer - 1;
         effect_state->action_timer = timer;
         if (((timer << 16) <= 0) ||
@@ -170,9 +170,9 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
                 return;
             }
         }
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, source_mesh->tile_x, source_mesh->tile_y);
         if (source_mesh->frameTable != noise_direction_frames) {
             source_mesh->frameTable = noise_direction_frames;

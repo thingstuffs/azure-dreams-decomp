@@ -218,9 +218,9 @@ void choose_troll_move(ActorRecord *move_input, ObjectPosition *action_context, 
                 direction = (actor->approach_direction +
                              (primary_actor_record->facing >> 9)) & 7;
                 target_x = target->tile_position.parts.tile_x +
-                           ((u16 *)dir_step_x)[direction];
+                           (u16)dir_step_x[direction];
                 target_y = target->tile_position.parts.tile_y +
-                           ((u16 *)dir_step_y)[direction];
+                           (u16)dir_step_y[direction];
                 if ((position->tile_x == (u16)target_x) &&
                     (position->tile_y == (u16)target_y)) {
                     actor->movement_queue_state &= 0x7F;
@@ -341,7 +341,7 @@ void choose_troll_move(ActorRecord *move_input, ObjectPosition *action_context, 
             break;
         }
         if (attempt == 0) {
-            if ((reference_tile_object.tile_position.word != *(u16 *)&position->tile_x)
+            if (((reference_tile_object.tile_position.parts.tile_x != position->tile_x || reference_tile_object.tile_position.parts.tile_y != position->tile_y))
                 &&
                 ((s16)check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0)) {
                 return;

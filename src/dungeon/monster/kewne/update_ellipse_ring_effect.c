@@ -10,11 +10,9 @@
 
 /* Prepares an ellipse render region, follows the linked position, emits particles, and fades out the
  * effect. */
-void update_ellipse_ring_effect(u8 *actor_data, ObjectPosition *output_data, SpriteFrameState *sprite)
+void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *output, SpriteFrameState *sprite)
 {
     ovl_9c32d4_809A32D4_LocalArgs draw_region;
-    ovl_9c32d4_809A32D4_Actor *actor;
-    ObjectPosition *output;
     GpuContext *initial_page;
     GpuContext *rect_page;
     GpuContext *region_page;
@@ -34,8 +32,6 @@ void update_ellipse_ring_effect(u8 *actor_data, ObjectPosition *output_data, Spr
     u8 decay_level;
     u8 rise_level;
 
-    actor = (ovl_9c32d4_809A32D4_Actor *)actor_data;
-    output = output_data;
     initial_page = DUNGEON_INITIAL;
     base_page = upper_draw_context;
     state = actor->state;
@@ -62,7 +58,7 @@ void update_ellipse_ring_effect(u8 *actor_data, ObjectPosition *output_data, Spr
         draw_region.v = draw_y;
 
         emit_concentric_ellipse_quads(0x10, 0x10, 0, 0, texture_u, draw_region.v,
-                      actor, (u8 *)actor + 4, packet_list, 0, 0x20);
+                      &actor->outer_color, &actor->inner_color, packet_list, 0, 0x20);
 
         rect_page = DUNGEON_FROM_PAGE;
         rect_packet = rect_page->packetCursor;
@@ -86,7 +82,7 @@ void update_ellipse_ring_effect(u8 *actor_data, ObjectPosition *output_data, Spr
         AddPrim(packet_list, region_packet);
         actor->state++;
     } else if (state == 1) {
-        register_node((u8 *)actor - 0x20, draw_linked_segment_aligned_quads);
+        register_node(NODE_HEADER(actor), draw_linked_segment_aligned_quads);
         actor->state++;
     } else if (state == 3) {
         decay_level = sprite->color.c.r;
@@ -94,7 +90,7 @@ void update_ellipse_ring_effect(u8 *actor_data, ObjectPosition *output_data, Spr
             decay_level -= 8;
             sprite->color.c.r = decay_level;
             if (decay_level == 0) {
-                (*(u16 *)((u8 *)actor + -2)) |= NODE_REMOVE;
+                NODE_HEADER(actor)->flags |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
         }
@@ -103,17 +99,17 @@ void update_ellipse_ring_effect(u8 *actor_data, ObjectPosition *output_data, Spr
         if (rise_level < 0xC0) {
             sprite->color.c.r = rise_level + 0x20;
         }
-        if (actor->field16 != *actor->field10) {
+        if (actor->phase_at_spawn != *actor->source_phase) {
             actor->state++;
         }
     }
     steps_left = 4;
     if (actor->state != 3) {
-        output->x.w.i = ((ovl_9c32d4_809A32D4_S_80174AD4_5 *)(actor->field1C))->unk_02;
-        output->y.w.i = ((ovl_9c32d4_809A32D4_S_80174AD4_5 *)(actor->field1C))->unk_06;
-        output->z.w.i = ((ovl_9c32d4_809A32D4_S_80174AD4_5 *)(actor->field1C))->unk_0A - 0xC;
+        output->x.w.i = actor->source_position->x.w.i;
+        output->y.w.i = actor->source_position->y.w.i;
+        output->z.w.i = actor->source_position->z.w.i - 0xC;
         do {
-            spawn_randomized_motion_sprite((u8 *)actor - 0x20, (((ovl_9c32d4_809A32D4_S_80174AD4_7 *)(((ovl_9c32d4_809A32D4_S_80174AD4_6 *)actor)->unk_0C))->unk_00 >> 9) & 7,
+            spawn_randomized_motion_sprite(NODE_HEADER(actor), (*actor->source_facing >> 9) & 7,
                 0xFF);
             next_steps = steps_left - 1;
             steps_left = next_steps;
@@ -123,30 +119,30 @@ void update_ellipse_ring_effect(u8 *actor_data, ObjectPosition *output_data, Spr
 
 /* Creates an ellipse effect linked to the parent's position and watches the supplied state byte for a
  * change. */
-void create_ellipse_ring_effect(EntityRec *parent, s32 effect_param, u8 *effect_data)
+void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8 *source_phase)
 {
     ObjectNodeHeader *effect;
     ObjectPosition *position;
     SpriteFrameState *display;
-    ovl_9c32d4_809A35A0_S_80174DA0_4 *state;
-    void *parent_position;
+    KewneEllipseEffect *state;
+    ObjectPosition *parent_position;
     u16 coordinate;
 
-    effect = allocate_list_node(0x12, parent);
+    effect = allocate_list_node(0x12, &parent->next);
     if (effect != 0) {
         effect->update_callback = update_ellipse_ring_effect;
         position = effect->position;
 
-        coordinate = ((ovl_9c32d4_809A35A0_S_80174DA0_5 *)((*(void * *)&parent->z)))->unk_02;
-        *((u16 *)&position->velocity_x + 1) = coordinate;
+        coordinate = parent->position->x.w.i;
+        position->velocity_x.w.i = coordinate;
         position->x.w.i = coordinate;
 
-        coordinate = ((ovl_9c32d4_809A35A0_S_80174DA0_5 *)((*(void * *)&parent->z)))->unk_06;
-        *((u16 *)&position->velocity_y + 1) = coordinate;
+        coordinate = parent->position->y.w.i;
+        position->velocity_y.w.i = coordinate;
         position->y.w.i = coordinate;
 
-        coordinate = ((ovl_9c32d4_809A35A0_S_80174DA0_5 *)((*(void * *)&parent->z)))->unk_0A;
-        *((u16 *)&position->velocity_z + 1) = coordinate;
+        coordinate = parent->position->z.w.i;
+        position->velocity_z.w.i = coordinate;
         position->z.w.i = coordinate;
 
         display = effect->sprite;
@@ -156,50 +152,53 @@ void create_ellipse_ring_effect(EntityRec *parent, s32 effect_param, u8 *effect_
         display->color.word = 0;
         display->depth_bias = 8;
 
-        parent_position = (*(void * *)&parent->z);
+        parent_position = parent->position;
         state = NODE_BODY(effect);
-        state->unk_0C = effect_param;
-        state->unk_10 = effect_data;
-        state->unk_1C = parent_position;
-        state->unk_16 = *effect_data;
-        ((ovl_9c32d4_809A35A0_S_80174DA0_0 *)effect)->unk_20 = 0x40;
-        state->unk_04 = 0;
+        state->source_facing = source_facing;
+        state->source_phase = source_phase;
+        state->source_position = parent_position;
+        state->phase_at_spawn = *source_phase;
+        state->outer_color = 0x40;
+        state->inner_color = 0;
     }
 }
 
 /* Moves the effect along its direction while below the terrain height, reduces speed, and removes it when
  * stopped. */
-void advance_directional_effect_motion(ovl_9c32d4_809A3698_MotionState *state, ovl_9c32d4_809A3698_MotionPosition *position) {
+void advance_directional_effect_motion(KewneMotionSprite *state, ObjectPosition *position)
+{
     s16 height;
     s16 speed;
-    height = sample_terrain_surface_height(position->x.ovl_9c32d4_809A3698_half.high, position->y.ovl_9c32d4_809A3698_half.high, (s16)(position->z.ovl_9c32d4_809A3698_half.high + 2));
-    if ((s16)position->z.ovl_9c32d4_809A3698_half.high < height) {
-        position->x.word -= (dir_step_x[state->direction] * state->speed) << 11;
-        position->y.word -= (dir_step_y[state->direction] * state->speed) << 11;
-        position->z.word += (0xC0 - state->speed) << 10;
+    height = sample_terrain_surface_height((u16)position->x.w.i,
+        (u16)position->y.w.i, position->z.w.i + 2);
+    if (position->z.w.i < height) {
+        position->x.v -= (dir_step_x[state->direction] * state->speed) << 11;
+        position->y.v -= (dir_step_y[state->direction] * state->speed) << 11;
+        position->z.v += (0xC0 - state->speed) << 10;
     }
     speed = state->speed - 8;
     state->speed = speed;
     if (speed <= 0) {
-        *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
-        D_800814A0 |= OBJECT_REMOVE_PENDING;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
+        object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Creates a sprite near its parent with randomized position and speed along the supplied direction. */
-void spawn_randomized_motion_sprite(ovl_9c32d4_809A37C0_MotionObject *parent, s16 direction, s32 value) {
-    ovl_9c32d4_809A37C0_MotionObject *object;
+void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32 value)
+{
+    ObjectNodeHeader *object;
     SpriteFrameState *draw;
-    ovl_9c32d4_809A37C0_MotionState *state;
-    object = allocate_list_node(0x212, parent);
+    KewneMotionSprite *state;
+    object = allocate_list_node(0x212, &parent->next);
     if (object != 0) {
-        object->update = advance_directional_effect_motion;
+        object->update_callback = advance_directional_effect_motion;
         register_node(object, project_sprite_chain);
-        object->position->x.ovl_9c32d4_809A37C0_half.high = parent->position->x.ovl_9c32d4_809A37C0_half.high + (rand() & 0x3F) - 0x20;
-        object->position->y.ovl_9c32d4_809A37C0_half.high = parent->position->y.ovl_9c32d4_809A37C0_half.high + (rand() & 0x3F) - 0x20;
-        object->position->z.ovl_9c32d4_809A37C0_half.high = parent->position->z.ovl_9c32d4_809A37C0_half.high + (rand() & 0x3F) - 0x20;
-        draw = object->draw;
-        state = &object->state;
+        object->position->x.w.i = parent->position->x.w.i + (rand() & 0x3F) - 0x20;
+        object->position->y.w.i = parent->position->y.w.i + (rand() & 0x3F) - 0x20;
+        object->position->z.w.i = parent->position->z.w.i + (rand() & 0x3F) - 0x20;
+        draw = object->sprite;
+        state = NODE_BODY(object);
         draw->source = D_80175F9C;
         draw->scale_x = draw->scale_y = 0x1000;
         draw->color.word = value;

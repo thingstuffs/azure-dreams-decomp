@@ -28,9 +28,9 @@ void update_owner_tinted_spinning_effect(OwnerTintedEffectBody *effect, ObjectPo
     effect->elapsed_ticks = (s16)((u16)effect->elapsed_ticks + 1);
     rotation->unk_1A += 0x300;
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
 
     if (effect->elapsed_ticks > effect->lifetime) {
         NODE_HEADER(effect)->flags |= 0x8000;

@@ -4,6 +4,7 @@
     local_type_trial.py census --file F ... | --folder D  --out DIR [--workers 2]
     local_type_trial.py apply  --file F ...               --out DIR [--only FUNC:VAR ...] [--port PORT]
                                [--allow-scalar-reuse] [--cast-other-pointer] [--skip-list F] [--dry-run]
+                               [--no-host-check] [--min-gain N]
 
 A *candidate* is a function-local `void *x` / `u8 *x` or generated-view `S_<addr>_N *x` (one declarator; no
 static or extern; never a parameter, whose contract belongs to the prototype lanes).  A view local's member
@@ -33,7 +34,8 @@ not.  Raw `*(T *)((u8 *)x + K)` reads are checked against the record's members (
 beyond; one beyond the record refuses it, `offset_beyond_record`).  Refusals that name a conflict:
 `uses_disagree` (casts to two records), `onward_conflict:<callee>` (passed to a parameter of another
 pointer type), `stored_as:<type>` (stored into a slot of another pointer type), `reused` (sources of two
-kinds, or a node header stepped to its body), `block_copy_record` (a CopyN / PackedN width template),
+kinds or two different expressions, a source reading the local itself, a typed source next to one of unproven
+identity, or a node header stepped to its body), `block_copy_record` (a CopyN / PackedN width template),
 `not_net_negative` (more casts added at its uses than its casts and fitting raw reads remove).  A local stepped
 by `p++` / `p += n` must step by the record's size (`p += 1` after the retype); otherwise it is a byte cursor:
 `cursor_stride:<n> vs <size>` (`var` for a variable step; an index by a variable counts as stride 1).
@@ -61,6 +63,12 @@ and are dropped.  An implicit conversion to another record pointer that the void
 (`implicit_to_other_pointer`) unless --cast-other-pointer spells it as an explicit cast (counted; `(void *)`
 when the target record is incomplete, e.g. a prototype-scope `struct Node`).
 
+With --port (or $AZURE_PORT_TREE) and a host compiler, apply also compiles each changed unit for the host with
+the lint census's flags before and after and refuses a row whose unit gains a warning site or count
+(`host_warning:<class>`, e.g. `-Wincompatible-pointer-types`); `--no-host-check` turns it off.  `--min-gain N`
+refuses a row whose function loses fewer than N pointer casts by the tree's counter (`no_gain`); apply_rows.tsv
+carries the function's and the unit's casts before and after and the casts removed.
+
 **apply** proves each file in stages (cast_wave.py's model): every physical TU that compiles the file is
 captured first (layout_compile_identity.capture_one: raw object, canonical assembly, canonical object); the
 retypes are applied together and recaptured (identical, or each candidate is retried alone from the
@@ -87,8 +95,10 @@ import argparse
 import collections
 from concurrent.futures import ProcessPoolExecutor
 import json
+import os
 from pathlib import Path
 import re
+import shutil
 import signal
 import sys
 import time
@@ -210,6 +220,81 @@ def classify_source(unit, rhs, candidates):
     return 'untyped', None, None, explicit
 
 
+DENYLIST = HERE / 'ltt_record_denylist.tsv'
+
+
+_DENY_CACHE = {}
+
+
+def load_denylist(path=None):
+    """{record name: reason} from the denylist file (name<TAB>reason per line, # comments)."""
+    path = Path(path) if path else DENYLIST
+    if str(path) in _DENY_CACHE:
+        return _DENY_CACHE[str(path)]
+    out = _DENY_CACHE[str(path)] = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            if line.strip() and not line.startswith('#'):
+                name, _, reason = line.partition('\t')
+                out[name.strip()] = reason.strip()
+    return out
+
+
+def self_advance(rhs, did):
+    """K when `rhs` is the local itself plus or minus a constant K (through casts and parentheses), else None."""
+    e = A.strip_parens(A.strip_implicit(rhs))
+    while e.get('kind') == 'CStyleCastExpr' and A.kids(e):
+        e = A.strip_parens(A.strip_implicit(A.kids(e)[0]))
+    if e.get('kind') != 'BinaryOperator' or e.get('opcode') not in ('+', '-') or len(A.kids(e)) != 2:
+        return None
+    left = A.strip_parens(A.strip_implicit(A.kids(e)[0]))
+    while left.get('kind') == 'CStyleCastExpr' and A.kids(left):
+        left = A.strip_parens(A.strip_implicit(A.kids(left)[0]))
+    if left.get('kind') != 'DeclRefExpr' or (left.get('referencedDecl') or {}).get('id') != did:
+        return None
+    k = C.int_value(A.kids(e)[1])
+    return abs(k) if k is not None else -1      # -1: a variable step
+
+
+def installed_callback_params(unit, fn):
+    """First-parameter record keys of the functions this function stores into a member named *callback*:
+    {callback name: record key or None}."""
+    out = {}
+    for n, p in A.walk(fn):
+        if n.get('kind') == 'BinaryOperator' and n.get('opcode') == '=' and len(A.kids(n)) == 2:
+            lhs = A.strip_parens(A.kids(n)[0])
+            if lhs.get('kind') != 'MemberExpr' or 'callback' not in (lhs.get('name') or ''):
+                continue
+            rhs = A.strip_parens(A.strip_implicit(A.kids(n)[1]))
+            while rhs.get('kind') == 'CStyleCastExpr' and A.kids(rhs):
+                rhs = A.strip_parens(A.strip_implicit(A.kids(rhs)[0]))
+            if rhs.get('kind') != 'DeclRefExpr':
+                continue
+            decl = rhs.get('referencedDecl') or {}
+            m = re.match(r'^[^(]*\(\s*([^,)]*?)\s*(?:,|\))', (decl.get('type') or {}).get('qualType', ''))
+            first = m.group(1) if m else ''
+            key = None
+            if first.endswith('*') and first.count('*') == 1:
+                name = re.sub(r'^(?:const\s+)?(?:struct\s+)?', '', first[:-1].strip())
+                key = unit.T.record(name) if name not in ('void', 'u8', 'char') else None
+            out[decl.get('name') or '?'] = key
+    return out
+
+
+def conditional_leaves(rhs):
+    """The value expressions of a source: its two arms when it is a conditional expression (nested ones too),
+    else the source itself."""
+    e = A.strip_parens(A.strip_implicit(rhs))
+    while e.get('kind') == 'CStyleCastExpr' and A.kids(e):
+        e = A.strip_parens(A.strip_implicit(A.kids(e)[0]))
+    if e.get('kind') != 'ConditionalOperator' or len(A.kids(e)) < 3:
+        return [rhs]
+    out = []
+    for arm in A.kids(e)[1:3]:
+        out.extend(conditional_leaves(arm))
+    return out
+
+
 def untyped_kind(unit, rhs, candidates):
     """Provenance of an untyped source: node_body (NODE_BODY(h), h + 0x20, a link + 0x20), candidate (another
     candidate local), or call / name / member / other (a void * value of unproven identity)."""
@@ -234,6 +319,8 @@ def untyped_kind(unit, rhs, candidates):
         return 'call'
     if k in ('MemberExpr', 'UnaryOperator', 'ArraySubscriptExpr'):
         return 'member'
+    if k == 'ConditionalOperator':
+        return 'conditional'
     return 'other'
 
 
@@ -622,7 +709,12 @@ def plan_function(unit, file, fn, text, allow_scalar=False, cast_other=False, al
         why = None
         typed = {}
         src_edits = []
+        advances = []       # constant steps of `x = x + K` sources
+        unproven = []       # (kind, text, reads the local itself) of each source of unproven identity
         for rhs in sources:
+            adv = self_advance(rhs, did)
+            if adv is not None:
+                advances.append(adv)
             cls, key, spelled, cast = classify_source(unit, rhs, decls)
             row['sources'][cls] += 1
             rr = A.node_range(rhs, text)
@@ -631,6 +723,13 @@ def plan_function(unit, file, fn, text, allow_scalar=False, cast_other=False, al
             if cls in ('untyped', 'byte'):
                 uk = untyped_kind(unit, rhs, decls)
                 row.setdefault('untyped_kinds', collections.Counter())[uk] += 1
+                for leaf in conditional_leaves(rhs):
+                    lk = untyped_kind(unit, leaf, decls) if leaf is not rhs else uk
+                    lr = A.node_range(leaf, text)
+                    if lk not in ('node_body', 'candidate'):
+                        unproven.append((lk, ' '.join(text[lr[0]:lr[1]].split()) if lr else '?',
+                                         any((n.get('referencedDecl') or {}).get('id') == did
+                                             for n, _ in A.walk(leaf) if n.get('kind') == 'DeclRefExpr')))
             if cls == 'typed':
                 bare = spelled[7:] if spelled.startswith('struct ') else spelled
                 if bare != spelled and unit.T.record(bare) == key:
@@ -639,6 +738,7 @@ def plan_function(unit, file, fn, text, allow_scalar=False, cast_other=False, al
             src_edits.append((cls, rhs, cast))
         classified = [(ref,) + use_of(unit, ref, parents) for ref in uses]
         cast_votes, param_votes, offsets = {}, {}, collections.Counter()
+        view_reads = []
         if not view:
             for ref, kind, detail in classified:
                 if kind == 'cast':
@@ -651,6 +751,13 @@ def plan_function(unit, file, fn, text, allow_scalar=False, cast_other=False, al
                         rd = offset_read(unit, detail, parents)
                         if rd:
                             offsets[rd] += 1
+                    elif view_key(unit, t):
+                        # a member read through a generated view of the local: the offset it names
+                        vnode, vp = up(parents, detail)
+                        if vp is not None and vp.get('kind') == 'MemberExpr' and vp.get('isArrow'):
+                            got = access_leaf(unit, vp, parents)
+                            if got:
+                                view_reads.append((got[1], vp.get('name')))
                 elif kind == 'implicit':
                     t = C.qtype(detail)
                     k2 = named_record(unit, t)
@@ -676,9 +783,28 @@ def plan_function(unit, file, fn, text, allow_scalar=False, cast_other=False, al
             row['vote'] = 'typed' if typed_source else 'use_agreement'
             row['use_votes'] = {'casts': key in cast_votes, 'params': key in param_votes}
             kinds = set(row.get('untyped_kinds', {})) - {'candidate'}
-            if COPY_RECORD.match(re.sub(r'^struct\s+', '', typed[key])):
+            deny = load_denylist().get(re.sub(r'^struct\s+', '', typed[key]))
+            size = (unit.layouts.get(key) or {}).get('size')
+            if deny:
+                why = 'denylist:' + deny
+                row['records'] = [typed[key]]
+            elif COPY_RECORD.match(re.sub(r'^struct\s+', '', typed[key])):
                 why = 'block_copy_record'
                 row['records'] = [typed[key]]
+            elif not view and size and [a for a in advances if a != size]:
+                # a local advanced by a step other than the record's size is a cursor, not that record
+                bad = [a for a in advances if a != size][0]
+                why = 'cursor_stride:%s vs %s' % (bad if bad >= 0 else 'var', size)
+            elif not view and size and [o for o, _ in view_reads if o < 0 or o >= size]:
+                why = 'beyond_record'
+                row['detail'] = 'a view member at 0x%X lies outside %s (size 0x%X)' % (
+                    [o for o, _ in view_reads if o < 0 or o >= size][0], typed[key], size)
+            elif not view and row.get('untyped_kinds', {}).get('node_body') and any(
+                    v and v != key for v in installed_callback_params(unit, fn).values()):
+                # the body of a node this function installs a callback on: the callback's own parameter record
+                # names the object
+                cb = next(c for c, v in installed_callback_params(unit, fn).items() if v and v != key)
+                why = 'callback_param:' + cb
             elif row['sources']['constant_address']:
                 why = 'constant_address_source'
             elif row['sources']['scalar'] and not allow_scalar:
@@ -686,14 +812,19 @@ def plan_function(unit, file, fn, text, allow_scalar=False, cast_other=False, al
             elif key == 'ObjectNodeHeader' and row.get('untyped_kinds', {}).get('node_body'):
                 why = 'sources_disagree'        # a node header and a node body are different objects
                 row['records'] = ['ObjectNodeHeader', 'node body']
-            elif not typed_source and len(kinds) > 1:
-                why = 'reused'                  # one local, sources of two kinds: two objects in turn
-                row['records'] = sorted(kinds)
-            elif typed_source and not allow_untyped and kinds - {'node_body'} and \
-                    key not in cast_votes and key not in param_votes:
+            elif not typed_source and (len(kinds) > 1 or len({u[1] for u in unproven}) > 1
+                                       or any(u[2] for u in unproven)):
+                # one local, sources of two kinds, two different expressions of one kind (call results, members
+                # of other records, parameters, conditionals), or a source that reads the local itself: two
+                # objects in turn, wherever the assignments sit (a branch, a loop, after the first use)
+                why = 'reused'
+                row['records'] = sorted(kinds) if len(kinds) > 1 else sorted({u[1] for u in unproven})[:2]
+            elif typed_source and not allow_untyped and unproven:
                 # a void * parameter, call return or member load of unproven identity also reaches the local
-                # (R3) and no use of the local names the same record
-                why = 'untyped_source'
+                # next to the typed source (R3); uses that name the same record do not show it is the same
+                # object, so that case is two objects in turn
+                why = 'reused' if (key in cast_votes or key in param_votes) else 'untyped_source'
+                row['records'] = [typed[key], unproven[0][0]]
         key = next(iter(typed)) if len(typed) == 1 else None
         name = typed.get(key)
         row['record'] = name
@@ -1266,17 +1397,26 @@ class Prover:
         return LC.group_sites(findings), failures
 
     def warning_rises(self):
-        """Function names (of this file) whose warning groups rise, plus 'compile' on a new failure."""
+        """{function name ('' for file scope, 'compile' for a new failure): warning classes} that rise in this
+        unit's host build (the lint census's flags, before and after)."""
         if not self.port:
-            return set()
+            return {}
         (b, bf), (a, af) = self.lint_before, self.lint()
-        bad = set()
-        for key, row in a.items():
-            if row[0] > b.get(key, (0,))[0]:
-                bad.add(key[1] or '')
+        bad = host_rises(b, a)
         if len(af) > len(bf):
-            bad.add('compile')
+            bad.setdefault('compile', set()).add('compile')
         return bad
+
+
+def host_rises(before, after):
+    """{function: {warning class}} for every (file, function, class) group of `after` whose distinct sites or
+    whose count rose over `before` (both are lint_closure.group_sites dicts)."""
+    bad = {}
+    for key, row in after.items():
+        was = before.get(key, (0, 0))
+        if row[0] > was[0] or row[1] > was[1]:
+            bad.setdefault(key[1] or '', set()).add(key[2])
+    return bad
 
 
 def debt_by_function(rel, text):
@@ -1305,13 +1445,21 @@ def func_of_key(key):
     return str(key).split('#')[0]
 
 
-def prove_file(root, file, plans, port, log, keep_failed=None):
+def functions_below_gain(rel, before, after, funcs, min_gain):
+    """The functions of `funcs` whose pointer casts (the tree's own counter) fall by fewer than min_gain."""
+    b, a = debt_by_function(rel, before), debt_by_function(rel, after)
+    total = lambda d, f: sum(v.get('pointer_casts', 0) for k, v in d.items() if func_of_key(k) == f)
+    return {f for f in funcs if total(b, f) - total(a, f) < min_gain}
+
+
+def prove_file(root, file, plans, port, log, keep_failed=None, min_gain=0):
     """Apply and prove one file's plans; returns a receipt row.  The file holds the last proven text."""
     path = Path(root) / file
     original = path.read_text()
     prover = Prover(root, file, port)
     result = {'file': file, 'casts_before': casts(file, original), 'kept': [], 'dropped': {}, 'folds': 0}
     active = list(plans)
+    no_gain = set()
 
     def retype_text(chosen):
         return apply_text(original, [e for p in chosen for e in p['edits']])
@@ -1412,6 +1560,18 @@ def prove_file(root, file, plans, port, log, keep_failed=None):
             bad |= {p['func'] for p in active}
         bad |= {w for w in warn if w}
         drop = [p for p in active if p['func'] in bad]
+        if not drop and warn:
+            # a new warning site at file scope or in a function no row names: the unit gained it from the rows
+            drop = list(active)
+        if not drop and min_gain > 0:
+            flat = functions_below_gain(file, original, proven, {p['func'] for p in active}, min_gain)
+            if flat:
+                for p in active:
+                    if p['func'] in flat:
+                        no_gain.add('%s:%s' % (p['func'], p['var']))
+                active = [p for p in active if p['func'] not in flat]
+                path.write_text(original)
+                continue
         if not drop:
             ok, why = prover.identical()
             if not ok:
@@ -1427,10 +1587,16 @@ def prove_file(root, file, plans, port, log, keep_failed=None):
             break
         for p in drop:
             grew = any('pointer_casts' in v for k, v in rises.items() if func_of_key(k) == p['func'])
-            result['dropped']['%s:%s' % (p['func'], p['var'])] = \
-                'not_net_negative' if grew and not warn else 'debt_or_warning_rise'
+            classes = warn.get(p['func']) or (set().union(*warn.values()) if warn else set())
+            if classes:
+                result['dropped']['%s:%s' % (p['func'], p['var'])] = 'host_warning:' + ','.join(sorted(classes))
+            else:
+                result['dropped']['%s:%s' % (p['func'], p['var'])] = \
+                    'not_net_negative' if grew else 'debt_or_warning_rise'
         active = [p for p in active if p not in drop]
         path.write_text(original)
+    for key in sorted(no_gain):
+        result['dropped'].setdefault(key, 'no_gain')
     if not result['kept']:
         path.write_text(original)
     final = path.read_text()
@@ -1471,7 +1637,7 @@ def write_apply_rows(out, plans, rows, receipt):
     done = {r['file']: r for r in receipt}
     with open(out / 'apply_rows.tsv', 'w') as fh:
         fh.write('file\tfunction\tlocal\told_type\tnew_type\tvote\tresult\tfunction_casts_before\t'
-                 'function_casts_after\n')
+                 'function_casts_after\tunit_casts_before\tunit_casts_after\tcasts_removed\n')
         for p in plans:
             res = done.get(p['file'])
             if res is None:
@@ -1486,7 +1652,9 @@ def write_apply_rows(out, plans, rows, receipt):
                 result = 'not_applied'
             fc = res.get('func_casts', {}).get(p['func'], ['', ''])
             fh.write('\t'.join(str(x) for x in (p['file'], p['func'], p['var'], row.get('declared', ''),
-                                                p['type'], row.get('vote', ''), result, fc[0], fc[1])) + '\n')
+                                                p['type'], row.get('vote', ''), result, fc[0], fc[1],
+                                                res.get('casts_before', ''), res.get('casts_after', ''),
+                                                fc[0] - fc[1] if fc[0] != '' else '')) + '\n')
 
 
 def main(argv=None):
@@ -1498,7 +1666,13 @@ def main(argv=None):
     ap.add_argument('--only', nargs='*', default=[], help='FUNC:VAR locals to apply (default: every planned one)')
     ap.add_argument('--skip-list', type=Path, help='files other lanes own (one per line)')
     ap.add_argument('--out', type=Path, required=True)
-    ap.add_argument('--port', help='native port tree for the GCC warning gate (lint_closure flags)')
+    ap.add_argument('--port', help='native port tree for the host-build warning check (lint_closure flags); '
+                    'default: $AZURE_PORT_TREE')
+    ap.add_argument('--host-check', action=argparse.BooleanOptionalAction, default=True,
+                    help='compile each changed unit for the host before and after and refuse a row whose unit gains '
+                         'a warning site (host_warning:<class>); on when the host compiler and the port tree exist')
+    ap.add_argument('--min-gain', type=int, default=0,
+                    help='refuse a row (no_gain) whose function loses fewer than N pointer casts (default 0: off)')
     ap.add_argument('--allow-scalar-reuse', action='store_true')
     ap.add_argument('--allow-untyped', action='store_true',
                     help='accept void * sources of unproven identity (parameters, call returns, member loads)')
@@ -1517,6 +1691,12 @@ def main(argv=None):
         logf.write(line + '\n')
         logf.flush()
 
+    port = args.port or os.environ.get('AZURE_PORT_TREE')
+    if args.mode == 'apply' and args.host_check and not (port and Path(port).is_dir() and shutil.which('gcc')):
+        log('host check skipped: no port tree or no host compiler (rows are not checked for host warnings)')
+        port = None
+    elif not args.host_check:
+        port = None
     skip = set()
     if args.skip_list:
         skip = {l.strip() for l in args.skip_list.read_text().splitlines() if l.strip()}
@@ -1541,7 +1721,7 @@ def main(argv=None):
         for file in sorted(originals):
             mine = [p for p in plans if p['file'] == file]
             log('%s: %d planned locals' % (file, len(mine)))
-            res = prove_file(root, file, mine, args.port, log, args.out)
+            res = prove_file(root, file, mine, port, log, args.out, args.min_gain)
             log('%s: kept %d, folds %d, casts %d -> %d' % (file, len(res['kept']), res['folds'],
                                                              res['casts_before'], res['casts_after']))
             receipt.append(res)

@@ -4,28 +4,16 @@
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "records/Rec_D_80082E80.h"
-#include "shared/dungeon_moving_views.h"
+#include "dungeon/monster/saber.h"
 #include "slus.h"
 #include "dungeon/monster/glacier.h"
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
 
-   /* arg1 in update_relative_depth_and_expire */
-
-
-typedef struct S_8102F0D4_1 {
-    u8 pad_00[0x94];
-    s16 unk_94;
-    u16 ticks_left; /* 0x96 */
-    u8 pad_98[0x10];
-    MovingPosition * reference_position; /* 0xA8 */
-} S_8102F0D4_1;   /* arg0 in update_relative_depth_and_expire */
-
 extern s8 view_direction_depth_biases[];
 
 /* Updates relative depth with a direction offset and flags expiration when the countdown ends. */
-void update_relative_depth_and_expire(void *state_arg, MovingPosition *position, SpriteFrameState *entity) {
-    S_8102F0D4_1 *state = state_arg;
+void update_relative_depth_and_expire(SelectedItemActionEffectBody *state, ObjectPosition *position, SpriteFrameState *entity) {
     SVECTOR coords;
     s32 transform_result[2];
     s32 transform_aux;
@@ -34,23 +22,23 @@ void update_relative_depth_and_expire(void *state_arg, MovingPosition *position,
     s32 reference_depth;
     s8 *direction_offset;
     u16 ticks_left;
-    MovingPosition *reference_pos;
+    ObjectPosition *reference_pos;
 
-    coords.vx = position->x;
-    coords.vy = position->y;
-    coords.vz = position->z;
+    coords.vx = position->x.w.i;
+    coords.vy = position->y.w.i;
+    coords.vz = position->z.w.i;
     position_depth = RotTransPers(&coords, transform_result, &transform_aux, &transform_flags);
     reference_pos = state->reference_position;
-    coords.vx = reference_pos->x;
-    coords.vy = reference_pos->y;
-    coords.vz = reference_pos->z;
+    coords.vx = reference_pos->x.w.i;
+    coords.vy = reference_pos->y.w.i;
+    coords.vz = reference_pos->z.w.i;
     reference_depth = RotTransPers(&coords, transform_result, &transform_aux, &transform_flags);
-    direction_offset = &view_direction_depth_biases[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->unk_94 + 0x100)
+    direction_offset = &view_direction_depth_biases[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100)
         >> 9) & 7];
     entity->depth_bias = (s16) ((position_depth - reference_depth) - (*direction_offset * 2));
     advance_sprite_animation_and_textures(entity);
-    ticks_left = state->ticks_left - 1;
-    state->ticks_left = ticks_left;
+    ticks_left = state->ticks_remaining - 1;
+    state->ticks_remaining = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
         NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | 0x8000);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;

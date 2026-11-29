@@ -84,6 +84,8 @@ def load_tree():
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--comments-only", action="store_true",
+                    help="replace names in comments at the paths in --reference-map")
     ap.add_argument("--batch", action="store_true", help="stage an atomic function batch, gate SLUS once, verify the touched union")
     ap.add_argument("--hold-unproven-references", action="store_true", help="with --batch, retain call spellings in placement-unproven rows")
     ap.add_argument("--resume-proof", type=Path, help="resume exact receipts only when --resume-context matches all source/build inputs")
@@ -102,7 +104,13 @@ def main():
     ap.add_argument("--symbol-scope-map", type=Path, help="with --batch, JSON proposal symbol -> relative rewrite paths; new-name keys distinguish reused addresses (functions require explicit identities and deferred proof)")
     ap.add_argument("--scope-map", type=Path, help="explicit source/header scopes for deferred aliases; data keys may be new names")
     ap.add_argument("--reference-map", type=Path, help="explicit original-symbol reference sites for separately linked overlays")
+    ap.add_argument("--restored-uses", type=Path, help="check address spellings restored in the named source files")
     a = ap.parse_args()
+    if a.comments_only:
+        if not a.reference_map or a.batch or a.data or a.rewrite or a.symbol_scope_map or a.scope_map:
+            ap.error("--comments-only requires --reference-map and a names.tsv-format input")
+        from apply_names_comments import main as comments_main
+        return comments_main(a, ROOT)
     if a.scope_map and (not a.batch or not a.defer_verification or (not a.data and not a.identity_map)):
         ap.error("--scope-map requires --batch --defer-verification (functions also require --identity-map) and independent complete-TU proof")
     if a.scope_map and a.symbol_scope_map:
@@ -154,6 +162,8 @@ def main():
             if n:
                 defined.setdefault(n, r)
     done = {j["old"] for j in (json.loads(l) for l in JOURNAL.read_text().splitlines() if l.strip()) if j.get("outcome") == "applied"} if JOURNAL.exists() else set()
+    from rename_precheck import validate_plan
+    sweep = None
     print(f"{len(proposed)} proposed, {len(applied)} already in names.tsv", flush=True)
     tally = {}
     for addr, old, new, evidence in proposed:
@@ -192,12 +202,14 @@ def main():
         touched = {p: t for p, t in texts.items() if pat.search(t)} if not a.data or a.rewrite else {}
         touched_rows = sorted({by_file[p]["id"] for p in touched if p in by_file})
         rec.update({"files": len(touched), "rows": touched_rows})
+        new_texts = {p: pat.sub(new, t) for p, t in touched.items()}
+        sweep = validate_plan(ROOT, [(addr, old, new, evidence, scope)], touched, new_texts,
+                              identities=identity_map, restored=a.restored_uses, sweep=sweep)
         if a.dry_run:
             print(f"would rename {old} -> {new}: {len(touched)} files, {len(touched_rows)} rows"); continue
         # 2. names.tsv first: the scorer and the gate read the alias table when they compile
         atomic_io.write_text(NAMES, NAMES.read_text().rstrip("\n") + "\n" + names_line(addr, old, new, evidence, scope))
         # 3. rewrite
-        new_texts = {p: pat.sub(new, t) for p, t in touched.items()}
         for p, t in new_texts.items(): p.write_text(t)
         # 4. verify every touched row
         def one(rid):

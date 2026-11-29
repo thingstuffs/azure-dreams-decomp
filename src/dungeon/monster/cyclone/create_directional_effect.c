@@ -74,8 +74,8 @@ s32 create_directional_effect(ActorRecord *body, FuncArg1 *initial_motion, Sprit
         select_sprite_entry(sprite, 0x30, 0);
         motion = effect->header.position;
         *(FuncArg1 *)motion = *initial_motion;
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
         return (s32) effect;
     }
     return 0;

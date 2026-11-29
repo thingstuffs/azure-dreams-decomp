@@ -12,7 +12,7 @@ struct DungeonItemEntry;
 
 struct Rec_D_800CFCB4;
 struct S_8009B0EC_0;
-struct ColliderView;
+struct MovingCollider;
 struct S_800AA044_0;
 struct S_800AA044_1;
 struct S_func_800AC9AC_0;
@@ -69,7 +69,7 @@ void no_op_action_callback(TownObjectRecord *unused_object, ObjectPosition *unus
 void noop_hook(void);
 
 /* resolve_owner_position_and_dispatch.c */
-void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, struct ColliderView *owner, ObjectPosition *resolved_pos, s32 dispatch_param);
+void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, struct MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param);
 
 /* target_record_angles_g00590.c */
 void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *setup_data);

@@ -61,11 +61,11 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
             x_velocity = (target_delta << 16) / move_ticks;
 
             axis_pos = motion_arg->y.w.i;
-            motion_arg->velocity_x = x_velocity;
+            motion_arg->velocity_x.v = x_velocity;
             axis_pos -= 0x20;
             target_delta = sprite->tile_y << 6;
             target_delta -= axis_pos;
-            motion_arg->velocity_y =
+            motion_arg->velocity_y.v =
                 (target_delta << 16) / body->unk_9E;
 
             body->unk_A0.value =
@@ -89,9 +89,9 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
             u8 *direction_table;
 
             body->action_state_flags &= 0xFFF7;
-            motion_arg->velocity_z = 0;
-            motion_arg->velocity_y = 0;
-            motion_arg->velocity_x = 0;
+            motion_arg->velocity_z.v = 0;
+            motion_arg->velocity_y.v = 0;
+            motion_arg->velocity_x.v = 0;
             set_record_integer_tile_center(motion_arg,
                 sprite->tile_x, sprite->tile_y);
             direction_table = D_80176340;
@@ -117,9 +117,9 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
             return;
         }
 
-        motion_arg->velocity_z = 0;
-        motion_arg->velocity_y = 0;
-        motion_arg->velocity_x = 0;
+        motion_arg->velocity_z.v = 0;
+        motion_arg->velocity_y.v = 0;
+        motion_arg->velocity_x.v = 0;
         set_record_integer_tile_center(motion_arg,
             sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);

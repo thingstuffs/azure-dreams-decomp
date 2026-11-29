@@ -108,10 +108,6 @@ typedef struct S_func_81886800_12 {
 } S_func_81886800_12;
 
 
-typedef struct S_func_81886800_14 {
-    s16 unk_00;
-} S_func_81886800_14;
-
 typedef struct S_func_81886800_15 {
     u16 unk_00;
 } S_func_81886800_15;
@@ -231,7 +227,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
                 direction = effect->unk_16;
                 owner_sprite = NODE_HEADER(owner)->sprite;
                 tile_coord = owner_sprite->tile_x +
-                        ((u8 *)dir_step_x)[(s32)direction * 2];
+                        dir_step_x[(s32)direction];
                 effect->unk_1C.parts.unk_1E.parts.unk_1E.u8 = tile_coord;
                 effect->unk_20.parts.unk_20 = tile_coord;
             }
@@ -240,7 +236,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
                 u8 tile_coord;
                 direction = effect->unk_16;
                 tile_coord = owner_sprite->tile_y +
-                        ((u8 *)dir_step_y)[(s32)direction * 2];
+                        dir_step_y[(s32)direction];
                 effect->unk_1C.parts.unk_1E.parts.unk_1F.u8 = tile_coord;
                 effect->unk_20.parts.unk_21 = tile_coord;
             }
@@ -267,15 +263,13 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         effect->unk_10 = owner->ground_height - 80;
     }
     {
-        u8 *x_offsets = ((u8 *)dir_step_x);
         s16 direction = effect->unk_16;
-        ((Fixed1616 *)&motion->velocity_x)->w.i =
-            ((S_func_81886800_14 *)(x_offsets + (s32)direction * 2))->unk_00 * 8;
+        ((Fixed1616 *)&motion->velocity_x.v)->w.i =
+            dir_step_x[direction] * 8;
         {
-            u8 *y_offsets = ((u8 *)dir_step_y);
             s16 y_direction = effect->unk_16;
-            ((Fixed1616 *)&motion->velocity_y)->w.i =
-                ((S_func_81886800_14 *)(y_offsets + (s32)y_direction * 2))->unk_00 * 8;
+            ((Fixed1616 *)&motion->velocity_y.v)->w.i =
+                dir_step_y[y_direction] * 8;
         }
     }
     effect->unk_0A++;
@@ -284,22 +278,22 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     case 2:
     {
         s32 x_velocity;
-        motion->x.v += motion->velocity_x;
-        x_velocity = motion->velocity_x + (motion->velocity_x >> 4);
-        motion->velocity_x = x_velocity;
+        motion->x.v += motion->velocity_x.v;
+        x_velocity = motion->velocity_x.v + (motion->velocity_x.v >> 4);
+        motion->velocity_x.v = x_velocity;
         if ((x_velocity < 0 ? -x_velocity : x_velocity) > 0x200000) {
             x_velocity = x_velocity > 0 ? 0x200000 : -0x200000;
-            motion->velocity_x = x_velocity;
+            motion->velocity_x.v = x_velocity;
         }
     }
     {
         s32 y_velocity;
-        motion->y.v += motion->velocity_y;
-        y_velocity = motion->velocity_y + (motion->velocity_y >> 4);
-        motion->velocity_y = y_velocity;
+        motion->y.v += motion->velocity_y.v;
+        y_velocity = motion->velocity_y.v + (motion->velocity_y.v >> 4);
+        motion->velocity_y.v = y_velocity;
         if ((y_velocity < 0 ? -y_velocity : y_velocity) > 0x200000) {
             y_velocity = y_velocity > 0 ? 0x200000 : -0x200000;
-            motion->velocity_y = y_velocity;
+            motion->velocity_y.v = y_velocity;
         }
     }
     {
@@ -391,7 +385,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     }
 
     case 3:
-    ratan2(((Fixed1616 *)&motion->velocity_x)->w.i, ((Fixed1616 *)&motion->velocity_y)->w.i);
+    ratan2(((Fixed1616 *)&motion->velocity_x.v)->w.i, ((Fixed1616 *)&motion->velocity_y.v)->w.i);
     target_object = owner->target;
     effect->unk_28 = create_object_ring_effect(
         effect, motion, target_object->ground_height, target_object);
@@ -417,8 +411,8 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
 
     case 16:
     {
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
         {
             s32 target_height = (s32)effect->unk_10 << 16;
             s32 height = motion->z.v;
@@ -673,9 +667,9 @@ ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *position, SpriteFrameS
         transition->start[0].w.i = position->x.w.i;
         transition->start[1].w.i = position->y.w.i;
         transition->start[2].w.i = position->z.w.i;
-        transition->end[0].w.i = ((u32)position->x.v >> 16) - ((u32)position->velocity_x >> 16);
-        transition->end[1].w.i = ((u32)position->y.v >> 16) - ((u32)position->velocity_y >> 16);
-        transition->end[2].w.i = ((u32)position->z.v >> 16) - ((u32)position->velocity_z >> 16);
+        transition->end[0].w.i = ((u32)position->x.v >> 16) - ((u32)position->velocity_x.v >> 16);
+        transition->end[1].w.i = ((u32)position->y.v >> 16) - ((u32)position->velocity_y.v >> 16);
+        transition->end[2].w.i = ((u32)position->z.v >> 16) - ((u32)position->velocity_z.v >> 16);
         object_settings = object->sprite;
         object_settings->scale_x = settings->scale_x;
         object_settings->scale_y = settings->scale_y;
@@ -705,14 +699,14 @@ extern u32 RotTransPers4(
 s32 queue_glow_grid_quads(void)
 {
     s32 quad_index = 0;
-    Scratch *scratch = (Scratch *)0x1F800000;
+    PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
     GpuContext *state = g_game_work.draw_buffer;
     u8 *primitive_start = state->packetCursor;
     u32 *vertices;
     u8 *vertex_record;
 
-    scratch->table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->current = primitive_start;
+    scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = primitive_start;
 
             /* This address is needed only by the loop's terminal writeback. */
     {
@@ -737,38 +731,39 @@ s32 queue_glow_grid_quads(void)
                 u16 far_z;
                 EmptyCallArg late_stores;
 
-                near_vertex = &scratch->value70;
+                near_vertex = &scratch->vertices[0].xy;
                 row_start = quad_index & ~0xF;
-                quad = scratch->current;
-                near_next_vertex = &scratch->value78;
-                far_vertex = &scratch->value80;
-                scratch->current = quad + 1;
-                scratch->value70 = *(u32 *)vertex_record;
-                scratch->value78 = vertices[
+                quad = scratch->packet_cursor;
+                near_next_vertex = &scratch->vertices[1].xy;
+                far_vertex = &scratch->vertices[2].xy;
+                scratch->packet_cursor = quad + 1;
+                scratch->vertices[0].xy = *(u32 *)vertex_record;
+                scratch->vertices[1].xy = vertices[
                     ((u32)row_start + (u32)((quad_index + 1) & 0xF)) * 2];
                 next_row = vertices + 0x20;
                 far_next_ptr = (u32 *)(((u32)row_start + (u32)((quad_index + 1) & 0xF)) * 8 + (unsigned long)next_row);
-                scratch->value80 = next_row[quad_index * 2];
+                scratch->vertices[2].xy = next_row[quad_index * 2];
                 far_next_xy = *far_next_ptr;
-                far_next_vertex = &scratch->value88;
+                far_next_vertex = &scratch->vertices[3].xy;
                 near_z = *(u16 *)(vertex_record + 4);
-                scratch->half74 = near_z;
-                scratch->half7c = near_z;
+                scratch->vertices[0].z = near_z;
+                scratch->vertices[1].z = near_z;
                 far_index = quad_index + 16;
                 far_z = ((u16 *)vertices)[(far_index * 4) + 2];
 
-                scratch->index = RotTransPers4(
+                /* BYTES: The trailing argument keeps the final corner stores after the output addresses. */
+                scratch->ot_index = RotTransPers4(
                     near_vertex, near_next_vertex, far_vertex, far_next_vertex,
                     (u32 *)&quad->x0, (u32 *)&quad->x1,
                     (u32 *)&quad->x2, (u32 *)&quad->x3,
-                    &scratch->out90, &scratch->out94,
-                    (scratch->value88 = far_next_xy,
-                     scratch->half84 = far_z,
-                     scratch->half8c = far_z,
+                    &scratch->depth_cue, &scratch->gte_flag,
+                    (scratch->vertices[3].xy = far_next_xy,
+                     scratch->vertices[2].z = far_z,
+                     scratch->vertices[3].z = far_z,
                      late_stores));
-                scratch->index -= 8;
+                scratch->ot_index -= 8;
 
-                if (scratch->index < 0x1E0U) {
+                if (scratch->ot_index < 0x1E0U) {
                     if ((quad_index % 32) < 16) {
                         /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
                         *(u32 *)&quad->red1 = (*(u32 *)radial_effect_colors);
@@ -791,14 +786,14 @@ s32 queue_glow_grid_quads(void)
 
                     SetPolyG4(quad);
                     quad->code |= 2;
-                    AddPrim(scratch->table + scratch->index, quad);
+                    AddPrim(scratch->ordering_table + scratch->ot_index, quad);
 
                     {
-                        DR_MODE *draw_mode = scratch->current;
-                        scratch->current = draw_mode + 1;
+                        DR_MODE *draw_mode = scratch->packet_cursor;
+                        scratch->packet_cursor = draw_mode + 1;
                         SetDrawMode(draw_mode, 0, 0,
                                       (u16)GetTPage(0, 1, 0, 0), 0);
-                        AddPrim(scratch->table + scratch->index,
+                        AddPrim(scratch->ordering_table + scratch->ot_index,
                                       draw_mode);
                     }
                 }
@@ -807,7 +802,7 @@ s32 queue_glow_grid_quads(void)
                 quad_index++;
             } while (quad_index < D_8002632A);
         }
-        (*state_slot)->packetCursor = scratch->current;
+        (*state_slot)->packetCursor = scratch->packet_cursor;
     }
     return 0;
 }
@@ -1136,12 +1131,12 @@ void update_falling_fading_sprite(Actor *actor, ObjectPosition *motion, SpriteFr
 
     counter[0]++;
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
-    motion->velocity_x -= motion->velocity_x >> 3;
-    motion->velocity_y -= motion->velocity_y >> 3;
-    motion->velocity_z += 0x4000;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_x.v -= motion->velocity_x.v >> 3;
+    motion->velocity_y.v -= motion->velocity_y.v >> 3;
+    motion->velocity_z.v += 0x4000;
 
     red = color->color.c.r;
     green = color->color.c.g;
@@ -1181,9 +1176,9 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
         transform->x.w.i = x;
         transform->y.w.i = y;
         transform->z.w.i = z;
-        *((s16 *)&transform->velocity_x + 1) = 0;
-        *((s16 *)&transform->velocity_y + 1) = 0;
-        *((s16 *)&transform->velocity_z + 1) = (s16) (rand() & 7);
+        transform->velocity_x.w.i = 0;
+        transform->velocity_y.w.i = 0;
+        transform->velocity_z.w.i = (s16) (rand() & 7);
         sprite = effect->sprite;
         sprite->color.word = 0x808080;
         select_record_entry_and_value(sprite, &D_800263F8, 0);
@@ -1270,9 +1265,9 @@ void update_rotating_quad_effect(RadialQuadWork *effect, ObjectPosition *motion_
                   &scratch->gte_flag);
     PopMatrix();
 
-    motion->x.v = motion->x.v + motion->velocity_x;
-    motion->y.v = motion->y.v + motion->velocity_y;
-    motion->z.v = motion->z.v + motion->velocity_z;
+    motion->x.v = motion->x.v + motion->velocity_x.v;
+    motion->y.v = motion->y.v + motion->velocity_y.v;
+    motion->z.v = motion->z.v + motion->velocity_z.v;
 
     effect->vertices[0].x = scratch->rotated[0].vx + (u16)motion->x.w.i;
     effect->vertices[1].x = scratch->rotated[1].vx + (u16)motion->x.w.i;
@@ -1298,43 +1293,25 @@ void update_rotating_quad_effect(RadialQuadWork *effect, ObjectPosition *motion_
     ticks_test = ticks_left << 16;
 
     if (ticks_test <= 0) {
-        ((ObjectStatusPrefix16 *)effect)[-1].flags |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
-typedef struct S_80025E4C_1_pre {
-    s32 unk_00;
-    u8 pad_04[0x4];
-} S_80025E4C_1_pre;   /* the 0x8 bytes before arg0 in queue_linked_shaded_quads, addressed as arg0[-1] */
-
-typedef struct S_80025E4C_1 {
-    u8 pad_00[0x30];
-    s32 unk_30;
-    u16 unk_34;
-    u8 pad_36[0x2];
-    s32 unk_38;
-    u16 unk_3C;
-    u8 pad_3E[0x2];
-    s32 unk_40;
-    u16 unk_44;
-    u8 pad_46[0x2];
-    s32 unk_48;
-    u16 unk_4C;
-    u8 pad_4E[0x2];
-    s32 unk_50;
-    s32 unk_54;
-} S_80025E4C_1;   /* arg0 in queue_linked_shaded_quads */
-
-
-
-
+/* The creator and drawer use packed coordinates from the rotating quad body. */
+typedef struct RadialQuadPacketSource {
+    u8 pad_00[0x1A];
+    s16 frames_left;
+    u8 pad_1C[0x14];
+    PackedQuadVertex vertices[4];
+    SpriteColor colors[2];
+} RadialQuadPacketSource;
 
 /*
  * Projects each linked quad with a depth bias of -8 and queues its translucent shaded packet and
  * draw-mode packet for depths below 0x1E0, then saves the packet cursor.
  */
-s32 queue_linked_shaded_quads(S_80025E4C_1 *quad) {
+s32 queue_linked_shaded_quads(RadialQuadPacketSource *quad) {
     GpuContext **render_states = &g_game_work.draw_buffer;
     PackedShadedQuadScratch *scratch = PACKED_SHADED_QUAD_SCRATCH;
     POLY_G4 *packet;
@@ -1342,25 +1319,27 @@ s32 queue_linked_shaded_quads(S_80025E4C_1 *quad) {
     u32 depth_bucket;
     s32 first_color;
     s32 second_color;
-    s32 next_node;
+    ObjectNodeHeader *next_node;
     s32 vertex3_xy;
     GpuContext *render_state;
+    void *packet_start;
 
     render_state = render_states[0];
-    (*(void **)((u8 *)scratch + 0x20)) = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->packet_cursor = render_state->packetCursor;
+    packet_start = render_state->packetCursor;
+    scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->packet_cursor = packet_start;
     do {
         packet = scratch->packet_cursor;
         scratch->packet_cursor = packet + 1;
-        scratch->vertices[0].xy = quad->unk_30;
-        scratch->vertices[1].xy = quad->unk_38;
-        scratch->vertices[2].xy = quad->unk_40;
-        vertex3_xy = quad->unk_48;
-        scratch->vertices[0].z = quad->unk_34;
-        scratch->vertices[1].z = quad->unk_3C;
-        scratch->vertices[2].z = quad->unk_44;
+        scratch->vertices[0].xy = quad->vertices[0].xy;
+        scratch->vertices[1].xy = quad->vertices[1].xy;
+        scratch->vertices[2].xy = quad->vertices[2].xy;
+        vertex3_xy = quad->vertices[3].xy;
+        scratch->vertices[0].z = quad->vertices[0].z;
+        scratch->vertices[1].z = quad->vertices[1].z;
+        scratch->vertices[2].z = quad->vertices[2].z;
         scratch->vertices[3].xy = vertex3_xy;
-        scratch->vertices[3].z = quad->unk_4C;
+        scratch->vertices[3].z = quad->vertices[3].z;
         depth_bucket = RotTransPers4((SVECTOR *)&scratch->vertices[0], (SVECTOR *)&scratch->vertices[1],
                               (SVECTOR *)&scratch->vertices[2], (SVECTOR *)&scratch->vertices[3],
                               (s32 *)&packet->x0, (s32 *)&packet->x1,
@@ -1368,12 +1347,12 @@ s32 queue_linked_shaded_quads(S_80025E4C_1 *quad) {
                               &scratch->depth_cue, &scratch->gte_flag) - 8;
         scratch->ot_index = depth_bucket;
         if (depth_bucket < 0x1E0U) {
-            first_color = quad->unk_50;
+            first_color = quad->colors[0].word;
             /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
             *(s32 *)&packet->red1 = first_color;
             /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
             *(s32 *)&packet->red0 = first_color;
-            second_color = quad->unk_54;
+            second_color = quad->colors[1].word;
             /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
             *(s32 *)&packet->red3 = second_color;
             /* BYTES: Each vertex RGB value and its following byte are stored together in one word. Separate members write the bytes individually. */
@@ -1381,19 +1360,19 @@ s32 queue_linked_shaded_quads(S_80025E4C_1 *quad) {
             SetPolyG4(packet);
             packet->code = packet->code | 2;
             AddPrim(scratch->ordering_table +
-                          scratch->ot_index * 4, packet);
+                          scratch->ot_index, packet);
             mode_packet = scratch->packet_cursor;
             scratch->packet_cursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, 0,
                           (u16)GetTPage(0, 1, 0, 0), 0);
             AddPrim(scratch->ordering_table +
-                          scratch->ot_index * 4, mode_packet);
+                          scratch->ot_index, mode_packet);
         }
-        next_node = ((S_80025E4C_1_pre *)quad)[-1].unk_00;
+        next_node = NODE_HEADER(quad)->chain_next;
         if (next_node == 0) {
             break;
         }
-        quad = (S_80025E4C_1 *)(next_node + 0x20);
+        quad = NODE_BODY(next_node);
     } while (1);
     render_states[0]->packetCursor =
         scratch->packet_cursor;
@@ -1404,26 +1383,6 @@ s32 queue_linked_shaded_quads(S_80025E4C_1 *quad) {
 #ifndef NULL
 #define NULL 0
 #endif
-
-typedef struct S_func_81888810_3 {
-    u8 pad_00[0x1A];
-    s16 unk_1A;
-    u8 pad_1C[0x14];
-    s32 unk_30;
-    u16 unk_34;
-    u8 pad_36[0x2];
-    s32 unk_38;
-    u16 unk_3C;
-    u8 pad_3E[0x2];
-    s32 unk_40;
-    u16 unk_44;
-    u8 pad_46[0x2];
-    s32 unk_48;
-    u16 unk_4C;
-    u8 pad_4E[0x2];
-    s32 unk_50;
-    s32 unk_54;
-} S_func_81888810_3;
 
 typedef struct {
     s16 x;
@@ -1445,7 +1404,7 @@ void create_quad_fragment_effects(void) {
     ObjectNodeHeader *fragment;
     ObjectPosition *motion;
     SpriteFrameState *angles;
-    S_func_81888810_3 *quad;
+    RadialQuadPacketSource *quad;
     s32 quad_index;
     s32 row_start;
     s32 column_or_coord;
@@ -1465,9 +1424,8 @@ void create_quad_fragment_effects(void) {
         vertices = (Cell *)staged_glow_data;
         fragment = allocate_flagged_object_node(0x202);
         if (fragment != NULL) {
-            object_or_x = (s32)fragment;
             fragment->update_callback = update_rotating_quad_effect;
-            register_node((void *)object_or_x, queue_linked_shaded_quads);
+            register_node(fragment, queue_linked_shaded_quads);
 
             row_start = quad_index & ~0xF;
             column_or_coord = (quad_index + 1) & 0xF;
@@ -1483,31 +1441,32 @@ void create_quad_fragment_effects(void) {
             motion->y.w.i = upper_right_y;
             motion->z.w.i = lower_left_y;
 
-            motion->velocity_x = ((rand() & 0xF) - 8) << 0x10;
-            motion->velocity_y = ((rand() & 0xF) - 8) << 0x10;
-            motion->velocity_z = ((rand() & 0xF) - 8) << 0x10;
+            motion->velocity_x.v = ((rand() & 0xF) - 8) << 0x10;
+            motion->velocity_y.v = ((rand() & 0xF) - 8) << 0x10;
+            motion->velocity_z.v = ((rand() & 0xF) - 8) << 0x10;
 
             angles = fragment->sprite;
             angles->angle_x = (rand() & 0x1FF) - 0x100;
             angles->angle_y = (rand() & 0x1FF) - 0x100;
 
             quad = NODE_BODY(fragment);
-            quad->unk_1A = 0x20;
-            quad->unk_30 = *(s32 *)&vertices[quad_index];
-            quad->unk_34 = vertices[quad_index].z;
-            quad->unk_38 = *(s32 *)upper_right;
-            quad->unk_3C = upper_right->z;
-            quad->unk_40 = *(s32 *)&D_800264F8[quad_index];
-            quad->unk_44 = lower_left->z;
-            quad->unk_48 = *(s32 *)((u8 *)D_800264F8 + right_offset);
-            quad->unk_4C = lower_right->z;
+            quad->frames_left = 0x20;
+            quad->vertices[0].xy = *(s32 *)&vertices[quad_index];
+            quad->vertices[0].z = vertices[quad_index].z;
+            quad->vertices[1].xy = *(s32 *)upper_right;
+            quad->vertices[1].z = upper_right->z;
+            quad->vertices[2].xy = *(s32 *)&D_800264F8[quad_index];
+            quad->vertices[2].z = lower_left->z;
+            quad->vertices[3].xy = *(s32 *)((u8 *)D_800264F8 + right_offset);
+            quad->vertices[3].z = lower_right->z;
 
+            /* BYTES: Direct member assignment changes the alternating packed color stores. */
             if ((quad_index % 32) < 0x10) {
                 *(s32 *)((u8 *)quad + 0x50) = (*(s32 *)radial_effect_colors);
-                quad->unk_54 = (*(s32 *)D_80026474);
+                quad->colors[1].word = (*(s32 *)D_80026474);
             } else {
                 *(s32 *)((u8 *)quad + 0x54) = (*(s32 *)radial_effect_colors);
-                quad->unk_50 = (*(s32 *)D_80026474);
+                quad->colors[0].word = (*(s32 *)D_80026474);
             }
         }
     }

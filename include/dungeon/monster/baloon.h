@@ -3,9 +3,11 @@
 
 #include "common.h"
 #include "shared/entity.h"
+#include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
-
+struct ObjectNodeHeader;
+void spawn_directional_random_velocity_effect(struct ObjectNodeHeader *source, s32 angle);
 
 
 void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -33,7 +35,7 @@ typedef struct {
 void create_baloon_translucent_copy(void *unused, BaloonTemplateAnchor *anchor,
     SpriteFrameState *object_template, ActorRecord *facing_source);
 
-void spawn_angled_random_velocity_effect(EntityRec *source, u32 angle, s32 effect_param);
+void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s32 effect_param);
 
 /* Timer and fade divisor for a directional random-velocity effect. */
 typedef struct DirectionalRandomVelocityEffectBody {

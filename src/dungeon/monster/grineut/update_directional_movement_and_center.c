@@ -12,7 +12,6 @@
 
 
 
-extern u8 grineut_slot_d_defeat_direction_frames[];
 
 /* Updates directional movement and settles the actor at its tile center. */
 void update_directional_movement_and_center(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *actor, ActorRecord *entity) {
@@ -26,14 +25,14 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
     switch (state) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x = dir_step_x[direction] << 18;
-        motion->velocity_y = dir_step_y[direction] << 18;
+        motion->velocity_x.v = dir_step_x[direction] << 18;
+        motion->velocity_y.v = dir_step_y[direction] << 18;
         action->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, actor, grineut_slot_d_defeat_direction_frames);
             break;
         }
@@ -50,12 +49,12 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
         }
         action->action_timer = timer;
 
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
     case 1:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
 
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
@@ -67,9 +66,9 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
             break;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, actor, grineut_slot_d_defeat_direction_frames);
             break;
         }
@@ -82,8 +81,8 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
         return;
         break;
     case 2:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
         if (!(actor->flags & 0x6000)) {
             break;
         }
@@ -103,12 +102,12 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
             {
                 s32 tile_x = actor->tile_x << 6;
                 s32 offset_x = motion->x.w.i - 0x20;
-                motion->velocity_x = ((tile_x - offset_x) << 15) / timer;
+                motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
             }
             {
                 s32 tile_y = actor->tile_y << 6;
                 s32 offset_y = motion->y.w.i - 0x20;
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((tile_y - offset_y) << 15) / action->action_timer;
             }
         }
@@ -119,9 +118,9 @@ void update_directional_movement_and_center(ActorRecord *action, ObjectPosition 
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         motion->x.v = ((actor->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((actor->tile_y << 6) + 0x20) << 16;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);

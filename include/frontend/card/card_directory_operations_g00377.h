@@ -18,10 +18,6 @@ extern void *nextfile(void *);
 extern void format(s32);
 
 /* Functions defined in this translation unit. */
-s32 count_entries_matching_search_path(void);
-s32 card_boot_calc_remaining_8k_blocks(s32 entry_count);
-s32 card_boot_has_directory_name_prefix(s32 count, u8 *text);
 s32 card_boot_format_card_and_wait(s32 card_slot);
-void card_boot_build_slot_path(s32 dest, s32 suffix_index);
 
 #endif

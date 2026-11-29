@@ -14,14 +14,14 @@ typedef struct S_80095840_0 {
  * one and three. Stores the selected pointer and returns two for the source, one for an alternate,
  * or zero with a cleared pointer.
  */
-s32 select_adjacent_source_entry(void *destination, ColliderView *candidates)
+s32 select_adjacent_source_entry(void *destination, MovingCollider *candidates)
 {
     S_80095840_0 *result;
     s32 selection;
     s32 offset;
     s32 initial_angle;
-    ColliderView *entry;
-    ColliderView *selected;
+    SceneCollider *entry;
+    SceneCollider *selected;
 
     result = destination;
     initial_angle = result->unk_10;
@@ -42,9 +42,9 @@ s32 select_adjacent_source_entry(void *destination, ColliderView *candidates)
     if (offset != -1) {
         if (candidates->pending_flags[0] != 0) {
             selected = candidates->slots[0];
-            candidates->selected_entry = selected;
+            candidates->head.selected = selected;
             candidates->selected_face = 0;
-            entry = candidates->selected_entry;
+            entry = candidates->head.selected;
             offset = selected->mode;
             if ((offset == 1) || (offset == 3)) {
                 result->unk_2C.u = 0;
@@ -58,9 +58,9 @@ s32 select_adjacent_source_entry(void *destination, ColliderView *candidates)
 
         if (candidates->pending_flags[offset] != 0) {
             selected = candidates->slots[offset];
-            candidates->selected_entry = selected;
+            candidates->head.selected = selected;
             candidates->selected_face = offset;
-            entry = candidates->selected_entry;
+            entry = candidates->head.selected;
             offset = entry->mode;
             if ((offset != 1) && (offset != 3)) {
                 selection = 1;

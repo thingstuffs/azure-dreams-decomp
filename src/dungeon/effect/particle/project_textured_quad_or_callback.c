@@ -823,31 +823,7 @@ void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *un
     }
 }
 
-typedef struct S_81876014_1 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-    u8 pad_0C[0x90];
-    s16 unk_9C;
-} S_81876014_1;
 
-
-typedef struct S_81876014_3 {
-    s32 unk_00;
-} S_81876014_3;
-
-
-typedef struct S_81876014_5 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    s32 unk_08;
-} S_81876014_5;   /* ((S_81876014_0 *)arg0)->unk_44 in update_effect_quad_and_completion */
-
-typedef struct S_81876014_6 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-} S_81876014_6;   /* ((S_81876014_0 *)arg0)->unk_48 in update_effect_quad_and_completion */
 
 /* Update the effect quad, copy its position and color, and flag completion based on owner state. */
 void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPosition *position_out_arg, SpriteFrameState *color_out_arg) {
@@ -856,17 +832,18 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
     s32 y_factor;
     s16 next_angle;
     u16 angle;
-    S_81876014_1 *owner;
+    TargetParticleStatusSpellBody *owner;
 
-    owner = effect->unk_4C;
+    owner = effect->owner;
     sphere_particle_effect_updated = 1;
-    if (owner->unk_9C == 0x37) {
+    /* BYTES: A direct marker read with the named removal access changes the update sequence. */
+    if ((s16)owner->quad_marker == 0x37) {
         /* vertex 0 of the quad */
         effect->unk_50 =
-            (u16)((effect->unk_0A *
-                   rcos(effect->unk_0C)) >> 12);
-        y_factor = rsin(effect->unk_0C);
-        effect->unk_58 = (effect->unk_0A * y_factor) >> 12;
+            (u16)((effect->radius *
+                   rcos(effect->angle)) >> 12);
+        y_factor = rsin(effect->angle);
+        effect->unk_58 = (effect->radius * y_factor) >> 12;
         effect->unk_60 = 0;
         /* x of vertices 1..3 */
         effect->unk_52 = effect->unk_50 + 0x10;
@@ -880,19 +857,19 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
         effect->unk_62 = effect->unk_60;
         effect->unk_64 = effect->unk_60 + 0x10;
         effect->unk_66 = effect->unk_60 + 0x10;
-        position_out->x.v = ((S_81876014_3 *)(effect->unk_44))->unk_00;
-        position_out->y.v = ((S_81876014_5 *)(effect->unk_44))->unk_04;
-        position_out->z.v = ((S_81876014_5 *)(effect->unk_44))->unk_08;
-        color_out->color.c.r = ((S_81876014_6 *)(effect->unk_48))->unk_0C;
-        color_out->color.c.g = ((S_81876014_6 *)(effect->unk_48))->unk_0D;
-        color_out->color.c.b = ((S_81876014_6 *)(effect->unk_48))->unk_0E;
-        angle = effect->unk_0C;
+        position_out->x.v = effect->source_position->x.v;
+        position_out->y.v = effect->source_position->y.v;
+        position_out->z.v = effect->source_position->z.v;
+        color_out->color.c.r = effect->source_sprite->color.c.r;
+        color_out->color.c.g = effect->source_sprite->color.c.g;
+        color_out->color.c.b = effect->source_sprite->color.c.b;
+        angle = effect->angle;
         next_angle = angle - 0x64;
-        effect->unk_0C = next_angle;
+        effect->angle = next_angle;
         if (next_angle < 0) {
-            effect->unk_0C = angle + 0xF9C;
+            effect->angle = angle + 0xF9C;
         }
-        if (owner->unk_0A < 5) {
+        if (owner->spell.phase < 5) {
             return;
         }
     }
@@ -1181,12 +1158,12 @@ L0_adjust_z:
         }
         {
             Pair *cp = (Pair *)&copy;
-            entity->velocity_x =
+            entity->velocity_x.v =
                 (s16)((Pair *)((u8 *)cp + (effect->direction << 2)))->x << 16;
-            entity->velocity_y =
+            entity->velocity_y.v =
                 ((Pair *)((u8 *)cp + (effect->direction << 2)))->y << 16;
         }
-        entity->velocity_z =
+        entity->velocity_z.v =
             ((effect->dest_z << 16) - entity->z.v) /
             effect->travel_ticks;
         effect->phase_timer = 0;
@@ -1290,17 +1267,17 @@ L0_adjust_z:
         return;
 
 L1_calc:
-        entity->velocity_x =
+        entity->velocity_x.v =
             ((effect->dest_x << 16) - entity->x.v) / count;
-        entity->velocity_y =
+        entity->velocity_y.v =
             ((effect->dest_y << 16) - entity->y.v) /
             effect->travel_ticks;
-        entity->velocity_z =
+        entity->velocity_z.v =
             ((effect->dest_z << 16) - entity->z.v) /
             effect->travel_ticks;
-        entity->x.v += entity->velocity_x;
-        entity->y.v += entity->velocity_y;
-        entity->z.v += entity->velocity_z;
+        entity->x.v += entity->velocity_x.v;
+        entity->y.v += entity->velocity_y.v;
+        entity->z.v += entity->velocity_z.v;
         return;
 
     case 3:

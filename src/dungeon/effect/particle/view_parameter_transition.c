@@ -44,10 +44,8 @@ extern s32 dungeon_flame_protection_gained_tail_message;
 
 
 /* Applies effect 0x12 to an eligible entity and handles messages for flagged entities. */
-extern s16 attached_particles_alive;
 extern s32 draw_linked_brightness_points(PointRecord *, ObjectPosition *);
 extern struct SpriteAttachmentEntry *get_sprite_attachment_vector();
-extern const s16 transition_direction_offsets[8][2];
 extern u8 D_800252FC[12];
 
 /* Attempts status slot 0x12 with a randomized value and displays the result when the target's message
@@ -533,9 +531,9 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             }
 
         }
-        effect_pos->velocity_x = direction_offsets[effect_data->direction].x << 16;
-        effect_pos->velocity_y = (u16)direction_offsets[effect_data->direction].y << 16;
-        effect_pos->velocity_z = ((effect_data->target_height.s << 16) -
+        effect_pos->velocity_x.v = direction_offsets[effect_data->direction].x << 16;
+        effect_pos->velocity_y.v = (u16)direction_offsets[effect_data->direction].y << 16;
+        effect_pos->velocity_z.v = ((effect_data->target_height.s << 16) -
             effect_pos->z.v) / effect_data->flight_ticks.s;
         {
             s8 timer = effect_data->flight_ticks.s;
@@ -631,9 +629,9 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             break;
         }
 
-        effect_pos->x.v += effect_pos->velocity_x;
-        effect_pos->y.v += effect_pos->velocity_y;
-        effect_pos->z.v += effect_pos->velocity_z;
+        effect_pos->x.v += effect_pos->velocity_x.v;
+        effect_pos->y.v += effect_pos->velocity_y.v;
+        effect_pos->z.v += effect_pos->velocity_z.v;
         break;
     }
 

@@ -41,7 +41,7 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
     ObjectPosition *work = work_arg;
     SpriteFrameState *actor= sprite;
     ActorRecord *ctx = ctx_arg;
-    u8 *world;
+    ActorRecord *world;
     u8 *anim_table;
     u8 *object_header;
     void *object;
@@ -55,9 +55,9 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
     state_index = state->action_phase;
     switch (state_index) {
     case 0:
-        work->velocity_z = 0;
-        work->velocity_y = 0;
-        work->velocity_x = 0;
+        work->velocity_z.v = 0;
+        work->velocity_y.v = 0;
+        work->velocity_x.v = 0;
         state->action_timer = 0;
         state->action_phase++;
         encounter_recovery_flag = 0;
@@ -132,8 +132,8 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
         return;
 
     case 5:
-        world = *(u8 **)((u8 *)(&dungeon_actor_ring_anchor));
-        if (((ActorRecord *)world)->hp < 2) {
+        world = dungeon_actor_ring_anchor;
+        if (world->hp < 2) {
             if (ctx->target == world) {
                 setup_data = encounter_transition_pool_script;
                 state->unk_8C.byte_ptr = beldo_large_action_resume_address;

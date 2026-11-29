@@ -24,9 +24,9 @@ void initialize_moving_object(TownObjectRecord *context, TownObjectRecord *objec
 void initialize_object_action_with_default_data(TownObjectRecord *object, ObjectPosition *action, struct SpriteFrameState *state);
 
 /* initialize_object_and_maybe_play_sound.c */
-struct ColliderView;
+struct MovingCollider;
 struct SpriteFrameState;
-void initialize_object_and_maybe_play_sound(TownObjectRecord *object, struct ColliderView *collider, ObjectPosition *motion, struct SpriteFrameState *unused);
+void initialize_object_and_maybe_play_sound(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused);
 
 /* initialize_timed_object_action.c */
 #include "shared/sprite_frame_state.h"

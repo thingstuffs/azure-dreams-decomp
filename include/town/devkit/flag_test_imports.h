@@ -31,7 +31,6 @@ void func_80700488(void);
 s32 func_80700590(s32, u8 *);
 #endif
 void clear_stored_id_bits(void);
-s32 func_807006AC(s32);
 void func_807006FC(u16);
 void func_807007D8(s32);
 void dev_report_kind_mode_sno_alt(s32);

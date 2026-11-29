@@ -105,9 +105,9 @@ void update_timed_object_to_height_limit(void *object_arg, ObjectPosition *motio
     height_limit = query_lowered_transform_position(motion);
     if (motion->z.w.i > height_limit) {
         motion->z.w.i = height_limit;
-        motion->velocity_x = 0;
-        motion->velocity_y = 0;
-        motion->velocity_z = 0;
+        motion->velocity_x.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_z.v = 0;
         appearance->color.c.b = 0x40;
         appearance->color.c.g = 0x40;
         appearance->color.c.r = 0x40;
@@ -166,16 +166,16 @@ void spawn_randomized_effect_parts(u8 *source_data, s32 spawn_arg) {
         part_object->sprite->source =
             ((s32 *)((S_8009C648_2 *)source_data)->unk_80)[part_indices[part_index]];
         part_data->unk_60 = part_index;
-        velocity->velocity_x = (s32)((rand() * 0x10) + velocity_bias);
-        velocity->velocity_y = (s32)((rand() * 0x10) + velocity_bias);
+        velocity->velocity_x.v = ((rand() * 0x10) + velocity_bias);
+        velocity->velocity_y.v = ((rand() * 0x10) + velocity_bias);
         random_z = rand();
         motion = velocity;
         part_params += 2;
-        motion->velocity_z = (s32)(0xFFF00000 - (random_z * 0x10));
+        motion->velocity_z.v = (0xFFF00000 - (random_z * 0x10));
         motion->x.v =
-            (s32)(motion->x.v + (motion->velocity_x * 8));
+            (s32)(motion->x.v + (motion->velocity_x.v * 8));
         motion->y.v =
-            (s32)(motion->y.v + (motion->velocity_y * 8));
+            (s32)(motion->y.v + (motion->velocity_y.v * 8));
         run_object_secondary_callback(part_data, motion, part_object->sprite);
         part_index += 1;
     } while (part_index < 6);

@@ -1,4 +1,5 @@
 #include "shared/object_node_flags.h"
+#include "shared/game_state.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/object_links.h"
 #include "shared/gpu_packets.h"
@@ -206,11 +207,12 @@ void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrame
         if (selection_blink_timer[0] == 0) {
             S_8002520C_6 *cell;
             input_angle = resolve_player_input_facing(((u16) appearance->angle_z >> 9) & 7,
-                ((EntityRec *)(((u8 *)(&dungeon_actor_ring_anchor))))->x.v + 0xA2, 0) & 0xFFFF;
+                &dungeon_actor_ring_anchor->unk_A0.parts.high, 0) & 0xFFFF;
             if ((input_angle != 0xFFF) && ((state_base->pressed_buttons) & 0xF000)) {
                 s32 step_or_cell;
                 s32 side_index;
                 u16 *x_step_ptr;
+                s16 *y_step_ptr;
                 u32 base_x;
                 u16 x_value;
                 u32 y_value;
@@ -234,10 +236,9 @@ void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrame
                     step_value = *x_step_ptr;
                     cell_coord = cell->unk_24;
                     base_x = cell_coord + step_value;
-                    step_value = (s32) ((u16 *)dir_step_y);
-                    step_or_cell += step_value;
+                    y_step_ptr = &dir_step_y[step_index];
                     cell_coord = cell->unk_25;
-                    step_value = *(u16 *) step_or_cell;
+                    step_value = (u16)*y_step_ptr;
                     y_value = cell_coord + step_value;
                 }
                 target_y = (u16) y_value;
@@ -250,7 +251,7 @@ void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrame
                         s32 x_step;
 
                         x_step = *x_step_ptr;
-                        next_y = *(u16 *) step_or_cell;
+                        next_y = (u16)*y_step_ptr;
                         x_value = x_step + base_x;
                         target_y = (u16)(y_value + next_y);
                     }
@@ -279,8 +280,8 @@ void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrame
                             s32 y_step_value;
 
                             step_or_cell = step_index & 0xFFFF;
-                            x_value += ((u16 *)dir_step_x)[step_or_cell];
-                            y_step_value = y_value + ((u16 *)dir_step_y)[step_or_cell];
+                            x_value += dir_step_x[step_or_cell];
+                            y_step_value = y_value + (u16)dir_step_y[step_or_cell];
                             target_y = y_step_value;
                         }
                         x_in_bounds = (x_value & 0xFFFF) < 3U;
@@ -329,28 +330,28 @@ void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrame
                         append_packed_action_record(((S_8002520C_9 *)world_page)->unk_3D7C, 0x90, menu->unk_26,
                             direction);
                         selected_side = menu->unk_26;
-                        other_dir = (u16 *)0x80012094;
+                        other_dir = &GAME_STATE->familiar_direction[0];
                         if (selected_side == 0) {
-                            other_dir = (u16 *)0x80012096;
+                            other_dir = &GAME_STATE->familiar_direction[1];
                         }
                         if (*other_dir == ((S_8002520C_23 *)(((selected_side * 2) + direction_page)))->unk_2094) {
-                            next_dir_dst = (u16 *)0x80012094;
+                            next_dir_dst = &GAME_STATE->familiar_direction[0];
                             if (selected_side == 0) {
-                                next_dir_dst = (u16 *)0x80012096;
+                                next_dir_dst = &GAME_STATE->familiar_direction[1];
                             }
-                            other_dir_src = (u16 *)0x80012094;
+                            other_dir_src = &GAME_STATE->familiar_direction[0];
                             if (selected_side == 0) {
-                                other_dir_src = (u16 *)0x80012096;
+                                other_dir_src = &GAME_STATE->familiar_direction[1];
                             }
                             *next_dir_dst = *other_dir_src + 1;
                             wrap_side = menu->unk_26;
-                            other_dir_dst = (u16 *)0x80012094;
+                            other_dir_dst = &GAME_STATE->familiar_direction[0];
                             if (wrap_side == 0) {
-                                other_dir_dst = (u16 *)0x80012096;
+                                other_dir_dst = &GAME_STATE->familiar_direction[1];
                             }
-                            wrapped_dir_src = (u16 *)0x80012094;
+                            wrapped_dir_src = &GAME_STATE->familiar_direction[0];
                             if (wrap_side == 0) {
-                                wrapped_dir_src = (u16 *)0x80012096;
+                                wrapped_dir_src = &GAME_STATE->familiar_direction[1];
                             }
                             *other_dir_dst = *wrapped_dir_src & 7;
                         }
@@ -635,8 +636,8 @@ void update_preview_monster_fade(void *object_arg, void *position_arg, SpriteFra
         start_y = direction_y_offsets[direction];
         position->unk_0A = 0;
         position->unk_04.at02.v = start_y;
-        sprite->tile_x = (u8) (((s8 *)dir_step_x)[direction * 2] + 1);
-        sprite->tile_y = (u8) (((s8 *)dir_step_y)[direction * 2] + 1);
+        sprite->tile_x = (u8) (dir_step_x[direction] + 1);
+        sprite->tile_y = (u8) (dir_step_y[direction] + 1);
         object->unk_72.s = (s8) ((u8) object->unk_72.s + 1);
     case PREVIEW_FADE_IN:
         fade_in_ticks = (void *) object->unk_73.s;
@@ -758,8 +759,8 @@ void switch_selected_preview(void *object, s16 new_index) {
             entry_offsets = ((S_800260C8_7 *)(((S_800260C8_5 *)(((entry_index * 4)
                 + ((S_800260C8_1 *)object)->unk_20)))->unk_0C))->unk_0C;
             direction = (resident_page->table[entry_index] + 2) & 7;
-            entry_offsets->unk_24 = (s8) (dir_step_x[direction] + 1);
-            entry_offsets->unk_25 = (s8) (dir_step_y[direction] + 1);
+            entry_offsets->unk_24 = dir_step_x[direction] + 1;
+            entry_offsets->unk_25 = dir_step_y[direction] + 1;
         }
         index_state->unk_26 = new_index;
         linked_state = ((S_800260C8_1 *)object)->unk_20;
@@ -899,8 +900,7 @@ void update_selection_menu_controller(S_80026190_0 *owner)
             set_troll_spawn_variant_code(source);
         }
 
-        status_page = (u8 *)0x80010000;
-        mode = ((S_80026190_11 *)status_page)->unk_2090;
+        mode = GAME_STATE->dungeon_mode_state;
         if (mode == 1) {
             if ((s16)object_or_kind == 2) {
                 object_or_kind = 0x39;
@@ -913,8 +913,7 @@ void update_selection_menu_controller(S_80026190_0 *owner)
         drain_cd_command_queue();
         entity = factory(1, 0, 0, source->unk_88);
 
-        status_page = (u8 *)0x80010000;
-        mode = ((S_80026190_11 *)status_page)->unk_2090;
+        mode = GAME_STATE->dungeon_mode_state;
         if ((mode == 1) && (signed_kind == 0x39)) {
             object_or_kind = 2;
         }
@@ -1089,6 +1088,7 @@ void *create_selection_menu_controller(s16 initialValue) {
 /* Projects a three-by-three terrain preview and its actor sprites, then restores the view transform. */
 #define S16(b, o) (*(s16 *)((u8 *)(b) + (o)))
 #define U16(b, o) (*(u16 *)((u8 *)(b) + (o)))
+
 #define S32(b, o) (*(s32 *)((u8 *)(b) + (o)))
 s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_position, RenderParams *render_params)
 {
@@ -1162,9 +1162,9 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
         draw_buffer = render_state->draw_buffer;
         scratch->ot = (s32) draw_buffer->ot;
         prim = draw_buffer->prim;
-        scratch->xy0 = 0;
-        scratch->h0 = 0;
-        scratch->depth_base = RotTransPers(&scratch->xy0, scratch->buf, &scratch->out0, &scratch->out1) - 0x27;
+        scratch->vertices[0].xy = 0;
+        scratch->vertices[0].z = 0;
+        scratch->depth_base = RotTransPers(&scratch->vertices[0].xy, &scratch->projected_origin, &scratch->out0, &scratch->out1) - 0x27;
         row = 0;
         cell_index = 0;
         do {
@@ -1197,7 +1197,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
                         vert0_y = ((Vert *)vert0_addr.value)->y;
                         y0_high.value = (cell_y.value + vert0_y) << 0x10;
                         packed0.value = packed0.value | y0_high.value;
-                        S32(scratch, 0x70) = packed0.value;
+                        S32(scratch, 0x70) = packed0.value; /* BYTES: Direct XY member stores move the face-index reads. */
                         vert2_ref.value = U16((u8 *)face, 4);
                         vert3_ref_y = U16((u8 *)face, 6);
                         vert0_ref = U16((u8 *)face, 0);
@@ -1230,28 +1230,28 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
                         packed2 = packed2 | y2_high;
                         x3_shifted = x3 + cell_x;
                         x3_masked = x3_shifted & 0xFFFF;
-                        scratch->h0 = height0;
+                        scratch->vertices[0].z = height0;
                         index1.value = face->i1;
                         vert1_addr.value = index1.value * 8 + (u32)vertices;
                         y3_high = (cell_y.value + vert3_y) << 0x10;
                         height1 = U16((u8 *)vert1_addr.value, 4);
                         S32(scratch, 0x78) = packed1.value;
                         height1 = height1 - menu_mesh_cells[cell_index].bias;
-                        scratch->h1 = height1;
+                        scratch->vertices[1].z = height1;
                         index2.value = U16((u8 *)face, 4);
                         vert2_addr.value = index2.value * 8 + (u32)vertices;
                         height2 = ((Vert *)vert2_addr.value)->w;
                         S32(scratch, 0x80) = packed2;
                         height2 = height2 - menu_mesh_cells[cell_index].bias;
-                        scratch->h2 = height2;
+                        scratch->vertices[2].z = height2;
                         index3.value = face->i3;
                         vert3_addr.value = index3.value * 8 + (u32)vertices;
                         packed3 = x3_masked | y3_high;
-                        scratch->xy3 = packed3;
+                        scratch->vertices[3].xy = packed3;
                         height3 = ((Vert *)vert3_addr.value)->w;
                         height3 = height3 - menu_mesh_cells[cell_index].bias;
-                        scratch->h3 = height3;
-                        facing.value = func_800656C0(&scratch->xy0, &scratch->xy1, &scratch->xy2, &scratch->xy3,
+                        scratch->vertices[3].z = height3;
+                        facing.value = func_800656C0(&scratch->vertices[0].xy, &scratch->vertices[1].xy, &scratch->vertices[2].xy, &scratch->vertices[3].xy,
                                           &prim->x0, &prim->x1, &prim->x2, &prim->x3,
                                           &scratch->out0, &scratch->depth, &scratch->out1);
                         scratch->facing = facing.value;

@@ -66,6 +66,6 @@ void resume_blume_actions_after_hop(ActorRecord *actor, ObjectPosition *motion, 
 void resume_blume_actions_after_spinning_fall(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, void *context);
 void resume_blume_actions_after_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void resume_blume_actions_after_terrain_interpolation(ActorRecord *actor, ObjectPosition *motion, MovingTile *tile, ActorRecord *height);
+void resume_blume_actions_after_terrain_interpolation(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *height);
 
 #endif

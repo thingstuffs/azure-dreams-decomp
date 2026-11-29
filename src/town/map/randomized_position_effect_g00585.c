@@ -9,7 +9,7 @@
 #include "engine/window.h"
 
 /* Creates an effect at the supplied position and initializes its sprite and random state. */
-void *create_randomized_position_effect(MovingPosition *source_position) {
+void *create_randomized_position_effect(ObjectPosition *source_position) {
 
     s32 random_offset;
     SpriteFrameState *sprite;
@@ -23,9 +23,9 @@ void *create_randomized_position_effect(MovingPosition *source_position) {
         sprite = object->sprite;
         object->update_callback = &fade_timed_primitive;
         register_node(object, project_sprite_chain);
-        position->x.w.i = (u16) source_position->x;
-        position->y.w.i = (u16) source_position->y;
-        position->z.w.i = (u16) source_position->z;
+        position->x.w.i = source_position->x.w.i;
+        position->y.w.i = source_position->y.w.i;
+        position->z.w.i = source_position->z.w.i;
         select_record_entry_and_value(sprite, &radial_sprite_entries, 0);
         sprite->color.c.b = 0xFF;
         sprite->color.c.g = 0xFF;
@@ -44,28 +44,28 @@ void *create_randomized_position_effect(MovingPosition *source_position) {
 /* Builds and submits records at randomized offsets from the origin. */
 void build_randomized_offset_records(void *origin, void *spread, s32 count) {
 
-    LocalRecord record;
+    ObjectPosition record;
     s32 index;
     s32 z;
 
     if (count != 0) {
         index = 0;
         rand();
-        record.z = *(u16 *)((u8 *)origin + 0xA);
-        record.unk16 = -4;
+        record.z.w.i = *(u16 *)((u8 *)origin + 0xA);
+        record.velocity_z.w.i = -4;
         while (index < count) {
             index++;
-            record.x = (*(u16 *)((u8 *)origin + 2) +
+            record.x.w.i = (*(u16 *)((u8 *)origin + 2) +
                         scale_random_by_limit(*(u16 *)spread)) -
                       (*(s32 *)spread / 2);
-            record.y = (*(u16 *)((u8 *)origin + 6) +
+            record.y.w.i = (*(u16 *)((u8 *)origin + 6) +
                         scale_random_by_limit(*(u16 *)((u8 *)spread + 4))) -
                       (*(s32 *)((u8 *)spread + 4) / 2);
             z = (*(u16 *)((u8 *)origin + 0xA) -
                  scale_random_by_limit(*(u16 *)((u8 *)spread + 8))) -
                     (*(s32 *)((u8 *)spread + 8) / 2);
-            record.z = z;
-            create_randomized_position_effect((MovingPosition *)&record);
+            record.z.w.i = z;
+            create_randomized_position_effect(&record);
         }
     }
 }

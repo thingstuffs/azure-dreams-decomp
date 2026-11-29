@@ -9,6 +9,6 @@ extern s32 D_800D6374[];
 
 /* Load the indexed state value and install the object callback. */
 void set_bounce_velocity(OwnerCallbackObject *object, ObjectPosition *position, SpriteFrameState *unused_output) {
-    position->velocity_z = D_800D6374[object->contacts_left.as_s16];
+    position->velocity_z.v = D_800D6374[object->contacts_left.as_s16];
     object->callback = &move_object_velocity;
 }

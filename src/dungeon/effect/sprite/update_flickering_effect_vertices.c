@@ -52,8 +52,8 @@ void run_ground_trail_projectile(void *state, TrailMotion *motion, void *source_
     coord_x = header_raw >> 8;
     dir_offset = coord_x & 0xE;
     actor_data = ((TrailObject *) ((u8 *) actor - 0x20))->sprite;
-    step_x = *(s16 *)((u8 *)dir_step_x + dir_offset);
-    step_y = *(s16 *)((u8 *)dir_step_y + dir_offset);
+    step_x = dir_step_x[dir_offset >> 1];
+    step_y = dir_step_y[dir_offset / 2];
     if (state_obj->phase == 1) {
         motion->x.unk_00 = (s32) (motion->x.unk_00 + motion->velocity_x);
         motion->y.unk_04 = (s32) (motion->y.unk_04 + motion->velocity_y);

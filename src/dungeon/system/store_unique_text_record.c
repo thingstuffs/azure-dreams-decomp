@@ -4,15 +4,9 @@
 #include "dungeon/menu.h"
 #include "sdk/libc.h"
 
-typedef struct {
-    u8 text[17];
-    u8 value;
-    u8 type;
-} Record818105FC;
-
 /* Stores a text record in the circular table unless it matches an existing entry. */
 void store_unique_text_record(char *text, s32 type, s32 value) {
-    Record818105FC *record;
+    TextRecord *record;
     u8 *type_base;
     TextRecord *records_base;
     GameState *data_base;
@@ -28,11 +22,11 @@ void store_unique_text_record(char *text, s32 type, s32 value) {
     }
 
     cursor = 0;
-    record = (Record818105FC *)0x800157C0;
+    record = GAME_STATE->text_records;
     type_base = (u8 *)0x80010000;
     do {
         if ((type_base[0x57D2] == type) &&
-            (strncmp(text, (char *)record, 18) == 0)) {
+            (strncmp(text, (char *)record->text, 18) == 0)) {
             return;
         }
         record++;

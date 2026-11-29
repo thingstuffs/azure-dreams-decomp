@@ -1,4 +1,5 @@
 #include "shared/actor_status_ids.h"
+#include "shared/game_state.h"
 #include "dungeon/monster/beldo_large_data.h"
 
 struct ObjectNodeHeader;
@@ -27,7 +28,7 @@ void prepare_multi_form_actor_transition(s32 unused0, s32 unused1, s32 unused2, 
     body = NODE_BODY(beldo_actor_nodes);
     control = (BeldoScriptControl *)body;
     *(u16 *)(body + 0x46) &= 0x7FFF;
-    system_update_flags &= 0xFFF6;
+    GAME_STATE->log.head.flags &= 0xFFF6;
     reset_timed_sequence_data();
     control->script_active = 0;
     control->transition_phase = 1;

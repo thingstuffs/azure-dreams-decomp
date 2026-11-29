@@ -31,9 +31,9 @@ void advance_timed_animation_and_cleanup(ActorRecord *sequence, ObjectPosition *
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         sequence->action_timer = 0;
         sequence->action_phase++;
         return;

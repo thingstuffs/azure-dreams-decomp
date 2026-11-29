@@ -1,4 +1,5 @@
 #include "engine/entity/effect_slots.h"
+#include "shared/game_state.h"
 #include "dungeon/item/message.h"
 #include "dungeon/globals.h"
 #include "shared/actor_property_flags.h"
@@ -698,7 +699,7 @@ s32 lower_entity_level(ActorRecord *body, s32 show_message) {
         return 1;
     }
     {
-        if (!(*(u16 *)0x80013714 & 1)) {
+        if (!(GAME_STATE->log.head.flags & 1)) {
             dungeon_event_pending_flag = 1;
             g_dungeon_status.activity_counts.parts.pending_action_count++;
         }
@@ -754,7 +755,7 @@ void set_record_integer_tile_center(ObjectPosition *record, s32 tile_x, s32 tile
 
 /* Returns one while camera_transition_timer is active and system_update_flags bit 1 is clear. */
 s32 is_dungeon_action_blocked(void) {
-    if (!(system_update_flags & 2) && camera_transition_timer) {
+    if (!(GAME_STATE->log.head.flags & 2) && camera_transition_timer) {
         return 1;
     }
     return 0;

@@ -31,7 +31,7 @@ typedef struct S_80099A1C_4 {
 } S_80099A1C_4;   /* next in queue_projected_rectangle_chain */
 
 /* Build scratch parameters and apply them to each object in a linked chain. */
-s32 queue_projected_rectangle_chain(void *object, MovingPosition *position, S_80099A1C_2 *offset_data)
+s32 queue_projected_rectangle_chain(void *object, ObjectPosition *position, S_80099A1C_2 *offset_data)
 {
     SpriteQuadScratch *scratch;
     S_80099A1C_4 *next_node;
@@ -40,9 +40,9 @@ s32 queue_projected_rectangle_chain(void *object, MovingPosition *position, S_80
     scratch = SPRITE_SCRATCH;
 
     do {
-        scratch->position.vx = position->x;
-        scratch->position.vy = position->y;
-        scratch->position.vz = position->z;
+        scratch->position.vx = position->x.w.i;
+        scratch->position.vy = position->y.w.i;
+        scratch->position.vz = position->z.w.i;
 
         transform_result = RotTransPers(
             &scratch->position,

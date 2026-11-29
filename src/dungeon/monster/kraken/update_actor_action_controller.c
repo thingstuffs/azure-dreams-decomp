@@ -1,3 +1,4 @@
+#include "dungeon/effect/sprite.h"
 #include "shared/actor_status_flags.h"
 #include "dungeon/monster/kraken.h"
 #include "shared/actor_property_flags.h"
@@ -24,14 +25,6 @@
 
    /* part_a in update_actor_action_controller */
 
-typedef struct S_8017086C_6 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-    u8 pad_08[0x90];
-    u32 unk_98;
-} S_8017086C_6;   /* child in update_actor_action_controller */
 
 
 extern void initialize_actor_sprite_and_animation();
@@ -58,7 +51,7 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
     SpriteFrameState *elem;
     s32 count;
     register s32 i;
-    u32 elem_offset;
+
     s32 child_arg;
     u16 flags;
     u16 child_flags;
@@ -125,18 +118,18 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
             child_obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
             ((ActorRecord *)current)->unk_A4.address = child_obj;
             if (child_obj != 0) {
-                S_8017086C_6 *child;
+                BlockSpriteBody *child;
 
-                child = (S_8017086C_6 *)NODE_BODY(child_obj);
+                child = NODE_BODY(child_obj);
 
-                child->unk_02 = 1;
+                child->entry_count = 1;
                 i = 0;
                 base = current;
-                elem_offset = 8;
-                while (i < child->unk_02) {
-                    elem = (u8 *)child + elem_offset;
-                    child_flags = child->unk_04;
-                    child->unk_04 = child_flags | 0x8000;
+
+                while (i < child->entry_count) {
+                    elem = &child->entries[i];
+                    child_flags = child->flags;
+                    child->flags = child_flags | 0x8000;
                     child_arg = part_b->animation_resource;
                     elem_flags = elem->flags;
                     elem->tpage_abr = 96;
@@ -148,11 +141,11 @@ void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 v
                     ((ObjectNodeHeader *)base->unk_A4.address)->update_callback = child_object_update_address;
 
                     select_sprite_entry(elem, 39, 0);
-                    elem_offset += 48;
+
                     i++;
-                    child->unk_06 = 0;
+                    child->source_id = 0;
                     set_animation_child_source(part_b, child_texture_entries, 0);
-                    child->unk_98 = (u8 *)obj + 30;
+                    child->owner_flags = &obj->flags;
                 }
             }
             current = (u8 *)current + 4;

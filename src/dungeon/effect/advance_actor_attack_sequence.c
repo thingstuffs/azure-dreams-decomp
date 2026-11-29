@@ -19,16 +19,9 @@ struct ObjectPosition;
 #include "dungeon/data.h"
 
 s32 resolve_attack_damage_and_effects(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */    /* extern */
-extern u8 player_attack_target_select_direction_frames[];
-extern u8 player_attack_leap_direction_frames[];
 extern u8 player_attack_frame_groups[];
-extern u8 player_attack_strike_direction_frames[];
 extern u8 player_attack_followup_frames[];
-extern u8 player_attack_end_direction_frames[];
 extern u8 player_attack_frame_groups_alt[];
-extern u8 player_attack_strike_alt_direction_frames[];
-extern s32 attack_saved_velocity_z[];
-extern s16 attack_spell_used_flag[];
 
 typedef struct S_800B348C_0 {
     u8 pad_00[0x8C];
@@ -113,9 +106,9 @@ void advance_actor_attack_sequence(ActorRecord *action_state, ObjectPosition *mo
     case 3:
         if (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0xE000) {
             launch_direction_offset = (actor->facing >> 8) & 0xE;
-            motion->velocity_x = (s32) (dir_step_x[launch_direction_offset >> 1] << 0x11);
-            motion->velocity_y = (s32) (dir_step_y[launch_direction_offset >> 1] << 0x11);
-            motion->velocity_z = 0xFFEBC000;
+            motion->velocity_x.v = (dir_step_x[launch_direction_offset >> 1] << 0x11);
+            motion->velocity_y.v = (dir_step_y[launch_direction_offset >> 1] << 0x11);
+            motion->velocity_z.v = 0xFFEBC000;
             (*(u8 **)((u8 *)animation + 0x2C)) = player_attack_leap_direction_frames;
             set_sprite_animation_frame(animation, player_attack_leap_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
@@ -189,18 +182,18 @@ void advance_actor_attack_sequence(ActorRecord *action_state, ObjectPosition *mo
         ((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v = (u16) (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v
             | 0x800);
         action_state->action_state_flags = (u16) (action_state->action_state_flags | 8);
-        vertical_velocity = motion->velocity_z;
-        motion->velocity_x = 0;
-        motion->velocity_y = 0;
-        motion->velocity_z = 0;
+        vertical_velocity = motion->velocity_z.v;
+        motion->velocity_x.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_z.v = 0;
         mix_delay = action_state->action_timer - 1;
         action_state->action_timer = mix_delay;
         attack_saved_velocity_z[0] = vertical_velocity;
         if ((s16)mix_delay < 0) {
             resume_direction_offset = (actor->facing >> 8) & 0xE;
-            motion->velocity_x = (s32) (dir_step_x[resume_direction_offset >> 1] << 0x11);
-            motion->velocity_y = (s32) (dir_step_y[resume_direction_offset >> 1] << 0x11);
-            motion->velocity_z = vertical_velocity;
+            motion->velocity_x.v = (dir_step_x[resume_direction_offset >> 1] << 0x11);
+            motion->velocity_y.v = (dir_step_y[resume_direction_offset >> 1] << 0x11);
+            motion->velocity_z.v = vertical_velocity;
             ((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v =
                 (u16) (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0xF7FF);
             action_state->action_timer = 4U;
@@ -258,9 +251,9 @@ void advance_actor_attack_sequence(ActorRecord *action_state, ObjectPosition *mo
                 /* fallthrough */
     case 8:
         if (action_state->unk_A0.parts.high & 0x10) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             if ((u8)(action_state->unk_A8) != 0) {
                 (*(u8 *)&action_state->unk_A8) = 0U;
             }
@@ -280,7 +273,7 @@ void advance_actor_attack_sequence(ActorRecord *action_state, ObjectPosition *mo
         s32 delta_y;
 
         if (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0xE000) {
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             (*(u8 **)((u8 *)animation + 0x2C)) = player_attack_frames;
             set_sprite_animation_frame(animation, player_attack_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
@@ -289,9 +282,9 @@ void advance_actor_attack_sequence(ActorRecord *action_state, ObjectPosition *mo
             delta_y = motion->x.w.i;
             delta_y -= 0x20;
             delta_x -= delta_y;
-            motion->velocity_x = (s32) ((delta_x << 0x10) / action_state->action_timer);
+            motion->velocity_x.v = ((delta_x << 0x10) / action_state->action_timer);
             delta_y = motion->y.w.i - 0x20;
-            motion->velocity_y = (s32) ((s32) (((((Rec_D_80082E80 *)animation)->unk_25 << 6) - delta_y)
+            motion->velocity_y.v = ((s32) (((((Rec_D_80082E80 *)animation)->unk_25 << 6) - delta_y)
                 << 0x10) / action_state->action_timer);
 load_state_9b:
 bump_state_9b:
@@ -308,9 +301,9 @@ bump_state_9b:
         return_delay = action_state->action_timer - 1;
         action_state->action_timer = return_delay;
         if (((return_delay << 0x10) <= 0) || (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0x8000)) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, ((Rec_D_80082E80 *)animation)->unk_24, ((Rec_D_80082E80 *)animation)->unk_25);
             {
                 SpriteFrameState *case10_animation;

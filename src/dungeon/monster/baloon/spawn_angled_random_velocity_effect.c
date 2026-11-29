@@ -48,7 +48,7 @@ typedef struct S_80D659DC_2 {
 
 
 /* Spawns an effect offset from the source with randomized velocity biased along the given angle. */
-void spawn_angled_random_velocity_effect(EntityRec *source, u32 angle, s32 effect_param) {
+void spawn_angled_random_velocity_effect(ObjectNodeHeader *source, u32 angle, s32 effect_param) {
     void *allocation_head_address;
     ObjectNodeHeader **allocation_head;
     ObjectPosition *position_x;
@@ -59,18 +59,18 @@ void spawn_angled_random_velocity_effect(EntityRec *source, u32 angle, s32 effec
     EffectBase *base;
     ObjectNodeHeader *effect;
 
-    allocation_head_address = source;
+    allocation_head_address = &source->next;
     allocation_head = allocation_head_address;
     effect = allocate_list_node(0x211,allocation_head);
     if (effect != NULL) {
         base = NODE_BODY(effect);
         effect->update_callback = &D_800D707C;
         effect->position->x.w.i = (u16)
-        ((MovingPosition *)((*(void * *)&source->z)))->x;
+        ((MovingPosition *)(source->position))->x;
         effect->position->y.w.i = (u16)
-        ((MovingPosition *)((*(void * *)&source->z)))->y;
+        ((MovingPosition *)(source->position))->y;
         effect->position->z.w.i = (s16)
-        (((MovingPosition *)((*(void * *)&source->z)))->z - 0x58);
+        (((MovingPosition *)(source->position))->z - 0x58);
         direction = (void *)actor_direction_step_pairs + ((angle >> 7) & 0x1C);
         position_x = effect->position;
         position_x->x.w.i = (u16)
@@ -80,22 +80,22 @@ void spawn_angled_random_velocity_effect(EntityRec *source, u32 angle, s32 effec
         position_y->y.w.i = (u16)
         ((u16)position_y->y.w.i +
             (direction->unk_02 * 0x12));
-        effect->position->velocity_x = (s32)
+        effect->position->velocity_x.v =
         (((rand() & 0x7FFF) - 0x4000) * 0x10);
-        effect->position->velocity_y = (s32)
+        effect->position->velocity_y.v =
         (((rand() & 0x7FFF) - 0x4000) * 0x10);
-        effect->position->velocity_z = (s32)
+        effect->position->velocity_z.v =
         (((rand() & 0x7FFF) - 0x4000) * 0x10);
         velocity_x = effect->position;
-        velocity_x->velocity_x = (s32)
-        (velocity_x->velocity_x +
+        velocity_x->velocity_x.v =
+        (velocity_x->velocity_x.v +
             (direction->unk_00 * 0x1C0000));
         {
             s32 direction_y = direction->unk_02;
 
             velocity_y = effect->position;
-            velocity_y->velocity_y = (s32)
-            (velocity_y->velocity_y +
+            velocity_y->velocity_y.v =
+            (velocity_y->velocity_y.v +
                 (direction_y * 0x1C0000));
             base->field14 = angle;
             base->life = 0xC;

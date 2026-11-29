@@ -5,6 +5,7 @@
 #include "sdk/libgte.h"
 #include "shared/menu_display.h"
 #include "shared/sprite_part_command.h"
+#include "slus/display_commands.h"
 
 #define U8_AT(p, o)  (*(u8 *)((u8 *)(p) + (o)))
 #define S8_AT(p, o)  (*(s8 *)((u8 *)(p) + (o)))
@@ -36,7 +37,7 @@ typedef struct TintedSpriteWork {
 } TintedSpriteWork;
 
 /* Transform and tint sprites from node lists, then link their packets into the ordering table. */
-void draw_tinted_node_sprites(u8 *parent, u8 *node)
+void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
 {
     TintedSpriteWork work_buf;
     s32 packet_count;
@@ -47,7 +48,7 @@ void draw_tinted_node_sprites(u8 *parent, u8 *node)
     s32 opcode;
     u32 addr_mask;
     u32 size_mask;
-    SpritePartCommand *cmd;
+    DisplayCommand *cmd;
     MATRIX *parent_matrix = 0;
     SVECTOR *rotation;
     GpuContext *render_ctx;
@@ -72,45 +73,45 @@ void draw_tinted_node_sprites(u8 *parent, u8 *node)
     for (;;) {
         if (node != 0) {
             rotation = &work->rotation;
-            work->parent_vector.unk0 = U32_AT(U32_AT(node, 8), 0);
-            work->parent_vector.unk4 = U32_AT(U32_AT(node, 8), 4);
+            work->parent_vector.unk0 = node->vector->unk0;
+            work->parent_vector.unk4 = node->vector->unk4;
             parent_matrix = &work->parent_matrix;
-            work->parent_vector.unk8 = U32_AT(U32_AT(node, 8), 8);
-            work->translation.vx = S16_AT(U32_AT(node, 4), 8) + S16_AT(work, 0xBE);
-            work->translation.vy = S16_AT(U32_AT(node, 4), 0xA) + S16_AT(work, 0xC0);
+            work->parent_vector.unk8 = node->vector->unk8;
+            work->translation.vx = node->block->fields.x + S16_AT(work, 0xBE);
+            work->translation.vy = node->block->fields.y + S16_AT(work, 0xC0);
             {
-                s32 trans_z = S16_AT(U32_AT(node, 4), 0xC) + S16_AT(work, 0xC2);
+                s32 trans_z = node->block->fields.depth + S16_AT(work, 0xC2);
                 U32_AT(work, 0x50) = U32_AT(work, 0xB8);
                 U32_AT(work, 0x54) = U32_AT(work, 0xBC);
                 work->translation.vz = trans_z;
             }
             RotMatrix(rotation, parent_matrix);
             TransMatrix(parent_matrix, &work->translation);
-            work->parent_scale.vx = S16_AT(U32_AT(node, 4), 4);
-            work->parent_scale.vy = S16_AT(U32_AT(node, 4), 6);
-            work->parent_tint = U32_AT(U32_AT(node, 4), 0);
-            work->parent_depth = U8_AT(U32_AT(node, 4), 0xF);
+            work->parent_scale.vx = node->block->fields.scale_x;
+            work->parent_scale.vy = node->block->fields.scale_y;
+            work->parent_tint = node->block->words[0];
+            work->parent_depth = node->block->fields.mode;
 
             for (;;) {
-                node = *(u8 **)(node + 0xC);
+                node = *(MenuDisplayNode **)&node->next;
                 if (node == 0) {
                     break;
                 }
-                cmd = *(SpritePartCommand **)(node + 0);
+                cmd = *(DisplayCommand **)node;
                 if (cmd == 0) {
                     continue;
                 }
                 rotation = &work->rotation;
-                work->block.words[0] = U32_AT(U32_AT(node, 4), 0);
-                work->block.words[1] = U32_AT(U32_AT(node, 4), 4);
-                work->block.words[2] = U32_AT(U32_AT(node, 4), 8);
-                work->block.words[3] = U32_AT(U32_AT(node, 4), 0xC);
-                U32_AT(work, 0x50) = U32_AT(U32_AT(node, 8), 0);
-                U32_AT(work, 0x54) = U32_AT(U32_AT(node, 8), 4);
+                work->block.words[0] = node->block->words[0];
+                work->block.words[1] = node->block->words[1];
+                work->block.words[2] = node->block->words[2];
+                work->block.words[3] = node->block->words[3];
+                U32_AT(work, 0x50) = node->vector->unk0;
+                U32_AT(work, 0x54) = node->vector->unk4;
                 RotMatrix(rotation, node_matrix);
-                work->translation.vx = S16_AT(U32_AT(node, 8), 6);
-                work->translation.vy = S16_AT(U32_AT(node, 8), 8);
-                work->translation.vz = S16_AT(U32_AT(node, 8), 0xA) + work->block.fields.depth;
+                work->translation.vx = S16_AT(node->vector, 6);
+                work->translation.vy = S16_AT(node->vector, 8);
+                work->translation.vz = S16_AT(node->vector, 0xA) + work->block.fields.depth;
                 TransMatrix(node_matrix, &work->translation);
                 CompMatrix(&work->parent_matrix, node_matrix, sprite_matrix);
                 work->block_scale.vx = S16_AT(work, 0xAC);
@@ -283,7 +284,7 @@ void draw_tinted_node_sprites(u8 *parent, u8 *node)
             u8 *next_parent = *(u8 **)(parent - 8);
             if (next_parent != 0) {
                 parent = next_parent + 0x20;
-                node = *(u8 **)(next_parent + 0xC);
+                node = *(MenuDisplayNode **)(next_parent + 0xC);
                 continue;
             }
         }

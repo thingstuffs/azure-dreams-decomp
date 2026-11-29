@@ -2,6 +2,7 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B4A30, CL:town/func_800B4AB4. */
 #include "town/shop/item_pointer_removal_g00615.h"
 #include "town/shop.h"
+#include "shared/game_state.h"
 
 /* Return the first matching value index, or the number of entries searched. */
 s32 find_value_index_or_count(DungeonItemEntry **values, DungeonItemEntry *target_value, s32 count) {
@@ -19,6 +20,6 @@ s32 find_value_index_or_count(DungeonItemEntry **values, DungeonItemEntry *targe
 
 /* del_t_item_w_ptr: Find the town item pointer and delete its table entry. */
 void del_t_item_w_ptr(DungeonItemEntry *item_ptr) {
-    DungeonItemEntry **items = (DungeonItemEntry **)0x8001029C;
+    DungeonItemEntry **items = GAME_STATE->item_list;
     remove_selected_entry_from_list(items, find_value_index_or_count(items, item_ptr, 0x14));
 }

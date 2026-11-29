@@ -31,7 +31,7 @@ extern void *queue_linked_point_packets(s16, s16, s16, s16);
 /* These text-local table entries have no catalog symbols. */
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
-/* Creates Ifrit with default frames at D_80150820, applies spawn flags, and attempts valid tile placement. */
+/* Creates Ifrit with default frames at ifrit_slot_a_direction_frames, applies spawn flags, and attempts valid tile placement. */
 void *queue_linked_point_packets(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 {
     s32 kind;

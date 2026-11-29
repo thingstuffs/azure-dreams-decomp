@@ -7,7 +7,6 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 
-extern u8 familiar_defeated_message[];
 
 /* Conditionally advances the dungeon counter and processes the input through the result chain. */
 void announce_familiar_defeat(void *input_data) {

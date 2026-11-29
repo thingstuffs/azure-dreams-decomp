@@ -25,10 +25,11 @@ extern u8 D_805305B8[];
 
 /* Build the town HUD: the frame object, its three child slots, the gauge sprite and the five icons. */
 void create_town_hud(void) {
-    void *object;
+    ObjectNodeHeader *object;
     ObjectNodeHeader *controller;
-    s8 *parent;
+    SlotMachineBody *parent;
     s8 *slot;
+    SlotReelBody *reel;
     s8 *primitive;
     s32 i;
     s32 case_value;
@@ -46,20 +47,21 @@ void create_town_hud(void) {
         controller->update_callback = update_slot_machine;
         *(s32 *)(primitive + 0) = 0x04600000;
         *(s32 *)(primitive + 4) = 0x03600000;
-        *(u8 **)((s8 *)object + 0x68) = common_value;
+        parent->mode_data = common_value;
         func_8023FA58(parent, primitive, D_80530154, primitive);
     }
 
     child_handler = D_8052D4B8;
-    slot = parent + 8;
+    slot = (s8 *)parent + 8;
     i = 2;
     do {
         object = func_800373DC(2);
         *(void **)(slot + 0x4C) = object;
         if (object != NULL) {
-            *(u8 **)((s8 *)object + 0x10) = child_handler;
-            *(s16 *)((s8 *)object + 0x28) = (s16)i;
-            *(s8 **)((s8 *)object + 0x20) = parent;
+            object->update_callback = child_handler;
+            reel = NODE_BODY(object);
+            reel->index = i;
+            reel->machine = parent;
         }
         i--;
         slot -= 4;
@@ -78,7 +80,7 @@ void create_town_hud(void) {
             union { s8 *v; } state = { *(s8 **)((s8 *)object + 0xC) };
 
             *(u8 **)((s8 *)object + 0x10) = D_8052DE94;
-            *(s8 **)((s8 *)object + 0x20) = parent;
+            *(SlotMachineBody **)((s8 *)object + 0x20) = parent;
             *(s16 *)(state.v + 0x1C) = 0x1000;
             *(s16 *)(state.v + 0x1E) = 0x1000;
             *(s16 *)(state.v + 0x20) = 0x1000;
@@ -107,10 +109,10 @@ void create_town_hud(void) {
         object = func_800373DC(0x100);
         if (object != NULL) {
             func_8003BC18(object, D_8052E1E0);
-            *(s8 **)((s8 *)object + 0x20) = parent;
+            *(SlotMachineBody **)((s8 *)object + 0x20) = parent;
             *(u8 **)((s8 *)object + 0x10) = D_8052DF68;
             *(s16 *)((s8 *)object + 0x42) = (s16)i;
-            object = (s8 *)object + 0x20;
+            object = NODE_BODY(object);
             switch (i) {
             case 0:
                 case_value = 1;

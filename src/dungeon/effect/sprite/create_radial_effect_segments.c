@@ -18,13 +18,6 @@ typedef struct S_800D6C18_2 S_800D6C18_2;
 extern void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, S_800D6C18_2 *size_state);
 
 typedef struct {
-    s32 w0;
-    s32 w1;
-    s32 w2;
-    s32 w3;
-} CopyQuad;
-
-typedef struct {
     u8 pad[8];
     void *field8;
     void *fieldc;
@@ -37,7 +30,6 @@ typedef struct {
 void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, void *render_template, ActorRecord *orientation) {
     s32 end_y_scaled;
     s32 start_angle;
-    u8 * copy_end;
     s32 start_x;
     s32 end_x;
     s32 start_y;
@@ -48,8 +40,7 @@ void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, 
     RadialEffectSegmentBody *effect_state;
     SpriteFrameState *render_data;
     ObjectNodeHeader *effect;
-    void *copy_dst;
-    CopyQuad *copy_src;
+    SpriteFrameState *copy_src;
     u8 *direction_table;
     s32 scale = 3;
 
@@ -67,13 +58,7 @@ void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, 
             effect_state->segment_index = segment;
             render_data = effect->sprite;
             effect->update_callback = &update_expiring_sprite_effect;
-            copy_end = ((u8 *)copy_src + 0x30);
-            copy_dst = render_data;
-            do {
-                *(CopyQuad *)copy_dst = *copy_src;
-                copy_src += 1;
-                copy_dst += 0x10;
-            } while (copy_src != (void *)copy_end);
+            *render_data = *copy_src;
             render_data->tpage_abr = 0x20;
             render_data->flags = (u16) (render_data->flags | 0xC);
             register_node(effect, &draw_linked_depth_sliced_quads);
@@ -104,7 +89,7 @@ void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, 
             end_y = end_y_scaled >> 0xC;
             effect_state->y[3] = (s16) end_y;
             effect_state->y[1] = (s16) end_y;
-            *((s16 *)&position->velocity_z + 1) = 0;
+            position->velocity_z.w.i = 0;
             render_data->frameTable = direction_table;
             select_sprite_entry(render_data, *((u8 *) (((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + orientation->facing + 0x100)
                 >> 9) & 7) + (s32) direction_table))), 0);

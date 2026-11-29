@@ -3,7 +3,7 @@
 #include "shared/dungeon_item_entries.h"
 #include "town/shop/item_menu_cursor_transition_g00601.h"
 struct ActorRecord;
-struct ColliderView;
+struct MovingCollider;
 
 #include "common.h"
 
@@ -104,7 +104,7 @@ struct TownActor;
 struct TownObjectRecord;
 struct SpriteFrameState;
 void move_toward_view_reference(struct TownObjectRecord *actor, void *context, struct ObjectPosition *motion, struct SpriteFrameState *extra);
-void update_entity_until_countdown_ends(struct S_8009ECF0_0 *state, struct ColliderView *update_ctx, struct ObjectPosition *position, s32 finish_ctx);
+void update_entity_until_countdown_ends(struct S_8009ECF0_0 *state, struct MovingCollider *update_ctx, struct ObjectPosition *position, s32 finish_ctx);
 
 void advance_item_menu_object_animation(struct ItemMenuTransition *object);
 s8 *clear_bytes(s8 *buffer, s32 length);

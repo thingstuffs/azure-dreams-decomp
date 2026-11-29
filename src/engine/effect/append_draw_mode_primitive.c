@@ -15,11 +15,11 @@ extern S_80044B48 *g_game_work[3];
 
 /* Adds a draw-mode primitive to the current display buffer's ordering table and advances its cursor. */
 void append_draw_mode_primitive(void) {
-    void *prim = g_game_work[0]->cur;
+    DR_MODE *prim = g_game_work[0]->cur;
 
     SetDrawMode(prim, 0, 0, 0, 0);
 
     AddPrim(g_game_work[0]->ot, prim);
 
-    g_game_work[0]->cur = (u8 *)prim + 0xC;
+    g_game_work[0]->cur = prim + 1;
 }

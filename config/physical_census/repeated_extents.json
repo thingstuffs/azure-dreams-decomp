@@ -1,0 +1,206 @@
+[
+  {
+    "id": "dungeon_repeated_region",
+    "size": 2097152,
+    "copies": [
+      {"container": "dungeon", "foff": 2764800},
+      {"container": "dungeon", "foff": 5367808}
+    ]
+  },
+  {
+    "id": "ovmovie_dungeon_shared_region",
+    "size": 857027,
+    "copies": [
+      {"container": "dungeon", "foff": 4004925},
+      {"container": "ovmovie", "foff": 272064}
+    ]
+  },
+  {
+    "id": "slus_tail_ovmovie_copy",
+    "size": 176128,
+    "copies": [
+      {"container": "slus", "foff": 348160},
+      {"container": "ovmovie", "foff": 2885170}
+    ]
+  },
+  {
+    "id": "dungeon_monster_46_slot_0",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 17788928},
+      {"container": "dungeon", "foff": 17813504}
+    ]
+  },
+  {
+    "id": "dungeon_monster_46_slot_2",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 17838080},
+      {"container": "dungeon", "foff": 17862656},
+      {"container": "dungeon", "foff": 17887232},
+      {"container": "dungeon", "foff": 17911808},
+      {"container": "dungeon", "foff": 17936384},
+      {"container": "dungeon", "foff": 17960960},
+      {"container": "dungeon", "foff": 17985536},
+      {"container": "dungeon", "foff": 18010112},
+      {"container": "dungeon", "foff": 18034688},
+      {"container": "dungeon", "foff": 18059264},
+      {"container": "dungeon", "foff": 18083840}
+    ]
+  },
+  {
+    "id": "dungeon_monster_47_slot_6",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 18108416},
+      {"container": "dungeon", "foff": 18132992},
+      {"container": "dungeon", "foff": 18157568},
+      {"container": "dungeon", "foff": 18182144},
+      {"container": "dungeon", "foff": 18206720},
+      {"container": "dungeon", "foff": 18231296},
+      {"container": "dungeon", "foff": 18255872},
+      {"container": "dungeon", "foff": 18280448}
+    ]
+  },
+  {
+    "id": "dungeon_region_1175000",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 18305024},
+      {"container": "dungeon", "foff": 18329600},
+      {"container": "dungeon", "foff": 18354176},
+      {"container": "dungeon", "foff": 18378752},
+      {"container": "dungeon", "foff": 18403328},
+      {"container": "dungeon", "foff": 18427904}
+    ]
+  },
+  {
+    "id": "dungeon_monster_50_slot_0",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 18477056},
+      {"container": "dungeon", "foff": 18501632},
+      {"container": "dungeon", "foff": 18526208},
+      {"container": "dungeon", "foff": 18550784},
+      {"container": "dungeon", "foff": 18575360},
+      {"container": "dungeon", "foff": 18599936},
+      {"container": "dungeon", "foff": 18624512},
+      {"container": "dungeon", "foff": 18649088},
+      {"container": "dungeon", "foff": 18673664}
+    ]
+  },
+  {
+    "id": "dungeon_monster_51_slot_2",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 18698240},
+      {"container": "dungeon", "foff": 18722816},
+      {"container": "dungeon", "foff": 18747392},
+      {"container": "dungeon", "foff": 18771968},
+      {"container": "dungeon", "foff": 18796544},
+      {"container": "dungeon", "foff": 18821120},
+      {"container": "dungeon", "foff": 18845696},
+      {"container": "dungeon", "foff": 18870272},
+      {"container": "dungeon", "foff": 18894848},
+      {"container": "dungeon", "foff": 18919424},
+      {"container": "dungeon", "foff": 18944000},
+      {"container": "dungeon", "foff": 18968576}
+    ]
+  },
+  {
+    "id": "dungeon_monster_53_slot_0",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 18993152},
+      {"container": "dungeon", "foff": 19017728},
+      {"container": "dungeon", "foff": 19042304},
+      {"container": "dungeon", "foff": 19066880},
+      {"container": "dungeon", "foff": 19091456},
+      {"container": "dungeon", "foff": 19116032},
+      {"container": "dungeon", "foff": 19140608},
+      {"container": "dungeon", "foff": 19165184},
+      {"container": "dungeon", "foff": 19189760},
+      {"container": "dungeon", "foff": 19214336},
+      {"container": "dungeon", "foff": 19238912}
+    ]
+  },
+  {
+    "id": "dungeon_monster_54_slot_4",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 19263488},
+      {"container": "dungeon", "foff": 19288064},
+      {"container": "dungeon", "foff": 19312640}
+    ]
+  },
+  {
+    "id": "dungeon_region_12fb000",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 19902464},
+      {"container": "dungeon", "foff": 19927040},
+      {"container": "dungeon", "foff": 19951616},
+      {"container": "dungeon", "foff": 19976192},
+      {"container": "dungeon", "foff": 20000768},
+      {"container": "dungeon", "foff": 20049920},
+      {"container": "dungeon", "foff": 20074496},
+      {"container": "dungeon", "foff": 20099072},
+      {"container": "dungeon", "foff": 20123648},
+      {"container": "dungeon", "foff": 20148224}
+    ]
+  },
+  {
+    "id": "dungeon_spell_47",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 26511360},
+      {"container": "dungeon", "foff": 26535936},
+      {"container": "dungeon", "foff": 26585088},
+      {"container": "dungeon", "foff": 26757120}
+    ]
+  },
+  {
+    "id": "dungeon_region_19e4800",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 27150336},
+      {"container": "dungeon", "foff": 27174912},
+      {"container": "dungeon", "foff": 27199488},
+      {"container": "dungeon", "foff": 27224064},
+      {"container": "dungeon", "foff": 27248640},
+      {"container": "dungeon", "foff": 27273216},
+      {"container": "dungeon", "foff": 27297792},
+      {"container": "dungeon", "foff": 27322368}
+    ]
+  },
+  {
+    "id": "dungeon_region_1a14800",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 27346944},
+      {"container": "dungeon", "foff": 27371520},
+      {"container": "dungeon", "foff": 27396096},
+      {"container": "dungeon", "foff": 27420672},
+      {"container": "dungeon", "foff": 27445248},
+      {"container": "dungeon", "foff": 27469824},
+      {"container": "dungeon", "foff": 27494400},
+      {"container": "dungeon", "foff": 27518976},
+      {"container": "dungeon", "foff": 27543552},
+      {"container": "dungeon", "foff": 27568128},
+      {"container": "dungeon", "foff": 27592704},
+      {"container": "dungeon", "foff": 27617280}
+    ]
+  },
+  {
+    "id": "dungeon_region_1a5c800",
+    "size": 24576,
+    "copies": [
+      {"container": "dungeon", "foff": 27641856},
+      {"container": "dungeon", "foff": 27666432},
+      {"container": "dungeon", "foff": 27691008},
+      {"container": "dungeon", "foff": 27740160},
+      {"container": "dungeon", "foff": 27764736},
+      {"container": "dungeon", "foff": 27789312}
+    ]
+  }
+]

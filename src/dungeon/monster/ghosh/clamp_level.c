@@ -31,9 +31,7 @@ extern ActorActionHandler ghosh_callbacks[256];
 typedef struct S_8016B0E8_0 {
     u8 pad_00[0x11];
     u8 unk_11;
-    u8 pad_12[0x6];
-    u32 unk_18;
-    u8 pad_1C[0x70];
+    u8 pad_12[0x7A];
     s32 (*unk_8C)(void *, void *, void *, void *);
     u32 pad_90;
     s16 unk_94;
@@ -164,7 +162,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
 
 
     actor = entity;
-    if (((S_8016B0E8_0 *)entity)->unk_18 == 0) {
+    if (entity->experience == 0) {
         level_seed = GAME_STATE->ghosh_counter_low | (GAME_STATE->ghosh_counter_high << 8);
         scaled_level = (u32) level_seed >> 2;
         if (level_seed < 0) {
@@ -219,7 +217,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
 
     if (GAME_STATE->log.head.flags & 8) {
         actor_index = 1;
-        slot_cursor = ((EntityRec *)(((u8 * *)(&dungeon_actor_ring_anchor))))->x.v + 4;
+        slot_cursor = (u8 *)dungeon_actor_ring_anchor + 4;
         do {
             linked_entry = ((ActorRecord *)slot_cursor)->unk_AC.address;
             if (linked_entry != 0) {
@@ -299,19 +297,19 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             sprite->flags = display_flags;
         }
         motion->x.v = (s32) (motion->x.v
-            + motion->velocity_x);
+            + motion->velocity_x.v);
         motion->y.v = (s32) (motion->y.v
-            + motion->velocity_y);
+            + motion->velocity_y.v);
         if (entity->action_state_flags & 8) {
             entity->fall_ticks = 0;
         } else {
-            motion->velocity_z = (s32) (motion->velocity_z
+            motion->velocity_z.v = (motion->velocity_z.v
                 + ((entity->fall_ticks) * 0x14000));
             fall_ticks =  entity->fall_ticks + 1;
             entity->fall_ticks = fall_ticks;
         }
         motion_position = entity->unk_90.value;
-        motion_delta = motion->velocity_z;
+        motion_delta = motion->velocity_z.v;
         motion_flags = entity->action_state_flags;
         motion_position += motion_delta;
         entity->unk_90.value = motion_position;
@@ -330,7 +328,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
                         height_delta = floor_height - height_bits;
                         entity->unk_90.parts.high = height_delta;
                     }
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     actor->flags1C = (actor->flags1C | 0x08000000);
                     entity->fall_ticks = 0;
                 }

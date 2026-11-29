@@ -15,23 +15,6 @@
 #include "dungeon/monster/ghosh_frames.h"
 
 
-typedef struct S_8016AEDC_4 {
-    u8 pad_00[0x8C];
-    u8 * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-    u8 pad_9D[0x11];
-    s16 unk_AE;
-    s8 unk_B0;
-    u8 pad_B1[0x3];
-    s8 unk_B4;
-} S_8016AEDC_4;   /* a0_copy in initialize_actor_and_companion */
-
-
-
-
 struct ObjectNodeHeader;
 
 extern u8 ghosh_action_resume_address[];
@@ -42,7 +25,7 @@ extern u8 ghosh_action_resume_address[];
  */
 void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_25, s32 config_0a)
 {
-    S_8016AEDC_4 *work_copy;
+    ActorRecord *work_copy;
     u16 spawn_config_0a;
     s32 saved_config_24;
     s16 saved_config_25;
@@ -88,12 +71,13 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
         initialize_actor_sprite_and_animation(object, part_a, part_b, (s16)mode_flags);
         {
 
-            work_copy->unk_9A = 0xFF;
-            work_copy->unk_9C = -1;
-            work_copy->unk_8C = ghosh_action_resume_address;
-            work_copy->unk_AE = 0;
-            work_copy->unk_B4 = 0;
-            work_copy->unk_B0 = 0;
+            work_copy->action_id = 0xFF;
+            work_copy->route_room = -1;
+            work_copy->unk_8C.byte_ptr = ghosh_action_resume_address;
+            work_copy->unk_AC.halves.high.s = 0;
+            /* Reset the low bytes of the callback scratch words. */
+            *(u8 *)&work_copy->unk_B4 = 0;
+            *(u8 *)&work_copy->unk_B0 = 0;
             part_b->flags |= 0x80;
             try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
         }

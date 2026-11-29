@@ -61,7 +61,7 @@ extern u8 D_800260DC[];
 
 
 /* Creates six linked objects at the source position and initializes their position histories. */
-void *create_linked_graphic_chain(MovingPosition *source_pos, void *effect_value, s16 sprite_id, s16 effect_option) {
+void *create_linked_graphic_chain(ObjectPosition *source_pos, void *effect_value, s32 sprite_id, s16 effect_option) {
     s32 object_index;
     s32 sprite_index;
     s32 fixed_x;
@@ -83,22 +83,22 @@ void *create_linked_graphic_chain(MovingPosition *source_pos, void *effect_value
     previous_object = NULL;
     object_index = 0;
     page_base = &D_800260DC[0];
-    sprite_index = (sprite_id << 0x10) >> 16;
+    sprite_index = (s16)sprite_id;
 create_object:
     object = allocate_list_node(0x12, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = page_base;
         register_node(object, &linked_object_draw_address);
         position = object->position;
-        pos_x = source_pos->x;
+        pos_x = source_pos->x.w.i;
         position->x.w.i = pos_x;
-        *((u16 *)&position->velocity_x + 1) = pos_x;
-        pos_y = source_pos->y;
+        position->velocity_x.w.i = pos_x;
+        pos_y = source_pos->y.w.i;
         position->y.w.i = pos_y;
-        *((u16 *)&position->velocity_y + 1) = pos_y;
-        pos_z = source_pos->z;
+        position->velocity_y.w.i = pos_y;
+        pos_z = source_pos->z.w.i;
         position->z.w.i = pos_z;
-        *((u16 *)&position->velocity_z + 1) = pos_z;
+        position->velocity_z.w.i = pos_z;
         sprite = object->sprite;
         sprite_flags = sprite->flags;
         sprite->source =  ((sprite_index * 0xC) + &linked_graphic_sprite_entries);

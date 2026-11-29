@@ -1,8 +1,8 @@
 #include "common.h"
+#include "town/map/surface_queries.h"
 #include "m2c_compat.h"
 #include "dungeon/system.h"
 
-extern s32 find_lowest_surface_height_at(s32 *);
 
 typedef struct S_8008C610_0 {
     s32 unk_00;
@@ -18,7 +18,7 @@ typedef struct S_8008C610_1 {
 
 /* Evaluates the summed position and subtracts the offset's integer Y component. */
 s16 evaluate_summed_position_minus_y_offset(S_8008C610_0 *base_pos, s32 offsets_addr, s32 offset_index) {
-    s32 position[5];
+    struct { SurfaceQueryPosition position; s32 work[2]; } position;
     s32 sample_result;
     s32 offset_bytes;
     s32 offset_y;
@@ -27,10 +27,10 @@ s16 evaluate_summed_position_minus_y_offset(S_8008C610_0 *base_pos, s32 offsets_
 
     offset_bytes = offset_index * 0x10;
     offset = offset_bytes + offsets_addr;
-    position[0] = base_pos->unk_00 + offset->unk_00;
-    position[1] = base_pos->unk_04 + offset->unk_04;
-    position[2] = base_pos->unk_08 + offset->unk_08;
-    sample_result = find_lowest_surface_height_at(position);
+    position.position.x.v = base_pos->unk_00 + offset->unk_00;
+    position.position.y.v = base_pos->unk_04 + offset->unk_04;
+    position.position.z.v = base_pos->unk_08 + offset->unk_08;
+    sample_result = find_lowest_surface_height_at(&position.position);
     if ((s16) sample_result == 0x7FFF) {
         return 0x7FFF;
     }

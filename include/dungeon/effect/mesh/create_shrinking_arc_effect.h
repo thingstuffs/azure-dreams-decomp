@@ -144,51 +144,23 @@ typedef struct ovl_1930844_81911B9C_S_81911B9C_0 {
     u8 pad_14[0xC];
     s32 unk_20;
 } ovl_1930844_81911B9C_S_81911B9C_0;
-typedef struct ovl_1930844_81911BF4_Inner81911BF4 {
-    u8 pad00[0x14];
-    u16 field14;
-} ovl_1930844_81911BF4_Inner81911BF4;
-typedef struct ovl_1930844_81911BF4_Obj81911BF4 {
-    ovl_1930844_81911BF4_Inner81911BF4 *inner;
+typedef struct FivePointOrbitBody {
+    ApproachingImpactSpellBody *owner;
     s16 state;
     s16 timer;
     s16 duration;
     s16 angle;
     u16 angle_step;
     s16 scale;
-    u16 field10;
-    s16 field12;
-    s16 field14;
-    s32 x[5];
-    s32 y[5];
-    u8 field40;
-    u8 field41;
-    u8 field42;
-} ovl_1930844_81911BF4_Obj81911BF4;
-typedef struct ovl_1930844_81912074_S_80025874_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x4];
-    void * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} ovl_1930844_81912074_S_80025874_0;
-typedef struct ovl_1930844_81912074_S_80025874_1 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
-    s16 unk_12;
-    s16 unk_14;
-    u8 pad_16[0x2A];
-    u8 unk_40;
-    s8 unk_41;
-    s8 unk_42;
-} ovl_1930844_81912074_S_80025874_1;
+    u16 quad_height;
+    s16 blend_mode;
+    s16 ground_height;
+    Fixed1616 x[5];
+    Fixed1616 y[5];
+    u8 red;
+    u8 green;
+    u8 blue;
+} FivePointOrbitBody;
 typedef struct ovl_1930844_81912154_S_80025954_2 {
     u8 pad_00[0xC];
     s32 unk_0C;
@@ -249,10 +221,6 @@ typedef struct ovl_1930844_81912154_S_80025954_14 {
     u8 pad_00[0x14];
     u16 unk_14;
 } ovl_1930844_81912154_S_80025954_14;
-typedef struct ovl_1930844_81912154_S_80025954_15 {
-    u8 pad_00[0x88];
-    s16 unk_88;
-} ovl_1930844_81912154_S_80025954_15;
 typedef struct ovl_1930844_81912154_LocalStack {
     u8 motion[0x18];
     GteOffset offset;
@@ -262,11 +230,11 @@ void apply_attack_power_and_element_effects();
 static __inline__ s32 radial_coordinate(s32 center, s32 trig, s16 radius);
 void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *state, ObjectPosition *motion, SpriteFrameState *visual);
 void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosition *source_position);
-void queue_radial_line_burst(ovl_1930844_81911BF4_Obj81911BF4 *effect_data, void *origin, s16 step_index, s16 scale_factor);
-void build_and_enqueue_five_translucent_quads_between_interpolated_points(u8 *shape, ObjectPosition *position, s16 scale_num, s16 scale_den);
-void queue_perimeter_vertical_quads(ovl_1930844_81911BF4_Obj81911BF4 *effect_in, ObjectPosition *origin, s16 step_in, s16 duration_in);
+void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *origin, s16 step_index, s16 scale_factor);
+void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePointOrbitBody *shape, ObjectPosition *position, s16 scale_num, s16 scale_den);
+void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPosition *origin, s16 step_in, s16 duration_in);
 void draw_screen_overlay_fade(void *effect, void *unused, SpriteFrameState *fade_state);
 void create_screen_overlay_effect(s32 *initial_value);
-void update_five_point_orbit_effect(ovl_1930844_81911BF4_Obj81911BF4 *effect, ObjectPosition *position);
+void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *position);
 void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance);
 #endif

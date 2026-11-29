@@ -6,7 +6,7 @@
 #include "town/scene.h"
 
 /* Returns the address of the indexed 24-byte entry. */
-Box *get_transform_entry_by_index(s32 entry_index) {
+CollisionBounds *get_transform_entry_by_index(s32 entry_index) {
     return &D_800D4FB8[entry_index];
 }
 
@@ -24,7 +24,7 @@ void update_transform_motion_page(TownObjectRecord *object_data, ObjectPosition 
 
 /* Update the object's state value according to whether the pair check returns zero. */
 void update_transform_state_value(TownObjectRecord *object) {
-    Box *bounds;
+    CollisionBounds *bounds;
     s32 result;
 
     result = is_angle_within_tolerance(D_800FE4A6, object->unk_16);
@@ -33,5 +33,5 @@ void update_transform_state_value(TownObjectRecord *object) {
     } else {
         bounds = get_transform_entry_by_index(1);
     }
-    ((TownSceneListNode *)object)->bounds = bounds;
+    ((SceneCollider *)object)->bounds = bounds;
 }

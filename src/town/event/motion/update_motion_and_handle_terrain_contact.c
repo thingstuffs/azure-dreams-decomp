@@ -31,13 +31,13 @@ typedef struct S_8009B6B4_2 {
 
 
 /* Update object motion, handle contact, and play the tile height sound. */
-void update_motion_and_handle_terrain_contact(void *object, struct ColliderView *collision, ObjectPosition *motion, s32 callback_arg) {
+void update_motion_and_handle_terrain_contact(void *object, struct MovingCollider *collision, ObjectPosition *motion, s32 callback_arg) {
     s16 contact_height;
     s32 contact_height_ext;
 
     add_vertical_gravity(motion);
-    if (motion->velocity_z > 0x200000) {
-        motion->velocity_z = 0x200000;
+    if (motion->velocity_z.v > 0x200000) {
+        motion->velocity_z.v = 0x200000;
     }
     add_motion_deltas_to_position(motion);
     contact_height = get_min_surface_probe_capped(motion, ((u8 *)&position_query_scratch));
@@ -48,7 +48,7 @@ void update_motion_and_handle_terrain_contact(void *object, struct ColliderView 
         stop_at_max_z(collision, motion, contact_height_ext);
         ((Callback *)(*(void **)((u8 *)object + 0x58)))[1](object, collision, motion, callback_arg);
     } else if (collision->pending_flags[1] != 0) {
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         ((Callback *)(*(void **)((u8 *)object + 0x58)))[1](object, collision, motion, callback_arg);
     }
     if ((((ObjectRetirementFlags *)object)[-1].flags & 0x8000) == 0 &&

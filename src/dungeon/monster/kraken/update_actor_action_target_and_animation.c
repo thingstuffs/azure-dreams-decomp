@@ -47,6 +47,7 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
     s32 visual_base;
     s32 special_slot;
     s32 slot;
+    SpriteFrameState *target_sprite;
     s16 is_special;
     s32 target_x;
     s32 abs_x;
@@ -121,18 +122,18 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
                     {
                         void *owner = target_owner;
 
-                        slot = (s32)NODE_HEADER(owner)->sprite;
-                        actor->target_tile_x = (s8) ((MovingTile *)((void *)slot))->tile_x;
-                        actor->target_tile_y = (s8) ((MovingTile *)((void *)slot))->tile_y;
+                        target_sprite = NODE_HEADER(owner)->sprite;
+                        actor->target_tile_x = (s8) target_sprite->tile_x;
+                        actor->target_tile_y = (s8) target_sprite->tile_y;
                     }
                 } else if (item_action_definitions[*entry].kind == 2) {
                     target_owner = actor->target;
                     if (target_owner != 0) {
                         void *owner = target_owner;
 
-                        slot = (s32)NODE_HEADER(owner)->sprite;
-                        actor->target_tile_x = (s8) ((MovingTile *)((void *)slot))->tile_x;
-                        actor->target_tile_y = (s8) ((MovingTile *)((void *)slot))->tile_y;
+                        target_sprite = NODE_HEADER(owner)->sprite;
+                        actor->target_tile_x = (s8) target_sprite->tile_x;
+                        actor->target_tile_y = (s8) target_sprite->tile_y;
                     }
                 } else {
                     void *spawned_owner;
@@ -166,9 +167,9 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
             action->action_phase = (u8) (current_state + 1);
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         (*(u16 *)((u8 *)&primary_actor_record->unk_A4.value + 2)) = (u16) (primary_actor_record->unk_A4.halves.high.u - 1);
@@ -210,9 +211,9 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if ((*(M2C_UNK * *)&sprite->frameTable) != kraken_frame_set_1) {
             if (sprite->flags & 0x6000) {

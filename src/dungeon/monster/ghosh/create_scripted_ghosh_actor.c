@@ -14,12 +14,8 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/ghosh_frames.h"
 
-typedef struct S_func_8132B8AC_1 S_func_8132B8AC_1;
-typedef struct S_func_8132B8AC_2 S_func_8132B8AC_2;
-
 void unlink_entity_node(); /* extern */
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
-void advance_scripted_actor_motion(ActorRecord *actor, S_func_8132B8AC_1 *motion, S_func_8132B8AC_2 *sprite);
 
 typedef struct S_80173F6C_0 {
     u8 pad_00[0x13];
@@ -56,7 +52,7 @@ void create_scripted_ghosh_actor(void) {
         object->update_callback = &advance_scripted_actor_motion;
         register_node(object, project_sprite_chain);
         model = object->position;
-        model->z.w.i = (u16) ((ObjectPosition *)((*(void * *)&((EntityRec *)((u8 *)(&scene_object_list_anchor)))->z)))->z.unsigned_parts.integer;
+        model->z.w.i = (u16) scene_object_list_anchor.position->z.unsigned_parts.integer;
         sprite = object->sprite;
         sprite->tile_x = (u8) (reference_tile_object.tile_position.parts.tile_x + 9);
         sprite->tile_y = (u8) (reference_tile_object.tile_position.parts.tile_y - 9);
@@ -71,7 +67,7 @@ void create_scripted_ghosh_actor(void) {
                       (object_state->unk_1C & 0x2000) ? 0x300 : 0x3000);
         unlink_entity_node(object_state);
         object->update_callback = (s32 *) ((s32) object->update_callback | 0x80000000);
-        create_tracked_fade_sprite(object_state, model, sprite);
+        create_tracked_fade_sprite(NODE_BODY(object), model, sprite);
         sprite_flags = sprite->flags;
         ghosh_scripted_actor = object;
         sprite->flags = (u16) (sprite_flags | 0x80);

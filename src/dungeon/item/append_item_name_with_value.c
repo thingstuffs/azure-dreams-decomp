@@ -9,7 +9,6 @@
 #include "dungeon/item/message.h"
 #include "dungeon/data.h"
 
-extern u8 *ball_charge_bracket_text_pointer;
 
 /* Appends formatted data with type-specific affixes and a numeric value to the buffer. */
 u8 *append_item_name_with_value(DungeonItemEntry *data, u8 *buffer) {

@@ -36,7 +36,7 @@ typedef struct S_8008FA7C_3 {
     u8 pad_98[0xA];
     u16 unk_A2;
     u8 pad_A4[0x80];
-    union { u8 * p; u32 i; } unk_124;   /* accessed as both */
+    union { ActorRecord *p; u32 i; } unk_124;   /* accessed as both */
 } S_8008FA7C_3;   /* arg0 in update_throw_carried_object */
 
 typedef struct S_8008FA7C_4 {
@@ -66,7 +66,7 @@ typedef struct S_8008FA7C_7 {
    /* state2_call_arg in update_throw_carried_object */
 
 /* Advances an actor's action state, updating linked-object flags and directional animation. */
-void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, u8 *animation, ActorRecord *entity) {
+void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *entity) {
     s16 countdown;
     s32 direction;
     s16 state;
@@ -74,14 +74,14 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, u8 
     s16 action_result;
     u32 mask_or_base;
     u32 object_or_base;
-    u8 *init_anim;
+    SpriteFrameState *init_anim;
 
     state = actor->action_phase;
     switch (state) {
     case 0:
         init_anim = animation;
-        motion->velocity_z = 0xFFEA0000;
-        ((SpriteAnimationTableView *)init_anim)->frame_table = player_throw_frame_set;
+        motion->velocity_z.v = 0xFFEA0000;
+        init_anim->frameTable = player_throw_frame_set;
         {
             s32 init_entry;
             u8 init_frame;
@@ -113,8 +113,8 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, u8 
             u32 set_mask;
             u32 linked_flags;
             S_8008FA7C_4 *linked_object;
-            u8 *linked_result;
-            u8 *active_anim;
+            ActorRecord *linked_result;
+            SpriteFrameState *active_anim;
             u8 *active_table;
             s32 entity_angle;
             s32 active_entry;
@@ -131,7 +131,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, u8 
             linked_object->unk_1C = linked_flags;
             linked_result = actor_view->unk_124.p;
             active_anim = animation;
-            ((ActorRecord *)linked_result)->unk_8A = action_result;
+            linked_result->unk_8A = action_result;
             effect_duration = 0x78;
             object_or_base = actor_view->unk_124.i;
             ((S_8008FA7C_6 *)((u8 *)object_or_base))->unk_84 = effect_duration;
@@ -148,7 +148,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, u8 
             countdown = ((S_8008FA7C_6 *)((u8 *)object_or_base))->unk_0A;
             countdown++;
             ((S_8008FA7C_6 *)((u8 *)object_or_base))->unk_0A = countdown;
-            ((SpriteAnimationTableView *)active_anim)->frame_table = active_table;
+            active_anim->frameTable = active_table;
             active_entry = g_game_work.view.camera_rotation.parts.viewAngle;
             entity_angle = entity->facing;
             saved_held_item_word = saved_value;
@@ -164,18 +164,18 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, u8 
 
     case 2:
         {
-            u8 *next_anim;
+            SpriteFrameState *next_anim;
 
             if (!(actor->unk_A0.parts.high & 0x10)) {
                 return;
             }
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             next_anim = animation;
             if (entity->flags1C & 0x100000) {
                 actor->action_phase++;
             return;
             }
-            ((SpriteAnimationTableView *)next_anim)->frame_table = player_throw_followup_frames;
+            next_anim->frameTable = player_throw_followup_frames;
             {
                 s32 next_entry;
 
@@ -196,13 +196,13 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, u8 
         process_unflagged_linked_entries(entity->next_actor_header);
         if (entity->flags1C & 0x100000) {
             actor->unk_8C.byte_ptr = handle_carrying_player_input;
-            (*(u8 * *)(animation + (0x2C))) = player_carry_frames;
+            animation->frameTable = player_carry_frames;
         } else {
             actor->unk_8C.address = handle_player_input;
-            (*(u8 * *)(animation + (0x2C))) = player_wait_frames;
+            animation->frameTable = player_wait_frames;
         }
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-        set_sprite_animation_frame(animation, (*(u8 * *)(animation + (0x2C)))[direction], 0, 1);
+        set_sprite_animation_frame(animation, ((u8 *)animation->frameTable)[direction], 0, 1);
         actor->action_phase++;
     }
 }

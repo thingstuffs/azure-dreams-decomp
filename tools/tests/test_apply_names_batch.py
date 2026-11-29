@@ -82,11 +82,11 @@ class BatchTests(unittest.TestCase):
    for d in ['config','ledger','include','src/town/modules','src/dungeon']:(r/d).mkdir(parents=True)
    table=r/'config/names.tsv';table.write_text('# aliases\n');journal=r/'ledger/names.jsonl'
    h=r/'include/api.h';h.write_text('int func_80000000(void);\n')
-   a=r/'src/town/a.c';a.write_text('#include "api.h"\nint func_80000000(void){return 1;}\n')
+   a=r/'src/town/func_80000000.c';a.write_text('#include "api.h"\nint func_80000000(void){return 1;}\n')
    b=r/'src/town/b.c';b.write_text('#include "api.h"\nint func_80000004(void){return func_80000000();}\n')
    wrapper=r/'src/town/modules/test.c';wrapper.write_text('#include "../func_80000000.c"\nint (*p)(void)=func_80000000;\n')
    proposal=r/'p.tsv';proposal.write_text('0x80000000\tfunc_80000000\tfirstName\tknowledge/a\n0x80000004\tfunc_80000004\tsecondName\tknowledge/b\n')
-   rows=[dict(id='town/a',func='func_80000000',container='town',c_path='a.c'),dict(id='town/b',func='func_80000004',container='town',c_path='b.c')]
+   rows=[dict(id='town/a',func='func_80000000',container='town',c_path=a.name),dict(id='town/b',func='func_80000004',container='town',c_path='b.c')]
    originals={p:p.read_bytes() for p in [table,h,a,b,wrapper]};checked=[]
    def verify(row,path,include_root=None):checked.append(row['id']);return {'exact':not bad,'status':'ok'}
    argv=['apply_names.py',str(proposal),'--batch']+(['--dry-run'] if dry else [])

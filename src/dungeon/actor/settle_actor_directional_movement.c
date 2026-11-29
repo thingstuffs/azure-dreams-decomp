@@ -10,26 +10,26 @@
 #include "dungeon/player/object.h"
 
 /* Updates directional movement, decelerates it, and settles the entity at its tile. */
-void settle_actor_directional_movement(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *entity, EntityRec *source)
+void settle_actor_directional_movement(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *source)
 {
     s16 ticks_left;
     s32 direction;
     s32 tracked_entity;
 
-    direction = (source->unk_6A >> 9) & 7;
+    direction = (source->movement_facing >> 9) & 7;
     switch (controller->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(source);
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[direction] << 18;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[direction] << 18;
         controller->action_phase++;
 
-        if (source->unk_28 == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+        if (source->hp == 0) {
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(controller, motion, entity, 0);
             return;
         }
@@ -44,14 +44,14 @@ void settle_actor_directional_movement(ActorRecord *controller, ObjectPosition *
             ticks_left = -1;
         }
         controller->action_timer = ticks_left;
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
                 /* fall through */
 
     case 1:
-        motion->velocity_x -=
+        motion->velocity_x.v -=
             dir_step_x[direction] << 14;
-        motion->velocity_y -=
+        motion->velocity_y.v -=
             dir_step_y[direction] << 14;
         if (controller->action_timer > 0) {
             controller->action_timer = controller->action_timer - 1;
@@ -61,10 +61,10 @@ void settle_actor_directional_movement(ActorRecord *controller, ObjectPosition *
         if (controller->action_timer != 0) {
             return;
         }
-        if (source->unk_28 == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+        if (source->hp == 0) {
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(controller, motion, entity, 0);
             return;
         }
@@ -78,13 +78,13 @@ void settle_actor_directional_movement(ActorRecord *controller, ObjectPosition *
                 s32 target_x = entity->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_x = ((target_x - current_x) << 15) >> 1;
+                motion->velocity_x.v = ((target_x - current_x) << 15) >> 1;
             }
             {
                 s32 target_y = entity->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
 
-                motion->velocity_y = ((target_y - current_y) << 15) >> 1;
+                motion->velocity_y.v = ((target_y - current_y) << 15) >> 1;
             }
         }
         ticks_left = controller->action_timer - 1;
@@ -92,9 +92,9 @@ void settle_actor_directional_movement(ActorRecord *controller, ObjectPosition *
         if ((s32)(ticks_left << 16) > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, entity->tile_x, entity->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);

@@ -74,8 +74,8 @@ s32 create_offset_directional_effect(ActorRecord *body, FuncArg1 *position, Spri
         select_sprite_entry(sprite, 0x31, 0);
         effect_position = effect->header.position;
         *(FuncArg1 *)effect_position = *position;
-        effect_position->x.v += effect_position->velocity_x;
-        effect_position->y.v += effect_position->velocity_y;
+        effect_position->x.v += effect_position->velocity_x.v;
+        effect_position->y.v += effect_position->velocity_y.v;
         return (s32) effect;
     }
     return 0;

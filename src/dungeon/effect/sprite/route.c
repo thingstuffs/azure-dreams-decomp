@@ -904,9 +904,9 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Ve
             data->variant16 = state->variant7E;
 
             room = (B32_818CFB74_RoomData *)((B32_818CFB74_EntityHeader *)((u8 *)entity - 0x20))->componentC;
-            state->valueA0 = room->x24 + ((B32_818CFB74_ByteEntry *)dir_step_x)[(s16)state->variant7E].value;
+            state->valueA0 = room->x24 + (u8)dir_step_x[(s16)state->variant7E];
             coord_or_variant = (s16)state->variant7E;
-            state->valueA1 = room->y25 + ((B32_818CFB74_ByteEntry *)dir_step_y)[coord_or_variant].value;
+            state->valueA1 = room->y25 + (u8)dir_step_y[coord_or_variant];
 
             if (entity->path60 != 0) {
                 s32 target_coord;

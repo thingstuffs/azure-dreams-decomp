@@ -50,9 +50,9 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->action_timer = 2;
         action->action_state_flags &= 0xFFF7;
         action->action_phase++;
@@ -74,10 +74,10 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
         direction_x = dir_step_x;
         action->action_phase++;
         direction_y = dir_step_y;
-        motion->velocity_x =
+        motion->velocity_x.v =
             -*(s16 *)((u8 *)direction_x +
               ((actor->facing >> 8) & 0xE)) << 18;
-        motion->velocity_y =
+        motion->velocity_y.v =
             -*(s16 *)((u8 *)direction_y +
               ((actor->facing >> 8) & 0xE)) << 18;
         return;
@@ -92,8 +92,8 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
         u16 timer;
 
         if (action->action_timer == 0xB) {
-            motion->velocity_x = 0;
-            motion->velocity_y = 0;
+            motion->velocity_x.v = 0;
+            motion->velocity_y.v = 0;
         }
 
         eight = 8;
@@ -108,10 +108,10 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
 
             direction_x = dir_step_x;
             direction_y = dir_step_y;
-            motion->velocity_x =
+            motion->velocity_x.v =
                 *(s16 *)((u8 *)direction_x +
                   ((actor->facing >> 8) & 0xE)) << 19;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 *(s16 *)((u8 *)direction_y +
                   ((actor->facing >> 8) & 0xE)) << 19;
         }
@@ -156,9 +156,9 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
         if (timer == 3 || (record->flags & 0x8000)) {
             u8 *animation_ids;
 
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             resolve_attack_damage_and_effects(actor, record, actor->facing, 1);
 
             animation_ids = uboat_default_frames;
@@ -207,13 +207,13 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
             axis_position = motion->x.w.i;
             axis_position -= 0x20;
             distance -= axis_position;
-            motion->velocity_x = (distance << 16) / timer;
+            motion->velocity_x.v = (distance << 16) / timer;
 
             axis_position = motion->y.w.i;
             distance = record->tile_y << 6;
             axis_position -= 0x20;
             distance -= axis_position;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (distance << 16) / action->action_timer;
         }
 
@@ -227,8 +227,8 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
         action->unk_8C.address = uboat_behavior_entry;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        motion->velocity_x = 0;
-        motion->velocity_y = 0;
+        motion->velocity_x.v = 0;
+        motion->velocity_y.v = 0;
         motion->x.w.i = record->tile_x * 0x40 + 0x20;
         motion->y.w.i = record->tile_y * 0x40 + 0x20;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

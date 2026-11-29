@@ -37,7 +37,7 @@ void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {
     s32 slot_index;
     SpriteFrameState *object_data;
     S_8002082C_1 *object;
-    MovingPosition *image;
+    ObjectPosition *image;
 
     slot_index = 7;
     do {
@@ -50,8 +50,8 @@ void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {
             object->unk_20 = owner;
             image = object->unk_08;
             object_data = object->unk_0C;
-            image->x = D_80026DE0[owner->round_index.s][slot_index].x;
-            image->y = D_80026DE0[owner->round_index.s][slot_index].y;
+            image->x.w.i = D_80026DE0[owner->round_index.s][slot_index].x;
+            image->y.w.i = D_80026DE0[owner->round_index.s][slot_index].y;
             object_data->tpage_abr = 0x60;
             object_data->color.word = 0;
             object_data->scale_y = 0x1000;

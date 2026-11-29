@@ -87,7 +87,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     TownObjectRecord *global = (TownObjectRecord *)&scene_object_payload_alias;
     u8 *work;
     ObjectNodeHeader *root = scene->owner;
-    SignedPositionView *compare = ((ObjectPayloadView *)root)->unk_08;
+    ObjectPosition *compare = ((ObjectPayloadView *)root)->unk_08;
     S_8002191C_5 *part = NODE_BODY(root);
     s16 mode = scene->state.s;
     u16 value;
@@ -108,7 +108,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         scene->timer_or_angle.u = 4;
         scene->state.s = 1;
         (*(u16 *)((u8 *)scene + 0x32)) = t6;
-        motion->velocity_z = (s32)0xFFE00000;
+        motion->velocity_z.v = 0xFFE00000;
         (*(s32 *)((u8 *)motion + 0x10)) = 0;
         (*(s32 *)((u8 *)motion + 0x0C)) = 0;
         scene_object_payload_alias = (s32)invoke_object_state_callback;
@@ -131,15 +131,15 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         scene->timer_or_angle.u = 0x10;
         scene->state.s = 2;
         motion = &view_reference_entity;
-        motion->velocity_x =
+        motion->velocity_x.v =
             ((0x420 - scene->saved_x.s) << 16) /
             scene->timer_or_angle.s;
         {
             s32 n2 = (0x460 - scene->saved_y.s) << 16;
             s32 d2 = scene->timer_or_angle.s;
 
-            motion->velocity_z = (s32)0xFFF40000;
-            motion->velocity_y = n2 / d2;
+            motion->velocity_z.v = 0xFFF40000;
+            motion->velocity_y.v = n2 / d2;
         }
         break;
     }
@@ -162,8 +162,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         if ((s16)value > 0) {
             break;
         }
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         scene->state.s = 3;
         break;
     }
@@ -339,14 +339,14 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             void *node = ((ObjectPosition *)work)->z.v;
             S_8002191C_6 *node_part = NODE_BODY(node);
             u16 node_flags = node_part->unk_08;
-            SignedPositionView *node_pos = ((ObjectPayloadView *)node)->unk_08;
+            ObjectPosition *node_pos = ((ObjectPayloadView *)node)->unk_08;
 
             if ((node_flags & 3) == 0) {
                 s32 delta0;
                 s32 delta1;
 
-                delta0 = abs(node_pos->x - compare->x);
-                delta1 = abs(node_pos->y - compare->y);
+                delta0 = abs(node_pos->x.w.i - compare->x.w.i);
+                delta1 = abs(node_pos->y.w.i - compare->y.w.i);
                 if (delta0 + delta1 < 0x20) {
                     node_part->unk_08 = node_flags | 1;
                     ((s16 *)global)[scene->round_index.s]++;

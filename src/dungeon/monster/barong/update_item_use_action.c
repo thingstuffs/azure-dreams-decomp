@@ -180,9 +180,9 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -339,9 +339,9 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
             if (!(sprite->flags & 0xE000)) {
                 return;
             }
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             if (*(u8 * *)&sprite->frameTable != barong_direction_frames) {
                 u8 *animations;

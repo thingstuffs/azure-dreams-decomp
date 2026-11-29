@@ -3,7 +3,7 @@
 
 extern u8 indefinite_article_n_suffix_text[];
 
-/* Copies two bytes from D_800E045F to the output for a full-width Latin vowel. */
+/* Copies two bytes from indefinite_article_n_suffix_text to the output for a full-width Latin vowel. */
 void *copy_fullwidth_vowel_bytes(void *dst, void *character) {
     u8 second_byte;
     u8 *out = dst;

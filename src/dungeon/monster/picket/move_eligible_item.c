@@ -1,4 +1,4 @@
-#include "shared/dungeon_item_entries.h"
+#include "shared/game_state.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/system/random.h"
@@ -50,16 +50,15 @@ typedef struct { s32 value; } ItemWord;
             {
                 s32 slot_index;
                 s16 item_count;
-                s32 *slot_scan;
+                GameState *state;
                 s32 count;
                 slot_index = 0;
                 count = 0;
-                slot_scan = (s32 *)0x80010000;
+                state = GAME_STATE;
                 for (;;) {
-                    if (slot_scan[167] != 0) {
+                    if (state->item_list[slot_index] != 0) {
                         count++;
                     }
-                    slot_scan++;
                     if (++slot_index >= 20) {
                         break;
                     }

@@ -131,9 +131,9 @@ void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord 
 
     state->scene_active = 0;
     entries = bicycle_start_entries[0];
-    motion->velocity_x = 0;
-    motion->velocity_y = 0;
-    motion->velocity_z = 0;
+    motion->velocity_x.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_z.v = 0;
     object->state_callback.as_pv = update_bicycle_position_and_heading;
     initialize_object_entries(object, sprite, entries);
     update_target_from_previous_state();

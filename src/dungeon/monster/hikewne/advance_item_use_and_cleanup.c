@@ -43,7 +43,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
     s16 next_state;
     u8 state;
     ObjectNodeHeader *target;
-    MovingTile *linked;
+    SpriteFrameState *linked;
 
     is_special = 0;
     state = action->action_phase;
@@ -102,7 +102,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
                 if (special_target != 0) {
                     target = (ObjectNodeHeader *)primary_actor_record;
                     item->target = target;
-                    linked = (MovingTile *)(target - 1)->sprite;
+                    linked = (target - 1)->sprite;
                     item->target_tile_x = linked->tile_x;
                     item->target_tile_y = linked->tile_y;
                 } else {
@@ -112,7 +112,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
                     if (item_action_definitions[effect_id].kind == 2) {
                         target = item->target;
                         if (target != 0) {
-                            linked = (MovingTile *)(target - 1)->sprite;
+                            linked = (target - 1)->sprite;
                             item->target_tile_x = linked->tile_x;
                             item->target_tile_y = linked->tile_y;
                         }
@@ -138,9 +138,9 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
             }
             action->action_timer = 0;
             action->action_phase++;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             if ((u32)(*effect_slot - 0x2E) >= 3) {
                 return;
             }
@@ -151,9 +151,9 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -257,9 +257,9 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
         if (!(actor->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
         action->action_phase++;
         if (*(u8 **)&actor->frameTable == hikewne_direction_frames) {

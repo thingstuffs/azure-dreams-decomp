@@ -35,7 +35,7 @@ typedef struct S_8015F3A8_2 {
 } S_8015F3A8_2;   /* base in update_entity_motion_facing_and_ground */
 
 /* Run entity callbacks and update motion, facing, and ground height. */
-/* Runs Death state callbacks from D_801626A0, updates sprite facing and height offsets, and resolves
+/* Runs Death state callbacks from death_slot_d_callbacks, updates sprite facing and height offsets, and resolves
  * ground contact. */
 void update_entity_motion_facing_and_ground(void *entity, ObjectPosition *motion, SpriteFrameState *sprite)
 {
@@ -88,22 +88,22 @@ void update_entity_motion_facing_and_ground(void *entity, ObjectPosition *motion
         state_check >>= 16;
         if (state_check != (*(s8 *)((u8 *)entity + 0x6D))) {
             try_move_actor_to_valid_position(entity, motion, sprite, entity);
-            motion->x.v += motion->velocity_x;
-            motion->y.v += motion->velocity_y;
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
         } else {
-            motion->x.v += motion->velocity_x;
-            motion->y.v += motion->velocity_y;
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
         }
     }
 
     if (!((*(s32 *)((u8 *)entity + 0x1C)) & 0x40000) &&
         !((*(u16 *)((u8 *)entity + 0x98)) & 8)) {
-        motion->velocity_z += (*(s8 *)((u8 *)entity + 0x9D)) * 0x14000;
+        motion->velocity_z.v += (*(s8 *)((u8 *)entity + 0x9D)) * 0x14000;
         (*((u8 *)entity + 0x9D))++;
     } else {
         (*((u8 *)entity + 0x9D)) = 0;
     }
-    (*(s32 *)((u8 *)entity + 0x90)) += motion->velocity_z;
+    (*(s32 *)((u8 *)entity + 0x90)) += motion->velocity_z.v;
     initial_flags = sprite->flags;
 
     if (!(initial_flags & 0x8000)) {
@@ -185,7 +185,7 @@ void update_entity_motion_facing_and_ground(void *entity, ObjectPosition *motion
                 if (ground_height < (*(s16 *)((u8 *)entity + 0x92))) {
                     (*(s16 *)((u8 *)entity + 0x92)) = ground_height;
                     (*((u8 *)entity + 0x9D)) = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     entity_base->unk_1C |= 0x08000000;
                 }
             }
@@ -214,7 +214,7 @@ void update_entity_motion_facing_and_ground(void *entity, ObjectPosition *motion
                 if (ground_height < (*(s16 *)((u8 *)entity + 0x92))) {
                     (*(s16 *)((u8 *)entity + 0x92)) = ground_height;
                     (*((u8 *)entity + 0x9D)) = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     entity_base->unk_1C |= 0x08000000;
                 }
             }

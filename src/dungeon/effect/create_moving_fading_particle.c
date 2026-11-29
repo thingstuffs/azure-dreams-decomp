@@ -61,9 +61,9 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
         if ((*(s16 *)particle_target_height) < height) {
             positions->z.w.i = (*(s16 *)particle_target_height);
         }
-        *((u16 *)&positions->velocity_x + 1) = (u16) ((u16)(origin->x.w.i));
-        *((u16 *)&positions->velocity_y + 1) = (u16) ((u16)(origin->y.w.i));
-        *((u16 *)&positions->velocity_z + 1) = (u16) ((u16)(origin->z.w.i));
+        positions->velocity_x.w.i = origin->x.w.i;
+        positions->velocity_y.w.i = origin->y.w.i;
+        positions->velocity_z.w.i = origin->z.w.i;
         object_data = (void *) 0x40E020;
         (*(void **)((u8 *)(object->sprite) + 0xC)) = object_data;
         slot_index = (u16)D_80026476;
@@ -75,14 +75,14 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
         if ((s16) slot_index < 0x71) {
             position_table = particle_quad_vertices;
             position_slot = &position_table[(s16) slot_index];
-            origin_x = *((u16 *)&positions->velocity_x + 1);
+            origin_x = positions->velocity_x.w.i;
             paired_slot = &position_table[(u32)((s16)slot_index + 16)];
             position_slot->vx = origin_x;
             paired_slot->vx = origin_x;
-            origin_y = *((u16 *)&positions->velocity_y + 1);
+            origin_y = positions->velocity_y.w.i;
             position_slot->vy = origin_y;
             paired_slot->vy = origin_y;
-            origin_z = *((u16 *)&positions->velocity_z + 1);
+            origin_z = positions->velocity_z.w.i;
             D_80026476 = slot_index + 1;
             position_slot->vz = origin_z;
             paired_slot->vz = origin_z;

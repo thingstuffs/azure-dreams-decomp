@@ -31,7 +31,7 @@ void fade_remove_entity_and_update_tile(ActorRecord *fade_state, ObjectPosition 
 void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entity, SpriteFrameState *sprite, ActorRecord *entity);
 
 /* Callback entry points. */
-s32 draw_layered_wavy_object_strips(void *object_data, void *unused, SpriteFrameState *appearance);
+s32 draw_layered_wavy_object_strips(RotateAndRestoreActorStateBody *object_data, void *unused, SpriteFrameState *appearance);
 void fade_out_timed_effect(RotateAndRestoreActorStateBody *effect, s32 unused, SpriteFrameState *primitive);
 
 /* Animation counters and the image buffer consumed by StoreImage. */
@@ -51,8 +51,8 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect);
 
 void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
 void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16 part_a_value);
-void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
-void *spawn_mandara_in_slot_d(s16 flags, s16 kind_id, s16 tile_y, s16 spawn_height);
+#include "dungeon/monster/mandara/spawn_api_slot_c.h"
+#include "dungeon/monster/mandara/spawn_api_slot_d.h"
 void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading);
 
 void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3);

@@ -23,9 +23,9 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
         action->action_timer = 4;
         action->action_phase++;
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, target, &D_801760D4);
             return;
         }
@@ -40,18 +40,18 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
         timer = action->action_timer - 1;
         action->action_timer = timer;
         if (timer > 0) {
-            motion->velocity_x =
+            motion->velocity_x.v =
                 dir_step_x[(actor->movement_facing >> 9) & 7] << 19;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 dir_step_y[(actor->movement_facing >> 9) & 7] << 19;
             return;
         }
         if (timer != 0) {
             return;
         }
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[(actor->movement_facing >> 9) & 7] << 18;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[(actor->movement_facing >> 9) & 7] << 18;
         action->action_timer = 12;
         action->action_phase++;
@@ -59,9 +59,9 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
 
     case 2:
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, target, &D_801760D4);
             return;
         }
@@ -73,14 +73,14 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
                     s32 target_x = target->tile_x << 6;
                     s32 current_x = motion->x.w.i - 0x20;
 
-                    motion->velocity_x =
+                    motion->velocity_x.v =
                         ((target_x - current_x) << 16) / motion_timer;
                 }
                 {
                     s32 target_y = target->tile_y << 6;
                     s32 current_y = motion->y.w.i - 0x20;
 
-                    motion->velocity_y = ((target_y - current_y) << 16)
+                    motion->velocity_y.v = ((target_y - current_y) << 16)
                     / action->action_timer;
                 }
             }
@@ -93,9 +93,9 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
                 return;
             }
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->action_phase++;
         return;
 
@@ -103,9 +103,9 @@ void update_glacier_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spri
     {
         s32 entity_addr;
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, target->tile_x,
             target->tile_y);
         entity_addr = ((s32)g_dungeon_status.pending_display_owner);

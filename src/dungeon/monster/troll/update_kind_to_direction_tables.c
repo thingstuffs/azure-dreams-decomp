@@ -76,7 +76,7 @@ void update_kind_13_to_15_direction_tables(ActorRecord *owner, ObjectPosition *c
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &D_80163DC4;
+        display->frameTable = D_80163DC4;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&D_80163DC4), 0);
         return;
@@ -85,7 +85,7 @@ void update_kind_13_to_15_direction_tables(ActorRecord *owner, ObjectPosition *c
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &D_80163DCC;
+        display->frameTable = D_80163DCC;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&D_80163DCC), 0);
         return;
@@ -94,7 +94,7 @@ void update_kind_13_to_15_direction_tables(ActorRecord *owner, ObjectPosition *c
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
-        display->frameTable = &D_80163DD4;
+        display->frameTable = D_80163DD4;
         direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&D_80163DD4), 0);
         return;

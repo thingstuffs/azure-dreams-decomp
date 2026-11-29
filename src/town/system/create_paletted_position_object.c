@@ -52,7 +52,7 @@ void create_paletted_position_object(s32 signed_position, s32 palette_index, Kei
         }
         value = 0x80;
         aux_value = (u32)object->position;
-        ((SignedPositionView *)aux_value)->y = value;
+        ((ObjectPosition *)aux_value)->y.w.i = value;
 
         aux_value = 0x60;
         primitive->tpage_abr = aux_value;

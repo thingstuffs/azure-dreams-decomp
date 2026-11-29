@@ -92,11 +92,11 @@ void *create_six_trailing_effects(u16 x, u16 y, s16 z, void *source)
             state->unk_22 = (s16) (z + ((u16)position_offset.vz));
             coords = object->position;
             coords->x.w.i = x;
-            *((u16 *)&coords->velocity_x + 1) = x;
+            coords->velocity_x.w.i = x;
             coords->y.w.i = y;
-            *((u16 *)&coords->velocity_y + 1) = y;
+            coords->velocity_y.w.i = y;
             coords->z.w.i = z - 0x100;
-            *((u16 *)&coords->velocity_z + 1) = z - 0x100;
+            coords->velocity_z.w.i = z - 0x100;
             pointers.render = object->sprite;
             pointers.render->unk_1E = 0x1000;
             pointers.render->unk_1C = 0x1000;

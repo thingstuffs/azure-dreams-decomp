@@ -64,7 +64,7 @@ typedef struct S_800CB9DC_9 {
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *motion_state_in, void *animation_in) {
     S_800CB9DC_2 *motion_state = motion_state_in;
     SpriteFrameState *animation= animation_in;
-    MovingTile *actor_data;
+    SpriteFrameState *actor_data;
     s32 tile_mask;
     s32 vertical_speed;
     u16 elapsed_frames;

@@ -13,21 +13,19 @@
 #include "town/player/state.h"
 
 /* Dispatches town object actions for the active script and owner state. */
-s32 dispatch_active_town_object_script(TownObjectRecord *object, ColliderView *owner, ObjectPosition *context, struct SpriteFrameState *extra_ptr) {
+s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *context, struct SpriteFrameState *extra_ptr) {
     TownVtable *vtable;
-    TownControl *control;
-    TownControl *control_page;
-    TownControl *owner_control;
-    u8 *entry;
+    MovingCollider *control;
+    MovingCollider *control_page;
+    MovingCollider *owner_control;
     s32 active_script;
 
-    control = &town_actor_control;
+    control = &town_actor_control.collider;
 
-    if (control->selected_entry == owner) {
-        s32 index = control->index;
-        if (((u8 *)owner + D_800CFDD8[index])[0x3A] != 0) {
-            entry = (index + (u8 *)control);
-            if (entry[0x3A] == 1) {
+    if (control->head.selected == &owner->head) {
+        s32 index = control->selected_face;
+        if (owner->pending_flags[D_800CFDD8[index]] != 0) {
+            if (control->pending_flags[index] == 1) {
                 if (scene_object_payload_alias == (s32)&D_800924EC) {
                     vtable = object->state_handlers;
                     vtable->func0(object, owner, context, extra_ptr);
@@ -45,14 +43,15 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, ColliderView *o
                 }
             }
         }
-        control_page = (TownControl *)0x800D0000;
+        control_page = (MovingCollider *)0x800D0000;
     } else {
-        control_page = (TownControl *)0x800D0000;
+        control_page = (MovingCollider *)0x800D0000;
     }
-    owner_control = (TownControl *)((u8 *)control_page - 0x34C);
-    if (((owner_control->state != 0) && (owner_control->owner == owner)) ||
+    /* BYTES: keep this page-relative control lookup so the address does not receive a symbol relocation. */
+    owner_control = (MovingCollider *)((u8 *)control_page - 0x34C);
+    if (((owner_control->pending_flags[0] != 0) && (owner_control->slots[0] == &owner->head)) ||
         ((owner->pending_flags[1] != 0) &&
-         (owner->slots[1] == owner_control))) {
+         (owner->slots[1] == &owner_control->head))) {
         active_script = scene_object_payload_alias;
         if ((active_script == (s32)&D_80091F64) ||
             (active_script == (s32)&D_800920F4) ||
@@ -78,9 +77,9 @@ void update_actor_surface_motion(TownObjectRecord *actor, void *subject, ObjectP
             set_actor_drop_state(actor, subject, motion, context);
         } else {
             stop_at_max_z(subject, motion, surface_height);
-            motion->velocity_x = 0;
-            motion->velocity_y = 0;
-            motion->velocity_z = 0;
+            motion->velocity_x.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_z.v = 0;
             actor->state_callback.as_pv = actor_output_update_address;
         }
     }
@@ -101,9 +100,7 @@ void update_actor_slots_and_output(TownObjectRecord *state_owner, void *update_t
     HeightBandValues *values;
 
     for (slot = 0; slot < 6; slot++) {
-        u8 *slot_flags = (u8 *)&town_actor_control + slot;
-
-        if (slot_flags[0x3A] != 0 || slot_flags[0x40] != 0) {
+        if (town_actor_control.collider.pending_flags[slot] != 0 || town_actor_control.queued_flags[slot] != 0) {
             break;
         }
     }

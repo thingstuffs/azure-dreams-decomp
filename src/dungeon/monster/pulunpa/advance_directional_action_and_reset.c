@@ -29,9 +29,9 @@ void advance_directional_action_and_reset(ActorRecord *action, ObjectPosition *m
         {
             u8 *direction_table;
 
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             direction_table = pulunpa_attack_frames;
             anim->frameTable = direction_table;
             select_sprite_entry(anim,

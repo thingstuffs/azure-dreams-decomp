@@ -1923,9 +1923,6 @@
   "town/func_8079A84C": {
    "func_80019ADC": "func_80016870"
   },
-  "town/func_80881068": {
-   "func_80702714": "func_80700D74"
-  },
   "town/func_808811B4": {
    "func_80702110": "func_807008FC",
    "func_80702714": "func_80700D74"
@@ -1933,6 +1930,12 @@
   "town/func_8088124C": {
    "func_80702110": "func_807008FC",
    "func_80702714": "func_80700D74"
+  },
+  "town/func_80881424": {
+   "func_8070207C": "func_80700868"
+  },
+  "town/func_80881478": {
+   "func_8070207C": "func_80700868"
   },
   "town/func_808B9348": {
    "func_80702670": "func_A07006AC"

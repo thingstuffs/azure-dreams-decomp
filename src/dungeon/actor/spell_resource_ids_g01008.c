@@ -2,9 +2,9 @@
 #include "dungeon/system.h"
 #include "dungeon/item.h"
 /* Resolves spell resource IDs and creates the corresponding actor effect. */
-struct ObjectPosition;
 #include "shared/object_node.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/spell_effect.h"
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 #include "shared/object_flags.h"
 #include "dungeon/actor.h"
@@ -86,9 +86,9 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
     ObjectPosition *effect_position;
     SpriteFrameState *actor_state;
     ObjectNodeHeader *effect;
-    S_800A94A0_3 *effect_state;
+    SpellEffectHeader *effect_state;
     void *linked_object;
-    MovingPosition *actor_position;
+    ObjectPosition *actor_position;
     TileObject *map_state;
 
     actor_state = NODE_HEADER(actor)->sprite;
@@ -112,19 +112,19 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
         }
         effect->update_callback = effect_data;
         effect_state = NODE_BODY(effect);
-        ((S_800A94A0_2 *)effect)->unk_20 = actor;
-        effect_state->unk_04 = context;
-        effect_state->unk_08 = effect_id;
+        effect_state->caster = actor;
+        effect_state->context = context;
+        effect_state->spell_id = effect_id;
         active_spell_parameters[0] = effect_id;
         variant = effect_record[1];
-        effect_state->unk_09 = variant;
+        effect_state->variant = variant;
         active_spell_parameters[1] = variant;
         if (mode == 0) {
             actor_position = NODE_HEADER(actor)->position;
             effect_position = effect->position;
-            effect_position->x.w.i = (u16) actor_position->x;
-            effect_position->y.w.i = (u16) actor_position->y;
-            effect_position->z.w.i = (u16) actor_position->z;
+            effect_position->x.w.i = (u16) actor_position->x.w.i;
+            effect_position->y.w.i = (u16) actor_position->y.w.i;
+            effect_position->z.w.i = (u16) actor_position->z.w.i;
             text_context = rand();
             if (!((u16) *((s16 *)&system_update_flags) & 1)) {
                 linked_object = ((S_800A94A0_0 *)((u8 *)actor - 0x18))->unk_78;

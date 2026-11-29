@@ -60,14 +60,14 @@ typedef union {
     struct { u16 x; u16 y; } parts;
 } PackedScreenPoint;
 
-s32 draw_layered_wavy_object_strips(void *object_data, void *unused, SpriteFrameState *appearance)
+s32 draw_layered_wavy_object_strips(RotateAndRestoreActorStateBody *object_data, void *unused, SpriteFrameState *appearance)
 {
     s16 bounds[4];
     PackedPair material;
     Vertex vertices[4];
     Projection projection;
     Scratch scratch;
-    void *object;
+    RotateAndRestoreActorStateBody *object;
     Projection *projection_ptr;
     s32 bottom_y;
     s32 first_y;
@@ -137,7 +137,7 @@ s32 draw_layered_wavy_object_strips(void *object_data, void *unused, SpriteFrame
         projection.vertices = vertex_base;
         projection.output = vertex_base;
         projection.z = -camera_z;
-        projection.v10 = *((PackedPair *) (((u8 *) object) + 0xA2));
+        projection.v10 = *((PackedPair *)&object->target_x);
         projection.count = 4;
         projection.rotation_mode = 0;
         transform_rotated_vertices(projection_ptr);
@@ -195,7 +195,7 @@ s32 draw_layered_wavy_object_strips(void *object_data, void *unused, SpriteFrame
         bounds[1] = base_y;
         bounds[3] = height;
         if (((u32) depth) < 0x1E0U) {
-            crop_y = (*((s16 *) (((u8 *) object) + 0x96))) - 0x34;
+            crop_y = object->ticks_remaining - 0x34;
             if (crop_y < 0) {
                 crop_y = 0;
             }
@@ -223,7 +223,7 @@ s32 draw_layered_wavy_object_strips(void *object_data, void *unused, SpriteFrame
                 s32 layer;
                 s32 phase_or_y;
                 layer = scratch.outer;
-                phase_or_y = (*((s16 *) (((u8 *) object) + 0x96))) + layer;
+                phase_or_y = object->ticks_remaining + layer;
                 depth_out_or_phase = phase_or_y << 7;
                 if (!(layer & 1)) {
                     depth_out_or_phase += 0x800;

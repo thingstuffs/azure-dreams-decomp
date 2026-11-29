@@ -5,7 +5,7 @@
 #include "shared/town_root.h"
 extern u8 scene_command_records;
 extern s32 D_80019B88;
-/* Register D_80019B08 with the scene and keep the handle it returns. */
+/* Register scene_command_records with the scene and keep the handle it returns. */
 s32 register_command_records(void)
 {
     init_sequential_command_records(&scene_command_records);

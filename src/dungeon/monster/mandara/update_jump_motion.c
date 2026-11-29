@@ -44,7 +44,7 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
             mandara_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->action_state_flags |= 8;
-        motion->velocity_z = 0xFFEE0000;
+        motion->velocity_z.v = 0xFFEE0000;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_A0.value = 0;
         action->action_phase++;
@@ -57,17 +57,17 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
                 s32 target_x = unit->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_x = ((target_x - current_x) << 16) / frames_left;
+                motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
             }
             {
                 s32 target_y = unit->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
 
-                motion->velocity_y = ((target_y - current_y) << 16) /
+                motion->velocity_y.v = ((target_y - current_y) << 16) /
                     action->action_timer;
             }
-            action->unk_A0.value += motion->velocity_z;
-            motion->velocity_z += 0x40000;
+            action->unk_A0.value += motion->velocity_z.v;
+            motion->velocity_z.v += 0x40000;
         }
         action->unk_90.value += action->unk_A0.value;
         if (action->action_timer < 2) {
@@ -80,9 +80,9 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
     case 2:
         if ((actor->flags1C) & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, unit->tile_x, unit->tile_y);
             (unit->frameTable) = mandara_landing_direction_frames;
             select_sprite_entry(
@@ -98,9 +98,9 @@ void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, Sp
     next_timer = action->action_timer - 1;
     action->action_timer = next_timer;
     if ((next_timer << 16) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, unit->tile_x, unit->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);

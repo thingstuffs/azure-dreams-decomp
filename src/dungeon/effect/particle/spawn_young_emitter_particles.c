@@ -50,7 +50,7 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param
     u16 ticks_left;
     u16 active_count;
     u16 *header;
-    MovingPosition *position;
+    ObjectPosition *position;
     S_7FFEA9D4_3 *emitter_data;
     S_7FFEA9D4_1 *particle;
 
@@ -68,24 +68,24 @@ void spawn_young_emitter_particles(TimedParticleEmitter *emitter, s32 init_param
                 particle->unk_40 = 8;
                 particle->unk_10 = &D_8010C994;
                 rand_value = func_700750E0();
-                pos_x = position->x;
+                pos_x = (u16)position->x.w.i;
                 pos_x -= 0x1F;
                 pos_x += rand_value & 0x3F;
-                position->x = (u16) pos_x;
+                position->x.w.i = pos_x;
                 rand_value = func_700750E0();
-                pos_y = position->y;
+                pos_y = (u16)position->y.w.i;
                 pos_y -= 0x1F;
                 pos_y += rand_value & 0x3F;
-                position->y = (u16) pos_y;
+                position->y.w.i = pos_y;
                 emitter_data = emitter->source;
-                particle->unk_60 = (u16) position->z;
+                particle->unk_60 = position->z.w.i;
                 rand_value = func_700750E0();
                 z_offset = emitter_height_offsets[emitter_data->unk_13];
-                pos_z = position->z;
+                pos_z = (u16)position->z.w.i;
                 z_offset += 0x20;
                 z_offset -= rand_value & 0xF;
                 pos_z -= z_offset;
-                position->z = (u16) pos_z;
+                position->z.w.i = pos_z;
                 ((S_7FFEA9D4_5 *)(((S_7FFEA9D4_4 *)particle)->unk_0C))->unk_0C = 0;
             }
         } while (spawn_count < 2);

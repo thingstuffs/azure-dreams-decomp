@@ -33,7 +33,7 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
     switch (phase) {
     case 0:
         motion_state->action_state_flags = (u16) (motion_state->action_state_flags | 8);
-        transform->velocity_z = 0xFFF00000;
+        transform->velocity_z.v = 0xFFF00000;
         actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
         motion_state->unk_A4.value = 0;
         motion_state->action_phase = (u8) (motion_state->action_phase + 1);
@@ -46,13 +46,13 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
             current_x = transform->x.w.i - 0x20;
             velocity_x = (s32) ((target_x - current_x) << 0x10) / frames_left;
             current_y = transform->y.w.i - 0x20;
-            transform->velocity_x = velocity_x;
+            transform->velocity_x.v = velocity_x;
             target_y = map_entity->tile_y << 6;
-            transform->velocity_y = (s32) ((s32) ((target_y - current_y)
+            transform->velocity_y.v = ((s32) ((target_y - current_y)
                 << 0x10) / motion_state->action_timer);
             motion_state->unk_A4.value = (s32) (motion_state->unk_A4.value
-                + transform->velocity_z);
-            transform->velocity_z = (s32) (transform->velocity_z + 0x48000);
+                + transform->velocity_z.v);
+            transform->velocity_z.v = (transform->velocity_z.v + 0x48000);
         }
         motion_state->unk_90.value = (s32) (motion_state->unk_90.value
             + motion_state->unk_A4.value);
@@ -65,9 +65,9 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             motion_state->action_state_flags = (u16) (motion_state->action_state_flags & 0xFFF7);
-            transform->velocity_z = 0;
-            transform->velocity_y = 0;
-            transform->velocity_x = 0;
+            transform->velocity_z.v = 0;
+            transform->velocity_y.v = 0;
+            transform->velocity_x.v = 0;
             set_record_integer_tile_center(transform, map_entity->tile_x, map_entity->tile_y);
             animation_table = actor_action_frames;
             map_entity->frameTable = animation_table;
@@ -79,9 +79,9 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
         next_timer = motion_state->action_timer - 1;
         motion_state->action_timer = next_timer;
         if ((next_timer << 0x10) <= 0) {
-            transform->velocity_z = 0;
-            transform->velocity_y = 0;
-            transform->velocity_x = 0;
+            transform->velocity_z.v = 0;
+            transform->velocity_y.v = 0;
+            transform->velocity_x.v = 0;
             set_record_integer_tile_center(transform, map_entity->tile_x, map_entity->tile_y);
             spend_actor_mp(actor, 4);
             advance_status_timers(actor);

@@ -1,6 +1,7 @@
 /* Steers and fades Weadog's effect and initializes randomly offset colored objects. */
 #include "dungeon/monster/weadog/steer_effect_toward_target_g00278.h"
 #include "shared/object_flags.h"
+#include "engine/scene.h"
 #include "dungeon/monster/weadog.h"
 
 /* Advance position, clamp velocity, and steer acceleration toward the target. */
@@ -126,7 +127,7 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
         effect->draw_color = effect->fade_color.at00u.v;
 
         if (effect->timer.s <= 0) {
-            (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
@@ -135,54 +136,53 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
 
 /* Creates an offset effect, advances it ten steps, and assigns a random color. */
 void create_random_color_offset_effect(
-    void *parent_arg, s16 initial_14, s32 unused, s16 initial_32,
+    ObjectNodeHeader *parent, s16 initial_14, s32 unused, s16 initial_32,
     s16 offset_x, s16 offset_y, s16 offset_z)
 {
-    S_80171498_1 *parent = parent_arg;
     s16 held_offset_x = offset_x;
     s16 held_offset_y = offset_y;
     s16 held_offset_z = offset_z;
-    struct { u16 x; u16 y; u16 z; } source_offset;
+    SVECTOR source_offset;
     s16 step;
     s32 color_high;
     s32 color_mid;
-    DelayMotionZ *source_data;
-    ProjectileObject *effect;
+    SpriteFrameState *source_data;
+    ObjectNodeHeader *effect;
     SteeringEffectWork *effect_data;
 
-    effect = allocate_list_node(0x211, parent_arg);
+    effect = allocate_list_node(0x211, &parent->next);
     if (effect != NULL) {
         effect->update_callback = D_801712C4;
 
-        ((SignedPositionView *)(effect->position))->x =
-            ((MovingPosition *)(parent->unk_08))->x + held_offset_x;
-        ((SignedPositionView *)(effect->position))->y =
-            ((MovingPosition *)(parent->unk_08))->y + held_offset_y;
-        ((SignedPositionView *)(effect->position))->z =
-            ((MovingPosition *)(parent->unk_08))->z + held_offset_z;
+        effect->position->x.w.i =
+            parent->position->x.w.i + held_offset_x;
+        effect->position->y.w.i =
+            parent->position->y.w.i + held_offset_y;
+        effect->position->z.w.i =
+            parent->position->z.w.i + held_offset_z;
 
-        source_data = parent->unk_0C;
-        if (resolve_record_orientation_or_fallback(source_data->z, source_data, &source_offset, 0) != 0) {
-            ((SignedPositionView *)(effect->position))->x += source_offset.x;
-            ((SignedPositionView *)(effect->position))->y += source_offset.y;
-            ((SignedPositionView *)(effect->position))->z += source_offset.z;
+        source_data = parent->sprite;
+        if (resolve_record_orientation_or_fallback(source_data->source, source_data, &source_offset, 0) != 0) {
+            effect->position->x.w.i += source_offset.vx;
+            effect->position->y.w.i += source_offset.vy;
+            effect->position->z.w.i += source_offset.vz;
         }
 
-        effect_data = (u8 *)effect + 0x20;
-        effect_data->target_x.w.i = ((MovingPosition *)(parent->unk_08))->x;
-        effect_data->target_y.w.i = ((MovingPosition *)(parent->unk_08))->y;
-        effect_data->target_z.w.i = ((MovingPosition *)(parent->unk_08))->z;
+        effect_data = NODE_BODY(effect);
+        effect_data->target_x.w.i = parent->position->x.w.i;
+        effect_data->target_y.w.i = parent->position->y.w.i;
+        effect_data->target_z.w.i = parent->position->z.w.i;
 
-        source_data = parent->unk_0C;
-        if (resolve_record_orientation_or_fallback(source_data->z, source_data, &source_offset, 0) != 0) {
-            effect_data->target_x.w.i += source_offset.x;
-            effect_data->target_y.w.i += source_offset.y;
-            effect_data->target_z.w.i += source_offset.z;
+        source_data = parent->sprite;
+        if (resolve_record_orientation_or_fallback(source_data->source, source_data, &source_offset, 0) != 0) {
+            effect_data->target_x.w.i += source_offset.vx;
+            effect_data->target_y.w.i += source_offset.vy;
+            effect_data->target_z.w.i += source_offset.vz;
         }
 
-        effect_data->origin_x = ((MovingPosition *)(parent->unk_08))->x;
-        effect_data->origin_y = ((MovingPosition *)(parent->unk_08))->y;
-        effect_data->origin_z = ((MovingPosition *)(parent->unk_08))->z;
+        effect_data->origin_x = parent->position->x.w.i;
+        effect_data->origin_y = parent->position->y.w.i;
+        effect_data->origin_z = parent->position->z.w.i;
 
         step = 0;
         do {
@@ -192,7 +192,7 @@ void create_random_color_offset_effect(
 
         effect_data->param_14 = initial_14;
         effect_data->timer.s = initial_32;
-        register_node((struct ObjectNodeHeader *)effect, D_80170ED8);
+        register_node(effect, D_80170ED8);
 
         color_high = rand();
         color_mid = rand();

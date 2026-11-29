@@ -32,13 +32,13 @@ void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *state, ObjectPosi
     state->elapsed.s =
         (u16) (state->elapsed.s + 1);
     pos_x = motion->x.v;
-    velocity_x = motion->velocity_x;
+    velocity_x = motion->velocity_x.v;
     pos_y = motion->y.v;
-    velocity_y = motion->velocity_y;
+    velocity_y = motion->velocity_y.v;
     motion->x.v = pos_x + velocity_x;
     motion->y.v = pos_y + velocity_y;
     state->initial_z =
-        state->initial_z + motion->velocity_z;
+        state->initial_z + motion->velocity_z.v;
     motion->z.v =
         state->initial_z -
         ((rsin((0x800 / state->duration.s) *
@@ -105,8 +105,7 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
 
 /* Projects five radial line segments between successive animation steps and queues them at their
    average depth. */
-/* Keep the field views: direct owning-member rewrites change the production payload. */
-void queue_radial_line_burst(ovl_1930844_81911BF4_Obj81911BF4 *effect_data, void *origin, s16 step_index, s16 scale_factor)
+void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *origin, s16 step_index, s16 scale_factor)
 {
     s32 scale;
     register s32 step;
@@ -148,17 +147,18 @@ void queue_radial_line_burst(ovl_1930844_81911BF4_Obj81911BF4 *effect_data, void
         render_ctx->packetCursor = line_packet + 0x14;
         *((line_packet + 3)) = 4;
         *((line_packet + 7)) = 0x52;
-        *((line_packet + 4)) = effect_data->field40;
-        *((line_packet + 5)) = effect_data->field41;
-        *((line_packet + 6)) = effect_data->field42;
-        *((line_packet + 0xC)) = effect_data->field40;
-        *((line_packet + 0xD)) = effect_data->field41;
-        *((line_packet + 0xE)) = effect_data->field42;
+        *((line_packet + 4)) = effect_data->red;
+        *((line_packet + 5)) = effect_data->green;
+        *((line_packet + 6)) = effect_data->blue;
+        *((line_packet + 0xC)) = effect_data->red;
+        *((line_packet + 0xD)) = effect_data->green;
+        *((line_packet + 0xE)) = effect_data->blue;
+        /* BYTES: Reading the component by member changes the call and packet setup. */
         origin_ptr = origin;
         origin_coord = *((u16 *) (((u8 *) origin_ptr) + 2));
         projection->vertices[1].vx = origin_coord;
         projection->vertices[0].vx = origin_coord;
-        radial_x = ((rsin(angle + (*((s16 *) (((u8 *) effect_data) + 0xA))))
+        radial_x = ((rsin(angle + effect_data->angle)
             >> 4) * effect_data->scale) << 8;
         start_step_offset = radial_x / scale;
         projection->step_x = radial_x;
@@ -173,7 +173,7 @@ void queue_radial_line_burst(ovl_1930844_81911BF4_Obj81911BF4 *effect_data, void
         start_screen = &projection->screen[0];
         end_vertex = &projection->vertices[1];
         end_screen = &projection->screen[1];
-        radial_y = ((rcos(angle + (*((s16 *) (((u8 *) effect_data) + 0xA))))
+        radial_y = ((rcos(angle + effect_data->angle)
             >> 4) * effect_data->scale) << 8;
         start_step_offset = radial_y / scale;
         projection->step_y = radial_y;
@@ -185,7 +185,7 @@ void queue_radial_line_burst(ovl_1930844_81911BF4_Obj81911BF4 *effect_data, void
         origin_coord = *((u16 *) (((u8 *) origin_ptr) + 0xA));
         projection->vertices[1].vz = origin_coord;
         projection->vertices[0].vz = origin_coord;
-        z_delta = (((s32) effect_data->field14) << 16) - (*((s32 *) (((u8 *) origin_ptr) + 8)));
+        z_delta = (((s32) effect_data->ground_height) << 16) - (*((s32 *) (((u8 *) origin_ptr) + 8)));
         projection->step_z = z_delta;
         z_step = z_delta >> scale;
         projection->vertices[0].vz += (z_step << prev_step) >> 16;
@@ -209,7 +209,7 @@ void queue_radial_line_burst(ovl_1930844_81911BF4_Obj81911BF4 *effect_data, void
             render_ctx = *render_ptr;
             draw_mode_packet = render_ctx->packetCursor;
             render_ctx->packetCursor = draw_mode_packet + 0xC;
-            SetDrawMode(draw_mode_packet, 0, 0, GetTPage(0, effect_data->field12, 0,
+            SetDrawMode(draw_mode_packet, 0, 0, GetTPage(0, effect_data->blend_mode, 0,
                 0) & 0xFFFF, 0);
             OT_SETADDR(draw_mode_packet, OT_GETADDR(projection->ordering_table
                 + projection->ot_index, addr_mask), 0xFF000000, addr_mask);
@@ -228,7 +228,7 @@ void queue_radial_line_burst(ovl_1930844_81911BF4_Obj81911BF4 *effect_data, void
 #include "sdk/libgpu_types.h"
 #include "sdk/libgpu_packets.h"
 
-void build_and_enqueue_five_translucent_quads_between_interpolated_points(u8 *shape, ObjectPosition *position, s16 scale_num, s16 scale_den)
+void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePointOrbitBody *shape, ObjectPosition *position, s16 scale_num, s16 scale_den)
 {
     GameWork *gfx_slot= ovl_1930844_81910EC0_GFX_ROOT_SLOT;
     GpuContext *gfx = gfx_slot->draw_buffer;
@@ -241,7 +241,8 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(u8 *sh
     scratch->ordering_table = &gfx->orderTag[GPU_ORDER_DEPTH_BASE];
     do {
         GpuContext **gfx_pool = &gfx_slot->draw_buffer;
-        u8 *start_point = shape + edge * 4;
+        /* BYTES: A separate byte cursor changes the setup of the two edge addresses. */
+        u8 *start_point = (u8 *)shape + edge * 4;
         POLY_G4 *packet;
         DR_MODE *mode_packet;
         u8 *end_point;
@@ -268,7 +269,7 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(u8 *sh
         packet->green3 = ovl_1930844_81910EC0_U8_AT(shape, 0x41);
         packet->blue3 = ovl_1930844_81910EC0_U8_AT(shape, 0x42);
 
-        end_point = shape + (((edge + 2) % 5) * 4);
+        end_point = (u8 *)shape + (((edge + 2) % 5) * 4);
         {
             u16 start_x = ovl_1930844_81910EC0_U16_AT(start_point, 0x1A);
 
@@ -364,17 +365,15 @@ static __inline__ s32 radial_coordinate(s32 center, s32 trig, s16 radius)
     return center + (((trig >> 4) * radius) << 8);
 }
 
-typedef union { s32 value; struct { u16 low, high; } half; } PointCoord;
-typedef struct { u8 prefix[0x18]; PointCoord x[5]; PointCoord y[5]; } EffectCoords;
 
 /*
  * Builds two colored vertical quads for each of five radial targets, interpolating their moving
  * edges from adjacent saved X/Y points over the supplied duration. Projects and queues each quad
  * with its draw mode only for depths below 0x1E0.
  */
-void queue_perimeter_vertical_quads(ovl_1930844_81911BF4_Obj81911BF4 *effect_in, ObjectPosition *origin, s16 step_in, s16 duration_in)
+void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPosition *origin, s16 step_in, s16 duration_in)
 {
-    ovl_1930844_81911BF4_Obj81911BF4 *effect = effect_in;
+    FivePointOrbitBody *effect = effect_in;
     s32 step = step_in;
     s32 duration = duration_in;
 
@@ -450,43 +449,43 @@ void queue_perimeter_vertical_quads(ovl_1930844_81911BF4_Obj81911BF4 *effect_in,
         }
         ((GpuLinkTag *)&quad->tag)->len = 8;
         quad->code = 0x3A;
-        quad->red0 = effect->field40;
-        quad->green0 = effect->field41;
-        quad->blue0 = effect->field42;
-        quad->red1 = effect->field40;
-        quad->green1 = effect->field41;
-        quad->blue1 = effect->field42;
-        quad->red2 = effect->field40;
-        quad->green2 = effect->field41;
-        quad->blue2 = effect->field42;
-        quad->red3 = effect->field40;
-        quad->green3 = effect->field41;
-        quad->blue3 = effect->field42;
-        start_x = ((EffectCoords *)effect)->x[point_index].half.high;
+        quad->red0 = effect->red;
+        quad->green0 = effect->green;
+        quad->blue0 = effect->blue;
+        quad->red1 = effect->red;
+        quad->green1 = effect->green;
+        quad->blue1 = effect->blue;
+        quad->red2 = effect->red;
+        quad->green2 = effect->green;
+        quad->blue2 = effect->blue;
+        quad->red3 = effect->red;
+        quad->green3 = effect->green;
+        quad->blue3 = effect->blue;
+        start_x = effect->x[point_index].w.i;
         scratch->vertices[2].vx = start_x;
         scratch->vertices[0].vx = start_x;
-        delta_x = target_x - effect->x[point_index];
+        delta_x = target_x - effect->x[point_index].v;
         scratch->step_x = delta_x;
         if (interpolate != 0) {
             scratch->step_x = (delta_x / duration) * step;
         }
-        /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        end_x = ((EffectCoords *)effect)->x[point_index].half.high + ((u16 *)&scratch->step_x)[1];
+        /* BYTES: Shifting the step changes the width of the load used for the quad setup. */
+        end_x = effect->x[point_index].w.i + ((u16 *)&scratch->step_x)[1];
         scratch->vertices[3].vx = end_x;
         scratch->vertices[1].vx = end_x;
-        start_y = ((EffectCoords *)effect)->y[point_index].half.high;
+        start_y = effect->y[point_index].w.i;
         scratch->vertices[2].vy = start_y;
         scratch->vertices[0].vy = start_y;
-        delta_y = radial_y - effect->y[point_index];
+        delta_y = radial_y - effect->y[point_index].v;
         scratch->step_y = delta_y;
         if (interpolate != 0) {
             scratch->step_y = (delta_y / duration) * step;
         }
-        /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        end_y = ((EffectCoords *)effect)->y[point_index].half.high + ((u16 *)&scratch->step_y)[1];
+        /* BYTES: Shifting the step changes the width of the load used for the quad setup. */
+        end_y = effect->y[point_index].w.i + ((u16 *)&scratch->step_y)[1];
         scratch->vertices[3].vy = end_y;
         scratch->vertices[1].vy = end_y;
-        bottom_z = (u16)origin->z.w.i - effect->field10;
+        bottom_z = (u16)origin->z.w.i - effect->quad_height;
         scratch->vertices[1].vz = bottom_z;
         scratch->vertices[0].vz = bottom_z;
         top_z = (u16)origin->z.w.i;
@@ -528,7 +527,7 @@ void queue_perimeter_vertical_quads(ovl_1930844_81911BF4_Obj81911BF4 *effect_in,
                 ctx->packetCursor = mode + 1;
             }
             SetDrawMode(mode, 0, 0,
-                          GetTPage(0, effect->field12, 0, 0) & 0xFFFF,
+                          GetTPage(0, effect->blend_mode, 0, 0) & 0xFFFF,
                           0);
             ((GpuLinkTag *)&mode->tag)->addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
             link = (u32 *)scratch->ot_index;
@@ -543,22 +542,23 @@ void queue_perimeter_vertical_quads(ovl_1930844_81911BF4_Obj81911BF4 *effect_in,
         }
         ((GpuLinkTag *)&quad->tag)->len = 8;
         quad->code = 0x3A;
-        quad->red0 = effect->field40;
-        quad->green0 = effect->field41;
+        quad->red0 = effect->red;
+        quad->green0 = effect->green;
         next_index = point_index + 1;
-        quad->blue0 = effect->field42;
-        quad->red1 = effect->field40;
-        quad->green1 = effect->field41;
-        quad->blue1 = effect->field42;
-        quad->red2 = effect->field40;
-        quad->green2 = effect->field41;
-        quad->blue2 = effect->field42;
-        quad->red3 = effect->field40;
-        quad->green3 = effect->field41;
-        row_off = effect->field42;
+        quad->blue0 = effect->blue;
+        quad->red1 = effect->red;
+        quad->green1 = effect->green;
+        quad->blue1 = effect->blue;
+        quad->red2 = effect->red;
+        quad->green2 = effect->green;
+        quad->blue2 = effect->blue;
+        quad->red3 = effect->red;
+        quad->green3 = effect->green;
+        row_off = effect->blue;
         quad->blue3 = row_off;
         modulo_result = next_index % 5;
         row_off = modulo_result;
+        /* BYTES: Indexing the point arrays directly changes the color and coordinate setup. */
         point = (ovl_1930844_819112CC_S_819112CC_3 *)((u8 *)effect + row_off * 4);
         next_start_x = point->unk_18.at02.v;
         scratch->vertices[2].vx = next_start_x;
@@ -613,7 +613,7 @@ void queue_perimeter_vertical_quads(ovl_1930844_81911BF4_Obj81911BF4 *effect_in,
                 ctx->packetCursor = mode + 1;
             }
             SetDrawMode(mode, 0, 0,
-                          GetTPage(0, effect->field12, 0, 0) & 0xFFFF,
+                          GetTPage(0, effect->blend_mode, 0, 0) & 0xFFFF,
                           0);
             ((GpuLinkTag *)&mode->tag)->addr = ((GpuLinkTag *)&scratch->ordering_table[scratch->ot_index])->addr;
             link = (u32 *)scratch->ot_index;
@@ -668,7 +668,7 @@ void create_screen_overlay_effect(s32 *initial_value) {
 }
 
 /* Animates five orbiting points through line, quad, spin, expansion, and fade phases before removal. */
-void update_five_point_orbit_effect(ovl_1930844_81911BF4_Obj81911BF4 *effect, ObjectPosition *position)
+void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *position)
 {
     s32 point_index;
     s32 brightness;
@@ -679,12 +679,12 @@ void update_five_point_orbit_effect(ovl_1930844_81911BF4_Obj81911BF4 *effect, Ob
     s32 angle_dividend;
     s32 state;
 
-    effect->inner->field14++;
+    effect->owner->child_updates++;
     effect->timer++;
 
     for (point_index = 0; point_index < 5; point_index++) {
-        effect->x[point_index] = position->x.v + (((rsin(point_index * 0x333 + effect->angle) >> 4) * effect->scale) << 8);
-        effect->y[point_index] = position->y.v + (((rcos(point_index * 0x333 + effect->angle) >> 4) * effect->scale) << 8);
+        effect->x[point_index].v = position->x.v + (((rsin(point_index * 0x333 + effect->angle) >> 4) * effect->scale) << 8);
+        effect->y[point_index].v = position->y.v + (((rcos(point_index * 0x333 + effect->angle) >> 4) * effect->scale) << 8);
     }
 
     state = effect->state;
@@ -698,7 +698,7 @@ void update_five_point_orbit_effect(ovl_1930844_81911BF4_Obj81911BF4 *effect, Ob
         if (effect->timer < effect->duration) {
             return;
         }
-        position->z.v = effect->field14 << 16;
+        position->z.v = effect->ground_height << 16;
         effect->timer = 0;
         effect->state++;
         return;
@@ -719,7 +719,7 @@ void update_five_point_orbit_effect(ovl_1930844_81911BF4_Obj81911BF4 *effect, Ob
         if (effect->timer < effect->duration) {
             return;
         }
-        effect->field12 = 3;
+        effect->blend_mode = 3;
         effect->timer = 0;
         effect->duration = 0x10;
         effect->state++;
@@ -729,7 +729,7 @@ void update_five_point_orbit_effect(ovl_1930844_81911BF4_Obj81911BF4 *effect, Ob
         effect->angle_step += 0x10;
         effect->angle += effect->angle_step;
         signed_angle = effect->angle;
-        effect->field10 += 0x10;
+        effect->quad_height += 0x10;
         effect->angle = signed_angle % 0x1000;
         build_and_enqueue_five_translucent_quads_between_interpolated_points(effect, position, 0, 0);
         queue_perimeter_vertical_quads(effect, position, 0, 0);
@@ -743,14 +743,14 @@ void update_five_point_orbit_effect(ovl_1930844_81911BF4_Obj81911BF4 *effect, Ob
     case 4:
         angle_step = effect->angle_step;
         angle_sum = (u16)effect->angle;
-        brightness = effect->field42;
+        brightness = effect->blue;
         angle_step += 0x10;
         angle_sum += angle_step;
         signed_angle = (s16)angle_sum;
         angle_dividend = signed_angle;
         brightness += 0x0C;
-        effect->field42 = brightness;
-        effect->field41 = brightness;
+        effect->blue = brightness;
+        effect->green = brightness;
         effect->angle_step = angle_step;
         effect->angle = angle_sum;
         effect->scale = (u16)effect->scale - 4;
@@ -772,15 +772,15 @@ void update_five_point_orbit_effect(ovl_1930844_81911BF4_Obj81911BF4 *effect, Ob
     case 5:
         angle_step = effect->angle_step;
         angle_sum = (u16)effect->angle;
-        fade = effect->field42;
+        fade = effect->blue;
         angle_step += 0x10;
         angle_sum += angle_step;
         signed_angle = (s16)angle_sum;
         angle_dividend = signed_angle;
         fade -= 6;
-        effect->field42 = fade;
-        effect->field41 = fade;
-        effect->field40 = fade;
+        effect->blue = fade;
+        effect->green = fade;
+        effect->red = fade;
         effect->angle_step = angle_step;
         effect->angle = angle_sum;
         effect->scale = (u16)effect->scale + 0x0C;
@@ -792,8 +792,8 @@ void update_five_point_orbit_effect(ovl_1930844_81911BF4_Obj81911BF4 *effect, Ob
         effect->scale = (u16)effect->scale * 2;
 
         for (point_index = 0; point_index < 5; point_index++) {
-            effect->x[point_index] = position->x.v + (((rsin(point_index * 0x333 + effect->angle) >> 4) * effect->scale) << 9);
-            effect->y[point_index] = position->y.v + (((rcos(point_index * 0x333 + effect->angle) >> 4) * effect->scale) << 9);
+            effect->x[point_index].v = position->x.v + (((rsin(point_index * 0x333 + effect->angle) >> 4) * effect->scale) << 9);
+            effect->y[point_index].v = position->y.v + (((rcos(point_index * 0x333 + effect->angle) >> 4) * effect->scale) << 9);
         }
 
         queue_perimeter_vertical_quads(effect, position, 0, 0);
@@ -815,28 +815,28 @@ void update_five_point_orbit_effect(ovl_1930844_81911BF4_Obj81911BF4 *effect, Ob
 
 /* Creates a controller for five orbiting points with copied motion, initial counters, and the supplied
    setting. */
-void *create_five_point_orbit_effect(s32 state_value, ObjectPosition *source_data, s16 initial_setting) {
+void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPosition *source_data, s16 ground_height) {
     ObjectNodeHeader *obj;
-    ovl_1930844_81912074_S_80025874_1 *fields;
+    FivePointOrbitBody *fields;
     ObjectPosition *object_data;
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
         obj->update_callback = (void *)update_five_point_orbit_effect;
         fields = NODE_BODY(obj);
-        ((ovl_1930844_81912074_S_80025874_0 *)obj)->unk_20 = state_value;
-        fields->unk_08 = 8;
-        fields->unk_10 = 2;
-        fields->unk_0E = 0x48;
-        fields->unk_12 = 1;
-        fields->unk_04 = 0;
-        fields->unk_06 = 0;
-        fields->unk_0A = 0;
-        fields->unk_0C = 0;
-        fields->unk_40 = 0xC0;
-        fields->unk_42 = 0;
-        fields->unk_41 = 0;
-        fields->unk_14 = initial_setting;
+        fields->owner = owner;
+        fields->duration = 8;
+        fields->quad_height = 2;
+        fields->scale = 0x48;
+        fields->blend_mode = 1;
+        fields->state = 0;
+        fields->timer = 0;
+        fields->angle = 0;
+        fields->angle_step = 0;
+        fields->red = 0xC0;
+        fields->blue = 0;
+        fields->green = 0;
+        fields->ground_height = ground_height;
         object_data = obj->position;
         *object_data = *source_data;
         return obj;
@@ -949,16 +949,16 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             if (travel_frames == 0) {
                 state->travel_frames = 1;
             }
-            motion->velocity_x = (destination->unk_00.at00.v
+            motion->velocity_x.v = (destination->unk_00.at00.v
                 - motion->x.v) / state->travel_frames;
-            motion->velocity_y = (destination->unk_04.at00.v
+            motion->velocity_y.v = (destination->unk_04.at00.v
                 - motion->y.v) / state->travel_frames;
             entity = owner->target;
             z_table2 = entity_height_offsets[entity->unk_13] << 0x10;
             z_velocity = destination->unk_08.at00.v - z_table2;
             z_base2 = motion->z.v + 0x300000;
             z_velocity -= z_base2;
-            motion->velocity_z = z_velocity / state->travel_frames;
+            motion->velocity_z.v = z_velocity / state->travel_frames;
             create_shrinking_arc_effect(state, motion);
             next_state = (u16) state->spell.phase + 1;
         } else {
@@ -992,9 +992,9 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
                 }
                 step_direction = (s16) state->direction;
                 step_count += 1;
-                source_coord = tile_x + (u16) dir_step_x[step_direction];
+                source_coord = tile_x + dir_step_x[step_direction];
                 tile_x = source_coord;
-                motion_value = tile_y + (u16) dir_step_y[step_direction];
+                motion_value = tile_y + dir_step_y[step_direction];
                 tile_y = motion_value;
                 end_tile_y = motion_value;
                 end_tile_x = source_coord;
@@ -1036,27 +1036,27 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             if (travel_frames == 0) {
                 state->travel_frames = 1;
             }
-            motion->velocity_x = (((ovl_1930844_81912154_S_80025954_12 *)(stack.motion))->unk_00
+            motion->velocity_x.v = (((ovl_1930844_81912154_S_80025954_12 *)(stack.motion))->unk_00
                 - motion->x.v) / state->travel_frames;
             y_velocity = (destination->unk_04.at00.v
                 - motion->y.v) / state->travel_frames;
-            motion->velocity_z = 0;
-            motion->velocity_y = y_velocity;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = y_velocity;
             create_shrinking_arc_effect(state, motion);
             next_state = 6;
         }
         goto set_state;
     case 2:
         motion->x.v = (s32) (motion->x.v
-            + motion->velocity_x);
+            + motion->velocity_x.v);
         motion->y.v = (s32) (motion->y.v
-            + motion->velocity_y);
+            + motion->velocity_y.v);
         motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z);
+            + motion->velocity_z.v);
         if ((s16) state->timer < state->travel_frames) {
             break;
         }
-        create_five_point_orbit_effect(state, motion, ((ovl_1930844_81912154_S_80025954_15 *)(owner->target))->unk_88);
+        create_five_point_orbit_effect(state, motion, ((ActorRecord *)owner->target)->ground_height);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         state->timer = 0U;
         state->spell.phase++;
@@ -1087,11 +1087,11 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
         break;
     case 6:
         motion->x.v = (s32) (motion->x.v
-            + motion->velocity_x);
+            + motion->velocity_x.v);
         motion->y.v = (s32) (motion->y.v
-            + motion->velocity_y);
+            + motion->velocity_y.v);
         motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z);
+            + motion->velocity_z.v);
         if ((s16) state->timer < state->travel_frames) {
             break;
         }

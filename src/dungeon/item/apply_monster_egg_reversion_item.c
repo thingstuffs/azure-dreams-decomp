@@ -56,7 +56,7 @@ s32 apply_monster_egg_reversion_item(void *entity, DungeonItemEntry *source, s16
     u8 tile_x;
     u8 tile_y;
     ObjectPosition *position;
-    MovingTile *map_position;
+    SpriteFrameState *map_position;
     s32 *entity_table;
     s32 cleared_selection;
     u8 *entity_base;

@@ -11,13 +11,13 @@ extern s32 resident_globals_page[];
 
 
 /* Updates motion toward the target and handles countdown expiration. */
-void follow_target_until_timeout(TownObjectRecord *entity, struct ColliderView *context, ObjectPosition *motion, struct SpriteFrameState *completion_data) {
+void follow_target_until_timeout(TownObjectRecord *entity, struct MovingCollider *context, ObjectPosition *motion, struct SpriteFrameState *completion_data) {
     s32 *target_pos;
     u16 remaining_ticks;
 
     target_pos = resident_globals_page + 0xDE0;
-    motion->velocity_x = (s32) ((s32) (target_pos[0] - motion->x.v) / 2);
-    motion->velocity_y = (s32) ((s32) (target_pos[1] - motion->y.v) / 2);
+    motion->velocity_x.v = ((s32) (target_pos[0] - motion->x.v) / 2);
+    motion->velocity_y.v = ((s32) (target_pos[1] - motion->y.v) / 2);
     add_motion_deltas_to_position(motion);
     apply_bound_adjustments(context, motion);
     resolve_collider_overlaps(context, motion);

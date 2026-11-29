@@ -29,5 +29,5 @@ void initialize_bounce_reaction_object(TownObjectRecord *object, ObjectPosition 
     entry_value = (s8)object_index_slots[object->slot].motion_param;
     object->handler = &person_bounce_handler_address;
     object->unk_90 = (s16) entry_value;
-    state->velocity_z = 0xFFF60000;
+    state->velocity_z.v = 0xFFF60000;
 }

@@ -23,7 +23,7 @@ extern Callback death_callbacks[];
 
 
 /* Update entity callbacks, movement, sprite direction, and ground-relative height. */
-/* Runs Death state callbacks from D_801746A0, updates sprite facing and height offsets, and resolves
+/* Runs Death state callbacks from death_callbacks, updates sprite facing and height offsets, and resolves
  * ground contact. */
 void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
@@ -76,22 +76,22 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
         state_compare >>= 16;
         if (state_compare != body->pending_turn_updates) {
             try_move_actor_to_valid_position(body, motion, sprite, body);
-            motion->x.v += motion->velocity_x;
-            motion->y.v += motion->velocity_y;
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
         } else {
-            motion->x.v += motion->velocity_x;
-            motion->y.v += motion->velocity_y;
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
         }
     }
 
     if (!(body->flags1C & 0x40000) &&
         !(body->action_state_flags & 8)) {
-        motion->velocity_z += (body->fall_ticks) * 0x14000;
+        motion->velocity_z.v += (body->fall_ticks) * 0x14000;
         body->fall_ticks++;
     } else {
         body->fall_ticks = 0;
     }
-    body->unk_90.value += motion->velocity_z;
+    body->unk_90.value += motion->velocity_z.v;
     initial_flags = sprite->flags;
 
     if (!(initial_flags & 0x8000)) {
@@ -182,7 +182,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
                 if (ground_height < body->unk_90.parts.high) {
                     body->unk_90.parts.high = ground_height;
                     body->fall_ticks = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     entity_base->flags1C |= 0x08000000;
                 }
             }
@@ -213,7 +213,7 @@ void update_death_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
                 if (ground_height < body->unk_90.parts.high) {
                     body->unk_90.parts.high = ground_height;
                     body->fall_ticks = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     entity_base->flags1C |= 0x08000000;
                 }
             }

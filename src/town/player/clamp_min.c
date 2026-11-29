@@ -30,11 +30,11 @@ void apply_velocity_friction(ObjectPosition *record) {
     s32 y_step;
     s32 x_step;
 
-    initial_x = record->velocity_x;
-    if ((initial_x != 0) || (record->velocity_y != 0)) {
+    initial_x = record->velocity_x.v;
+    if ((initial_x != 0) || (record->velocity_y.v != 0)) {
         min_component = 0x80000001;
         clamped_x = clamp_min(initial_x, min_component);
-        initial_y = record->velocity_y;
+        initial_y = record->velocity_y.v;
         clamped_y = clamp_min(initial_y, min_component);
         x_step = ratan2(clamped_x, clamped_y);
         signed_x_step = rsin(x_step);
@@ -44,34 +44,34 @@ void apply_velocity_friction(ObjectPosition *record) {
         x_step = abs(x_step);
         signed_y_step = rcos(y_step);
         signed_y_step = signed_y_step << 5;
-        current_x = record->velocity_x;
+        current_x = record->velocity_x.v;
         y_step = abs(signed_y_step);
         reduced_x = current_x - x_step;
         if (current_x < 0) {
             raised_x = current_x + x_step;
-            record->velocity_x = raised_x;
+            record->velocity_x.v = raised_x;
             if (raised_x > 0) {
-                record->velocity_x = 0;
+                record->velocity_x.v = 0;
             }
         } else {
-            record->velocity_x = reduced_x;
+            record->velocity_x.v = reduced_x;
             if (reduced_x < 0) {
-                record->velocity_x = 0;
+                record->velocity_x.v = 0;
             }
         }
-        current_y = record->velocity_y;
+        current_y = record->velocity_y.v;
         if (current_y < 0) {
             raised_y = current_y + y_step;
-            record->velocity_y = raised_y;
+            record->velocity_y.v = raised_y;
             if (raised_y > 0) {
-                record->velocity_y = 0;
+                record->velocity_y.v = 0;
                 return;
             }
         } else {
             reduced_y = current_y - y_step;
-            record->velocity_y = reduced_y;
+            record->velocity_y.v = reduced_y;
             if (reduced_y < 0) {
-                record->velocity_y = 0;
+                record->velocity_y.v = 0;
             }
         }
     }

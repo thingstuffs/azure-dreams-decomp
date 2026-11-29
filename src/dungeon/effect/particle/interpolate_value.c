@@ -6,19 +6,9 @@
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"
 
-/* Sparse views for fields not covered by the existing record types. */
-typedef struct { u16 flags; } EffectFieldView_81331C88Prefix;
-
 #ifndef NULL
 #define NULL 0
 #endif
-
-typedef struct S_80168C88_1 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-} S_80168C88_1;   /* arg2 in update_animated_textured_ribbon */
 
 typedef struct S_80168C88_2 {
     u8 pad_00[0x54];
@@ -28,51 +18,6 @@ typedef struct S_80168C88_2 {
 typedef struct S_80168C88_3 {
     s16 unk_00;
 } S_80168C88_3;
-
-typedef struct S_80168C88_4 {
-    s8 unk_00;
-    s8 unk_01;
-    s8 unk_02;
-    u8 pad_03[0x1];
-    s8 unk_04;
-    s8 unk_05;
-    s8 unk_06;
-    u8 pad_07[0x1];
-    s8 unk_08;
-    s8 unk_09;
-    s8 unk_0A;
-    u8 pad_0B[0x1];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-    u8 pad_0F[0x9];
-    s16 unk_18;
-    s16 unk_1A;
-} S_80168C88_4;
-
-
-typedef struct S_80168C88_8 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} S_80168C88_8;   /* arg1 in update_animated_textured_ribbon */
-
-
-typedef struct S_80168C88_10 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-} S_80168C88_10;
-
-typedef struct S_80168C88_11 {
-    u8 pad_00[0x8];
-    u8 unk_08;
-} S_80168C88_11;
-
-typedef struct S_80168C88_12 {
-    u8 pad_00[0x9];
-    u8 unk_09;
-} S_80168C88_12;
 
 extern u8 D_80166914[];
 extern u8 ribbon_particle_update_address[];
@@ -87,7 +32,7 @@ static __inline__ s16 interpolate_value(s32 delta, s32 step, u16 start)
 }
 
 /* Builds seven colored effect segments from interpolated coordinates and decrements their source effect lifetime. */
-void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, void *origin, void *color_in)
+void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite)
 {
     s16 phase;
     s32 red_scaled;
@@ -105,12 +50,12 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, void *
     s32 segment;
     s32 segment_offset;
     ObjectNodeHeader *task;
-    u8 *segment_data;
+    RibbonSegmentBody *segment_data;
     ObjectPosition *position;
     SpriteFrameState *render_data;
     u8 *vertex_base;
-    u8 *texture_data;
-    S_80168C88_12 *texture;
+    SpritePartTexture *texture_data;
+    SpritePartTexture *texture;
     s32 coord;
     u8 *far_coord;
     s16 ticks_left;
@@ -126,9 +71,9 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, void *
         break;
     case 1:
         red_scaled = effect->base_red * effect->ticks_remaining;
-        ((S_80168C88_1 *)color_in)->unk_0C = (red_scaled / 4);
+        sprite->color.c.r = (red_scaled / 4);
         green_scaled = effect->base_green * effect->ticks_remaining;
-        ((S_80168C88_1 *)color_in)->unk_0D = (green_scaled / 4);
+        sprite->color.c.g = (green_scaled / 4);
         break;
     }
     step = 1;
@@ -169,8 +114,8 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, void *
             segment_data = NODE_BODY(task);
             callback = D_80166914;
             init_fn = ribbon_particle_update_address;
-            ((S_80168C88_4 *)segment_data)->unk_18 = one;
-            ((S_80168C88_4 *)segment_data)->unk_1A = one;
+            segment_data->ticks_left = one;
+            segment_data->unk_1A = one;
             task->update_callback = init_fn;
             register_node((void *)scaled_delta, callback);
 
@@ -179,10 +124,10 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, void *
             render_data->flags |= 0xC;
 
             position = task->position;
-            position->x.v = ((S_80168C88_8 *)origin)->unk_00;
+            position->x.v = origin->x.v;
             step = 0;
-            position->y.v = ((S_80168C88_8 *)origin)->unk_04;
-            position->z.v = ((S_80168C88_8 *)origin)->unk_08;
+            position->y.v = origin->y.v;
+            position->z.v = origin->z.v;
 
             render_data = task->sprite;
             render_data->scale_y = 0x1000;
@@ -192,40 +137,41 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, void *
             render_data->color.c.r = 0x80;
 
             do {
-                ((S_80168C88_10 *)(segment_data + step * 4))->unk_00 = ((S_80168C88_1 *)color_in)->unk_0C;
-                ((S_80168C88_10 *)(segment_data + step * 4))->unk_01 = ((S_80168C88_1 *)color_in)->unk_0D;
-                ((S_80168C88_10 *)(segment_data + step * 4))->unk_02 = ((S_80168C88_1 *)color_in)->unk_0E;
+                segment_data->colors[step].c.r = sprite->color.c.r;
+                segment_data->colors[step].c.g = sprite->color.c.g;
+                segment_data->colors[step].c.b = sprite->color.c.b;
                 step += 1;
             } while (step < 4);
 
             if (segment == 0) {
-                ((S_80168C88_4 *)segment_data)->unk_06 = 0;
-                ((S_80168C88_4 *)segment_data)->unk_05 = 0;
-                ((S_80168C88_4 *)segment_data)->unk_04 = 0;
-                ((S_80168C88_4 *)segment_data)->unk_02 = 0;
-                ((S_80168C88_4 *)segment_data)->unk_01 = 0;
-                ((S_80168C88_4 *)segment_data)->unk_00 = 0;
+                segment_data->colors[1].c.b = 0;
+                segment_data->colors[1].c.g = 0;
+                segment_data->colors[1].c.r = 0;
+                segment_data->colors[0].c.b = 0;
+                segment_data->colors[0].c.g = 0;
+                segment_data->colors[0].c.r = 0;
             }
             if (segment == 6) {
-                ((S_80168C88_4 *)segment_data)->unk_0E = 0;
-                ((S_80168C88_4 *)segment_data)->unk_0D = 0;
-                ((S_80168C88_4 *)segment_data)->unk_0C = 0;
-                ((S_80168C88_4 *)segment_data)->unk_0A = 0;
-                ((S_80168C88_4 *)segment_data)->unk_09 = 0;
-                ((S_80168C88_4 *)segment_data)->unk_08 = 0;
+                segment_data->colors[3].c.b = 0;
+                segment_data->colors[3].c.g = 0;
+                segment_data->colors[3].c.r = 0;
+                segment_data->colors[2].c.b = 0;
+                segment_data->colors[2].c.g = 0;
+                segment_data->colors[2].c.r = 0;
             }
 
             render_data->depth_bias = 0;
-            __builtin_memcpy(segment_data + 0x28, ribbon_texture_command, 0xC);
+            __builtin_memcpy(&segment_data->texture, ribbon_texture_command, sizeof(segment_data->texture));
 
             edge = 0;
             sample_offset = segment_offset;
-            vertex_base = segment_data;
-            texture_data = vertex_base + 0x28;
+            /* BYTES: Named vertex rows change the loop setup and the node pointer used by earlier stores. */
+            vertex_base = (u8 *)segment_data;
+            texture_data = &segment_data->texture;
             render_data->source = texture_data;
-            ((S_80168C88_11 *)texture_data)->unk_08 += effect->segment_index * 4;
+            texture_data->u0 += effect->segment_index * 4;
             texture = render_data->source;
-            texture->unk_09 += (effect->frame_counter & 3) * 8;
+            texture->v0 += (effect->frame_counter & 3) * 8;
 
             do {
                 coord = 0;
@@ -251,7 +197,7 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, void *
     ticks_left = effect->ticks_remaining - 1;
     effect->ticks_remaining = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        (((EffectFieldView_81331C88Prefix *)effect)[-1].flags) |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

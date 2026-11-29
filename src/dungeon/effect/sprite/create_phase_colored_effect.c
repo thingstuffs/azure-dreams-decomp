@@ -101,11 +101,11 @@ void *create_phase_colored_effect(S_818BD52C_1 *owner, void *source_coords, s32 
 
         coords = node->position;
         *(Copy24 *)coords = *(Copy24 *)source_coords;
-        coords->velocity_x = coords->x.v;
-        coords->velocity_y = coords->y.v;
-        coords->velocity_z = coords->z.v;
-        end_z = coords->velocity_z + ((u32)base->unk_0A << 16);
-        coords->velocity_z = end_z;
+        coords->velocity_x.v = coords->x.v;
+        coords->velocity_y.v = coords->y.v;
+        coords->velocity_z.v = coords->z.v;
+        end_z = coords->velocity_z.v + ((u32)base->unk_0A << 16);
+        coords->velocity_z.v = end_z;
         return node;
     }
     return node;

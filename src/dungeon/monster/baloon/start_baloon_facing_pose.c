@@ -9,14 +9,14 @@
 typedef struct S_80047784 S_80047784;
 
 struct SpriteFrameState;
-extern u8 D_800E2360;
+extern u8 D_800E2360[];
 
 /* Initializes state and configures the target using an angle-indexed table entry. */
 void start_baloon_facing_pose(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *target, ActorRecord *angleSource) {
     state->action_id = 0x10;
     state->action_phase = 0;
-    target->frameTable = &D_800E2360;
-    select_sprite_entry(target, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + angleSource->facing + 0x100) >> 9) & 7) + &D_800E2360),
+    target->frameTable = D_800E2360;
+    select_sprite_entry(target, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + angleSource->facing + 0x100) >> 9) & 7) + D_800E2360),
         0);
     state->unk_AA = 0;
 }

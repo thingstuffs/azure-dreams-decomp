@@ -28,14 +28,14 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
     switch (state) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x = dir_step_x[direction] << 18;
-        motion->velocity_y = dir_step_y[direction] << 18;
+        motion->velocity_x.v = dir_step_x[direction] << 18;
+        motion->velocity_y.v = dir_step_y[direction] << 18;
         body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, grineut_slot_b_defeat_direction_frames);
             return;
         }
@@ -52,12 +52,12 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
         }
         body->action_timer = timer;
 
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
 
     case 1:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
 
         if (body->action_timer > 0) {
             body->action_timer = body->action_timer - 1;
@@ -69,9 +69,9 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, grineut_slot_b_defeat_direction_frames);
             return;
         } else {
@@ -85,8 +85,8 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
         }
 
     case 2:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
         if (!(sprite->flags & 0x6000)) {
             return;
         }
@@ -106,12 +106,12 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
             {
                 s32 tile_x = sprite->tile_x << 6;
                 s32 offset_x = motion->x.w.i - 0x20;
-                motion->velocity_x = ((tile_x - offset_x) << 15) / timer;
+                motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
             }
             {
                 s32 tile_y = sprite->tile_y << 6;
                 s32 offset_y = motion->y.w.i - 0x20;
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((tile_y - offset_y) << 15) / body->action_timer;
             }
         }
@@ -122,9 +122,9 @@ void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *m
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);

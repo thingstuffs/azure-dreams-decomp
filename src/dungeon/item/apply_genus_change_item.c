@@ -21,11 +21,6 @@
 #include "dungeon/data.h"
 #include "dungeon/effect/shade.h"
 
-extern u8 genus_change_fire_text[];
-extern u8 genus_change_water_text[];
-extern u8 genus_change_lead_text[];
-extern u8 genus_change_other_target_lead_text[];
-extern u8 genus_change_period[];
 
 /* Changes the target's element, updates its slots, and displays the result. */
 s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s32 value)

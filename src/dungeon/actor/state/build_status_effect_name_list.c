@@ -3,27 +3,7 @@
 #include "dungeon/item/message.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/data.h"
-extern u8 electric_shock_ability_text[9];
 extern u8 fusion_period[];
-extern u8 ability_list_heading_text[];
-extern u8 quick_ability_text[];
-extern u8 hp_increased_ability_text[];
-extern u8 mp_increased_ability_text[];
-extern u8 strength_increased_ability_text[];
-extern u8 hard_ability_text[];
-extern u8 magic_attack_increased_ability_text[];
-extern u8 mp_consumption_decreased_ability_text[];
-extern u8 brainwash_proof_ability_text[];
-extern u8 rustproof_ability_text[];
-extern u8 sleep_proof_ability_text[];
-extern u8 confusion_proof_ability_text[];
-extern u8 blinder_proof_ability_text[];
-extern u8 paralysis_proof_ability_text[];
-extern u8 poison_proof_ability_text[];
-extern u8 spell_proof_ability_text[];
-extern u8 atrocious_ability_text[];
-extern u8 attack_down_resist_ability_text[];
-extern u8 growth_promoted_ability_text[];
 /* Build the status-effect name list for the object's 0x54 flag word, comma-separated; returns the fallback when no flag is set. */
 void *build_status_effect_name_list(void *obj, void *fallback)
 {

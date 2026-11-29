@@ -9,41 +9,39 @@ s16 find_min_qualifying_plane_height_at(SignedPositionView *record, void **plane
 }
 
 /* Pass three signed record components to find_highest_surface_within_range. */
-s16 find_highest_surface_within_range_at(SignedPositionView *record) {
-    return find_highest_surface_within_range(record->x, record->y, record->z);
+s32 find_highest_surface_within_range_at(const SurfaceQueryPosition *record) {
+    return (s16)find_highest_surface_within_range(record->x.w.i, record->y.w.i, record->z.w.i);
 }
 
 /* Pass three signed record components to find_smallest_surface_x_across_tiles. */
-s16 find_smallest_surface_x_at(SignedPositionView *record) {
-    return find_smallest_surface_x_across_tiles(record->x, record->y, record->z);
+s32 find_smallest_surface_x_at(const SurfaceQueryPosition *record) {
+    return (s16)find_smallest_surface_x_across_tiles(record->x.w.i, record->y.w.i, record->z.w.i);
 }
 
 /* Evaluate the three signed components stored in the input record. */
-s16 find_greatest_cell_intersection_at(SignedPositionView *components) {
-    return find_greatest_cell_intersection(components->x, components->y, components->z);
+s32 find_greatest_cell_intersection_at(const SurfaceQueryPosition *components) {
+    return (s16)find_greatest_cell_intersection(components->x.w.i, components->y.w.i, components->z.w.i);
 }
 
 /* Evaluate the three signed components stored in the input record. */
-s16 find_lowest_surface_height_at(SignedPositionView *components) {
-    return find_lowest_surface_height(components->x, components->y, components->z);
+s32 find_lowest_surface_height_at(const SurfaceQueryPosition *components) {
+    return (s16)find_lowest_surface_height(components->x.w.i, components->y.w.i, components->z.w.i);
 }
 
 /* Evaluate the three signed components stored in the input record. */
-s16 find_highest_valid_cell_height_at(SignedPositionView *components) {
-    return find_highest_valid_cell_height(components->x, components->y, components->z);
+s32 find_highest_valid_cell_height_at(const SurfaceQueryPosition *components) {
+    return (s16)find_highest_valid_cell_height(components->x.w.i, components->y.w.i, components->z.w.i);
 }
 
 /* Set the two view scales from the stored shift counts. */
 void update_map_world_extents(void)
 {
-    TownViewState *state;
+    u8 *work = (u8 *)&g_game_work;
+    /* BYTES: Form the work address before adding the map displacement. */
+    MapGrid *map = (MapGrid *)(work + 0x1DC);
 
-    state = (TownViewState *)((u8 *)(&g_game_work));
-
-    state = (TownViewState *)((u8 *)state + 0x1DC);
-
-    town_map_column_extent = 0x40 << state->shift_x;
-    town_map_row_extent = 0x40 << state->shift_y;
+    town_map_column_extent = 0x40 << map->shiftX;
+    town_map_row_extent = 0x40 << map->shiftY;
 }
 
 /* Finds the lowest qualifying surface height and plane at the query position. */
@@ -486,9 +484,9 @@ s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z)
 
                         if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
                             /* BYTES: Integer address arithmetic keeps the face index and plane-table base in their original temporaries before scaling the index. */
-                            plane = (TownMapVector *)(current->plane * 8 + (u32)scratch->planes);
-                            vertex = (TownMapVector *)(current->v0 * 8 +
-                                            (u32)vertices);
+                            plane = (TownMapVector *)(current->plane * sizeof(*scratch->planes) +
+                                                      (unsigned long)scratch->planes);
+                            vertex = (TownMapVector *)(current->v0 * sizeof(*vertices) + (unsigned long)vertices);
                             plane_x =
                                 (plane->y *
                                  (vertex->y -
@@ -671,8 +669,10 @@ u16 query_z;
                                 s32 x_product;
 
                                 /* BYTES: Integer address arithmetic keeps the face index and plane-table base in their original temporaries before scaling the index. */
-                                plane = (TownMapVector *)(plane_index * 8 + (unsigned long)scratch->planes);
-                                vertex = (TownMapVector *)(vertex_index * 8 + (unsigned long)vertices);
+                                plane = (TownMapVector *)(plane_index * sizeof(*scratch->planes) +
+                                                          (unsigned long)scratch->planes);
+                                vertex = (TownMapVector *)(vertex_index * sizeof(*vertices) +
+                                                           (unsigned long)vertices);
                                 delta_y = vertex->y - (s16)scratch->query.y;
                                 delta_z = vertex->z - (s16)scratch->query.z;
                                 y_product = plane->y * delta_y;

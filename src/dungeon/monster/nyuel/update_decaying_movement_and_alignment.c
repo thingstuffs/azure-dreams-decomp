@@ -20,16 +20,16 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
     switch (action->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(actor_data);
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[(actor_data->movement_facing >> 9) & 7] << 19;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[(actor_data->movement_facing >> 9) & 7] << 19;
         action->action_phase++;
 
         if (actor_data->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, tile_state, nyuel_frame_set);
             return;
         }
@@ -48,12 +48,12 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
 
     case 1:
     {
-        s32 velocity_x = motion->velocity_x;
-        motion->velocity_x = velocity_x - velocity_x / 4;
+        s32 velocity_x = motion->velocity_x.v;
+        motion->velocity_x.v = velocity_x - velocity_x / 4;
     }
         {
-            s32 velocity_y = motion->velocity_y;
-            motion->velocity_y = velocity_y - velocity_y / 4;
+            s32 velocity_y = motion->velocity_y.v;
+            motion->velocity_y.v = velocity_y - velocity_y / 4;
         }
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
@@ -68,9 +68,9 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
             action->action_phase++;
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         begin_actor_display_action(action, motion, tile_state, nyuel_frame_set);
         return;
 
@@ -80,13 +80,13 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
             {
                 s32 target_pos = tile_state->tile_x << 6;
                 s32 current_pos = motion->x.w.i - 0x20;
-                motion->velocity_x =
+                motion->velocity_x.v =
                     ((target_pos - current_pos) << 16) / timer;
             }
             {
                 s32 target_pos = tile_state->tile_y << 6;
                 s32 current_pos = motion->y.w.i - 0x20;
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((target_pos - current_pos) << 16) / action->action_timer;
             }
         }
@@ -97,15 +97,15 @@ void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition 
         }
         if ((tile_state->flags & 0x6000) &&
             actor_data->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, tile_state, nyuel_frame_set);
             return;
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, tile_state->tile_x, tile_state->tile_y);
 
             tracked_actor = ((s32)g_dungeon_status.pending_display_owner);

@@ -20,11 +20,11 @@ void move_toward_view_reference(TownObjectRecord *actor, void *context,
     u32 delta_y;
     u16 countdown;
 
-    motion->velocity_x = (s32)((u32)view_reference_entity.x.v - (u32)motion->x.v) / 2;
+    motion->velocity_x.v = (s32)((u32)view_reference_entity.x.v - (u32)motion->x.v) / 2;
     delta_y = (u32)view_reference_entity.y.v - (u32)motion->y.v;
-    motion->velocity_y = (s32)delta_y / 2;
+    motion->velocity_y.v = (s32)delta_y / 2;
     shifted_z = (u32)motion->z.v + 0x200000U;
-    motion->velocity_z = (s32)((u32)view_reference_entity.z.v - shifted_z) / 2;
+    motion->velocity_z.v = (s32)((u32)view_reference_entity.z.v - shifted_z) / 2;
     add_motion_deltas_to_position(motion);
 
     countdown = actor->timer - 1;

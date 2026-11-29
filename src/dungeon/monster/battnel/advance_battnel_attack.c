@@ -82,9 +82,9 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_90.parts.high = -0x18;
         action->action_timer = 4;
-        motion->velocity_x =
+        motion->velocity_x.v =
             (x_step << 22) / (action->action_timer);
-        motion->velocity_y = (y_step << 22) / action->action_timer;
+        motion->velocity_y.v = (y_step << 22) / action->action_timer;
         action->action_phase++;
         return;
 
@@ -94,8 +94,8 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         if (action->action_timer > 0) {
             return;
         }
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->action_timer = 10;
         action->action_phase++;
         return;
@@ -112,20 +112,20 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         if (action->action_timer > 0) {
             return;
         }
-        motion->velocity_x = (0 - x_step) << 19;
-        motion->velocity_y = (0 - y_step) << 19;
-        motion->velocity_z = 0xFFF80000;
+        motion->velocity_x.v = (0 - x_step) << 19;
+        motion->velocity_y.v = (0 - y_step) << 19;
+        motion->velocity_z.v = 0xFFF80000;
         action->action_phase = 0xFF;
         return;
 
     case 0xFF:
-        motion->velocity_z += 0x18000;
+        motion->velocity_z.v += 0x18000;
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_GROUNDED;
         action->unk_90.value = 0;

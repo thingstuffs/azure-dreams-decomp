@@ -1,4 +1,5 @@
 #include "shared/dungeon_effect_status.h"
+#include "shared/object_node.h"
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
@@ -12,11 +13,6 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/sprite/linked_object_chain.h"
 #include "dungeon/data.h"
-
-typedef struct S_80024078_2_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_80024078_2_pre;   /* the 0x18 bytes before parent in advance_screen_transition, addressed as parent[-1] */
 
    /* arg0 in advance_screen_transition */
 
@@ -43,8 +39,6 @@ typedef struct {
     s16 timer_22;
 } State;
 
-extern void *create_screen_ellipse_effect(void *, s32);
-
 extern u8 D_80028F68[];
 #include "dungeon/effect/sprite_effect_count_data.h"
 
@@ -55,7 +49,7 @@ void advance_screen_transition(State *ctx)
     s32 rect_words[2];
     s32 phase;
     s32 fade_duration;
-    S_80024078_2_pre *parent;
+    void *parent;
     ActorRecord *object;
     void *child;
     s16 previous_state;
@@ -83,7 +77,7 @@ case 1:
     }
 
     parent = ctx->caster;
-    child = create_screen_ellipse_effect(parent[-1].unk_00, (s32)parent);
+    child = create_screen_ellipse_effect(NODE_HEADER(parent)->position, (s32)parent);
     ctx->child = child;
     if (child == 0) {
         break;

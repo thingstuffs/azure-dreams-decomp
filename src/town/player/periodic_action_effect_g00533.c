@@ -17,11 +17,11 @@ void update_actor_with_periodic_effect(TownObjectRecord *actor, ObjectPosition *
     step_perpendicular_to_input(position);
     surface_height = query_capped_surface_height(position, &position_query_scratch);
     if ((surface_height - position->z.w.i) >= 4) {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             initialize_action_object(actor, position, context);
             return;
         }
-    } else if (town_action_state_flag == 0) {
+    } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity(position, surface_height, &position_query_scratch);
     }
     effect_timer = ((u16)actor->unk_0A) - 1;

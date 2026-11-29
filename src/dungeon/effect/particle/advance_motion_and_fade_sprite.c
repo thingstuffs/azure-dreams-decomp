@@ -175,7 +175,7 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, S_func_81856800_2 *
 {
     S_func_81856800_2 *motion;
     ActorRecord *object;
-    MovingTile *owner;
+    SpriteFrameState *owner;
     S_func_81856800_4 *object_base;
     S_func_81856800_4 *effect;
     S_func_81856800_6 *part;
@@ -299,8 +299,8 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, S_func_81856800_2 *
         } else {
 
             part = ((S_func_81856800_4 *)((u8 *)object->target - 32))->unk_0C;
-            object->target_tile_x = ((MovingTile *)part)->tile_x;
-            object->target_tile_y = ((MovingTile *)part)->tile_y;
+            object->target_tile_x = ((SpriteFrameState *)part)->tile_x;
+            object->target_tile_y = ((SpriteFrameState *)part)->tile_y;
         }
         model = object_base->unk_0C;
         if (resolve_record_orientation_or_fallback(model->source, model, coord_offset, 0) == 0) {
@@ -589,14 +589,14 @@ void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion
 
     owner->flags |= 0x8000;
 
-    z_velocity = motion->velocity_z;
+    z_velocity = motion->velocity_z.v;
     if (z_velocity != 0) {
         z_velocity -= 0x20000;
     }
-    motion->velocity_z = z_velocity;
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
+    motion->velocity_z.v = z_velocity;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
 
     state = effect->state;
     switch (state) {

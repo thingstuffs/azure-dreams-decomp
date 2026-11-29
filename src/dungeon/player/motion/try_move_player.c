@@ -52,12 +52,11 @@ void try_move_player(ActorRecord *move_state, s32 actor_id, SpriteFrameState *sp
         direction_index = ((u16)actor->facing >> 8) & 0xE;
         {
             u8 x = sprite->tile_x;
-            u8 *movement_x = ((u8 *)dir_step_x);
-            x = (u8)(x + movement_x[direction_index]);
+            x = (u8)(x + dir_step_x[direction_index >> 1]);
             sprite->tile_x = x;
         }
         sprite->tile_y =
-            (u8)(sprite->tile_y + ((u8 *)dir_step_y)[direction_index]);
+            (u8)(sprite->tile_y + dir_step_y[direction_index >> 1]);
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, 0x300);
         flags = &g_dungeon_status;
         flags->flags |= 8;
@@ -233,11 +232,10 @@ void try_move_player(ActorRecord *move_state, s32 actor_id, SpriteFrameState *sp
         direction_index = ((u16)actor->facing >> 8) & 0xE;
         {
             u8 x = sprite->tile_x;
-            u8 *movement_x = ((u8 *)dir_step_x);
-            x = (u8)(x - movement_x[direction_index]);
+            x = (u8)(x - dir_step_x[direction_index >> 1]);
             sprite->tile_x = x;
         }
-        sprite->tile_y -= ((u8 *)dir_step_y)[direction_index];
+        sprite->tile_y -= dir_step_y[direction_index >> 1];
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, 0x300);
     }
 }

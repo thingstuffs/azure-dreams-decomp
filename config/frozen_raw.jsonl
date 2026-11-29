@@ -6149,7 +6149,6 @@
 {"path":"raw/main/func_800216DC.c","sha256":"b046af7a616ca6635d2c371d191d6a225adbe71a077d69a75116a9b144da3f1f","size":365}
 {"path":"raw/main/func_80021730.c","sha256":"01bda5caa7998fac0dbbcfc6b2d481ff847b447dcf55a11ea0766abe78967c51","size":266}
 {"path":"raw/main/func_80021768.c","sha256":"108c28f43dec6f691c1b7349db5f4a403c21a72fcd142775560c9f9e27b24df6","size":212}
-{"path":"raw/main/func_80021848.c","sha256":"0e3894c97b13d23e1cc3269eba4ae23d4aadb2ce6a7f7b614cc00f7c585ac172","size":115}
 {"path":"raw/main/m2c_first_pass/func_80012358.c","sha256":"1c5559a09e223a9e801884c9cfeb01251a79ff12800d32d075f99a77a8b5dee0","size":180}
 {"path":"raw/main/m2c_first_pass/func_8001E3A0.c","sha256":"fab6e6301d50cbd87dea04dced1e424fbbeb3d74de3eaaf8be9b8773aab1357f","size":1596}
 {"path":"raw/main/m2c_first_pass/func_8001E4E8.c","sha256":"9055f856704f3038e93dd8e78700a196c1e6e8da6e13472219b8ac7e74d93b90","size":266}
@@ -10158,7 +10157,6 @@
 {"path":"raw/town/func_8079AD18.c","sha256":"28ba5bbe1e5b958c569601ca96ccec61fc1c4cb1e052e7dc3136e1927e3f6a1f","size":113}
 {"path":"raw/town/func_8079B20C.c","sha256":"608ee287bf0e41fac571c364467b655f01d1d68851d9145bda746151a4e9dadf","size":122}
 {"path":"raw/town/func_8079B29C.c","sha256":"23abc49499866b0cb1a3ca554cb709df929b7ece4feb46c4481fe60c6cead759","size":118}
-{"path":"raw/town/func_807D8540.c","sha256":"da3224c6139690519c8f1f19bf5fdc586013a32bf199c6c5be294592bdf918b3","size":75}
 {"path":"raw/town/func_8080BBE0.c","sha256":"bb7c94ee4ce33dcfec99575e785b0d9820d7500934ae7ca52dbb524402068418","size":1446}
 {"noreturn":["func_80526968"],"path":"raw/town/func_8080BCD4.c","sha256":"485b4f02f61a73ca1f513497cf41129f5053074d82b60699dd9c15a7bb9f11f5","size":2957}
 {"noreturn":["func_80526AFC"],"path":"raw/town/func_8080BE0C.c","sha256":"751f906973d93af7b06c0e967ceee2365516d12b1a9da1946b5e2046da5bf030","size":3431}
@@ -10313,12 +10311,10 @@
 {"noreturn":["func_807013E8"],"path":"raw/town/func_80875364.c","sha256":"5829250a752d4365bd194b451528e2e86bc3f743d3f289ea5f2c751177307396","size":901}
 {"path":"raw/town/func_808753FC.c","sha256":"294e208e731bd08cfe59463f8b351c44d121804e8363dc29becb0a9dc056310a","size":67}
 {"path":"raw/town/func_80875404.c","sha256":"062712d637124688a776f97fb9509f9f0e57349adac7da7806cc455b716271e3","size":1266}
-{"path":"raw/town/func_80875510.c","sha256":"4ad38d63992a814a4e6f65d7b7d6d11504451a8541f45db6f7fdc9d80aa8a200","size":75}
 {"path":"raw/town/func_80875518.c","sha256":"4a9bc4cf65ab49e516a5faa57ae63dd6b8878498cdd2696de8e7be9068397102","size":662}
 {"noreturn":["func_80701604"],"path":"raw/town/func_808755AC.c","sha256":"b55493b51d7949399f97782b742867640c3904c9db3193ebd8fc36d38f629efc","size":723}
 {"path":"raw/town/func_8087568C.c","sha256":"bb8e19ddd234141f5227450c0620adb87da4637303182adb5115222a22d1e855","size":1126}
 {"path":"raw/town/func_808757A0.c","sha256":"6ffc23a6aa4f08e78614ab09db03e5923794ef8eb5b39c6246decee5663e0822","size":2046}
-{"path":"raw/town/func_80875800.c","sha256":"b84559b47b10d884d902eaa70ad9636d5a1e6023af265d03fcb60056b91a6528","size":75}
 {"path":"raw/town/func_80875808.c","sha256":"772ad878057c46950b8608cc36c652b8d013e39db739de1f3cb6449224105956","size":368}
 {"path":"raw/town/func_80875858.c","sha256":"4d7832a98c61e30b7f8c31b8335cd5cf3cbbe91f873fe80a0d4ec96abd98f491","size":371}
 {"path":"raw/town/func_808758AC.c","sha256":"44567001488dde8a31e381cf47d1613f09c1531c90c301f25a6cf80e5010a96f","size":228}
@@ -10387,7 +10383,6 @@
 {"noreturn":["func_8070055C"],"path":"raw/town/func_808B2CB0.c","sha256":"3a636bae04708ce39e82e0c79f3e8fd95b8faae068a768fd8d577474a14fb658","size":2860}
 {"path":"raw/town/func_808B2D70.c","sha256":"194fc82170e5994d98e3464f9077fd4e12de6b99a60217bbb5dca07512180105","size":1798}
 {"path":"raw/town/func_808B2D90.c","sha256":"838075ec1857f873721b96c1963276fdca11464e6b70ca944394f3fd91f1f56a","size":3151}
-{"path":"raw/town/func_808B2E6C.c","sha256":"efaad2fec8b0ed13115d1188a78f642c716c8d259bc3c16160cbe913c54066a2","size":75}
 {"path":"raw/town/func_808B2E74.c","sha256":"e0d434d87051398ecd98232224f843228be7cd50cc5c750ebbc45d9067adfe86","size":1469}
 {"path":"raw/town/func_808B2F24.c","sha256":"e03efd2f53fffccea127ea3d8f675f6debc4597f16aa0fb25076fc45d1d37f0e","size":347}
 {"noreturn":["func_807007D0"],"path":"raw/town/func_808B2F58.c","sha256":"bf7cdb9145b100fee3971ddf99f77a10292519205452ffc099cfcdfad57322c1","size":626}
@@ -11031,4 +11026,10 @@
 {"path":"raw/town/func_808811B4.c","sha256":"e51ee85d5324e09e4b6e6c8679ad54dd0495ff3046c4ffe75b591c5db1a36166","size":833}
 {"path":"raw/town/func_808B9394.c","sha256":"16e0a77cfbbf1fa3e1b6860a86a2c818d9c6ed272de363b6b86f973733bd2d17","size":852}
 {"path":"raw/town/func_808B942C.c","sha256":"84c487b6428c1feef1743623bfb8554c53e358576a65b5d9dc0740b66c941a01","size":452}
-{"path":"raw/town/func_80881068.c","sha256":"5a03399ca3162a53830c17753cf6527cbf1e9f6f52c70cbaeb208920a4c0bc09","size":695}
+{"path":"raw/town/func_808754F0.c","sha256":"79ca035e4cc53ab7f4623ae4eb41c751c91c7fd32428169d4f25f504f0872821","size":248}
+{"path":"raw/town/func_80875778.c","sha256":"a672d3cc2d5c1b6beb4beb3ca6ba0d094ba2c798f6dba7162b96af1cc864d462","size":248}
+{"path":"raw/town/func_808757B4.c","sha256":"150ffde94c892e3ebc81dd89e986c266f85b63b54e1a873d907bfb52746b4509","size":318}
+{"path":"raw/town/func_808B2E4C.c","sha256":"08e19bbe1c3708f5fe8492f32e0d5a501dca513094594345d25d9c1c22951601","size":248}
+{"path":"raw/town/func_808B31F8.c","sha256":"da4b7cba39a1028380efef4575761421a0be02b639eb5a4d741b72153e372e3b","size":248}
+{"path":"raw/town/func_808B3468.c","sha256":"b9b12e398af98a8c3c1c9394d23b54e71fd7ae6e60de8ab288c4e32b8da58a12","size":248}
+{"path":"raw/town/func_808784FC.c","sha256":"16dc350cba1d8fe3d8eb5f2b4712d9be04e1bfa865044b57fcef469454ed8334","size":417}

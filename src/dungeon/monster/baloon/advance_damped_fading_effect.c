@@ -17,12 +17,12 @@ void advance_damped_fading_effect(DirectionalRandomVelocityEffectBody *effect, O
     s32 intensity;
     s16 ticks_left;
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
-    motion->velocity_x /= 2;
-    motion->velocity_y /= 2;
-    motion->velocity_z /= 2;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_x.v /= 2;
+    motion->velocity_y.v /= 2;
+    motion->velocity_z.v /= 2;
 
     intensity = (effect->lifetime << 7) /
                effect->lifetime_divisor;

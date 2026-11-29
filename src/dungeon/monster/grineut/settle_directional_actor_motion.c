@@ -12,7 +12,6 @@
 
 
 
-extern u8 grineut_slot_c_defeat_direction_frames[];
 
 /* Updates directional movement and settles the actor at its tile center. */
 void settle_directional_actor_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -27,14 +26,14 @@ void settle_directional_actor_motion(ActorRecord *body, ObjectPosition *motion, 
     switch (state) {
     case 0:
         apply_clamped_actor_value_delta(actor);
-        motion->velocity_x = dir_step_x[direction] << 18;
-        motion->velocity_y = dir_step_y[direction] << 18;
+        motion->velocity_x.v = dir_step_x[direction] << 18;
+        motion->velocity_y.v = dir_step_y[direction] << 18;
         body->action_phase++;
 
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, grineut_slot_c_defeat_direction_frames);
             return;
         }
@@ -51,12 +50,12 @@ void settle_directional_actor_motion(ActorRecord *body, ObjectPosition *motion, 
         }
         body->action_timer = timer;
 
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
 
     case 1:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
 
         if (body->action_timer > 0) {
             body->action_timer = body->action_timer - 1;
@@ -68,9 +67,9 @@ void settle_directional_actor_motion(ActorRecord *body, ObjectPosition *motion, 
             return;
         }
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, grineut_slot_c_defeat_direction_frames);
             return;
         } else {
@@ -84,8 +83,8 @@ void settle_directional_actor_motion(ActorRecord *body, ObjectPosition *motion, 
         }
 
     case 2:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
         if (!(sprite->flags & 0x6000)) {
             return;
         }
@@ -105,12 +104,12 @@ void settle_directional_actor_motion(ActorRecord *body, ObjectPosition *motion, 
             {
                 s32 target_coord = sprite->tile_x << 6;
                 s32 current_coord = motion->x.w.i - 0x20;
-                motion->velocity_x = ((target_coord - current_coord) << 15) / timer;
+                motion->velocity_x.v = ((target_coord - current_coord) << 15) / timer;
             }
             {
                 s32 target_coord = sprite->tile_y << 6;
                 s32 current_coord = motion->y.w.i - 0x20;
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((target_coord - current_coord) << 15) / body->action_timer;
             }
         }
@@ -121,9 +120,9 @@ void settle_directional_actor_motion(ActorRecord *body, ObjectPosition *motion, 
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);

@@ -26,12 +26,6 @@ typedef struct {
     u16 value;
 } ArgObj;
 
-typedef struct {
-    u8 pad[8];
-    u16 value;
-} Entry;
-
-
 extern s32 get_entity_class(void *);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -45,7 +39,7 @@ void *teleport_familiar_near_player(void *object, s16 action_arg) {
     u8 source_y;
     ActorRecord *task_object;
     u8 *position;
-    u8 *task_data;
+    HeightRestoreTask *task_data;
     ObjectNodeHeader *task;
     s32 object_index;
     u8 old_x;
@@ -70,27 +64,27 @@ void *teleport_familiar_near_player(void *object, s16 action_arg) {
             source_height = ((ArgObj *)object)->value;
             source_y = ((Coord *)position)->coord1;
             tile_y = source_y;
-            ((Entry *)task_data)->value = source_height;
+            task_data->height = source_height;
         } else {
             target_height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
                                           ((tile_y << 6) + 0x20) & 0xFFE0,
                                           (s16)(((Rec_D_80082E80 *)object)->unk_88.as_u16 - 0x20));
-            *(u16 *)(task_data + 8) = target_height;
+            task_data->height = target_height;
             if ((s16)target_height >= 0x201) {
-                *(u16 *)(task_data + 8) = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
+                task_data->height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
                                                         ((tile_y << 6) + 0x20) & 0xFFE0,
                                                         -0x400);
             }
         }
         position[0x24] = (u8)tile_x;
         position[0x25] = (u8)tile_y;
-        ((Rec_D_80082E80 *)object)->unk_88.as_u16 = *(u16 *)(task_data + 8);
+        ((Rec_D_80082E80 *)object)->unk_88.as_u16 = task_data->height;
         task->update_callback = tick_height_restore_effect;
-        *(void **)(task_data + 0xC) = object;
-        *(s16 *)(task_data + 2) = 0x20;
-        *(s16 *)(task_data + 4) = position[0x24];
-        task_object = *(void **)(task_data + 0xC);
-        *(s16 *)(task_data + 6) = position[0x25];
+        task_data->target = object;
+        task_data->remaining_ticks = 0x20;
+        task_data->tile_x = position[0x24];
+        task_object = task_data->target;
+        task_data->tile_y = position[0x25];
         cycle_map_cell_flags(position[0x24], position[0x25],
                       (task_object->flags1C & 0x2000) ? 0x300 : 0x3000);
     }

@@ -8,6 +8,7 @@
 #define create_cylindrical_effect func_8016E5E0
 #include "modules/dungeon_ovl_fa7000.h"
 #include "dungeon/actor/timed_visual_slot_f.h"
+#include "dungeon/actor.h"
 #include "shared/object_node.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
@@ -24,7 +25,6 @@ typedef struct {
 } Record10;
 
 #include "engine/scene.h"
-extern u32 func_800C8150(EntityRec *, s16, s16);
 
 /* Retail stores each five-halfword record in a word-aligned 12-byte slot.
  * Keep the local copies at ten bytes; the storage wrapper owns the two zero
@@ -48,7 +48,7 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
     s16 timer;
     ObjectNodeHeader *effect_object;
     CylindricalEffectWork *spawned_data;
-    EntityRec *effect_data;
+    ActorRecord *effect_data;
     s32 next_state;
 
     state_input->unk_A0.parts.low--;
@@ -60,7 +60,7 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
         if (animation_flags & 0x8000) {
             effect_data = actor_input->target;
             if (effect_data != 0) {
-                func_800C8150(effect_data, 0x10, 0x10);
+                advance_eligible_actor_or_perform_action(effect_data, 0x10, 0x10);
                 state_input->action_phase = 2;
             } else {
                 state_input->action_phase = 2;
@@ -115,7 +115,7 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
         if ((state_input->action_timer) == 0x14) {
             effect_data = actor_input->target;
             if (effect_data != 0) {
-                func_800C8150(effect_data, 0x10, 0x10);
+                advance_eligible_actor_or_perform_action(effect_data, 0x10, 0x10);
             }
         }
 
@@ -135,8 +135,8 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
     case 2:
         if (animation_input->flags & 0xE000) {
 
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             spend_actor_mp(actor_input, 0x800);
             animation_input->frameTable = timed_visual_slot_f_return_frames;
             func_80047784(animation_input,

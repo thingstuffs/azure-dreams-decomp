@@ -39,19 +39,19 @@ void update_phased_jitter_effect(void *effect, ObjectPosition *motion, SpriteFra
         break;
     case 0:
     case 4:
-        motion->velocity_x = (s32) (((rand() & 0x3FFF) - 0x2000) << 5);
+        motion->velocity_x.v = (((rand() & 0x3FFF) - 0x2000) << 5);
         y_speed = (s32) (((rand() & 0x3FFF) - 0x2000) << 5);
-        motion->velocity_y = y_speed;
+        motion->velocity_y.v = y_speed;
         break;
     case 3:
     case 7:
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         break;
     }
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y);
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z);
+    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
+    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
     color->color.c.r = (s8) ((s32) (((S_800D50FC_0 *)effect)->unk_0C * (s16) ((S_800D50FC_0 *)effect)->unk_1E) / (s16) ((S_800D50FC_0 *)effect)->unk_20);
     color->color.c.g = (s8) ((s32) (((S_800D50FC_0 *)effect)->unk_0D * (s16) ((S_800D50FC_0 *)effect)->unk_1E) / (s16) ((S_800D50FC_0 *)effect)->unk_20);
     color->color.c.b = (s8) ((s32) (((S_800D50FC_0 *)effect)->unk_0E * (s16) ((S_800D50FC_0 *)effect)->unk_1E) / (s16) ((S_800D50FC_0 *)effect)->unk_20);

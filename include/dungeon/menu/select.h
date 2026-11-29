@@ -13,6 +13,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "sdk/libgte_matrix.h"
+#include "engine/graphics/sprite_scratch.h"
 #include "shared/object_flags.h"
 #include "shared/dir_step.h"
 #include "shared/tile_object.h"
@@ -429,11 +430,6 @@ typedef struct S_80026190_10 {
     u16 unk_A8;
 } S_80026190_10;   /* source in func_80026190 */
 
-typedef struct S_80026190_11 {
-    u8 pad_00[0x2090];
-    s32 unk_2090;
-} S_80026190_11;   /* mode_page in func_80026190 */
-
 typedef struct S_80026190_13 {
     u8 pad_00[0x1E];
     u16 unk_1E;
@@ -570,25 +566,15 @@ typedef struct {
     s32 eye[3];
     u8 pad3[4];
     u8 matrix[0x20];
-    s32 xy0;
-    s16 h0;
-    s16 pad4;
-    s32 xy1;
-    s16 h1;
-    s16 pad5;
-    s32 xy2;
-    s16 h2;
-    s16 pad6;
-    s32 xy3;
-    s16 h3;
-    s16 pad7;
+    PackedQuadVertex vertices[4];
     s32 out0;
     s32 out1;
     u8 pad8[0x28];
     s32 depth;
     s32 depth_base;
     u8 pad9[0x28];
-    s32 buf[9];
+    s32 projected_origin;
+    u8 pad_F4[0x20];
     s32 facing;
     u8 pad10[0x24];
     s32 clear;

@@ -25,7 +25,7 @@ void card_boot_build_save_description(CardSaveImage *save, s32 index) {
     format_fullwidth_decimal(saved_index + 1, number_buffer);
     strcat(output_text_target, number_buffer);
     strcat(output_text_target, text_fragments[3]);
-    strcat(output_text_target, 0x8001020C);
+    strcat(output_text_target, GAME_STATE->player_name);
     strcat(output_text_target, text_fragments[3]);
 
     append_target = output_text_target;

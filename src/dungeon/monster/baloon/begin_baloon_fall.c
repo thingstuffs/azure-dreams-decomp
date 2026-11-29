@@ -19,9 +19,9 @@ void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             body->action_id = 0x18;
             body->action_phase = 0;
             body->action_timer = 0;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             body->unk_90.parts.high = body->unk_90.parts.high + actor->ground_height;
             body->unk_B4.halves.low.u = actor->ground_height;
             actor->ground_height = 0U;

@@ -16,7 +16,7 @@
 
 
 /* Update the position from a base and offset, and mark completion or timeout. */
-void update_oriented_offset_effect_position(PayloadObjectBody *state, MovingPosition *position) {
+void update_oriented_offset_effect_position(PayloadObjectBody *state, ObjectPosition *position) {
     SVECTOR offset;
     u16 new_position[3];
     s16 old_x;
@@ -26,31 +26,31 @@ void update_oriented_offset_effect_position(PayloadObjectBody *state, MovingPosi
     u16 new_y;
     u16 new_z;
     u16 ticks_left;
-    MovingPosition *base_position;
+    ObjectPosition *base_position;
     SpriteFrameState *offset_source;
 
     offset_source = state->owner->sprite;
     if (resolve_record_orientation_or_fallback(offset_source->source, offset_source, &offset, 0) != 0) {
-        base_position = (MovingPosition *)state->owner->position;
+        base_position = state->owner->position;
         if (state->started != 0) {
-            old_x = (s16) position->x;
-            old_y = (s16) position->y;
-            old_z_shifted = position->z << 0x10;
-            new_x = base_position->x + ((u16)offset.vx);
-            position->x = new_x;
+            old_x = position->x.w.i;
+            old_y = position->y.w.i;
+            old_z_shifted = (u16)position->z.w.i << 0x10;
+            new_x = base_position->x.w.i + (offset.vx);
+            position->x.w.i = new_x;
             new_position[0] = new_x;
-            new_y = base_position->y + ((u16)offset.vy);
-            position->y = new_y;
+            new_y = base_position->y.w.i + (offset.vy);
+            position->y.w.i = new_y;
             new_position[1] = new_y;
-            new_z = base_position->z + ((u16)offset.vz);
-            position->z = new_z;
+            new_z = base_position->z.w.i + (offset.vz);
+            position->z.w.i = new_z;
             new_position[2] = new_z;
             create_attenuating_moving_effect(&state->owner->next, old_x, old_y, old_z_shifted >> 0x10, new_position,
                 state->trail_source, 2, 0x800, 1);
         } else {
-            position->x = (u16) (base_position->x + ((u16)offset.vx));
-            position->y = (u16) (base_position->y + ((u16)offset.vy));
-            position->z = (u16) (base_position->z + ((u16)offset.vz));
+            position->x.w.i = (base_position->x.w.i + (offset.vx));
+            position->y.w.i = (base_position->y.w.i + (offset.vy));
+            position->z.w.i = (base_position->z.w.i + (offset.vz));
             state->started = 1;
         }
     } else if (state->started != 0) {

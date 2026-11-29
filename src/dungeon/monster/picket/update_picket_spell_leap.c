@@ -160,12 +160,12 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
 
                 back_x = -dir_x;
                 back_y = -dir_y;
-                motion->velocity_x =
+                motion->velocity_x.v =
                     (back_x << 18) + (back_x << 19);
-                motion->velocity_y =
+                motion->velocity_y.v =
                     (back_y << 18) + (back_y << 19);
             }
-            motion->velocity_z = (s32)0xFFF30000;
+            motion->velocity_z.v = 0xFFF30000;
             {
                 tail_state = action->action_phase;
                 tail_state++;
@@ -174,9 +174,9 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
             }
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         {
             ActorRecord *owner;
@@ -200,19 +200,19 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
             return;
         }
         if (action->action_timer <= 0) {
-            motion->velocity_x = 0;
-            motion->velocity_y = 0;
-            motion->velocity_z = 0;
-            motion->velocity_x = dir_x << 18;
-            motion->velocity_y = dir_y << 18;
-            motion->velocity_z = (s32)0xFFF30000;
+            motion->velocity_x.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_x.v = dir_x << 18;
+            motion->velocity_y.v = dir_y << 18;
+            motion->velocity_z.v = 0xFFF30000;
             {
                 action->action_phase = action->action_phase + 1;
                 return;
             }
         }
-        motion->velocity_x *= 2;
-        motion->velocity_y *= 2;
+        motion->velocity_x.v *= 2;
+        motion->velocity_y.v *= 2;
         return;
 
     case 2:
@@ -224,21 +224,21 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         action->action_phase++;
 
     case 3:
-        motion->velocity_z += 0x30000;
+        motion->velocity_z.v += 0x30000;
         if (!((sprite->unk_04 == 4 && (sprite->flags & 0x1000)) ||
               (sprite->flags & 0xE000))) {
             return;
         }
         {
-            motion->velocity_x = dir_x << 19;
-            motion->velocity_y = dir_y << 19;
+            motion->velocity_x.v = dir_x << 19;
+            motion->velocity_y.v = dir_y << 19;
             action->action_state_flags |= 0x80;
             action->action_phase++;
             return;
         }
 
     case 4:
-        motion->velocity_z += 0x20000;
+        motion->velocity_z.v += 0x20000;
         if (!(((actor->flags1C) & ACTOR_GROUNDED) && (motion->z.w.i <= action->unk_AC.halves.low.s))) {
             if (motion->z.w.i <= action->unk_AC.halves.low.s) {
                 return;
@@ -247,9 +247,9 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         {
             u8 *effect;
 
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             action->action_timer = 4;
             sprite->scale_x = 0x1400;
             sprite->scale_y = 0x0C00;
@@ -295,7 +295,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
             current_coord = motion->x.w.i;
             tile_coord = tile_coord << 6;
             current_coord -= 0x20;
-            motion->velocity_x =
+            motion->velocity_x.v =
                 (tile_coord - current_coord) << 14;
         }
         {
@@ -307,16 +307,16 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
             tile_coord <<= 6;
             target_coord = tile_coord;
             current_coord -= 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (target_coord - current_coord) << 14;
         }
     }
         if (action->action_timer > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         sprite->flags |= 0x6000;
         action->action_phase = 16;
         return;
@@ -327,9 +327,9 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (*(u8 **)&sprite->frameTable != picket_frame_set_1) {
             sprite->frameTable = picket_frame_set_1;

@@ -430,7 +430,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     s32 impact_sprite;
     s32 particle_count_m;
     S_80024BE8_1 *task;
-    MovingPosition *origin;
+    ObjectPosition *origin;
     S_80024BE8_4 *source_sprite;
     S_80024BE8_7 *target;
     u8 *direction_table;
@@ -468,9 +468,9 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         source_sprite = task->unk_0C;
         if ((get_sprite_attachment_vector(source_sprite->unk_08, source_sprite, offset, 0) != 0) ||
             (((SpriteFrameState *)(task->unk_0C))->flags & 0x8000)) {
-            motion->x.w.i = origin->x;
-            motion->y.w.i = origin->y;
-            origin_height = origin->z;
+            motion->x.w.i = origin->x.w.i;
+            motion->y.w.i = origin->y.w.i;
+            origin_height = origin->z.w.i;
             motion->z.w.i = origin_height;
 
             if (!(((SpriteFrameState *)(task->unk_0C))->flags & 0x8000)) {
@@ -532,11 +532,11 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                     effect->unk_78 = target_z - 0x50;
                 }
 
-                motion->velocity_x = velocity_table.entries[effect->unk_7E].x
+                motion->velocity_x.v = velocity_table.entries[effect->unk_7E].x
                 << 16;
-                motion->velocity_y = velocity_table.entries[effect->unk_7E].y
+                motion->velocity_y.v = velocity_table.entries[effect->unk_7E].y
                 << 16;
-                motion->velocity_z =
+                motion->velocity_z.v =
                     (((s16)effect->unk_78 << 16) - motion->z.v) /
                     effect->unk_7B;
                 prev_state = effect->spell.phase;
@@ -630,9 +630,9 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             break;
         }
         {
-            motion->x.v += motion->velocity_x;
-            motion->y.v += motion->velocity_y;
-            motion->z.v += motion->velocity_z;
+            motion->x.v += motion->velocity_x.v;
+            motion->y.v += motion->velocity_y.v;
+            motion->z.v += motion->velocity_z.v;
 
             random_intensity = rand();
             impact_position = random_intensity & 0xF;

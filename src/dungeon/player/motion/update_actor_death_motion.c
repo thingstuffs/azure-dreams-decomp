@@ -34,8 +34,8 @@ void update_actor_death_motion(ActorRecord *body, ObjectPosition *motion, Sprite
     if (body->action_phase == 0) {
         apply_clamped_actor_value_delta(actor);
         body->action_phase = (u8) (body->action_phase + 1);
-        motion->velocity_x = (u32) (rcos((actor->movement_facing)) << 9);
-        motion->velocity_y = (s32) (rsin((actor->movement_facing)) << 9);
+        motion->velocity_x.v = (u32) (rcos((actor->movement_facing)) << 9);
+        motion->velocity_y.v = (rsin((actor->movement_facing)) << 9);
         body->action_timer = 0xCU;
     }
     if (((Rec_func_8008ACDC_arg0 *)body)->unk_10C & 1) {
@@ -59,14 +59,14 @@ void update_actor_death_motion(ActorRecord *body, ObjectPosition *motion, Sprite
             << 0x10) - pos_x) / frames_left));
         motion->y.v = (s32) (pos_y + ((s32) ((((sprite->tile_y << 6) + 0x20)
             << 0x10) - pos_y) / body->action_timer));
-        velocity_x = ((u32)motion->velocity_x);
-        motion->velocity_x = (u32) ((s32) (velocity_x + (velocity_x >> 0x1F)) >> 1);
-        motion->velocity_y = (s32) ((s32) motion->velocity_y / 2);
+        velocity_x = ((u32)motion->velocity_x.v);
+        motion->velocity_x.v = (u32) ((s32) (velocity_x + (velocity_x >> 0x1F)) >> 1);
+        motion->velocity_y.v = ((s32) motion->velocity_y.v / 2);
         move_frames = body->action_timer - 1;
         body->action_timer = move_frames;
         if ((move_frames << 0x10) == 0) {
-            motion->velocity_y = 0;
-            motion->velocity_x = 0U;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0U;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         }
     }

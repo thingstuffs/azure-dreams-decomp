@@ -3,21 +3,22 @@
 #include "engine/graphics.h"
 #include "sdk/memory.h"
 #include "slus/data.h"
+#include "slus/display_commands.h"
 
 
 /* Emit GPU packets, link them into the ordering table, and optionally clear the anchor. */
-void *emit_gpu_packets(u32 *ot, u8 *source, u8 **anchor, u8 *entry) {
-    u8 descriptor[12];
+void *emit_gpu_packets(u32 *ot, u8 *source, DisplayCommand **anchor, u8 *entry) {
+    DisplayCommand descriptor;
     s32 packets_left;
-    u8 *anchor_value;
+    DisplayCommand *anchor_value;
     s32 empty_count;
     s32 stop_count;
     u32 address_mask;
     u32 length_mask;
 
     packets_left = 1;
-    memcpy(descriptor, *anchor, 12);
-    *anchor = apply_command_colors(source + 0xC, &shared_primitive_color, entry, *anchor, descriptor, &packets_left);
+    memcpy(&descriptor, *anchor, 12);
+    *anchor = apply_command_colors(source + 0xC, &shared_primitive_color, entry, *anchor, &descriptor, &packets_left);
 
     empty_count = -1;
     packets_left = packets_left - 1;
@@ -41,11 +42,11 @@ void *emit_gpu_packets(u32 *ot, u8 *source, u8 **anchor, u8 *entry) {
         } while (packets_left != stop_count);
     }
 
-    if (descriptor[0] & 0x80) {
+    if (descriptor.flags & 0x80) {
         anchor_value = 0;
     } else {
         anchor_value = *anchor;
-        *anchor = anchor_value + 0xC;
+        *anchor = anchor_value + 1;
     }
     *anchor = anchor_value;
     return entry;

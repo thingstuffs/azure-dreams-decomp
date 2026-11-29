@@ -14,45 +14,13 @@
 
    /* ((S_80174910_6 *)arg0)->unk_08 in create_three_trail_objects */
 
-typedef struct S_80174910_9 {
-    u8 pad_00[0x8];
-    u8 * unk_08;
-} S_80174910_9;   /* ((S_80174910_6 *)arg0)->unk_0C in create_three_trail_objects */
-
-typedef struct S_80174910_1 {
-    u8 pad_00[0xC];
-    void *unk_0C;
-    u8 pad_10[0x8];
-    void * unk_18;
-    void * unk_1C;
-    u16 unk_20;
-    u16 unk_22;
-    u16 unk_24;
-    u16 unk_26;
-    u16 unk_28;
-    u16 unk_2A;
-    u16 unk_2C;
-    u16 unk_2E;
-    u16 unk_30;
-    u8 pad_32[0x2];
-    s16 unk_34;
-} S_80174910_1;
-
-typedef struct S_80174910_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_80174910_2;   /* arg0 in create_three_trail_objects */
-
 typedef struct S_80174910_4 {
     u8 pad_00[0x6];
     u16 unk_06;
 } S_80174910_4;
 
 /* Creates three linked objects and initializes their shared palette data. */
-void create_three_trail_objects(S_80174910_2 *source, void *effect_param) {
-    void *allocation_head_address;
-    ObjectNodeHeader **allocation_head;
+void create_three_trail_objects(ObjectNodeHeader *source, s16 *source_facing) {
     u16 palette_rect[4];                                    /* compiler-managed */
     s16 next_palette_x;
     s32 object_index;
@@ -63,7 +31,7 @@ void create_three_trail_objects(S_80174910_2 *source, void *effect_param) {
     u8 entry_flags;
     u8 *texture_entry;
     ObjectNodeHeader *object;
-    S_80174910_1 *object_data;
+    SpriteTrailHistory *object_data;
     SpriteFrameState *scale_state;
     SpriteFrameState *render_state;
     void *object_callback;
@@ -71,34 +39,32 @@ void create_three_trail_objects(S_80174910_2 *source, void *effect_param) {
     object_index = 0;
     object_callback = &update_effect_fade_and_history;
     do {
-        allocation_head_address = source;
-        allocation_head = allocation_head_address;
-        object = allocate_list_node(0x12,allocation_head);
-        object_data = NODE_BODY(object);
+        object = allocate_list_node(0x12, &source->next);
         if (object != NULL) {
+            object_data = NODE_BODY(object);
             object->update_callback = object_callback;
-            object_data->unk_18 = source->unk_0C;
-            object_data->unk_1C = source->unk_08;
-            first_component = ((MovingPosition *)source->unk_08)->x;
-            object_data->unk_24 = first_component;
-            object_data->unk_22 = first_component;
-            object_data->unk_20 = first_component;
-            second_component = ((MovingPosition *)source->unk_08)->y;
-            object_data->unk_2A = second_component;
-            object_data->unk_28 = second_component;
-            object_data->unk_26 = second_component;
-            third_component = ((MovingPosition *)source->unk_08)->z;
-            object_data->unk_0C = effect_param;
-            object_data->unk_34 = object_index;
-            object_data->unk_30 = third_component;
-            object_data->unk_2E = third_component;
-            object_data->unk_2C = third_component;
+            object_data->source_sprite = source->sprite;
+            object_data->source_position = source->position;
+            first_component = source->position->x.w.i;
+            object_data->x_history[2] = first_component;
+            object_data->x_history[1] = first_component;
+            object_data->x_history[0] = first_component;
+            second_component = source->position->y.w.i;
+            object_data->y_history[2] = second_component;
+            object_data->y_history[1] = second_component;
+            object_data->y_history[0] = second_component;
+            third_component = source->position->z.w.i;
+            object_data->source_facing = source_facing;
+            object_data->delay = object_index;
+            object_data->z_history[2] = third_component;
+            object_data->z_history[1] = third_component;
+            object_data->z_history[0] = third_component;
             scale_state = object->sprite;
             scale_state->scale_y = 0x1000;
             scale_state->scale_x = 0x1000;
             register_node(object, project_sprite_chain);
             if (object_index == 0) {
-                texture_entry = ((S_80174910_9 *)source->unk_0C)->unk_08;
+                texture_entry = source->sprite->source;
                 do {
                     entry_flags = *texture_entry;
                     texture_entry += 0xC;

@@ -74,7 +74,6 @@
         "alignment": 4,
         "new_section": ".sdata.alpha",
         "new_section_index": 15,
-        "content_sha256": "1a2de690568587e6cd9adbd7d9f65ef269becd2f89fb89c224975b0c5944b973",
         "content_hex": "78563412",
         "old_symbol_size": 4
       },
@@ -87,7 +86,6 @@
         "alignment": 4,
         "new_section": ".sdata.beta",
         "new_section_index": 16,
-        "content_sha256": "9c91579802ad74f47c994cd0352b4a2255a837cc966930f43e05142c89038f97",
         "content_hex": "efcdab9010325476",
         "old_symbol_size": 8
       }
@@ -115,6 +113,12 @@
       "symtabs": 1,
       "rela": 0,
       "extended_indices": false
+    },
+    "input_section_window": {
+      "section": ".sdata",
+      "offset": 0,
+      "length": 16,
+      "sha256": "713292f10d42a500a9cb7eda9a4edd1491a02a449c3310577c993a844565c875"
     }
   }
 }

@@ -1,6 +1,7 @@
 
 struct ObjectPosition;
 #include "common.h"
+#include "shared/game_state.h"
 #include "engine/audio/data.h"
 #include "shared/sys_flags.h"
 #include "shared/dungeon_floor.h"
@@ -31,7 +32,7 @@ s32 begin_selected_target_level_up(ActorRecord *actor_state, void *action_arg, v
                 >> 9) & 7], 1, 1);
         }
         play_sound_if_enabled(0x201);
-        if (!(system_update_flags & 2)) {
+        if (!(GAME_STATE->log.head.flags & 2)) {
             D_80080AA0 = 1;
             scene_music_hold = 0;
         }

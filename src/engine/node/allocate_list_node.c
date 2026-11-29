@@ -1,4 +1,5 @@
 #include "shared/object_node.h"
+#include "shared/game_state.h"
 #include "common.h"
 #include "shared/sys_flags.h"
 
@@ -12,7 +13,7 @@ void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
     ObjectNodeHeader *free_node;
     u8 *payload_cursor;
 
-    if ((system_update_flags & 0x2) && (flags & 0x200)) {
+    if ((GAME_STATE->log.head.flags & 0x2) && (flags & 0x200)) {
         return 0;
     }
 

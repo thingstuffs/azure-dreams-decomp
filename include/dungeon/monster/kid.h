@@ -1,6 +1,8 @@
 #ifndef DUNGEON_MONSTER_KID_H
 #define DUNGEON_MONSTER_KID_H
 
+#include "shared/dungeon_effect_status.h"
+
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -32,16 +34,16 @@ void create_randomly_rotated_offset_effect(void *unused_ptr, ObjectPosition *sou
 
 void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
-void finish_kid_effect_and_tint(u8 *task, ObjectPosition *context, SpriteFrameState *input);
+void finish_kid_effect_and_tint(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input);
 void begin_kid_attack_action(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *entity);
 
 void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_kid_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-struct MovingTile;
+struct SpriteFrameState;
 
 void resume_kid_behavior_after_fade_in(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
-void resume_kid_behavior_after_interpolation(ActorRecord *actor, ObjectPosition *motion, struct MovingTile *tile, ActorRecord *height);
+void resume_kid_behavior_after_interpolation(ActorRecord *actor, ObjectPosition *motion, struct SpriteFrameState *tile, ActorRecord *height);
 void resume_kid_behavior_after_spinning_fall(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, void *context);
 
 #endif

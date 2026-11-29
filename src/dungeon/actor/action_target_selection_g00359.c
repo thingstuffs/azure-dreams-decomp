@@ -20,12 +20,12 @@ s32 check_adjacent_step_clear(u32 action_flags, EntityRec *position, ActorRecord
     s16 room;
 
     direction = (action_flags >> 9) & 7;
-    target_x = position->tileX + (u16)dir_step_x[direction];
+    target_x = position->tileX + dir_step_x[direction];
     map = &g_game_work.map;
     if (target_x == 0 || ((1 << map->shiftX) - 1) < target_x) {
         return -1;
     }
-    target_y = position->tileY + (u16)dir_step_y[direction];
+    target_y = position->tileY + dir_step_y[direction];
     if (target_y == 0 || ((1 << map->shiftY) - 1) < target_y) {
         return -1;
     }
@@ -133,14 +133,14 @@ void step_actor_along_route(ActorRecord *body, s32 unused, S_800CA444_0 *tile, A
 }
 
 /* Attempt an action toward the target and decrement the actor counter on success. */
-s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, MovingTile *target_ptr, ActorRecord *actor_ptr)
+s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, SpriteFrameState *target_ptr, ActorRecord *actor_ptr)
 {
     s32 target_direction;
     s32 clear_action_flag;
     ActorRecord *object;
     ActorRecord *actor;
     void *context;
-    MovingTile *target;
+    SpriteFrameState *target;
     u16 global_flags;
 
     object = object_ptr;
@@ -206,10 +206,10 @@ check_flag_8:
 }
 
 /* Selects a target and updates the object's state before dispatching its action. */
-s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg, MovingTile *origin) {
+s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg, SpriteFrameState *origin) {
     ActorRecord *actor;
     s32 clear_flag_mask;
-    MovingTile *target;
+    SpriteFrameState *target;
     s32 found_entry;
     SpriteLinkPrefixView *target_entry;
 

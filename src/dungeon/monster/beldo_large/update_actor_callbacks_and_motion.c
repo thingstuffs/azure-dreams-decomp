@@ -151,15 +151,15 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
                                 (status & 0x8FFF) : (status | 0x7000);
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
     if (body->action_state_flags & 8) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z += (body->fall_ticks) * 0x14000;
+        motion->velocity_z.v += (body->fall_ticks) * 0x14000;
         body->fall_ticks++;
     }
-    body->unk_90.value += motion->velocity_z;
+    body->unk_90.value += motion->velocity_z.v;
 
     if (!(body->action_state_flags & 4) &&
         ((terrain_height = sample_terrain_surface_height(((u16) motion->x.w.i),
@@ -177,7 +177,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
             } else {
                 body->unk_90.parts.high = terrain_height - height;
             }
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             actor->flags1C |= ACTOR_GROUNDED;
             body->fall_ticks = 0;
         }

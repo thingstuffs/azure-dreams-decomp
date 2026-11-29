@@ -154,9 +154,9 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
             state->duration = 1;
         }
 
-        motion->velocity_x = (target_pos->x.v - motion->x.v) / state->duration;
-        motion->velocity_y = (target_pos->y.v - motion->y.v) / state->duration;
-        motion->velocity_z = (target_pos->z.v -
+        motion->velocity_x.v = (target_pos->x.v - motion->x.v) / state->duration;
+        motion->velocity_y.v = (target_pos->y.v - motion->y.v) / state->duration;
+        motion->velocity_z.v = (target_pos->z.v -
                       (((entity_height_offsets[state->target->species] >> 1) * 3) << 16) -
                       motion->z.v) / state->duration;
         create_random_spin_effect(state, motion);
@@ -223,9 +223,9 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
             state->duration = 1;
         }
 
-        motion->velocity_x = (target_pos->x.v - motion->x.v) / state->duration;
-        motion->velocity_y = (target_pos->y.v - motion->y.v) / state->duration;
-        motion->velocity_z = (target_pos->z.v - motion->z.v) / state->duration;
+        motion->velocity_x.v = (target_pos->x.v - motion->x.v) / state->duration;
+        motion->velocity_y.v = (target_pos->y.v - motion->y.v) / state->duration;
+        motion->velocity_z.v = (target_pos->z.v - motion->z.v) / state->duration;
         create_owner_tinted_effect(state, motion);
         next_state = 6;
     }
@@ -234,9 +234,9 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
     break;
 
     case 2:
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     if (state->timer < state->duration) {
         break;
     }
@@ -272,9 +272,9 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
     break;
 
     case 6:
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     if (state->timer >= state->duration) {
         state->state = 5;
         state->timer = 0;

@@ -122,7 +122,7 @@ void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update
             update_actor_status_and_mp(actor_data);
             return;
         }
-        if (*(u16 *)&map_object->tile_x == reference_tile_object.tile_position.word) {
+        if ((map_object->tile_x == reference_tile_object.tile_position.parts.tile_x && map_object->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             advance_actor_turn_path(actor_state_in, update_context_in, map_object, actor_data);
             return;
         }

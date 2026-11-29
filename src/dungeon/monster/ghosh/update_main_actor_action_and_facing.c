@@ -141,7 +141,8 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             update_actor_status_and_mp(entity);
             return;
         }
-        if (*(u16 *)&map_actor->tile_x == reference_tile_object.tile_position.word) {
+        if ((map_actor->tile_x == reference_tile_object.tile_position.parts.tile_x &&
+            map_actor->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             advance_actor_path(actor, context, map_actor, entity);
             return;
         }

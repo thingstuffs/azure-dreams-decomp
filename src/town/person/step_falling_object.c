@@ -19,7 +19,7 @@ void step_falling_object(OwnerCallbackObject *entity, ObjectPosition *motion, Sp
     velocity = falling_object_xy_velocity;
     motion->x.v += velocity[0];
     motion->y.v += velocity[1];
-    motion->z.v += motion->velocity_z;
+    motion->z.v += motion->velocity_z.v;
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);
         contacts_left = entity->contacts_left.as_u16 - 1;

@@ -145,7 +145,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
             update_actor_status_and_mp(actor);
             return;
         }
-        if (*(u16 *)&sprite->tile_x == reference_tile_object.tile_position.word) {
+        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             choose_and_execute_actor_step(entity, context, sprite, actor);
             return;
         }

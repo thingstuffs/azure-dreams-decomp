@@ -40,9 +40,9 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
     phase = body->action_phase;
     switch (phase) {
     case 0:
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         target_offset = sample_terrain_surface_height(((u16) position->x.w.i), ((u16) position->y.w.i),
                                 (s16)(actor->ground_height - 0x20))
         - actor->ground_height;

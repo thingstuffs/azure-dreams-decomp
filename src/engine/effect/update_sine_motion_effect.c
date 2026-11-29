@@ -87,9 +87,9 @@ void update_sine_motion_effect(
         round_bias = (s32)((u32)accel >> 31);
         accel += round_bias;
         accel >>= 1;
-        next_vx = motion->velocity_x + accel;
+        next_vx = motion->velocity_x.v + accel;
         next_x = motion->x.v + next_vx;
-        motion->velocity_x = next_vx;
+        motion->velocity_x.v = next_vx;
         motion->x.v = next_x;
     }
 
@@ -110,9 +110,9 @@ void update_sine_motion_effect(
             round_bias = (s32)((u32)accel >> 31);
             accel += round_bias;
             accel >>= 1;
-            next_vy = motion->velocity_y + accel;
+            next_vy = motion->velocity_y.v + accel;
             next_y = motion->y.v + next_vy;
-            motion->velocity_y = next_vy;
+            motion->velocity_y.v = next_vy;
             motion->y.v = next_y;
         }
 
@@ -146,9 +146,9 @@ void update_sine_motion_effect(
         round_bias = (s32)((u32)accel >> 31);
         accel += round_bias;
         accel >>= 1;
-        next_vx = motion->velocity_x + accel;
+        next_vx = motion->velocity_x.v + accel;
         next_x = motion->x.v + next_vx;
-        motion->velocity_x = next_vx;
+        motion->velocity_x.v = next_vx;
         motion->x.v = next_x;
     }
 
@@ -169,9 +169,9 @@ void update_sine_motion_effect(
             round_bias = (s32)((u32)accel >> 31);
             accel += round_bias;
             accel >>= 1;
-            next_vy = motion->velocity_y + accel;
+            next_vy = motion->velocity_y.v + accel;
             next_y = motion->y.v + next_vy;
-            motion->velocity_y = next_vy;
+            motion->velocity_y.v = next_vy;
             motion->y.v = next_y;
         }
 

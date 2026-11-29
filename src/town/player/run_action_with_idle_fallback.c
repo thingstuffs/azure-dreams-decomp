@@ -12,7 +12,7 @@ void run_action_with_idle_fallback(s32 *value, ObjectPosition *state, SpriteFram
 
     old_value = *value;
     dispatch_actor_interaction_actions(value, state, sprite);
-    if ((old_value == *value) && (state->velocity_x == 0) && (state->velocity_y == 0)) {
+    if ((old_value == *value) && (state->velocity_x.v == 0) && (state->velocity_y.v == 0)) {
         initialize_scene_action_record(value, state, sprite);
     }
 }

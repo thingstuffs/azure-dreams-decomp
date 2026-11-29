@@ -10,7 +10,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
-#include "shared/object_links.h"
+#include "shared/object_node.h"
 #include "shared/dungeon_moving_views.h"
 #include "engine/cd.h"
 #include "engine/graphics.h"
@@ -37,6 +37,8 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
     s32 offset_z;
     s32 direction;
     s32 action_kind;
+    ActorRecord *target_owner;
+    SpriteFrameState *target_sprite;
     s32 particle_zero;
     s32 particle_color;
     s32 offset_x;
@@ -47,7 +49,7 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
     u32 kind_index;
     u8 state;
     u8 *action_data;
-    u8 *particle_origin;
+    ObjectNodeHeader *particle_origin;
 
     state = action->action_phase;
     use_player_target = 0;
@@ -102,28 +104,28 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
             direction &= 0xFF7F;
             action->action_state_flags = direction;
             direction = use_player_target;
-            if (((void *)direction) != 0) {
-                direction = (s32)primary_actor_record;
-                actor->target = (void *)direction;
+            if (direction != 0) {
+                target_owner = primary_actor_record;
+                actor->target = target_owner;
                 {
                     u8 facing;
 
-                    action_kind = (s32)(((ActorLinkPrefixView *)((void *)direction))[-1].sprite);
-                    facing = ((MovingTile *)((u8 *)action_kind))->tile_x;
+                    target_sprite = NODE_HEADER(target_owner)->sprite;
+                    facing = target_sprite->tile_x;
                     actor->target_tile_x = facing;
-                    facing = ((MovingTile *)((u8 *)action_kind))->tile_y;
+                    facing = target_sprite->tile_y;
                     actor->target_tile_y = facing;
                 }
             } else if (item_action_definitions[*action_data].kind == 2) {
-                direction = (s32)(actor->target);
-                if (((void *)direction) != 0) {
+                target_owner = actor->target;
+                if (target_owner != 0) {
                     {
                         u8 facing;
 
-                        action_kind = (s32)(((ActorLinkPrefixView *)((void *)direction))[-1].sprite);
-                        facing = ((MovingTile *)((u8 *)action_kind))->tile_x;
+                        target_sprite = NODE_HEADER(target_owner)->sprite;
+                        facing = target_sprite->tile_x;
                         actor->target_tile_x = facing;
-                        facing = ((MovingTile *)((u8 *)action_kind))->tile_y;
+                        facing = target_sprite->tile_y;
                         actor->target_tile_y = facing;
                     }
                 }
@@ -147,9 +149,9 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
             return;
 
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -206,7 +208,7 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
             offset_x = (s16)((rand() & 0x3F) - 0x20);
             offset_y = (s16)((rand() & 0x3F) - 0x20);
             offset_z = rand();
-            particle_origin = (u8 *)action - 0x20;
+            particle_origin = NODE_HEADER(action);
             particle_zero = 0;
             particle_color = 0xC0C0C0;
             offset_z = (s16)((offset_z & 0x3F) - 0x20);
@@ -241,9 +243,9 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         if (sprite->frameTable != weadog_frame_set_3) {

@@ -12,11 +12,11 @@ void fall_to_ground_height(s32 unused, ObjectPosition *position) {
     s32 new_value;
 
     shifted_value = func_8025E01C(object) << 0x10;
-    object->velocity_z = (s32) (object->velocity_z + 0x1D000);
+    object->velocity_z.v = (object->velocity_z.v + 0x1D000);
     new_value = shifted_value >> 0x10;
     if (new_value < object->z.w.i) {
         object->z.w.i = (s16) new_value;
-        object->velocity_z = 0;
+        object->velocity_z.v = 0;
     }
 }
 

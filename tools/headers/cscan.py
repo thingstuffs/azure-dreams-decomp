@@ -28,8 +28,8 @@ BASE_TYPES = {'void', 'char', 'short', 'int', 'long', 'float', 'double', 'signed
 TAGS = {'struct', 'union', 'enum'}
 
 
-def mask(text: str) -> str:
-    """Comments and literals -> spaces (newlines preserved)."""
+def mask(text: str, *, keep_comment_newlines=True) -> str:
+    """Blank comments and literals, optionally treating block comments as logical whitespace."""
     out = list(text)
     i, n = 0, len(text)
     while i < n:
@@ -38,7 +38,7 @@ def mask(text: str) -> str:
             j = text.find('*/', i + 2)
             j = n if j < 0 else j + 2
             for k in range(i, j):
-                if out[k] != '\n':
+                if not keep_comment_newlines or out[k] != '\n':
                     out[k] = ' '
             i = j
         elif c == '/' and i + 1 < n and text[i + 1] == '/':
@@ -129,31 +129,35 @@ def _directives(text: str, masked: str):
         eol = masked.find('\n', pos)
         eol = n if eol < 0 else eol
         stripped = masked[pos:eol].lstrip()
-        if stripped.startswith('#'):
+        if stripped.startswith(('#', '%:')):
             end = eol
             while end < n and masked[end - 1:end] == '\\' and end > pos:
                 nxt = masked.find('\n', end + 1)
                 end = n if nxt < 0 else nxt
             full_end = min(end + 1, n)
             body = masked[pos:end]
-            m = re.match(r'\s*#\s*([A-Za-z_]*)\s*(.*)', body, re.S)
+            m = re.match(r'\s*(?:#|%:)\s*([A-Za-z_][A-Za-z_0-9]*)', body)
             kw = m.group(1) if m else ''
-            arg = text[pos:end]
-            arg = re.sub(r'^\s*#\s*[A-Za-z_]*\s*', '', arg, count=1).strip()
-            kind = kw if kw in ('include', 'define', 'undef', 'if', 'ifdef', 'ifndef', 'elif', 'else', 'endif') else 'other'
+            arg = text[pos + m.end():end].strip() if m else ''
+            kind = kw if kw in ('include', 'include_next', 'import', 'define', 'undef', 'if', 'ifdef',
+                                'ifndef', 'elif', 'else', 'endif') else 'other'
             if kind in ('endif',):
                 depth -= 1
-            res.append(Directive(pos, full_end, line, kind, arg, depth))
+            introducer = eol - len(stripped)
+            directive_line = line + text.count('\n', pos, introducer)
+            res.append(Directive(pos, full_end, directive_line, kind, arg, depth))
             if kind in ('if', 'ifdef', 'ifndef'):
                 depth += 1
             for k in range(pos, end):
                 if out[k] != '\n':
                     out[k] = ' '
-            line += masked.count('\n', pos, full_end)
+            line += text.count('\n', pos, full_end)
             pos = full_end
             continue
-        line += 1
+        line += text.count('\n', pos, eol + 1)
         pos = eol + 1
+    for match in re.finditer('\n', text):
+        out[match.start()] = '\n'
     return res, ''.join(out)
 
 
@@ -322,10 +326,14 @@ def split_specifiers(toks):
     return storage, spec, _split_top(decl_toks)
 
 
+def scan_directives(text: str) -> Scan:
+    directives, masked = _directives(text, mask(text, keep_comment_newlines=False))
+    return Scan(text, masked, directives)
+
+
 def scan(text: str) -> Scan:
-    masked0 = mask(text)
-    directives, masked = _directives(text, masked0)
-    sc = Scan(text, masked, directives)
+    sc = scan_directives(text)
+    masked, directives = sc.masked, sc.directives
     # conditional depth per offset
     cond_marks = [(d.start, d.depth + (1 if d.kind in ('if', 'ifdef', 'ifndef') else 0)) for d in directives
                   if d.kind in ('if', 'ifdef', 'ifndef', 'endif')]

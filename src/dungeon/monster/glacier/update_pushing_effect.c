@@ -130,8 +130,8 @@ void update_pushing_effect(S_func_810332A4_1 *effect, ObjectPosition *motion, Sp
         }
         effect->unk_16++;
         effect->unk_1E = 0;
-        motion->velocity_x = glacier_direction_offsets[effect->unk_1C].x << 20;
-        motion->velocity_y = glacier_direction_offsets[effect->unk_1C].y << 20;
+        motion->velocity_x.v = glacier_direction_offsets[effect->unk_1C].x << 20;
+        motion->velocity_y.v = glacier_direction_offsets[effect->unk_1C].y << 20;
         play_sound_if_enabled(0x808);
         return;
 
@@ -187,8 +187,8 @@ void update_pushing_effect(S_func_810332A4_1 *effect, ObjectPosition *motion, Sp
                 if (effect->unk_26 == 1) {
                     (*(s16 *)&effect->unk_16) = 10;
                     (*(s16 *)&effect->unk_1E) = 0;
-                    motion->velocity_y = 0;
-                    motion->velocity_x = 0;
+                    motion->velocity_y.v = 0;
+                    motion->velocity_x.v = 0;
                     object = effect->unk_30;
                     if (object == 0) {
                         return;
@@ -284,8 +284,8 @@ void update_pushing_effect(S_func_810332A4_1 *effect, ObjectPosition *motion, Sp
                         refresh_actor_proximity_state(object_data);
                         (*(s16 *)&effect->unk_16) = 10;
                         (*(s16 *)&effect->unk_1E) = 0;
-                        motion->velocity_y = 0;
-                        motion->velocity_x = 0;
+                        motion->velocity_y.v = 0;
+                        motion->velocity_x.v = 0;
                         apply_attack_power_and_element_effects(object_data, 7, owner->level, 10,
                                       owner->facing, (u32)owner | 0xA0000000, 2);
 
@@ -319,8 +319,8 @@ void update_pushing_effect(S_func_810332A4_1 *effect, ObjectPosition *motion, Sp
                     object_data->unk_88 = floor_height;
                 }
             }
-            transform->x.v += motion->velocity_x;
-            transform->y.v += motion->velocity_y;
+            transform->x.v += motion->velocity_x.v;
+            transform->y.v += motion->velocity_y.v;
 
         }
 
@@ -346,8 +346,8 @@ secondary_object:
                     object_data->unk_88 = floor_height;
                 }
             }
-            transform->x.v += motion->velocity_x;
-            transform->y.v += motion->velocity_y;
+            transform->x.v += motion->velocity_x.v;
+            transform->y.v += motion->velocity_y.v;
         }
 
         tile_x = effect->unk_4C;
@@ -357,8 +357,8 @@ secondary_object:
         } else {
             if ((effect->unk_4D - glacier_direction_offsets[effect->unk_1C].y) * 64 + 0x20 ==
                 motion->y.w.i) {
-                motion->x.v += motion->velocity_x;
-                motion->y.v += motion->velocity_y;
+                motion->x.v += motion->velocity_x.v;
+                motion->y.v += motion->velocity_y.v;
                 return;
             }
             world_coord = tile_x << 6;
@@ -374,8 +374,8 @@ secondary_object:
                 motion->z.unsigned_parts.integer += 0x10;
             }
         }
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
         return;
 
     case 10:

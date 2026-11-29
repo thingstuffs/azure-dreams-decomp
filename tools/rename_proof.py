@@ -31,6 +31,22 @@ NUMBER = re.compile(r'(?:[0-9]|\.[0-9])(?:[eEpP][+-]|[A-Za-z_0-9.]|\\u[0-9a-fA-F
 PUNCT = re.compile(r'%:%:|>>=|<<=|\.\.\.|->|\+\+|--|<<|>>|<=|>=|==|!=|&&|\|\||\*=|/=|%=|\+=|-=|&=|\^=|\|=|##|<:|:>|<%|%>|%:|[\[\](){}.&*+\-~!/%<>^|?:;=,#]')
 LITERAL = re.compile(r'''(?:u8|u|U|L)?(?:"(?:\\[^\n]|[^"\\\n])*"|'(?:\\[^\n]|[^'\\\n])*')''')
 ID_START = re.compile(r'[A-Za-z_][A-Za-z_0-9]*')
+COMMENT_OR_LITERAL = re.compile(
+    rf'(?P<comment>/\*.*?\*/|//[^\n]*)|{LITERAL.pattern}', re.S)
+COMMENT_IDENTIFIER = re.compile(r'\b[A-Za-z_][A-Za-z_0-9]*\b')
+
+
+def rewrite_comments(text, names):
+    """Replace identifier tokens in comments and verify the C token stream."""
+    def replace(match):
+        if match['comment'] is None:
+            return match[0]
+        return COMMENT_IDENTIFIER.sub(lambda name: names.get(name[0], name[0]), match[0])
+
+    updated = COMMENT_OR_LITERAL.sub(replace, text)
+    if updated != text and tokens(text) != tokens(updated):
+        raise Refusal('comment rewrite changed preprocessing tokens or line numbers')
+    return updated
 
 
 def sha(data):
@@ -49,6 +65,7 @@ def tokens(text):
         raise Refusal('unsupported non-ASCII, NUL or trigraph source')
     text = re.sub(r'\\\r?\n', '', text.replace('\r\n', '\n'))
     out = []; i = 0; line = 1; bol = True; directive = False; macro_name_end = None
+    directive_words = []
     while i < len(text):
         c = text[i]
         if c.isspace():
@@ -56,6 +73,7 @@ def tokens(text):
                 if directive:
                     out.append(('directive-end', '', line))
                 line += 1; bol = True; directive = False; macro_name_end = None
+                directive_words.clear()
             i += 1; continue
         if text.startswith('//', i):
             end = text.find('\n', i)
@@ -65,18 +83,13 @@ def tokens(text):
             end = text.find('*/', i + 2)
             if end < 0:
                 raise Refusal('unterminated comment at line %d' % line)
-            # Block comments become one space, but preserve internal newlines.
-            n = text[i:end+2].count('\n')
-            if n and directive:
-                raise Refusal('multiline comment within a directive is unsupported')
-            if n:
-                if directive:
-                    out.append(('directive-end', '', line))
-                line += n; bol = True; directive = False; macro_name_end = None
-            i = end + 2; continue
+            # A block comment acts as whitespace without ending a directive.
+            # Its physical newlines still advance source locations.
+            line += text[i:end + 2].count('\n')
+            i = end + 2
+            continue
         start = i
         # Header-name is a preprocessing token, including its internal spaces.
-        directive_words = [t[1] for t in out if t[0] == 'directive' and t[2] == line] if directive else []
         if directive_words in (['#', 'include'], ['#', 'include_next'], ['%:', 'include'], ['%:', 'include_next']) and c == '<':
             end = text.find('>', i + 1)
             if end < 0 or '\n' in text[i:end]:
@@ -104,13 +117,13 @@ def tokens(text):
         if directive:
             # Freeze operands and directive spelling. Retain the one whitespace
             # distinction which changes macro grammar: NAME( vs NAME (.
-            previous = [t[1] for t in out if t[0] == 'directive' and t[2] == line]
-            if previous in (['#', 'define'], ['%:', 'define']):
+            if directive_words in (['#', 'define'], ['%:', 'define']):
                 macro_name_end = i
             elif macro_name_end is not None:
                 out.append(('directive-adjacency', str(start == macro_name_end), line))
                 macro_name_end = None
             out.append(('directive', value, line))
+            directive_words.append(value)
         else:
             out.append((kind, value, line))
         bol = False

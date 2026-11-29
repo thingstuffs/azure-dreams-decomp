@@ -10,7 +10,7 @@
 extern s32 carpenter_cached_row_index;
 
 
-/* Copy the linked record's unk_34 value into D_800183D4. */
+/* Copy the linked record's unk_34 value into carpenter_cached_row_index. */
 void cache_player_lookup_index(void) {
     carpenter_cached_row_index = town_scene_root->position->unk_34;
 }

@@ -2,6 +2,7 @@
 import contextlib
 import io
 import dataclasses
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -45,6 +46,28 @@ class StorageComparison(unittest.TestCase):
         self.assertFalse(r['exact']);self.assertEqual((r['indels'],r['class']),(1,'length-drift'))
     def test_partial_words_compare_every_byte(self):
         self.assertFalse(D.word_comparison(b'12345',b'123456')['exact'])
+
+    def test_short_baseline_uses_complete_aligned_blocks(self):
+        retail = bytes(range(48))
+        with tempfile.TemporaryDirectory() as td:
+            container = Path(td) / 'container.bin'
+            container.write_bytes(retail)
+            same_block = [D.comparison_digests(container, 'TOWN/TOWN.BIN', offset,
+                                               retail[offset:offset + 4], retail[offset:offset + 4])
+                          for offset in (16, 24)]
+            self.assertEqual(same_block, [dict(retail_window=dict(
+                file='TOWN/TOWN.BIN', offset=16, length=16,
+                sha256=hashlib.sha256(retail[16:32]).hexdigest()))] * 2)
+            crossing = D.comparison_digests(container, 'TOWN/TOWN.BIN', 28, retail[28:36], retail[28:36])
+            self.assertEqual(crossing['retail_window']['length'], 32)
+            with self.assertRaisesRegex(ValueError, 'does not contain'):
+                D.comparison_digests(container, 'TOWN/TOWN.BIN', 28, retail[28:36], bytes(8))
+
+    def test_long_baseline_keeps_independent_digests(self):
+        generated, target = bytes(16), bytes(range(16))
+        self.assertEqual(D.comparison_digests(None, 'TOWN/TOWN.BIN', 0, generated, target),
+                         dict(generated_sha=hashlib.sha256(generated).hexdigest(),
+                              retail_sha=hashlib.sha256(target).hexdigest()))
 
 class RegisteredWindow(unittest.TestCase):
     def setUp(self):

@@ -1,0 +1,258 @@
+"""Rename preflight checks over synthetic sources and overlays."""
+from collections import defaultdict
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import Mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+import rename_precheck as P
+from name_scope import Geometry, Images, Location
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_evidence_refuses_value_runs_without_echoing_them(self):
+        with self.assertRaisesRegex(ValueError, 'evidence quotes values') as exc:
+            P.check_evidence('D_80011111', 'frame_steps', 'table contents: 23, 45, 67')
+        self.assertNotIn('23, 45, 67', str(exc.exception))
+        P.check_evidence('D_80011111', 'frame_steps',
+                         'src/town/frame.c: select_frame reads 8 halfwords at 0x80011111')
+
+
+class ImageTests(unittest.TestCase):
+    def test_one_virtual_address_resolves_by_placement(self):
+        target = 0x800a2000
+        sweep = object.__new__(P.CalleeSweep)
+        sweep.root = Path('sample')
+        sweep.geometry = Geometry(sweep.root, rows=[
+            dict(id='town/home', container='town', foff=0x100, size=16),
+            dict(id='dungeon/other', container='dungeon', foff=0x200, size=16),
+        ], images=Images.empty())
+        sweep.views = {
+            'town/engine': dict(container='town', vma=target, foff=0x100, size=16),
+            'dungeon/engine': dict(container='dungeon', vma=target, foff=0x200, size=16),
+        }
+        entries = {
+            'town/f': dict(row='town/f', home='town/f', vma=target + 8, image='town/engine'),
+            'dungeon/f': dict(row='dungeon/f', home='town/f', vma=target + 8, image='dungeon/engine',
+                              bindings={target: target}),
+        }
+        sweep.links = (sweep.views, {}, entries, {})
+        sweep.placements_by_file = defaultdict(dict, {'src/engine/sample.c': entries})
+        sweep.rows_by_file = defaultdict(list)
+        hits = list(sweep.disagreements('func_800A2000', target, {Location('town', 0x100)},
+                                       ['src/engine/sample.c']))
+        self.assertEqual(len(hits), 1)
+        self.assertIn('dungeon/other', hits[0])
+        self.assertIn('town:0x100', hits[0])
+
+
+class VisibilityTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        for folder in ('src', 'include'):
+            (self.root / folder).mkdir()
+        self.caller = self.root / 'src/caller.c'
+        self.header = self.root / 'include/target.h'
+        self.symbol = 'func_800A2000'
+        self.pair = ('src/caller.c', self.symbol)
+        self.caller.write_text('#include "target.h"\nint use(void) { return func_800A2000(); }\n')
+        self.header.write_text('extern int func_800A2000(void);\n')
+
+    def test_header_rename_that_leaves_the_caller_breaks_preflight(self):
+        changes = {self.header: 'extern int get_value(void);\n'}
+        self.assertEqual(P.check_restored(self.root, changes, retained=[self.pair]),
+                         {self.pair: P.MISSING_DECLARATION})
+        with self.assertRaisesRegex(ValueError, 'restored-use rename precheck'):
+            P.validate_plan(self.root, [('0x800A2000', self.symbol, 'get_value', 'Returns a state value.')],
+                            {self.header: self.header.read_text()}, changes)
+
+    def test_changed_export_with_surviving_block_extern_breaks_preflight(self):
+        local = ('static inline int local(void) {\n'
+                 '    extern int func_800A2000(void); return func_800A2000();\n'
+                 '}\n')
+        previous = self.header.read_text() + local
+        self.header.write_text(previous)
+        changes = {self.header: 'extern int get_value(void);\n' + local}
+        self.assertEqual(P.DeclarationVisibility(self.root, changes).issue(*self.pair),
+                         P.MISSING_DECLARATION)
+        with self.assertRaisesRegex(ValueError, 'restored-use rename precheck'):
+            P.validate_plan(self.root, [('0x800A2000', self.symbol, 'get_value', 'Returns a state value.')],
+                            {self.header: previous}, changes)
+
+    def test_rename_into_an_existing_name_still_checks_the_image(self):
+        (self.root / 'ledger').mkdir()
+        (self.root / 'ledger/rows.jsonl').touch()
+        previous = ('extern int get_value(void);\n'
+                    'int use(void) { return func_800A2000() + get_value(); }\n')
+        current = previous.replace(self.symbol, 'get_value')
+        sweep = Mock()
+        sweep.expected.return_value = {Location('town', 0x100)}
+        sweep.disagreements.return_value = ['caller belongs to a different image']
+        with self.assertRaisesRegex(ValueError, 'per-image rename precheck'):
+            P.validate_plan(self.root, [('0x800A2000', self.symbol, 'get_value', 'Returns a state value.')],
+                            {self.caller: previous}, {self.caller: current}, sweep=sweep)
+        sweep.disagreements.assert_called_once_with(
+            self.symbol, 0x800a2000, {Location('town', 0x100)}, {'src/caller.c'})
+
+    def test_header_origin_rename_checks_transitive_consumers(self):
+        (self.root / 'ledger').mkdir()
+        (self.root / 'ledger/rows.jsonl').touch()
+        wrapper = self.root / 'include/wrapper.h'
+        wrapper.write_text('#include "target.h"\n')
+        self.caller.write_text('#include "wrapper.h"\nint use(void) { return read_value(); }\n')
+        previous = ('extern int func_800A2000(void);\n'
+                    'static inline int read_value(void) { return func_800A2000(); }\n')
+        self.header.write_text(previous)
+        current = previous.replace(self.symbol, 'get_value')
+        sweep = Mock()
+        sweep.expected.return_value = {Location('town', 0x100)}
+        sweep.disagreements.return_value = []
+        P.validate_plan(self.root, [('0x800A2000', self.symbol, 'get_value', 'Returns a state value.')],
+                        {self.header: previous}, {self.header: current}, sweep=sweep)
+        sweep.disagreements.assert_called_once_with(
+            self.symbol, 0x800a2000, {Location('town', 0x100)}, {'src/caller.c'})
+
+    def check_inline_rename_image(self, caller_before, caller_after):
+        (self.root / 'ledger').mkdir()
+        (self.root / 'ledger/rows.jsonl').touch()
+        self.caller.write_text(caller_before)
+        previous = ('extern int func_800A2000(void);\n'
+                    'static inline int read_value(void) { return func_800A2000(); }\n')
+        self.header.write_text(previous)
+        before = {self.header: previous}
+        changes = {self.header: previous.replace(self.symbol, 'get_value')}
+        if caller_after is not None:
+            before[self.caller] = caller_before
+            changes[self.caller] = caller_after
+        sweep = Mock()
+        sweep.expected.return_value = {Location('town', 0x100)}
+        sweep.disagreements.return_value = ['caller belongs to a different image']
+        with self.assertRaisesRegex(ValueError, 'per-image rename precheck'):
+            P.validate_plan(self.root, [('0x800A2000', self.symbol, 'get_value', 'Returns a state value.')],
+                            before, changes, sweep=sweep)
+        sweep.disagreements.assert_called_once_with(
+            self.symbol, 0x800a2000, {Location('town', 0x100)}, {'src/caller.c'})
+
+    def test_spliced_include_reaches_the_image_check(self):
+        wrapper = self.root / 'include/wrapper.h'
+        wrapper.write_text('#inc' + '\\' + '\nlude "target.h"\n')
+        self.check_inline_rename_image(
+            '#include "wrapper.h"\nint use(void) { return read_value(); }\n', None)
+
+    def test_digraph_include_reaches_the_image_check(self):
+        self.check_inline_rename_image(
+            '%:include "target.h"\nint use(void) { return read_value(); }\n', None)
+
+    def test_spliced_digraph_include_reaches_the_image_check(self):
+        caller = '%' + chr(92) + '\n:include "target.h"\nint use(void) { return read_value(); }\n'
+        self.check_inline_rename_image(caller, None)
+
+    def test_include_with_multiline_comment_reaches_the_image_check(self):
+        self.check_inline_rename_image(
+            '#/* before\ninclude */include "target.h"\n'
+            'int use(void) { return read_value(); }\n', None)
+
+    def test_directive_diagnostics_preserve_comment_lines(self):
+        self.caller.write_text('/* before\n*/ %:/* after\n*/include TARGET_HEADER\n'
+                               '#include OTHER_HEADER\n')
+        _, unresolved = P.staged_include_graph(self.root, {})
+        self.assertEqual(unresolved, {('src/caller.c', 2), ('src/caller.c', 4)})
+
+    def test_comment_newline_after_code_does_not_start_a_directive(self):
+        text = 'int value; /* across\n*/ #include "target.h"\n'
+        self.assertEqual(P.cscan.scan_directives(text).directives, [])
+
+    def test_added_include_reaches_the_image_check(self):
+        before = 'int use(void) { return read_value(); }\n'
+        self.check_inline_rename_image(before, '#include "target.h"\n' + before)
+
+    def test_unresolved_include_blocks_header_image_check(self):
+        previous = self.header.read_text()
+        self.caller.write_text('#include TARGET_HEADER\nint use(void) { return read_value(); }\n')
+        with self.assertRaisesRegex(ValueError, r'src/caller.c:1: unresolved include'):
+            P.validate_plan(self.root, [('0x800A2000', self.symbol, 'get_value', 'Returns a state value.')],
+                            {self.header: previous}, {self.header: previous.replace(self.symbol, 'get_value')})
+
+    def test_active_macro_replacement_needs_preprocessing(self):
+        define = '#define GET_VALUE() func_800A2000()\n#define READ_VALUE GET_VALUE\n'
+        body = 'int use(void) { return READ_VALUE(); }\n'
+        self.caller.write_text(define + body)
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]),
+                         {self.pair: P.UNRESOLVED_DECLARATION})
+        self.caller.write_text(define + '#if 0\n' + body + '#endif\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]), {})
+        self.caller.write_text(define + '#undef READ_VALUE\n' + body)
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]), {})
+
+    def test_possible_include_cannot_hide_a_restored_use(self):
+        self.header.write_text('static inline int read_value(void) { return func_800A2000(); }\n')
+        self.caller.write_text('#ifdef BUILD_FLAG\n#include "target.h"\n#endif\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]),
+                         {self.pair: P.UNRESOLVED_DECLARATION})
+        self.caller.write_text('#if 0\n#include "target.h"\n#endif\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]), {})
+
+    def test_header_block_extern_is_not_exported(self):
+        self.header.write_text('static inline int local(void) {\n'
+                               '    extern int func_800A2000(void); return func_800A2000();\n'
+                               '}\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]), {self.pair: P.MISSING_DECLARATION})
+
+    def test_include_obeys_the_block_and_guard_at_its_first_expansion(self):
+        self.header.write_text('#ifndef TARGET_H\n#define TARGET_H\n'
+                               'extern int func_800A2000(void);\n#endif\n')
+        self.caller.write_text('int first(void) {\n#include "target.h"\n'
+                               'return func_800A2000();\n}\n'
+                               '#include "target.h"\n'
+                               'int use(void) { return func_800A2000(); }\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]), {self.pair: P.MISSING_DECLARATION})
+
+    def test_nested_guard_with_an_active_declaration(self):
+        self.header.write_text('#ifndef TARGET_H\n#define TARGET_H\n'
+                               '#if 0\n#else\nextern int func_800A2000(void);\n#endif\n#endif\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]), {})
+
+    def test_inactive_declaration_and_uncertain_include_are_not_credited(self):
+        self.header.write_text('#if 0\nextern int func_800A2000(void);\n#endif\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]), {self.pair: P.MISSING_DECLARATION})
+        self.header.write_text('extern int func_800A2000(void);\n')
+        self.caller.write_text('#ifdef UNKNOWN_FLAG\n#include "target.h"\n#endif\n'
+                               'int use(void) { return func_800A2000(); }\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]),
+                         {self.pair: P.UNRESOLVED_DECLARATION})
+
+    def test_later_declaration_on_same_line_does_not_cover_a_use(self):
+        self.caller.write_text('int use(void) { return func_800A2000(); } extern int func_800A2000(void);\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]), {self.pair: P.MISSING_DECLARATION})
+
+    def test_visible_old_declaration_in_an_included_header(self):
+        nested = self.root / 'include/nested.h'
+        nested.write_text(self.header.read_text())
+        self.header.write_text('#include "nested.h"\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]), {})
+
+    def test_commented_include_and_later_declaration_do_not_count(self):
+        self.caller.write_text('/*\n#include "target.h"\n*/\n'
+                               'int use(void) { return func_800A2000(); }\n'
+                               'extern int func_800A2000(void);\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]), {self.pair: P.MISSING_DECLARATION})
+
+    def test_data_restore_requires_a_declaration_too(self):
+        pair = ('src/caller.c', 'D_800A2000')
+        self.caller.write_text('int use(void) { return D_800A2000; }\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[pair]), {pair: P.MISSING_DECLARATION})
+        change = {self.caller: 'extern int D_800A2000;\n' + self.caller.read_text()}
+        self.assertEqual(P.check_restored(self.root, change, explicit=[pair]), {})
+
+    def test_declaration_in_a_different_block_is_not_visible(self):
+        self.caller.write_text('int first(void) {\n extern int func_800A2000(void);\n return 0;\n}\n'
+                               'int use(void) {\n return func_800A2000();\n}\n')
+        self.assertEqual(P.check_restored(self.root, {}, explicit=[self.pair]), {self.pair: P.MISSING_DECLARATION})
+
+
+if __name__ == '__main__':
+    unittest.main()

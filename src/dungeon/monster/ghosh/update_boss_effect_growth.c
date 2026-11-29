@@ -17,12 +17,6 @@ typedef struct S_80172874_4 {
 } S_80172874_4;   /* flag_base in update_boss_effect_growth */
 
 
-typedef struct S_80172874_6 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} S_80172874_6;   /* source in update_boss_effect_growth */
-
 typedef struct S_80172874_7 {
     u8 pad_00[0x14A0];
     s32 unk_14A0;
@@ -33,7 +27,7 @@ typedef struct S_80172874_7 {
 void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *position, SpriteFrameState *transform)
 {
     GhoshTrackedFadeBody *base = effect;
-    S_80172874_6 *source;
+    ObjectPosition *source;
     SpriteFrameState *owner;
     s16 duration;
     s16 mode;
@@ -89,9 +83,9 @@ void update_boss_effect_growth(GhoshTrackedFadeBody *effect, ObjectPosition *pos
             base->phase_ticks = 0x14;
             base->phase = base->phase + 1;
         }
-        position->x.v = source->unk_00;
-        position->y.v = source->unk_04;
-        position->z.v = source->unk_08;
+        position->x.v = source->x.v;
+        position->y.v = source->y.v;
+        position->z.v = source->z.v;
         return;
     }
     case 2:

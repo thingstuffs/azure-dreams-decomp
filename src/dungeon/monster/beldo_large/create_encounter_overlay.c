@@ -10,21 +10,8 @@
 #define NULL 0
 #endif
 
-typedef struct PackedVec3 {
-    s32 x;
-    s32 y;
-    s32 z;
-} __attribute__((packed)) PackedVec3;
-
-typedef struct {
-    u32 word0;
-    u32 word4;
-    u32 word8;
-} __attribute__((packed)) Copy12;
-
 extern u8 D_8016F99C[];
-extern Copy12 encounter_overlay_part_command;
-extern Copy12 D_80173B28;
+extern SpritePartTexture D_80173B28;
 extern u8 encounter_overlay_work[];
 
 
@@ -34,15 +21,14 @@ typedef struct S_8016FAFC_3 {
     void * unk_5D5C;
 } S_8016FAFC_3;   /* store_page in create_encounter_overlay */
 
-/* Creates a sprite object with the selected vector preset and stores its global pointer. */
+/* Creates a sprite object with the selected sprite command and stores its global pointer. */
 void create_encounter_overlay(s32 variant)
 {
     ObjectNodeHeader *obj;
     EncounterOverlayBody *part;
     ObjectNodeHeader *call_obj;
     SpriteFrameState *sprite;
-    Copy12 *copy_src;
-    u8 *sprite_vector;
+    SpritePartTexture *copy_src;
     ObjectPosition *coords;
 
     obj = allocate_flagged_object_node(0x12);
@@ -72,17 +58,14 @@ void create_encounter_overlay(s32 variant)
         if (variant == 0) {
 
             copy_src = &encounter_overlay_part_command;
-            (*(PackedVec3 *)((u8 *)obj + 0x48)) =
-                (*(PackedVec3 *)(copy_src + 0));
+            part->command = *copy_src;
             ((S_8016FAFC_3 *)encounter_overlay_work)->unk_5D58 = obj;
         } else {
 
             copy_src = &D_80173B28;
-            (*(PackedVec3 *)((u8 *)obj + 0x48)) =
-                (*(PackedVec3 *)(copy_src + 0));
+            part->command = *copy_src;
             ((S_8016FAFC_3 *)encounter_overlay_work)->unk_5D5C = obj;
         }
-        sprite_vector = ((u8 *)part + 0x28);
-        sprite->source = sprite_vector;
+        sprite->source = &part->command;
     }
 }

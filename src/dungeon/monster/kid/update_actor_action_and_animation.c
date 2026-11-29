@@ -163,12 +163,12 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
         controller_in->action_timer = ticks_left;
         if ((ticks_left << 16) <= 0) {
             controller_in->action_state_flags |= 0x4000;
-            motion->velocity_z = 0xFFEC0000;
+            motion->velocity_z.v = 0xFFEC0000;
         }
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         controller_in->unk_A8 = 0;
         sprite->frameTable = kid_direction_frames;
         select_sprite_entry(sprite,

@@ -207,10 +207,10 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
                 child_sprite->scale_x = scale;
                 if (count != 0) {
                     child_sprite->source = D_8028E188;
-                    position->velocity_y = 0x80000;
+                    position->velocity_y.v = 0x80000;
                 } else {
                     child_sprite->source = D_8028E17C;
-                    position->velocity_y = 0xFFF80000;
+                    position->velocity_y.v = 0xFFF80000;
                 }
                 child_sprite->unk_04 = 0;
                 child_sprite->frame_ticks = 0;

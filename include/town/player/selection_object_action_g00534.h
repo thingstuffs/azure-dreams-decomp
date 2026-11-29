@@ -22,13 +22,6 @@ typedef struct {
     Unk96134Bytes bytes;
 } Unk96134Work;
 
-typedef struct {
-    u8 pad0[0x10];
-    void *selected_entry;
-    u8 pad14[4];
-    s32 selected_face;
-} Unk96134State;
-
 extern void write_resource_command(void *ptr, s32 value);
 extern void initialize_actor_movement_interaction_action(void *object, void *position, void *callback_data);
 #include "town/player/action_initializers.h"
@@ -42,7 +35,6 @@ extern u8 D_80088C8C[];
 extern u8 D_80088CCC[];
 extern u8 D_80088D04[];
 extern s32 town_motion_action_address;
-extern u8 town_actor_control[];
 extern s32 town_target_height_offset;
 extern s32 town_record_capacities[];
 extern s32 town_interaction_pending;

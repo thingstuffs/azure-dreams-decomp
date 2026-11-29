@@ -25,10 +25,10 @@ void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, Sp
     }
 
     pos_x = motion->x.v;
-    max_speed = motion->velocity_x;
+    max_speed = motion->velocity_x.v;
     pos_x += max_speed;
     speed = motion->y.v;
-    step_y = motion->velocity_y;
+    step_y = motion->velocity_y.v;
     speed += step_y;
     motion->x.v = pos_x;
     motion->y.v = speed;
@@ -78,19 +78,19 @@ void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, Sp
 
     max_speed = 0x20000;
 
-    speed = motion->velocity_x + town_x_acceleration[quadrant];
-    motion->velocity_x = speed;
+    speed = motion->velocity_x.v + town_x_acceleration[quadrant];
+    motion->velocity_x.v = speed;
     speed = abs(speed);
     speed = max_speed < speed;
     if (speed != 0) {
-        motion->velocity_x = town_x_speed_limits[quadrant];
+        motion->velocity_x.v = town_x_speed_limits[quadrant];
     }
 
-    speed = motion->velocity_y + town_y_acceleration[quadrant];
-    motion->velocity_y = speed;
+    speed = motion->velocity_y.v + town_y_acceleration[quadrant];
+    motion->velocity_y.v = speed;
     speed = abs(speed);
     speed = max_speed < speed;
     if (speed != 0) {
-        motion->velocity_y = town_y_speed_limits[quadrant];
+        motion->velocity_y.v = town_y_speed_limits[quadrant];
     }
 }

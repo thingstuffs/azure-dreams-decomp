@@ -16,7 +16,6 @@
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 
-extern void create_three_trail_objects(void *, void *);
 
 extern u8 kewne_action_resume_address[];
 extern u8 kewne_trail_attack_leap_direction_frames[];
@@ -47,9 +46,9 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
             }
         }
 
-        motion->velocity_x -=
+        motion->velocity_x.v -=
             dir_step_x[(actor->facing >> 9) & 7] << 14;
-        motion->velocity_y -=
+        motion->velocity_y.v -=
             dir_step_y[(actor->facing >> 9) & 7] << 14;
         action->unk_A0.value += 0x60000;
         if (action->unk_A0.parts.high >= 0x31) {
@@ -58,9 +57,9 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
         if (!(sprite->flags & 0x6000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         if (action->unk_A0.parts.high < 0x30) {
             return;
         }
@@ -83,8 +82,8 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
             direction_offset = (actor->facing >> 8) & 0xE;
             step_x = dir_step_x[direction_offset >> 1] << 16;
             step_y = dir_step_y[direction_offset >> 1] << 16;
-            motion->velocity_x += step_x;
-            motion->velocity_y += step_y;
+            motion->velocity_x.v += step_x;
+            motion->velocity_y.v += step_y;
             arc = -rsin((action->action_timer) * 170);
             action->unk_A0.value = ((arc * 5) << 8) + 0x300000;
             timer = action->action_timer + 1;
@@ -126,8 +125,8 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
             arc = *direction_y_ptr;
             step_x = direction_x_2 << 16;
             step_y = arc << 16;
-            motion->velocity_x += step_x;
-            motion->velocity_y += step_y;
+            motion->velocity_x.v += step_x;
+            motion->velocity_y.v += step_y;
             arc = -rsin((action->action_timer) * 170);
             action->unk_A0.value = ((arc * 5) << 8) + 0x300000;
             timer = action->action_timer + 1;
@@ -143,22 +142,22 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
             velocity_x = -*(s16 *)((u8 *)directions_x +
                 ((actor->facing >> 8) & 0xE)) << 18;
             velocity_x += velocity_x >> 2;
-            motion->velocity_x = velocity_x;
+            motion->velocity_x.v = velocity_x;
 
             velocity_y = -*(s16 *)((u8 *)directions_y +
                 ((actor->facing >> 8) & 0xE)) << 18;
             velocity_y += velocity_y >> 2;
-            motion->velocity_y = velocity_y;
-            (*(s32 *)&action->unk_A8) = motion->velocity_x / 24;
-            action->unk_AC.value = motion->velocity_y / 24;
+            motion->velocity_y.v = velocity_y;
+            (*(s32 *)&action->unk_A8) = motion->velocity_x.v / 24;
+            action->unk_AC.value = motion->velocity_y.v / 24;
         }
         action->action_timer = 12;
         action->action_phase++;
         return;
 
     case 3:
-        motion->velocity_x -= (*(s32 *)&action->unk_A8);
-        motion->velocity_y -= action->unk_AC.value;
+        motion->velocity_x.v -= (*(s32 *)&action->unk_A8);
+        motion->velocity_y.v -= action->unk_AC.value;
         if (action->unk_A0.parts.high > 0) {
             action->unk_A0.parts.high -= 0x10;
         } else {
@@ -168,9 +167,9 @@ void advance_kewne_trail_attack(ActorRecord *action, ObjectPosition *motion, Spr
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
         action->unk_8C.byte_ptr = kewne_action_resume_address;

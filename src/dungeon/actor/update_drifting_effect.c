@@ -6,7 +6,7 @@
 
 /* The selector-52 burst installs this callback and links each child to its action. */
 void update_drifting_effect(DriftingEffect *effect, ObjectPosition *motion, SpriteFrameState *render) {
-    motion->z.v += motion->velocity_z;
+    motion->z.v += motion->velocity_z.v;
     effect->parent->flags |= 0x8000;
     advance_sprite_animation_and_textures(render);
     if (render->flags & 0x6000) {

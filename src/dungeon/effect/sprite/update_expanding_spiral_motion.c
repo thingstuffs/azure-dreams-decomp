@@ -11,64 +11,46 @@ struct Dst;
 struct Elem;
 
 
-typedef struct S_8185CB30_0 {
-    void * unk_00;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    u8 pad_0C[0x10];
-    u16 unk_1C;
-    s16 unk_1E;
-    u16 unk_20;
-    u16 unk_22;
-    s16 unk_24;
-} S_8185CB30_0;   /* arg0 in update_expanding_spiral_motion */
-
-typedef struct S_8185CB30_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_8185CB30_1;
-
+   /* arg0 in update_expanding_spiral_motion */
 
 /* Advance expanding spiral motion and update the moving object. */
-void update_expanding_spiral_motion(S_8185CB30_0 *motion, ObjectPosition *position, SpriteFrameState *object)
+void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition *position, SpriteFrameState *object)
 {
     s16 next_angle;
     u16 cycle_tick;
     u16 next_tick;
     GameWork *angle_table;
-    S_8185CB30_1 *owner;
+    SpiralEffectController *owner;
 
-    owner = motion->unk_00;
-    owner->unk_14 = (u16)(owner->unk_14 + 1);
+    owner = motion->owner;
+    owner->active++;
     angle_table = &g_game_work;
-    cycle_tick = motion->unk_22;
+    cycle_tick = motion->cycle_tick;
     next_tick = cycle_tick + 1;
-    motion->unk_22 = next_tick;
+    motion->cycle_tick = next_tick;
     if ((s16)next_tick >= 8) {
-        motion->unk_22 = (u16)(cycle_tick - 7);
+        motion->cycle_tick = (u16)(cycle_tick - 7);
     }
-    if ((s16)motion->unk_22 == motion->unk_24) {
-        create_random_offset_sprite_effect(motion->unk_00, position);
+    if (motion->cycle_tick == motion->cycle_index) {
+        create_random_offset_sprite_effect(motion->owner, position);
     }
-    if (motion->unk_1E < 0xC1) {
-        motion->unk_1E = (s16)((u16)motion->unk_1E + 8);
+    if (motion->angle_step < 0xC1) {
+        motion->angle_step = (s16)((u16)motion->angle_step + 8);
     }
-    next_angle = motion->unk_1C + (u16)motion->unk_1E;
-    motion->unk_1C = (u16)next_angle;
-    motion->unk_1C = (u16)(next_angle % 0x1000);
-    motion->unk_20 = (u16)(motion->unk_20 + 4);
+    next_angle = motion->angle + (u16)motion->angle_step;
+    motion->angle = (s16)next_angle;
+    motion->angle = (s16)(next_angle % 0x1000);
+    motion->radius = (s16)(motion->radius + 4);
     position->x.w.i =
-        (s16)(motion->unk_06 +
-              ((s32)((rsin((s16)motion->unk_1C) >> 4) *
-                     (s16)motion->unk_20) >> 8));
+        (s16)(motion->center_x +
+              ((s32)((rsin(motion->angle) >> 4) *
+                     motion->radius) >> 8));
     position->y.w.i =
-        (s16)(motion->unk_0A +
-              ((s32)((rcos((s16)motion->unk_1C) >> 4) *
-                     (s16)motion->unk_20) >> 8));
+        (s16)(motion->center_y +
+              ((s32)((rcos(motion->angle) >> 4) *
+                     motion->radius) >> 8));
     object->angle_z =
-        (s16)((s32)(0 - ((rcos((s16)motion->unk_1C -
+        (s16)((s32)(0 - ((rcos(motion->angle -
                                         angle_table->view.camera_rotation.parts.viewAngle) >> 4) << 8)) >> 8);
     advance_sprite_animation_and_textures(object);
     if (object->flags & 0x6000) {

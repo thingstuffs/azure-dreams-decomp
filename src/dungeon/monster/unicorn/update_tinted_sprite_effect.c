@@ -8,23 +8,22 @@
 #include "dungeon/monster/unicorn.h"
 
 /* Advance state and decrement the record count, setting record and global flags at completion. */
-void update_tinted_sprite_effect(void *record_data, DelayMotionZ *state, SpriteFrameState *update_arg) {
+void update_tinted_sprite_effect(TintedSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     u16 remaining_count;
 
-    state->z = (s32) (state->z + 0x10000);
-    advance_sprite_animation_and_textures(update_arg);
-    remaining_count = ((T_80173FF4_S_80173FF4_1 *)((u8 *)record_data - 0x2))->unk_1C - 1;
-    ((T_80173FF4_S_80173FF4_1 *)((u8 *)record_data - 0x2))->unk_1C = remaining_count;
+    position->z.v += 0x10000;
+    advance_sprite_animation_and_textures(sprite);
+    remaining_count = effect->remaining_ticks - 1;
+    effect->remaining_ticks = remaining_count;
     if ((remaining_count << 0x10) <= 0) {
-        ((T_80173FF4_S_80173FF4_1 *)((u8 *)record_data - 0x2))->unk_00 = (u16) (((T_80173FF4_S_80173FF4_1 *)((u8 *)record_data
-            - 0x2))->unk_00 | 0x8000);
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
 
 /* Create a tinted sprite effect at the supplied position with a random variant. */
 void create_tinted_sprite_effect_at(void *unused, ObjectPosition *position_data, SpriteFrameState *unused_primitive) {
-    T_8017406C_S_8017406C_0 *effect_state;
+    TintedSpriteEffectBody *effect_state;
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
     ObjectPosition *source_pos = position_data;
@@ -33,15 +32,15 @@ void create_tinted_sprite_effect_at(void *unused, ObjectPosition *position_data,
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         effect_state = NODE_BODY(effect);
-        effect_state->unk_1A = 0xF;
+        effect_state->remaining_ticks = 0xF;
         effect->update_callback = &update_tinted_sprite_effect;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         sprite->tpage_abr = 0x20;
         sprite->flags = (u16)(sprite->flags | 0xC);
         effect_pos = effect->position;
-        effect_state->unk_40 = (s32)source_pos->x.v;
-        effect_state->unk_44 = (s32)source_pos->y.v;
+        effect_state->origin_x = (s32)source_pos->x.v;
+        effect_state->origin_y = (s32)source_pos->y.v;
         effect_pos->x.w.i = (u16)source_pos->x.unsigned_parts.integer;
         effect_pos->y.w.i = (u16)source_pos->y.unsigned_parts.integer;
         effect_pos->z.w.i = (u16)source_pos->z.unsigned_parts.integer;
@@ -51,9 +50,9 @@ void create_tinted_sprite_effect_at(void *unused, ObjectPosition *position_data,
         sprite->color.c.b = 0x60U;
         sprite->color.c.g = 0xFFU;
         sprite->color.c.r = 0xFFU;
-        ((T_8017406C_S_8017406C_1 *)effect)->unk_20 = 0xFFU;
-        effect_state->unk_01 = (u8)sprite->color.c.g;
-        effect_state->unk_02 = (u8)sprite->color.c.b;
+        effect_state->red = 0xFFU;
+        effect_state->green = (u8)sprite->color.c.g;
+        effect_state->blue = (u8)sprite->color.c.b;
         select_record_entry_and_value(sprite, &shared_sprite_entries, rand() & 1);
         sprite->clut = 0x7DCF;
         sprite->flags = (u16)(sprite->flags | 0x100);

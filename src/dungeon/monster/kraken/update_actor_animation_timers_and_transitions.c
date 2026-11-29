@@ -193,12 +193,12 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
         entity->action_timer = timer;
         if ((timer << 16) <= 0) {
             entity->action_state_flags |= 0x4000;
-            motion->velocity_z = 0xFFF80000;
+            motion->velocity_z.v = 0xFFF80000;
         }
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         entity->unk_A8 = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 

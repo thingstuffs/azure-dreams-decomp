@@ -56,7 +56,8 @@ typedef struct ImpactParticleWork {
     s32 accel_z;
 } ImpactParticleWork;
 
-void scale_effect_by_phase(void *);
+struct ScalingImpactBody;
+void scale_effect_by_phase(struct ScalingImpactBody *effect);
 void update_impact_particle_slow_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 struct ShrinkingEntryEffectBody;
 void shrink_effect_and_spawn_particles(struct ShrinkingEntryEffectBody *, ObjectPosition *);

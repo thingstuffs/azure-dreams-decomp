@@ -1,2 +1,1 @@
 offset	size	reason	first_difference
-0xd7d0	264	Three loop values take other registers: the display block pointer is allocated after the entry cursor and the choice pointer.	0xd7d0

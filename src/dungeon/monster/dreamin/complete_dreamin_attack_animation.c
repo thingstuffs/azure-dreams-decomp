@@ -32,9 +32,9 @@ void complete_dreamin_attack_animation(ActorRecord *body, ObjectPosition *motion
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         sprite->frameTable = D_80173894;
         select_sprite_entry(sprite,
             D_80173894[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

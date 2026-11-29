@@ -73,11 +73,11 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
                 particle->position->z.w.i =
                     ((u16) motion->z.w.i) + (rand() & 0xF) - 8;
 
-                particle->position->velocity_x =
+                particle->position->velocity_x.v =
                     ((rand() & 0xFF) - 0x80) << 10;
-                particle->position->velocity_y =
+                particle->position->velocity_y.v =
                     ((rand() & 0xFF) - 0x80) << 10;
-                particle->position->velocity_z = (-4 - (rand() & 3)) << 16;
+                particle->position->velocity_z.v = (-4 - (rand() & 3)) << 16;
 
                 particle_work->unk_48 = 10;
                 sprite_flags = sprite->animation_resource;
@@ -102,9 +102,9 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
     case 0:
         apply_clamped_actor_value_delta(entity);
         if (entity->unk_28 == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(actor, motion, sprite, kraken_frame_set);
             break;
         }
@@ -114,23 +114,23 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
             break;
         }
 
-        motion->velocity_x = dir_step_x[particle_or_dir_index] << 18;
-        motion->velocity_y = dir_step_y[particle_or_dir_index] << 18;
+        motion->velocity_x.v = dir_step_x[particle_or_dir_index] << 18;
+        motion->velocity_y.v = dir_step_y[particle_or_dir_index] << 18;
         actor->action_phase++;
         state_timer = -1;
         if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             state_timer = 8;
         }
         actor->action_timer = state_timer;
-        velocity_x = motion->velocity_x;
-        motion->velocity_x = velocity_x - velocity_x / 4;
-        velocity_y = motion->velocity_y;
-        motion->velocity_y = velocity_y - velocity_y / 4;
+        velocity_x = motion->velocity_x.v;
+        motion->velocity_x.v = velocity_x - velocity_x / 4;
+        velocity_y = motion->velocity_y.v;
+        motion->velocity_y.v = velocity_y - velocity_y / 4;
         break;
 
     case 1:
-        motion->velocity_x -= dir_step_x[particle_or_dir_index] << 14;
-        motion->velocity_y -= dir_step_y[particle_or_dir_index] << 14;
+        motion->velocity_x.v -= dir_step_x[particle_or_dir_index] << 14;
+        motion->velocity_y.v -= dir_step_y[particle_or_dir_index] << 14;
         timer = actor->action_timer;
         if (timer > 0) {
             actor->action_timer = actor->action_timer - 1;
@@ -144,9 +144,9 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
         }
         if (entity->unk_28 == 0) {
             actor->action_phase = 0;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(actor, motion, sprite, kraken_frame_set);
             break;
         }
@@ -163,7 +163,7 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
             speed_work -= component_work;
             speed_work <<= 15;
             speed_work >>= 1;
-            motion->velocity_x = speed_work;
+            motion->velocity_x.v = speed_work;
 
             speed_work = sprite->tile_y;
             component_work = motion->y.w.i;
@@ -171,22 +171,22 @@ void update_actor_movement_and_emit_particles(ActorRecord *actor, ObjectPosition
             component_work -= 0x20;
             speed_work -= component_work;
             speed_work <<= 15;
-            component_work = motion->velocity_x;
+            component_work = motion->velocity_x.v;
             speed_work >>= 1;
-            motion->velocity_y = speed_work;
+            motion->velocity_y.v = speed_work;
             velocity_y = component_work >> 1;
             component_work = component_work + velocity_y;
-            motion->velocity_x = component_work;
+            motion->velocity_x.v = component_work;
             component_work = speed_work >> 1;
             speed_work += component_work;
-            motion->velocity_y = speed_work;
+            motion->velocity_y.v = speed_work;
         }
         next_timer = (u16)actor->action_timer - 1;
         actor->action_timer = next_timer;
         if ((next_timer << 16) <= 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = kraken_frame_set_1;
             select_sprite_entry(sprite,

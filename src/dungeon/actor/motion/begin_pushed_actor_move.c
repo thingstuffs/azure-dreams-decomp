@@ -33,10 +33,10 @@ void begin_pushed_actor_move(void *state_in, ObjectPosition *unused, void *posit
     tile_mask = move_mask & 0xFFFF;
     update_map_cell_flags_with_item_limit(position->tile_x, position->tile_y, tile_mask);
     direction_index = (actor->movement_facing >> 8) & 0xE;
-    next_x = position->tile_x + (u8) *(direction_index + ((s8 *)dir_step_x));
+    next_x = position->tile_x + (u8)dir_step_x[direction_index >> 1];
     next_x = (u8) next_x;
     position->tile_x = next_x;
-    position->tile_y = (u8) (position->tile_y + *(direction_index + ((s8 *)dir_step_y)));
+    position->tile_y = (u8) (position->tile_y + dir_step_y[direction_index >> 1]);
     cycle_map_cell_flags(position->tile_x, position->tile_y, tile_mask);
     actor->flags1C = (actor->flags1C & ~ACTOR_PUSH_PENDING);
     state->unk_96.as_s16 = 0x21;

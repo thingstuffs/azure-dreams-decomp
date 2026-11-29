@@ -43,9 +43,9 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
     case 0:
         apply_clamped_actor_value_delta(entity);
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, dreamin_frame_set_1);
             return;
         }
@@ -70,9 +70,9 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
 
         direction_x_table = dir_step_x;
         launch_offset = direction * 2;
-        motion->velocity_x =
+        motion->velocity_x.v =
             *(s16 *)((u8 *)direction_x_table + launch_offset) << 19;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[direction] << 19;
 
         duration = -1;
@@ -81,15 +81,15 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
         }
         body->action_timer = duration;
 
-        velocity_x = motion->velocity_x;
+        velocity_x = motion->velocity_x.v;
         rounded_velocity_x = velocity_x;
         if (velocity_x < 0) {
             rounded_velocity_x = velocity_x + 3;
         }
-        velocity_y = motion->velocity_y;
-        motion->velocity_x = velocity_x - (rounded_velocity_x >> 2);
+        velocity_y = motion->velocity_y.v;
+        motion->velocity_x.v = velocity_x - (rounded_velocity_x >> 2);
         rounded_velocity_y = velocity_y;
-        motion->velocity_y = velocity_y - (rounded_velocity_y / 4);
+        motion->velocity_y.v = velocity_y - (rounded_velocity_y / 4);
         timer_or_state = body->action_phase + 1;
         body->action_phase = timer_or_state;
         return;
@@ -97,9 +97,9 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
         direction_x_table = dir_step_x;
         decel_offset = direction * 2;
         direction_y = (s16 *)((u8 *)dir_step_y + decel_offset);
-        motion->velocity_x -=
+        motion->velocity_x.v -=
             *(s16 *)((u8 *)direction_x_table + decel_offset) << 16;
-        motion->velocity_y -= *direction_y << 16;
+        motion->velocity_y.v -= *direction_y << 16;
 
         if (body->action_timer > 0) {
             body->action_timer--;
@@ -110,9 +110,9 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, dreamin_frame_set_1);
         } else {
             duration = 8;
@@ -126,11 +126,11 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
         if (frames_left != 0) {
             target_x = sprite->tile_x << 6;
             position_x = motion->x.w.i - 0x20;
-            motion->velocity_x = ((target_x - position_x) << 15) / frames_left;
+            motion->velocity_x.v = ((target_x - position_x) << 15) / frames_left;
 
             target_y = sprite->tile_y << 6;
             position_y = motion->y.w.i - 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 ((target_y - position_y) << 15) / body->action_timer;
         }
 
@@ -140,9 +140,9 @@ void damp_dreamin_motion_and_recenter(ActorRecord *body, ObjectPosition *motion,
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);

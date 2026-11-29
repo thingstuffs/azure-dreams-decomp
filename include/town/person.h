@@ -104,7 +104,7 @@ void install_update_after_flag_clear(TownObjectRecord *object, ObjectPosition *p
 void init_mia_person(TownObjectRecord *object, ObjectPosition *position_unused, struct SpriteFrameState *sprite_unused);
 void *create_owner_following_sprite(TownObjectRecord *linked_object);
 
-void clear_record_indexed_flag(TownObjectRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
+#include "town/person/state_updates.h"
 
 /* Access view of event initialization callbacks at +0x4C/+0x50/+0x6C. */
 typedef struct PersonSetupState {
@@ -126,7 +126,6 @@ void start_reaction_countdown(TownObjectRecord *object, ObjectPosition *position
 s32 advance_person_sine_offset(TownObjectRecord *record);
 void allocate_variant_object(s32 variant, s32 x, s32 y);
 s32 check_heading_past_half_sector(s32 angle, s16 divisions);
-void initialize_actor_primary_handler(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite);
 s32 get_map_cell_step_size(ObjectPosition *coordinates);
 void load_position_history_entry(Fixed1616 *destination, s32 entry_index);
 s32 map_angle_to_cardinal_direction(s16 angle);
@@ -136,7 +135,8 @@ void push_position_history(void);
 struct S_800AAE30_1;
 void fill_position_history(void);
 void initialize_mother_event_defaults(TownObjectRecord *object);
-void set_person_velocity_from_angle(struct S_800AAE30_1 *object, void *unusedContext, MotionDeltaView *outputVector);
+void set_person_velocity_from_angle(struct S_800AAE30_1 *object, void *unusedContext, ObjectPosition *outputVector);
+void apply_town_motion_step(void *unused_first, void *unused_second, ObjectPosition *object);
 
 void anyone_now_pos_get(s32 actor_id);
 

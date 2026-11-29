@@ -872,7 +872,12 @@
     },
     "D_8006CCF8": {
       "bytes": 8,
-      "sha256": "6d118e4eb23eeb921660222b224932ea52534966154ce25b0ffdf221b15d9116",
+      "retail_window": {
+        "file": "SLUS_006.14",
+        "offset": 263408,
+        "length": 16,
+        "sha256": "8eaaa73999aef340ad3fa48cd7ac6bdc9da52761aa393f77a067fed60e22a634"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_8006CD00": {
@@ -887,12 +892,22 @@
     },
     "D_800DEA68": {
       "bytes": 12,
-      "sha256": "3f59c4017640427cfc86bf34eb4dedd0de774cb930971954c7a51269401e5bc0",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 1020672,
+        "length": 32,
+        "sha256": "5d82087fc66fb1d8599ded89e1ae7d431a12c773362cf08af361bc6dfc3d2e3a"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_800DEEC0": {
       "bytes": 4,
-      "sha256": "aa57ad3667d90f3b36d89ef48e081421c9549b8b1c306e1bd934e895677f7f6e",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 1021792,
+        "length": 16,
+        "sha256": "83ac0e7a8ece35fc5b4e0045ef0d96a476404e4ee599dc448b0963a3c711b847"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_800E2970": {
@@ -902,57 +917,112 @@
     },
     "D_80174510": {
       "bytes": 8,
-      "sha256": "29646f7cd23978782271a3939205ea1bb361bcd7d793803c04c5131b8758fbd5",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 14707984,
+        "length": 16,
+        "sha256": "60e98aec2c260afdde8dc46caf4ce2e984fd76ac8d3a0e134275b742384cb916"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_80174518": {
       "bytes": 8,
-      "sha256": "db910241f1e1aea2497ab42acdabe7875c61b5c96e97bcc712a5640a3ab0a739",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 14707984,
+        "length": 16,
+        "sha256": "60e98aec2c260afdde8dc46caf4ce2e984fd76ac8d3a0e134275b742384cb916"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_80174520": {
       "bytes": 8,
-      "sha256": "74c38c10d256b59d1756bd486dea8d7fa54e66b5a0a2be7767fc4cf7fd5b64ae",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 14708000,
+        "length": 16,
+        "sha256": "7d7b5b5dadb969460580c010e351c43802510bada6ed7f08899e974f843fcd06"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_80174528": {
       "bytes": 8,
-      "sha256": "c29eab3fb3265802a104a7a1f0ee49217cbff9be01b4ecb06f86c8fcd2f432da",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 14708000,
+        "length": 16,
+        "sha256": "7d7b5b5dadb969460580c010e351c43802510bada6ed7f08899e974f843fcd06"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_80174530": {
       "bytes": 8,
-      "sha256": "cb23845594347527266b764fc2d6649a7dcfc545adb6ea109fe6bd697d8c7f0f",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 14708016,
+        "length": 16,
+        "sha256": "af2007f61011c3cdff36af3d999de764e9e2453b119481f8ad6f2acd467dae46"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_80174538": {
       "bytes": 8,
-      "sha256": "9a3e76a2ffaa160ee5f50d9bf09b2f8b3bb8273c0c4261127dd69615fe3f1ed7",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 14708016,
+        "length": 16,
+        "sha256": "af2007f61011c3cdff36af3d999de764e9e2453b119481f8ad6f2acd467dae46"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_80174540": {
       "bytes": 8,
-      "sha256": "8710db7f271e7babad6cad75e8fd24943b635a5e7ab712eeed88731275fac649",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 14708032,
+        "length": 16,
+        "sha256": "471d0c829e82a69984264bb82a144eb9d2880106ca644a14d60a8228ad5af00e"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_80174548": {
       "bytes": 8,
-      "sha256": "23988349c8007b46c6dcf5647b201dff016016818a912e8e94fd7f99a9968233",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 14708032,
+        "length": 16,
+        "sha256": "471d0c829e82a69984264bb82a144eb9d2880106ca644a14d60a8228ad5af00e"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_80174550": {
       "bytes": 8,
-      "sha256": "1c0324955a2915f2cd79f4082e87ea8d3fdd8e6903c2186b9bc32879bdb75b60",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 14708048,
+        "length": 16,
+        "sha256": "2a513d01675d71614674ac7cb8c5c78c131a0ee19851226a1a84f3744bdc4344"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_80174558": {
       "bytes": 8,
-      "sha256": "90d3fa2d70e4680ee35a583b839ef1f181caa70b89fa56c18e52c5597948944e",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 14708048,
+        "length": 16,
+        "sha256": "2a513d01675d71614674ac7cb8c5c78c131a0ee19851226a1a84f3744bdc4344"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_80174560": {
       "bytes": 8,
-      "sha256": "af8628b039d94417f06dfcb2a878eb505095d2b6c9b03a33679156a9908d74bc",
+      "retail_window": {
+        "file": "DUNGEON/DUNGEON.BIN",
+        "offset": 14708064,
+        "length": 16,
+        "sha256": "8035452df3b1d2bd9bdd37670cfc6816afc2a25cc711ede5ce0b5db35167a04d"
+      },
       "basis": "Eight directions, 25 typed action pointers, complete NUL-terminated suffix, or the full statically bounded index domain of this external view; allocation extent is not claimed."
     },
     "D_80174568": {

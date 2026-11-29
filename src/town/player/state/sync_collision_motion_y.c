@@ -5,6 +5,6 @@
 
 /* Copy the Y position and clear the previous Y step. */
 void sync_collision_motion_y(ObjectPosition *source) {
-    town_collision_motion.velocity_y = 0;
+    town_collision_motion.velocity_y.v = 0;
     town_collision_motion.y.v = source->y.v;
 }

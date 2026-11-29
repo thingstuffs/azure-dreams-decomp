@@ -7,9 +7,9 @@
 
 /* Advances and refreshes the state, then processes it when its increment is nonnegative. */
 void advance_player_state(struct TownObjectRecord *context, ObjectPosition *position, SpriteFrameState *updateData) {
-    position->z.v += position->velocity_z;
+    position->z.v += position->velocity_z.v;
     add_vertical_gravity(position);
-    if (position->velocity_z >= 0) {
+    if (position->velocity_z.v >= 0) {
         initialize_player_linked_record(context, position, updateData);
     }
 }

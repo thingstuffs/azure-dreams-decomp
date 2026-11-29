@@ -2,6 +2,7 @@
 #define DUNGEON_EFFECT_SPRITE_H
 struct B22_81893474_EffectState;
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
@@ -80,13 +81,52 @@ typedef struct OwnerTintedEffectBody {
     u8 pad_16[0xB2];
 } OwnerTintedEffectBody;
 
+/* The moving spell controller owns the child nodes through both spiral phases. */
+typedef struct SpiralEffectController {
+    struct ActorRecord *root; /* caster stored by create_actor_spell_effect */
+    u16 *flags;
+    u8 pad_08;
+    u8 kind;
+    s16 state;
+    s16 pad_0C;
+    u16 angle;
+    s16 timer;
+    s16 pad_12;
+    s16 active;
+    s16 pad_16;
+    ObjectNodeHeader *children[8];
+    ObjectPosition saved;
+    Fixed1616 target[3];
+    u8 pad_5C[12];
+    s16 cell_x;
+    s16 cell_y;
+} SpiralEffectController;
+
+/* Starting point and progression shared by the spiral's two update phases. */
+typedef struct ExpandingSpiralBody {
+    SpiralEffectController *owner;
+    u8 pad_04[2];
+    s16 center_x;
+    u8 pad_08[2];
+    s16 center_y;
+    u8 pad_0C[2];
+    s16 center_z;
+    u8 pad_10[12];
+    s16 angle;
+    s16 angle_step;
+    s16 radius;
+    s16 cycle_tick;
+    s16 cycle_index;
+} ExpandingSpiralBody;
+ObjectNodeHeader *create_expanding_spiral_effect(SpiralEffectController *owner, ObjectPosition *position, s16 effect_index);
+void update_expanding_spiral_motion(ExpandingSpiralBody *motion, ObjectPosition *position, SpriteFrameState *object);
+void update_expanding_spiral_sprite(ExpandingSpiralBody *state, ObjectPosition *position, SpriteFrameState *sprite);
+
 /* Eight-segment grid body shared by its update and surface-render callbacks. */
 typedef struct DirectionalGridEffectBody {
     void *unk_00;
-    s16 unk_04;
-    s16 center_y;
-    union { void *p32; u16 u16; } unk_08;
-    union { void *p; s32 word; } unk_0C;
+    SVECTOR origin;
+    s32 color;
     struct {
         s16 unk_00;
         s16 unk_02;
@@ -148,12 +188,21 @@ typedef struct FollowingColorBlendEffectBody {
 
 struct S_800244BC_2;
 s32 ground_items_lack_special_pair(void);
-void update_effect_countdown(AnchoredDirectionalObjectBody *object, MovingPosition *output, void *update_arg);
+void update_effect_countdown(AnchoredDirectionalObjectBody *object, ObjectPosition *output, void *update_arg);
 void advance_target_chasing_emitter(void *object, ObjectPosition *position, SpriteFrameState *context);
 typedef struct S_func_81886800_1 RadialSequenceBody;
 void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *source, s32 unused, ActorRecord *target);
 struct POLY_FT4;
 void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, SpriteFrameState *render_state_addr, u8 *placement, struct POLY_FT4 *packet_buf);
+/* Embedded sprite entries selected by the owning actor's animation. */
+typedef struct BlockSpriteBody {
+    u8 pad_00[2];
+    s16 entry_count;
+    u16 flags;
+    u16 source_id;
+    SpriteFrameState entries[3];
+    u16 *owner_flags;
+} BlockSpriteBody;
 void advance_block_sprite_entries(void *block);
 struct Inner;
 void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, struct Inner *fields_target, struct Inner *field_c_target);
@@ -172,8 +221,36 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
 struct LinkedObjectChainBody;
 void update_linked_object_chain(struct LinkedObjectChainBody *effect_in, ObjectPosition *motion_in, SpriteFrameState *sprite_in);
 
-struct S_func_800D7FB8_0;
-void update_effect_controller(struct S_func_800D7FB8_0 *controller);
+/* Integer center copied from the controller to each new particle. */
+typedef struct RotatingEffectCenter {
+    u16 x;
+    u16 y;
+    u16 z;
+    u16 pad;
+} RotatingEffectCenter;
+
+/* State and spawn center for the controller that emits orbiting particles. */
+typedef struct RotatingEffectBody {
+    s16 phase;
+    u16 ticks;
+    RotatingEffectCenter center;
+} RotatingEffectBody;
+
+typedef struct OrbitingEffectParticleBody {
+    u8 pad_00[0xC];
+    RotatingEffectCenter origin;
+    u8 pad_14[4];
+    s16 angle;
+    u8 pad_1A[2];
+    Fixed1616 radius;
+    u8 pad_20[8];
+    s32 radius_step;
+    u8 pad_2C[0x1C];
+    s16 ticks;
+    s16 turn_direction;
+    s16 phase;
+} OrbitingEffectParticleBody;
+void update_effect_controller(RotatingEffectBody *controller);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s32 draw_shaded_textured_cylinder(struct B22_81893474_EffectState *unused_data, MovingPosition *center, s32 unused_value, s16 rotation, s32 height, s16 radius, u8 blend_mode, u8 brightness);

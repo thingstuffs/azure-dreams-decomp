@@ -66,9 +66,9 @@ void update_movement_and_directional_animation(void *state_arg, ObjectPosition *
         if (move_ticks != 0) {
             tile_x = actor->tile_x << 6;
             pixel_offset = motion->x.w.i - 0x20;
-            motion->velocity_x = (s32) ((s32) ((tile_x - pixel_offset) << 0x10) / move_ticks);
+            motion->velocity_x.v = ((s32) ((tile_x - pixel_offset) << 0x10) / move_ticks);
             pixel_y = motion->y.w.i - 0x20;
-            motion->velocity_y = (s32) ((s32) (((actor->tile_y << 6) - pixel_y)
+            motion->velocity_y.v = ((s32) (((actor->tile_y << 6) - pixel_y)
                 << 0x10) / (s16) state->unk_9E);
             state->unk_A0 = (s32) ((0 - rsin(state->unk_9E * 0x199))
                 << 0xA);
@@ -85,9 +85,9 @@ void update_movement_and_directional_animation(void *state_arg, ObjectPosition *
     case 2:
         if (entity->flags1C & ACTOR_GROUNDED) {
             state->unk_98 = (u16) (state->unk_98 & 0xFFF7);
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
             state->unk_9B = (u8) (state->unk_9B + 1);
         }
@@ -116,9 +116,9 @@ void update_movement_and_directional_animation(void *state_arg, ObjectPosition *
     action_ticks = state->unk_96 - 1;
     state->unk_96 = action_ticks;
     if ((action_ticks << 0x10) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
         advance_status_timers(entity);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {

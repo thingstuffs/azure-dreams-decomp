@@ -1,0 +1,8 @@
+# record name <TAB> reason; local_type_trial.py refuses a retype to these records (denylist:<reason>)
+EntityRec	legacy overlay of the actor and effect records
+CopyQuad	copy shape (a block-copy template), not an object
+CreatureSave	copy template over the familiar record storage, not an identity
+BeldoScriptControl	pad view of a range of an actor record
+CarryLinkedObject	file-local pad view of a linked-object record
+MovingParameter	generated view of an interior pointer of a parameter block
+AreaRecord	file-local twin of a shared room record

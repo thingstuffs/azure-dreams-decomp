@@ -31,16 +31,16 @@ typedef union Fixed1616 {
  * (decision 69(C); split of EntityRec).  The pool allocator places it at node+0xDC / +0xE8 /
  * +0xF4 / +0x10C by flags (payload - 0x18); the static player and town scene nodes point it at D_80083780, which
  * initialize_dungeon_actor clears with six words.  add_motion_deltas_to_position adds each velocity word to the
- * matching coordinate (medium; views call them velocityX/Y/Z).  Leaf types are exactly EntityRec's at 0x00-0x17. */
+ * matching coordinate (medium; views call them velocityX/Y/Z).  The first six words share the layout of the legacy EntityRec view. */
 /* World position and motion owned through ObjectNodeHeader.position.
  * Pooled storage lasts until node retirement; scene setup clears the separate static player position. */
 typedef struct ObjectPosition {
     /* 0x00 */ Fixed1616 x; /* world X, signed 16.16; tile centers are tile * 64 + 32 */
     /* 0x04 */ Fixed1616 y; /* world Y on the ground plane, signed 16.16 */
     /* 0x08 */ Fixed1616 z; /* world height, signed 16.16; integer half is used for terrain queries */
-    /* 0x0C */ int velocity_x; /* X increment per motion update, in the same 16.16 units as x */
-    /* 0x10 */ int velocity_y; /* Y increment per motion update, in the same 16.16 units as y */
-    /* 0x14 */ int velocity_z; /* height increment per motion update, in the same 16.16 units as z */
+    /* 0x0C */ Fixed1616 velocity_x; /* X increment per motion update, in the same 16.16 units as x */
+    /* 0x10 */ Fixed1616 velocity_y; /* Y increment per motion update, in the same 16.16 units as y */
+    /* 0x14 */ Fixed1616 velocity_z; /* height increment per motion update, in the same 16.16 units as z */
 } ObjectPosition;                                  /* 0x18 */
 
 /* EntityRec: LEGACY overlaid view (see above), same 0x12C-byte layout as the r78 record. */
@@ -299,7 +299,7 @@ typedef struct PlayerRecord {
     /* 0x0F4 */ int trail_sprite_source;                       /* player transition data */
     /* 0x0F8 */ unsigned char pad_F8[2];
     /* 0x0FA */ unsigned char familiar_slot_state[2]; /* the blue collar unlocks slot one, deployment checks the slot state */
-    /* 0x0FC */ unsigned char pad_FC[4];
+    /* 0x0FC */ int dungeon_money; /* gold collected during this dungeon visit */
     /* 0x100 */ short unk_100; /* signed: the destination-move handlers start the trap trigger when it is zero or more */
     /* 0x102 */ unsigned char special_attack;            /* player transition flag */
     /* 0x103 */ unsigned char pad_103[1];

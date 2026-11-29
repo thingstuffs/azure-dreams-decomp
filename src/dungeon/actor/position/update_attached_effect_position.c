@@ -3,70 +3,30 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/object_flags.h"
-#include "shared/dungeon_moving_views.h"
+#include "shared/object_node.h"
 #include "shared/entity.h"
 #include "dungeon/actor/position.h"
 
-
 extern void func_8004E994(); /* Unprototyped: shared empty hook receives varying ignored arguments. */
-
-
-
-typedef struct S_800B0D34_0 {
-    u8 pad_00[0x4];
-    void * unk_04;
-    u8 pad_08[0x8];
-    u16 unk_10;
-    u16 unk_12;
-    void * unk_14;
-    u8 pad_18[0x44];
-    s32 unk_5C;
-} S_800B0D34_0;   /* arg0 in update_attached_effect_position */
-
-typedef struct S_800B0D34_1_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_800B0D34_1_pre;   /* the 0x18 bytes before info in update_attached_effect_position, addressed as info[-1] */
-
-
-typedef struct S_800B0D34_2 {
-    s8 unk_00;
-    s8 unk_01;
-    s8 unk_02;
-} S_800B0D34_2;   /* out in update_attached_effect_position */
 
 typedef struct S_800B0D34_4 {
     u8 pad_00[0x104];
     void * unk_104;
 } S_800B0D34_4;   /* D_800E3D7C[0] in update_attached_effect_position */
 
-typedef struct S_800B0D34_5 {
-    u8 pad_00[0x28];
-    void * unk_28;
-} S_800B0D34_5;   /* object in update_attached_effect_position */
-
-typedef struct S_800B0D34_6_pre {
-    u16 unk_00;
-} S_800B0D34_6_pre;   /* the 0x2 bytes before entry in update_attached_effect_position, addressed as entry[-1] */
-
-   /* arg1 in update_attached_effect_position */
-
-   /* source in update_attached_effect_position */
-
 /* Updates status colors and exit animation, releases finished objects, and copies their position. */
-void update_attached_effect_position(void *object_arg, ObjectPosition *position, SpriteFrameState *anim_state) {
-    S_800B0D34_0 *object = object_arg;
+void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *position, SpriteFrameState *anim_state) {
     u16 frame_count;
     s32 base_phase;
     s16 phase;
     s32 reflected_phase;
-    S_800B0D34_2 *color;
+    SpriteColor *color;
     ActorRecord *info;
     s32 mode;
 
-    frame_count = object->unk_12;
-    color = object->unk_04;
-    info = object->unk_14;
+    frame_count = object->frame_count;
+    color = object->tint_list;
+    info = object->actor;
     base_phase = frame_count & 0x1F;
     phase = base_phase;
     if (frame_count & 0x10) {
@@ -77,24 +37,24 @@ void update_attached_effect_position(void *object_arg, ObjectPosition *position,
         }
     }
 
-    color = (S_800B0D34_2 *)((u8 *)color + 4);
+    color++;
     if ((s32)info->max_hp /
         (s32)((info->level >> 1) + 2) >=
         (s32)info->hp) {
-        color->unk_00 = -0x80 - phase * 8;
-        color->unk_02 = 0x10;
-        color->unk_01 = 0x10;
+        color->c.r = -0x80 - phase * 8;
+        color->c.b = 0x10;
+        color->c.g = 0x10;
     }
 
-    color = (S_800B0D34_2 *)((u8 *)color + 4);
+    color++;
     if (info->mp < 10) {
-        color->unk_00 = -0x80 - phase * 8;
-        color->unk_02 = 0x10;
-        color->unk_01 = 0x10;
+        color->c.r = -0x80 - phase * 8;
+        color->c.b = 0x10;
+        color->c.g = 0x10;
     }
 
-    mode = ((s16)object->unk_10);
-    object->unk_12++;
+    mode = object->mode;
+    object->frame_count++;
     switch (mode) {
     case 0:
     {
@@ -103,8 +63,8 @@ void update_attached_effect_position(void *object_arg, ObjectPosition *position,
             anim_state->angle_y = anim_offset + 0x80;
         }
         if (((S_800B0D34_4 *)(((u8 *)dungeon_actor_ring_anchor)))->unk_104 !=
-            object->unk_14) {
-            object->unk_10++;
+            object->actor) {
+            object->mode++;
         }
         anim_state->unk_04 = 0;
     }
@@ -117,22 +77,20 @@ void update_attached_effect_position(void *object_arg, ObjectPosition *position,
             anim_state->angle_y = anim_offset - 0x100;
             anim_state->unk_04 = 0;
         } else {
-            func_8004E994(object->unk_5C);
+            func_8004E994(object->commands[3]);
             {
                 s32 entry_index = 0;
                 s32 *flags_base = (s32 *)0x80080000;
-                void *entry_cursor = object;
                 do {
-                    S_800B0D34_6_pre *entry = ((S_800B0D34_5 *)entry_cursor)->unk_28;
+                    void *entry = object->text_buffers[entry_index];
                     if (entry != 0) {
-                        entry[-1].unk_00 |= 0x8000;
+                        NODE_HEADER(entry)->flags |= 0x8000;
                         flags_base[0x14A0 / 4] |= 0x8000;
                     }
                     entry_index++;
-                    entry_cursor = (u8 *)entry_cursor + 4;
                 } while (entry_index < 4);
             }
-            (*(u16 *)((u8 *)object + (-2))) |= NODE_REMOVE;
+            NODE_HEADER(object)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
@@ -142,13 +100,13 @@ void update_attached_effect_position(void *object_arg, ObjectPosition *position,
         anim_state->unk_04 = 0;
     }
     {
-        MovingPosition *source = ((S_800B0D34_1_pre *)info)[-1].unk_00;
+        ObjectPosition *source = NODE_HEADER(info)->position;
         s32 z_adjustment;
         u16 source_z;
-        position->x.w.i = source->x;
-        position->y.w.i = source->y;
+        position->x.w.i = source->x.w.i;
+        position->y.w.i = source->y.w.i;
         z_adjustment = entity_height_offsets[info->species] + 0x50;
-        source_z = source->z;
+        source_z = source->z.w.i;
         position->z.w.i = source_z - z_adjustment;
     }
 }

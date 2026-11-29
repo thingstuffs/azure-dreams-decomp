@@ -11,6 +11,8 @@
 #include "dungeon/item.h"
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
+#include "sdk/libgpu_packets.h"
+#include "engine/graphics/sprite_scratch.h"
 #include "dungeon/effect.h"
 #include "dungeon/system.h"
 #include "dungeon/data.h"
@@ -178,44 +180,44 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
     case 2:
     {
         s32 next_velocity;
-        velocity = motion->velocity_x;
+        velocity = motion->velocity_x.v;
         position = motion->x.v;
         position += velocity;
         motion->x.v = position;
-        next_velocity = motion->velocity_x;
+        next_velocity = motion->velocity_x.v;
         position = next_velocity >> 4;
         next_velocity += position;
         velocity = abs(next_velocity);
         position = 0x200000;
         over_limit = velocity > position;
-        motion->velocity_x = next_velocity;
+        motion->velocity_x.v = next_velocity;
         if (over_limit) {
             position = -0x200000;
             if (next_velocity > 0) {
                 position = 0x200000;
             }
-            motion->velocity_x = position;
+            motion->velocity_x.v = position;
         }
     }
         {
             s32 next_velocity;
-            velocity = motion->velocity_y;
+            velocity = motion->velocity_y.v;
             position = motion->y.v;
             position += velocity;
             motion->y.v = position;
-            next_velocity = motion->velocity_y;
+            next_velocity = motion->velocity_y.v;
             position = next_velocity >> 4;
             next_velocity += position;
             velocity = abs(next_velocity);
             position = 0x200000;
             over_limit = velocity > position;
-            motion->velocity_y = next_velocity;
+            motion->velocity_y.v = next_velocity;
             if (over_limit) {
                 position = -0x200000;
                 if (next_velocity > 0) {
                     position = 0x200000;
                 }
-                motion->velocity_y = position;
+                motion->velocity_y.v = position;
             }
         }
 
@@ -305,8 +307,8 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         break;
 
     case 16:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
         z_delta = self->target_z << 16;
         z_pos = motion->z.v;
         z_delta -= z_pos;
@@ -408,8 +410,8 @@ void tint_effect_and_advance_motion(BrighteningFollowerEffectBody *effect, Objec
         break;
     }
 
-    motion->z.v += motion->velocity_z;
-    motion->velocity_z += -0x80000;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_z.v += -0x80000;
     create_spark_burst_effect(motion);
     effect->particle_count++;
 }
@@ -528,8 +530,8 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
             return;
         }
     }
-    motion->z.v += motion->velocity_z;
-    motion->velocity_z += 0x10000;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_z.v += 0x10000;
     if (motion->z.w.i > effect->height_limit)
         motion->z.w.i = effect->height_limit;
     wave_value = rsin((s16)effect->frame_count << 6);
@@ -726,10 +728,10 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
                 effect->remaining_steps * 8);
             y_motion = rsin(effect->heading) *
                       effect->remaining_steps;
-            z_velocity = motion->velocity_z;
+            z_velocity = motion->velocity_z.v;
             z_position = motion->z.v;
             motion->z.v = z_position + z_velocity;
-            motion->velocity_z += 0x6000;
+            motion->velocity_z.v += 0x6000;
             motion->y.v = (s32)(motion->y.v + y_motion * 8);
         }
     }
@@ -748,104 +750,68 @@ void update_spark_effect(JitteredSparkEffectBody *effect, ObjectPosition *motion
 #define NULL 0
 #endif
 
-typedef struct S_800252E0_0 {
-    u8 pad_00[0x8D0];
-    void * unk_8D0;
-} S_800252E0_0;   /* global in queue_projected_point_primitives */
-
-typedef struct S_800252E0_1 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u8 pad_06[0x12];
-    void * unk_18;
-    u8 pad_1C[0x4];
-    void * unk_20;
-    u8 pad_24[0x6C];
-    s32 depth_cue; /* RotTransPers depth-cue output */
-    s32 gte_flag; /* RotTransPers GTE flag output */
-    u8 pad_98[0x28];
-    u32 unk_C0;
-} S_800252E0_1;   /* scratch in queue_projected_point_primitives */
-
-   /* input in queue_projected_point_primitives */
-
-typedef struct S_800252E0_4 {
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; s8 v; } at03; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x3]; s8 v; } at03; } unk_04;   /* overlapping accesses */
-} S_800252E0_4;   /* p in queue_projected_point_primitives */
-
-typedef struct S_800252E0_6 {
-    void * unk_00;
-} S_800252E0_6;   /* global_slot in queue_projected_point_primitives */
-
-typedef struct S_800252E0_8 {
-    u8 pad_00[0x8D0];
-    void * unk_8D0;
-} S_800252E0_8;   /* ((S_800252E0_6 *)global_slot)->unk_00 in queue_projected_point_primitives */
-
 extern u8 resident_globals_page[];
 
 /* Queue projected point primitives from a linked list into the ordering table. */
 s32 queue_projected_point_primitives(JitteredSparkEffectBody *node_data, ObjectPosition *position, SpriteFrameState *appearance) {
-    S_800252E0_1 *scratch = (S_800252E0_1 *)0x1F800000;
-    u8 *render_slot = resident_globals_page + 0x3160;
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
+    GpuContext **render_slot = (GpuContext **)(resident_globals_page + 0x3160);
     u32 addr_mask = 0x00FFFFFF;
     u32 length_mask = 0xFF000000;
-    S_800252E0_4 *packet;
-    union { s32 * pointer; u32 value; } ot_entry;
+    TILE_1 *packet;
+    union { u32 *pointer; unsigned long value; } ot_entry;
 
     {
-        S_800252E0_0 *render_state = (*(void **)(resident_globals_page + 0x3160));
-        void *packet_cursor = render_state->unk_8D0;
-        scratch->unk_20 = (u8 *)render_state + 0xB0;
-        scratch->unk_18 = packet_cursor;
+        GpuContext *render_state = *render_slot;
+        void *packet_cursor = render_state->packetCursor;
+        scratch->ordering_table = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
+        scratch->packet_cursor = packet_cursor;
     }
     for (;;) {
         u16 coord = position->x.w.i;
-        scratch->unk_00 = coord;
+        scratch->position.vx = coord;
         coord = position->y.w.i;
-        scratch->unk_02 = coord;
-        scratch->unk_04 = position->z.w.i;
-        packet = scratch->unk_18;
-        scratch->unk_18 = (u8 *)packet + 0xC;
-        scratch->unk_C0 = RotTransPers(
-            scratch, (u8 *)packet + 8, &scratch->depth_cue, &scratch->gte_flag);
-        if (scratch->unk_C0 < 0x1E0) {
+        scratch->position.vy = coord;
+        scratch->position.vz = position->z.w.i;
+        packet = scratch->packet_cursor;
+        scratch->packet_cursor = packet + 1;
+        scratch->sort_depth = RotTransPers(
+            &scratch->position, (s32 *)&packet->x0, &scratch->depth_cue, &scratch->gte_flag);
+        if (scratch->sort_depth < 0x1E0) {
+            DR_MODE *mode;
             s32 color = appearance->color.word;
-            packet->unk_00.at03.v = 2;
-            packet->unk_04.at00.v = color;
-            packet->unk_04.at03.v = 0x6A;
-            packet->unk_00.at00.v = (packet->unk_00.at00.v & length_mask) |
-                (*(s32 *)((scratch->unk_C0 << 2) +
-                          (u32)scratch->unk_20) & addr_mask);
+            ((GpuLinkTag *)&packet->tag)->len = 2;
+            /* BYTES: The color word is copied before the primitive code is set. */
+            *(u32 *)&packet->r0 = color;
+            packet->code = 0x6A;
+            packet->tag = (packet->tag & length_mask) |
+                (scratch->ordering_table[scratch->sort_depth] & addr_mask);
             {
                 u32 depth_index;
-                depth_index = scratch->unk_C0;
-                ot_entry.pointer = (s32 *)((depth_index << 2) +
-                              (u32)scratch->unk_20);
+                depth_index = scratch->sort_depth;
+                /* BYTES: The link updates keep the scaled depth and table base separate. */
+                ot_entry.pointer = (u32 *)((depth_index << 2) +
+                              (unsigned long)scratch->ordering_table);
             }
-            *ot_entry.pointer = (*ot_entry.pointer & length_mask) | ((u32)packet & addr_mask);
-            packet = scratch->unk_18;
-            scratch->unk_18 = (u8 *)packet + 0xC;
-            SetDrawMode(packet, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-            packet->unk_00.at00.v = (packet->unk_00.at00.v & length_mask) |
-                (*(s32 *)((scratch->unk_C0 << 2) +
-                          (u32)scratch->unk_20) & addr_mask);
+            *ot_entry.pointer = (*ot_entry.pointer & length_mask) | ((unsigned long)packet & addr_mask);
+            mode = scratch->packet_cursor;
+            scratch->packet_cursor = mode + 1;
+            SetDrawMode(mode, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
+            mode->tag = (mode->tag & length_mask) |
+                (scratch->ordering_table[scratch->sort_depth] & addr_mask);
             {
-                ot_entry.value = scratch->unk_C0;
+                ot_entry.value = scratch->sort_depth;
                 ot_entry.value = (ot_entry.value << 2) +
-                           (u32)scratch->unk_20;
-                packet = (void *)((u32)packet & addr_mask);
-                *(s32 *)ot_entry.value = (*(s32 *)ot_entry.value & length_mask) |
-                                   (u32)packet;
+                           (unsigned long)scratch->ordering_table;
+                *(u32 *)ot_entry.value = (*(u32 *)ot_entry.value & length_mask) |
+                                   ((unsigned long)mode & addr_mask);
             }
         }
         {
             ObjectNodeHeader *next_node = NODE_HEADER(node_data)->chain_next;
             if (next_node == NULL) {
-                ((S_800252E0_8 *)(((S_800252E0_6 *)render_slot)->unk_00))->unk_8D0 =
-                    scratch->unk_18;
+                (*render_slot)->packetCursor =
+                    scratch->packet_cursor;
                 return 0;
             }
             node_data = NODE_BODY(next_node);
@@ -967,9 +933,9 @@ void *create_effect_from_endpoints(S_80025654_2 *endpoints, S_80025654_4 *settin
         transition->x.w.i = (u16) endpoints->unk_02;
         transition->y.w.i = (u16) endpoints->unk_06;
         transition->z.w.i = (u16) endpoints->unk_0A;
-        *((s16 *)&transition->velocity_x + 1) = (s16) (endpoints->unk_02 - endpoints->unk_0E);
-        *((s16 *)&transition->velocity_y + 1) = (s16) (endpoints->unk_06 - endpoints->unk_12);
-        *((s16 *)&transition->velocity_z + 1) = (s16) (endpoints->unk_0A - endpoints->unk_16);
+        transition->velocity_x.w.i = (s16) (endpoints->unk_02 - endpoints->unk_0E);
+        transition->velocity_y.w.i = (s16) (endpoints->unk_06 - endpoints->unk_12);
+        transition->velocity_z.w.i = (s16) (endpoints->unk_0A - endpoints->unk_16);
         object_settings = object->sprite;
         object_settings->scale_x = (u16) settings->unk_1C;
         object_settings->scale_y = (u16) settings->unk_1E;

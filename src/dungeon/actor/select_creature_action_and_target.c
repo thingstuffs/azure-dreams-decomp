@@ -1,4 +1,5 @@
 #include "engine/entity.h"
+#include "shared/game_state.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
@@ -44,8 +45,8 @@ extern u32 find_nearest_floor_item_in_room();
         u16 facing = ((*(u16 *)&creature->facing) >> 9) & 7;                                  \
         direction = facing;                                                                 \
         neighbor_result = find_eligible_actor_at_tile_and_height(creature,                                           \
-            (u16)(((TileObject *)position)->tile_position.parts.tile_x + *(u16 *)((facing * 2) + (u8 *)dir_step_x)),              \
-            (u16)(((TileObject *)position)->tile_position.parts.tile_y + *(u16 *)((facing * 2) + (u8 *)dir_step_y)),              \
+            (u16)(((TileObject *)position)->tile_position.parts.tile_x + (u16)dir_step_x[facing]),              \
+            (u16)(((TileObject *)position)->tile_position.parts.tile_y + (u16)dir_step_y[facing]),              \
             creature->ground_height);                                                     \
     }
 
@@ -105,7 +106,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
     default_action = 2;
     saved_lower_limit = lower_limit;
     creature->action_flags |= 0x4000;
-    if (system_update_flags & 8) {
+    if (GAME_STATE->log.head.flags & 8) {
         update_actor_status_and_mp(creature);
         return -1;
     }
@@ -1141,8 +1142,8 @@ check_forward_target:
         {
             u16 facing = (creature->facing >> 9) & 7;
             direction = facing;
-            tile_x = ((TileObject *)position)->tile_position.parts.tile_x + *(u16 *)((facing * 2) + (u8 *)dir_step_x);
-            tile_y = ((TileObject *)position)->tile_position.parts.tile_y + *(u16 *)((facing * 2) + (u8 *)dir_step_y);
+            tile_x = ((TileObject *)position)->tile_position.parts.tile_x + (u16)dir_step_x[facing];
+            tile_y = ((TileObject *)position)->tile_position.parts.tile_y + (u16)dir_step_y[facing];
         }
         target = NULL;
         if (creature->unk_AC.byte == 0) {

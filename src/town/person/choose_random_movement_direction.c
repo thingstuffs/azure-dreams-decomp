@@ -12,8 +12,8 @@ void choose_random_movement_direction(TownObjectRecord *entity, ObjectPosition *
     s32 direction;
     void *next_node;
 
-    movement->velocity_x = 0;
-    movement->velocity_y = 0;
+    movement->velocity_x.v = 0;
+    movement->velocity_y.v = 0;
 
     for (attempt = 0; attempt < 16; attempt++) {
         direction = scale_random_by_limit(4) & 0xFFFF;

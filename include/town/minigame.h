@@ -20,7 +20,7 @@ typedef struct BouncingPickupAfterHitObject {
     /* 0x00 */ State8081FF68 *slot_state;
     /* 0x04 */ union { s16 s; u16 u; } state;
     /* 0x06 */ union { s16 s; u16 u; } timer;
-    /* 0x08 */ TownSceneListNode scene;
+    /* 0x08 */ SceneCollider scene;
     /* 0x20 */ u8 pad_20[0x30];
     /* 0x50 */ void *payout_callback;
     /* 0x54 */ s16 denomination;
@@ -56,17 +56,12 @@ typedef struct MinigameDisplayObjectsBody {
     /* 0x0E */ union { s16 s; u16 u; } scroll_offset;
 } MinigameDisplayObjectsBody;
 
-/* Child object and owner state for the three-object tako shuffle minigame. */
-typedef struct TakoMinigameObject {
-    /* 0x00 */ u8 pad_00[0x70];
-    /* 0x70 */ s16 state;
-    /* 0x72 */ s16 value_72;
-    /* 0x74 */ u8 pad_74[2];
-    /* 0x76 */ s16 random_76;
-} TakoMinigameObject;
+struct TakoChildNode;
 
+/* Owner state of the three-target tako shuffle minigame (the body of the node initialize_tako_minigame
+ * allocates and gives update_tako_minigame). */
 typedef struct TakoMinigameState {
-    /* 0x00 */ TakoMinigameObject *objects[3];
+    /* 0x00 */ struct TakoChildNode *objects[3]; /* the three target nodes */
     /* 0x0C */ s16 state;
     /* 0x0E */ s16 timer;
     /* 0x10 */ s16 table_x;
@@ -100,9 +95,14 @@ typedef struct TakoHitSparkBody {
     /* 0x04 */ s32 drift_x; /* the projectile's velocity_x when it was hit, added to X each update */
 } TakoHitSparkBody;
 
-/* Countdown and owner reference for the minigame value decrease. */
+struct KeimaState;
+
+/* Body of the race-track grid and marker sprites: initialize_race_track_interface allocates twelve
+ * (allocate_flagged_object_node(0x136)), stores the race-track owner and installs run_timed_value_decrease,
+ * which raises the sprite for 24 ticks once the owner's stage reaches 3 and puts it back when the stage is
+ * below 3 again. */
 typedef struct TimedValueDecreaseObject {
-    /* 0x00 */ void *owner;
+    /* 0x00 */ struct KeimaState *owner;
     /* 0x04 */ u8 pad_04[0x14];
     /* 0x18 */ union { s16 s; u16 u; } state;
     /* 0x1A */ u16 timer;

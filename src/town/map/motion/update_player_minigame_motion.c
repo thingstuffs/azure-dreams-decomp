@@ -45,9 +45,9 @@ struct IntVector3;                       /* extern */
 struct ObjectPosition; struct ObjectPosition;            /* extern */
 extern u8 dir_sprite_flag[];
 extern M2C_UNK D_80089960;
-extern u8 town_blocked_directions[];
 #include "records/Rec_D_800FE490.h"
 #include "shared/minigame_body.h"
+#include "town/scene/collision.h"
 extern Rec_D_80100D98 town_position_reference_state;
 
 /* Updates movement, jumping, course progress, and sprite orientation from player input. */
@@ -75,7 +75,7 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
     u16 elapsed_time;
     S_800C035C_3 *controls;
     MinigameProgressPair16 *progress;
-    TownCourse *course;
+    KeimaState *course;
 
     controls = ((s32 *)&g_game_work.draw_buffer);
     course = actor->course;
@@ -88,7 +88,7 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
     actor->impulse_x = (s32) ((s32) actor->impulse_x >> 1);
     actor->impulse_y = (s32) ((s32) actor->impulse_y >> 1);
     ground_probe = *(Blk24 *) motion;
-    course_type = course->surface_kind;
+    course_type = course->runner_zone[0];
     if ((course_type == 2) || (course_type == 6)) {
         ground_probe.w[2] = 0xFE000000;
     }
@@ -138,10 +138,10 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
         heading_or_speed = actor->facing.u + 0xFE0;
         actor->facing.u = (u16) (heading_or_speed & 0xFFF);
     }
-    motion->velocity_x =
-        (s32) (rsin((s16) actor->facing.u) * ((s32) actor->speed >> 0xC));
-    motion->velocity_y =
-        (s32) (rcos((s16) actor->facing.u) * ((s32) actor->speed >> 0xC));
+    motion->velocity_x.v =
+        (rsin((s16) actor->facing.u) * ((s32) actor->speed >> 0xC));
+    motion->velocity_y.v =
+        (rcos((s16) actor->facing.u) * ((s32) actor->speed >> 0xC));
     angle_base = (s16)controls->unk_C8 - 0x800;
     angle_value = actor->facing.s;
     angle_delta = angle_value - angle_base;
@@ -196,14 +196,14 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
             }
         }
     }
-    if (town_blocked_directions[0] != 0) {
-        motion->velocity_z = 0;
+    if (town_actor_control.collider.pending_flags[0] != 0) {
+        motion->velocity_z.v = 0;
         copy_z_to_collision_motion((motion));
     }
     if (motion->z.w.i > ground_height) {
         motion->z.w.i = ground_height;
-        if (motion->velocity_z >= 0) {
-            motion->velocity_z = 0;
+        if (motion->velocity_z.v >= 0) {
+            motion->velocity_z.v = 0;
         }
         if (actor->flags & 1) {
             spawn_person_radial_effects(motion);
@@ -215,9 +215,9 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
     }
     actor->flags = motion_flags;
     if ((controls->unk_10 & 0x10) && (ground_height == motion->z.w.i)) {
-        motion->velocity_z = -0x140000;
+        motion->velocity_z.v = -0x140000;
     }
-    motion->velocity_z = (s32) (motion->velocity_z + 0x20000);
+    motion->velocity_z.v = (motion->velocity_z.v + 0x20000);
     state = actor->state;
     switch (state) {
     case 0:
@@ -226,27 +226,26 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
         progress->checkpoint_index = 0;
         progress->lap_count = 0;
         controls->unk_C8 = 0xC00;
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         break;
     case 1:
-        controls->unk_C8 = (s16) (((0x20 - course->unk_2E) << 5) + 0xC00);
+        controls->unk_C8 = (s16) (((0x20 - course->timer) << 5) + 0xC00);
         actor->facing.u = 0xC00U;
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         break;
     case 2:
-        controls->unk_C8 = (s16) ((0x10 - course->unk_2E) << 5);
+        controls->unk_C8 = (s16) ((0x10 - course->timer) << 5);
         wait_stage = progress->lap_count;
         if (wait_stage < 4) {
-            (wait_stage + course->lap_times)->u =
-                (u16) ((wait_stage + course->lap_times)->u + 1);
+            course->times[wait_stage] = course->times[wait_stage] + 1;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         break;
     case 3:
         prev_stage = progress->lap_count;
@@ -256,19 +255,19 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
             s32 *best_time;
 
             best_time = &GAME_STATE->keima_best_time;
-            stage_time = (prev_stage + course->lap_times)->s;
+            stage_time = course->times[prev_stage];
             if (stage_time < *best_time) {
                 *best_time = (s32) stage_time;
-                course->best_time = stage_time;
+                course->times[4] = stage_time;
                 set_resident_bit(0x596);
             }
         }
         active_stage = progress->lap_count;
         if (active_stage < 4) {
-            elapsed_time = (active_stage + course->lap_times)->u;
-            (active_stage + course->lap_times)->u = (u16) (elapsed_time + 1);
+            elapsed_time = course->times[active_stage];
+            course->times[active_stage] = elapsed_time + 1;
             if ((s16) elapsed_time >= 0x7530) {
-                (progress->lap_count + course->lap_times)->s = 0x7530;
+                course->times[progress->lap_count] = 0x7530;
             }
         }
         break;

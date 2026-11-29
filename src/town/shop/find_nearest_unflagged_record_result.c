@@ -12,7 +12,7 @@ s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *target)
 {
     TownSpawnEntry *records;
     TownSpawnEntry *record;
-    u8 *flag_base;
+    GameState *state;
     s32 count;
     s32 best_distance;
     s32 record_index;
@@ -39,9 +39,9 @@ s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *target)
         base_x = (s16)raw_x;
         base_y = (s16)raw_y;
         record = records;
-        flag_base = (u8 *)0x80010000;
+        state = GAME_STATE;
         do {
-            if (flag_base[0x981] == 0) {
+            if (state->town_monster_entries[record_index].kind == 0) {
                 distance = estimate_vector_length(
                     (((s16)record->x_offset + base_x) - target->x.w.i) << 16,
                     (((s16)record->y_offset + base_y) - target->y.w.i) << 16);
@@ -54,7 +54,6 @@ s32 find_nearest_unflagged_record_result(s32 record_set, ObjectPosition *target)
                 record++;
             }
             record_index++;
-            flag_base += 4;
         } while (record_index < count);
     }
     if (best_distance != 0x7FFFFFFF) {

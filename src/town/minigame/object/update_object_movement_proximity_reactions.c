@@ -148,10 +148,10 @@ loop_0:
                 effect_sprite->scale_x = 0x1000;
                 if (remaining != 0) {
                     effect_sprite->source = D_800F795C;
-                    effect_position->velocity_y = 0x80000;
+                    effect_position->velocity_y.v = 0x80000;
                 } else {
                     effect_sprite->source = D_800F7950;
-                    effect_position->velocity_y = 0xFFF80000;
+                    effect_position->velocity_y.v = 0xFFF80000;
                 }
                 effect_sprite->unk_04 = 0;
                 effect_sprite->frame_ticks = 0;

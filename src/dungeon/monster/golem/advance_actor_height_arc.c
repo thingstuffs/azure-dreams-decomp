@@ -68,9 +68,9 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
             }
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->action_timer = 6;
         action->action_phase++;
     }
@@ -88,9 +88,9 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
 
         if (action->unk_AC.bytes[3] == 0) {
             direction = (actor->facing >> 8) & 0xE;
-            motion->velocity_x =
+            motion->velocity_x.v =
                 (dir_step_x[direction >> 1] << 22) / 8;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (dir_step_y[direction >> 1] << 22) / 8;
         }
         action->action_state_flags |= 0xC;
@@ -157,8 +157,8 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                 action->unk_A0.value = height_offset - arc_sample;
             }
         } else {
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             fall_step = 0x40000;
             next_height = action->unk_A0.value + fall_step;
             action->unk_A0.value = next_height;
@@ -193,9 +193,9 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
             (record->flags & 0xE000)) {
             if (action->unk_AC.bytes[3] == 0) {
                 direction = (actor->facing >> 8) & 0xE;
-                motion->velocity_x =
+                motion->velocity_x.v =
                     -((dir_step_x[direction >> 1] << 22) / 8);
-                motion->velocity_y =
+                motion->velocity_y.v =
                     -((dir_step_y[direction >> 1] << 22) / 8);
             }
             action->action_timer = 8;
@@ -261,17 +261,17 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                 action->unk_A0.value = height_offset - arc_sample;
             }
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             action->unk_A0.value = 0;
         }
 
         action->unk_90.value += action->unk_A0.value;
         if (record->flags & 0xE000) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, record->tile_x,
                           record->tile_y);
             spend_actor_mp(actor, 0x200);

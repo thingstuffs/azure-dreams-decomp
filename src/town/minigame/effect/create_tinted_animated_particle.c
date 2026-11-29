@@ -38,7 +38,7 @@ void create_tinted_animated_particle(s32 color, s32 x, s32 y, s32 z)
             sprite->flags = (u16) ((sprite->flags) | 0xC);
         } else if (color == 0xF0F0F0) {
             sprite->tpage_abr = 0x60;
-            (object->position)->velocity_z = 0xFFF00000;
+            (object->position)->velocity_z.v = 0xFFF00000;
             sprite->flags = (u16) ((sprite->flags) | 0xC);
         }
     }

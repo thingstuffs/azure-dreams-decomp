@@ -196,18 +196,8 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 state_14_value, s3
     }
 }
 
-   /* arg1 in func_8196ACE4 */
-
-   /* the 0x2 bytes before arg0 in func_8196ACE4, addressed as arg0[-1] */
-
-   /* arg0 in func_8196ACE4 */
-
-   /* page_8002 in func_8196ACE4 */
-
-   /* page_8008 in func_8196ACE4 */
-
 /* Update effect motion, collisions, sprite fading and growth, and expiration. */
-void advance_colliding_particle_sprite(void *effect, S_8196ACE4_0 *position, SpriteFrameState *sprite) {
+void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 height;
     s16 life_left;
     s32 brightness;
@@ -218,58 +208,58 @@ void advance_colliding_particle_sprite(void *effect, S_8196ACE4_0 *position, Spr
     u16 collide_y;
     s32 collide_z;
 
-    position->unk_00.at00.v = (s32) (position->unk_00.at00.v + ((RandomizedPalettedSpriteBody *)effect)->unk_8C);
-    ((RandomizedPalettedSpriteBody *)effect)->unk_8C = (s32) (((RandomizedPalettedSpriteBody *)effect)->unk_8C + ((RandomizedPalettedSpriteBody *)effect)->unk_98);
-    collide_x = position->unk_00.at02.v;
-    collide_y = position->unk_04.at02.v;
-    collide_z = position->unk_08.at02.v;
+    position->x.v = (s32) (position->x.v + effect->velocity_x);
+    effect->velocity_x = (s32) (effect->velocity_x + effect->accel_x);
+    collide_x = position->x.unsigned_parts.integer;
+    collide_y = position->y.unsigned_parts.integer;
+    collide_z = position->z.w.i;
     {
         u8 *collision_page = (u8 *)&particle_activity - 0x69B4;
         ((S_8196ACE4_2 *)collision_page)->unk_69B4 = 1;
     }
-    if (((s16)sample_terrain_surface_height(collide_x, collide_y, collide_z) < 0x200) && ((check_left_tile_and_center_height(position->unk_00.at02.v,
-        position->unk_04.at02.v, position->unk_08.at02.v) << 0x10) != 0)) {
-        position->unk_00.at00.v = (s32) (position->unk_00.at00.v - ((RandomizedPalettedSpriteBody *)effect)->unk_8C);
-        ((RandomizedPalettedSpriteBody *)effect)->unk_8C = 0;
-        ((RandomizedPalettedSpriteBody *)effect)->unk_98 = 0;
+    if (((s16)sample_terrain_surface_height(collide_x, collide_y, collide_z) < 0x200) && ((check_left_tile_and_center_height(position->x.unsigned_parts.integer,
+        position->y.unsigned_parts.integer, position->z.w.i) << 0x10) != 0)) {
+        position->x.v = (s32) (position->x.v - effect->velocity_x);
+        effect->velocity_x = 0;
+        effect->accel_x = 0;
     }
-    position->unk_04.at00.v = (s32) (position->unk_04.at00.v + ((RandomizedPalettedSpriteBody *)effect)->unk_90);
-    ((RandomizedPalettedSpriteBody *)effect)->unk_90 = (s32) (((RandomizedPalettedSpriteBody *)effect)->unk_90 + ((RandomizedPalettedSpriteBody *)effect)->unk_9C);
-    if (((s16)sample_terrain_surface_height(position->unk_00.at02.v, position->unk_04.at02.v, position->unk_08.at02.v) < 0x200)
-        && ((check_left_tile_and_center_height(position->unk_00.at02.v, position->unk_04.at02.v, position->unk_08.at02.v) << 0x10) != 0)) {
-        position->unk_04.at00.v = (s32) (position->unk_04.at00.v - ((RandomizedPalettedSpriteBody *)effect)->unk_90);
-        ((RandomizedPalettedSpriteBody *)effect)->unk_90 = 0;
-        ((RandomizedPalettedSpriteBody *)effect)->unk_9C = 0;
+    position->y.v = (s32) (position->y.v + effect->velocity_y);
+    effect->velocity_y = (s32) (effect->velocity_y + effect->accel_y);
+    if (((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer, position->z.w.i) < 0x200)
+        && ((check_left_tile_and_center_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer, position->z.w.i) << 0x10) != 0)) {
+        position->y.v = (s32) (position->y.v - effect->velocity_y);
+        effect->velocity_y = 0;
+        effect->accel_y = 0;
     }
-    position->unk_08.at00.v = (s32) (position->unk_08.at00.v + ((RandomizedPalettedSpriteBody *)effect)->unk_94);
+    position->z.v = (s32) (position->z.v + effect->velocity_z);
     {
-        s32 accel_z = ((RandomizedPalettedSpriteBody *)effect)->unk_A0;
-        ((RandomizedPalettedSpriteBody *)effect)->unk_94 += accel_z;
+        s32 accel_z = effect->accel_z;
+        effect->velocity_z += accel_z;
     }
-    ((RandomizedPalettedSpriteBody *)effect)->unk_8C = (s32) ((((RandomizedPalettedSpriteBody *)effect)->unk_8C * 0x60) / 100);
-    ((RandomizedPalettedSpriteBody *)effect)->unk_90 = (s32) ((((RandomizedPalettedSpriteBody *)effect)->unk_90 * 0x60) / 100);
-    height = position->unk_08.at02.v;
-    if (((s16)sample_terrain_surface_height(position->unk_00.at02.v, position->unk_04.at02.v, (s16) (position->unk_08.at02u.v - 4)) - 0x10)
+    effect->velocity_x = (s32) ((effect->velocity_x * 0x60) / 100);
+    effect->velocity_y = (s32) ((effect->velocity_y * 0x60) / 100);
+    height = position->z.w.i;
+    if (((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer, (s16) (position->z.unsigned_parts.integer - 4)) - 0x10)
         < height) {
-        ((RandomizedPalettedSpriteBody *)effect)->unk_94 = 0;
-        position->unk_08.at02.v = (s16) ((s16)sample_terrain_surface_height(position->unk_00.at02.v, position->unk_04.at02.v,
-            (s16) ((u16) position->unk_08.at02.v - 4)) - 0x11);
-        position->unk_08.at00u.v = 0;
-        if (((RandomizedPalettedSpriteBody *)effect)->unk_2A == 0) {
-            ((RandomizedPalettedSpriteBody *)effect)->unk_2A = 1;
-            ((RandomizedPalettedSpriteBody *)effect)->unk_8C = (s32) ((((rand() & 0x7F) << 0xB) + 0xFFFE0000) * 2);
-            ((RandomizedPalettedSpriteBody *)effect)->unk_90 = (s32) ((((rand() & 0x7F) << 0xB) + 0xFFFE0000) * 2);
+        effect->velocity_z = 0;
+        position->z.w.i = (s16) ((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+            (s16) ((u16) position->z.w.i - 4)) - 0x11);
+        position->z.w.frac = 0;
+        if (effect->bounced == 0) {
+            effect->bounced = 1;
+            effect->velocity_x = (s32) ((((rand() & 0x7F) << 0xB) + 0xFFFE0000) * 2);
+            effect->velocity_y = (s32) ((((rand() & 0x7F) << 0xB) + 0xFFFE0000) * 2);
         }
     }
-    brightness = (s32) (((RandomizedPalettedSpriteBody *)effect)->unk_2C << 7) / (s16) ((RandomizedPalettedSpriteBody *)effect)->unk_2E;
+    brightness = (s32) (effect->remaining_ticks << 7) / effect->initial_ticks;
     sprite->color.c.b = (s8) brightness;
     sprite->color.c.g = (s8) brightness;
     sprite->color.c.r = (s8) brightness;
-    anim_tick = ((RandomizedPalettedSpriteBody *)effect)->unk_34 + 1;
-    ((RandomizedPalettedSpriteBody *)effect)->unk_34 = anim_tick;
+    anim_tick = effect->animation_ticks + 1;
+    effect->animation_ticks = anim_tick;
     if ((s16) anim_tick == 3) {
         advance_sprite_animation_and_textures(sprite);
-        ((RandomizedPalettedSpriteBody *)effect)->unk_34 = 0U;
+        effect->animation_ticks = 0U;
     }
     scale_x = sprite->scale_x + 0xC8;
     sprite->scale_x = scale_x;
@@ -281,8 +271,8 @@ void advance_colliding_particle_sprite(void *effect, S_8196ACE4_0 *position, Spr
     if ((u32) (scale_y & 0xFFFF) >= 0x1001U) {
         sprite->scale_y = 0x1000U;
     }
-    life_left = (u16) ((RandomizedPalettedSpriteBody *)effect)->unk_2C - 1;
-    ((RandomizedPalettedSpriteBody *)effect)->unk_2C = life_left;
+    life_left = (u16) effect->remaining_ticks - 1;
+    effect->remaining_ticks = life_left;
     if ((life_left << 0x10) <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         {
@@ -375,27 +365,27 @@ void draw_effect_and_restore_clip(StagedRectangleSpriteBody *effect, s32 unused,
 
 /* Creates an effect with randomized position offsets and initializes its rendering state. */
 void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unused_2, s16 x, s16 y, s16 z) {
-    Effect *effect;
-    EffectState *state;
+    ObjectNodeHeader *node;
+    RandomizedPalettedSpriteBody *state;
     SpriteFrameState *render;
     ObjectPosition *position;
     s16 size;
     s32 jitter;
 
-    effect = allocate_flagged_object_node(0x212);
-    if (effect != 0) {
-        state = &effect->payload.state;
+    node = allocate_flagged_object_node(0x212);
+    if (node != 0) {
+        state = NODE_BODY(node);
         size = (rand() & 7) + 0x20;
-        state->size_x = size;
-        state->size_y = size;
-        effect->callback.handler = advance_colliding_particle_sprite;
-        register_node(effect, project_sprite_chain);
-        render = effect->visual;
+        state->remaining_ticks = size;
+        state->initial_ticks = size;
+        node->update_callback = advance_colliding_particle_sprite;
+        register_node(node, project_sprite_chain);
+        render = node->sprite;
         render->flags |= 0xC;
         render->tpage_abr = 0x60;
         render->flags |= 2;
         render->depth_bias = 0;
-        position = effect->coordinates;
+        position = node->position;
         position->x.w.i = x;
         position->y.w.i = y;
         position->z.w.i = z;
@@ -411,9 +401,9 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
         jitter = rand() & 0x1F;
         (position->z).unsigned_parts.integer -= (0x10);
         (position->z).unsigned_parts.integer += (jitter);
-        state->seed = rand();
-        state->scale = 0x1000;
-        render = effect->visual;
+        state->velocity_z = rand();
+        state->accel_z = 0x1000;
+        render = node->sprite;
         render->scale_x = 0xC00;
         render->scale_y = 0xC00;
         render->color.c.b = 0x80;

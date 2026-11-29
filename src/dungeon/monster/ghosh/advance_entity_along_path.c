@@ -37,7 +37,7 @@ void advance_entity_along_path(ActorRecord *actor, ObjectPosition *position, Spr
     move_state = 15;
     if (actor->action_id != move_state) {
         actor->unk_90.value = 0;
-        position->velocity_z = 0;
+        position->velocity_z.v = 0;
         actor->fall_ticks = 0;
     }
 

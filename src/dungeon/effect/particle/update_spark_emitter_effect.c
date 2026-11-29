@@ -87,7 +87,7 @@ void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPos
     SpriteFrameState *owner_sprite;
     SpriteFrameState *sprite;
     S_81814EDC_5 *debris;
-    MovingPosition *owner_position;
+    ObjectPosition *owner_position;
     ObjectNodeHeader *particle;
 
     if (effect->state == 0) {
@@ -175,16 +175,16 @@ loop_effects:
                         debris->unk_60 = (s32) (((rand() & 0x3FFF) << 5) + 0xFFF80000);
                         debris = particle->position;
                         random_offset = rand() & 0xF;
-                        coordinate = owner_position->x;
+                        coordinate = (u16)owner_position->x.w.i;
                         coordinate -= 8;
                         coordinate += random_offset;
                         debris->unk_02 = (s16) coordinate;
                         random_offset = rand() & 1;
-                        coordinate = owner_position->y;
+                        coordinate = (u16)owner_position->y.w.i;
                         coordinate -= 1;
                         coordinate += random_offset;
                         debris->unk_06 = (s16) coordinate;
-                        debris->unk_0A = (s16) (owner_position->z - 0x20);
+                        debris->unk_0A = (owner_position->z.w.i - 0x20);
                         sprite = particle->sprite;
                         sprite->scale_y = 0x1000;
                         sprite->scale_x = 0x1000;
@@ -213,16 +213,16 @@ loop_effects:
                         sprite->flags = (u16) (sprite->flags | 0xC);
                         debris = particle->position;
                         random_offset = rand() & 0xF;
-                        coordinate = owner_position->x;
+                        coordinate = (u16)owner_position->x.w.i;
                         coordinate -= 8;
                         coordinate += random_offset;
                         debris->unk_02 = (s16) coordinate;
                         random_offset = rand() & 1;
-                        coordinate = owner_position->y;
+                        coordinate = (u16)owner_position->y.w.i;
                         coordinate -= 1;
                         coordinate += random_offset;
                         debris->unk_06 = (s16) coordinate;
-                        debris->unk_0A = (u16) owner_position->z;
+                        debris->unk_0A = owner_position->z.w.i;
                         sprite = particle->sprite;
                         sprite->color.c.b = neutral_color;
                         sprite->color.c.g = neutral_color;

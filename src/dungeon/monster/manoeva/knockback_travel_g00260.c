@@ -71,8 +71,8 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
             if ((s16)check_adjacent_tile_height((s16)(source_arg->tile_x + dir_step_x[direction]),
                                    (s16)(source_arg->tile_y + dir_step_y[direction]),
                                    position_arg->z.w.i, (s16)trial_dir, &hit) != 0) {
-                target_x = ((u16 *)dir_step_x)[trial_dir] + (source_arg->tile_x + ((u16 *)dir_step_x)[direction]);
-                target_y = ((u16 *)dir_step_y)[trial_dir] + (source_arg->tile_y + ((u16 *)dir_step_y)[direction]);
+                target_x = (u16)dir_step_x[trial_dir] + (source_arg->tile_x + (u16)dir_step_x[direction]);
+                target_y = (u16)dir_step_y[trial_dir] + (source_arg->tile_y + (u16)dir_step_y[direction]);
                 break;
             }
         }
@@ -80,8 +80,8 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
             return;
         }
     } else {
-        target_x = source_arg->tile_x + ((u16 *)dir_step_x)[direction];
-        target_y = source_arg->tile_y + ((u16 *)dir_step_y)[direction];
+        target_x = source_arg->tile_x + (u16)dir_step_x[direction];
+        target_y = source_arg->tile_y + (u16)dir_step_y[direction];
     }
 
     object = allocate_list_node(0x100, &NODE_HEADER(owner_data)->next);

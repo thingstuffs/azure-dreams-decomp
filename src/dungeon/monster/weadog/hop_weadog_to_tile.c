@@ -63,11 +63,11 @@ void advance_weadog_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrame
             position_x = motion->x.w.i;
             target_x <<= 6;
             position_x -= 0x20;
-            motion->velocity_x = ((target_x - position_x) << 16) / move_ticks;
+            motion->velocity_x.v = ((target_x - position_x) << 16) / move_ticks;
 
             position_y = motion->y.w.i;
             position_y -= 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (((sprite->tile_y << 6) - position_y) << 16) /
                 action->unk_9E;
             action->unk_A0.value =
@@ -87,9 +87,9 @@ void advance_weadog_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrame
     case 2:
         if ((actor->flags1C) & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
             sprite->frameTable = D_80174ED8;
@@ -121,9 +121,9 @@ void advance_weadog_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrame
         return;
     }
 
-    motion->velocity_z = 0;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_z.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 4);
     advance_status_timers(actor);

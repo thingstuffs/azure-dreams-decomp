@@ -70,7 +70,8 @@ void snapshot_inventory_and_familiars(void *input_state) {
             /* get_bounded_stride_index takes the addresses as integers. */
             globals->carry.item_list[slot_index] = get_bounded_stride_index((unsigned long)globals->item_list[slot_index], (unsigned long)GAME_STATE->items, 4, 0x14);
             ((Blob140 *)globals->carry.familiar_records)[slot_index] = ((Blob140 *)familiar_record_storage)[slot_index];
-            globals->carry.familiar_slots[slot_index] = get_bounded_stride_index(familiar_record_slots[slot_index], familiar_record_storage, 0x8C, 0x14);
+            globals->carry.familiar_slots[slot_index] = get_bounded_stride_index(familiar_record_slots[slot_index],
+                                            (unsigned long)familiar_record_storage, 0x8C, 0x14);
             slot_index -= 1;
         } while (slot_index >= 0);
     }

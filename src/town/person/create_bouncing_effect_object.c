@@ -36,8 +36,8 @@ void * create_bouncing_effect_object(ObjectPosition *source_pos) {
     position->x.v = source_pos->x.v;
     position->y.v = source_pos->y.v;
     offset_z = source_pos->z.v + 0xFFDC0000;
-    position->velocity_x = 0x100000;
-    position->velocity_y = 0;
+    position->velocity_x.v = 0x100000;
+    position->velocity_y.v = 0;
     position->z.v = offset_z;
     object->update_callback = &call_owner_callback;
     object_state->contacts_left.as_s16 = 2;

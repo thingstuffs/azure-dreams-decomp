@@ -48,7 +48,7 @@ extern s32 test_resident_bitmap_bit(s32 bit_id);
 extern s8 D_800A6684[];
 extern s32 bike_default_position[];
 extern s8 D_800D0C90[];
-extern struct Box D_800D0CAC;
+extern struct CollisionBounds D_800D0CAC;
 extern s8 bicycle_slow_update_entries[];
 extern s8 bicycle_slow_start_entries[];
 extern s8 bicycle_fast_update_entries[];

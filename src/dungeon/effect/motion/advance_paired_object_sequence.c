@@ -77,11 +77,6 @@ typedef struct S_800253C0_12 {
     void * unk_AC;
 } S_800253C0_12;   /* record2 in advance_paired_object_sequence */
 
-typedef struct S_800253C0_14_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_800253C0_14_pre;   /* the 0x18 bytes before other in advance_paired_object_sequence, addressed as other[-1] */
-
 typedef struct S_800253C0_15 {
     u8 pad_00[0x2];
     u16 unk_02;
@@ -124,14 +119,12 @@ extern u8 paired_sequence_target_suffix_text[];
 extern u8 paired_sequence_ellipse_parameters[];
 
 extern void *create_six_trailing_effects(s16, s16, s16, void *);
-extern void *create_six_trailing_effects_for_target(void *, void *, void *, void *);
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/object.h"
 #include "engine/scene.h"
 #include "dungeon/item.h"
 
 extern void draw_paired_clipped_sprites(void *, void *);
-extern void *create_linked_graphic_chain(void *, void *, s32, s16);
 extern void * build_status_effect_name_list(void *, void *);
 
 /* Advance the paired-object sequence, animating both objects and displaying the result. */
@@ -378,10 +371,10 @@ case 4:
         object_index_m = 0;
         page_cursor = (u8 *)sequence;
         do {
-            void *call_position = position;
-            void *call_actor = actor;
+            ObjectPosition *call_position = (ObjectPosition *)position;
+            SpriteFrameState *call_actor = actor;
             object_m = ((S_800253C0_4 *)(void *)page_cursor)->unk_AC;
-            create_six_trailing_effects_for_target(call_position, ((S_800253C0_5_pre *)object_m)[-1].unk_00, object_m, call_actor);
+            create_six_trailing_effects_for_target(call_position, NODE_HEADER(object_m)->position, object_m, call_actor);
             page_cursor += 4;
             object_index_m++;
         } while (object_index_m < 2);
@@ -451,7 +444,7 @@ case 4:
                         child_slot = (S_800253C0_4 *)((u8 *)sequence + object_index_m * sizeof(void *));
                         slot_value = (s16)object_index_m;
                         other = child_slot->unk_AC;
-                        create_linked_graphic_chain(((S_800253C0_14_pre *)other)[-1].unk_00, other,
+                        create_linked_graphic_chain(NODE_HEADER(other)->position, other,
                             slot_value, object_m == other);
                         if (object_m == child_slot->unk_AC) {
                             s32 angle;
@@ -590,7 +583,6 @@ loop_7:
                     ((S_800253C0_18 *)((void *)((object_index_m << 2) + (long)sequence)))->unk_AC;
                 if (object_m != 0) {
                     s32 index;
-                    u8 *y_table;
                     s32 effect_size;
                     s32 x;
                     s32 y;
@@ -605,8 +597,7 @@ loop_7:
                     x = ((S_800253C0_8 *)actor)->unk_24 + row_x[index >> 1];
                     prim_m->unk_02 = (x << 6) + 0x20;
                     effect_size = 16;
-                    y_table = (u8 *)dir_step_y;
-                    y = ((S_800253C0_8 *)actor)->unk_25 + *(s16 *)((s32)(index + (s32)y_table));
+                    y = ((S_800253C0_8 *)actor)->unk_25 + dir_step_y[index / 2];
                     prim_m->unk_06 = (y << 6) + 0x20;
                     z = position->unk_0A;
                     prim_m->unk_0A = z;

@@ -30,7 +30,7 @@ extern M2C_UNK killer_slot_c_direction_frames;
 extern M2C_UNK killer_slot_c_sleep_direction_frames;
 
 /* Allocates and initializes a dungeon object with flags and placement parameters. */
-/* Creates Killer with default frames at D_8015C038, applies spawn flags, and attempts valid tile
+/* Creates Killer with default frames at killer_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_killer_slot_c(s16 init_flags, s32 pos_x, s32 pos_y, s16 init_value) {
     ActorRecord *object_state;

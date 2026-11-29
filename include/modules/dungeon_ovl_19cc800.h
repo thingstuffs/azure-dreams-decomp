@@ -45,7 +45,7 @@ typedef void (*follower_position_update_fn)(FollowerRecord *, ObjectPosition *, 
 void run_warp_effect_sequence(struct EventState *event);
 struct WarpPhaseEffectBody;
 void advance_effect_phases(struct WarpPhaseEffectBody *object, ObjectPosition *record, SpriteFrameState *sprite);
-void *create_warp_phase_effect(EntityRec *source_pos, s32 offset_base);
+void *create_warp_phase_effect(ObjectPosition *source_pos, s32 offset_base);
 void run_warp_cutscene(struct Motion *motion, struct Position *position, u8 *color);
 void *spawn_nine_warp_trail_sprites(ObjectPosition *src);
 void advance_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *position);

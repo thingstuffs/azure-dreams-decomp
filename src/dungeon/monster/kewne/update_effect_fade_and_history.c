@@ -6,32 +6,22 @@
 #include "dungeon/monster/kewne.h"
 
 
-typedef struct S_801747B8_2 {
-    u8 pad_00[0x20];
-    u16 unk_20;
-    u8 pad_22[0x4];
-    u16 unk_26;
-    u8 pad_28[0x4];
-    u16 unk_2C;
-} S_801747B8_2;   /* dst in update_effect_fade_and_history */
-
 /* Updates an effect's color fade and delayed position history. */
-void update_effect_fade_and_history(void *effect, MovingPosition *position, SpriteFrameState *primitive)
+void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *position, SpriteFrameState *primitive)
 {
     s16 trail_length;
     s32 sample_index;
-    S_801747B8_2 *trail_tail;
 
-    primitive->source = ((SpriteFrameState *)((*(void * *)((u8 *)effect + 0x18))))->source;
+    primitive->source = effect->source_sprite->source;
     primitive->flags =
-        ((SpriteFrameState *)((*(void * *)((u8 *)effect + 0x18))))->flags | 0xC;
+        effect->source_sprite->flags | 0xC;
 
-    if ((*((u8 *)effect + 0x17)) == 0) {
-        trail_length = (*(s16 *)((u8 *)effect + 0x34));
+    if (effect->fade_in_done == 0) {
+        trail_length = effect->delay;
         if (primitive->color.c.r < (0x80 >> trail_length)) {
             primitive->color.word += 0x101010;
         } else {
-            (*((u8 *)effect + 0x17))++;
+            effect->fade_in_done++;
         }
     } else if (primitive->color.c.r != 0) {
         primitive->color.word += -0x80808;
@@ -40,22 +30,21 @@ void update_effect_fade_and_history(void *effect, MovingPosition *position, Spri
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 
-    position->x = (*(u16 *)((u8 *)effect + 0x20));
-    position->y = (*(u16 *)((u8 *)effect + 0x26));
-    position->z = (*(u16 *)((u8 *)effect + 0x2C));
+    position->x.w.i = effect->x_history[0];
+    position->y.w.i = effect->y_history[0];
+    position->z.w.i = effect->z_history[0];
 
     sample_index = 0;
-    if ((*(s16 *)((u8 *)effect + 0x34)) > 0) {
+    if (effect->delay > 0) {
         do {
-            (*(u16 *)((u8 *)effect + sample_index * 2 + 0x20)) = (*(u16 *)((u8 *)effect + sample_index * 2 + 0x22));
-            (*(u16 *)((u8 *)effect + sample_index * 2 + 0x26)) = (*(u16 *)((u8 *)effect + sample_index * 2 + 0x28));
-            (*(u16 *)((u8 *)effect + sample_index * 2 + 0x2C)) = (*(u16 *)((u8 *)effect + sample_index * 2 + 0x2E));
+            effect->x_history[sample_index] = effect->x_history[sample_index + 1];
+            effect->y_history[sample_index] = effect->y_history[sample_index + 1];
+            effect->z_history[sample_index] = effect->z_history[sample_index + 1];
             sample_index++;
-        } while (sample_index < (*(s16 *)((u8 *)effect + 0x34)));
+        } while (sample_index < effect->delay);
     }
 
-    trail_tail = (S_801747B8_2 *)(sample_index * 2 + (s32)(u8 *)effect);
-    trail_tail->unk_20 = ((MovingPosition *)((*(void * *)((u8 *)effect + 0x1C))))->x;
-    trail_tail->unk_26 = ((MovingPosition *)((*(void * *)((u8 *)effect + 0x1C))))->y;
-    trail_tail->unk_2C = ((MovingPosition *)((*(void * *)((u8 *)effect + 0x1C))))->z;
+    effect->x_history[sample_index] = effect->source_position->x.w.i;
+    effect->y_history[sample_index] = effect->source_position->y.w.i;
+    effect->z_history[sample_index] = effect->source_position->z.w.i;
 }

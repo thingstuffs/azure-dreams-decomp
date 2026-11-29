@@ -62,11 +62,6 @@ typedef struct S_800211A4_12 {
     s16 unk_70;
 } S_800211A4_12;   /* digit in update_betting_effect */
 
-typedef struct S_800211A4_13 {
-    u32 unk_00;
-    u32 unk_04;
-    u32 unk_08;
-} S_800211A4_13;   /* ((S_800211A4_0 *)object)->unk_08 in update_betting_effect */
 
 /* Updates the betting effect, handling input, animation, payouts, and refunds. */
 void update_betting_effect(TownEffect *input)
@@ -89,7 +84,7 @@ void update_betting_effect(TownEffect *input)
 
     case 0:
     {
-        ProjectileObject *object;
+        ObjectNodeHeader *object;
         SpriteFrameState *object_child;
         ApproachMotionObject *object_link;
         s32 column;
@@ -142,10 +137,10 @@ void update_betting_effect(TownEffect *input)
                 object->update_callback = update_minigame_approach_motion;
                 object_link = NODE_BODY(object);
                 register_node(object, project_sprite_chain);
-                ((S_800211A4_13 *)(object->position))->unk_00 =
+                object->position->x.v =
                     (column << 23) + 0x04600000;
-                ((S_800211A4_13 *)(object->position))->unk_04 = 0x03600000;
-                ((S_800211A4_13 *)(object->position))->unk_08 = 0xFE000000;
+                object->position->y.v = 0x03600000;
+                object->position->z.v = 0xFE000000;
                 object_child->scale_x =
                     object_child->scale_y = 0x1000;
                 object_child->flags |= 0x000C;
@@ -174,9 +169,9 @@ void update_betting_effect(TownEffect *input)
         effect->payout_scale = payout_scale;
         if (service_script_controller() == 0) {
             motion = &view_reference_entity;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             primitive->unk_10 = 0;
             apply_global_scene_value(town_scene_record_handlers);
             primitive->unk_00 = invoke_object_state_callback;
@@ -224,7 +219,7 @@ void update_betting_effect(TownEffect *input)
             if (effect->amount > 0) {
                 effect->state = 3;
                 effect->timer = 9;
-                view_reference_entity.velocity_z = -0x240000;
+                view_reference_entity.velocity_z.v = -0x240000;
                 break;
             }
             break;
@@ -258,8 +253,8 @@ void update_betting_effect(TownEffect *input)
             target_y = 0x02A00000;
             x_speed = (0x03600000 - motion_words->x.v) / effect->timer;
             current_y = motion_words->y.v;
-            motion_words->velocity_x = x_speed;
-            motion_words->velocity_y = (target_y - current_y) / effect->timer;
+            motion_words->velocity_x.v = x_speed;
+            motion_words->velocity_y.v = (target_y - current_y) / effect->timer;
             effect->state = 11;
         }
         break;
@@ -278,9 +273,9 @@ void update_betting_effect(TownEffect *input)
         if ((s16)timer_left <= 0) {
             view_reference_entity.x.v = 0x03600000;
             view_reference_entity.y.v = 0x02A00000;
-            view_reference_entity.velocity_y = 0;
-            view_reference_entity.velocity_x = 0;
-            view_reference_entity.velocity_z = 0x00180000;
+            view_reference_entity.velocity_y.v = 0;
+            view_reference_entity.velocity_x.v = 0;
+            view_reference_entity.velocity_z.v = 0x00180000;
             effect->state = 12;
         }
         break;
@@ -313,8 +308,8 @@ void update_betting_effect(TownEffect *input)
         SD_Call(0x50A);
         apply_global_scene_value(type_three_action_handler_table);
         motion = &view_reference_entity;
-        motion->velocity_y = 0x48000;
-        motion->velocity_z = (s32)0xFFF40000;
+        motion->velocity_y.v = 0x48000;
+        motion->velocity_z.v = 0xFFF40000;
         effect->count = 0;
         effect->state = 5;
         break;
@@ -328,10 +323,10 @@ void update_betting_effect(TownEffect *input)
         s32 frame_index;
         z_speed_limit = 0x9FFFF;
         motion = &view_reference_entity;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
-        if (motion->velocity_z <= z_speed_limit) {
-            motion->velocity_z += 0x20000;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
+        if (motion->velocity_z.v <= z_speed_limit) {
+            motion->velocity_z.v += 0x20000;
         }
         old_count = (u16)effect->count;
         effect->count = (s16)(old_count + 1);
@@ -351,8 +346,8 @@ void update_betting_effect(TownEffect *input)
                 s32 *animation = town_scene_record_handlers;
                 ObjectPosition *child_motion;
                 child_motion = &view_reference_entity;
-                child_motion->velocity_z = (s32)0xFFF40000;
-                child_motion->velocity_y = y_speed;
+                child_motion->velocity_z.v = 0xFFF40000;
+                child_motion->velocity_y.v = y_speed;
                 apply_global_scene_value(animation);
             }
             break;
@@ -373,19 +368,19 @@ void update_betting_effect(TownEffect *input)
                 s32 *animation = town_scene_record_handlers;
                 ObjectPosition *child_motion;
                 child_motion = &view_reference_entity;
-                child_motion->velocity_z = (s32)0xFFF80000;
-                child_motion->velocity_y = 0x20000;
+                child_motion->velocity_z.v = 0xFFF80000;
+                child_motion->velocity_y.v = 0x20000;
                 apply_global_scene_value(animation);
             }
             break;
         case 48:
             SD_Call(0x508);
-            view_reference_entity.velocity_z = (s32)0xFFFC0000;
+            view_reference_entity.velocity_z.v = 0xFFFC0000;
             apply_global_scene_value(town_scene_record_handlers);
             break;
         case 61:
             SD_Call(0x508);
-            view_reference_entity.velocity_z = (s32)0xFFFC8000;
+            view_reference_entity.velocity_z.v = 0xFFFC8000;
             apply_global_scene_value(town_scene_record_handlers);
 
         }
@@ -397,8 +392,8 @@ void update_betting_effect(TownEffect *input)
             s32 *animation = town_scene_record_handlers;
             ObjectPosition *child_motion;
             child_motion = &view_reference_entity;
-            child_motion->velocity_z = (s32)0xFFFB0000;
-            child_motion->velocity_y = 0;
+            child_motion->velocity_z.v = 0xFFFB0000;
+            child_motion->velocity_y.v = 0;
             child_motion->z.v = (s32)0xFFC00000;
             apply_global_scene_value(animation);
         }
@@ -417,8 +412,8 @@ void update_betting_effect(TownEffect *input)
 
         motion = &view_reference_entity;
         motion_words = motion;
-        motion_words->z.v += motion_words->velocity_z;
-        motion_words->velocity_z += 0x10000;
+        motion_words->z.v += motion_words->velocity_z.v;
+        motion_words->velocity_z.v += 0x10000;
         old_count = (u16)effect->count;
         count_or_addr = old_count + 1;
         effect->count = (s16)count_or_addr;
@@ -435,7 +430,7 @@ void update_betting_effect(TownEffect *input)
             break;
         case 10:
             SD_Call(0x508);
-            view_reference_entity.velocity_z = (s32)0xFFFC0000;
+            view_reference_entity.velocity_z.v = 0xFFFC0000;
             apply_global_scene_value(town_scene_record_handlers);
             break;
         case 18:
@@ -459,7 +454,7 @@ void update_betting_effect(TownEffect *input)
             ObjectPosition *child_motion;
             child->phase = 4;
             child_motion = &view_reference_entity;
-            child_motion->velocity_z = 0;
+            child_motion->velocity_z.v = 0;
             child_motion->z.v = (s32)0xFFC00000;
             apply_global_scene_value(animation);
         }

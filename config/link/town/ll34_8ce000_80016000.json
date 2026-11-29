@@ -19,7 +19,7 @@
         "0x80016D08": "0x80016D08",
         "0x8001601C": "0x8001601C"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/set_first_data_slot_pointer.c."
     },
     {
       "row": "town/func_8094E140",
@@ -48,7 +48,7 @@
         "0x80016170": "0x800160AC",
         "0x806D2AB0": "0x80016204"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/find_entry_28_index_or_assert_rev_b.c."
     },
     {
       "row": "town/func_8094E2D0",
@@ -60,7 +60,7 @@
       "bindings": {
         "0x800196A8": "0x800162D0"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/find_entry_by_paired_key.c."
     },
     {
       "row": "town/func_8094E30C",
@@ -74,7 +74,7 @@
         "0x80017008": "0x80016ED0",
         "0x806D2BB8": "0x8001630C"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/get_or_init_masked_entry.c."
     },
     {
       "row": "town/func_8094E390",
@@ -87,7 +87,7 @@
         "0x80016DDC": "0x80016C9C",
         "0x806D2C3C": "0x80016390"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/copy_records_with_control_bits.c."
     },
     {
       "row": "town/func_8094E464",
@@ -102,7 +102,7 @@
         "0x80016D20": "0x80016BE0",
         "0x80016510": "0x80016464"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/copy_flag_state_to_target.c."
     },
     {
       "row": "town/func_8094E4D8",
@@ -117,7 +117,7 @@
         "0x800164D8": "0x800164D8",
         "0x80016D78": "0x80016C38"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/check_record_flag_if_global_clear.c."
     },
     {
       "row": "town/func_8094E530",
@@ -132,7 +132,7 @@
         "0x80016D20": "0x80016BE0",
         "0x800165E4": "0x80016530"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/system/flag_test_conditions.c."
     },
     {
       "row": "town/func_8094E5A0",
@@ -145,7 +145,7 @@
         "0x80016D78": "0x80016C38",
         "0x80016654": "0x800165A0"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/system/flag_test_conditions.c."
     },
     {
       "row": "town/func_8094E5FC",
@@ -161,7 +161,7 @@
         "0x80016CCC": "0x80016B8C",
         "0x8001670C": "0x800165FC"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/system/flag_test_pair_actions.c."
     },
     {
       "row": "town/func_8094E6A4",
@@ -174,7 +174,7 @@
         "0x80016D20": "0x80016BE0",
         "0x800167B4": "0x800166A4"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/system/flag_test_pair_actions.c."
     },
     {
       "row": "town/func_8094E708",
@@ -188,7 +188,7 @@
         "0x8094D708": "0x80016708",
         "0x800167B4": "0x800166A4"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/run_callbacks_until_zero.c."
     },
     {
       "row": "town/func_8094E774",
@@ -211,7 +211,7 @@
         "0x800161E0": "0x8001611C",
         "0x800168B4": "0x80016774"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/object/build_object_set_and_select_lists_rev_b_second.c."
     },
     {
       "row": "town/func_8094EA40",
@@ -223,7 +223,7 @@
       "bindings": {
         "0x80016B80": "0x80016A40"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/mark_indexed_records_rev_b.c."
     },
     {
       "row": "town/func_8094EA94",
@@ -237,7 +237,7 @@
         "0x80016E40": "0x80016D08",
         "0x80016BD4": "0x80016A94"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/dispatch_flag_test_state.c."
     },
     {
       "row": "town/func_8094EAF4",
@@ -260,7 +260,7 @@
         "0x8001700C": "0x80016ED4",
         "0x80016C34": "0x80016AF4"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/object/init_runtime_pointers_from_shared_buffer.c."
     },
     {
       "row": "town/func_8094EB74",
@@ -280,7 +280,7 @@
       "bindings": {
         "0x800AE510": "0x80016B84"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/shop/item/item_menu_return_zero.c."
     },
     {
       "row": "town/func_8094EB8C",
@@ -293,7 +293,7 @@
         "0x80016000": "0x80016000",
         "0x80016CCC": "0x80016B8C"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/set_object_bitmap_bit.c."
     },
     {
       "row": "town/func_8094EBE0",
@@ -306,7 +306,7 @@
         "0x80016000": "0x80016000",
         "0x80016D20": "0x80016BE0"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/clear_indexed_flag_unless_identifier_second.c."
     },
     {
       "row": "town/func_8094EC38",
@@ -319,7 +319,7 @@
         "0x80016000": "0x80016000",
         "0x80016D78": "0x80016C38"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/flags/test_object_bitmap_bit.c."
     },
     {
       "row": "town/func_8094EC9C",
@@ -331,7 +331,7 @@
       "bindings": {
         "0x806D35DC": "0x80016C9C"
       },
-      "evidence": "r121w_ll34: fresh current-home native object, all relocation fields evaluated and exact retail bytes; docs/evidence/r121w_ll34/results.tsv"
+      "evidence": "Linked placement and relocation comparison. Source: src/town/scene/copy_words_rev_b.c."
     }
   ],
   "load_evidence": {

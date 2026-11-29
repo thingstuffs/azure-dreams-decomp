@@ -59,16 +59,16 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
     if (move_frames != 0) {
         target_pos = sprite->tile_x << 6;
         tile_origin = motion->x.w.i - 0x20;
-        motion->velocity_x =
+        motion->velocity_x.v =
             ((target_pos - tile_origin) << 16) / move_frames;
         tile_origin = motion->y.w.i;
         tile_origin -= 0x20;
         target_pos = sprite->tile_y << 6;
-        motion->velocity_y =
+        motion->velocity_y.v =
             ((target_pos - tile_origin) << 16) / g_dungeon_status.movement_frames_left;
     } else {
-        motion->velocity_x = 0;
-        motion->velocity_y = 0;
+        motion->velocity_x.v = 0;
+        motion->velocity_y.v = 0;
     }
     count_state = (S_80092E90_3 *)&g_dungeon_status;
     frames_left = count_state->unk_04.n;
@@ -123,9 +123,9 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
             }
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         controller->unk_8C.address = handle_player_input;
         g_dungeon_status.activity_counts.parts.pending_action_count--;

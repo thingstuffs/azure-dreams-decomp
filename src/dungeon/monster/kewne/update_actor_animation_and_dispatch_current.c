@@ -153,7 +153,8 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
             update_actor_status_and_mp(entity);
             return;
         }
-        if (*(u16 *)&sprite->tile_x == reference_tile_object.tile_position.word) {
+        if (sprite->tile_x == reference_tile_object.tile_position.parts.tile_x &&
+            sprite->tile_y == reference_tile_object.tile_position.parts.tile_y) {
             func_8015F854(actor, context, sprite, entity);
             return;
         }

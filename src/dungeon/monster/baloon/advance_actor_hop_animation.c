@@ -48,12 +48,12 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
     case 1:
         body->unk_90.value -= body->unk_A4.value;
         if (body->unk_AA != 0) {
-            position->velocity_x =
+            position->velocity_x.v =
                 (((sprite->tile_x << 6) -
                   ({ position->x.w.i - 0x20; })) << 16) /
                 body->unk_AA;
             y_offset = position->y.w.i - 0x20;
-            position->velocity_y =
+            position->velocity_y.v =
                 (((sprite->tile_y << 6) - y_offset) << 16) /
                 body->unk_AA;
             body->unk_A4.value =
@@ -72,9 +72,9 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
     case 2:
         if (actor->flags1C & 0x08000000) {
             body->action_state_flags &= 0xFFF7;
-            position->velocity_z = 0;
-            position->velocity_y = 0;
-            position->velocity_x = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = D_800E2370;
             select_sprite_entry(sprite,
@@ -100,9 +100,9 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
     if (((s32)timer_value << 16) <= 0) {
         s32 actor_flags;
 
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);

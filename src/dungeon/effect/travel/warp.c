@@ -200,7 +200,7 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
 {
     s16 mode;
     u16 mode_value;
-    MovingPosition *offsets;
+    ObjectPosition *offsets;
     S_819ACB28_1 *data_ptr;
 
     warp_effect_counters[0] = warp_effect_counters[0] + 1;
@@ -221,11 +221,11 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
 
         offsets = ((S_819ACB28_5 *)object->source_node_address)->unk_08;
         record->x.w.i =
-            offsets->x + object->offset_x;
+            offsets->x.w.i + object->offset_x;
         record->y.w.i =
-            offsets->y + object->offset_y;
+            offsets->y.w.i + object->offset_y;
         record->z.w.i =
-            offsets->z + (u16)object->offset_z;
+            offsets->z.w.i + (u16)object->offset_z;
         if (spawn_nine_warp_trail_sprites(record) != 0) {
             register_node(NODE_HEADER(object), project_sprite_chain);
             object->phase = (u16)((u16)object->phase + 1);
@@ -260,7 +260,7 @@ void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, 
 extern u8 warp_phase_ellipse_parameters[9];
 
 /* Allocate and initialize an effect object from the supplied part data. */
-void *create_warp_phase_effect(EntityRec *source_pos, s32 offset_base) {
+void *create_warp_phase_effect(ObjectPosition *source_pos, s32 offset_base) {
     GpuRectBuffer init_data;
     ObjectNodeHeader *object;
     WarpPhaseEffectBody *record;
@@ -510,15 +510,15 @@ void *spawn_nine_warp_trail_sprites(ObjectPosition *src)
             x = (u16)src->x.w.i;
             part = NODE_BODY(obj);
             coords->x.w.i = x;
-            *((u16 *)&coords->velocity_x + 1) = x;
+            coords->velocity_x.w.i = x;
             part->unk_1C = x;
             y = (u16)src->y.w.i;
             coords->y.w.i = y;
-            *((u16 *)&coords->velocity_y + 1) = y;
+            coords->velocity_y.w.i = y;
             part->unk_1E = y;
             z = (u16)src->z.w.i;
             coords->z.w.i = z;
-            *((u16 *)&coords->velocity_z + 1) = z;
+            coords->velocity_z.w.i = z;
             part->unk_20 = z;
             render = obj->sprite;
             render->source = sub_handler;
@@ -782,6 +782,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
     u16 saved_y;
     ActorRecord *node;
     ObjectNodeHeader *attached;
+    ObjectPosition *attached_position;
     SpriteFrameState *info;
     void *head;
     void *link;
@@ -819,22 +820,22 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
                 return;
             }
         }
-        motion->velocity_x = rcos(entity->heading) << 8;
-        motion->velocity_y = rsin(entity->heading) << 8;
+        motion->velocity_x.v = rcos(entity->heading) << 8;
+        motion->velocity_y.v = rsin(entity->heading) << 8;
         level = sprite->unk_04;
         if (level < 3) {
-            component = motion->velocity_x;
+            component = motion->velocity_x.v;
             component -= component >> (level + 1);
-            motion->velocity_x = component;
-            motion->velocity_y -= motion->velocity_y >> (sprite->unk_04 + 1);
+            motion->velocity_x.v = component;
+            motion->velocity_y.v -= motion->velocity_y.v >> (sprite->unk_04 + 1);
         }
-        motion->z.v = motion->z.v - motion->velocity_z;
-        motion->x.v = motion->x.v + motion->velocity_x;
-        motion->y.v = motion->y.v + motion->velocity_y;
-        motion->z.v = motion->z.v + motion->velocity_z;
+        motion->z.v = motion->z.v - motion->velocity_z.v;
+        motion->x.v = motion->x.v + motion->velocity_x.v;
+        motion->y.v = motion->y.v + motion->velocity_y.v;
+        motion->z.v = motion->z.v + motion->velocity_z.v;
         sprite->angle_x = 0x400U;
-        sprite->angle_z = (u16) (calculate_planar_heading(0, 0, motion->velocity_x >> 16,
-            motion->velocity_y >> 16) - 0x400);
+        sprite->angle_z = (u16) (calculate_planar_heading(0, 0, motion->velocity_x.v >> 16,
+            motion->velocity_y.v >> 16) - 0x400);
         advance_animation_index_within_bounds(sprite, &entity->animation_index, entity->animation_start, entity->animation_end);
         copy_anim_entry_and_widen_fields(&entity->animation_state, sprite->frame_entry);
         if (sprite->flags & 0x4000) {
@@ -907,9 +908,10 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
         }
         link = attached->position;
         info = attached->sprite;
-        motion->x.w.i = (s16) ((MovingPosition *)link)->x;
-        motion->y.w.i = (s16) ((MovingPosition *)link)->y;
-        motion->z.w.i = (s16) ((MovingPosition *)link)->z;
+        attached_position = link;
+        motion->x.w.i = attached_position->x.w.i;
+        motion->y.w.i = attached_position->y.w.i;
+        motion->z.w.i = attached_position->z.w.i;
         sprite->angle_x = info->angle_x;
         sprite->angle_y = info->angle_y;
         sprite->angle_z = info->angle_z;
@@ -925,11 +927,11 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
             zero_vec.unk0 = 0;
             zero_vec.unk2 = 0;
             zero_vec.unk4 = 0;
-            RotTrans(&zero_vec, &motion->velocity_x, &rotated);
+            RotTrans(&zero_vec, &motion->velocity_x.v, &rotated);
             PopMatrix();
-            warp_params.unk2 = (u16) motion->velocity_x;
-            warp_params.unk6 = (u16) motion->velocity_y;
-            warp_params.unkA = (u16) motion->velocity_z;
+            warp_params.unk2 = (u16) motion->velocity_x.v;
+            warp_params.unk6 = (u16) motion->velocity_y.v;
+            warp_params.unkA = (u16) motion->velocity_z.v;
             warp_params.unkC = rcos(((S_819AD81C_3 *)node)->unk_34) * 0x10;
             warp_params.unk10 = rsin(((S_819AD81C_3 *)node)->unk_34) * 0x10;
             warp_params.unk14 = 0;
@@ -1292,7 +1294,7 @@ void animate_waving_point_pair_and_fade(Rec_func_80025D28_arg0 *state, ObjectPos
         radial_offset_x *= state->unk_3E;
     } while (0);
     side_offset_x = side_direction_x * state->unk_40;
-    points->velocity_x = (state->unk_1C << 0x10) +
+    points->velocity_x.v = (state->unk_1C << 0x10) +
         (radial_offset_x >> 7) + (side_offset_x << 6);
     end_wave_y = rsin(phase_angle, side_offset_x);
     direction_y = rsin(state->unk_36 + 0x400);
@@ -1302,9 +1304,9 @@ void animate_waving_point_pair_and_fade(Rec_func_80025D28_arg0 *state, ObjectPos
         radial_offset_y *= state->unk_3E;
     } while (0);
     side_offset_y = side_direction_y * state->unk_40;
-    points->velocity_y = (state->unk_1E << 0x10) +
+    points->velocity_y.v = (state->unk_1E << 0x10) +
         (radial_offset_y >> 7) + (side_offset_y << 6);
-    points->velocity_z = (state->unk_20 << 0x10) +
+    points->velocity_z.v = (state->unk_20 << 0x10) +
         ((rcos(phase_angle, side_offset_y) * state->unk_3E) << 5);
     state->unk_40 = (u16)state->unk_40 + 2;
     state->unk_38 = (u16)state->unk_38 + 1;
@@ -1349,11 +1351,11 @@ void *create_positioned_linked_mesh_effect(s16 x, s16 y, s16 z, s16 effect_param
         register_node(effect, draw_linked_segment_aligned_quads);
         position = effect->position;
         effect_state = NODE_BODY(effect);
-        *((s16 *)&position->velocity_x + 1) = x;
+        position->velocity_x.w.i = x;
         position->x.w.i = x;
-        *((s16 *)&position->velocity_y + 1) = y;
+        position->velocity_y.w.i = y;
         position->y.w.i = y;
-        *((s16 *)&position->velocity_z + 1) = z;
+        position->velocity_z.w.i = z;
         position->z.w.i = z;
         render_state = effect->sprite;
         render_state->scale_y = 0x200;

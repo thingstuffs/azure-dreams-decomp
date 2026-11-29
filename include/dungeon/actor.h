@@ -18,12 +18,12 @@ s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused, void *action_p
 s32 check_active_object_state_567(void);
 s32 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 direction, s32 disabled);
 s32 check_entity_eligibility(void *entity);
-s32 check_row_column_or_diagonal_alignment(MovingTile *source, MovingTile *target);
+s32 check_row_column_or_diagonal_alignment(SpriteFrameState *source, SpriteFrameState *target);
 s32 check_tile_path_clear(ActorRecord *source, void *target);
-s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg, MovingTile *origin);
+s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg, SpriteFrameState *origin);
 void copy_species_name_to_actor(void *entity);
 void *find_eligible_nearby_entry(s32 x, s32 y, void *end, void *owner);
-void rotate_actor_movement_queue(MovingTile *position, ActorRecord *state);
+void rotate_actor_movement_queue(SpriteFrameState *position, ActorRecord *state);
 void run_saved_actor_action(ActorRecord *object, void *unused, SpriteFrameState *animation, ActorRecord *actor);
 void spawn_salam_particles(ObjectNodeHeader *source, s16 effect_param, s32 render_param);
 void update_actor_facing_animation(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *status);
@@ -129,5 +129,11 @@ void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32
 s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u8 *initial_params);
 
 s16 get_shield_defense_bonus(ActorRecord *entity);
+
+u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_1, s16 action_arg_2);
+
+void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos,
+                                             void *effect_param, SpriteFrameState *source);
+void *create_linked_graphic_chain(ObjectPosition *source_pos, void *effect_value, s32 sprite_id, s16 effect_option);
 
 #endif

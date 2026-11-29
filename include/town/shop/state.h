@@ -2,8 +2,8 @@
 #define TOWN_SHOP_STATE_H
 
 struct TownObjectRecord;
-struct ColliderView;
-void start_move_toward_view_reference(struct TownObjectRecord *state, struct ColliderView *collider);
+struct MovingCollider;
+void start_move_toward_view_reference(struct TownObjectRecord *state, struct MovingCollider *collider);
 
 #include "town/shop/object.h"
 #include "common.h"

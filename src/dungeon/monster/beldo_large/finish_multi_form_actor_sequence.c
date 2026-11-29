@@ -1,6 +1,7 @@
 
 struct ObjectNodeHeader;
 #include "common.h"
+#include "shared/game_state.h"
 #include "dungeon/monster/beldo_large_data.h"
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
@@ -22,8 +23,6 @@ typedef struct S_8016ED98_2 {
 
 extern void func_8016ECFC(void);
 
-extern u16 system_update_flags[];
-
 /* End the floor: clear the visible flags, run the two teardown passes and release both resident objects. */
 void finish_multi_form_actor_sequence(void)
 {
@@ -34,7 +33,7 @@ void finish_multi_form_actor_sequence(void)
     object = NODE_BODY(beldo_actor_nodes);
     g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
     object->unk_46 &= 0x7FFF;
-    system_update_flags[0] &= 0xFFF6;
+    GAME_STATE->log.head.flags &= 0xFFF6;
     reset_timed_sequence_data();
     func_8016ECFC();
     i = 0;

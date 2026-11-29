@@ -3,7 +3,7 @@
 
 extern s32 text_glyph_pair_table_pointer;
 
-/* Sets the value stored in D_800DCF60. */
+/* Sets the value stored in text_glyph_pair_table_pointer. */
 void set_continuation_value(s32 value) {
     text_glyph_pair_table_pointer = value;
 }

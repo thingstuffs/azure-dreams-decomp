@@ -54,11 +54,11 @@ void create_brief_randomized_particle(S_80026978_1 *origin)
         transform->y.w.i = spawn_y;
         spawn_z = (origin->unk_0A + (rand() % 40)) - 0x14;
         transform->z.w.i = spawn_z;
-        transform->velocity_x = origin->unk_0C;
+        transform->velocity_x.v = origin->unk_0C;
         random_delta = rand();
         color = 0x808080;
         random_delta = ((random_delta & 0x1FF) - 0x100) << 0xA;
-        transform->velocity_z = random_delta;
+        transform->velocity_z.v = random_delta;
         effect_state->ticks_left = 3;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;

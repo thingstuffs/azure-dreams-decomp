@@ -60,7 +60,7 @@ extern void *dungeon_menu_action_state[];
 
 /* Advances the dungeon transition through its delay, setup, and completion phases. */
 void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
-                                  MovingTile *tile, ActorRecord *actor)
+                                  SpriteFrameState *tile, ActorRecord *actor)
 {
     s32 *transition_base;
     s32 *slot_cursor;
@@ -111,8 +111,8 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
             UnalignedCopy3 *copy_src;
             UnalignedCopy3 *copy_dst;
 
-            copy_src = (UnalignedCopy3 *)0x80013710;
-            copy_dst = (UnalignedCopy3 *)0x80012080;
+            copy_src = (UnalignedCopy3 *)&GAME_STATE->log.head;
+            copy_dst = (UnalignedCopy3 *)&GAME_STATE->saved_log_header;
             *copy_dst = *copy_src;
             GAME_STATE->log.head.flags = 0;
             GAME_STATE->log.head.length = 0;
@@ -158,7 +158,7 @@ void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused,
             break;
         }
         request_scene_dispatch_state(scene_mode_code);
-        current_dungeon_floor = *(u16 *)0x80010234;
+        current_dungeon_floor = (u16)GAME_STATE->dungeon_floor;
         mark_sprite_resources_for_purge();
         state->actor.action_phase = (u8) (state->actor.action_phase + 1);
         break;

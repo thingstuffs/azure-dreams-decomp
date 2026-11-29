@@ -2,7 +2,6 @@
 #include "script_symbols.h"
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
 #include "town/player/coordinates.h"
@@ -19,7 +18,6 @@ extern void initialize_interaction_fallback_action(void *, void *,void *);
 extern void initialize_action_object_with_counter(void *, ObjectPosition *, struct SpriteFrameState *);
 extern void initialize_actor_movement_interaction_action(void *, void *,void *);
 
-extern ColliderView town_actor_control;
 
 /* Update the entity and dispatch its handler according to state flags and checks. */
 void update_actor_input_actions(TownPlayerRecord *context, ObjectPosition *entity, struct SpriteFrameState *sprite)
@@ -33,12 +31,12 @@ void update_actor_input_actions(TownPlayerRecord *context, ObjectPosition *entit
     apply_velocity_friction(entity);
     reference_value = query_capped_surface_height(entity, &position_query_scratch);
     if ((reference_value - entity->z.w.i) >= 4) {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             initialize_action_object(context, entity, sprite);
             return;
         }
     }
-    else if (town_action_state_flag == 0) {
+    else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity(entity, reference_value, &position_query_scratch);
     }
 
@@ -48,7 +46,7 @@ void update_actor_input_actions(TownPlayerRecord *context, ObjectPosition *entit
         return;
     }
     if (state_flags & 0x40) {
-        check_result = select_adjacent_source_entry(context, &town_actor_control);
+        check_result = select_adjacent_source_entry(context, &town_actor_control.collider);
         if (check_result != 0) {
             if (check_result == 2) {
                 initialize_actor_movement_interaction_action(context, entity, sprite);
@@ -65,7 +63,7 @@ void update_actor_input_actions(TownPlayerRecord *context, ObjectPosition *entit
     else {
         if (state->buttons & 0xF000) {
             store_input_angle(context);
-            if (select_entry_by_input_direction(&town_actor_control) > 0) {
+            if (select_entry_by_input_direction(&town_actor_control.collider) > 0) {
                 return;
             }
         }

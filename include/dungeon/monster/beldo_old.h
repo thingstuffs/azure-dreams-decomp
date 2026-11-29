@@ -4,8 +4,10 @@
 #include "common.h"
 
 extern s16 beldo_turn_angle_steps[];
-struct S_8127B000_0;
+struct ObjectPosition;
+struct SpriteFrameState;
+struct AttachedSpriteWithOffsetBody;
 
-void sync_old_beldo_part_to_owner(struct S_8127B000_0 *root, void *output_transform, void *target_part);
+void sync_old_beldo_part_to_owner(struct AttachedSpriteWithOffsetBody *root, struct ObjectPosition *output_transform, struct SpriteFrameState *target_part);
 
 #endif

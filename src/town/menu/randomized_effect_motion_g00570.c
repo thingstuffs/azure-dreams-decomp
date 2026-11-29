@@ -55,20 +55,20 @@ void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, Object
     if (product < 0) {
         product += 0xFFF;
     }
-    position->velocity_x = product >> 12;
+    position->velocity_x.v = product >> 12;
 
     direction_term = rcos(direction_angle);
     product = direction_term * rsin(tilt_angle);
-    position->velocity_y = (product / 4096);
+    position->velocity_y.v = (product / 4096);
 
-    position->velocity_z = rcos(tilt_angle);
-    position->velocity_x *= scale;
-    position->velocity_y *= scale;
-    position->velocity_z *= scale;
+    position->velocity_z.v = rcos(tilt_angle);
+    position->velocity_x.v *= scale;
+    position->velocity_y.v *= scale;
+    position->velocity_z.v *= scale;
 
-    obj->velocity_x = position->velocity_x / 23;
-    obj->velocity_y = position->velocity_y / 23;
-    obj->velocity_z = position->velocity_z / 23;
+    obj->velocity_x = position->velocity_x.v / 23;
+    obj->velocity_y = position->velocity_y.v / 23;
+    obj->velocity_z = position->velocity_z.v / 23;
     obj->ticks_left = 0x18;
     obj->callback = advance_motion_and_reset_appearance;
 
@@ -83,24 +83,24 @@ void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *state, Obje
     ticks_left = state->ticks_left - 1;
     state->ticks_left = ticks_left;
     if (ticks_left < 0) {
-        transform->velocity_x = 0;
-        transform->velocity_y = 0;
-        transform->velocity_z = 0;
+        transform->velocity_x.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_z.v = 0;
         appearance->color.c.b = 0x40;
         appearance->color.c.g = 0x40;
         appearance->color.c.r = 0x40;
         appearance->tpage_abr = 0x20;
         appearance->flags = (u16) (appearance->flags | 0x1C);
         state->callback = decrease_primitive_brightness_and_mark_cleanup;
-        transform->velocity_x = 0;
-        transform->velocity_y = 0;
-        transform->velocity_z =
+        transform->velocity_x.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_z.v =
             ((((u16) scale_random_by_limit(0x1000)) << 1) + 0x2000) << 4;
         return;
     }
-    transform->velocity_x = (s32) (transform->velocity_x - state->velocity_x);
-    transform->velocity_y = (s32) (transform->velocity_y - state->velocity_y);
-    transform->velocity_z = (s32) (transform->velocity_z - state->velocity_z);
+    transform->velocity_x.v = (transform->velocity_x.v - state->velocity_x);
+    transform->velocity_y.v = (transform->velocity_y.v - state->velocity_y);
+    transform->velocity_z.v = (transform->velocity_z.v - state->velocity_z);
     add_motion_deltas_to_position(transform);
     if (D_800D0B20[state->variant] != 0) {
         advance_sprite_animation_and_textures(appearance);

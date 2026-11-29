@@ -8,7 +8,7 @@
 #include "dungeon/effect_callbacks_api.h"
 
 /* Initialize the entity sprite position, scale, color, and active state. */
-void initialize_entity_sprite_effect(void *entity, EntityRec *position, SpriteFrameState *sprite, s16 unused)
+void initialize_entity_sprite_effect(void *entity, ObjectPosition *position, SpriteFrameState *sprite, s16 unused)
 {
     S_800B22F0_1 *state = (S_800B22F0_1 *)((u8 *)entity + 0x20);
 

@@ -29,7 +29,8 @@ typedef struct AttackSequenceController {
     s16 phase;
     u8 pad_0C[0x44];
     s16 phase_timer;
-    union { s16 s; u16 u; } unk_52;
+    u16 child_activity; /* every child update sets bit 0x8000; the last phase clears it and
+                                             * waits until a tick passes with it clear */
 } AttackSequenceController;
 
 
@@ -58,25 +59,6 @@ typedef struct S_func_819A6800_6 {
     u16 unk_00;
 } S_func_819A6800_6;
 
-typedef struct S_func_819A6800_7 {
-    u8 pad_00[0x0C];
-    u16 unk_0C;
-    u16 unk_0E;
-    u16 unk_10;
-    u8 pad_12[0x1E];
-    u16 unk_30;
-    u16 unk_32;
-    void *unk_34;
-    u32 unk_38;
-    u16 unk_3C;
-    u16 unk_3E;
-    u16 unk_40;
-    u16 unk_42;
-    u8 pad_44[8];
-    u16 unk_4C;
-} S_func_819A6800_7;
-
-struct S_800244BC_2;
 extern u32 D_800814A0[];
 
 extern void apply_attack_power_and_element_effects(void *, s32, s32, s32, s32, void *, s32);
@@ -102,7 +84,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
     void *target_body;
     S_func_819A6800_4 *counter_object;
     s16 position_offset[3];
-    S_func_819A6800_7 *effect_data;
+    JitteredPointSequenceBody *effect_data;
     SpriteFrameState *sprite;
     u8 *global_slot;
     S_func_819A6800_4 *global_object;
@@ -169,9 +151,9 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
                 owner_object->position->z.v + ((s32)position_offset[2] << 16);
 
             effect_data = NODE_BODY(record);
-            effect_data->unk_0C = (u16)record->position->x.w.i;
-            effect_data->unk_0E = (u16)record->position->y.w.i;
-            effect_data->unk_10 = (u16)record->position->z.w.i;
+            effect_data->origin_x = (u16)record->position->x.w.i;
+            effect_data->origin_y = (u16)record->position->y.w.i;
+            effect_data->origin_z = (u16)record->position->z.w.i;
 
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
@@ -182,8 +164,8 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
             sprite->unk_04 = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = 0x00606060;
-            ((JitteredPointSequenceBody *)NODE_BODY(record))->owner = sequence;
-            effect_data->unk_4C = 0;
+            effect_data->owner = sequence;
+            effect_data->stage = 0;
         }
         sequence->phase++;
         return;
@@ -266,10 +248,10 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
 
     case 5:
     {
-        s16 signed_flags = sequence->unk_52.s;
-        u16 flags = sequence->unk_52.u;
+        s16 signed_flags = sequence->child_activity;
+        u16 flags = sequence->child_activity;
         if ((signed_flags & 0x8000) != 0) {
-            sequence->unk_52.u = flags & 0x7FFF;
+            sequence->child_activity = flags & 0x7FFF;
             return;
         }
     }
@@ -289,32 +271,11 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
 
 
 
-typedef struct S_800244BC_1 {
-    u8 pad_00[0x52];
-    u16 unk_52;
-} S_800244BC_1;
-
-typedef struct S_800244BC_2 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_08;   /* overlapping accesses */
-} S_800244BC_2;   /* arg1 in func_800244BC */
 
 
 
 
 
-typedef struct {
-    u8 pad[0xC];
-    u32 word0;
-    u32 word1;
-} CopySource __attribute__((packed));
-
-typedef struct {
-    u8 pad[0x24];
-    u32 word0;
-    u32 word1;
-} CopyDestination __attribute__((packed));
 
 /* cfail-repair: tf7-phase1-cache-v3 */
 s32 rsin(s32, s16 *); /* extern */
@@ -326,11 +287,11 @@ void advance_target_chasing_emitter(void *object, ObjectPosition *position, Spri
     s32 effects_left;
     IntermediatePointEffectBody *effect_data;
     ObjectNodeHeader *effect;
-    S_800244BC_1 *owner;
+    AttackSequenceController *owner;
 
     owner = ((JitteredPointSequenceBody *)object)->owner;
     ((JitteredPointSequenceBody *)object)->stage_ticks = (u16) (((JitteredPointSequenceBody *)object)->stage_ticks - 1);
-    owner->unk_52 = (u16) (owner->unk_52 | 0x8000);
+    owner->child_activity = (u16) (owner->child_activity | 0x8000);
     phase = ((JitteredPointSequenceBody *)object)->stage;
     switch (phase) {
     case 0:
@@ -397,10 +358,6 @@ void advance_target_chasing_emitter(void *object, ObjectPosition *position, Spri
 
 
 
-typedef struct S_80024810_1 {
-    u8 pad_00[0x52];
-    u16 unk_52;
-} S_80024810_1;
 
 /* true base 0x80024810 (delta 0x7E65D800) */
 
@@ -410,12 +367,12 @@ void update_jittered_effect_points(JitteredBoltSegmentBody *effect) {
     s32 phase;
     s32 point_index;
 
-    S_80024810_1 *owner;
+    AttackSequenceController *owner;
     ObjectNodeHeader *target;
 
     owner = effect->owner;
     target = NODE_HEADER(effect->target);
-    owner->unk_52 = (u16) (owner->unk_52 | 0x8000);
+    owner->child_activity = (u16) (owner->child_activity | 0x8000);
     effect->unk_24 = (u16) target->position->x.unsigned_parts.integer;
     effect->unk_26 = (u16) target->position->y.unsigned_parts.integer;
     effect->unk_28 = (s16) (target->position->z.unsigned_parts.integer - 0x20);
@@ -612,10 +569,6 @@ s32 draw_chained_trail_quads(void *node)
 
 
 
-typedef struct S_819A764C_1 {
-    u8 pad_00[0x52];
-    u16 unk_52;
-} S_819A764C_1;   /* inner in func_819A764C */
 
 
 
@@ -628,11 +581,11 @@ void update_randomized_intermediate_points(IntermediatePointEffectBody *self)
     s32 state;
     s32 point_index;
     void *object_base;
-    S_819A764C_1 *linked_object;
+    AttackSequenceController *linked_object;
     void *message;
 
     linked_object = self->owner;
-    linked_object->unk_52 |= 0x8000;
+    linked_object->child_activity |= 0x8000;
 
     point_step[0] = (self->point_slots[4].x - self->point_slots[0].x) >> 2;
     point_step[1] = (self->point_slots[4].y - self->point_slots[0].y) >> 2;

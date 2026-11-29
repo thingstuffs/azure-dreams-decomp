@@ -1,3 +1,5 @@
+#include "town/map/surface_queries.h"
+
 /* Recovered retail twin. */
 typedef signed short s16;
 typedef signed int s32;
@@ -12,13 +14,10 @@ typedef struct Vec4 {
 } Vec4;
 
 typedef struct WorkVec {
-    s32 x;
-    s32 y;
-    s32 z;
+    SurfaceQueryPosition position;
     s32 unused[3];
 } WorkVec;
 
-extern s32 find_highest_valid_cell_height_at(WorkVec *);
 
 /* Queries the highest valid surface at an indexed offset and removes its Y offset, preserving zero. */
 s16 adjust_summed_vector_by_entry_component(Vec4 *vector, Vec4 *entries, s32 entry_index)
@@ -28,10 +27,10 @@ s16 adjust_summed_vector_by_entry_component(Vec4 *vector, Vec4 *entries, s32 ent
     Vec4 *entry = (Vec4 *)((uptr)offset + (uptr)entries);
     s32 result;
 
-    sum.x = vector->x + entry->x;
-    sum.y = vector->y + entry->y;
-    sum.z = vector->z + entry->z;
-    result = find_highest_valid_cell_height_at(&sum);
+    sum.position.x.v = vector->x + entry->x;
+    sum.position.y.v = vector->y + entry->y;
+    sum.position.z.v = vector->z + entry->z;
+    result = find_highest_valid_cell_height_at(&sum.position);
 
     if ((result << 16) == 0) {
         return 0;

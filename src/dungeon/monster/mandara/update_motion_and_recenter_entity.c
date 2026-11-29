@@ -22,14 +22,14 @@ void update_motion_and_recenter_entity(ActorRecord *action, ObjectPosition *moti
     switch (action->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x = dir_step_x[direction] << 17;
-        motion->velocity_y = dir_step_y[direction] << 17;
+        motion->velocity_x.v = dir_step_x[direction] << 17;
+        motion->velocity_y.v = dir_step_y[direction] << 17;
         action->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, tile, mandara_defeat_direction_frames);
             return;
         }
@@ -45,13 +45,13 @@ void update_motion_and_recenter_entity(ActorRecord *action, ObjectPosition *moti
         }
         action->action_timer = timer;
 
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
 
     case 1:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
         } else if (tile->flags & 0x6000) {
@@ -61,9 +61,9 @@ void update_motion_and_recenter_entity(ActorRecord *action, ObjectPosition *moti
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, tile, mandara_defeat_direction_frames);
             return;
         }
@@ -79,7 +79,7 @@ void update_motion_and_recenter_entity(ActorRecord *action, ObjectPosition *moti
 
                 target_x = tile->tile_x << 6;
                 current_x = motion->x.w.i - 0x20;
-                motion->velocity_x =
+                motion->velocity_x.v =
                     ((target_x - current_x) << 15) >> 1;
             }
             {
@@ -88,7 +88,7 @@ void update_motion_and_recenter_entity(ActorRecord *action, ObjectPosition *moti
 
                 target_z = tile->tile_y << 6;
                 current_z = motion->y.w.i - 0x20;
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((target_z - current_z) << 15) >> 1;
             }
         }
@@ -97,9 +97,9 @@ void update_motion_and_recenter_entity(ActorRecord *action, ObjectPosition *moti
         if ((s32)(timer << 16) > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
 
         tracked_entity = ((s32)g_dungeon_status.pending_display_owner);

@@ -25,7 +25,6 @@ typedef struct S_set_handler_0 {
 extern void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, MenuDisplayBlock *primary_data, DisplayPositionWords *secondary_data);
 /* arg0 in card_boot_activate_message_dialog */
 extern void *card_boot_build_message_window_packets(void *buffer, CardMessageDialogBody *layout);
-extern void card_boot_update_message_choice_highlight(CardMessageDialogBody *object);
 
 
 extern struct S_800491F4 *card_boot_link_message_display_entries(void *ptr);
@@ -38,10 +37,7 @@ extern u8 menu_backdrop_tag[];
 extern u8 D_800287E8[];
 
 /* Functions defined in this translation unit. */
-void card_boot_measure_five_line_message(CardMenuEntry *entry);
-void card_boot_bind_message_dialog_record(CardMessageDialogBody *record, ObjectNodeHeader *value_14, s32 entry_index, s32 value_0c, s32 *result);
 void card_boot_initialize_message_dialog_layout(CardMessageDialogBody *record, ObjectNodeHeader *value_14, s32 entry_index, s32 value_0c, s32 *result);
-void card_boot_activate_message_dialog(CardMessageDialogBody *object);
 ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *value_14, s32 entry_index, s32 value_0c, s32 *result);
 
 #endif

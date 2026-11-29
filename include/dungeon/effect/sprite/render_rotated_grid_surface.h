@@ -8,14 +8,6 @@
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"
 #include "dungeon/effect/sprite.h"
-typedef struct Row_81989558_S_80024D58_Point {
-    s16 unk_00;
-    s16 unk_02;
-    u16 unk_04;
-    u8 pad_06[0x2];
-} Row_81989558_S_80024D58_Point;   /* source_points / rotated_points entry (8 bytes) in func_80024D58 */
-
-
 typedef struct Row_81989558_S_80024D58_RingParam {
     u8 pad_00[0x10];
     u16 unk_10;
@@ -27,35 +19,19 @@ typedef struct Row_81989558_S_80024D58_Pair {
     s32 unk_04;
 } Row_81989558_S_80024D58_Pair;   /* r1 / r1b in func_80024D58 */
 
-typedef struct Row_81989558_S_80024D58_11_pre {
-    void * unk_00;
-    u8 pad_04[0x4];
-} Row_81989558_S_80024D58_11_pre;   /* the 0x8 bytes before arg0 in func_80024D58, addressed as arg0[-1] */
+typedef struct GridSurfaceProjection {
+    VertexTransformRequest transform;
+    u8 pad_1C[4];
+    s32 perspective;
+    s32 clip_flags;
+} GridSurfaceProjection;
 
-typedef struct Row_81989558_Blk8 {
-    s32 w0;
-    s32 w1;
-} __attribute__((packed)) Row_81989558_Blk8;
-
-typedef struct Row_81989558_Params {
-    void *f510;
-    void *f514;
-    s16 f518;
-    s16 f51A;
-    u16 f51C;
-    u8 pad0E[2];
-    Row_81989558_Blk8 blk;
-    s16 f528;
-    s16 f52A;
-    u8 pad1C[4];
-    s32 f530;
-    s32 f534;
-} Row_81989558_Params;
-
-typedef struct Row_81989558_Frame {
-    u8 space[1280];
-    Row_81989558_Params p;
-} Row_81989558_Frame;
+typedef struct GridSurfaceWorkspace {
+    SVECTOR source[16];
+    SVECTOR rotated[16];
+    s32 screen[16][16];
+    GridSurfaceProjection projection;
+} GridSurfaceWorkspace;
 
 /* Address of cell (row, col) of the 16 x 16 grid of 4-byte points. */
 static __inline__ u8 *grid_cell(u8 *grid, s32 row, s32 col)

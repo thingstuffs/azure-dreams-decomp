@@ -128,9 +128,9 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -158,12 +158,12 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         body->action_timer = 8;
-        motion->velocity_z = 0xFFF00000;
+        motion->velocity_z.v = 0xFFF00000;
         body->action_phase++;
         return;
 
     case 2:
-        motion->velocity_z += 0x10000;
+        motion->velocity_z.v += 0x10000;
         ticks_left = body->action_timer - 1;
         body->action_timer = ticks_left;
         if ((s32)(ticks_left << 16) > 0) {
@@ -174,7 +174,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
             sprite,
             D_80174DA4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         body->action_phase++;
         return;
 
@@ -224,9 +224,9 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (*(unsigned char **)&sprite->frameTable != unicorn_frame_set) {
             (sprite->frameTable) = unicorn_frame_set;

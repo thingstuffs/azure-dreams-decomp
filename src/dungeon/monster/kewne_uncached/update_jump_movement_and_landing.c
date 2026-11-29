@@ -16,8 +16,6 @@
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 
-extern void func_801753DC(void *, void *);
-
 extern s32 kewne_uncached_action_resume_address;
 extern u8 kewne_uncached_trail_attack_leap_direction_frames[];
 extern u8 kewne_uncached_trail_attack_strike_direction_frames[];
@@ -48,9 +46,9 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
             }
         }
 
-        motion->velocity_x -=
+        motion->velocity_x.v -=
             dir_step_x[(actor->facing >> 9) & 7] << 14;
-        motion->velocity_y -=
+        motion->velocity_y.v -=
             dir_step_y[(actor->facing >> 9) & 7] << 14;
         jump->unk_A0.value += 0x60000;
         if (jump->unk_A0.parts.high >= 0x31) {
@@ -59,9 +57,9 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         if (!(sprite->flags & 0x6000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         if (jump->unk_A0.parts.high < 0x30) {
             return;
         }
@@ -93,8 +91,8 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
             y_entry = (s16 *)(*y_entry);
             step_x = arc << 16;
             step_y = (s32)y_entry << 16;
-            motion->velocity_x += step_x;
-            motion->velocity_y += step_y;
+            motion->velocity_x.v += step_x;
+            motion->velocity_y.v += step_y;
             arc = -rsin((jump->action_timer) * 170);
             jump->unk_A0.value = ((arc * 5) << 8) + 0x300000;
             timer = jump->action_timer + 1;
@@ -137,8 +135,8 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
             arc = *y_entry;
             step_x = direction_x << 16;
             step_y = arc << 16;
-            motion->velocity_x += step_x;
-            motion->velocity_y += step_y;
+            motion->velocity_x.v += step_x;
+            motion->velocity_y.v += step_y;
             arc = -rsin((jump->action_timer) * 170);
             jump->unk_A0.value = ((arc * 5) << 8) + 0x300000;
             timer = jump->action_timer + 1;
@@ -154,22 +152,22 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
             velocity_x = -*(s16 *)((u8 *)x_table +
                 ((actor->facing >> 8) & 0xE)) << 18;
             velocity_x += velocity_x >> 2;
-            motion->velocity_x = velocity_x;
+            motion->velocity_x.v = velocity_x;
 
             velocity_y = -*(s16 *)((u8 *)y_table +
                 ((actor->facing >> 8) & 0xE)) << 18;
             velocity_y += velocity_y >> 2;
-            motion->velocity_y = velocity_y;
-            (*(s32 *)&jump->unk_A8) = motion->velocity_x / 24;
-            jump->unk_AC.value = motion->velocity_y / 24;
+            motion->velocity_y.v = velocity_y;
+            (*(s32 *)&jump->unk_A8) = motion->velocity_x.v / 24;
+            jump->unk_AC.value = motion->velocity_y.v / 24;
         }
         jump->action_timer = 12;
         jump->action_phase++;
         return;
 
     case 3:
-        motion->velocity_x -= (*(s32 *)&jump->unk_A8);
-        motion->velocity_y -= jump->unk_AC.value;
+        motion->velocity_x.v -= (*(s32 *)&jump->unk_A8);
+        motion->velocity_y.v -= jump->unk_AC.value;
         if (jump->unk_A0.parts.high > 0) {
             jump->unk_A0.parts.high -= 0x10;
         } else {
@@ -179,9 +177,9 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
         jump->unk_8C.word_ptr = &kewne_uncached_action_resume_address;

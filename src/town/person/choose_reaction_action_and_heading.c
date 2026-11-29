@@ -19,8 +19,8 @@ void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition 
     s32 attempts;
 
     attempts = 0x10;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     while (1) {
         attempts -= 1;
         action = 0;

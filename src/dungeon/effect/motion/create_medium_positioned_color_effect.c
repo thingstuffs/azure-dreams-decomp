@@ -13,7 +13,7 @@ void create_medium_positioned_color_effect(ColorEffectSource *source, s32 color)
 {
     SourceColorEffect *effect;
     SpriteFrameState *render;
-    MovingPosition *position;
+    ObjectPosition *position;
     u32 packed_color;
 
     effect = func_8003CF18(18);
@@ -26,9 +26,9 @@ void create_medium_positioned_color_effect(ColorEffectSource *source, s32 color)
         render->flags |= 12;
 
         position = effect->position;
-        position->x = source->position->x;
-        position->y = source->position->y;
-        position->z = source->position->z;
+        position->x.w.i = source->position->x.w.i;
+        position->y.w.i = source->position->y.w.i;
+        position->z.w.i = source->position->z.w.i;
 
         render = effect->render;
         render->color.c.b = 128;

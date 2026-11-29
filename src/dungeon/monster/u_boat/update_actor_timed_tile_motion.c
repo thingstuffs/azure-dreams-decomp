@@ -59,13 +59,13 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
             axis_pos = motion->x.w.i;
             axis_pos -= 0x20;
             tile_delta -= axis_pos;
-            motion->velocity_x = (tile_delta << 16) / move_ticks;
+            motion->velocity_x.v = (tile_delta << 16) / move_ticks;
 
             axis_pos = motion->y.w.i;
             tile_delta = sprite->tile_y << 6;
             axis_pos -= 0x20;
             tile_delta -= axis_pos;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (tile_delta << 16) / action->unk_A8;
             action->unk_A4.value =
                 -rsin(action->unk_A8 * 0x199) << 9;
@@ -85,9 +85,9 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
     case 2:
         if (actor->flags1C & 0x08000000) {
             action->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             {
                 u8 *anim_table = uboat_timed_motion_frames_alt;
@@ -127,9 +127,9 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
         }
     }
 
-    motion->velocity_z = 0;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_z.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 0x10);
     advance_status_timers(actor);

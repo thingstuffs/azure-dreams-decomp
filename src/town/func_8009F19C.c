@@ -13,7 +13,7 @@ extern s32 D_800F8C80[];
 
 /*
  * Sets state data D_800F8C80 and object data D_800D0710, initializes the town resource table
- * entries, and binds optional state D_800D0690.
+ * entries, and binds optional state common_object_state_handlers.
  */
 void initialize_object_resources_and_state(TownObjectRecord *object, ObjectPosition *init_arg, SpriteFrameState *state) {
     state->source = D_800F8C80;

@@ -27,11 +27,11 @@ void update_settings_phase_motion(SettingsEffectObjectBody *state, ObjectPositio
         return;
 
     case 1:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->velocity_x += state->index != 0 ? -0x10000 : 0x10000;
-        motion->velocity_y += 0x8000;
-        if (motion->velocity_x != 0)
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->velocity_x.v += state->index != 0 ? -0x10000 : 0x10000;
+        motion->velocity_y.v += 0x8000;
+        if (motion->velocity_x.v != 0)
             return;
         state->state++;
         return;
@@ -47,17 +47,17 @@ void update_settings_phase_motion(SettingsEffectObjectBody *state, ObjectPositio
         horizontal_value = -0x20000;
         if (state->index != 0)
             horizontal_value = 0x20000;
-        motion->velocity_x = horizontal_value;
-        motion->velocity_y = -0x40000;
+        motion->velocity_x.v = horizontal_value;
+        motion->velocity_y.v = -0x40000;
         state->state++;
         return;
 
     case 3:
         previous_y = motion->y.v;
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        x_velocity = motion->velocity_x;
-        motion->velocity_x = x_velocity + (x_velocity >> 3);
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        x_velocity = motion->velocity_x.v;
+        motion->velocity_x.v = x_velocity + (x_velocity >> 3);
         if (abs(motion->x.w.i) < 361)
             return;
         state->state = 255;

@@ -8,6 +8,7 @@ struct ScatteredTimedEffectBody;
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 struct S_81832FE8_0;
 struct FadingSequenceChildBody;
 void fade_timed_quad_vertices(struct FadingSequenceChildBody *fade);
@@ -17,10 +18,20 @@ void try_apply_attached_actor_status(struct S_81832FE8_0 *owner);
 void advance_centered_fading_effect(void *effect, ObjectPosition *position, void *color);
 void create_offset_half_scale_spark(ObjectPosition *source_position, s32 x_offset, s32 y_offset, s32 z_offset);
 void advance_projectile_burst_and_impact(struct ProjectileBurstImpactBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
-struct RibbonLineGeometry;
-void draw_ribbon_center_lines(struct RibbonLineGeometry *geometry, ObjectPosition *position, SpriteFrameState *render_data, s32 depth_bias);
-struct S_801663AC_4;
-void draw_gouraud_textured_ribbon_quad(struct S_801663AC_4 *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
+/* Transient segments emitted by the ribbon updates, consumed by the quad and center-line drawers. */
+typedef struct RibbonSegmentBody {
+    SpriteColor colors[4];
+    u8 pad_10[8];
+    u16 ticks_left;
+    s16 unk_1A;
+    u8 pad_1C[0xC];
+    SpritePartTexture texture;
+    u8 pad_34[0x40];
+    s16 start[2][3];
+    s16 end[2][3];
+} RibbonSegmentBody;
+void draw_ribbon_center_lines(RibbonSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_data, s32 depth_bias);
+void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
 void emit_parent_relative_particles(void *emitter, ObjectPosition *position, s32 spawn_context);
 void spawn_scattered_emitter_particles(void *emitter, ObjectPosition *position, s32 spawn_context);
 struct ConvergingFadeBody;
@@ -29,7 +40,7 @@ void update_converging_fading_particle(struct ConvergingFadeBody *effect, Object
 typedef struct RotatingClippedSpriteBody {
     u8 pad_00[0x18];
     u16 ticks_remaining;
-    u16 unk_1A;
+    s16 unk_1A;
     u8 pad_1C[0xC];
     u8 initial_position[0xC];
 } RotatingClippedSpriteBody;
@@ -89,7 +100,7 @@ void update_directional_actor_effect(struct DirectionalEffectWork *effect, Objec
 void create_owner_linked_mirrored_sprite(void *effect, ObjectPosition *source_position, SpriteFrameState *source_sprite);
 
 /* Callback entry points. */
-void expire_ribbon_segment(void *record_data);
+void expire_ribbon_segment(RibbonSegmentBody *segment);
 void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *phase_state);
 typedef struct ColorCyclingPulseBody {
     u8 pad_00[0x18];
@@ -170,7 +181,7 @@ typedef struct EightPartTexturedRibbonBody {
     u16 phase;
     u8 pad_14[0x4];
     s16 ticks_remaining;
-    u16 unk_1A;
+    s16 unk_1A;
     s16 segment_index;
     s16 frame_counter;
     u8 pad_20[0x4];
@@ -209,7 +220,7 @@ void run_fading_sprite_projectile(struct S_func_81856800_1 *action, struct S_fun
 void run_growing_target_effect(struct S_func_818DA800_1 *effect_state, struct S_func_818DA800_2 *motion);
 struct ScatteredObjectSpawnerBody;
 void spawn_scattered_timed_objects(struct ScatteredObjectSpawnerBody *owner, ObjectPosition *position);
-void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, void *origin, void *color_in);
+void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);
 void update_flickering_layer_sprite(struct LayeredSpritePulseBody *effect_data, void *unused, SpriteFrameState *effect);
 void update_landing_particle_fade(struct ScatterLandingSparksOnGridBody *object, u8 *motion, u8 *sprite);
 
@@ -279,7 +290,43 @@ void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position,
 struct TargetParticleStatusSpellBody;
 void update_animated_effect_sprite(struct TargetParticleStatusSpellBody *effect, ObjectPosition *entity, SpriteFrameState *sprite);
 void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *origin, SpriteFrameState *unused, ObjectPosition *effect_position);
-void expire_node_when_counter_below_limit(void *record);
+typedef struct ViperTrailWave {
+    s16 amplitude;
+    s16 phase;
+    s16 phase_step;
+} ViperTrailWave;
+
+/* Endpoint, texture and fading color shared by the Viper trail callbacks. */
+typedef struct ViperTrailBody {
+    u8 u0;
+    u8 pad_01;
+    u8 v0;
+    u8 pad_03;
+    u8 du;
+    u8 pad_05;
+    u8 dv;
+    u8 pad_07;
+    s16 x0;
+    s16 y0;
+    s16 z0;
+    s16 pad_0E;
+    s16 x1;
+    s16 y1;
+    s16 z1;
+    s16 pad_16;
+    s32 color;
+    s32 color_step;
+    ViperTrailWave vertical;
+    ViperTrailWave horizontal;
+    s16 facing;
+    s16 width;
+    s16 height;
+    u16 tpage;
+    u16 clut;
+    s16 count;
+} ViperTrailBody;
+void expire_node_when_counter_below_limit(ViperTrailBody *trail);
+s32 draw_fading_linked_quads(ViperTrailBody *item);
 
 void create_source_positioned_object(ObjectPosition *source_pos, s16 initial_value);
 
@@ -297,5 +344,9 @@ typedef struct TimedParticleEmitter {
 void spawn_periodic_source_effect(TimedParticleEmitter *source, s32 spawn_argument, s32 renderer_argument);
 
 void spawn_alternating_tick_effects(TimedParticleEmitter *source, s32 spawn_argument, s32 renderer_argument);
+
+struct ObjectNodeHeader;
+void create_jittered_child_effect(struct ObjectNodeHeader *parent, s32 effect_value, s16 effect_size,
+                                  s16 offset_x, s16 offset_y, s16 offset_z);
 
 #endif

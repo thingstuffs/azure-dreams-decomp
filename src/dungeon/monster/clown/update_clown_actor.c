@@ -136,16 +136,16 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         try_move_actor_to_valid_position(entity, motion, sprite, entity);
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (!(entity->flags1C & 0x40000) && !(entity->action_state_flags & 8)) {
-        motion->velocity_z += entity->fall_ticks * 0x14000;
+        motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks = entity->fall_ticks + 1;
     } else {
         entity->fall_ticks = 0;
     }
-    entity->unk_90.value += motion->velocity_z;
+    entity->unk_90.value += motion->velocity_z.v;
 
     part_flags = sprite->flags;
     if (!(part_flags & 0x8000)) {
@@ -204,7 +204,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
                 if (ground_delta < entity->unk_90.parts.high) {
                     entity->unk_90.parts.high = ground_delta;
                     entity->fall_ticks = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     state->flags1C |= 0x8000000;
                 }
             }
@@ -231,7 +231,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
                 if (ground_delta < entity->unk_90.parts.high) {
                     entity->unk_90.parts.high = ground_delta;
                     entity->fall_ticks = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     state->flags1C |= 0x8000000;
                 }
             }
@@ -378,7 +378,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
             update_actor_status_and_mp(creature);
             return;
         }
-        if (*(u16 *)&map_object->tile_x != reference_tile_object.tile_position.word) {
+        if ((map_object->tile_x != reference_tile_object.tile_position.parts.tile_x || map_object->tile_y != reference_tile_object.tile_position.parts.tile_y)) {
             if (!(creature->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     if ((check_entity_relation(creature,
@@ -716,7 +716,7 @@ void choose_clown_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
         }
 
         if (turn_index == 0 &&
-            reference_tile_object.tile_position.word != *(u16 *)&position_data->tile_x) {
+            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x || reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
             if (((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
                 do {
@@ -876,12 +876,12 @@ s32 relink_clown_path(ActorRecord *entity_arg, ObjectPosition *primary_context_a
  * after a positive signed floor-trap check. Sets the secondary timer to -0x20 under dungeon flag
  * 0x80 during movement or after an accepted trap check. /
  */
-void finish_clown_tile_move(ActorRecord *state, void *motion, void *source, void *target) {
+void finish_clown_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *source, ActorRecord *target) {
     if (update_actor_movement_to_tile(state, motion, source, target) != 0) {
         spend_actor_mp(target, 4);
         advance_status_timers(target);
         if ((check_actor_floor_trap(source, target) << 16) > 0) {
-            state->unk_8C.word_ptr = ((s32 *)dispatch_clown_actions);
+            state->unk_8C.handler = dispatch_clown_actions;
             if (g_dungeon_status.flags & 0x80) {
                 state->unk_90.parts.high = -0x20;
             }
@@ -917,9 +917,9 @@ void finish_actor_action_animation(ActorRecord *action, ObjectPosition *motion, 
             resolve_attack_damage_and_effects(actor, anim,actor->facing,(s16)(1));
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         anim->frameTable = clown_frame_set;
         select_sprite_entry(anim,(u8)(clown_frame_set[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
             0);
@@ -1056,9 +1056,9 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
             return;
         }
 
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position,(u8)(sprite->tile_x),(u8)(sprite->tile_y));
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -1089,9 +1089,9 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
             return;
         }
 
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position,(u8)(sprite->tile_x),(u8)(sprite->tile_y));
 
         {
@@ -1136,16 +1136,16 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
     switch (motion_state->phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x =
+        motion->velocity_x.v =
             -dir_step_x[(entity->movement_facing >> 9) & 7] << 15;
-        motion->velocity_y =
+        motion->velocity_y.v =
             -dir_step_y[(entity->movement_facing >> 9) & 7] << 15;
         motion_state->phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(motion_state, motion, tile_state, D_80174244);
             return;
         }
@@ -1162,16 +1162,16 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
                         /* fall through */
 
     case 1:
-        x_speed_or_entity = motion->velocity_x;
+        x_speed_or_entity = motion->velocity_x.v;
         rounded_velocity = x_speed_or_entity;
         if (x_speed_or_entity < 0) {
             rounded_velocity = x_speed_or_entity + 3;
         }
-        velocity_z = motion->velocity_y;
-        motion->velocity_x = x_speed_or_entity - (rounded_velocity >> 2);
+        velocity_z = motion->velocity_y.v;
+        motion->velocity_x.v = x_speed_or_entity - (rounded_velocity >> 2);
 
         rounded_velocity = velocity_z;
-        motion->velocity_y = velocity_z - (rounded_velocity / 4);
+        motion->velocity_y.v = velocity_z - (rounded_velocity / 4);
 
         if (motion_state->timer.s > 0) {
             motion_state->timer.u = motion_state->timer.u - 1;
@@ -1183,9 +1183,9 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(motion_state, motion, tile_state, D_80174244);
             return;
         }
@@ -1202,12 +1202,12 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
             tile_coord = tile_state->tile_x << 6;
             offset_coord = motion->x.w.i;
             offset_coord -= 0x20;
-            motion->velocity_x = ((tile_coord - offset_coord) << 15) / timer;
+            motion->velocity_x.v = ((tile_coord - offset_coord) << 15) / timer;
 
             offset_coord = motion->y.w.i;
             offset_coord -= 0x20;
             tile_coord = tile_state->tile_y << 6;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 ((tile_coord - offset_coord) << 15) / motion_state->timer.s;
         }
 
@@ -1217,9 +1217,9 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion,(u8)tile_state->tile_x,(u8)tile_state->tile_y);
         {
 
@@ -1714,39 +1714,38 @@ void wait_for_clown_action_slot(ActorRecord *entity_data, ObjectPosition *unused
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void fade_entity_colors_to_neutral(void *entity_data, void *unused, SpriteFrameState *source_data)
+void fade_entity_colors_to_neutral(MonsterTintTransition *entity, void *unused, SpriteFrameState *source_data)
 {
-    u8 *entity = entity_data;
     SpriteFrameState *source= source_data;
     GameWork *colors = &g_game_work;
     u16 ticks;
     u16 fade_left;
 
-    if (entity[0x9A] == 0) {
+    if (entity->phase == 0) {
         (*(s32 *)D_801742E8) = *(s32 *)&source->source;
         advance_sprite_animation_and_textures(source);
 
         if (source->flags & 0xE000) {
-            unlink_node(entity - 0x20);
-            *(u16 *)(entity + 0x96) = 0x10;
-            entity[0x9A]++;
+            unlink_node(NODE_HEADER(entity));
+            entity->ticks = 0x10;
+            entity->phase++;
         }
 
-        ticks = *(u16 *)(entity + 0x96);
-        *(u16 *)(entity + 0x96) = ticks + 1;
+        ticks = entity->ticks;
+        entity->ticks = ticks + 1;
         if ((ticks & 3) == 0) {
             (*(u16 *)clown_fade_count)--;
             return;
         }
     } else {
-        colors->view.tint.parts.tint_r += (0x80 - colors->view.tint.parts.tint_r) / *(s16 *)(entity + 0x96);
-        colors->view.tint.parts.tint_g += (0x80 - colors->view.tint.parts.tint_g) / *(s16 *)(entity + 0x96);
-        colors->view.tint.parts.tint_b += (0x80 - colors->view.tint.parts.tint_b) / *(s16 *)(entity + 0x96);
+        colors->view.tint.parts.tint_r += (0x80 - colors->view.tint.parts.tint_r) / entity->ticks;
+        colors->view.tint.parts.tint_g += (0x80 - colors->view.tint.parts.tint_g) / entity->ticks;
+        colors->view.tint.parts.tint_b += (0x80 - colors->view.tint.parts.tint_b) / entity->ticks;
 
-        fade_left = *(u16 *)(entity + 0x96) - 1;
-        *(u16 *)(entity + 0x96) = fade_left;
+        fade_left = entity->ticks - 1;
+        entity->ticks = fade_left;
         if ((fade_left << 16) <= 0) {
-            *(u16 *)(entity - 2) |= NODE_REMOVE;
+            NODE_HEADER(entity)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }

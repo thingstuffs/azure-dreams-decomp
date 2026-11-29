@@ -5,6 +5,7 @@
 #include "town/shop/item/update_item_menu_record_g01150.h"
 #include "town/shop/item.h"
 #include "engine/graphics.h"
+#include "shared/game_state.h"
 
 /* Run the record update sequence and process its stored value. */
 void refresh_item_menu_page(ItemMenuObject *record) {
@@ -83,7 +84,7 @@ void update_item_menu_selection(ItemMenuObject *obj)
         return;
     } else if ((g_game_work.pressed_buttons) & 0x10) {
         SD_Call(AUDIO_MENU_CONFIRM);
-        sort_entries_by_category((DungeonItemEntry **)0x8001029C);
+        sort_entries_by_category(GAME_STATE->item_list);
         refresh_item_menu_page(obj);
         action_inner = obj->menu;
         get_item_name(action_inner->entries[action_inner->position]);

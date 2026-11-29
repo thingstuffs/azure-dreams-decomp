@@ -131,7 +131,7 @@ void (*const dungeon_18fa800_entry)(S_func_818DA800_1 *, S_func_818DA800_2 *) = 
 void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_2 *motion)
 {
     ActorRecord *actor;
-    MovingTile *actor_data;
+    SpriteFrameState *actor_data;
     void *image_base;
     void *resource_base;
     s32 actor_or_corner;

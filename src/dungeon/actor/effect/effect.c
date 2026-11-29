@@ -1,4 +1,5 @@
 #include "dungeon/player/saved_held_item_data.h"
+#include "shared/game_state.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/item.h"
 #include "dungeon/item/message/buffer.h"
@@ -864,14 +865,14 @@ void *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y,
 /* Removes an entry by shifting subsequent entries down and clearing the final slot. */
 void compact_item_entry_table(s32 entry_index) {
     for (; entry_index < 19; entry_index++) {
-        u8 *page = (u8 *)0x80010000;
+        GameState *state = GAME_STATE;
 
-        *(s32 *)(page + 0x29C + entry_index * 4) = *(s32 *)(page + 0x2A0 + entry_index * 4);
+        state->item_list[entry_index] = state->item_list[entry_index + 1];
     }
     {
-        u8 *page = (u8 *)0x80010000;
+        GameState *state = GAME_STATE;
 
-        *(s32 *)(page + 0x29C + entry_index * 4) = 0;
+        state->item_list[entry_index] = 0;
     }
 }
 #include "modules/dungeon_engine_entity_effects_fragment_c2fbc.h"
@@ -887,26 +888,6 @@ extern u8 thrown_item_barong_catch;
 
 
    /* &sp18[2] in update_dropped_object_motion */
-
-typedef struct S_800A871C_6 {
-    s16 unk_00;
-} S_800A871C_6;
-
-typedef struct S_800A871C_7 {
-    u8 unk_00;
-} S_800A871C_7;
-
-typedef struct S_800A871C_8 {
-    u8 unk_00;
-} S_800A871C_8;
-
-typedef struct S_800A871C_13 {
-    u8 unk_00;
-} S_800A871C_13;
-
-typedef struct S_800A871C_14 {
-    u8 unk_00;
-} S_800A871C_14;
 
 typedef struct S_800A871C_15 {
     u8 pad_00[0x3D7C];
@@ -927,10 +908,6 @@ typedef struct S_800A871C_17 {
     u8 pad_20[0x28];
     s32 unk_48;
 } S_800A871C_17;
-
-typedef struct S_800A871C_18 {
-    u8 unk_00;
-} S_800A871C_18;
 
    /* ((S_800A871C_1 *)r_arg0)->unk_8C in update_dropped_object_motion */
 
@@ -965,21 +942,14 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
     s16 land_height;
     s16 drop_height;
     s32 *payload;
-    s32 next_dir_offset;
-    s32 launch_dir_offset;
-    s32 drop_dir_offset;
+    s32 next_direction;
+    s32 drop_direction;
     s32 axis_origin;
     s32 axis_target;
     s16 direction;
-    s32 dir_offset;
     u16 drop_heading;
     u16 steps_left;
     u16 launch_heading;
-    u8 *next_y_step;
-    u8 *launch_y_step;
-    u8 *launch_x_steps;
-    u8 *drop_x_steps;
-    u8 *next_x_steps;
     ActorRecord *launch_source;
     SpriteFrameState *source_sprite;
     DropSpriteFrames **resource;
@@ -987,8 +957,6 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
     SpriteFrameState *drop_sprite;
     S_800A871C_17 *hit_object;
     ActorRecord *drop_source;
-    u8 *y_steps;
-    S_800A871C_6 *y_step;
     s32 target_height;
     s32 height_delta;
     S_800A871C_15 *world_page;
@@ -1028,13 +996,10 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
             object_data->movement_facing = (s16) launch_heading;
             direction = (launch_heading >> 9) & 7;
             if (travel_steps != 0) {
-                s16 *x_steps = (s16 *)((s8 *)dir_step_x);
-                dir_offset = direction * 2;
-                y_steps = (u8 *)((s8 *)dir_step_y);
-                y_step = (S_800A871C_6 *)((unsigned long)dir_offset + (unsigned long)y_steps);
-                target_height = effect_height_short((((tile->tile_x + (*(s16 *)((u8 *)x_steps
-                    + dir_offset) * travel_steps)) << 6) + 0x20) & 0xFFE0,
-                    (((tile->tile_y + (y_step->unk_00 * travel_steps)) << 6)
+                s16 *x_steps = dir_step_x;
+                s16 *y_steps = dir_step_y;
+                target_height = effect_height_short((((tile->tile_x + (x_steps[direction] * travel_steps)) << 6) + 0x20) & 0xFFE0,
+                    (((tile->tile_y + (y_steps[direction] * travel_steps)) << 6)
                     + 0x20) & 0xFFE0, motion->z.w.i);
                 if (target_height < 0x200) {
                     height_delta = target_height - motion->z.w.i;
@@ -1043,15 +1008,10 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
                     height_delta = object_data->source_actor->ground_height;
                     height_delta -= target_height;
                 }
-                motion->velocity_z = (s32) (height_delta << 0xF) / object_data->travel_steps;
+                motion->velocity_z.v = (s32) (height_delta << 0xF) / object_data->travel_steps;
             }
-            launch_x_steps = (u8 *)((s8 *)dir_step_x);
-            launch_dir_offset = direction * 2;
-            tile->tile_x = (u8) (tile->tile_x
-                + ((S_800A871C_7 *)((u8 *)((unsigned long)launch_dir_offset + (unsigned long)launch_x_steps)))->unk_00);
-            launch_y_step = (u8 *)((s8 *)dir_step_y) + launch_dir_offset;
-            tile->tile_y = (u8) (tile->tile_y
-                + ((S_800A871C_8 *)launch_y_step)->unk_00);
+            tile->tile_x = (u8)(tile->tile_x + dir_step_x[direction]);
+            tile->tile_y = (u8)(tile->tile_y + dir_step_y[direction]);
             object->step_ticks = 2;
             return;
         }
@@ -1074,16 +1034,12 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
             }
             {
                 drop_source = object_data->source_actor;
-                drop_x_steps = (u8 *)((s8 *)dir_step_x);
                 drop_heading = drop_source->facing;
                 drop_sprite = NODE_HEADER(drop_source)->sprite;
                 object_data->movement_facing = (s16) drop_heading;
-                drop_dir_offset = (drop_heading >> 8) & 0xE;
-                tile->tile_x = (u8) (drop_sprite->tile_x
-                    + ((S_800A871C_13 *)((u8 *)((unsigned long)drop_dir_offset
-                    + (unsigned long)drop_x_steps)))->unk_00);
-                tile->tile_y = (u8) (drop_sprite->tile_y
-                    + ((S_800A871C_14 *)((u8 *)((s8 *)dir_step_y) + drop_dir_offset))->unk_00);
+                drop_direction = (drop_heading >> 9) & 7;
+                tile->tile_x = (u8)(drop_sprite->tile_x + dir_step_x[drop_direction]);
+                tile->tile_y = (u8)(drop_sprite->tile_y + dir_step_y[drop_direction]);
                 set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
                 drop_height = effect_height_short((tile->tile_x << 6) | 0x20,
                     (tile->tile_y << 6) | 0x20, motion->z.w.i);
@@ -1125,12 +1081,12 @@ check_completion:
             axis_origin = motion->x.w.i;
             axis_target <<= 6;
             axis_origin -= 0x20;
-            motion->velocity_x = (s32) (((axis_target - axis_origin) << 0x10) / move_ticks);
+            motion->velocity_x.v = (((axis_target - axis_origin) << 0x10) / move_ticks);
             axis_target = tile->tile_y;
             axis_origin = motion->y.w.i;
             axis_origin -= 0x20;
             axis_target <<= 6;
-            motion->velocity_y = (s32) (((axis_target - axis_origin)
+            motion->velocity_y.v = (((axis_target - axis_origin)
                 << 0x10) / (s16) object->step_ticks);
         }
         ticks_left = (u16) object->step_ticks - 1;
@@ -1163,13 +1119,9 @@ check_completion:
             object_data->travel_steps = steps_left;
             if ((steps_left << 0x10) > 0) {
                 set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
-                next_x_steps = (u8 *)((s8 *)dir_step_x);
-                next_dir_offset = ((u16) object_data->movement_facing >> 8) & 0xE;
-                tile->tile_x = (u8) (tile->tile_x
-                    + ((S_800A871C_18 *)((u8 *)((unsigned long)next_dir_offset
-                    + (unsigned long)(u8 *)((s8 *)dir_step_x))))->unk_00);
-                next_y_step = (u8 *)((s8 *)dir_step_y) + next_dir_offset;
-                tile->tile_y = (u8) (tile->tile_y + *next_y_step);
+                next_direction = ((u16)object_data->movement_facing >> 9) & 7;
+                tile->tile_x = (u8)(tile->tile_x + dir_step_x[next_direction]);
+                tile->tile_y = (u8)(tile->tile_y + dir_step_y[next_direction]);
                 object->step_ticks = 2;
                 break;
             }
@@ -1189,11 +1141,11 @@ check_completion:
         break;
     }
     motion->x.v = (s32) (motion->x.v
-        + motion->velocity_x);
+        + motion->velocity_x.v);
     motion->y.v = (s32) (motion->y.v
-        + motion->velocity_y);
+        + motion->velocity_y.v);
     motion->z.v = (s32) (motion->z.v
-        + motion->velocity_z);
+        + motion->velocity_z.v);
 }
 
 #ifndef NULL
@@ -1414,7 +1366,7 @@ s32 select_random_eligible_item_entry(void *actor)
     if (*((u8 *)actor + 0x13) == 0x20) {
         if (pickup_event_latch == 0) {
             pickup_event_latch = 1;
-            state = *(s32 *)0x80012090;
+            state = GAME_STATE->dungeon_mode_state;
             if (state == 0) {
                 if (current_dungeon_floor == 0x19) {
                     if (test_resident_bit(0x11F9) != 0) {

@@ -1,6 +1,6 @@
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
+#include "town/scene/collision.h"
 #include "shared/game_work.h"
 #include "town/player/coordinates.h"
 #include "town/event.h"
@@ -33,11 +33,11 @@ void update_object_and_dispatch_actions(Obj800AD0E4 *timer_obj, ObjectPosition *
     next_value = query_capped_surface_height(object, &position_query_scratch);
 
     if ((next_value - (s16)object->z.unsigned_parts.integer) >= 4) {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             initialize_action_object(timer_obj, object, (s32)sprite);
             return;
         }
-    } else if (town_action_state_flag == 0) {
+    } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity(object, next_value, &position_query_scratch);
     }
 

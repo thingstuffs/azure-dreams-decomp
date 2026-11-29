@@ -52,10 +52,6 @@ typedef struct ovl_1831cd8_81811D0C_S_80026D0C_7 {
     s16 unk_08;
     s16 unk_0A;
 } ovl_1831cd8_81811D0C_S_80026D0C_7;
-typedef struct ovl_1831cd8_81811F04_S_func_80026F04_0 {
-    u8 pad_00[0x57D2];
-    u8 unk_57D2;
-} ovl_1831cd8_81811F04_S_func_80026F04_0;
 typedef struct {
     u8 bytes[0x13];
 } ovl_1831cd8_81812008_Entry19;
@@ -402,7 +398,7 @@ extern s32 append_allocated_node_body(s32 *values, s32 lookup_key);
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
 extern void register_node(void *, void *);
 extern void release_null_terminated_entries(void *);
-extern int draw_tinted_node_sprites_scratch(void *forwarded_ptr, int unused_arg, void *second_ptr);
+extern int draw_tinted_node_sprites_scratch(void *forwarded_ptr, int unused_arg, struct CardDisplayNode *node);
 extern int func_8004CAA0(void *object, int unused, void *data);
 extern u32 menu_line_light_color;
 extern u32 menu_line_dark_color;

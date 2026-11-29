@@ -39,7 +39,7 @@ typedef struct S_800C2CDC_2 {
 
 /* Creates an object at the entity position, updates its state, and decrements the global count. */
 s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, s16 action_type) {
-    MovingTile *entity;
+    SpriteFrameState *entity;
     s32 object_fields;
     D_800E39C8_entry *entries;
     s32 object;

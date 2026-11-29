@@ -47,11 +47,11 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
                 object->update_callback = callback;
                 register_node(object, draw_linked_segment_aligned_quads);
                 coords = object->position;
-                *((s16 *)&coords->velocity_x + 1) = x;
+                coords->velocity_x.w.i = x;
                 coords->x.w.i = x;
-                *((s16 *)&coords->velocity_y + 1) = y;
+                coords->velocity_y.w.i = y;
                 coords->y.w.i = y;
-                *((s16 *)&coords->velocity_z + 1) = z;
+                coords->velocity_z.w.i = z;
                 coords->z.w.i = z;
                 render = object->sprite;
                 render->depth_bias = 0x10;

@@ -1,15 +1,9 @@
 #include "dungeon/level/unlink_entity_node_api.h"
+#include "shared/game_state.h"
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
 #include "shared/dungeon_floor.h"
 #include "shared/record_ptrs.h"
-
-typedef struct {
-    u8 pad[0x3714];
-    u16 flags;
-    s16 field_3716, field_3718, sequence_step;
-    void *field_371C;
-} StatePage;
 
 typedef struct {
     u8 pad[0xB0];
@@ -43,24 +37,22 @@ void initialize_ghosh_boss_script(void)
         state_data->script_active = 1;
         state_data->boss_active = 1;
 
-        destination = (Unaligned32 *)0x80013720;
+        destination = (Unaligned32 *)GAME_STATE->log_data;
         source = &D_80174C58;
         *destination = *source;
 
         {
-            StatePage *state_page;
+            GameState *state_page;
             u32 state_flags;
 
-            /* integer page pointer (decision 44, docs/evidence/r97_decisions.md): retail keeps lui 0x8001 in a register
-               across the accesses below; flags at +0x3714 is D_80013714, +0x371C is D_8001371C */
-            state_page = (StatePage *)0x80010000;
+            state_page = GAME_STATE;
             dungeon_floor_flags |= 0x08000000;
-            state_flags = state_page->flags;
-            state_page->sequence_step = 0;
-            state_page->field_3718 = 0;
-            state_page->field_3716 = 0;
-            state_page->field_371C = &D_80174C58;
-            state_page->flags = (state_flags | 9) & 0xFFEF;
+            state_flags = state_page->log.head.flags;
+            state_page->log.head.cursor = 0;
+            state_page->log.head.repeat = 0;
+            state_page->log.head.length = 0;
+            state_page->log.data = (u8 *)&D_80174C58;
+            state_page->log.head.flags = (state_flags | 9) & 0xFFEF;
         }
     }
 

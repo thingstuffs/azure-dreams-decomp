@@ -37,10 +37,10 @@ void initialize_nine_entry_links(void *entry_data, s32 enable_flag);
 s32 run_object_setup_and_finalize(s32 *value_ptr, s32 context);
 
 /* func_80F908F4.c */
-void begin_actor_hit_reaction(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, EntityRec *actor);
+#include "dungeon/actor/hit_reaction_slot_f.h"
 
 /* func_80F90A60.c */
-void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_input, SpriteFrameState *animation_input, ActorRecord *actor_input);
+#include "dungeon/actor/timed_visual_slot_f.h"
 
 /* func_80FE16A8.c */
 void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -52,9 +52,9 @@ void restore_bank_actor_callback(struct PairAction *actor, struct ActorMotion *m
 void reset_state_occupied_entries(void);
 
 /* func_81328A1C.c */
-void empty_reserved_callback(void);
+#include "dungeon/system/reserved_hook.h"
 
 /* func_81329928.c */
-void empty_reserved_callback_alt(void);
+#include "dungeon/system/reserved_hook_alt.h"
 
 #endif

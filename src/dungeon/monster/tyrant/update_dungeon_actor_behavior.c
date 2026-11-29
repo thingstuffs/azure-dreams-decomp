@@ -126,7 +126,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
             update_actor_status_and_mp(actor_state_arg);
             return;
         }
-        if (*(u16 *)&map_object_arg->tile_x == reference_tile_object.tile_position.word) {
+        if ((map_object_arg->tile_x == reference_tile_object.tile_position.parts.tile_x && map_object_arg->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             choose_tyrant_move_direction(actor_arg, context_arg, map_object_arg, actor_state_arg);
             return;
         }

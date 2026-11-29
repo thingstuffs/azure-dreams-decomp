@@ -10,6 +10,15 @@ extern signed char staged_spawn_count;
 /* Halfword state shared by actor action and replacement overlays (0x800DCF5E). */
 extern s16 actor_action_reset_value;
 
+/* Body shared by the monster replacement sprites. Once animation ends, the timer counts down the
+ * view's return to neutral tint. Flame, Clown and Arachne also count ticks during animation. */
+typedef struct MonsterTintTransition {
+    u8 pad_00[0x96];
+    s16 ticks;
+    u8 pad_98[2];
+    u8 phase;
+} MonsterTintTransition;
+
 /* Source words retained by screen and travel effects until their attack runs. */
 extern void *linked_effect_chain_attack_event[];
 extern void *warp_attack_event;

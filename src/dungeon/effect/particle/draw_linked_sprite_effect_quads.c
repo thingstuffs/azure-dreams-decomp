@@ -443,11 +443,6 @@ typedef struct S_8002466C_6 {
     void * unk_20;
 } S_8002466C_6;   /* obj in update_animated_target_effect */
 
-typedef struct S_8002466C_8 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_8002466C_8;   /* disp in update_animated_target_effect */
-
 typedef struct S_8002466C_9 {
     u8 pad_00[0x4C];
     s16 unk_4C;
@@ -462,7 +457,7 @@ void update_animated_target_effect(void *effect_arg)
     s16 state;
     s32 last_particle;
     s32 particle_index;
-    s32 display_link;
+    void *display_link;
     u16 frames_left;
     S_8002466C_1 *owner;
     void *approach_data;
@@ -473,7 +468,7 @@ void update_animated_target_effect(void *effect_arg)
     S_8002466C_9 *particle_state;
     SpriteFrameState *sprite;
     void *particle_data;
-    void *display;
+    SpriteSourceEntry *display;
 
     owner = effect->unk_00;
     effect->unk_48 = effect->unk_48 + 1;
@@ -579,7 +574,7 @@ void update_animated_target_effect(void *effect_arg)
                 sprite->tpage_abr = 0x60;
                 sprite->frame_entry = display;
                 sprite->flags |= 0xC;
-                display_link = ((S_8002466C_8 *)display)->unk_04;
+                display_link = display->source;
                 sprite->unk_04 = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = 0x808080;

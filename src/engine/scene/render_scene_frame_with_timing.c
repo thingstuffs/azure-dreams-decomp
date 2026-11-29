@@ -1,4 +1,5 @@
 #include "shared/gpu_packets.h"
+#include "shared/game_state.h"
 #include "common.h"
 #include "shared/game_work.h"
 
@@ -18,8 +19,6 @@
 
 
 
-extern u16 system_update_flags[];
-
 /* Present the frame, switch draw buffers, and synchronize frame timing. */
 void render_scene_frame_with_timing(void)
 {
@@ -32,7 +31,7 @@ void render_scene_frame_with_timing(void)
 
     PutDispEnv(&g_game_work.draw_buffer->disp);
     PutDrawEnv(&g_game_work.draw_buffer->draw);
-    if (!(system_update_flags[0] & 2)) {
+    if (!(GAME_STATE->log.head.flags & 2)) {
         DrawOTag(&g_game_work.draw_buffer->orderTag[0x218 - 1]);
     }
     service_cd_command_queue();
@@ -53,13 +52,13 @@ void render_scene_frame_with_timing(void)
     g_game_work.draw_buffer->packetCursor = g_game_work.draw_buffer->packets;
     tick_screen_fade_slots();
     update_active_nodes_and_render_frame();
-    if (!(system_update_flags[0] & 2)) {
+    if (!(GAME_STATE->log.head.flags & 2)) {
         DrawSync(0);
     }
     flush_sprite_resource_slots();
     DrawSync(0);
     frame_ticks = GetRCnt(1) + 0xFF;
-    sync_flags = system_update_flags[0];
+    sync_flags = GAME_STATE->log.head.flags;
     frame_ticks >>= 8;
     last_frame_ticks = (u8)frame_ticks;
     if (!(sync_flags & 2)) {

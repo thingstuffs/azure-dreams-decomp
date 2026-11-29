@@ -17,7 +17,7 @@
 void begin_actor_turn_toward_target(ActorRecord *body, ObjectPosition *unused, void *actor_arg, ActorRecord *motion) {
     Rec_D_80082E80 *actor = actor_arg;
     s32 distance;
-    MovingTile *target;
+    SpriteFrameState *target;
 
     if (actor->unk_14.at00_u16.v & 0x8000) {
         motion->flags14 &= 0xFFFDFFFF;

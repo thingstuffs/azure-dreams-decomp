@@ -1,7 +1,6 @@
 #include "shared/position_query.h"
 #include "town/scene/collision.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
 #include "shared/town_handler_entries.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
@@ -28,7 +27,6 @@ void initialize_busy_checked_countdown_action(TownObjectRecord *record,void *unu
 #include "records/Rec_func_8009B828_arg0.h"
 #include "town/player/action_initializers.h"
 
-extern ColliderView town_actor_control;
 extern s32 *town_player_action_callback;
 
 
@@ -41,7 +39,7 @@ typedef struct S_80092A84_3 {
 void update_actor_position_and_interaction(TownObjectRecord *actor, ObjectPosition *body, s32 context) {
     GameWork *input_state;
     s32 *position_data;
-    ColliderView *interaction_ctrl;
+    MovingCollider *interaction_ctrl;
     s16 position;
     s32 input_flags;
     u8 *response_script;
@@ -55,11 +53,11 @@ void update_actor_position_and_interaction(TownObjectRecord *actor, ObjectPositi
     position_data = &position_query_scratch;
     position = query_capped_surface_height(body, position_data);
     if ((position - body->z.w.i) >= 4) {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             init_radial_effects_action(actor, body, context);
             return;
         }
-    } else if (town_action_state_flag == 0) {
+    } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity((body), position, (struct TownVec * *)(position_data));
     }
 
@@ -73,7 +71,7 @@ void update_actor_position_and_interaction(TownObjectRecord *actor, ObjectPositi
         return;
     }
 
-    interaction_ctrl = &town_actor_control;
+    interaction_ctrl = &town_actor_control.collider;
     if ((get_status_active_entry_matching_direction(interaction_ctrl) == -1) && (is_map_state_in_special_range() == 0)) {
         select_entry_by_input_direction(interaction_ctrl);
         store_input_angle(actor);
@@ -88,11 +86,11 @@ void update_actor_position_and_interaction(TownObjectRecord *actor, ObjectPositi
             }
         }
 
-        response_script = select_response_text(town_actor_control.selected_entry, actor->carried_object);
+        response_script = select_response_text(town_actor_control.collider.head.selected, actor->carried_object);
         if (response_script != 0) {
             call_script(response_script);
         } else {
-            submit_object_resource_data(town_actor_control.selected_entry);
+            submit_object_resource_data(town_actor_control.collider.head.selected);
         }
         town_player_action_callback = (s32 *)&begin_town_actor_interaction;
         return;

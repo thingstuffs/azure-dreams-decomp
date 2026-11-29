@@ -104,13 +104,13 @@
       "evidence": "Recorded in the production link map."
     },
     {
-      "row": "town/func_808B2E6C",
-      "home": "town/func_808B2E6C",
-      "tu": "src/town/devkit/noop_hook_k.c",
-      "foff": "0x832E6C",
-      "vma": "0x8070066C",
-      "size": 8,
-      "evidence": "Recorded in the production link map."
+      "row": "town/func_808B2E4C",
+      "home": "town/func_808B2E4C",
+      "tu": "src/town/devkit/run_flag_pair_3_leading_id_dispatch.c",
+      "foff": "0x832e4c",
+      "vma": "0x8070064c",
+      "size": 40,
+      "evidence": "No call, jump, address word or address pair names this entry in any container (searched at its link address). Its last two words were an 8-byte row of an empty function, which this row replaces."
     },
     {
       "row": "town/func_808B2E74",
@@ -167,17 +167,13 @@
       "evidence": "Recorded in the production link map."
     },
     {
-      "row": "town/func_808B3218",
-      "tu": "src/town/scene/hooks/noop_hook_i.c",
-      "home": "town/func_80875510",
-      "foff": "0x833218",
-      "vma": "0x80700A18",
-      "size": 8,
-      "bindings": {
-        "0x80701510": "0x80700A18",
-        "0x80700D54": "0x80700D54"
-      },
-      "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes; TU view gather: moved from town/ll34_833218_80700a18 (same load delta) so the merged file's members share one view"
+      "row": "town/func_808B31F8",
+      "home": "town/func_808B31F8",
+      "tu": "src/town/devkit/run_flag_pair_1_first_failed_dispatch.c",
+      "foff": "0x8331f8",
+      "vma": "0x807009f8",
+      "size": 40,
+      "evidence": "No call names this entry; three words equal to its address lie at TOWN +0x803844..+0x80384C, in a data slice outside any link view. Its last two words were an 8-byte row of an empty function, which this row replaces."
     },
     {
       "row": "town/func_808B3220",
@@ -216,17 +212,13 @@
       "evidence": "Recorded in the production link map."
     },
     {
-      "row": "town/func_808B3488",
-      "tu": "src/town/scene/hooks/noop_hook_i.c",
-      "home": "town/func_80875510",
-      "foff": "0x833488",
-      "vma": "0x80700C88",
-      "size": 8,
-      "bindings": {
-        "0x80701510": "0x80700C88",
-        "0x80700D54": "0x80700D54"
-      },
-      "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes; TU view gather: moved from town/ll34_833488_80700c88 (same load delta) so the merged file's members share one view"
+      "row": "town/func_808B3468",
+      "home": "town/func_808B3468",
+      "tu": "src/town/devkit/run_flag_pair_2_first_failed_dispatch.c",
+      "foff": "0x833468",
+      "vma": "0x80700c68",
+      "size": 40,
+      "evidence": "No call names this entry; one word equal to its address lies at TOWN +0x7F0BC8, in data outside any link view. Its last two words were an 8-byte row of an empty function, which this row replaces."
     },
     {
       "row": "town/func_808B3490",

@@ -37,22 +37,22 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             0);
         {
             s32 shifted_x = direction_x << 19;
-            motion->velocity_x = (direction_x << 17) - shifted_x;
+            motion->velocity_x.v = (direction_x << 17) - shifted_x;
         }
         {
             s32 shifted_y = direction_y << 19;
-            motion->velocity_y = (direction_y << 17) - shifted_y;
+            motion->velocity_y.v = (direction_y << 17) - shifted_y;
         }
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         body->action_timer = 4;
-        motion->velocity_z = (s32)0xFFFC0000;
+        motion->velocity_z.v = 0xFFFC0000;
         body->action_phase = body->action_phase + 1;
         return;
 
     case 1:
-        body->unk_90.value += motion->velocity_z;
-        motion->velocity_z += motion->velocity_z >> 2;
+        body->unk_90.value += motion->velocity_z.v;
+        motion->velocity_z.v += motion->velocity_z.v >> 2;
         if (body->action_timer > 0) {
             return;
         }
@@ -70,33 +70,33 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
     case 2:
     {
-        s32 velocity_x = motion->velocity_x;
-        s32 velocity_y = motion->velocity_y;
-        s32 velocity_z = motion->velocity_z;
+        s32 velocity_x = motion->velocity_x.v;
+        s32 velocity_y = motion->velocity_y.v;
+        s32 velocity_z = motion->velocity_z.v;
 
-        motion->velocity_x = velocity_x - (velocity_x >> 3);
-        motion->velocity_y = velocity_y - (velocity_y >> 3);
-        motion->velocity_z = velocity_z - (velocity_z >> 3);
+        motion->velocity_x.v = velocity_x - (velocity_x >> 3);
+        motion->velocity_y.v = velocity_y - (velocity_y >> 3);
+        motion->velocity_z.v = velocity_z - (velocity_z >> 3);
     }
         if (body->action_timer == 4) {
-            motion->velocity_x = 0;
-            motion->velocity_y = 0;
-            motion->velocity_z = 0;
+            motion->velocity_x.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_z.v = 0;
         }
         if (body->action_timer > 0) {
             return;
         }
         body->action_timer = 4;
-        motion->velocity_x = direction_x << 18;
-        motion->velocity_y = direction_y << 18;
+        motion->velocity_x.v = direction_x << 18;
+        motion->velocity_y.v = direction_y << 18;
         play_sound_if_enabled(0x809);
         body->action_phase = body->action_phase + 1;
         return;
 
     case 3:
         body->unk_90.value += 0xC0000;
-        motion->velocity_x += direction_x << 18;
-        motion->velocity_y += direction_y << 18;
+        motion->velocity_x.v += direction_x << 18;
+        motion->velocity_y.v += direction_y << 18;
         if (body->action_timer > 0) {
             return;
         }
@@ -115,7 +115,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             *(&D_80174D8C +
               (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
             0);
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         body->unk_90.value = 0;
         body->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_GROUNDED;
@@ -126,18 +126,18 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
     {
         s32 tile_x = sprite->tile_x << 6;
         s32 position_x = motion->x.w.i - 0x20;
-        motion->velocity_x = ((tile_x - position_x) << 15) >> 1;
+        motion->velocity_x.v = ((tile_x - position_x) << 15) >> 1;
     }
         {
             s32 tile_y = sprite->tile_y << 6;
             s32 position_y = motion->y.w.i - 0x20;
-            motion->velocity_y = ((tile_y - position_y) << 15) >> 1;
+            motion->velocity_y.v = ((tile_y - position_y) << 15) >> 1;
         }
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
         body->unk_8C.address = &unicorn_action_continuation_address;

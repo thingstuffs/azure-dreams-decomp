@@ -67,22 +67,22 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     {
         s32 old_x = motion->x.v;
-        s32 velocity_x = motion->velocity_x;
+        s32 velocity_x = motion->velocity_x.v;
         s32 old_y = motion->y.v;
-        s32 velocity_y = motion->velocity_y;
+        s32 velocity_y = motion->velocity_y.v;
         motion->x.v = old_x + velocity_x;
         motion->y.v = old_y + velocity_y;
 
         if (!((body->flags1C) & 0x40000) &&
             !((body->action_state_flags) & 8)) {
-            motion->velocity_z += ((body->fall_ticks)) * 0x14000;
+            motion->velocity_z.v += ((body->fall_ticks)) * 0x14000;
             (body->fall_ticks) += 1;
         } else {
             (body->fall_ticks) = 0;
         }
     }
 
-    (body->unk_90.value) += motion->velocity_z;
+    (body->unk_90.value) += motion->velocity_z.v;
     part_flags = sprite->flags;
     if (!(part_flags & 0x8000)) {
         value_bits = *(s16 *)(((u8 *)(&g_dungeon_status)) - 0x238) +
@@ -132,7 +132,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 if (landing_delta < (body->unk_90.parts.high)) {
                     (body->unk_90.parts.high) = landing_delta;
                     (body->fall_ticks) = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     state->flags1C |= 0x08000000;
                 }
             }
@@ -180,7 +180,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 if (floor_delta < (body->unk_90.parts.high)) {
                     (body->unk_90.parts.high) = floor_delta;
                     (body->fall_ticks) = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     state->flags1C |= 0x08000000;
                 }
             }

@@ -32,12 +32,12 @@ void advance_damped_effect_motion_and_color(SpriteDecayState *state, ObjectPosit
 {
     u16 remaining;
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
-    motion->velocity_x /= 2;
-    motion->velocity_y /= 2;
-    motion->velocity_z /= 2;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_x.v /= 2;
+    motion->velocity_y.v /= 2;
+    motion->velocity_z.v /= 2;
     state->color.channel[0] = state->source_red * state->life / state->initial_life;
     state->color.channel[1] = state->source_green * state->life / state->initial_life;
     state->color.channel[2] = state->source_blue * state->life / state->initial_life;

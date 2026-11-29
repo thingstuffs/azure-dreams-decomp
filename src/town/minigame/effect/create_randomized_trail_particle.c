@@ -33,8 +33,8 @@ void create_randomized_trail_particle(ObjectPosition *source) {
         motion->x.v = source->x.v + 0xFFF90000;
         motion->y.v = source->y.v + 0xFFFD0000;
         motion->z.v = source->z.v;
-        motion->velocity_x = source->velocity_x >> 1;
-        motion->velocity_z = ((rand() & 0x1FF) - 0x100) << 10;
+        motion->velocity_x.v = source->velocity_x.v >> 1;
+        motion->velocity_z.v = ((rand() & 0x1FF) - 0x100) << 10;
         sprite->scale_y = 0x800;
         sprite->scale_x = 0x800;
         sprite->tpage_abr = 0x60;

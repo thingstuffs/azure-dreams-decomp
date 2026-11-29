@@ -17,7 +17,7 @@
 /* Owner of the launched sprite sequence and its child counter at +0x14. */
 typedef struct LaunchedEffectBody {
     void *owner;
-    void *image;
+    u16 *context_flags;
     u8 unk8;
     u8 id;
     s16 state;
@@ -53,22 +53,14 @@ typedef struct CountedSpriteEffectBody {
 typedef struct SpriteEffectWithDataBody {
     LaunchedEffectBody *owner;
 } SpriteEffectWithDataBody;
-typedef struct ovl_18b8824_81898EBC_ColorPart {
-    u8 pad[0xC];
-    u32 color;
-} ovl_18b8824_81898EBC_ColorPart;
 typedef struct ovl_18b8824_81898EBC_Scratch {
-    s16 work[8];
-    u8 gap[8];
+    ObjectPosition target;
     s16 ovl_18b8824_81898EBC_probe[3];
     u8 result_gap[2];
     s16 ovl_18b8824_81898EBC_result;
     u16 ovl_18b8824_81898EBC_map_flags;
 } ovl_18b8824_81898EBC_Scratch;
-#define ovl_18b8824_81898EBC_U8_AT(p, n) (*(u8 *)((u8 *)(p) + (n)))
 #define ovl_18b8824_81898EBC_U16_AT(p, n) (*(u16 *)((u8 *)(p) + (n)))
-#define ovl_18b8824_81898EBC_S16_AT(p, n) (*(s16 *)((u8 *)(p) + (n)))
-#define ovl_18b8824_81898EBC_S32_AT(p, n) (*(s32 *)((u8 *)(p) + (n)))
 #define ovl_18b8824_81898EBC_PTR_AT(p, n) (*(void **)((u8 *)(p) + (n)))
 #define ovl_18b8824_81898EBC_probe scratch.ovl_18b8824_81898EBC_probe
 #define ovl_18b8824_81898EBC_result scratch.ovl_18b8824_81898EBC_result
@@ -95,5 +87,5 @@ void update_counted_sprite_effect(CountedSpriteEffectBody *entry, ObjectPosition
 void *create_counted_sprite_effect(LaunchedEffectBody *owner, ObjectPosition *initial_state);
 void animate_sprite_once_counting_owner_ticks(SpriteEffectWithDataBody *object_ref, ObjectPosition *unused, SpriteFrameState *target);
 ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, ObjectPosition *initial_data);
-void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, ovl_18b8824_81898EBC_ColorPart *part);
+void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part);
 #endif

@@ -56,11 +56,11 @@ void emit_particles_until_expired(Rec_func_800D4BD4_arg1 *emitter, ObjectPositio
                 particle_state->initial_ticks = 0xA;
                 particle->update_callback = advance_damped_effect_motion;
                 particle_motion = particle->position;
-                particle_motion->velocity_x =
+                particle_motion->velocity_x.v =
                     ((rand() & 0x7FFF) - 0x4000) << 7;
-                particle_motion->velocity_y =
+                particle_motion->velocity_y.v =
                     ((rand() & 0x7FFF) - 0x4000) << 7;
-                particle_motion->velocity_z =
+                particle_motion->velocity_z.v =
                     ((rand() & 0x7FFF) - 0x4000) << 7;
                 particle_motion->z.w.i =
                     (u16)particle_motion->z.w.i -

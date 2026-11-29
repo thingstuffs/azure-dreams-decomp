@@ -27,9 +27,9 @@ void advance_timed_directional_action(ActorRecord *action, ObjectPosition *motio
     switch (state) {
 
     case 0:
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->action_timer = 0;
         action->action_phase++;
         if (!(sprite->flags & 0x8000)) {

@@ -43,7 +43,7 @@ void update_player_landing_recovery(S_8008E504_0 *actor, ObjectPosition *action,
         if (!(actor->unk_A2 & 0x10)) {
             return;
         }
-        action->velocity_z = 0;
+        action->velocity_z.v = 0;
         if ((entity->ground_height - entity->unk_8A) >= 0x41) {
             initialize_timed_motion_step(8, 0x10);
             if (entity->flags1C & 0x100000) {

@@ -50,8 +50,8 @@ s32 begin_familiar_summoning(ActorRecord *record, s32 input1, void *pointer_inpu
         + familiar_summon_frames), 0, 1);
     reference_tile_object.selected_item = input_value;
     direction_index = (record->facing >> 8) & 0xE;
-    record->target_tile_x = ((MovingTile *)pointer_data)->tile_x + *(direction_index + ((s8 *)dir_step_x));
-    next_y = ((MovingTile *)pointer_data)->tile_y + *(direction_index + ((s8 *)dir_step_y));
+    record->target_tile_x = ((SpriteFrameState *)pointer_data)->tile_x + (s8)dir_step_x[direction_index >> 1];
+    next_y = ((SpriteFrameState *)pointer_data)->tile_y + (s8)dir_step_y[direction_index >> 1];
     record->target_tile_y = next_y;
     if ((find_valid_nearby_position(0, record->target_tile_x, next_y, &candidate_x, &candidate_y) << 0x10) != 0) {
         value = status << 0x10;

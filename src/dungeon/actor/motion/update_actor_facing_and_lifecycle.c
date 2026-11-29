@@ -62,9 +62,9 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
         }
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    body->unk_90.value += motion->velocity_z;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    body->unk_90.value += motion->velocity_z.v;
 
     part_flags = part->flags;
     adjusted_flags = part_flags & 0x8000;

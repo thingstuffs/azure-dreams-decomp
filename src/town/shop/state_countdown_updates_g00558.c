@@ -6,12 +6,12 @@
 #include "town/shop_callbacks_api.h"
 
 /* Resets object state and passes the selected result to set_shop_target_to_entry. */
-void retarget_entity_to_nearest_entry(void *object, struct ColliderView *status, ObjectPosition *position, s32 unused_finish_ctx) {
+void retarget_entity_to_nearest_entry(void *object, struct MovingCollider *status, ObjectPosition *position, s32 unused_finish_ctx) {
     s32 result;
-    status->enabled = 0;
-    position->velocity_x = 0;
-    position->velocity_y = 0;
-    position->velocity_z = 0;
+    status->head.active = 0;
+    position->velocity_x.v = 0;
+    position->velocity_y.v = 0;
+    position->velocity_z.v = 0;
     *(s32 **)((u8 *)object + 0x50) = move_item_to_shop_target_and_store;
     *(s16 *)((u8 *)object + 0x6C) = 0xA;
     if (*((u8 *)object + 0x4D) == 0x13) {
@@ -26,7 +26,7 @@ void retarget_entity_to_nearest_entry(void *object, struct ColliderView *status,
  * Runs both context updates and resolves collider overlap, then decrements the 16-bit countdown
  * and resets object state when the signed result is zero or negative.
  */
-void update_entity_until_countdown_ends(S_8009ECF0_0 *state, struct ColliderView *update_ctx, ObjectPosition *position, s32 finish_ctx) {
+void update_entity_until_countdown_ends(S_8009ECF0_0 *state, struct MovingCollider *update_ctx, ObjectPosition *position, s32 finish_ctx) {
     u16 countdown;
 
     apply_bound_adjustments(update_ctx, position);

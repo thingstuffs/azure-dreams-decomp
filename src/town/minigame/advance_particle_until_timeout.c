@@ -10,9 +10,9 @@
 void advance_particle_until_timeout(BriefRandomParticleBody *record_data, ObjectPosition *motion) {
     u16 ticks_left;
 
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y);
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z);
+    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
+    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
     ticks_left = record_data->ticks_left - 1;
     record_data->ticks_left = ticks_left;
     if ((ticks_left << 0x10) <= 0) {

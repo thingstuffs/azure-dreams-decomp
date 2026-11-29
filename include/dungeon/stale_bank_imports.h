@@ -12,9 +12,12 @@
  * foreign-program: dungeon 0x129B000-0x12C5000
  */
 #include "common.h"
+#include "shared/vector.h"
 
 /* --- imports (tools/headers/foreign_imports.py): one declaration per address --- */
-s32 func_8003DA40(s32, void *, s16 *, s16);   /* probably resolve_record_orientation_or_fallback (0x8003DE58, +0x418; 98 twin call pairs; delta not shared by a neighbouring import) */
+struct SpriteAttachment;
+struct SpriteFrameState;
+struct SpriteAttachment *func_8003DA40(struct SpriteAttachment *, struct SpriteFrameState *, SVECTOR *, s16);   /* probably resolve_record_orientation_or_fallback (0x8003DE58, +0x418; 98 twin call pairs; delta not shared by a neighbouring import) */
 void func_80047454(void *);   /* current advance_sprite_animation_and_textures (0x800478B8, +0x464; 147 twin call pairs) */
 void func_80098E28(s32);   /* current unlink_entity_node (0x8009A028, +0x1200; 112 twin call pairs) */
 s16 func_80098F70(void *, void *);   /* current check_entity_relation (0x8009A180, +0x1210; 1932 twin call pairs) */

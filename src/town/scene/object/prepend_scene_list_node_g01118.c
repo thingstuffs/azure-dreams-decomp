@@ -5,12 +5,12 @@
 #include "town/scene/object.h"
 
 /* Insert a nonnull node immediately after the list head. */
-s32 prepend_scene_list_node(TownSceneListNode *node) {
+s32 prepend_scene_list_node(SceneCollider *node) {
     u32 page = 0x800D0000;
 
     if (node != NULL) {
-        TownSceneListNode *head;
-        head = town_actor_control;
+        SceneCollider *head;
+        head = &town_actor_control.collider.head;
         node->prev = head;
         node->next = head->next;
         head->next->prev = node;
@@ -25,11 +25,11 @@ s32 append_scene_list_node(TownSceneListNode *node) {
     TownSceneListNode *head;
 
     if (node != NULL) {
-        head = town_actor_control->prev;
-        node->next = town_actor_control;
+        head = D_800CFCB4->prev;
+        node->next = D_800CFCB4;
         node->prev = head;
-        town_actor_control->prev->next = node;
-        town_actor_control->prev = node;
+        D_800CFCB4->prev->next = node;
+        D_800CFCB4->prev = node;
         return 1;
     }
     return 0;
@@ -39,8 +39,8 @@ s32 append_scene_list_node(TownSceneListNode *node) {
  * On successful scene-list insertion, stores the two supplied values, marks byte 0x15 present, and
  * clears mode byte 0x14.
  */
-void init_scene_list_node(void *record, struct ObjectPosition *position, struct Box *bounds) {
-    TownSceneListNode *node = record;
+void init_scene_list_node(void *record, struct ObjectPosition *position, struct CollisionBounds *bounds) {
+    SceneCollider *node = record;
     if (prepend_scene_list_node(node) != 0) {
         node->position = position;
         node->bounds = bounds;

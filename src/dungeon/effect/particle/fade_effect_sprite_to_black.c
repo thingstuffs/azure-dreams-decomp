@@ -255,12 +255,12 @@ void update_directional_actor_effect(void *effect, void *motion, void *sprite) {
             (*(s32 *)&((EntityRec *)effect)->unk_48) = accel_y;
             ((EntityRec *)effect)->unk_4C = (s32) ((s32) ((s32) frame.target_z.packed
                 - ((ObjectPosition *)motion)->z.v) / distance_sum);
-            ((ObjectPosition *)motion)->velocity_x = (s32) ((direction_x * 0x66666)
+            ((ObjectPosition *)motion)->velocity_x.v = ((direction_x * 0x66666)
                 + ((s16) ((EntityRec *)effect)->unk_50 * (*(s32 *)&((EntityRec *)effect)->unk_44)));
-            ((ObjectPosition *)motion)->velocity_y = (s32) ((direction_y * 0x66666)
+            ((ObjectPosition *)motion)->velocity_y.v = ((direction_y * 0x66666)
                 + ((s16) ((EntityRec *)effect)->unk_50 * (*(s32 *)&((EntityRec *)effect)->unk_48)));
-            ((ObjectPosition *)motion)->velocity_z =
-                (s32) ((s16) ((EntityRec *)effect)->unk_50 * ((s32)((EntityRec *)effect)->unk_4C));
+            ((ObjectPosition *)motion)->velocity_z.v =
+                ((s16) ((EntityRec *)effect)->unk_50 * ((s32)((EntityRec *)effect)->unk_4C));
             ((EntityRec *)effect)->unk_52 = (u16) ((EntityRec *)effect)->unk_50;
             ((s32 (*)(s32, s32))play_sound_if_enabled)(0x300, accel_x);
             ((EntityRec *)effect)->z.w.i += 1;
@@ -324,12 +324,12 @@ spawn_trail:
             trail_pos_y->y.v = (s32) (trail_pos_y->y.v + ((frame.vel_y << 0xC) + (direction_y << 0x15)));
             trail_pos_z = object->position;
             trail_pos_z->z.v = (s32) (trail_pos_z->z.v + (frame.vel_z << 0xC));
-            (object->position)->velocity_x =
-                (s32) ((s32) ((ObjectPosition *)motion)->velocity_x >> 3);
-            (object->position)->velocity_y =
-                (s32) ((s32) ((ObjectPosition *)motion)->velocity_y >> 3);
-            (object->position)->velocity_z =
-                (s32) ((s32) ((ObjectPosition *)motion)->velocity_z >> 3);
+            (object->position)->velocity_x.v =
+                ((s32) ((ObjectPosition *)motion)->velocity_x.v >> 3);
+            (object->position)->velocity_y.v =
+                ((s32) ((ObjectPosition *)motion)->velocity_y.v >> 3);
+            (object->position)->velocity_z.v =
+                ((s32) ((ObjectPosition *)motion)->velocity_z.v >> 3);
             ((SpriteFrameState *)sprite_work)->scale_y = 0x800;
             ((SpriteFrameState *)sprite_work)->scale_x = 0x800;
             ((SpriteFrameState *)sprite_work)->tpage_abr = 0x60;
@@ -345,18 +345,18 @@ spawn_trail:
         }
         distance_x -= 1;
         if (distance_x < 0) {
-            ((ObjectPosition *)motion)->velocity_x = (s32) (((ObjectPosition *)motion)->velocity_x
+            ((ObjectPosition *)motion)->velocity_x.v = (((ObjectPosition *)motion)->velocity_x.v
                 - (*(s32 *)&((EntityRec *)effect)->unk_44));
-            ((ObjectPosition *)motion)->velocity_y = (s32) (((ObjectPosition *)motion)->velocity_y
+            ((ObjectPosition *)motion)->velocity_y.v = (((ObjectPosition *)motion)->velocity_y.v
                 - (*(s32 *)&((EntityRec *)effect)->unk_48));
-            ((ObjectPosition *)motion)->velocity_z = (s32) (((ObjectPosition *)motion)->velocity_z
+            ((ObjectPosition *)motion)->velocity_z.v = (((ObjectPosition *)motion)->velocity_z.v
                 - ((s32)((EntityRec *)effect)->unk_4C));
             ((ObjectPosition *)motion)->x.v = (s32) (((ObjectPosition *)motion)->x.v
-                + ((ObjectPosition *)motion)->velocity_x);
+                + ((ObjectPosition *)motion)->velocity_x.v);
             ((ObjectPosition *)motion)->y.v = (s32) (((ObjectPosition *)motion)->y.v
-                + ((ObjectPosition *)motion)->velocity_y);
+                + ((ObjectPosition *)motion)->velocity_y.v);
             ((ObjectPosition *)motion)->z.v = (s32) (((ObjectPosition *)motion)->z.v
-                + ((ObjectPosition *)motion)->velocity_z);
+                + ((ObjectPosition *)motion)->velocity_z.v);
             advance_sprite_animation_and_textures((void *) sprite_or_step_x);
             sprite_flags = ((S_8182C800_6 *)sprite_or_step_x)->unk_14;
             if (sprite_flags & 0x6000) {
@@ -394,9 +394,9 @@ spawn_trail:
 
                 ((ObjectPosition *)motion)->x.w.i = (s16) ((target_tile << 6) + 0x20);
                 target_tile_y = owner->unk_73;
-                ((ObjectPosition *)motion)->velocity_z = 0;
-                ((ObjectPosition *)motion)->velocity_y = 0;
-                ((ObjectPosition *)motion)->velocity_x = 0;
+                ((ObjectPosition *)motion)->velocity_z.v = 0;
+                ((ObjectPosition *)motion)->velocity_y.v = 0;
+                ((ObjectPosition *)motion)->velocity_x.v = 0;
                 ((ObjectPosition *)motion)->y.w.i = (s16) ((target_tile_y << 6) + 0x20);
                 ((EntityRec *)effect)->z.w.i += 1;
                 return;
@@ -426,13 +426,13 @@ spawn_trail:
                         (object->position)->z.v =
                             (s32) (((ObjectPosition *)motion)->z.v + ((((sprite_work = rand()) & 0x3FF) - 0x1FF) << 0xC));
                         burst_motion_x = object->position;
-                        burst_motion_x->velocity_x = (s32) ((s32) (((ObjectPosition *)motion)->x.v
+                        burst_motion_x->velocity_x.v = ((s32) (((ObjectPosition *)motion)->x.v
                             - burst_motion_x->x.v) >> 3);
                         burst_motion_y = object->position;
-                        burst_motion_y->velocity_y = (s32) ((s32) (((ObjectPosition *)motion)->y.v
+                        burst_motion_y->velocity_y.v = ((s32) (((ObjectPosition *)motion)->y.v
                             - burst_motion_y->y.v) >> 3);
-                        (object->position)->velocity_z =
-                            (s32) (0 - (((sprite_work = rand()) & 0x3FF) << 9));
+                        (object->position)->velocity_z.v =
+                            (0 - (((sprite_work = rand()) & 0x3FF) << 9));
                         burst_sprite->scale_y = 0x800;
                         burst_sprite->scale_x = 0x800;
                         burst_sprite->tpage_abr = 0x20;
@@ -491,9 +491,9 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect_arg, Ob
     object = effect->owner;
     object->unk_0C |= 0x8000;
 
-    delta_y = motion->velocity_y;
-    delta_z = motion->velocity_z;
-    motion->x.v += motion->velocity_x;
+    delta_y = motion->velocity_y.v;
+    delta_z = motion->velocity_z.v;
+    motion->x.v += motion->velocity_x.v;
     motion->y.v += delta_y;
     motion->z.v += delta_z;
 
@@ -537,12 +537,12 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect_arg, Ob
 void update_falling_damped_sprite_effect(Object *object, ObjectPosition *motion, SpriteFrameState *effect) {
     s16 state;
     ((s32 *)object->child)[3] |= 0x8000;
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
-    motion->velocity_x -= motion->velocity_x >> 3;
-    motion->velocity_y -= motion->velocity_y >> 3;
-    motion->velocity_z -= rand() * 4 + 0x4000;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_x.v -= motion->velocity_x.v >> 3;
+    motion->velocity_y.v -= motion->velocity_y.v >> 3;
+    motion->velocity_z.v -= rand() * 4 + 0x4000;
 
     state = object->kind;
     switch (state) {

@@ -12,12 +12,12 @@ void advance_damped_effect_motion(void *effect, ObjectPosition *motion, SpriteFr
     FadingMotionParticleBody *effect_state;
 
     effect_state = effect;
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
-    motion->velocity_x /= 2;
-    motion->velocity_y /= 2;
-    motion->velocity_z /= 2;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_x.v /= 2;
+    motion->velocity_y.v /= 2;
+    motion->velocity_z.v /= 2;
     color->color.c.r =
         (s8) ((s32) (effect_state->color.c.r * effect_state->remaining_ticks) / effect_state->initial_ticks);
     color->color.c.g =

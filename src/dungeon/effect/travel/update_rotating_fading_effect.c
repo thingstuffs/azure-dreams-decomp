@@ -312,11 +312,11 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             if (target_frames == 0) {
                 effect->unk_12.as_s16 = 1;
             }
-            motion->velocity_x = (s32) ((s32) (destination->x.v
+            motion->velocity_x.v = ((s32) (destination->x.v
                 - motion->x.v) / (s16) effect->unk_12.as_s16);
-            motion->velocity_y = (s32) ((s32) (destination->y.v
+            motion->velocity_y.v = ((s32) (destination->y.v
                 - motion->y.v) / (s16) effect->unk_12.as_s16);
-            motion->velocity_z = (s32) ((s32) (destination->z.v
+            motion->velocity_z.v = ((s32) (destination->z.v
                 - motion->z.v) / (s16) effect->unk_12.as_s16);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             effect->spell.phase += 1;
@@ -389,11 +389,11 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             if (path_frames == 0) {
                 effect->unk_12.as_s16 = 1;
             }
-            motion->velocity_x = (s32) ((s32) (destination->x.v
+            motion->velocity_x.v = ((s32) (destination->x.v
                 - motion->x.v) / (s16) effect->unk_12.as_s16);
-            motion->velocity_y = (s32) ((s32) (destination->y.v
+            motion->velocity_y.v = ((s32) (destination->y.v
                 - motion->y.v) / (s16) effect->unk_12.as_s16);
-            motion->velocity_z = (s32) ((s32) (destination->z.v
+            motion->velocity_z.v = ((s32) (destination->z.v
                 - motion->z.v) / (s16) effect->unk_12.as_s16);
             effect->spell.phase = 5;
         }
@@ -424,11 +424,11 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         break;
     case 2:
         motion->x.v = (s32) (motion->x.v
-            + motion->velocity_x);
+            + motion->velocity_x.v);
         motion->y.v = (s32) (motion->y.v
-            + motion->velocity_y);
+            + motion->velocity_y.v);
         motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z);
+            + motion->velocity_z.v);
         if ((s16) effect->phase_ticks < effect->unk_12.as_s16) {
             break;
         }
@@ -437,11 +437,11 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         break;
     case 5:
         motion->x.v = (s32) (motion->x.v
-            + motion->velocity_x);
+            + motion->velocity_x.v);
         motion->y.v = (s32) (motion->y.v
-            + motion->velocity_y);
+            + motion->velocity_y.v);
         motion->z.v = (s32) (motion->z.v
-            + motion->velocity_z);
+            + motion->velocity_z.v);
         if ((s16) effect->phase_ticks < effect->unk_12.as_s16) {
             break;
         }

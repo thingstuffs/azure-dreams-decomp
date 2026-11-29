@@ -179,9 +179,10 @@ def manifests(root=ROOT):
         if (not isinstance(expected, dict) or any(type(value) is not int for value in expected.values())
                 or expected != coverage):
             raise ValueError(f'{name}: decoded coverage differs: expected {expected}, found {coverage}')
-        if set(image['symbols']) & seen:
-            raise ValueError('function also supplied as an external binding')
         validate_bindings(image['symbols'])
+        for address, _, symbol in functions:
+            if symbol in image['symbols'] and number(image['symbols'][symbol]) != address:
+                raise ValueError('global binding disagrees with decoded function address: ' + symbol)
         local(root, image['evidence'], 'docs/')
         images.append(image)
     return images
@@ -223,7 +224,12 @@ def reproduce(root, image):
 def audit_bindings(root, image, expected=None):
     path = image.get('binding_evidence')
     evidence = bindings.read_evidence(local(root, path, 'config/decoded/evidence/')) if path else {}
-    return bindings.audit(image, bindings.external_symbols(root), evidence, data=expected, number=number)
+    aliases = name_table(root / 'config/names.tsv')
+    sources = {unit['source'] for unit in image['units']}
+    tokens = {source: bindings.source_identifiers(local(root, source, 'src/').read_text())
+              for source in sources}
+    return bindings.audit(image, bindings.external_symbols(root), evidence, data=expected,
+                          number=number, aliases=aliases, source_tokens=tokens)
 
 
 def audit_import_ranges(root, image, expected=None):
@@ -327,6 +333,7 @@ def build(root, image, *, compile_units=True):
     objects, inputs, compiled, functions, data = [], {}, {}, [], []
     function_flags, data_flags = {}, {}
     imports, script, gaps = [], [], []
+    aliases = name_table(root / 'config/names.tsv')
     for unit in image['units']:
         key = (unit['source'], unit['compiler'], unit['flags'])
         if key not in compiled:
@@ -342,8 +349,9 @@ def build(root, image, *, compile_units=True):
             if any(sections.get(n) != s for n, s in text.items()):
                 raise ValueError('complete decoded placement extents differ: ' + unit['placement'])
             obj, prefix, section_prefix = place_object(root, work, obj, unit, text)
-            for name, address in sorted(unit['bindings'].items()):
-                script.append(f'{prefix}{name} = 0x{number(address):X};')
+            emitted = bindings.emitted_keys(unit['bindings'], aliases, number)
+            for name, address in sorted(emitted.items()):
+                script.append(f'{prefix}{name} = 0x{address:X};')
         else:
             if {n: s for n, s in sections.items() if n.startswith('.text')} != text:
                 raise ValueError('complete decoded TU text extents differ: ' + unit['source'])
@@ -390,8 +398,10 @@ def build(root, image, *, compile_units=True):
                             if other in symbols and number(symbols[other]) != number(symbols[alias]):
                                 raise ValueError('inconsistent resident alias binding')
                             symbols[other] = symbols[alias]
+    exported = {name for _, _, name, *_ in functions}
     for name, address in sorted(symbols.items()):
-        script.append(f'{name} = 0x{number(address):X};')
+        if name not in exported:
+            script.append(f'{name} = 0x{number(address):X};')
     script.append('SECTIONS {')
     cursor = base
     functions.sort()

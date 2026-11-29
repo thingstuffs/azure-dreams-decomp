@@ -6,7 +6,7 @@
 extern s32 pending_record_value[3];
 
 /*
- * Stores the supplied word in D_80100E2C and returns the sprite-source offset minus 12 with its
+ * Stores the supplied word in pending_record_value and returns the sprite-source offset minus 12 with its
  * sign bit cleared.
  */
 s32 store_pending_value_and_get_source(s32 unused_0, s32 unused_1, SpriteFrameState *unused_2, s32 stored_value) {

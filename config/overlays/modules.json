@@ -82686,11 +82686,11 @@
           "declaration": "include/town/player/ground_input_fallback_g00532.h"
         },
         {
-          "symbol": "D_800CFCEF",
+          "symbol": "D_800CFCB4",
           "kind": "data",
-          "vma": 2148334831,
-          "foff": 337295,
-          "view_bytes": 1,
+          "vma": 2148334772,
+          "foff": 337236,
+          "view_bytes": 64,
           "owner": "retail_asset:town:xfer_town_B000"
         },
         {
@@ -82811,11 +82811,11 @@
           "declaration": "include/town/player/periodic_action_effect_g00533.h"
         },
         {
-          "symbol": "D_800CFCEF",
+          "symbol": "D_800CFCB4",
           "kind": "data",
-          "vma": 2148334831,
-          "foff": 337295,
-          "view_bytes": 1,
+          "vma": 2148334772,
+          "foff": 337236,
+          "view_bytes": 64,
           "owner": "retail_asset:town:xfer_town_B000"
         },
         {
@@ -92837,22 +92837,6 @@
           "owner": "retail_asset:town:xfer_town_B000"
         },
         {
-          "symbol": "D_800CFCEE",
-          "kind": "data",
-          "vma": 2148334830,
-          "foff": 337294,
-          "view_bytes": 1,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
-          "symbol": "D_800CFCEF",
-          "kind": "data",
-          "vma": 2148334831,
-          "foff": 337295,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
           "symbol": "D_800D0000",
           "kind": "data",
           "vma": 2148335616,
@@ -94402,11 +94386,11 @@
           "owner": "retail_asset:town:xfer_town_B000"
         },
         {
-          "symbol": "D_800CFCC4",
+          "symbol": "D_800CFCB4",
           "kind": "data",
-          "vma": 2148334788,
-          "foff": 337252,
-          "view_bytes": 4,
+          "vma": 2148334772,
+          "foff": 337236,
+          "view_bytes": 20,
           "owner": "retail_asset:town:xfer_town_B000"
         },
         {

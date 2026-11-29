@@ -230,7 +230,7 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
         }
 
         if (turn_index == 0 &&
-            reference_tile_object.tile_position.word != *(u16 *)&position_in->tile_x) {
+            (reference_tile_object.tile_position.parts.tile_x != position_in->tile_x || reference_tile_object.tile_position.parts.tile_y != position_in->tile_y)) {
             {
                 ObjectNodeHeader *previous_node;
                 void *previous_body;

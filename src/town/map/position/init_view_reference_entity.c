@@ -1,6 +1,7 @@
 #include "common.h"
 #include "town/map/variant_data.h"
 #include "town/scene/list_setup.h"
+#include "town/scene/collision.h"
 #include "shared/object_node.h"
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
@@ -18,14 +19,13 @@ struct Rec_D_800FE490;
 #include "slus/map_state.h"
 #include "records/Rec_D_800CFCB4.h"
 #include "town/data.h"
-extern Rec_D_800CFCB4 town_actor_control;
 #include "records/Rec_D_800FE490.h"
 #include "shared/dungeon_projectile_views.h"
 #include "town/scene.h"
 #include "engine/scene.h"
 
 #include "town/scene/secondary_object_list_g00528.h"
-extern Box view_reference_bounds;
+extern CollisionBounds view_reference_bounds;
 
 /* Initializes the town object and sets its position from the current position entry. */
 void init_view_reference_entity(void) {
@@ -37,7 +37,7 @@ void init_view_reference_entity(void) {
     object->sprite = &reference_tile_object.frame_entry;
     object->position = &view_reference_entity;
     initialize_circular_list_head();
-    init_scene_list_node(&town_actor_control, &view_reference_entity, &view_reference_bounds);
+    init_scene_list_node(&town_actor_control.collider, &view_reference_entity, &view_reference_bounds);
     init_town_motion_list();
     init_secondary_list_record(&town_motion_list, &view_reference_entity, &view_reference_bounds);
     {

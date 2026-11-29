@@ -7,7 +7,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "shared/entity.h"
 
-struct S_81275000_0;
+struct ObjectNodeHeader;
 
 typedef struct AttachedSpriteWithOffsetBody {
     u8 pad_00[0x2A];
@@ -15,13 +15,10 @@ typedef struct AttachedSpriteWithOffsetBody {
     u8 pad_2C[0x68];
     u16 unk_94;
     u8 pad_96[0x16];
-    union {
-        void * pointer;
-        s32 integer;
-    } unk_AC;
-    union { s16 s; u16 u; } unk_B0;
-    union { s16 s; u16 u; } unk_B2;
-    union { s16 s; u16 u; } unk_B4;
+    struct ObjectNodeHeader *owner;
+    s16 previous_offset_x;
+    s16 previous_offset_y;
+    s16 previous_offset_z;
     s16 offset_id;
     u8 pad_B8[0x1C];
     u32 pad_D4[4];
@@ -30,8 +27,8 @@ typedef struct AttachedSpriteWithOffsetBody {
     u8 pad_104[0xE];
 } AttachedSpriteWithOffsetBody;
 
-void copy_part_state(AttachedSpriteWithOffsetBody *root, void *out_pos_arg, SpriteFrameState *dst_part_arg);
-void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, void *output_pos, SpriteFrameState *target_data);
+void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part_arg);
+void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition *output_pos, SpriteFrameState *target_data);
 void create_attached_sprite_with_offset(ActorRecord *owner_data, ObjectPosition *base_position, SpriteFrameState *sprite_template, s16 offset_id);
 
 void finish_beldo_tile_move(void *entity_ptr, ObjectPosition *motion, SpriteFrameState *check_arg, ActorRecord *actor_arg);
@@ -41,8 +38,8 @@ void update_actor_movement_and_height(ActorRecord *entity_arg, ObjectPosition *m
 void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_queued_movement_step(ActorRecord *motion, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *path);
 void *spawn_beldo_at_tile(s16 entity_id, s32 tile_x, s16 tile_y, u16 initial_height);
-void update_actor_part_brightness(void *root_data, void *position_out, void *part_out);
-void update_beldo_attached_part(struct S_81275000_0 *root_data, void *position_data, void *render_data);
+void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_out, SpriteFrameState *part_out);
+void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectPosition *position_data, SpriteFrameState *render_data);
 void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *state);
 
 s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite);

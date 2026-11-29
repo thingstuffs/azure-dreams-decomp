@@ -6,6 +6,7 @@
 #include "shared/object_flags.h"
 #include "town/shop.h"
 #include "engine/resource.h"
+#include "shared/game_state.h"
 
 /* Collect pointers to enabled entries and terminate the list with 0. */
 void collect_enabled_entry_pointers(DungeonItemEntry **entries, s32 entry_count) {
@@ -93,7 +94,7 @@ void write_back_item_table(ItemMenuInputObject *table) {
 
 /* Initialize the record table pointer, stored value, and group index. */
 void init_item_list_group(ItemMenuInputObject *record) {
-    record->lists[0] = (DungeonItemEntry **)0x8001029C;
+    record->lists[0] = GAME_STATE->item_list;
     record->groups[0].value = func_800B0718();
     get_zero_based_group_index(&record->groups[0]);
 }

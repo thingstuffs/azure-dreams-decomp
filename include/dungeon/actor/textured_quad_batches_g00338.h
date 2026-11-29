@@ -3,65 +3,30 @@
 /* Textured quad batches shared declarations. */
 
 #include "common.h"
+#include "engine/graphics/sprite_scratch.h"
 #include "shared/game_work.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgpu.h"
+#include "sdk/libgte_matrix.h"
 
 typedef struct S_800B06F0_0 {
     u8 pad_00[0x20];
     u32 *ordering_table; /* the current draw context's depth buckets */
     u8 pad_24[0xC];
-    u32 unk_30;
-    u32 unk_34;
-    u32 unk_38;
-    u8 pad_3C[0x34];
-    s16 unk_70;
-    s16 unk_72;
-    u16 unk_74;
-    u8 pad_76[0x2];
-    s16 unk_78; /* second RotTransPers4 vertex x */
-    s16 unk_7A;
-    u16 unk_7C;
-    u8 pad_7E[0x2];
-    s16 unk_80;
-    s16 unk_82;
-    u16 unk_84;
-    u8 pad_86[0x2];
-    s16 unk_88; /* fourth RotTransPers4 vertex x */
-    s16 unk_8A;
-    u16 unk_8C;
-    u8 pad_8E[0x2];
+    VECTOR scale;
+    u8 pad_40[0x30];
+    SVECTOR vertices[4];
     s32 depth_cue; /* RotTransPers4 depth-cue output */
     s32 gte_flag; /* RotTransPers4 GTE flag output */
     u8 pad_98[0x20];
-    u16 unk_B8;
-    u16 unk_BA;
+    u16 screen_offset_x;
+    u16 screen_offset_y;
     u8 pad_BC[0x4];
-    union { u32 i; u8 * p; } unk_C0;   /* accessed as both */
-    u8 pad_C4[0x20];
-    u32 unk_E4;
-    u32 unk_E8;
-    u32 unk_EC;
-    union {
-        struct { u32 v; } at00;
-        struct { u16 v; } at00u;
-        struct { u8 pad[0x2]; u16 v; } at02;
-    } unk_F0;   /* overlapping accesses */
-    union {
-        struct { u32 v; } at00;
-        struct { u16 v; } at00u;
-        struct { u8 pad[0x2]; u16 v; } at02;
-    } unk_F4;   /* overlapping accesses */
-    union {
-        struct { u32 v; } at00;
-        struct { u16 v; } at00u;
-        struct { u8 pad[0x2]; u16 v; } at02;
-    } unk_F8;   /* overlapping accesses */
-    u16 unk_FC;
-    u16 unk_FE;
-    u16 unk_100;
-    u16 unk_102;
-    u16 unk_104;
+    union { u32 depth; u32 *bucket; } unk_C0; /* Callback depth, then the resolved bucket. */
+    u8 pad_C4[0xC];
+    MATRIX transform;
+    SpriteScratchScreenPoint projected_vertices[4];
+    SVECTOR rotation;
 } S_800B06F0_0;
 
 /* scratch in transform_linked_quad_batches */
@@ -72,7 +37,7 @@ typedef struct S_800B06F0_2_pre {
 
 /* the 0x8 bytes before arg0_r in transform_linked_quad_batches, addressed as arg0_r[-1] */
 typedef struct S_800B06F0_2 {
-    u8 ** unk_00;
+    struct DisplayCommand ** unk_00;
     u8 * unk_04;
     u16 unk_08;
 } S_800B06F0_2;
@@ -89,11 +54,6 @@ typedef struct S_800B06F0_3 {
     u16 unk_20;
     u16 unk_22;
 } S_800B06F0_3;
-
-/* arg2_r in transform_linked_quad_batches */
-typedef struct S_800B06F0_4 {
-    s8 unk_00;
-} S_800B06F0_4;
 
 /* current in transform_linked_quad_batches */
 typedef struct S_800B06F0_5 {
@@ -118,75 +78,24 @@ typedef struct S_800B06F0_6 {
     u8 * unk_0C;
 } S_800B06F0_6;
 
-/* next_manager in transform_linked_quad_batches */
-
-typedef struct { u32 entry; } OtSlot;
-
-/* extern */
-typedef struct S_800B0BE0_0 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    u8 pad_08[0x4];
-    u8 unk_0C;
-    u8 unk_0D;
-    u16 unk_0E;
-    u8 pad_10[0x4];
-    s8 unk_14;
-    u8 unk_15;
-    u16 unk_16;
-    u8 pad_18[0x4];
-    u8 unk_1C;
-    s8 unk_1D;
-    u8 pad_1E[0x6];
-    s8 unk_24;
-    s8 unk_25;
-} S_800B0BE0_0;
-
-/* arg3 in submit_textured_quad */
-
-/* arg1 in submit_textured_quad */
-typedef struct S_800B0BE0_2 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-    u16 unk_06;
-    u8 unk_08;
-    u8 unk_09;
-} S_800B0BE0_2;
-
-/* *arg2 in submit_textured_quad */
-typedef struct S_800B0BE0_3 {
-    u8 pad_00[0x8];
-    u8 unk_08;
-    u8 pad_09[0x1];
-    u8 unk_0A;
-} S_800B0BE0_3;
-
-typedef struct S_800B0BE0_4 {
-    u8 pad_00[0x9];
-    u8 unk_09;
-    u8 pad_0A[0x1];
-    u8 unk_0B;
-} S_800B0BE0_4;
-
-typedef struct S_800B0BE0_5 {
-    s8 unk_00;
-} S_800B0BE0_5;
-
-extern void swap_int_values();
 extern s32 PushMatrix();
 void PopMatrix(void);
 struct MATRIX *ScaleMatrix(void *, void *);
 void SetRotMatrix(void *);
 void SetTransMatrix(void *);
 extern s32 NormalClip();
-extern s32 RotTransPers4();
+s32 RotTransPers4(SVECTOR *, SVECTOR *, SVECTOR *, SVECTOR *,
+                 s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);
 struct MATRIX *RotMatrix(void *, void *);
 /* extern */
 
 extern s32 (*quad_batch_callbacks[])(s32, void *, void *);
 
+struct POLY_FT4;
+
 /* Functions defined in this translation unit. */
 s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u8 *initial_params);
-void *submit_textured_quad(s32 draw_context, SpriteFrameState *draw_settings, void **texture_cursor, void *primitive);
+void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings,
+                           struct DisplayCommand **texture_cursor, struct POLY_FT4 *packet);
 
 #endif

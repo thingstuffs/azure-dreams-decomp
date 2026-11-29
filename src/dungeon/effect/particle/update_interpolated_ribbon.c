@@ -8,36 +8,7 @@
 #include "slus.h"
 #include "engine/node.h"
 
-typedef struct {
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 pad;
-} ColorEntry;
 
-typedef struct {
-    u8 color0_r;
-    u8 color0_g;
-    u8 color0_b;
-    u8 pad_03[1];
-    u8 color1_r;
-    u8 color1_g;
-    u8 color1_b;
-    u8 pad_07[1];
-    u8 color2_r;
-    u8 color2_g;
-    u8 color2_b;
-    u8 pad_0B[1];
-    u8 color3_r;
-    u8 color3_g;
-    u8 color3_b;
-    u8 pad_0F[9];
-    s16 ticks_left;
-    s16 unk_1A;
-    u8 pad_1C[0x58];
-    u16 out1[2][3];
-    u16 out2[2][3];
-} ObjectPayload;
 
 typedef struct S_func_81331914_0 {
     u8 pad_00[0x12];
@@ -67,10 +38,10 @@ void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_
     s32 axis;
     s32 segment_index;
     ObjectNodeHeader *object;
-    ObjectPayload *payload;
+    RibbonSegmentBody *payload;
     SpriteFrameState *sprite;
     ObjectPosition *object_position;
-    ColorEntry *vertex_color;
+    SpriteColor *vertex_color;
     u16 ticks_left;
 
     if ((state->unk_12.s == 0) &&
@@ -113,7 +84,7 @@ void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_
             object_position = object->position;
             object_position->x.v = position[0];
             object_position->y.v = position[1];
-            vertex_color = (ColorEntry *)payload;
+            vertex_color = payload->colors;
             object_position->z.v = position[2];
 
             sprite = object->sprite;
@@ -121,18 +92,18 @@ void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0x80;
 
             for (step = 0; step < 4; step++) {
-                vertex_color[step].red = colors->unk_0C;
-                vertex_color[step].green = colors->unk_0D;
-                vertex_color[step].blue = colors->unk_0E;
+                vertex_color[step].c.r = colors->unk_0C;
+                vertex_color[step].c.g = colors->unk_0D;
+                vertex_color[step].c.b = colors->unk_0E;
             }
 
             if (segment_index == 0) {
-                payload->color0_r = payload->color0_g = payload->color0_b =
-                    payload->color1_r = payload->color1_g = payload->color1_b = 0;
+                payload->colors[0].c.r = payload->colors[0].c.g = payload->colors[0].c.b =
+                    payload->colors[1].c.r = payload->colors[1].c.g = payload->colors[1].c.b = 0;
             }
             if (segment_index == 6) {
-                payload->color2_r = payload->color2_g = payload->color2_b =
-                    payload->color3_r = payload->color3_g = payload->color3_b = 0;
+                payload->colors[2].c.r = payload->colors[2].c.g = payload->colors[2].c.b =
+                    payload->colors[3].c.r = payload->colors[3].c.g = payload->colors[3].c.b = 0;
             }
 
             sprite->depth_bias = 0;
@@ -142,9 +113,9 @@ void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_
             do {
                 axis = 0;
                 do {
-                    payload->out1[vertex_index][axis] =
+                    payload->start[vertex_index][axis] =
                         ribbon_vertices[state->unk_1C][segment_index][vertex_index][axis];
-                    payload->out2[vertex_index][axis] =
+                    payload->end[vertex_index][axis] =
                         ribbon_vertices[state->unk_1C][segment_index + 1][vertex_index][axis];
                     axis++;
                 } while (axis < 3);

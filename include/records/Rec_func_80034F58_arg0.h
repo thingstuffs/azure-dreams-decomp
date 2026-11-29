@@ -1,5 +1,5 @@
 /* Rec_func_80034F58_arg0: record class from the struct census (tools/gen_records.py).
- * Provenance: param:slus:func_80034F58:arg0; 2 functions (slus 3); span 0x14.
+ * Provenance: param:slus:create_default_window_object:arg0; 2 functions (slus 3); span 0x14.
  * Reached as a parameter in: func_80035068:arg0 (2), func_80035888:arg4 (1)
  * Every view here is one some function reads the offset with; member names are offsets
  * until evidence names them.  Regenerate, never hand-edit: the census is the source. */

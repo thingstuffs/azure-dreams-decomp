@@ -13,7 +13,7 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord 
 
 
 struct S_800CABA8_0;
-void advance_damage_effect_and_particles(struct S_800CABA8_0 *effect, ObjectPosition *context, SpriteFrameState *record, void *actor);
+void advance_damage_effect_and_particles(struct S_800CABA8_0 *effect, ObjectPosition *context, SpriteFrameState *record, ActorRecord *actor);
 
 
 

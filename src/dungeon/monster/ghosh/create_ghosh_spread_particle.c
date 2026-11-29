@@ -48,18 +48,18 @@ void create_ghosh_spread_particle(void *source, s16 angle, s32 initial_value, s3
         effect->sprite->depth_bias = 6;
         source = NODE_BODY(effect);
         if (spread_mode == 0) {
-            effect->position->velocity_x =
-                (s32) (((rand() & 0x7FFF) - 0x4000) << 7);
+            effect->position->velocity_x.v =
+                (((rand() & 0x7FFF) - 0x4000) << 7);
             y_velocity = (s32) (((rand() & 0x7FFF) - 0x4000) << 7);
             velocity_base = effect->position;
-            velocity_base->velocity_y = y_velocity;
+            velocity_base->velocity_y.v = y_velocity;
         }
         else {
-            effect->position->velocity_x =
-                (s32) (((rand() & 0x7FFF) - 0x4000) << 6);
+            effect->position->velocity_x.v =
+                (((rand() & 0x7FFF) - 0x4000) << 6);
             y_velocity = (s32) (((rand() & 0x7FFF) - 0x4000) << 6);
             velocity_base = effect->position;
-            velocity_base->velocity_y = y_velocity;
+            velocity_base->velocity_y.v = y_velocity;
         }
         motion_value = (s32) (((rand() & 0x7FFF) - 0x4000) << 5);
         direction_entry = (u8 *)&direction_table + ((saved_angle >> 7) & 0x1C);

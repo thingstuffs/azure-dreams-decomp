@@ -8,5 +8,5 @@
 void start_ground_motion_adjust(BoundEntityHandlerState *state, ObjectPosition *record, struct SpriteFrameState *unused_action_data) {
     state->handler = &adjust_object_motion_at_threshold;
     clear_object_velocity(record);
-    record->velocity_z = 0xFFFC0000;
+    record->velocity_z.v = 0xFFFC0000;
 }

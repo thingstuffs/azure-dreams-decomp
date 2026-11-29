@@ -182,16 +182,16 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
         part->flags = new_part_flags;
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (entity->action_state_flags & 8) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z += entity->fall_ticks * 0x14000;
+        motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks = entity->fall_ticks + 1;
     }
-    entity->unk_90.value += motion->velocity_z;
+    entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         ground_height = ((s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer,
@@ -203,11 +203,11 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
                 entity_base->flags1C &= 0xF7FFFFFF;
             } else if (ground_height >= base_height) {
                 entity->unk_90.value = 0;
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
             } else {
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
                 entity->unk_90.parts.high = ground_height - entity_base->ground_height;
@@ -323,7 +323,8 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
             update_actor_status_and_mp(actor_state);
             return;
         }
-        if (*(u16 *)&entity->tile_x == reference_tile_object.tile_position.word) {
+        if ((entity->tile_x == reference_tile_object.tile_position.parts.tile_x &&
+            entity->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             choose_dragon_move(controller, context, entity, actor_state);
             return;
         }
@@ -687,7 +688,8 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
         }
 
         if (turn_index == 0 &&
-            reference_tile_object.tile_position.word != *(u16 *)&position_data->tile_x) {
+            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x ||
+                reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
             if (((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
                 do {
@@ -901,7 +903,7 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
             dragon_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         jump->action_state_flags |= 8;
-        motion->velocity_z = 0xFFF20000;
+        motion->velocity_z.v = 0xFFF20000;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         jump->unk_A0.value = 0;
         jump->action_phase++;
@@ -914,17 +916,17 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
                 s32 target_x = map_entity->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_x = ((target_x - current_x) << 16) / frames_left;
+                motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
             }
             {
                 s32 target_y = map_entity->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
 
-                motion->velocity_y = ((target_y - current_y) << 16) /
+                motion->velocity_y.v = ((target_y - current_y) << 16) /
                     jump->action_timer;
             }
-            jump->unk_A0.value += motion->velocity_z;
-            motion->velocity_z += 0x38000;
+            jump->unk_A0.value += motion->velocity_z.v;
+            motion->velocity_z.v += 0x38000;
         }
         jump->unk_90.value += jump->unk_A0.value;
         if (jump->action_timer < 2) {
@@ -937,9 +939,9 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             jump->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, map_entity->tile_x, map_entity->tile_y);
             map_entity->frameTable = dragon_frame_set_3;
             select_sprite_entry(
@@ -955,9 +957,9 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
     next_timer = jump->action_timer - 1;
     jump->action_timer = next_timer;
     if ((next_timer << 16) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, map_entity->tile_x, map_entity->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
@@ -1137,9 +1139,9 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
     u16 position[4];
     u8 *motion;
     s16 use_player_target;
-    SpriteLinkPrefixView *target;
+    ActorRecord *target;
     s32 delay;
-    MovingTile *action_status;
+    SpriteFrameState *target_sprite;
 
     use_player_target = 0;
     switch (body->action_phase) {
@@ -1192,15 +1194,15 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
                 if (player_target != 0) {
                     target = primary_actor_record;
                     actor->target = target;
-                    action_status = (u8 *)target[-1].sprite;
-                    actor->target_tile_x = action_status->tile_x;
-                    actor->target_tile_y = action_status->tile_y;
+                    target_sprite = NODE_HEADER(target)->sprite;
+                    actor->target_tile_x = target_sprite->tile_x;
+                    actor->target_tile_y = target_sprite->tile_y;
                 } else if (item_action_definitions[*motion].kind == 2) {
                     target = actor->target;
                     if (target != 0) {
-                        action_status = (u8 *)target[-1].sprite;
-                        actor->target_tile_x = action_status->tile_x;
-                        actor->target_tile_y = action_status->tile_y;
+                        target_sprite = NODE_HEADER(target)->sprite;
+                        actor->target_tile_x = target_sprite->tile_x;
+                        actor->target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     actor->target =
@@ -1223,9 +1225,9 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
             return;
         }
 
-        transform->velocity_z = 0;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
+        transform->velocity_z.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform,(u8)sprite->tile_x,(u8)sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u = primary_actor_record->unk_A4.halves.high.u - 1;
@@ -1262,9 +1264,9 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
         if ((sprite->flags & 0xE000) == 0) {
             return;
         }
-        transform->velocity_z = 0;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
+        transform->velocity_z.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform,(u8)sprite->tile_x,(u8)sprite->tile_y);
         {
             u8 *direction_table = dragon_direction_frames;
@@ -1276,11 +1278,13 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
                     0);
             }
         }
-        action_status = (u8 *)&g_dungeon_status.turn_scale;
-        if (((R03_80172A24_S_80172A24_7 *)action_status)->unk_0C != 0) {
-            return;
+        {
+            DungeonGlobalStatus *status = &g_dungeon_status;
+            if (status->active_actor != 0) {
+                return;
+            }
+            status->activity_counts.parts.pending_action_count--;
         }
-        ((R03_80172A24_S_80172A24_7 *)action_status)->unk_0A = ((R03_80172A24_S_80172A24_7 *)action_status)->unk_0A - 1;
         sprite->flags &= 0xF7FF;
         body->unk_8C.address = ((u8 *)dispatch_dragon_actions);
         advance_status_timers(actor);
@@ -1308,16 +1312,16 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
     switch (body->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(source);
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[direction] << 19;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[direction] << 19;
         body->action_phase++;
 
         if (source->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, D_80173CC4);
             return;
         }
@@ -1334,34 +1338,34 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
         body->action_timer = timer;
 
         {
-            s32 velocity = motion->velocity_x;
-            motion->velocity_x = velocity - velocity / 4;
+            s32 velocity = motion->velocity_x.v;
+            motion->velocity_x.v = velocity - velocity / 4;
         }
         {
-            s32 velocity = motion->velocity_y;
-            motion->velocity_y = velocity - velocity / 4;
+            s32 velocity = motion->velocity_y.v;
+            motion->velocity_y.v = velocity - velocity / 4;
         }
                         /* fall through */
 
     case 1:
         speed_limit = 0x7FFF;
         {
-            s32 velocity = motion->velocity_x;
+            s32 velocity = motion->velocity_x.v;
             s32 magnitude = velocity;
 
             magnitude = abs(magnitude);
             if (speed_limit < magnitude) {
-                motion->velocity_x = velocity -
+                motion->velocity_x.v = velocity -
                     (dir_step_x[direction] << 15);
             }
         }
         {
-            s32 velocity = motion->velocity_y;
+            s32 velocity = motion->velocity_y.v;
             s32 magnitude = velocity;
 
             magnitude = abs(magnitude);
             if (speed_limit < magnitude) {
-                motion->velocity_y = velocity -
+                motion->velocity_y.v = velocity -
                     (dir_step_y[direction] << 15);
             }
         }
@@ -1378,17 +1382,17 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
                     s32 tile_pos = sprite->tile_x << 6;
                     s32 current_pos = motion->x.w.i - 0x20;
 
-                    motion->velocity_x = (tile_pos - current_pos) << 15;
+                    motion->velocity_x.v = (tile_pos - current_pos) << 15;
                 }
                 {
                     s32 tile_pos = sprite->tile_y << 6;
                     s32 current_pos = motion->y.w.i - 0x20;
 
-                    motion->velocity_y = (tile_pos - current_pos) << 15;
+                    motion->velocity_y.v = (tile_pos - current_pos) << 15;
                 }
             } else {
-                motion->velocity_x = 0;
-                motion->velocity_y = 0;
+                motion->velocity_x.v = 0;
+                motion->velocity_y.v = 0;
             }
         }
 
@@ -1396,7 +1400,7 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
             return;
         }
         if (source->hp == 0) {
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             begin_actor_display_action(body, motion, sprite, D_80173CC4);
             return;
         }
@@ -1410,13 +1414,13 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
                 s32 tile_pos = sprite->tile_x << 6;
                 s32 current_pos = motion->x.w.i - 0x20;
 
-                motion->velocity_x = (tile_pos - current_pos) << 16;
+                motion->velocity_x.v = (tile_pos - current_pos) << 16;
             }
             {
                 s32 tile_pos = sprite->tile_y << 6;
                 s32 current_pos = motion->y.w.i - 0x20;
 
-                motion->velocity_y = (tile_pos - current_pos) << 16;
+                motion->velocity_y.v = (tile_pos - current_pos) << 16;
             }
         }
 
@@ -1426,9 +1430,9 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);
 

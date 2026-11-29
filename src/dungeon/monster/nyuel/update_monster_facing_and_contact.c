@@ -101,17 +101,17 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
         try_move_actor_to_valid_position(body, motion, sprite, actor);
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (body->action_state_flags & 8) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z += (body->fall_ticks) * 0x14000;
+        motion->velocity_z.v += (body->fall_ticks) * 0x14000;
         body->fall_ticks++;
     }
 
-    body->unk_90.value += motion->velocity_z;
+    body->unk_90.value += motion->velocity_z.v;
 
     if (!(body->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer,
@@ -128,7 +128,7 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
                     body->unk_90.parts.high = floor_height - actor->ground_height;
                 }
 
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 actor->flags1C |= 0x08000000;
                 body->fall_ticks = 0;
             }

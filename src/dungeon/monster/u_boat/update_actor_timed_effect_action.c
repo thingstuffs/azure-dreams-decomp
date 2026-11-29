@@ -68,9 +68,9 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
             sprite->flags = (u16) (sprite->flags | 0x6000);
             return;
         }
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         height_delta = sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i), (s16) (actor->ground_height
             - 0x20));
         height = actor->ground_height;
@@ -202,9 +202,9 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
             if (!(sprite->flags & 0xE000)) {
                 return;
             }
-            position->velocity_z = 0;
-            position->velocity_y = 0;
-            position->velocity_x = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             actor->flags1C = (actor->flags1C | 0x40000);
             action->action_state_flags = (u16) (action->action_state_flags | 8);

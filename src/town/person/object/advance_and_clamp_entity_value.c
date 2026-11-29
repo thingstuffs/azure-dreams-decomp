@@ -11,7 +11,7 @@ s32 get_clamped_transform_coordinate(void *object);                          /* 
 void advance_and_clamp_entity_value(TownObjectRecord *context, ObjectPosition *object, SpriteFrameState *update_data) {
     s16 limit;
 
-    object->z.v = (s32) (object->z.v + object->velocity_z);
+    object->z.v = (s32) (object->z.v + object->velocity_z.v);
     limit = get_clamped_transform_coordinate(object);
     if (limit < object->z.w.i) {
         limit = get_clamped_transform_coordinate(object);

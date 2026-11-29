@@ -104,12 +104,11 @@ extern u8 tall_item_object_bounds[];
 extern u8 item_object_state_handlers[];
 extern TownRecord shop_record_queue[20];
 /* Complete existing census view; the sentinel next pointer is at +4. */
-extern Rec_D_800CFCB4 town_actor_control;
 
 /* Functions defined in this translation unit. */
 struct SpriteFrameState;
 void start_item_object_motion(S_800A022C_2 *object, S_800A022C_0 *state, ObjectPosition *record, struct SpriteFrameState *unused_render);
-void *create_item_object_at(S_800A027C_5 *config, MovingPosition *position);
+void *create_item_object_at(S_800A027C_5 *config, ObjectPosition *position);
 void clear_shop_record_queue(void);
 void enqueue_shop_record(TownRecord *record);
 s32 *get_shop_record_queue(void);

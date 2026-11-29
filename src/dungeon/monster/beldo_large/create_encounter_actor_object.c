@@ -15,7 +15,7 @@ void create_encounter_actor_object(void) {
     EncounterBurstBody *body;
     void *body_storage;
     SpriteFrameState *render_state;
-    MovingPosition *position;
+    ObjectPosition *position;
     void *position_storage;
 
     object = allocate_flagged_object_node(0x112);
@@ -29,9 +29,9 @@ void create_encounter_actor_object(void) {
         position_storage = object->position;
         position = position_storage;
         render_state->flags = (u16)(render_state->flags | 0x80);
-        position->x = ((u16)view_reference_entity.x.w.i);
-        position->y = ((u16)view_reference_entity.y.w.i);
-        position->z = ((u16)view_reference_entity.z.w.i);
+        position->x.w.i = ((u16)view_reference_entity.x.w.i);
+        position->y.w.i = ((u16)view_reference_entity.y.w.i);
+        position->z.w.i = ((u16)view_reference_entity.z.w.i);
         render_state->scale_y = 0x1000;
         render_state->scale_x = 0x1000;
         render_state->color.c.b = 0x80;

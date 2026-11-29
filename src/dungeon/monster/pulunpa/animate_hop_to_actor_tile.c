@@ -59,12 +59,12 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
         action->unk_90.value =
             action->unk_90.value - action->unk_A0.value;
         if (hop_frames != 0) {
-            motion->velocity_x =
+            motion->velocity_x.v =
                 (((sprite->tile_x << 6) -
                   ({ motion->x.w.i - 0x20; })) <<
                  0x10) /
                 hop_frames;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (((sprite->tile_y << 6) -
                   (tile_origin_y = motion->y.w.i - 0x20)) <<
                  0x10) /
@@ -88,9 +88,9 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
             sprite->frameTable = D_801762E0;
@@ -108,9 +108,9 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
     action_timer = action->action_timer - 1;
     action->action_timer = action_timer;
     if ((action_timer << 0x10) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);
         spend_actor_mp(actor, 4);

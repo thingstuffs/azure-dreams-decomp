@@ -44,9 +44,9 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_timer = 12;
         body->action_phase = (u8)(body->action_phase + 1);
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             if (body->unk_B4.bytes[0] != 0) {
                 body->action_phase = 0;
                 body->unk_8C.address = ghosh_action_resume_address;
@@ -70,27 +70,27 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_timer = timer_bits;
         timer = (s16)timer_bits;
         if (timer >= 11) {
-            motion->velocity_x =
+            motion->velocity_x.v =
             dir_step_x[(actor->movement_facing >> 9) & 7] << 20;
-            motion->velocity_y =
+            motion->velocity_y.v =
             dir_step_y[(actor->movement_facing >> 9) & 7] << 20;
             sprite->flags |= 0x800;
             return;
         }
         if (timer >= 7) {
-            velocity_x = motion->velocity_x;
+            velocity_x = motion->velocity_x.v;
             if (velocity_x < 0) {
                 velocity_x += 3;
             }
-            velocity_y = motion->velocity_y;
-            motion->velocity_x = velocity_x >> 2;
-            motion->velocity_y = (velocity_y / 4);
+            velocity_y = motion->velocity_y.v;
+            motion->velocity_x.v = velocity_x >> 2;
+            motion->velocity_y.v = (velocity_y / 4);
             return;
         }
         timer_ending = timer < 2;
         if (!timer_ending) {
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             return;
         }
         if (timer == state) {
@@ -110,10 +110,10 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (timer != 0) {
             tile_x = sprite->tile_x << 6;
             offset_x = motion->x.w.i - 32;
-            motion->velocity_x = ((tile_x - offset_x) << 16) / timer;
+            motion->velocity_x.v = ((tile_x - offset_x) << 16) / timer;
             tile_y = sprite->tile_y << 6;
             offset_y = motion->y.w.i - 32;
-            motion->velocity_y =
+            motion->velocity_y.v =
             ((tile_y - offset_y) << 16) / body->action_timer;
         }
         saved_timer = body->action_timer;
@@ -123,22 +123,22 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (shifted_timer > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         state_bits = body->action_phase;
         body->action_phase = (u8)(state_bits + 1);
         return;
 
     case 3:
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             if (body->unk_B4.bytes[0] == 0) {
                 body->action_phase = 0;
                 begin_actor_display_action(body, motion, sprite, D_801746CC);

@@ -65,11 +65,11 @@ void spawn_scattered_emitter_particles(void *emitter_arg, ObjectPosition *positi
     S_7FFE9150_4 *particle_render;
 
     parent = emitter->unk_24;
-    position->x.w.i = (s16)(((MovingPosition *)(parent->unk_08))->x
+    position->x.w.i = (s16)(((ObjectPosition *)(parent->unk_08))->x.w.i
         + emitter->unk_3C);
-    position->y.w.i = (s16)(((MovingPosition *)(parent->unk_08))->y
+    position->y.w.i = (s16)(((ObjectPosition *)(parent->unk_08))->y.w.i
         + emitter->unk_3E);
-    position->z.w.i = (s16)(((MovingPosition *)(parent->unk_08))->z
+    position->z.w.i = (s16)(((ObjectPosition *)(parent->unk_08))->z.w.i
         + emitter->unk_40);
     age = emitter->unk_16 + 1;
     emitter->unk_16 = age;

@@ -18,9 +18,9 @@ void advance_actor_timed_tile_motion(ActorRecord *controller, ObjectPosition *tr
         controller->action_timer = 6;
         controller->action_phase = controller->action_phase + 1;
         if (actor->hp == 0) {
-            transform->velocity_z = 0;
-            transform->velocity_y = 0;
-            transform->velocity_x = 0;
+            transform->velocity_z.v = 0;
+            transform->velocity_y.v = 0;
+            transform->velocity_x.v = 0;
             actor_kind = actor->carried_item.unk_00;
             switch (actor_kind) {
             case 13:
@@ -45,14 +45,14 @@ void advance_actor_timed_tile_motion(ActorRecord *controller, ObjectPosition *tr
         timer = controller->action_timer - 1;
         controller->action_timer = timer;
         if (timer > 0) {
-            transform->velocity_x =
+            transform->velocity_x.v =
                 dir_step_x[(actor->movement_facing >> 9) & 7] << 18;
-            transform->velocity_y =
+            transform->velocity_y.v =
                 dir_step_y[(actor->movement_facing >> 9) & 7] << 18;
         } else if (timer == 0) {
-            transform->velocity_x =
+            transform->velocity_x.v =
                 dir_step_x[(actor->movement_facing >> 9) & 7] << 18;
-            transform->velocity_y =
+            transform->velocity_y.v =
                 dir_step_y[(actor->movement_facing >> 9) & 7] << 18;
             controller->action_timer = 12;
             controller->action_phase = controller->action_phase + 1;
@@ -60,9 +60,9 @@ void advance_actor_timed_tile_motion(ActorRecord *controller, ObjectPosition *tr
         break;
     case 2:
         if (actor->hp == 0) {
-            transform->velocity_z = 0;
-            transform->velocity_y = 0;
-            transform->velocity_x = 0;
+            transform->velocity_z.v = 0;
+            transform->velocity_y.v = 0;
+            transform->velocity_x.v = 0;
             actor_kind = actor->carried_item.unk_00;
             switch (actor_kind) {
             case 13:
@@ -85,27 +85,27 @@ void advance_actor_timed_tile_motion(ActorRecord *controller, ObjectPosition *tr
                 axis_step -= axis_pos;
                 axis_step = (axis_step << 16) / timer;
                 axis_pos = transform->y.w.i;
-                transform->velocity_x = axis_step;
+                transform->velocity_x.v = axis_step;
                 axis_pos -= 0x20;
                 axis_step = (entity->tile_y << 6) - axis_pos;
                 axis_step = (axis_step << 16) / controller->action_timer;
-                transform->velocity_y = axis_step;
+                transform->velocity_y.v = axis_step;
             }
 
             old_timer = controller->action_timer;
             controller->action_timer = old_timer - 1;
             if ((s32)(old_timer << 16) <= 0) {
-                transform->velocity_z = 0;
-                transform->velocity_y = 0;
-                transform->velocity_x = 0;
+                transform->velocity_z.v = 0;
+                transform->velocity_y.v = 0;
+                transform->velocity_x.v = 0;
                 controller->action_phase = controller->action_phase + 1;
             }
         }
         break;
     case 3:
-        transform->velocity_z = 0;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
+        transform->velocity_z.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, entity->tile_x, entity->tile_y);
         if (((s32)g_dungeon_status.pending_display_owner) == (s32)actor - 0x20) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;

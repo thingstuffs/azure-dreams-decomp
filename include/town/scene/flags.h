@@ -61,11 +61,11 @@ s32 mirror_sbs11_pad32_flag(void);
 struct ScenePositionEntry;
 s32 get_selected_flag_stage(s32 unused_captured_value);
 s32 query_referenced_flag_for_table_entry(struct ScenePositionEntry *entry_table, struct TownObjectSet *context, s32 entry_key);
-void stop_at_max_x(ColliderView *collider, ObjectPosition *position, s32 value);
-void stop_at_min_x(ColliderView *collider, ObjectPosition *position, s32 value);
-void stop_at_min_y(ColliderView *collider, ObjectPosition *position, s32 value);
-void stop_at_max_y(ColliderView *collider, ObjectPosition *position, s32 value);
-void stop_at_max_z(ColliderView *collider, ObjectPosition *position, s32 value);
+void stop_at_max_x(MovingCollider *collider, ObjectPosition *position, s32 value);
+void stop_at_min_x(MovingCollider *collider, ObjectPosition *position, s32 value);
+void stop_at_min_y(MovingCollider *collider, ObjectPosition *position, s32 value);
+void stop_at_max_y(MovingCollider *collider, ObjectPosition *position, s32 value);
+void stop_at_max_z(MovingCollider *collider, ObjectPosition *position, s32 value);
 s32 update_scene_action_flags(struct TownObjectSet *row, s32 entry_index);
 
 struct SpawnDisplayObject;

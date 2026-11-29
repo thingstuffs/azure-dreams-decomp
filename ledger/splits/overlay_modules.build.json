@@ -1,6 +1,6 @@
 {
   "schema": "overlay-module-native-v4",
-  "logical_rows": 20798,
+  "logical_rows": 20807,
   "edges": [
     {
       "module": "dungeon_cd_control_d79c4",
@@ -135061,16 +135061,6 @@
       ]
     },
     {
-      "source": "src/frontend/card/card_boot_jump_to_menu_code_entry.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "main/func_80021848"
-      ]
-    },
-    {
       "source": "src/frontend/libcard/card_boot_set_centered_rectangle.c",
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -183161,16 +183151,6 @@
       ]
     },
     {
-      "source": "src/main/func_8000E904.c",
-      "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
-      },
-      "rows": [
-        "town/func_807D8540"
-      ]
-    },
-    {
       "source": "src/town/scene/flags/fade_panel_after_linked_flag.c",
       "recipe": {
         "cfg": "2.6.3-G0",
@@ -184821,13 +184801,13 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/noop_hook_i.c",
+      "source": "src/town/devkit/state/run_devkit_page_1_failure_callback.c",
       "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
+        "cfg": "2.6.3",
+        "row_asflags": "--aspsx-version=2.40"
       },
       "rows": [
-        "town/func_80875510"
+        "town/func_808754F0"
       ]
     },
     {
@@ -184881,13 +184861,13 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/noop_hook_i.c",
+      "source": "src/town/devkit/state/run_devkit_page_2_failed_test_callback.c",
       "recipe": {
-        "cfg": "2.7.2-cdk-G0",
-        "row_asflags": ""
+        "cfg": "2.6.3",
+        "row_asflags": "--aspsx-version=2.40"
       },
       "rows": [
-        "town/func_80875798"
+        "town/func_80875778"
       ]
     },
     {
@@ -184901,13 +184881,13 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/noop_hook_j.c",
+      "source": "src/town/devkit/store_callback_result_for_key.c",
       "recipe": {
-        "cfg": "2.7.2-cdk-G0",
+        "cfg": "2.6.3",
         "row_asflags": ""
       },
       "rows": [
-        "town/func_80875800"
+        "town/func_808757B4"
       ]
     },
     {
@@ -185068,6 +185048,16 @@
       },
       "rows": [
         "town/func_808784B0"
+      ]
+    },
+    {
+      "source": "src/town/devkit/read_flag_row_report_2.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/func_808784FC"
       ]
     },
     {
@@ -185261,6 +185251,16 @@
       ]
     },
     {
+      "source": "src/town/devkit/shop_find_first_eligible_entry.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/func_8087FE3C"
+      ]
+    },
+    {
       "source": "src/town/devkit/grid_process_six_entry_pairs_a.c",
       "recipe": {
         "cfg": "2.6.3-G0",
@@ -185421,7 +185421,7 @@
       ]
     },
     {
-      "source": "src/town/devkit/propagate_devkit_entry_flag_pair.c",
+      "source": "src/town/devkit/shop_dispatch_entry_value.c",
       "recipe": {
         "cfg": "2.6.3-G0",
         "row_asflags": ""
@@ -185591,6 +185591,26 @@
       ]
     },
     {
+      "source": "src/town/devkit/shop_dispatch_entry_value.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/func_80883094"
+      ]
+    },
+    {
+      "source": "src/town/devkit/shop_skip_accepted_entries.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/func_80883128"
+      ]
+    },
+    {
       "source": "src/town/scene/post_slot_ready_code.c",
       "recipe": {
         "cfg": "2.6.3-G0",
@@ -185608,6 +185628,16 @@
       },
       "rows": [
         "town/func_808831E0"
+      ]
+    },
+    {
+      "source": "src/town/devkit/shop_find_first_eligible_entry.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/func_80883278"
       ]
     },
     {
@@ -185791,13 +185821,13 @@
       ]
     },
     {
-      "source": "src/town/devkit/noop_hook_k.c",
+      "source": "src/town/devkit/run_flag_pair_3_leading_id_dispatch.c",
       "recipe": {
-        "cfg": "2.7.2-cdk-G0",
+        "cfg": "2.7.2-G0",
         "row_asflags": ""
       },
       "rows": [
-        "town/func_808B2E6C"
+        "town/func_808B2E4C"
       ]
     },
     {
@@ -185871,13 +185901,13 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/noop_hook_i.c",
+      "source": "src/town/devkit/run_flag_pair_1_first_failed_dispatch.c",
       "recipe": {
-        "cfg": "2.7.2-cdk-G0",
+        "cfg": "2.7.2-G0",
         "row_asflags": ""
       },
       "rows": [
-        "town/func_808B3218"
+        "town/func_808B31F8"
       ]
     },
     {
@@ -185931,13 +185961,13 @@
       ]
     },
     {
-      "source": "src/town/scene/hooks/noop_hook_i.c",
+      "source": "src/town/devkit/run_flag_pair_2_first_failed_dispatch.c",
       "recipe": {
-        "cfg": "2.7.2-cdk-G0",
+        "cfg": "2.7.2-G0",
         "row_asflags": ""
       },
       "rows": [
-        "town/func_808B3488"
+        "town/func_808B3468"
       ]
     },
     {
@@ -186571,6 +186601,16 @@
       ]
     },
     {
+      "source": "src/town/devkit/reset_cursor_and_redraw_list.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/func_808BB310"
+      ]
+    },
+    {
       "source": "src/town/scene/get_table_entry_plus_global.c",
       "recipe": {
         "cfg": "2.6.3-G0",
@@ -186611,6 +186651,16 @@
       ]
     },
     {
+      "source": "src/town/devkit/trace_work_record_kinds.c",
+      "recipe": {
+        "cfg": "2.7.2-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/func_808BB4CC"
+      ]
+    },
+    {
       "source": "src/town/scene/multiply_array_value_by_eight_and_add_offset.c",
       "recipe": {
         "cfg": "2.6.3-G0",
@@ -186638,6 +186688,46 @@
       },
       "rows": [
         "town/func_808BB6D8"
+      ]
+    },
+    {
+      "source": "src/town/shop/state/shop_set_indexed_flag.c",
+      "recipe": {
+        "cfg": "2.6.3",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/func_808C3938"
+      ]
+    },
+    {
+      "source": "src/town/shop/state/shop_clear_indexed_flag.c",
+      "recipe": {
+        "cfg": "2.6.3",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/func_808C3988"
+      ]
+    },
+    {
+      "source": "src/town/shop/state/shop_test_indexed_flag.c",
+      "recipe": {
+        "cfg": "2.6.3",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/func_808C39DC"
+      ]
+    },
+    {
+      "source": "src/town/devkit/copy_scene_buffer_data.c",
+      "recipe": {
+        "cfg": "2.6.3-G0",
+        "row_asflags": ""
+      },
+      "rows": [
+        "town/func_808C3A3C"
       ]
     },
     {

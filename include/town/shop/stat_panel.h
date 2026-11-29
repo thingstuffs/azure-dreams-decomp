@@ -37,7 +37,7 @@ extern char *strcat(char *dst, const char *src);
 extern void set_display_entry_text_and_position(ItemMenuPart *entry, s32 text, s32 style, s16 x, s32 y);
 
 /* Functions defined in this translation unit. */
-void complete_display_transfer(ShopFirstCallbackObject *state);
+#include "town/shop/stat_panel_callbacks_api.h"
 void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries, SpritePartCommand *entry_value);
 s32 get_monster_status_label(void *entry);
 void draw_formatted_monster_status_text(void *entry, ItemMenuPart **display);

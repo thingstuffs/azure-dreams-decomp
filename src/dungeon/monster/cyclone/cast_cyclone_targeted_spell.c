@@ -161,9 +161,9 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             }
         }
 
-        transform_arg->velocity_z = 0;
-        transform_arg->velocity_y = 0;
-        transform_arg->velocity_x = 0;
+        transform_arg->velocity_z.v = 0;
+        transform_arg->velocity_y.v = 0;
+        transform_arg->velocity_x.v = 0;
         set_record_integer_tile_center(transform_arg, sprite->tile_x, sprite->tile_y);
         main_actor = primary_actor_record;
         g_dungeon_status.active_actor = 0;
@@ -360,9 +360,9 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
         sprite->clut = ((S_80172FC0_0 *)anim)->unk_B8;
         sprite->color.word = anim->unk_B4.value;
         sprite->tpage_abr = ((S_80172FC0_0 *)anim)->unk_BA;
-        transform_arg->velocity_z = 0;
-        transform_arg->velocity_y = 0;
-        transform_arg->velocity_x = 0;
+        transform_arg->velocity_z.v = 0;
+        transform_arg->velocity_y.v = 0;
+        transform_arg->velocity_x.v = 0;
         set_record_integer_tile_center(transform_arg, sprite->tile_x, sprite->tile_y);
         anim->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_REFRESH_GROUND;

@@ -117,11 +117,11 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
         visual->unk_0C = brightness;
 
         target_pos = ((SpriteFrameState *)(effect->unk_04))->source;
-        motion->velocity_x = target_pos->unk_00;
-        (motion->velocity_y) = target_pos->unk_04;
+        motion->velocity_x.v = target_pos->unk_00;
+        (motion->velocity_y.v) = target_pos->unk_04;
 
         scene = primary_actor_record;
-        motion->velocity_z =
+        motion->velocity_z.v =
             (scene->ground_height - 0x50) << 16;
 
         table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + scene->facing + 0x100) >> 7) & 0x1C;
@@ -131,30 +131,30 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
                 &reference_tile_object,
                 &delta,
                 0) != 0) {
-            motion->velocity_x += delta.x << 16;
-            motion->velocity_y += delta.y << 16;
-            motion->velocity_z += delta.z << 16;
+            motion->velocity_x.v += delta.x << 16;
+            motion->velocity_y.v += delta.y << 16;
+            motion->velocity_z.v += delta.z << 16;
         }
 
         motion->x.v +=
-            (motion->velocity_x - motion->x.v) /
+            (motion->velocity_x.v - motion->x.v) /
             effect->unk_0E.s;
 
         motion->y.v +=
-            (motion->velocity_y - motion->y.v) /
+            (motion->velocity_y.v - motion->y.v) /
             effect->unk_0E.s;
 
         z_offset = rsin(effect->unk_0E.s * 0xAA) << 7;
         motion->z.v +=
-            (motion->velocity_z - motion->z.v) /
+            (motion->velocity_z.v - motion->z.v) /
             effect->unk_0E.s - z_offset;
 
         frames_left = effect->unk_0E.u - 1;
         effect->unk_0E.s = frames_left;
         if (frames_left <= 0) {
-            motion->x.v = motion->velocity_x;
-            motion->y.v = motion->velocity_y;
-            motion->z.v = motion->velocity_z;
+            motion->x.v = motion->velocity_x.v;
+            motion->y.v = motion->velocity_y.v;
+            motion->z.v = motion->velocity_z.v;
             (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;

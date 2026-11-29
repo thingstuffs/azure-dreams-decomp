@@ -3,7 +3,7 @@
 #include "shared/town_object.h"
 #include "shared/entity.h"
 
-struct Box;
+struct CollisionBounds;
 struct SpriteFrameState;
 struct Rec_D_800CFCB4;
 
@@ -13,7 +13,7 @@ void init_item_flag_check_object(TownObjectRecord *record_data, ObjectPosition *
 
 void select_object_state_by_mode(TownObjectRecord *record, ObjectPosition *position,
                                 struct SpriteFrameState *state, void *default_data,
-                                void *alternate_data, struct Box *bounds);
+                                void *alternate_data, struct CollisionBounds *bounds);
 void initialize_actor_action_with_defaults(TownObjectRecord *actor, ObjectPosition *position,
                                           struct SpriteFrameState *state, void *data);
 void initialize_object_resource_table(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);

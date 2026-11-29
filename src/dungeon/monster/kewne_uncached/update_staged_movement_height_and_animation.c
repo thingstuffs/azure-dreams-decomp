@@ -50,9 +50,9 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
         sprite->frame_ticks -= 2;
         {
             u32 direction_offset = (actor->facing >> 8) & 0xE;
-            velocity->velocity_x -=
+            velocity->velocity_x.v -=
                 (s32)dir_step_x[direction_offset >> 1] << 16;
-            velocity->velocity_y -=
+            velocity->velocity_y.v -=
                 (s32)dir_step_y[direction_offset >> 1] << 16;
         }
         if (sprite->flags & 0x6000) {
@@ -71,16 +71,16 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
         motion->unk_A0.parts.high = height;
         if ((s16)height >= 0x31) {
             motion->unk_A0.parts.high = 0x30;
-            velocity->velocity_y = 0;
-            velocity->velocity_x = 0;
+            velocity->velocity_y.v = 0;
+            velocity->velocity_x.v = 0;
         }
     }
         if (!(sprite->flags & 0x6000)) {
             return;
         }
-        velocity->velocity_z = 0;
-        velocity->velocity_y = 0;
-        velocity->velocity_x = 0;
+        velocity->velocity_z.v = 0;
+        velocity->velocity_y.v = 0;
+        velocity->velocity_x.v = 0;
         if (motion->unk_A0.parts.high < 0x30) {
             return;
         }
@@ -104,11 +104,11 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
         u8 *direction_y = (u8 *)dir_step_y;
         u16 frame;
 
-        velocity->velocity_x +=
+        velocity->velocity_x.v +=
             (s32)*(s16 *)(direction_x +
                 ((actor->facing >> 8) & 0xE)) << 17;
 
-        velocity->velocity_y +=
+        velocity->velocity_y.v +=
             (s32)*(s16 *)(direction_y +
                 ((actor->facing >> 8) & 0xE)) << 17;
 
@@ -126,23 +126,23 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
             kewne_uncached_ellipse_attack_strike_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
 
-        velocity->velocity_x =
+        velocity->velocity_x.v =
             -*(s16 *)(direction_x +
                 ((actor->facing >> 8) & 0xE)) << 20;
 
-        velocity->velocity_y =
+        velocity->velocity_y.v =
             -*(s16 *)(direction_y +
                 ((actor->facing >> 8) & 0xE)) << 20;
-        (*(s32 *)&motion->unk_A8) = velocity->velocity_x / 6;
-        motion->unk_AC.value = velocity->velocity_y / 6;
+        (*(s32 *)&motion->unk_A8) = velocity->velocity_x.v / 6;
+        motion->unk_AC.value = velocity->velocity_y.v / 6;
         motion->action_timer = 0;
         motion->action_phase++;
         return;
     }
 
     case 4:
-        velocity->velocity_x -= (*(s32 *)&motion->unk_A8);
-        velocity->velocity_y -= motion->unk_AC.value;
+        velocity->velocity_x.v -= (*(s32 *)&motion->unk_A8);
+        velocity->velocity_y.v -= motion->unk_AC.value;
         motion->unk_A0.value =
             rsin((motion->action_timer) * 146) * 160 + 0x100000;
 
@@ -155,9 +155,9 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
             return;
         }
     }
-        velocity->velocity_z = 0;
-        velocity->velocity_y = 0;
-        velocity->velocity_x = 0;
+        velocity->velocity_z.v = 0;
+        velocity->velocity_y.v = 0;
+        velocity->velocity_x.v = 0;
         set_record_integer_tile_center(velocity, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
         motion->unk_8C.byte_ptr = kewne_uncached_action_resume_address;

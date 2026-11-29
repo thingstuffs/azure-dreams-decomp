@@ -11,6 +11,6 @@ extern s8 D_800CFCED;
 void set_player_y_and_sync_collision(ObjectPosition *record, s32 initial_value) {
     D_800CFCED = 1;
     record->y.v = initial_value;
-    record->velocity_y = 0;
+    record->velocity_y.v = 0;
     sync_collision_motion_y(record);
 }

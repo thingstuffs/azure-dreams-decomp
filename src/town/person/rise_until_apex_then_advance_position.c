@@ -15,9 +15,9 @@ extern s32 D_800D6290[];
  * longer negative) selects the D_800D6290 entries and installs advance_object_position.
  */
 void rise_until_apex_then_advance_position(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *context) {
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z);
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
     add_vertical_gravity(motion);
-    if (motion->velocity_z >= 0) {
+    if (motion->velocity_z.v >= 0) {
         initialize_object_entries((object), context, D_800D6290);
         object->handler = &advance_object_position;
     }

@@ -108,7 +108,7 @@ s32 create_shop_display(void)
             position->x.v = 0x05600000;
             position->y.v = (i << 22) + 0x03E00000;
             position->z.v = 0x00800000;
-            position->velocity_z = 0xFFFC0000;
+            position->velocity_z.v = 0xFFFC0000;
             panel->score = base;
             panel->column = i;
             part->scale_y = scale;

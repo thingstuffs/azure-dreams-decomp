@@ -66,9 +66,9 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
             animation->flags |= 0x6000;
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         actor->action_timer = 0xE;
         actor->unk_AC.byte = 0;
         actor->unk_AC.bytes[1] = 0;
@@ -198,9 +198,9 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
         if (!(animation->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
 
         if (animation->frameTable != glacier_direction_frames) {

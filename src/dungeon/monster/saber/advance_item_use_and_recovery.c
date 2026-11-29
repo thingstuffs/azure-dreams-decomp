@@ -168,9 +168,9 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -209,7 +209,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                     effect_state->ticks_remaining = 9;
                     effect_handle->update_callback = D_80171020;
                     effect_state->reference_position = motion;
-                    effect_state->facing.u = (*(u16 *)((u8 *)actor + 0x2A));
+                    effect_state->facing = (*(u16 *)((u8 *)actor + 0x2A));
                     item_slot = (S_80173230_7 *)((S_80173230_6 *)((void *)effect_handle))->unk_0C;
                     *(Copy48 *)item_slot = *(Copy48 *)sprite;
                     item_slot->unk_1E = 0x1000;
@@ -289,9 +289,9 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 return;
             }
 
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->flags &= 0xFEFF;
             sprite->clut = body->unk_AC.halves.low.u;

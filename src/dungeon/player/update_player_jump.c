@@ -38,7 +38,7 @@ void update_player_jump(u8 *action, ObjectPosition *motion, u8 *sprite, u8 *enti
     switch (phase) {
     case 0:
         if (*(u16 *)(sprite + 0x14) & 0x6000) {
-            motion->velocity_z = 0xFFEA0000;
+            motion->velocity_z.v = 0xFFEA0000;
             if (*(s32 *)(entity + 0x1C) & 0x100000) {
                 *(u8 **)(sprite + 0x2C) = player_throw_frame_set;
             } else {
@@ -58,7 +58,7 @@ void update_player_jump(u8 *action, ObjectPosition *motion, u8 *sprite, u8 *enti
             s32 heading;
             s32 update_direction;
 
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             if (*(s32 *)(entity + 0x1C) & 0x100000) {
                 *(u8 **)(action + 0x8C) = handle_carrying_player_input;
             } else {

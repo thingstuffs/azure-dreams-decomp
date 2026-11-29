@@ -10,6 +10,10 @@
 extern s8 encounter_cd_ready;
 extern u16 encounter_image_load_commands[8];
 
+#include "shared/sprite_part_command.h"
+
+extern SpritePartTexture encounter_overlay_part_command;
+
 /* State shared by encounter overlay construction and its slide callback. */
 typedef struct EncounterOverlayBody {
     u8 pad_00[0x12];
@@ -18,6 +22,8 @@ typedef struct EncounterOverlayBody {
     u16 slide_timer;
     u8 pad_1A[0x2];
     s16 variant;
+    u8 pad_1E[0xA];
+    SpritePartTexture command;
 } EncounterOverlayBody;
 
 /* Body fields observed across the single multi-form segment ring generation. */
@@ -112,7 +118,7 @@ extern ObjectNodeHeader *multi_form_ring_segments[16];
 
 extern ObjectNodeHeader *encounter_offset_object;
 
-void create_multi_form_segment_ring(EntityRec *origin);
+void create_multi_form_segment_ring(ObjectPosition *origin);
 void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *motion_in, struct SpriteFrameState *sprite_in);
 
 

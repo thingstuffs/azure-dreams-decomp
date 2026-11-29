@@ -7,7 +7,6 @@
 #include "dungeon/item/message.h"
 #include "dungeon/item/state.h"
 #include "dungeon/data.h"
-extern s32 holy_bell_expiry_message;
 /* Counts active dungeon ticks, optionally reports expiry and clears room flag 2, then removes the timer. */
 void tick_region_flag_expiry(RegionFlagExpiryBody *state)
 {

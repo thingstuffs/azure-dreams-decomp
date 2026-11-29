@@ -27,7 +27,7 @@ extern u8 mandara_slot_f_direction_frames[];
 extern u8 mandara_slot_f_sleep_direction_frames[];
 
 /* Creates a dungeon actor and initializes its parts, flags, and image regions. */
-/* Creates Mandara with frames at D_8016F258, copies its palette row and four strips, and attempts tile
+/* Creates Mandara with frames at mandara_slot_f_direction_frames, copies its palette row and four strips, and attempts tile
  * placement. */
 void *create_mandara_actor_with_parts(s32 spawn_flags, s16 pos_x, s16 pos_y, s16 part_a_value)
 {

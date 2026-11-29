@@ -59,7 +59,7 @@ s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *ac
         action_out->unk_8C.word = 0;
         acting_actor->accuracy = action_code;
         acting_actor->attack_bonus = 4;
-        direction_table = &golem_frame_set;
+        direction_table = golem_frame_set;
         (actor_info->frameTable) = direction_table;
         select_sprite_entry(actor_info,
             direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + acting_actor->facing + 0x100) >> 9) & 7],
@@ -80,9 +80,9 @@ void begin_golem_attack(ActorRecord *action_state, ObjectPosition *action_contex
             action_state->action_id = 0x11;
             action_state->action_phase = 0;
             action_state->unk_8C.word = 0;
-            (sprite->frameTable) = &golem_frame_set;
+            (sprite->frameTable) = golem_frame_set;
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
-                + &golem_frame_set), 0);
+                + golem_frame_set), 0);
             actor->accuracy = 0x7C;
             actor->attack_bonus = 4;
             actor->pending_turn_updates = actor->pending_turn_updates - 1;

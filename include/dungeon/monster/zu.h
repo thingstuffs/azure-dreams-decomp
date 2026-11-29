@@ -4,6 +4,7 @@
 #include "engine/node/registration.h"
 struct ActorRecord;
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
 #include "shared/tile_object.h"
 #include "shared/sprite_frame_state.h"
@@ -43,7 +44,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
 void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data, SpriteFrameState *sprite_data, void *object_data);
 void update_zu_hop_and_shrink(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target);
-void forward_actor_removal_callback(void *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target);
+void forward_actor_removal_callback(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target);
 void finish_zu_hop_and_grow(ActorRecord *state, ObjectPosition *action, struct SpriteFrameState *source, ActorRecord *target);
 void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
@@ -58,12 +59,10 @@ struct CylindricalEffectWork;
 /* Spin, height drift, and fade phase for a bank effect particle. */
 typedef struct BankEffectFadeBody {
     u8 pad_00[0x4];
-    u16 offset_x;
-    u8 pad_06[0x2];
-    u16 offset_z;
-    u8 pad_0A[0xA];
-    u16 rot_x;
-    u8 pad_16[0x32];
+    SVECTOR offset;
+    SVECTOR origin;
+    SVECTOR rotation;
+    u8 pad_1C[0x2C];
     u16 countdown;
     u8 pad_4A[0x2];
     union { s16 s; u16 u; } phase;

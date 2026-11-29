@@ -127,9 +127,9 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
             node->position->z.v = effect->z.v + (((func_80069EF8() & 1023) - 511)
                                          << (effect->phase == 3 ? shift + 1 : shift - 1));
             if (effect->phase != 3) {
-                node->position->velocity_z = 0;
+                node->position->velocity_z.v = 0;
             } else {
-                node->position->velocity_z = -0x80000 - func_80069EF8() * 8;
+                node->position->velocity_z.v = -0x80000 - func_80069EF8() * 8;
             }
             particle->scale_x = ONE + (burst << 10);
             particle->scale_y = effect->phase == 3 ? 0x15e0 + (burst << 10) : ONE;

@@ -78,9 +78,9 @@ void update_gym_minigame(GymState *state_obj) {
             state_obj->flags = 0;
             (*(u16 *)((u8 *)state_obj + 0))++;
             motion = (&view_reference_entity);
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
-            motion->velocity_z = 0xFFE00000;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
+            motion->velocity_z.v = 0xFFE00000;
             main_state->unk_00 = invoke_object_state_callback;
             main_state->unk_04 = gym_object_state_address;
             state_obj->score.u = 0;
@@ -95,12 +95,12 @@ void update_gym_minigame(GymState *state_obj) {
             s32 value;
 
             state_obj->timer.u = 8;
-            motion->velocity_x =
+            motion->velocity_x.v =
                 (0x03800000 - motion->x.v) / state_obj->timer.s;
             value = (0x03800000 - motion->y.v) /
                 state_obj->timer.s;
-            motion->velocity_z = 0xFFF40000;
-            motion->velocity_y = value;
+            motion->velocity_z.v = 0xFFF40000;
+            motion->velocity_y.v = value;
             state_obj->state.u++;
         }
         break;
@@ -116,8 +116,8 @@ void update_gym_minigame(GymState *state_obj) {
         if (state_obj->timer.s <= 0) {
             ObjectPosition *motion = (&view_reference_entity);
 
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             if (masked_angle == 0) {
                 state_obj->state.u++;
             }
@@ -141,8 +141,8 @@ void update_gym_minigame(GymState *state_obj) {
         if (motion->z.w.i >= query_lowered_transform_position(motion)) {
             s32 cur_angle = main_state->player_facing;
 
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             if ((cur_angle == 0) && (service_script_controller() == 0)) {
                 SD_Call(0x200);
                 one = 1;
@@ -290,12 +290,12 @@ loop_0:
                 position->x.v = 0x02A00000;
                 position->y.v = 0x03800000;
                 position->z.v = 0xFFC00000;
-                position->velocity_x =
+                position->velocity_x.v =
                     (((gym_lane_positions[score->target] +
                        score->target * 8) << 16) - position->x.v) /
                     score->timer;
-                position->velocity_z = 0xFFF40000;
-                position->velocity_y = 0x180000 / score->timer;
+                position->velocity_z.v = 0xFFF40000;
+                position->velocity_y.v = 0x180000 / score->timer;
                 score->child = state_obj;
             }
         }
@@ -304,7 +304,7 @@ loop_0:
             apply_global_scene_value(countdown_action_handler_table);
             gym_lane_delay = 0;
             gym_lane = 1;
-            view_reference_entity.velocity_x = 0;
+            view_reference_entity.velocity_x.v = 0;
             state_obj->timer.u = 0x40;
             state_obj->state.u++;
         }
@@ -340,12 +340,12 @@ loop_0:
                 position->x.v = 0x02A00000;
                 position->y.v = two;
                 position->z.v = 0xFFC00000;
-                position->velocity_x =
+                position->velocity_x.v =
                     (((gym_lane_positions[score->target] +
                        score->target * 8) << 16) - position->x.v) /
                     score->timer;
-                position->velocity_z = 0xFFF40000;
-                position->velocity_y = 0x180000 / score->timer;
+                position->velocity_z.v = 0xFFF40000;
+                position->velocity_y.v = 0x180000 / score->timer;
                 score->child = state_obj;
                 score->state = 0x40;
             }

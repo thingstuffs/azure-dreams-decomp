@@ -1053,9 +1053,9 @@ void update_traveling_strip_effect(S_func_81905FD0_1 *effect, S_func_81905FD0_2 
                 effect->target_height = target_motion_m->z.u16_0A.unk_0A - target_height;
                 owner_info = ((S_func_81905FD0_5 *)((u8 *)owner - 0x20))->sprite;
                 effect->unk_BA = owner_info->tile_x +
-                    ((u8 *)dir_step_x)[effect->direction * 2];
+                    dir_step_x[effect->direction];
                 effect->unk_BB = owner_info->tile_y +
-                    ((u8 *)dir_step_y)[effect->direction * 2];
+                    dir_step_y[effect->direction];
                 {
                     s32 target_tile;
 

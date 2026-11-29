@@ -2,6 +2,7 @@
  * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800A1A60, CL:town/func_800A1D2C, CL:town/func_800A1D60.
  */
 #include "town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
+#include "town/scene/collision.h"
 #include "town/shop/position.h"
 #include "town/player/position.h"
 #include "engine/node.h"
@@ -9,20 +10,20 @@
 #include "town/scene.h"
 
 /* Update position and displacement, then dispatch the active entity handler. */
-void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, s32 entity_id, ObjectPosition *motion, SpriteFrameState *context) {
+void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, SceneCollider *selected, ObjectPosition *motion, SpriteFrameState *context) {
     s32 previous_pos;
 
     previous_pos = motion->z.v;
     motion->z.v = (u32) (entity->unk_A0 + (rsin(entity->unk_6C) << 6) + 0xFFFC0000);
     entity->unk_6C = (s16) ((u16) entity->unk_6C + 0x40);
-    motion->velocity_z = (s32) (motion->z.v - previous_pos);
-    if (town_target_record[0] == entity_id) {
+    motion->velocity_z.v = (motion->z.v - previous_pos);
+    if (town_actor_control.collider.head.selected == selected) {
         if (scene_object_payload_alias[0] == &town_timed_state_address) {
-            start_slot_entity_move_toward_view(entity, town_target_record[0], motion, context);
+            start_slot_entity_move_toward_view(entity, town_actor_control.collider.head.selected, motion, context);
             return;
         }
         if (scene_object_payload_alias[0] == D_80093524) {
-            unlink_entity_and_set_bob_handler(entity, town_target_record[0], motion, context);
+            unlink_entity_and_set_bob_handler(entity, town_actor_control.collider.head.selected, motion, context);
         }
     }
 }
@@ -41,11 +42,11 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
     s32 offset_z;
     u8 slot;
 
-    motion->velocity_x = (s32)((s32)(view_reference_entity.x.v - motion->x.v) / 2);
+    motion->velocity_x.v = ((s32)(view_reference_entity.x.v - motion->x.v) / 2);
     delta_y = view_reference_entity.y.v - motion->y.v;
-    motion->velocity_y = (s32)((s32)(delta_y + (delta_y >> 31)) >> 1);
+    motion->velocity_y.v = ((s32)(delta_y + (delta_y >> 31)) >> 1);
     offset_z = motion->z.v + 0x200000;
-    motion->velocity_z = (s32)((s32)(view_reference_entity.z.v - offset_z) / 2);
+    motion->velocity_z.v = ((s32)(view_reference_entity.z.v - offset_z) / 2);
     add_motion_deltas_to_position(motion);
     ticks_left = entity->timer - 1;
     entity->timer = ticks_left;
@@ -89,9 +90,9 @@ void start_entity_bob(TownObjectRecord *entity, TownObjectRecord *state, ObjectP
     s32 variant_id;
     state->scene_mode = 1;
     state->scene_active = 1;
-    position->velocity_x = 0;
-    position->velocity_y = 0;
-    position->velocity_z = 0;
+    position->velocity_x.v = 0;
+    position->velocity_y.v = 0;
+    position->velocity_z.v = 0;
     entity->unk_A0 = 0xFFE00000;
     position->z.v = 0xFFE00000;
     entity->state_callback.as_pm = D_8009EE9C;
@@ -106,14 +107,14 @@ void start_entity_bob(TownObjectRecord *entity, TownObjectRecord *state, ObjectP
 }
 
 /* Initialize the entity's action and copy its selected record for state 0x13. */
-void start_slot_entity_move_toward_view(Rec_func_8009EE9C_arg0 *entity, S_8009F1C0_0 *action, ObjectPosition *unused_motion, SpriteFrameState *unused_context)
+void start_slot_entity_move_toward_view(Rec_func_8009EE9C_arg0 *entity, SceneCollider *action, ObjectPosition *unused_motion, SpriteFrameState *unused_context)
 {
     u8 state;
     void *callback;
 
-    action->unk_14 = 4;
+    action->mode = 4;
     callback = &D_8009EF88;
-    action->unk_15 = 0;
+    action->active = 0;
     state = entity->unk_4D;
     entity->unk_50.as_pv = callback;
     entity->unk_6C = 8;
@@ -129,7 +130,7 @@ void start_slot_entity_move_toward_view(Rec_func_8009EE9C_arg0 *entity, S_8009F1
 
 /* get_target_itemp: Prepares the target item and returns its item data pointer, or zero. */
 s32 get_target_itemp(void) {
-    u8 *target_object = ((void * *)town_target_record)[0];
+    u8 *target_object = (u8 *)town_actor_control.collider.head.selected;
 
     if (target_object != 0) {
         s32 item_type = 4;
@@ -147,14 +148,14 @@ s32 get_target_itemp(void) {
  * matching active event and D_800935BC payload, processes input, allocates callbacks, plays sound
  * 0x513, and synchronizes town state.
  */
-void bob_entity_and_wait_for_event(TownObjectRecord *state, s32 event_id, ObjectPosition *target, SpriteFrameState *context) {
-    s32 active_event;
+void bob_entity_and_wait_for_event(TownObjectRecord *state, SceneCollider *event, ObjectPosition *target, SpriteFrameState *context) {
+    SceneCollider *active_event;
 
     target->z.v = (s32) (state->unk_A0
         + (rsin(((s16)state->timer)) << 7));
     state->timer = (s16) ((u16) ((s16)state->timer) + 0x40);
-    active_event = (*town_target_record);
-    if ((active_event == event_id) && ((*scene_object_payload_alias) == &D_800935BC)) {
+    active_event = town_actor_control.collider.head.selected;
+    if ((active_event == event) && ((*scene_object_payload_alias) == &D_800935BC)) {
         spawn_randomized_motion_burst(target);
         create_animated_menu_ring(target);
         SD_Call(0x513);
@@ -187,7 +188,7 @@ void jitter_and_pulse_entity_scale(TownObjectRecord *entity, TownObjectRecord *s
 }
 
 /* Call unlink_node_if_registered and set the record handler. */
-void unlink_entity_and_set_bob_handler(Rec_func_8009EE9C_arg0 *record, s32 value, ObjectPosition *unused_motion, SpriteFrameState *unused_context) {
+void unlink_entity_and_set_bob_handler(Rec_func_8009EE9C_arg0 *record, SceneCollider *unused_entry, ObjectPosition *unused_motion, SpriteFrameState *unused_context) {
     unlink_node_if_registered(record);
     record->unk_50.as_pm = &D_8009F2A8;
 }
@@ -197,7 +198,7 @@ void unlink_entity_and_set_bob_handler(Rec_func_8009EE9C_arg0 *record, s32 value
  * type/index fields, and applies the mode-selected object state. Installs the jitter/pulse
  * callback with a ten-tick countdown.
  */
-void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, s32 unused_arg1, ObjectPosition *unused_position, SpriteFrameState *context) {
+void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, SceneCollider *unused_entry, ObjectPosition *unused_position, SpriteFrameState *context) {
     void *stored_entry;
     s32 unused_value;
     s32 record_offset;

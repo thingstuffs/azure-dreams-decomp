@@ -46,7 +46,7 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
         part_b->frameTable = &D_80173FD8;
         select_sprite_entry(part_b, (&D_80173FD8)[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         work->action_state_flags = (u16) (work->action_state_flags | 8);
-        part_a->velocity_z = 0xFFF00000;
+        part_a->velocity_z.v = 0xFFF00000;
         actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
         work->unk_A0.value = 0;
         work->action_timer = 10;
@@ -60,9 +60,9 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
         work->unk_90.value = accum - value;
         if (timer != 0) {
             accum = value;
-            value = part_a->velocity_z;
+            value = part_a->velocity_z.v;
             work->unk_A0.value = (s32) (accum + value);
-            part_a->velocity_z = (s32) (part_a->velocity_z + 0x30000);
+            part_a->velocity_z.v = (part_a->velocity_z.v + 0x30000);
         }
         accum = work->unk_90.value;
         value = work->unk_A0.value;
@@ -79,9 +79,9 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
     case 2:
     case 6:
         work->action_state_flags = (u16) (work->action_state_flags & 0xFFF7);
-        part_a->velocity_z = 0;
-        part_a->velocity_y = 0;
-        part_a->velocity_x = 0;
+        part_a->velocity_z.v = 0;
+        part_a->velocity_y.v = 0;
+        part_a->velocity_x.v = 0;
         set_record_integer_tile_center(part_a, part_b->tile_x, part_b->tile_y);
         part_b->frameTable = &D_80173FE0;
         select_sprite_entry(part_b, ((u8 *) ((u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)

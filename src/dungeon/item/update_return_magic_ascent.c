@@ -142,9 +142,9 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
             effect->color.c.b = effect->color.c.b - (effect->color.c.b >> 3);
             effect->scale_x = effect->scale_x + ((0x400 - effect->scale_x) >> 2);
             node_position = NODE_HEADER(obj)->position;
-            motion->z.v = motion->z.v + motion->velocity_z;
+            motion->z.v = motion->z.v + motion->velocity_z.v;
             node_position->z.v = motion->z.v;
-            motion->velocity_z = motion->velocity_z + 0xFFFC0000;
+            motion->velocity_z.v = motion->velocity_z.v + 0xFFFC0000;
             if (obj->owner->species == 0 &&
                 (NODE_HEADER(dungeon_actor_ring_anchor)->sprite->flags & 0x6000)) {
                 s16 entry_index = reserve_transition_slot(6, 0x20);

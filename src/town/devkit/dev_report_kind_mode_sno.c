@@ -7,7 +7,6 @@ extern char D_80701FCC[];
 extern char D_80701FD8[];
 extern char D_80701FE0[];
 extern char sno_label[];
-extern s32 devkit_selected_shop_row;
 
 /* Print kind, mode, and scene/sequence number (sno) with their labels. */
 void dev_report_kind_mode_sno(s32 kind)

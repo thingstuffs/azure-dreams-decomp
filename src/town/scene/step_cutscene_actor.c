@@ -77,12 +77,12 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
         if (obj->unk_08 & 1) {
             result = func_80071494();
             flag = scratch_words[result % 3];
-            motion->velocity_x = (s32)(((func_80071494() & 0x7F) - 0x40) << 0xF);
-            motion->velocity_z = (s32)((0 - ((func_80071494() & 0xF) + 8)) << 0x10);
-            if (motion->velocity_x > 0) {
+            motion->velocity_x.v = (((func_80071494() & 0x7F) - 0x40) << 0xF);
+            motion->velocity_z.v = ((0 - ((func_80071494() & 0xF) + 8)) << 0x10);
+            if (motion->velocity_x.v > 0) {
                 part->flags = (u16)(part->flags | 1);
             }
-            motion->velocity_y = (s32)target->unk_10;
+            motion->velocity_y.v = target->unk_10;
             obj->unk_04 = 0x20;
         }
         if (owner->unk_36 == 0xA) {
@@ -101,11 +101,11 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
     {
         s16 floor_y;
 
-        motion->velocity_z = (s32)(motion->velocity_z + 0x40000);
+        motion->velocity_z.v = (motion->velocity_z.v + 0x40000);
         floor_y = func_8025E01C(motion);
         if (floor_y < motion->z.v) {
             motion->z.v = (s32)floor_y;
-            motion->velocity_z = (s32)((s32)(0 - motion->velocity_z) >> 3);
+            motion->velocity_z.v = ((s32)(0 - motion->velocity_z.v) >> 3);
         }
         if (part->flags & 0x6000) {
             obj->unk_06 = 0xA;
@@ -122,34 +122,34 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
             }
             obj->unk_04 = (s16)((u16)obj->unk_04 + 1);
         }
-        pos_x = motion->velocity_x;
-        vel_x = motion->velocity_y;
+        pos_x = motion->velocity_x.v;
+        vel_x = motion->velocity_y.v;
         step_x = pos_x >> 3;
         pos_x -= step_x;
-        motion->velocity_x = pos_x;
+        motion->velocity_x.v = pos_x;
         pos_x = vel_x >> 3;
         vel_x -= pos_x;
-        motion->velocity_y = vel_x;
+        motion->velocity_y.v = vel_x;
         break;
     }
     case 0x21:
     {
         s16 floor_y;
 
-        motion->velocity_z = (s32)(motion->velocity_z + 0x40000);
+        motion->velocity_z.v = (motion->velocity_z.v + 0x40000);
         floor_y = func_8025E01C(motion);
         if (floor_y < motion->z.v) {
             motion->z.v = (s32)floor_y;
-            motion->velocity_z = (s32)((s32)(0 - motion->velocity_z) >> 3);
+            motion->velocity_z.v = ((s32)(0 - motion->velocity_z.v) >> 3);
         }
-        pos_x = motion->velocity_x;
-        vel_x = motion->velocity_y;
+        pos_x = motion->velocity_x.v;
+        vel_x = motion->velocity_y.v;
         step_x = pos_x >> 3;
         pos_x -= step_x;
-        motion->velocity_x = pos_x;
+        motion->velocity_x.v = pos_x;
         pos_x = vel_x >> 3;
         vel_x -= pos_x;
-        motion->velocity_y = vel_x;
+        motion->velocity_y.v = vel_x;
         count = part->flags;
         if (count & 0x6000) {
             part->flags = (u16)(count | 0xC);
@@ -161,7 +161,7 @@ void step_cutscene_actor(S_8080DF94_0 *obj, ObjectPosition *motion, SpriteFrameS
     case 0x22:
         part->color.word = (s32)(part->color.word + 0xFFDFDFE0);
         if (motion->z.v > 0) {
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             motion->z.v = 0;
         }
         if ((u8)part->color.word < 0x20U) {

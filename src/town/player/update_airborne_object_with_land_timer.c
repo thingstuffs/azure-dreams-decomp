@@ -1,6 +1,6 @@
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
+#include "town/scene/collision.h"
 #include "shared/town_handler_entries.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
@@ -38,9 +38,9 @@ void update_airborne_object_with_land_timer(TownObjectRecord *state, ObjectPosit
         initialize_action_object_type_six(state, entity, context);
         return;
     }
-    if (town_action_state_flag != 0) {
+    if (town_actor_control.collider.pending_flags[1] != 0) {
         play_overlay_height_sound();
-        entity->velocity_z = 0;
+        entity->velocity_z.v = 0;
         copy_z_to_collision_motion((entity));
         initialize_action_object_type_six(state, entity, context);
         return;

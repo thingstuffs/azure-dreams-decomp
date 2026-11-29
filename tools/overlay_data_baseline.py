@@ -54,6 +54,30 @@ def word_comparison(generated, target):
                    'length-drift' if len(generated) != len(target) else 'data-diff'})
 
 
+def retail_window(file, stream, offset, target):
+    """Verify the target inside a window of complete sixteen-byte blocks."""
+    start = offset - offset % 16
+    end = offset + len(target)
+    end += -end % 16
+    stream.seek(start)
+    payload = stream.read(end - start)
+    if len(payload) != end - start or payload[offset - start:offset - start + len(target)] != target:
+        raise ValueError('retail window does not contain the measured target bytes')
+    return dict(file=file, offset=start, length=len(payload), sha256=hashlib.sha256(payload).hexdigest())
+
+
+def comparison_digests(container, file, offset, generated, target):
+    fields = {}
+    if len(generated) >= 16:
+        fields['generated_sha'] = hashlib.sha256(generated).hexdigest()
+    if len(target) >= 16:
+        fields['retail_sha'] = hashlib.sha256(target).hexdigest()
+    else:
+        with container.open('rb') as stream:
+            fields['retail_window'] = retail_window(file, stream, offset, target)
+    return fields
+
+
 def _segment(row, source, gate):
     if row.get('kind') != 'overlay' or not row.get('gate_config'):
         raise ValueError('object baseline requires a registered production window')
@@ -167,12 +191,13 @@ def _measure(row, source, view, out):
         raise ValueError('production source path changed during measurement')
     (out / 'generated.bin').write_bytes(generated)
     (out / 'retail.bin').write_bytes(target)
+    name = family.upper()
+    file = f'{name}.BIN' if family == 'ovmovie' else f'{name}/{name}.BIN'
     return dict(word_comparison(generated, target), status='ok',
                 proof='compiled-object-bytes', src_sha=source_sha,
                 bytes=len(generated), target_bytes=len(target), link_vram=base,
                 placement='proven' if seg.match.link_vram is not None else 'unproven',
-                generated_sha=hashlib.sha256(generated).hexdigest(),
-                retail_sha=hashlib.sha256(target).hexdigest(),
+                **comparison_digests(container, file, row['foff'], generated, target),
                 object_sha=hashlib.sha256(obj.read_bytes()).hexdigest(),
                 gate_config=row['gate_config'], relocations='resolved; none masked')
 

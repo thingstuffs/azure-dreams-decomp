@@ -54,7 +54,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     case 0:
         source_sprite = NODE_HEADER(source_actor)->sprite;
         direction_byte_offset = (primary_actor_record->facing >> 8) & 0xE;
-        source_actor->facing = get_rounded_facing_and_rounding_flag(source_sprite->tile_x, source_sprite->tile_y, D_80082E80.tile_x + (u16)dir_step_x[direction_byte_offset / 2], D_80082E80.tile_y + (u16)dir_step_y[direction_byte_offset / 2], &result_flags[0]);
+        source_actor->facing = get_rounded_facing_and_rounding_flag(source_sprite->tile_x, source_sprite->tile_y, D_80082E80.tile_x + dir_step_x[direction_byte_offset / 2], D_80082E80.tile_y + dir_step_y[direction_byte_offset / 2], &result_flags[0]);
         spell->ticks = 0;
         spell->phase++;
         spell->direction = (source_actor->facing >> 9) & 7;
@@ -81,11 +81,11 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
             if (*spell->request_flags & 0x80) {
                 target = &travel.fields.target;
                 if ((source_node->flags | 0x2000) != 0) {
-                    spell->tile_x = D_80082E80.tile_x + (u16)dir_step_x[(primary_actor_record->facing >> 9) & 7];
-                    spell->tile_y = D_80082E80.tile_y + (u16)dir_step_y[(primary_actor_record->facing >> 9) & 7];
+                    spell->tile_x = D_80082E80.tile_x + dir_step_x[(primary_actor_record->facing >> 9) & 7];
+                    spell->tile_y = D_80082E80.tile_y + dir_step_y[(primary_actor_record->facing >> 9) & 7];
                 } else {
-                    spell->tile_x = D_80082E80.tile_x + (u16)dir_step_x[spell->direction];
-                    spell->tile_y = D_80082E80.tile_y + (u16)dir_step_y[spell->direction];
+                    spell->tile_x = D_80082E80.tile_x + dir_step_x[spell->direction];
+                    spell->tile_y = D_80082E80.tile_y + dir_step_y[spell->direction];
                 }
                 tile_center_x = spell->tile_x;
                 tile_center_x = (tile_center_x << 6) + 0x20;
@@ -145,9 +145,9 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                 if (duration_steps == 0) {
                     spell->duration = 1;
                 }
-                motion->velocity_x = (target->x.v - motion->x.v) / spell->duration;
-                motion->velocity_y = (target->y.v - motion->y.v) / spell->duration;
-                motion->velocity_z = (target->z.v - motion->z.v) / spell->duration;
+                motion->velocity_x.v = (target->x.v - motion->x.v) / spell->duration;
+                motion->velocity_y.v = (target->y.v - motion->y.v) / spell->duration;
+                motion->velocity_z.v = (target->z.v - motion->z.v) / spell->duration;
                 allocate_display_object_and_copy_state(spell, motion, spell->duration);
                 allocate_display_object_and_copy_state(spell, motion, spell->duration);
                 allocate_display_object_and_copy_state(spell, motion, spell->duration);
@@ -156,9 +156,9 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
         }
         break;
     case 2:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         if (spell->ticks >= spell->duration) {
             play_sound_if_enabled(0x300);
             spell->visual = create_randomized_transform_effect(spell, motion);
@@ -198,9 +198,9 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
         }
         break;
     case 5:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         if (spell->ticks >= spell->duration) {
             spell->phase = 4;
             spell->ticks = 0;

@@ -7,35 +7,26 @@
 #include "engine/camera.h"
 #include "slus.h"
 
-typedef struct S_8009F868_0 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-    u8 pad_06[0x2];
-    u16 unk_08;
-    u16 unk_0A;
-    u8 * unk_0C;
-} S_8009F868_0;   /* state in advance_monster_timed_sequence */
-
 
 /* Advances a timed sequence, following relative jumps and handling its end. */
 void *advance_monster_timed_sequence(void)
 {
-    S_8009F868_0 *state;
+    ActionLog *state;
     u8 *entry;
     u8 opcode;
     u16 elapsed_ticks;
 
-    state = (S_8009F868_0 *)0x80013710;
-    entry = state->unk_0C + state->unk_0A * 2;
+    state = &GAME_STATE->log;
+    entry = state->data + state->head.cursor * 2;
     opcode = entry[1];
 
     if (opcode == 0) {
         if (GAME_STATE->log.head.flags & 8) {
-            state->unk_04 |= 0x10;
+            state->head.flags |= 0x10;
             return 0;
         }
-        state->unk_0A = 0;
-        state->unk_04 &= 0xC;
+        state->head.cursor = 0;
+        state->head.flags &= 0xC;
         bind_view_triplet_source(((&view_reference_entity)));
         g_game_work.view.slot[2].callback = 0;
         queue_view_slot(1);
@@ -44,17 +35,17 @@ void *advance_monster_timed_sequence(void)
     }
 
     if (opcode == 0xD0) {
-        state->unk_08 = 0;
-        state->unk_0A += (s8)entry[0];
+        state->head.repeat = 0;
+        state->head.cursor += (s8)entry[0];
         return advance_monster_timed_sequence();
     }
 
     if ((s8)entry[0] < 0 ||
-        (elapsed_ticks = state->unk_08 + 1,
-         state->unk_08 = elapsed_ticks,
+        (elapsed_ticks = state->head.repeat + 1,
+         state->head.repeat = elapsed_ticks,
          (u16)elapsed_ticks >= entry[0])) {
-        state->unk_08 = 0;
-        state->unk_0A++;
+        state->head.repeat = 0;
+        state->head.cursor++;
     }
     return entry;
 }

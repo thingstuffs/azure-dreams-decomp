@@ -98,7 +98,7 @@ create_child:
         packet->x.v = 0x05600000;
         packet->y.v = (index << 0x16) + 0x03E00000;
         packet->z.v = 0x00800000;
-        packet->velocity_z = 0xFFFC0000;
+        packet->velocity_z.v = 0xFFFC0000;
         child_state->parent = parent_state;
         child_state->column_index = index;
         draw_state->scale_y = 0x1000;

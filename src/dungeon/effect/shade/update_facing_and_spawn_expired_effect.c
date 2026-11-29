@@ -40,7 +40,7 @@ typedef struct {
 
 
 /* Update sprite facing and animation, then spawn an effect when the countdown expires. */
-void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, MovingPosition *position, SpriteFrameState *sprite) {
+void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, ObjectPosition *position, SpriteFrameState *sprite) {
     Vec3u16 delta;
     s16 facing;
     void *direction_frames;
@@ -69,9 +69,9 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, Mo
             effect_render->tpage_abr = 0x20;
             effect_render->flags = (u16) (effect_render->flags | 0xC);
             effect_pos = effect->position;
-            effect_pos->x.w.i = (u16) position->x;
-            effect_pos->y.w.i = (u16) position->y;
-            effect_pos->z.w.i = (u16) position->z;
+            effect_pos->x.w.i = (u16) position->x.w.i;
+            effect_pos->y.w.i = (u16) position->y.w.i;
+            effect_pos->z.w.i = (u16) position->z.w.i;
             effect_render = effect->sprite;
             effect_render->scale_y = 0x1800;
             effect_render->scale_x = 0x1800;

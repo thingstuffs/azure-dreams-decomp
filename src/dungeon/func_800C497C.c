@@ -19,17 +19,17 @@ void advance_actor_along_path_points(ActorRecord *motion, s32 unused, void *posi
         return;
     }
 
-    old_x = ((MovingTile *)position)->tile_x;
-    old_y = ((MovingTile *)position)->tile_y;
-    ((MovingTile *)position)->tile_x =
+    old_x = ((SpriteFrameState *)position)->tile_x;
+    old_y = ((SpriteFrameState *)position)->tile_y;
+    ((SpriteFrameState *)position)->tile_x =
         ((ActorStatusBytesView *)((u8 *)path + path->unk_8A))->path_x;
-    ((MovingTile *)position)->tile_y =
+    ((SpriteFrameState *)position)->tile_y =
         ((ActorStatusBytesView *)((u8 *)path + path->unk_8A))->path_y;
     path->unk_8A = path->unk_8A + 1;
 
     path->facing =
-        get_rounded_facing_and_rounding_flag(old_x, old_y, ((MovingTile *)position)->tile_x,
-                      ((MovingTile *)position)->tile_y, &motion->action_state_flags);
+        get_rounded_facing_and_rounding_flag(old_x, old_y, ((SpriteFrameState *)position)->tile_x,
+                      ((SpriteFrameState *)position)->tile_y, &motion->action_state_flags);
     path->flags1C |= 0x40000000;
     motion->action_id = 0xF;
     motion->unk_8C.word = 0;

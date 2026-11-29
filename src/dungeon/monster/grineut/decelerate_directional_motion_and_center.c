@@ -28,14 +28,14 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
     switch (state) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x = dir_step_x[direction] << 18;
-        motion->velocity_y = dir_step_y[direction] << 18;
+        motion->velocity_x.v = dir_step_x[direction] << 18;
+        motion->velocity_y.v = dir_step_y[direction] << 18;
         body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, grineut_slot_e_defeat_direction_frames);
             return;
         }
@@ -52,12 +52,12 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
         }
         body->action_timer = timer;
 
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
 
     case 1:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
 
         if (body->action_timer > 0) {
             body->action_timer = body->action_timer - 1;
@@ -69,9 +69,9 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, grineut_slot_e_defeat_direction_frames);
             return;
 
@@ -86,8 +86,8 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
         return;
 
     case 2:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
         if (!(sprite->flags & 0x6000)) {
             return;
         }
@@ -107,12 +107,12 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
             {
                 s32 target_x = sprite->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
-                motion->velocity_x = ((target_x - current_x) << 15) / timer;
+                motion->velocity_x.v = ((target_x - current_x) << 15) / timer;
             }
             {
                 s32 target_y = sprite->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((target_y - current_y) << 15) / body->action_timer;
             }
         }
@@ -123,9 +123,9 @@ void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition 
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);

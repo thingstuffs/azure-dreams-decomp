@@ -68,9 +68,9 @@ void decelerate_maximum_actor_to_tile(S810AF65C_0 *animation, ObjectPosition *mo
         animation->action_timer = 2;
         animation->action_phase = animation->action_phase + 1;
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             animation->action_timer = 0;
             begin_actor_display_action(animation, motion, tile, maximum_frame_set_3);
             return;
@@ -84,34 +84,34 @@ void decelerate_maximum_actor_to_tile(S810AF65C_0 *animation, ObjectPosition *mo
         if ((s16)animation->action_timer > 0) {
             return;
         }
-        motion->velocity_x = (s16)dir_step_x[direction] << 18;
-        motion->velocity_y = (s16)dir_step_y[direction] << 18;
+        motion->velocity_x.v = dir_step_x[direction] << 18;
+        motion->velocity_y.v = dir_step_y[direction] << 18;
         move_ticks = 5;
         if ((actor->state_flags & 0x228) != 0) {
             move_ticks = 8;
         }
         animation->action_timer = move_ticks;
-        velocity_x = motion->velocity_x;
+        velocity_x = motion->velocity_x.v;
         biased_x = velocity_x;
         if (velocity_x < 0) {
             biased_x = velocity_x + 3;
         }
-        velocity_y = motion->velocity_y;
-        motion->velocity_x = velocity_x - (biased_x >> 2);
+        velocity_y = motion->velocity_y.v;
+        motion->velocity_x.v = velocity_x - (biased_x >> 2);
         biased_y = velocity_y;
-        motion->velocity_y = velocity_y - (biased_y / 4);
+        motion->velocity_y.v = velocity_y - (biased_y / 4);
         animation->action_phase = animation->action_phase + 1;
         break;
     case 2:
-        motion->velocity_x = motion->velocity_x - ((s16)dir_step_x[direction] << 15);
-        motion->velocity_y = motion->velocity_y - ((s16)dir_step_y[direction] << 15);
+        motion->velocity_x.v = motion->velocity_x.v - (dir_step_x[direction] << 15);
+        motion->velocity_y.v = motion->velocity_y.v - (dir_step_y[direction] << 15);
         if ((s16)animation->action_timer != 0) {
             return;
         }
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(animation, motion, tile, maximum_frame_set_3);
             return;
         }
@@ -127,17 +127,17 @@ void decelerate_maximum_actor_to_tile(S810AF65C_0 *animation, ObjectPosition *mo
 
             tile_x = tile->tile_x << 6;
             origin_x = motion->x.w.i - 0x20;
-            motion->velocity_x = (tile_x - origin_x) << 15;
+            motion->velocity_x.v = (tile_x - origin_x) << 15;
             tile_y = tile->tile_y << 6;
             origin_y = motion->y.w.i - 0x20;
-            motion->velocity_y = (tile_y - origin_y) << 15;
+            motion->velocity_y.v = (tile_y - origin_y) << 15;
             if ((s16)animation->action_timer > 0) {
                 return;
             }
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(actor)) {
             g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7fffffff;

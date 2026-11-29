@@ -24,7 +24,7 @@ typedef struct {
 
 /* Spawns effects near the source position in evenly spaced directions. */
 void spawn_person_radial_effects(void *source) {
-    MovingPosition *origin;
+    ObjectPosition *origin;
     StackRecord effect;
     s32 angle;
     s32 effect_count;
@@ -38,14 +38,14 @@ void spawn_person_radial_effects(void *source) {
     angle_step = 0x1000 / effect_count;
     effects_spawned = 0;
     angle = rand();
-    effect.z = origin->z;
+    effect.z = origin->z.w.i;
     effect.c = -4;
     cond_1 = effect_count != 0;
     if (cond_1) {
         do {
             effects_spawned += 1;
-            effect.x = (origin->x + (rand() & 0x1F)) - 0x10;
-            effect.y = (origin->y + (rand() & 0x1F)) - 0x10;
+            effect.x = (origin->x.w.i + (rand() & 0x1F)) - 0x10;
+            effect.y = (origin->y.w.i + (rand() & 0x1F)) - 0x10;
             effect.a = rcos(angle) << 5;
             effect.b = rsin(angle) << 5;
             effect_angle = angle;

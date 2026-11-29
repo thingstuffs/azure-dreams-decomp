@@ -23,11 +23,20 @@ s32 advance_devkit_entry_step_278(s32 index);
 /* handle_devkit_page_2_clear.c */
 s32 handle_devkit_page_2_clear(s32 value);
 
-/* propagate_devkit_entry_flag_pair.c */
-void propagate_devkit_entry_flag_pair(s32 index);
-
 /* propagate_devkit_page_flag_pair.c */
 void propagate_devkit_page_flag_pair(s32 index);
+
+/* read_flag_row_report_2.c */
+s32 read_flag_row_report_2(void);
+
+/* run_flag_pair_1_first_failed_dispatch.c */
+void run_flag_pair_1_first_failed_dispatch(void);
+
+/* run_flag_pair_2_first_failed_dispatch.c */
+void run_flag_pair_2_first_failed_dispatch(void);
+
+/* run_flag_pair_3_leading_id_dispatch.c */
+void run_flag_pair_3_leading_id_dispatch(void);
 
 /* select_first_unset_devkit_entry.c */
 s32 select_first_unset_devkit_entry(void);
@@ -145,9 +154,6 @@ void load_scene_data_block(s32 scene, s32 mode);
 
 /* init_card_dev_slot_screen_object.c */
 void *init_card_dev_slot_screen_object(struct ObjectNodeHeader *request, s32 mode);
-
-/* noop_hook_k.c */
-void noop_hook_k(void);
 
 /* set_devkit_flag_by_index.c */
 void set_devkit_flag_by_index(s32 index);
@@ -274,6 +280,9 @@ s32 initialize_flag_selection(void);
 
 /* shop_skip_accepted_entries.c */
 s32 test_flag_list_terminator(s32 list_index);
+
+/* store_callback_result_for_key.c */
+void store_callback_result_for_key(void);
 
 /* store_state_byte_and_return.c */
 s32 store_state_byte_and_return(s32 value);

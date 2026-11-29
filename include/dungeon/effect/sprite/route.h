@@ -142,10 +142,6 @@ typedef struct {
     u8 x24;
     u8 y25;
 } B32_818CFB74_RoomData;
-typedef struct {
-    u8 value;
-    u8 pad;
-} B32_818CFB74_ByteEntry;
 typedef struct B32_818CF0E8_S_818CF0E8_0 {
     s16 unk_00;
     s16 unk_02;

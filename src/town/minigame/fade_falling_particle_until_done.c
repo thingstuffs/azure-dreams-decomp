@@ -10,10 +10,10 @@ void fade_falling_particle_until_done(u8 *effect, ObjectPosition *motion, Sprite
     s32 velocity;
     u8 shade;
 
-    velocity = motion->velocity_z;
+    velocity = motion->velocity_z.v;
     if (velocity != 0) {
         motion->z.v += velocity;
-        motion->velocity_z += 0x18000;
+        motion->velocity_z.v += 0x18000;
 
         shade = visual->color.c.b - 0x20;
         visual->color.c.b = shade;

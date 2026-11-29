@@ -75,7 +75,7 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
         value0 = position->z.v;
         if (value0 > 0) {
             i = 3;
-            position->z.v = value0 + position->velocity_z;
+            position->z.v = value0 + position->velocity_z.v;
             case_0_height = 0x80000;
             do {
                 i--;
@@ -92,7 +92,7 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
             break;
         }
         position->z.v = 0;
-        position->velocity_z = 0;
+        position->velocity_z.v = 0;
         object->mode = 1;
         break;
 
@@ -120,14 +120,14 @@ void advance_shop_item_panel(RisingScorePanel *object, ObjectPosition *position,
         if (object->column == 0) {
             create_value_object(0x5A);
         }
-        position->velocity_z = 0x40000;
+        position->velocity_z.v = 0x40000;
         object->mode = 3;
         break;
 
     case 3:
         value = position->z.v;
         if (value <= 0x7FFFFF) {
-            next_value = value + position->velocity_z;
+            next_value = value + position->velocity_z.v;
             position->z.v = next_value;
             if (next_value <= 0x3FFFFF) {
                 i = 3;

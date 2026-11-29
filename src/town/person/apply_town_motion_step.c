@@ -3,15 +3,9 @@
 #include "town/player/position.h"
 
 
-typedef struct {
-    s32 unk0[3];
-    s32 x;
-    s32 y;
-} Object;
-
 /* Applies the global offsets scaled by 64 to the object and updates it. */
-void apply_town_motion_step(void *unused_first, void *unused_second, Object *object) {
-    object->x += town_motion_x_step << 6;
-    object->y += town_motion_y_step << 6;
+void apply_town_motion_step(void *unused_first, void *unused_second, ObjectPosition *object) {
+    object->velocity_x.v += town_motion_x_step << 6;
+    object->velocity_y.v += town_motion_y_step << 6;
     add_motion_deltas_to_position(object);
 }

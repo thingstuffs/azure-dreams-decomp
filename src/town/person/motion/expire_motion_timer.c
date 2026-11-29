@@ -11,6 +11,6 @@ void expire_motion_timer(TownObjectRecord *object, ObjectPosition *motion) {
     object->timer = remaining_ticks;
     if (remaining_ticks < 0) {
         object->handler = &advance_motion_and_switch_handler;
-        motion->velocity_z = 0xFFF60000;
+        motion->velocity_z.v = 0xFFF60000;
     }
 }

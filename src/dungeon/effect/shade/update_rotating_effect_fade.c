@@ -3,18 +3,9 @@
 #include "dungeon/effect/rotating_quad.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-#include "shared/object_links.h"
+#include "shared/object_node.h"
 
 
-
-/* Callback work: four world vertices and the two colors faded each update. */
-typedef struct RotatingFadeWork {
-    u8 pad_00[0x1A];
-    s16 frames_left;
-    u8 pad_1C[0x18];
-    RotatingQuadVertex vertices[4];
-    RotatingQuadColor colors[2];
-} RotatingFadeWork;
 
 #include "shared/object_flags.h"
 #include "dungeon/effect/shade.h"
@@ -28,7 +19,7 @@ extern void RotTransSV(void *, void *, void *);
 extern void RotMatrix(void *, void *);
 
 /* Rotate and move four effect vertices, fade their colors, and mark the effect expired when its lifetime ends. */
-void update_rotating_effect_fade(RotatingFadeWork *effect, ObjectPosition *motion, SpriteFrameState *rotation)
+void update_rotating_effect_fade(RotatingFadeQuadBody *effect, ObjectPosition *motion, SpriteFrameState *rotation)
 {
     u16 angles[3];
     s32 matrix[8];
@@ -96,9 +87,9 @@ void update_rotating_effect_fade(RotatingFadeWork *effect, ObjectPosition *motio
                   &scratch->gte_flag);
     PopMatrix();
 
-    motion_state->x.v = motion_state->x.v + motion_state->velocity_x;
-    motion_state->y.v = motion_state->y.v + motion_state->velocity_y;
-    motion_state->z.v = motion_state->z.v + motion_state->velocity_z;
+    motion_state->x.v = motion_state->x.v + motion_state->velocity_x.v;
+    motion_state->y.v = motion_state->y.v + motion_state->velocity_y.v;
+    motion_state->z.v = motion_state->z.v + motion_state->velocity_z.v;
 
     effect->vertices[0].x = scratch->rotated[0].vx + (u16)motion_state->x.w.i;
     effect->vertices[1].x = scratch->rotated[1].vx + (u16)motion_state->x.w.i;
@@ -113,19 +104,19 @@ void update_rotating_effect_fade(RotatingFadeWork *effect, ObjectPosition *motio
     effect->vertices[1].z = scratch->rotated[1].vz + (u16)motion_state->z.w.i;
     effect->vertices[2].z = scratch->rotated[2].vz + (u16)motion_state->z.w.i;
     effect->vertices[3].z = scratch->rotated[3].vz + (u16)motion_state->z.w.i;
-    effect->colors[0].r -= effect->colors[0].r / effect->frames_left;
-    effect->colors[0].g -= effect->colors[0].g / effect->frames_left;
-    effect->colors[0].b -= effect->colors[0].b / effect->frames_left;
-    effect->colors[1].r -= effect->colors[1].r / effect->frames_left;
-    effect->colors[1].g -= effect->colors[1].g / effect->frames_left;
-    effect->colors[1].b -= effect->colors[1].b / effect->frames_left;
-    frames_left = (u16)effect->frames_left - 1;
+    effect->colors[0].c.r -= effect->colors[0].c.r / effect->frames_left;
+    effect->colors[0].c.g -= effect->colors[0].c.g / effect->frames_left;
+    effect->colors[0].c.b -= effect->colors[0].c.b / effect->frames_left;
+    effect->colors[1].c.r -= effect->colors[1].c.r / effect->frames_left;
+    effect->colors[1].c.g -= effect->colors[1].c.g / effect->frames_left;
+    effect->colors[1].c.b -= effect->colors[1].c.b / effect->frames_left;
+    frames_left = effect->frames_left - 1;
     effect->frames_left = frames_left;
     frames_test = frames_left << 16;
 
 
     if (frames_test <= 0) {
-        ((ObjectStatusPrefix16 *)effect)[-1].flags |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

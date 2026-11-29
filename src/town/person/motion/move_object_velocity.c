@@ -12,12 +12,12 @@ void move_object_velocity(OwnerCallbackObject *owner, ObjectPosition *position, 
     s32 velocity_z;
 
     velocity = falling_object_xy_velocity;
-    velocity_z = position->velocity_z;
+    velocity_z = position->velocity_z.v;
     position->x.v += velocity[0];
     position->y.v += velocity[1];
     position->z.v += velocity_z;
     add_vertical_gravity(position);
-    if (position->velocity_z >= 0) {
+    if (position->velocity_z.v >= 0) {
         owner->callback = &step_falling_object;
     }
 }

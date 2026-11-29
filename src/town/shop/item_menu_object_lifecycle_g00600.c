@@ -3,12 +3,13 @@
 #include "town/shop/item_menu_object_lifecycle_g00600.h"
 #include "shared/object_flags.h"
 #include "town/shop.h"
+#include "shared/game_state.h"
 
 /* Create an object and initialize its state, releasing the state if setup fails. */
 void * create_item_menu_object(s32 selector) {
     void *object;
     S_800AE324_0 *state;
-    void *initializer;
+    DungeonItemEntry **initializer;
     s32 count;
     void *result;
 
@@ -19,7 +20,7 @@ void * create_item_menu_object(s32 selector) {
     }
 
     if (object != 0) {
-        initializer = (void *)0x8001029C;
+        initializer = GAME_STATE->item_list;
         state = NODE_BODY(object);
         state->unk_20 = initializer;
         state->unk_1C = func_800B0718();

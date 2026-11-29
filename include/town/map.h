@@ -13,6 +13,7 @@ struct TownObjectRecord;
 #include "shared/dungeon_moving_views.h"
 #include "shared/entity.h"
 #include "shared/position_views.h"
+#include "town/map/surface_queries.h"
 #include "shared/sprite_frame_state.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/town_pointees.h"
@@ -203,11 +204,6 @@ void scan_flagged_tiles_from_camera(void);
 
 /* forward_surface_query_with_argument_g01117.c */
 s16 find_min_qualifying_plane_height_at(SignedPositionView *record, void **plane_out);
-s16 find_highest_surface_within_range_at(SignedPositionView *record);
-s16 find_smallest_surface_x_at(SignedPositionView *record);
-s16 find_greatest_cell_intersection_at(SignedPositionView *components);
-s16 find_lowest_surface_height_at(SignedPositionView *components);
-s16 find_highest_valid_cell_height_at(SignedPositionView *components);
 void update_map_world_extents(void);
 s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height, void **plane_out);
 s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height);
@@ -307,10 +303,10 @@ void queue_adjacent_shaded_quads(struct TownRingProjection *strip);
 
 /* radial_motion_effect_g00586.c */
 void *create_reverse_motion_effect(struct StackRecord *source_motion, u32 flags);
-void spawn_radial_effect_objects(MovingPosition *center, struct S_800A895C_1 *spread, s32 count);
+void spawn_radial_effect_objects(ObjectPosition *center, struct S_800A895C_1 *spread, s32 count);
 
 /* randomized_position_effect_g00585.c */
-void *create_randomized_position_effect(MovingPosition *source_position);
+void *create_randomized_position_effect(ObjectPosition *source_position);
 void build_randomized_offset_records(void *origin, void *spread, s32 count);
 
 /* range_group_checks_g00652.c */

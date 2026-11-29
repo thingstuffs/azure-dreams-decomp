@@ -15,42 +15,12 @@
 #define NULL 0
 #endif
 
-typedef struct {
-    u32 word0;
-    u32 word1;
-} Copy8 __attribute__((packed));
-
-typedef struct {
-    u8 pad0[8];
-    void *child;
-    void *sub;
-    u8 *d81d4;
-} Entry;
-
-typedef struct S_func_800D7FB8_0 {
-    s16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-    u16 unk_08;
-} S_func_800D7FB8_0;
-
-typedef struct S_func_800D7FB8_1 {
-    u8 pad_00[0x4A];
-    s16 unk_4A;
-} S_func_800D7FB8_1;
-
-typedef struct S_func_800D7FB8_4 {
-    u8 pad_00[4];
-    s32 unk_04;
-} S_func_800D7FB8_4;
-
 #include "dungeon/effect/sprite/directional_entries.h"
 
 
 /* Spawns effect entries and marks the controller finished after two delays. */
-void update_effect_controller(S_func_800D7FB8_0 *controller) {
-    S_func_800D7FB8_1 *entry_data;
+void update_effect_controller(RotatingEffectBody *controller) {
+    OrbitingEffectParticleBody *entry_data;
     s16 state;
     s32 spawn_index;
     u16 finish_timer;
@@ -59,11 +29,11 @@ void update_effect_controller(S_func_800D7FB8_0 *controller) {
     SpriteFrameState *sub_data;
     ObjectNodeHeader *entry;
 
-    state = controller->unk_00;
+    state = controller->phase;
     switch (state) {
     case 0:
-        controller->unk_02 = 0x3C;
-        controller->unk_00 = (s16)((u16)controller->unk_00 + 1);
+        controller->ticks = 0x3C;
+        controller->phase++;
         play_sound_if_enabled(0x600);
         spawn_index = 0x96;
         do {
@@ -73,9 +43,9 @@ void update_effect_controller(S_func_800D7FB8_0 *controller) {
                 entry->update_callback = update_orbiting_effect_particle;
                 register_node(entry, project_sprite_chain);
                 sub_data = entry->sprite;
-                entry->position->x.unsigned_parts.integer = controller->unk_04;
-                entry->position->y.unsigned_parts.integer = controller->unk_06;
-                entry->position->z.unsigned_parts.integer = controller->unk_08;
+                entry->position->x.unsigned_parts.integer = controller->center.x;
+                entry->position->y.unsigned_parts.integer = controller->center.y;
+                entry->position->z.unsigned_parts.integer = controller->center.z;
                 sub_data->scale_y = 0x400;
                 sub_data->scale_x = 0x400;
                 sub_data->tpage_abr = 0x20;
@@ -86,23 +56,23 @@ void update_effect_controller(S_func_800D7FB8_0 *controller) {
                 sub_data->frame_ticks = 0;
                 sub_data->color.word = 0;
                 sub_data->source = resource_word;
-                __builtin_memcpy((u8 *)entry + 0x2C, &controller->unk_04, 8);
-                entry_data->unk_4A = (spawn_index & 1) ? 1 : -1;
-                entry->position->z.unsigned_parts.integer = controller->unk_08;
+                __builtin_memcpy(&entry_data->origin, &controller->center, sizeof(controller->center));
+                entry_data->turn_direction = (spawn_index & 1) ? 1 : -1;
+                entry->position->z.unsigned_parts.integer = controller->center.z;
             }
             spawn_index -= 1;
         } while (spawn_index >= 0);
     case 1:
-        effect_timer = (u16)(controller->unk_02 - 1);
-        controller->unk_02 = effect_timer;
+        effect_timer = (u16)(controller->ticks - 1);
+        controller->ticks = effect_timer;
         if ((effect_timer << 0x10) <= 0) {
-            controller->unk_02 = 8U;
-            controller->unk_00 = (s16)0xFF;
+            controller->ticks = 8U;
+            controller->phase = (s16)0xFF;
         }
         return;
     case 0xFF:
-        finish_timer = (u16)(controller->unk_02 - 1);
-        controller->unk_02 = finish_timer;
+        finish_timer = (u16)(controller->ticks - 1);
+        controller->ticks = finish_timer;
         if ((finish_timer << 0x10) <= 0) {
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
             NODE_HEADER(controller)->flags |= NODE_REMOVE;

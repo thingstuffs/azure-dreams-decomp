@@ -23,7 +23,7 @@ typedef struct FadingEffectMotionObject {
 
 /* The initializer registers this sprite node and installs its idle and walk states. */
 typedef struct TownWanderBody {
-    TownSceneListNode scene;
+    SceneCollider scene;
     u8 pad_18[0x30];
     const u8 *interaction_script;
     u8 pad_4C[4];

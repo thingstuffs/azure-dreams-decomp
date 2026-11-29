@@ -41,7 +41,7 @@ extern M2C_UNK killer_slot_b_direction_frames;
 extern M2C_UNK killer_slot_b_sleep_direction_frames;
 
 /* Allocates an actor and initializes its parts, position, and spawn flags. */
-/* Creates Killer with default frames at D_80156038, applies spawn flags, and attempts valid tile
+/* Creates Killer with default frames at killer_slot_b_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_value) {
     s16 saved_x;

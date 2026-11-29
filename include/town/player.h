@@ -52,16 +52,16 @@ void copy_z_to_collision_motion(ObjectPosition *source);
 void copy_x_to_collision_motion(ObjectPosition *value);
 void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, struct TownVec **vec_ptr);
 void correct_fixed_point_value_at_boundaries(ObjectPosition *value);
-struct ColliderView;
-s32 get_status_active_entry_matching_direction(struct ColliderView *entries);
+struct MovingCollider;
+s32 get_status_active_entry_matching_direction(struct MovingCollider *entries);
 void init_approach_record(TownObjectRecord *record, ObjectPosition *setup_value, struct SpriteFrameState *init_context);
 void initialize_scene_action_record(TownObjectRecord *record, void *ptr, void *ptr2);
 void initialize_timed_scene_action(TownObjectRecord *record, ObjectPosition *unused, struct SpriteFrameState *setup_value);
 void apply_velocity_friction(ObjectPosition *record);
 void noop_player_scene_action(void);
 void sync_collision_motion_xyz(ObjectPosition *context);
-s32 select_entry_by_input_direction(struct ColliderView *record);
-s32 select_adjacent_source_entry(void *destination, struct ColliderView *candidates);
+s32 select_entry_by_input_direction(struct MovingCollider *record);
+s32 select_adjacent_source_entry(void *destination, struct MovingCollider *candidates);
 void store_input_angle(void *record_arg);
 void tick_countdown_and_initialize_target(UnsignedCountdownView *state, ObjectPosition *value);
 #include "shared/sprite_frame_state.h"
@@ -70,7 +70,7 @@ void update_ground_timed_action(TownObjectRecord *state, ObjectPosition *entity,
 
 #include "shared/dungeon_moving_views.h"
 struct S_80097AD0_1;
-void spawn_radial_objects(MovingPosition *origin, struct S_80097AD0_1 *spread, s32 count);
+void spawn_radial_objects(struct ObjectPosition *origin, struct S_80097AD0_1 *spread, s32 count);
 
 
 void accelerate_toward_input_angle(ObjectPosition *context);

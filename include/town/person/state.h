@@ -20,7 +20,7 @@ void drift_act_jorda_until_expiry(TownObjectRecord *object, ObjectPosition *stat
 /* step_heading_turn_sequence.c */
 void step_heading_turn_sequence(TownObjectRecord *sequence);
 
-/* drift_act_niko_until_expiry.c */
+/* drift_act_nico_until_expiry.c */
 void drift_act_nico_until_expiry(TownObjectRecord *object, struct S_800CA458_0 *state);
 
 /* run_handler_and_enter_state_four.c */
@@ -30,13 +30,12 @@ void run_handler_and_enter_state_four(TownObjectRecord *object, ObjectPosition *
 void set_flag_object_heading_zero(TownObjectRecord *state);
 
 /* clear_record_indexed_flag.c */
-void clear_record_indexed_flag(TownObjectRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
+#include "town/person/state_updates.h"
 
 /* dispatch_status_triggered_handler.c */
 void dispatch_status_triggered_handler(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *status);
 
 /* dispatch_status_triggered_update.c */
-void dispatch_status_triggered_update(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *status);
 
 /* forward_flag_state_update.c */
 void forward_flag_state_update(TownObjectRecord *object, ObjectPosition *context, void *update_data);
@@ -66,7 +65,6 @@ void initialize_indexed_callback_state(TownObjectRecord *object, ObjectPosition 
 void initialize_mother_event_object_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite);
 
 /* initialize_object_assigns_state_data.c */
-void initialize_object_assigns_state_data(TownObjectRecord *object, ObjectPosition *unusedArg, SpriteFrameState *initializationArg);
 
 /* initialize_person_state.c */
 void initialize_person_state(TownObjectRecord *state, ObjectPosition *position);
@@ -129,7 +127,7 @@ void tick_counter_and_enter_state_three(TownObjectRecord *object, void *context_
 void update_object_state_and_lookup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_person_global_state.c */
-void update_person_global_state(void *object, s32 call_arg, s32 *values);
+void update_person_global_state(void *object, s32 call_arg, ObjectPosition *values);
 
 void step_heading_turn_sequence_reversed(TownObjectRecord *sequence);
 

@@ -15,7 +15,7 @@ void advance_effect_and_reduce_scale(RisingScoreChild *effect, ObjectPosition *m
 
     panel = effect->panel;
     motion->x.v += effect->step_x;
-    motion->y.v += motion->velocity_y;
+    motion->y.v += motion->velocity_y.v;
     panel->flags |= 1;
     next_scale = scale->scale_y - 0x100;
     scale->scale_x = next_scale;

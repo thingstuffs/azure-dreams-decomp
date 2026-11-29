@@ -8,7 +8,7 @@
  * for a matching direction. Saves the entry and slot, returning -1 for entry type one, one for
  * another match, or zero when absent.
  */
-s32 select_entry_by_input_direction(ColliderView *record)
+s32 select_entry_by_input_direction(MovingCollider *record)
 {
     s16 *direction_ptr;
     s16 angle;
@@ -18,7 +18,7 @@ s32 select_entry_by_input_direction(ColliderView *record)
     u8 entry_type;
     s32 special_type;
     s32 direction_index;
-    ColliderView *entry;
+    SceneCollider *entry;
 
     angle = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);
     if (angle != -1) {
@@ -33,7 +33,7 @@ s32 select_entry_by_input_direction(ColliderView *record)
                 if (record->pending_flags[slot] != 0) {
                     entry = record->slots[slot];
                     record->selected_face = slot;
-                    record->selected_entry = entry;
+                    record->head.selected = entry;
                     entry_type = entry->mode;
                     if (entry_type == special_type) {
                         return -1;
@@ -50,7 +50,7 @@ s32 select_entry_by_input_direction(ColliderView *record)
 }
 
 /* Returns the status of the active entry matching the current direction. */
-s32 get_status_active_entry_matching_direction(ColliderView *entries)
+s32 get_status_active_entry_matching_direction(MovingCollider *entries)
 {
     s16 *direction_ptr;
     s16 angle;
@@ -60,7 +60,7 @@ s32 get_status_active_entry_matching_direction(ColliderView *entries)
     u8 state;
     s32 blocked_state;
     s32 entry_index;
-    ColliderView *entry;
+    SceneCollider *entry;
 
     angle = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);
     if (angle != -1) {

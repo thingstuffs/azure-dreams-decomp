@@ -3,7 +3,6 @@
 #include "engine/message/data.h"
 #include "engine/message.h"
 
-extern s32 battle_message_buffer_cursor[];
 
 /* Cycle through the six buffers, skipping addresses queued in variables 10 through 14. */
 void *get_unused_text_buffer(void) {

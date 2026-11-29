@@ -5,7 +5,7 @@
 #include "town/devkit/flag_test_imports.h"
 #include "town/data.h"
 
-extern u16 D_8070063A[5];
+extern DevkitFlagPair D_80700638[];
 extern u16 D_80700658[5];
 extern u16 D_8070065C[5];
 extern u16 D_80700660[5];
@@ -13,7 +13,7 @@ extern DevkitShopFlagLink D_80700650[3];
 
 /* Clear the pending flags for the index's stage and return the follow-up handler's result. */
 s32 finish_stage_for_index(s32 index) {
-    if (test_indexed_flag(D_8070063A[0]) == 0 &&
+    if (test_indexed_flag(D_80700638[0].target) == 0 &&
         test_indexed_flag(0x278) != 0 &&
         test_flag_list_terminator(index) != 0) {
         if (test_indexed_flag(0x281) != 0) {

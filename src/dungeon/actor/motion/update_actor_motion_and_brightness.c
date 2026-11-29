@@ -34,16 +34,16 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
             advance_sprite_animation_and_textures(sprite);
         }
     }
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
     motion_flags = body->action_state_flags;
     if (motion_flags & 8) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z += (body->fall_ticks) * 0x14000;
+        motion->velocity_z.v += (body->fall_ticks) * 0x14000;
         body->fall_ticks = body->fall_ticks + 1;
     }
-    body->unk_90.value += motion->velocity_z;
+    body->unk_90.value += motion->velocity_z.v;
     if (!(body->action_state_flags & 4) &&
         (ground_height = (s16)(ground_height_raw = sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,
                         (s16)((entity_ref->ground_height) - 0x20)))) < 0x200) {
@@ -55,7 +55,7 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
             } else {
                 body->unk_90.parts.high = ground_height_raw - (entity_ref->ground_height);
             }
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             entity_ref->flags1C |= 0x08000000;
             body->fall_ticks = 0;
         }

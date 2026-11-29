@@ -1,9 +1,12 @@
 #include "shared/gpu_packets.h"
+#include "sdk/libgpu_packets.h"
 #include "shared/entity.h"
 /* Transforms linked batches of textured quads and submits their primitives. */
 #include "dungeon/actor/textured_quad_batches_g00338.h"
 #include "engine/graphics.h"
 #include "dungeon/actor.h"
+#include "slus/display_commands.h"
+#include "slus.h"
 
 /* Transform and emit linked batches of quad primitives into the rendering buffer. */
 s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u8 *initial_params)
@@ -11,15 +14,14 @@ s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u
     u8 *batch = initial_batch;
     s32 dispatch_arg = initial_dispatch_arg;
     S_800B06F0_3 *params = (S_800B06F0_3 *)initial_params;
-    u8 *transform = (u8 *)0x1F8000D0;
     GameWork *global_addr = &g_game_work;
     S_800B06F0_0 *scratch;
     GpuContext *manager;
     GpuContext *initial_manager;
     S_800B06F0_5 *packet;
-    u8 **primitive_list;
+    DisplayCommand **primitive_list;
     u8 *texture_data;
-    u8 *primitive;
+    DisplayCommand *primitive;
     u32 depth;
     u32 global_value;
     s32 reverse_winding;
@@ -28,14 +30,14 @@ s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u
     s32 signed_flags;
     s32 primitive_flags;
     u8 *next_batch;
-    u32 ot_entry_addr;
+    unsigned long ot_entry_addr;
     s32 quad_extent;
     s32 hard_zero = 0;
 
     global_value = global_addr->view.projection_distance;
     initial_manager = g_game_work.draw_buffer;
     scratch = (S_800B06F0_0 *)0x1F800000;
-    scratch->unk_EC = global_value;
+    scratch->transform.t[2] = global_value;
     packet = initial_manager->packetCursor;
     scratch->ordering_table = &initial_manager->orderTag[GPU_ORDER_DEPTH_BASE];
 
@@ -44,91 +46,93 @@ s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u
     quad_batch_callbacks[batch_view->unk_08 & 1](dispatch_arg, params, scratch);
 
     primitive_list = batch_view->unk_00;
-    depth = scratch->unk_C0.i;
+    depth = scratch->unk_C0.depth;
     texture_data = batch_view->unk_04;
 
     if (depth < 0x1E0U) {
-        ot_entry_addr = depth * 4;
-        ot_entry_addr += (u32)scratch->ordering_table;
-        scratch->unk_C0.p = (u8 *)ot_entry_addr;
-        scratch->unk_B8 -= 0xA0;
-        scratch->unk_BA -= 0x78;
+        /* BYTES: Keep the scaled depth and the ordering-table base separate. */
+        ot_entry_addr = depth * sizeof(*scratch->ordering_table);
+        ot_entry_addr += (unsigned long)scratch->ordering_table;
+        scratch->unk_C0.bucket = (u32 *)ot_entry_addr;
+        scratch->screen_offset_x -= 0xA0;
+        scratch->screen_offset_y -= 0x78;
         PushMatrix(depth);
 
-        scratch->unk_100 = params->unk_16;
-        scratch->unk_102 = params->unk_18;
-        scratch->unk_104 = params->unk_1A;
-        scratch->unk_E4 = params->unk_20;
-        scratch->unk_E8 = params->unk_22;
-        scratch->unk_30 = params->unk_1C;
-        scratch->unk_34 = params->unk_1E;
-        scratch->unk_38 = 0x1000;
+        scratch->rotation.vx = params->unk_16;
+        scratch->rotation.vy = params->unk_18;
+        scratch->rotation.vz = params->unk_1A;
+        scratch->transform.t[0] = params->unk_20;
+        scratch->transform.t[1] = params->unk_22;
+        scratch->scale.vx = params->unk_1C;
+        scratch->scale.vy = params->unk_1E;
+        scratch->scale.vz = 0x1000;
 
-        RotMatrix(&scratch->unk_100, transform);
-        ScaleMatrix(transform, &scratch->unk_30);
-        SetTransMatrix(transform);
-        SetRotMatrix(transform);
+        RotMatrix(&scratch->rotation, &scratch->transform);
+        ScaleMatrix(&scratch->transform, &scratch->scale);
+        SetTransMatrix(&scratch->transform);
+        SetRotMatrix(&scratch->transform);
 
         primitive = *primitive_list;
         while (primitive != 0) {
-            scratch->unk_8C = 0;
-            scratch->unk_84 = 0;
-            scratch->unk_7C = 0;
-            scratch->unk_74 = 0;
+            scratch->vertices[3].vz = 0;
+            scratch->vertices[2].vz = 0;
+            scratch->vertices[1].vz = 0;
+            scratch->vertices[0].vz = 0;
 
-            primitive = (u8 *)((u32)primitive | 0x80000000U);
+            primitive = (DisplayCommand *)((u32)primitive | 0x80000000U);
 
-            if ((primitive[0] ^ params->unk_14) & 1) {
-                vertex_x = -(s8)primitive[2] - params->unk_20;
-                scratch->unk_80 = vertex_x;
-                scratch->unk_70 = vertex_x;
-                vertex_x -= primitive[0xA];
-                scratch->unk_88 = vertex_x;
-                scratch->unk_78 = vertex_x;
+            if ((primitive->flags ^ params->unk_14) & 1) {
+                vertex_x = -primitive->x - params->unk_20;
+                scratch->vertices[2].vx = vertex_x;
+                scratch->vertices[0].vx = vertex_x;
+                vertex_x -= primitive->width;
+                scratch->vertices[3].vx = vertex_x;
+                scratch->vertices[1].vx = vertex_x;
             } else {
-                vertex_x = (s8)primitive[2] - params->unk_20;
-                scratch->unk_80 = vertex_x;
-                scratch->unk_70 = vertex_x;
-                quad_extent = primitive[0xA];
+                vertex_x = primitive->x - params->unk_20;
+                scratch->vertices[2].vx = vertex_x;
+                scratch->vertices[0].vx = vertex_x;
+                quad_extent = primitive->width;
                 vertex_x = vertex_x + quad_extent;
-                scratch->unk_88 = vertex_x;
-                scratch->unk_78 = vertex_x;
+                scratch->vertices[3].vx = vertex_x;
+                scratch->vertices[1].vx = vertex_x;
             }
 
-            if ((primitive[0] ^ params->unk_14) & 2) {
-                vertex_y = -(s8)primitive[3] - params->unk_22;
-                scratch->unk_7A = vertex_y;
-                scratch->unk_72 = vertex_y;
-                vertex_y -= primitive[0xB];
-                scratch->unk_8A = vertex_y;
-                scratch->unk_82 = vertex_y;
+            if ((primitive->flags ^ params->unk_14) & 2) {
+                vertex_y = -primitive->y - params->unk_22;
+                scratch->vertices[1].vy = vertex_y;
+                scratch->vertices[0].vy = vertex_y;
+                vertex_y -= primitive->height;
+                scratch->vertices[3].vy = vertex_y;
+                scratch->vertices[2].vy = vertex_y;
             } else {
-                vertex_y = (s8)primitive[3] - params->unk_22;
-                scratch->unk_7A = vertex_y;
-                scratch->unk_72 = vertex_y;
-                quad_extent = primitive[0xB];
+                vertex_y = primitive->y - params->unk_22;
+                scratch->vertices[1].vy = vertex_y;
+                scratch->vertices[0].vy = vertex_y;
+                quad_extent = primitive->height;
                 vertex_y = vertex_y + quad_extent;
-                scratch->unk_8A = vertex_y;
-                scratch->unk_82 = vertex_y;
+                scratch->vertices[3].vy = vertex_y;
+                scratch->vertices[2].vy = vertex_y;
             }
 
             RotTransPers4(
-                &scratch->unk_70, &scratch->unk_78,
-                &scratch->unk_80, &scratch->unk_88,
-                &scratch->unk_F0, &scratch->unk_F4,
-                &scratch->unk_F8, &scratch->unk_FC,
+                &scratch->vertices[0], &scratch->vertices[1],
+                &scratch->vertices[2], &scratch->vertices[3],
+                (s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1],
+                (s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3],
                 &scratch->depth_cue, &scratch->gte_flag);
 
-            signed_flags = ((S_800B06F0_4 *)primitive)->unk_00;
-            primitive_flags = primitive[0];
+            signed_flags = (s8)primitive->flags;
+            primitive_flags = primitive->flags;
             if ((signed_flags >= 0) && (primitive_flags & 8)) {
                 reverse_winding = primitive_flags & 4;
+                /* BYTES: The facing test reads each screen point as one word. */
                 if (NormalClip(
-                        scratch->unk_F0.at00.v,
-                        scratch->unk_F4.at00.v,
-                        scratch->unk_F8.at00.v, primitive_flags) <= 0
+                        *(s32 *)&scratch->projected_vertices[0],
+                        *(s32 *)&scratch->projected_vertices[1],
+                        *(s32 *)&scratch->projected_vertices[2], primitive_flags) <= 0
                             ? reverse_winding == 0 : reverse_winding != 0) {
-                    if (primitive[1] == 0x2C) {
+                    if (primitive->code == 0x2C) {
                         texture_data += 4;
                     }
                     primitive_list++;
@@ -137,28 +141,29 @@ s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u
                 }
             }
 
-            if (primitive[0] & 4) {
-                swap_int_values(&scratch->unk_F0, &scratch->unk_F4);
-                swap_int_values(&scratch->unk_F8, &scratch->unk_FC);
+            if (primitive->flags & 4) {
+                swap_int_values((s32 *)&scratch->projected_vertices[0], (s32 *)&scratch->projected_vertices[1]);
+                swap_int_values((s32 *)&scratch->projected_vertices[2], (s32 *)&scratch->projected_vertices[3]);
             }
 
-            packet->unk_08 = scratch->unk_F0.at00u.v
-                + scratch->unk_B8;
-            packet->unk_0A = scratch->unk_F0.at02.v
-                + scratch->unk_BA;
-            packet->unk_10 = scratch->unk_F4.at00u.v
-                + scratch->unk_B8;
-            packet->unk_12 = scratch->unk_F4.at02.v
-                + scratch->unk_BA;
-            packet->unk_18 = scratch->unk_F8.at00u.v
-                + scratch->unk_B8;
-            packet->unk_1A = scratch->unk_F8.at02.v
-                + scratch->unk_BA;
-            packet->unk_20 = scratch->unk_FC + scratch->unk_B8;
-            packet->unk_22 = scratch->unk_FE + scratch->unk_BA;
+            packet->unk_08 = scratch->projected_vertices[0].x
+                + scratch->screen_offset_x;
+            packet->unk_0A = scratch->projected_vertices[0].y
+                + scratch->screen_offset_y;
+            packet->unk_10 = scratch->projected_vertices[1].x
+                + scratch->screen_offset_x;
+            packet->unk_12 = scratch->projected_vertices[1].y
+                + scratch->screen_offset_y;
+            packet->unk_18 = scratch->projected_vertices[2].x
+                + scratch->screen_offset_x;
+            packet->unk_1A = scratch->projected_vertices[2].y
+                + scratch->screen_offset_y;
+            packet->unk_20 = scratch->projected_vertices[3].x + scratch->screen_offset_x;
+            packet->unk_22 = scratch->projected_vertices[3].y + scratch->screen_offset_y;
 
-            if ((primitive[1] & 0xFC) == 0x2C) {
-                packet = submit_textured_quad(scratch->unk_C0.i, (SpriteFrameState *)params, &primitive, packet);
+            if ((primitive->code & 0xFC) == 0x2C) {
+                packet = submit_textured_quad(scratch->unk_C0.bucket, (SpriteFrameState *)params,
+                                              &primitive, (POLY_FT4 *)packet);
                 multiply_rgb_tint_saturated((u8 *)packet - 0x24, texture_data);
                 if (primitive != 0) {
                     continue;
@@ -166,12 +171,12 @@ s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u
                 texture_data += 4;
             } else {
                 {
-                    OtSlot ot_entry = { scratch->unk_C0.i };
+                    u32 *ordering_bucket = scratch->unk_C0.bucket;
 
 
                     /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_800AAF90). */
                     do {
-                        packet = emit_gpu_packets(ot_entry.entry, (u8 *)params, &primitive, (u8 *)packet);
+                        packet = emit_gpu_packets(ordering_bucket, (u8 *)params, &primitive, (u8 *)packet);
                     } while (0);
                 }
                 if (primitive != 0) {
@@ -200,54 +205,55 @@ s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u
 }
 
 /* Fill and submit a textured quad, then advance the primitive and texture cursors. */
-void *submit_textured_quad(s32 draw_context, SpriteFrameState *draw_settings, void **texture_cursor, void *primitive) {
-    s32 submit_context;
+void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings,
+                           DisplayCommand **texture_cursor, POLY_FT4 *packet) {
+    u32 *submit_context;
     u32 texture_page;
     s8 u_end;
     s8 v_end;
     u8 u_start;
     u8 v_start;
-    S_800B0BE0_3 *u_bounds;
-    S_800B0BE0_4 *v_bounds;
-    void *texture_entry;
+    const TexturedCommand *bounds;
+    DisplayCommand *texture_entry;
     u16 page_override;
 
-    ((S_800B0BE0_0 *)primitive)->unk_04 = (s32) draw_settings->color.word;
-    SetPolyFT4(primitive);
-    ((S_800B0BE0_0 *)primitive)->unk_0E = (u16) ((S_800B0BE0_2 *)(*texture_cursor))->unk_06;
+    /* BYTES: Copy the color word before setting the packet command. */
+    *(u32 *)&packet->r0 = draw_settings->color.word;
+    SetPolyFT4(packet);
+    /* BYTES: Reload the texture cursor between packet writes. */
+    packet->clut = ((const TexturedCommand *)*texture_cursor)->clut;
     page_override = draw_settings->tpage_abr;
     if (page_override != 0) {
-        texture_page = page_override + (((S_800B0BE0_2 *)(*texture_cursor))->unk_04 & 0xFF9F);
+        texture_page = page_override + (((const TexturedCommand *)*texture_cursor)->tpage & 0xFF9F);
     } else {
-        texture_page = ((S_800B0BE0_2 *)(*texture_cursor))->unk_04;
+        texture_page = ((const TexturedCommand *)*texture_cursor)->tpage;
     }
     {
-        S_800B0BE0_0 *packet = primitive;
-        packet->unk_16 = (u16) texture_page;
-        u_start = ((S_800B0BE0_2 *)(*texture_cursor))->unk_08;
-        packet->unk_1C = u_start;
-        packet->unk_0C = u_start;
-        u_bounds = *texture_cursor;
-        u_end = (u_bounds->unk_08 + u_bounds->unk_0A) - 1;
-        packet->unk_24 = u_end;
-        packet->unk_14 = u_end;
-        v_start = ((S_800B0BE0_2 *)(*texture_cursor))->unk_09;
-        packet->unk_15 = v_start;
-        packet->unk_0D = v_start;
-        v_bounds = *texture_cursor;
-        submit_context = draw_context;
+        packet->tpage = texture_page;
+        u_start = ((const TexturedCommand *)*texture_cursor)->u0;
+        packet->u2 = u_start;
+        packet->u0 = u_start;
+        bounds = (const TexturedCommand *)*texture_cursor;
+        u_end = (bounds->u0 + bounds->width) - 1;
+        packet->u3 = u_end;
+        packet->u1 = u_end;
+        v_start = ((const TexturedCommand *)*texture_cursor)->v0;
+        packet->v1 = v_start;
+        packet->v0 = v_start;
+        bounds = (const TexturedCommand *)*texture_cursor;
+        submit_context = ordering_bucket;
 
-        v_end = (v_bounds->unk_09 + v_bounds->unk_0B) - 1;
-        packet->unk_25 = v_end;
-        packet->unk_1D = v_end;
+        v_end = (bounds->v0 + bounds->height) - 1;
+        packet->v3 = v_end;
+        packet->v2 = v_end;
     }
-    AddPrim(submit_context, primitive);
+    AddPrim(submit_context, packet);
     texture_entry = *texture_cursor;
-    primitive += 0x28;
-    if (((S_800B0BE0_5 *)texture_entry)->unk_00 < 0) {
+    packet++;
+    if ((s8)texture_entry->flags < 0) {
         *texture_cursor = 0;
     } else {
-        *texture_cursor = texture_entry + 0xC;
+        *texture_cursor = texture_entry + 1;
     }
-    return primitive;
+    return packet;
 }

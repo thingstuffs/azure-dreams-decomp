@@ -40,16 +40,16 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
         apply_clamped_actor_value_delta(actor);
         x_steps = dir_step_x;
         initial_step_offset = direction * 2;
-        motion->velocity_x =
+        motion->velocity_x.v =
             *(s16 *)((u8 *)x_steps + initial_step_offset) << 0x12;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[direction] << 0x12;
         action->action_phase++;
 
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, sprite, D_80173D24);
             return;
         }
@@ -65,24 +65,24 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
         }
         action->action_timer = timer;
 
-        velocity_x = motion->velocity_x;
+        velocity_x = motion->velocity_x.v;
         biased_velocity_x = velocity_x;
         if (velocity_x < 0) {
             biased_velocity_x = velocity_x + 3;
         }
-        velocity_y = motion->velocity_y;
-        motion->velocity_x = velocity_x - (biased_velocity_x >> 2);
+        velocity_y = motion->velocity_y.v;
+        motion->velocity_x.v = velocity_x - (biased_velocity_x >> 2);
         biased_velocity_y = velocity_y;
-        motion->velocity_y = velocity_y - (biased_velocity_y / 4);
+        motion->velocity_y.v = velocity_y - (biased_velocity_y / 4);
                         /* fall through */
 
     case 1:
         x_steps = dir_step_x;
         brake_step_offset = direction * 2;
         y_step = (s16 *)((u8 *)dir_step_y + brake_step_offset);
-        motion->velocity_x -=
+        motion->velocity_x.v -=
             *(s16 *)((u8 *)x_steps + brake_step_offset) << 0xF;
-        motion->velocity_y -= *y_step << 0xF;
+        motion->velocity_y.v -= *y_step << 0xF;
 
         if (action->action_timer > 0) {
             action->action_timer = action->action_timer - 1;
@@ -93,9 +93,9 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
             return;
         }
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, sprite, D_80173D24);
             return;
         }
@@ -107,10 +107,10 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
         if (action->action_timer != 0) {
             target_x = sprite->tile_x << 6;
             offset_x = motion->x.w.i - 0x20;
-            motion->velocity_x = (target_x - offset_x) << 0x10 >> 1;
+            motion->velocity_x.v = (target_x - offset_x) << 0x10 >> 1;
             target_y = sprite->tile_y << 6;
             offset_y = motion->y.w.i - 0x20;
-            motion->velocity_y = (target_y - offset_y) << 0x10 >> 1;
+            motion->velocity_y.v = (target_y - offset_y) << 0x10 >> 1;
         }
 
         timer = action->action_timer - 1;
@@ -119,9 +119,9 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         sprite->frameTable = battnel_direction_frames;

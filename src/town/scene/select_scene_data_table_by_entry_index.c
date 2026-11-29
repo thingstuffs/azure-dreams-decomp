@@ -9,7 +9,7 @@ extern u8 D_80016620[];
 extern u8 monster_hut_entry_default_table[];
 extern void *monster_hut_entry_table_pointer;
 
-/* Stores one of five data tables in D_80017C7C chosen by the scene root's entry index. */
+/* Stores one of five data tables in monster_hut_entry_table_pointer chosen by the scene root's entry index. */
 void select_scene_data_table_by_entry_index(void) {
     switch (town_scene_root->entry_index) {
     case 37:

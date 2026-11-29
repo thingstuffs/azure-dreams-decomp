@@ -12,12 +12,12 @@ void update_actor_ground_and_input(s32 controller, ObjectPosition *actor, Sprite
     apply_velocity_friction(actor);
     ground_height = query_capped_surface_height(actor, &position_query_scratch);
     if ((ground_height - actor->z.w.i) >= 4) {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             initialize_action_object(controller, actor, sprite);
             return;
         }
     } else {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             set_height_and_slope_velocity(actor, ground_height, &position_query_scratch);
         }
     }
@@ -46,8 +46,8 @@ void update_and_fallback_on_input(s32 *value, ObjectPosition *context, SpriteFra
             return;
         }
 
-        if ((context->velocity_x == 0) &&
-            (context->velocity_y == 0)) {
+        if ((context->velocity_x.v == 0) &&
+            (context->velocity_y.v == 0)) {
             init_input_action_fallback(value, context, saved_sprite);
         }
     }

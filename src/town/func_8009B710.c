@@ -9,7 +9,7 @@
 
 
 /*
- * Selects D_800D0170, clears town_action_reset_byte, and installs target_action_update_address
+ * Selects target_countdown_direction_frames, clears town_action_reset_byte, and installs target_action_update_address
  * with count 0x15.
  */
 void init_twenty_one_tick_target_action(TownObjectRecord *record, void *unused, void *handler_context) {

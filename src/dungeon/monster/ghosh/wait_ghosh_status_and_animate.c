@@ -28,15 +28,6 @@ extern u8 D_801746AC[];
 #include "dungeon/actor.h"
 extern u8 resident_globals_page[];
 
-typedef struct S_8016D6F0_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xB];
-    u8 unk_9B;
-    u8 pad_9C[0x18];
-    u8 unk_B4;
-} S_8016D6F0_0;   /* arg0 in wait_ghosh_status_and_animate */
-
 typedef struct S_8016D6F0_2 {
     u8 pad_00[0x14A8];
     u8 * unk_14A8;
@@ -52,7 +43,7 @@ typedef struct S_8016D6F0_9 {
 } S_8016D6F0_9;   /* ((S_8016D6F0_2 *)base8008)->unk_14A8 in wait_ghosh_status_and_animate */
 
 /* Advance the actor's action state, directional animation, and completion callback. */
-void wait_ghosh_status_and_animate(S_8016D6F0_0 *actor, void *actor_id, SpriteFrameState *sprite, ActorRecord *entity)
+void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id, SpriteFrameState *sprite, ActorRecord *entity)
 {
     TileObject *reference_pos;
     DungeonGlobalStatus *counter_base;
@@ -63,7 +54,7 @@ void wait_ghosh_status_and_animate(S_8016D6F0_0 *actor, void *actor_id, SpriteFr
     s32 action_flag;
     s8 room_id;
 
-    state = actor->unk_9B;
+    state = actor->action_phase;
     switch (state) {
     case 0:
         if (!(sprite->flags & 0xE000)) {
@@ -80,14 +71,14 @@ void wait_ghosh_status_and_animate(S_8016D6F0_0 *actor, void *actor_id, SpriteFr
         }
         counter_base = &g_dungeon_status;
         counter_base->activity_counts.parts.pending_action_count--;
-        actor->unk_9B++;
+        actor->action_phase++;
         return;
     case 1:
         if ((get_entity_effect_value(entity, STATUS_SLEEP) << 0x10) != 0) {
             if (((S_8016D6F0_2 *)resident_globals_page)->unk_3462 & 0x1000) {
                 return;
             }
-            if (actor->unk_B4 == 0 && !(GAME_STATE->log.head.flags & 8)) {
+            if ((u8)actor->unk_B4.value == 0 && !(GAME_STATE->log.head.flags & 8)) {
                 if (entity->hp_delta != 0) {
                     if (begin_ready_actor_directional_action(actor, actor_id, sprite, ghosh_ready_action_frames) != 0) {
                         return;
@@ -151,14 +142,14 @@ void wait_ghosh_status_and_animate(S_8016D6F0_0 *actor, void *actor_id, SpriteFr
                 0);
         }
         if (sprite->flags & 0x8000) {
-            actor->unk_8C = ghosh_action_resume_address;
+            actor->unk_8C.address = ghosh_action_resume_address;
             return;
         }
         {
             DungeonGlobalStatus *counter_update = &g_dungeon_status;
             counter_update->activity_counts.parts.pending_action_count++;
         }
-        actor->unk_9B++;
+        actor->action_phase++;
         return;
     case 2:
         if (!(sprite->flags & 0xE000)) {
@@ -168,7 +159,7 @@ void wait_ghosh_status_and_animate(S_8016D6F0_0 *actor, void *actor_id, SpriteFr
             DungeonGlobalStatus *counter_update = &g_dungeon_status;
             counter_update->activity_counts.parts.pending_action_count--;
         }
-        actor->unk_8C = ghosh_action_resume_address;
+        actor->unk_8C.address = ghosh_action_resume_address;
         break;
     default:
         return;

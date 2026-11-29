@@ -100,9 +100,9 @@ void begin_actor_throw_from_attachment(Rec_func_800A9E70_arg0 *state, ObjectPosi
         travel_duration = entity->unk_8A + 2;
         entity->unk_8A = travel_duration;
         if (target_height < 0x200) {
-            motion->velocity_z = -((motion->z.w.i - target_height) << 15) / travel_duration;
+            motion->velocity_z.v = -((motion->z.w.i - target_height) << 15) / travel_duration;
         } else {
-            motion->velocity_z = -((motion->z.w.i - ((ActorRecord *)(entity->target))->ground_height) << 15) / travel_duration;
+            motion->velocity_z.v = -((motion->z.w.i - ((ActorRecord *)(entity->target))->ground_height) << 15) / travel_duration;
         }
         entity->unk_8A = entity->unk_8A - 2;
     }

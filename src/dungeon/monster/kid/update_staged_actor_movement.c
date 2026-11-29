@@ -167,21 +167,21 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
             move_angle = g_game_work.view.camera_rotation.parts.viewAngle + actor->facing;
             move_direction = ((move_angle + 0x100) >> 9) & 7;
             select_sprite_entry(tile, move_frames[move_direction], 0);
-            motion->velocity_x = (-x_step) << 0x12;
-            motion->velocity_y = (-y_step) << 0x12;
+            motion->velocity_x.v = (-x_step) << 0x12;
+            motion->velocity_y.v = (-y_step) << 0x12;
             action->action_state_flags |= 8;
             actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             actor->flags1C &= 0xFFFBFFFF;
             action->action_timer = 4;
-            motion->velocity_z = 0xFFFC0000;
+            motion->velocity_z.v = 0xFFFC0000;
             action->action_phase++;
             return;
         }
         return;
 
     case 1:
-        vertical_speed = motion->velocity_z;
-        motion->velocity_z = vertical_speed + (vertical_speed >> 2);
+        vertical_speed = motion->velocity_z.v;
+        motion->velocity_z.v = vertical_speed + (vertical_speed >> 2);
         if (action->action_timer <= 0) {
             action->action_timer = 3;
             action->action_phase++;
@@ -190,17 +190,17 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
         return;
 
     case 2:
-        x_speed = motion->velocity_x;
-        y_speed = motion->velocity_y;
-        motion->velocity_x = x_speed - (x_speed >> 2);
-        z_speed = motion->velocity_z;
-        motion->velocity_y = y_speed - (y_speed >> 2);
-        motion->velocity_z = z_speed - (z_speed >> 2);
+        x_speed = motion->velocity_x.v;
+        y_speed = motion->velocity_y.v;
+        motion->velocity_x.v = x_speed - (x_speed >> 2);
+        z_speed = motion->velocity_z.v;
+        motion->velocity_y.v = y_speed - (y_speed >> 2);
+        motion->velocity_z.v = z_speed - (z_speed >> 2);
         if (action->action_timer <= 0) {
             action->action_timer = 7;
-            motion->velocity_x = x_step << 0x12;
-            motion->velocity_y = y_step << 0x12;
-            motion->velocity_z = 0x30000;
+            motion->velocity_x.v = x_step << 0x12;
+            motion->velocity_y.v = y_step << 0x12;
+            motion->velocity_z.v = 0x30000;
             play_sound_if_enabled(0x80E);
         } else {
             return;
@@ -209,18 +209,18 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
         return;
 
     case 3:
-        motion->velocity_x += x_step << 0x12;
-        motion->velocity_y += y_step << 0x12;
+        motion->velocity_x.v += x_step << 0x12;
+        motion->velocity_y.v += y_step << 0x12;
         if (action->action_timer < 2) {
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
         }
         if (action->action_timer == 1) {
             resolve_attack_damage_and_effects(actor, tile, actor->facing, 1);
             play_sound_if_enabled(0x808);
         }
         if (action->action_timer <= 0) {
-            motion->velocity_z = 0xFFF60000;
+            motion->velocity_z.v = 0xFFF60000;
             action->action_timer = 0x14;
             action->action_phase = 0xFF;
         }
@@ -232,30 +232,30 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
         return_speed_2 -= origin_x;
         return_speed_2 <<= 0xF;
         return_speed_2 >>= 1;
-        motion->velocity_x = return_speed_2;
+        motion->velocity_x.v = return_speed_2;
         return_speed = tile->tile_y << 6;
         origin_y = motion->y.w.i - 0x20;
         return_speed -= origin_y;
         return_speed <<= 0xF;
         return_speed >>= 1;
-        motion->velocity_y = return_speed;
+        motion->velocity_y.v = return_speed;
         if (action->action_timer >= 0xA) {
-            motion->velocity_z += 0x10000;
+            motion->velocity_z.v += 0x10000;
         } else {
-            motion->velocity_z = -action->unk_90.parts.high << 0xD;
+            motion->velocity_z.v = -action->unk_90.parts.high << 0xD;
         }
         if (action->action_timer > 0 && !(tile->flags & 0x8000)) {
             return;
         }
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         actor->flags1C |= 0x40000;
         set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
         spend_actor_mp(actor, 0x100);
         action->unk_8C.address = kid_action_resume_address;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         action->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_GROUNDED;
         action->unk_A8 = 7;

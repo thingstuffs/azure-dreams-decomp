@@ -30,7 +30,7 @@ void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, SpellM
     s32 rounded_value;
     SpriteFrameState *visual;
     S_80024130_0 *object;
-    MovingPosition *object_pos;
+    ObjectPosition *object_pos;
     u16 pos_z;
     void *result;
 
@@ -53,11 +53,11 @@ void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, SpellM
         visual->angle_z = (random_value % 4096);
         register_node(object, project_sprite_chain);
         object_pos = object->unk_08;
-        object_pos->x = position->x.w.i;
-        object_pos->y = position->y.w.i;
+        object_pos->x.w.i = position->x.w.i;
+        object_pos->y.w.i = position->y.w.i;
         pos_z = position->z.w.i;
         result = object;
-        object_pos->z = pos_z;
+        object_pos->z.w.i = pos_z;
         return result;
     } else {
         result = 0;

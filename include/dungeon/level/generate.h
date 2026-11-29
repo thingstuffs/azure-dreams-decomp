@@ -144,12 +144,6 @@ typedef struct {
     s8 field11;
 } floor_generate_isolated_80285A70_State13710;
 typedef struct {
-    u8 pad0000[0x234];
-    s32 level;
-    u8 pad0238[0x2090 - 0x238];
-    s32 mode;
-} floor_generate_isolated_80285A70_Page8001;
-typedef struct {
     u8 kind;
     u8 arg;
     u8 track;
@@ -160,10 +154,6 @@ typedef struct {
     u8 pad0000[0x296C];
     u32 flags;
 } floor_generate_isolated_80285A70_Page800E;
-typedef struct {
-    u8 pad0000[0x234];
-    u16 level;
-} floor_generate_isolated_80285A70_LevelPage;
 typedef struct floor_generate_isolated_80285E80_DungeonRecord80285E80 {
     u8 value;
     u8 level;

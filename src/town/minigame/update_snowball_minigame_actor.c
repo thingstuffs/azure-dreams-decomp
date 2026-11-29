@@ -86,7 +86,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
 
     case 1:
         if (sprite->flags & 0x6000) {
-            motion->velocity_y = 0x80000;
+            motion->velocity_y.v = 0x80000;
             effect = D_800F2DC0;
         }
         if (object->flags & 1) {
@@ -102,7 +102,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         if (motion->y.v > 0x0477FFFF) {
             effect = D_800F2E08;
             sprite->flags |= 1;
-            motion->velocity_x = 0x80000;
+            motion->velocity_x.v = 0x80000;
             object->state.s = 2;
         }
         break;
@@ -113,7 +113,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         }
         if (motion->y.v > 0x048FFFFF) {
             effect = D_800F2E50;
-            motion->velocity_y = 0;
+            motion->velocity_y.v = 0;
             object->state.s = 3;
         }
         break;
@@ -124,7 +124,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         }
         if (motion->x.v > 0x03DFFFFF) {
             effect = D_800F2F28;
-            motion->velocity_z = -0x100000;
+            motion->velocity_z.v = -0x100000;
             object->state.s = 4;
         }
         break;
@@ -134,10 +134,10 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         s32 x;
 
         x = motion->x.v;
-        motion->velocity_z += 0x48000;
+        motion->velocity_z.v += 0x48000;
         if (x > 0x041FFFFF) {
-            motion->velocity_z = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_x.v = 0;
             object->scene_active = 1;
             object->state.s = 5;
         }
@@ -160,21 +160,21 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         s32 base_height;
 
         target = &view_reference_entity;
-        motion->velocity_x =
+        motion->velocity_x.v =
             (target->x.v - motion->x.v) >> 1;
-        motion->velocity_y =
+        motion->velocity_y.v =
             (target->y.v - motion->y.v) >> 1;
         target_height = target->z.v + town_target_height_offset;
         base_height = motion->z.v + 0x80000;
-        motion->velocity_z = (target_height - base_height) >> 1;
+        motion->velocity_z.v = (target_height - base_height) >> 1;
         add_motion_deltas_to_position(motion);
         *music = tracked_actor_callback_address;
         (*(u16 *)((u8 *)object + 0x6C))--;
         if ((s16)object->timer.u <= 0) {
             *music = tracked_actor_callback_address;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             object->state.s = 7;
         }
     }
@@ -198,7 +198,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
                     effect = D_800F2FE0;
                 } else {
                     *music = town_actor_interaction_address;
-                    motion->velocity_z = 0x100000;
+                    motion->velocity_z.v = 0x100000;
                 }
                 actor->flags &= 0xFFFB;
                 object->state.u++;
@@ -217,14 +217,14 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         s32 velocity_y;
         s32 x;
 
-        motion->velocity_x =
+        motion->velocity_x.v =
             (actor->speed >> 12) *
             rsin(actor->angle.s);
         velocity_y = ((-actor->speed) >> 12) *
             rcos(actor->angle.s);
-        motion->velocity_y = velocity_y;
+        motion->velocity_y.v = velocity_y;
         if (velocity_y > -0x40000) {
-            motion->velocity_y = -0x40000;
+            motion->velocity_y.v = -0x40000;
         }
         actor->angle.s =
             actor->angle.u - ((s16)actor->angle_step.u >> 4);
@@ -297,9 +297,9 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
                 object->flags &= -2;
             }
             effect = D_800F2F80;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             object->timer.u = 0x14;
             object->state.s = 0xB;
         }
@@ -334,12 +334,12 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
                 sprite->flags &= 0xF7FF;
                 actor_x = motion->x.v;
                 if (actor_x > 0x03A80000) {
-                    motion->velocity_x = -0x80000;
+                    motion->velocity_x.v = -0x80000;
                 } else if (actor_x <= 0x0397FFFF) {
-                    motion->velocity_x = 0x80000;
+                    motion->velocity_x.v = 0x80000;
                 } else {
                     effect = D_800F2E50;
-                    motion->velocity_x = 0;
+                    motion->velocity_x.v = 0;
                     motion->x.v = 0x03A00000;
                 }
             }
@@ -357,9 +357,9 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
             center_dist = abs(center_dist);
             if (center_dist <= 0x80000 && object->timer.s < 0) {
                 actor->flags |= 2;
-                motion->velocity_z = 0;
-                motion->velocity_y = 0;
-                motion->velocity_x = 0;
+                motion->velocity_z.v = 0;
+                motion->velocity_y.v = 0;
+                motion->velocity_x.v = 0;
                 object->state.s = 0;
             }
         }
@@ -398,7 +398,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
             }
         }
         effect = D_800F2DC0;
-        motion->velocity_y = 0x80000;
+        motion->velocity_y.v = 0x80000;
         object->timer.u = 0x1E;
         object->state.u++;
     }
@@ -408,8 +408,8 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
     case 0x102:
         object->timer.u--;
         if ((s16)object->timer.u <= 0) {
-            motion->velocity_y = 0;
-            motion->velocity_z = -0x100000;
+            motion->velocity_y.v = 0;
+            motion->velocity_z.v = -0x100000;
             object->state.u++;
         }
         break;
@@ -420,10 +420,10 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         s32 height;
 
         height = motion->z.v;
-        motion->velocity_z += 0x20000;
+        motion->velocity_z.v += 0x20000;
         if (height > 0x1FFFFF) {
             motion->z.v = 0x200000;
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             object->state.u++;
         }
     }
@@ -445,7 +445,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         break;
 
     case 0x107:
-        motion->velocity_y = -0x80000;
+        motion->velocity_y.v = -0x80000;
         sprite->tpage_abr = 0x60;
         sprite->color.word = 0x00C0C0C0;
         sprite->flags |= 0xC;

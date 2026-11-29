@@ -1,4 +1,5 @@
 #include "shared/actor_status_flags.h"
+#include "shared/game_state.h"
 #include "dungeon/player/input.h"
 #include "dungeon/level.h"
 
@@ -31,7 +32,6 @@ void try_move_carrying_player(ActorRecord *controller, void *actor_id, SpriteFra
     s16 move_result;
     u8 direction_index;
     u8 tile_x;
-    u8 *x_offsets;
 
     dungeon_state = &g_game_work;
     move_result = classify_adjacent_tile_height(actor_data->facing, actor_id, actor,
@@ -41,11 +41,10 @@ void try_move_carrying_player(ActorRecord *controller, void *actor_id, SpriteFra
         update_map_cell_flags_with_item_limit(actor->tile_x, actor->tile_y, 0x300);
 
         direction_index = ((u16)actor_data->facing >> 8) & 0xE;
-        x_offsets = ((u8 *)dir_step_x);
         tile_x = actor->tile_x;
-        tile_x += x_offsets[direction_index];
+        tile_x += dir_step_x[direction_index >> 1];
         actor->tile_x = tile_x;
-        actor->tile_y += ((u8 *)dir_step_y)[direction_index];
+        actor->tile_y += dir_step_y[direction_index >> 1];
 
         cycle_map_cell_flags(actor->tile_x, actor->tile_y, 0x300);
 
@@ -53,7 +52,7 @@ void try_move_carrying_player(ActorRecord *controller, void *actor_id, SpriteFra
         controller->unk_8C.word = 0;
 
         if (move_result != 4) {
-            if (system_update_flags & 2) {
+            if (GAME_STATE->log.head.flags & 2) {
                 g_dungeon_status.flags |= 0x80;
             } else if ((dungeon_state->buttons & 0x20) && check_action_available_without_nearby_actor()) {
                 g_dungeon_status.flags |= 0x80;

@@ -183,8 +183,8 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
             (spawn_state->kind) = (u8) (((ResolvedEffect *)effect_state)->kind);
             (spawn_state->direction) = (u16) (((ResolvedEffect *)effect_state)->direction);
             owner_sprite = ((ResolvedSprite *)NODE_HEADER(owner)->sprite);
-            (((ResolvedEffect *)effect_state)->tile_x) = (s8) ((owner_sprite->tile_x) + (u8)dir_step_x[(((ResolvedEffect *)effect_state)->direction)]);
-            (((ResolvedEffect *)effect_state)->tile_y) = (s8) ((owner_sprite->tile_y) + (u8)dir_step_y[(((ResolvedEffect *)effect_state)->direction)]);
+            (((ResolvedEffect *)effect_state)->tile_x) = (s8) ((owner_sprite->tile_x) + dir_step_x[(((ResolvedEffect *)effect_state)->direction)]);
+            (((ResolvedEffect *)effect_state)->tile_y) = (s8) ((owner_sprite->tile_y) + dir_step_y[(((ResolvedEffect *)effect_state)->direction)]);
             if ((owner->target) != 0) {
                 (spawn_state->target_x) = (s16) (s8) (owner->tile_x);
                 (spawn_state->target_y) = (s16) (s8) (owner->tile_y);
@@ -214,7 +214,7 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
             spawn_sprite->flags = (u16) (spawn_sprite->flags | 0xC);
             (spawned->update_callback) = ((u32)D_80024E5C);
             register_node(spawned, ((u32)project_sprite_chain));
-            spawn_sprite->frameTable = ((u32)directional_projectile_frame_indices);
+            spawn_sprite->frameTable = directional_projectile_frame_indices;
             select_sprite_entry(spawn_sprite, directional_projectile_frame_indices[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) (owner->facing) + 0x100) >> 9) & 7)], 0);
             spawn_motion = (spawned->position);
             (spawn_motion->x.v) = (s32) (motion->axes[0].fixed);

@@ -2,16 +2,16 @@
 
 **Azure Dreams (PlayStation, NTSC-U `SLUS-006.14`) rebuilt as readable C that compiles to the retail game's exact bytes.** This page is generated from the ledger by `tools/status.py`; every figure is computed, none is typed in.
 
-Generated 2026-11-27T16:18:16Z. Baseline: first-pass text frozen 2026-09-07.
+Generated 2026-11-29T06:36:01Z. Baseline: first-pass text frozen 2026-09-07.
 
 
 ## At a glance
 
 | | |
 |---|---|
-| **Matched** | 21,683 functions and data rows, 8,284,040 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
-| **Byte-identical to retail** | 21,106 of 21,683 rows (97.3%), 8,018,632 bytes; 577 unverified |
-| **Code that is C** | 99.9% as C; 100.0% counting byte-identical copies of C functions proven elsewhere (of 7,782,652 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
+| **Matched** | 21,692 functions and data rows, 8,285,440 bytes, in 5 containers (`slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town` = TOWN overlays, `dungeon` = DUNGEON overlays, `ovmovie` = OVMOVIE overlay) |
+| **Byte-identical to retail** | 21,098 of 21,692 rows (97.3%), 8,018,560 bytes; 594 unverified |
+| **Code that is C** | 100.0% as C; 100.0% counting byte-identical copies of C functions proven elsewhere (of 7,781,272 bytes of classified or estimated code in `dungeon`, `main`, `ovmovie`, `town`; `slus` is accounted by its own rows; breakdown under Not yet C) |
 | **Assembler scaffolding left** | 0 pin sites in 0 rows (from 25,916 at the first pass) |
 | **Readability** | L3 87.8%, L4 12.5%, L5 12.1% of bytes (levels below) |
 
@@ -23,18 +23,18 @@ Code bytes per binary: `slus` = SLUS_006.14 executable, `main` = MAIN.BIN, `town
 | container | code bytes | in C | C % | byte-identical copies of C | undecompiled split segments | SDK library asm | other hand asm / unported | heuristic only | not yet C (excl. library) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | `slus` (SLUS_006.14) | 225,000 | 181,104 | 80.5% | 0 | 0 | 43,872 | 24 | 0 | 24 |
-| `main` (MAIN.BIN) | 73,112 | 72,528 | 99.2% | 0 | 0 | 560 | 0 | 24 | 24 |
-| `town` (TOWN overlays) | 835,436 | 833,924 | 99.8% | 540 | 0 | 132 | 0 | 840 | 1,380 |
-| `dungeon` (DUNGEON overlays) | 6,867,708 | 6,866,304 | 100.0% | 0 | 0 | 0 | 1,344 | 60 | 1,404 |
+| `main` (MAIN.BIN) | 73,100 | 72,512 | 99.2% | 0 | 0 | 588 | 0 | 0 | 0 |
+| `town` (TOWN overlays) | 835,472 | 835,340 | 100.0% | 0 | 0 | 132 | 0 | 0 | 0 |
+| `dungeon` (DUNGEON overlays) | 6,866,304 | 6,866,304 | 100.0% | 0 | 0 | 0 | 0 | 0 | 0 |
 | `ovmovie` (OVMOVIE overlay) | 6,396 | 5,516 | 86.2% | 0 | 0 | 880 | 0 | 0 | 0 |
-| **total** | 8,007,652 | 7,959,376 | 99.4% | 540 | 0 | 45,444 | 1,368 | 924 | 2,832 |
+| **total** | 8,006,272 | 7,960,776 | 99.4% | 0 | 0 | 45,472 | 24 | 0 | 24 |
 
 Older DUNGEON head-bank program: 12,156 bytes of separately reproduced code, outside the game-code totals.
 
 - **in C**: code whose C is compiled and compared byte for byte with retail.
 - **byte-identical copies of C**: a span proven identical to a C function elsewhere in the images; it becomes a link-list placement of that function's source, not new C.
 - **undecompiled split segments**: code the split tables carve out inside an overlay window that has no C row yet.
-- **SDK library asm**: PsyQ / Sony library code kept as assembler of the retail bytes (library code, decision 55); in `slus` the PsyQ objects linked into the text, in the overlays the regions recorded as `sdk_asm` (31 whole Sony SDK objects are also listed in `ledger/sdk_objects.jsonl`).
+- **SDK library asm**: PsyQ / Sony library code kept as assembler of the retail bytes (library code, decision 55); in `slus` the PsyQ objects linked into the text, in the overlays the regions recorded as `sdk_asm` (33 whole Sony SDK objects are also listed in `ledger/sdk_objects.jsonl`).
 - **other hand asm / unported**: hand-written assembler of the original program (`slus`: `main.s` and retail data blobs inside the text range) or regions recorded as deliberately unported.
 - **heuristic only**: spans that look like functions (`jr ra` shape) with no row, split or proven copy; an estimate.
 - **`slus`** is measured from the linked image: text range, SDK objects and hand asm by linker-script ownership, the rest is C (row sizes are stale pre-partition sizes and are not used).
@@ -43,7 +43,7 @@ Older DUNGEON head-bank program: 12,156 bytes of separately reproduced code, out
 
 | Image | Compressed bytes | Bytes with C | Imported code | Imported text | Alignment | Data with unproved owners |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| `dungeon/menu_cache` | 28,662 | 57,824 | 264 | 1,964 | 128 | 12 |
+| `dungeon/menu_cache` | 28,662 | 58,088 | 0 | 1,964 | 128 | 12 |
 
 
 ## Progress by container
@@ -51,11 +51,11 @@ Older DUNGEON head-bank program: 12,156 bytes of separately reproduced code, out
 | container | rows | bytes | verified byte-identical | verified bytes | unverified |
 |---|---:|---:|---:|---:|---:|
 | slus | 885 | 473,992 | 884 | 473,788 | 1 |
-| main | 516 | 72,528 | 463 | 66,212 | 53 |
-| town | 6,105 | 837,724 | 5,870 | 812,248 | 235 |
+| main | 515 | 72,512 | 462 | 66,196 | 53 |
+| town | 6,115 | 839,140 | 5,863 | 812,192 | 252 |
 | dungeon | 14,149 | 6,894,280 | 13,861 | 6,660,868 | 288 |
 | ovmovie | 28 | 5,516 | 28 | 5,516 | 0 |
-| ALL | 21,683 | 8,284,040 | 21,106 | 8,018,632 | 577 |
+| ALL | 21,692 | 8,285,440 | 21,098 | 8,018,560 | 594 |
 
 Data rows: 144 (5,920 B); stale-image residue DATA: 0 (0 B).
 
@@ -69,18 +69,18 @@ Baseline NOT exact: 0 rows
 
 | level | bytes | % |
 |---|---:|---:|
-| L0 | 8,018,632 | 96.8% |
-| L1 | 8,018,632 | 96.8% |
-| L2 | 8,018,632 | 96.8% |
-| L3 | 7,272,516 | 87.8% |
+| L0 | 8,018,560 | 96.8% |
+| L1 | 8,018,560 | 96.8% |
+| L2 | 8,018,560 | 96.8% |
+| L3 | 7,272,836 | 87.8% |
 | L4 | 1,035,264 | 12.5% |
 | L5 | 1,005,932 | 12.1% |
 
 L0 byte-exact, L1 no fidelity blockers, L2 typed field access, L3 readable body landed in `src/`, L4 zero pins and placed in a module with a shared header and current make image proof, L5 nothing left (no fidelity site, goto table, inline asm or `NON_MATCHING`). Full definitions: docs/PLAN.md.
 
-On shared record headers (T7, `include/records/`): 4490 rows, 2,780,448 bytes (33.6%); records used: 80.
+On shared record headers (T7, `include/records/`): 4489 rows, 2,779,784 bytes (33.6%); records used: 79.
 
-L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 18,637 rows (6,977,604 B).
+L4 residue (rows below L4, by blocker; a row can carry more than one; parked containers excluded): pins 0 rows (0 B), tail_jump 0 rows (0 B), not_in_module 18,629 rows (6,977,532 B).
 
 ## Code shape: what is left to clean in the C
 
@@ -89,13 +89,12 @@ Defects still present in the current tree (files = source files, bytes = image b
 | defect still in the clean tree | files | bytes | % of bytes |
 |---|---:|---:|---:|
 | goto | 122 | 366,760 | 4.4% |
-| computed-goto jump table | 1 | 16 | 0.0% |
 | inline asm outside macros | 6 | 7,608 | 0.1% |
-| any live audit site, unnarrowed | 1,595 | 2,673,236 | 32.3% |
+| any live audit site, unnarrowed | 1,595 | 2,673,912 | 32.3% |
 | do{}while(0) scheduling barrier | 18 | 146,736 | 1.8% |
 | fake dependency x=(e)+a;x-=a / arg+v-v | 1 | 408 | 0.0% |
-| local address-named struct | 1,224 | 1,605,332 | 19.4% |
-| clean shape | 7,871 | 7,917,280 | 95.6% |
+| local address-named struct | 1,175 | 1,540,016 | 18.6% |
+| clean shape | 7,873 | 7,918,680 | 95.6% |
 
 <details><summary>pinned first-pass text vs current tree, every defect</summary>
 
@@ -106,17 +105,17 @@ Defects still present in the current tree (files = source files, bytes = image b
 | m2c local names | 5180 | 2,161,688 | 26.1% | 0 | 0 | 0.0% |
 | ASM_ pins | 2134 | 1,455,988 | 17.6% | 0 | 0 | 0.0% |
 | goto | 1545 | 1,312,068 | 15.8% | 122 | 366,760 | 4.4% |
-| computed-goto jump table | 317 | 436,504 | 5.3% | 1 | 16 | 0.0% |
+| computed-goto jump table | 316 | 436,488 | 5.3% | 0 | 0 | 0.0% |
 | inline asm outside macros (clean: minus the composite-row carve debt, counted on its own line below) | 360 | 242,072 | 2.9% | 6 | 7,608 | 0.1% |
 | fidelity blocking site, LABEL_AS_CALL/PASSTHRU_NO_ARGS (pin: baseline audit of the frozen text; clean: live, L5 predicate) | 1489 | 676,096 | 8.2% | 0 | 0 | 0.0% |
 | any fidelity site (pin: any baseline audit class; clean: live L5 `fidelity_site` predicate, = levels.py) | 2654 | 1,280,740 | 15.5% | 0 | 0 | 0.0% |
-| any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2654 | 1,280,740 | 15.5% | 1595 | 2,673,236 | 32.3% |
+| any live audit site, unnarrowed (clean column only; pin column repeats the row above) | 2654 | 1,280,740 | 15.5% | 1595 | 2,673,912 | 32.3% |
 | noreturn tail-call spelling (scaffolding, docs/FIDELITY.md) | 668 | 489,140 | 5.9% | 0 | 0 | 0.0% |
 | maspsx marker pins (scaffolding) | 394 | 347,664 | 4.2% | 0 | 0 | 0.0% |
 | do{}while(0) scheduling barrier (scaffolding, pure C) | 227 | 156,008 | 1.9% | 18 | 146,736 | 1.8% |
 | fake dependency x=(e)+a;x-=a / arg+v-v (scaffolding, pure C) | 1 | 408 | 0.0% | 1 | 408 | 0.0% |
-| local address-named struct | 633 | 346,824 | 4.2% | 1224 | 1,605,332 | 19.4% |
-| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 631 | 154,308 | 1.9% | 7871 | 7,917,280 | 95.6% |
+| local address-named struct | 633 | 346,824 | 4.2% | 1175 | 1,540,016 | 18.6% |
+| clean shape (none of boiler/M2C_FIELD/pins/goto/m2c names) | 630 | 154,292 | 1.9% | 7873 | 7,918,680 | 95.6% |
 
 </details>
 
@@ -125,7 +124,7 @@ Pin sites now: 0 in 0 rows; none left.  At the pin: 25,916; REG 12,815, KEEP 6,9
 
 ## Image proof
 
-`make check`: 1484/1484 images exact; 8319 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
+`make check`: 1494/1494 images exact; 8321 overlay recipes checked. L4/L5 use current image proof and registered module shared headers. Module certificates are retired from this rule.
 
 
 
@@ -133,7 +132,7 @@ Pin sites now: 0 in 0 rows; none left.  At the pin: 25,916; REG 12,815, KEEP 6,9
 
 The game is one `2.7.2-cdk -G0 -O2` build plus a town -O1 debug family and stock Sony/devkit/minigame objects (r84_fable_build). A row is listed when its recipe differs from the one its module's pin-free rows use. Module recipe = ledger/module_recipe_census.jsonl `best_recipe`; per row see src/<container>/INDEX.md.
 
-**Compilers are aligned: 0 rows differ from their module's recipe.** 30 rows sit at a registered recipe backed by per-row compiler evidence; 614 attributions are unconfirmed; 31 are Sony SDK library objects (not the game build); 4 rows sit at a recipe the module census cannot separate from the best one.
+**Compilers are aligned: 0 rows differ from their module's recipe.** 30 rows sit at a registered recipe backed by per-row compiler evidence; 614 attributions are unconfirmed; 33 are Sony SDK library objects (not the game build); 4 rows sit at a recipe the module census cannot separate from the best one.
 
 
 <details><summary>class table</summary>
@@ -166,9 +165,9 @@ dungeon/func_7FFEDB5C 2.7.2-cdk-G0, dungeon/func_7FFEDB64 2.7.2-cdk-G0, dungeon/
 
 </details>
 
-<details><summary>Sony SDK library objects (ledger/sdk_objects.jsonl, whole-object byte match): 31</summary>
+<details><summary>Sony SDK library objects (ledger/sdk_objects.jsonl, whole-object byte match): 33</summary>
 
-main/func_80021644, main/func_80021654, main/func_80021664, main/func_80021674, main/func_800216BC, main/func_800216CC, main/func_80021798, main/func_800217A8, main/func_800217B8, main/func_800217C8, main/func_800218A0, main/func_80021958, main/func_800219C4, main/psyq_A78_2716BC, main/psyq_A80_2716CC, main/psyq_A92_271644, main/psyq_A93_271654, main/psyq_C171_271664, main/psyq_C172_271674, main/psyq_PATCH_27185C, ovmovie/func_80041638, ovmovie/func_8004166C, town/func_802F1644, town/func_802F1654, town/func_802F1664, town/func_802F1674, town/func_802F16BC, town/func_802F16CC, town/psyq_A74_271798, town/psyq_A75_2717A8, town/psyq_A76_2717B8.
+main/func_80021644, main/func_80021654, main/func_80021664, main/func_80021674, main/func_800216BC, main/func_800216CC, main/func_80021798, main/func_800217A8, main/func_800217B8, main/func_800217C8, main/func_800218A0, main/func_80021958, main/func_800219C4, main/psyq_A78_2716BC, main/psyq_A80_2716CC, main/psyq_A92_271644, main/psyq_A93_271654, main/psyq_C171_271664, main/psyq_C172_271674, main/psyq_PATCH_271848, main/psyq_PATCH_27185C, main/psyq_PATCH_271928, ovmovie/func_80041638, ovmovie/func_8004166C, town/func_802F1644, town/func_802F1654, town/func_802F1664, town/func_802F1674, town/func_802F16BC, town/func_802F16CC, town/psyq_A74_271798, town/psyq_A75_2717A8, town/psyq_A76_2717B8.
 
 </details>
 

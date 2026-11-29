@@ -29,7 +29,7 @@ typedef struct MenuLineG2 {
 /* Shared scratchpad layout used by the two menu line builders. */
 typedef struct MenuLineScratch {
     u8 pad_00[0x24];
-    union { u32 *words; u8 *bytes; } order_table;
+    u32 *ordering_table;
     u8 pad_28[0x4C];
     s16 vertices[4][4];
     s32 interp;

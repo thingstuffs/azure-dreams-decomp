@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/game_state.h"
 #include "town/minigame/keima.h"
+#include "town/map/course.h"
 #include "town/map/directional_sprite_effect_g00644.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
@@ -26,10 +27,10 @@ typedef struct {
     s32 v[4];
 } Word4;
 
-typedef struct {
-    s32 w0;
-    s32 w4;
-} __attribute__((packed)) Packed8;
+/* One time readout's text: copied from race_track_decimal_text_template, ended at its last byte. */
+typedef struct DecimalText {
+    s8 chars[8];
+} DecimalText;
 
 typedef struct {
     s16 h0;
@@ -66,13 +67,13 @@ typedef struct {
 extern Word5 D_80020100[];
 extern Word8 D_80020114[];
 extern Word4 D_80020134[];
-extern Packed8 race_track_decimal_text_template[];
+extern DecimalText race_track_decimal_text_template[];
 extern u8 D_800218E4[];
 extern u8 keima_sprite_callback[];
 extern u8 D_80023260[];
 extern u8 D_80023A00[];
 extern u8 D_80023C80[];
-extern Packed8 D_80024310[];
+extern DecimalText D_80024310[];
 extern u8 lit_mesh_renderer_address[];
 
 extern void func_8002108C();
@@ -83,6 +84,7 @@ extern void func_80023DA0();
 /* Initializes the interface owner, widgets, and sprite objects. */
 s32 initialize_race_track_interface(void) {
     KeimaState *owner = 0;
+    TownCourseActor *player;
     Init10 widget_init;
     Init40 panel_init;
     Word5 widget_data = D_80020100[0];
@@ -91,6 +93,7 @@ s32 initialize_race_track_interface(void) {
     ObjectNodeHeader *obj;
     SpriteFrameState *sprite;
     KeimaPathActor *child_data;
+    TimedValueDecreaseObject *timed;
     s32 *timer;
     s32 index;
     s32 template_page;
@@ -105,7 +108,8 @@ s32 initialize_race_track_interface(void) {
         owner->timer = 0x2D;
         obj->update_callback = D_800218E4;
     }
-    AT(void *, ((u8 *)(&scene_object_list_anchor)), 0x74) = owner;
+    player = NODE_BODY(&scene_object_list_anchor);
+    player->course = owner;
     func_80023DA0(owner);
 
     panel_init.hC = 0x10;
@@ -162,15 +166,15 @@ s32 initialize_race_track_interface(void) {
     if (*timer == 0) {
         *timer = 0x258;
     }
-    owner->flag[4] = *(u16 *)timer;
+    owner->times[4] = *timer;
     index = 4;
     do {
-        Packed8 *text_buffer = &D_80024310[index];
+        DecimalText *text_buffer = &D_80024310[index];
         *text_buffer = race_track_decimal_text_template[0];
-        AT(s8, text_buffer, 7) = 0;
+        text_buffer->chars[7] = 0;
         widget_init.h16 = index * 0xC + 0x14;
         widget_init.p4 = text_buffer;
-        widget_init.p8 = &owner->flag[index];
+        widget_init.p8 = &owner->times[index];
         func_8002108C(D_80022FD8, &widget_init);
         index--;
     } while (index >= 0);
@@ -196,7 +200,8 @@ s32 initialize_race_track_interface(void) {
                 obj->position->x.v = ((sprite_index >> 2) << 22) + 0x0FE00000;
                 obj->position->y.v = ((sprite_index % 4) << 22) + 0x03E00000;
                 obj->position->z.v = 0;
-                AT(void *, obj, 0x20) = owner;
+                timed = NODE_BODY(obj);
+                timed->owner = owner;
             }
             sprite_index--;
         } while (sprite_index >= 0);
@@ -217,7 +222,8 @@ s32 initialize_race_track_interface(void) {
             obj->position->x.v = ((index >> 2) << 22) + 0x0FD00000;
             obj->position->y.v = ((index % 4) << 22) + 0x04100000;
             obj->position->z.v = 0xFF600000;
-            AT(void *, obj, 0x20) = owner;
+            timed = NODE_BODY(obj);
+            timed->owner = owner;
         }
         index--;
     } while (index >= 0);

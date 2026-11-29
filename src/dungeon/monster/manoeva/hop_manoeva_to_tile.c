@@ -60,13 +60,13 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             axis_pos = motion->x.w.i;
             axis_pos -= 0x20;
             tile_delta -= axis_pos;
-            motion->velocity_x = (tile_delta << 16) / move_ticks;
+            motion->velocity_x.v = (tile_delta << 16) / move_ticks;
 
             axis_pos = motion->y.w.i;
             tile_delta = sprite->tile_y << 6;
             axis_pos -= 0x20;
             tile_delta -= axis_pos;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (tile_delta << 16) / action->unk_9E;
             action->unk_A0.value =
                 (-rsin(action->unk_9E * 0x199)) << 9;
@@ -86,9 +86,9 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x,
                           sprite->tile_y);
 
@@ -105,9 +105,9 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
     timer_next = action->action_timer - 1;
     action->action_timer = timer_next;
     if ((s16)timer_next <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);
         spend_actor_mp(actor, 4);

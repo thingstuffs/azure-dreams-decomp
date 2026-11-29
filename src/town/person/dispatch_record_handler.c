@@ -4,9 +4,9 @@
 #include "town/person/state_updates.h"
 #include "engine/script.h"
 #include "town/person.h"
+#include "town/scene/collision.h"
 
 extern u8 object_index_slots[9];
-extern s32 town_actor_control[5];
 extern TownIndexedHandler volatile common_script_handlers[];
 
 
@@ -22,12 +22,12 @@ void dispatch_record_handler(TownObjectRecord *record, struct ObjectPosition *di
     ObjectPosition *saved_arg;
 
     if (service_script_controller() == 0) {
-        s32 *state;
+        MovingCollider *state;
 
         dispatch_object_state(record, dispatch_arg, dispatch_data);
-        state = town_actor_control;
-        if (record == state[4]) {
-            state[4] = 0;
+        state = &town_actor_control.collider;
+        if (record == (void *)state->head.selected) {
+            state->head.selected = 0;
             return;
         }
     } else {

@@ -41,13 +41,13 @@ def pre8333C(text):
         t = t.replace('#include "common.h"\n', '#include "common.h"\n#include "shared/game_work.h"\n', 1)
     return t, k
 def t3flag(text):
-    """D_8006CCF8 -> dirSpriteFlag (shared/dir_step.h; names.tsv alias spells it back before the assembler): the row's
+    """D_8006CCF8 -> dir_sprite_flag (shared/dir_step.h; names.tsv alias spells it back before the assembler): the row's
     one local `extern ... D_8006CCF8[...];` goes."""
     m = list(re.finditer(r"^[ \t]*extern\s+(?:unsigned char|u8|s8|char)\s+D_8006CCF8\s*\[[^\]]*\]\s*;[^\n]*\n", text, re.M))
     if len(m) != 1 or len(re.findall(r"\bextern[^;]*\bD_8006CCF8\b", text)) != 1: return text, 0
     t = text[:m[0].start()] + text[m[0].end():]
     k = len(re.findall(r"\bD_8006CCF8\b", t))
-    t = re.sub(r"\bD_8006CCF8\b", "dirSpriteFlag", t)
+    t = re.sub(r"\bD_8006CCF8\b", "dir_sprite_flag", t)
     if '#include "shared/dir_step.h"' not in t:
         t = t.replace('#include "common.h"\n', '#include "common.h"\n#include "shared/dir_step.h"\n', 1)
         if '#include "shared/dir_step.h"' not in t: return text, 0

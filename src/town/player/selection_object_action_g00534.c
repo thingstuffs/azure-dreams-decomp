@@ -1,9 +1,11 @@
 #include "slus/map_state.h"
+#include "shared/game_state.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 /* selection object action. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80096098. */
 #include "town/player/selection_object_action_g00534.h"
+#include "town/scene/collision.h"
 #include "town/player.h"
 #include "town/menu.h"
 
@@ -88,7 +90,7 @@ void create_selected_town_object(void) {
             if (work.bytes.unk1 != 0x13) {
                 if (work.bytes.unk1 == 0x12) {
                     mode = find_target_index_in_list();
-                    if (find_free_entry_index((void *)0x80010980, town_record_capacities[mode]) == -1) {
+                    if (find_free_entry_index(GAME_STATE->town_monster_entries, town_record_capacities[mode]) == -1) {
                         write_resource_command(D_80088CCC, 0x11);
                         set_deferred_dispatch_handler(object, position, callback_data);
                         town_player_action_callback = (void (*)(void *, void *, void *))&town_motion_action_address;
@@ -116,12 +118,12 @@ void create_selected_town_object(void) {
         }
         created_entry = create_selection_entry_object((DungeonItemEntry *)(unsigned long)(u32)item_menu_scene_state.unk0, work.pos, mode);
         if (created_entry != 0) {
-            Unk96134State *state = (Unk96134State *)town_actor_control;
+            MovingCollider *state = &town_actor_control.collider;
             void *next_object;
 
             next_object = NODE_BODY(created_entry);
             object->carried_object = next_object;
-            state->selected_entry = next_object;
+            state->head.selected = next_object;
             state->selected_face = 0;
             initialize_actor_movement_interaction_action(object, position, callback_data);
             return;

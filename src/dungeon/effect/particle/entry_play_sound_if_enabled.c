@@ -153,7 +153,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
             node = allocate_flagged_object_node(0x12);
             if (node != NULL) {
                 DirectionalParticleChainBody *work;
-                MovingTile *map;
+                SpriteFrameState *map;
                 s32 index;
 
                 work = NODE_BODY(node);
@@ -224,10 +224,10 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                             other_z = duration - 1;
                             z_step /= other_z;
                             work->velocity_z = z_step;
-                            position->velocity_z = z_step;
+                            position->velocity_z.v = z_step;
                         }
                     } else {
-                        work->velocity_z = position->velocity_z;
+                        work->velocity_z = position->velocity_z.v;
                     }
                 } else {
                     work->timer = 8;

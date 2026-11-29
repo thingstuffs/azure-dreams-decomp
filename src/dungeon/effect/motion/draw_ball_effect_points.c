@@ -17,16 +17,16 @@ typedef struct BallPointPacket {
 } BallPointPacket;
 
 typedef struct BallPointScratch {
-    u16 x, y, z;
-    u8 pad_06[0x12];
-    BallPointPacket *cursor;
+    SVECTOR position;
+    u8 pad_08[0x10];
+    void *packet_cursor;
     u8 pad_1C[4];
-    GpuLinkTag *ot;
+    GpuLinkTag *ordering_table;
     u8 pad_24[0x6C];
-    s32 xy;
-    s32 depth;
+    s32 depth_cue;
+    s32 gte_flag;
     u8 pad_98[0x28];
-    u32 index;
+    u32 ot_index;
 } BallPointScratch;
 
 /* Mark the ball effect active and queue its brightness-scaled point tiles. */
@@ -41,28 +41,26 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
         void *packet_start;
         BallPointScratch *scratch = (BallPointScratch *)0x1F800000;
         BallPointPacket *tile;
-        BallPointPacket *draw_mode;
+        DR_MODE *draw_mode;
         GpuContext *final_render_ctx;
         s32 color_value;
         u16 draw_page;
         ObjectNodeHeader *next_node;
-        void *table;
         void *next_data;
 
         render_ctx = g_game_work.draw_buffer;
         packet_start = render_ctx->packetCursor;
-        table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
-        scratch->ot = table;
-        scratch->cursor = packet_start;
+        scratch->ordering_table = (GpuLinkTag *)&render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
+        scratch->packet_cursor = packet_start;
 
         for (;;) {
-            tile = scratch->cursor;
-            scratch->x = position->x.w.i;
-            scratch->y = position->y.w.i;
-            scratch->z = position->z.w.i;
-            scratch->cursor = tile + 1;
-            scratch->index = RotTransPers(scratch, &tile->xy, &scratch->xy, &scratch->depth);
-            if (scratch->index < 480U) {
+            tile = scratch->packet_cursor;
+            scratch->position.vx = position->x.w.i;
+            scratch->position.vy = position->y.w.i;
+            scratch->position.vz = position->z.w.i;
+            scratch->packet_cursor = tile + 1;
+            scratch->ot_index = RotTransPers(&scratch->position, &tile->xy, &scratch->depth_cue, &scratch->gte_flag);
+            if (scratch->ot_index < 480U) {
                 tile->rgb.color = point->color;
                 color_value = tile->rgb.channels.r * point->brightness;
                 if (color_value < 0) { color_value += 255; }
@@ -75,14 +73,14 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
                 tile->rgb.channels.b = color_value >> 8;
                 tile->tag.len = 2;
                 tile->rgb.channels.code = 0x6A;
-                tile->tag.addr = scratch->ot[scratch->index].addr;
-                scratch->ot[scratch->index].addr = (u32)tile;
-                draw_mode = scratch->cursor;
-                scratch->cursor = draw_mode + 1;
+                tile->tag.addr = scratch->ordering_table[scratch->ot_index].addr;
+                scratch->ordering_table[scratch->ot_index].addr = (u32)tile;
+                draw_mode = scratch->packet_cursor;
+                scratch->packet_cursor = draw_mode + 1;
                 draw_page = GetTPage(0, 1, 0, 0);
                 SetDrawMode(draw_mode, 0, 0, draw_page, 0);
-                draw_mode->tag.addr = scratch->ot[scratch->index].addr;
-                scratch->ot[scratch->index].addr = (u32)draw_mode;
+                ((GpuLinkTag *)&draw_mode->tag)->addr = scratch->ordering_table[scratch->ot_index].addr;
+                scratch->ordering_table[scratch->ot_index].addr = (u32)draw_mode;
             }
             next_node = NODE_HEADER(point)->chain_next;
             if (next_node != 0) {
@@ -94,7 +92,7 @@ s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_posi
             break;
         }
         final_render_ctx = render_state->draw_buffer;
-        final_render_ctx->packetCursor = scratch->cursor;
+        final_render_ctx->packetCursor = scratch->packet_cursor;
         return 0;
     }
 }

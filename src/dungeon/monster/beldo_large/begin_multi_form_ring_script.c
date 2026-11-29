@@ -66,5 +66,5 @@ void begin_multi_form_ring_script(void) {
         }
         slot_index += 1;
     } while (slot_index < 2);
-    create_multi_form_segment_ring(&view_reference_entity.x.v);
+    create_multi_form_segment_ring(&view_reference_entity);
 }

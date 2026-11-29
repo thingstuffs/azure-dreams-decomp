@@ -25,16 +25,16 @@ void update_directional_motion_and_center_variant(ActorRecord *controller, Objec
     switch (state) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x =
+        motion->velocity_x.v =
             -dir_step_x[(entity->movement_facing >> 9) & 7] << 15;
-        motion->velocity_y =
+        motion->velocity_y.v =
             -dir_step_y[(entity->movement_facing >> 9) & 7] << 15;
         controller->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(controller, motion, sprite, griffon_slot_a_defeat_direction_frames);
             return;
         }
@@ -51,13 +51,13 @@ void update_directional_motion_and_center_variant(ActorRecord *controller, Objec
         }
         controller->action_timer = timer;
 
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
 
     case 1:
-        motion->velocity_x +=
+        motion->velocity_x.v +=
             dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
-        motion->velocity_y +=
+        motion->velocity_y.v +=
             dir_step_y[(entity->movement_facing >> 9) & 7] << 14;
 
         if (controller->action_timer > 0) {
@@ -70,9 +70,9 @@ void update_directional_motion_and_center_variant(ActorRecord *controller, Objec
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(controller, motion, sprite, griffon_slot_a_defeat_direction_frames);
             return;
         }
@@ -84,9 +84,9 @@ void update_directional_motion_and_center_variant(ActorRecord *controller, Objec
         controller->action_phase++;
         return;
     case 2:
-        motion->velocity_x +=
+        motion->velocity_x.v +=
             dir_step_x[(entity->movement_facing >> 9) & 7] << 14;
-        motion->velocity_y +=
+        motion->velocity_y.v +=
             dir_step_y[(entity->movement_facing >> 9) & 7] << 14;
         if (!(sprite->flags & 0x6000)) {
             return;
@@ -106,12 +106,12 @@ void update_directional_motion_and_center_variant(ActorRecord *controller, Objec
             {
                 s32 tile_x = sprite->tile_x << 6;
                 s32 offset_x = motion->x.w.i - 0x20;
-                motion->velocity_x = ((tile_x - offset_x) << 15) / timer;
+                motion->velocity_x.v = ((tile_x - offset_x) << 15) / timer;
             }
             {
                 s32 tile_y = sprite->tile_y << 6;
                 s32 offset_y = motion->y.w.i - 0x20;
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((tile_y - offset_y) << 15) / controller->action_timer;
             }
         }
@@ -122,9 +122,9 @@ void update_directional_motion_and_center_variant(ActorRecord *controller, Objec
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);

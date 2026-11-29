@@ -25,9 +25,9 @@ typedef struct S_80158878_1 {
     s32 unk_14;
     u8 pad_18[0x4];
     s32 unk_1C;
-} S_80158878_1;   /* var_s0 in func_80158878 */
+} S_80158878_1;   /* var_s0 in spawn_clown_slot_c */
 
-   /* temp_s4 in func_80158878 */
+   /* temp_s4 in spawn_clown_slot_c */
 
 typedef struct S_80158878_4 {
     u8 pad_00[0x8C];
@@ -38,7 +38,7 @@ typedef struct S_80158878_4 {
     u8 unk_9A;
     u8 pad_9B[0x1];
     s8 unk_9C;
-} S_80158878_4;   /* temp_s5 in func_80158878 */
+} S_80158878_4;   /* temp_s5 in spawn_clown_slot_c */
 
 /* Allocates an object and initializes its state and attached data. */
 

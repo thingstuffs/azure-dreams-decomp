@@ -31,7 +31,7 @@ void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition 
 
 /* Selects state data, invokes the object callback, and updates motion data and flags. */
 void update_object_motion_and_flags(TownObjectRecord *obj, ObjectPosition *callback_arg, SpriteFrameState *motion) {
-    TownSceneListNode *node = (TownSceneListNode *)obj;
+    SceneCollider *node = (SceneCollider *)obj;
     TargetObj *movement;
     s32 table_index;
     u8 state;

@@ -4,29 +4,13 @@
 #include "shared/object_flags.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/monster/beldo.h"
+#include "engine/scene.h"
 #include "dungeon/system.h"
 #include "shared/object_node.h"
 
    /* the 0x2 bytes before root in copy_part_state, addressed as root[-1] */
 
 
-typedef struct S_81257000_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    u8 pad_10[0xE];
-    u16 unk_1E;
-} S_81257000_1;   /* owner in copy_part_state */
-
-typedef struct S_81257000_2 {
-    u8 pad_00[0x4];
-    union { s8 s8; u16 u16; } unk_04;   /* accessed as both */
-    u8 pad_06[0xE];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_81257000_2;   /* part in copy_part_state */
 
    /* out in copy_part_state */
 
@@ -40,59 +24,55 @@ typedef struct S_81257000_5 {
     u16 unk_0A;
 } S_81257000_5;   /* copy in copy_part_state */
 
-typedef struct S_81257000_6 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} S_81257000_6;   /* callee_part in copy_part_state */
 
-extern s32 resolve_record_orientation_or_fallback(s32, void *, s16 *, s16);
+
 
 /* Copies part state, applies averaged position offsets, and updates phase-based shading. */
-void copy_part_state(AttachedSpriteWithOffsetBody *root, void *out_pos_arg, SpriteFrameState *dst_part_arg)
+void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos, SpriteFrameState *dst_part_arg)
 {
-    s16 pos_offset[3];
-    MovingPosition *out_pos = out_pos_arg;
+    SVECTOR pos_offset;
     SpriteFrameState *dst_part= dst_part_arg;
-    S_81257000_1 *owner;
+    ObjectNodeHeader *owner;
     S_81257000_5 *part_data;
-    S_81257000_6 *motion_part;
-    S_81257000_2 *owner_sprite;
+    ObjectPosition *owner_position;
+    SpriteFrameState *motion_part;
+    SpriteFrameState *owner_sprite;
     s8 phase;
 
-    owner = root->unk_AC.pointer;
-    owner_sprite = owner->unk_0C;
-    part_data = owner->unk_08;
+    owner = root->owner;
+    owner_sprite = owner->sprite;
+    owner_position = owner->position;
 
-    if (!(owner_sprite->unk_14 & 0x80)) {
+    if (!(owner_sprite->flags & 0x80)) {
         dst_part->flags &= 0xFF7F;
     }
 
-    out_pos->x = part_data->unk_02;
-    out_pos->y = part_data->unk_06;
-    out_pos->z = part_data->unk_0A;
+    out_pos->x.w.i = owner_position->x.w.i;
+    out_pos->y.w.i = owner_position->y.w.i;
+    out_pos->z.w.i = owner_position->z.w.i;
 
-    motion_part = owner->unk_0C;
-    if (resolve_record_orientation_or_fallback(motion_part->unk_08, motion_part, pos_offset,
+    motion_part = owner->sprite;
+    if (resolve_record_orientation_or_fallback(motion_part->source, motion_part, &pos_offset,
                       root->offset_id) != 0) {
-        out_pos->x +=
-            (pos_offset[0] + root->unk_B0.s) / 2;
-        out_pos->y +=
-            (pos_offset[1] + root->unk_B2.s) / 2;
-        out_pos->z +=
-            (pos_offset[2] + root->unk_B4.s) / 2;
-        root->unk_B0.s = pos_offset[0];
-        root->unk_B2.s = pos_offset[1];
-        root->unk_B4.s = pos_offset[2];
+        out_pos->x.w.i +=
+            (pos_offset.vx + root->previous_offset_x) / 2;
+        out_pos->y.w.i +=
+            (pos_offset.vy + root->previous_offset_y) / 2;
+        out_pos->z.w.i +=
+            (pos_offset.vz + root->previous_offset_z) / 2;
+        root->previous_offset_x = pos_offset.vx;
+        root->previous_offset_y = pos_offset.vy;
+        root->previous_offset_z = pos_offset.vz;
     }
 
     part_data = dst_part->source;
-    dst_part->scale_x = owner_sprite->unk_1C;
-    dst_part->scale_y = owner_sprite->unk_1E;
-    dst_part->flags = owner_sprite->unk_14;
+    dst_part->scale_x = owner_sprite->scale_x;
+    dst_part->scale_y = owner_sprite->scale_y;
+    dst_part->flags = owner_sprite->flags;
     part_data->unk_01 &= 0xFE;
 
     if (root->offset_id == 1) {
-        phase = owner_sprite->unk_04.s8;
+        phase = owner_sprite->unk_04;
         if (phase < 8) {
             s32 brightness = (phase * 14) + 0x20;
 
@@ -106,14 +86,14 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, void *out_pos_arg, Spri
             dst_part->color.c.g = brightness;
             dst_part->color.c.r = brightness;
         }
-        if (!(owner_sprite->unk_14 & 0x8000) &&
-            owner_sprite->unk_04.u16 == 0x10C) {
+        if (!(owner_sprite->flags & 0x8000) &&
+            owner_sprite->unk_04 == 0xC && owner_sprite->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     if (root->offset_id == 2) {
-        phase = owner_sprite->unk_04.s8;
+        phase = owner_sprite->unk_04;
         if (phase < 8) {
             s32 brightness = ((7 - phase) * 14) + 0x20;
 
@@ -127,14 +107,14 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, void *out_pos_arg, Spri
             dst_part->color.c.g = brightness;
             dst_part->color.c.r = brightness;
         }
-        if (!(owner_sprite->unk_14 & 0x8000) &&
-            owner_sprite->unk_04.u16 == 0x104) {
+        if (!(owner_sprite->flags & 0x8000) &&
+            owner_sprite->unk_04 == 0x4 && owner_sprite->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     advance_sprite_animation_and_textures(dst_part);
-    if (owner->unk_1E & 0x8000) {
+    if (owner->flags & 0x8000) {
         NODE_HEADER(root)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

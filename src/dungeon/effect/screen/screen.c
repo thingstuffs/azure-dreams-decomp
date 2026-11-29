@@ -41,7 +41,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
 {
     s16 phase;
     u16 phase_value;
-    MovingPosition *base_position;
+    ObjectPosition *base_position;
     SpriteFrameState *source;
 
     sprite_effect_update_count = sprite_effect_update_count + 1;
@@ -65,11 +65,11 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
 
         base_position = ((S_800243C4_5 *)(effect->owner))->unk_08;
         position->x.w.i =
-            base_position->x + effect->unk_24;
+            base_position->x.w.i + effect->unk_24;
         position->y.w.i =
-            base_position->y + effect->unk_26;
+            base_position->y.w.i + effect->unk_26;
         position->z.w.i =
-            base_position->z + effect->unk_28.u;
+            base_position->z.w.i + effect->unk_28.u;
         if (create_linked_effect_segments(position) != 0) {
             register_node((u8 *)effect - 0x20, project_sprite_chain);
             effect->phase.u = effect->phase.u + 1;

@@ -1,4 +1,5 @@
 #include "shared/actor_status_flags.h"
+#include "shared/game_state.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/actor_status_ids.h"
 #include "shared/item_ids.h"
@@ -196,7 +197,7 @@ void link_pending_actor_nodes(void) {
             node = node->next;
         } while (node != 0);
     }
-    if (*(s32 *)0x80012090 != 1) {
+    if (GAME_STATE->dungeon_mode_state != 1) {
         dungeon_floor_flags &= 0xEFFFFFFF;
     }
 }
@@ -810,8 +811,8 @@ s32 can_push_adjacent_actor(S_8009ADB8_0 *facing_state, ActorRecord *actor, s16 
         return 0;
     }
 
-    next_x = tile_x + ((u16 *)dir_step_x)[direction];
-    next_y_sum = tile_y + ((u16 *)dir_step_y)[direction];
+    next_x = tile_x + dir_step_x[direction];
+    next_y_sum = tile_y + dir_step_y[direction];
     next_y = (s16)next_y_sum;
     next_cell = (FacingMapCell *)((uptr)((s16)(next_x +
         (next_y << map_state->unk_14)) * 6) + (uptr)map);
@@ -945,10 +946,10 @@ s32 check_neighbor_tile_blocking(u32 direction_bits, ObjectPosition *motion, Spr
         if (tile_flags & 0x8000) {
             return 0;
         }
-        next_x = sprite->tile_x + ((u16 *)dir_step_x)[direction];
-        next_y = sprite->tile_y + ((u16 *)dir_step_y)[direction];
+        next_x = sprite->tile_x + (u16)dir_step_x[direction];
+        next_y = sprite->tile_y + (u16)dir_step_y[direction];
         if (map_height_short((((s32) (next_x << 0x10) >> 0xA) | 0x20) & 0xFFE0,
-            (((s32) (next_y << 0x10) >> 0xA) | 0x20) & 0xFFE0, (s32) (motion->z.v + (motion->velocity_z * 2)) >> 0x10)
+            (((s32) (next_y << 0x10) >> 0xA) | 0x20) & 0xFFE0, (s32) (motion->z.v + (motion->velocity_z.v * 2)) >> 0x10)
             < 0x200) {
             return 1;
         }

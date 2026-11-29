@@ -4,6 +4,7 @@
 #include "town/map/variant_data.h"
 #include "engine/message/data.h"
 #include "engine/message.h"
+#include "shared/game_state.h"
 
 extern u8 D_800D3C00[];
 
@@ -34,7 +35,7 @@ void flgtst(s32 handler_arg0, s32 handler_arg1, s32 handler_arg2, s32 handler_ar
     ScriptController *controller = &runtime_script_state;
 
     packet.handler = 0x80016000;
-    packet.descriptor = 0x80012D70;
+    packet.descriptor = (unsigned long)GAME_STATE->event_flags;
     packet.variables = controller->variables;
     packet.data0 = (s32)D_800D3C00;
     packet.handler_arg0 = handler_arg0;

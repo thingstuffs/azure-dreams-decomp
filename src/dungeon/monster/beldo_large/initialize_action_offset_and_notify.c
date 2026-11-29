@@ -14,7 +14,7 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, void *p
 {
     ObjectNodeHeader *object = beldo_script_node;
     u8 *object_position = *(u8 * *)&object->position;
-    u8 *object_data = NODE_BODY(object);
+    ActorRecord *actor = NODE_BODY(object);
 
     if (action->unk_12.s == 0) {
         s16 *direction_offsets = beldo_large_direction_offsets;
@@ -24,10 +24,10 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, void *p
         ((s32 *)position)[2] = ((s32 *)object_position)[2];
         *(u16 *)((u8 *)position + 2) +=
             *(s16 *)((u8 *)direction_offsets +
-                     ((*(u16 *)(object_data + 0x2A) >> 7) & 0x1C)) * 6;
+                     (((u16)actor->facing >> 7) & 0x1C)) * 6;
         *(u16 *)((u8 *)position + 6) +=
             *(s16 *)((u8 *)direction_offsets +
-                     ((*(u16 *)(object_data + 0x2A) >> 7) & 0x1C) + 2) * 6;
+                     (((u16)actor->facing >> 7) & 0x1C) + 2) * 6;
     }
 
     if (action->unk_12.s == 3) {

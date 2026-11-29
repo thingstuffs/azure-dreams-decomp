@@ -4,6 +4,13 @@
 #include "common.h"
 #include "sdk/libgte_matrix.h"
 
+/* The projection inputs receive XY as one word and Z as a short. */
+typedef struct PackedQuadVertex {
+    u32 xy;
+    s16 z;
+    u8 pad_06[2];
+} PackedQuadVertex;
+
 typedef struct SpriteScratchScreenPoint {
     u16 x;
     u16 y;

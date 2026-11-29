@@ -9,6 +9,7 @@
 #include "shared/object_flags.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
+#include "dungeon/monster/kewne.h"
 #include "dungeon/level.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
@@ -25,21 +26,6 @@ typedef struct ovl_9c32d4_809A32D4_S_80174AD4_4 {
     u8 pad_00[0xC];
     u8 unk_0C;
 } ovl_9c32d4_809A32D4_S_80174AD4_4;
-typedef struct ovl_9c32d4_809A32D4_S_80174AD4_5 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} ovl_9c32d4_809A32D4_S_80174AD4_5;
-typedef struct ovl_9c32d4_809A32D4_S_80174AD4_6 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} ovl_9c32d4_809A32D4_S_80174AD4_6;
-typedef struct ovl_9c32d4_809A32D4_S_80174AD4_7 {
-    u16 unk_00;
-} ovl_9c32d4_809A32D4_S_80174AD4_7;
 typedef struct {
     u16 x;
     s16 y;
@@ -48,26 +34,8 @@ typedef struct {
     s16 u;
     s16 v;
 } ovl_9c32d4_809A32D4_LocalArgs;
-typedef struct {
-    u8 pad00[0xC];
-    u16 *field0C;
-    u8 *field10;
-    u8 pad14[2];
-    u8 field16;
-    u8 state;
-    u8 pad18[4];
-    void *field1C;
-} ovl_9c32d4_809A32D4_Actor;
 #define DUNGEON_INITIAL (g_game_work.draw_buffer)
 #define DUNGEON_FROM_PAGE (g_game_work.draw_buffer)
-typedef struct ovl_9c32d4_809A35A0_S_80174DA0_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} ovl_9c32d4_809A35A0_S_80174DA0_0;
 typedef struct ovl_9c32d4_809A35A0_S_80174DA0_3 {
     u8 pad_00[0x6];
     s16 unk_06;
@@ -77,33 +45,6 @@ typedef struct ovl_9c32d4_809A35A0_S_80174DA0_3 {
     s16 unk_1C;
     s16 unk_1E;
 } ovl_9c32d4_809A35A0_S_80174DA0_3;
-typedef struct ovl_9c32d4_809A35A0_S_80174DA0_4 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    u8 pad_08[0x4];
-    s32 unk_0C;
-    u8 * unk_10;
-    u8 pad_14[0x2];
-    u8 unk_16;
-    u8 pad_17[0x5];
-    void * unk_1C;
-} ovl_9c32d4_809A35A0_S_80174DA0_4;
-typedef struct ovl_9c32d4_809A35A0_S_80174DA0_5 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} ovl_9c32d4_809A35A0_S_80174DA0_5;
-typedef union { s32 word; struct { u16 low, high; } ovl_9c32d4_809A3698_half; } ovl_9c32d4_809A3698_FixedCoord;
-typedef struct { ovl_9c32d4_809A3698_FixedCoord x, y, z; } ovl_9c32d4_809A3698_MotionPosition;
-typedef struct { u8 pad00[0x14]; s16 direction; u8 pad16[0x1C]; s16 speed; } ovl_9c32d4_809A3698_MotionState;
-typedef union { s32 word; struct { u16 low, high; } ovl_9c32d4_809A37C0_half; } ovl_9c32d4_809A37C0_FixedCoord;
-typedef struct { ovl_9c32d4_809A37C0_FixedCoord x, y, z; } ovl_9c32d4_809A37C0_MotionPosition;
-typedef struct { u8 pad00[0x14]; s16 direction; u8 pad16[0x1C]; s16 speed; } ovl_9c32d4_809A37C0_MotionState;
-typedef struct { u8 pad00[6]; u16 count; void *resource; s32 value; u8 pad10[12]; u16 scale_x, scale_y; } ovl_9c32d4_809A37C0_MotionDraw;
-typedef struct { u8 pad00[8]; ovl_9c32d4_809A37C0_MotionPosition *position; SpriteFrameState *draw; void (*update)(ovl_9c32d4_809A3698_MotionState *, ovl_9c32d4_809A3698_MotionPosition *); u8 pad14[12]; ovl_9c32d4_809A37C0_MotionState state; } ovl_9c32d4_809A37C0_MotionObject;
 typedef struct ovl_9c32d4_809A38E4_S_801750E4_0_pre {
     s16 unk_00;
     s16 unk_02;
@@ -153,11 +94,6 @@ void emit_concentric_ellipse_quads(u16 radius_a_x, u16 radius_a_y, u16 radius_b_
 extern void *allocate_list_node();
 extern void *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern u8 D_80175F90[12];
-extern s32 D_800814A0;
 extern u8 D_80175F9C[12];
-void update_ellipse_ring_effect(u8 *actor_data, ObjectPosition *output_data, SpriteFrameState *sprite);
-void create_ellipse_ring_effect(EntityRec *parent, s32 effect_param, u8 *effect_data);
-void advance_directional_effect_motion(ovl_9c32d4_809A3698_MotionState *state, ovl_9c32d4_809A3698_MotionPosition *position);
-void spawn_randomized_motion_sprite(ovl_9c32d4_809A37C0_MotionObject *parent, s16 direction, s32 value);
 static __inline__ s16 project_ring_coordinate(s32 radius, s32 trig, u16 center);
 #endif

@@ -6,7 +6,6 @@
 #include "script_symbols.h"
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
 
@@ -32,7 +31,6 @@ void initialize_actor_movement_interaction_action(s32 * *, void *, void *);
 #include "town/player.h"
 #include "town/player/position_handlers.h"
 
-extern ColliderView town_actor_control;
 
 
 typedef struct S_80091260_2 {
@@ -58,11 +56,11 @@ void dispatch_actor_input_actions(S_80091260_2 *actor, ObjectPosition *position,
 
     height = query_capped_surface_height(position, &position_query_scratch);
     if ((height - position->z.w.i) >= 4) {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             initialize_action_object((s32 * *)(actor), position, sprite);
             return;
         }
-    } else if (town_action_state_flag == 0) {
+    } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity((position), height, (struct TownVec * *)(&position_query_scratch));
     }
 
@@ -73,7 +71,7 @@ void dispatch_actor_input_actions(S_80091260_2 *actor, ObjectPosition *position,
     }
 
     if (input_flags & 0x40) {
-        action_result = select_adjacent_source_entry(actor, &town_actor_control);
+        action_result = select_adjacent_source_entry(actor, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
                 initialize_actor_movement_interaction_action((s32 * *)(actor), position, sprite);
@@ -89,13 +87,13 @@ void dispatch_actor_input_actions(S_80091260_2 *actor, ObjectPosition *position,
         return;
     }
 
-    action_result = select_entry_by_input_direction(&town_actor_control);
+    action_result = select_entry_by_input_direction(&town_actor_control.collider);
     if (action_result != 0) {
         if (action_result == -1) {
             store_input_angle(actor);
             initialize_record_and_select_active_data(actor, (position), sprite);
             actor->unk_2C = 0;
-            submit_object_resource_data(town_actor_control.selected_entry);
+            submit_object_resource_data(town_actor_control.collider.head.selected);
             return;
         } else {
             init_movement_action((struct TownObjectRecord *)(actor), position, sprite);

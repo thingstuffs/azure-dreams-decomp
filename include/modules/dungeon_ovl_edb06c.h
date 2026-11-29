@@ -18,14 +18,14 @@ typedef struct S_8016A86C_1 {
     s32 unk_14;
     u8 pad_18[0x4];
     s32 unk_1C;
-} S_8016A86C_1;   /* work in func_8016A86C */
+} S_8016A86C_1;   /* work in spawn_kraken */
 
-   /* part_a in func_8016A86C */
+   /* part_a in spawn_kraken */
 
 typedef struct S_8016A86C_5 {
     u8 pad_00[0xA4];
     void * unk_A4;
-} S_8016A86C_5;   /* current in func_8016A86C */
+} S_8016A86C_5;   /* current in spawn_kraken */
 
 typedef struct S_8016A86C_6 {
     u8 pad_00[0x2];
@@ -34,14 +34,14 @@ typedef struct S_8016A86C_6 {
     u16 unk_06;
     u8 pad_08[0x90];
     u32 unk_98;
-} S_8016A86C_6;   /* child in func_8016A86C */
+} S_8016A86C_6;   /* child in spawn_kraken */
 
-   /* elem in func_8016A86C */
+   /* elem in spawn_kraken */
 
 typedef struct S_8016A86C_8 {
     u8 pad_00[0xA4];
     void * unk_A4;
-} S_8016A86C_8;   /* base in func_8016A86C */
+} S_8016A86C_8;   /* base in spawn_kraken */
 
 extern void *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites a0. */

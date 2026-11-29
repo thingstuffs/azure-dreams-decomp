@@ -44,7 +44,7 @@ void create_secondary_encounter_object(void) {
             (render_data->flags & 0xFF7F) | 0x400;
         register_node(object, project_sprite_chain);
         data_index = *(&encounter_overlay_work[0x3A80]);
-        render_data->frameTable = &encounter_overlay_work[0x3A80];
+        render_data->frameTable = encounter_overlay_work + 0x3A80;
         select_sprite_entry(render_data, data_index, 0);
         render_data->depth_bias = 6;
         render_data->flags &= 0xFFF3;

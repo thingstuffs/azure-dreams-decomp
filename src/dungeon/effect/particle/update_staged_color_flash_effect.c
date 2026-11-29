@@ -148,7 +148,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                             delta_axis(target_x, motion->x.unsigned_parts.integer);
                     }
                 }
-                motion->velocity_x /= (s16)effect->unk_50;
+                motion->velocity_x.v /= (s16)effect->unk_50;
                 {
                     target_x = owner->target_tile_y;
                     {
@@ -156,14 +156,14 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                             delta_axis(target_x, motion->y.unsigned_parts.integer);
                     }
                 }
-                motion->velocity_y /= (s16)effect->unk_50;
+                motion->velocity_y.v /= (s16)effect->unk_50;
                 ((S_81844800_3 *)motion)->unk_14.at02.v = (s16)sample_terrain_surface_height(
                     motion->x.unsigned_parts.integer,
                     motion->y.unsigned_parts.integer,
                     (s16)(((S_81844800_17 *)(((ObjectNodeHeader *)owner_start)->position))->unk_0A - 48)) -
                     (motion->z.unsigned_parts.integer + 176);
             }
-            motion->velocity_z /= (s16)effect->unk_50;
+            motion->velocity_z.v /= (s16)effect->unk_50;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             effect->spell.phase++;
             return;
@@ -171,9 +171,9 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
     }
 
     case 1:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         state = effect->unk_50 - 1;
         effect->unk_50 = state;
         if ((state << 16) > 0) {
@@ -558,14 +558,14 @@ void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosit
 
     owner->unk_52.u |= 0x8000;
 
-    z_velocity = motion->velocity_z;
+    z_velocity = motion->velocity_z.v;
     if (z_velocity != 0) {
         z_velocity -= 0x20000;
     }
-    motion->velocity_z = z_velocity;
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
+    motion->velocity_z.v = z_velocity;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
 
     state = (s16)effect->state;
     switch (state) {

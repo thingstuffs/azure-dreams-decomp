@@ -1,6 +1,7 @@
 #include "common.h"
 #include "dungeon/effect/emission_data.h"
 #include "shared/dungeon_moving_views.h"
+#include "shared/entity.h"
 #include "dungeon/effect/head_bank_imports.h"
 #include "dungeon/globals.h"
 
@@ -63,7 +64,7 @@ typedef struct S_7FFE79F4_4 {
 extern M2C_UNK D_8010AA44;
 
 /* Update the emitter position, spawn particles, and mark it for removal when its lifetime expires. */
-void update_emitter_and_spawn_particles(void *emitter_arg, MovingPosition *position, M2C_UNK init_arg) {
+void update_emitter_and_spawn_particles(void *emitter_arg, ObjectPosition *position, M2C_UNK init_arg) {
     S_7FFE79F4_0 *emitter = emitter_arg;
     s32 product;
     s32 coordinate;
@@ -75,11 +76,11 @@ void update_emitter_and_spawn_particles(void *emitter_arg, MovingPosition *posit
     S_7FFE79F4_3 *particle;
 
     parent = emitter->unk_24;
-    position->x = (u16) (((MovingPosition *)(parent->unk_08))->x
+    position->x.w.i = (u16) (((ObjectPosition *)(parent->unk_08))->x.w.i
         + emitter->unk_3C);
-    position->y = (u16) (((MovingPosition *)(parent->unk_08))->y
+    position->y.w.i = (u16) (((ObjectPosition *)(parent->unk_08))->y.w.i
         + emitter->unk_3E);
-    position->z = (u16) (((MovingPosition *)(parent->unk_08))->z
+    position->z.w.i = (u16) (((ObjectPosition *)(parent->unk_08))->z.w.i
         + emitter->unk_40);
     age = emitter->unk_16 + 1;
     emitter->unk_16 = age;
@@ -98,8 +99,8 @@ void update_emitter_and_spawn_particles(void *emitter_arg, MovingPosition *posit
                 product = 0x32;
                 particle->unk_4A = product;
                 particle_pos = particle->unk_08;
-                particle->unk_58 = (u16) position->x;
-                particle->unk_5A = (u16) position->y;
+                particle->unk_58 = (u16) position->x.w.i;
+                particle->unk_5A = (u16) position->y.w.i;
                 particle->unk_10 = &D_8010AA44;
                 product = particle->unk_4A * func_7006DD28(particle->unk_48);
                 coordinate = particle->unk_58;
@@ -110,7 +111,7 @@ void update_emitter_and_spawn_particles(void *emitter_arg, MovingPosition *posit
                 coordinate += product >> 0xC;
                 particle_pos->unk_06 = coordinate;
                 product = func_700750E0() & 0x3F;
-                particle_pos->unk_0A = (s16)(position->z - product);
+                particle_pos->unk_0A = (s16)(position->z.w.i - product);
             }
         } while (spawn_count < 4);
     }

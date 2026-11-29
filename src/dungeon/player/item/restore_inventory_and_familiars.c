@@ -48,11 +48,6 @@ typedef struct S_80094988_1 {
     s32 unk_FC;
 } S_80094988_1;   /* dungeon in restore_inventory_and_familiars */
 
-typedef struct S_80094988_4 {
-    u8 pad_00[0x29C];
-    s32 unk_29C;
-} S_80094988_4;   /* save_page + scaled_i in restore_inventory_and_familiars */
-
 typedef struct S_80094988_5 {
     u8 pad_00[0x2D52];
     u8 unk_2D52;
@@ -86,18 +81,19 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
     S_80094988_12 *slot_rec;
     ActorRecord *spawned;
     void *cursor;
+    GameState *state;
     u8 *cursor_ptr;
     s16 entry_idx;
     u32 entry_idx32;
     u8 *save_page;
     DungeonItemEntry *dispatch_table;
     s32 ff2;
-    s32 scaled_i;
     s32 sign_shift;
     s32 slot_index;
     s32 slot_offset;
 
-    cursor_ptr = (u8 *)0x80010000;
+    state = GAME_STATE;
+    cursor_ptr = (u8 *)state;
     flag_was_set = GAME_STATE->log.head.flags & 2;
     GAME_STATE->log.head.flags = GAME_STATE->log.head.flags | 2;
     spawn_x = base_x;
@@ -109,13 +105,13 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
     i = 0;
     do {
         *(Unaligned4 *)(cursor_ptr + 0x248 + i * 4) = *(Unaligned4 *)(cursor_ptr + 0x21E8 + i * 4);
-        if (cursor_ptr[0x2238 + i] != 0xFF) {
-            *(s32 *)(cursor_ptr + 0x29C + i * 4) = (s32)((void **)0x80010248 + cursor_ptr[0x2238 + i]);
+        if (state->carry.item_list[i] != 0xFF) {
+            *(s32 *)(cursor_ptr + 0x29C + i * 4) = (s32)((void **)0x80010248 + state->carry.item_list[i]);
         } else {
             *(s32 *)(cursor_ptr + 0x29C + i * 4) = 0;
         }
         familiar_record_storage[i] = *(S_800E3E48 *)(cursor_ptr + 0x2260 + i * 0x8C);
-        entry_idx = cursor_ptr[0x224C + i];
+        entry_idx = state->carry.familiar_slots[i];
         if (entry_idx != 0xFF) {
             entry_idx32 = entry_idx;
             familiar_record_slots[i] = (s32)&familiar_record_storage[entry_idx32];
@@ -126,8 +122,7 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
     } while (i < 0x14);
 
     save_page = (u8 *)0x80010000;
-    scaled_i = i * 4;
-    ((S_80094988_4 *)(save_page + scaled_i))->unk_29C = 0;
+    GAME_STATE->item_list[i] = 0;
     i = 0;
     page_base = save_page;
     ff2 = 0xFF;

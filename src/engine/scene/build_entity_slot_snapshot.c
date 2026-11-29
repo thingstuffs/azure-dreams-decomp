@@ -37,7 +37,7 @@ void build_entity_slot_snapshot(S_800422DC_Self *snapshot, S_800422DC_Other *sou
 
     copy_words_forward((int *)snapshot, (int *)source, 0x13);
 
-    snapshot->f4C = (u8)get_bounded_stride_index((unsigned int)source->f4C, 0x80010248, 4, 0x14);
-    snapshot->f4D = (u8)get_bounded_stride_index((unsigned int)source->f50, 0x80010248, 4, 0x14);
+    snapshot->f4C = (u8)get_bounded_stride_index((unsigned int)source->f4C, (unsigned long)GAME_STATE->items, 4, 0x14);
+    snapshot->f4D = (u8)get_bounded_stride_index((unsigned int)source->f50, (unsigned long)GAME_STATE->items, 4, 0x14);
     snapshot->f50 = source->f54;
 }

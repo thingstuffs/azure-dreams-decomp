@@ -23,7 +23,7 @@ extern Callback hikewne_slot_f_behavior_handlers[];
 
 
 /* Updates entity behavior, movement, directional animation, and ground-relative height. */
-/* Runs Hikewne state callbacks from D_8016E168, alternates its bobbing idle frames, and resolves ground
+/* Runs Hikewne state callbacks from hikewne_slot_f_behavior_handlers, alternates its bobbing idle frames, and resolves ground
  * contact. */
 void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite)
 {
@@ -67,17 +67,17 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
         try_move_actor_to_valid_position(entity, motion, sprite, entity);
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (!(entity->flags1C & 0x40000) &&
         !(entity->action_state_flags & 8)) {
-        motion->velocity_z += entity->fall_ticks * 0x14000;
+        motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks++;
     } else {
         entity->fall_ticks = 0;
     }
-    entity->unk_90.value += motion->velocity_z;
+    entity->unk_90.value += motion->velocity_z.v;
     sprite_flags = sprite->flags;
 
     if (!(sprite_flags & 0x8000)) {
@@ -126,7 +126,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                     if (ground_delta < entity->unk_90.parts.high) {
                         entity->unk_90.parts.high = ground_delta;
                         entity->fall_ticks = 0;
-                        motion->velocity_z = 0;
+                        motion->velocity_z.v = 0;
                         entity_state->flags1C |= 0x08000000;
                     }
                 }
@@ -193,7 +193,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                 if (ground_delta < entity->unk_90.parts.high) {
                     entity->unk_90.parts.high = ground_delta;
                     entity->fall_ticks = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     entity_state->flags1C |= 0x08000000;
                 }
             }

@@ -1,20 +1,13 @@
 #include "common.h"
 #include "shared/object_index_slots.h"
 #include "shared/entity_objects.h"
+#include "town/scene/collision.h"
 
 typedef struct {
     s32 unk0;
     void *object;
 } ObjectEntry;
 
-typedef struct {
-    u8 pad0[0x10];
-    void *current;
-    u8 pad14[4];
-    s32 object_index;
-} TownState;
-
-extern TownState town_actor_control;
 extern s16 D_800D5078[];
 
 #include "town/person/object_setup.h"
@@ -23,11 +16,11 @@ extern s16 D_800D5078[];
 /* Return the current object's cached value or look it up at the town coordinates. */
 s16 get_cached_or_coordinate_transform_value(TownObjectRecord *object, ObjectPosition *position)
 {
-    TownState *state = &town_actor_control;
+    MovingCollider *state = &town_actor_control.collider;
 
-    if (object == state->current &&
+    if (object == (void *)state->head.selected &&
         object == object_index_slots[object->slot].object + 0x20) {
-        return D_800D5078[state->object_index];
+        return D_800D5078[state->selected_face];
     }
 
     return clamp_transform_coordinate_deltas(view_reference_entity.x.w.i, view_reference_entity.y.w.i, position);

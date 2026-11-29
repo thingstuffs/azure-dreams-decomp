@@ -36,9 +36,9 @@ void advance_saber_hit_recoil(ActorRecord *action, ObjectPosition *motion, Sprit
         action->action_timer = 12;
         action->action_phase++;
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, actor, saber_frame_set);
             return;
         }
@@ -53,21 +53,21 @@ void advance_saber_hit_recoil(ActorRecord *action, ObjectPosition *motion, Sprit
         action->action_timer = timer_bits;
         timer = timer_bits;
         if (timer >= 11) {
-            motion->velocity_x =
+            motion->velocity_x.v =
                 dir_step_x[(entity->movement_facing >> 9) & 7] << 20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 dir_step_y[(entity->movement_facing >> 9) & 7] << 20;
             actor->flags |= 0x800;
             return;
         }
         if (timer >= 7) {
-            motion->velocity_x /= 4;
-            motion->velocity_y /= 4;
+            motion->velocity_x.v /= 4;
+            motion->velocity_y.v /= 4;
             return;
         }
         if (timer >= 2) {
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             return;
         }
         if (timer == state) {
@@ -85,9 +85,9 @@ void advance_saber_hit_recoil(ActorRecord *action, ObjectPosition *motion, Sprit
 
     case 2:
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, actor, saber_frame_set);
             return;
         }
@@ -95,10 +95,10 @@ void advance_saber_hit_recoil(ActorRecord *action, ObjectPosition *motion, Sprit
         if (timer != 0) {
             target_x = actor->tile_x << 6;
             current_x = motion->x.w.i - 0x20;
-            motion->velocity_x = ((target_x - current_x) << 16) / timer;
+            motion->velocity_x.v = ((target_x - current_x) << 16) / timer;
             target_y = actor->tile_y << 6;
             current_y = motion->y.w.i - 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 ((target_y - current_y) << 16) / action->action_timer;
         }
         timer_bits = action->action_timer;
@@ -106,16 +106,16 @@ void advance_saber_hit_recoil(ActorRecord *action, ObjectPosition *motion, Sprit
         if ((s32)(timer_bits << 16) > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         next_state = action->action_phase;
         action->action_phase = next_state + 1;
         return;
     case 3:
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
         if (actor->frameTable == saber_frame_set_10) {
             actor->frameTable = saber_direction_frames;

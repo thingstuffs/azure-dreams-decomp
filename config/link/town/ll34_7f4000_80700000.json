@@ -165,13 +165,13 @@
       "evidence": "Recorded in the production link map."
     },
     {
-      "row": "town/func_80875510",
-      "tu": "src/town/scene/hooks/noop_hook_i.c",
-      "home": "town/func_80875510",
-      "foff": "0x7F5510",
-      "vma": "0x80701510",
-      "size": 8,
-      "evidence": "TU view gather: moved from town/ll34_7f5510_80701510 (same load delta) so the merged file's members share one view"
+      "row": "town/func_808754F0",
+      "home": "town/func_808754F0",
+      "tu": "src/town/devkit/state/run_devkit_page_1_failure_callback.c",
+      "foff": "0x7f54f0",
+      "vma": "0x807014f0",
+      "size": 40,
+      "evidence": "No call, jump, address word or address pair names this entry in any container (searched at its link address). Its last two words were an 8-byte row of an empty function, which this row replaces."
     },
     {
       "row": "town/func_80875518",
@@ -223,17 +223,13 @@
       "evidence": "Recorded in the production link map."
     },
     {
-      "row": "town/func_80875798",
-      "tu": "src/town/scene/hooks/noop_hook_i.c",
-      "home": "town/func_80875510",
-      "foff": "0x7F5798",
-      "vma": "0x80701798",
-      "size": 8,
-      "bindings": {
-        "0x80701510": "0x80701798",
-        "0x807013FC": "0x807013FC"
-      },
-      "evidence": "fresh current-home native object, all relocation fields evaluated and exact retail bytes; TU view gather: moved from town/ll34_7f5798_80701798 (same load delta) so the merged file's members share one view"
+      "row": "town/func_80875778",
+      "home": "town/func_80875778",
+      "tu": "src/town/devkit/state/run_devkit_page_2_failed_test_callback.c",
+      "foff": "0x7f5778",
+      "vma": "0x80701778",
+      "size": 40,
+      "evidence": "No call names this entry; one word equal to its address lies at TOWN +0x7F4728, in data of this image. Its last two words were an 8-byte row of an empty function, which this row replaces."
     },
     {
       "row": "town/func_808757A0",
@@ -245,13 +241,13 @@
       "evidence": "Recorded in the production link map."
     },
     {
-      "row": "town/func_80875800",
-      "home": "town/func_80875800",
-      "tu": "src/town/scene/hooks/noop_hook_j.c",
-      "foff": "0x7F5800",
-      "vma": "0x80701800",
-      "size": 8,
-      "evidence": "Recorded in the production link map."
+      "row": "town/func_808757B4",
+      "home": "town/func_808757B4",
+      "tu": "src/town/devkit/store_callback_result_for_key.c",
+      "foff": "0x7f57b4",
+      "vma": "0x807017b4",
+      "size": 84,
+      "evidence": "No call, jump, address word or address pair names this entry in any container (searched at its link address). Its last two words were an 8-byte row of an empty function, which this row replaces."
     },
     {
       "row": "town/func_80875808",

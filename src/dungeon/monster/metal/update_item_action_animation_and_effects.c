@@ -126,9 +126,9 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
         return;
         }
 
-        movement->velocity_z = 0;
-        movement->velocity_y = 0;
-        movement->velocity_x = 0;
+        movement->velocity_z.v = 0;
+        movement->velocity_y.v = 0;
+        movement->velocity_x.v = 0;
         set_record_integer_tile_center(movement, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -239,9 +239,9 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
             if (!(sprite->flags & 0xE000)) {
                 return;
             }
-            movement->velocity_z = 0;
-            movement->velocity_y = 0;
-            movement->velocity_x = 0;
+            movement->velocity_z.v = 0;
+            movement->velocity_y.v = 0;
+            movement->velocity_x.v = 0;
             set_record_integer_tile_center(movement, sprite->tile_x, sprite->tile_y);
             if (*(u8 * *)&sprite->frameTable != metal_frame_set_1) {
                 u8 *animation_table;

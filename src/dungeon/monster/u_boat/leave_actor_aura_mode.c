@@ -49,9 +49,9 @@ void leave_actor_aura_mode(ActorRecord *state, ObjectPosition *motion, SpriteFra
             start_ticks = state->action_timer;
             state->action_timer = start_ticks - 1;
             if (((start_ticks << 0x10) <= 0) || (sprite->flags & 0xE000)) {
-                motion->velocity_z = 0;
-                motion->velocity_y = 0;
-                motion->velocity_x = 0;
+                motion->velocity_z.v = 0;
+                motion->velocity_y.v = 0;
+                motion->velocity_x.v = 0;
                 set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
                 entity->flags1C |= 0x40000;
                 state->unk_B4.bytes[1] = 0;

@@ -11,6 +11,6 @@ extern s32 spu_transfer_completion_override;
 extern s32 spu_transfer_event_handle;
 extern u16 spu_transfer_address_units;
 
-s32 write_spu_transfer_data(s32 data, u32 size);
+#include "engine/audio/spu.h"
 
 #endif

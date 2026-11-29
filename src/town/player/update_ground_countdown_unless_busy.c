@@ -1,7 +1,7 @@
 #include "town/player/position_handlers.h"
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
+#include "town/scene/collision.h"
 #include "town/player/coordinates.h"
 #include "town.h"
 #include "town/player.h"
@@ -20,12 +20,12 @@ void update_ground_countdown_unless_busy(void *state, ObjectPosition *object, s3
     if (is_map_state_in_special_range() == 0) {
         target_value = query_capped_surface_height(object, &position_query_scratch);
         if (target_value - object->z.w.i >= 4) {
-            if (town_action_state_flag == 0) {
+            if (town_actor_control.collider.pending_flags[1] == 0) {
                 initialize_action_object(state, object, context);
                 return;
             }
         } else {
-            if (town_action_state_flag == 0) {
+            if (town_actor_control.collider.pending_flags[1] == 0) {
                 set_height_and_slope_velocity(object, target_value, &position_query_scratch);
             }
         }

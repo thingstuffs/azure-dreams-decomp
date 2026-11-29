@@ -3,16 +3,17 @@
 #include "engine/runtime.h"
 #include "dungeon/actor.h"
 #include "engine/resource.h"
+#include "shared/game_state.h"
 
 /* Invokes action 0x21 once when its conditions hold, or runs the default action. */
 void request_scene_or_reload_level_module_a(void) {
-    s32 *state_flags;
+    GameState *state;
 
     if (scene_mode_code == 0x11) {
-        state_flags = (s32 *)0x80010000;
-        if (state_flags[0x824] == 0 && current_dungeon_floor == 0x28 &&
-            test_resident_bit(0xa2) == 0 && state_flags[0x823] == 0) {
-            state_flags[0x823] = 1;
+        state = GAME_STATE;
+        if (state->dungeon_mode_state == 0 && current_dungeon_floor == 0x28 &&
+            test_resident_bit(0xa2) == 0 && state->ending_requested == 0) {
+            state->ending_requested = 1;
             request_scene_dispatch_state(0x21);
             (&sprite_bundle_loaded)[0] = 0;
             return;

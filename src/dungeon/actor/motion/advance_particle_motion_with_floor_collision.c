@@ -11,12 +11,12 @@ void advance_particle_motion_with_floor_collision(void *object, ObjectPosition *
 
     floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer, (s16)(motion->z.unsigned_parts.integer + 2));
     if ((s16)motion->z.unsigned_parts.integer < floor_height) {
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
-        motion->velocity_x -= motion->velocity_x >> 2;
-        motion->velocity_y -= motion->velocity_y >> 2;
-        motion->velocity_z += 0x8000;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
+        motion->velocity_x.v -= motion->velocity_x.v >> 2;
+        motion->velocity_y.v -= motion->velocity_y.v >> 2;
+        motion->velocity_z.v += 0x8000;
     } else {
         motion->z.unsigned_parts.integer = floor_height;
     }

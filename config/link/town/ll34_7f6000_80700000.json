@@ -120,13 +120,13 @@
       "evidence": "Recorded in the production link map."
     },
     {
-      "row": "town/func_807D8540",
-      "tu": "src/main/func_8000E904.c",
-      "home": "main/func_8000E904",
-      "foff": "0x7F8540",
-      "vma": "0x80702540",
-      "size": 8,
-      "evidence": "opus_place1: relinked copy -> placement; home object == copy object outside relocation fields, relocation map derived by tools/tu/copy_place.py derive; window gate MATCH; TU view gather: moved from town/ll34_7f7fec_80701fec (same load delta) so the merged file's members share one view"
+      "row": "town/func_808784FC",
+      "home": "town/func_808784FC",
+      "tu": "src/town/devkit/read_flag_row_report_2.c",
+      "foff": "0x7f84fc",
+      "vma": "0x807024fc",
+      "size": 76,
+      "evidence": "No call, jump, address word or address pair names this entry in any container (searched at its link address). Its last two words were an 8-byte row of an empty function, which this row replaces."
     },
     {
       "row": "town/func_80878548",

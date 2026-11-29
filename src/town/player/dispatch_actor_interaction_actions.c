@@ -4,7 +4,6 @@
 #include "script_symbols.h"
 #include "shared/position_query.h"
 #include "common.h"
-#include "shared/town_action_flag.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
 #include "records/Rec_func_8009431C_arg0.h"
@@ -25,7 +24,6 @@ void initialize_actor_movement_interaction_action(s32 **record, void *ptr, void 
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"                      /* extern */
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
-extern ColliderView town_actor_control;
 
 /* Update the actor and dispatch town actions from input and interaction state. */
 void dispatch_actor_interaction_actions(Rec_func_8009431C_arg0 *actor, ObjectPosition *record, SpriteFrameState *sprite) {
@@ -45,11 +43,11 @@ void dispatch_actor_interaction_actions(Rec_func_8009431C_arg0 *actor, ObjectPos
         height = query_capped_surface_height(height_record, height_data);
     }
     if ((height - record->z.w.i) >= 4) {
-        if (town_action_state_flag == 0) {
+        if (town_actor_control.collider.pending_flags[1] == 0) {
             initialize_action_object(actor, record, sprite);
             return;
         }
-    } else if (town_action_state_flag == 0) {
+    } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity((record), height, (struct TownVec * *)(height_data));
     }
     if ((input_state->pressed_buttons) & 0x10) {
@@ -57,7 +55,7 @@ void dispatch_actor_interaction_actions(Rec_func_8009431C_arg0 *actor, ObjectPos
         return;
     }
     if ((input_state->pressed_buttons) & 0x40) {
-        action_result = select_adjacent_source_entry(actor, &town_actor_control);
+        action_result = select_adjacent_source_entry(actor, &town_actor_control.collider);
         if (action_result != 0) {
             if (action_result == 2) {
                 initialize_actor_movement_interaction_action(actor, record, sprite);
@@ -71,13 +69,13 @@ void dispatch_actor_interaction_actions(Rec_func_8009431C_arg0 *actor, ObjectPos
             return;
         }
     } else {
-            interaction_result = select_entry_by_input_direction(&town_actor_control);
+            interaction_result = select_entry_by_input_direction(&town_actor_control.collider);
         if (interaction_result != 0) {
             if (interaction_result == -1) {
                 store_input_angle(actor);
                 initialize_record_and_select_active_data(actor, (record), sprite);
                 actor->unk_2C = 0;
-                submit_object_resource_data(town_actor_control.selected_entry);
+                submit_object_resource_data(town_actor_control.collider.head.selected);
                 return;
             }
             init_movement_action((struct TownObjectRecord *)(actor), record, sprite);

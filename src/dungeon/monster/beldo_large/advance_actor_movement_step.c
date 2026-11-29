@@ -252,7 +252,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
             break;
         }
         if (attempt == 0) {
-            if ((reference_tile_object.tile_position.word != *(u16 *)&position->tile_x)
+            if (((reference_tile_object.tile_position.parts.tile_x != position->tile_x || reference_tile_object.tile_position.parts.tile_y != position->tile_y))
                 &&
                 ((s16)check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) != 0)) {
                 return;

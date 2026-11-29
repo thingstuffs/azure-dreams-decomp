@@ -155,8 +155,8 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                 if (((s32)timer << 16) <= 0 ||
                     entity->hp_delta != 0) {
                     g_dungeon_status.activity_counts.parts.pending_action_count--;
-                    aux_entity->velocity_y = 0;
-                    aux_entity->velocity_x = 0;
+                    aux_entity->velocity_y.v = 0;
+                    aux_entity->velocity_x.v = 0;
                     set_record_integer_tile_center(aux_entity,
                         sprite->tile_x, sprite->tile_y);
                     entity->flags14 &= ~0x20000;
@@ -185,16 +185,16 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                 u32 payload_word;
                 void *texture_word;
 
-                aux_entity->velocity_x =
+                aux_entity->velocity_x.v =
                     dir_step_x[((s32)((u16)entity->movement_facing << 16)) >> 25] << 16;
-                aux_entity->velocity_y =
+                aux_entity->velocity_y.v =
                     dir_step_y[((s32)((u16)entity->movement_facing << 16)) >> 25] << 16;
                 scale = rsin((s16)self_object->unk_A4.halves.high.u << 8);
-                aux_entity->velocity_x = aux_entity->velocity_x +
-                    (aux_entity->velocity_x * scale >> 9);
+                aux_entity->velocity_x.v = aux_entity->velocity_x.v +
+                    (aux_entity->velocity_x.v * scale >> 9);
                 scale = rsin((s16)self_object->unk_A4.halves.high.u << 8);
-                aux_entity->velocity_y = aux_entity->velocity_y +
-                    (aux_entity->velocity_y * scale >> 9);
+                aux_entity->velocity_y.v = aux_entity->velocity_y.v +
+                    (aux_entity->velocity_y.v * scale >> 9);
 
                 object = allocate_list_node(0x312, &scene_object_list_anchor.next);
                 if (object != 0) {
@@ -228,8 +228,8 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                     self_object->unk_A4.halves.high.u = old_timer + 1;
                     if ((s16)old_timer >= 3) {
                         sprite->flags &= 0xF7FF;
-                        aux_entity->velocity_y = 0;
-                        aux_entity->velocity_x = 0;
+                        aux_entity->velocity_y.v = 0;
+                        aux_entity->velocity_x.v = 0;
                         self_object->unk_A4.halves.high.u = 4;
                         self_object->unk_A8++;
                         return;
@@ -245,8 +245,8 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                 self_object->unk_A4.halves.high.u = timer;
                 if (((s32)timer << 16) <= 0) {
                     sprite->flags &= 0xF7FF;
-                    aux_entity->velocity_y = 0;
-                    aux_entity->velocity_x = 0;
+                    aux_entity->velocity_y.v = 0;
+                    aux_entity->velocity_x.v = 0;
                     self_object->unk_A4.halves.high.u = 3;
                     self_object->unk_A8++;
                     return;
@@ -267,17 +267,17 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                 coord_2 = sprite->tile_x << 6;
                 delta_2 = aux_entity->x.w.i - 0x20;
                 x = coord_2 - delta_2;
-                aux_entity->velocity_x = (s32)((u32)x << 15) >> 1;
+                aux_entity->velocity_x.v = (s32)((u32)x << 15) >> 1;
                 coord = sprite->tile_y << 6;
                 delta = aux_entity->y.w.i - 0x20;
                 y = coord - delta;
-                aux_entity->velocity_y = (s32)((u32)y << 15) >> 1;
+                aux_entity->velocity_y.v = (s32)((u32)y << 15) >> 1;
                 timer = self_object->unk_A4.halves.high.u - 1;
                 self_object->unk_A4.halves.high.u = timer;
                 if (((s32)timer << 16) <= 0) {
                     g_dungeon_status.activity_counts.parts.pending_action_count--;
-                    aux_entity->velocity_y = 0;
-                    aux_entity->velocity_x = 0;
+                    aux_entity->velocity_y.v = 0;
+                    aux_entity->velocity_x.v = 0;
                     set_record_integer_tile_center(aux_entity,
                         sprite->tile_x, sprite->tile_y);
                     entity->flags14 &= ~0x20000;
@@ -320,7 +320,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
             update_actor_status_and_mp(entity);
             return;
         }
-        if (*(u16 *)&sprite->tile_x == reference_tile_object.tile_position.word) {
+        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             choose_block_move_slot_a(self_object, aux_entity, sprite, entity);
             return;
         }

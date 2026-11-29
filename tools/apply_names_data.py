@@ -28,7 +28,8 @@ def rewrite(text, pattern, mapping):
     parts.append(pattern.sub(lambda h: mapping[h[0]], text[offset:]))
     return ''.join(parts)
 
-def inline_plan(root, texts, changed, pattern, mapping, file_rules=None, path_mappings=None, file_mappings=None):
+def inline_plan(root, texts, changed, pattern, mapping, file_rules=None, path_mappings=None, file_mappings=None,
+                rewrite_fragment=rewrite):
     """Rebind reviewed inline fragments to the same lines after a spelling edit.
 
     Original include spellings and the optional inlining newline are restored
@@ -82,7 +83,7 @@ def inline_plan(root, texts, changed, pattern, mapping, file_rules=None, path_ma
         new_start, new_end = offsets[name][start], offsets[name][end]
         current = restore(new[new_start:new_end], rec['original_includes'])
         local_pattern, local_mapping = (file_rules or {}).get(name, (pattern, mapping))
-        expected = rewrite(original.decode(), local_pattern, local_mapping).encode()
+        expected = rewrite_fragment(original.decode(), local_pattern, local_mapping).encode()
         if current != expected:
             raise ValueError('inline fragment differs beyond the spelling map: ' + rec['member_id'])
         size = len(current) - len(suffix)
@@ -224,6 +225,8 @@ def main(a, N):
             pat = re.compile(r'\b(?:' + '|'.join(map(re.escape, local)) + r')\b')
             changed[p] = rewrite(texts[p], pat, local)
     changed = {p: t for p, t in changed.items() if t != texts[p]}
+    from rename_precheck import validate_plan
+    validate_plan(root, proposed, texts, changed, restored=getattr(a, 'restored_uses', None))
     guards = [{'path': p.relative_to(root).as_posix(),
                'before_sha256': hashlib.sha256(texts[p].encode()).hexdigest(),
                'after_sha256': hashlib.sha256(t.encode()).hexdigest()}

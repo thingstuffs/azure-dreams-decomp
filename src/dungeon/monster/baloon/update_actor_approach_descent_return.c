@@ -146,32 +146,32 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             target_z = view_reference_entity.z.v - 0x600000;
             approach_ticks = action->action_timer;
             if (approach_ticks >= 0xE) {
-                motion->velocity_x = (target_x
+                motion->velocity_x.v = (target_x
                     - motion->x.v) / (approach_ticks - 9);
-                motion->velocity_y = (target_y - motion->y.v) /
+                motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 9);
-                motion->velocity_z = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->unk_90.value) /
                     (action->action_timer - 9);
             } else if (approach_ticks >= 0xB) {
-                motion->velocity_x = (target_x
+                motion->velocity_x.v = (target_x
                     - motion->x.v) / (approach_ticks - 7);
-                motion->velocity_y = (target_y - motion->y.v) /
+                motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 7);
-                motion->velocity_z = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->unk_90.value) /
                     (action->action_timer - 7);
             } else if (approach_ticks >= 5) {
-                motion->velocity_x = (target_x
+                motion->velocity_x.v = (target_x
                     - motion->x.v) / (approach_ticks - 2);
-                motion->velocity_y = (target_y - motion->y.v) /
+                motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 2);
-                motion->velocity_z = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->unk_90.value) /
                     (action->action_timer - 2);
             } else {
-                motion->velocity_x = (target_x
+                motion->velocity_x.v = (target_x
                     - motion->x.v) / approach_ticks;
-                motion->velocity_y = (target_y - motion->y.v) /
+                motion->velocity_y.v = (target_y - motion->y.v) /
                     action->action_timer;
-                motion->velocity_z = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->unk_90.value) /
                     action->action_timer;
             }
             ticks_left = (u16)action->action_timer - 1;
@@ -181,9 +181,9 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             }
             action->action_timer = 0;
             action->action_phase++;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             return;
 
         case 2:
@@ -219,7 +219,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             ObjectPosition *scene = ((&view_reference_entity));
             s32 fall_speed = (s32)0xFFF40000;
 
-            motion->velocity_z = fall_speed;
+            motion->velocity_z.v = fall_speed;
             scene->z.v += fall_speed;
         }
             {
@@ -274,9 +274,9 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
                 request_scene_dispatch_state(map_id);
             }
             mark_sprite_resources_for_purge();
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             action->action_timer = 0;
             action->action_phase = 0x14;
             actor->action_flags &= 0x7FFF;
@@ -325,31 +325,31 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             target_z = (action->unk_B4.halves.low.s - 0x20) << 16;
             return_ticks = action->action_timer;
             if (return_ticks >= 0xE) {
-                motion->velocity_x = (target_x - motion->x.v) / (return_ticks
+                motion->velocity_x.v = (target_x - motion->x.v) / (return_ticks
                     - 9);
-                motion->velocity_y = (target_y - motion->y.v) /
+                motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 9);
-                motion->velocity_z = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->unk_90.value) /
                     (action->action_timer - 9);
             } else if (return_ticks >= 0xB) {
-                motion->velocity_x = (target_x - motion->x.v) / (return_ticks
+                motion->velocity_x.v = (target_x - motion->x.v) / (return_ticks
                     - 7);
-                motion->velocity_y = (target_y - motion->y.v) /
+                motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 7);
-                motion->velocity_z = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->unk_90.value) /
                     (action->action_timer - 7);
             } else if (return_ticks >= 5) {
-                motion->velocity_x = (target_x - motion->x.v) / (return_ticks
+                motion->velocity_x.v = (target_x - motion->x.v) / (return_ticks
                     - 2);
-                motion->velocity_y = (target_y - motion->y.v) /
+                motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 2);
-                motion->velocity_z = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->unk_90.value) /
                     (action->action_timer - 2);
             } else {
-                motion->velocity_x = (target_x - motion->x.v) / return_ticks;
-                motion->velocity_y = (target_y - motion->y.v) /
+                motion->velocity_x.v = (target_x - motion->x.v) / return_ticks;
+                motion->velocity_y.v = (target_y - motion->y.v) /
                     action->action_timer;
-                motion->velocity_z = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->unk_90.value) /
                     action->action_timer;
             }
 
@@ -360,15 +360,15 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             }
             action->action_timer = 0;
             action->action_phase++;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             return;
 
         case 9:
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             action->unk_8C.word_ptr = update_baloon_turn_action;
             action->action_id = 0xE;
             g_dungeon_status.active_actor = 0;

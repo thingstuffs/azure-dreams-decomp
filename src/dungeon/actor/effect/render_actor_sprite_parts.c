@@ -21,10 +21,7 @@ typedef struct S_func_800CDFD8_1 {
     u32 unk_08;
     u32 unk_0C;
     u32 unk_10;
-    union {
-        u32 unk_14_u32;
-        u16 unk_14_u16;
-    } unk_14;
+    u32 texture_height;
     u8 pad_18[0x8];
     u32 unk_20;
     union {
@@ -274,9 +271,9 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                 part_v = ((S_func_800CDFD8_6 *)((u8 *)cursor - 4))->unk_09;
                 scratch->unk_0C = (u32) part_v;
                 part_height = ((S_func_800CDFD8_6 *)((u8 *)cursor - 4))->unk_0B;
-                scratch->unk_14.unk_14_u32 = (u32) part_height;
+                scratch->texture_height = (u32) part_height;
                 if (((part_v + part_height) >= 0x100) || (sprite->angle_z != 0)) {
-                    scratch->unk_14.unk_14_u32 = part_height - 1;
+                    scratch->texture_height = part_height - 1;
                 }
                 if ((part->unk_00 ^ scratch->unk_24.unk_24_u16) & 1) {
                     flipped_width = scratch->unk_10;
@@ -306,7 +303,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                         - scratch->unk_10A;
                     scratch->unk_7A = edge_y;
                     scratch->unk_72 = edge_y;
-                    edge_y -= scratch->unk_14.unk_14_u16;
+                    edge_y -= scratch->texture_height;
                     scratch->unk_8A = edge_y;
                     scratch->unk_82 = edge_y;
                 } else {
@@ -314,7 +311,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                         - scratch->unk_10A;
                     scratch->unk_7A = edge_y;
                     scratch->unk_72 = edge_y;
-                    edge_y = scratch->unk_14.unk_14_u16 + edge_y;
+                    edge_y = scratch->texture_height + edge_y;
                     scratch->unk_8A = edge_y;
                     scratch->unk_82 = edge_y;
                 }
@@ -361,8 +358,8 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                 if (any_visible != 0) {
                     sprite->flags = (u16) (sprite->flags & 0x7FFF);
                     scratch->unk_10 += scratch->unk_08;
-                    scratch->unk_14.unk_14_u32 += scratch->unk_0C;
-                    scratch->unk_14.unk_14_u32 <<= 8;
+                    scratch->texture_height += scratch->unk_0C;
+                    scratch->texture_height <<= 8;
                     scratch->unk_0C <<= 8;
                     if (scratch->unk_24.unk_24_u16 & 0x100) {
                         ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_0E = (s16) sprite->clut;
@@ -383,9 +380,9 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                             (u16) ((S_func_800CDFD8_6 *)((u8 *)cursor - 4))->unk_04;
                     }
                     ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_24.unk_24_s16 =
-                        (s16) ((u16) scratch->unk_14.unk_14_u32 | (u16) scratch->unk_08);
+                        (s16) ((u16) scratch->texture_height | (u16) scratch->unk_08);
                     ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_30.unk_30_s16 =
-                        (s16) ((u16) scratch->unk_14.unk_14_u32 | (u16) scratch->unk_10);
+                        (s16) ((u16) scratch->texture_height | (u16) scratch->unk_10);
                     matrix_xx = scratch->composed_matrix.m[0][0];
                     if (matrix_xx >= 0x1800) {
                         scaled_right_u = (u8) ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_30.unk_30_s16;

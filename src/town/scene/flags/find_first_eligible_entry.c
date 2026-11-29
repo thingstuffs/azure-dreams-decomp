@@ -7,7 +7,7 @@
 
 extern s32 scene_entry_rescan_requested;
 
-/* Return the first entry whose flag is clear and whose callback returns zero, rescanning while D_80019550 is set. */
+/* Return the first entry whose flag is clear and whose callback returns zero, rescanning while scene_entry_rescan_requested is set. */
 s32 find_first_eligible_entry(TownObjectSet *set) {
     s32 entry_index;
 

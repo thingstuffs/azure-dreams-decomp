@@ -10,6 +10,7 @@
 #include "slus.h"
 #include "town/map.h"
 #include "town/minigame.h"
+#include "town/minigame/tako_child_body.h"
 #include "town/minigame/effect.h"
 #include "town/player/object.h"
 #include "town/data.h"
@@ -43,13 +44,13 @@ void update_tako_minigame(TakoMinigameState *state)
     case 1:
         {
             TakoMinigameState *init_state = state;
-            TakoMinigameObject *first_object;
+            TakoChildNode *first_object;
             u16 round_delay;
 
             scene_data->view.view_offset.parts.view_offset_x +=
                 (-0x80 - scene_data->view.view_offset.parts.view_offset_x) >> 1;
             first_object = init_state->objects[0];
-            if (first_object->state != 1) {
+            if (first_object->body.state != 1) {
                 break;
             }
             scene_data->view.view_offset.parts.view_offset_x = -0x80;
@@ -86,18 +87,18 @@ void update_tako_minigame(TakoMinigameState *state)
     }
     state->flags |= 1;
     do {
-        TakoMinigameObject **object_slot;
+        TakoChildNode **object_slot;
 
         loop_index = 2;
         object_slot = &state->objects[2];
         do {
-            (*object_slot)->random_76 = rand() % 3;
+            (*object_slot)->body.column_index = rand() % 3;
             object_slot--;
             loop_index--;
         } while (loop_index >= 0);
-    } while (state->objects[0]->random_76 == state->objects[1]->random_76 ||
-             state->objects[1]->random_76 == state->objects[2]->random_76 ||
-             state->objects[2]->random_76 == state->objects[0]->random_76);
+    } while (state->objects[0]->body.column_index == state->objects[1]->body.column_index ||
+             state->objects[1]->body.column_index == state->objects[2]->body.column_index ||
+             state->objects[2]->body.column_index == state->objects[0]->body.column_index);
     break;
 
 case 3:
@@ -110,19 +111,19 @@ case 3:
     }
     SD_Call(0xB1);
     {
-        TakoMinigameObject **object_slot;
+        TakoChildNode **object_slot;
         s32 object_state;
 
         loop_index = 2;
         object_state = loop_index;
         object_slot = &state->objects[2];
         do {
-            u8 *object_body = (u8 *)*object_slot + 0x20;
+            TakoChildBody *target = &(*object_slot)->body;
 
             object_slot--;
             loop_index--;
-            *(s16 *)(object_body + 0x52) = 0;
-            *(s16 *)(object_body + 0x50) = object_state;
+            target->timer = 0;
+            target->state = object_state;
         } while (loop_index >= 0);
     }
     initialize_player_object_data();

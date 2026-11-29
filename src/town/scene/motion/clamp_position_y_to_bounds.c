@@ -6,7 +6,7 @@
 #include "town/scene/motion.h"
 
 /* Apply upper and lower boundary adjustments to a fixed-point value. */
-void clamp_position_y_to_bounds(struct ColliderView *collider, ObjectPosition *position) {
+void clamp_position_y_to_bounds(struct MovingCollider *collider, ObjectPosition *position) {
     s32 upper_bound;
     s32 lower_bound;
 

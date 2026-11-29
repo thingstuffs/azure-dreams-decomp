@@ -42,7 +42,7 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             D_8016DFD8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         jump->action_state_flags |= 8;
-        motion->velocity_z = 0xFFE80000;
+        motion->velocity_z.v = 0xFFE80000;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         jump->unk_A0.value = 0;
         jump->action_phase++;
@@ -55,17 +55,17 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
                 s32 target_x = sprite->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_x = ((target_x - current_x) << 16) / frames_left;
+                motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
             }
             {
                 s32 target_y = sprite->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
 
-                motion->velocity_y = ((target_y - current_y) << 16) /
+                motion->velocity_y.v = ((target_y - current_y) << 16) /
                     (jump->action_timer);
             }
-            jump->unk_A0.value += motion->velocity_z;
-            motion->velocity_z += 0x60000;
+            jump->unk_A0.value += motion->velocity_z.v;
+            motion->velocity_z.v += 0x60000;
         }
         jump->unk_90.value += jump->unk_A0.value;
         if ((jump->action_timer) < 2) {
@@ -78,9 +78,9 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             jump->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = D_8016DFE0;
             select_sprite_entry(
@@ -96,9 +96,9 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
     next_timer = jump->action_timer - 1;
     jump->action_timer = next_timer;
     if ((next_timer << 16) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);

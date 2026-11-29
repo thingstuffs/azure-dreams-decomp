@@ -277,7 +277,8 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
             break;
         }
         if (attempt == 0) {
-            if (reference_tile_object.tile_position.word != U16_AT(position, 0x24)) {
+            if (reference_tile_object.tile_position.parts.tile_x != position->tile_x ||
+                reference_tile_object.tile_position.parts.tile_y != position->tile_y) {
                 if ((check_entity_relation(actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0) {
                     return;
                 }

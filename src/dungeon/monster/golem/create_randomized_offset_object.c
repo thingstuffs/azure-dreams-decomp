@@ -69,9 +69,9 @@ void *create_randomized_offset_object(ActorRecord *allocation_param, Copy24 *ini
         delta.distance[0] = 0;
         source = work->unk_48;
         if (resolve_record_orientation_or_fallback(source->source, source, &delta.orientation, 3) != 0) {
-            ((MovingPosition *)copy)->x += delta.distance[0];
-            ((MovingPosition *)copy)->y += delta.distance[1];
-            ((MovingPosition *)copy)->z += delta.distance[2];
+            ((ObjectPosition *)copy)->x.w.i += delta.distance[0];
+            ((ObjectPosition *)copy)->y.w.i += delta.distance[1];
+            ((ObjectPosition *)copy)->z.w.i += delta.distance[2];
             work->attach_offset_x = delta.distance[0];
             work->attach_offset_y = delta.distance[1];
             work->attach_offset_z.u = delta.distance[2];

@@ -1,4 +1,5 @@
 #include "engine/entity.h"
+#include "shared/game_state.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 
@@ -39,7 +40,7 @@ s32 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, S
                         select_nearby_target_and_initialize_slot(NODE_HEADER(body), position, 8, 0x300);
                         raise_entity_level(record, 1);
                         play_sound_if_enabled(0x201);
-                        if (!(system_update_flags & 2)) {
+                        if (!(GAME_STATE->log.head.flags & 2)) {
                             D_80080AA0 = 1;
                             scene_music_hold = 0;
                         }

@@ -5,7 +5,7 @@
 
 #include "common.h"
 #include "shared/position_query.h"
-#include "shared/town_action_flag.h"
+#include "town/scene/collision.h"
 #include "shared/game_work.h"
 #include "shared/entity.h"
 #include "shared/town_object.h"

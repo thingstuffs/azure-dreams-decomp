@@ -57,10 +57,10 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
         select_record_entry_and_value(sprite, *(void **)(actor_alternate_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
             >> 7) & 0x1C)), 0);
         dir_offset = (actor->facing >> 8) & 0xE;
-        motion->velocity_x = (s32) (dir_step_x[dir_offset >> 1] << 0x11);
+        motion->velocity_x.v = (dir_step_x[dir_offset >> 1] << 0x11);
         dir_y = dir_step_y[dir_offset >> 1];
-        motion->velocity_z = 0xFFEBC000;
-        motion->velocity_y = (s32) (dir_y << 0x11);
+        motion->velocity_z.v = 0xFFEBC000;
+        motion->velocity_y.v = (dir_y << 0x11);
         body->action_timer = 3U;
         body->action_state_flags = (u16) (body->action_state_flags & 0xFFF7);
         body->action_phase = (u8) (body->action_phase + 1);
@@ -96,9 +96,9 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
         if (!(body->unk_A0.parts.high & 0x10)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         if (body->action_timer > 0) {
             return;
         }
@@ -114,15 +114,15 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         body->action_timer = 2U;
         delta = (u32)sprite->tile_x << 6;
         coord = motion->x.w.i - 0x20;
         delta -= (u32)coord;
-        motion->velocity_x = (s32)(delta * 0x10000U) / body->action_timer;
+        motion->velocity_x.v = (s32)(delta * 0x10000U) / body->action_timer;
         coord = motion->y.w.i - 0x20;
         delta = ((u32)sprite->tile_y << 6) - (u32)coord;
-        motion->velocity_y = (s32)(delta * 0x10000U) / body->action_timer;
+        motion->velocity_y.v = (s32)(delta * 0x10000U) / body->action_timer;
         body->action_phase = (u8) (body->action_phase + 1);
         return;
     }
@@ -132,9 +132,9 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
         if ((ticks_left << 0x10) > 0 && !(sprite->flags & 0x8000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         process_unflagged_linked_entries(actor->next_actor_header);
         g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x412);

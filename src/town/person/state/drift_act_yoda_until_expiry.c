@@ -9,7 +9,7 @@
 
 #include "town/scene/object/unlink_scene_list_node_api.h"                      /* extern */
 
-   /* arg1 in drift_act_yoda_until_expiry */
+   /* arg1 in drift_act_jorda_until_expiry */
 
 /* Adjust the two state values and run completion actions when the countdown expires. */
 void drift_act_jorda_until_expiry(TownObjectRecord *object, ObjectPosition *state) {

@@ -14,13 +14,13 @@ void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPos
     s16 remaining_bounces;
 
     entity->heading = (u16) (((u16)entity->heading) + 0x400);
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z);
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);
         remaining_bounces = entity->unk_90 - 1;
         entity->unk_90 = remaining_bounces;
         if (remaining_bounces <= 0) {
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             entity->heading = (u16) entity->origin_heading;
             func_800CDE9C(entity, motion, context);
             return;

@@ -1,34 +1,16 @@
 #include "common.h"
-#include "m2c_compat.h"
+#include "town/data.h"
 #include "town/shop/state.h"
 #include "town/devkit.h"
 
-extern u8 devkit_globals_page[];
+extern DevkitFlagPair D_80701DCC[];
 
-typedef struct S_8070207C_0 {
-    u8 pad_00[0x1DCC];
-    u16 unk_1DCC;
-    u16 unk_1DCE;
-} S_8070207C_0;
-
-typedef struct S_8070207C_1 {
-    u8 pad_00[0x1DCC];
-    u16 unk_1DCC;
-} S_8070207C_1;   /* (D_80700000 + final_index) in shop_dispatch_entry_value */
-
-/* Dispatches the entry's second value based on its first, then processes the first. */
+/* Copy the entry's source flag into its target flag, then set the source flag. */
 void propagate_indexed_flag_pair(s32 entry_index) {
-    s32 entry_offset;
-    s32 saved_index;
-    s32 final_offset;
-
-    saved_index = entry_index;
-    entry_offset = entry_index * 4;
-    if (test_indexed_flag(((S_8070207C_0 *)(devkit_globals_page + entry_offset))->unk_1DCC) != 0) {
-        set_indexed_flag(((S_8070207C_0 *)(devkit_globals_page + entry_offset))->unk_1DCE);
+    if (test_indexed_flag(D_80701DCC[entry_index].source) != 0) {
+        set_indexed_flag(D_80701DCC[entry_index].target);
     } else {
-        clear_indexed_flag(((S_8070207C_0 *)(devkit_globals_page + saved_index * 4))->unk_1DCE);
+        clear_indexed_flag(D_80701DCC[entry_index].target);
     }
-    final_offset = saved_index * 4;
-    set_indexed_flag(((S_8070207C_1 *)(devkit_globals_page + final_offset))->unk_1DCC);
+    set_indexed_flag(D_80701DCC[entry_index].source);
 }

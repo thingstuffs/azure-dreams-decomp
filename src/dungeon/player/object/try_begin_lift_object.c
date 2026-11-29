@@ -50,8 +50,8 @@ s32 try_begin_lift_object(S_8008C5C4_2 *action, void *unused, SpriteAnimationTab
     direction_offset = (actor->facing >> 8) & 0xE;
     target_result = get_lift_target_at_tile(
         actor,
-        (s16)(position->tile_x + (u16)dir_step_x[direction_offset >> 1]),
-        (s16)(position->tile_y + (u16)dir_step_y[direction_offset >> 1]));
+        (s16)(position->tile_x + dir_step_x[direction_offset >> 1]),
+        (s16)(position->tile_y + dir_step_y[direction_offset >> 1]));
     action->unk_124 = (ActorRecord *)target_result;
     if (target_result != 0) {
         result = -1;

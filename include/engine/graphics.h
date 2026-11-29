@@ -19,6 +19,7 @@ struct FrameState;
 struct Prim12;
 struct SpriteAttachmentEntry;
 struct SVECTOR;
+struct CardDisplayNode;
 /* Attachment offset filled by get_sprite_attachment_vector from the SVECTOR it fills. */
 typedef struct S_8003DF74_Vec {
     s16 x;
@@ -131,14 +132,15 @@ void draw_sprite_list(void);
 void draw_sprite_parts(void *unused, SpriteFrameState *sprite, s32 ot_depth);
 
 /* draw_tinted_node_sprites.c */
-void draw_tinted_node_sprites(u8 *parent, u8 *node);
+void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node);
 
 /* draw_tinted_node_sprites_scratch.c */
-int draw_tinted_node_sprites_scratch(void *forwarded_ptr, int unused_arg, void *second_ptr);
+int draw_tinted_node_sprites_scratch(void *forwarded_ptr, int unused_arg, struct CardDisplayNode *node);
 int func_8004CAA0(void *forwarded_ptr, int unused_arg, void *second_ptr);
 
 /* emit_gpu_packets.c */
-void *emit_gpu_packets(u32 *ot, u8 *source, u8 **anchor, u8 *entry);
+struct DisplayCommand;
+void *emit_gpu_packets(u32 *ot, u8 *source, struct DisplayCommand **anchor, u8 *entry);
 
 /* fill_primitive_pair.c */
 void *fill_primitive_pair(struct PrimitivePairEntry *entry, u8 *template);

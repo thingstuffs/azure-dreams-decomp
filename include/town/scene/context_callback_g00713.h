@@ -6,7 +6,5 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Functions defined in this translation unit. */
-void run_entry_callback_or_default(s32 value0, s32 value1);
-void install_entry_tables_and_next_step(s32 unused_a, s32 unused_b);
 
 #endif

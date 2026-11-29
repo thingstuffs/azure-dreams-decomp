@@ -30,7 +30,7 @@ void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *po
         rcos((actor->origin_y)) / (0x1000 / actor->origin_x) -
         ((u16)actor->origin_x);
 
-    adjustment = get_box_overlap_axis(actor, &town_actor_control);
+    adjustment = get_box_overlap_axis(actor, &town_actor_control.collider);
     if (adjustment != 0) {
         axis = adjustment->axis;
         if (axis != 2) {

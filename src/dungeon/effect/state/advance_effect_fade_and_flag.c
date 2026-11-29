@@ -24,14 +24,14 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
     u8 green;
     u8 blue;
 
-    motion->velocity_x = (s32) (motion->velocity_x + effect->acceleration_x);
-    motion->velocity_y = (s32) (motion->velocity_y + effect->acceleration_y);
+    motion->velocity_x.v = (motion->velocity_x.v + effect->acceleration_x);
+    motion->velocity_y.v = (motion->velocity_y.v + effect->acceleration_y);
     accel_z_step = effect->acceleration_z * effect->acceleration_step;
-    motion->velocity_z = (s32) (motion->velocity_z + accel_z_step);
+    motion->velocity_z.v = (motion->velocity_z.v + accel_z_step);
     effect->acceleration_step = (s16) ((u16) effect->acceleration_step + 1);
-    velocity_y = motion->velocity_y;
-    velocity_z = motion->velocity_z;
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x);
+    velocity_y = motion->velocity_y.v;
+    velocity_z = motion->velocity_z.v;
+    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
     motion->y.v = (s32) (motion->y.v + velocity_y);
     motion->z.v = (s32) (motion->z.v + velocity_z);
     advance_sprite_animation_and_textures(primitive);

@@ -32,7 +32,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
         if (sprite->flags & 0x6000) {
             launch_state = actor->action_phase;
             if (launch_state == 0) {
-                motion->velocity_z = 0xFFF00000;
+                motion->velocity_z.v = 0xFFF00000;
             } else {
                 motion_value = 8;
                 if (launch_state != motion_value) {
@@ -40,7 +40,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
                 } else {
                     motion_value = 0xFFF80000;
                 }
-                motion->velocity_z = motion_value;
+                motion->velocity_z.v = motion_value;
             }
             process_unflagged_linked_entries_alt(model->unk_5C);
             process_unflagged_linked_entries(model->unk_5C);
@@ -69,7 +69,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             coord_or_ticks = motion->x.w.i;
             coord_or_ticks -= 0x20;
             motion_value = (motion_value - coord_or_ticks) << 0x10;
-            motion->velocity_x = motion_value / g_dungeon_status.movement_frames_left;
+            motion->velocity_x.v = motion_value / g_dungeon_status.movement_frames_left;
             coord_or_ticks = motion->y.w.i;
             motion_value = sprite->tile_y;
             coord_or_ticks -= 0x20;
@@ -77,14 +77,14 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
             motion_value -= coord_or_ticks;
             coord_or_ticks = g_dungeon_status.movement_frames_left;
             motion_value <<= 0x10;
-            motion->velocity_y = motion_value / coord_or_ticks;
+            motion->velocity_y.v = motion_value / coord_or_ticks;
         }
         ticks_left = (u16) g_dungeon_status.movement_frames_left - 1;
         g_dungeon_status.movement_frames_left = ticks_left;
         if ((ticks_left << 0x10) <= 0) {
             g_dungeon_status.movement_frames_left = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             if ((u8) actor->action_phase >= 0xAU) {
                 sprite->frameTable = player_landing_frame_set;

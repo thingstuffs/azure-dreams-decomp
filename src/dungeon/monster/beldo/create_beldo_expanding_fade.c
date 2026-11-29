@@ -61,7 +61,7 @@ void create_beldo_expanding_fade(void *unused, ObjectPosition *source_transform,
         sprite->offset_y = 0xFFF1;
         sprite->flags = (u16) (sprite->flags | 0xC);
         register_node(effect, project_sprite_chain);
-        sprite->frameTable = &beldo_frame_set_3;
+        sprite->frameTable = beldo_frame_set_3;
         select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + facing_source->facing + 0x100) >> 9) & 7)
             + beldo_frame_set_3), 0);
         transform = effect->position;

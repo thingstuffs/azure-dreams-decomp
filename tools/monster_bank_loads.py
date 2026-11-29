@@ -134,6 +134,40 @@ def registered_interval(record, retail, images):
     return start, end
 
 
+def registered_body_matches(entry, address, offset, limit):
+    return (entry is not None and entry.get('kind') == 'overlay' and entry.get('row_kind') != 'data'
+            and entry.get('container') == 'dungeon' and entry.get('exists') and entry.get('c_path')
+            and entry.get('true_name') == f'func_{address:08X}' and entry.get('foff') == offset
+            and 0 < entry['size'] <= limit)
+
+
+def overlay_local_interval(record, retail, images, registry):
+    """Bind an entry word and body built by the same overlay-local gate."""
+    _, destination, start = normal_geometry(record['resource_id'], record['slot'])
+    end = start + BANK_BYTES
+    image = images.get(f'dungeon/bank_{start:x}')
+    if (not 0 <= start < end <= len(retail) or image is None
+            or (image['foff'], image['vma']) != (start, destination)):
+        raise ValueError('overlay-local monster bank lacks its expected production view')
+    address = int.from_bytes(retail[start:start+4], 'little')
+    if not destination + 4 <= address < destination + BANK_BYTES or address % 4:
+        raise ValueError('overlay-local monster bank pointer lies outside its load window')
+    word = registry.get(record['entry_word'])
+    entry = registry.get(record['entry'])
+    if (word is None or word.get('kind') != 'overlay' or word.get('container') != 'dungeon'
+            or word.get('row_kind') != 'data' or word.get('data_kind') != 'entry'
+            or not word.get('exists') or not word.get('c_path')
+            or (word.get('foff'), word.get('size'), word.get('owner')) != (start, 4, record['entry'])
+            or word.get('true_name') != f'D_{destination:08X}'):
+        raise ValueError('overlay-local monster bank lacks its registered entry word')
+    offset = start + address - destination
+    limit = min(end, start + image['size']) - offset
+    if (not registered_body_matches(entry, address, offset, limit)
+            or not word.get('gate_config') or word['gate_config'] != entry.get('gate_config')):
+        raise ValueError('overlay-local monster bank pointer differs from its registered C entry')
+    return start, end
+
+
 def exceptional_interval(record, retail, registry):
     resource_id = record['resource_id']
     if resource_id not in EXCEPTIONAL_BANKS or 'slot' in record:
@@ -148,11 +182,7 @@ def exceptional_interval(record, retail, registry):
     if not destination + 4 <= address < destination + size or address % 4:
         raise ValueError('fixed monster bank entry points outside its load window')
     entry = registry.get(record['entry'])
-    if (entry is None or entry.get('kind') != 'overlay' or entry.get('row_kind') == 'data'
-            or entry.get('container') != 'dungeon' or not entry.get('exists') or not entry.get('c_path')
-            or entry.get('true_name') != f'func_{address:08X}'
-            or entry.get('foff') != start + address - destination
-            or not 0 < entry['size'] <= destination + size - address):
+    if not registered_body_matches(entry, address, start + address - destination, destination + size - address):
         raise ValueError('fixed monster bank pointer differs from its registered C entry')
     return start, end
 
@@ -182,6 +212,8 @@ def intervals(root, retail, slus_retail, images=None, registry=None):
             raise ValueError(f'{name}: {error}') from error
     for record in manifest.get('registered_entries', []):
         result.append(registered_interval(record, retail, images or {}))
+    for record in manifest.get('overlay_local_entries', []):
+        result.append(overlay_local_interval(record, retail, images or {}, registry or {}))
     placements = manifest.get('placements', [])
     if placements:
         receipt = json.loads((root / LOADER_RECEIPT).read_text())

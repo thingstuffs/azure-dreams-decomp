@@ -16,7 +16,7 @@ void count_down_and_select_next_setup(TownObjectRecord *object, ObjectPosition *
     u16 ticks_left;
 
     if ((select_object_setup_path(object, request_data, request_param) == 0) &&
-        ((state = get_box_overlap_axis(object, &town_actor_control), (state == 0)) || (state->axis == 2)) &&
+        ((state = get_box_overlap_axis(object, &town_actor_control.collider), (state == 0)) || (state->axis == 2)) &&
         (ticks_left = object->timer - 1,
          object->timer = ticks_left, ((ticks_left << 0x10) <= 0))) {
         if (scale_random_by_limit(2) & 0xFFFF) {

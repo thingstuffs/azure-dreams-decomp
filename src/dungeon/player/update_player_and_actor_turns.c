@@ -464,26 +464,26 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
     motion_or_count = in_motion;
     if (!(actor->flags14 & 0x100000)) {
         motion_or_count->x.v = (s32) (motion_or_count->x.v
-            + motion_or_count->velocity_x);
+            + motion_or_count->velocity_x.v);
         motion_or_count->y.v = (s32) (motion_or_count->y.v
-            + motion_or_count->velocity_y);
+            + motion_or_count->velocity_y.v);
         if (!(linked_actor->action_state_flags & 8)) {
-            motion_or_count->velocity_z = (s32) (motion_or_count->velocity_z
+            motion_or_count->velocity_z.v = (motion_or_count->velocity_z.v
                 + (linked_actor->fall_ticks * 0x14000));
             linked_actor->fall_ticks = (s8) ((u8) linked_actor->fall_ticks + 1);
         }
         linked_actor->unk_90.value = (s32) (linked_actor->unk_90.value
-            + motion_or_count->velocity_z);
+            + motion_or_count->velocity_z.v);
         floor_height = sample_terrain_surface_height(motion_or_count->x.unsigned_parts.integer,
             motion_or_count->y.unsigned_parts.integer, (s16) ((*(u16 *)((u8 *)actor + 0x88)) - 0x20));
         if (floor_height < 0x200) {
             if ((linked_actor->unk_90.parts.high + (s16) (*(u16 *)((u8 *)actor + 0x88))) >= floor_height) {
-                if ((linked_actor->action_state_flags & 4) || (motion_or_count->velocity_z < 0)) {
+                if ((linked_actor->action_state_flags & 4) || (motion_or_count->velocity_z.v < 0)) {
                     linked_actor->unk_A0.parts.high =
                         (u16)((*(u16 *)((u8 *)linked_actor + 0xA2)) & 0xFFEF);
                 } else {
                     linked_actor->unk_90.value = 0;
-                    motion_or_count->velocity_z = 0;
+                    motion_or_count->velocity_z.v = 0;
                     linked_actor->fall_ticks = 0;
                     if (!((*(u16 *)((u8 *)linked_actor + 0xA2)) & 0x10)) {
                         if (!(((S_80089AA0_6 *)(&dungeon_floor_flags))->unk_00 & 0x80000)) {
@@ -520,7 +520,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
                 actor->ground_height = (u16) flags_or_height;
                 if (g_dungeon_status.flags & 0x80) {
                     linked_actor->unk_90.value = 0;
-                    motion_or_count->velocity_z = 0;
+                    motion_or_count->velocity_z.v = 0;
                     linked_actor->fall_ticks = 0;
                     linked_actor->unk_A0.parts.high =
                         (u16)((*(u16 *)((u8 *)linked_actor + 0xA2)) | 0x10);
@@ -622,7 +622,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
                 root = actor;
                 if (linked_actor != actor) {
                     do {
-                        rotate_actor_movement_queue(*(s32 *)&((ObjectNodeHeader *)linked_actor - 1)->sprite, linked_actor);
+                        rotate_actor_movement_queue(NODE_HEADER(linked_actor)->sprite, linked_actor);
                         linked_actor = NODE_BODY(linked_actor->next_actor_header);
                     } while (linked_actor != root);
                 }

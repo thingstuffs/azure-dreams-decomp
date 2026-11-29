@@ -25,7 +25,7 @@
 
 
 extern u8 golem_direction_frames[];
-extern u8 golem_frame_set_2;
+extern u8 golem_frame_set_2[];
 extern u8 D_80175F50;
 extern u8 D_80175F60;
 
@@ -62,9 +62,9 @@ void update_golem_actor_behavior(GolemActionWork *actor, ObjectPosition *context
         if (sprite->frameTable == golem_alt_direction_frames) {
             return;
         }
-        sprite->frameTable = &golem_frame_set_2;
+        sprite->frameTable = golem_frame_set_2;
         select_sprite_entry(sprite,
-            (&golem_frame_set_2)[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7], 0);
+            golem_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + stats->facing + 0x100) >> 9) & 7], 0);
         return;
     }
 
@@ -77,7 +77,7 @@ void update_golem_actor_behavior(GolemActionWork *actor, ObjectPosition *context
             return;
         }
         consume_pending_flag(actor, stats);
-        if (reset_actor_action_state(actor, context, sprite, &golem_frame_set_2)) {
+        if (reset_actor_action_state(actor, context, sprite, golem_frame_set_2)) {
             return;
         }
     }
@@ -144,7 +144,8 @@ void update_golem_actor_behavior(GolemActionWork *actor, ObjectPosition *context
             update_actor_status_and_mp(stats);
             return;
         }
-        if ((*(u16 *)&sprite->tile_x == reference_tile_object.tile_position.word) &&
+        if (((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x &&
+            sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) &&
             (actor->mode == 0)) {
             consume_pending_flag(actor, stats);
             update_actor_movement_and_tile_position(actor, context, sprite, stats);

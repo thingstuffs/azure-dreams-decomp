@@ -11,7 +11,7 @@ void apply_mother_event_motion_offset(TownObjectRecord *object, ObjectPosition *
     s32 state;
     s32 frames_left;
 
-    motion_entry = get_box_overlap_axis(object, &town_actor_control);
+    motion_entry = get_box_overlap_axis(object, &town_actor_control.collider);
     if (motion_entry != 0) {
         state = motion_entry->axis;
         if (state != 2) {
@@ -53,8 +53,8 @@ void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosit
 
 /* Clear two state values, initialize the actor, and set its handler and randomized counter. */
 void initialize_mother_event_actor(TownObjectRecord *actor, ObjectPosition *state, SpriteFrameState *init_param) {
-    state->velocity_y = 0;
-    state->velocity_x = 0;
+    state->velocity_y.v = 0;
+    state->velocity_x.v = 0;
     initialize_object_entries(actor, init_param, (s32 *)D_800D5FC4);
     actor->state_callback.as_pv = D_800C7604;
     actor->timer = (s16) (scale_random_by_limit(0x3F) + 0x15);

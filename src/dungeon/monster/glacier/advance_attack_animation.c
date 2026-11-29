@@ -25,7 +25,7 @@ typedef struct S_80172F04_4 {
 extern u8 D_801760CC[];
 
 /* Advances a timed actor animation sequence and resets its action on completion. */
-void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *animation, void *actor_ptr)
+void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor_ptr)
 {
     ActorRecord *actor;
     s32 state;
@@ -44,9 +44,9 @@ void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, Sprit
             resolve_attack_damage_and_effects(actor, animation, actor->facing, 1);
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         current_state = action->action_phase;
         action->action_timer = 0;
         action->action_phase = current_state + 1;
@@ -84,7 +84,7 @@ void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, Sprit
         if (animation->flags & 0xE000) {
             spend_actor_mp(actor, 0x140);
             call_actor = actor;
-            action->unk_8C.byte_ptr = (u8 *)(update_glacier_actor_behavior);
+            action->unk_8C.handler = update_glacier_actor_behavior;
             ((S_80172F04_4 *)resident_globals_page)->unk_346C = 0;
             advance_status_timers(call_actor);
             actor->action_flags &= 0x7FFF;

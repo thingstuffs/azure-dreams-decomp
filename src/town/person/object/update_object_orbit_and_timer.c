@@ -29,7 +29,7 @@ void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *pos
         rcos((object->origin_y)) / (0x1000 / object->origin_x) -
         ((u16)object->origin_x);
 
-    motion_entry = get_box_overlap_axis(object, &town_actor_control);
+    motion_entry = get_box_overlap_axis(object, &town_actor_control.collider);
     if (motion_entry != 0 && (axis = motion_entry->axis) != 2) {
         if (axis == 0) {
             position->x.v -= motion_entry->amount;

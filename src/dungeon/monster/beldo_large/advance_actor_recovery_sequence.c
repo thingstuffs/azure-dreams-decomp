@@ -22,10 +22,6 @@ typedef struct S_func_8016C64C_2 {
     u8 *unk_2C;
 } S_func_8016C64C_2;
 
-typedef struct S_func_8016C64C_5 {
-    s16 unk_00;
-} S_func_8016C64C_5;
-
 
 extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 extern u8 D_80173A20[];
@@ -65,19 +61,19 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
     case 1:
         frame_count = --body->action_timer;
         if (frame_count > 0) {
-            motion->velocity_x =
-                ((S_func_8016C64C_5 *)((u8 *)dir_step_x + ((actor->movement_facing >> 8) & 0xE)))->unk_00 << 18;
-            motion->velocity_y =
-                ((S_func_8016C64C_5 *)((u8 *)dir_step_y + ((actor->movement_facing >> 8) & 0xE)))->unk_00 << 18;
+            motion->velocity_x.v =
+                dir_step_x[(actor->movement_facing >> 9) & 7] << 18;
+            motion->velocity_y.v =
+                dir_step_y[(actor->movement_facing >> 9) & 7] << 18;
             return;
         }
         if (frame_count != 0) {
             return;
         }
-        motion->velocity_x =
-            ((S_func_8016C64C_5 *)((u8 *)dir_step_x + ((actor->movement_facing >> 8) & 0xE)))->unk_00 << 18;
-        motion->velocity_y =
-            ((S_func_8016C64C_5 *)((u8 *)dir_step_y + ((actor->movement_facing >> 8) & 0xE)))->unk_00 << 18;
+        motion->velocity_x.v =
+            dir_step_x[(actor->movement_facing >> 9) & 7] << 18;
+        motion->velocity_y.v =
+            dir_step_y[(actor->movement_facing >> 9) & 7] << 18;
         body->action_timer = 8;
         body->action_phase++;
         return;
@@ -88,20 +84,20 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             tile_pos = sprite->unk_24 << 6;
             offset_pos = motion->x.w.i;
             offset_pos -= 0x20;
-            motion->velocity_x =
+            motion->velocity_x.v =
                 ((tile_pos - offset_pos) << 16) / frame_count;
             tile_pos = sprite->unk_25 << 6;
             offset_pos = motion->y.w.i;
             offset_pos -= 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 ((tile_pos - offset_pos) << 16) / body->action_timer;
         }
         if ((body->action_timer--) > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         body->action_phase++;
 
         switch (body->unk_AC.byte) {
@@ -183,9 +179,9 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
 
     case 5:
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             switch (body->unk_AC.byte) {
             case 0:
                 begin_actor_display_action(body, motion, sprite, D_80173A20);
@@ -204,9 +200,9 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             }
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->unk_24, sprite->unk_25);
         world_state = &g_dungeon_status;
         if (((u8 *)world_state->pending_display_owner) == (u8 *)actor - 0x20) {

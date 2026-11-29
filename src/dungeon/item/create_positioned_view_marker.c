@@ -1,4 +1,5 @@
 #include "shared/audio_commands.h"
+#include "shared/game_state.h"
 #include "shared/sound_state.h"
 #include "shared/dungeon_height_query.h"
 #include "dungeon/effect/sprite/ribbon_entries.h"
@@ -58,13 +59,6 @@ void create_positioned_view_marker(s16 x, s16 y) {
 #include "m2c_compat.h"
 
 
-typedef struct S_807AE960_3 {
-    u8 pad_00[0x2090];
-    s32 unk_2090;
-    u8 pad_2094[0x1686];
-    u16 unk_371A;
-} S_807AE960_3;   /* global in update_view_marker_rotation */
-
 
 typedef struct S_807AE960_5 {
     u8 pad_00[0x14];
@@ -88,7 +82,7 @@ void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *posi
     s32 countdown;
     u16 countdown_u;
     s32 actor_pos;
-    S_807AE960_3 *global;
+    GameState *global;
     u32 cd_mode;
     s32 table_base;
     u8 *global_end;
@@ -123,26 +117,26 @@ void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *posi
         }
         remaining = (u16) state->turn_steps - 1;
         state->turn_steps = remaining;
-        global = (S_807AE960_3 *)0x80010000;
-        if (global->unk_371A < 4U) {
+        global = GAME_STATE;
+        if (global->log.head.cursor < 4U) {
             if (remaining < 0) {
                 state->turn_steps = 0;
             }
             break;
         }
-        if (global->unk_2090 == 1) {
+        if (global->dungeon_mode_state == 1) {
             g_dungeon_status.activity_counts.parts.pending_action_count = 1;
         }
         if (state->turn_steps > 0) {
             break;
         }
-        cd_mode = global->unk_2090;
+        cd_mode = global->dungeon_mode_state;
         if (cd_mode == 1) {
             if (read_sound_mode_blocking_status(4) != 0) {
                 state->turn_steps = 0;
                 break;
             }
-            if (global->unk_2090 == cd_mode) {
+            if (global->dungeon_mode_state == cd_mode) {
                 g_dungeon_status.activity_counts.parts.pending_action_count = 0;
             }
         }
@@ -243,8 +237,6 @@ void create_slot_positioned_effect(s16 x, s16 y, s32 slot) {
 /* MECHANISM: The 0x30/no-local frame follows from six natural held values; s32 slot plus symbolic
    D_800F8A44[index] removes the sign-extension and scale-by-16 length cascade. */
 #include "shared/object_flags.h"
-
-extern s32 D_80013718;
 
 /* Update both state targets and set flags when the mode is 3. */
 void trigger_view_marker_rotation(void *data)
@@ -358,17 +350,17 @@ void start_view_marker_transition(void) {
     } while (index >= 0);
     effect = allocate_flagged_object_node(0x12);
     if (effect != 0) {
-        s16 *status_base;
+        GameState *status;
 
         effect->unk_10 = (void *)trigger_view_marker_rotation;
         effect->unk_24 = 0x38;
-        status_base = (s16 *)0x80010000;
-        if (!((u16)status_base[0x3714 / 2] & 1)) {
+        status = GAME_STATE;
+        if (!(status->log.head.flags & 1)) {
             *(struct S_10 *)((u32)0x80010000 | 0x3720) = *(struct S_10 *)D_800F8A4C;
-            status_base[0x371A / 2] = 0;
-            status_base[0x3718 / 2] = 0;
-            status_base[0x3716 / 2] = 4;
-            status_base[0x3714 / 2] = (u16)(status_base[0x3714 / 2] | 1);
+            status->log.head.cursor = 0;
+            status->log.head.repeat = 0;
+            status->log.head.length = 4;
+            status->log.head.flags |= 1;
         }
     }
     index = 0x1E;
@@ -419,17 +411,15 @@ void lift_scripted_map_boundary(void *owner) {
     DungeonState *state;
     s32 base;
     u8 *tile;
-    u8 *tile_b;
     u8 *row_tile;
     u8 *row_tile_b;
     u8 *col_tile;
     u8 *col_tile_b;
     u8 *edge_tile;
     u8 *edge_tile_b;
-    u8 *mode_page;
+    GameState *state_page;
     u8 *objects;
     u8 *object;
-    u32 copy_dest;
     u16 flags;
     s16 mode;
     s32 i;
@@ -457,19 +447,17 @@ void lift_scripted_map_boundary(void *owner) {
     }
 
     clear_player_linked_action_flags();
-    copy_dest = 0x80013720;
-    *(Packed8 *)copy_dest = map_boundary_lift_timed_sequence;
-    mode_page = (u8 *)0x80010000;
-    flags = *(u16 *)(mode_page + 0x3714);
-    *(s16 *)(mode_page + 0x371A) = mode - 1;
-    *(u16 *)(mode_page + 0x3718) = 0;
-    *(u16 *)(mode_page + 0x3716) = 0;
-    *(u16 *)(mode_page + 0x3714) = flags | 1;
+    *(Packed8 *)GAME_STATE->log_data = map_boundary_lift_timed_sequence;
+    state_page = GAME_STATE;
+    flags = state_page->log.head.flags;
+    state_page->log.head.cursor = mode - 1;
+    state_page->log.head.repeat = 0;
+    state_page->log.head.length = 0;
+    state_page->log.head.flags = flags | 1;
 
     tile = (u8 *)(((0x23 << state->shift) * 6) + base + 0xBA);
     CLEAR_HIGH_BIT(tile);
-    tile_b = (u8 *)(((0x23 << state->shift) * 6) + base + 0xC0);
-    CLEAR_HIGH_BIT(tile_b);
+    ((TerrainMapCell *)(((0x23 << state->shift) * 6) + base + 0xC0))->flags &= 0x7FFF;
 
     i = 0x10;
     do {
@@ -525,11 +513,6 @@ void create_boundary_lift_updater(void) {
 }
 #include "shared/dungeon_floor.h"
 
-typedef struct {
-    s32 field0;
-    u16 flags;
-} DungeonCell;
-
 /* Mark fixed dungeon cells and initialize global coordinates and flags. */
 void mark_scripted_map_boundary(void)
 {
@@ -543,32 +526,32 @@ void mark_scripted_map_boundary(void)
 
     coord = 0x10;
     do {
-        ((DungeonCell *)(cells + (coord + (0x11 << dungeon->shiftX)) * 6))->flags |= 0x8000;
+        ((TerrainMapCell *)(cells + (coord + (0x11 << dungeon->shiftX)) * 6))->flags |= 0x8000;
         coord++;
     } while (coord < 0x1D);
 
     coord = 0x23;
     do {
-        ((DungeonCell *)(cells + (coord + (0x11 << dungeon->shiftX)) * 6))->flags |= 0x8000;
+        ((TerrainMapCell *)(cells + (coord + (0x11 << dungeon->shiftX)) * 6))->flags |= 0x8000;
         coord++;
     } while (coord < 0x30);
 
     coord = 0x12;
     do {
-        ((DungeonCell *)(cells + (coord << dungeon->shiftX) * 6 + 0x60))->flags |= 0x8000;
-        ((DungeonCell *)(cells + (coord << dungeon->shiftX) * 6 + 0x11A))->flags |= 0x8000;
+        ((TerrainMapCell *)(cells + (coord << dungeon->shiftX) * 6 + 0x60))->flags |= 0x8000;
+        ((TerrainMapCell *)(cells + (coord << dungeon->shiftX) * 6 + 0x11A))->flags |= 0x8000;
         coord++;
     } while (coord < 0x20);
 
     coord = 0x10;
     do {
-        ((DungeonCell *)(cells + (coord + (0x20 << dungeon->shiftX)) * 6))->flags |= 0x8000;
-        ((DungeonCell *)(cells + (coord + (0x21 << dungeon->shiftX)) * 6))->flags |= 0x8000;
+        ((TerrainMapCell *)(cells + (coord + (0x20 << dungeon->shiftX)) * 6))->flags |= 0x8000;
+        ((TerrainMapCell *)(cells + (coord + (0x21 << dungeon->shiftX)) * 6))->flags |= 0x8000;
         coord++;
     } while (coord < 0x30);
 
-    ((DungeonCell *)(cells + (0x23 << dungeon->shiftX) * 6 + 0xBA))->flags |= 0x8000;
-    ((DungeonCell *)(cells + (0x23 << dungeon->shiftX) * 6 + 0xC0))->flags |= 0x8000;
+    ((TerrainMapCell *)(cells + (0x23 << dungeon->shiftX) * 6 + 0xBA))->flags |= 0x8000;
+    ((TerrainMapCell *)(cells + (0x23 << dungeon->shiftX) * 6 + 0xC0))->flags |= 0x8000;
 
     mark_scripted_boundary_cells();
 
@@ -651,7 +634,7 @@ typedef struct Scratch Scratch;
 struct Scratch {
     u16 values[3];
     u8 pad06[0x1A];
-    u8 *base;
+    u32 *ordering_table;
     u8 pad24[0x4C];
     u16 x70;
     u16 y72;
@@ -702,7 +685,7 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
 
     object->count = 0;
     scratch = (Scratch *)0x1F800000;
-    scratch->base = (u8 *)&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->values[0] = origin[1];
     projection_flags = (u8 *)scratch;
     scratch->values[1] = origin[3];
@@ -762,12 +745,12 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
             ((ParticleQuad *)packet_cursor)->tag.bytes.length = 8;
             ((ParticleQuad *)packet_cursor)->color0.bytes.code = 58;
             {
-                AddPrim((scratch->base + scratch->length * 4),
+                AddPrim(scratch->ordering_table + scratch->length,
                     (void *)packet_cursor);
                 packet_cursor += 36;
             }
             SetDrawMode((void *)packet_cursor, 0, 0, 96, 0);
-            AddPrim((scratch->base + scratch->length * 4),
+            AddPrim(scratch->ordering_table + scratch->length,
                 (void *)packet_cursor);
             {
                 u8 particle_count = object->count;
@@ -1173,7 +1156,7 @@ void begin_active_object_action(void) {
     *((s8 *)active_action_object + 0xD8) = 1;
     spell_effect_selector_cache = -1;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
-    system_update_flags |= 8;
+    GAME_STATE->log.head.flags |= 8;
 }
 
 /* Calls play_sound_if_enabled with the fixed argument 0xB4. */
@@ -1472,7 +1455,7 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value) 
 #include "shared/sprite_source.h"
 extern SpriteSourceEntry scattered_particle_sprite_source;
 
-   /* &D_800DEED0 in func_800F81A0 */
+   /* &scattered_particle_sprite_source in func_800F81A0 */
 
 /* Spawn a particle near the emitter with randomized motion every other update. */
 void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
@@ -1496,8 +1479,8 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
             spawn_y = (emitter->origin_y.u + (rand() % 48)) - 0x18;
             particle->position->y.w.i = spawn_y;
             particle->position->z.w.i = (u16) (emitter->height.u - (rand() & 7));
-            particle->position->velocity_x = (s32) (((rand() & 0xFF) - 0x7F) << 0xA);
-            particle->position->velocity_y = (s32) (((rand() & 0xFF) - 0x7F) << 0xA);
+            particle->position->velocity_x.v = (((rand() & 0xFF) - 0x7F) << 0xA);
+            particle->position->velocity_y.v = (((rand() & 0xFF) - 0x7F) << 0xA);
             sprite->scale_y = 0xC00;
             sprite->scale_x = 0xC00;
             sprite->tpage_abr = 0x60;
@@ -2017,8 +2000,8 @@ extern struct { s32 v; s32 pad[2]; } D_800814A0;
 
 /* Advance motion and propagate update flags to the object and global state. */
 void move_sprite_until_animation_finishes(u16 *object_data, ObjectPosition *motion, SpriteFrameState *update_state) {
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
     advance_sprite_animation_and_textures(update_state);
     if (update_state->flags & 0x6000) {
         NODE_HEADER(object_data)->flags |= NODE_REMOVE;

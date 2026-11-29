@@ -32,17 +32,17 @@ void advance_or_block_fading_record(RadialParticleBurstBody *state, ObjectPositi
     }
     if (state->radial_mode != 0) {
         motion->x.v =
-            (s32)(motion->x.v + motion->velocity_x);
+            (s32)(motion->x.v + motion->velocity_x.v);
         motion->y.v =
-            (s32)(motion->y.v + motion->velocity_y);
+            (s32)(motion->y.v + motion->velocity_y.v);
         motion->z.v =
-            (s32)(motion->z.v + motion->velocity_z);
-        motion->velocity_x =
-            (s32)(motion->velocity_x - (motion->velocity_x >> 2));
-        motion->velocity_y =
-            (s32)(motion->velocity_y - (motion->velocity_y >> 2));
-        motion->velocity_z =
-            (s32)(motion->velocity_z - (motion->velocity_z >> 2));
+            (s32)(motion->z.v + motion->velocity_z.v);
+        motion->velocity_x.v =
+            (motion->velocity_x.v - (motion->velocity_x.v >> 2));
+        motion->velocity_y.v =
+            (motion->velocity_y.v - (motion->velocity_y.v >> 2));
+        motion->velocity_z.v =
+            (motion->velocity_z.v - (motion->velocity_z.v >> 2));
         red = record->color.c.r;
         green = record->color.c.g;
         record->color.c.r =

@@ -58,10 +58,10 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
             play_sound_if_enabled(0x808);
             body->unk_90.value = 0;
             body->action_state_flags |= 8;
-            motion->velocity_z = (s32)0xFFF50000;
+            motion->velocity_z.v = 0xFFF50000;
             body->action_timer = 4;
-            motion->velocity_x = (direction_x << 23) / 5;
-            motion->velocity_y = (direction_y << 23) / 5;
+            motion->velocity_x.v = (direction_x << 23) / 5;
+            motion->velocity_y.v = (direction_y << 23) / 5;
             body->action_phase++;
         }
         return;
@@ -72,16 +72,16 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
 
-        motion->velocity_z += (5 - body->action_timer) << 16;
+        motion->velocity_z.v += (5 - body->action_timer) << 16;
         if (body->action_timer < 3) {
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
         }
-        motion->velocity_x -= (motion->velocity_x << 2) / 5;
-        motion->velocity_y -= (motion->velocity_y << 2) / 5;
+        motion->velocity_x.v -= (motion->velocity_x.v << 2) / 5;
+        motion->velocity_y.v -= (motion->velocity_y.v << 2) / 5;
         if (body->action_timer > 0) {
             return;
         }
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         body->action_phase = 0xFF;
         body->action_state_flags &= 0xFFF7;
         return;
@@ -90,19 +90,19 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         s32 target_x = sprite->tile_x << 6;
         s32 current_x = motion->x.w.i - 0x20;
 
-        motion->velocity_x = (target_x - current_x) << 14;
+        motion->velocity_x.v = (target_x - current_x) << 14;
     }
         {
             s32 target_y = sprite->tile_y << 6;
             s32 current_y = motion->y.w.i - 0x20;
 
-            motion->velocity_y = (target_y - current_y) << 14;
+            motion->velocity_y.v = (target_y - current_y) << 14;
         }
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
         body->unk_8C.address = picket_action_resume_address;

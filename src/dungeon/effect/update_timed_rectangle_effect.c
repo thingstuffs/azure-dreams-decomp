@@ -3,72 +3,43 @@
 #include "shared/object_flags.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/rectangle_effect_updated_data.h"
+#include "dungeon/effect/particle/get_a_random_sign_either.h"
 
 
-typedef struct S_80025360_0 {
-    s16 unk_00;
-    s16 unk_02;
-    u8 pad_04[0x3C];
-    void * unk_40;
-    u8 pad_44[0x4];
-    s32 unk_48;
-} S_80025360_0;   /* obj in update_timed_rectangle_effect */
-
-typedef struct S_80025360_1 {
-    u8 pad_00[0xC];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-    u8 pad_0F[0x5];
-    u16 unk_14;
-} S_80025360_1;   /* dest in update_timed_rectangle_effect */
-
-typedef struct S_80025360_2 {
-    u8 pad_00[0x9C];
-    s16 unk_9C;
-} S_80025360_2;   /* ((S_80025360_0 *)obj)->unk_40 in update_timed_rectangle_effect */
 
 
-extern s32 draw_effect_and_restore_clip();
-typedef struct Rect {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} Rect;
+#include "dungeon/effect/sprite/render_rotated_effect_quads.h"
 
 typedef struct Work {
-    Rect rect;
+    RECT rect;
     s16 x;
     s16 y;
 } Work;
 
-extern Rect D_80024048;
+extern RECT D_80024048;
 
 /* Updates a timed rectangle effect, fading its color in and out and marking completion. */
-void update_timed_rectangle_effect(void *effect_arg, void *unused, void *sprite_arg)
+void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unused, SpriteFrameState *sprite)
 {
     Work work;
     s16 next_frame;
     s16 state;
     s16 frame;
-    S_80025360_1 *sprite;
     s32 one;
     s16 rect_x;
     u16 flags;
-    Rect *rect_template;
+    RECT *rect_template;
 
-    sprite = sprite_arg;
     rect_template = &D_80024048;
     work.rect = *rect_template;
     rectangle_effect_updated = 1;
-    state = ((S_80025360_0 *)effect_arg)->unk_00;
+    state = effect->state;
     switch (state) {
     case 0:
-    ((S_80025360_0 *)effect_arg)->unk_00 = (s16)((u16)((S_80025360_0 *)effect_arg)->unk_00 + 1);
-    flags = sprite->unk_14;
+    effect->state = (s16)((u16)effect->state + 1);
+    flags = sprite->flags;
     flags &= 0xFF7F;
-    sprite->unk_14 = flags;
+    sprite->flags = flags;
         break;
     case 1:
         break;
@@ -83,25 +54,25 @@ void update_timed_rectangle_effect(void *effect_arg, void *unused, void *sprite_
     work.x = 0x370;
     work.y = 0x120;
     one = 1;
-    draw_effect_and_restore_clip(((S_80025360_0 *)effect_arg)->unk_48, &work.rect, &work.x, one, one);
-    frame = ((S_80025360_0 *)effect_arg)->unk_02;
+    draw_effect_and_restore_clip(effect->ramp, &work.rect, &work.x, one, one);
+    frame = effect->ticks;
     if (frame < 0x15) {
-        sprite->unk_0E = (s8)((frame << 7) / 20);
-        sprite->unk_0D = (s8)((((S_80025360_0 *)effect_arg)->unk_02 << 7) / 20);
-        sprite->unk_0C = (s8)((((S_80025360_0 *)effect_arg)->unk_02 << 7) / 20);
+        sprite->color.c.b = (s8)((frame << 7) / 20);
+        sprite->color.c.g = (s8)((effect->ticks << 7) / 20);
+        sprite->color.c.r = (s8)((effect->ticks << 7) / 20);
     }
-    if (((S_80025360_0 *)effect_arg)->unk_02 >= 0x51) {
-        sprite->unk_0E = (s8)(((0x64 - ((S_80025360_0 *)effect_arg)->unk_02) << 7) / 20);
-        sprite->unk_0D = (s8)(((0x64 - ((S_80025360_0 *)effect_arg)->unk_02) << 7) / 20);
-        sprite->unk_0C = (s8)(((0x64 - ((S_80025360_0 *)effect_arg)->unk_02) << 7) / 20);
+    if (effect->ticks >= 0x51) {
+        sprite->color.c.b = (s8)(((0x64 - effect->ticks) << 7) / 20);
+        sprite->color.c.g = (s8)(((0x64 - effect->ticks) << 7) / 20);
+        sprite->color.c.r = (s8)(((0x64 - effect->ticks) << 7) / 20);
     }
-    next_frame = (u16)((S_80025360_0 *)effect_arg)->unk_02 + 1;
-    ((S_80025360_0 *)effect_arg)->unk_02 = next_frame;
+    next_frame = (u16)effect->ticks + 1;
+    effect->ticks = next_frame;
     if (next_frame >= 0x65) {
-        ((S_80025360_0 *)effect_arg)->unk_02 = 0;
-        ((S_80025360_0 *)effect_arg)->unk_00 = (s16)((u16)((S_80025360_0 *)effect_arg)->unk_00 + 1);
-        ((S_80025360_2 *)(((S_80025360_0 *)effect_arg)->unk_40))->unk_9C = one;
-        (*(u16 *)((u8 *)effect_arg + -2)) = (u16)(NODE_HEADER(effect_arg)->flags | NODE_REMOVE);
+        effect->ticks = 0;
+        effect->state = (s16)((u16)effect->state + 1);
+        effect->spell->flash_done = one;
+        NODE_HEADER(effect)->flags = (u16)(NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

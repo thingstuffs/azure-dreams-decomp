@@ -57,13 +57,13 @@ extern s8 view_direction_depth_biases[];
 void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_data, SpriteFrameState *context_data)
 {
     ActorRecord *actor;
-    MovingPosition *output;
+    ObjectPosition *output;
     SpriteFrameState *context;
     ObjectNodeHeader *owner;
     S_80172610_2 *base;
     register u8 *saved_base;
     S_80172610_3 *linked;
-    MovingPosition *source;
+    ObjectPosition *source;
     s32 facing_index;
     s32 direction_index;
     s32 effect_index;
@@ -79,7 +79,7 @@ void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_dat
     context = context_data;
     owner = actor->unk_AC.address;
     linked = (S_80172610_3 *)owner->sprite;
-    source = (MovingPosition *)owner->position;
+    source = owner->position;
     base = (S_80172610_2 *)NODE_BODY(owner);
     saved_base = (u8 *)base;
 
@@ -114,9 +114,9 @@ void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_dat
     }
 
     context->flags = linked->unk_14;
-    output->x = source->x;
-    output->y = source->y;
-    output->z = source->z;
+    output->x.w.i = source->x.w.i;
+    output->y.w.i = source->y.w.i;
+    output->z.w.i = source->z.w.i;
 
     effect_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
     effect = view_direction_depth_biases[effect_index];

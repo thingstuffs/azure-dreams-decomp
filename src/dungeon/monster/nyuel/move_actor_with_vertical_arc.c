@@ -57,9 +57,9 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
             axis_pos -= 0x20;
             x_delta -= axis_pos;
             x_delta <<= 16;
-            motion->velocity_x = x_delta / move_ticks;
+            motion->velocity_x.v = x_delta / move_ticks;
             axis_pos = motion->y.w.i - 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (((sprite->tile_y << 6) - axis_pos) << 16) /
                 action->unk_9E;
             action->unk_A0.value =
@@ -78,9 +78,9 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
     case 2:
         if ((actor->flags1C) & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = nyuel_frame_set_2;
             select_sprite_entry(
@@ -97,9 +97,9 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
     action_ticks = action->action_timer - 1;
     action->action_timer = action_ticks;
     if ((action_ticks << 16) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 3);
         advance_status_timers(actor);

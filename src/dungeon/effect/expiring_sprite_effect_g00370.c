@@ -42,10 +42,10 @@ void create_offset_sprite_effect(ObjectNodeHeader *parent, s32 state_value, s16 
             (u16)((u16)z_position->z.w.i + saved_z_offset);
         motion = object->position;
         object_state = NODE_BODY(object);
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
-        (object->position)->velocity_z =
-            (s32)(0xFFFA0000 - scaled_motion);
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
+        (object->position)->velocity_z.v =
+            (0xFFFA0000 - scaled_motion);
         object_state->unk_32 = 0x14;
         object_state->unk_34 = 0x14;
         register_node(object, queue_projected_mesh_points_and_texture_packets);

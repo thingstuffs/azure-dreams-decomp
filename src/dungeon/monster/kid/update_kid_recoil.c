@@ -32,9 +32,9 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
     case 0:
         apply_clamped_actor_value_delta(actor);
         if (actor->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, kid_defeat_direction_frames);
             return;
         }
@@ -45,9 +45,9 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             return;
         }
 
-        motion->velocity_x = dir_step_x[direction] << 18;
-        motion->velocity_y = dir_step_y[direction] << 18;
-        motion->velocity_z = 0x40000;
+        motion->velocity_x.v = dir_step_x[direction] << 18;
+        motion->velocity_y.v = dir_step_y[direction] << 18;
+        motion->velocity_z.v = 0x40000;
         body->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         actor->flags1C &= 0xFFFBFFFF;
@@ -59,20 +59,20 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         }
         body->action_timer = flight_timer;
 
-        velocity_x = motion->velocity_x;
+        velocity_x = motion->velocity_x.v;
         rounded_velocity_x = velocity_x;
         if (velocity_x < 0) {
             rounded_velocity_x = velocity_x + 3;
         }
-        velocity_y = motion->velocity_y;
-        motion->velocity_x = velocity_x - (rounded_velocity_x >> 2);
+        velocity_y = motion->velocity_y.v;
+        motion->velocity_x.v = velocity_x - (rounded_velocity_x >> 2);
         rounded_velocity_y = velocity_y;
-        motion->velocity_y = velocity_y - (rounded_velocity_y / 4);
+        motion->velocity_y.v = velocity_y - (rounded_velocity_y / 4);
         return;
 
     case 1:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
 
         if (body->action_timer > 0) {
             body->action_timer--;
@@ -84,9 +84,9 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         }
         if (actor->hp == 0) {
             body->action_phase = 0;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, kid_defeat_direction_frames);
             return;
         }
@@ -95,7 +95,7 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         return;
 
     case 2:
-        motion->velocity_z = 0xFFFE0000;
+        motion->velocity_z.v = 0xFFFE0000;
         if (body->action_timer != 0) {
             s32 tile_delta;
             s32 position;
@@ -105,15 +105,15 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             position -= 0x20;
             tile_delta -= position;
             tile_delta <<= 15;
-            motion->velocity_x = tile_delta >> 1;
+            motion->velocity_x.v = tile_delta >> 1;
             tile_delta = sprite->tile_y << 6;
             position = motion->y.w.i;
             position -= 0x20;
             tile_delta -= position;
             tile_delta <<= 15;
-            motion->velocity_y = tile_delta >> 1;
-            motion->velocity_x += motion->velocity_x >> 1;
-            motion->velocity_y += motion->velocity_y >> 1;
+            motion->velocity_y.v = tile_delta >> 1;
+            motion->velocity_x.v += motion->velocity_x.v >> 1;
+            motion->velocity_y.v += motion->velocity_y.v >> 1;
         }
 
         {
@@ -125,9 +125,9 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
             }
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion,(u8)sprite->tile_x,(u8)sprite->tile_y);
 
         body->unk_90.value = 0;

@@ -25,14 +25,14 @@ void advance_actor_timed_transition(ActorRecord *controller, ObjectPosition *mot
     switch (state) {
     case 0:
         apply_clamped_actor_value_delta(entity_data);
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         controller->action_phase++;
 
         if (entity_data->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(controller, motion, actor, 0);
             return;
         }
@@ -60,9 +60,9 @@ void advance_actor_timed_transition(ActorRecord *controller, ObjectPosition *mot
             return;
         }
         if (entity_data->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(controller, motion, actor, 0);
             return;
         }
@@ -76,9 +76,9 @@ void advance_actor_timed_transition(ActorRecord *controller, ObjectPosition *mot
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, actor->tile_x, actor->tile_y);
 
         if (g_dungeon_status.pending_display_owner == NODE_HEADER(entity_data)) {

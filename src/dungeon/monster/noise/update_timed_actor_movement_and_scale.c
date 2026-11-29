@@ -45,9 +45,9 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
         if (frames_left != 0) {
             target_x = sprite->tile_x << 6;
             current_x = motion->x.w.i - 0x20;
-            motion->velocity_x = ((target_x - current_x) << 16) / frames_left;
+            motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
             current_y = motion->y.w.i - 0x20;
-            motion->velocity_y = (((sprite->tile_y << 6) - current_y) << 16) /
+            motion->velocity_y.v = (((sprite->tile_y << 6) - current_y) << 16) /
                                state->unk_9E;
             frames_left = (state->unk_9E);
             state->unk_A4.value = (-rsin(frames_left * 0x199)) << 9;
@@ -86,9 +86,9 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             state->action_state_flags &= 0xfff7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
@@ -113,9 +113,9 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
         if ((next_timer << 16) <= 0) {
             s32 actor_flags;
 
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->scale_x = 0x1000;
             sprite->scale_y = 0x1000;

@@ -34,10 +34,6 @@ typedef struct S_800C0E88_4 {
 #include "dungeon/data.h"
 struct DungeonItemEntry;
 
-extern u8 magic_ball_effect_lead_text[];
-extern u8 magic_ball_effect_suffix_text[];
-extern u8 magic_ball_no_charge_message[];
-extern u8 magic_ball_use_message[];
 
 /* Applies data to an object, updates its slots, and handles delayed consumption. */
 s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, void *context)

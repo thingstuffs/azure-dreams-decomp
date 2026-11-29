@@ -1,4 +1,5 @@
 #include "shared/dungeon_actor_callbacks.h"
+#include "shared/game_state.h"
 #include "shared/entity.h"
 #include "common.h"
 #include "dungeon/player/item.h"
@@ -62,7 +63,7 @@ void advance_direction_gated_actor_action(S_8003E2D8 *controller, void *context,
         }
         break;
     case 1:
-        if (system_update_flags & 8) {
+        if (GAME_STATE->log.head.flags & 8) {
             if (actor->flags & 0x6000) {
                 if (actor->frame_table == player_facing_camera_direction_frames) {
                     controller->state = 0x10;

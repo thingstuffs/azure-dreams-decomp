@@ -165,7 +165,7 @@ void update_orbiting_teleport_effect(void *anim, ObjectPosition *position, Sprit
             s32 x_step;
 
             x_work = (s32) move_state->unk_20;
-            x_step = ((MovingTile *)((void *) x_work))->tile_x;
+            x_step = ((SpriteFrameState *)((void *) x_work))->tile_x;
             x_work = position->x.w.i;
             x_step <<= 6;
             x_work -= 0x20;
@@ -178,7 +178,7 @@ void update_orbiting_teleport_effect(void *anim, ObjectPosition *position, Sprit
 
                 y_work = (s32) move_state->unk_20;
                 height_delta = move_state->unk_2A;
-                y_step = ((MovingTile *)((void *) y_work))->tile_y;
+                y_step = ((SpriteFrameState *)((void *) y_work))->tile_y;
                 y_work = position->y.w.i;
                 y_step <<= 6;
                 y_work -= 0x20;
@@ -249,9 +249,9 @@ void update_orbiting_teleport_effect(void *anim, ObjectPosition *position, Sprit
     }
     if (((ActorRecord *)(((S_800C4F20_10 *)anim)->unk_24))->flags14 & 0x100000) {
         S_800C4F20_10 *post_view = anim;
-        ((MovingPosition *)(post_view->unk_1C))->x = (u16) position->x.w.i;
-        ((MovingPosition *)(post_view->unk_1C))->y = (u16) position->y.w.i;
-        ((MovingPosition *)(post_view->unk_1C))->z = (u16) position->z.w.i;
+        ((ObjectPosition *)(post_view->unk_1C))->x.w.i = (u16) position->x.w.i;
+        ((ObjectPosition *)(post_view->unk_1C))->y.w.i = (u16) position->y.w.i;
+        ((ObjectPosition *)(post_view->unk_1C))->z.w.i = (u16) position->z.w.i;
     }
     {
         S_800C4F20_0 *tail_view = anim;

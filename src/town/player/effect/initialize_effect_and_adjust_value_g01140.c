@@ -40,12 +40,12 @@ void update_effect_record_and_dispatch(TownPlayerRecord *handler, ObjectPosition
     add_motion_deltas_to_position(record);
     update_object_and_clear_status_fields(record);
     store_position_and_compute_delta((s32 *)(record));
-    resolve_collider_overlaps(&town_actor_control, record);
+    resolve_collider_overlaps(&town_actor_control.collider, record);
     ((Rec_func_8009431C_arg0 *)handler)->unk_00.as_x78b360(handler, record, (s32)sprite);
     if (!(((S_800A5638_0_pre *)handler)[-1].unk_0E & 0x8000)) {
         if (record->y.v <= 0x06500000) {
             record->y.v = 0x06500000;
-            record->velocity_y = 0x180000;
+            record->velocity_y.v = 0x180000;
             if (record->z.v > 0) {
                 record->z.v = 0;
             }
@@ -146,7 +146,7 @@ void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *obje
         set_height_and_slope_velocity((object_ref), threshold, (struct TownVec **)(&position_query_scratch));
     } else {
         if (D_800D0000[-0x311] != 0) {
-            object_ref->velocity_z = 0;
+            object_ref->velocity_z.v = 0;
             copy_z_to_collision_motion((object_ref));
         } else {
             add_vertical_gravity(object_ref);
@@ -154,8 +154,8 @@ void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *obje
     }
     coords = &view_reference_entity;
     if (check_masked_value_in_current_range(read_map_cell_at_world_position(coords->x.w.i, coords->y.w.i) & 0xFFFF) != 0) {
-        pitch_step = object_ref->velocity_z - compute_height_based_offset((object_ref));
-        object_ref->velocity_z = pitch_step;
+        pitch_step = object_ref->velocity_z.v - compute_height_based_offset((object_ref));
+        object_ref->velocity_z.v = pitch_step;
     }
     apply_velocity_friction((object_ref));
     apply_velocity_friction((object_ref));
@@ -226,18 +226,18 @@ void update_actor_movement_and_actions(State *state, ObjectPosition *actor) {
     height_limit = query_capped_surface_height(actor, &position_query_scratch);
     if (actor->z.w.i >= height_limit) {
         set_height_and_slope_velocity((actor), height_limit, (struct TownVec **)(&position_query_scratch));
-    } else if ((&(*town_blocked_directions))[1] != 0) {
-        actor->velocity_z = 0;
+    } else if (town_actor_control.collider.pending_flags[1] != 0) {
+        actor->velocity_z.v = 0;
         copy_z_to_collision_motion((actor));
     } else {
         add_vertical_gravity(actor);
     }
     world_value = read_map_cell_at_world_position(view_reference_entity.x.w.i, view_reference_entity.y.w.i);
     if (check_masked_value_in_current_range((u16)world_value) != 0) {
-        actor->velocity_z -= compute_height_based_offset((actor));
+        actor->velocity_z.v -= compute_height_based_offset((actor));
     }
 
-    speed = estimate_vector_length(actor->velocity_x, actor->velocity_y);
+    speed = estimate_vector_length(actor->velocity_x.v, actor->velocity_y.v);
     if (town_movement_speed != 0) {
         {
             s32 speed_delta;
@@ -293,7 +293,7 @@ void update_actor_movement_and_actions(State *state, ObjectPosition *actor) {
         spawn_directional_effects(actor, (u16)scale_random_by_limit(1));
     }
 
-    if ((((u32)input->pressed_buttons) & 0x10) && ((*town_blocked_directions) == 0)) {
+    if ((((u32)input->pressed_buttons) & 0x10) && (town_actor_control.collider.pending_flags[0] == 0)) {
         state->callback = &D_800A5DF8;
         state->timer = 8;
         state->mode = 1;
@@ -323,16 +323,16 @@ void update_actor_effect_transition(S_800A5DF8_4 *state, ObjectPosition *actor, 
     threshold = query_capped_surface_height(actor, effect_data);
     if (actor->z.w.i >= threshold) {
         set_height_and_slope_velocity((actor), threshold, (struct TownVec **)(effect_data));
-    } else if (town_action_state_flag != 0) {
-        actor->velocity_z = 0;
+    } else if (town_actor_control.collider.pending_flags[1] != 0) {
+        actor->velocity_z.v = 0;
         copy_z_to_collision_motion((actor));
     } else {
         add_vertical_gravity(actor);
     }
 
     if (check_masked_value_in_current_range(read_map_cell_at_world_position(view_reference_entity.x.w.i, view_reference_entity.y.w.i) & 0xFFFF) != 0) {
-        offset_step = actor->velocity_z - compute_height_based_offset((actor));
-        actor->velocity_z = offset_step;
+        offset_step = actor->velocity_z.v - compute_height_based_offset((actor));
+        actor->velocity_z.v = offset_step;
     }
     apply_velocity_friction((actor));
     apply_velocity_friction((actor));
@@ -415,8 +415,8 @@ void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *t
     ground_height = query_capped_surface_height(table, &position_query_scratch);
     if (table->z.w.i >= ground_height) {
         set_height_and_slope_velocity((table), ground_height, (struct TownVec **)(&position_query_scratch));
-    } else if (town_blocked_directions[1] != 0) {
-        table->velocity_z = 0;
+    } else if (town_actor_control.collider.pending_flags[1] != 0) {
+        table->velocity_z.v = 0;
         copy_z_to_collision_motion((table));
     } else {
         add_vertical_gravity(table);
@@ -424,11 +424,11 @@ void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *t
     tile_id = read_map_cell_at_world_position(view_reference_entity.x.w.i,
                             view_reference_entity.y.w.i);
     if (check_masked_value_in_current_range((u16)tile_id) != 0) {
-        table->velocity_z -= compute_height_based_offset(table);
+        table->velocity_z.v -= compute_height_based_offset(table);
     }
 
-    speed = estimate_vector_length(table->velocity_x,
-                          table->velocity_y);
+    speed = estimate_vector_length(table->velocity_x.v,
+                          table->velocity_y.v);
     if (town_movement_speed != 0) {
         speed_delta = abs(town_movement_speed - speed);
         sound_interval = (s32)((u32)speed_delta * 7U) / town_movement_speed;
@@ -453,7 +453,7 @@ void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *t
     }
 
     if (((globals->pressed_buttons) & 0x10) &&
-        (town_blocked_directions[0] == 0)) {
+        (town_actor_control.collider.pending_flags[0] == 0)) {
         initialize_effect_and_adjust_value(state, table, sprite);
         return;
     }

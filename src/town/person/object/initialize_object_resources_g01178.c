@@ -66,16 +66,16 @@ void accelerate_to_lower_limit(TownObjectRecord *context, ObjectPosition *record
         return;
     }
 
-    record->velocity_y += 0xFFFE0000;
-    record->velocity_z -= 0x8000;
-    record->y.v += record->velocity_y;
-    record->z.v += record->velocity_z;
+    record->velocity_y.v += 0xFFFE0000;
+    record->velocity_z.v -= 0x8000;
+    record->y.v += record->velocity_y.v;
+    record->z.v += record->velocity_z.v;
 
-    if (record->velocity_y <= (s32)0xFF000000) {
-        record->velocity_y = -0x01000000;
+    if (record->velocity_y.v <= (s32)0xFF000000) {
+        record->velocity_y.v = -0x01000000;
     }
-    if (record->velocity_z <= (s32)0xFF000000) {
-        record->velocity_z = -0x01000000;
+    if (record->velocity_z.v <= (s32)0xFF000000) {
+        record->velocity_z.v = -0x01000000;
     }
     if (record->y.v <= (s32)0xF8000000) {
         record->y.v = -0x08000000;
@@ -89,8 +89,8 @@ void accelerate_to_lower_limit(TownObjectRecord *context, ObjectPosition *record
 void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *state) {
     object_index_slots[actor->slot].motion_id = 0;
     actor->handler = D_800C5100;
-    state->velocity_y = 0x80000;
-    state->velocity_z = 0x40000;
+    state->velocity_y.v = 0x80000;
+    state->velocity_z.v = 0x40000;
 }
 
 /* Allocates an object and initializes its display part and user data. */

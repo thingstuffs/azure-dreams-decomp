@@ -44,7 +44,7 @@ extern u8 D_800E08AB[];
 extern u8 D_800E08BA[];
 
 struct DungeonItemEntry;
-extern u8 *append_item_name_with_value(DungeonItemEntry *data, u8 *buffer);
+#include "dungeon/item/message/text.h"
 
 /* Functions defined in this translation unit. */
 void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *requested_item);

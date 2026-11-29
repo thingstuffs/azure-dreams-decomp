@@ -1,6 +1,7 @@
 #ifndef ENGINE_GRAPHICS_LIT_MESH_H
 #define ENGINE_GRAPHICS_LIT_MESH_H
 #include "common.h"
+#include "engine/graphics/sprite_scratch.h"
 #include "shared/sprite_frame_state.h"
 /* The face stream advances by 0x18, and each emitted quad by 0x28.
  * The scratch record names only the offsets observed by draw_lit_mesh.
@@ -40,11 +41,6 @@ typedef struct {
     u16 pad;
 } Vertex;
 
-typedef struct ScratchVertex {
-    s32 xy;
-    u16 z;
-    u16 pad;
-} ScratchVertex;
 typedef struct RenderScratch {
     u8 pad00[0x20];
     void *ordering_table;
@@ -53,8 +49,10 @@ typedef struct RenderScratch {
     u8 pad3C[4];
     s32 translation[3];
     u8 pad4C[0x24];
-    ScratchVertex vertices[4];
-    u8 pad90[0x30];
+    PackedQuadVertex vertices[4];
+    s32 depth_cue;
+    s32 gte_flag;
+    u8 pad98[0x28];
     s32 depth;
     u8 padC4[0x50];
     s32 clip;

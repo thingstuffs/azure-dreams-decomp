@@ -49,12 +49,13 @@ void decrement_bounded_counter(void) {
     }
 }
 #include "shared/sys_flags.h"
+#include "shared/game_state.h"
 
 /* Query the low 16 bits of the input unless flag bit 1 disables the call. */
 s32 play_sound_if_enabled(s32 query_value) {
     s32 result;
 
-    if (system_update_flags & 2) {
+    if (GAME_STATE->log.head.flags & 2) {
         result = 0;
     } else {
         result = SD_Call(query_value & 0xFFFF);
@@ -72,7 +73,7 @@ s32 display_text_with_fullwidth_adjustment(s8 *text) {
     s8 *cursor;
     u8 trail_byte;
 
-    if (!(system_update_flags & 2)) {
+    if (!(GAME_STATE->log.head.flags & 2)) {
         cursor = text;
         if (*text > 0) {
             do {
@@ -324,7 +325,7 @@ s32 check_action_available_without_nearby_actor(void) {
     SpriteFrameState *entry_coords;
 
     entry_addr = &dungeon_actor_ring_anchor;
-    buttons = system_update_flags;
+    buttons = GAME_STATE->log.head.flags;
     entry = *entry_addr;
     if (buttons & 2) {
         return 1;
@@ -363,7 +364,7 @@ s32 check_action_available_without_nearby_actor(void) {
 
 /* Store the dungeon turn counter in its retained word. */
 void store_dungeon_turn_counter(void) {
-    *(s32 *)0x8001362C = (s32) g_dungeon_status.turn_counter;
+    GAME_STATE->saved_turn_counter = (s32) g_dungeon_status.turn_counter;
 }
 
 typedef struct {
@@ -514,7 +515,7 @@ extern void *floor_exit_screen_rectangle;
 typedef struct S_800A6104_0 {
     u8 pad_00[0x20];
     s32 unk_20;
-} S_800A6104_0;   /* D_800DCF64 in configure_shared_fade_primitive */
+} S_800A6104_0;   /* floor_exit_screen_rectangle in configure_shared_fade_primitive */
 
 typedef struct S_800A6104_1 {
     u8 pad_00[0x4];
@@ -838,14 +839,14 @@ s32 release_entity_slot_and_update_flags(void *handle, s32 extra_cleanup)
 
 /* Preserve the sound sequence for tutorial mode or within a normal floor group. */
 s32 check_action_boundary_and_set_flag(void) {
-    s32 *stateBase = (s32 *)0x80010000;   /* integer page, two genuine reads (decision 44) */
+    GameState *state = GAME_STATE;
     s32 mode;
     s32 boundaryValue;
 
-    mode = stateBase[0x2090 / 4];
+    mode = state->dungeon_mode_state;
     scene_music_hold = 0;
     if (mode == 1 || (mode == 0 &&
-        (boundaryValue = stateBase[0x234 / 4],
+        (boundaryValue = state->dungeon_floor,
          boundaryValue / 5 == (boundaryValue + 1) / 5))) {
         scene_music_hold = 1;
         return 1;

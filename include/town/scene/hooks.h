@@ -99,12 +99,6 @@ void no_op_callback_d(void);
 /* noop_at_ffc.c */
 void noop_at_8008_ffc_0(void);
 
-/* noop_hook_i.c */
-void noop_hook_i(void);
-
-/* noop_hook_j.c */
-void noop_hook_j(void);
-
 /* point_shared_buffer_at_data.c */
 void func_800161DC(void);
 void point_shared_buffer_at_data(void);

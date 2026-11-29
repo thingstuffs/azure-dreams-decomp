@@ -25,11 +25,11 @@ void update_motion_and_brightness(void *object, void *motion_arg, void *visual_a
     __typeof__(((ObjectPosition *)motion)->z.v) hoisted_1;
     S_80814610_1 *visual = visual_arg;
 
-    velocity = motion->velocity_z;
+    velocity = motion->velocity_z.v;
     if (velocity != 0) {
         hoisted_1 = motion->z.v;
         motion->z.v = (s32) (hoisted_1 + velocity);
-        motion->velocity_z = (s32) (motion->velocity_z + 0x18000);
+        motion->velocity_z.v = (motion->velocity_z.v + 0x18000);
         brightness = visual->unk_0E - 0x20;
         visual->unk_0E = brightness;
         visual->unk_0D = brightness;

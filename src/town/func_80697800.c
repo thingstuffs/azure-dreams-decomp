@@ -5,7 +5,7 @@
 #include "town/scene.h"
 
 
-/* Passes D_80018AE8 to func_800171D8. */
+/* Passes weapon_shop_registered_scene_entries to func_800171D8. */
 void dispatch_scene_entry_table(void) {
     process_flagged_entries_after_header(&weapon_shop_registered_scene_entries);
 }

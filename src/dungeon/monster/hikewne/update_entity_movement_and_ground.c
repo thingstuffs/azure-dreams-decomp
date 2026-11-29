@@ -67,17 +67,17 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
         try_move_actor_to_valid_position(entity, motion, sprite, entity);
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (!(entity->flags1C & 0x40000) &&
         !(entity->action_state_flags & 8)) {
-        motion->velocity_z += entity->fall_ticks * 0x14000;
+        motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks++;
     } else {
         entity->fall_ticks = 0;
     }
-    entity->unk_90.value += motion->velocity_z;
+    entity->unk_90.value += motion->velocity_z.v;
     sprite_flags = sprite->flags;
 
     if (!(sprite_flags & 0x8000)) {
@@ -126,7 +126,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                     if (ground_delta < entity->unk_90.parts.high) {
                         entity->unk_90.parts.high = ground_delta;
                         entity->fall_ticks = 0;
-                        motion->velocity_z = 0;
+                        motion->velocity_z.v = 0;
                         entity_state->flags1C |= 0x08000000;
                     }
                 }
@@ -193,7 +193,7 @@ void update_entity_movement_and_ground(ActorRecord *entity, ObjectPosition *moti
                 if (ground_delta < entity->unk_90.parts.high) {
                     entity->unk_90.parts.high = ground_delta;
                     entity->fall_ticks = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     entity_state->flags1C |= 0x08000000;
                 }
             }

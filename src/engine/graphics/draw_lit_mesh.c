@@ -114,8 +114,8 @@ void draw_lit_mesh(void *unused, ObjectPosition *position_arg, SpriteFrameState 
             &prim->xy1,
             &prim->xy2,
             &prim->xy3,
-            (u8 *)scratch + 0x90,
-            (u8 *)scratch + 0x94);
+            &scratch->depth_cue,
+            &scratch->gte_flag);
 
         flip_flags = sprite->flags & 3;
         switch (flip_flags) {

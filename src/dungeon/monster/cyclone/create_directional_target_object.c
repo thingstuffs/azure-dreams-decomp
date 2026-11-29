@@ -8,28 +8,17 @@
 #include "engine/scene.h"
 #include "engine/graphics.h"
 #include "dungeon/monster/cyclone/bobbing_motion.h"
+#include "dungeon/monster/cyclone.h"
 
-typedef struct
-{
-    u32 words[6];
-}
-Copy24;
-typedef struct
-{
-    u16 x;
-    u16 y;
-    u16 z;
-}
-Vec3u16;
 /* Create a render object and initialize its position and motion toward a directional target. */
-void *create_directional_target_object(ActorRecord *emitter, Copy24 *position, SpriteFrameState *sprite)
+void *create_directional_target_object(ActorRecord *emitter, ObjectPosition *position, SpriteFrameState *sprite)
 {
     ActorRecord *emitter_copy;
-    Copy24 target_position;
-    Vec3u16 position_offset;
+    ObjectPosition target_position;
+    SVECTOR position_offset;
     u16 direction_flags;
     s32 direction_offset;
-    Copy24 *position_data;
+    ObjectPosition *position_data;
     CycloneBobbingMotionBody *motion_data;
     ObjectNodeHeader * object;
     ObjectPosition *transform;
@@ -42,10 +31,9 @@ void *create_directional_target_object(ActorRecord *emitter, Copy24 *position, S
     emitter_copy = emitter;
     target_position = *position_data;
     direction_offset = (direction_flags >> 8) & 0xE;
-    *((u16 *) (((u8 *) (&target_position)) + 2)) += (dir_step_x[direction_offset >> 1]
+    target_position.x.w.i += (dir_step_x[direction_offset >> 1]
         * emitter->unk_B0.halves.high.s) * 0x40;
-    *((u16 *) (((u8 *) (&target_position)) + 6)) += ((*((s16 *) (((((u8 *)dir_step_y)))
-        + direction_offset))) * emitter_copy->unk_B0.halves.high.s) * 0x40;
+    target_position.y.w.i += (dir_step_y[direction_offset >> 1] * emitter_copy->unk_B0.halves.high.s) * 0x40;
     object = allocate_flagged_object_node(0x312);
     if (object != 0) {
         object->update_callback = advance_cyclone_bobbing_effect;
@@ -59,22 +47,22 @@ void *create_directional_target_object(ActorRecord *emitter, Copy24 *position, S
         render->tpage_abr |= 0x20;
         select_sprite_entry(render, 0x47, 0);
         transform = object->position;
-        *((Copy24 *) (((u8 *) object) + 0x24)) = *position_data;
         motion_data = NODE_BODY(object);
-        position_offset.z = 0;
-        position_offset.y = 0;
-        position_offset.x = 0;
+        motion_data->path = *position_data;
+        position_offset.vz = 0;
+        position_offset.vy = 0;
+        position_offset.vx = 0;
         if (resolve_record_orientation_or_fallback(source_copy->source, source_copy, &position_offset, 1) != 0) {
-            motion_data->path.x.unsigned_parts.integer += position_offset.x;
-            transform->x.unsigned_parts.integer = motion_data->path.x.unsigned_parts.integer;
-            motion_data->path.y.unsigned_parts.integer += position_offset.y;
-            transform->y.unsigned_parts.integer = motion_data->path.y.unsigned_parts.integer;
-            motion_data->path.z.unsigned_parts.integer += position_offset.z;
-            transform->z.unsigned_parts.integer = motion_data->path.z.unsigned_parts.integer;
+            motion_data->path.x.w.i += position_offset.vx;
+            transform->x.w.i = motion_data->path.x.w.i;
+            motion_data->path.y.w.i += position_offset.vy;
+            transform->y.w.i = motion_data->path.y.w.i;
+            motion_data->path.z.w.i += position_offset.vz;
+            transform->z.w.i = motion_data->path.z.w.i;
         }
-        motion_data->path.velocity_x = (((s32) target_position.words[0])
+        motion_data->path.velocity_x.v = ((target_position.x.v)
             - motion_data->path.x.v) / 0x20;
-        motion_data->path.velocity_y = (((s32) target_position.words[1])
+        motion_data->path.velocity_y.v = ((target_position.y.v)
             - motion_data->path.y.v) / 0x20;
         result = object;
         return result;

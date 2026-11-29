@@ -49,9 +49,9 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         return;
     }
-    motion->velocity_z = 0;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_z.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     action->action_timer = 0U;
     action->action_phase = (u8) (action->action_phase + 1);
     return;
@@ -62,7 +62,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
     if (((s16) wait_tick != 4) && !(sprite->flags & 0x8000)) {
         return;
     }
-    (sprite->frameTable) = &noise_frame_set_1;
+    (sprite->frameTable) = noise_frame_set_1;
     select_sprite_entry(sprite, noise_frame_set_1[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
 
     action->action_timer = 0U;
@@ -80,7 +80,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
     }
     if (sprite->flags & 0xE000) {
-        (sprite->frameTable) = &D_80174E90;
+        (sprite->frameTable) = D_80174E90;
         select_sprite_entry(sprite, D_80174E90[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
     }
     spawn_tick = action->action_timer;
@@ -125,28 +125,28 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
                     effect_motion->z.w.i = (u16) (((u16)(effect_motion->z.w.i))
                         + spawn_offset[2]);
                 }
-                effect_motion->velocity_z = (s32) (((0xD - action->action_timer)
+                effect_motion->velocity_z.v = (((0xD - action->action_timer)
                     << 0x11) + 0xFFE80000);
                 effect_data->unk_B4 = 0xC000;
-                effect_motion->velocity_x =
-                    (s32) (((T_80172FFC_S_80172FFC_10 *)(&directions[((u16) effect_data->unk_94
+                effect_motion->velocity_x.v =
+                    (((T_80172FFC_S_80172FFC_10 *)(&directions[((u16) effect_data->unk_94
                     >> 7) & 0x1C]))->unk_00 << 0x11);
-                effect_motion->velocity_y =
-                    (s32) (((T_80172FFC_S_80172FFC_10 *)(&directions[((u16) effect_data->unk_94
+                effect_motion->velocity_y.v =
+                    (((T_80172FFC_S_80172FFC_10 *)(&directions[((u16) effect_data->unk_94
                     >> 7) & 0x1C]))->unk_02 << 0x11);
                 random_value = rand();
-                velocity_base = effect_motion->velocity_x + 0xFFFE0000;
+                velocity_base = effect_motion->velocity_x.v + 0xFFFE0000;
                 velocity_base += (random_value & 0x3FFF) << 4;
-                effect_motion->velocity_x = velocity_base;
+                effect_motion->velocity_x.v = velocity_base;
                 random_value = rand();
-                velocity_base = effect_motion->velocity_y + 0xFFFE0000;
+                velocity_base = effect_motion->velocity_y.v + 0xFFFE0000;
                 velocity_base += (random_value & 0x3FFF) << 4;
-                effect_motion->velocity_y = velocity_base;
+                effect_motion->velocity_y.v = velocity_base;
                 random_value = rand();
-                vertical_speed = effect_motion->velocity_z;
+                vertical_speed = effect_motion->velocity_z.v;
                 vertical_speed += 0xFFF80000;
                 vertical_speed += (random_value & 0x3FFF) << 6;
-                effect_motion->velocity_z = vertical_speed;
+                effect_motion->velocity_z.v = vertical_speed;
                 position[0] = ((u16)(effect_motion->x.w.i));
                 position[1] = ((u16)(effect_motion->y.w.i));
                 position[2] = ((u16)(effect_motion->z.w.i));

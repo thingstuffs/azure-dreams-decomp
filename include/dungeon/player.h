@@ -1,8 +1,6 @@
 #ifndef DUNGEON_PLAYER_H
 #define DUNGEON_PLAYER_H
 
-struct MovingTile;
-
 /* Function contracts owned by src/dungeon/player/ (decision 74; maintained by tools/headers). */
 #include "common.h"
 #include "records/Rec_func_8008D024_arg0.h"
@@ -85,7 +83,7 @@ void store_recalled_familiar(s32 slot_table, void *unused_arg1, void *unused_arg
 
 
 void update_familiar_command_selection(ActorRecord *state, s32 context_a, SpriteFrameState *sprite, ActorRecord *actor);
-void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused_position, struct MovingTile *tile, ActorRecord *actor);
+void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused_position, SpriteFrameState *tile, ActorRecord *actor);
 
 void advance_actor_death_transition(ActorRecord *context, ObjectPosition *unused, SpriteFrameState *input, ActorRecord *entity);
 

@@ -249,7 +249,7 @@ void *merge_creature_abilities_and_state(void *first, void *second, void *destin
     S_800277F4_3 *donor_ability;
     void *primary_output;
     S_800277F4_15 *merged_entry;
-    MovingTile *donor_position;
+    SpriteFrameState *donor_position;
     S_800277F4_7 *result_ability;
     S_800277F4_13 *fallback_output;
     S_800277F4_2 *result_primary_data;

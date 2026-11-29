@@ -106,17 +106,17 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, S
 
 case 2:
     func_8003EA54(act);
-    mot->x.v += mot->velocity_x;
-    mot->y.v += mot->velocity_y;
-    mot->z.v += mot->velocity_z;
-    mot->velocity_z += 0x30000;
+    mot->x.v += mot->velocity_x.v;
+    mot->y.v += mot->velocity_y.v;
+    mot->z.v += mot->velocity_z.v;
+    mot->velocity_z.v += 0x30000;
     st->timer--;
     if (st->timer > 0) {
         return;
     }
 
     mot->z.v = -0x400000;
-    mot->velocity_z = ((func_80071494() & 0xff) << 11) - 0x180000;
+    mot->velocity_z.v = ((func_80071494() & 0xff) << 11) - 0x180000;
     st->timer = (func_80071494() & 0xf) + 30;
     st->state = 3;
     return;
@@ -126,13 +126,13 @@ case 2:
         s32 floor;
         s32 z;
         func_8003EA54(act);
-        mot->z.v += mot->velocity_z;
-        mot->velocity_z += 0x30000;
+        mot->z.v += mot->velocity_z.v;
+        mot->velocity_z.v += 0x30000;
         z = mot->z.v;
         floor = -0x400000;
         if (z > floor) {
             mot->z.v = floor;
-            mot->velocity_z = (-mot->velocity_z) >> 1;
+            mot->velocity_z.v = (-mot->velocity_z.v) >> 1;
         }
         if (func_80240810(score_bounce_update_address, mot, score_bounce_motion_data, &town_motion_state)) {
             s32 product;

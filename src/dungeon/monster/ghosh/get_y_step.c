@@ -12,7 +12,6 @@
 #include "shared/dir_step.h"
 #include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
-#include "shared/object_links.h"
 #include "shared/actor_status.h"
 #include "shared/tile_object.h"
 #include "shared/sprite_frame_state.h"
@@ -61,13 +60,14 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
     u16 tile_x_or_offset;
     u8 *x_offset_ptr;
     s32 move_value;
-    u32 initialized_bit;
+    /* Also carries the neighboring actor address in the target branches. */
+    unsigned long initialized_bit;
     s32 actor_flags;
     s32 direction_offset;
     s32 result;
     s8 tile_index;
     s32 state_flags;
-    MovingTile *target_position;
+    SpriteFrameState *target_position;
     void *x_offset;
     u8 * active_actor;
     s32 path_status;
@@ -109,10 +109,10 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
         actor_flags = actor->flags1C;
         if (actor_flags & 0x410) {
             if (actor_flags & 0x400) {
-                initialized_bit = (s32)(find_adjacent_actor(actor, position->tile_x, position->tile_y));
+                initialized_bit = (unsigned long)(find_adjacent_actor(actor, position->tile_x, position->tile_y));
                 if ((void *)initialized_bit != NULL) {
                     source_x = position->tile_x;
-                    target_position = ((SpriteLinkPrefixView *)(void *)initialized_bit)[-1].sprite;
+                    target_position = NODE_HEADER((ActorRecord *)initialized_bit)->sprite;
                     source_y = position->tile_y;
                     dest_x = target_position->tile_x;
                     dest_y = target_position->tile_y;
@@ -178,7 +178,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
             tile_index = position->room_index;
             if ((tile_index < 0) || !(dungeon_rooms[tile_index].flags & ROOM_HOLY_BEAM)) {
                 if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
-                    initialized_bit = (s32)(probe_directional_neighbor(actor, position->tile_x, position->tile_y,
+                    initialized_bit = (unsigned long)(probe_directional_neighbor(actor, position->tile_x, position->tile_y,
                         actor->facing));
                     if (((void *)initialized_bit == NULL)
                         || !(((ActorRecord *)initialized_bit)->flags1C & ACTOR_PLAYER_SIDE)

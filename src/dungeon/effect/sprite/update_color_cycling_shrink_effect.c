@@ -95,9 +95,9 @@ void update_color_cycling_shrink_effect(void *effect_arg, ObjectPosition *motion
     switch (state) {
     case 0:
         pos_x = motion->x.v;
-        vel_x = motion->velocity_x;
-        vel_y = motion->velocity_y;
-        vel_z = motion->velocity_z;
+        vel_x = motion->velocity_x.v;
+        vel_y = motion->velocity_y.v;
+        vel_z = motion->velocity_z.v;
         motion->x.v = pos_x + vel_x;
         pos_y = motion->y.v;
         pos_z = motion->z.v;

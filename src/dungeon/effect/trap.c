@@ -861,7 +861,7 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
     u16 ticks_or_angle;
 
     if (effect->phase == 0) {
-        motion->velocity_z += 0x20000;
+        motion->velocity_z.v += 0x20000;
 
         ticks_or_angle = effect->ticks_left - 1;
         effect->ticks_left = ticks_or_angle;
@@ -874,10 +874,10 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
                           dungeon_actor_ring_anchor->level, 8,
                           (effect->hit_direction << 25) >> 16, 0, 2);
 
-            motion->velocity_z = -motion->velocity_z;
-            motion->velocity_x =
+            motion->velocity_z.v = -motion->velocity_z.v;
+            motion->velocity_x.v =
                 rcos(g_game_work.view.camera_rotation.parts.viewAngle) << 8;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 rsin(g_game_work.view.camera_rotation.parts.viewAngle) << 8;
 
             sprite->flags |= 0xC;
@@ -888,7 +888,7 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
         u16 angle;
         s16 ticks_left;
 
-        motion->velocity_z += 0x80000;
+        motion->velocity_z.v += 0x80000;
         angle = sprite->angle_z;
         ticks_left = (s16)effect->ticks_left;
         angle += (0x400 - angle) / ticks_left;
@@ -923,9 +923,9 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
         }
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
 }
 #include "shared/entity_height_offsets.h"
 
@@ -1219,7 +1219,7 @@ void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosit
 
     state = effect->state;
     if (state == 0) {
-        motion->velocity_z += 0x20000;
+        motion->velocity_z.v += 0x20000;
         sound_timer = effect->timer - 1;
         effect->timer = sound_timer;
         if ((sound_timer << 16) == 0) {
@@ -1228,7 +1228,7 @@ void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosit
         if ((motion->z.w.i + 0x10) >= effect->threshold.s) {
             initialize_timed_motion_step(8, 8);
             target_y = effect->threshold.u;
-            motion->velocity_z = 0;
+            motion->velocity_z.v = 0;
             motion->z.w.i = target_y;
             effect->timer = 8;
             effect->state = (u16)effect->state + 1;
@@ -1270,7 +1270,7 @@ void advance_falling_trap_effect(FourOwnerSpriteEffectsBody *effect, ObjectPosit
             g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
         }
     }
-    motion->z.v += motion->velocity_z;
+    motion->z.v += motion->velocity_z.v;
     effect->frame_count += 1;
 }
 
@@ -2258,16 +2258,6 @@ typedef struct DungeonSlot {
     u8 unk3;
 } DungeonSlot;
 
-typedef struct AreaRecord {
-    u8 x;
-    u8 unk1;
-    u8 y;
-    u8 unk3;
-    u16 width;
-    u16 height;
-    u8 pad[12];
-} AreaRecord;
-
 extern u8 monster_den_spawn_text;
 
 extern void initialize_timed_motion_step(u16 countdown, u32 amount);
@@ -2291,12 +2281,12 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
     s32 monster_level;
     s32 monster_type;
     void *spawn_availability;
-    AreaRecord *area;
+    DungeonRoom *area;
     u8 *monster_entry;
     ActorRecord *monster;
     u32 *level_thresholds;
     u16 delay_timer;
-    AreaRecord *areas;
+    DungeonRoom *areas;
 
     state = den_event->state;
     if (state == 0) {
@@ -2321,13 +2311,13 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
                     if (spawn_availability != 0) {
                         u8 * area_calc;
                         retries_left = 0xF;
-                        areas = (AreaRecord *)dungeon_rooms;
+                        areas = dungeon_rooms;
                         area = (&areas[area_index]);
                         do {
-                            spawn_x = random_dungeon_range_16(0, (u16)(area->width - 1));
-                            y = random_dungeon_range_16(0, (u16)(area->height - 1));
-                            area_x = area->x;
-                            entry_y = area->y;
+                            spawn_x = random_dungeon_range_16(0, (u16)(area->w - 1));
+                            y = random_dungeon_range_16(0, (u16)(area->h - 1));
+                            area_x = (u8)area->x;
+                            entry_y = (u8)area->y;
                             spawn_x += area_x;
                             entry_y += y;
                             y = entry_y;

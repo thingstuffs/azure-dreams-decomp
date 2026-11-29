@@ -39,14 +39,14 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
                 s32 target_x = sprite->tile_x << 6;
                 s32 current_x = position->x.w.i - 32;
 
-                position->velocity_x =
+                position->velocity_x.v =
                     ((target_x - current_x) << 16) / body->unk_A4.halves.low.s;
             }
             {
                 s32 target_y = sprite->tile_y << 6;
                 s32 current_y = position->y.w.i - 32;
 
-                position->velocity_y =
+                position->velocity_y.v =
                     ((target_y - current_y) << 16) / body->unk_A4.halves.low.s;
             }
             body->unk_A0.value =
@@ -66,9 +66,9 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
     case 2:
         if ((actor->flags1C) & ACTOR_GROUNDED) {
             body->action_state_flags &= 0xFFF7;
-            position->velocity_z = 0;
-            position->velocity_y = 0;
-            position->velocity_x = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             body->action_phase++;
         }
@@ -82,9 +82,9 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         return;
     }
 
-    position->velocity_z = 0;
-    position->velocity_y = 0;
-    position->velocity_x = 0;
+    position->velocity_z.v = 0;
+    position->velocity_y.v = 0;
+    position->velocity_x.v = 0;
     set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 5);
     advance_status_timers(actor);

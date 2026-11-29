@@ -11,14 +11,14 @@
 
 
 /* Initializes the target parameters and updates the owner's state. */
-void initialize_target_motion(TownObjectRecord *owner, struct ColliderView *target, ObjectPosition *parameters, void *unused) {
+void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *target, ObjectPosition *parameters, void *unused) {
     s32 combinedValue;
 
-    target->enabled = 0;
+    target->head.active = 0;
     combinedValue = view_reference_entity.z.v + town_target_height_offset;
-    parameters->velocity_x = 0;
-    parameters->velocity_y = 0;
-    parameters->velocity_z = 0;
+    parameters->velocity_x.v = 0;
+    parameters->velocity_y.v = 0;
+    parameters->velocity_z.v = 0;
     parameters->z.v = combinedValue;
     resolve_collider_overlaps(target, parameters);
     owner->state_callback.as_pm = update_motion_toward_town_target;

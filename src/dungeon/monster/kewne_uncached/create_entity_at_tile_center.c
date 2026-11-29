@@ -1,4 +1,5 @@
 #include "shared/actor_status_ids.h"
+#include "shared/game_state.h"
 /* Kewne actor creation, script triggers, movement, and animation. */
 #include "dungeon/monster/kewne_uncached/create_entity_at_tile_center.h"
 #include "shared/entity.h"
@@ -82,9 +83,9 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     void (*update_actor)(void *, void *, void *, void *);
     void (*update_special)(void *, void *, void *, void *);
     TileObject *nearby_event;
-    u8 *scan_10;
-    u8 *scan_80;
-    u8 *scan_100;
+    GameState *scan_10;
+    GameState *scan_80;
+    GameState *scan_100;
     s32 height;
     s32 ground_delta;
     s16 facing;
@@ -359,9 +360,9 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                     scan_index_10 = 0;
                                                     scan_kind = 0xF;
                                                     scan_group = 2;
-                                                    scan_10 = (u8 *)0x80010000;
+                                                    scan_10 = GAME_STATE;
                                                     do {
-                                                        if ((scan_10[scan_index_10 * 4 + 0x249] == scan_kind) && (scan_10[scan_index_10 * 4 + 0x248] == scan_group)) {
+                                                        if ((scan_10->items[scan_index_10].kind == scan_kind) && (scan_10->items[scan_index_10].unk_00 == scan_group)) {
                                                             queue_pool_service_script(&D_8006F6B9);
                                                             entity->pending_turn_updates = 0U;
                                                             actor_in->action_phase = 0;
@@ -379,9 +380,9 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                         scan_index_80 = 0;
                                                         scan_kind = 0x12;
                                                         scan_group = 0x15;
-                                                        scan_80 = (u8 *)0x80010000;
+                                                        scan_80 = GAME_STATE;
                                                         do {
-                                                            if ((scan_80[scan_index_80 * 4 + 0x249] == scan_kind) && (scan_80[scan_index_80 * 4 + 0x248] == scan_group)) {
+                                                            if ((scan_80->items[scan_index_80].kind == scan_kind) && (scan_80->items[scan_index_80].unk_00 == scan_group)) {
                                                                 queue_pool_service_script(&D_8006FFB7);
                                                                 entity->pending_turn_updates = 0U;
                                                                 actor_in->action_phase = 0;
@@ -399,9 +400,9 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                             scan_index_100 = 0;
                                                             scan_kind = 4;
                                                             scan_group = 1;
-                                                            scan_100 = (u8 *)0x80010000;
+                                                            scan_100 = GAME_STATE;
                                                             do {
-                                                                if ((scan_100[scan_index_100 * 4 + 0x249] == scan_kind) && ((scan_type = scan_100[scan_index_100 * 4 + 0x248]) == scan_group)) {
+                                                                if ((scan_100->items[scan_index_100].kind == scan_kind) && ((scan_type = scan_100->items[scan_index_100].unk_00) == scan_group)) {
                                                                     queue_pool_service_script(&D_800703D9);
                                                                     entity->pending_turn_updates = 0U;
                                                                     actor_in->action_phase = 0;
@@ -616,20 +617,20 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
             try_move_actor_to_valid_position(actor_in, motion_in, sprite, entity);
         }
         motion_x = motion_in->x.v;
-        velocity_x = motion_in->velocity_x;
+        velocity_x = motion_in->velocity_x.v;
         motion_y = motion_in->y.v;
-        velocity_y = motion_in->velocity_y;
+        velocity_y = motion_in->velocity_y.v;
         motion_in->x.v = motion_x + velocity_x;
         motion_in->y.v = motion_y + velocity_y;
         if (!(entity->flags1C & 0x40000) && !(actor_in->action_state_flags & 8)) {
-            motion_in->velocity_z = (s32) (motion_in->velocity_z
+            motion_in->velocity_z.v = (motion_in->velocity_z.v
                 + ((actor_in->fall_ticks) * 0x14000));
             actor_in->fall_ticks += 1;
         } else {
             actor_in->fall_ticks = 0;
         }
         actor_in->unk_90.value = (s32) (actor_in->unk_90.value
-            + motion_in->velocity_z);
+            + motion_in->velocity_z.v);
         facing = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
         sprite_facing = facing;
         if (actor_in->sprite_direction != sprite_facing) {
@@ -707,7 +708,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                     if ((s16) landing_delta < actor_in->unk_90.parts.high) {
                         actor_in->unk_90.parts.high = landing_delta;
                         actor_in->fall_ticks = 0;
-                        motion_in->velocity_z = 0;
+                        motion_in->velocity_z.v = 0;
                         entity->flags1C |= 0x08000000;
                     }
                 }
@@ -737,7 +738,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                     if ((s16) ground_delta < actor_in->unk_90.parts.high) {
                         actor_in->unk_90.parts.high = ground_delta;
                         actor_in->fall_ticks = 0;
-                        motion_in->velocity_z = 0;
+                        motion_in->velocity_z.v = 0;
                         entity->flags1C |= 0x08000000;
                     }
                 }

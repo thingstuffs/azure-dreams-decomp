@@ -77,6 +77,20 @@
       "evidence": "Recorded in the production link map."
     },
     {
+      "row": "town/func_8087FE3C",
+      "home": "town/func_80878260",
+      "tu": "src/town/devkit/shop_find_first_eligible_entry.c",
+      "foff": "0x7ffe3c",
+      "vma": "0x80700e3c",
+      "size": 92,
+      "evidence": "Called from TOWN +0x7FFE08 and +0x7FFF20 in this image. The 23 words equal shop_find_first_eligible_entry after relocation (a proven instance); its callees bind to this image's entries and its flag-link table to this image's.",
+      "bindings": {
+        "0x807021C8": "0x80700DA4",
+        "0x80701DFC": "0x807009DC",
+        "0x80702714": "0x80701134"
+      }
+    },
+    {
       "row": "town/func_8087FE98",
       "home": "town/func_8087FE98",
       "tu": "src/town/devkit/grid_process_six_entry_pairs_a.c",

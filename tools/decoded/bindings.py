@@ -7,6 +7,26 @@ from tools.decoded.extents import extent_digest, valid_digest
 
 SYMBOL_DEFINITION = re.compile(r'(\w+)\s*=\s*(0x[0-9a-fA-F]+);')
 FIELDS = ('symbol', 'address', 'size', 'sha256')
+SOURCE_TOKEN = re.compile(
+    r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|'
+    r'(?P<identifier>\b[A-Za-z_]\w*\b)', re.S)
+
+
+def source_identifiers(text):
+    """Return C identifier spellings, excluding comments and literals."""
+    text = re.sub(r'\\\r?\n', '', text)
+    return {m['identifier'] for m in SOURCE_TOKEN.finditer(text) if m['identifier']}
+
+
+def emitted_keys(entries, aliases, number=int):
+    """Lower source spellings to the symbols emitted by the compiler."""
+    lowered = {}
+    for symbol, address in entries.items():
+        emitted = aliases.get(symbol, symbol)
+        address = number(address)
+        if lowered.setdefault(emitted, address) != address:
+            raise ValueError(f'conflicting decoded binding spellings for {emitted}')
+    return lowered
 
 
 def external_symbols(root):
@@ -44,25 +64,30 @@ def read_evidence(path):
     return evidence
 
 
-def audit(image, homes, evidence, *, data=None, number=int):
-    """Validate each binding and, when available, the decoded evidence extents."""
+def audit(image, homes, evidence, *, data=None, number=int, aliases=None, source_tokens=None):
+    """Validate binding spellings, targets and decoded evidence extents."""
+    aliases = aliases or {}
+    all_tokens = set().union(*(source_tokens[u['source']] for u in image['units'])) if source_tokens is not None else None
     base, end = number(image['address']), number(image['address']) + number(image['size'])
     exports = {number(f['address']): f.get('symbol', f['name'])
                for unit in image['units'] for f in unit['functions']}
     used = set()
     counts = {'placement': 0, 'global': 0, 'address_names': 0}
 
-    def check(scope, symbol, target):
+    def check(scope, symbol, target, tokens):
+        if tokens is not None and symbol not in tokens:
+            raise ValueError(f'{scope}: binding {symbol} is not spelled in its source')
         address = number(target)
         if re.fullmatch(r'(?:D|func)_[0-9a-fA-F]{8}', symbol) and int(symbol.split('_')[1], 16) == address:
             counts['address_names'] += 1
         key = symbol, address
         if address in exports:
-            if exports[address] != symbol:
+            export = exports[address]
+            if aliases.get(export, export) != aliases.get(symbol, symbol):
                 raise ValueError(f'{scope}: {symbol} points to the decoded export {exports[address]}')
             return
         inside = base <= address < end
-        if not inside and key in homes:
+        if not inside and (key in homes or (aliases.get(symbol, symbol), address) in homes):
             return
         if key not in evidence:
             raise ValueError(f'{scope}: no binding identity for {symbol} at {address:#010x}')
@@ -75,12 +100,16 @@ def audit(image, homes, evidence, *, data=None, number=int):
                 raise ValueError(f'{scope}: binding extent differs for {symbol}')
         used.add(key)
 
+    emitted_keys(image['symbols'], aliases, number)
     for symbol, address in image['symbols'].items():
-        check(image['image'], symbol, address)
+        check(image['image'], symbol, address, all_tokens)
         counts['global'] += 1
     for unit in image['units']:
-        for symbol, address in unit.get('bindings', {}).items():
-            check(unit['placement'], symbol, address)
+        entries = unit.get('bindings', {})
+        emitted_keys(entries, aliases, number)
+        for symbol, address in entries.items():
+            tokens = source_tokens[unit['source']] if source_tokens is not None else None
+            check(unit['placement'], symbol, address, tokens)
             counts['placement'] += 1
     if evidence.keys() - used:
         symbol, address = min(evidence.keys() - used)

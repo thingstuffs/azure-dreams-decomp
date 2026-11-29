@@ -12,7 +12,7 @@
 typedef struct S_800CA458_0 {
     s32 unk_00;
     s32 unk_04;
-} S_800CA458_0;   /* arg1 in drift_act_niko_until_expiry */
+} S_800CA458_0;   /* arg1 in drift_act_nico_until_expiry */
 
 
 /* Adjust the state values and trigger completion when the object's countdown expires. */

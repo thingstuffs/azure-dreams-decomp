@@ -21,12 +21,12 @@ void advance_accelerating_spin_effect(B22_81892800_Entity *entity, ObjectPositio
     s16 timer;
 
     entity->link->counter++;
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
     if (entity->timer < 8) {
-        motion->velocity_z *= 2;
+        motion->velocity_z.v *= 2;
     }
-    motion->z.v += motion->velocity_z;
+    motion->z.v += motion->velocity_z.v;
     aux->angle_z += 0x300;
     timer = (u16)entity->timer + 1;
     entity->timer = timer;
@@ -91,10 +91,10 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
     step_state->update_count++;
 
     total = accumulator->z.v;
-    increment = accumulator->velocity_z;
+    increment = accumulator->velocity_z.v;
     accumulator->z.v = total + increment;
     if (step_state->update_count < 8) {
-        accumulator->velocity_z *= 2;
+        accumulator->velocity_z.v *= 2;
     }
 
     if (step_state->update_count == step_state->update_limit) {
@@ -468,8 +468,8 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
 
             owner->facing = get_rounded_facing_and_rounding_flag(
                 node->tile_x, node->tile_y,
-                origin->tile_position.parts.tile_x + U16_AT((u8 *)dir_step_x + offset, 0),
-                origin->tile_position.parts.tile_y + U16_AT((u8 *)dir_step_y + offset, 0), &result);
+                origin->tile_position.parts.tile_x + dir_step_x[offset >> 1],
+                origin->tile_position.parts.tile_y + dir_step_y[offset >> 1], &result);
         }
         state->timer.s = 0;
         state->state.s++;
@@ -507,16 +507,16 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
             ActorRecord *direction_node = primary_actor_record;
 
             {
-                u8 *x_table = (u8 *)dir_step_x;
+                short *x_table = dir_step_x;
                 direction_bits = (u16)direction_node->facing;
                 state->x.s = position_base->tile_position.parts.tile_x +
-                    ((s16 *)(x_table + (((u32)direction_bits >> 8) & 0xE)))[0];
+                    x_table[((u32)direction_bits >> 9) & 7];
             }
             {
-                u8 *y_table = (u8 *)dir_step_y;
+                short *y_table = dir_step_y;
                 direction_bits = (u16)direction_node->facing;
                 state->y.s = position_base->tile_position.parts.tile_y +
-                    ((s16 *)(y_table + (((u32)direction_bits >> 8) & 0xE)))[0];
+                    y_table[((u32)direction_bits >> 9) & 7];
             }
         } else {
             state->x.s = reference_tile_object.tile_position.parts.tile_x + dir_step_x[state->direction.s];
@@ -571,9 +571,9 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
             probe[2] = delta_z;
         }
         state->duration.s = 12;
-        motion->velocity_x = (target_pos->x.v - motion->x.v) / state->duration.s;
-        motion->velocity_y = (target_pos->y.v - motion->y.v) / state->duration.s;
-        motion->velocity_z = (target_pos->z.v - motion->z.v) / state->duration.s;
+        motion->velocity_x.v = (target_pos->x.v - motion->x.v) / state->duration.s;
+        motion->velocity_y.v = (target_pos->y.v - motion->y.v) / state->duration.s;
+        motion->velocity_z.v = (target_pos->z.v - motion->z.v) / state->duration.s;
         create_randomly_rotated_sprite_object(state, motion, state->duration.s);
         create_randomly_rotated_sprite_object(state, motion, state->duration.s);
         create_randomly_rotated_sprite_object(state, motion, state->duration.s);
@@ -581,9 +581,9 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
         break;
 
     case 2:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         if (state->timer.s < state->duration.s) {
             break;
         }
@@ -650,8 +650,8 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
         break;
 
     case 7:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
         if (state->timer.s >= state->duration.s) {
             state->state.s = 6;
             state->timer.s = 0;

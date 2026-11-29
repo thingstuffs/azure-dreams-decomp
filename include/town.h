@@ -42,19 +42,19 @@ void update_timed_state_transition(TownObjectRecord *state);
 #include "shared/item_menu.h"
 struct StoragePage;
 struct DungeonItemEntry;
-struct ColliderView;
-void apply_bound_adjustments(struct ColliderView *collider, ObjectPosition *position);
+struct MovingCollider;
+void apply_bound_adjustments(struct MovingCollider *collider, ObjectPosition *position);
 void populate_paged_entries_with_brightness(ItemMenuPart **entries, struct StoragePage *page_info, struct DungeonItemEntry **source_table);
-void place_item_menu_cursor_parts(ItemMenuObject *object);
+#include "town/menu/digit_parts.h"
 struct DungeonItemEntry;
 void remove_selected_entry_from_list(struct DungeonItemEntry **list, s32 index);
 void update_entry_resources_and_brightness(s32 entry_id);
 
-void start_adjustment_at_value_bounds(struct ColliderView *collider, ObjectPosition *position);
+void start_adjustment_at_value_bounds(struct MovingCollider *collider, ObjectPosition *position);
 void clear_indexed_table_flag(struct DungeonItemEntry *record);
 s32 directional_buttons_to_angle(s32 buttons);
 void dispatch_item_menu_request_result(void *request);
-s32 has_grid_entry_c(s32 grid_y, s32 grid_x);
+#include "town/scene/grid_queries.h"
 s32 load_actor_display_resource(ItemMenuObject *object, s32 entry_count);
 void retire_object_or_animate_sprite(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 struct ItemMenuTransition;

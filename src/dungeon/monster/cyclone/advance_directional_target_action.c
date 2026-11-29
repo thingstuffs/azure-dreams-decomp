@@ -48,7 +48,6 @@ typedef struct {
 
 extern void spend_actor_mp(D3 *, s32);
 struct SpriteFrameState;
-extern void *create_directional_target_object(ActorRecord *, void *, SpriteFrameState *);
 extern void show_entity_message(s32, D3 *);
 
 /* Advances a timed actor state sequence and updates its sprite direction. */

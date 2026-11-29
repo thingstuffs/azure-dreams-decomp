@@ -5,7 +5,6 @@
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "m2c_compat.h"
-#include "shared/dungeon_moving_views.h"
 #include "dungeon/monster/ghosh.h"
 #include "engine/graphics.h"
 #include "engine/node/allocation.h"
@@ -23,34 +22,15 @@ typedef struct S_80172B00_0 {
     ObjectNodeHeader *unk_AC;
 } S_80172B00_0;
 
-   /* arg1 in create_directional_child_effect */
-
-typedef struct S_80172B00_7 {
-    u8 pad_00[0x1C];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_80172B00_7;   /* arg2 in create_directional_child_effect */
-
 extern s8 view_direction_depth_biases[];
 
-typedef struct {
-    s32 words[4];
-} CopyBlock;
-
-typedef struct {
-    u32 words[12];
-} Copy48;
-
 /* Creates a child effect with copied position and sprite data and direction-dependent appearance. */
-void create_directional_child_effect(ActorRecord *parent_data, MovingPosition *source_pos, void *sprite_template) {
+void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *source_pos, SpriteFrameState *sprite_template) {
     ObjectNodeHeader *parent_object;
     SpriteFrameState *sprite;
     S_80172B00_0 *effect_data;
     ObjectNodeHeader *effect_object;
     ObjectPosition *effect_pos;
-    CopyBlock *copy_dst;
-    CopyBlock *copy_src;
-    S_80172B00_7 *sprite_view;
     u16 template_1c;
     s32 direction_index;
     s32 parent_angle;
@@ -65,24 +45,21 @@ void create_directional_child_effect(ActorRecord *parent_data, MovingPosition *s
         effect_data->unk_AC = parent_object;
         {
             effect_data->unk_94 = parent_data->facing;
-            copy_src = sprite_template;
             effect_data->unk_2A = parent_data->facing;
         }
         sprite = effect_object->sprite;
-        copy_dst = (CopyBlock *) sprite;
-        *(Copy48 *)copy_dst = *(Copy48 *)copy_src;
+        *sprite = *sprite_template;
         register_node(effect_object, project_sprite_chain);
         sprite->frameTable = ghosh_frame_set_10;
         select_sprite_entry(sprite, ghosh_frame_set_10[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
             + parent_data->facing + 0x100) >> 9) & 7], 0);
         effect_pos = effect_object->position;
-        effect_pos->x.w.i = (u16) source_pos->x;
-        effect_pos->y.w.i = (u16) source_pos->y;
-        effect_pos->z.w.i = (u16) source_pos->z;
-        sprite_view = sprite_template;
-        template_1c = sprite_view->unk_1C;
+        effect_pos->x.w.i = source_pos->x.w.i;
+        effect_pos->y.w.i = source_pos->y.w.i;
+        effect_pos->z.w.i = source_pos->z.w.i;
+        template_1c = sprite_template->scale_x;
         sprite->scale_x = template_1c;
-        sprite->scale_y = (u16) sprite_view->unk_1E;
+        sprite->scale_y = sprite_template->scale_y;
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;

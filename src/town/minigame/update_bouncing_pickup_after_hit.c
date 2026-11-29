@@ -14,7 +14,7 @@
 #include "town/scene/object.h"
 #include "town/data.h"
 
-extern Box view_reference_bounds;
+extern CollisionBounds view_reference_bounds;
 
 
 extern TownRewardValues D_80020278;
@@ -32,16 +32,16 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
 
     reward_values = D_80020278;
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
-    motion->z.v += motion->velocity_z;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     object->slot_state->flags |= 2;
 
     state = object->state.s;
     switch (state) {
     case 0:
         advance_sprite_animation_and_textures(sprite);
-        motion->velocity_z += 0x40000;
+        motion->velocity_z.v += 0x40000;
         object->scene.active = 0;
         if (motion->z.v < 0) {
             return;
@@ -49,15 +49,15 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
         SD_Call(0x501);
         motion->z.v = 0;
         object->timer.s = 15;
-        motion->velocity_x = ((rand() % 320) - 64) << 12;
-        motion->velocity_y = (rand() % 96 + 128) << 12;
-        motion->velocity_z = 0xFFF00000;
+        motion->velocity_x.v = ((rand() % 320) - 64) << 12;
+        motion->velocity_y.v = (rand() % 96 + 128) << 12;
+        motion->velocity_z.v = 0xFFF00000;
         object->state.u++;
         return;
 
     case 1:
         advance_sprite_animation_and_textures(sprite);
-        motion->velocity_z += 0x40000;
+        motion->velocity_z.v += 0x40000;
         object->timer.u--;
         if (motion->z.v < 0) {
             return;
@@ -65,20 +65,20 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
         SD_Call(0x501);
         if (object->timer.s > 0) {
             motion->z.v = 0;
-            motion->velocity_z = -motion->velocity_z;
+            motion->velocity_z.v = -motion->velocity_z.v;
             return;
         }
         motion->z.v = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
-        motion->velocity_z = ((rand() & 0xFF) << 11) - 0x150000;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
+        motion->velocity_z.v = ((rand() & 0xFF) << 11) - 0x150000;
         object->timer.s = (rand() & 0xF) + 30;
         object->state.u++;
         return;
 
     case 2:
         advance_sprite_animation_and_textures(sprite);
-        motion->velocity_z += 0x30000;
+        motion->velocity_z.v += 0x30000;
         object->timer.u--;
         collision_addr = 0x80020000;
         if (motion->z.v >= 0) {
@@ -89,11 +89,11 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
                 sprite->unk_04 = 0;
                 sprite->frame_ticks = 0;
                 sprite->source = sprite_data;
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 object->timer.s = 150;
                 object->state.u++;
             } else {
-                motion->velocity_z = -motion->velocity_z >> 1;
+                motion->velocity_z.v = -motion->velocity_z.v >> 1;
             }
         }
         collision_addr = (u32)&minigame_pickup_bounds;

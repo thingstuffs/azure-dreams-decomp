@@ -53,6 +53,6 @@ extern s32 radial_sprite_entries;
 
 /* Functions defined in this translation unit. */
 void *create_randomized_offset_effect(StackRecord *source, u32 angle);
-void spawn_radial_objects(MovingPosition *origin, S_80097AD0_1 *spread, s32 count);
+void spawn_radial_objects(struct ObjectPosition *origin, S_80097AD0_1 *spread, s32 count);
 
 #endif

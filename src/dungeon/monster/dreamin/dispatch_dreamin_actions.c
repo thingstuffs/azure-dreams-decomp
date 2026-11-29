@@ -113,7 +113,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
                 return;
             }
 
-            if (*(u16 *)&sprite->tile_x == reference_tile_object.tile_position.word) {
+            if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
                 choose_block_move_slot_a(actor, context, sprite, state);
                 return;
             }

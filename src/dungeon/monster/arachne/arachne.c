@@ -195,16 +195,16 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         part->flags = new_part_flags;
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (entity->action_state_flags & 8) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z += entity->fall_ticks * 0x14000;
+        motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks = entity->fall_ticks + 1;
     }
-    entity->unk_90.value += motion->velocity_z;
+    entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         ground_height = ((s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer,
@@ -216,11 +216,11 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                 entity_base->flags1C &= 0xF7FFFFFF;
             } else if (ground_height >= base_height) {
                 entity->unk_90.value = 0;
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
             } else {
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
                 entity->unk_90.parts.high = ground_height - entity_base->ground_height;
@@ -345,7 +345,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
             update_actor_status_and_mp(actor);
             return;
         }
-        if (*(u16 *)&sprite->tile_x == *(u16 *)(&reference_tile_object.tile_position.parts.tile_x)) {
+        if ((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x && sprite->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             choose_arachne_move(entity, context, sprite, actor);
             return;
         }
@@ -599,9 +599,9 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                     s32 offset_index =
                         ((actor_data->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
                     target_x = target_position->tile_position.parts.tile_x +
-                        *(u16 *)((u8 *)dir_step_x + offset_index);
+                        (u16)dir_step_x[offset_index >> 1];
                     target_y = target_position->tile_position.parts.tile_y +
-                        *(u16 *)((u8 *)dir_step_y + offset_index);
+                        (u16)dir_step_y[offset_index >> 1];
                 }
 
                 if (position_data->tile_x == (u16)target_x &&
@@ -710,7 +710,7 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         }
 
         if (turn_index == 0 &&
-            reference_tile_object.tile_position.word != *(u16 *)&position_data->tile_x) {
+            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x || reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
             if (((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
                 do {
@@ -920,7 +920,7 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
             D_80175A6C[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->action_state_flags |= 8;
-        motion->velocity_z = 0xFFF00000;
+        motion->velocity_z.v = 0xFFF00000;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_A0.value = 0;
         action->action_phase++;
@@ -933,17 +933,17 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
                 s32 target_x = sprite->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_x = ((target_x - current_x) << 16) / frames_left;
+                motion->velocity_x.v = ((target_x - current_x) << 16) / frames_left;
             }
             {
                 s32 target_y = sprite->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
 
-                motion->velocity_y = ((target_y - current_y) << 16) /
+                motion->velocity_y.v = ((target_y - current_y) << 16) /
                     (action->action_timer);
             }
-            action->unk_A0.value += motion->velocity_z;
-            motion->velocity_z += 0x40000;
+            action->unk_A0.value += motion->velocity_z.v;
+            motion->velocity_z.v += 0x40000;
         }
         action->unk_90.value += action->unk_A0.value;
         if ((action->action_timer) < 0) {
@@ -956,9 +956,9 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
     case 2:
         if ((actor->flags1C) & ACTOR_GROUNDED) {
             action->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = D_80175A74;
             select_sprite_entry(
@@ -973,9 +973,9 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
     next_timer = action->action_timer - 1;
     action->action_timer = next_timer;
     if ((next_timer << 16) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
@@ -1040,8 +1040,8 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
 
     state = body->action_phase;
     dir_offset = (actor->facing >> 8) & 0xE;
-    dir_x = *(s16 *)((u8 *)dir_step_x + dir_offset);
-    dir_y = *(s16 *)((u8 *)dir_step_y + dir_offset);
+    dir_x = dir_step_x[dir_offset >> 1];
+    dir_y = dir_step_y[dir_offset >> 1];
     timer = (u16)body->action_timer - 1;
     body->action_timer = timer;
 
@@ -1054,9 +1054,9 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
             resolve_attack_damage_and_effects(action_actor, sprite,action_actor->facing,(s16)(1));
             return;
         }
-        position->velocity_x = (-dir_x) << 17;
-        position->velocity_y = (-dir_y) << 17;
-        position->velocity_z = 0;
+        position->velocity_x.v = (-dir_x) << 17;
+        position->velocity_y.v = (-dir_y) << 17;
+        position->velocity_z.v = 0;
         sprite->frameTable = arachne_move_direction_frames;
         select_sprite_entry(sprite,(u8)(arachne_move_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
             0);
@@ -1070,8 +1070,8 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         shifted_timer = timer << 16;
         if (shifted_timer > 0)
             return;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         sprite->frameTable = arachne_frame_set;
         select_sprite_entry(sprite,(u8)(arachne_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7]),
             0);
@@ -1135,17 +1135,17 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         body->action_phase = 0xFF;
         return;
     case 0xFF:
-        position->velocity_x =
+        position->velocity_x.v =
             (s32)((((sprite->tile_x << 6) + 0x20) << 16) -
                   position->x.v) >> 1;
-        position->velocity_y =
+        position->velocity_y.v =
             (s32)((((sprite->tile_y << 6) + 0x20) << 16) -
                   position->y.v) >> 1;
         if ((sprite->flags & 0xE000) ||
             (body->action_timer <= 0)) {
-            position->velocity_z = 0;
-            position->velocity_y = 0;
-            position->velocity_x = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(position,(u8)sprite->tile_x,(u8)sprite->tile_y);
             spend_actor_mp(actor, 0x100);
             body->unk_8C.address = ((void *)update_arachne_turn_action);
@@ -1255,9 +1255,9 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
             return;
         }
 
-        transform->velocity_z = 0;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
+        transform->velocity_z.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform,(u8)(sprite->tile_x),(u8)(sprite->tile_y));
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u = primary_actor_record->unk_A4.halves.high.u - 1;
@@ -1293,9 +1293,9 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
         if ((sprite->flags & 0xE000) == 0) {
             return;
         }
-        transform->velocity_z = 0;
-        transform->velocity_y = 0;
-        transform->velocity_x = 0;
+        transform->velocity_z.v = 0;
+        transform->velocity_y.v = 0;
+        transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform,(u8)(sprite->tile_x),(u8)(sprite->tile_y));
         {
             u8 *idle_frames = arachne_direction_frames;
@@ -1337,16 +1337,16 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
     switch (action->phase) {
     case 0:
         apply_clamped_actor_value_delta(source);
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[direction] << 18;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[direction] << 18;
         action->phase++;
 
         if (source->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, entity, arachne_reset_frames);
             return;
         }
@@ -1361,14 +1361,14 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
             timer = -1;
         }
         action->timer.s = timer;
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
 
     case 1:
-        motion->velocity_x -=
+        motion->velocity_x.v -=
             dir_step_x[direction] << 14;
-        motion->velocity_y -=
+        motion->velocity_y.v -=
             dir_step_y[direction] << 14;
         if (action->timer.s > 0) {
             action->timer.s = action->timer.u - 1;
@@ -1379,9 +1379,9 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
             return;
         }
         if (source->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, entity, arachne_reset_frames);
             return;
         } else {
@@ -1396,13 +1396,13 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
                 s32 target_x = entity->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
 
-                motion->velocity_x = ((target_x - current_x) << 15) >> 1;
+                motion->velocity_x.v = ((target_x - current_x) << 15) >> 1;
             }
             {
                 s32 target_y = entity->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
 
-                motion->velocity_y = ((target_y - current_y) << 15) >> 1;
+                motion->velocity_y.v = ((target_y - current_y) << 15) >> 1;
             }
         }
         timer = action->timer.u - 1;
@@ -1410,9 +1410,9 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
         if ((timer << 16) > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, entity->tile_x, entity->tile_y);
 
         tracked_addr = ((s32)g_dungeon_status.pending_display_owner);
@@ -2588,39 +2588,38 @@ void wait_for_arachne_activity(ActorRecord *entity_data, ObjectPosition *unused_
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void fade_effect_to_neutral(void *entity_data, ObjectPosition *unused, void *source_data)
+void fade_effect_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused, void *source_data)
 {
-    u8 *entity = entity_data;
     u8 *source = source_data;
     GameWork *colors = &g_game_work;
     u16 elapsed_ticks;
     u16 fade_ticks;
 
-    if (entity[0x9A] == 0) {
+    if (entity->phase == 0) {
         ((s32 *)D_80175B28)[0] = *(s32 *)(source + 8);
         advance_sprite_animation_and_textures(source);
 
         if (*(u16 *)(source + 0x14) & 0xE000) {
-            unlink_node(entity - 0x20);
-            *(u16 *)(entity + 0x96) = 0x10;
-            entity[0x9A]++;
+            unlink_node(NODE_HEADER(entity));
+            entity->ticks = 0x10;
+            entity->phase++;
         }
 
-        elapsed_ticks = *(u16 *)(entity + 0x96);
-        *(u16 *)(entity + 0x96) = elapsed_ticks + 1;
+        elapsed_ticks = entity->ticks;
+        entity->ticks = elapsed_ticks + 1;
         if ((elapsed_ticks & 7) == 0) {
             ((u16 *)D_80175B20)[0]++;
             return;
         }
     } else {
-        colors->view.tint.parts.tint_r += (0x80 - colors->view.tint.parts.tint_r) / *(s16 *)(entity + 0x96);
-        colors->view.tint.parts.tint_g += (0x80 - colors->view.tint.parts.tint_g) / *(s16 *)(entity + 0x96);
-        colors->view.tint.parts.tint_b += (0x80 - colors->view.tint.parts.tint_b) / *(s16 *)(entity + 0x96);
+        colors->view.tint.parts.tint_r += (0x80 - colors->view.tint.parts.tint_r) / entity->ticks;
+        colors->view.tint.parts.tint_g += (0x80 - colors->view.tint.parts.tint_g) / entity->ticks;
+        colors->view.tint.parts.tint_b += (0x80 - colors->view.tint.parts.tint_b) / entity->ticks;
 
-        fade_ticks = *(u16 *)(entity + 0x96) - 1;
-        *(u16 *)(entity + 0x96) = fade_ticks;
+        fade_ticks = entity->ticks - 1;
+        entity->ticks = fade_ticks;
         if ((fade_ticks << 16) <= 0) {
-            *(u16 *)(entity - 2) |= 0x8000;
+            NODE_HEADER(entity)->flags |= 0x8000;
             object_flag_block.flags |= 0x8000;
         }
     }

@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "shared/position_views.h"
+#include "town/map/surface_queries.h"
 #include "m2c_compat.h"
 #include "shared/game_work.h"
 
@@ -57,12 +58,6 @@ typedef struct MapSurfaceXQuery {
     u8 pad_30[2];
     u16 base_y;
 } MapSurfaceXQuery;
-
-typedef struct {
-    s8 pad[0x14];
-    s16 shift_x;
-    s16 shift_y;
-} TownViewState;
 
 typedef struct Vec8 {
     u32 xy;
@@ -167,11 +162,6 @@ s32 check_scratch_quad_half_turn_gaps(void *scratch);
 
 /* Functions defined in this translation unit. */
 s16 find_min_qualifying_plane_height_at(SignedPositionView *record, void **plane_out);
-s16 find_highest_surface_within_range_at(SignedPositionView *record);
-s16 find_smallest_surface_x_at(SignedPositionView *record);
-s16 find_greatest_cell_intersection_at(SignedPositionView *components);
-s16 find_lowest_surface_height_at(SignedPositionView *components);
-s16 find_highest_valid_cell_height_at(SignedPositionView *components);
 void update_map_world_extents(void);
 s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height, void **plane_out);
 s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height);

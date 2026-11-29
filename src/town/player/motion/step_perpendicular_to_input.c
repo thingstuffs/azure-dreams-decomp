@@ -45,14 +45,14 @@ void step_perpendicular_to_input(ObjectPosition *position_data)
     direction.y = rcos(direction_index);
     direction.z = 0;
 
-    fixed_coord = position_data->velocity_x;
+    fixed_coord = position_data->velocity_x.v;
     if (fixed_coord < 0) {
         fixed_coord += 0xFFF;
     }
     position.x = fixed_coord >> 12;
 
     direction_ptr = &direction;
-    fixed_coord = position_data->velocity_y;
+    fixed_coord = position_data->velocity_y.v;
     if (fixed_coord < 0) {
         fixed_coord += 0xFFF;
     }
@@ -72,14 +72,14 @@ void step_perpendicular_to_input(ObjectPosition *position_data)
         step.y = direction.x << 5;
     }
 
-    fixed_coord = position_data->velocity_x + step.x;
+    fixed_coord = position_data->velocity_x.v + step.x;
     if (fixed_coord < 0) {
         fixed_coord += 0xFFF;
     }
     position.x = fixed_coord >> 12;
 
     direction_ptr = &direction;
-    fixed_coord = position_data->velocity_y + step.y;
+    fixed_coord = position_data->velocity_y.v + step.y;
     if (fixed_coord < 0) {
         fixed_coord += 0xFFF;
     }
@@ -97,6 +97,6 @@ void step_perpendicular_to_input(ObjectPosition *position_data)
         return;
     }
 
-    position_data->velocity_x += step.x;
-    position_data->velocity_y += step.y;
+    position_data->velocity_x.v += step.x;
+    position_data->velocity_y.v += step.y;
 }

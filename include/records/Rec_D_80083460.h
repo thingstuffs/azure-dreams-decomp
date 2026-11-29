@@ -1,6 +1,6 @@
 /* Rec_D_80083460: record class from the struct census (tools/gen_records.py).
- * Provenance: global:D_80083460; 5 functions (dungeon 5); span 0x10.
- * Rooted at: D_80083460 (5)
+ * Provenance: global:g_dungeon_status; 5 functions (dungeon 5); span 0x10.
+ * Rooted at: g_dungeon_status (5)
  * Every view here is one some function reads the offset with; member names are offsets
  * until evidence names them.  Regenerate, never hand-edit: the census is the source. */
 #ifndef REC_D_80083460_H

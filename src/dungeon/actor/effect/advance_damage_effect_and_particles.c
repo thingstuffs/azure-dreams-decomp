@@ -49,7 +49,7 @@ typedef struct S_800CABA8_2 {
 extern u8 actor_motion_resume_address;
 
 /* Advances the actor rotation and color effect through fading and cleanup. */
-void advance_damage_effect_and_particles(S_800CABA8_0 *effect, ObjectPosition *context, SpriteFrameState *record, void *actor) {
+void advance_damage_effect_and_particles(S_800CABA8_0 *effect, ObjectPosition *context, SpriteFrameState *record, ActorRecord *actor) {
     s16 fade_ticks_left;
     s16 restore_ticks;
     s16 restore_ticks_left;

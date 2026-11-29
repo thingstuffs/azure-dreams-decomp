@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/game_state.h"
 
 #include "engine/message/data.h"
 #include "engine/object.h"
@@ -20,8 +21,6 @@ typedef struct InputRecord {
     u16 facing_index;
     u16 alternate;
 } InputRecord;
-
-extern u16 system_update_flags[5];
 
 
 /* Updates the runtime state from an input record and invokes its callback. */
@@ -88,7 +87,7 @@ void change_map(InputRecord *input)
                         (input->y_offset + entry->origin_y)),
                   0, runtime_transition_flags_alias[0] ^ 1);
 
-    system_update_flags[0] &= 0xFFFD;
+    GAME_STATE->log.head.flags &= 0xFFFD;
     {
         s32 check_result = has_active_script_handler(&runtime_script_state);
         if (check_result != 0) {

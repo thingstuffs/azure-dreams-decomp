@@ -16,11 +16,11 @@ void update_person_effect_fade(void *effect_record, ObjectPosition *motion, Spri
     u16 ticks_left;
     u8 brightness;
 
-    motion->velocity_z = (s32) (motion->velocity_z + (body->vertical_acceleration << 0xB));
+    motion->velocity_z.v = (motion->velocity_z.v + (body->vertical_acceleration << 0xB));
     body->vertical_acceleration = (s16) ((u16) body->vertical_acceleration + 1);
-    motion->x.v = (s32) (motion->x.v + motion->velocity_x);
-    motion->y.v = (s32) (motion->y.v + motion->velocity_y);
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z);
+    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
+    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
     advance_sprite_animation_and_textures(primitive);
     brightness = primitive->color.c.r;
     if (brightness != 0) {

@@ -5,35 +5,29 @@
 #include "sdk/libgpu.h"
 #include "dungeon/monster/ifrit.h"
 #include "sdk/libgte.h"
+#include "sdk/libgte_matrix.h"
 
-typedef struct S_func_80174228_0 {
+/* Stack work for the quad transform, projection and strip heights. */
+typedef struct IfritStripWork {
     u8 pad_00[4];
-    s16 unk_04;
-    u8 unk_06;
-    u8 pad_07[0x21];
-    void *unk_28;
-    void *unk_2C;
-    s16 unk_30;
-    s16 unk_32;
-    s16 unk_34;
-    u8 pad_36[0xA];
-    s16 unk_40;
-    s16 unk_42;
+    s16 texture_width;
+    u8 texture_height;
+    u8 texture_reserved;
+    SVECTOR vertices[4];
+    void *transform_source;
+    void *transform_destination;
+    SVECTOR rotation;
+    SVECTOR translation;
+    s16 vertex_count;
+    s16 rotation_mode;
     u8 pad_44[4];
-    u16 unk_48[24];
+    u16 strip_heights[24];
     union {
         s32 word;
         struct { s16 x; s16 y; } parts;
     } screen;
-    s32 unk_7C;
-} S_func_80174228_0;
-
-typedef struct S_func_80174228_1 {
-    u16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
-    u8 pad_06[2];
-} S_func_80174228_1;
+    s32 scratch;
+} IfritStripWork;
 
 typedef struct S_func_80174228_2 {
     void *unk_00;
@@ -101,9 +95,6 @@ typedef struct S_func_80174228_10 {
     u32 unk_00;
 } S_func_80174228_10;
 
-#define TMP ((S_func_80174228_0 *)storage)->unk_7C
-#define SCREEN ((S_func_80174228_0 *)storage)->screen
-
 /* Returns the signed input divided by 23 with integer truncation. */
 static __inline__ s16 divide_tex(s16 n) { return n / 23; }
 extern void transform_rotated_vertices();
@@ -121,13 +112,13 @@ typedef union {
 
 s32 render_linked_textured_strips(u8 *item_data)
 {
-    u8 storage[0x80];
+    IfritStripWork storage;
     s32 depth;
     s32 biased_depth;
     s32 prev_depth;
     s32 next_depth;
     s32 extends_right;
-    u8 *vertices;
+    SVECTOR *vertices;
     s32 right_bound;
     s32 ot_offset;
     u8 *setup_source;
@@ -147,7 +138,7 @@ s32 render_linked_textured_strips(u8 *item_data)
     register s32 left_x;
     u32 addr_mask;
     u32 tag_mask;
-    u8 *vertex;
+    SVECTOR *vertex;
     S_func_80174228_5 *prim;
     u8 shade;
     u8 tex_height;
@@ -170,47 +161,47 @@ s32 render_linked_textured_strips(u8 *item_data)
     GameWork *render_state;
 
     render_state = &g_game_work;
-    __builtin_memcpy(storage, D_8017087C, 8);
+    __builtin_memcpy(&storage, D_8017087C, 8);
     depth = 0;
-    vertices = storage + 8;
+    vertices = storage.vertices;
 
     do {
         item = (S_func_80174228_3 *)item_data;
         i = 3;
         vertex_depth = -0xA0;
         prev_depth = 0x10;
-        ((S_func_80174228_0 *)storage)->unk_7C = 0x40;
-        half_width = *(u16 *)&((S_func_80174228_0 *)storage)->unk_7C;
+        storage.scratch = 0x40;
+        half_width = (u16)storage.scratch;
         left_x = -half_width;
         do {
-            ((S_func_80174228_1 *)vertices)[i].unk_00 = half_width;
+            vertices[i].vx = half_width;
             if (i < 2) {
-                ((S_func_80174228_1 *)vertices)[i].unk_00 = left_x;
-                ((S_func_80174228_1 *)vertices)[i].unk_02 = 0;
+                vertices[i].vx = left_x;
+                vertices[i].vy = 0;
             } else {
-                ((S_func_80174228_1 *)vertices)[i].unk_02 = 0;
+                vertices[i].vy = 0;
             }
             if (i & 1) {
-                ((S_func_80174228_1 *)vertices)[i].unk_04 = vertex_depth;
+                vertices[i].vz = vertex_depth;
             } else {
-                ((S_func_80174228_1 *)vertices)[i].unk_04 = prev_depth;
+                vertices[i].vz = prev_depth;
             }
             i--;
         } while (i >= 0);
 
-        render_arg = (s32)(storage + 0x28);
+        render_arg = (s32)&storage.transform_source;
         setup_source = (u8 *)render_state;
         render_term = ((S_func_80174228_2 *)setup_source)->unk_C8;
-        ((S_func_80174228_0 *)storage)->unk_32 = 0;
-        ((S_func_80174228_0 *)storage)->unk_30 = 0;
-        setup_source = vertices;
-        ((S_func_80174228_0 *)storage)->unk_28 = setup_source;
-        ((S_func_80174228_0 *)storage)->unk_2C = setup_source;
-        ((S_func_80174228_0 *)storage)->unk_34 = -render_term;
-        __builtin_memcpy(storage + 0x38, item, 8);
-        ((S_func_80174228_0 *)storage)->unk_40 = 4;
-        ((S_func_80174228_0 *)storage)->unk_42 = 0;
-        transform_rotated_vertices((S_func_80174228_0 *)render_arg, left_x, prev_depth, vertex_depth);
+        storage.rotation.vy = 0;
+        storage.rotation.vx = 0;
+        setup_source = (u8 *)vertices;
+        storage.transform_source = setup_source;
+        storage.transform_destination = setup_source;
+        storage.rotation.vz = -render_term;
+        __builtin_memcpy(&storage.translation, item, 8);
+        storage.vertex_count = 4;
+        storage.rotation_mode = 0;
+        transform_rotated_vertices((void *)render_arg, left_x, prev_depth, vertex_depth);
 
 
 
@@ -220,18 +211,18 @@ s32 render_linked_textured_strips(u8 *item_data)
         max_xy.parts.x = 0x8AD0;
         i = 3;
 
-        scratch_ptr = &TMP;
-        vertex = setup_source + 0x18;
+        scratch_ptr = &storage.scratch;
+        vertex = (SVECTOR *)setup_source + 3;
 
         do {
-            vertex_depth = RotTransPers(vertex, &SCREEN.word, scratch_ptr, scratch_ptr);
+            vertex_depth = RotTransPers(vertex, &storage.screen.word, scratch_ptr, scratch_ptr);
             prev_depth = depth;
-            screen_x = SCREEN.parts.x;
+            screen_x = storage.screen.parts.x;
             biased_depth = prev_depth - 8;
             next_depth = biased_depth + vertex_depth;
             extends_right = (s16)max_xy.word < screen_x;
             depth = next_depth;
-            bits_x = (u16)SCREEN.parts.x;
+            bits_x = (u16)storage.screen.parts.x;
             if (extends_right) {
                 max_xy.word &= 0xFFFF0000;
                 max_xy.word = bits_x | max_xy.word;
@@ -239,8 +230,8 @@ s32 render_linked_textured_strips(u8 *item_data)
                 min_xy.word &= 0xFFFF0000;
                 min_xy.word = bits_x | min_xy.word;
             }
-            screen_y = SCREEN.parts.y;
-            bits_y = (u16)SCREEN.parts.y;
+            screen_y = storage.screen.parts.y;
+            bits_y = (u16)storage.screen.parts.y;
             if ((max_xy.word >> 16) < screen_y) {
                 max_xy.word &= 0xFFFF;
                 max_xy.word = max_xy.word | (bits_y << 16);
@@ -249,17 +240,19 @@ s32 render_linked_textured_strips(u8 *item_data)
                 min_xy.word = min_xy.word | (bits_y << 16);
             }
             i--;
-            vertex -= 8;
+            if (i >= 0) {
+                vertex--;
+            }
         } while (i >= 0);
 
         i = 1;
         depth >>= 2;
         profile_peak = item->unk_0E;
-        profile_dst = (S_func_80174228_6 *)(storage + 0x5E);
+        profile_dst = (S_func_80174228_6 *)((u8 *)&storage + 0x5E);
         profile_dst->unk_00 = profile_peak;
         do {
-            profile_mirror = (S_func_80174228_7 *)((0xB - i) * 2 + (unsigned long)storage);
-            profile_raw = ((S_func_80174228_0 *)storage)->unk_48[0xC - i];
+            profile_mirror = (S_func_80174228_7 *)((0xB - i) * 2 + (unsigned long)&storage);
+            profile_raw = storage.strip_heights[0xC - i];
             half_height = (profile_raw << 16) >> 17;
             profile_dst[i].unk_00 = half_height;
             i++;
@@ -275,7 +268,7 @@ s32 render_linked_textured_strips(u8 *item_data)
                 context->packetCursor = (void *)render_term;
 
                 /* BYTES: this local holds the frame context, then a profile row read as S_func_80174228_8; a separate local changes the code */
-                context = (GpuContext *)(storage + i * 2 - 0x10);
+                context = (GpuContext *)((u8 *)&storage + i * 2 - 0x10);
                 render_term = 0xB;
                 render_term -= i;
                 brightness = ((S_func_80174228_8 *)context)->unk_58;
@@ -288,11 +281,11 @@ s32 render_linked_textured_strips(u8 *item_data)
                 shade_bias *= 4;
                 shade_bias += 0x5C;
                 brightness += shade_bias;
-                TMP = brightness;
+                storage.scratch = brightness;
                 if (brightness < 0) {
-                    TMP = 0;
+                    storage.scratch = 0;
                 }
-                shade = TMP;
+                shade = storage.scratch;
                 prim->unk_06 = shade;
                 prim->unk_05 = shade;
                 prim->unk_04 = shade;
@@ -300,18 +293,18 @@ s32 render_linked_textured_strips(u8 *item_data)
                 SetSemiTrans(prim, 1);
                 prim->unk_16 = GetTPage(2, 1, 0x340, 0x100);
 
-                render_term = i * ((S_func_80174228_0 *)storage)->unk_04;
+                render_term = i * storage.texture_width;
                 uv_arg = render_term / 23;
                 prim->unk_14 = uv_arg;
                 prim->unk_0C = uv_arg;
                 tex_coord = uv_arg;
-                tex_coord += divide_tex(((u16)((S_func_80174228_0 *)storage)->unk_04));
+                tex_coord += divide_tex(((u16)storage.texture_width));
                 prim->unk_1D = 0;
                 prim->unk_0D = 0;
                 prim->unk_24 = tex_coord;
                 prim->unk_1C = tex_coord;
 
-                tex_height = ((S_func_80174228_0 *)storage)->unk_06;
+                tex_height = storage.texture_height;
                 prim->unk_25 = tex_height;
                 tex_coord = prim->unk_0D + (tex_height >= 2 ? prim->unk_25 : 2);
                 right_bound = (s16)max_xy.word;
@@ -320,20 +313,20 @@ s32 render_linked_textured_strips(u8 *item_data)
                 prim->unk_15 = tex_coord;
 
                 strip_offset = (screen_width * i) / 23;
-                TMP = strip_offset;
+                storage.scratch = strip_offset;
                 if (i < 0xB) {
-                    TMP = strip_offset + item->unk_0A;
-                    if ((screen_width >> 1) < TMP) {
-                        TMP = screen_width >> 1;
+                    storage.scratch = strip_offset + item->unk_0A;
+                    if ((screen_width >> 1) < storage.scratch) {
+                        storage.scratch = screen_width >> 1;
                     }
                 } else if (i >= 0xC) {
-                    TMP = strip_offset - item->unk_0A;
-                    if (TMP < (screen_width >> 1)) {
-                        TMP = screen_width >> 1;
+                    storage.scratch = strip_offset - item->unk_0A;
+                    if (storage.scratch < (screen_width >> 1)) {
+                        storage.scratch = screen_width >> 1;
                     }
                 }
 
-                render_arg = (u16)TMP;
+                render_arg = (u16)storage.scratch;
                 render_arg += min_xy.word;
                 prim->unk_10 = render_arg;
                 prim->unk_08 = render_arg;
@@ -341,11 +334,11 @@ s32 render_linked_textured_strips(u8 *item_data)
                 prim->unk_20 = render_arg;
                 prim->unk_18 = render_arg;
 
-                render_arg = (s32)storage;
-                top_y = ((S_func_80174228_0 *)render_arg)->unk_48[i] + (min_xy.word >> 16);
+                render_arg = (s32)&storage;
+                top_y = ((IfritStripWork *)render_arg)->strip_heights[i] + (min_xy.word >> 16);
                 prim->unk_1A = top_y;
                 prim->unk_0A = top_y;
-                bottom_y = ((S_func_80174228_0 *)render_arg)->unk_48[i] + (max_xy.word >> 16);
+                bottom_y = ((IfritStripWork *)render_arg)->strip_heights[i] + (max_xy.word >> 16);
                 prim->unk_22 = bottom_y;
                 prim->unk_12 = bottom_y;
 

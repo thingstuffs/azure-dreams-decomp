@@ -10,38 +10,38 @@
 #include "shared/position_views.h"
 #include "shared/town_state.h"
 
-struct ColliderView;
+struct MovingCollider;
 struct Actor;
 struct Motion;
 struct Subject;
 
 /* initialize_heading_motion.c */
-struct ColliderView;
-void initialize_heading_motion(TownObjectRecord *owner, struct ColliderView *object, ObjectPosition *motion);
+struct MovingCollider;
+void initialize_heading_motion(TownObjectRecord *owner, struct MovingCollider *object, ObjectPosition *motion);
 
 /* initialize_target_motion.c */
-void initialize_target_motion(TownObjectRecord *owner, struct ColliderView *target, ObjectPosition *parameters, void *unused);
+void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *target, ObjectPosition *parameters, void *unused);
 
 /* initialize_target_motion_state.c */
-void initialize_target_motion_state(TownObjectRecord *state, struct ColliderView *status, ObjectPosition *values, struct SpriteFrameState *unused_sprite);
+void initialize_target_motion_state(TownObjectRecord *state, struct MovingCollider *status, ObjectPosition *values, struct SpriteFrameState *unused_sprite);
 
 /* set_actor_motion_state.c */
 void set_actor_motion_state(TownObjectRecord *object, Rec_D_800CFCB4 *state, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* update_actor_with_controlled_motion.c */
 struct SpriteFrameState;
-void update_actor_with_controlled_motion(TownObjectRecord *actor, struct ColliderView *subject, ObjectPosition *motion, struct SpriteFrameState *context);
+void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion, struct SpriteFrameState *context);
 
 /* update_input_motion_and_action.c */
 void update_input_motion_and_action(void *controller, ObjectPosition *object, s32 update_arg);
 
 /* update_motion_and_handle_terrain_contact.c */
-void update_motion_and_handle_terrain_contact(void *object, struct ColliderView *collision, ObjectPosition *motion, s32 callback_arg);
+void update_motion_and_handle_terrain_contact(void *object, struct MovingCollider *collision, ObjectPosition *motion, s32 callback_arg);
 
 /* update_motion_toward_shared_target.c */
-void update_motion_toward_shared_target(TownObjectRecord *state, struct ColliderView *context, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_motion_toward_shared_target(TownObjectRecord *state, struct MovingCollider *context, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 /* update_motion_toward_town_target.c */
-void update_motion_toward_town_target(TownObjectRecord *state, struct ColliderView *context, ObjectPosition *motion, struct SpriteFrameState *sprite);
+void update_motion_toward_town_target(TownObjectRecord *state, struct MovingCollider *context, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 #endif

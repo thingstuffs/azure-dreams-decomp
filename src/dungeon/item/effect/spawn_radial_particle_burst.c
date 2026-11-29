@@ -90,8 +90,8 @@ void spawn_radial_particle_burst(s16 x, s16 y, s16 z, s16 flags, s32 unused)
             effect_state->y = y;
             motion->z.w.i = z;
             effect_state->z = z;
-            motion->velocity_z = rcos(angle) << 7;
-            motion->velocity_x = rsin(angle) << 7;
+            motion->velocity_z.v = rcos(angle) << 7;
+            motion->velocity_x.v = rsin(angle) << 7;
             effect_state->tick_count.s = 0;
             sprite = particle->sprite;
             if (flags & 2) {

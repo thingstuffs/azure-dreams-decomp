@@ -34,9 +34,9 @@ void advance_barong_attack(ActorRecord *action, ObjectPosition *motion, SpriteFr
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->action_timer = 0;
         action->action_phase++;
         return;

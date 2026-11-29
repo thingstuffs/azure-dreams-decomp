@@ -36,7 +36,7 @@ void initialize_scene_for_mode(void)
     MapRuntimeState *state;
     ObjectNodeHeader *object;
     func_80092868_TownWork *work;
-    Box *bounds;
+    CollisionBounds *bounds;
     s32 neutral_color;
     u16 x_offset;
     u16 x_coord;
@@ -54,7 +54,7 @@ void initialize_scene_for_mode(void)
     initialize_circular_list_head();
 
     bounds = &view_reference_bounds;
-    init_scene_list_node(town_actor_control, scene, bounds);
+    init_scene_list_node(&town_actor_control.collider, scene, bounds);
     init_town_motion_list();
     init_secondary_list_record(&town_motion_list, scene, bounds);
 
@@ -170,7 +170,7 @@ void synchronize_mode_and_pending_callback(void) {
     }
 }
 
-/* Initialize the global record using its preceding value and D_800D0178. */
+/* Initialize the global record using its preceding value and player_reset_direction_frames. */
 void initialize_global_scene_record(void) {
     s32 *record = &scene_object_payload_alias;
     dispatch_selected_entry_if_nonzero(&player_reset_direction_frames, record, *(s32 *)&NODE_HEADER(record)->sprite);
@@ -193,9 +193,9 @@ void initialize_scene_render_object(void) {
 
 /* Rebuild the town menu's node list for the current mode and hand it to the drawing pass. */
 void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, SpriteFrameState *sprite) {
-    func_80092C9C_S_800903FC_3 *node;
+    ObjectPosition *node;
     void *handler;
-    func_80092C9C_S_800903FC_2 *base;
+    MovingCollider *base;
     u8 *object;
     TownMotionListNode *work;
     s16 value;
@@ -231,10 +231,10 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
         (*(func_80092C9C_ObjectCallback *)(object + (0x10)))(object + 0x20, 0, 0);
 
         if (service_script_controller() != 0) {
-            base = (func_80092C9C_S_800903FC_2 *)&town_actor_control;
-            if (base->unk_3B == 0 ||
-                (node = ((func_80092C9C_S_800903FC_4 *)(base->unk_20))->unk_08)->unk_0C != 0 ||
-                node->unk_10 != 0 || node->unk_14 != 0) {
+            base = &town_actor_control.collider;
+            if (base->pending_flags[1] == 0 ||
+                (node = base->slots[1]->position)->velocity_x.v != 0 ||
+                node->velocity_y.v != 0 || node->velocity_z.v != 0) {
                 {
                     s32 *update_work;
 
@@ -250,7 +250,7 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
         }
     }
 
-    resolve_collider_overlaps(&town_actor_control, node_in);
+    resolve_collider_overlaps(&town_actor_control.collider, node_in);
     (*(func_80092C9C_ActorCallback *)((u8 *)owner + (0)))(owner, node_in, (s32)sprite);
 
     if ((*(void **)((u8 *)owner + (-0x10))) == D_800A5638) {
@@ -307,8 +307,8 @@ void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *inpu
         } else if (input->y.w.i < 0x400) {
             clear_record_state_or_update(input);
         } else {
-            movement = estimate_vector_length(input->velocity_x,
-                                     input->velocity_y);
+            movement = estimate_vector_length(input->velocity_x.v,
+                                     input->velocity_y.v);
             if (movement == 0) {
                 work->view.camera_rotation.parts.viewAngle =
                     (((u16)work->view.camera_rotation.parts.viewAngle) + 8) & 0xFFF0;

@@ -2,7 +2,7 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800A218C. */
 #include "town/shop/item_equip_selection_g00560.h"
 #include "town/shop/item_lookup.h"
-#include "shared/dungeon_item_entries.h"
+#include "shared/game_state.h"
 #include "town/shop.h"
 
 /*
@@ -13,9 +13,9 @@ s32 equip_entry_and_save_slot(DungeonItemEntry *entry) {
     s32 entry_index;
 
     entry->unk_03 |= 0x20;
-    entry_index = find_slot_index_by_address(entry, (DungeonItemEntry *)0x80010248, 0x14);
+    entry_index = find_slot_index_by_address(entry, GAME_STATE->items, 0x14);
     if (entry_index != -1) {
-        *(s8 *)0x80012D52 = entry_index;
+        GAME_STATE->carry.familiar_items[0] = entry_index;
     }
     return entry_index;
 }

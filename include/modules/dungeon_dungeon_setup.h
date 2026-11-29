@@ -28,6 +28,7 @@ struct ObjectPosition;
 #include "shared/entity_objects.h"
 #include "shared/record_ptrs.h"
 #include "shared/slus_callbacks.h"
+#include "slus/menu_count_template.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 #include "sdk/rand.h"
@@ -290,7 +291,6 @@ extern u8 player_wait_frames[];
 extern void *dungeon_menu_action_state[];
 extern u8 monster_resource_cache_slots[];
 extern void restore_actor_stats_from_snapshot(void *object, void *table);
-extern s8 get_bounded_stride_index(void *object, void *table, s32 value2, s32 value3);
 extern u8 familiar_record_slots[];
 extern void D_800C7B38();
 static __inline__ void set_light_vectors(u8 *view_state, s16 x, s16 y);

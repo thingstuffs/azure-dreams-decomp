@@ -38,22 +38,22 @@ s32 update_actor_movement_to_tile(ActorRecord *move_state_arg, void *motion_arg,
         scaled_x = tile_x << 6;
         adjusted_x = motion->x.w.i - 0x20 + scaled_x;
         adjusted_x -= scaled_x;
-        motion->velocity_x =
-            (s32)(((s32)((scaled_x - adjusted_x) << 0x10)) /
+        motion->velocity_x.v =
+            (((s32)((scaled_x - adjusted_x) << 0x10)) /
                   frames_left);
         adjusted_y = motion->y.w.i;
         adjusted_y -= 0x20;
-        motion->velocity_y =
-            (s32)(((s32)(((target_tile->unk_25 << 6) - adjusted_y)
+        motion->velocity_y.v =
+            (((s32)(((target_tile->unk_25 << 6) - adjusted_y)
                          << 0x10)) /
                   move_state->action_timer);
     }
     next_frames = move_state->action_timer - 1;
     move_state->action_timer = next_frames;
     if ((next_frames << 0x10) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion_arg, target_tile->unk_24,
                       target_tile->unk_25);
         if (g_dungeon_status.activity_counts.parts.pending_movement_count != 0) {

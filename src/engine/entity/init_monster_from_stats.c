@@ -2,7 +2,7 @@
 #include "engine/entity.h"
 #include "slus/data.h"
 
-/* D_8006D6D8: word array indexed by monster id (used to seed obj+0x54). */
+/* monster_native_trait_masks: word array indexed by monster id (used to seed obj+0x54). */
 
 /* apply_entity_effects: post-init fixup on the struct just filled in (still
  * nonmatching elsewhere; only the arg setup here needs to match). */
@@ -16,7 +16,7 @@ typedef struct {
 /* Initialize a monster object from its initial-stats record and run the post-init fixup. */
 /* Detail: copies the first 0x14 bytes of the record, ORs the record's flag word into the
  * object's existing flags, tags the object with its monster id, seeds a few fixed/derived
- * byte fields and the per-id word from D_8006D6D8 at obj+0x54, then runs apply_entity_effects. */
+ * byte fields and the per-id word from monster_native_trait_masks at obj+0x54, then runs apply_entity_effects. */
 void init_monster_from_stats(void *obj, s16 monsterId)
 {
     u8 *dst = obj;

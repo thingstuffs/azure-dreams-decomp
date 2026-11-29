@@ -54,15 +54,15 @@ void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *mot
         delta_x = -dir_step_x[direction] << 16;
         delta_y = -dir_step_y[direction] << 16;
         if (timer >= 3 && timer < 11) {
-            motion->velocity_x -= delta_x;
-            motion->velocity_y -= delta_y;
+            motion->velocity_x.v -= delta_x;
+            motion->velocity_y.v -= delta_y;
         } else if (action->action_timer < 18) {
-            motion->velocity_x += delta_x;
-            motion->velocity_y += delta_y;
+            motion->velocity_x.v += delta_x;
+            motion->velocity_y.v += delta_y;
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
         }
         if (object->unk_04 == 5 && (object->flags & 0x9000)) {
             resolve_attack_damage_and_effects(actor, object, actor->facing, 1);
@@ -72,9 +72,9 @@ void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *mot
         }
         object->frameTable = D_80175CA8;
         select_sprite_entry(object, D_80175CA8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, object->tile_x, object->tile_y);
         action->action_phase++;
         return;

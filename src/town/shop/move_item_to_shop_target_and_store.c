@@ -26,14 +26,14 @@ typedef struct { s32 words[21]; } TownRecord;
 void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownRecord *record, s8 record_byte);
 
 /* Move toward the target and finalize the object when its countdown expires. */
-void move_item_to_shop_target_and_store(void *object_arg, struct ColliderView *context, ObjectPosition *motion) {
+void move_item_to_shop_target_and_store(void *object_arg, struct MovingCollider *context, ObjectPosition *motion) {
     Rec_D_80082D58 *object = object_arg;
     s32 *global_flags;
     u16 ticks_or_flags;
 
-    motion->velocity_x = (shop_target_position.x.v - motion->x.v) / 2;
-    motion->velocity_y = (shop_target_position.y.v - motion->y.v) / 2;
-    motion->velocity_z = (shop_target_position.z.v - motion->z.v) / 2;
+    motion->velocity_x.v = (shop_target_position.x.v - motion->x.v) / 2;
+    motion->velocity_y.v = (shop_target_position.y.v - motion->y.v) / 2;
+    motion->velocity_z.v = (shop_target_position.z.v - motion->z.v) / 2;
     add_motion_deltas_to_position(motion);
     apply_bound_adjustments(context, motion);
     resolve_collider_overlaps(context, motion);

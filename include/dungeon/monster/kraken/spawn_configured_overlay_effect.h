@@ -13,14 +13,6 @@ struct ObjectNodeHeader;
 
    /* part_a in func_8014C86C */
 
-typedef struct S_8014C86C_6 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-    u8 pad_08[0x90];
-    u32 unk_98;
-} S_8014C86C_6;   /* child in func_8014C86C */
 
    /* elem in func_8014C86C */
 

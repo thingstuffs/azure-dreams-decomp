@@ -51,9 +51,9 @@ void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {
                     particle->position->y.w.i = (s16) (y_base + (y_random & 0x3F));
                     particle->position->z.w.i = (s16) (source->position->z.unsigned_parts.integer - 0x100);
                     motion = particle->position;
-                    motion->velocity_y = 0;
-                    motion->velocity_x = 0;
-                    particle->position->velocity_z = 0x200000;
+                    motion->velocity_y.v = 0;
+                    motion->velocity_x.v = 0;
+                    particle->position->velocity_z.v = 0x200000;
                     register_node(particle, draw_linked_sprites_clipped);
                     sprite = particle->sprite;
                     sprite->flags = (u16) (sprite->flags & 0xFFF3);

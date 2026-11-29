@@ -53,41 +53,41 @@ void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u3
     sprite = effect->sprite;
     switch (variant) {
     case 0:
-        *((s16 *)&motion->velocity_x + 1) = (s16) ((rand() & 0x1F) - 0x10);
-        *((s16 *)&motion->velocity_y + 1) = (s16) ((rand() & 0x1F) - 0x10);
-        *((s16 *)&motion->velocity_z + 1) = (s16) (-8 - (rand() & 0x1F));
+        motion->velocity_x.w.i = (s16) ((rand() & 0x1F) - 0x10);
+        motion->velocity_y.w.i = (s16) ((rand() & 0x1F) - 0x10);
+        motion->velocity_z.w.i = (s16) (-8 - (rand() & 0x1F));
         effect_data->sprite_entries = random_motion_sprite_data_c;
         select_record_entry_and_value(sprite, &random_motion_sprite_data_c, 0);
         break;
     case 1:
         sprite->source = &D_8006E24C;
-        *((s16 *)&motion->velocity_z + 1) = (s16) (-0x10 - (rand() & 0xF));
-        motion->velocity_x = (s32) (rcos(game_state->camera_rotation.parts.viewAngle - 0x300) << 7);
-        motion->velocity_y = (s32) (rsin(game_state->camera_rotation.parts.viewAngle - 0x300) << 7);
+        motion->velocity_z.w.i = (s16) (-0x10 - (rand() & 0xF));
+        motion->velocity_x.v = (rcos(game_state->camera_rotation.parts.viewAngle - 0x300) << 7);
+        motion->velocity_y.v = (rsin(game_state->camera_rotation.parts.viewAngle - 0x300) << 7);
         effect_data->fade_color = 1;
         break;
     case 2:
         sprite->source = &D_8006E258;
-        *((s16 *)&motion->velocity_z + 1) = (s16) (-8 - (rand() & 0xF));
-        motion->velocity_x = (s32) (rcos(game_state->camera_rotation.parts.viewAngle + 0x500) << 7);
-        motion->velocity_y = (s32) (rsin(game_state->camera_rotation.parts.viewAngle + 0x500) << 7);
+        motion->velocity_z.w.i = (s16) (-8 - (rand() & 0xF));
+        motion->velocity_x.v = (rcos(game_state->camera_rotation.parts.viewAngle + 0x500) << 7);
+        motion->velocity_y.v = (rsin(game_state->camera_rotation.parts.viewAngle + 0x500) << 7);
         effect_data->fade_color = 1;
         break;
     case 3:
         effect_data->sprite_entries = random_motion_sprite_data_a;
         select_record_entry_and_value(sprite, &random_motion_sprite_data_a, 0);
-        motion->velocity_x = (s32) (rcos(game_state->camera_rotation.parts.viewAngle) << 7);
+        motion->velocity_x.v = (rcos(game_state->camera_rotation.parts.viewAngle) << 7);
         velocity_y = rsin(game_state->camera_rotation.parts.viewAngle) << 7;
-        motion->velocity_y = velocity_y;
-        *((s16 *)&motion->velocity_z + 1) = (s16) (-0xC - (rand() & 0xF));
+        motion->velocity_y.v = velocity_y;
+        motion->velocity_z.w.i = (s16) (-0xC - (rand() & 0xF));
         break;
     case 4:
         effect_data->sprite_entries = random_motion_sprite_data_b;
         select_record_entry_and_value(sprite, &random_motion_sprite_data_b, 0);
-        motion->velocity_x = (s32) ((0 - rcos(game_state->camera_rotation.parts.viewAngle)) << 7);
+        motion->velocity_x.v = ((0 - rcos(game_state->camera_rotation.parts.viewAngle)) << 7);
         velocity_y = (0 - rsin(game_state->camera_rotation.parts.viewAngle)) << 7;
-        motion->velocity_y = velocity_y;
-        *((s16 *)&motion->velocity_z + 1) = (s16) (-0xC - (rand() & 0xF));
+        motion->velocity_y.v = velocity_y;
+        motion->velocity_z.w.i = (s16) (-0xC - (rand() & 0xF));
     }
     sprite->color.c.b = 0x80;
     sprite->color.c.g = 0x80;

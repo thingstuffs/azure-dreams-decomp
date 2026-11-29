@@ -27,7 +27,7 @@ extern u8 D_80028208[9];
 extern struct DungeonParameters D_800DF334;
 
 /* Allocate and initialize an effect object from the supplied part data. */
-void *create_screen_ellipse_effect(MovingPosition *source_part, s32 offset_base) {
+void *create_screen_ellipse_effect(ObjectPosition *source_part, s32 offset_base) {
     GpuRectBuffer init_data;
     ObjectNodeHeader *object;
     ObjectPosition *part;
@@ -42,9 +42,9 @@ void *create_screen_ellipse_effect(MovingPosition *source_part, s32 offset_base)
 
         part = object->position;
         object->update_callback = D_800243C4;
-        part->x.w.i = source_part->x;
-        part->y.w.i = source_part->y;
-        part->z.w.i = source_part->z;
+        part->x.w.i = source_part->x.w.i;
+        part->y.w.i = source_part->y.w.i;
+        part->z.w.i = source_part->z.w.i;
 
         effect = object->sprite;
         effect->source = D_80028208;

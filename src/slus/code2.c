@@ -16,7 +16,6 @@
 
 /* g_game_work.view declared on its own: func_8004D0C8 / func_8004D110 form their base at 0x80083178 (as g_game_work the
  * offsets and the schedule change: cc1 listing differs). */
-extern GameView game_view_state_alias;
 
 /* The remainder and its extracted owners use their registered TU recipes. */
 
@@ -259,8 +258,6 @@ void scene_save_previous_mode_and_reset_callbacks(void)
 }
 
 extern u8 indexed_count_byte_table[16];
-extern u8 indexed_byte_table_count_plus_five;
-extern u8 indexed_byte_table_double_count_plus_five;
 
 /*
  * Caches count plus five and twice count plus five, then returns the indexed byte from

@@ -4,7 +4,7 @@
 
 #include "common.h"
 
-/* 58 independent 24-byte initial-stat records end at D_8006D6D8.
+/* 58 independent 24-byte initial-stat records end at monster_native_trait_masks.
  * The bytes copied by init_monster_from_stats are not presumed padding. */
 typedef MonsterInitialStats EntityInitialStats;
 extern EntityInitialStats initialStatsTable[58];

@@ -190,9 +190,9 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     if (!(sprite->flags & 0xE000)) {
         return;
     }
-    motion->velocity_z = 0;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_z.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     resource = kewne_direction_frames;
     if (sprite->frameTable != resource) {

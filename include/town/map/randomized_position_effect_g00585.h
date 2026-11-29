@@ -21,24 +21,13 @@ struct Dst;
 
 struct Elem;
 
-typedef struct {
-    s16 unk0;
-    s16 x;
-    s16 unk4;
-    s16 y;
-    s16 unk8;
-    s16 z;
-    u8 padC[10];
-    s16 unk16;
-} LocalRecord;
-
 void select_record_entry_and_value(void *state,void *entries, short index);
 
 void fade_timed_primitive(struct TimedPrimitiveBody *body, struct ObjectPosition *unused_position, SpriteFrameState *primitive);
 extern s32 radial_sprite_entries;
 
 /* Functions defined in this translation unit. */
-void *create_randomized_position_effect(MovingPosition *source_position);
+void *create_randomized_position_effect(ObjectPosition *source_position);
 void build_randomized_offset_records(void *origin, void *spread, s32 count);
 
 #endif

@@ -23,7 +23,6 @@ typedef struct {
 
 extern void install_stored_value_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg);
 extern void func_800C7C3C(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg);
-extern ColliderView town_actor_control;
 #include "town/person/object_setup.h"
 extern u8 D_800C7604[];
 extern u8 D_800D5FC4[];

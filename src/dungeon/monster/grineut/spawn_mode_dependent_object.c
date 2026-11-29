@@ -183,16 +183,16 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         part->flags = new_part_flags;
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (entity->action_state_flags & 8) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z += entity->fall_ticks * 0x14000;
+        motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks = entity->fall_ticks + 1;
     }
-    entity->unk_90.value += motion->velocity_z;
+    entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         ground_height = ((s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer,
@@ -204,11 +204,11 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                 entity_base->flags1C &= 0xF7FFFFFF;
             } else if (ground_height >= base_height) {
                 entity->unk_90.value = 0;
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
             } else {
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
                 entity->unk_90.parts.high = ground_height - entity_base->ground_height;
@@ -745,7 +745,8 @@ void choose_grineut_move(ActorRecord *move_data, ObjectPosition *context, Sprite
         }
 
         if (turn_index == 0 &&
-            reference_tile_object.tile_position.word != *(u16 *)&position_data->tile_x) {
+            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x ||
+                reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
             if (((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header))) != 0) {
                 do {
@@ -978,11 +979,11 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             target_x <<= 6;
             pos_x -= 0x20;
 
-            motion->velocity_x = ((target_x - pos_x) << 16) / move_ticks;
+            motion->velocity_x.v = ((target_x - pos_x) << 16) / move_ticks;
 
             pos_y = motion->y.w.i;
             pos_y -= 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (((sprite->tile_y << 6) - pos_y) << 16) /
                 body->unk_A8;
 
@@ -1009,9 +1010,9 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     case 2:
         if (actor->flags1C & 0x08000000) {
             body->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->frameTable = grineut_frame_set;
             select_sprite_entry(
@@ -1029,9 +1030,9 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         return;
     }
 
-    motion->velocity_z = 0;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_z.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
     spend_actor_mp(actor, 4);
     advance_status_timers(actor);
@@ -1100,11 +1101,11 @@ void advance_grineut_attack_step(ActorRecord *action, ObjectPosition *motion, Sp
             wrap_base = facing + 11;
         }
         direction -= wrap_base & 0x18;
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[direction] * 0x60000;
         direction_y = dir_step_y[direction];
-        motion->velocity_z = 0;
-        motion->velocity_y = direction_y * 0x60000;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = direction_y * 0x60000;
         sprite->frameTable = grineut_frame_set_3;
         select_sprite_entry(sprite,
             (*(grineut_frame_set_3 + (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7))),
@@ -1114,10 +1115,10 @@ void advance_grineut_attack_step(ActorRecord *action, ObjectPosition *motion, Sp
         return;
 
     case 1:
-        x_velocity = motion->velocity_x;
-        y_velocity = motion->velocity_y;
-        motion->velocity_x = x_velocity - (x_velocity >> 2);
-        motion->velocity_y = y_velocity - (y_velocity >> 2);
+        x_velocity = motion->velocity_x.v;
+        y_velocity = motion->velocity_y.v;
+        motion->velocity_x.v = x_velocity - (x_velocity >> 2);
+        motion->velocity_y.v = y_velocity - (y_velocity >> 2);
         if (sprite->flags & 0xE000) {
             sprite->frameTable = D_80174170;
             select_sprite_entry(sprite,
@@ -1131,23 +1132,23 @@ void advance_grineut_attack_step(ActorRecord *action, ObjectPosition *motion, Sp
 
     case 2:
         timer = action->action_timer - 1;
-        z_velocity = motion->velocity_z;
+        z_velocity = motion->velocity_z.v;
         action->action_timer = timer;
         if (timer < 12) {
             z_velocity += 0x1400;
         } else {
             z_velocity += 0x20000;
         }
-        motion->velocity_z = z_velocity;
+        motion->velocity_z.v = z_velocity;
         action->unk_90.value += z_velocity;
 
         if (action->action_timer == 0x11) {
             play_sound_if_enabled(0x808);
             direction = (actor->facing >> 9) & 7;
             speed_component = dir_step_x[direction] * 0x30000;
-            motion->velocity_x = speed_component + (speed_component >> 2);
+            motion->velocity_x.v = speed_component + (speed_component >> 2);
             speed_component = dir_step_y[direction] * 0x30000;
-            motion->velocity_y = speed_component + (speed_component >> 2);
+            motion->velocity_y.v = speed_component + (speed_component >> 2);
         }
 
         if (((sprite->unk_04 == 3) &&
@@ -1159,10 +1160,10 @@ void advance_grineut_attack_step(ActorRecord *action, ObjectPosition *motion, Sp
         if (((sprite->unk_04 == 5) &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
-            motion->velocity_x =
+            motion->velocity_x.v =
                 ((((sprite->tile_x << 6) + 0x20) << 16) -
                  motion->x.v) / action->action_timer;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 ((((sprite->tile_y << 6) + 0x20) << 16) -
                  motion->y.v) / action->action_timer;
         }
@@ -1177,9 +1178,9 @@ void advance_grineut_attack_step(ActorRecord *action, ObjectPosition *motion, Sp
     case 3:
         if ((action->action_timer <= 0) ||
             (sprite->flags & 0x8000)) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             spend_actor_mp(actor, 0x100);
             action->unk_8C.handler = ((void *)dispatch_grineut_actions);
@@ -1311,9 +1312,9 @@ copy_existing:
             return;
 
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         {
@@ -1380,9 +1381,9 @@ copy_existing:
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         if (sprite->frameTable != grineut_frame_set_1) {
@@ -1429,14 +1430,14 @@ void settle_directional_motion_at_tile(ActorRecord *body, ObjectPosition *motion
     switch (body->action_phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_x = dir_step_x[direction] << 18;
-        motion->velocity_y = dir_step_y[direction] << 18;
+        motion->velocity_x.v = dir_step_x[direction] << 18;
+        motion->velocity_y.v = dir_step_y[direction] << 18;
         body->action_phase++;
 
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, D_80174178);
             return;
         }
@@ -1453,12 +1454,12 @@ void settle_directional_motion_at_tile(ActorRecord *body, ObjectPosition *motion
         }
         body->action_timer = timer;
 
-        motion->velocity_x -= motion->velocity_x / 4;
-        motion->velocity_y -= motion->velocity_y / 4;
+        motion->velocity_x.v -= motion->velocity_x.v / 4;
+        motion->velocity_y.v -= motion->velocity_y.v / 4;
 
     case 1:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
 
         if (body->action_timer > 0) {
             body->action_timer = body->action_timer - 1;
@@ -1470,9 +1471,9 @@ void settle_directional_motion_at_tile(ActorRecord *body, ObjectPosition *motion
             return;
         }
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(body, motion, sprite, D_80174178);
             return;
         }
@@ -1485,8 +1486,8 @@ void settle_directional_motion_at_tile(ActorRecord *body, ObjectPosition *motion
         return;
 
     case 2:
-        motion->velocity_x -= dir_step_x[direction] << 14;
-        motion->velocity_y -= dir_step_y[direction] << 14;
+        motion->velocity_x.v -= dir_step_x[direction] << 14;
+        motion->velocity_y.v -= dir_step_y[direction] << 14;
         if (!(sprite->flags & 0x6000)) {
             return;
         }
@@ -1506,12 +1507,12 @@ void settle_directional_motion_at_tile(ActorRecord *body, ObjectPosition *motion
             {
                 s32 target_x = sprite->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
-                motion->velocity_x = ((target_x - current_x) << 15) / timer;
+                motion->velocity_x.v = ((target_x - current_x) << 15) / timer;
             }
             {
                 s32 target_y = sprite->tile_y << 6;
                 s32 current_y = motion->y.w.i - 0x20;
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((target_y - current_y) << 15) / body->action_timer;
             }
         }
@@ -1522,9 +1523,9 @@ void settle_directional_motion_at_tile(ActorRecord *body, ObjectPosition *motion
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         motion->x.v = ((sprite->tile_x << 6) + 0x20) << 16;
         motion->y.v = ((sprite->tile_y << 6) + 0x20) << 16;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);

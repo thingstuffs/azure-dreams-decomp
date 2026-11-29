@@ -20,7 +20,7 @@ typedef struct {
 extern void unlink_entity_node(Entity *);
 
 /* Update an entity using source bytes and a flag-dependent mask, then set completion flags. */
-void update_flag_masked_entity(void *unused_0, void *unused_1, MovingTile *source, Entity *entity) {
+void update_flag_masked_entity(void *unused_0, void *unused_1, SpriteFrameState *source, Entity *entity) {
     s32 update_mask;
     u8 source_24;
     u8 source_25;

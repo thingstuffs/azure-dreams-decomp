@@ -25,9 +25,9 @@ void advance_effect_positions_and_fade(void *effect_arg, ObjectPosition *positio
     positions->y.v += effect->unk_10;
     positions->z.v += effect->unk_14;
 
-    positions->velocity_x += effect->unk_0C >> 1;
-    positions->velocity_y += effect->unk_10 >> 1;
-    positions->velocity_z += effect->unk_14 >> 1;
+    positions->velocity_x.v += effect->unk_0C >> 1;
+    positions->velocity_y.v += effect->unk_10 >> 1;
+    positions->velocity_z.v += effect->unk_14 >> 1;
 
     intensity = color->color.c.r;
     intensity -= intensity / effect->unk_66;

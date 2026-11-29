@@ -13,8 +13,5 @@
 
 /* Functions defined in this translation unit. */
 void dispatch_selected_entry_if_nonzero(s32 *entries, TownObjectRecord *record, void *ptr2);
-void set_sprite_frame_by_view_angle(u8 *sourceBytes, s32 selection, u8 *destination);
-void store_entry_and_set_frame(s32 value, Rec_D_80082D58 *record, void *destination);
-void forward_selected_entry_value(s32 *values, TownObjectRecord *selector, void *ptr2);
 
 #endif

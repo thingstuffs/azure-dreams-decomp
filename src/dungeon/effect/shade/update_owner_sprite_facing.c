@@ -7,96 +7,86 @@
 #include "engine/graphics.h"
 #include "slus.h"
 #include "dungeon/data.h"
-
-extern void apply_monster_koyaw_data(void *, void *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+#include "dungeon/item.h"
 
 extern s8 view_direction_depth_biases[];
-extern u8 u_boat_frame_set_1[];
 extern u8 D_800E2408[];
-extern u8 u_boat_frame_set[];
 extern u8 D_800E2450[];
 
-#define PTR(base, off) (*(u8 **)((u8 *)(base) + (off)))
-#define S16(base, off) (*(s16 *)((u8 *)(base) + (off)))
-#define U16(base, off) (*(u16 *)((u8 *)(base) + (off)))
-#define U8(base, off) (*(u8 *)((u8 *)(base) + (off)))
-
 /* Updates entity appearance, position, and facing from its owner and effect state. */
-void update_owner_sprite_facing(void *owner_data, void *position_data, u8 *entity)
+void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPosition *position_data, SpriteFrameState *entity)
 {
-    u8 *record;
-    u8 *effect;
-    u8 *appearance;
-    u8 *coords;
-    void *effect_data;
+    ObjectNodeHeader *record;
+    ActorRecord *effect;
+    SpriteFrameState *appearance;
+    ObjectPosition *coords;
     GameWork *angle_table;
 
     s32 facing_check;
-    void *saved_effect;
     ActorRecord *saved_actor;
     void *appearance_type;
     s32 direction_index;
     s32 angle_sector;
     s16 effect_angle;
 
-    record = PTR(((u8 *)(owner_data)), 0xAC);
-    effect = record + 0x20;
-    effect_data = PTR(effect, 0x1C);
-    appearance = PTR(record, 0xC);
-    coords = PTR(record, 8);
+    record = owner_data->owner;
+    effect = NODE_BODY(record);
+    appearance = record->sprite;
+    coords = record->position;
 
-    apply_monster_koyaw_data(effect_data, entity + 0xC);
+    apply_monster_koyaw_data(effect->flags1C, (s8 *)&entity->color);
 
-    saved_effect = effect;
-    saved_actor = saved_effect;
-    if ((*(u32 *)(effect + 0x1C) & 0x20) == 0) {
+    saved_actor = effect;
+    if ((effect->flags1C & 0x20) == 0) {
         advance_sprite_animation_and_textures(entity);
     }
 
-    if (PTR(appearance, 0x2C) == u_boat_frame_set_1) {
+    if (appearance->frameTable == u_boat_frame_set_1) {
         advance_sprite_animation_and_textures(entity);
         advance_sprite_animation_and_textures(entity);
     }
 
-    facing_check = U16(effect, 0x2A);
-    effect_angle = S16(effect, 0x2A);
-    if (S16(((u8 *)(owner_data)), 0x2A) != effect_angle) {
-        U16(((u8 *)(owner_data)), 0x2A) = facing_check;
+    facing_check = (u16)effect->facing;
+    effect_angle = effect->facing;
+    if (owner_data->facing != effect_angle) {
+        owner_data->facing = facing_check;
         select_sprite_entry(
             entity,
-            PTR(entity, 0x2C)[(g_game_work.view.camera_rotation.parts.viewAngle + effect_angle + 0x100) >> 9 & 7],
+            ((u8 *)entity->frameTable)[(g_game_work.view.camera_rotation.parts.viewAngle + effect_angle + 0x100) >> 9 & 7],
             0);
     }
 
     angle_table = &g_game_work;
     angle_sector =
-        (angle_table->view.camera_rotation.parts.viewAngle + S16(((u8 *)(owner_data)), 0x2A) + 0x100) >> 9;
+        (angle_table->view.camera_rotation.parts.viewAngle + owner_data->facing + 0x100) >> 9;
     {
         u8 sector_check;
         direction_index = angle_sector & 7;
         sector_check = direction_index;
 
-        angle_sector = S16(((u8 *)(owner_data)), 0x94);
+        angle_sector = owner_data->view_sector;
         if (angle_sector != sector_check) {
-            select_sprite_entry(entity, PTR(entity, 0x2C)[sector_check], 0);
-            S16(((u8 *)(owner_data)), 0x94) = direction_index;
+            u8 *frame_table = entity->frameTable;
+
+            select_sprite_entry(entity, frame_table[sector_check], 0);
+            owner_data->view_sector = direction_index;
         }
     }
 
-    U16(entity, 0x14) = U16(appearance, 0x14);
-    U16(position_data, 2) = U16(coords, 2);
-    U16(position_data, 6) = U16(coords, 6);
-    U16(position_data, 0xA) = U16(coords, 0xA);
+    entity->flags = appearance->flags;
+    position_data->x.w.i = coords->x.w.i;
+    position_data->y.w.i = coords->y.w.i;
+    position_data->z.w.i = coords->z.w.i;
 
     direction_index =
-        (angle_table->view.camera_rotation.parts.viewAngle + S16(((u8 *)(owner_data)), 0x2A) + 0x100) >> 9 & 7;
-    S16(entity, 6) = (s32)view_direction_depth_biases[(u8)direction_index] * 4;
-    U16(entity, 0x1C) = U16(appearance, 0x1C);
-    U16(entity, 0x1E) = U16(appearance, 0x1E);
-    U16(entity, 0x12) = U16(appearance, 0x12);
+        (angle_table->view.camera_rotation.parts.viewAngle + owner_data->facing + 0x100) >> 9 & 7;
+    entity->depth_bias = (s32)view_direction_depth_biases[(u8)direction_index] * 4;
+    entity->scale_x = appearance->scale_x;
+    entity->scale_y = appearance->scale_y;
+    entity->clut = appearance->clut;
 
-    if ((U16(record, 0x1E) & 0x8000) == 0) {
-        appearance_type = PTR(appearance, 0x2C);
+    if ((record->flags & 0x8000) == 0) {
+        appearance_type = appearance->frameTable;
         if (appearance_type == uboat_ready_frames ||
             appearance_type == D_800E2408 ||
             appearance_type == u_boat_frame_set ||

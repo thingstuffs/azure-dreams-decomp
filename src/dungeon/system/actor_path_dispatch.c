@@ -60,7 +60,7 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, S_800C
 /* Advances to the next stored path tile, updates facing, and sets the movement animation duration. */
 static void advance_actor_along_path_points(ActorRecord *motion_arg, s32 unused, void *position_arg, ActorRecord *path_arg)
 {
-    MovingTile *position = position_arg;
+    SpriteFrameState *position = position_arg;
     ActorRecord *motion = motion_arg;
     s32 step_count;
     s32 old_x;

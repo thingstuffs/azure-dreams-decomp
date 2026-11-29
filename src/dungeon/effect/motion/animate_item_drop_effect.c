@@ -24,8 +24,8 @@ void animate_item_drop_effect(ItemDropEffectBody *object, ObjectPosition *motion
         object->frames_left = 12;
         object->state = (u16)((u16)object->state + 1);
     case 1:
-        velocity = motion->velocity_z + 0x30000;
-        motion->velocity_z = velocity;
+        velocity = motion->velocity_z.v + 0x30000;
+        motion->velocity_z.v = velocity;
         motion->z.v += velocity;
         scale = display->scale_x;
         if (scale < 0x1000) {
@@ -37,7 +37,7 @@ void animate_item_drop_effect(ItemDropEffectBody *object, ObjectPosition *motion
         if ((frames_left << 16) != 0) {
             return;
         }
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         object->state = (u16)((u16)object->state + 1);
         return;
     case 2:

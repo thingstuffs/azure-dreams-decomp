@@ -27,7 +27,7 @@ void prepend_secondary_list_node(TownMotionListNode *node) {
  * Appends the record to the secondary list, stores the two supplied values, sets byte 0x15 to one,
  * and clears mode byte 0x14.
  */
-void init_secondary_list_record(TownMotionListNode *record, ObjectPosition *position, Box *bounds) {
+void init_secondary_list_record(TownMotionListNode *record, ObjectPosition *position, CollisionBounds *bounds) {
     append_secondary_list_node(record);
     record->position = position;
     record->bounds = bounds;

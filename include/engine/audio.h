@@ -153,7 +153,6 @@ void stop_audio_playback(void);
 void set_spu_cd_or_ext_volume(s32 mode, s32 value_1, s32 value_2);
 
 /* submit_scaled_driver_halfword_pair_second.c */
-void apply_scaled_cd_stream_volume(void);
 
 /* set_cd_ext_reverb_or_mix.c */
 void set_cd_ext_reverb_or_mix(u8 type_group, u8 type_variant, u8 value);

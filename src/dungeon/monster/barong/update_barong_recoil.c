@@ -40,9 +40,9 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
         action->action_timer = 4;
         action->action_phase++;
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, sprite, D_8017558C);
             return;
         }
@@ -57,18 +57,18 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
         timer = action->action_timer - 1;
         action->action_timer = timer;
         if (timer > 0) {
-            motion->velocity_x =
+            motion->velocity_x.v =
                 dir_step_x[(entity->movement_facing >> 9) & 7] << 19;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 dir_step_y[(entity->movement_facing >> 9) & 7] << 19;
             return;
         }
         if (timer != 0) {
             return;
         }
-        motion->velocity_x =
+        motion->velocity_x.v =
             dir_step_x[(entity->movement_facing >> 9) & 7] << 18;
-        motion->velocity_y =
+        motion->velocity_y.v =
             dir_step_y[(entity->movement_facing >> 9) & 7] << 18;
         action->action_timer = 6;
         action->action_phase++;
@@ -76,9 +76,9 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
 
     case 2:
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(action, motion, sprite, D_8017558C);
             return;
         }
@@ -89,14 +89,14 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
                 s32 target_coord = sprite->tile_x << 6;
                 s32 current_coord = motion->x.w.i - 0x20;
 
-                motion->velocity_x =
+                motion->velocity_x.v =
                     ((target_coord - current_coord) << 16) / timer;
             }
             {
                 s32 target_coord = sprite->tile_y << 6;
                 s32 current_coord = motion->y.w.i - 0x20;
 
-                motion->velocity_y =
+                motion->velocity_y.v =
                     ((target_coord - current_coord) << 16) /
                     action->action_timer;
             }
@@ -106,16 +106,16 @@ void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, S
         if ((s32)(old_timer << 16) > 0) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         action->action_phase++;
         return;
 
     case 3:
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable == barong_frame_set_4) {
             (sprite->frameTable) = barong_direction_frames;

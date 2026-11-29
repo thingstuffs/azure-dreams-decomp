@@ -26,9 +26,10 @@ typedef struct ShadedQuadScratch {
     /* 0x044 */ u8 pad_044[0x10];
     /* 0x054 */ MATRIX composed_matrix;
     /* 0x074 */ MATRIX local_matrix;
-    /* 0x094 */ u8 pad_094[0x10];
+    /* 0x094 */ SpriteScratchScreenPoint projected_vertices[4]; /* Blume quad projection output */
     /* 0x0A4 */ SVECTOR angles;
-    /* 0x0AC */ u8 pad_0AC[4];
+    /* 0x0AC */ u16 sprite_offset_x; /* Part offset used while placing the Blume quad. */
+    /* 0x0AE */ u16 sprite_offset_y;
     /* 0x0B0 */ SVECTOR vertices[4];
     /* 0x0D0 */ s32 depth_cue;
     /* 0x0D4 */ s32 gte_flag;
@@ -41,17 +42,11 @@ typedef struct ShadedQuadScratch {
 
 /* The linked fragment renderers copy each packed XY word and Z halfword into an
  * eight-byte GTE input, then queue the projected packet by its biased depth. */
-typedef struct PackedQuadVertex {
-    s32 xy;
-    s16 z;
-    u8 pad_06[2];
-} PackedQuadVertex;
-
 typedef struct PackedShadedQuadScratch {
     /* 0x000 */ u8 pad_000[0x18];
     /* 0x018 */ void *packet_cursor;
     /* 0x01C */ u8 pad_01C[4];
-    /* 0x020 */ u8 *ordering_table;
+    /* 0x020 */ u32 *ordering_table;
     /* 0x024 */ u8 pad_024[0x4C];
     /* 0x070 */ PackedQuadVertex vertices[4];
     /* 0x090 */ s32 depth_cue;

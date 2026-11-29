@@ -51,11 +51,11 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
         }
 
         if (((s8)owner->unk_87) != -1) {
-            MovingPosition *sample_position = (MovingPosition *)effect->owner_position;
+            ObjectPosition *sample_position = effect->owner_position;
 
-            sampled_height = sample_terrain_surface_height(sample_position->x,
-                                sample_position->y,
-                                (s16)(sample_position->z - 4));
+            sampled_height = sample_terrain_surface_height((u16)sample_position->x.w.i,
+                                (u16)sample_position->y.w.i,
+                                (s16)(sample_position->z.w.i - 4));
         } else {
             sampled_height = effect->owner_position->z.unsigned_parts.integer;
         }

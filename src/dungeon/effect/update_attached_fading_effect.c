@@ -60,7 +60,7 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
     phase = effect->phase;
     switch (phase) {
     case 0:
-        motion->velocity_z = 0x200000;
+        motion->velocity_z.v = 0x200000;
         motion->z.w.i = ((u16)motion->z.w.i - 0x80);
         effect->bounce_velocity.at00.v = 0x200000;
         sprite->scale_y = 0x1000U;
@@ -110,21 +110,21 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
     default:
         break;
     }
-    motion->z.v = (s32) (motion->z.v + motion->velocity_z);
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
     frame = effect->frame_count + 1;
     effect->frame_count = frame;
     if (frame & 1) {
-        velocity = motion->velocity_z;
+        velocity = motion->velocity_z.v;
         update_value = velocity >> 1;
         damped_speed = velocity >> 0x11;
         if (damped_speed < 0) {
             damped_speed = 0 - damped_speed;
         }
-        motion->velocity_z = update_value;
+        motion->velocity_z.v = update_value;
         if (damped_speed < 2) {
             rebound_velocity = 0 - ((s32) effect->bounce_velocity.at00.v >> 1);
             effect->bounce_velocity.at00.v = rebound_velocity;
-            motion->velocity_z = rebound_velocity;
+            motion->velocity_z.v = rebound_velocity;
             rebound_speed = effect->bounce_velocity.at02.v;
             if (rebound_speed < 0) {
                 rebound_speed = 0 - rebound_speed;

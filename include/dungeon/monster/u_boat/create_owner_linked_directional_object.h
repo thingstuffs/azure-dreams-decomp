@@ -10,16 +10,6 @@
 #include "engine/node.h"
 #include "engine/node/allocation.h"
 
-typedef struct S_80D3B0B8_0 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x68];
-    u16 unk_94;
-    s16 unk_96;
-    u8 pad_98[0x14];
-    ObjectNodeHeader * unk_AC;
-} S_80D3B0B8_0;   /* temp_s3 in func_801708B8 */
-
    /* saved_arg1 in func_801708B8 */
 
 typedef struct Copy16 {

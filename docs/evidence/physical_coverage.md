@@ -15,6 +15,15 @@ user's disc image at `bin/Azure Dreams.bin` or `AZURE_CLEAN_DISC` for the ISO
 directory and sector reads. Use `--disc-root` to locate extracted containers
 in another checkout. For SLUS, the tool checks executable equality and the
 bounds of the linker's allocations against the disc executable's load header.
+The `slus_executable_trailer` class covers bytes beyond that header's load
+size where the linker map identifies imported asset inputs. The linked
+executable reproduces these bytes from the disc. Within the load window,
+the prefix of an asset crossing that boundary counts as `linked_asset`
+where it does not already have verified zero-padding evidence. The JSON
+import breakdown includes the full linker asset inputs, apportioned by
+physical class. The check establishes the executable file boundary and
+the reconstructed link input. The origin and use of the trailer contents
+remain open.
 
 C ownership is the physical union of registered source rows and native
 allocations. C placements are a subset of ownership. Explicit zero alignment
@@ -24,18 +33,64 @@ windows, typed declarations, and the corresponding link or native module
 allocations. The ledger integrity gate also checks the recorded cross-image
 comparisons. `--json` includes the breakdown of imports and unclassed bytes.
 
+The `untyped_data_hole` class records reviewed gaps among data, assets and
+padding. Each record in `config/physical_census/untyped_holes.json` must match
+one unresolved physical-map entry and an explicit disc hash window of at
+least 16 bytes.
+The census refuses overlap with C allocations or an earlier physical class.
+The checks establish boundaries and byte identity. The gaps still lack type
+and reader evidence. `--json` includes their extent counts. Retire an entry
+when its extent gains a more specific owner.
+
 Readers transfer whole sectors. A read class records that a transfer covers
 an extent. Transfers can overlap each other, C allocations and separately
 classified residue. The census counts each byte once, in the order of
 `CLASSES`. Comparison of ISO sectors with the extracted file verifies the
 extraction. The payload checks below cover specific reader bounds and fields.
 
+`--check` prints `NOTE` rows after the totals. They describe the scope of the
+closing code survey, including the limits of word signatures, registered call
+targets, compressed-stream discovery and the remaining runtime upload case.
+The census itself checks the physical partition. Decoded menu verification
+uses its own image and coordinates.
+
+## Repeated physical extents
+
+The census compares the full copy ranges in
+`config/physical_census/repeated_extents.json`. Two Dungeon ranges match
+across 2 MiB. An OVMOVIE range matches the last 857,027 bytes of those
+ranges. A second OVMOVIE range matches the final 176,128 bytes of SLUS.
+All 60 reviewed Dungeon bank slots also occur in copy groups. Forty-two
+additional Dungeon extents of the same size have matching copies. The
+comparisons establish byte equality. The origin and use of the copies
+remain open.
+
+`--json` reports the unclassed bytes inside these ranges for each container
+as `unclassed_bytes_in_verified_copies`. `--check` prints their combined
+count. The census merges overlapping copy evidence and intersects it with
+the unclassed partition. The result describes part of the unclassed total.
+
+## Compressed menu streams
+
+The live cache's `compressed_code_stream` class uses the consumed input
+ranges in the decoded image manifest and coverage ledger. The census
+checks the upload bounds, compressed and decoded hashes, and classified
+decoded imports. The decoded build links the C and recompresses the image
+for byte comparison. Its executable import totals are in decoded bytes.
+
+The `older_menu_stream` class covers two older compressed inputs with
+29,380 consumed bytes and 61,624 decoded bytes. The census checks both
+hashes for each stream and verifies the exact input consumption and output
+size. The two stream classes take precedence over generic asset
+slices and sector reads. One former 20-byte hole and 740 bytes of a
+verified data slice belong to the older stream's consumed input. The
+checks leave the older build's load and execution history open.
+
 ## Reads derived from disc tables
 
 The table checks use addresses and selection rules recorded in
 `tools/scene_read_spans.py`. The census reads the table contents from the disc
-executable or the indicated container. The tool authenticates no consumer
-functions for these classes. It refuses altered coordinates, containers and
+executable or the indicated container. It refuses altered coordinates, containers and
 selections, and missing entries within a submitted class. The committed
 summary detects removal of an entire counted class. A change to a table
 address, selection rule or bound in the tool can change the derived claims.
@@ -45,6 +100,11 @@ address, selection rule or bound in the tool can change the derived claims.
   loop's sector rule combines the initial count with the descriptor's tail.
   The first resident movie descriptor supplies the OVMOVIE extent. The check
   verifies transfer coordinates. It leaves these payloads uninterpreted.
+- **MAIN transition resources.** The transition creator queues a texture
+  read. Its callback processes the image commands and requests the data
+  read into the same buffer. The census checks the executable readers,
+  descriptors and disc extents. A controller replay observes both
+  completion callbacks. Earlier physical classes retain their bytes.
 - **Sound banks, sets and streams.** Tables at fixed executable addresses
   supply the paired effect-bank reads, the sound-mode reads and the stream
   descriptors. The bank and set checks also validate the expected destination
@@ -63,11 +123,118 @@ address, selection rule or bound in the tool can change the derived claims.
   reads. A separate resident descriptor supplies the default scene transfer.
   The check verifies the expected containers and destinations and leaves the
   payloads uninterpreted.
+- **Town building resources and tiles.** The Town transition loads building
+  resources via `load_resource_data` and `file_load_com`, then issues the
+  building tile read via `load_and_apply_town_building_tiles`. The census
+  checks both issuing paths and their descriptors, including the two fixed
+  destinations. A controller trace confirms both completed reads. The sector
+  envelopes respect earlier owners, including the reviewed data hole inside
+  the building resource transfer.
+- **Town map file list.** A Town transition builds the selected map variant's
+  file list. A controller trace confirms the scene dispatcher consumed the
+  three base entries, an alternate file and the optional map entry. The
+  door replays for rooms 11–23, 27, 32, 33 and 36 confirm the primary entry
+  and the rooms' table-selected files. Endgame replays confirm rooms 7, 8, 9, 10 and 43.
+  Interior door replays confirm the file lists for rooms 6 and 42. Both
+  file slots in room 6 are used. Room 22 also reads the optional file seen
+  in the earlier list. The census checks the setup callback, dispatch
+  list, variant records, file pairs, distinct descriptors and the
+  resident file loader. These reads use scratch. Earlier owners retain priority.
+- **Town home cache.** The primary home transition loads the scene module.
+  Its room 3 preload records supply the cache key and the byte count
+  installed in the read descriptor. The census follows the map record,
+  verifies the module and reader chain, and checks both the payload length
+  and its sector rounding. The completed controller trace and RAM capture
+  match the installed descriptor and the exact disc payload.
+- **Town staged cache.** Completed door, opening home and Square preload captures
+  show the placed initializer writing the byte count before the cache
+  lookup passes the descriptor to the resident CD reader. The census
+  checks the selected scene, source key, descriptor, size calculation
+  and payload digest. The ledger covers each completed sector envelope.
+  Earlier owners retain priority within those envelopes.
+- **Town runtime resources.** The 37 resident descriptors supply Town
+  sector reads to scratch. The runtime directory passes resource keys to
+  `file_load_com`. The check locates each read, then bounds its command list
+  and decodes one or two pixel blocks of the size used by
+  `activate_resource_and_upload`. The sector envelope gives priority to more
+  specific classes. Twelve former holes, 220 bytes in total, belong wholly
+  to these command headers and compressed inputs and are counted in the
+  read class. The check covers the catalog. Individual runtime selections
+  require caller evidence.
+- **Town catalog module and detail textures.** The resident scene task loads
+  a 49-sector Town module and creates its catalog node. The installed updater
+  dispatches grid input, detail input and both texture loaders by phase. On a
+  cache miss the loader takes an entry's sector from the module's 50-entry
+  table and builds an eight-sector request. The census checks those transfers,
+  including the leading 256-color palette and the compressed image that expands
+  to 64 by 128 VRAM words. Transfer envelopes overlap where the texture record
+  starts are fewer than eight sectors apart. The physical partition counts each
+  byte once. Four former untyped holes belong wholly to the palette or consumed
+  compressed inputs. Entry availability and cache state determine which reads
+  issue in a given playthrough.
+- **Town door scenes.** The default Town scene descriptor loads the
+  Square object sets. The census checks their initializer, the direct door
+  spawn entries, the Town callback slot and the resident map-change and CD
+  readers. It follows each selected door's map descriptor to its Town sector
+  extent and checks the complete read against the extracted disc. The selected
+  doors belong to active building rectangles in three Square states. Controller
+  traces confirm scene reads for rooms 1 and 21 and both later returns to
+  Square. The midgame state adds doors for rooms 11, 12, 16, 18 and 24. The
+  endgame state adds doors for rooms 7, 8, 9, 10 and 43. Five room 11 entrances
+  share one map and an inverted progression flag.
+  Room 3 shares room 1's sector extent. Other door groups depend on town
+  progression. The room 43 and room 9 scenes each have a verified interior
+  door. Their destinations are rooms 6 and 42. Room 31 has no verified
+  issuer. Earlier byte classes retain priority inside the sector envelopes.
+- **Town transition scenes and minigames.** The resident Town transition
+  dispatcher supplies the opening map and selects the alternate home map
+  on one Dungeon exit path. The alternate maps for all three home ranks
+  share a disc descriptor. The census follows these records through the map
+  loader. It also checks the eight scene service slots and three direct CD
+  loads for the shared minigame, race and casino modules. These modules load
+  into the minigame workspace.
+- **Town script-selected scenes and script cache.** The census verifies the
+  Town map-change service entries that select the room 53 and 54 scene modules.
+  The opening scene and both selected modules install script cache records.
+  The census checks the service binding, the installed record's length and
+  sector rounding, and the exact script input before sector padding. The
+  room 53 controller trace confirms its scene read and the following cache
+  read. Retained RAM captures verify the installed scripts for the opening
+  scene and room 54.
 - **Dungeon floor images, layouts and module reloads.** Two descriptors in
   the Dungeon container supply the module reloads and their destinations.
   The first module's track and variant tables, together with their layout
   descriptors, select the image and fixed layout reads. These checks read
   the descriptors and tables and leave the transfer payloads uninterpreted.
+- **Dungeon callback modules.** Both loaded floor modules supply track
+  records whose nonzero callback selectors pass through
+  `run_indexed_callback_list` to `load_indexed_item_module`. The census
+  checks both floor dispatch bodies and the indexed reader chain against
+  the disc, follows the selectors to the packed read descriptors and
+  verifies each selected sector extent. Compiled code, compiled data and
+  reviewed untyped holes keep their ownership within those transfers.
+- **Dungeon startup resources.** Both floor modules call the resident
+  command loader from the same guarded reset routine. The census checks both
+  routine placements and the resident readers, then locates the six reads
+  from their scratch descriptors. Two lists upload the live menu rectangles.
+  Each raw upload takes its last twenty bytes from scratch after the disc
+  transfer, beyond the end of the compressed stream. The census counts the
+  transferred bytes and gives the consumed inputs to the compressed stream
+  class. The four other lists decode bounded images and read palette rows.
+  Palette commands can share sources. The check bounds these reads to the
+  transferred bytes and does not track subsequent writes to VRAM. Two
+  former untyped holes belong entirely to consumed compressed inputs.
+- **Dungeon floor graphics packages.** Both loaded floor builders pass the
+  track record's graphics index or a generated index from 3 through 26 to
+  `create_circular_segment_object`. On an index change, the creator passes
+  it through the resident package table to `file_load_com`. The census
+  checks both builders, the creator and the resident readers, then
+  verifies the selected sector extents. Each package has two compressed
+  images and a palette. Each image expands to 8,192 bytes. Its raw upload
+  requests 16,384 bytes, so the rest of the upload depends on scratch state.
+  The census verifies the inputs read from disc. Two former untyped holes
+  lie inside the consumed streams. A third hole remains recorded in the
+  transferred sector suffix after its package's inputs.
 - **Dungeon floor chunks and Town map chunks.** The floor layout and module
   tables select the Dungeon chunks. Town variant and packed-resource tables
   select the Town chunks. The checks derive the first and continuation
@@ -96,18 +263,58 @@ the destination window. The placement receipts also compare loader and
 resident helper bytes with the disc. Review of the older receipts is pending.
 Other formula-allowed pairs can pass the older check if their first pointer
 is in bounds. The registered receipts require the production view and its
-entry row. The fixed reads require a registered C row matching the disc
+entry row. When an overlay-local gate builds the entry outside the placement
+list, the check binds the disc pointer to its registered C body and requires
+the entry word's ledger row to name that body as its owner under the same gate. The fixed
+reads require a registered C row matching the disc
 pointer, physical offset and runtime address. The checker refuses a wrong
 entry binding or transfer coordinate. It parses the entry pointer and leaves
 the rest of the bank uninterpreted.
 
-**Dungeon floor spawn tables.** The ordinary-floor selector and sector base
-are a formula reproduced in `tools/scene_read_spans.py`. The tool compares
-records against that formula and compares the resulting sectors with the
-extracted container. The formula is independent of the disc and the tool
-currently binds neither the base nor the floor bound to the loader and its
-caller. These bytes count as declared. The check leaves the spawn records
-uninterpreted.
+**Dungeon spell module.** The loader's primary selector derives
+twelve-sector transfers. Three primary selectors and the direct alternate
+palette transition route have registered entry records that name the C
+callback. For ten more primary transfers, the census follows the Dungeon
+category action table to `use_magic_ball` and derives the selector from the
+item's ID and resident catalog flags. Each of those banks starts with a
+pointer to the registered C callback inside its load window. Where an
+evidenced entry-word record names a magic-ball callback, the census checks
+the explicit four-byte record and its shared overlay gate. This includes the
+directional actor effect taught by a ball and its directional travel variant
+selected by direct item use. The census
+checks the dispatcher, magic-ball handler, spell loader, resolver, creating
+caller and resident descriptor packer against disc spans.
+
+Fifteen additional primary transfers follow the familiar's learned ability
+path. A charged ball below the training ID limit teaches the variant selected
+by the familiar's element when a free slot is available and the group is new
+to that familiar. The check verifies the item actions for raising charges and
+choosing the element, Kewne's seed acceptance, the familiar-slot loader and
+its Kewne payload, and the menu streams that let a player select an ordinary
+ability action. The resulting primary selector must lead to a bank that starts
+with a pointer to the registered C callback.
+
+Five additional transfers follow coordinated familiar casting with an
+equipped sword. The ordinary player attack opens the coordinated action,
+and the familiar passes its selected ability in alternate mode. The anchor
+used by the resolver is the same player record that receives the sword.
+The census checks the menu dispatch, attack and equipment routines, then
+applies the resolver's nonzero weapon-kind branch to the selected table
+values. Each transfer requires an exact registered callback.
+
+The census credits the transferred bytes where no earlier physical class
+applies. Actual use of these selections and the layout of the remaining
+bank contents need separate evidence.
+
+**Dungeon floor spawn tables.** The census checks the hashes of
+`setup_dungeon_floor_encounters` and `load_floor_spawn_tables` in both
+modules selected by the disc reload descriptors. It also checks the resident
+`pack_tagged_resource_descriptor` used by the loader. The reproduced rule
+selects one sector per ordinary floor from 1 through 39. The check compares
+each recorded sector with the extracted container and counts it as checked
+transfer coverage. The loader copies two 32-byte tables and one track-variant
+byte. The check covers the transfer and leaves the payload uninterpreted.
+Changes to the reproduced formula require a review of the pinned routines.
 
 ## Linked diagnostic and foreign code
 
@@ -123,7 +330,10 @@ bytes at MAIN +0x27185C, lies inside the 416-byte Sony library member that
 `docs/evidence/r121_remnants.sdk.json` matches at MAIN +0x271848: it is the
 member's text from +0x14 to its export at +0x58, the address the member's
 first two relocations name. It is now an `sdk_asm` record like the
-member's other parts, and the class holds no extent.
+member's other parts, and the class holds no extent. The member's other
+unowned parts are `sdk_asm` records too: +0x00..+0x14 (its entry stub, which
+an earlier tree held as a 16-byte C row, and the word after it) and
++0xE0..+0x110; the whole member is library text.
 
 **Foreign program fragments.** The ledger gives the source extent in MAIN for
 each Town fragment. The integrity gate compares the two ranges and refuses a
@@ -187,7 +397,7 @@ run only where the disc is present.
   declared, not checked.
 - **`sdk_asm`.** Extent: in SLUS, linker map inputs under `build/asm/psyq/`;
   in the overlays, active `sdk_asm` records of
-  `ledger/coverage_regions.jsonl` (19 records in MAIN, OVMOVIE and TOWN, citing
+  `ledger/coverage_regions.jsonl` (21 records in MAIN, OVMOVIE and TOWN, citing
   `docs/evidence/r121_remnants.sdk.json`). Checked: for SLUS, the whole image
   equals the disc executable and the map bounds match its load header. For the
   overlay records the census reads the extent only and does not compare the

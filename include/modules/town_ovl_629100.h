@@ -10,7 +10,6 @@ void init_sbs09_scene(void);
 void init_sbs12_scene(void);
 void init_scene_camera_preset(void);
 void init_scene_shared_buffer(void);
-void init_keima2_scene(void *callback_arg);
+#include "modules/town_ovl_4d9100.h"
 void init_sbs48_scene_flags(void);
-s32 lacks_town_pair_entry(void);
 #endif

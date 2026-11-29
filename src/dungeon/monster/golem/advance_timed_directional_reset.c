@@ -19,7 +19,7 @@ void advance_timed_directional_reset(ActorRecord *body, ObjectPosition *position
     ticks = body->unk_A4.halves.high.u + 1;
     body->unk_A4.halves.high.u = ticks;
     if ((u32) (ticks & 0xFFFF) >= 0x3DU) {
-        u8 *direction_table = &golem_frame_set_2;
+        u8 *direction_table = golem_frame_set_2;
 
         body->unk_A4.halves.high.u = 0x3CU;
         g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1;

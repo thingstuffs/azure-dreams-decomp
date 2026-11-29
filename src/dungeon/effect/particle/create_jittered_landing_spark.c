@@ -51,9 +51,9 @@ void create_jittered_landing_spark(S_80165F00_0 *source)
             (s16)(source->unk_08->z.unsigned_parts.integer -
                   0x100);
         effect_transform = effect->position;
-        effect_transform->velocity_y = 0;
-        effect_transform->velocity_x = 0;
-        effect->position->velocity_z = 0x200000;
+        effect_transform->velocity_y.v = 0;
+        effect_transform->velocity_x.v = 0;
+        effect->position->velocity_z.v = 0x200000;
         register_node(effect, &draw_linked_sprites_clipped);
         sprite = effect->sprite;
         sprite->flags =

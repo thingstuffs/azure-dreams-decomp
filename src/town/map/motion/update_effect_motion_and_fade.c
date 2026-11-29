@@ -27,8 +27,8 @@ void update_effect_motion_and_fade(void *effect, ObjectPosition *motion_data, Sp
     phase_value = body->phase;
     switch (phase_value) {
     case 0:
-        motion->x.v += (motion->velocity_x / (s16) body->remaining_ticks);
-        motion->y.v += (motion->velocity_y / (s16) body->remaining_ticks);
+        motion->x.v += (motion->velocity_x.v / (s16) body->remaining_ticks);
+        motion->y.v += (motion->velocity_y.v / (s16) body->remaining_ticks);
         ticks_left = (u16) body->remaining_ticks - 1;
         body->remaining_ticks = ticks_left;
         phase_value = 0x60;
@@ -39,12 +39,12 @@ void update_effect_motion_and_fade(void *effect, ObjectPosition *motion_data, Sp
         }
         break;
     case 1:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        x_velocity = motion->velocity_x;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        x_velocity = motion->velocity_x.v;
         x_decay = x_velocity >> 1;
-        motion->velocity_x = x_velocity - x_decay;
-        motion->velocity_y -= (motion->velocity_y >> 1);
+        motion->velocity_x.v = x_velocity - x_decay;
+        motion->velocity_y.v -= (motion->velocity_y.v >> 1);
         fade_step = (void *)0xFFEFEFF0;
         display->color.word += (s32)fade_step;
         if ((u8) display->color.word < 0x11U) {

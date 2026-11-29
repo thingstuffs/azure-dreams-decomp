@@ -49,7 +49,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
 
     case 0:
         if (motion->z.v > 0) {
-            motion->z.v += motion->velocity_z;
+            motion->z.v += motion->velocity_z.v;
             for (particles_left = 3; particles_left >= 0; particles_left--) {
                 random_value = rand();
                 particle_x = motion->x.v;
@@ -60,7 +60,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
             break;
         }
         motion->z.v = 0;
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         entity->state = 1;
         break;
 
@@ -86,7 +86,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
             if (entity->column_index == 0) {
                 create_timed_sound(90);
             }
-            motion->velocity_z = 0x40000;
+            motion->velocity_z.v = 0x40000;
             entity->state = 3;
         }
     }
@@ -95,7 +95,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
     case 3:
         if (motion->z.v <= 0x7fffff) {
             {
-                s32 height = motion->z.v + motion->velocity_z;
+                s32 height = motion->z.v + motion->velocity_z.v;
                 motion->z.v = height;
                 if (height <= 0x3fffff) {
                     for (particles_left = 3; particles_left >= 0; particles_left--) {

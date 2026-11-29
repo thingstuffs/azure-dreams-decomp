@@ -1,4 +1,5 @@
 #include "engine/graphics/select_sprite_entry_api.h"
+#include "shared/game_state.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sys_flags.h"
@@ -124,7 +125,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
             return;
         }
 
-        if (*(u16 *)&part->tile_x == reference_tile_object.tile_position.word) {
+        if ((part->tile_x == reference_tile_object.tile_position.parts.tile_x && part->tile_y == reference_tile_object.tile_position.parts.tile_y)) {
             func_80171BE0(obj, motion, part, state);
             return;
         }
@@ -137,7 +138,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
                 }
             }
 
-            if (system_update_flags & 8) {
+            if (GAME_STATE->log.head.flags & 8) {
                 u8 callback_flags;
 
                 replay_actor_direction_commands(obj, motion, part);

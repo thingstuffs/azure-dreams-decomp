@@ -18,13 +18,6 @@
 #include "dungeon/system.h"
 #include "engine/scene.h"
 
-typedef struct S_800AB778_21 {
-    u8 pad_00[0xAC];
-    s32 unk_AC;
-    u8 pad_B0[0x60];
-    s32 unk_110;
-} S_800AB778_21;   /* ((Rec_D_800E3D7C *)(&D_800E3D7C))->unk_00.at00_pv.v in advance_actor_removal */
-
 typedef struct S_800AB778_22 {
     u8 pad_00[0x110];
     void * unk_110;
@@ -160,7 +153,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
                 break;
             }
         } else {
-            ((S_800AB778_21 *)((*(void * *)&((EntityRec *)(((s32 *)&dungeon_actor_ring_anchor)))->x)))->unk_110 = 0;
+            ((PlayerRecord *)dungeon_actor_ring_anchor)->pending_item_action = 0;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
         next_state = 3;
@@ -182,7 +175,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
             create_orbiting_teleport_effect(state4_event,
                 actor_event_values[event_index],
                 (s32)state4_event
-                    == ((S_800AB778_21 *)((*(void * *)&((EntityRec *)(((s32 *)&dungeon_actor_ring_anchor)))->x)))->unk_AC,
+                    == dungeon_actor_ring_anchor->unk_AC.value,
                     event_mode);
             state->action_timer = 0;
             state->action_phase = 0x10;
@@ -242,7 +235,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         if (actor_slot4 >= 0) {
             void *actor_base4;
 
-            actor_base4 = (*(void * *)&((EntityRec *)(((s32 *)&dungeon_actor_ring_anchor)))->x);
+            actor_base4 = dungeon_actor_ring_anchor;
             actor_entry4 = (void *)((actor_slot4 * 4) + (long)actor_base4);
             actor_entry4->unk_AC = 0;
             actor_entry4->unk_D0 = 0;
@@ -311,7 +304,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         if (actor_slot16 >= 0) {
             void *actor_base16;
 
-            actor_base16 = (*(void * *)&((EntityRec *)(((s32 *)&dungeon_actor_ring_anchor)))->x);
+            actor_base16 = dungeon_actor_ring_anchor;
             actor_entry16 = (void *)((actor_slot16 * 4) + (long)actor_base16);
             actor_entry16->unk_AC = 0;
             actor_entry16->unk_D0 = 0;

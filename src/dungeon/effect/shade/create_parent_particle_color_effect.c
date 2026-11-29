@@ -10,7 +10,7 @@ void create_parent_particle_color_effect(ColorEffectSource *source, u32 color)
 {
     SourceColorEffect *effect;
     SpriteFrameState *render;
-    MovingPosition *position;
+    ObjectPosition *position;
     u32 packed_color;
 
     effect = func_8003CF18(18);
@@ -23,15 +23,15 @@ void create_parent_particle_color_effect(ColorEffectSource *source, u32 color)
         render->flags |= 12;
 
         position = effect->position;
-        position->x = source->position->x;
-        position->y = source->position->y;
-        position->z = source->position->z;
+        position->x.w.i = source->position->x.w.i;
+        position->y.w.i = source->position->y.w.i;
+        position->z.w.i = source->position->z.w.i;
 
         render = effect->render;
         render->color.c.b = 128;
         render->color.c.g = 128;
         render->color.c.r = 128;
-        /* BYTES: taking the address keeps the colour argument's stack spill in the allocator call's delay slot; a plain read keeps the colour in a saved register instead. */
+        /* BYTES: Reading the color directly changes how it is retained across allocation. */
         packed_color = *&color;
         render->scale_y = 4096;
         render->scale_x = 4096;

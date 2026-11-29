@@ -77,8 +77,8 @@ s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosi
     tile->unk_24 = (u8) parent_data->tile_x;
     tile->unk_25 = (u8) parent_data->tile_y;
     if (!(((ActorRecord *)actor)->flags1C & ACTOR_LIFTED)) {
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         state->unk_98 = (u16) (state->unk_98 & 0xFFF7);
         facing = ((ActorRecord *)((ActorRecord *)actor)->target)->facing;
         ((ActorRecord *)actor)->movement_facing = facing;

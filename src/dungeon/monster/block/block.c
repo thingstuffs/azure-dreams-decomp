@@ -254,17 +254,17 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
         }
     }
 
-    motion->x.v += motion->velocity_x;
-    motion->y.v += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (entity->action_state_flags & 8) {
         entity->fall_ticks = 0;
     } else {
-        motion->velocity_z += entity->fall_ticks * 0x14000;
+        motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks++;
     }
 
-    entity->unk_90.value += motion->velocity_z;
+    entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
@@ -281,7 +281,7 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
                     entity->unk_90.parts.high = floor_height - actor->ground_height;
                 }
 
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 actor->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
             }
@@ -711,7 +711,7 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
         }
 
         if (turn_index == 0 &&
-            *(u16 *)(&reference_tile_object.tile_position.parts.tile_x) != *(u16 *)&position_data->tile_x) {
+            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x || reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
             {
                 ObjectNodeHeader *previous_node;
                 void *previous_body;
@@ -938,20 +938,20 @@ void update_tile_movement_and_height(ActorRecord *action, ObjectPosition *motion
             move_operand -= 0x20;
             move_value = ((move_value - move_operand) << 0x10) / move_frames;
             move_operand = motion->y.w.i;
-            motion->velocity_x = move_value;
+            motion->velocity_x.v = move_value;
             move_value = map_entry->tile_y;
             move_operand -= 0x20;
             move_value <<= 6;
             move_value -= move_operand;
             move_operand = action->unk_9E;
             move_value = (move_value << 0x10) / move_operand;
-            motion->velocity_y = move_value;
+            motion->velocity_y.v = move_value;
             if (action->unk_A4.halves.low.s == 3) {
                 action->unk_A0.value = (s32) ((0 - rsin(action->unk_9E * 0x155))
                     << 9);
                 action->unk_90.value += action->unk_A0.value;
             } else {
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 height_frame = (action->unk_9E);
                 switch (height_frame) {
                 case 6:
@@ -996,9 +996,9 @@ void update_tile_movement_and_height(ActorRecord *action, ObjectPosition *motion
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             action->action_state_flags = (u16) (action->action_state_flags & 0xFFF7);
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, map_entry->tile_x, map_entry->tile_y);
             map_entry->frameTable = D_801752D4;
             select_sprite_entry(map_entry, D_801752D4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
@@ -1013,9 +1013,9 @@ void update_tile_movement_and_height(ActorRecord *action, ObjectPosition *motion
     timer_or_flags = action->action_timer - 1;
     action->action_timer = timer_or_flags;
     if ((timer_or_flags << 0x10) <= 0) {
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, map_entry->tile_x, map_entry->tile_y);
         spend_actor_mp(actor, 4);
         advance_status_timers(actor);
@@ -1072,9 +1072,9 @@ void complete_timed_actor_animation(ActorRecord *action, ObjectPosition *motion,
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         sprite->frameTable = D_801752DC;
         select_sprite_entry(sprite,
             D_801752DC[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
@@ -1204,9 +1204,9 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
         } else {
             CB_80172BCC_S_func_80C953CC_5 *active_actor;
 
-            position->velocity_z = 0;
-            position->velocity_y = 0;
-            position->velocity_x = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(position, entity->tile_x,
                           entity->tile_y);
             active_actor = primary_actor_record;
@@ -1275,9 +1275,9 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
             break;
         }
 
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, entity->tile_x,
                       entity->tile_y);
         if (entity->frameTable != block_slot_g_direction_frames) {
@@ -1315,8 +1315,8 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
     switch (phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         emit_scattered_effects_unless_blocked(motion);
         emit_scattered_effects_unless_blocked(motion);
         emit_scattered_effects_unless_blocked(motion);
@@ -1334,9 +1334,9 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
                 wait_ticks = 8;
             state->action_timer = wait_ticks;
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(state, motion, action, &D_801752E4);
             return;
         }
@@ -1351,9 +1351,9 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
         if (state->action_timer != 0)
             return;
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             begin_actor_display_action(state, motion, action, &D_801752E4);
             return;
         }
@@ -1366,9 +1366,9 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
         state->action_timer = ticks_left;
         if ((ticks_left << 0x10) > 0)
             return;
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, action->tile_x, action->tile_y);
         if (((s32)g_dungeon_status.pending_display_owner) == ((u8 *)entity - 0x20)) {
             g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7FFFFFFF;
@@ -1712,24 +1712,24 @@ void resume_actor_after_fade(ActorRecord *state, ObjectPosition *position, Sprit
 }
 
 /* Rotates the primitive, scales its color by remaining lifetime, and flags it for removal on timeout. */
-void fade_timed_primitive_effect(void *effect, ObjectPosition *unused_position, SpriteFrameState *primitive)
+void fade_timed_primitive_effect(TimedPrimitiveFade *effect, ObjectPosition *unused_position, SpriteFrameState *primitive)
 {
-    u16 ticks_left;
+    s16 ticks_left;
 
     primitive->angle_z += 0x320;
     primitive->color.c.r =
-        (*((u8 *)effect + 0) * *(s16 *)((u8 *)effect + 0x24)) / 5;
+        (effect->red * effect->ticks) / 5;
     primitive->color.c.g =
-        (*((u8 *)effect + 1) * *(s16 *)((u8 *)effect + 0x24)) / 5;
+        (effect->green * effect->ticks) / 5;
     primitive->color.c.b =
-        (*((u8 *)effect + 2) * *(s16 *)((u8 *)effect + 0x24)) / 5;
+        (effect->blue * effect->ticks) / 5;
 
-    ticks_left = *(u16 *)((u8 *)effect + 0x24) - 1;
-    *(s16 *)((u8 *)effect + 0x24) = ticks_left;
-    if ((ticks_left << 16) <= 0) {
+    ticks_left = effect->ticks - 1;
+    effect->ticks = ticks_left;
+    if (ticks_left <= 0) {
         ObjectFlagBlock *global_flags = &object_flag_block;
 
-        *(u16 *)((u8 *)effect - 2) |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         global_flags->flags |= 0x8000;
     }
 }
@@ -1739,14 +1739,14 @@ void fade_timed_primitive_effect(void *effect, ObjectPosition *unused_position, 
 void create_randomized_rotated_effect(void *unused_context, ObjectPosition *source_pos, s32 unused_value, s16 scale)
 {
     ObjectNodeHeader * effect;
-    CB_80173CFC_S_80173CFC_0 *effect_part;
+    TimedPrimitiveFade *effect_part;
     SpriteFrameState *effect_data;
     ObjectPosition *effect_pos;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         effect_part = NODE_BODY(effect);
-        effect_part->unk_24 = 5;
+        effect_part->ticks = 5;
         (effect->update_callback) = fade_timed_primitive_effect;
         register_node(effect, project_sprite_chain);
         effect_data = effect->sprite;
@@ -1760,9 +1760,9 @@ void create_randomized_rotated_effect(void *unused_context, ObjectPosition *sour
         effect_data->depth_bias = 6;
         effect_data->scale_y = scale;
         effect_data->scale_x = scale;
-        effect_part->unk_01 = 0x30;
-        effect_part->unk_02 = 0x30;
-        (*((s8 *)NODE_BODY(effect))) = 0x30;
+        effect_part->green = 0x30;
+        effect_part->blue = 0x30;
+        effect_part->red = 0x30;
         effect_data->color.c.b = 0x30;
         effect_data->color.c.g = 0x30;
         effect_data->color.c.r = 0x30;
@@ -2266,32 +2266,32 @@ void wait_actor_activity_then_complete(ActorRecord *state, ObjectPosition *unuse
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void finish_sprite_and_restore_tint(u8 *task, void *context, SpriteFrameState *input)
+void finish_sprite_and_restore_tint(MonsterTintTransition *task, void *context, SpriteFrameState *input)
 {
     s16 frames_left;
     GameWork *fade_state = &g_game_work;
 
-    if (task[0x9A] == 0) {
+    if (task->phase == 0) {
         D_801753AC = (s32)(unsigned long)input->source;
         advance_sprite_animation_and_textures(input);
         if (input->flags & 0xE000) {
-            unlink_node(task - 0x20);
-            *(s16 *)(task + 0x96) = 0x10;
-            task[0x9A]++;
+            unlink_node(NODE_HEADER(task));
+            task->ticks = 0x10;
+            task->phase++;
             return;
         }
     } else {
         fade_state->view.tint.parts.tint_r = (u8)(fade_state->view.tint.parts.tint_r +
-            ((s32)(0x80 - fade_state->view.tint.parts.tint_r) / *(s16 *)(task + 0x96)));
+            ((s32)(0x80 - fade_state->view.tint.parts.tint_r) / task->ticks));
         fade_state->view.tint.parts.tint_g = (u8)(fade_state->view.tint.parts.tint_g +
-            ((s32)(0x80 - fade_state->view.tint.parts.tint_g) / *(s16 *)(task + 0x96)));
+            ((s32)(0x80 - fade_state->view.tint.parts.tint_g) / task->ticks));
         fade_state->view.tint.parts.tint_b = (u8)(fade_state->view.tint.parts.tint_b +
-            ((s32)(0x80 - fade_state->view.tint.parts.tint_b) / *(s16 *)(task + 0x96)));
+            ((s32)(0x80 - fade_state->view.tint.parts.tint_b) / task->ticks));
 
-        frames_left = *(u16 *)(task + 0x96) - 1;
-        *(s16 *)(task + 0x96) = frames_left;
+        frames_left = task->ticks - 1;
+        task->ticks = frames_left;
         if (frames_left <= 0) {
-            *(u16 *)(task - 2) |= NODE_REMOVE;
+            NODE_HEADER(task)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }

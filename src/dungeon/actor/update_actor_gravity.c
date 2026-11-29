@@ -41,20 +41,20 @@ void update_actor_gravity(ActorRecord *object, ObjectPosition *motion, SpriteFra
     actor_gravity_callbacks[update_obj->action_id](update_obj, motion, ent, update_obj);
 
     x = motion->x.v;
-    dx = motion->velocity_x;
+    dx = motion->velocity_x.v;
     y = motion->y.v;
-    dy = motion->velocity_y;
+    dy = motion->velocity_y.v;
     motion->x.v = x + dx;
     motion->y.v = y + dy;
 
     if (update_obj->action_state_flags & 8) {
         update_obj->fall_ticks = 0;
     } else {
-        motion->velocity_z += (update_obj->fall_ticks) * 0x14000;
+        motion->velocity_z.v += (update_obj->fall_ticks) * 0x14000;
         update_obj->fall_ticks++;
     }
     fall_offset = object->unk_90.value;
-    fall_speed = motion->velocity_z;
+    fall_speed = motion->velocity_z.v;
     fall_flags = object->action_state_flags;
     object->unk_90.value = fall_offset + fall_speed;
 
@@ -73,7 +73,7 @@ void update_actor_gravity(ActorRecord *object, ObjectPosition *motion, SpriteFra
                 } else {
                     object->unk_90.parts.high = ground_height - base_height_u;
                 }
-                motion->velocity_z = 0;
+                motion->velocity_z.v = 0;
                 update_obj->flags1C |= 0x08000000;
                 object->fall_ticks = 0;
             }

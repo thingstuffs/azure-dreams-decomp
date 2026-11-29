@@ -12,5 +12,5 @@ typedef struct S_8009A18C_0 {
 /* Initializes the data reference and state value. */
 void initialize_player_data_reference(S_8009A18C_0 *data_ref, ObjectPosition *position) {
     data_ref->unk_04 = &advance_player_state;
-    position->velocity_z = -10 * 0x10000;
+    position->velocity_z.v = -10 * 0x10000;
 }

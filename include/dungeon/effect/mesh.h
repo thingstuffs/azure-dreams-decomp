@@ -91,12 +91,13 @@ void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 exten
 void clear_listed_tile_flags(void);
 s32 scan_flagged_tiles_along_direction(s16 scan_direction, s32 start_x, s32 start_y);
 
-/* Callback work and the fields installed by create_linked_effect_controller. */
+/* Body of the node create_linked_effect_controller allocates (flags 0x10) for update_delayed_arc_effect: it waits
+ * for the spell context, then flies an arc of jittering trail effects from the owner to the anchor's position. */
 typedef struct LinkedEffectControllerBody {
-    void *field00;
-    void *field04;
-    void *field08;
-    void *animation;
+    struct ObjectNodeHeader *owner_node; /* the casting actor's node: its sprite and position place the start of the arc */
+    struct ObjectNodeHeader *anchor; /* the scene object list anchor node: its position and sprite give the arc's end */
+    void *last_node; /* the node the next trail effect links behind: the controller's own node, then each new one */
+    u16 *context; /* the spell context word; the arc starts once bit 0x80 is set */
     SpritePartCommand *command;
     ObjectPosition *last_position;
     u8 pad_18[0x10];
@@ -159,7 +160,8 @@ void create_interpolated_line_effect(s32 object_arg, s32 *start_pos, s32 *end_po
 void append_coordinate_record(s32 x, s32 y, s32 value, s32 store_value);
 s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y);
 
-void *create_five_point_orbit_effect(s32 state_value, ObjectPosition *source_data, s16 initial_setting);
+struct ApproachingImpactSpellBody;
+void *create_five_point_orbit_effect(struct ApproachingImpactSpellBody *owner, ObjectPosition *source_data, s16 ground_height);
 
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];

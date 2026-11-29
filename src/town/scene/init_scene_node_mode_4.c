@@ -11,7 +11,7 @@
  * to 4.
  */
 void init_scene_node_mode_4(void *record, struct ObjectPosition *position, void *bounds) {
-    TownSceneListNode *node = record;
+    SceneCollider *node = record;
     init_scene_list_node(record, position, bounds);
     node->mode = 4;
 }

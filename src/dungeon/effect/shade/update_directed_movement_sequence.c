@@ -93,7 +93,7 @@ void update_directed_movement_sequence(State *action, ObjectPosition *motion, Ob
         action->timer = 0;
         action->state++;
         action->angle = (owner->flags >> 9) & 7;
-        aux_motion->velocity_x = 0x00808080;
+        aux_motion->velocity_x.v = 0x00808080;
 
     case 1:
         prefix = (OwnerPrefix *)((u8 *)owner - 0x20);
@@ -150,9 +150,9 @@ void update_directed_movement_sequence(State *action, ObjectPosition *motion, Ob
                     action->duration = 1;
                 }
 
-                motion->velocity_x = (target->x.v - motion->x.v) / action->duration;
-                motion->velocity_y = (target->y.v - motion->y.v) / action->duration;
-                motion->velocity_z =
+                motion->velocity_x.v = (target->x.v - motion->x.v) / action->duration;
+                motion->velocity_y.v = (target->y.v - motion->y.v) / action->duration;
+                motion->velocity_z.v =
                     ((*(s16 *)((u8 *)owner->target + 0x88) << 16) - motion->z.v) /
                     action->duration;
                 create_random_variant_effect(action, motion);
@@ -230,9 +230,9 @@ void update_directed_movement_sequence(State *action, ObjectPosition *motion, Ob
                     action->duration = 1;
                 }
 
-                motion->velocity_x = (target->x.v - motion->x.v) / action->duration;
-                motion->velocity_y = (target->y.v - motion->y.v) / action->duration;
-                motion->velocity_z = (target->z.v - motion->z.v) / action->duration;
+                motion->velocity_x.v = (target->x.v - motion->x.v) / action->duration;
+                motion->velocity_y.v = (target->y.v - motion->y.v) / action->duration;
+                motion->velocity_z.v = (target->z.v - motion->z.v) / action->duration;
                 create_scaled_rotation_effect(action, motion);
                 next_state = 6;
             }
@@ -242,9 +242,9 @@ void update_directed_movement_sequence(State *action, ObjectPosition *motion, Ob
         break;
 
     case 2:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         if (action->timer >= action->duration) {
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             action->timer = 0;
@@ -277,9 +277,9 @@ void update_directed_movement_sequence(State *action, ObjectPosition *motion, Ob
         break;
 
     case 6:
-        motion->x.v += motion->velocity_x;
-        motion->y.v += motion->velocity_y;
-        motion->z.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
         if (action->timer >= action->duration) {
             action->state = 5;
             action->timer = 0;

@@ -184,9 +184,9 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             }
             return;
         } else {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             player_state = primary_actor_record;
             g_dungeon_status.active_actor = 0;
@@ -264,11 +264,11 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                         ((u16)motion->y.w.i) + delta[1] + (rand() & 0xF) - 8;
                     effect->position->z.w.i =
                         ((u16)motion->z.w.i) + delta[2] + (rand() & 0xF) - 8;
-                    effect->position->velocity_x =
+                    effect->position->velocity_x.v =
                         ((rand() & 0xFF) - 0x80) << 11;
-                    effect->position->velocity_y =
+                    effect->position->velocity_y.v =
                         ((rand() & 0xFF) - 0x80) << 11;
-                    effect->position->velocity_z =
+                    effect->position->velocity_z.v =
                         -(rand() & 0xFF) << 12;
                     effect_state = NODE_BODY(effect);
                     effect_state->color_step.s = 0;
@@ -303,9 +303,9 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if (sprite->frameTable != ifrit_direction_frames) {
             sprite->frameTable = ifrit_direction_frames;

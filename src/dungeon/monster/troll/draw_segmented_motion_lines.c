@@ -6,6 +6,7 @@
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
 #include "sdk/libgpu.h"
+#include "engine/graphics/line_packet.h"
 #include "dungeon/monster/troll.h"
 #include "dungeon/monster/troll/draw_segmented_motion_lines.h"
 
@@ -16,25 +17,24 @@
 void draw_segmented_motion_lines(SegmentedLineState *state,
     ObjectPosition *position, SpriteFrameState *sprite, s32 depth_bias)
 {
-    void *draw_buffer_slot = &g_game_work.draw_buffer;
-    GpuContext **context_ref = draw_buffer_slot;
+    GpuContext **context_ref = &g_game_work.draw_buffer;
     GpuContext *initial_context = *context_ref;
     SegmentedLineScratch *scratch = SEGMENTED_LINE_SCRATCH;
-    SegmentedLinePacket *line;
-    SegmentedLineDrawMode *draw_mode;
+    ShadedLinePacket *line;
+    DR_MODE *draw_mode;
     MATRIX matrix;
     s32 length, segments, index, next;
     s32 color;
     u16 draw_page;
     u16 saved_depth_bias = depth_bias;
 
-    scratch->ordering_table.words = &initial_context->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = (GpuLinkTag *)&initial_context->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->rotation.t[0] = position->x.w.i;
     scratch->rotation.t[1] = position->y.w.i;
     scratch->rotation.t[2] = position->z.w.i;
     sprite->flags |= 0x8000;
     PushMatrix();
-    scratch->scale.x = scratch->scale.y = scratch->scale.z = 0x2000;
+    scratch->scale.vx = scratch->scale.vy = scratch->scale.vz = 0x2000;
     scratch->angles.vx = sprite->angle_x;
     scratch->angles.vz = sprite->angle_z;
     scratch->angles.vy = sprite->angle_y;
@@ -60,29 +60,30 @@ void draw_segmented_motion_lines(SegmentedLineState *state,
         scratch->point[0].vz = scratch->point[2].vz = state->vector_z.w.i * index / segments;
         scratch->point[1].vz = scratch->point[3].vz = state->vector_z.w.i * next / segments;
         scratch->depth = RotAverage4(&scratch->point[0], &scratch->point[1],
-            &scratch->point[2], &scratch->point[3], &line->xy0, &line->xy1,
-            &line->xy0, &line->xy1, &scratch->projection,
+            &scratch->point[2], &scratch->point[3], (s32 *)&line->x0, (s32 *)&line->x1,
+            (s32 *)&line->x0, (s32 *)&line->x1, &scratch->projection,
             &scratch->projection_flags) - (s16)saved_depth_bias - 6;
         if (scratch->flags & 8) {
             if (scratch->flags & 4) sprite->color.c.code |= 2;
             else sprite->color.c.code &= 0xFD;
         }
         color = sprite->color.word;
-        line->tag.len = 3;
-        line->color.word = color;
-        line->color.c.code = 0x40;
+        line->tag.bytes.len = 3;
+        /* BYTES: Copy the packed color before setting the line command. */
+        *(s32 *)&line->r0 = color;
+        line->code = 0x40;
         if (scratch->flags & 8) {
-            if (scratch->flags & 4) line->color.c.code |= 2;
-            else line->color.c.code &= 0xFD;
+            if (scratch->flags & 4) line->code |= 2;
+            else line->code &= 0xFD;
         }
-        line->tag.addr = scratch->ordering_table.links[scratch->depth].addr;
-        scratch->ordering_table.links[scratch->depth].addr = (u32)line;
+        ((GpuLinkTag *)&line->tag.word)->addr = scratch->ordering_table[scratch->depth].addr;
+        scratch->ordering_table[scratch->depth].addr = (unsigned long)line;
     }
     draw_mode = (*context_ref)->packetCursor;
     (*context_ref)->packetCursor = draw_mode + 1;
     draw_page = GetTPage(0, 1, 0, 0);
     SetDrawMode(draw_mode, 0, 0, draw_page, 0);
-    draw_mode->tag.addr = scratch->ordering_table.links[scratch->depth].addr;
-    scratch->ordering_table.links[scratch->depth].addr = (u32)draw_mode;
+    ((GpuLinkTag *)&draw_mode->tag)->addr = scratch->ordering_table[scratch->depth].addr;
+    scratch->ordering_table[scratch->depth].addr = (unsigned long)draw_mode;
     PopMatrix();
 }

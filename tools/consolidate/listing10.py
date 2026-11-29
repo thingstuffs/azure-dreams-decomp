@@ -13,7 +13,8 @@ _layout_sys.path.insert(0, str(_layout_root / "tools"))
 from source_layout import row_path as layout_row_path
 LANE = Path(__file__).resolve().parent.parent
 R = row_index()
-INC = LANE / "inc_full_d"          # inc_full with dirSpriteFlag spelled D_8006CCF8 (ccproc does it after cc1)
+INC = LANE / "inc_full_d"
+DIRECTION_FLAG = re.compile(r"\b(?:dir_sprite_flag|dirSpriteFlag)\b")
 strip = lambda s: [l for l in (s or "").splitlines() if not l.lstrip().startswith((".file", "#"))]
 def absn(lines):
     f = lambda m: "0x%08X" % (int(m.group(2), 16) + int(m.group(3) or 0))
@@ -23,7 +24,7 @@ def one(rid):
     if not src.is_file(): return {"id": rid, "missing": True}
     r = dict(R.get(rid) or {"id": rid, "cfg": "2.7.2-cdk"}); r["kind"] = "overlay"
     d = LANE / "draft10" / (rid + ".c"); new = d.read_text() if d.is_file() else src.read_text(errors="replace")
-    new = re.sub(r"\bdirSpriteFlag\b", "D_8006CCF8", new)
+    new = DIRECTION_FLAG.sub("D_8006CCF8", new)
 
     a = listing(r, src.read_text(errors="replace")); b = listing(r, new, include=INC)
     rec = {"id": rid, "draft": d.is_file(), "old": a is not None, "new": b is not None}
@@ -39,7 +40,7 @@ if __name__ == "__main__":
     import shutil
     if INC.exists(): shutil.rmtree(INC)
     shutil.copytree(LANE / "inc_full", INC)
-    for p in INC.rglob("*.h"): p.write_text(re.sub(r"\bdirSpriteFlag\b", "D_8006CCF8", p.read_text()))
+    for p in INC.rglob("*.h"): p.write_text(DIRECTION_FLAG.sub("D_8006CCF8", p.read_text()))
     arg = sys.argv[1] if len(sys.argv) > 1 else "draft"
     ids = sorted(R) if arg == "all" else sorted(str(p.relative_to(LANE / "draft10"))[:-2] for p in (LANE / "draft10").rglob("*.c")) if arg == "draft" else [l.split()[0] for l in open(arg) if l.strip()]
     out = LANE / "results" / (sys.argv[2] if len(sys.argv) > 2 else "l10_%s.jsonl" % arg)

@@ -5,13 +5,13 @@
 #include "town/player.h"
 #include "town/player/position.h"
 #include "town/player/input.h"
+#include "town/scene/collision.h"
 
 typedef struct {
     u8 pad0[0x14];
     s32 field14;
 } TownObject;
 
-extern u8 town_blocked_directions[];
 
 extern void initialize_threshold_interaction_object(void *, TownObject *, void *);
 
@@ -24,8 +24,8 @@ void update_town_object_from_input(void *context, ObjectPosition *object, void *
     store_input_angle(context);
     accelerate_toward_input_keep_speed(object);
 
-    if (town_blocked_directions[0] != 0) {
-        object->velocity_z = 0;
+    if (town_actor_control.collider.pending_flags[0] != 0) {
+        object->velocity_z.v = 0;
         copy_z_to_collision_motion(object);
     } else {
         add_vertical_gravity(object);
@@ -36,7 +36,7 @@ void update_town_object_from_input(void *context, ObjectPosition *object, void *
         return;
     }
 
-    if (object->velocity_z >= 0) {
+    if (object->velocity_z.v >= 0) {
         initialize_threshold_interaction_object(context, object, action_data);
     }
 }

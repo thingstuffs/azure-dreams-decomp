@@ -37,12 +37,12 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *animation, ObjectPosition 
             target_x <<= 6;
             world_x -= 0x20;
 
-            motion->velocity_x =
+            motion->velocity_x.v =
                 ((target_x - world_x) << 16) / arc_ticks;
 
             world_y = motion->y.w.i;
             world_y -= 0x20;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 (((tile->tile_y << 6) - world_y) << 16) /
                 animation->unk_9E;
 
@@ -67,9 +67,9 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *animation, ObjectPosition 
     case 2:
         if (actor->flags1C & ACTOR_GROUNDED) {
             animation->action_state_flags &= 0xFFF7;
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
             animation->action_phase++;
         }
@@ -84,9 +84,9 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *animation, ObjectPosition 
         return;
     }
 
-    motion->velocity_z = 0;
-    motion->velocity_y = 0;
-    motion->velocity_x = 0;
+    motion->velocity_z.v = 0;
+    motion->velocity_y.v = 0;
+    motion->velocity_x.v = 0;
     set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
     spend_actor_mp(actor, 4);
     advance_status_timers(actor);

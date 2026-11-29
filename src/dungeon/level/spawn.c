@@ -1,5 +1,6 @@
 #include "dungeon/level/tile_flags.h"
 #include "shared/dungeon_floor.h"
+#include "shared/game_state.h"
 /* Floor item selection and placement, saved monster restoration, traps, and floor label sprites. */
 #include "shared/object_node.h"
 #include "dungeon/level/spawn.h"
@@ -47,7 +48,7 @@ void populate_floor_item_records(void)
     DungeonItemEntry *item_state;
     DungeonItemPosition *saved_record;
     DungeonItemPosition *spawn_records;
-    u8 *setup_globals;
+    GameState *state;
     if (floor_loaded_content_flags[0] & 2) {
         count = 0;
         saved_record = dungeon_ground_item_positions;
@@ -63,12 +64,12 @@ void populate_floor_item_records(void)
         return;
     }
 
-    setup_globals = (u8 *)0x80010000;
-    *(u16 *)(setup_globals + 0x3626) = *(u16 *)(setup_globals + 0x3624);
-    *(u16 *)(setup_globals + 0x209E) = *(u16 *)(setup_globals + 0x209C);
+    state = GAME_STATE;
+    state->egg_counter = state->egg_counter_saved;
+    state->fruit_counter = state->fruit_counter_saved;
     ((s8 *)floor_special_item_selected)[0] = 0;
-    *(u16 *)(setup_globals + 0x3626) += (generate_random_value() & 3) + 0x33;
-    *(u16 *)(setup_globals + 0x209E) += (generate_random_value() & 3) + 0x33;
+    state->egg_counter += (generate_random_value() & 3) + 0x33;
+    state->fruit_counter += (generate_random_value() & 3) + 0x33;
 
     if (floor_generation_state.room_count == 1) {
         s32 limit_roll;
@@ -87,14 +88,14 @@ void populate_floor_item_records(void)
     }
 
     if ((generate_random_value() & 3) == 0) {
-        crystal_pending = *(s16 *)0x8001209E >= 0x101;
+        crystal_pending = (s16)GAME_STATE->fruit_counter >= 0x101;
     }
     category18_pending = 0;
     if ((generate_random_value() & 3) == 0) {
-        category18_pending = *(s16 *)0x80013626 >= 0x101;
+        category18_pending = (s16)GAME_STATE->egg_counter >= 0x101;
     }
 
-    if (*(s32 *)0x80012090 == 0) {
+    if (GAME_STATE->dungeon_mode_state == 0) {
         spawn_check = count_matching_packed_entity_keys(6, 3);
         if ((s16)spawn_check < 2) {
             if ((generate_random_value() & 3) == 0) {
@@ -225,7 +226,7 @@ s32 select_floor_item_with_special_overrides(s8 *out_group, s8 *out_index, s32 u
     u8 special_selected;
     special_selected = floor_special_item_selected[0];
 
-    if ((special_selected == 0) && (skip_special == 0) && (*(s32 *)0x80012090 == 0)) {
+    if ((special_selected == 0) && (skip_special == 0) && (GAME_STATE->dungeon_mode_state == 0)) {
         if (current_dungeon_floor == 12) {
             if (((floor_spawns_isolated_8028B660_S_8001E660_0 *)(dungeon_actor_ring_anchor))->unk_FB == 0) {
                 *out_group = 12;
@@ -345,7 +346,7 @@ void build_cumulative_item_weights(void)
             if (item_flags & 0x10) {
                 continue;
             }
-            if ((item_flags & 0x40) && *(s32 *)0x80012090 != 2) {
+            if ((item_flags & 0x40) && GAME_STATE->dungeon_mode_state != 2) {
                 continue;
             }
             weight_bits = ((floor_spawns_isolated_8028B994_DungeonGroup *)((u8 *)((floor_spawns_isolated_8028B994_DungeonGroup *)item_category_groups) + (((category_index << 3) + (category_index << 1)) << 1)))->entries[item_index].flags & 0x3000;
@@ -431,7 +432,7 @@ loop_6:
         item_flags = *(u16 *)(item_offset + ((floor_spawns_isolated_8028BAA4_ItemCategoryRow *)(item_category_table
             + ((category_scale_or_weight + category_index) * 4)))->item_table);
         if (!(item_flags & 0x10)) {
-            if ((item_flags & 0x40) && (*(s32 *)0x80012090) != (s32)table_base_or_mode) {
+            if ((item_flags & 0x40) && GAME_STATE->dungeon_mode_state != (s32)table_base_or_mode) {
                 category_scale_or_weight = category_index * 4;
                 scan_value = item_category_table[((category_scale_or_weight + category_index) * 4) + 2];
             } else {
@@ -804,7 +805,7 @@ void draw_dungeon_value_and_label(void)
     s32 blank_code;
     u8 digit;
     special_label = 0;
-    if (*(s32 *)0x80012090 != 2) {
+    if (GAME_STATE->dungeon_mode_state != 2) {
         if (current_dungeon_floor == 0x28) {
             special_label = special_floor_label_sprite_source;
         }

@@ -173,7 +173,7 @@ extern u8 ashra_frame_set_2[ ];
 
 extern s32 beldo_old_transition_flags[ 3 ];
 extern u8 garuda_walk_text[ 16 ];
-extern u8 golem_frame_set_2;
+extern u8 golem_frame_set_2[];
 extern u8 golem_frame_set_4[ 8 ];
 #include "dungeon/monster/troll_frames.h"
 
@@ -297,4 +297,62 @@ extern const u8 went_berserk_message_slot_d[32];
 
 extern ObjectNodeHeader *dungeon_menu_object;
 
+
+extern u8 ability_list_heading_text[];
+extern u8 atrocious_ability_text[];
+extern u8 attack_down_resist_ability_text[];
+extern s32 attack_saved_velocity_z[];
+extern s16 attack_spell_used_flag[];
+extern u8 *ball_charge_bracket_text_pointer;
+extern s32 battle_message_buffer_cursor[];
+extern u8 blinder_proof_ability_text[];
+extern u8 brainwash_proof_ability_text[];
+extern u8 central_effect_child_image_template[];
+extern u8 confusion_proof_ability_text[];
+extern u8 creature_summon_infix_text[9];
+extern u8 creature_summon_suffix_text[15];
+extern u8 electric_shock_ability_text[9];
+extern u8 familiar_defeated_message[];
+extern u8 floor_collapse_first_warning_text[];
+extern s32 floor_collapse_node[];
+extern u8 floor_collapse_second_warning_text[];
+extern u8 floor_collapse_third_warning_text[];
+extern u8 genus_change_fire_text[];
+extern u8 genus_change_lead_text[];
+extern u8 genus_change_other_target_lead_text[];
+extern u8 genus_change_period[];
+extern u8 genus_change_water_text[];
+extern u8 griffon_slot_c_defeat_direction_frames[];
+extern u8 grineut_slot_c_defeat_direction_frames[];
+extern u8 grineut_slot_d_defeat_direction_frames[];
+extern u8 grineut_slot_f_defeat_direction_frames[];
+extern u8 growth_promoted_ability_text[];
+extern u8 hard_ability_text[];
+extern s32 holy_bell_expiry_message;
+extern u8 hp_increased_ability_text[];
+extern u8 item_interaction_followup_direction_frames[];
+extern u8 item_interaction_start_direction_frames[];
+extern u8 magic_attack_increased_ability_text[];
+extern u8 magic_ball_effect_lead_text[];
+extern u8 magic_ball_effect_suffix_text[];
+extern u8 magic_ball_no_charge_message[];
+extern u8 magic_ball_use_message[];
+extern u8 mp_consumption_decreased_ability_text[];
+extern u8 mp_increased_ability_text[];
+extern u8 paralysis_proof_ability_text[];
+extern u8 player_attack_end_direction_frames[];
+extern u8 player_attack_leap_direction_frames[];
+extern u8 player_attack_strike_alt_direction_frames[];
+extern u8 player_attack_strike_direction_frames[];
+extern u8 player_attack_target_select_direction_frames[];
+extern u8 poison_proof_ability_text[];
+extern u8 quick_ability_text[];
+extern u8 rustproof_ability_text[];
+extern u8 sleep_proof_ability_text[];
+extern u8 special_floor_callback_modules[9];
+extern u8 spell_proof_ability_text[];
+extern char stack_split_named_text[];
+extern char stack_split_opening_text[];
+extern char stack_split_unnamed_text[];
+extern u8 strength_increased_ability_text[];
 #endif

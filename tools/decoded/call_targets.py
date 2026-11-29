@@ -7,6 +7,7 @@ import re
 import struct
 
 from tools.gate import linklist
+from tools.decoded.bindings import emitted_keys
 
 
 def records(path):
@@ -101,7 +102,7 @@ def audit(root, image, objects, aliases, data, number):
     registry = OrdinaryFunctions(root)
     exports = {number(f['address']): f.get('symbol', f['name'])
                for u in image['units'] for f in u['functions']}
-    globals_ = {aliases.get(k, k): number(v) for k, v in image['symbols'].items()}
+    globals_ = emitted_keys(image['symbols'], aliases, number)
     globals_.update({aliases.get(f['name'], f['name']): number(f['address'])
                      for u in image['units'] for f in u['functions']})
     exceptions = {(e['image'], e['caller'], number(e['site'])): e for e in context['exceptions']}
@@ -140,7 +141,7 @@ def audit(root, image, objects, aliases, data, number):
             scoped = 'placement' in unit
             local = {v.get('symbol', v['name']): number(v['address']) for v in unit['functions']}
             funcs = {'.text.' + f.get('symbol', f['name']): f for f in unit['functions']}
-            bindings = {k: number(v) for k, v in unit.get('bindings', {}).items()}
+            bindings = emitted_keys(unit.get('bindings', {}), aliases, number)
             for section, off, kind, (target_type, name), addend in objects[unit['source']].relocs:
                 if section not in funcs or kind != '26' or target_type != 'sym':
                     continue

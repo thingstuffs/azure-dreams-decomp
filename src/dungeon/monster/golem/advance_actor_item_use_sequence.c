@@ -129,9 +129,9 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             }
             break;
         } else {
-            position->velocity_z = 0;
-            position->velocity_y = 0;
-            position->velocity_x = 0;
+            position->velocity_z.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             active_object = primary_actor_record;
             g_dungeon_status.active_actor = 0;
@@ -180,9 +180,9 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             break;
         }
 
-        position->velocity_z = 0;
-        position->velocity_y = 0;
-        position->velocity_x = 0;
+        position->velocity_z.v = 0;
+        position->velocity_y.v = 0;
+        position->velocity_x.v = 0;
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
         if (*(unsigned char **)&sprite->frameTable != golem_direction_frames) {
             (sprite->frameTable) = golem_direction_frames;

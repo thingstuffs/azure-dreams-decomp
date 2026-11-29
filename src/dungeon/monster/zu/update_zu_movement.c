@@ -19,6 +19,7 @@
 #include "shared/actor_action_flags.h"
 #include "shared/monster_ids.h"
 #include "dungeon/monster/zu.h"
+#include "dungeon/effect/particle/vertex_transform.h"
 #include "dungeon/actor/status.h"
 #include "engine/texture.h"
 #include "dungeon/actor/state.h"
@@ -177,17 +178,17 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
         try_move_actor_to_valid_position(entity, motion_arg, sprite_arg, entity);
     }
 
-    motion_arg->x.v += motion_arg->velocity_x;
-    motion_arg->y.v += motion_arg->velocity_y;
+    motion_arg->x.v += motion_arg->velocity_x.v;
+    motion_arg->y.v += motion_arg->velocity_y.v;
 
     if (!(entity->flags1C & 0x40000) &&
         !(entity->action_state_flags & 8)) {
-        motion_arg->velocity_z += (entity->fall_ticks) * 0x14000;
+        motion_arg->velocity_z.v += (entity->fall_ticks) * 0x14000;
         entity->fall_ticks++;
     } else {
         entity->fall_ticks = 0;
     }
-    entity->unk_90.value += motion_arg->velocity_z;
+    entity->unk_90.value += motion_arg->velocity_z.v;
     sprite_flags = sprite_arg->flags;
 
     if (!(sprite_flags & 0x8000)) {
@@ -261,7 +262,7 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
                 if (entity->unk_90.parts.high > ground_delta) {
                     entity->unk_90.parts.high = ground_delta;
                     entity->fall_ticks = 0;
-                    motion_arg->velocity_z = 0;
+                    motion_arg->velocity_z.v = 0;
                     object->flags1C |= 0x08000000;
                 }
             }
@@ -286,7 +287,7 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
                 if (entity->unk_90.parts.high > ground_delta) {
                     entity->unk_90.parts.high = ground_delta;
                     entity->fall_ticks = 0;
-                    motion_arg->velocity_z = 0;
+                    motion_arg->velocity_z.v = 0;
                     object->flags1C |= 0x08000000;
                 }
             }
@@ -452,7 +453,8 @@ void update_zu_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrame
             update_actor_status_and_mp(stats);
             return;
         }
-        if (!(*(u16 *)&sprite->tile_x == reference_tile_object.tile_position.word)) {
+        if (!((sprite->tile_x == reference_tile_object.tile_position.parts.tile_x &&
+            sprite->tile_y == reference_tile_object.tile_position.parts.tile_y))) {
             action_state = stats->action_flags;
             if (!(action_state & 0x8000)) {
                 if (g_dungeon_status.flags & 0x2000) {
@@ -839,7 +841,8 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
         }
 
         if (turn_index == 0 &&
-            *(u16 *)(&reference_tile_object.tile_position.parts.tile_x) != *(u16 *)&position_data->tile_x) {
+            (reference_tile_object.tile_position.parts.tile_x != position_data->tile_x ||
+                reference_tile_object.tile_position.parts.tile_y != position_data->tile_y)) {
             if ((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
@@ -1072,29 +1075,6 @@ void select_zu_linked_motion_callback(ActorRecord *body, ObjectPosition *positio
 #endif
 
 
-typedef struct S_80172494_4 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    void * unk_10;
-} S_80172494_4;
-
-typedef struct S_80172494_5 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-    u8 pad_0A[0x2];
-    s16 unk_0C;
-    s16 unk_0E;
-    u16 unk_10;
-    u8 pad_12[0x2];
-    s16 unk_14;
-    u8 pad_16[0x2];
-    u16 unk_18;
-    u8 pad_1A[0x2E];
-    s16 unk_48;
-} S_80172494_5;
-
 typedef struct S_80172494_7 {
     u8 pad_00[0x4];
     s32 unk_04;
@@ -1128,7 +1108,7 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
     s32 operand_2;
     s32 index;
     s32 state;
-    S_80172494_5 *particle_motion;
+    BankEffectFadeBody *particle_motion;
     SpriteFrameState *particle_sprite;
     struct ObjectNodeHeader *particle;
     u8 *direction_x_table;
@@ -1157,23 +1137,23 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         operand = 0xFFFBFFFF;
         velocity = -direction_x;
         velocity <<= 18;
-        motion->velocity_x = velocity;
+        motion->velocity_x.v = velocity;
         velocity = -direction_y;
         velocity <<= 18;
-        motion->velocity_y = velocity;
+        motion->velocity_y.v = velocity;
         body->action_state_flags |= 8;
         actor_flags = actor->flags1C;
         actor_flags &= setup_value;
         actor_flags &= operand;
         actor->flags1C = actor_flags;
         body->action_timer = 4;
-        motion->velocity_z = 0xFFFD0000;
+        motion->velocity_z.v = 0xFFFD0000;
         body->action_phase++;
         return;
 
     case 1:
-        velocity_y = motion->velocity_z;
-        motion->velocity_z = velocity_y + (velocity_y >> 2);
+        velocity_y = motion->velocity_z.v;
+        motion->velocity_z.v = velocity_y + (velocity_y >> 2);
         if (body->action_timer > 0) {
             return;
         }
@@ -1183,17 +1163,17 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         return;
 
     case 2:
-        velocity_x = motion->velocity_x;
-        operand_3 = motion->velocity_y;
-        motion->velocity_x = velocity_x - (velocity_x >> 3);
-        velocity_z = motion->velocity_z;
-        motion->velocity_y = operand_3 - (operand_3 >> 3);
-        motion->velocity_z = velocity_z - (velocity_z >> 3);
+        velocity_x = motion->velocity_x.v;
+        operand_3 = motion->velocity_y.v;
+        motion->velocity_x.v = velocity_x - (velocity_x >> 3);
+        velocity_z = motion->velocity_z.v;
+        motion->velocity_y.v = operand_3 - (operand_3 >> 3);
+        motion->velocity_z.v = velocity_z - (velocity_z >> 3);
         if ((body->action_timer == 4) ||
             (sprite->flags & 0x8000)) {
-            motion->velocity_x = 0;
-            motion->velocity_y = 0;
-            motion->velocity_z = 0;
+            motion->velocity_x.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_z.v = 0;
             sprite->frameTable = zu_frame_set_2;
             direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
             select_sprite_entry(sprite, zu_frame_set_2[direction_index & 7], 0);
@@ -1205,16 +1185,16 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
             return;
         }
         body->action_timer = 4;
-        motion->velocity_x = (direction_x << 18) + (direction_x << 17);
-        motion->velocity_y = (direction_y << 18) + (direction_y << 17);
+        motion->velocity_x.v = (direction_x << 18) + (direction_x << 17);
+        motion->velocity_y.v = (direction_y << 18) + (direction_y << 17);
         play_sound_if_enabled(0x80E);
         body->action_phase++;
         return;
 
     case 3:
         body->unk_90.value += 0x80000;
-        motion->velocity_x += direction_x << 18;
-        motion->velocity_y += direction_y << 18;
+        motion->velocity_x.v += direction_x << 18;
+        motion->velocity_y.v += direction_y << 18;
         if (body->action_timer > 0) {
             return;
         }
@@ -1229,7 +1209,7 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         body->action_state_flags &= 0xFFF7;
         actor->flags1C |= 0x40000;
         actor->flags1C |= ACTOR_GROUNDED;
@@ -1242,11 +1222,11 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         operand = motion->x.w.i - 0x20;
         delta_x -= operand;
         delta_x = (delta_x << 15) >> 1;
-        motion->velocity_x = delta_x;
+        motion->velocity_x.v = delta_x;
         delta_z = sprite->tile_y << 6;
         operand_2 = motion->y.w.i - 0x20;
         delta_z -= operand_2;
-        motion->velocity_y = (delta_z << 15) >> 1;
+        motion->velocity_y.v = (delta_z << 15) >> 1;
         if (!(sprite->flags & 0x8000) &&
             (body->action_timer != 0)) {
             index = 9;
@@ -1254,23 +1234,23 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
                 if (particle != NULL) {
                     register_node(particle, project_sprite_chain);
-                    particle_motion = (S_80172494_5 *)((u8 *)particle + 0x20);
+                    particle_motion = NODE_BODY(particle);
                     particle->update_callback = update_zu_effect_fade;
-                    particle_sprite = ((S_80172494_4 *)particle)->unk_0C;
-                    particle_motion->unk_0C =
+                    particle_sprite = particle->sprite;
+                    particle_motion->origin.vx =
                         motion->x.w.i - (direction_x * 0x28);
-                    particle_motion->unk_0E =
+                    particle_motion->origin.vy =
                         motion->y.w.i - (direction_y * 0x28);
-                    particle_motion->unk_10 = motion->z.w.i;
-                    particle_motion->unk_04 = rand() & 0xF;
-                    particle_motion->unk_06 = 0;
-                    particle_motion->unk_08 = (rand() & 0xF) + 8;
+                    particle_motion->origin.vz = motion->z.w.i;
+                    particle_motion->offset.vx = rand() & 0xF;
+                    particle_motion->offset.vy = 0;
+                    particle_motion->offset.vz = (rand() & 0xF) + 8;
                     random_value = rand();
                     setup_value = 0xC00000;
-                    particle_motion->unk_14 = random_value;
+                    particle_motion->rotation.vx = random_value;
                     operand = ((u16)actor->facing);
-                    particle_motion->unk_48 = 5;
-                    particle_motion->unk_18 = operand;
+                    particle_motion->countdown = 5;
+                    particle_motion->rotation.vz = operand;
                     operand_4 = particle_sprite->flags;
                     particle_sprite->scale_y = 0x1000;
                     particle_sprite->scale_x = 0x1000;
@@ -1290,8 +1270,8 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x,
                       sprite->tile_y);
         spend_actor_mp(actor, 0x100);
@@ -1342,7 +1322,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
     u8 *item_entry;
     u8 *item_table;
     SpriteLinkPrefixView *target;
-    MovingTile *target_record;
+    SpriteFrameState *target_record;
     s32 target_x;
     s32 abs_x;
     s32 abs_y;
@@ -1445,9 +1425,9 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
             return;
         }
 
-        motion_input->velocity_z = 0;
-        motion_input->velocity_y = 0;
-        motion_input->velocity_x = 0;
+        motion_input->velocity_z.v = 0;
+        motion_input->velocity_y.v = 0;
+        motion_input->velocity_x.v = 0;
         set_record_integer_tile_center(motion_input, actor_input->tile_x, actor_input->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
@@ -1482,9 +1462,9 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
             return;
         }
 
-        motion_input->velocity_z = 0;
-        motion_input->velocity_y = 0;
-        motion_input->velocity_x = 0;
+        motion_input->velocity_z.v = 0;
+        motion_input->velocity_y.v = 0;
+        motion_input->velocity_x.v = 0;
         set_record_integer_tile_center(motion_input, actor_input->tile_x, actor_input->tile_y);
         owner_input->action_state_flags &= 0xFFF7;
         object->flags1C = ((object->flags1C) | (ACTOR_GROUNDED));
@@ -1545,10 +1525,10 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
     case 0:
         apply_clamped_actor_value_delta(entity);
         if (entity->hp == 0) {
-            motion->velocity_z = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
-            motion->velocity_z = 0xFFFD0000;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
+            motion->velocity_z.v = 0xFFFD0000;
             begin_actor_display_action(action, motion, sprite, zu_frame_set);
             return;
         }
@@ -1559,11 +1539,11 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
             u32 entity_flags;
             u16 action_flags;
 
-            motion->velocity_x =
+            motion->velocity_x.v =
                 dir_step_x[direction] << 18;
-            motion->velocity_y =
+            motion->velocity_y.v =
                 dir_step_y[direction] << 18;
-            motion->velocity_z = 0x20000;
+            motion->velocity_z.v = 0x20000;
 
             action_flags = action->action_state_flags;
             action_flags |= 8;
@@ -1581,20 +1561,20 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
         }
         action->action_timer = timer_signed;
 
-        velocity_x = motion->velocity_x;
+        velocity_x = motion->velocity_x.v;
         rounded_vx = velocity_x;
         if (velocity_x < 0) {
             rounded_vx = velocity_x + 3;
         }
-        velocity_y = motion->velocity_y;
-        motion->velocity_x = velocity_x - (rounded_vx >> 2);
+        velocity_y = motion->velocity_y.v;
+        motion->velocity_x.v = velocity_x - (rounded_vx >> 2);
         rounded_vy = velocity_y;
-        motion->velocity_y = velocity_y - (rounded_vy / 4);
+        motion->velocity_y.v = velocity_y - (rounded_vy / 4);
         return;
     case 1:
-        motion->velocity_x -=
+        motion->velocity_x.v -=
             dir_step_x[direction] << 15;
-        motion->velocity_y -= dir_step_y[direction] << 15;
+        motion->velocity_y.v -= dir_step_y[direction] << 15;
 
         timer_signed = action->action_timer;
         timer_wide = (u16)action->action_timer;
@@ -1609,9 +1589,9 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
         }
         if (entity->hp == 0) {
             action->action_phase = 0;
-            motion->velocity_y = 0;
-            motion->velocity_x = 0;
-            motion->velocity_z = 0xFFFD0000;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
+            motion->velocity_z.v = 0xFFFD0000;
             begin_actor_display_action(action, motion, sprite, zu_frame_set);
         } else {
             action->action_timer = 5;
@@ -1619,7 +1599,7 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
         }
         return;
     case 2:
-        motion->velocity_z = 0xFFFD0000;
+        motion->velocity_z.v = 0xFFFD0000;
         if (action->action_timer != 0) {
             s32 tile_coord;
             s32 position_offset;
@@ -1627,11 +1607,11 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
             tile_coord = sprite->tile_x << 6;
             position_offset = motion->x.w.i;
             position_offset -= 0x20;
-            motion->velocity_x = (tile_coord - position_offset) << 15;
+            motion->velocity_x.v = (tile_coord - position_offset) << 15;
             tile_coord = sprite->tile_y << 6;
             position_offset = motion->y.w.i;
             position_offset -= 0x20;
-            motion->velocity_y = (tile_coord - position_offset) << 15;
+            motion->velocity_y.v = (tile_coord - position_offset) << 15;
         }
 
         timer = action->action_timer - 1;
@@ -1640,9 +1620,9 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
             return;
         }
 
-        motion->velocity_z = 0;
-        motion->velocity_y = 0;
-        motion->velocity_x = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
         action->action_state_flags &= 0xFFF7;
@@ -1818,7 +1798,7 @@ void update_zu_hop_and_shrink(ActorRecord *state, ObjectPosition *action, Sprite
 
 
 /* Forward all four bank callback arguments to the resident handler. */
-void forward_actor_removal_callback(void *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target) {
+void forward_actor_removal_callback(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target) {
     advance_actor_removal(state, action, source, target);
 }
 
@@ -1966,12 +1946,12 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
     case 2:
         controller->action_timer--;
         if (controller->action_timer <= 0) {
-            motion->velocity_z = 0xFFF00000;
+            motion->velocity_z.v = 0xFFF00000;
         }
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        motion->velocity_z = 0;
+        motion->velocity_z.v = 0;
         controller->unk_A0.parts.low = 0;
         sprite->frameTable = zu_default_frames;
         select_sprite_entry(sprite,
@@ -2028,18 +2008,18 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
         activity_counts = &g_dungeon_status;
         (*(u16 *)&activity_counts->activity_counts.parts.pending_action_count)--;
         (*(void **)((u8 *)sprite + 0x2C)) = zu_frame_set_1;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + ((EntityRec *)entity)->facing + 0x100) >> 9;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, zu_frame_set_1[direction & 7], 0);
         controller->action_phase++;
         return;
     }
 
     case 1:
-        if (((EntityRec *)entity)->tileY != 0) {
+        if (entity->mp != 0) {
             register DungeonGlobalStatus *activity_counts;
 
             (*(void **)((u8 *)sprite + 0x2C)) = zu_action_direction_frames;
-            direction = (g_game_work.view.camera_rotation.parts.viewAngle + ((EntityRec *)entity)->facing + 0x100) >> 9;
+            direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
             select_sprite_entry(sprite, zu_action_direction_frames[direction & 7], 0);
             (*(u32 *)&entity->flags1C) |= 0x40000;
             activity_counts = &g_dungeon_status;
@@ -2062,12 +2042,12 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
             return;
         }
 
-        if (((u32)((EntityRec *)entity)->flags1C) & ACTOR_PUSH_PENDING) {
+        if (((u32)entity->flags1C) & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(controller, context, sprite, entity);
             return;
         }
 
-        if (((u32)((EntityRec *)entity)->flags1C) & ACTOR_LIFTED) {
+        if (((u32)entity->flags1C) & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(controller, context, sprite, entity);
             ((ActorRecord *)controller)->unk_A0.parts.low = 0;
             update_zu_sprite_state(controller, context, sprite, entity);
@@ -2089,14 +2069,14 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
 
         update_actor_status_and_mp(entity);
         on_actor_status_updated(entity);
-        if (((EntityRec *)entity)->tileY == 0) {
+        if (entity->mp == 0) {
             return;
         }
 
         (*(void **)((u8 *)sprite + 0x2C)) = zu_action_direction_frames;
-        direction = (g_game_work.view.camera_rotation.parts.viewAngle + ((EntityRec *)entity)->facing + 0x100) >> 9;
+        direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, zu_action_direction_frames[direction & 7], 0);
-        ((EntityRec *)entity)->flags1C |= 0x40000;
+        entity->flags1C |= 0x40000;
         dungeon_state->pending_action_count++;
 
         controller->action_phase++;
@@ -2112,7 +2092,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
 
         activity_counts = &g_dungeon_status;
         (*(u16 *)&activity_counts->activity_counts.parts.pending_action_count)--;
-        ((EntityRec *)entity)->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
+        entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
         ((ActorRecord *)controller)->unk_8C.address = update_zu_behavior;
         return;
     }
@@ -2206,22 +2186,6 @@ void restore_after_fade_in(ActorRecord *state, ObjectPosition *action, SpriteFra
 #include "shared/dungeon_moving_views.h"
 
 
-   /* arg1 in update_zu_effect_fade */
-
-typedef struct {
-    u8 bytes[8];
-} Unaligned8;
-
-typedef struct {
-    void *src_vertices;
-    void *dst_vertices;
-    Unaligned8 rotation;
-    Unaligned8 translation;
-    s16 vertex_count;
-    s16 rotation_mode;
-    u32 unused1C;
-} CallRecord;
-
 typedef struct {
     u16 x;
     u16 y;
@@ -2234,7 +2198,7 @@ typedef struct {
 void update_zu_effect_fade(void *effect_arg, ObjectPosition *position, SpriteFrameState *visual)
 {
     BankEffectFadeBody *effect = effect_arg;
-    CallRecord transform;
+    VertexTransformRequest transform;
     OutputVector transformed_pos;
     s16 state;
     s32 quarter_angle;
@@ -2253,10 +2217,10 @@ void update_zu_effect_fade(void *effect_arg, ObjectPosition *position, SpriteFra
             effect->phase.u++;
         }
 
-        angle = effect->offset_z + 10;
+        angle = effect->offset.vz + 10;
         quarter_angle = (s32)(angle << 16) >> 18;
-        effect->offset_z = angle;
-        effect->offset_x = (u16)(-(quarter_angle * quarter_angle) >> 4);
+        effect->offset.vz = angle;
+        effect->offset.vx = (u16)(-(quarter_angle * quarter_angle) >> 4);
 
         {
             s32 height_jitter;
@@ -2264,21 +2228,22 @@ void update_zu_effect_fade(void *effect_arg, ObjectPosition *position, SpriteFra
 
             height_jitter = rand() & 0x7F;
 
-            height = effect->rot_x;
+            /* BYTES: A signed read changes the compiled angle update. */
+            height = (u16)effect->rotation.vx;
             height += 0x140;
             height += height_jitter;
-            effect->rot_x = height;
+            effect->rotation.vx = height;
         }
-        effect->offset_x += (s32)(effect->countdown << 16) >> 17;
+        effect->offset.vx += (s32)(effect->countdown << 16) >> 17;
         if (effect->countdown & 1) {
-            effect->offset_z++;
+            effect->offset.vz++;
         }
 
-        transform.src_vertices = (u8 *)effect + 4;
-        transform.dst_vertices = &transformed_pos;
-        transform.rotation = *(Unaligned8 *)((u8 *)effect + 0x14);
-        transform.translation = *(Unaligned8 *)((u8 *)effect + 0xC);
-        transform.vertex_count = 1;
+        transform.source = &effect->offset;
+        transform.destination = &transformed_pos;
+        transform.rotation = effect->rotation;
+        transform.translation = effect->origin;
+        transform.count = 1;
         transform.rotation_mode = 1;
         transform_rotated_vertices(&transform);
         position->x.w.i = transformed_pos.x;
@@ -2287,7 +2252,7 @@ void update_zu_effect_fade(void *effect_arg, ObjectPosition *position, SpriteFra
         effect->countdown--;
         break;
     case 1:
-        (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }
@@ -2478,8 +2443,8 @@ void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_inp
     case 2:
         if (animation_input->flags & 0xE000) {
 
-            motion_input->velocity_y = 0;
-            motion_input->velocity_x = 0;
+            motion_input->velocity_y.v = 0;
+            motion_input->velocity_x.v = 0;
             spend_actor_mp(actor_input, 0x800);
             animation_input->frameTable = zu_timed_effect_return_direction_frames;
             select_sprite_entry(animation_input,

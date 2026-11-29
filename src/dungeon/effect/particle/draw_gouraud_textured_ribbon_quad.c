@@ -26,30 +26,11 @@ typedef struct S_801663AC_2 {
 
    /* *(u8 **)D_80083160 in draw_gouraud_textured_ribbon_quad */
 
-typedef struct S_801663AC_4 {
-    u32 unk_00;
-    u32 unk_04;
-    u32 unk_08;
-    u32 unk_0C;
-    u8 pad_10[0x64];
-    u16 unk_74;
-    u16 unk_76;
-    u16 unk_78;
-    u16 unk_7A;
-    u16 unk_7C;
-    u16 unk_7E;
-    u16 unk_80;
-    u16 unk_82;
-    u16 unk_84;
-    u16 unk_86;
-    u16 unk_88;
-    u16 unk_8A;
-} S_801663AC_4;   /* arg0 in draw_gouraud_textured_ribbon_quad */
 
 #include "sdk/libgte_matrix.h"
 
 /* Transform a textured quad and add it to the ordering table if visible. */
-void draw_gouraud_textured_ribbon_quad(S_801663AC_4 *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
+void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GpuContext *draw_context;
@@ -91,18 +72,18 @@ void draw_gouraud_textured_ribbon_quad(S_801663AC_4 *quad, ObjectPosition *posit
     packet = draw_context->packetCursor;
     draw_context->packetCursor = packet + 1;
 
-    scratch->vertices[0].vx = quad->unk_74;
-    scratch->vertices[1].vx = quad->unk_7A;
-    scratch->vertices[2].vx = quad->unk_80;
-    scratch->vertices[3].vx = quad->unk_86;
-    scratch->vertices[0].vy = quad->unk_76;
-    scratch->vertices[1].vy = quad->unk_7C;
-    scratch->vertices[2].vy = quad->unk_82;
-    scratch->vertices[3].vy = quad->unk_88;
-    scratch->vertices[0].vz = quad->unk_78;
-    scratch->vertices[1].vz = quad->unk_7E;
-    scratch->vertices[2].vz = quad->unk_84;
-    scratch->vertices[3].vz = quad->unk_8A;
+    scratch->vertices[0].vx = quad->start[0][0];
+    scratch->vertices[1].vx = quad->start[1][0];
+    scratch->vertices[2].vx = quad->end[0][0];
+    scratch->vertices[3].vx = quad->end[1][0];
+    scratch->vertices[0].vy = quad->start[0][1];
+    scratch->vertices[1].vy = quad->start[1][1];
+    scratch->vertices[2].vy = quad->end[0][1];
+    scratch->vertices[3].vy = quad->end[1][1];
+    scratch->vertices[0].vz = quad->start[0][2];
+    scratch->vertices[1].vz = quad->start[1][2];
+    scratch->vertices[2].vz = quad->end[0][2];
+    scratch->vertices[3].vz = quad->end[1][2];
 
     ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                              &scratch->vertices[2], &scratch->vertices[3],
@@ -175,13 +156,13 @@ void draw_gouraud_textured_ribbon_quad(S_801663AC_4 *quad, ObjectPosition *posit
             }
 
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r0 = quad->unk_00;
+            *(u32 *)&packet->r0 = quad->colors[0].unsigned_word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r1 = quad->unk_04;
+            *(u32 *)&packet->r1 = quad->colors[1].unsigned_word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r2 = quad->unk_08;
+            *(u32 *)&packet->r2 = quad->colors[2].unsigned_word;
             /* BYTES: Each loaded vertex color is written together with its command or padding byte. Separate members generate four byte stores. */
-            *(u32 *)&packet->r3 = quad->unk_0C;
+            *(u32 *)&packet->r3 = quad->colors[3].unsigned_word;
 
             SetPolyGT4(packet);
 
