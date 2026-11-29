@@ -28,7 +28,7 @@ from tools.link.combined import selected_images, object_metadata, slus_origins
 from tools.link.prepare import load_gate, linklist_snapshot
 from tools.build import content_cache, compile_tools, name_inputs, object_cache, slus_rodata_trim, cover as cover_list
 from tools.build.recipe_cache import (RecipeCache, load as load_recipe_cache, is_structural, structural_digest,
-                                      guard_links)
+                                      guard_links, per_record)
 
 STATE = ROOT / 'build/.state'
 GENERATION_WRITES = None
@@ -212,10 +212,38 @@ def configure_links(views=True):
     return result
 
 
+# Variables of the landing wrapper and the proof tools that no configure or bootstrap producer reads (only
+# tools/build/land_make.py, which configure_inputs leaves out, and tools/lanes read them). Bound into the guard
+# context they made the first configure of every run cold whenever its environment differed from the last one: the
+# landing sets the native port and code map knobs, a proof or a manual make does not.
+UNREAD_ENVIRONMENT = frozenset({'AZURE_NATIVE_PORT', 'AZURE_CODEMAP_REFRESH', 'AZURE_CODEMAP_TIMEOUT',
+                                'AZURE_SCRUB_PATTERNS', 'AZURE_PROVE_JOBS', 'AZURE_SEED_BUILD'})
+
+
 def configure_environment():
-    return {k:v for k,v in os.environ.items() if ((k.startswith(('AZURE_', 'MASPSX_')) and not k.startswith(('AZURE_OBJECT_', 'AZURE_COMPILE_')))
-                                               or k in ('RAW', 'EXP', 'SRCROOT', 'CPATH', 'C_INCLUDE_PATH',
-                                                        'CPLUS_INCLUDE_PATH', 'OBJC_INCLUDE_PATH'))}
+    return {k:v for k,v in os.environ.items() if k not in UNREAD_ENVIRONMENT
+            and ((k.startswith(('AZURE_', 'MASPSX_')) and not k.startswith(('AZURE_OBJECT_', 'AZURE_COMPILE_')))
+                 or k in ('RAW', 'EXP', 'SRCROOT', 'CPATH', 'C_INCLUDE_PATH', 'CPLUS_INCLUDE_PATH', 'OBJC_INCLUDE_PATH'))}
+
+
+def guard_changes(previous, inputs, context):
+    """Why the checkpoint guard of the last configure no longer holds: root, environment, view links and the
+    authority inputs (content-bound configure inputs outside src/ and include/) whose bytes changed."""
+    reasons = []
+    if previous.get('root') != context['root']:
+        reasons.append('root %s -> %s' % (previous.get('root'), context['root']))
+    if previous.get('environment') != context['environment']:
+        old, new = previous.get('environment') or {}, context['environment']
+        reasons.append('environment ' + ', '.join(sorted(k for k in set(old) | set(new) if old.get(k) != new.get(k))))
+    if guard_links(previous.get('links', {})) != context['links']:
+        reasons.append('view links')
+    old_inputs = previous.get('inputs') or {}
+    changed = sorted(n for n in set(old_inputs) | set(inputs) if not per_record(n) and not is_structural(n)
+                     and old_inputs.get(n) != inputs.get(n))
+    if changed:
+        reasons.append('%d authority input(s): %s%s' % (len(changed), ', '.join(changed[:6]),
+                                                       ', ...' if len(changed) > 6 else ''))
+    return reasons
 
 
 def bootstrap_source_inputs():
@@ -963,6 +991,11 @@ def _generate_cached(full=False, snapshot=None):
         outputs = GENERATION_WRITES
         outputs.add(rel(cache_path))
         print(f'Configure checkpoints: {RECIPE_CACHE.hits} reused, {RECIPE_CACHE.misses} regenerated', flush=True)
+        if previous and RECIPE_CACHE.guard_reason:
+            # One line naming why records regenerate, so a cold configure is attributable (include closures keep
+            # their own narrower guard: recipe_cache.CLOSURE_AUTHORITIES).
+            print('Configure guard changed since the last configure: ' + '; '.join(
+                guard_changes(previous, before, context) or [RECIPE_CACHE.guard_reason]), flush=True)
     finally:
         GENERATION_WRITES = None
         RECIPE_CACHE = None

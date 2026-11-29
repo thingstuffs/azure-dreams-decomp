@@ -336,6 +336,48 @@ class ScopedConfigureTests(unittest.TestCase):
         changed_header.closure(module, self.root, ['src/a.c'])
         self.assertEqual(len(calls), 5)
 
+    def test_ledger_or_link_config_edit_keeps_include_closures(self):
+        for name, text in {'tools/build/mkbuild.py': 'driver', 'tools/gate/overlay_module_gate.py': 'walker',
+                           'tools/gate/asm_paths.py': 'paths', 'ledger/rows.jsonl': '{"id": 1}\n',
+                           'config/link/town/a.json': '{}'}.items():
+            p = self.root/name; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(text)
+        names = ['tools/build/mkbuild.py', 'tools/gate/overlay_module_gate.py', 'tools/gate/asm_paths.py',
+                 'ledger/rows.jsonl', 'config/link/town/a.json', 'src/a.c', 'include/shared.h', 'include/leaf.h']
+        calls = []
+        def walk(root, starts):
+            calls.append(tuple(starts))
+            return ['src/a.c', 'include/shared.h', 'include/leaf.h']
+        module = types.SimpleNamespace(closure=walk, closure_probes=lambda root, starts: [])
+        def cache():
+            return RecipeCache(self.root, content_cache.hashes(self.root, names), {},
+                               load(self.state/'cache.gz'), closure_entry='entry')
+        initial = cache()
+        expected = initial.closure(module, self.root, ['src/a.c'])
+        initial.memo('other:a', lambda: 'row one', lambda value: [])
+        (self.state/'cache.gz').write_bytes(initial.blob())
+        self.write('ledger/rows.jsonl', '{"id": 2}\n')
+        self.write('config/link/town/a.json', '{"moved": 1}')
+        data_changed = cache()
+        self.assertEqual(data_changed.closure(module, self.root, ['src/a.c']), expected)
+        self.assertEqual(len(calls), 1)
+        data_changed.memo('other:a', lambda: 'row two', lambda value: [])
+        self.assertEqual((data_changed.hits, data_changed.misses), (1, 1))
+        self.assertEqual(data_changed.guard_reason, 'authority inputs changed; include closures kept')
+        self.write('tools/gate/asm_paths.py', 'paths two')
+        helper_changed = cache()
+        helper_changed.closure(module, self.root, ['src/a.c'])
+        self.assertEqual(len(calls), 2)
+
+    def test_closure_guard_binds_the_toolchain(self):
+        base = {'tools/build/recipe_cache.py': 'a', 'toolchain/compilers/gcc-x/gcc': 'g', 'toolchain/compilers/gcc-x/cpp': 'c',
+                'ledger/rows.jsonl': 'r'}
+        guard = RecipeCache.closure_guard_for(base, {}, 'entry')
+        self.assertEqual(RecipeCache.closure_guard_for(dict(base, **{'ledger/rows.jsonl': 'r2'}), {}, 'entry'), guard)
+        for name in ('tools/build/recipe_cache.py', 'toolchain/compilers/gcc-x/gcc', 'toolchain/compilers/gcc-x/cpp'):
+            self.assertNotEqual(RecipeCache.closure_guard_for(dict(base, **{name: 'changed'}), {}, 'entry'), guard, name)
+        self.assertNotEqual(RecipeCache.closure_guard_for(dict(base, **{'toolchain/compilers/gcc-x/cc1': 'new'}), {},
+                                                          'entry'), guard)
+
     def test_closure_record_binds_its_resolution_misses(self):
         calls = []
         def walk(root, starts):

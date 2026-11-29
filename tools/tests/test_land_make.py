@@ -127,10 +127,115 @@ class LandMakeTests(unittest.TestCase):
                 q.write_text(''.join(difflib.unified_diff(old.splitlines(True),new.splitlines(True),fromfile='a/docs/note.md',tofile='b/docs/note.md')))
                 patch_files.append(str(q))
             with self.assertRaisesRegex(ValueError,'privacy scrub failed'):
-                L.main(['--message','must not commit',*patch_files],root=root)
+                L.main(['--message','must not commit','--keep-failed',*patch_files],root=root)
             self.assertEqual(git('rev-parse','HEAD'),before)
             self.assertIn('private',(root/'docs/note.md').read_text())
             self.assertTrue((root/'build/landing/timings.json').exists())
+
+    def test_failure_restores_the_checkout_and_keeps_the_failed_tree(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            def git(*args):
+                return subprocess.check_output(['git',*args],cwd=root,stderr=subprocess.DEVNULL)
+            git('init','-q');git('config','user.name','Test');git('config','user.email','test@example.invalid')
+            (root/'.gitignore').write_text('build/\n*.patch\n');(root/'docs').mkdir();(root/'docs/note.md').write_text('before\n')
+            git('add','.');git('commit','-qm','baseline');before=git('rev-parse','HEAD')
+            q=root/'sample.patch'
+            q.write_text('diff --git a/docs/note.md b/docs/note.md\n--- a/docs/note.md\n+++ b/docs/note.md\n'
+                         '@@ -1 +1 @@\n-before\n+'+'/'+'home/private\n'
+                         'diff --git a/docs/new/added.md b/docs/new/added.md\nnew file mode 100644\n'
+                         '--- /dev/null\n+++ b/docs/new/added.md\n@@ -0,0 +1 @@\n+added\n')
+            with self.assertRaisesRegex(ValueError,'privacy scrub failed'):
+                L.main(['--message','must not commit',str(q)],root=root)
+            self.assertEqual(git('rev-parse','HEAD'),before)
+            self.assertEqual((root/'docs/note.md').read_text(),'before\n')
+            self.assertFalse((root/'docs/new').exists())
+            self.assertEqual(git('status','--porcelain','--untracked-files=normal'),b'')
+            self.assertIn('private',(root/'build/landing/failed.diff').read_text())
+            import tarfile
+            with tarfile.open(root/'build/landing/failed-new.tar') as t:
+                self.assertEqual(t.getnames(),['docs/new/added.md'])
+            self.assertIn('restored to HEAD',(root/'build/landing/restored.txt').read_text())
+
+    def test_abort_restores_what_a_kept_failure_left(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            def git(*args):
+                return subprocess.check_output(['git',*args],cwd=root,stderr=subprocess.DEVNULL)
+            git('init','-q');git('config','user.name','Test');git('config','user.email','test@example.invalid')
+            (root/'.gitignore').write_text('build/\n*.patch\n');(root/'docs').mkdir();(root/'docs/note.md').write_text('before\n')
+            git('add','.');git('commit','-qm','baseline')
+            with self.assertRaisesRegex(ValueError,'no incomplete landing'):
+                L.main(['--abort'],root=root)
+            q=root/'sample.patch'
+            q.write_text('diff --git a/docs/note.md b/docs/note.md\n--- a/docs/note.md\n+++ b/docs/note.md\n'
+                         '@@ -1 +1 @@\n-before\n+'+'/'+'home/private\n')
+            with self.assertRaises(ValueError):
+                L.main(['--message','x','--keep-failed',str(q)],root=root)
+            self.assertIn('private',(root/'docs/note.md').read_text())
+            L.main(['--abort'],root=root)
+            self.assertEqual((root/'docs/note.md').read_text(),'before\n')
+            self.assertEqual(git('status','--porcelain','--untracked-files=normal'),b'')
+
+    def test_second_abort_and_restore_of_a_clean_tree_keep_the_saved_failed_tree(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            def git(*args):
+                return subprocess.check_output(['git',*args],cwd=root,stderr=subprocess.DEVNULL)
+            git('init','-q');git('config','user.name','Test');git('config','user.email','test@example.invalid')
+            (root/'.gitignore').write_text('build/\n*.patch\n');(root/'docs').mkdir();(root/'docs/note.md').write_text('before\n')
+            git('add','.');git('commit','-qm','baseline')
+            q=root/'sample.patch'
+            q.write_text('diff --git a/docs/note.md b/docs/note.md\n--- a/docs/note.md\n+++ b/docs/note.md\n'
+                         '@@ -1 +1 @@\n-before\n+'+'/'+'home/private\n')
+            with self.assertRaises(ValueError):
+                L.main(['--message','x','--keep-failed',str(q)],root=root)
+            (root/'docs/extra.md').write_text('mine\n')
+            L.main(['--abort'],root=root)
+            saved=(root/'build/landing/failed.diff').read_bytes(), (root/'build/landing/failed-new.tar').read_bytes()
+            self.assertIn(b'private',saved[0])
+            self.assertTrue(json.loads((root/'build/landing/timings.json').read_text())['restored'])
+            with self.assertRaisesRegex(ValueError,'already restored'):
+                L.main(['--abort'],root=root)
+            self.assertEqual(L.restore_checkout(root,'again'),0)
+            self.assertEqual(((root/'build/landing/failed.diff').read_bytes(),(root/'build/landing/failed-new.tar').read_bytes()),saved)
+
+    def test_abort_refuses_while_the_landing_process_runs(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)
+            (root/'build/landing').mkdir(parents=True)
+            (root/'build/landing/timings.json').write_text(json.dumps(dict(steps=[],complete=False,head='x',pid=os.getppid())))
+            with self.assertRaisesRegex(ValueError,'still running'):
+                L.main(['--abort'],root=root)
+
+    def test_port_patch_that_does_not_apply_stops_before_the_tree_is_touched(self):
+        with tempfile.TemporaryDirectory() as td:
+            root=Path(td)/'game'; port=Path(td)/'port'; root.mkdir(); port.mkdir()
+            for r in (root, port):
+                subprocess.check_output(['git','init','-q'],cwd=r)
+                subprocess.check_output(['git','config','user.name','Test'],cwd=r)
+                subprocess.check_output(['git','config','user.email','test@example.invalid'],cwd=r)
+            (port/'a.txt').write_text('port\n'); (root/'.gitignore').write_text('build/\n*.patch\n')
+            (root/'docs').mkdir(); (root/'docs/note.md').write_text('before\n')
+            for r in (root, port):
+                subprocess.check_output(['git','add','.'],cwd=r); subprocess.check_output(['git','commit','-qm','b'],cwd=r)
+            bad=Path(td)/'port.patch'
+            bad.write_text('diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-other\n+new\n')
+            q=root/'sample.patch'
+            q.write_text('diff --git a/docs/note.md b/docs/note.md\n--- a/docs/note.md\n+++ b/docs/note.md\n'
+                         '@@ -1 +1 @@\n-before\n+after\n')
+            with patch.dict(os.environ, {L.NATIVE_PORT_ENV: str(port)}):
+                with self.assertRaisesRegex(ValueError,'native port patch'):
+                    L.main(['--message','x','--native-port-patch',str(bad),str(q)],root=root)
+            steps=[s['step'] for s in json.loads((root/'build/landing/timings.json').read_text())['steps']]
+            self.assertEqual(steps,['native-port-patch'])
+            self.assertEqual((root/'docs/note.md').read_text(),'before\n')
+            self.assertEqual((port/'a.txt').read_text(),'port\n')
+            good=Path(td)/'good.patch'
+            good.write_text('diff --git a/a.txt b/a.txt\n--- a/a.txt\n+++ b/a.txt\n@@ -1 +1 @@\n-port\n+patched\n')
+            clone=L.native_port_clone(root, good, environ={L.NATIVE_PORT_ENV: str(port)})
+            self.assertEqual((clone/'a.txt').read_text(),'patched\n')
+            self.assertEqual((port/'a.txt').read_text(),'port\n')
 
     def test_new_debt_stops_before_build_and_never_commits(self):
         with tempfile.TemporaryDirectory() as td:
@@ -186,7 +291,8 @@ class LandMakeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'step failed: debt-baseline'):
                 L.main(['--message','must not commit',str(q)],root=root)
             self.assertEqual(git('rev-parse','HEAD'),head)
-            self.assertIn('*(int *)p',(root/'src/a.c').read_text())
+            self.assertEqual((root/'src/a.c').read_text(),before)
+            self.assertIn('*(int *)p',(root/'build/landing/failed.diff').read_text())
             steps=[s['step'] for s in json.loads((root/'build/landing/timings.json').read_text())['steps']]
             self.assertEqual(steps[-2:],['debt','debt-baseline'])
             self.assertNotIn('configure',steps)

@@ -1,8 +1,13 @@
 """Land reviewed text patches using complete make image proof.
 
-A failure preserves the applied tree for inspection and never commits it.
-Use --no-commit for a complete proof rehearsal. This is an opt-in successor;
-it does not modify the old lander or run arbitrary package scripts.
+A failure never commits. It writes the failed tree to build/landing/failed.diff
+(new files also to build/landing/failed-new.tar) and puts the checkout back to
+HEAD, which is safe because a landing only starts on a clean worktree and index;
+--keep-failed leaves the applied tree in place for inspection instead, and
+--abort restores a checkout such a landing left behind. Use --no-commit for a
+complete proof rehearsal (it leaves the passing tree applied). This is an opt-in
+successor; it does not modify the old lander or run arbitrary
+package scripts.
 
 Optional native compile check: the retail build compiles only linked TUs, so a
 shared-header edit can break a host-native build of the same source (unlinked
@@ -11,7 +16,11 @@ make. When AZURE_NATIVE_PORT names a native port checkout (kept outside this
 repository), the 'native-check' step runs its port/tools/natcheck.py against
 this root before configure; it reads the tree and writes nothing in it besides
 build/landing/native-check.{log,json}. Unset, the step records a SKIP. See
-docs/BUILD.md, "Optional native compile check".
+docs/BUILD.md, "Optional native compile check". --native-port-patch FILE checks
+against a temporary clone of that checkout (under build/landing/) with FILE
+applied, for a batch whose native consumers need the port's matching change;
+the port checkout itself is never written. Whether FILE applies is checked
+before the first patch is applied.
 
 Code map refresh: after a landing succeeds, build/codemap.db (tools/codemap) is
 refreshed incrementally at nice 10 under a time limit. It never fails a landing:
@@ -118,18 +127,43 @@ NATIVE_CHECKER = Path('port/tools/natcheck.py')
 NATIVE_PIN_DRIFT = 3  # natcheck: every unit compiles; only port-side source pins are stale
 
 
-def native_check(root, jobs=4, require=False, allow_pin_drift=False, environ=None):
+NATIVE_PORT_CLONE = Path('build/landing/native-port')
+
+
+def native_port_clone(root, patch, environ=None):
+    """A clone of the configured native port's HEAD under build/landing/ with patch applied (the port checkout is
+    only read). Returns the clone's path; raises ValueError when the port is unset or the patch does not apply."""
+    import shutil
+    environ = os.environ if environ is None else environ
+    port = environ.get(NATIVE_PORT_ENV, '').strip()
+    if not port:
+        raise ValueError('--native-port-patch needs '+NATIVE_PORT_ENV)
+    clone = Path(root)/NATIVE_PORT_CLONE
+    shutil.rmtree(clone, ignore_errors=True)
+    clone.parent.mkdir(parents=True, exist_ok=True)
+    for argv in (['git', 'clone', '-q', '--shared', str(Path(port).expanduser().resolve()), str(clone)],
+                 ['git', '-C', str(clone), 'apply', '--check', str(patch)],
+                 ['git', '-C', str(clone), 'apply', str(patch)]):
+        done = subprocess.run(argv, capture_output=True, text=True)
+        if done.returncode:
+            shutil.rmtree(clone, ignore_errors=True)
+            raise ValueError('native port patch: %s failed: %s' % (' '.join(argv[:4]), (done.stderr or done.stdout).strip()[:300]))
+    return clone
+
+
+def native_check(root, jobs=4, require=False, allow_pin_drift=False, environ=None, port=None):
     """Run the configured native port's syntax check over every native consumer of this tree.
 
     Returns 'skipped', 'pass' or 'pin-drift'. Raises ValueError naming the
     failing units (first lines of build/landing/native-check.log) otherwise.
+    port overrides the configured checkout (a patched clone, native_port_clone).
     """
     environ = os.environ if environ is None else environ
     root = Path(root)
     log_dir = root/'build/landing'
     log_dir.mkdir(parents=True, exist_ok=True)
     log = log_dir/'native-check.log'
-    port = environ.get(NATIVE_PORT_ENV, '').strip()
+    port = str(port) if port else environ.get(NATIVE_PORT_ENV, '').strip()
     if not port:
         message = ('SKIP: no native port checkout configured; set '+NATIVE_PORT_ENV
                    +' to check native consumers (row facades, decoded TUs, runtime units)')
@@ -222,6 +256,64 @@ def codemap_refresh(root, environ=None, timeout=None):
         return finish('pass', 'PASS: refreshed in %.1fs' % (time.monotonic()-started))
     except Exception as exc:   # a landing never fails on its code map
         return finish('warning', 'WARNING: refresh not run: %s: %s' % (type(exc).__name__, exc))
+
+
+def worktree_changes(root):
+    """(tracked files changed against HEAD, new unignored files) of a checkout."""
+    tracked = [os.fsdecode(n) for n in command(['git','diff','--name-only','-z','HEAD'], root).split(b'\0') if n]
+    new = [os.fsdecode(n) for n in command(['git','ls-files','--others','--exclude-standard','-z'], root).split(b'\0') if n]
+    return tracked, new
+
+
+def mark_restored(log_dir):
+    """Record in timings.json that the checkout was restored, so a later --abort refuses."""
+    timings = Path(log_dir)/'timings.json'
+    if timings.is_file():
+        state = json.loads(timings.read_text())
+        state['restored'] = True
+        timings.write_text(json.dumps(state, indent=2)+'\n')
+
+
+def restore_checkout(root, reason):
+    """Put a checkout a landing changed back to HEAD, keeping what it held for inspection.
+
+    Only called for a landing that started on a clean worktree and index, so every change is the landing's own: the
+    tracked changes go to build/landing/failed.diff, new files to build/landing/failed-new.tar, then the index and
+    worktree are reset to HEAD and the new files removed. Ignored paths (build/) are not touched. Returns the
+    number of paths restored."""
+    import tarfile
+    root = Path(root)
+    log_dir = root/'build/landing'
+    log_dir.mkdir(parents=True, exist_ok=True)
+    tracked, new = worktree_changes(root)
+    mark_restored(log_dir)
+    if not tracked and not new:
+        return 0   # nothing to restore: the saved failed tree of an earlier restore stays as it is
+    (log_dir/'failed.diff').write_bytes(subprocess.run(['git','diff','--binary','HEAD'], cwd=root,
+                                                       capture_output=True, check=True).stdout)
+    tar = log_dir/'failed-new.tar'
+    tar.unlink(missing_ok=True)
+    if new:
+        with tarfile.open(tar, 'w') as stream:
+            for name in new:
+                stream.add(root/name, arcname=name, recursive=False)
+    subprocess.run(['git','reset','-q','--hard','HEAD'], cwd=root, check=True)
+    for name in new:
+        p = root/name
+        if p.is_symlink() or p.is_file():
+            p.unlink()
+        parent = p.parent
+        while parent != root and parent.is_dir() and not any(parent.iterdir()):
+            parent.rmdir()
+            parent = parent.parent
+    left = command(['git','status','--porcelain','--untracked-files=normal'], root).strip()
+    if left:
+        raise ValueError('checkout restore incomplete after %s: %s' % (reason, left.decode(errors='replace')[:200]))
+    (log_dir/'restored.txt').write_text('%s: %d tracked file(s) and %d new file(s) restored to HEAD %s; '
+                                        'the failed tree is in failed.diff%s\n' % (
+        reason, len(tracked), len(new), command(['git','rev-parse','HEAD'], root).decode().strip(),
+        ' and failed-new.tar' if new else ''))
+    return len(tracked) + len(new)
 
 
 def clean(root):
@@ -347,8 +439,14 @@ def accounting(root, step):
 def main(argv=None, root=ROOT):
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--jobs', type=int, default=8)
-    p.add_argument('--message', required=True)
+    p.add_argument('--message')
     p.add_argument('--no-commit', action='store_true')
+    p.add_argument('--keep-failed', action='store_true',
+                   help='leave a failed landing applied in the checkout for inspection (default: save and restore)')
+    p.add_argument('--abort', action='store_true',
+                   help='restore a checkout a failed landing left behind (build/landing/timings.json incomplete)')
+    p.add_argument('--native-port-patch', type=Path,
+                   help='check native consumers against a clone of the native port with this patch applied')
     p.add_argument('--require-genuine', action='store_true', help='retained for compatibility; genuine ASPSX is now required by default')
     p.add_argument('--allow-maspsx-only', action='store_true', help='accept a landing without the native genuine ASPSX comparison')
     p.add_argument('--incremental', action='store_true', help='normal landing mode with a current build/; default remains a cold rebuild')
@@ -360,8 +458,33 @@ def main(argv=None, root=ROOT):
                    help='accept a native check whose units all compile but whose port source pins are stale')
     p.add_argument('--test-module', action='append', default=[],
                    help='extra unittest module run after accounting (default: the make/lander tests)')
-    p.add_argument('patches', nargs='+', type=Path)
+    p.add_argument('patches', nargs='*', type=Path)
     args = p.parse_args(argv)
+    if args.abort:
+        timings = root/'build/landing/timings.json'
+        state = json.loads(timings.read_text()) if timings.is_file() else {}
+        if state.get('complete', True):
+            raise ValueError('--abort: no incomplete landing recorded in build/landing/timings.json')
+        pid = state.get('pid')
+        if pid and pid != os.getpid():
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                pass
+            except PermissionError:
+                raise ValueError('--abort: landing process %d is still running' % pid)
+            else:
+                raise ValueError('--abort: landing process %d is still running' % pid)
+        if state.get('restored'):
+            raise ValueError('--abort: the checkout was already restored (the failed tree is in build/landing/)')
+        if command(['git','rev-parse','HEAD'], root).decode().strip() != state.get('head', ''):
+            raise ValueError('--abort: HEAD moved since the landing started; restore by hand')
+        print('landing aborted: %d path(s) restored to HEAD (build/landing/restored.txt)' % restore_checkout(root, 'abort'))
+        return
+    if not args.message or not args.message.strip():
+        p.error('--message is required and must not be empty')
+    if not args.patches:
+        p.error('at least one patch is required')
     if args.jobs < 1:
         p.error('--jobs must be positive')
     if command(['git','status','--porcelain','--untracked-files=normal'],root).strip():
@@ -373,6 +496,24 @@ def main(argv=None, root=ROOT):
     steps = []
     log_dir = root/'build/landing'
     log_dir.mkdir(parents=True, exist_ok=True)
+    head = command(['git','rev-parse','HEAD'], root).decode().strip()
+    try:
+        landed = land(args, root, patches, steps, log_dir, head)
+    except BaseException as exc:
+        if args.keep_failed or command(['git','rev-parse','HEAD'], root).decode().strip() != head:
+            raise
+        n = restore_checkout(root, 'failure: %s' % (str(exc).splitlines() or [type(exc).__name__])[0][:200])
+        print('LAND MAKE FAILED: the checkout is back at HEAD (%d path(s) restored; failed tree in '
+              'build/landing/failed.diff)' % n, flush=True)
+        raise
+    if args.native_port_patch:
+        import shutil
+        shutil.rmtree(root/NATIVE_PORT_CLONE, ignore_errors=True)
+    print('LAND MAKE PASS'+(' (proof rehearsal; no commit)' if args.no_commit else ' (one commit)'))
+    return landed
+
+
+def land(args, root, patches, steps, log_dir, head):
     def step(name, argv=None, action=None):
         start = time.monotonic(); cpu = resource.getrusage(resource.RUSAGE_CHILDREN); load = os.getloadavg()
         code = 0
@@ -392,8 +533,15 @@ def main(argv=None, root=ROOT):
             steps.append(dict(step=name, wall_seconds=time.monotonic()-start,
                               cpu_seconds=after.ru_utime+after.ru_stime-cpu.ru_utime-cpu.ru_stime,
                               returncode=code, load_start=list(load), load_end=list(os.getloadavg())))
-            (log_dir/'timings.json').write_text(json.dumps(dict(steps=steps, complete=False),indent=2)+'\n')
-    # A later patch may depend on an earlier one. Failures preserve the applied prefix.
+            (log_dir/'timings.json').write_text(json.dumps(dict(steps=steps, complete=False, head=head, pid=os.getpid()),indent=2)+'\n')
+    # Preconditions that need no applied tree run first: a port patch that does not apply fails in seconds.
+    native_port = None
+    if args.native_port_patch:
+        def port_patch():
+            nonlocal native_port
+            native_port = native_port_clone(root, args.native_port_patch.resolve())
+        step('native-port-patch', action=port_patch)
+    # A later patch may depend on an earlier one.
     for i, patch in enumerate(patches):
         suffix = '' if len(patches)==1 else '_'+str(i+1)
         step('apply-check'+suffix, ['git','apply','--check',str(patch)])
@@ -409,7 +557,7 @@ def main(argv=None, root=ROOT):
     # Fail fast: about a minute cold, seconds warm, before the retail configure and build.
     native = {}
     step('native-check', action=lambda: native.update(result=native_check(
-        root, args.jobs, args.require_native_check, args.allow_native_pin_drift)))
+        root, args.jobs, args.require_native_check, args.allow_native_pin_drift, port=native_port)))
     step('configure', ['make','configure'])
     step('configure-mtime', action=lambda:acknowledge_configuration(root))
     if not args.incremental:
@@ -468,7 +616,7 @@ def main(argv=None, root=ROOT):
                   patches=[dict(name=q.name,sha256=hashlib.sha256(q.read_bytes()).hexdigest()) for q in patches],
                   changed_files=staged)
     (log_dir/'timings.json').write_text(json.dumps(record,indent=2)+'\n')
-    print('LAND MAKE PASS'+(' (proof rehearsal; no commit)' if args.no_commit else ' (one commit)'))
+    return record
 
 
 if __name__ == '__main__':

@@ -1,9 +1,10 @@
 """Private configure checkpoints, bound to content rather than file timestamps.
 
 Only edits to existing source/include files can reuse general checkpoints. An
-edit to the configure driver may reuse include closures when its closure entry
-point and every other authority are unchanged. Each closure still binds its
-own input files. This cache contains recipes, never compile/image proofs or
+include closure is reused whenever the configure driver's closure entry point,
+the walker's helpers (CLOSURE_AUTHORITIES) and the context are unchanged, even
+when ledgers or link configurations changed. Each closure still binds its own
+input files. This cache contains recipes, never compile/image proofs or
 gate verdicts.
 """
 import copy
@@ -66,6 +67,13 @@ PER_RECORD |= {'ledger/layout.jsonl', 'ledger/splits/overlay_modules.build.json'
 VIEW_ROOTS = ('build_ovl', 'build_slus')
 # Subdirectories a recorded directory listing leaves out, as the input inventory does.
 UNLISTED_DIRECTORIES = frozenset({'__pycache__', '.git', 'cache'})
+
+
+# What an include closure's guard binds besides the configure driver's closure entry point and the context: the
+# walker module (also in each record key) and the helpers overlay_module_gate.closure / closure_probes call (path
+# resolution of asm/ names, the read and observe layer, the row-relative path helpers the walker module imports).
+CLOSURE_AUTHORITIES = ('tools/gate/overlay_module_gate.py', 'tools/gate/asm_paths.py', 'tools/gate/gate_read_cache.py',
+                       'tools/source_layout.py', 'tools/build/recipe_cache.py')
 
 
 def is_view_link(name):
@@ -192,10 +200,18 @@ class RecipeCache:
 
     @staticmethod
     def closure_guard_for(inputs, context, closure_entry):
-        closure_inputs = dict(inputs)
-        if closure_entry is not None and 'tools/build/mkbuild.py' in closure_inputs:
-            closure_inputs['tools/build/mkbuild.py'] = hashlib.sha256(closure_entry.encode()).hexdigest()
-        return RecipeCache.guard_for(closure_inputs, context)
+        # An include closure reads only source and header bytes, file presence, directory listings and view links,
+        # all bound by its own record (found files, resolution misses, links resolved through), and runs the walker,
+        # whose module digest and function code are in the record key. Its guard binds the configure driver's entry
+        # point, the helpers the walker calls (CLOSURE_AUTHORITIES, this module included, since it decides what a record
+        # binds), every toolchain input and the context, not every ledger and link
+        # configuration: a batch that changes those regenerates recipes but keeps its include closures.
+        closure_inputs = {n: inputs.get(n) for n in CLOSURE_AUTHORITIES}
+        # The walk runs the toolchain's preprocessor (gcc -M) for angle-bracket includes: every toolchain input binds.
+        closure_inputs.update({n: v for n, v in inputs.items() if n.startswith('toolchain/')})
+        closure_inputs['<closure entry>'] = (hashlib.sha256(closure_entry.encode()).hexdigest()
+                                             if closure_entry is not None else inputs.get('tools/build/mkbuild.py'))
+        return hashlib.sha256(json.dumps([closure_inputs, context], sort_keys=True).encode()).hexdigest()
 
     def __init__(self, root, inputs, context, saved=None, closure_entry=None):
         self.root = Path(root)
@@ -210,12 +226,15 @@ class RecipeCache:
         # elsewhere in mkbuild.py need not repeat thousands of identical walks.
         self.closure_guard = self.closure_guard_for(inputs, context, closure_entry)
         records = saved.get('records', {}) if saved else {}
+        self.guard_reason = None
         if saved and saved.get('guard') == self.guard:
             self.old = records
         elif saved and saved.get('closure_guard') == self.closure_guard:
             self.old = {k: v for k, v in records.items() if k.startswith('closure:')}
+            self.guard_reason = 'authority inputs changed; include closures kept'
         else:
             self.old = {}
+            self.guard_reason = 'guard and closure guard changed' if saved else None
         self.records = {}
         self.hits = self.misses = 0
         self.walkers = {}

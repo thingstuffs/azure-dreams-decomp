@@ -1,0 +1,246 @@
+"""Tests of tools/preflight.py: the pure parts and the idempotence and precondition steps on a scratch git tree."""
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import types
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT/'tools'))
+import preflight as P  # noqa: E402
+
+
+def git(root, *argv):
+    return subprocess.run(['git', *argv], cwd=root, check=True, capture_output=True, text=True).stdout
+
+
+class Scratch:
+    """A small committed tree: BASE commit, then one change commit."""
+    def __init__(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.root = Path(self.dir.name)
+        git(self.root, 'init', '-q')
+        git(self.root, 'config', 'user.name', 't')
+        git(self.root, 'config', 'user.email', 't@invalid')
+        (self.root/'ledger').mkdir()
+        (self.root/'ledger/rows.jsonl').write_text('{"id": "a"}\n')
+        (self.root/'src').mkdir()
+        (self.root/'src/a.c').write_text('int a;\n')
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'base')
+        self.base = git(self.root, 'rev-parse', 'HEAD').strip()
+
+    def commit(self, files):
+        for name, text in files.items():
+            (self.root/name).parent.mkdir(parents=True, exist_ok=True)
+            (self.root/name).write_text(text)
+        git(self.root, 'add', '-A')
+        git(self.root, 'commit', '-qm', 'change')
+
+    def preflight(self, **kw):
+        args = types.SimpleNamespace(root=str(self.root), base=self.base, accept_rises=None, allow_ledger=[],
+                                     build='auto', extra_gates=None, receipt=None, keep_going=False, only=None,
+                                     skip=None, regenerate=False)
+        vars(args).update(kw)
+        return P.Preflight(args)
+
+
+class PureTests(unittest.TestCase):
+    def test_refusals_match_accepted_rises(self):
+        err = ('src/a.c: pointer_casts 28 > baseline 23\n'
+               'src/a.c::f#1: pointer_casts 22 > baseline 15\n'
+               'src/b.c::<global>: local_externs 1 > baseline 0\n')
+        found, other = P.parse_refusals(err)
+        self.assertEqual(other, [])
+        self.assertIn(('src/a.c', '<file>', 'pointer_casts', 23, 28), found)
+        self.assertIn(('src/b.c', '<global>', 'local_externs', 0, 1), found)
+        with tempfile.NamedTemporaryFile('w', suffix='.tsv', delete=False) as t:
+            t.write('file\tfunction\tclass\tbefore\tafter\treason\n'
+                    'src/a.c\t<file>\tpointer_casts\t23\t28\twhy\nsrc/a.c\tf#1\tpointer_casts\t15\t22\twhy\n')
+        try:
+            accepted = P.read_rises(t.name)
+        finally:
+            os.unlink(t.name)
+        self.assertEqual(found - accepted, {('src/b.c', '<global>', 'local_externs', 0, 1)})
+
+    def test_added_tokens_net_of_removed(self):
+        # the sample tokens are assembled here so that this file does not itself carry them
+        first, second = 'run' + '12', 'run' + '99'
+        diff = ('diff --git a/ledger/x.jsonl b/ledger/x.jsonl\n+++ b/ledger/x.jsonl\n'
+                '+{"evidence": "see %s output"}\n-{"evidence": "see %s output"}\n'
+                '+{"evidence": "batchAC9 proof"}\n'
+                'diff --git a/tools/prepublish_scan.py b/tools/prepublish_scan.py\n+PATTERN = "%s"\n'
+                % (first, first, second))
+        self.assertEqual(P.added_tokens(diff), [('ledger/x.jsonl', 'batchAC9')])
+
+    def test_home_prefix_never_spelled_verbatim(self):
+        # the landing's privacy scrub refuses a changed file holding the home prefix
+        self.assertNotIn(b'/' b'home/', (ROOT/'tools/preflight.py').read_bytes())
+
+    def test_publish_rises_against_base(self):
+        head = P.publish_counts([{'rule': 'email', 'path': 'tools/tests/test_x.py'},
+                                 {'rule': 'email', 'path': 'tools/tests/test_x.py'},
+                                 {'rule': 'size', 'path': 'unchanged.txt'}], {'tools/tests/test_x.py'})
+        base = {('tools/tests/test_x.py', 'email'): 1}
+        self.assertEqual(P.publish_rises(head, base), [(('tools/tests/test_x.py', 'email'), 1, 2)])
+        self.assertEqual(P.publish_rises(head, {('tools/tests/test_x.py', 'email'): 2}), [])
+
+    def test_stale_build_inputs(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root/'config/link').mkdir(parents=True)
+            (root/'config/link/kept.json').write_text('{}')
+            (root/'build').mkdir()
+            (root/'build/build.mk').write_text(
+                'build/.state/linkinputs.ok: config/link/kept.json config/link/gone.json\n\tstamp\n'
+                'build/x.o: src/x.c\n')
+            self.assertEqual(P.stale_build_inputs(root/'build/build.mk', root), ['config/link/gone.json'])
+
+    def test_content_id_leaves_landing_outputs_out(self):
+        s = Scratch()
+        before = P.content_id(s.root)
+        s.commit({'STATUS.md': 'x\n', 'ledger/levels.jsonl': '{}\n', 'src/dungeon/INDEX.md': 'i\n',
+                  'tools/lint/debt_baseline.json': '{}\n'})
+        self.assertEqual(P.content_id(s.root), before)
+        s.commit({'src/a.c': 'int b;\n'})
+        self.assertNotEqual(P.content_id(s.root), before)
+
+
+class StepTests(unittest.TestCase):
+    def test_clean_refuses_untracked_file(self):
+        s = Scratch()
+        pf = s.preflight()
+        self.assertIn('no change', pf.step_clean())
+        (s.root/'src/new.c').write_text('int n;\n')
+        with self.assertRaises(P.StepFailure) as cm:
+            pf.step_clean()
+        self.assertIn('src/new.c', str(cm.exception))
+
+    def test_regeneration_that_rewrites_a_file_fails_and_restores(self):
+        s = Scratch()
+        (s.root/'tools').mkdir()
+        (s.root/'tools/gen.py').write_text("open('ledger/rows.jsonl','w').write('{\"id\": \"b\"}\\n')\n")
+        git(s.root, 'add', '-A')
+        git(s.root, 'commit', '-qm', 'tool')
+        pf = s.preflight()
+        with self.assertRaises(P.StepFailure) as cm:
+            pf.regen('registry', ['tools/gen.py'])
+        self.assertIn('ledger/rows.jsonl', str(cm.exception))
+        self.assertEqual((s.root/'ledger/rows.jsonl').read_text(), '{"id": "a"}\n')
+        self.assertEqual(P.status_paths(s.root), [])
+
+    def test_regenerate_mode_keeps_the_rewrite(self):
+        s = Scratch()
+        (s.root/'tools').mkdir()
+        (s.root/'tools/gen.py').write_text("open('ledger/rows.jsonl','w').write('{\"id\": \"b\"}\\n')\n")
+        git(s.root, 'add', '-A')
+        git(s.root, 'commit', '-qm', 'tool')
+        pf = s.preflight(regenerate=True)
+        self.assertIn('rewrote ledger/rows.jsonl', pf.regen('registry', ['tools/gen.py']))
+        self.assertEqual((s.root/'ledger/rows.jsonl').read_text(), '{"id": "b"}\n')
+
+    def test_regenerate_alone_is_partial_and_keeps_the_full_receipt(self):
+        s = Scratch()
+        receipt = s.root/'build/preflight/receipt.json'
+        receipt.parent.mkdir(parents=True)
+        receipt.write_text('full')
+        steps = P.Preflight.STEPS
+        P.Preflight.STEPS = (('git', 'pre'), ('clean', 'pre'))
+        try:
+            code = P.main(['--root', str(s.root), '--base', s.base, '--regenerate'])
+        finally:
+            P.Preflight.STEPS = steps
+        self.assertEqual(code, 0)
+        self.assertEqual(receipt.read_text(), 'full')
+        kept = json.loads((s.root/'build/preflight/receipt.regenerate.json').read_text())
+        self.assertEqual(kept['result'], 'PARTIAL')
+        self.assertTrue(kept['selection']['regenerate'])
+
+    def test_publish_scan_output_must_agree_with_its_exit_status(self):
+        report = json.dumps({'findings': [{'file': 'src/a.c', 'rule': 'x'}]})
+        self.assertEqual(len(P.scan_findings(1, report, '', 'scan')), 1)
+        self.assertEqual(P.scan_findings(0, '{"findings": []}', '', 'scan'), [])
+        for code, out in ((1, ''), (1, 'not json'), (0, ''), (2, '{"findings": []}'), (0, report), (1, '{"findings": []}'),
+                          (0, '[]'), (0, '{"findings": null}')):
+            with self.assertRaises(P.StepFailure, msg=(code, out)):
+                P.scan_findings(code, out, 'Traceback', 'scan')
+
+    def test_crashing_regeneration_restores_what_it_wrote(self):
+        s = Scratch()
+        (s.root/'tools').mkdir()
+        (s.root/'tools/gen.py').write_text("import sys\nopen('ledger/rows.jsonl','w').write('half')\n"
+                                           "open('src/new.c','w').write('x')\nsys.exit(1)\n")
+        git(s.root, 'add', '-A')
+        git(s.root, 'commit', '-qm', 'tool')
+        for regenerate in (False, True):
+            pf = s.preflight(regenerate=regenerate)
+            with self.assertRaises(P.StepFailure):
+                pf.regen('registry', ['tools/gen.py'])
+            self.assertEqual((s.root/'ledger/rows.jsonl').read_text(), '{"id": "a"}\n')
+            self.assertEqual(P.status_paths(s.root), [])
+
+    def test_base_equal_to_head_is_partial(self):
+        s = Scratch()
+        steps = P.Preflight.STEPS
+        P.Preflight.STEPS = (('git', 'pre'), ('clean', 'pre'))
+        out = s.root.parent/(s.root.name+'-receipt.json')
+        try:
+            code = P.main(['--root', str(s.root), '--base', s.base, '--receipt', str(out)])
+            receipt = json.loads(out.read_text())
+        finally:
+            P.Preflight.STEPS = steps
+            out.unlink(missing_ok=True)
+        self.assertEqual((code, receipt['result']), (0, 'PARTIAL'))
+
+    def test_landing_unit_modules_are_in_the_preflight_list(self):
+        import re
+        text = (ROOT/'tools/build/land_make.py').read_text()
+        lander = set(re.findall(r"'(tools\.[\w.]*test_\w+)'", text[text.index('    tests = ['):text.index("    env = dict(os.environ, PYTHONPATH")]))
+        self.assertTrue(lander and lander <= set(P.LANDING_TESTS), lander - set(P.LANDING_TESTS))
+
+    def test_new_ledger_file_needs_allow(self):
+        s = Scratch()
+        s.commit({'ledger/new_facts.jsonl': '{}\n'})
+        with self.assertRaises(P.StepFailure):
+            s.preflight().step_new_ledgers()
+        self.assertIn('all allowed', s.preflight(allow_ledger=['ledger/new_facts']).step_new_ledgers())
+
+    def test_receipt_and_exit_status(self):
+        s = Scratch()
+        out = s.root.parent/(s.root.name+'-receipt.json')
+        try:
+            code = P.main(['--root', str(s.root), '--base', s.base, '--only', 'git,clean,build-file',
+                           '--receipt', str(out)])
+            receipt = json.loads(out.read_text())
+        finally:
+            out.unlink(missing_ok=True)
+        self.assertEqual(code, 0)
+        self.assertEqual(receipt['result'], 'PARTIAL')   # a selection never makes a landing receipt
+        self.assertEqual(receipt['content_id'], P.content_id(s.root))
+        self.assertEqual([x['step'] for x in receipt['steps']], ['git', 'clean', 'build-file'])
+
+    def test_missing_private_input_is_a_skip_not_a_pass(self):
+        s = Scratch()
+        pf = s.preflight()
+        with self.assertRaises(P.StepSkip):
+            pf.step_extra_gates()
+
+    def test_first_failure_stops(self):
+        s = Scratch()
+        (s.root/'src/new.c').write_text('int n;\n')
+        out = s.root.parent/(s.root.name+'-receipt.json')
+        try:
+            code = P.main(['--root', str(s.root), '--base', s.base, '--only', 'pre', '--receipt', str(out)])
+            receipt = json.loads(out.read_text())
+        finally:
+            out.unlink(missing_ok=True)
+        self.assertEqual(code, 1)
+        self.assertEqual([x['step'] for x in receipt['steps']], ['git', 'clean'])
+        self.assertEqual(receipt['steps'][-1]['status'], 'FAIL')
+
+
+if __name__ == '__main__':
+    unittest.main()

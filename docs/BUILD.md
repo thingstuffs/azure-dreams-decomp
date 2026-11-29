@@ -183,7 +183,23 @@ unit with its compiler errors. Without the variable the step records `SKIP`;
 `--require-native-check` turns that into a failure. Exit status 3 means every
 unit compiles but a source hash pinned by the port is stale; the landing fails
 unless `--allow-native-pin-drift` accepts it, and the port must refresh that
-pin. No native port code is part of this repository.
+pin. No native port code is part of this repository. When the batch needs the
+port's matching change, `--native-port-patch FILE` runs the check against a
+clone of that checkout under `build/landing/native-port` with `FILE` applied;
+whether it applies is checked before the first landing patch is applied, and
+the port checkout itself is only read.
+
+### A failed landing
+
+The lander starts only on a clean worktree and index, so everything a failed
+landing changed is its own: it writes the applied tree to
+`build/landing/failed.diff` (new files to `build/landing/failed-new.tar`) and
+resets the checkout to HEAD (`build/landing/restored.txt` says what it did).
+`--keep-failed` leaves the failed tree in place for inspection instead, and
+`bash tools/land_make.sh --abort` restores what such a landing left. The
+preflight ([PREFLIGHT.md](PREFLIGHT.md)) runs every check the lander runs
+before its build, and the regeneration steps it runs, on the tree to be landed
+in minutes; run it first.
 
 ## Incremental work and troubleshooting
 
