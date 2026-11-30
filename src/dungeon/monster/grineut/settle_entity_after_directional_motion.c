@@ -12,8 +12,7 @@
 
 
 
-extern u8 grineut_slot_b_action_callback;
-extern u8 grineut_slot_b_defeat_direction_frames[];
+#include "shared/gpu_packets.h"
 
 /* Updates directional motion and animation, then settles the entity at its tile center. */
 void settle_entity_after_directional_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)

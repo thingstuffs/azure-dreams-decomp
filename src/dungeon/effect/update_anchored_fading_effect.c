@@ -9,7 +9,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/effect/popup_body.h"
 
-extern s32 attached_fade_draw_address;
+#include "dungeon/data.h"
 
 /* Update an anchored effect with fading, damped vertical motion, and optional flashing. */
 void update_anchored_fading_effect(ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {

@@ -66,10 +66,10 @@ void advance_effect_state_and_frame(DirectionalActorEffectBody *effect)
     s32 state;
     u16 timer;
     u16 counter;
-    void *object;
+    DirectionalEffectWork *object;
 
     object = effect->owner;
-    S32_AT(object, 0x10) |= 0x8000;
+    object->child_flags |= 0x8000;
 
     state = (s16)effect->state;
     timer = effect->timer + 1;
@@ -252,10 +252,10 @@ s32 render_linked_jittered_effect_strips(DirectionalActorEffectBody *node_data) 
 
                         {
                             void *context = global_base->draw_buffer;
-                            primitive->unk_00.s = (s32)(
-                                (primitive->unk_00.u & 0xFF000000) |
+                            primitive->unk_00 =
+                                (primitive->unk_00 & 0xFF000000) |
                                 (((Row_818E747C_S_80024C7C_5 *)((u8 *)(ot_offset + (unsigned long)context)))->unk_B0 &
-                                 address_mask));
+                                 address_mask);
                         }
                         segment_start--;
                         {

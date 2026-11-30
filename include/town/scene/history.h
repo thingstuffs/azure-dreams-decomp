@@ -36,7 +36,7 @@ typedef struct {
 } Lookup;
 
 /* cursor in prepend_entry_to_group_history */
-extern s32 query_priority_event_state(void);
+#include "town/scene/event.h"
 extern s8 D_8001916C[];
 extern s32 D_80019178[];
 extern s32 *history_head_label;
@@ -47,4 +47,5 @@ extern s8 D_80019190[];
 void prepend_entry_to_group_history(s32 entry_index, s32 lookup_arg1, s32 lookup_arg2, s32 lookup_arg3);
 void *get_indexed_vertex_and_trace(s32 group, s32 n, s32 lookup_variant);
 
+extern s32 D_80019548[];
 #endif

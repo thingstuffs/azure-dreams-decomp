@@ -58,4 +58,6 @@ void spin_object_until_outside_bounds(void *object, ObjectPosition *position);
 /* fade_sprite_until_animation_ends.c */
 void fade_sprite_until_animation_ends(void *flags_end, ObjectPosition *unused, SpriteFrameState *state);
 
+extern const u16 D_80089660[8];
+
 #endif

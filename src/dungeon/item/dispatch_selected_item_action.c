@@ -19,13 +19,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
 
-extern u8 weapon_upgrade_space_text[];
-extern u8 weapon_upgrade_period[];
-extern u8 player_facing_camera_direction_frames[];
-extern u8 weapon_upgrade_lead_text[];
-extern u8 weapon_upgrade_cursed_item_message[];
-extern u8 weapon_upgrade_wrong_item_message[];
-extern u8 weapon_upgrade_no_equipment_message[];
+#include "dungeon/data.h"
 
 /* Applies an action to a target or held item and updates the action counter. */
 s32 dispatch_selected_item_action(u32 target, DungeonItemEntry *action, s16 action_kind, void *context) {

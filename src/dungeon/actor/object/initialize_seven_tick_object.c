@@ -6,7 +6,6 @@
 #include "town/person/object/initialize_object_entries_api.h"
 
 extern M2C_UNK D_800CB21C;
-extern s32 D_800D6910[];
 
 
 /* Initialize the object's state, clear its slot flag, and set its counter to seven. */

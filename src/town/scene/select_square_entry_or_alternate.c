@@ -1,8 +1,7 @@
+#include "town/scene/record_queries.h"
 #include "town/scene.h"
 #include "town/scene/motion.h"
-extern u8 town_map_square_entry_response_entries[];
-extern u8 town_map_square_alternate_response[];
-extern u8 D_8001C354[];
+#include "shared/object_node.h"
 extern s32 resolve_entry_second_flag(void *, void *, s32);
 
 void *select_square_entry_or_alternate(TownObjectSet *entry, s32 unused, s32 selection) {

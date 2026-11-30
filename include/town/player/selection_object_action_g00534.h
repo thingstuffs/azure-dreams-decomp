@@ -25,10 +25,8 @@ typedef struct {
 extern void write_resource_command(void *ptr, s32 value);
 extern void initialize_actor_movement_interaction_action(void *object, void *position, void *callback_data);
 #include "town/player/action_initializers.h"
-extern s32 find_free_entry_index(void *ptr, s32 value);
-s32 is_map_state_in_special_range(void);
+#include "town/shop.h"
 extern s32 count_live_item_links(void);
-extern s32 find_target_index_in_list(void);
 extern u8 item_suffix_strings_ball_fruit_seed[];
 extern u8 item_suffix_strings_herb[];
 extern u8 D_80088C8C[];
@@ -43,7 +41,7 @@ extern void (*town_player_action_callback)(void *object, void *position, void *c
 
 /* Functions defined in this translation unit. */
 s32 is_town_state_pair_accepted(void);
-void initialize_town_context_action(void);
+#include "town/player.h"
 void create_selected_town_object(void);
 
 #endif

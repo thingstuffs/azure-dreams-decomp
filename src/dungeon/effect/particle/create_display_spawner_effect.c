@@ -18,6 +18,7 @@ const RectTable linked_particle_texture_rects = {{
  {0x380,0x1C0,0x40,0x40}, {0x340,0x100,0x40,0x40}
 }};
 #include "common.h"
+#include "shared/sprite_part_command.h"
 #include "shared/object_flags.h"
 #include "shared/entity.h"
 
@@ -346,7 +347,7 @@ enum TransitionPhase {
     PHASE_FINISH
 };
 
-extern u8 D_80025330[];
+extern SpritePartCommand D_80025330[];
 extern PackedResource linked_particle_resource_template, linked_particle_alt_resource_template;
 extern PaletteControl ellipse_palette_channel_limits;
 extern u16 D_80082E94;
@@ -393,7 +394,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
     state->ticks++;
     switch (state->phase) {
     case PHASE_SETUP: /* initialise palette/tint state, then fall into the wait */
-        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = (s32)&D_80025330;
+        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = D_80025330;
         reference_tile_object.phase = 6;
         ellipse_palette_channel_limits.low_r = 0;
         ellipse_palette_channel_limits.low_g = 0;

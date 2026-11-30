@@ -13,7 +13,7 @@
 
 
 
-extern u8 griffon_slot_a_defeat_direction_frames[];
+#include "shared/gpu_packets.h"
 
 /* Updates directional motion and animation, then settles the entity at its tile center. */
 void update_directional_motion_and_center_variant(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {

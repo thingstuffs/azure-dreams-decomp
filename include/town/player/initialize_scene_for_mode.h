@@ -91,36 +91,29 @@ void initialize_scene_render_state(void);
 void initialize_scene_render_object(void);
 s32 to_camera_zero_00(void);
 void clear_record_state_or_update(struct ObjectPosition *record);
-void noop_player_scene_action(void);
-void no_op_scene_callback_b(void);
+#include "town/player.h"
 
-extern void clear_resident_bitmap_bit(s32 flag_id);
-extern s32 test_resident_bitmap_bit(s32 bit_id);
+#include "engine/object.h"
 extern void zero_words(void *dst, s32 count);
 extern void register_node(func_80092868_TownObject *object, void *data);
 extern void initialize_circular_list_head(void);
 extern void init_town_motion_list(void);
 extern void init_probe_sample_buffers(void);
-extern void sync_collision_motion_xyz(ObjectPosition *context);
-extern void create_person_object(void);
-extern void init_view_reference_entity(void);
+#include "town/person/object.h"
+#include "town/map/position.h"
 s32 load_town_sprite_bundle(void);
 s32 load_alternate_town_sprite_bundle(void);
 void dispatch_selected_entry_if_nonzero();
-void initialize_player_object(void *object);
+#include "town/player/object.h"
 extern s32 service_script_controller(void);
 extern void submit_object_resource_data(void *owner);
-extern s32 read_map_cell_at_world_position(s16 owner, s16 node_in);
 extern void add_motion_deltas_to_position(ObjectPosition *motion);
-extern void apply_actor_control_offsets(ObjectPosition *out);
 extern void store_position_and_compute_delta(void *owner);
 extern void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, struct TownVec **vec_ptr);
 extern s32 update_object_and_clear_status_fields(void *owner);
-extern s32 estimate_vector_length(s32, s32);
+#include "engine/resource.h"
 #include "engine/texture.h"
-extern void step_actor_animation(SpriteFrameState *entity, s32 slot_index);
-extern s32 step_angle_toward(s32 angle_delta, s32 target_angle, s32 step);
-extern u32 view_relative_angle_sector(s32 angle);
+#include "engine/graphics.h"
 #include "town/player/fallback_handler_position_g00541.h"
 
 extern s32 loaded_sprite_bundle_attributes;
@@ -131,7 +124,7 @@ extern s32 camera_turn_lock[];
 extern s32 camera_height_mode[];
 extern s32 scene_object_payload_alias;
 
-extern s32 town_scene_init_callback;
+#include "town/data.h"
 extern s32 player_reset_direction_frames;
 extern u8 window_node_list_storage[];
 extern s32 town_position_callback_address[3];

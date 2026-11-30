@@ -1,3 +1,4 @@
+#include "engine/texture/sprite_resources.h"
 #include "common.h"
 #include "slus.h"
 #include "engine/texture/sprite_resource_base_data.h"

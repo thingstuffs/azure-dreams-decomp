@@ -20,7 +20,7 @@ typedef struct {
     u16 x2;
 } Stack3;
 
-extern s8 view_direction_depth_biases[];
+#include "modules/dungeon_ovl_7f43f800_p01.h"
 
 /* Apply a relative projected depth with a direction bias and propagate output status flags. */
 void apply_relative_projected_depth(void *entity_arg, ObjectPosition *position, void *output) {

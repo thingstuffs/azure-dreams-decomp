@@ -1,3 +1,4 @@
+#include "town/devkit/list_methods_data.h"
 #include "common.h"
 #include "town/devkit.h"
 #include "town/data.h"
@@ -7,11 +8,6 @@ typedef struct {
     void *row_data;
 } GlobalState;
 
-extern s32 D_80700B0C;
-extern u8 D_80700B94[];
-extern u8 D_80700BBC[];
-extern s32 D_80700B04[];
-extern s32 *D_807013B0[];
 extern GlobalState *D_807013A8[];
 extern void advance_table_index_by_eight_byte_stride(void);
 

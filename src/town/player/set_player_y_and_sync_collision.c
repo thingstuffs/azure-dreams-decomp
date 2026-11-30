@@ -5,7 +5,6 @@
 #include "town/player/state.h"
 
 /* extern */
-extern s8 D_800CFCED;
 
 /* Set D_800CFCED, initialize the record, and call sync_collision_motion_y. */
 void set_player_y_and_sync_collision(ObjectPosition *record, s32 initial_value) {

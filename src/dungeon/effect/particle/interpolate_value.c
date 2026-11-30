@@ -20,7 +20,7 @@ typedef struct S_80168C88_3 {
 } S_80168C88_3;
 
 extern u8 D_80166914[];
-extern u8 ribbon_particle_update_address[];
+#include "m2c_compat.h"
 extern u8 ribbon_texture_command[];
 extern u8 ribbon_vertices[];
 

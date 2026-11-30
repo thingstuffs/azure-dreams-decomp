@@ -28,7 +28,7 @@ typedef struct {
 } DungeonGroup;
 
 extern DungeonGroup item_category_groups[];
-extern u8 item_target_action_fallback_message;
+#include "shared/dungeon_floor.h"
 
 /* Dispatch an item action using its category flags and target selector, then decrement the counter. */
 s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16 action_type, s32 action_value) {

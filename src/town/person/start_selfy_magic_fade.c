@@ -1,3 +1,4 @@
+#include "town/person/effects.h"
 #include "common.h"
 #include "m2c_compat.h"
 #include "shared/object_index_slots.h"
@@ -9,7 +10,6 @@
 #include "town/person_callbacks_api.h"
 
 
-extern s32 D_800D6CF0[];
 
 
 /* Clears the entity's indexed flag and sets its next handler and state. */

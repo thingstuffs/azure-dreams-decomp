@@ -17,9 +17,6 @@
 #include "sdk/libgte.h"
 
 extern u8 D_8016B6F4[];
-extern u8 D_8016F554[];
-extern u8 D_8016F574[];
-extern u8 D_8016F57C[];
 
 /* Updates a timed hop toward a tile and handles landing and completion. */
 void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

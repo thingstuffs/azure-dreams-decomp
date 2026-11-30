@@ -8,7 +8,7 @@
 #include "dungeon/monster/kid.h"
 #include "engine/node.h"
 
-extern s32 kid_effect_sprite_source;
+#include "dungeon/data.h"
 
 /* Processes input, then blends three state channels toward 0x80 and marks completion. */
 void finish_kid_effect_and_tint(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input)

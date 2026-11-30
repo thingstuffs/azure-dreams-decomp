@@ -32,17 +32,8 @@
 extern void create_object_position_configures_color(u32, s32, s32, s32);
 
 extern u32 D_80095AAC;
-extern u8 D_80095AAD;
-extern u8 D_80095AAE;
-extern u32 D_8012F140;
 extern u16 D_801328F8;
 extern u8 town_display_timing_table[0x1000];
-extern s32 D_805305A0;
-extern s32 D_805305A4;
-extern s32 D_805305A8;
-extern s32 D_805305AC;
-extern s32 D_805305B0;
-extern s32 D_805305B4;
 
 /* Per-frame town-state step: run the arrival/idle/departure machine and drive its actors. */
 void run_scheduled_three_actor_display(TownScoreCounterView *town_state)

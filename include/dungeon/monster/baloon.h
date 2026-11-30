@@ -50,7 +50,7 @@ typedef struct OriginMotionEffectBody {
     u8 pad_00[0x2];
     s16 state;
     u8 pad_04[0x8];
-    union { s16 s; u16 u; } lifetime;
+    s16 lifetime;
     s16 lifetime_divisor;
     u8 pad_10[0x8];
     u16 animation_counter;
@@ -78,4 +78,19 @@ void wait_for_baloon_activity(ActorRecord *body, ObjectPosition *unused_1, Sprit
 s32 try_baloon_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused, ActorRecord *actor);
 
+extern s32 D_800D707C[];
+extern u8 D_800E2358[];
+extern u8 D_800E2360[];
+extern u8 D_800E2370[];
+extern u8 D_800E2380[8];
+extern u8 D_800E2398[8];
+extern u8 D_800E23A0[];
+extern u8 D_800E23B8[];
+extern u8 D_800E23C0[];
+extern u8 D_800E23C8[];
+
+extern u8 dungeon_baloon_ascent_current_level_tail_message[];
+extern u8 dungeon_baloon_ascent_impossible_message[];
+extern u8 dungeon_baloon_ascent_top_floor_message[];
+extern u8 dungeon_baloon_ascent_with_infix_message[];
 #endif

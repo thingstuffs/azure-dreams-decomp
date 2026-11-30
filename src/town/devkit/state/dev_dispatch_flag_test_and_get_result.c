@@ -6,10 +6,7 @@
 #define CARRY 0
 #define OVERFLOW(a) (0)
 
-extern s32 D_807013A4[];
-extern s32 D_807009B4;
-extern u8 D_80700B30[];
-extern u8 D_80700B44[];
+#include "town/devkit/state.h"
 
 /* Runs the flag test, stores and returns its result, and marks flgtst.c line 201. */
 s32 dev_dispatch_flag_test_and_get_result(void) {

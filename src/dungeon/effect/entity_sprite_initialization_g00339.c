@@ -40,7 +40,7 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
                     s32 part_b_value)
 {
     s16 saved_byte_24;
-    long value_or_part_b;
+    SpriteFrameState *sprite;
     s16 part_a_s16;
     long byte_or_work;
     s16 byte_25;
@@ -48,8 +48,8 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
     s16 kind_test;
     s32 flags_14;
     s32 flags_1c;
-    void *part_a;
-    S_800B23F8_0 *obj;
+    ObjectPosition *position;
+    ObjectNodeHeader *obj;
     S_800B23F8_1 *work;
     s16 init_mode;
 
@@ -60,18 +60,18 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     init_mode = mode;
     if (obj != 0) {
-        work = (S_800B23F8_1 *)((u8 *)obj + 0x20);
-        obj->unk_10 = update_actor_motion_and_rendering;
+        work = (S_800B23F8_1 *)(obj + 1);
+        obj->update_callback = update_actor_motion_and_rendering;
         work->unk_13 = 0x1E;
         register_node(obj, project_sprite_chain);
 
-        part_a = obj->unk_08;
-        ((ObjectPosition *)part_a)->z.w.i = part_a_s16;
-        value_or_part_b = (long)obj->unk_0C;
+        position = obj->position;
+        position->z.w.i = part_a_s16;
+        sprite = obj->sprite;
         kind_test = 1;
-        ((SpriteFrameState *)value_or_part_b)->tile_y = byte_25;
+        sprite->tile_y = byte_25;
         byte_or_work = (long)work;
-        ((SpriteFrameState *)value_or_part_b)->tile_x = saved_byte_24;
+        sprite->tile_x = saved_byte_24;
 
         kind = mode & 3;
         if (kind == kind_test) {
@@ -89,11 +89,11 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
         work->unk_1C = flags_1c;
 
 post_kind:
-        initialize_entity_sprite_effect(obj, part_a, (void *)value_or_part_b, init_mode);
+        initialize_entity_sprite_effect(obj, position, sprite, init_mode);
         ((ActorRecord *)((void *)byte_or_work))->action_id = 0xFF;
         ((ActorRecord *)((void *)byte_or_work))->route_room = -1;
         (*(s32 * *)((u8 *)((void *)byte_or_work) + 0x8C)) = dispatch_target_action;
-        ((SpriteFrameState *)value_or_part_b)->source = part_b_value;
+        sprite->source = part_b_value;
     }
     return work;
 }

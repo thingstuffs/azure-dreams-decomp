@@ -54,13 +54,13 @@ void update_oriented_offset_effect_position(PayloadObjectBody *state, ObjectPosi
             state->started = 1;
         }
     } else if (state->started != 0) {
-        (*(u16 *)((u8 *)state + -2)) = (u16) (NODE_HEADER(state)->flags | NODE_REMOVE);
+        NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
-    if (ticks_left = state->frames_left.u - 1, state->frames_left.u = ticks_left,
+    if (ticks_left = state->frames_left - 1, state->frames_left = ticks_left,
         ((s16) ticks_left < 0)) {
-        (*(u16 *)((u8 *)state + -2)) = (u16) (NODE_HEADER(state)->flags | NODE_REMOVE);
+        NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

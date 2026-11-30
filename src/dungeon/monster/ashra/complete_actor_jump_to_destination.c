@@ -17,7 +17,6 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 
 
-extern u8 ashra_action_continuation_address[];
 
 /* Updates a jump toward the destination tile and completes movement when its timer expires. */
 void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

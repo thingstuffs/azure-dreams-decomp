@@ -3,10 +3,6 @@
 #include "town/person.h"
 #include "town/scene/motion.h"
 
-extern u8 D_800D756C[];
-extern u8 D_800D7574[];
-extern u8 D_800D759C[];
-extern u8 D_800D75A0[];
 
 /*
  * Registers the object in scene slot 45 using the four local setup tables and sets the context

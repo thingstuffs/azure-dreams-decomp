@@ -8,6 +8,8 @@ struct EntityRec; void set_global_800_cfcea_initialize_call_callee_800954_c_4(st
 #include "town/player/position_handlers.h"
 
 /* Applies fixed-point boundary corrections according to D_800FE5CC. */
+#include "town/player.h"
+
 void clamp_x_to_probe_bounds(ObjectPosition *position) {
     s32 upper_bound;
     s32 neutral_upper_bound;

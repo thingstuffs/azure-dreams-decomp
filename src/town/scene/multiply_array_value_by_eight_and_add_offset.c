@@ -1,8 +1,7 @@
+#include "town/scene/selection_adjustments.h"
 #include "common.h"
 #include "town/scene.h"
 
-extern s32 D_00000FD0[];
-extern s32 D_00001038;
 
 /* Multiply the first array value by eight and add D_00001038. */
 void multiply_array_value_by_eight_and_add_offset(void) {

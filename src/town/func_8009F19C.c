@@ -7,9 +7,6 @@
 #include "town.h"
 #include "town/data.h"
 
-extern s32 common_object_state_handlers[];
-extern s32 D_800D0710[];
-extern s32 D_800F8C80[];
 
 /*
  * Sets state data D_800F8C80 and object data D_800D0710, initializes the town resource table

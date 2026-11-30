@@ -81,4 +81,14 @@ extern void *score_object_images[3];
 /* Address of the imported score-sprite draw callback at 0x8003C558. */
 extern u8 score_sprite_draw_callback_address[];
 
+extern u8 D_80095AAD;
+extern u8 D_80095AAE;
+extern u32 D_8012F140;
+extern u8 D_8028E214[];
+extern s32 D_805305A0;
+extern s32 D_805305A4;
+extern s32 D_805305A8;
+extern s32 D_805305AC;
+extern s32 D_805305B0;
+extern s32 D_805305B4;
 #endif

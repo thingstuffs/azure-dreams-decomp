@@ -2,7 +2,6 @@
 #include "town/scene/data_access.h"
 #include "town.h"
 
-extern s32 D_8001E964;
 
 /* Sets D_8001E964 to 1. */
 void request_scene_rescan_d(void) {

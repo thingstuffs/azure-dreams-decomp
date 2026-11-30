@@ -9,8 +9,6 @@
 
 extern s32 check_entry_limit_or_combined_value(GridMenuObject *entry);
 
-extern void *D_800D1558;
-extern void *D_800D155C;
 
 /* Handles the selected entry according to its type, flags, and availability. */
 void confirm_selected_entry(GridMenuObject *state) {

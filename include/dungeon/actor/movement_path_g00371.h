@@ -32,20 +32,14 @@ typedef struct S_func_800D8728_0 {
     u8 pad_6E[3];
     u8 unk_71;
     u8 pad_72[0x16];
-    union {
-        s16 s16;
-        u16 u16;
-    } unk_88;
+    s16 unk_88;
     u8 pad_8A[2];
     Callback unk_8C;
     union {
         s32 s32;
         struct {
             u8 pad_90[2];
-            union {
-                s16 s16;
-                u16 u16;
-            } unk_92;
+            s16 unk_92;
         } half;
     } unk_90;
     s16 unk_94;
@@ -55,10 +49,7 @@ typedef struct S_func_800D8728_0 {
     u8 pad_9B[2];
     u8 unk_9D;
     u8 pad_9E[2];
-    union {
-        s16 s16;
-        u16 u16;
-    } unk_A0;
+    s16 unk_A0;
 } S_func_800D8728_0;
 
 

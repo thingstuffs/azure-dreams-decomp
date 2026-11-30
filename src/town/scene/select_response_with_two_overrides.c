@@ -1,9 +1,10 @@
+#include "town/scene/record_queries.h"
 #include "common.h"
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 #include "town/scene.h"
 
-extern s32 grandpa_house_two_override_response_entries;
+#include "shared/object_node.h"
 extern u8 D_80019104[];
 extern u8 D_800197D0[];
 extern u8 D_80019397[];

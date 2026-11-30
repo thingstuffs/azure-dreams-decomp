@@ -45,10 +45,7 @@ typedef struct S_800C08A4_1 {
 
  /* Unprototyped: zero, one or three arguments; retail replaces all incoming arguments. */
 struct DungeonItemEntry;
-extern u8 monster_equipment_space_text[];
-extern u8 monster_equipment_period[];
-extern u8 monster_equipment_lead_text[15];
-extern u8 monster_equipment_other_target_lead_text[18];
+#include "shared/dungeon_floor.h"
 
 /* Applies an entity action to a target and updates the pending count. */
 s32 apply_monster_equipment_item(u8 *entity, DungeonItemEntry *target, s16 action, void *context) {

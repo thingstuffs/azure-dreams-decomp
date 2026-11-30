@@ -20,7 +20,7 @@ void sort_sound_ram_blocks(void)
     entry_count = 0;
     scan_entry = audio_ram_blocks;
     do {
-        if (scan_entry->address.s != 0) {
+        if (scan_entry->address != 0) {
             entry_count++;
             if (entry_count < 16) {
                 scan_entry = scan_entry + 1;
@@ -43,14 +43,14 @@ void sort_sound_ram_blocks(void)
                 for (; entry_index < compare_index; compare_index--) {
                     compare_offset = compare_index * 8;
                     compare_entry = (SoundRamBlock *)(compare_offset + (u8 *)entries);
-                    compare_offset = sort_entry->address.s > compare_entry->address.s;
+                    compare_offset = sort_entry->address > compare_entry->address;
                     if (compare_offset != 0) {
                         saved_entry[1] = sort_entry->size;
-                        saved_entry[0] = sort_entry->address.s;
+                        saved_entry[0] = sort_entry->address;
                         sort_entry->size = compare_entry->size;
-                        sort_entry->address.s = compare_entry->address.s;
+                        sort_entry->address = compare_entry->address;
                         compare_entry->size = saved_entry[1];
-                        compare_entry->address.s = saved_entry[0];
+                        compare_entry->address = saved_entry[0];
                     }
                 }
             }

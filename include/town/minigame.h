@@ -19,7 +19,7 @@ struct SpinPhaseWork;
 typedef struct BouncingPickupAfterHitObject {
     /* 0x00 */ State8081FF68 *slot_state;
     /* 0x04 */ union { s16 s; u16 u; } state;
-    /* 0x06 */ union { s16 s; u16 u; } timer;
+    /* 0x06 */ s16 timer;
     /* 0x08 */ SceneCollider scene;
     /* 0x20 */ u8 pad_20[0x30];
     /* 0x50 */ void *payout_callback;
@@ -41,19 +41,19 @@ typedef struct TimedSoundNode {
 /* State and countdown for the slot-machine image animation. */
 typedef struct MinigameImageAnimationObject {
     /* 0x00 */ u8 pad_00[0x5C];
-    /* 0x5C */ union { s16 s; u16 u; } state;
+    /* 0x5C */ s16 state;
     /* 0x5E */ u16 timer;
 } MinigameImageAnimationObject;
 
 /* Per-column scroll state and position for the minigame display children. */
 typedef struct MinigameDisplayObjectsBody {
     /* 0x00 */ void *parent;
-    /* 0x04 */ union { s16 s; u16 u; } state;
+    /* 0x04 */ s16 state;
     /* 0x06 */ u16 ticks;
     /* 0x08 */ s16 column;
     /* 0x0A */ s16 column_offset;
-    /* 0x0C */ union { s16 s; u16 u; } step;
-    /* 0x0E */ union { s16 s; u16 u; } scroll_offset;
+    /* 0x0C */ s16 step;
+    /* 0x0E */ u16 scroll_offset;
 } MinigameDisplayObjectsBody;
 
 struct TakoChildNode;
@@ -157,7 +157,7 @@ void update_betting_effect(TownEffect *effect);
 void update_effect_position_spin_phases(struct SpinPhaseWork *state_arg, ObjectPosition *target_arg, SpriteFrameState *effect_arg);
 void update_minigame_transition(MinigameTransitionObject *controller, ObjectPosition *position, SpriteFrameState *display);
 /* Mode-three record setup (town/scene/configure_set_mode_n_d.c) as the minigame constructors call it. */
-extern s32 pickup_reward_total[];
+#include "town/data.h"
 extern u8 D_80020014[];             /* callback data word shared by the casino models */
 extern RECT D_80020018;   /* initializer of the casino palette rectangle (112, 449, 48, 1) */
 extern u8 D_80024568[];             /* casino display context */
@@ -195,5 +195,18 @@ void update_motion_spawn_particles(struct EffectPhaseTimer16 *state, struct Moti
 s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
+
+extern u8 D_800F2F28[];
+extern u8 D_80020068[];
+extern u8 D_800200FC[];
+extern u8 D_80022C2C[];
+extern s16 D_8002430A[];
+extern u8 D_800F7D64[];
+extern u8 D_800F7DD4[];
+
+extern TownRewardValues D_80020020;
+extern TownRewardValues D_80020090;
+extern TownRewardValues D_800200A8;
+extern TownRewardValues D_80020278;
 
 #endif

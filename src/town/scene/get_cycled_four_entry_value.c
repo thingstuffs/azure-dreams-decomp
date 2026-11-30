@@ -14,6 +14,8 @@ typedef struct {
 extern ValueTable D_80016028;
 
 /* Return the selected value from a local copy of the global table. */
+#include "town/scene/milestone_rewards.h"
+
 s32 get_cycled_four_entry_value(void) {
     ValueTable table;
 

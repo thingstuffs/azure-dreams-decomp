@@ -39,4 +39,26 @@ extern ScenePositionTemplate flag_20_choice_position_template;
 
 extern s16 flag_20_choice_position_flags[];
 
+extern u8 D_80017580[];
+extern u8 D_8001759C[];
+extern u8 D_8001768C[];
+extern u8 D_800179CC[];
+extern u8 D_80017A2F[];
+extern char D_80017AB4[];
+extern char D_80018042[];
+extern char D_800182CA[];
+extern u8 D_80018481[];
+extern char D_8001857B[];
+extern u8 D_80018642[];
+extern char D_80018898[];
+extern u8 D_80018B70[];
+extern u8 D_80018D54[];
+extern u8 D_80018F15[];
+extern u8 D_800190C3[];
+extern u8 D_8001A41C[];
+extern s16 D_80017850[];
+extern u8 D_80017FA8[];
+extern u8 D_80018980[];
+extern s32 *D_80018BA4;
+extern u8 D_80018ED1[9];
 #endif

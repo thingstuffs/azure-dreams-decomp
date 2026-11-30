@@ -21,8 +21,8 @@ struct SpriteFrameState;
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 
-extern u8 mandara_hop_direction_frames[];
-extern u8 mandara_landing_direction_frames[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 /* Updates jump motion and animation, then completes the landing. */
 void update_mandara_jump_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *unit, ActorRecord *actor) {

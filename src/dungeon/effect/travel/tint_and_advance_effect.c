@@ -25,8 +25,6 @@ void (*const dungeon_18a0800_entry)(TrackingEffect *, ObjectPosition *, SpriteFr
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 
-#define F(p, t, o) (*(t *)((u8 *)(p) + (o)))
-
 extern u8 D_800257D0[];
 extern u8 D_800257E8[];
 
@@ -135,15 +133,15 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
                 direction = self->direction;
                 owner_sprite = NODE_HEADER(owner)->sprite;
                 tile_coord = owner_sprite->tile_x + dir_step_x[direction];
-                self->current_tile.tile.x.u = tile_coord;
-                self->previous_tile.tile.x.u = tile_coord;
+                self->current_tile.tile.x = tile_coord;
+                self->previous_tile.tile.x = tile_coord;
             }
             {
                 s16 direction;
                 direction = self->direction;
                 tile_coord = owner_sprite->tile_y + dir_step_y[direction];
-                self->current_tile.tile.y.u = tile_coord;
-                self->previous_tile.tile.y.u = tile_coord;
+                self->current_tile.tile.y = tile_coord;
+                self->previous_tile.tile.y = tile_coord;
             }
             {
                 s32 owner_coord;
@@ -169,9 +167,9 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             self->target_z = owner->ground_height - 0x50;
         }
         direction_step = dir_step_x[self->direction];
-        F(motion, s16, 0x0E) = direction_step << 3;
+        motion->velocity_x.w.i = direction_step << 3;
         direction_step = dir_step_y[self->direction];
-        F(motion, s16, 0x12) = direction_step << 3;
+        motion->velocity_y.w.i = direction_step << 3;
         state_step = self->state;
         self->unk_1C = 0;
         self->state = state_step + 1;
@@ -233,19 +231,19 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
         if (coord < 0) {
             coord += 0x3F;
         }
-        self->current_tile.tile.x.s = coord >> 6;
+        self->current_tile.tile.x = coord >> 6;
         coord = motion->y.w.i;
         if (coord < 0) {
             coord += 0x3F;
         }
-        self->current_tile.tile.y.s = coord >> 6;
+        self->current_tile.tile.y = coord >> 6;
         if (self->previous_tile.packed == self->current_tile.packed) {
             break;
         }
 
         if (owner->target != 0) {
             if (self->sound_played == 0) {
-                if ((s16)get_byte_coordinate_chebyshev_distance(self->current_tile.tile.x.u, self->current_tile.tile.y.u,
+                if ((s16)get_byte_coordinate_chebyshev_distance((u8)self->current_tile.tile.x, (u8)self->current_tile.tile.y,
                                      (u8)owner->target_tile_x, (u8)owner->target_tile_y) < 5) {
                     self->sound_played = 1;
                     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -253,7 +251,8 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             }
         }
         if (owner->target != 0 &&
-            F(owner, s16, 0x72) == self->current_tile.packed) {
+            /* BYTES: Packed halfword comparison across adjacent target_tile_x/target_tile_y bytes. */
+            *(s16 *)&owner->target_tile_x == self->current_tile.packed) {
             motion->x.w.i = self->target_x;
             motion->y.w.i = self->target_y;
             motion->z.w.i = self->target_z;
@@ -261,19 +260,19 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             break;
         }
 
-        coord = self->current_tile.tile.x.u;
+        coord = (u8)self->current_tile.tile.x;
         z_pos = self->tiles_left;
         z_pos -= 1;
-        target = self->current_tile.tile.y.u;
+        target = (u8)self->current_tile.tile.y;
         self->tiles_left = z_pos;
         z_pos <<= 16;
-        self->previous_tile.tile.x.u = coord;
-        self->previous_tile.tile.y.u = target;
+        self->previous_tile.tile.x = coord;
+        self->previous_tile.tile.y = target;
         if (z_pos != 0) {
-            cell_center_x = (((s32)self->current_tile.tile.x.s << 6) + 0x20) & 0xFFE0;
+            cell_center_x = (((s32)self->current_tile.tile.x << 6) + 0x20) & 0xFFE0;
             height_result = check_left_tile_and_center_height(
                 cell_center_x,
-                (((s32)self->current_tile.tile.y.s << 6) + 0x20) & 0xFFE0,
+                (((s32)self->current_tile.tile.y << 6) + 0x20) & 0xFFE0,
                 motion->z.w.i);
             if ((height_result << 16) == 0) {
                 break;
@@ -296,7 +295,7 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
 
     case 4:
         state_step = (long)self->child;
-        if ((F((void *)state_step, u16, 0x1E) & 0x8000) == 0) {
+        if ((((ObjectNodeHeader *)state_step)->flags & 0x8000) == 0) {
             break;
         }
         target = owner->target;
@@ -946,7 +945,6 @@ void *create_effect_from_endpoints(S_80025654_2 *endpoints, S_80025654_4 *settin
     return object;
 }
 
-extern u8 dungeon_wind_reflect_gained_tail_message[9];
 
 /* Conditionally applies dungeon_wind_reflect_gained_tail_message using a check indexed by the supplied value's low byte. */
 void apply_indexed_effect_condition(ActorRecord *target, u8 packedValue, ActorRecord *owner_context) {

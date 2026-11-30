@@ -27,4 +27,18 @@ void begin_killer_attack_action(ActorRecord *action_state, ObjectPosition *conte
 void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor);
 
+extern u8 D_80152A7C[];
+extern u8 D_8015EA7C[];
+extern u8 D_8016AA7C[];
+
+extern u8 dungeon_killer_psyched_up_tail_message[];
+extern u8 dungeon_killer_true_power_tail_message[];
+extern u8 killer_attack_direction_frames[];
+extern u8 killer_defeat_direction_frames[];
+extern u8 killer_hop_direction_frames[];
+extern u8 killer_item_use_direction_frames[];
+extern u8 killer_jump_attack_leap_direction_frames[];
+extern u8 killer_jump_attack_recover_direction_frames[];
+extern u8 killer_jump_attack_strike_direction_frames[];
+extern u8 killer_landing_direction_frames[];
 #endif

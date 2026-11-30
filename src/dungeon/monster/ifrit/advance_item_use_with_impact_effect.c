@@ -65,7 +65,8 @@ extern u8 ifrit_action_resume_address[];
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 
-extern u8 ifrit_item_use_direction_frames[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 extern s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 
@@ -229,7 +230,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                         ((u16)motion->y.w.i) + delta[1];
                     effect->position->z.w.i =
                         ((u16)motion->z.w.i) + delta[2];
-                    effect_state->color_step.s = 0;
+                    effect_state->color_step = 0;
                     effect_state->lifetime = 4;
                     target_sprite = effect->sprite;
                     target_sprite->animation_resource = sprite->animation_resource;
@@ -271,7 +272,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
                     effect->position->velocity_z.v =
                         -(rand() & 0xFF) << 12;
                     effect_state = NODE_BODY(effect);
-                    effect_state->color_step.s = 0;
+                    effect_state->color_step = 0;
                     effect_state->lifetime = 7;
                     target_sprite = effect->sprite;
                     target_sprite->animation_resource = sprite->animation_resource;

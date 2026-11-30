@@ -4,9 +4,40 @@
 /* Function contracts owned by src/dungeon/player/item/ (decision 74; maintained by tools/headers). */
 #include "common.h"
 #include "shared/entity.h"
+#include "shared/object_node.h"
 
 struct DungeonItemEntry;
 struct SpriteFrameState;
+struct TileObject;
+
+/* Item-render node payload installed by the pickup, holding and item-use actions. */
+typedef struct HeldItemAttachment {
+    u8 pad_00[0x8C];
+    ObjectPosition *target_position;
+    struct TileObject *source_sprite;
+    u8 pad_94[4];
+    s32 item_copy; /* packed item entry copied as a word */
+    struct DungeonItemEntry *item;
+    u8 pad_A0[2];
+    s16 phase;
+    s16 approach_ticks;
+    u8 pad_A6[2];
+    s16 lifetime;
+    s16 visibility;
+    s16 expiry_mode;
+    s16 pulse;
+    u8 pad_B0[4];
+    s16 pulse_phase;
+} HeldItemAttachment;
+
+typedef struct HeldItemAttachmentNode {
+    ObjectNodeHeader header;
+    HeldItemAttachment attachment;
+} HeldItemAttachmentNode;
+
+void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *position,
+                                 struct SpriteFrameState *visual);
+
 void begin_deferred_item_action(void *record_data, void *unused_position, void *unused_sprite, void *unused_actor);
 void *begin_holding_item(void *actor, void *action, void *target, void *item);
 void copy_item_category_damage(u8 *entry, struct DungeonItemEntry *item);
@@ -30,4 +61,17 @@ void update_item_target_selection(PlayerRecord *state, ObjectPosition *unused_po
 
 void snapshot_inventory_and_familiars(void *input_state);
 
+extern char dungeon_ground_item_bag_full_message[];
+extern char dungeon_ground_item_collect_obtained_tail_message[];
+extern char dungeon_ground_item_obtained_first_tail_message[];
+extern char dungeon_ground_item_obtained_second_tail_message[];
+extern char dungeon_ground_item_two_familiars_first_line_message[];
+extern char dungeon_ground_item_two_familiars_second_line_message[];
+extern char dungeon_ground_item_you_are_on_first_lead_message[];
+extern char dungeon_ground_item_you_are_on_second_lead_message[];
+extern char dungeon_ground_item_you_are_on_third_lead_message[];
+extern u8 dungeon_item_held_cursed_cannot_remove_tail_message[];
+extern u8 dungeon_item_held_tail_message[];
+extern u8 dungeon_item_held_taken_off_tail_message[];
+extern u8 dungeon_item_hold_conflict_lead_message[];
 #endif

@@ -278,9 +278,9 @@ void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 field_34, s32 
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, (ObjectNodeHeader **)source_obj);
+    spawned = allocate_list_node(0x211, &source_obj->next);
     if (spawned != 0) {
-        spawned->update_callback = (void *)advance_scattered_directional_particle;
+        spawned->update_callback = advance_scattered_directional_particle;
         jitter_x = rand() & 0x1F;
         position_x = source_obj->position->x.w.i;
         dest_x = spawned->position;
@@ -357,7 +357,6 @@ void cycle_moving_effect_phase(DecrementObjectCounterBody *object_arg, ObjectPos
     }
 }
 
-extern s32 cycling_offset_particle_sprite_source[];
 
 /* Creates an effect at an offset from the source and initializes its state and appearance. */
 void create_cycling_offset_particle(void *source_arg, s32 offset_x, s32 offset_y, s32 offset_z, s16 effect_value) {
@@ -415,7 +414,6 @@ void grow_timed_sprite_effect(TimedSpriteImpactBody *state, ObjectPosition *unus
 extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, s16 *, s32);
 extern void apply_attack_power_and_element_effects(void *, s32, u8, s32, s32, void *, s32);
 
-extern u8 projectile_impact_sprite_source[];
 extern s32 D_800814A0[3];
 
 /* Updates a projectile effect through travel, impact, particles, and cleanup. */

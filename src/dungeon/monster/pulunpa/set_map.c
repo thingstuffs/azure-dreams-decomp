@@ -47,8 +47,6 @@ void func_80174924(ActorRecord *action, ObjectPosition *action_id, SpriteFrameSt
 extern s32 select_pulunpa_action(ActorRecord *object, s32 query_x, void *query_y, s32 action_override);
 s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosition *unused, SpriteFrameState *actor_pos_arg, ActorRecord *actor);
 
-extern u8 D_80176358[];
-extern u8 D_80176370[];
 
 /*
  * Installs the supplied sprite direction map and selects its eight-way entry using creature facing

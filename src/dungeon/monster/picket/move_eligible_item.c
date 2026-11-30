@@ -14,7 +14,6 @@ extern void clear_item_slot(void *, void *); /* Unprototyped: retail call passes
 
 extern s32 D_80162FE4[];
 
-typedef struct { s32 value; } ItemWord;
 
 /* Moves an eligible item from a nearby slot or target into the shared item slot. */
  void * move_eligible_item(void *origin, ActorRecord *actor) {

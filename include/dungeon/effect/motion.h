@@ -6,9 +6,9 @@ struct B22_81893474_EffectState;
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
 struct ColorEffectSource;
-struct SpellMotion;
+struct ObjectPosition;
 void create_brief_positioned_color_effect(struct ColorEffectSource *source, s32 color);
-void * create_orbit_sprite_at_index(struct SpellMotion *origin, s16 index);
+void * create_orbit_sprite_at_index(struct ObjectPosition *origin, s16 index);
 s32 draw_counter_rotating_cylinders(struct B22_81893474_EffectState *effect, MovingPosition *center, s32 unused_value);
 void spawn_jittered_child_effect( void *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u32 variant);
@@ -74,7 +74,7 @@ typedef struct LinkedCounterSpriteBody {
 } LinkedCounterSpriteBody;
 
 struct ObjectNodeHeader;
-struct ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, struct SpellMotion *source_coords);
+struct ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, struct ObjectPosition *source_coords);
 void advance_delayed_sprite_animation(void *state, void *unused, SpriteFrameState *sprite);
 void advance_linked_object_counter(LinkedCounterSpriteBody *entry, ObjectPosition *unused, SpriteFrameState *target);
 
@@ -84,15 +84,20 @@ void select_target_sprite_scale(ActorRecord *record_field, s32 pair_index);
 typedef struct IndexedColorSpriteBody {
     u16 center_x;
     u16 center_y;
-    u8 pad_04[0x4];
+    s16 center_z;
+    u8 pad_06[2];
     s16 orbit_angle;
 } IndexedColorSpriteBody;
+
+void advance_orbit_and_position(IndexedColorSpriteBody *orbit, ObjectPosition *position, SpriteFrameState *object);
 
 /* Target ownership marker written when the homing effect completes. */
 typedef struct RadialOffsetSpriteEffectBody {
     u8 pad_00[0x8];
     s16 angle;
 } RadialOffsetSpriteEffectBody;
+
+void update_sprite_angle_and_drop(RadialOffsetSpriteEffectBody *angle_source, ObjectPosition *position, SpriteFrameState *angle_state);
 
 /* Radius, rotation, and countdown for a spiraling effect. */
 typedef struct SpiralingBody {
@@ -103,9 +108,9 @@ typedef struct SpiralingBody {
     s16 center_x;
     s16 center_y;
     u8 pad_14[0x10];
-    union { s16 s; u16 u; } state;
+    s16 state;
     u8 pad_26[0x2];
-    union { s16 s; u16 u; } orbit_angle;
+    s16 orbit_angle;
     u16 frame_count;
     s16 frames_left;
     u8 pad_2E[0x6];
@@ -118,11 +123,15 @@ s32 random_below_limit(s32 limit);
 s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_position);
 
 void retire_finished_sprite_effect(void *body, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, struct SpellMotion *position);
+void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, struct ObjectPosition *position);
 void advance_random_rotation_flight_sprite(LinkedCounterSpriteBody *body, ObjectPosition *unused, SpriteFrameState *target);
 
-void *create_effect_sprite_at(struct SpellMotion *source);
-void spawn_sprite_at_random_radial_offset(struct SpellMotion *origin);
+void *create_effect_sprite_at(struct ObjectPosition *source);
+void spawn_sprite_at_random_radial_offset(struct ObjectPosition *origin);
 s32 dispatch_effect_rendering(struct B22_81893474_EffectState *effect, s32 position, s32 render_param);
 
+extern u8 paired_sequence_ellipse_parameters[];
+extern u8 paired_sequence_link_text[];
+extern u8 paired_sequence_second_line_text[];
+extern u8 paired_sequence_target_suffix_text[];
 #endif

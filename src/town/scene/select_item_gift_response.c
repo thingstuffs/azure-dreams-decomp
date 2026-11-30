@@ -10,8 +10,7 @@ typedef struct Copy4 {
 } Copy4;
 
 extern Copy4 town_map_gift_item_descriptor;
-extern s32 town_map_gift_item_response;
-extern s32 town_map_gift_unavailable_response;
+#include "town/data.h"
 
 /* Select the response and set flag 0xD80 when its prerequisite passes. */
 s32 *select_item_gift_response(s32 unused_first_value, s32 unused_second_value, s32 unused_code) {

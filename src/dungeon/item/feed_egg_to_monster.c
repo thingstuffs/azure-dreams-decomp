@@ -9,7 +9,7 @@
 #include "dungeon/item/message.h"
 #include "dungeon/item.h"
 
-extern u8 egg_feeding_fallback_message[];
+#include "shared/dungeon_floor.h"
 
 /* Handle an item against a target using its type flags, decrementing the counter on fallback. */
 s32 feed_egg_to_monster(void *target, DungeonItemEntry *item) {

@@ -32,7 +32,6 @@ struct ActorRecord; struct Rec_func_800A9E70_arg0; struct S_800A9E70_2; s32 refr
 void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern Callback beldo_large_callbacks[];
-extern u8 D_80173DDC[];
 
 
    /* the 0x14 bytes before entry in update_actor_callbacks_and_motion, addressed as entry[-1] */

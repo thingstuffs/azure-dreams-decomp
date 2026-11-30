@@ -7,7 +7,6 @@
 #include "town/scene/component_values_data.h"
 #include "town/player.h"
 
-extern s32 *D_80017B6C;
 
 /* Set the active data pointer and process entries for the two checks for index 7. */
 void install_table_and_test_entries(void) {

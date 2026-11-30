@@ -1,3 +1,4 @@
+#include "town/scene/record_queries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/scene.h"
@@ -6,8 +7,6 @@
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 
-extern u8 D_800189AC[16];
-extern u8 D_80018FFC[16];
 
 /* Looks up an entry or selects a fallback, with a special case for entry 0x1C. */
 void *lookup_entry_fallback_special_case(TownObjectSet *lookup_key, s32 unused, s32 entry_id) {

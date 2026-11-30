@@ -3,6 +3,8 @@
 #include "town/map/body.h"
 
 /* Decrease the record value by 0x100, clamp at -0x400, and handle the lower limit. */
+#include "town/map.h"
+
 void decrease_town_record_value(TownMapBody *body) {
     Rec_D_80081FDC *record;
     Rec_D_80081FDC *first_record;

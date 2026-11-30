@@ -40,11 +40,6 @@ typedef struct {
     s32 dz;
 } VecData;
 
-typedef struct {
-    u8 pad[0x12];
-    u8 type;
-    u8 pad13;
-} ItemData;
 
 typedef struct {
     s16 x;
@@ -129,11 +124,11 @@ typedef struct DungeonActionCounters {
 
 extern void register_node(void *, void *);
 extern void set_record_integer_tile_center(void *, u8, u8);
-extern void create_two_row_object_group(void *, s16);
+#include "dungeon/effect/particle.h"
 
 extern u8 effect_update_tag[];
 extern u8 dungeon_action_resume_address;
-extern u8 killer_slot_f_item_use_effect_direction_frames[];
+#include "dungeon/data.h"
 
 /* Updates item use, its visual effect, and the actor's return to idle. */
 void update_item_use_effect_and_idle_return(ActionState *actor, VecData *motion, SpriteFrameState *sprite, CreatureState *actor_data)

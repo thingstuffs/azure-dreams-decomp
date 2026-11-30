@@ -4,7 +4,6 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/item.h"
-extern u8 D_800E1D28[9];
 
 /* Conditionally apply D_800E1D28 to the target after checking a scaled low-byte value. */
 void apply_conditional_target_effect(ActorRecord *target, s32 packedValue, void *record) {

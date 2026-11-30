@@ -95,7 +95,7 @@ case 1:
     break;
 
     case 2:
-        if (((ScreenTransitionEffectBody *)(ctx->child))->phase.s != 1) {
+        if (((ScreenTransitionEffectBody *)(ctx->child))->phase != 1) {
             break;
         }
         ctx->timer_1C = 0x18;

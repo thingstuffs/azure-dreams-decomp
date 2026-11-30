@@ -31,7 +31,6 @@ typedef struct SystemFlagWord { u16 flags; } SystemFlagWord;
 extern void func_80164BA4(void *);
 
 extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-extern u8 D_80175DC0;
 #include "dungeon/monster/beldo_large_data.h"
 
 /* Advances the actor sequence, then resets its state and updates world objects. */

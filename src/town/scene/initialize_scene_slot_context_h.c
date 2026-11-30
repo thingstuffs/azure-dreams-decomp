@@ -2,12 +2,10 @@
 #include "town/person.h"
 #include "town/scene.h"
 
-extern u8 D_800D63BC[];
-extern u8 D_800D63C4[];
-extern u8 D_800D63EC[];
-extern u8 D_800D63F0[];
 
 /* Registers the object in scene slot 59 using the four local setup tables. */
+#include "town/scene/object_slots.h"
+
 void initialize_scene_slot_59_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
     register_object_slot_with_tables(object, 59, D_800D63EC, D_800D63F0, D_800D63BC, D_800D63C4);

@@ -1,7 +1,7 @@
 #ifndef SDK_LIBGPU_PACKETS_H
 #define SDK_LIBGPU_PACKETS_H
 
-#include "common.h"
+#include "sdk/libgpu_types.h"
 
 /* POLY_G3 initialized in the frame draw context by SetPolyG3. */
 typedef struct POLY_G3 {
@@ -156,5 +156,22 @@ typedef struct TILE_1 {
     /* 0x08 */ s16 x0;
     /* 0x0A */ s16 y0;
 } TILE_1;
+
+/* Psy-Q TILE: a flat-colored rectangle. */
+typedef struct TILE {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 w, h;
+} TILE;
+
+/* Psy-Q LINE_G2: a line with independently shaded endpoints. */
+typedef struct LINE_G2 {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    u8 r1, g1, b1, pad;
+    s16 x1, y1;
+} LINE_G2;
 
 #endif

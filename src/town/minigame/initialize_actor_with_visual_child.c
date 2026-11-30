@@ -23,9 +23,6 @@ struct Elem;
 
 
 
-extern u8 D_800D2364[];
-extern s32 D_800D237C[];
-extern u8 D_800F9F78[];
 
 /* Initialize the object and create a positioned visual child linked to it. */
 void initialize_actor_with_visual_child(void *object_arg, ObjectPosition *placement, SpriteFrameState *resource_context) {

@@ -14,7 +14,8 @@
 #include "dungeon/item.h"
 #include "dungeon/effect.h"
 
-extern u8 party_level_up_message[];
+#include "m2c_compat.h"
+#include "shared/dungeon_floor.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/player/object.h"

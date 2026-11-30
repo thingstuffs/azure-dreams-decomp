@@ -89,11 +89,11 @@ extern s32 resolve_record_orientation_or_fallback(s32, void *, s16 *, s16);
 
 u32 try_apply_magic_bind_scaled(ActorRecord *record, void *target);
 extern u8 D_80174EC8;
-extern s8 view_direction_depth_biases[];
+#include "modules/dungeon_ovl_7f43f800_p01.h"
 #include "dungeon/monster/noise_frames.h"
 extern u8 noise_frame_set_2[];
 void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition *position, SpriteFrameState *source_mesh, ActorRecord *actor);
 void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
-void update_effect_visuals_and_lifetime();
+void update_effect_visuals_and_lifetime(void *state_arg, ObjectPosition *position, SpriteFrameState *effect_arg);
 #endif

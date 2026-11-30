@@ -16,8 +16,7 @@
 #include "sdk/libgte.h"
 
 extern u8 manoeva_action_resume_address[];
-extern u8 D_801765F0[];
-extern u8 D_801765F8[];
+#include "dungeon/monster/manoeva.h"
 
 /* Advance movement toward the target tile and finish the action when its timer expires. */
 void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)

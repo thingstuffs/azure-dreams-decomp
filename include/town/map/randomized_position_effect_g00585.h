@@ -24,10 +24,9 @@ struct Elem;
 void select_record_entry_and_value(void *state,void *entries, short index);
 
 void fade_timed_primitive(struct TimedPrimitiveBody *body, struct ObjectPosition *unused_position, SpriteFrameState *primitive);
-extern s32 radial_sprite_entries;
+#include "town/data.h"
 
 /* Functions defined in this translation unit. */
-void *create_randomized_position_effect(ObjectPosition *source_position);
-void build_randomized_offset_records(void *origin, void *spread, s32 count);
+#include "town/map.h"
 
 #endif

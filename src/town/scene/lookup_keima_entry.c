@@ -6,8 +6,6 @@
 /* This overlay's placed copies of apply_entry_position (0x80016D10) and
  * resolve_entry_flag (0x80016C58).  Their names bind to the home copies, not
  * these placements, so the calls keep the addresses. */
-extern u8 D_80018640[];
-extern u8 D_80018C7E[];
 
 /* Codes 50 and 21 select special records when the local entry check succeeds. */
 void *lookup_race_track_entry(TownObjectSet *context, s32 unused, s32 code)

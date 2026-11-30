@@ -19,7 +19,7 @@ typedef struct {
 } Struct_8000F300;
 
 void set_glyph_style_index(void *record, int index);
-void set_style_for_tagged_glyph_entries(u8 *entries, s32 process_arg);
+#include "engine/text.h"
 
 /* Functions defined in this translation unit. */
 void *card_boot_build_slot_marker_packet(s32 unused, Struct_8000F300 *packet, s32 slot_index);

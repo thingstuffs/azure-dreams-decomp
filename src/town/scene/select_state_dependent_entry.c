@@ -1,3 +1,4 @@
+#include "town/scene/record_queries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
@@ -5,9 +6,7 @@
 #include "town/scene/event_buffer_data.h"
 #include "town/scene/position_entries.h"
 
-extern u8 town_map_state_dependent_response_entries[];
-extern u8 D_8001E16A[];
-extern u8 D_8001E42A[];
+#include "shared/object_node.h"
 
 /* Selects an entry pointer, with state-dependent alternatives for entry 0x1E. */
 void *select_state_dependent_entry(TownObjectSet *table_index, s32 unused, s32 entry_id) {

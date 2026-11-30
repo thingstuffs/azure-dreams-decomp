@@ -19,7 +19,7 @@
 #include "dungeon/effect/shade.h"
 
 struct Owner_800A48F0;
-extern u8 speed_boost_message[24];
+#include "shared/dungeon_floor.h"
 
 
 /* Update entity state and counters, with special handling for the primary entity. */

@@ -2,7 +2,6 @@
 #include "common.h"
 #include "town/shop.h"
 
-extern u8 D_80089260[];
 
 /* Returns the target byte's index in the copied list, or the terminator's index. */
 s32 find_target_index_in_list(void) {

@@ -11,7 +11,8 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern u8 dungeon_item_registered_into_bag_tail_message[];
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
 
 /* Moves a held or selected ground item into free inventory slots, or displays a failure message when full. */
 void *register_item_object_in_free_slot(void *target, void *ptr1, void *ptr2, s16 flag)

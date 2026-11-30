@@ -12,7 +12,7 @@
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 #include "dungeon/item.h"
 
-extern u8 battnel_action_resume_address[];
+#include "dungeon/data.h"
 
 /* Advance arcing movement toward the destination tile and finalize the landing. */
 void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *destination, ActorRecord *entity) {

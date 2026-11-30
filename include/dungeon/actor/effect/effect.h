@@ -22,7 +22,7 @@
 
 /* Twelve-byte command-source entries advanced by the floor-item renderer. */
 typedef struct FloorItemSprite {
-    union { u8 u; s8 s; } flags;
+    s8 flags;
     u8 pad_01;
     u8 offset_x, offset_y;
     s16 tpage;
@@ -35,6 +35,6 @@ typedef struct FloorItemPosition {
     u8 pad_06[2];
     FloorItemSprite *sprite;
 } FloorItemPosition;
-extern s8 random_pickup_enabled;
+extern u8 random_pickup_enabled;
 extern s16 pickup_event_latch;
 #endif

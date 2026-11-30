@@ -7,10 +7,7 @@
  * receive no arguments and return the next card operation status. */
 typedef s32 (*card_event_callback_fn)(void);
 
-s32 card_advance_selected_operation(void);
-s32 card_boot_poll_state_two_transition(void);
-s32 card_boot_fail_operation(void);
+#include "main.h"
 s32 card_boot_timeout_operation(void);
-s32 card_poll_selected_operation_state(void);
 
 #endif

@@ -20,7 +20,9 @@ void initialize_object_resource_table(TownObjectRecord *object, ObjectPosition *
 void initialize_object_resource_tables(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 void initialize_object_resources_and_state(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 void initialize_object_state_from_selector(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
-void initialize_object_action_with_default_data(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
+#include "town/event/object.h"
 void initialize_actor_action_with_default_data(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 
+extern s32 D_800D0710[];
+extern s32 D_800F8C80[];
 #endif

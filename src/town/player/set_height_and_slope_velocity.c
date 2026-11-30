@@ -17,7 +17,6 @@ typedef struct TownVec {
     s16 divisor;
 } TownVec;
 
-extern s8 D_800CFCE9;
 
 /* Computes and clamps a vector-based adjustment, then updates the town object. */
 void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, TownVec **vec_ptr)

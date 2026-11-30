@@ -6,7 +6,6 @@
 
 /* cfail-repair: tf7-phase1-cache-v3 */
 #include "shared/object_index_slots.h"
-extern s32 D_800D6910[];
 
 
 /* Initialize the object's state, clear its slot flag, and set its counter to six. */

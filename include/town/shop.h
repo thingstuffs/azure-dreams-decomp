@@ -146,4 +146,18 @@ extern u8 shop_scene_entry_bytes[];
 
 struct TownShopHandle *open_shop_with_goods_entries(void);
 
+extern u16 D_00000DA6[];
+extern u16 D_00000F12[];
+extern s32 D_80018810;
+extern u8 D_80089260[];
+extern s8 D_80089268[];
+extern char D_800892C8[];
+extern void *D_800D1558;
+extern void *D_800D155C;
+extern s32 D_800D15EC[];
+extern unsigned char D_800D16BC[16];
+extern u8 D_800D1760[];
+
+extern u8 town_money_display_gold_suffix_message[];
+extern char town_monster_tamer_title_label_message[];
 #endif

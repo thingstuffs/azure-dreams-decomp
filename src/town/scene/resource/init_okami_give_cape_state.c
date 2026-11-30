@@ -11,7 +11,7 @@
 
 
 
-extern s32 bar_okami_give_cape_event;
+#include "town/data.h"
 
 
 /* Initializes resources and assigns their data pointer when lookup succeeds. */

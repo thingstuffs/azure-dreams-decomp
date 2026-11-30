@@ -20,9 +20,7 @@ typedef struct S_800C8DB0_0 {
     s32 unk_14;
 } S_800C8DB0_0;   /* arg0 in attempt_action_six_if_eligible */
 
-extern s32 magic_bind_status_label;
-extern u8 magic_bind_applied_message[37];
-extern u8 magic_bind_failed_message[27];
+#include "shared/dungeon_floor.h"
 
 /* Attempts action 6 when the entity passes its state and threshold checks. */
 s32 attempt_action_six_if_eligible(S_800C8DB0_0 *entity, s16 threshold, s8 action_arg) {

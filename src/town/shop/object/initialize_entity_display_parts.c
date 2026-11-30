@@ -14,6 +14,8 @@ typedef struct {
 } DisplayPrefixLinks;
 
 /* Copy the display templates into the storage object and bind its links. */
+#include "town/person/entity_display_owner_g00624.h"
+
 void initialize_entity_display_parts(ItemMenuDisplayLinks *links, StorageDisplayBlock *part, ItemMenuDisplayPosition *vector) {
     s32 *part_template = display_block_defaults.words;
     DisplayPositionWords *vector_template = &display_vector_defaults;

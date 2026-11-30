@@ -31,7 +31,6 @@ extern u8 kewne_slot_c_idle_direction_frames[];
 extern u8 kewne_slot_c_hurt_direction_frames[];
 extern u8 kewne_slot_c_spell_direction_frames[];
 extern u8 kewne_slot_c_sleep_direction_frames[];
-extern u8 D_8015DEB0[];
 extern u8 kewne_slot_c_turn_direction_frames[];
 
 /* Update actor animation, behavior, and facing from its status and player position. */

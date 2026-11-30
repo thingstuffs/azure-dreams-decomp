@@ -15,7 +15,7 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
     s16 saved_tile_y;
     register Func80BBB094PartC *resultAlias;
     Func80BBB094Object *obj;
-    Func80BBB094PartA *partA;
+    ObjectPosition *position;
     s16 saved_spawn_flags;
     SpriteFrameState *partB;
     s32 mode;
@@ -30,10 +30,9 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
         result->unk13 = 14;
         register_node(obj, project_sprite_chain);
 
-        partA = obj->unk8;
-        partA->unkA = (s32)slot1;
-        slot1 = (unsigned long)obj->unkC;
-        partB = (Func80BBB094PartB *)slot1;
+        position = obj->position;
+        position->z.w.i = (s32)slot1;
+        partB = obj->sprite;
         partB->tile_x = tile_x;
         partB->tile_y = saved_tile_y;
         resultAlias = result;
@@ -72,11 +71,11 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
         }
 
         obj->unk10 = D_8014CA98;
-        initialize_actor_sprite_and_animation(obj, partA, partB, saved_spawn_flags);
+        initialize_actor_sprite_and_animation(obj, position, partB, saved_spawn_flags);
 
         resultAlias->unk9A = 0xFF;
         resultAlias->unk9C = -1;
-        try_move_actor_to_valid_position(resultAlias, partA, partB, result);
+        try_move_actor_to_valid_position(resultAlias, position, partB, result);
     }
     return result;
 }

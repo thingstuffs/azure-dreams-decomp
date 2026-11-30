@@ -40,7 +40,7 @@ void update_directional_actor_effect(void *object)
 {
     S_8002401C_0 *object_bytes = object;
     GameWork *palette = &g_game_work;
-    u8 *source;
+    ActorRecord *source;
     s32 *row;
     s32 *clear_row;
     s32 *clear_cell;
@@ -59,7 +59,7 @@ void update_directional_actor_effect(void *object)
     s32 dependency_scratch;
     s32 state;
 
-    state = object_bytes->unk_0A.s;
+    state = object_bytes->unk_0A;
     switch (state) {
     case 0:
         row_index = 0;
@@ -99,36 +99,36 @@ void update_directional_actor_effect(void *object)
                   (dir_step_x[direction_offset >> 1] * 4)),
             (s16)(reference_tile_object.tile_position.parts.tile_y +
                   (dir_step_y[direction_offset >> 1] * 4)));
-        object_bytes->unk_0A.u++;
+        object_bytes->unk_0A++;
                         /* fallthrough */
 
     case 1:
         if ((((S_8002401C_4 *)(object_bytes->unk_04))->unk_00 & 0x80) != 0) {
-            source = object_bytes->unk_00.u;
-            created_obj = create_brightening_fading_effect(((S_8002401C_2_pre *)source)[-1].unk_00, source);
+            source = object_bytes->unk_00.s;
+            created_obj = create_brightening_fading_effect(NODE_HEADER(source)->position, source);
             object_bytes->unk_0C = created_obj;
             if (created_obj != 0) {
                 display = primary_actor_record;
-                object_bytes->unk_1C.s = 0x10;
-                ((S_8002401C_3 *)display)->unk_A6--;
-                object_bytes->unk_0A.u++;
+                object_bytes->unk_1C = 0x10;
+                display->unk_A4.halves.high.u--;
+                object_bytes->unk_0A++;
             }
         }
         break;
 
     case 2:
-        object_bytes->unk_1C.u--;
-        if (object_bytes->unk_1C.s >= 0) {
+        object_bytes->unk_1C--;
+        if (object_bytes->unk_1C >= 0) {
             break;
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        object_bytes->unk_0A.u++;
+        object_bytes->unk_0A++;
                             /* fallthrough */
 
     case 3:
         if ((s16)brightening_effect_update_count.value == 0) {
             restore_saved_map_tile_region();
-            object_bytes->unk_0A.u++;
+            object_bytes->unk_0A++;
         }
         break;
 
@@ -175,20 +175,20 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
 {
     s16 phase;
     u16 phase_value;
-    S_8195EB88_3 *base_position;
-    S_8195EB88_1 *source_state;
+    ObjectPosition *base_position;
+    SpriteFrameState *source_state;
 
     terrain_effect_update_count = (*(u16 *)&terrain_effect_update_count) + 1;
     phase = effect->phase;
     phase_value = (u16)effect->phase;
 
     if (phase == 0) {
-        source_state = ((S_8195EB88_5 *)effect->source_node_address)->unk_0C;
+        source_state = effect->source_node->sprite;
         if (effect->initialized == 0) {
-            if (resolve_record_orientation_or_fallback(source_state->unk_08, source_state,
+            if (resolve_record_orientation_or_fallback(source_state->source, source_state,
                               &effect->offset_x, 0) != 0) {
                 effect->initialized = 1;
-            } else if (source_state->unk_14 & 0x8000) {
+            } else if (source_state->flags & 0x8000) {
                 effect->initialized = 1;
                 effect->offset_z = -0x40;
             }
@@ -197,13 +197,13 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
             }
         }
 
-        base_position = ((S_8195EB88_5 *)effect->source_node_address)->unk_08;
+        base_position = effect->source_node->position;
         position->x.w.i =
-            base_position->unk_02 + effect->offset_x;
+            base_position->x.w.i + effect->offset_x;
         position->y.w.i =
-            base_position->unk_06 + effect->offset_y;
+            base_position->y.w.i + effect->offset_y;
         position->z.w.i =
-            base_position->unk_0A + (u16)effect->offset_z;
+            base_position->z.w.i + (u16)effect->offset_z;
         if (allocate_nine_position_objects(position) != 0) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
             effect->phase = (u16)((u16)effect->phase + 1);
@@ -235,12 +235,14 @@ extern s32 D_80027380;
 extern struct DungeonParameters D_800DF334;
 
 /* Creates an object, initializes its parts, and loads its graphics. */
-void *create_brightening_fading_effect(S_8195ED3C_2 *source, s32 offset)
+void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *source_body)
 {
     s32 rect[2];
     s32 rect_size;
     ObjectNodeHeader *obj;
-    S_8195ED3C_1 *part;
+    ObjectPosition *motion;
+    SpriteFrameState *sprite;
+    BrighteningFadeBody *effect;
     void *handle;
 
     obj = allocate_flagged_object_node(2);
@@ -252,16 +254,17 @@ void *create_brightening_fading_effect(S_8195ED3C_2 *source, s32 offset)
         rect[0] = 0x01000360;
         rect[1] = rect_size;
         draw_textured_ellipse(&D_80027380, rect, 1, 0);
-        part = obj->position;
+        motion = obj->position;
         obj->update_callback = update_brightening_fading_effect;
-        part->unk_02 = source->unk_02;
-        part->unk_06 = source->unk_06;
-        part->unk_08.at02.v = source->unk_0A;
-        part = obj->sprite;
-        part->unk_08.at00.v = &bright_effect_sprite_source;
-        part->unk_1E = 0xC00;
-        part->unk_1C = 0xC00;
-        ((BrighteningFadeBody *)NODE_BODY(obj))->source_node_address = offset - 0x20;
+        motion->x.w.i = source->x.w.i;
+        motion->y.w.i = source->y.w.i;
+        motion->z.w.i = source->z.w.i;
+        sprite = obj->sprite;
+        sprite->source = &bright_effect_sprite_source;
+        sprite->scale_y = 0xC00;
+        sprite->scale_x = 0xC00;
+        effect = NODE_BODY(obj);
+        effect->source_node = NODE_HEADER(source_body);
     }
     handle = NULL;
     if (obj != NULL) {
@@ -815,7 +818,7 @@ void create_animated_tile_grid(s16 x, s16 y, s16 z) {
 }
 
 /* Advance motion, fade the effect, and flag expiry when its timer runs out. */
-void advance_ballistic_fading_effect(u16 *state, ObjectPosition *motion, SpriteFrameState *effect)
+void advance_ballistic_fading_effect(BallisticTileFragmentBody *state, ObjectPosition *motion, SpriteFrameState *effect)
 {
     u8 brightness;
     s16 ticks_left;
@@ -831,13 +834,13 @@ void advance_ballistic_fading_effect(u16 *state, ObjectPosition *motion, SpriteF
     effect->angle_y += effect->offset_y;
 
     brightness = effect->color.c.r;
-    brightness = brightness - brightness / *(s16 *)((u8 *)state + 0x4C);
+    brightness = brightness - brightness / state->ticks_left;
     effect->color.c.b = effect->color.c.g = effect->color.c.r = brightness;
 
-    ticks_left = state[0x26] - 1;
-    state[0x26] = ticks_left;
+    ticks_left = state->ticks_left - 1;
+    state->ticks_left = ticks_left;
     if ((ticks_left << 16) <= 0) {
-        state[-1] |= 0x8000;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -847,8 +850,8 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
 {
     s32 view_matrix[8];
     S_8195FD40_0 *scratch = (S_8195FD40_0 *)0x1F800000;
-    u8 **render_context = (u8 **)((u8 *)(&g_game_work));
-    s32 *ot_entry;
+    GpuContext **render_context = &g_game_work.draw_buffer;
+    u32 *ot_entry;
     s32 packet_addr;
     s32 corner0_visible;
     s32 corner1_visible;
@@ -861,15 +864,15 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
     u32 depth;
     u8 u_left;
     u8 v_top;
-    u8 *packet;
-    S_8195FD40_5 *texture;
+    POLY_FT4 *packet;
+    SpritePartTexture *texture;
 
     (void)unused;
-    scratch->unk_20 = *render_context + 0xB0;
+    scratch->ordering_table = &(*render_context)->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->object_matrix.t[0] = position->x.w.i;
     scratch->object_matrix.t[1] = position->y.w.i;
     scratch->object_matrix.t[2] = position->z.w.i;
-    packet = ((GpuContext *)(*render_context))->packetCursor;
+    packet = (*render_context)->packetCursor;
     texture = sprite->source;
     PushMatrix();
 
@@ -896,63 +899,64 @@ void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, Sprit
     scratch->vertices[0].z = 0;
     depth = RotAverage4(&scratch->vertices[0].xy, &scratch->vertices[1].xy,
                           &scratch->vertices[2].xy, &scratch->vertices[3].xy,
-                          packet + 8, packet + 0x10,
-                          packet + 0x18, packet + 0x20,
+                          (s32 *)&packet->x0, (s32 *)&packet->x1,
+                          (s32 *)&packet->x2, (s32 *)&packet->x3,
                           &scratch->depth_cue, &scratch->gte_flag) - depth_bias;
     scratch->unk_C0 = depth;
 
     if (depth < 0x1E0U) {
         corner0_visible = 0;
-        if ((u16)(((S_8195FD40_4 *)packet)->unk_08 + 0x20) < 0x181U) {
-            corner0_visible = (u16)(((S_8195FD40_4 *)packet)->unk_0A + 0x20) < 0x121U;
+        if ((u16)(packet->x0 + 0x20) < 0x181U) {
+            corner0_visible = (u16)(packet->y0 + 0x20) < 0x121U;
         }
         corner1_visible = 0;
-        if ((u16)(((S_8195FD40_4 *)packet)->unk_10 + 0x20) < 0x181U) {
-            corner1_visible = (u16)(((S_8195FD40_4 *)packet)->unk_12 + 0x20) < 0x121U;
+        if ((u16)(packet->x1 + 0x20) < 0x181U) {
+            corner1_visible = (u16)(packet->y1 + 0x20) < 0x121U;
         }
         corner2_visible = 0;
         first_two_visible = corner0_visible | corner1_visible;
-        if ((u16)(((S_8195FD40_4 *)packet)->unk_18 + 0x20) < 0x181U) {
-            corner2_visible = (u16)(((S_8195FD40_4 *)packet)->unk_1A + 0x20) < 0x121U;
+        if ((u16)(packet->x2 + 0x20) < 0x181U) {
+            corner2_visible = (u16)(packet->y2 + 0x20) < 0x121U;
         }
         corner3_visible = 0;
         first_three_visible = first_two_visible | corner2_visible;
-        if ((u16)(((S_8195FD40_4 *)packet)->unk_20 + 0x20) < 0x181U) {
-            corner3_visible = (u16)(((S_8195FD40_4 *)packet)->unk_22 + 0x20) < 0x121U;
+        if ((u16)(packet->x3 + 0x20) < 0x181U) {
+            corner3_visible = (u16)(packet->y3 + 0x20) < 0x121U;
         }
 
         if ((first_three_visible | corner3_visible) != 0) {
-            u_left = texture->unk_08;
-            ((S_8195FD40_4 *)packet)->unk_1C = u_left;
-            ((S_8195FD40_4 *)packet)->unk_0C = u_left;
-            u_right = texture->unk_08 + texture->unk_0A;
-            ((S_8195FD40_4 *)packet)->unk_24 = u_right;
-            ((S_8195FD40_4 *)packet)->unk_14 = u_right;
-            v_top = texture->unk_09;
-            ((S_8195FD40_4 *)packet)->unk_15 = v_top;
-            ((S_8195FD40_4 *)packet)->unk_0D = v_top;
-            v_bottom = texture->unk_09 + texture->unk_0B;
-            ((S_8195FD40_4 *)packet)->unk_25 = v_bottom;
-            ((S_8195FD40_4 *)packet)->unk_1D = v_bottom;
-            ((S_8195FD40_4 *)packet)->unk_16 = texture->unk_04;
-            ((S_8195FD40_4 *)packet)->unk_04.at00.v = sprite->color.word;
-            ((S_8195FD40_4 *)packet)->unk_00.at03.v = 9;
-            ((S_8195FD40_4 *)packet)->unk_04.at03.v = 0x2C;
+            u_left = texture->u0;
+            packet->u2 = u_left;
+            packet->u0 = u_left;
+            u_right = texture->u0 + texture->width;
+            packet->u3 = u_right;
+            packet->u1 = u_right;
+            v_top = texture->v0;
+            packet->v1 = v_top;
+            packet->v0 = v_top;
+            v_bottom = texture->v0 + texture->height;
+            packet->v3 = v_bottom;
+            packet->v2 = v_bottom;
+            packet->tpage = texture->tpage;
+            /* The color and command are written together before setting the packet type. */
+            *(s32 *)&packet->r0 = sprite->color.word;
+            ((GpuLinkTag *)&packet->tag)->len = 9;
+            packet->code = 0x2C;
             if (sprite->flags & 4) {
-                ((S_8195FD40_4 *)packet)->unk_04.at03.v = 0x2E;
+                packet->code = 0x2E;
             }
-            packet_addr = (s32)packet & 0xFFFFFF;
-            ((S_8195FD40_4 *)packet)->unk_00.at00.v = (((S_8195FD40_4 *)packet)->unk_00.at00.v & 0xFF000000) |
-                (((S_8195FD40_6 *)((u8 *)((scratch->unk_C0 * 4) +
-                              scratch->unk_20)))->unk_00 & 0xFFFFFF);
-            ot_entry = (s32 *)((scratch->unk_C0 * 4) +
-                               scratch->unk_20);
-            packet += 0x28;
+            packet_addr = (unsigned long)packet & 0xFFFFFF;
+            /* BYTES: Direct table indexing changes the draw routine. Keep the byte displacement. */
+            packet->tag = (packet->tag & 0xFF000000) |
+                (*(u32 *)((scratch->unk_C0 * 4) + (unsigned long)scratch->ordering_table) & 0xFFFFFF);
+            ot_entry = (u32 *)((scratch->unk_C0 * 4) +
+                               (unsigned long)scratch->ordering_table);
+            packet++;
             *ot_entry = (*ot_entry & 0xFF000000) | packet_addr;
         }
     }
     PopMatrix();
-    ((GpuContext *)(*render_context))->packetCursor = packet;
+    (*render_context)->packetCursor = packet;
 }
 #include "modules/dungeon_draw_chain.h"
 
@@ -993,7 +997,7 @@ void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s
     s32 primitive_word;
     s16 tile_row_copy;
     ObjectPosition *position;
-    S_8196012C_3 *primitive;
+    BallisticTileFragmentBody *primitive;
     SpriteFrameState *render;
     ObjectNodeHeader *object;
 
@@ -1020,14 +1024,15 @@ void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s
         render->flags = 0xC;
         render->color.word = 0x808080;
         primitive_word = 0xF8F82CC0;
-        ((S_8196012C_0 *)object)->unk_20 = primitive_word;
-        primitive->unk_04 = 0x13D;
-        primitive->unk_08 = (s8)(tile_col * 0x10);
-        primitive->unk_09 = (s8)(((s32)(tile_row << 0x10) >> 0xC) - 0x80);
-        primitive->unk_0A = tile_col == 7 ? 0xF : 0x10;
-        primitive->unk_0B = tile_row_copy == 7 ? 0xF : 0x10;
-        primitive->unk_4C = (rand(primitive_word) & 0x1F) + 0x20;
-        render->source = primitive;
+        /* BYTES: Splitting the packed texture command changes the creator. */
+        *(s32 *)&primitive->part.flags = primitive_word;
+        primitive->part.tpage = 0x13D;
+        primitive->part.u0 = (s8)(tile_col * 0x10);
+        primitive->part.v0 = (s8)(((s32)(tile_row << 0x10) >> 0xC) - 0x80);
+        primitive->part.width = tile_col == 7 ? 0xF : 0x10;
+        primitive->part.height = tile_row_copy == 7 ? 0xF : 0x10;
+        primitive->ticks_left = (rand(primitive_word) & 0x1F) + 0x20;
+        render->source = &primitive->part;
     }
 }
 
@@ -1185,7 +1190,7 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
         polygon = best_polygon;
         if (((S_81960530_8 *)(planes + ((S_81960530_3 *)best_polygon)->unk_10 * 8))->unk_04 < -0x7FF) {
             do {
-                if ((((S_81960530_4 *)polygon)->unk_17.u & 1) == 0) {
+                if ((((S_81960530_4 *)polygon)->unk_17 & 1) == 0) {
                     cell_x = scratch->query.query_x;
                     cell_y = scratch->query.query_y;
 
@@ -1231,7 +1236,7 @@ void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height) {
                 }
 
                 if ((((S_81960530_4 *)polygon)->unk_16 & 0xF) == 1) {
-                    if (((S_81960530_4 *)polygon)->unk_17.s < 0) {
+                    if (((S_81960530_4 *)polygon)->unk_17 < 0) {
                         break;
                     }
                     if ((((S_81960530_4 *)polygon)->unk_16 & 0xF0) != 0) {
@@ -1515,7 +1520,7 @@ void update_rotating_fading_tile_quad(void *quad, S_81960CD4_2 *motion, S_81960C
     quad_body->unk_1C = (u16)(scratch->rotated[1].vz + motion->unk_08.at02.v);
     quad_body->unk_24 = (u16)(scratch->rotated[2].vz + motion->unk_08.at02.v);
     quad_body->unk_2C = (u16)(scratch->rotated[3].vz + motion->unk_08.at02.v);
-    if (quad_body->unk_48.s == 0) {
+    if (quad_body->unk_48 == 0) {
         fade_in_red = effect->unk_0C;
         effect->unk_0C = (u8)(fade_in_red + ((s32)(0xC0 - fade_in_red) / (s16)quad_body->unk_4C));
         fade_in_green = effect->unk_0D;
@@ -1533,7 +1538,7 @@ void update_rotating_fading_tile_quad(void *quad, S_81960CD4_2 *motion, S_81960C
             effect->unk_16 = (u16)((rand() & 0x3FF) - 0x200);
             effect->unk_18 = (u16)((rand() & 0x3FF) - 0x200);
             quad_body->unk_4C = 0x10;
-            quad_body->unk_48.u = (u16)(quad_body->unk_48.u + 1);
+            quad_body->unk_48 = quad_body->unk_48 + 1;
             return;
         }
     } else {
@@ -1767,7 +1772,7 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
 }
 #include "shared/entity_objects.h"
 
-extern void **actor_direction_sprites;
+extern s32 *actor_direction_sprites;
 
 /* Moves a point
  * toward the actor's
@@ -1801,7 +1806,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
 
         position.x = ((u16)view_reference_entity.x.w.i);
         position.y = ((u16)view_reference_entity.y.w.i);
-        position.z = ((S_func_819615E4_2 *)((u8 *)dungeon_actor_ring_anchor))->unk_88.u16_value - 0x50;
+        position.z = ((S_func_819615E4_2 *)((u8 *)dungeon_actor_ring_anchor))->unk_88 - 0x50;
         transform_offset = ((g_game_work.view.camera_rotation.parts.viewAngle + dungeon_actor_ring_anchor->facing + 0x100) >> 7) & 0x1C;
         resolve_record_orientation_or_fallback(((S_func_819615E4_3 *)((s32)transform_offset + (long)actor_direction_sprites))->unk_00, ((&reference_tile_object)),
                       &position_offset, 0);
@@ -1901,7 +1906,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         if ((s16)phase_value > 0) {
             return;
         }
-        direction = ((((S_func_819615E4_2 *)((u8 *)dungeon_actor_ring_anchor))->unk_2A.u16_value >> 9) & 7);
+        direction = ((((S_func_819615E4_2 *)((u8 *)dungeon_actor_ring_anchor))->unk_2A >> 9) & 7);
         create_animated_tile_grid(
             (s16)(((table->tile_position.parts.tile_x +
                     (dir_step_x[direction] * 4)) << 6) + 0x20),

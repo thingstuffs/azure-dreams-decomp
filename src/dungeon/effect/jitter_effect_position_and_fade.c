@@ -5,7 +5,7 @@
 #include "shared/sprite_part_command.h"
 #include "dungeon/effect.h"
 
-extern s8 jitter_phase_amplitudes[];
+#include "dungeon/data.h"
 extern u16 child_effects_alive_count;
 
 /* Jitters the sprite around its base coordinates, cycles its commands, and fades it. */

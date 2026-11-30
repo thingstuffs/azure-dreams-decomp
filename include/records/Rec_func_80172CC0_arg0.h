@@ -11,12 +11,9 @@
 typedef struct Rec_func_80172CC0_arg0 {
     u8 pad_00[0x8C];
     union { void * as_pv; s32 as_s32; } unk_8C;   /* read as void * by 1, s32 by 1 */
-    u8 pad_90[0x6];
-    union { s16 as_s16; u16 as_u16; } unk_96;   /* read as s16 by 1, u16 by 1 */
+    u8 pad_90[0x8];
     u16 unk_98;
-    union { s8 as_s8; u8 as_u8; } unk_9A;   /* read as s8 by 1, u8 by 1 */
-    union { s8 as_s8; u8 as_u8; } unk_9B;   /* read as s8 by 1, u8 by 1 */
-    u8 pad_9C[0xC];
+    u8 pad_9A[0xE];
     u16 unk_A8;
 } Rec_func_80172CC0_arg0;
 

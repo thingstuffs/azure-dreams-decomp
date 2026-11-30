@@ -1,3 +1,4 @@
+#include "town/scene/event_lookup_data.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/scene/state_data.h"
@@ -8,7 +9,6 @@
 #include "town/scene/motion.h"
 #include "town/scene.h"
 
-extern s8 D_80018EBC[];
 
 /* Selects a table entry from flag 0xFCB or callback 4 and passes it to func_800182E4. */
 void select_event_table_entry(TownObjectSet *forwarded_first, s32 unused, s32 forwarded_last)

@@ -18,4 +18,5 @@ void *bind_scene_pointer(void);
 void *mcard_func_set(void);
 s32 scr_func_koya_tamago_pal_ld(void);
 
+extern s32 D_80019B88;
 #endif

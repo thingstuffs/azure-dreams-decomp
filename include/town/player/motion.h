@@ -70,4 +70,5 @@ void initialize_player_motion_parameters(void *record, ObjectPosition *update_va
 
 void initialize_motion_action(TownObjectRecord *entity, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
+extern int motion_interpolation_direction_frames[];
 #endif

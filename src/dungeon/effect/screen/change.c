@@ -1,3 +1,5 @@
+#include "dungeon/effect/screen.h"
+#include "dungeon/data.h"
 #include "engine/node/allocation.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/actor_property_flags.h"
@@ -7,6 +9,7 @@
 #include "shared/actor_status_ids.h"
 /* Complete native TU in retail file order. Review pending. */
 #include "dungeon/effect/screen/change.h"
+#include "sdk/libgpu_packets.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -30,33 +33,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/data.h"
 
-struct S_8009BE2C_2;
-
-typedef struct S_8009BE2C_1 {
-    u8 pad_00[0x3];
-    s8 unk_03;
-    union {
-        struct { s8 v; } at00;
-        struct { s32 v; } at00u;
-        struct { u8 pad[0x1]; s8 v; } at01;
-        struct { u8 pad[0x2]; s8 v; } at02;
-        struct { u8 pad[0x3]; u8 v; } at03;
-    } unk_04;   /* overlapping accesses */
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    s16 unk_0E;
-} S_8009BE2C_1;
-
-typedef struct S_8009BE2C_2 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    s8 unk_05;
-    s16 unk_06;
-} S_8009BE2C_2;   /* arg2 in draw_fullscreen_fade */
-
-
-
 /* cfail-repair: tf7-phase1-cache-v3 */
 struct S_8003E2D8;
 typedef struct S_8003E2D8 S_8003E2D8;
@@ -64,39 +40,46 @@ extern s32 AddPrim(void *, void *);              /* extern */
 extern s32 SetTile(void *, s32);                  /* extern */
 
 /* Draw a full-screen fade and mark the effect complete when its countdown ends. */
-void draw_fullscreen_fade(void *effect, ObjectPosition *unused, S_8009BE2C_2 *fade) {
+void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState *fade) {
     s32 intensity;
     s16 color_value;
     s8 frames_left;
-    S_8009BE2C_1 *packet;
+    TILE *packet;
     GameWork *render_context;
 
     packet = g_game_work.draw_buffer->packetCursor;
-    g_game_work.draw_buffer->packetCursor = (u8 *)packet + 0x10;
-    packet->unk_0C = 0x140;
-    packet->unk_08 = 0;
-    packet->unk_0A = 0;
-    packet->unk_0E = 0xE0;
-    intensity = (0xC0 / (s16) fade->unk_06) * fade->unk_05;
+    g_game_work.draw_buffer->packetCursor = packet + 1;
+    packet->w = 0x140;
+    packet->x0 = 0;
+    packet->y0 = 0;
+    packet->h = 0xE0;
+    intensity = (0xC0 / fade->depth_bias) * (s8)fade->frame_ticks;
     color_value = intensity;
     render_context = &g_game_work;
     if (fade->unk_04 != 0) {
-        packet->unk_04.at02.v = color_value;
-        packet->unk_04.at01.v = color_value;
-        packet->unk_04.at00.v = color_value;
+        packet->b0 = color_value;
+        packet->g0 = color_value;
+        packet->r0 = color_value;
     } else {
-        packet->unk_04.at00u.v = (s32) (s16) color_value;
+        /* BYTES: The color and command are stored together before SetTile. */
+        *(s32 *)&packet->r0 = color_value;
     }
     SetTile(packet, intensity);
-    packet->unk_04.at03.v = (u8) (packet->unk_04.at03.v | 2);
+    packet->code = (u8) (packet->code | 2);
     AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], packet);
-    packet = render_context->draw_buffer->packetCursor;
-    render_context->draw_buffer->packetCursor = (u8 *)packet + 0xC;
-    packet->unk_03 = 1;
-    packet->unk_04.at00u.v = 0xE1000020;
-    AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], packet);
-    frames_left = (u8) fade->unk_05 - 1;
-    fade->unk_05 = frames_left;
+    {
+        DR_MODE *mode;
+
+        packet = render_context->draw_buffer->packetCursor;
+        mode = (DR_MODE *)packet;
+        render_context->draw_buffer->packetCursor = mode + 1;
+        /* Preserve the ordering link while setting the command count. */
+        ((GpuLinkTag *)&mode->tag)->len = 1;
+        mode->code[0] = 0xE1000020;
+        AddPrim(&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], mode);
+    }
+    frames_left = fade->frame_ticks - 1;
+    fade->frame_ticks = frames_left;
     if ((frames_left << 0x18) == 0) {
         NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
@@ -114,7 +97,7 @@ void create_fullscreen_fade(s32 flag, s8 value) {
     ObjectNodeHeader *object;
 
     owner_body = dungeon_actor_ring_anchor;
-    owner = owner_body - 0x20;
+    owner = NODE_HEADER(owner_body);
     object = allocate_list_node(0x212, &owner->next);
     if (object != NULL) {
         state = object->sprite;
@@ -130,8 +113,6 @@ void create_fullscreen_fade(s32 flag, s8 value) {
 s32 generate_random_value(void);
 
 extern u8 D_80088CAC[];
-extern u8 dungeon_shield_damage_power_lead_message[];
-extern u8 dungeon_shield_damage_to_infix_message[];
 
 /* Randomly adds a quarter of the source value to the target and reports the change. */
 void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
@@ -178,16 +159,10 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 
-typedef struct ActiveEntry { u8 pad0; u8 active; u8 pad2[2]; } ActiveEntry;
+#include "modules/trap_effects_candidate.h"
 extern u8 D_800E0000[];
 
 s32 find_directional_entry_and_clear_flag(s32 origin_x, s32 origin_y, u32 direction, s16 search_param);
-extern u8 dungeon_battle_trap_discovered_tail_message[23];
-extern u8 dungeon_battle_attack_possessive_tail_message[12];
-extern u8 dungeon_battle_in_battle_tail_message[26];
-extern u8 dungeon_battle_deflected_attack_tail_message[24];
-extern u8 dungeon_battle_suffered_infix_message[13];
-extern u8 dungeon_battle_damage_tail_message[11];
 extern ActiveEntry floor_objects[32];
 
 typedef struct S_8009C12C_0 {
@@ -220,7 +195,7 @@ typedef struct S_8009C12C_3 {
     u8 pad_18[0x4];
     s32 unk_1C;
     u8 pad_20[0x2];
-    union { u16 n; u16 v; s16 n2; } unk_22;   /* accessed as both */
+    u16 unk_22;   /* accessed as both */
     u8 pad_24[0x3];
     u8 unk_27;
     u8 pad_28[0x38];
@@ -360,18 +335,18 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     }
     attack_script = ((S_8009C12C_0 *)attacker_in)->unk_4C;
     if ((attack_script != NULL) && (*attack_script == 0xF0D)) {
-        target->unk_22.n = target->unk_27;
+        target->unk_22 = target->unk_27;
     } else {
-        target->unk_22.v = (u16) (target->unk_27 + get_shield_defense_bonus((ActorRecord *)target));
+        target->unk_22 = (u16) (target->unk_27 + get_shield_defense_bonus((ActorRecord *)target));
     }
     if ((get_entity_effect_value((struct ActorRecord *)target, STATUS_FROG) << 0x10) != 0) {
-        target->unk_22.n = (u16) ((s32) (target->unk_22.n << 0x10) >> 0x11);
+        target->unk_22 = (u16) ((s32) (target->unk_22 << 0x10) >> 0x11);
     }
     {
-        s16 defense = target->unk_22.n2;
-        u16 defense_raw = target->unk_22.v;
+        s16 defense = target->unk_22;
+        u16 defense_raw = target->unk_22;
         if (defense == 0) {
-            target->unk_22.n = (u16) (defense_raw + 1);
+            target->unk_22 = (u16) (defense_raw + 1);
         }
     }
     attack_elements = get_masked_record_flags(attacker_in, 7, 1);
@@ -452,12 +427,12 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
         ((S_8009C12C_0 *)attacker_in)->unk_20 = (u16)(bonus_base + ((s16)bonus_base >> 3) * attack_bonus);
     }
     if (((S_8009C12C_0 *)attacker_in)->unk_1C & 0x01000000) {
-        half_delta = (s32) ((s16) target->unk_22.n
+        half_delta = (s32) ((s16) target->unk_22
             - (s16) ((S_8009C12C_0 *)attacker_in)->unk_20) / 2;
         quarter_delta = (s32) ((s16) half_delta + ((u32) (half_delta << 0x10) >> 0x1F)) >> 1;
         target->unk_64 = (s16) (half_delta + quarter_delta);
     } else {
-        target->unk_64 = (s16) ((s32) ((s16) target->unk_22.n
+        target->unk_64 = (s16) ((s32) ((s16) target->unk_22
             - (s16) ((S_8009C12C_0 *)attacker_in)->unk_20) / 2);
     }
     if (target->unk_64 >= 0) {
@@ -820,7 +795,7 @@ typedef struct S_8009CE1C_1 {
     u8 pad_28[0x8];
     s32 unk_30;
     u8 pad_34[0x2];
-    union { u16 s; s16 u; } unk_36;   /* accessed as both */
+    s16 unk_36;   /* accessed as both */
     u8 pad_38[0x3];
     u8 unk_3B;
     u8 pad_3C[0x2];
@@ -829,7 +804,7 @@ typedef struct S_8009CE1C_1 {
     u16 unk_5A;
     u8 pad_5C[0x18];
     s32 unk_74;
-    union { u16 s; s16 u; } unk_78;   /* accessed as both */
+    s16 unk_78;
     u8 pad_7A[0x4];
     u16 unk_7E;
     u8 pad_80[0x1C];
@@ -883,15 +858,14 @@ void apply_attack_power_and_element_effects(void *target, s16 base_power, s16 po
             && !(((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_5A & 0x8000)) {
             ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_3E = (u16) (hit_angle + 0x800);
         }
-        ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36.s = (u16) (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_3B
+        ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 = (u16) (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_3B
             + get_shield_defense_bonus(target));
         if ((get_entity_effect_value(target, STATUS_FROG) << 0x10) != 0) {
-            ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36.s = (u16) ((s32) (((S_8009CE1C_1 *)((u8 *)target
-                - 0x14))->unk_36.s << 0x10) >> 0x11);
+            ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 = (u16) ((s32) ((u16)((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 << 0x10) >> 0x11);
         }
-        if (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36.u == 0) {
-            ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36.s = (u16) (((S_8009CE1C_1 *)((u8 *)target
-                - 0x14))->unk_36.s + 1);
+        if (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 == 0) {
+            ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 = (u16) (((S_8009CE1C_1 *)((u8 *)target
+                - 0x14))->unk_36 + 1);
         }
         target_elements = get_masked_record_flags(target, 7, 0);
         if (element_mask & 1) {
@@ -941,15 +915,15 @@ void apply_attack_power_and_element_effects(void *target, s16 base_power, s16 po
             affinity_adjust = (s16) ((u32) (affinity_product + 3) >> 2);
         }
         power += affinity_adjust;
-        damage_delta = (s32) (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36.u - power) / 2;
-        ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_78.s = (u16) damage_delta;
+        damage_delta = (s32) (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 - power) / 2;
+        ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_78 = damage_delta;
         if ((s16) damage_delta >= 0) {
-            ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_78.u = -1;
+            ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_78 = -1;
         }
         ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_30 = (s32) (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_30
             | 0x20000000);
         if ((get_entity_effect_value(target, STATUS_DAMAGE_GUARD) << 0x10) == 0) {
-            shown_damage = (s16) (0 - ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_78.s);
+            shown_damage = (s16) (0 - ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_78);
         } else {
             shown_damage = 0;
         }

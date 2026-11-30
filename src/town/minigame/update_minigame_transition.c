@@ -11,10 +11,13 @@ typedef struct S_80021E88_4 {
 } S_80021E88_4;   /* ((MinigameTransitionObject *)arg0)->unk_04 in update_minigame_transition */
 
 extern u8 casino_digit_bounds[];
-extern s32 transition_mode_sources[];
+#include "m2c_compat.h"
+#include "shared/item_menu.h"
 extern s32 casino_digit_source_ids[];
 
 /* Updates the object transition state, height, and display values. */
+#include "town/minigame.h"
+
 void update_minigame_transition(MinigameTransitionObject *controller, ObjectPosition *position, SpriteFrameState *display) {
     s16 state;
     s16 transition_pending;

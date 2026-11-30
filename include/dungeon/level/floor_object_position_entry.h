@@ -5,9 +5,9 @@
 
 typedef struct {
     u8 pad0[6];
-    union { s8 s; u8 u; } field6;
-    union { s8 s; u8 u; } field7;
-    union { s32 s; u32 u; } field8;
+    u8 field6;
+    u8 field7;
+    s32 field8;
     s32 fieldC;
     s16 field10;
     u8 pad12[2];

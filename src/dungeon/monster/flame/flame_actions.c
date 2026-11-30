@@ -1,3 +1,4 @@
+#include "engine/graphics/image_commands.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/audio_commands.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
@@ -1457,21 +1458,21 @@ void damp_flame_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
 
 /* Fades the actor and its child sprites after defeat, awards experience, clears tile occupancy, and
  * unlinks it. */
-void fade_sprites_and_remove_entity(void *actor, ObjectPosition *unused, SpriteFrameState *sprite, void *entity)
+void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *entity)
 {
     u8 state;
-    u8 *sprite_group;
+    FlameSpriteGroup *sprite_group;
     s32 sprite_index;
     s32 group_index;
 
-    state = U8(actor, 0x9B);
+    state = actor->action_phase;
     sprite_group = 0;
     switch (state) {
     case 0:
         if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             break;
         }
-        U8(actor, 0x9B) = 1;
+        actor->action_phase = 1;
                         /* fallthrough */
     case 1:
     {
@@ -1481,7 +1482,7 @@ void fade_sprites_and_remove_entity(void *actor, ObjectPosition *unused, SpriteF
         u32 white_rgb;
         SpriteFrameState *group_sprite;
 
-        entity_flags = S32(entity, 0x14);
+        entity_flags = entity->flags14;
         if (entity_flags & 0x4000) {
             if (!(entity_flags & 0x20000000)) {
                 announce_familiar_defeat(entity);
@@ -1492,28 +1493,28 @@ void fade_sprites_and_remove_entity(void *actor, ObjectPosition *unused, SpriteF
         group_index = 0;
         sprite->tpage_abr = 0x60;
         sprite->flags |= 0xC;
-        U16(actor, 0x98) &= 0xDFFF;
-        if (S16(actor, 0x9E) > 0) {
+        actor->action_state_flags &= 0xDFFF;
+        if (actor->unk_9E > 0) {
             white_rgb = 0xFFFFFF;
-            group_cursor = actor;
+            group_cursor = (u8 *)actor;
             do {
-                sprite_group = (u8 *)PTR(group_cursor, 0xA4) + 0x20;
+                sprite_group = NODE_BODY(*(ObjectNodeHeader **)(group_cursor + 0xA4));
                 sprite_index = 0;
-                if (S16(sprite_group, 2) > 0) {
+                if (sprite_group->count > 0) {
                     sprite_offset = 8;
                     do {
-                        group_sprite = sprite_group + sprite_offset;
+                        group_sprite = (SpriteFrameState *)((u8 *)sprite_group + sprite_offset);
                         group_sprite->color.word = white_rgb;
                         select_sprite_entry(group_sprite,(u8)(0x23), 0);
                         sprite_offset += 0x30;
                         sprite_index++;
-                    } while (sprite_index < S16(sprite_group, 2));
+                    } while (sprite_index < sprite_group->count);
                 }
                 group_cursor += 4;
                 group_index++;
-            } while (group_index < S16(actor, 0x9E));
+            } while (group_index < actor->unk_9E);
         }
-        U8(actor, 0x9B) = U8(actor, 0x9B) + 1;
+        actor->action_phase = actor->action_phase + 1;
         break;
     }
 
@@ -1523,28 +1524,28 @@ void fade_sprites_and_remove_entity(void *actor, ObjectPosition *unused, SpriteF
         s32 fade_delta;
 
         group_index = 0;
-        if ((s32)sprite_group < S16(actor, 0x9E)) {
+        if ((s32)sprite_group < actor->unk_9E) {
             fade_delta = 0xFFEFEFF0;
-            group_cursor = actor;
+            group_cursor = (u8 *)actor;
             do {
-                sprite_group = (u8 *)PTR(group_cursor, 0xA4) + 0x20;
+                sprite_group = NODE_BODY(*(ObjectNodeHeader **)(group_cursor + 0xA4));
                 sprite_index = 0;
-                if (S16(sprite_group, 2) > 0) {
+                if (sprite_group->count > 0) {
                     do {
-                        (*(u32 *)(sprite_group + sprite_index * 0x30 + 0x14)) += fade_delta;
+                        sprite_group->sprites[sprite_index].color.word += fade_delta;
                         sprite_index++;
-                    } while (sprite_index < S16(sprite_group, 2));
+                    } while (sprite_index < sprite_group->count);
                 }
                 group_cursor += 4;
                 group_index++;
-            } while (group_index < S16(actor, 0x9E));
+            } while (group_index < actor->unk_9E);
         }
-        if (U16(sprite_group, 0x1C) & 0x6000) {
+        if (sprite_group->sprites[0].flags & 0x6000) {
             sprite->frameTable = flame_frame_set_1;
-            select_sprite_entry(sprite,(u8)(flame_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + S16(entity, 0x2A) + 0x100) >> 9) & 7]),
+            select_sprite_entry(sprite,(u8)(flame_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7]),
                 0);
-            U16(actor, 0x96) = 0x80;
-            U8(actor, 0x9B) = U8(actor, 0x9B) + 1;
+            actor->action_timer = 0x80;
+            actor->action_phase = actor->action_phase + 1;
         }
         break;
     }
@@ -1557,12 +1558,12 @@ void fade_sprites_and_remove_entity(void *actor, ObjectPosition *unused, SpriteF
         s32 effect_id;
         DungeonGlobalStatus *dungeon_state;
 
-        U32(entity, 0x1C) |= 0x10000000;
-        brightness = U8(actor, 0x96);
+        entity->flags1C |= 0x10000000;
+        brightness = (u8)actor->action_timer;
         sprite->color.c.b = brightness;
         sprite->color.c.g = brightness;
         sprite->color.c.r = brightness;
-        U16(actor, 0x96) -= 0x10;
+        actor->action_timer -= 0x10;
         if (sprite->color.c.r != 0) {
             break;
         }
@@ -1575,12 +1576,12 @@ void fade_sprites_and_remove_entity(void *actor, ObjectPosition *unused, SpriteF
         tile_x = sprite->tile_x;
         tile_y = sprite->tile_y;
         effect_id = 0x3000;
-        if (U32(entity, 0x1C) & 0x2000) {
+        if (entity->flags1C & 0x2000) {
             effect_id = 0x300;
         }
         update_map_cell_flags_with_item_limit((u8)(tile_x),(u8)(tile_y), effect_id);
         unlink_entity_node(entity);
-        U16(entity, -2) |= 0x8000;
+        NODE_HEADER(entity)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }
@@ -1649,7 +1650,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
                 in_actor->action_phase++;
                 return;
             }
-            ((R06_801734B0_S_801734B0_2 *)in_entity)->unk_1C.s &= ~0x200;
+            ((R06_801734B0_S_801734B0_2 *)in_entity)->unk_1C &= ~0x200;
             in_actor->unk_8C.address = ((u8 *)dispatch_flame_actions);
             return;
         }
@@ -2231,14 +2232,14 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
     scratch->ot_index = ot_index;
 
     if ((u32)ot_index < 0x1E0) {
-        if ((((u16)(packet->xy0.parts.x.u + 0x20) < 0x181) &&
-             ((u16)(packet->xy0.parts.y.u + 0x20) < 0x121)) |
+        if ((((u16)(packet->xy0.parts.x + 0x20) < 0x181) &&
+             ((u16)(packet->xy0.parts.y + 0x20) < 0x121)) |
             (((u16)(packet->xy1.parts.x + 0x20) < 0x181) &&
              ((u16)(packet->xy1.parts.y + 0x20) < 0x121)) |
             (((u16)(packet->xy2.parts.x + 0x20) < 0x181) &&
              ((u16)(packet->xy2.parts.y + 0x20) < 0x121)) |
-            (((u16)(packet->xy3.parts.x.u + 0x20) < 0x181) &&
-             ((u16)(packet->xy3.parts.y.u + 0x20) < 0x121))) {
+            (((u16)(packet->xy3.parts.x + 0x20) < 0x181) &&
+             ((u16)(packet->xy3.parts.y + 0x20) < 0x121))) {
             draw_state->flags &= 0x7FFF;
 
             scratch->uv_u_extent += scratch->uv_u_start;
@@ -2280,11 +2281,11 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
             packet->unk_30.at00.v = scratch->uv_v_extent +
                                        scratch->uv_u_extent;
 
-            if (packet->xy0.parts.x.s > packet->xy3.parts.x.s) {
+            if (packet->xy0.parts.x > packet->xy3.parts.x) {
                 packet->unk_18.u8--;
                 packet->unk_30.at00u.v--;
             }
-            if (packet->xy0.parts.y.s > packet->xy3.parts.y.s) {
+            if (packet->xy0.parts.y > packet->xy3.parts.y) {
                 packet->unk_24.at01.v--;
                 packet->unk_30.at01.v--;
             }

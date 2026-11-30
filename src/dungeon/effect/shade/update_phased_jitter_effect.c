@@ -7,16 +7,6 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 
-typedef struct S_800D50FC_0 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0xF];
-    u16 unk_1E;
-    s16 unk_20;
-} S_800D50FC_0;   /* body fields read by update_phased_jitter_effect */
-
 typedef struct S_800D50FC_3 {
     u8 pad_00[0x14A0];
     s32 unk_14A0;
@@ -25,12 +15,12 @@ typedef struct S_800D50FC_3 {
 
 
 /* Updates effect motion and color, then marks it inactive when its lifetime expires. */
-void update_phased_jitter_effect(void *effect, ObjectPosition *motion, SpriteFrameState *color) {
+void update_phased_jitter_effect(FadingMotionParticleBody *effect, ObjectPosition *motion, SpriteFrameState *color) {
     s32 y_speed;
     u16 life_left;
     u32 phase;
 
-    phase = ((S_800D50FC_0 *)effect)->unk_1E & 7;
+    phase = (u16)effect->remaining_ticks & 7;
     switch (phase) {
     case 1:
     case 2:
@@ -52,11 +42,11 @@ void update_phased_jitter_effect(void *effect, ObjectPosition *motion, SpriteFra
     motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
     motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
     motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
-    color->color.c.r = (s8) ((s32) (((S_800D50FC_0 *)effect)->unk_0C * (s16) ((S_800D50FC_0 *)effect)->unk_1E) / (s16) ((S_800D50FC_0 *)effect)->unk_20);
-    color->color.c.g = (s8) ((s32) (((S_800D50FC_0 *)effect)->unk_0D * (s16) ((S_800D50FC_0 *)effect)->unk_1E) / (s16) ((S_800D50FC_0 *)effect)->unk_20);
-    color->color.c.b = (s8) ((s32) (((S_800D50FC_0 *)effect)->unk_0E * (s16) ((S_800D50FC_0 *)effect)->unk_1E) / (s16) ((S_800D50FC_0 *)effect)->unk_20);
-    life_left = ((S_800D50FC_0 *)effect)->unk_1E - 1;
-    ((S_800D50FC_0 *)effect)->unk_1E = life_left;
+    color->color.c.r = (s8) ((s32) (effect->color.c.r * effect->remaining_ticks) / effect->initial_ticks);
+    color->color.c.g = (s8) ((s32) (effect->color.c.g * effect->remaining_ticks) / effect->initial_ticks);
+    color->color.c.b = (s8) ((s32) (effect->color.c.b * effect->remaining_ticks) / effect->initial_ticks);
+    life_left = (u16)effect->remaining_ticks - 1;
+    effect->remaining_ticks = life_left;
     if ((life_left << 0x10) <= 0) {
         u32 page;
 

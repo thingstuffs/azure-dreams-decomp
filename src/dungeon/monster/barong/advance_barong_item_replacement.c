@@ -14,8 +14,6 @@
 extern void create_randomized_item_object(ActorRecord *, ObjectPosition *, SpriteFrameState *, void *);
 
 extern u8 barong_action_resume_address[];
-extern u8 D_801755BC[];
-extern u8 D_801755C4[];
 
 /*
  * Runs Barong's item replacement action: turns toward the target, plays the squash and stretch

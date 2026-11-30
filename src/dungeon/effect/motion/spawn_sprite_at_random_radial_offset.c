@@ -16,10 +16,8 @@
 
    /* arg0 in spawn_sprite_at_random_radial_offset */
 
-extern u8 D_800244A4[];
-
 /* Spawn an effect at a random radial offset from the given position. */
-void spawn_sprite_at_random_radial_offset(SpellMotion *origin)
+void spawn_sprite_at_random_radial_offset(ObjectPosition *origin)
 {
     GameWork *scene_state;
     s32 random_value;
@@ -32,7 +30,7 @@ void spawn_sprite_at_random_radial_offset(SpellMotion *origin)
     scene_state = &g_game_work;
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
-        effect->update_callback = D_800244A4;
+        effect->update_callback = update_sprite_angle_and_drop;
         adjusted_random = rand();
         random_value = adjusted_random;
         effect_state = NODE_BODY(effect);

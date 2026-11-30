@@ -22,7 +22,7 @@ typedef struct S_800B6E3C_2 {
 } S_800B6E3C_2;
 
 extern s32 normalize_monster_status_species_code(s32);
-extern void *alloc_gpu_scratch_ring(s32 size);
+#include "engine/resource.h"
 extern void bzero(void *dst, s32 size);
 extern s32 Control_CD();
 #include "slus/display_resource_cache_keys_data.h"

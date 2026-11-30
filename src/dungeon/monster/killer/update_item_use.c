@@ -25,11 +25,6 @@ typedef struct {
     s32 dz;
 } VecData;
 
-typedef struct {
-    u8 pad[0x12];
-    u8 type;
-    u8 pad13;
-} ItemData;
 
 typedef struct {
     s16 x;
@@ -89,7 +84,8 @@ extern u8 killer_action_resume_address;
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
 
-extern u8 killer_item_use_direction_frames[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 /* Updates item use, its visual effect, and the actor's return to idle. */
 /* Starts a targeted spell with two effect rows, keeps its child at the actor's position, and releases it

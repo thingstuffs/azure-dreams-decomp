@@ -10,10 +10,9 @@
 #include "dungeon/player/object.h"
 
 
-extern u8 battnel_action_resume_address[];
+#include "dungeon/data.h"
 #include "dungeon/monster/battnel.h"
 #include "engine/graphics.h"
-extern u8 D_80173D24[];
 
 /* Apply directional movement, slow it down, and return the actor to its tile center. */
 void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

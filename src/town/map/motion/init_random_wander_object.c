@@ -10,7 +10,6 @@
 #include "town/map/paired_actor_motion_g00645.h"
 
 extern struct SpriteSourceEntry *D_800D211C[4];
-extern const u8 *D_800D212C;
 
 /* Initialize the object state, motion, and animation. */
 void init_random_wander_object(void *object_data, ObjectPosition *motion, struct SpriteFrameState *anim) {

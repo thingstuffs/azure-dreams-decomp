@@ -7,7 +7,7 @@
 
 typedef struct SaberTileOffset {
     s16 x;
-    union { s16 s; u16 u; } y;
+    s16 y;
 } SaberTileOffset;
 
 typedef struct SaberTileOffsets {
@@ -88,4 +88,7 @@ void begin_saber_action_and_spend_turn(ActorRecord *action_state, ObjectPosition
 
 void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
+extern u8 D_80174E04;
+
+extern s32 saber_frame_set_1;
 #endif

@@ -21,11 +21,11 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
 
 /* Callback entry points. */
 typedef struct RandomlyRotatedOffsetEffectBody {
-    union { u8 u; s8 s; } red;
-    union { u8 u; s8 s; } green;
-    union { u8 u; s8 s; } blue;
+    u8 red;
+    u8 green;
+    u8 blue;
     u8 pad_03[0x17];
-    union { s16 s; u16 u; } lifetime;
+    s16 lifetime;
 } RandomlyRotatedOffsetEffectBody;
 void animate_effect_colors(RandomlyRotatedOffsetEffectBody *effect_state, ObjectPosition *unused, SpriteFrameState *primitive);
 void wait_for_kid_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *other_data);
@@ -46,4 +46,10 @@ void resume_kid_behavior_after_fade_in(ActorRecord *actor, ObjectPosition *motio
 void resume_kid_behavior_after_interpolation(ActorRecord *actor, ObjectPosition *motion, struct SpriteFrameState *tile, ActorRecord *height);
 void resume_kid_behavior_after_spinning_fall(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, void *context);
 
+extern u8 kid_backward_leap_direction_frames[];
+extern void *kid_callbacks[3];
+extern u8 kid_child_display_direction_frames[];
+extern u8 kid_defeat_direction_frames[];
+extern s32 kid_fade_effect_image_offsets[];
+extern u8 kid_ray_sprite_source[12];
 #endif

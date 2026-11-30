@@ -16,9 +16,9 @@ typedef struct T_80172CC0_S_80172CC0_0 {
     u8 pad_2C[0x1C];
     u8 unk_48;
     u8 pad_49[0x28];
-    union { s8 s; u8 u; } unk_71;   /* accessed as both */
+    s8 unk_71;
     u8 pad_72[0x18];
-    union { s16 s; u16 u; } unk_8A;   /* accessed as both */
+    s16 unk_8A;
 } T_80172CC0_S_80172CC0_0;   /* state in func_80172CC0 */
 
 

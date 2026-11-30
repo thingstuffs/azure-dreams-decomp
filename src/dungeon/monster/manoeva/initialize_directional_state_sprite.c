@@ -18,12 +18,7 @@ typedef struct {
     u8 *unk2C;
 } Context;
 
-typedef struct {
-    u8 pad00[0x2A];
-    s16 unk2A;
-} IndexSource;
 
-extern u8 D_801765E8[9];
 struct SpriteFrameState;
 
 // Initializes state and applies a table value selected by the combined indices.

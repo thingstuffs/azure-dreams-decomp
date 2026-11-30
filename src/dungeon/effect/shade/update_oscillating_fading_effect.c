@@ -1,11 +1,17 @@
 #include "dungeon/effect/shade/update_oscillating_fading_effect.h"
+#include "dungeon/level.h"
+#include "sdk/libgte.h"
+#include "shared/entity_objects.h"
+#include "shared/game_work.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
+#include "shared/record_ptrs.h"
 #include "dungeon/effect/shade.h"
 
 
 /* Bobs a linked object above terrain, grows and fades its sprite, and restores the camera target on
    completion. */
-void update_oscillating_fading_effect(void *effect, Row_818F34E4_S_80024CE4_2 *position, Row_818F34E4_S_80024CE4_1 *visual, s32 unused) {
+void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *position, SpriteFrameState *visual) {
     s16 initialized;
     s16 fade_ticks;
     s16 height_limit;
@@ -19,76 +25,76 @@ void update_oscillating_fading_effect(void *effect, Row_818F34E4_S_80024CE4_2 *p
     u16 angle_step;
     u16 amplitude;
     u16 scale;
-    void *init_or_snapshot;
+    u16 initial_value;
     GameView *global_state;
-    void *transform;
+    ObjectPosition *transform;
     Row_818F34E4_S_80024CE4_0 *view_state;
 
     D_800259AC = 1;
     global_state = (&g_game_work.view);
+    /* BYTES: Keep the callback-data base until the shared view slot exposes it. */
     view_state = (u8 *) global_state + 0xB8;
-    initialized = (*(s16 *)((u8 *)effect + 0));
-    init_or_snapshot = (void *) (u32) (*(u16 *)((u8 *)effect + 0));
+    initialized = effect->initialized;
+    initial_value = effect->initialized;
     if (initialized == 0) {
-        (*(s16 *)((u8 *)effect + 0)) = (s16) ((u32) init_or_snapshot + 1);
-        transform = ((Row_818F34E4_S_80024CE4_3_pre *)((*(void **)((u8 *)effect + 0x2C))))[-1].unk_00;
-        (*(Row_818F34E4_Block24 *)((u8 *)effect + 0x44)) = (*(Row_818F34E4_Block24 *)((u8 *)transform + 0));
-        init_or_snapshot = effect + 0x44;
-        if ((view_state->unk_20 == ((u8 *)(&view_reference_entity))) && ((*(void **)((u8 *)effect + 0x2C)) == ((int)primary_actor_record))) {
-            view_state->unk_20 = init_or_snapshot;
-            (*(s16 *)((u8 *)effect + 0xA)) = 9;
+        effect->initialized = initial_value + 1;
+        transform = NODE_HEADER(effect->target)->position;
+        effect->position_snapshot = *transform;
+        if ((view_state->position_source == &view_reference_entity) && (effect->target == primary_actor_record)) {
+            view_state->position_source = &effect->position_snapshot;
+            effect->restore_camera = 9;
         }
     }
-    (*(u16 *)((u8 *)effect + 0x3C)) = 0x40U;
-    (*(u16 *)((u8 *)effect + 2)) = (u16) ((*(u16 *)((u8 *)effect + 2)) - 1);
-    (*(u16 *)((u8 *)effect + 0x3A)) = (u16) ((*(u16 *)((u8 *)effect + 0x3A)) + 0x96);
-    ticks_left = (*(s16 *)((u8 *)effect + 2));
+    effect->angle_step = 0x40U;
+    effect->ticks_left = (u16) (effect->ticks_left - 1);
+    effect->angle = (u16) (effect->angle + 0x96);
+    ticks_left = effect->ticks_left;
     if (ticks_left >= 0x51) {
-        (*(u16 *)((u8 *)effect + 0x38)) = (u16) ((*(u16 *)((u8 *)effect + 0x38)) + 4);
+        effect->amplitude = (u16) (effect->amplitude + 4);
     } else if (ticks_left < 0x32) {
-        amplitude = (*(u16 *)((u8 *)effect + 0x38)) - 5;
-        (*(u16 *)((u8 *)effect + 0x38)) = amplitude;
+        amplitude = effect->amplitude - 5;
+        effect->amplitude = amplitude;
         if ((s16) amplitude < 0) {
-            (*(u16 *)((u8 *)effect + 0x38)) = 0U;
+            effect->amplitude = 0U;
         }
     }
-    fade_ticks = (s16) (*(u16 *)((u8 *)effect + 2));
+    fade_ticks = effect->ticks_left;
     if (fade_ticks < 0x14) {
         fade_numerator = fade_ticks << 7;
         fade_level = fade_numerator / 20;
-        visual->unk_0E = fade_level;
-        visual->unk_0D = fade_level;
-        visual->unk_0C = fade_level;
+        visual->color.c.b = fade_level;
+        visual->color.c.g = fade_level;
+        visual->color.c.r = fade_level;
     }
-    scale = visual->unk_1C;
-    visual->unk_1A = (u16) (visual->unk_1A + 0x10);
+    scale = visual->scale_x;
+    visual->angle_z = (u16) (visual->angle_z + 0x10);
     if (scale < 0x1000U) {
-        visual->unk_1C = (u16) (scale + 0x100);
-        visual->unk_1E = (u16) (visual->unk_1E + 0x100);
+        visual->scale_x = (u16) (scale + 0x100);
+        visual->scale_y = (u16) (visual->scale_y + 0x100);
     }
-    angle = (*(u16 *)((u8 *)effect + 0x3A));
-    angle_step = (*(u16 *)((u8 *)effect + 0x3C));
+    angle = effect->angle;
+    angle_step = effect->angle_step;
     for (step = 0; step < 0x20; step++) {
         angle += angle_step;
         if (angle >= 0x1001) {
             angle -= 0x1000;
         }
     }
-    transform = ((Row_818F34E4_S_80024CE4_3_pre *)((*(void **)((u8 *)effect + 0x2C))))[-1].unk_00;
-    wave_height = rsin(angle) * (s16) (*(u16 *)((u8 *)effect + 0x38));
+    transform = NODE_HEADER(effect->target)->position;
+    wave_height = rsin(angle) * effect->amplitude;
     height_offset = wave_height * 2;
-    (*(s32 *)((u8 *)transform + 8)) = height_offset;
-    (*(s32 *)((u8 *)transform + 8)) = (s32) (height_offset + (*(s32 *)((u8 *)effect + 0x40)));
-    height_limit = sample_terrain_surface_height(position->unk_02, position->unk_06, position->unk_0A);
-    if (height_limit < (*(s16 *)((u8 *)transform + 0xA))) {
-        (*(s16 *)((u8 *)transform + 0xA)) = height_limit;
+    transform->z.v = height_offset;
+    transform->z.v = (s32) (height_offset + effect->base_height);
+    height_limit = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i, position->z.w.i);
+    if (height_limit < transform->z.w.i) {
+        transform->z.w.i = height_limit;
     }
-    if ((s16) (*(u16 *)((u8 *)effect + 2)) <= 0) {
-        ((Row_818F34E4_S_80024CE4_4 *)((*(void **)((u8 *)effect + 0x30))))->unk_9C = 1;
-        if ((*(s16 *)((u8 *)effect + 0xA)) == 9) {
-            view_state->unk_20 = ((u8 *)(&view_reference_entity));
+    if (effect->ticks_left <= 0) {
+        effect->spell->burst_done = 1;
+        if (effect->restore_camera == 9) {
+            view_state->position_source = &view_reference_entity;
         }
-        (*(u16 *)((u8 *)effect + -2)) = (u16) ((*(u16 *)((u8 *)effect + -2)) | NODE_REMOVE);
+        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

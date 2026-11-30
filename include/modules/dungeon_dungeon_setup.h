@@ -245,17 +245,16 @@ extern M2C_UNK D_80080E30;
 extern M2C_UNK D_80080EE8;
 extern s8 D_800DCF58;
 extern s16 pickup_event_latch;
-extern s16 bounded_runtime_counter;
-extern s32 player_turn_fraction;
+#include "dungeon/data.h"
 #include "dungeon/actor/entity_resource_read_complete.h"
 extern u8 dungeon_resource_buffer[];
 extern void clear_floor_resource_state_table(void);
-extern void mark_category_items(s32);
-extern void shuffle_enabled_item_categories(void);
+#include "dungeon/actor/effect.h"
+#include "engine/item.h"
 extern void request_scene_dispatch_state(s32);
 extern void pack_tagged_resource_descriptor(s32, void *, void *, s32);
 extern void Control_CD(s32, void *, s32);
-extern void drain_cd_command_queue(void);
+#include "engine/cd.h"
 extern void invalidate_four_sprite_resource_slots(void);
 extern s32 D_8001022C;
 extern s16 current_dungeon_floor;
@@ -278,16 +277,16 @@ extern s8 find_active_rect_containing_point(s32, s32, void *, u16); /* Unprototy
 extern void process_global_buffer_and_submit(void);
 extern void *create_pulsing_effect_object(void);
 extern s32 dungeon_mode_state;
-extern s8 random_pickup_enabled;
+extern u8 random_pickup_enabled;
 extern s8 D_80082A3B;
-extern void *actor_direction_sprites;
+extern s32 *actor_direction_sprites;
 extern u8 D_80089AA0[];
 extern u8 player_attack_frame_groups;
 extern u8 player_attack_followup_frames;
 extern u8 player_attack_frame_groups_alt;
 extern s32 attack_followup_actor_sprite_sources[];
 extern void *actor_default_frames[];
-extern u8 player_wait_frames[];
+#include "dungeon/player/input.h"
 extern void *dungeon_menu_action_state[];
 extern u8 monster_resource_cache_slots[];
 extern void restore_actor_stats_from_snapshot(void *object, void *table);

@@ -48,11 +48,7 @@ typedef struct Object {
 
 extern u8 menu_entry_draw_callback_address[16];
 extern u8 menu_cursor_object_template[16];
-extern u8 D_8028E628[16];
-extern u8 D_80526694[16];
-extern u8 gym_survival_label[16];
 extern u8 D_8052BC34[16];
-extern u8 D_8052BC80[16];
 
 
 /* Updates timed object spawning, result displays, and the stored best value. */
@@ -66,7 +62,7 @@ void run_menu_entry_animation(FallingSceneController *self) {
     Object *obj;
     Part *part;
 
-    level_period = 42 - self->level.s / 6;
+    level_period = 42 - self->level / 6;
     spawn_period = level_period;
     result_data = D_80526694;
     if (level_period < 16) {
@@ -189,8 +185,8 @@ void run_menu_entry_animation(FallingSceneController *self) {
         if (self->timer >= 0) {
             break;
         }
-        if (GAME_STATE->best_score_339C < self->value.s) {
-            GAME_STATE->best_score_339C = self->value.s;
+        if (GAME_STATE->best_score_339C < self->value) {
+            GAME_STATE->best_score_339C = self->value;
             func_80050BFC(0x553);
         } else {
             func_80050BD8(0x553);

@@ -17,7 +17,7 @@ typedef struct S_81976850_0 {
     void * unk_04;
     void * unk_08;
     u16 unk_0C;
-    union { s16 s; u16 u; } unk_0E;   /* accessed as both */
+    s16 unk_0E;
     u16 unk_10;
 } S_81976850_0;   /* arg0 in func_81976850 */
 
@@ -58,7 +58,7 @@ typedef struct Vec16 {
     s16 z;
 } Vec16;
 
-extern u8 *actor_direction_sprites;
+extern s32 *actor_direction_sprites;
 
 /* Follow the source, then brighten and move to the target over ten frames. */
 void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion, void *visual_arg)
@@ -105,7 +105,7 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
         }
 
         if (((ObjectPosition *)(effect->unk_08))->x.w.frac & 0x80) {
-            effect->unk_0E.s = 10;
+            effect->unk_0E = 10;
             effect->unk_0C++;
         }
         break;
@@ -138,19 +138,19 @@ void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion
 
         motion->x.v +=
             (motion->velocity_x.v - motion->x.v) /
-            effect->unk_0E.s;
+            effect->unk_0E;
 
         motion->y.v +=
             (motion->velocity_y.v - motion->y.v) /
-            effect->unk_0E.s;
+            effect->unk_0E;
 
-        z_offset = rsin(effect->unk_0E.s * 0xAA) << 7;
+        z_offset = rsin(effect->unk_0E * 0xAA) << 7;
         motion->z.v +=
             (motion->velocity_z.v - motion->z.v) /
-            effect->unk_0E.s - z_offset;
+            effect->unk_0E - z_offset;
 
-        frames_left = effect->unk_0E.u - 1;
-        effect->unk_0E.s = frames_left;
+        frames_left = effect->unk_0E - 1;
+        effect->unk_0E = frames_left;
         if (frames_left <= 0) {
             motion->x.v = motion->velocity_x.v;
             motion->y.v = motion->velocity_y.v;

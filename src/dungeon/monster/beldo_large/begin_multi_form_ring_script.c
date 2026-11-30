@@ -24,7 +24,6 @@ typedef struct S_8016EE8C_4 {
 
 
 void unlink_entity_node();                         /* extern */
-extern u8 *D_80173C94[];
 extern u8 *multi_form_action_scripts;
 
 /*

@@ -1,11 +1,10 @@
+#include "town/scene/record_queries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
 #include "town/scene.h"
 
-extern u8 D_80019DBC[];
-extern u8 theater_position_flag_clear_response[];
-extern u8 theater_position_flag_set_response[];
+#include "shared/object_node.h"
 extern u8 D_8001D244[];
 
 /* Selects a result address after checking the object, its position, and state. */

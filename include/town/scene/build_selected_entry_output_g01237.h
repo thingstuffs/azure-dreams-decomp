@@ -33,8 +33,7 @@ extern u8 D_80017F44;
 extern void copy_callback_value_to_destination(void *, void *);
 
 /* Functions defined in this translation unit. */
-u8 *build_selected_entry_output(s32 selected_index);
-void *build_entry_list(s32 entry_index);
+#include "town/scene.h"
 s32 *build_four_record_value_block(void);
 s32 *build_two_record_value_block(void);
 s32 *build_three_record_value_block(void);

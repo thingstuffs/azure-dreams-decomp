@@ -3,7 +3,6 @@
 #include "town/scene/object.h"
 #include "town/data.h"
 
-extern s32 D_80018BEC;
 
 typedef struct S_806976E8_0 {
     u8 pad_00[0x20];

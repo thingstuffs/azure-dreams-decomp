@@ -1,3 +1,4 @@
+#include "town/minigame/object_setup.h"
 #include "common.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/sprite_frame_state.h"
@@ -29,7 +30,6 @@ typedef struct {
 
 extern s32 D_80022698[3];
 extern D_80026DE0Entry D_80026DE0[3][8];
-extern s32 D_800F29B4[3];
 
 /* Create and initialize eight child objects using the owner's image table selection. */
 void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {

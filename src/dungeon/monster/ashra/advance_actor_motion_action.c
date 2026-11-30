@@ -37,8 +37,7 @@ typedef struct S_80172810_7 {
 
 
 
-extern u8 ashra_action_continuation_address[];
-extern u8 D_801739C0[];
+#include "dungeon/data.h"
 
 /* Advances an actor motion through selection, playback, and completion cleanup. */
 void advance_actor_motion_action(ActorRecord *action_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

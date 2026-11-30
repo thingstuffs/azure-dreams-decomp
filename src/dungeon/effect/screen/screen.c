@@ -45,8 +45,8 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
     SpriteFrameState *source;
 
     sprite_effect_update_count = sprite_effect_update_count + 1;
-    phase = effect->phase.s;
-    phase_value = effect->phase.u;
+    phase = effect->phase;
+    phase_value = effect->phase;
 
     if (phase == 0) {
         source = ((S_800243C4_5 *)(effect->owner))->unk_0C;
@@ -56,7 +56,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
                 effect->offset_ready = 1;
             } else if (source->flags & 0x8000) {
                 effect->offset_ready = 1;
-                effect->unk_28.s = -0x40;
+                effect->unk_28 = -0x40;
             }
             if (effect->offset_ready == 0) {
                 return;
@@ -69,10 +69,10 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
         position->y.w.i =
             base_position->y.w.i + effect->unk_26;
         position->z.w.i =
-            base_position->z.w.i + effect->unk_28.u;
+            base_position->z.w.i + effect->unk_28;
         if (create_linked_effect_segments(position) != 0) {
             register_node((u8 *)effect - 0x20, project_sprite_chain);
-            effect->phase.u = effect->phase.u + 1;
+            effect->phase = effect->phase + 1;
             return;
         }
     } else if (phase == 1) {
@@ -80,7 +80,7 @@ void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosi
             color->unk_0C += 0x202020;
             return;
         }
-        effect->phase.u = phase_value + 1;
+        effect->phase = phase_value + 1;
         return;
     } else if (phase == 2) {
         color->unk_0C += 0xFFFBFBFC;

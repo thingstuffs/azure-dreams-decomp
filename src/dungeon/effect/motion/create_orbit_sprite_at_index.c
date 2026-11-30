@@ -10,49 +10,29 @@
 #include "engine/node.h"
 #include "slus.h"
 
-extern M2C_UNK D_800246AC;
 extern u8 D_800E0000[];
 
-typedef struct S_80024790_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    M2C_UNK * unk_10;
-    u8 pad_14[0xC];
-    u16 unk_20;
-} S_80024790_0;
-
-   /* arg0 in func_80024790 */
-
-typedef struct S_80024790_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u16 unk_04;
-    u8 pad_06[0x2];
-    s16 unk_08;
-} S_80024790_2;
-
 /* Creates an effect at the origin with index-dependent color, scale, and position. */
-void * create_orbit_sprite_at_index(SpellMotion *origin, s16 index) {
+void * create_orbit_sprite_at_index(ObjectPosition *origin, s16 index) {
     u8 color_index;
     s32 frame;
     s16 scale;
     s8 shade;
     SpriteFrameState *sprite;
     ObjectPosition *position;
-    S_80024790_2 *state;
+    IndexedColorSpriteBody *state;
     ObjectNodeHeader *effect;
 
     color_index = index;
     effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
-        effect->update_callback = &D_800246AC;
-        ((S_80024790_0 *)effect)->unk_20 = (u16) origin->x.w.i;
+        effect->update_callback = advance_orbit_and_position;
         state = NODE_BODY(effect);
-        state->unk_02 = (u16) origin->y.w.i;
+        state->center_x = origin->x.w.i;
+        state->center_y = origin->y.w.i;
         frame = index;
-        state->unk_04 = (u16) origin->z.w.i;
-        state->unk_08 = (s16) ((frame << 8) % 0x1000);
+        state->center_z = origin->z.w.i;
+        state->orbit_angle = (s16) ((frame << 8) % 0x1000);
         sprite = effect->sprite;
         color_index <<= 3;
         shade = ~color_index;
@@ -67,10 +47,10 @@ void * create_orbit_sprite_at_index(SpellMotion *origin, s16 index) {
         sprite->flags = (u16) (sprite->flags | 0xC);
         register_node(effect, project_sprite_chain);
         position = effect->position;
-        position->x.w.i = (s16) (((S_80024790_0 *)effect)->unk_20 + ((rsin(state->unk_08) * 2) >> 8));
-        position->y.w.i = (s16) (state->unk_02 + ((rcos(state->unk_08) * 2) >> 8));
+        position->x.w.i = (s16) (state->center_x + ((rsin(state->orbit_angle) * 2) >> 8));
+        position->y.w.i = (s16) (state->center_y + ((rcos(state->orbit_angle) * 2) >> 8));
         index <<= 3;
-        position->z.w.i = state->unk_04 - index;
+        position->z.w.i = state->center_z - index;
         return effect;
     }
     return 0;

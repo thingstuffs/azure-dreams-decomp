@@ -12,13 +12,13 @@ struct ObjectNodeHeader;
 s32 town_map_set(s32 value_7c, s32 value_78)
 {
     s32 objects[12];
-    s32 resources[12];
+    Rec_D_80081FDC *resources[12];
     s32 index = 0;
     s32 *object_slot = objects;
-    s32 *resource_slot = resources;
+    Rec_D_80081FDC **resource_slot = resources;
     s32 *array_start;
     void *new_object;
-    s32 new_resource;
+    Rec_D_80081FDC *new_resource;
     s32 link_index;
     s32 linked_data;
     s8 *object_data;
@@ -48,11 +48,11 @@ s32 town_map_set(s32 value_7c, s32 value_78)
             } while (object_slot != array_start);
         }
         if (resource_slot != resources) {
-            array_start = resources;
+            Rec_D_80081FDC **resource_start = resources;
             do {
                 resource_slot--;
-                clear_word(*resource_slot);
-            } while (resource_slot != array_start);
+                clear_word(&(*resource_slot)->unk_00);
+            } while (resource_slot != resource_start);
         }
         return 0;
     }

@@ -3,42 +3,22 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/slus_callbacks.h"
-#include "records/Rec_func_800AA258_arg2.h"
 #include "shared/entity.h"
 #include "dungeon/monster/golem.h"
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 
-typedef struct { s32 word[6]; } Copy24;
-
-typedef struct S_80174EB4_5 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_80174EB4_5;   /* dst in create_copied_render_object */
-
-typedef struct S_80174EB4_6 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} S_80174EB4_6;   /* query_arg in create_copied_render_object */
-
-extern s32 resolve_record_orientation_or_fallback(s32, void *, u16 *, s32);
-
+#include "engine/scene.h"
 /* Create a render object, copy its source state, and apply queried position offsets. */
-s32 create_copied_render_object(GolemActionWork *owner, ObjectPosition *source_state, Rec_func_800AA258_arg2 *render_data) {
-    u16 offsets[3];
+s32 create_copied_render_object(GolemActionWork *owner, ObjectPosition *source_state, SpriteFrameState *render_data) {
+    GteOffset offsets;
     ObjectNodeHeader *object;
     ObjectNodeHeader *owner_node;
-    void *owner_data;
-    S_80174EB4_5 *state;
+    ObjectPosition *state;
     SpriteFrameState *primitive;
     CopiedRenderObjectBody *context;
 
-    owner_data = owner;
-    owner_node = owner_data - 0x20;
+    owner_node = NODE_HEADER(owner);
     object = allocate_list_node(0x312, &owner_node->next);
     if (object != 0) {
         object->update_callback = update_copied_render_object;
@@ -49,7 +29,7 @@ s32 create_copied_render_object(GolemActionWork *owner, ObjectPosition *source_s
         context->render_data = render_data;
 
         primitive = object->sprite;
-        primitive->animation_resource = render_data->unk_28;
+        primitive->animation_resource = render_data->animation_resource;
         primitive->color.c.b = 0x80;
         primitive->color.c.g = 0x80;
         primitive->color.c.r = 0x80;
@@ -60,22 +40,16 @@ s32 create_copied_render_object(GolemActionWork *owner, ObjectPosition *source_s
         select_sprite_entry(primitive, 0x38, 0);
 
         {
-            S_80174EB4_6 *query_data = render_data;
-            u16 *offset_out;
-
-            render_data = object->position;
-            state = (void *)render_data;
-            *(Copy24 *)state = *(Copy24 *)source_state;
-            offset_out = offsets;
-
-            offsets[2] = 0;
-            offsets[1] = 0;
-            offsets[0] = 0;
-            if (resolve_record_orientation_or_fallback(query_data->unk_08, query_data,
-                              offset_out, 0) != 0) {
-                state->unk_00.at02.v += offsets[0];
-                state->unk_04.at02.v += offsets[1];
-                state->unk_08.at02.v += offsets[2];
+            state = object->position;
+            *state = *source_state;
+            offsets.distance[2] = 0;
+            offsets.distance[1] = 0;
+            offsets.distance[0] = 0;
+            if (resolve_record_orientation_or_fallback(render_data->source, render_data,
+                              &offsets.orientation, 0) != 0) {
+                state->x.w.i += offsets.distance[0];
+                state->y.w.i += offsets.distance[1];
+                state->z.w.i += offsets.distance[2];
             }
         }
         return (s32)object;

@@ -12,8 +12,7 @@
 
 
 
-extern u8 griffon_slot_b_action_callback;
-extern u8 griffon_slot_b_defeat_direction_frames[];
+#include "shared/gpu_packets.h"
 
 /* Update directional actor motion and settle at the destination tile center. */
 void update_actor_directional_movement(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

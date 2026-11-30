@@ -7,40 +7,12 @@
 #include "shared/object_node.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} Vertex;
-
-typedef struct {
-    s32 value;
-} __attribute__((packed)) PackedS32;
-
-typedef struct {
-    s32 w0;
-    s32 w1;
-} __attribute__((packed)) PackedPair;
+#include "sdk/libc.h"
 
 typedef struct {
     s16 screen[2];
     s32 outer;
 } Scratch;
-
-typedef struct {
-    void *vertices;
-    void *output;
-    s16 rot_x;
-    s16 rot_y;
-    s16 z;
-    s16 pad0E;
-    PackedPair v10;
-    s16 count;
-    s16 rotation_mode;
-    s32 pad1C;
-} Projection;
 
 extern u8 D_8017089C[];
 
@@ -60,22 +32,22 @@ typedef union {
     struct { u16 x; u16 y; } parts;
 } PackedScreenPoint;
 
-s32 draw_layered_wavy_object_strips(RotateAndRestoreActorStateBody *object_data, void *unused, SpriteFrameState *appearance)
+s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused, SpriteFrameState *appearance)
 {
     s16 bounds[4];
-    PackedPair material;
-    Vertex vertices[4];
-    Projection projection;
+    MandaraStripMaterial material;
+    SVECTOR vertices[4];
+    VertexTransformRequest projection;
     Scratch scratch;
-    RotateAndRestoreActorStateBody *object;
-    Projection *projection_ptr;
+    MandaraWavyStripBody *object;
+    VertexTransformRequest *projection_ptr;
     s32 bottom_y;
     s32 first_y;
     s32 depth;
-    Vertex *vertex_base;
+    SVECTOR *vertex_base;
     s32 row_count;
     s32 depth_offset;
-    u8 *vertex_bytes;
+    SVECTOR *vertex;
     u8 *poly;
     s32 index_or_row;
     PackedScreenPoint min_xy;
@@ -87,7 +59,8 @@ s32 draw_layered_wavy_object_strips(RotateAndRestoreActorStateBody *object_data,
     GameWork *render_state;
     (void) unused;
     render_state = &g_game_work;
-    material = *((PackedPair *) D_8017089C);
+    /* BYTES: Copy the packed material from the shared byte table. */
+    memcpy(&material, D_8017089C, sizeof(material));
     depth = 0;
     vertex_base = vertices;
     for (;;) {
@@ -117,27 +90,28 @@ s32 draw_layered_wavy_object_strips(RotateAndRestoreActorStateBody *object_data,
         left_x = -right_x;
 
         do {
-            vertex_base[index_or_row].x = right_x;
+            vertex_base[index_or_row].vx = right_x;
             if (index_or_row < 2) {
-                vertex_base[index_or_row].x = left_x;
+                vertex_base[index_or_row].vx = left_x;
             }
-            vertex_base[index_or_row].y = 0;
+            vertex_base[index_or_row].vy = 0;
             if (index_or_row & 1) {
-                vertex_base[index_or_row].z = bottom_bound;
+                vertex_base[index_or_row].vz = bottom_bound;
             }
             else {
-                vertex_base[index_or_row].z = height_pixels;
+                vertex_base[index_or_row].vz = height_pixels;
             }
             index_or_row--;
         } while (index_or_row >= 0);
         projection_ptr = &projection;
         camera_z = ((u16)(render_state->view.camera_rotation.parts.viewAngle));
-        projection.rot_y = 0;
-        projection.rot_x = 0;
-        projection.vertices = vertex_base;
-        projection.output = vertex_base;
-        projection.z = -camera_z;
-        projection.v10 = *((PackedPair *)&object->target_x);
+        projection.rotation.vy = 0;
+        projection.rotation.vx = 0;
+        projection.source = vertex_base;
+        projection.destination = vertex_base;
+        projection.rotation.vz = -camera_z;
+        /* BYTES: Copy the unaligned translation, including its padding. */
+        memcpy(&projection.translation, &object->target_x, sizeof(projection.translation));
         projection.count = 4;
         projection.rotation_mode = 0;
         transform_rotated_vertices(projection_ptr);
@@ -147,14 +121,14 @@ s32 draw_layered_wavy_object_strips(RotateAndRestoreActorStateBody *object_data,
         max_xy.parts.x = 0x8AD0;
         index_or_row = 3;
         depth_out_or_phase = (s32) (&scratch.outer);
-        vertex_bytes = ((u8 *) vertex_base) + 24;
         do {
             s32 vertex_depth;
             s32 screen_x;
             u16 x_bits;
             s32 screen_y;
             u16 y_bits;
-            vertex_depth = RotTransPers(vertex_bytes, (s32 *)scratch.screen, (void *) depth_out_or_phase,
+            vertex = &vertex_base[index_or_row];
+            vertex_depth = RotTransPers(vertex, (s32 *)scratch.screen, (void *) depth_out_or_phase,
                 (void *) depth_out_or_phase);
             depth += vertex_depth - 8;
             x_bits = (u16) scratch.screen[0];
@@ -178,7 +152,6 @@ s32 draw_layered_wavy_object_strips(RotateAndRestoreActorStateBody *object_data,
                 min_xy.word |= y_bits << 16;
             }
             index_or_row--;
-            vertex_bytes -= 8;
         }
         while (index_or_row >= 0);
         left_bound = (s16) min_xy.word;
@@ -256,18 +229,18 @@ s32 draw_layered_wavy_object_strips(RotateAndRestoreActorStateBody *object_data,
                             0x340, 0x100);
                         *((poly + 0x14)) = 0;
                         *((poly + 0x0C)) = 0;
-                        texture_width = ((u8 *) (&material))[4];
+                        texture_width = material.texture_width;
                         *((s16 *) (poly + 8)) = (s16) row_span;
                         *((poly + 0x24)) = texture_width;
                         *((poly + 0x1C)) = texture_width;
                         if (((u32)row_span << 16) == 0) {
                             *((u16 *) (poly + 8)) = (u16) row_count;
                         }
-                        texture_step = ((s16 *) (&material))[3] * (index_or_row - first_y);
+                        texture_step = material.texture_height * (index_or_row - first_y);
                         texture_step = texture_step / (*((s16 *) (poly + 8)));
                         *((poly + 0x1D)) = (u8) texture_step;
                         *((poly + 0x0D)) = (u8) texture_step;
-                        texture_step = ((s16 *) (&material))[3] / (*((s16 *) (poly + 8)));
+                        texture_step = material.texture_height / (*((s16 *) (poly + 8)));
                         texture_top = *((poly + 0x0D));
                         *((poly + 0x25)) = (u8) texture_step;
                         if (((u8) texture_step) >= 2) {
@@ -293,10 +266,10 @@ s32 draw_layered_wavy_object_strips(RotateAndRestoreActorStateBody *object_data,
                         strip_y += 2;
                         *((s16 *) (poly + 0x22)) = (s16) strip_y;
                         *((s16 *) (poly + 0x12)) = (s16) strip_y;
-                        poly_link = *((s32 *) ((u8 *) (depth_offset + ((long)(*(u8 **)&render_state->draw_buffer))) + 0xB0));
+                        poly_link = *((s32 *) ((u8 *) (depth_offset + ((long)(render_state->draw_buffer))) + 0xB0));
                         *((s32 *) (poly + 0)) = ((*((s32 *) (poly + 0))) & 0xFF000000)
                         | (poly_link & left_bound);
-                        depth_bucket = (u8 *) (depth_offset + ((long)(*(u8 **)&render_state->draw_buffer)));
+                        depth_bucket = (u8 *) (depth_offset + ((long)(render_state->draw_buffer)));
                         bucket_link = *((s32 *) (depth_bucket + 0xB0));
                         *((s32 *) (depth_bucket + 0xB0)) =
                             (bucket_link & 0xFF000000) | (((s32) poly) & left_bound);

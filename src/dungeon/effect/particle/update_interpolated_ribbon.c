@@ -12,9 +12,9 @@
 
 typedef struct S_func_81331914_0 {
     u8 pad_00[0x12];
-    union { s16 s; u16 u; } unk_12;
+    s16 unk_12;
     u8 pad_14[4];
-    union { s16 s; u16 u; } unk_18;
+    s16 unk_18;
     u8 pad_1A[2];
     s16 unk_1C;
 } S_func_81331914_0;
@@ -44,9 +44,9 @@ void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_
     SpriteColor *vertex_color;
     u16 ticks_left;
 
-    if ((state->unk_12.s == 0) &&
-        (state->unk_18.s < 12)) {
-        state->unk_12.u++;
+    if ((state->unk_12 == 0) &&
+        (state->unk_18 < 12)) {
+        state->unk_12++;
     }
 
     step = 1;
@@ -125,8 +125,8 @@ void update_interpolated_ribbon(S_func_81331914_0 *state, s32 *position, S_func_
         segment_index++;
     } while (segment_index < 7);
 
-    ticks_left = state->unk_18.u - 1;
-    state->unk_18.u = ticks_left;
+    ticks_left = state->unk_18 - 1;
+    state->unk_18 = ticks_left;
     if ((s16)ticks_left <= 0) {
         *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

@@ -12,7 +12,7 @@
 
 
 int get_item_name(struct DungeonItemEntry *object);
-extern s32 advance_index_with_directional_clamp(s32 current_selection, s32 selection_step, s32 value);
+#include "engine/menu.h"
 extern void SD_Call(s32 sound_id);
 extern void confirm_selected_entry(GridMenuObject *menu);
 

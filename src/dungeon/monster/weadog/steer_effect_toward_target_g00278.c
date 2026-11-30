@@ -95,13 +95,13 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
     s32 state;
 
     state = effect->state;
-    effect->timer.u = effect->timer.u - 1;
+    effect->timer = effect->timer - 1;
     switch (state) {
     case 0:
         steer_effect_toward_target(effect, position, update_param);
         steer_effect_toward_target(effect, position, update_param);
-        if (effect->timer.s == 0) {
-            effect->timer.u = 0x10;
+        if (effect->timer == 0) {
+            effect->timer = 0x10;
             effect->fade_length = 0x10;
             effect->state++;
         }
@@ -116,17 +116,17 @@ void update_weadog_steered_fading_effect(SteeringEffectWork *effect, ObjectPosit
         position->z.v += effect->velocity_z;
 
         effect->fade_color.at00.v =
-            (effect->color.at00u.v * effect->timer.s) /
+            (effect->color.at00u.v * effect->timer) /
             effect->fade_length;
         effect->fade_color.at01.v =
-            (effect->color.at01.v * effect->timer.s) /
+            (effect->color.at01.v * effect->timer) /
             effect->fade_length;
         effect->fade_color.at02.v =
-            (effect->color.at02.v * effect->timer.s) /
+            (effect->color.at02.v * effect->timer) /
             effect->fade_length;
         effect->draw_color = effect->fade_color.at00u.v;
 
-        if (effect->timer.s <= 0) {
+        if (effect->timer <= 0) {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
@@ -191,7 +191,7 @@ void create_random_color_offset_effect(
         } while (step < 10);
 
         effect_data->param_14 = initial_14;
-        effect_data->timer.s = initial_32;
+        effect_data->timer = initial_32;
         register_node(effect, D_80170ED8);
 
         color_high = rand();

@@ -1,3 +1,4 @@
+#include "town/minigame/keima.h"
 #include "shared/audio_commands.h"
 #include "common.h"
 #include "town/minigame/payout_data.h"
@@ -67,10 +68,7 @@ typedef struct {
 extern WordTable18 D_80020088;
 extern HalfTable0C race_track_pair_bet_masks;
 extern PairTable18 D_800200AC;
-extern u8 race_track_step_format[];
-extern u8 race_track_ticket_label[];
 extern u8 D_800203D8[];
-extern u8 betting_ticket_text[];
 extern u8 D_80021028[];
 extern s32 town_money;
 
@@ -78,7 +76,7 @@ extern void func_800201C8(void *, void *);
 extern void func_8002025C(void *, void *);
 extern void return_zero_variadic(void *, s32);
 extern void *create_floating_number_widget(s32, s32, s32);
-extern void set_advance_inner_value_callback(s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+extern void set_advance_inner_value_callback(ObjectNodeHeader *object);
 
 /* Updates the selection menu, quantity, payment, and closing state. */
 void update_race_track_selection_menu(TownEntity *menu)
@@ -183,7 +181,7 @@ void update_race_track_selection_menu(TownEntity *menu)
             *money -= 100;
             keima_selection_mask = option_ids.value[(*(s16 *)((u8 *)entity + 6))];
             set_resident_bit(0x592);
-            keima_panel_object[0] = (s32)(unsigned long)create_floating_number_widget(0, -0x48, -0x28);
+            keima_panel_object = create_floating_number_widget(0, -0x48, -0x28);
             entity->timer = -1;
             entity->state = (u16)entity->state + 1;
             return;
@@ -253,13 +251,13 @@ void update_race_track_selection_menu(TownEntity *menu)
             keima_payout_remaining = total_factor * 100;
             keima_selection_mask = option_ids.value[entity->selection];
             set_resident_bit(0x592);
-            set_advance_inner_value_callback(keima_panel_object[0]);
+            set_advance_inner_value_callback(keima_panel_object);
             entity->state = 0x100;
         }
         if ((input->pressed_buttons) & 0x20) {
             SD_Call(AUDIO_CANCEL);
             GAME_STATE->town_money += entity->quantity * 100;
-            set_advance_inner_value_callback(keima_panel_object[0]);
+            set_advance_inner_value_callback(keima_panel_object);
             set_resident_bit(0x592);
             set_resident_bit(0x593);
             entity->state = 0x200;

@@ -8,11 +8,11 @@
 #include "dungeon/effect/sprite.h"
 
 /* Projects waving sprite strips, queues visible textured quads, and invokes custom part callbacks. */
-void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *position, Row_818F2800_S_BODY_1 *state, s32 depth_offset)
+void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *state, s32 depth_offset)
 {
-    u8 *scratch;
+    SpriteQuadScratch *scratch;
     SpriteQuadScratch *layout;
-    u8 *part;
+    SpritePartTexture *part;
     PolyFT4 *packet;
     s32 angle;
     s32 half;
@@ -36,23 +36,23 @@ void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *positio
     globals = ((void **)(&g_game_work));
     graphics = globals[0];
     layout = SPRITE_SCRATCH;
-    scratch = (u8 *)layout;
+    scratch = layout;
 
     layout->ordering_table = &graphics->orderTag[GPU_ORDER_DEPTH_BASE];
-    layout->matrix_D0.t[0] = *(s16 *)((u8 *)position + 2);
-    layout->matrix_D0.t[1] = *(s16 *)((u8 *)position + 6);
-    position_z = *(s16 *)((u8 *)position + 0xA);
+    layout->matrix_D0.t[0] = position->x.w.i;
+    layout->matrix_D0.t[1] = position->y.w.i;
+    position_z = position->z.w.i;
     layout->matrix_D0.t[2] = position_z;
     packet = graphics->packetCursor;
-    state->unk_14 = (u16)(state->unk_14 | 0x8000);
+    state->flags = (u16)(state->flags | 0x8000);
     depth_bias = depth_offset;
     PushMatrix();
-    layout->input.vx = state->unk_1C * 2;
-    layout->input.vy = state->unk_1E * 2;
+    layout->input.vx = state->scale_x * 2;
+    layout->input.vy = state->scale_y * 2;
     layout->input.vz = 0x2000;
-    layout->angles.vx = state->unk_16;
-    layout->angles.vz = state->unk_1A;
-    layout->angles.vy = state->unk_18;
+    layout->angles.vx = state->angle_x;
+    layout->angles.vz = state->angle_z;
+    layout->angles.vy = state->angle_y;
     RotMatrix(&layout->angles, &layout->matrix_D0);
     ReadRotMatrix(&transform_buf[0]);
     CompMatrix(&transform_buf[0], &layout->matrix_D0, &layout->matrix_50);
@@ -62,25 +62,26 @@ void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *positio
     edge_cache = (u8 *)&transform_buf[0];
     {
         s32 init_flags;
-        part = state->unk_08;
-        init_flags = state->unk_14;
+        part = state->source;
+        init_flags = state->flags;
         invalid_coord = 0x7D00;
         layout->sprite_flags = init_flags;
     }
 
+    /* BYTES: Read offset bytes unsigned before applying signed offsets. */
     do {
         half = 0;
-        if (!(((Row_818F2800_S_BODY_2 *)part)->unk_00 & 0x20)) {
-            u8 *first_part;
+        if (!(part->flags & 0x20)) {
+            SpritePartTexture *first_part;
             s16 start_x;
             s32 state_flags;
 
-            angle = geometry->unk_3A;
-            first_column = ((Row_818F2800_S_BODY_2 *)part)->unk_08.at00.v;
-            texture_value = first_column + ((Row_818F2800_S_BODY_2 *)part)->unk_08.at02.v;
-            first_part = state->unk_08;
+            angle = geometry->angle;
+            first_column = part->u0;
+            texture_value = first_column + part->width;
+            first_part = state->source;
             end_column = (u16)texture_value;
-            start_x = ((Row_818F2800_S_BODY_4 *)first_part)->unk_02;
+            start_x = (u8)first_part->offset_x;
             start_x = (s8)start_x;
             column = (u16)first_column;
             strip_x = start_x;
@@ -96,42 +97,42 @@ void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *positio
                 column_or_x = column;
                 texture_u = (s32)(s16)column_or_x;
                 do {
-                    part = state->unk_08;
+                    part = state->source;
                     if (half == 0) {
                         s32 texture_v;
-                        DM_U32(0x08) = texture_u;
-                        texture_v = (*(part + 9));
-                        DM_U32(0x10) = 1;
-                        DM_U32(0x0C) = texture_v;
+                        scratch->uv_u_start = texture_u;
+                        texture_v = part->v0;
+                        scratch->uv_u_extent = 1;
+                        scratch->uv_v_start = texture_v;
                         {
                             s32 half_height;
-                            half_height = (u32)((Row_818F2800_S_BODY_2 *)part)->unk_08.at03.v >> 1;
-                            DM_U32(0x14) = half_height;
+                            half_height = (u32)part->height >> 1;
+                            scratch->uv_v_extent = half_height;
                         }
                     } else {
                         s32 texture_v;
-                        DM_U32(0x08) = texture_u;
-                        texture_v = ((Row_818F2800_S_BODY_2 *)part)->unk_08.at01.v;
-                        state_flags = ((Row_818F2800_S_BODY_2 *)part)->unk_08.at03.v;
-                        DM_U32(0x10) = 1;
+                        scratch->uv_u_start = texture_u;
+                        texture_v = part->v0;
+                        state_flags = part->height;
+                        scratch->uv_u_extent = 1;
                         state_flags = (u32)state_flags >> 1;
                         texture_v = texture_v + state_flags;
-                        DM_U32(0x0C) = texture_v;
+                        scratch->uv_v_start = texture_v;
                         {
                             s32 half_height;
-                            half_height = (u32)((Row_818F2800_S_BODY_2 *)part)->unk_08.at03.v >> 1;
-                            DM_U32(0x14) = half_height;
+                            half_height = (u32)part->height >> 1;
+                            scratch->uv_v_extent = half_height;
                         }
                     }
                     {
                         s32 left_z;
-                        left_z = (rsin(angle) * geometry->unk_38) >> 0x10;
-                        DM_S16(0x84) = (s16)left_z;
-                        DM_S16(0x74) = (s16)left_z;
+                        left_z = (rsin(angle) * geometry->amplitude) >> 0x10;
+                        scratch->vertices[2].vz = (s16)left_z;
+                        scratch->vertices[0].vz = (s16)left_z;
                     }
                     {
                         s32 angle_step;
-                        angle_step = geometry->unk_3C;
+                        angle_step = geometry->angle_step;
                         angle += angle_step;
                     }
                     if (angle >= 0x1001) {
@@ -139,13 +140,13 @@ void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *positio
                     }
                     {
                         s32 right_z;
-                        right_z = (rsin(angle) * geometry->unk_38) >> 0x10;
-                        DM_S16(0x8C) = (s16)right_z;
-                        DM_S16(0x7C) = (s16)right_z;
+                        right_z = (rsin(angle) * geometry->amplitude) >> 0x10;
+                        scratch->vertices[3].vz = (s16)right_z;
+                        scratch->vertices[1].vz = (s16)right_z;
                     }
                     {
                         s32 angle_step;
-                        angle_step = geometry->unk_3C;
+                        angle_step = geometry->angle_step;
                         angle -= angle_step;
                     }
                     if (angle < 0) {
@@ -153,81 +154,81 @@ void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *positio
                     }
                     {
                         s32 edge_x;
-                        if ((((Row_818F2800_S_BODY_2 *)part)->unk_00 ^ DM_U16(0x24)) & 1) {
+                        if ((part->flags ^ scratch->sprite_flags) & 1) {
                             s32 left_x, width;
                             left_x = -strip_x;
-                            width = DM_U16(0x10);
-                            DM_S16(0x80) = (s16)left_x;
-                            DM_S16(0x70) = (s16)left_x;
+                            width = (u16)scratch->uv_u_extent;
+                            scratch->vertices[2].vx = (s16)left_x;
+                            scratch->vertices[0].vx = (s16)left_x;
 
                             edge_x = left_x - width;
                         } else {
                             s32 width;
-                            width = DM_U16(0x10);
-                            DM_S16(0x80) = (s16)strip_x;
-                            DM_S16(0x70) = (s16)strip_x;
+                            width = (u16)scratch->uv_u_extent;
+                            scratch->vertices[2].vx = (s16)strip_x;
+                            scratch->vertices[0].vx = (s16)strip_x;
                             edge_x = strip_x + width;
                         }
-                        DM_S16(0x88) = (s16)edge_x;
-                        DM_S16(0x78) = (s16)edge_x;
+                        scratch->vertices[3].vx = (s16)edge_x;
+                        scratch->vertices[1].vx = (s16)edge_x;
                     }
                     {
                         u16 part_flags;
                         s16 edge_y;
-                        part_flags = ((Row_818F2800_S_BODY_2 *)part)->unk_00;
-                        part_flags = (*(u16 *)(scratch + 0x24)) ^ part_flags;
+                        part_flags = part->flags;
+                        part_flags = scratch->sprite_flags ^ part_flags;
                         if (part_flags & 2) {
                             if (half == 0) {
-                                edge_y = ((Row_818F2800_S_BODY_2 *)part)->unk_03;
-                                packed_uv = DM_U16(0x14);
+                                edge_y = (u8)part->offset_y;
+                                packed_uv = (u16)scratch->uv_v_extent;
                                 edge_y = -(s32)(s8)edge_y;
-                                DM_S16(0x7A) = (s16)edge_y;
-                                DM_S16(0x72) = (s16)edge_y;
+                                scratch->vertices[1].vy = (s16)edge_y;
+                                scratch->vertices[0].vy = (s16)edge_y;
                                 edge_y = edge_y - packed_uv;
-                                DM_S16(0x8A) = (s16)edge_y;
-                                DM_S16(0x82) = (s16)edge_y;
+                                scratch->vertices[3].vy = (s16)edge_y;
+                                scratch->vertices[2].vy = (s16)edge_y;
                             } else {
                                 s16 offset_y;
-                                edge_y = ((Row_818F2800_S_BODY_2 *)part)->unk_03;
+                                edge_y = (u8)part->offset_y;
                                 edge_y = (s8)edge_y;
-                                packed_uv = DM_U16(0x14);
+                                packed_uv = (u16)scratch->uv_v_extent;
                                 position_z = -edge_y;
                                 texture_value = packed_uv;
                                 offset_y = position_z;
                                 offset_y = offset_y - packed_uv;
-                                DM_S16(0x7A) = (s16)offset_y;
-                                DM_S16(0x72) = (s16)offset_y;
+                                scratch->vertices[1].vy = (s16)offset_y;
+                                scratch->vertices[0].vy = (s16)offset_y;
                                 offset_y = offset_y - texture_value;
-                                DM_S16(0x8A) = (s16)offset_y;
-                                DM_S16(0x82) = (s16)offset_y;
+                                scratch->vertices[3].vy = (s16)offset_y;
+                                scratch->vertices[2].vy = (s16)offset_y;
                             }
                         } else {
                             if (half == 0) {
-                                edge_y = ((Row_818F2800_S_BODY_2 *)part)->unk_03;
-                                packed_uv = DM_U16(0x14);
+                                edge_y = (u8)part->offset_y;
+                                packed_uv = (u16)scratch->uv_v_extent;
                                 edge_y = (s8)edge_y;
-                                DM_S16(0x7A) = (s16)edge_y;
-                                DM_S16(0x72) = (s16)edge_y;
+                                scratch->vertices[1].vy = (s16)edge_y;
+                                scratch->vertices[0].vy = (s16)edge_y;
                                 edge_y = edge_y + packed_uv;
-                                DM_S16(0x8A) = (s16)edge_y;
-                                DM_S16(0x82) = (s16)edge_y;
+                                scratch->vertices[3].vy = (s16)edge_y;
+                                scratch->vertices[2].vy = (s16)edge_y;
                             } else {
-                                edge_y = ((Row_818F2800_S_BODY_2 *)part)->unk_03;
-                                packed_uv = DM_U16(0x14);
+                                edge_y = (u8)part->offset_y;
+                                packed_uv = (u16)scratch->uv_v_extent;
                                 edge_y = (s8)edge_y;
                                 texture_value = packed_uv;
                                 edge_y = edge_y + packed_uv;
-                                DM_S16(0x7A) = (s16)edge_y;
-                                DM_S16(0x72) = (s16)edge_y;
+                                scratch->vertices[1].vy = (s16)edge_y;
+                                scratch->vertices[0].vy = (s16)edge_y;
                                 edge_y = edge_y + texture_value;
-                                DM_S16(0x8A) = (s16)edge_y;
-                                DM_S16(0x82) = (s16)edge_y;
+                                scratch->vertices[3].vy = (s16)edge_y;
+                                scratch->vertices[2].vy = (s16)edge_y;
                             }
                         }
                     }
-                    DM_S32(0xC0) = (RotAverage4(scratch + 0x70, scratch + 0x78, scratch + 0x80, scratch + 0x88,
+                    scratch->sort_depth = (RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
                                                   &packet->xy0, &packet->xy1, &packet->xy2, &packet->xy3,
-                                                  &DM_S32(0x90), &DM_S32(0x94))
+                                                  &scratch->depth_cue, &scratch->gte_flag)
                                     - (s32)(s16)depth_bias) - 6;
                     cache = (Row_818F2800_S_BODY_6 *)(half * 2 + (long)edge_cache);
                     if ((s16)cache->unk_20 != invalid_coord) {
@@ -240,7 +241,7 @@ void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *positio
                     cache->unk_28 = ((Row_818F2800_S_BODY_7 *)packet)->unk_1C;
                     cache->unk_30 = ((Row_818F2800_S_BODY_7 *)packet)->unk_0E;
                     cache->unk_38 = ((Row_818F2800_S_BODY_7 *)packet)->unk_1E;
-                    if ((u32)DM_S32(0xC0) < 0x1E0U) {
+                    if ((u32)scratch->sort_depth < 0x1E0U) {
                         s32 top_visible, three_visible, visible0, visible1, visible2, visible3;
                         visible0 = 0;
                         if ((u32)((((Row_818F2800_S_BODY_7 *)packet)->unk_04 + 0x20) & 0xFFFF) < 0x181U) {
@@ -270,56 +271,56 @@ void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *positio
                         }
                         if ((three_visible | visible3) != 0) {
                             ((Row_818F2800_S_BODY_7 *)packet)->len = 9;
-                            state->unk_14 = (u16)(state->unk_14 & 0x7FFF);
+                            state->flags = (u16)(state->flags & 0x7FFF);
                             {
                                 s32 right_u, bottom_v;
-                                right_u = DM_U32(0x10) + DM_U32(0x08);
-                                DM_U32(0x10) = right_u;
+                                right_u = scratch->uv_u_extent + scratch->uv_u_start;
+                                scratch->uv_u_extent = right_u;
                                 if (right_u & 0x100) {
-                                    DM_U32(0x10) = right_u - 1;
+                                    scratch->uv_u_extent = right_u - 1;
                                 }
-                                bottom_v = DM_U32(0x14) + DM_U32(0x0C);
-                                DM_U32(0x14) = bottom_v;
+                                bottom_v = scratch->uv_v_extent + scratch->uv_v_start;
+                                scratch->uv_v_extent = bottom_v;
                                 if (bottom_v & 0x100) {
-                                    DM_U32(0x14) = bottom_v - 1;
+                                    scratch->uv_v_extent = bottom_v - 1;
                                 }
                             }
-                            DM_U32(0x0C) <<= 8;
-                            DM_U32(0x14) <<= 8;
-                            if (DM_U16(0x24) & 0x100) {
+                            scratch->uv_v_start <<= 8;
+                            scratch->uv_v_extent <<= 8;
+                            if (scratch->sprite_flags & 0x100) {
                                 s32 clut;
-                                clut = state->unk_12;
+                                clut = state->clut;
                                 packet->clut = (s16)clut;
                             } else {
-                                packed_uv = state->unk_12;
-                                packed_uv = packed_uv + ((Row_818F2800_S_BODY_2 *)part)->unk_06;
+                                packed_uv = state->clut;
+                                packed_uv = packed_uv + part->clut;
                                 packet->clut = (s16)packed_uv;
                             }
                                                                                     /* --- retail word 404 --- */
-                            packed_uv = DM_U16(0x0C);
-                            packed_uv = packed_uv + DM_U16(0x08);
+                            packed_uv = (u16)scratch->uv_v_start;
+                            packed_uv = packed_uv + (u16)scratch->uv_u_start;
                             ((Row_818F2800_S_BODY_7 *)packet)->unk_08 = (s16)packed_uv;
-                            packed_uv = DM_U16(0x0C);
-                            packed_uv = packed_uv + DM_U16(0x10);
+                            packed_uv = (u16)scratch->uv_v_start;
+                            packed_uv = packed_uv + (u16)scratch->uv_u_extent;
                             ((Row_818F2800_S_BODY_7 *)packet)->unk_10.s16 = (s16)packed_uv;
                             {
                                 s32 page_override, texture_page;
-                                page_override = state->unk_10;
+                                page_override = state->tpage_abr;
                                 if (page_override != 0) {
                                     s32 masked_page;
-                                    masked_page = ((Row_818F2800_S_BODY_2 *)part)->unk_04 & 0xFF9F;
+                                    masked_page = part->tpage & 0xFF9F;
                                     texture_page = page_override + masked_page;
                                 } else {
-                                    texture_page = ((Row_818F2800_S_BODY_2 *)part)->unk_04;
+                                    texture_page = part->tpage;
                                 }
                                                                                                 /* --- retail word 424 --- */
                                 packet->tpage = (u16)texture_page;
                             }
-                            packed_uv = DM_U16(0x14);
-                            packed_uv = packed_uv + DM_U16(0x08);
+                            packed_uv = (u16)scratch->uv_v_extent;
+                            packed_uv = packed_uv + (u16)scratch->uv_u_start;
                             ((Row_818F2800_S_BODY_7 *)packet)->unk_18.at00.v = (s16)packed_uv;
-                            packed_uv = DM_U16(0x14);
-                            texture_value = DM_U16(0x10);
+                            packed_uv = (u16)scratch->uv_v_extent;
+                            texture_value = (u16)scratch->uv_u_extent;
                             column_or_x = (s16)((Row_818F2800_S_BODY_7 *)packet)->unk_04;
                             packed_uv = packed_uv + texture_value;
                             ((Row_818F2800_S_BODY_7 *)packet)->unk_20.at00.v = (s16)packed_uv;
@@ -345,31 +346,31 @@ void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *positio
                                     packet->v3 = corner_uv;
                                 }
                             }
-                            texture_value = ((Row_818F2800_S_BODY_2 *)part)->unk_01;
-                            state->unk_0C.at03.v = (u8)texture_value;
+                            texture_value = part->code;
+                            state->color.c.code = (u8)texture_value;
                             {
                                 s32 render_flags;
-                                render_flags = DM_U16(0x24);
+                                render_flags = scratch->sprite_flags;
                                 if (render_flags & 8) {
                                     if (render_flags & 4) {
                                         s32 blend_command;
                                         blend_command = texture_value | 2;
-                                        state->unk_0C.at03.v = (u8)blend_command;
+                                        state->color.c.code = (u8)blend_command;
                                     } else {
                                         s32 opaque_command;
                                         opaque_command = texture_value & 0xFD;
-                                        state->unk_0C.at03.v = (u8)opaque_command;
+                                        state->color.c.code = (u8)opaque_command;
                                     }
                                 }
                             }
-                            packet->colorCode = state->unk_0C.at00.v;
+                            packet->colorCode = state->color.word;
                             {
-                                u32 ot_tag = ((u32 *)((u8 *)DM_U32(0x20)))[DM_S32(0xC0)];
+                                u32 ot_tag = scratch->ordering_table[scratch->sort_depth];
                                 u32 packet_tag = *(u32 *)packet & 0xFF000000;
                                 packet->tag = packet_tag | (ot_tag & 0xFFFFFF);
                             }
-                            ((u32 *)((u8 *)DM_U32(0x20)))[DM_S32(0xC0)] =
-                                (((u32 *)((u8 *)DM_U32(0x20)))[DM_S32(0xC0)] & 0xFF000000)
+                            scratch->ordering_table[scratch->sort_depth] =
+                                (scratch->ordering_table[scratch->sort_depth] & 0xFF000000)
                             | ((s32)packet & 0xFFFFFF);
                             packet++;
                         }
@@ -378,7 +379,7 @@ void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *positio
                 } while (half < 2);
                 {
                     s32 angle_step;
-                    angle_step = geometry->unk_3C;
+                    angle_step = geometry->angle_step;
                     angle += angle_step;
                 }
                 if (angle >= 0x1001) {
@@ -397,8 +398,8 @@ void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *positio
         }
         {
             s32 part_flags;
-            part_flags = (s8)((Row_818F2800_S_BODY_2 *)part)->unk_00;
-            part += 0xC;
+            part_flags = (s8)part->flags;
+            part++;
             if (part_flags < 0) {
                 break;
             }
@@ -410,24 +411,26 @@ void render_textured_effect_parts(Row_818F2800_S_BODY_3 *geometry, void *positio
 
 /* Draws textured parts for every linked effect node using each node's position, appearance, and depth
    bias. */
-s32 draw_linked_gap_effects(void *state, void *position, void *appearance) {
-    Row_818F3098_GapNode *node;
+s32 draw_linked_gap_effects(BoltBurst *state, ObjectPosition *position, SpriteFrameState *appearance) {
+    ObjectNodeHeader *node;
     for (;;) {
-        render_textured_effect_parts(state, position, appearance, *(s16 *)((u8 *)appearance + 6));
-        node = *(Row_818F3098_GapNode **)((u8 *)state - 8);
-        state = (u8 *)node + 0x20;
-        if (node == 0) break;
+        render_textured_effect_parts(state, position, appearance, appearance->depth_bias);
+        node = NODE_HEADER(state)->chain_next;
+        if (node == 0) {
+            break;
+        }
+        state = NODE_BODY(node);
         position = node->position;
-        appearance = node->appearance;
+        appearance = node->sprite;
     }
     return 0;
 }
 
 /* Projects linked points and queues visible square particles with color scaled by each point's intensity. */
-s32 draw_linked_shaded_tiles(RandomOffsetEffectObjectBody *first_point, void *first_position)
+s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position)
 {
-    RandomOffsetEffectObjectBody *point = first_point;
-    Row_818F30EC_S_800248EC_1 *position = first_position;
+    JitteredCountdownParticleBody *point = first_point;
+    ObjectPosition *position = first_position;
     GameWork *render_state = &g_game_work;
     u32 addr_mask = 0x00FFFFFF;
     GpuContext *render_ctx = g_game_work.draw_buffer;
@@ -440,7 +443,7 @@ s32 draw_linked_shaded_tiles(RandomOffsetEffectObjectBody *first_point, void *fi
     GpuContext *final_render_ctx;
     s32 color_value;
     s32 draw_page;
-    Row_818F30EC_S_800248EC_4 *next_node;
+    ObjectNodeHeader *next_node;
 
     packet_start = render_ctx->packetCursor;
     scratch->ot = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -448,15 +451,15 @@ s32 draw_linked_shaded_tiles(RandomOffsetEffectObjectBody *first_point, void *fi
 
     for (;;) {
         tile = scratch->cursor;
-        scratch->x = position->unk_02;
-        scratch->y = position->unk_06;
-        scratch->z = position->unk_0A;
+        scratch->x = position->x.w.i;
+        scratch->y = position->y.w.i;
+        scratch->z = position->z.w.i;
         scratch->cursor = tile + 1;
         scratch->index = RotTransPers(scratch, &tile->data,
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            ((Row_818F30EC_S_800248EC_2 *)tile)->unk_04.at00.v = point->unk_08.u;
+            ((Row_818F30EC_S_800248EC_2 *)tile)->unk_04.at00.v = point->color.word;
 
             color_value = (s32)tile->r * point->brightness;
             if (color_value < 0) {
@@ -475,22 +478,22 @@ s32 draw_linked_shaded_tiles(RandomOffsetEffectObjectBody *first_point, void *fi
 
             ((Row_818F30EC_S_800248EC_2 *)tile)->unk_03 = 2;
             tile->code = 0x6A;
-            ((Row_818F30EC_P_TAG *)&tile->tag)->addr = ((Row_818F30EC_P_TAG *)&scratch->ot[scratch->index])->addr;
-            ((Row_818F30EC_P_TAG *)&scratch->ot[scratch->index])->addr = (u32)tile;
+            ((GpuLinkTag *)&tile->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)tile;
 
             draw_mode = scratch->cursor;
             scratch->cursor = draw_mode + 1;
             draw_page = GetTPage(0, 1, 0, 0);
             SetDrawMode(draw_mode, 0, 0, (u16)draw_page, 0);
 
-            ((Row_818F30EC_P_TAG *)&draw_mode->tag)->addr = ((Row_818F30EC_P_TAG *)&scratch->ot[scratch->index])->addr;
-            ((Row_818F30EC_P_TAG *)&scratch->ot[scratch->index])->addr = (u32)((u32)draw_mode);
+            ((GpuLinkTag *)&draw_mode->tag)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)((u32)draw_mode);
         }
 
-        next_node = ((Row_818F30EC_S_800248EC_3_pre *)point)[-1].unk_00;
+        next_node = NODE_HEADER(point)->chain_next;
         if (next_node != 0) {
-            point = (RandomOffsetEffectObjectBody *)((u8 *)next_node + 0x20);
-            position = next_node->unk_08;
+            point = NODE_BODY(next_node);
+            position = next_node->position;
             continue;
         }
 

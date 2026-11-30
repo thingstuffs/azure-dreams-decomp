@@ -251,13 +251,13 @@ ObjectNodeHeader *create_sprite_effect_with_data(LaunchedEffectBody *owner, Obje
 /* Launches an effect toward a checked tile, emits timed visuals, and creates an actor there when allowed. */
 void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part)
 {
-    void *owner;
+    ActorRecord *owner;
     ObjectNodeHeader *owner_header;
     SpriteFrameState *owner_sprite;
     ObjectPosition *source_pos;
     TileObject *origin;
     ovl_18b8824_81898EBC_Scratch scratch;
-    u8 *global_page;
+    ActorRecord **global_page;
     s32 state_id;
     u16 source_z;
     s32 axis;
@@ -275,12 +275,12 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
         {
             SpriteFrameState *node = NODE_HEADER(owner)->sprite;
             s32 dir = (primary_actor_record->facing >> 9) & 7;
-            ovl_18b8824_81898EBC_U16_AT(owner, 0x2A) = get_rounded_facing_and_rounding_flag(node->tile_x, node->tile_y,
+            owner->facing = get_rounded_facing_and_rounding_flag(node->tile_x, node->tile_y,
                 origin->tile_position.parts.tile_x + dir_step_x[dir], origin->tile_position.parts.tile_y + dir_step_y[dir], &ovl_18b8824_81898EBC_result);
         }
         state->timer = 0;
         state->state++;
-        state->direction = (ovl_18b8824_81898EBC_U16_AT(owner, 0x2A) >> 9) & 7;
+        state->direction = ((u16)owner->facing >> 9) & 7;
         state->status = 0;
         part->color.word = 0x00808080;
 
@@ -326,10 +326,10 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
                 s32 tile_coord;
 
                 tile_coord = state->x;
-                global_page = (u8 *)0x80080000;
+                global_page = (ActorRecord **)0x80080000;
                 target_pos->x.w.i = tile_coord * 64 + 0x20;
                 tile_coord = state->y;
-                height_node = ovl_18b8824_81898EBC_PTR_AT(global_page, 0x14A8);
+                height_node = global_page[0x14A8 / 4];
                 target_pos->y.w.i = tile_coord * 64 + 0x20;
                 target_pos->z.w.i = height_node->ground_height - 0x20;
             }
@@ -340,7 +340,7 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
                 s32 fallback_value;
 
                 fallback_value =
-                    ((s16 *)ovl_18b8824_81898EBC_PTR_AT(global_page, 0x14A8))[0x44] << 16;
+                    global_page[0x14A8 / 4]->ground_height << 16;
                 target_pos->z.v = fallback_value;
                 state->state = 6;
             } else {
@@ -350,21 +350,21 @@ void advance_launched_effect(LaunchedEffectBody *state, ObjectPosition *motion, 
                     s32 fallback_value;
 
                     fallback_value =
-                        ((s16 *)ovl_18b8824_81898EBC_PTR_AT(global_page, 0x14A8))[0x44] << 16;
+                        global_page[0x14A8 / 4]->ground_height << 16;
                     target_pos->z.v = fallback_value;
                     state->state = 6;
                 } else if ((check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) << 16) != 0) {
                     s32 fallback_value;
 
                     fallback_value =
-                        ((s16 *)ovl_18b8824_81898EBC_PTR_AT(global_page, 0x14A8))[0x44] << 16;
+                        global_page[0x14A8 / 4]->ground_height << 16;
                     target_pos->z.v = fallback_value;
                     state->state = 6;
                 } else if ((increment_bounded_counter() << 16) == 0) {
                     s32 fallback_value;
 
                     fallback_value =
-                        ((s16 *)ovl_18b8824_81898EBC_PTR_AT(global_page, 0x14A8))[0x44] << 16;
+                        global_page[0x14A8 / 4]->ground_height << 16;
                     target_pos->z.v = fallback_value;
                     state->state = 6;
                 } else {

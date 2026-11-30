@@ -4,7 +4,6 @@
 #include "town/data.h"
 
 struct ObjectNodeHeader; void link_typed_list_node(struct ObjectNodeHeader *, struct ObjectNodeHeader *);
-extern u8 D_800D1630[];
 
 /* Ease two objects toward preset coordinates and shades, then pass them in coordinate order. */
 void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)

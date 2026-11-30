@@ -1,3 +1,4 @@
+#include "town/person/effects.h"
 #include "town/person_callbacks_api.h"
 #include "script_symbols.h"
 #include "common.h"
@@ -5,7 +6,6 @@
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"
 
-extern u8 D_800CC524;
 
 // Decrements the countdown and resets the state and color when it expires.
 void finish_selfi_magic_fade(TownObjectRecord *state, struct ObjectPosition *unused_position, SpriteFrameState *sprite) {

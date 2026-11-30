@@ -9,7 +9,6 @@
 #include "town/player/object/entity_record_fields.h"
 #include "town/player/object.h"
 #include "town.h"
-extern s32 D_800D01A8;
 
 /*
  * Selects D_800D01A8, clears town_action_reset_byte and entity motion fields, and installs

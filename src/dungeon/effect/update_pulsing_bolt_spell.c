@@ -24,63 +24,20 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
 
-/* Body of the spell node: a pulsing sprite that flies from the caster to the caster's target. */
-typedef struct PulsingBoltSpell {
-    SpellEffectHeader effect;
-    u8 reserved_0c[0x6C];
-    s16 target_height;
-    u8 flags;
-    s8 flight_ticks;
-    u8 reserved_7c[2];
-    s16 direction;
-    u8 reserved_80[2];
-    s16 timer;
-    u8 reserved_84[4];
-    s16 initial_ticks;
-    s16 ticks_squared;
-    u8 reserved_8c[4];
-    s16 shrinking;
-    s16 pulse_ticks;
-    s16 pulse_period;
-    u16 pulse_step;
-    u8 reserved_98[4];
-    s16 burst_done;
-    u8 reserved_9e[4];
-    SpritePartTexture part;
-    u8 reserved_ae[0xC];
-    s8 next_tile_x;
-    s8 next_tile_y;
-} PulsingBoltSpell;
-
-/* Body of the burst left on the target when the bolt arrives. */
-typedef struct BoltBurst {
-    s16 reserved_00;
-    s16 ticks_left;
-    u8 reserved_04[0x16];
-    SpritePartTexture part;
-    u8 reserved_26[2];
-    ActorRecord *caster;
-    ActorRecord *target;
-    PulsingBoltSpell *spell;
-    u8 reserved_34[0xC];
-    s32 base_height;
-} BoltBurst;
-
 s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 
 /* Set by the spell and by its child callbacks while they run; the spell retires once it stays clear. */
-extern s16 D_800259AC;
 extern DungeonParameters D_80025988;
 extern SpritePartTexture D_80025970;
 extern SpritePartTexture D_800259A0;
 
 /* BYTES: Declare the updater before its entry pointer so it heads the bank rodata. */
-void update_pulsing_bolt_spell(PulsingBoltSpell *spell, ObjectPosition *position, SpriteFrameState *sprite);
+void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite);
 
-void (*const dungeon_1912800_entry)(PulsingBoltSpell *, ObjectPosition *, SpriteFrameState *) =
+void (*const dungeon_1912800_entry)(TravelingSpellBody *, ObjectPosition *, SpriteFrameState *) =
     update_pulsing_bolt_spell;
 
-void update_pulsing_bolt_spell(PulsingBoltSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     SpriteAttachmentVector offset;
     GpuRectBuffer rect;
@@ -173,7 +130,7 @@ void update_pulsing_bolt_spell(PulsingBoltSpell *spell, ObjectPosition *position
         for (i = 0; i < 16; i++) {
             /* The effect's definition still takes the stand-in actor record and an untyped payload: it is given the
                spell's node and the colour word. */
-            create_jittered_countdown_effect(NODE_HEADER(spell), spell->direction, (void *)0xFF4040, (rand() & 63) | 64, 0, 0, 0);
+            create_jittered_countdown_effect(NODE_HEADER(spell), spell->direction, 0xFF4040, (rand() & 63) | 64, 0, 0, 0);
         }
         if (check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i, position->z.w.i, caster->target)) {
             spell->effect.phase = 8;
@@ -258,14 +215,14 @@ void update_pulsing_bolt_spell(PulsingBoltSpell *spell, ObjectPosition *position
         position->z.v += position->velocity_z.v;
         break;
     case 3:
-        if (++spell->timer == 4) {
+        if ((s16)++spell->timer == 4) {
             spell->effect.phase = 4;
             spell->timer = 0;
             spell->burst_done = 0;
         }
         break;
     case 4:
-        if (++spell->timer == 100) {
+        if ((s16)++spell->timer == 100) {
             if (!try_trigger_target_record_effect(caster->target, 2, caster)) {
                 int amount = (spell->effect.variant >> 2) + 2 + (generate_random_value() & 3);
                 int chance = 16;
@@ -281,7 +238,7 @@ void update_pulsing_bolt_spell(PulsingBoltSpell *spell, ObjectPosition *position
                 target->flags14 &= ~0x100000;
             }
         }
-        if (spell->timer >= 120) {
+        if ((s16)spell->timer >= 120) {
             spell->timer = 0;
             spell->effect.phase++;
         }
@@ -296,13 +253,13 @@ void update_pulsing_bolt_spell(PulsingBoltSpell *spell, ObjectPosition *position
         }
         break;
     case 6:
-        if (++spell->timer > 10) {
+        if ((s16)++spell->timer > 10) {
             spell->effect.phase = 8;
             spell->timer = 30;
         }
         break;
     case 8:
-        if (++spell->timer > 30) {
+        if ((s16)++spell->timer > 30) {
             spell->timer--;
             if (!D_800259AC) {
                 g_dungeon_status.active_actor = 0;

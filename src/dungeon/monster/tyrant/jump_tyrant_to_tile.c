@@ -18,7 +18,7 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 
 
-extern u8 tyrant_slot_f_action_callback;
+#include "dungeon/data.h"
 extern u8 D_8016DFD8[];
 extern u8 D_8016DFE0[];
 

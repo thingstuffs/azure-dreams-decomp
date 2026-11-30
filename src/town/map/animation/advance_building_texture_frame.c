@@ -4,8 +4,6 @@
 #include "town/map/palette_frame_zero_data.h"
 #include "town/data.h"
 
-extern u16 D_80111F68[];
-extern u16 D_80111F88[];
 
 /* Advance the animation tick and upload the selected texture and palette frames. */
 void advance_building_texture_frame(BuildingSelectionHandlerBody *state)

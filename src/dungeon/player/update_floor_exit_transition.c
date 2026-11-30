@@ -55,7 +55,6 @@ typedef struct {
 
 extern M2C_UNK D_80021268;
 extern s16 current_dungeon_floor;
-extern void *floor_exit_screen_rectangle;
 extern void *dungeon_menu_action_state[];
 
 /* Advances the dungeon transition through its delay, setup, and completion phases. */

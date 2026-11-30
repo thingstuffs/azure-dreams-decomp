@@ -17,9 +17,8 @@ typedef struct {
 } Actor;
 
 extern u8 floor_objects[];
-extern u8 dungeon_trap_stepped_on_lead_message[];
+#include "shared/dungeon_floor.h"
 extern u8 D_80088B14[];
-extern u8 dungeon_trap_stepped_on_tail_message[];
 
 extern void restore_player_control_callback(Actor *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 

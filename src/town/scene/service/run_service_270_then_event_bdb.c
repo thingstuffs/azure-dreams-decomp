@@ -5,7 +5,6 @@
 #include "town/scene/service.h"
 #include "town/player/state.h"
 
-extern u8 D_80017AD0;
 
 
 /* Pass D_80017AD0 to the state callback, then run operation 0xBDB. */

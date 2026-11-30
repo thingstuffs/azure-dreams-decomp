@@ -11,12 +11,6 @@ typedef struct Copy12 {
 } Copy12;
 
 extern s16 func_8025E01C(void *position);
-extern s32 D_80526430[3];
-extern u8 D_80288FF0[];
-extern u8 D_80289030[];
-extern u8 D_80289058[];
-extern u8 D_80288F60[];
-extern u8 D_80288F88[];
 
 
 typedef struct S_8080DF94_0 {

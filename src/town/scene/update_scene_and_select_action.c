@@ -9,7 +9,7 @@ typedef struct SceneActionEntry {
     s16 flag_id;
 } SceneActionEntry;
 
-extern s16 theater_action_flag_id[5];
+#include "town/data.h"
 
 /* Update the object and select the action for 0x5BC from the combined status checks. */
 s32 update_scene_and_select_action(SceneActionEntry *object, s32 value) {

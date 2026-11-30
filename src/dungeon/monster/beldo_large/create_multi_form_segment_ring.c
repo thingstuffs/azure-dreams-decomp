@@ -45,8 +45,8 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
         if (effect != 0) {
             effect_data = NODE_BODY(effect);
             initial_count = 0x32;
-            effect_data->unk_18.s = (s16) initial_count;
-            effect_data->unk_1A.s = (s16) initial_count;
+            effect_data->unk_18 = initial_count;
+            effect_data->unk_1A = initial_count;
             effect->update_callback = effect_handler;
             register_node(effect, project_sprite_chain);
             appearance = effect->sprite;
@@ -61,12 +61,12 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
             position->z.v = origin_z;
             effect_data->unk_7E = -0x40;
             effect_data->unk_78 = -0x40;
-            effect_data->unk_8A.s = 0;
+            effect_data->unk_8A = 0;
             effect_data->unk_84 = 0;
             start_angle = segment_index << 8;
             end_x = (s32) (rcos(end_angle) << 5) >> 0xC;
             effect_data->unk_80 = (s16) end_x;
-            effect_data->unk_74.s = (s16) end_x;
+            effect_data->unk_74 = end_x;
             start_x = (s32) (rcos(start_angle) << 5) >> 0xC;
             effect_data->unk_86 = (s16) start_x;
             effect_data->unk_7A = (s16) start_x;

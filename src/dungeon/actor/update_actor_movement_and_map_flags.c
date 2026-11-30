@@ -13,7 +13,7 @@
 #include "dungeon/player/position.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern u8 destination_motion_resume_address[];
+#include "dungeon/data.h"
 extern u8 actor_default_frames[];
 
 extern s32 classify_adjacent_tile_height();

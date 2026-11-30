@@ -17,8 +17,6 @@
 #include "sdk/libgte.h"
 
 extern u8 kewne_action_resume_address[];
-extern u8 kewne_ellipse_attack_rise_direction_frames[8];
-extern u8 kewne_ellipse_attack_strike_direction_frames[8];
 
 
 

@@ -40,10 +40,10 @@ void *create_randomized_offset_object(ActorRecord *allocation_param, Copy24 *ini
         work = NODE_BODY(object);
 
         random_value = rand();
-        work->elevation_angle.s = (s16)(random_value % 0x1000);
+        work->elevation_angle = random_value % 0x1000;
 
         random_value = rand();
-        work->azimuth_angle.s = (s16)(random_value % 0x1000);
+        work->azimuth_angle = random_value % 0x1000;
 
         work->owner = allocation_param;
         work->owner_position = initial_data;
@@ -74,11 +74,11 @@ void *create_randomized_offset_object(ActorRecord *allocation_param, Copy24 *ini
             ((ObjectPosition *)copy)->z.w.i += delta.distance[2];
             work->attach_offset_x = delta.distance[0];
             work->attach_offset_y = delta.distance[1];
-            work->attach_offset_z.u = delta.distance[2];
+            work->attach_offset_z = delta.distance[2];
         } else {
             work->attach_offset_x = 0;
             work->attach_offset_y = 0;
-            work->attach_offset_z.s = -0x40;
+            work->attach_offset_z = -0x40;
         }
         return object;
     }

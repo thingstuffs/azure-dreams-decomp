@@ -17,7 +17,7 @@ struct SpriteFrameState;
 #include "dungeon/effect/shaded_quad_scratch.h"
 
 extern void * spawn_saber(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
-void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
+#include "dungeon/monster/saber.h"
 extern void func_80171B54(void);
 extern void func_80171B80(void);
 extern void func_80171B00(void);

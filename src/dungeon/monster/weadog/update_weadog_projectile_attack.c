@@ -12,10 +12,7 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/weadog.h"
 
-#define U8_AT(p, o)  (*(u8 *)((u8 *)(p) + (o)))
-
-extern u8 D_80077C50[];
-extern u8 weadog_object_callback[];
+#include "shared/gpu_packets.h"
 extern u8 weadog_action_resume_address[];
 
 extern u8 D_80174F18[];
@@ -141,7 +138,7 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
         sprite->frameTable = weadog_frame_set_3;
         sprite->flags &= 0xF7FF;
         direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-        select_sprite_entry(sprite, U8_AT(sprite->frameTable, direction_index), 0);
+        select_sprite_entry(sprite, ((u8 *)sprite->frameTable)[direction_index], 0);
         action_work->action_phase = action_work->action_phase + 1;
         return;
     case 3:

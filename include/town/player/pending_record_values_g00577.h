@@ -28,7 +28,6 @@ extern s32 pending_record_value[3];
 /* Functions defined in this translation unit. */
 TownRecord *get_town_record_by_index(s32 index);
 void set_flagged_record_values(TownRecord *record, s32 entryValue);
-void apply_pending_indexed_value(s32 index, s32 value);
-void apply_pending_table_entry(s32 index, s32 entryValue);
+#include "town/player.h"
 
 #endif

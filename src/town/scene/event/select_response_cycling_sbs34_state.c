@@ -10,8 +10,6 @@
 #include "town/scene/flags.h"
 
 extern u8 D_80018A0C[16];
-extern u8 D_8001B333[];
-extern u8 D_8001B3D2[];
 
 /* Selects a response and advances the four-state counter for event 11. */
 s32 select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s32 event_id)

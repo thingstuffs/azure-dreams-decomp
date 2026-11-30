@@ -65,13 +65,13 @@ void begin_actor_throw_from_attachment(Rec_func_800A9E70_arg0 *state, ObjectPosi
     s16 travel_duration;
     u16 initial_direction;
 
-    state->unk_9A.as_s8 = 12;
-    state->unk_9B.as_s8 = 0;
+    state->unk_9A = 12;
+    state->unk_9B = 0;
     state->unk_8C = 0;
     initial_direction = ((ActorRecord *)(entity->target))->facing;
     entity->flags1C &= 0xFFF7FFFF;
     entity->movement_facing = initial_direction;
-    state->unk_96.as_s16 = 2;
+    state->unk_96 = 2;
 
     entity_data = entity->target;
     source_object = entity_data[-1].unk_04;

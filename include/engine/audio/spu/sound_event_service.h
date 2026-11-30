@@ -5,6 +5,5 @@
 #include "engine/audio/spu/event_service_data.h"
 #include "slus/sound_dma_lifecycle.h"
 
-void set_dma_channel_4_callback(s32 callback);
 
 #endif

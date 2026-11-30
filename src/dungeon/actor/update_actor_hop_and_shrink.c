@@ -10,20 +10,9 @@
 #include "dungeon/globals.h"
 
 
-typedef struct S_800AB538_1 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x68];
-    u16 unk_88;
-    u16 unk_8A;
-} S_800AB538_1;   /* p3 in update_actor_hop_and_shrink */
-
-
-
 /* Move toward the target while shrinking, then mark the animation complete. */
-s32 update_actor_hop_and_shrink(void *animation, ObjectPosition *motion, SpriteFrameState *scale, void *render_arg)
+s32 update_actor_hop_and_shrink(ActorRecord *animation, ObjectPosition *motion, SpriteFrameState *scale, ActorRecord *render)
 {
-    S_800AB538_1 *render = render_arg;
     s32 move_frames;
     s16 frames_left;
     s32 height_offset;
@@ -31,22 +20,22 @@ s32 update_actor_hop_and_shrink(void *animation, ObjectPosition *motion, SpriteF
     s32 state;
     s32 next_state;
 
-    state = ((ActorRecord *)animation)->action_phase;
+    state = animation->action_phase;
     switch (state) {
     case 0:
-        ((ActorRecord *)animation)->action_timer = 0x10;
-        render->unk_1C &= 0xFFFBFFFF;
-        (*(u16 *)((u8 *)animation + 0x98)) |= 8;
+        animation->action_timer = 0x10;
+        render->flags1C &= 0xFFFBFFFF;
+        animation->action_state_flags |= 8;
         if (GAME_STATE->log.head.flags & 2) {
-            ((ActorRecord *)animation)->action_phase = 2;
+            animation->action_phase = 2;
             break;
         }
-        render->unk_8A = 0x800 / (((ActorRecord *)animation)->action_timer);
-        next_state = ((ActorRecord *)animation)->action_phase + 1;
-        ((ActorRecord *)animation)->action_phase = next_state;
+        render->unk_8A = 0x800 / (animation->action_timer);
+        next_state = animation->action_phase + 1;
+        animation->action_phase = next_state;
         break;
     case 1:
-        move_frames = (((ActorRecord *)animation)->action_timer) - 2;
+        move_frames = (animation->action_timer) - 2;
         if (move_frames > 0) {
             ObjectPosition *target = &view_reference_entity;
 
@@ -54,7 +43,7 @@ s32 update_actor_hop_and_shrink(void *animation, ObjectPosition *motion, SpriteF
                 ((target->x.w.i - motion->x.w.i) << 16) / move_frames;
             motion->velocity_y.v =
                 ((target->y.w.i - motion->y.w.i) << 16) /
-                ((((ActorRecord *)animation)->action_timer) - 2);
+                ((animation->action_timer) - 2);
         } else {
             ObjectPosition *target = &view_reference_entity;
 
@@ -64,7 +53,7 @@ s32 update_actor_hop_and_shrink(void *animation, ObjectPosition *motion, SpriteF
             motion->y.unsigned_parts.integer = ((u16)(target->y.w.i));
         }
 
-        frames_left = (((ActorRecord *)animation)->action_timer);
+        frames_left = (animation->action_timer);
         if (frames_left != 0) {
             {
                 s16 *target_height = &actor_hop_target_height;
@@ -72,24 +61,24 @@ s32 update_actor_hop_and_shrink(void *animation, ObjectPosition *motion, SpriteF
                 height_offset = rsin(frames_left << 6) >> 4;
                 motion->velocity_z.v =
                     ((*target_height - height_offset - motion->z.w.i) << 16) /
-                    (((ActorRecord *)animation)->action_timer);
+                    (animation->action_timer);
             }
         }
 
-        scale_value = scale->scale_x - render->unk_8A;
+        scale_value = scale->scale_x - (u16)render->unk_8A;
         scale->scale_x = scale_value;
         scale->scale_y = scale_value;
 
-        frames_left = ((ActorRecord *)animation)->action_timer - 1;
-        ((ActorRecord *)animation)->action_timer = frames_left;
+        frames_left = animation->action_timer - 1;
+        animation->action_timer = frames_left;
         if (frames_left < 0) {
     /* MATCH: retain these views for production byte identity. */
             (*(s32 *)((u8 *)motion + 0x14)) = 0;
-            render->unk_88 = (u16)actor_hop_target_height;
+            render->ground_height = actor_hop_target_height;
             motion->z.unsigned_parts.integer = (u16)actor_hop_target_height;
-            ((ActorRecord *)animation)->unk_90.parts.high = 0;
-            next_state = ((ActorRecord *)animation)->action_phase + 1;
-            ((ActorRecord *)animation)->action_phase = next_state;
+            animation->unk_90.parts.high = 0;
+            next_state = animation->action_phase + 1;
+            animation->action_phase = next_state;
             break;
         }
         break;
@@ -98,10 +87,10 @@ s32 update_actor_hop_and_shrink(void *animation, ObjectPosition *motion, SpriteF
         scale->scale_x = 0;
 
         {
-            s32 flags = render->unk_1C;
+            s32 flags = render->flags1C;
 
             flags |= 0x800000;
-            render->unk_1C = flags;
+            render->flags1C = flags;
         }
         break;
     }

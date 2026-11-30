@@ -20,8 +20,6 @@
 
 extern u8 naplass_object_callback[];
 extern s32 naplass_slot_f_action_callback;
-extern u8 D_8016E194[];
-extern u8 D_8016E1DC[];
 
 /* Allocate an actor object and initialize its parts and flags for the requested kind. */
 /* Creates Naplass with default frames at D_8016E194, applies spawn flags, and attempts valid tile

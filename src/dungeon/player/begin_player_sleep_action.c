@@ -5,7 +5,6 @@
 #include "dungeon/player.h"
 #include "engine/graphics.h"
 
-extern u8 D_800DD0E8;
 
 /* Resets the player's sleep action state and installs the directional sleep animation. */
 void begin_player_sleep_action(void *record_arg, ObjectPosition *unused, void *object, ActorRecord *entity) {
@@ -14,10 +13,10 @@ void begin_player_sleep_action(void *record_arg, ObjectPosition *unused, void *o
     u8 *data;
     s32 mask;
 
-    record->unk_9A.as_s8 = 0xD;
-    record->unk_9B.as_s8 = 0;
+    record->unk_9A = 0xD;
+    record->unk_9B = 0;
     record->unk_8C.as_s32 = 0;
-    record->unk_96.as_s16 = 0;
+    record->unk_96 = 0;
     clear_player_linked_action_flags();
     mask = ~0x20;
          /* MATCH: Emit the mask before loading the data pointer. */

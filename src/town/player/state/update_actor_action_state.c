@@ -7,9 +7,6 @@
 #include "town/data.h"
 
 #include "town/player/call_the_handler_selects_nonzero_entry_g01123.h"
-extern s32 D_800D00F0;
-extern s32 D_800D00F8;
-extern s16 D_800D0454[];
 
 /* Updates countdown-driven motion and invokes callbacks at selected ticks. */
 void update_actor_action_state(TownObjectRecord *state, ObjectPosition *motion, s32 callback_arg) {

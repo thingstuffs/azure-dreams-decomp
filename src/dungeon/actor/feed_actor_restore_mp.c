@@ -12,12 +12,7 @@
 #include "dungeon/system.h"
 
 
-extern u8 feed_period[];
-extern u8 feed_refused_anorexia_text[];
-extern u8 feed_no_mp_gain_text[];
-extern u8 feed_small_mp_gain_text[];
-extern u8 feed_medium_mp_gain_text[];
-extern u8 feed_large_mp_gain_text[];
+#include "shared/dungeon_floor.h"
 
 /* Displays the mode-specific message and updates the state meter within its limit. */
 s32 feed_actor_restore_mp(ActorRecord *state, s32 mode, DungeonItemEntry *item) {

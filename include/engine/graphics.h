@@ -2,6 +2,7 @@
 #define ENGINE_GRAPHICS_H
 /* Prototypes of the functions defined in src/engine/graphics/ (one true prototype each; maintained by tools/headers). */
 
+#include "engine/graphics/image_commands.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgte_matrix.h"
@@ -54,7 +55,7 @@ s32 advance_timed_tagged_stream(struct FrameState *state);
 void apply_display_block_defaults(struct S_8004CC38_Node **nodes, s32 node_count);
 
 /* apply_command_colors.c */
-void *apply_command_colors(void *tint0, void *tint1, u8 *packet, void *record, void *command, s32 *count);
+void *apply_command_colors(void *tint0, void *tint1, void *packet, void *record, void *command, s32 *count);
 
 /* begin_sprite_resource_load.c */
 void *begin_sprite_resource_load(s32 packed_code, s32 *callback_state);
@@ -210,10 +211,8 @@ void reset_graphics_state(void);
 void *load_indexed_sprite_bundle(s32 resource_id);
 
 /* run_cd_image_commands.c */
-void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute);
 
 /* run_image_load_commands.c */
-void run_image_load_commands(s32 data_base, void *scratch);
 
 /* transform_sprite_attachment_point.c */
 void transform_sprite_attachment_point(struct SpriteFrameState *transform, void *point, struct SVECTOR *result);

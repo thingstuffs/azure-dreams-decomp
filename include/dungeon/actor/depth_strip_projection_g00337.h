@@ -30,7 +30,7 @@ typedef struct ScratchHeader_800AFBFC {
 
 typedef struct S_800AFFB4_0 {
     u8 pad_00[0x8];
-    union { s16 s; u16 u; } unk_08;   /* accessed as both */
+    s16 unk_08;
 } S_800AFFB4_0;
 
 /* arg0 in project_depth_strips_and_quads */

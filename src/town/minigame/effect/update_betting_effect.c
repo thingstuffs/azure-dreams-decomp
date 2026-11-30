@@ -31,10 +31,8 @@ typedef struct {
     s16 digits[3];
 } EffectFrame;
 
-extern u8 D_80024450[];
 extern u8 scene_object_payload_alias[];
 extern s32 camera_height_mode[3];
-extern u8 D_800D0080[];
 
 #include "town/shop/display_objects.h"
 #include "town/shop/object.h"

@@ -40,7 +40,7 @@ void * create_bouncing_effect_object(ObjectPosition *source_pos) {
     position->velocity_y.v = 0;
     position->z.v = offset_z;
     object->update_callback = &call_owner_callback;
-    object_state->contacts_left.as_s16 = 2;
+    object_state->contacts_left = 2;
     set_bounce_velocity(object_state, position, render_state);
     render_state->scale_y = 0x1000;
     render_state->scale_x = 0x1000;

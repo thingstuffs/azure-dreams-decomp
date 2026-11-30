@@ -60,7 +60,7 @@ extern struct {
     int pad[2];
 } active_node_list_head;
 /* ((S_800A9D00_1 *)base)->unk_2C in delete_carry_item_and_retry_sound */
-extern void retry_sound_sequence_when_ready(void);
+#include "town/map.h"
 extern s8 scene_object_payload_alias[0x30];
 extern u8 D_8006C894[];
 extern u8 D_8006C8F7[];
@@ -72,19 +72,7 @@ extern u8 message_motion_type_b[];
 extern void *D_80100E38[];
 
 /* Functions defined in this translation unit. */
-s32 find_sentinel_table_value_index(s32 target_value);
-s32 test_selected_resident_flag(s32 table_index);
-s32 get_query_result_for_check_type(s32 check_type);
-s32 check_slot_threshold_or_fallback(s32 slot);
+#include "town/event.h"
 s32 classify_listed_entry_type(struct DungeonItemEntry *entry);
-s32 filter_entry_by_kind(s32 unused, u8 *entry);
-s32 get_group_record_table_entry(s32 group_id, void *record);
-void increment_query_group_count_capped_at_three(s32 entry_index);
-s32 is_expected_movie_state(void);
-s32 test_nico_kenkatyu(void);
-s32 test_fur_kenkatyu(void);
-void *find_unflagged_node_by_key(s32 target_key);
-void delete_carry_item_and_retry_sound(void);
-void *select_response_text(void *source, void *target);
 
 #endif

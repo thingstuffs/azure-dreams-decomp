@@ -1150,7 +1150,7 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
             return;
         }
         if (tile_state->flags & 0x8000) {
-            motion_state->timer.s = 0;
+            motion_state->timer = 0;
             motion_state->phase = 2;
             return;
         }
@@ -1158,7 +1158,7 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
         if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer = 8;
         }
-        motion_state->timer.s = timer;
+        motion_state->timer = timer;
                         /* fall through */
 
     case 1:
@@ -1173,13 +1173,13 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
         rounded_velocity = velocity_z;
         motion->velocity_y.v = velocity_z - (rounded_velocity / 4);
 
-        if (motion_state->timer.s > 0) {
-            motion_state->timer.u = motion_state->timer.u - 1;
+        if (motion_state->timer > 0) {
+            motion_state->timer = motion_state->timer - 1;
         } else if (tile_state->flags & 0x6000) {
-            motion_state->timer.s = 0;
+            motion_state->timer = 0;
         }
 
-        if (motion_state->timer.s != 0) {
+        if (motion_state->timer != 0) {
             return;
         }
         if (entity->hp == 0) {
@@ -1189,12 +1189,12 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
             begin_actor_display_action(motion_state, motion, tile_state, D_80174244);
             return;
         }
-        motion_state->timer.s = 8;
+        motion_state->timer = 8;
         motion_state->phase++;
         return;
 
     case 2:
-        timer = motion_state->timer.s;
+        timer = motion_state->timer;
         if (timer != 0) {
             s32 tile_coord;
             s32 offset_coord;
@@ -1208,11 +1208,11 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
             offset_coord -= 0x20;
             tile_coord = tile_state->tile_y << 6;
             motion->velocity_y.v =
-                ((tile_coord - offset_coord) << 15) / motion_state->timer.s;
+                ((tile_coord - offset_coord) << 15) / motion_state->timer;
         }
 
-        countdown = motion_state->timer.u - 1;
-        motion_state->timer.p = countdown;
+        countdown = (u16)motion_state->timer - 1;
+        motion_state->timer = countdown;
         if ((countdown << 16) > 0) {
             return;
         }
@@ -1578,7 +1578,7 @@ s32 project_clown_sprite_chain(void *initial_payload, ObjectPosition *position, 
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        scratch->vertex_y_offset = ((s16 *)clown_fade_count)[0];
+        scratch->vertex_y_offset = clown_fade_count;
 
         if (!(entry->flags & 0x80)) {
             project_sprite_commands(payload, position, entry, entry->depth_bias);
@@ -1609,11 +1609,11 @@ void update_expanding_spiral_effect(AngledSourceEffectBody *effect_arg, ObjectPo
     s32 z_step;
     void *primitive_dst;
 
-    effect->angle.u = (u16) (effect->angle.u - 0x12C);
-    effect->radius.u = (u16) (effect->radius.u + 2);
+    effect->angle = effect->angle - 0x12C;
+    effect->radius = effect->radius + 2;
     position->x.v = (s32) (effect->center_x
-        + ((s16) effect->radius.u * rcos((s16) effect->angle.u) * 0x10));
-    y_offset = (s16) effect->radius.u * rsin((s16) effect->angle.u);
+        + (effect->radius * rcos(effect->angle) * 0x10));
+    y_offset = effect->radius * rsin(effect->angle);
     primitive_dst = primitive;
     z_step = 0xFFF40000U;
     base_y = effect->center_y;
@@ -1653,8 +1653,8 @@ void create_angled_source_effect(
     if (object != NULL) {
         state = NODE_BODY(object);
         state->lifetime = 0x14;
-        state->radius.s = 0x14;
-        state->angle.s = angle;
+        state->radius = 0x14;
+        state->angle = angle;
         object->update_callback = ((void *)update_expanding_spiral_effect);
         register_node(object, project_sprite_chain);
 
@@ -1672,8 +1672,8 @@ void create_angled_source_effect(
             wrapped_angle -= 0x1000;
         }
 
-        transform->x.v = state->center_x + ((state->radius.s * rcos(wrapped_angle)) << 4);
-        transform->y.v = state->center_y + ((state->radius.s * rsin(wrapped_angle)) << 4);
+        transform->x.v = state->center_x + ((state->radius * rcos(wrapped_angle)) << 4);
+        transform->y.v = state->center_y + ((state->radius * rsin(wrapped_angle)) << 4);
         transform->z.w.i = origin->z.unsigned_parts.integer + depth_offset;
 
         display = object->sprite;
@@ -1734,7 +1734,7 @@ void fade_entity_colors_to_neutral(MonsterTintTransition *entity, void *unused, 
         ticks = entity->ticks;
         entity->ticks = ticks + 1;
         if ((ticks & 3) == 0) {
-            (*(u16 *)clown_fade_count)--;
+            clown_fade_count--;
             return;
         }
     } else {
@@ -1784,7 +1784,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
     case 1:
     {
         Rec_D_80082E80 *model_view = model;
-        run_cd_image_commands(((s32 *)D_801742CC), (clown_image_load_done), 0);
+        run_cd_image_commands(((s32 *)D_801742CC), &clown_image_load_done, 0);
         state->unk_A4.halves.high.s = 0;
         state->action_phase = (u8) (state->action_phase + 1);
         model_view->unk_8A = (u16) model_view->unk_28.at02_u16.v;
@@ -1796,18 +1796,18 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         Rec_D_80082E80 *model_view = model;
         direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) model_view->unk_28.at02_u16.v + 0x100)
             >> 9) & 7;
-        if ((*(u8 *)((s32 *)clown_image_load_done)) == 0 || direction != 2) {
+        if (clown_image_load_done == 0 || direction != 2) {
             if (direction == 2) {
                 return;
             }
             model_view->unk_28.at02_u16.v = (u16) (model_view->unk_28.at02_u16.v + 0x200);
             return;
         }
-        run_cd_image_commands(((s32 *)D_801742CC), (clown_image_load_done), 1);
+        run_cd_image_commands(((s32 *)D_801742CC), &clown_image_load_done, 1);
         sound_set_cd_cue_parameters(0, (cd_cue_base), 0x04000AD4, 0x05000CC4);
         Control_CD(0x15, read_stream_cue_start_offset(), NULL);
-        (*(s8 *)((s32 *)clown_effect_load_done)) = 0;
-        Control_CD(0xFF, ((s32 *)resource_completion_callback_address), ((s32 *)clown_effect_load_done));
+        clown_effect_load_done = 0;
+        Control_CD(0xFF, ((s32 *)resource_completion_callback_address), ((s32 *)&clown_effect_load_done));
         select_nearby_target_and_initialize_slot(NODE_HEADER(model), position, 8, 0x300);
         state->action_timer = 0x10U;
         state->action_phase = (u8) (state->action_phase + 1);
@@ -1817,7 +1817,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         fade_left = fade_timer - 1;
         state->action_timer = fade_left;
         if ((fade_left << 0x10) <= 0) {
-            event_done = ((R16_80173CEC_S_80173CEC_2 *)(((s32 *)clown_effect_load_done)))->unk_00;
+            event_done = clown_effect_load_done;
             state->action_timer = fade_timer;
             if (event_done == 0) {
                 return;
@@ -1848,7 +1848,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         effect->position->y.v = (s32) position->y.v;
         effect_position = effect->position;
         effect_value_2 = position->z.v;
-        (*(s16 *)clown_fade_count) = -8;
+        clown_fade_count = -8;
         effect_position->z.v = effect_value_2;
         effect_sprite = effect->sprite;
         effect_sprite->scale_y = 0x1000;
@@ -1894,7 +1894,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         if (state->action_phase != 6) {
             return;
         }
-        if (create_status_linked_render_effect(position, (*(s32 *)D_801742E8), (*(s16 *)clown_fade_count), &staged_spawn_count) == 0) {
+        if (create_status_linked_render_effect(position, (*(s32 *)D_801742E8), clown_fade_count, &staged_spawn_count) == 0) {
             return;
         }
         state->action_timer = 0x10U;

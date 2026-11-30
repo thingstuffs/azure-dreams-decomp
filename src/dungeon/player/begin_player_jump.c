@@ -10,8 +10,8 @@
 
 /* Initialize the action state and select the actor's directional sprite. */
 void begin_player_jump(Rec_func_8008ACDC_arg0 *state, void *unused, SpriteFrameState *sprite, ActorRecord *actor) {
-    state->unk_9A.as_s8 = 0x1A;
-    state->unk_9B.as_s8 = 0;
+    state->unk_9A = 0x1A;
+    state->unk_9B = 0;
     state->unk_8C.as_s32 = 0;
     if (actor->flags1C & 0x100000) {
         sprite->flags |= 0x4000;
@@ -20,6 +20,6 @@ void begin_player_jump(Rec_func_8008ACDC_arg0 *state, void *unused, SpriteFrameS
         set_sprite_animation_frame(sprite, actor_attack_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0, 1);
     }
     play_sound_if_enabled(0x50A);
-    state->unk_96.as_s16 = 0;
+    state->unk_96 = 0;
     state->unk_A2 = (u16)(state->unk_A2 & 0xFFEF);
 }

@@ -65,7 +65,7 @@ typedef struct BankEffectFadeBody {
     u8 pad_1C[0x2C];
     u16 countdown;
     u8 pad_4A[0x2];
-    union { s16 s; u16 u; } phase;
+    u16 phase;
 } BankEffectFadeBody;
 
 void begin_zu_action_with_message(ActorRecord *work, ObjectPosition *part_a, SpriteFrameState *part_b, ActorRecord *actor);

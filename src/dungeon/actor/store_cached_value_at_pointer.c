@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/menu_values.h"
 #include "dungeon/actor.h"
 #include "dungeon/data.h"
 

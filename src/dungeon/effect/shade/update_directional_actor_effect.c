@@ -105,7 +105,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         {
             s32 angle_index;
             angle_index = (g_game_work.view.camera_rotation.parts.viewAngle + primary_actor_record->facing + 0x100) >> 7;
-            if (resolve_record_orientation_or_fallback(*(void **)((angle_index & 0x1C) + (long)(*(s32 * *)actor_direction_sprites)),
+            if (resolve_record_orientation_or_fallback(*(void **)((angle_index & 0x1C) + (long)actor_direction_sprites),
                               ((&reference_tile_object)), offset, 0) != 0) {
                 motion->unk_0C += ((s16 *)offset)[0] << 16;
                 motion->unk_10 += ((s16 *)offset)[1] << 16;
@@ -505,8 +505,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         view_heading += 0x100;
         view_heading >>= 7;
         view_heading &= 0x1C;
-        state_or_heading = (*(s32 *)actor_direction_sprites);
-        actor_or_frame = (void *)(s32)*(s32 *)(view_heading + state_or_heading);
+        actor_or_frame = (void *)(s32)*(s32 *)(view_heading + (long)actor_direction_sprites);
         if (resolve_record_orientation_or_fallback(actor_or_frame, tile_or_y_steps, effect_data, offset_mode) != 0) {
             position->x.v = (s32)(position->x.v + (offset[0] << 0x10));
             position->y.v = (s32)(position->y.v + (offset[1] << 0x10));

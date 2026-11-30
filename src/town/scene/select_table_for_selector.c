@@ -4,7 +4,6 @@
 #include "town/player/state.h"
 #include "town/scene.h"
 
-extern s32 D_80019770[];
 extern u8 scene_selector_one_mode_three_data[];
 extern u8 scene_selector_one_default_data[];
 

@@ -9,9 +9,6 @@
 #include "shared/sprite_frame_state.h"
 
 
-extern s16 D_800D0A10[];
-extern s32 D_800D0A1C[];
-extern u16 D_800D0A34[];
 extern u8 D_800F148C[];
 /* Initializes object and render state from indexed parameter tables. */
 void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition *unused, SpriteFrameState *render_state)

@@ -1,3 +1,4 @@
+#include "town/scene/entry_flag_queries.h"
 #include "town/player/state.h"
 #include "script_symbols.h"
 #include "common.h"
@@ -10,9 +11,6 @@
 
 extern ScenePositionEntry D_80017A20;
 extern u8 D_80017B5C[9];
-extern u8 D_80018CC0[9];
-extern u8 D_80018D9F[9];
-extern u8 D_80018E42[9];
 
 
 /* Look up the slot's record, substituting fixed records when it is claimed or the 7-flag is set. */

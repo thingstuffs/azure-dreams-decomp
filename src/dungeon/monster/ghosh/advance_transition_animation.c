@@ -53,8 +53,6 @@ typedef struct {
 } DungeonEntry;
 
 extern u8 ghosh_action_resume_address[];
-extern u8 D_801746B4[];
-extern u8 D_800F93AA[];
 
 struct SpriteFrameState;
 extern void clear_actor_action_markers(u8 *state);

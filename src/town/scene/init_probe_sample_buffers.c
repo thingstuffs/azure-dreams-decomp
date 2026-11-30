@@ -11,7 +11,7 @@ extern M2C_UNK D_800D0288;
 extern M2C_UNK D_800D02E8;
 extern TownProbeSample D_800D0348[6];
 extern M2C_UNK D_800D03A8;
-extern TownProbeSample *D_800D040C;
+#include "town/player/position_upper_bound_g00540.h"
 extern s32 *town_primary_probe_samples;
 
 /* Initialize six global pointers to their corresponding storage blocks. */

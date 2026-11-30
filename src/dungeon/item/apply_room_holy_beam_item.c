@@ -17,8 +17,8 @@ typedef struct {
     u8 pad_E[6];
 } DungeonRecord;
 
-extern u8 room_holy_beam_message[];
-extern u8 room_holy_beam_fallback_message[];
+#include "m2c_compat.h"
+#include "shared/object_node.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/actor.h"

@@ -5,7 +5,7 @@
 #include "dungeon/item.h"
 
 /* Updates entity callbacks, directional animation, movement, and ground contact. */
-void update_tyrant_actor(ActorRecord *body, TrailMotion *motion, SpriteFrameState *sprite)
+void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     ActorRecord *entity = body;
     s16 state_direction;
@@ -123,20 +123,20 @@ void update_tyrant_actor(ActorRecord *body, TrailMotion *motion, SpriteFrameStat
         }
         sprite->flags = new_part_flags;
     }
-    motion->x.unk_00 += motion->velocity_x;
-    motion->y.unk_04 += motion->velocity_y;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
 
     if (body->action_state_flags & 8) {
         body->fall_ticks = 0;
     } else {
-        motion->velocity_z += (body->fall_ticks) * 0x14000;
+        motion->velocity_z.v += (body->fall_ticks) * 0x14000;
         body->fall_ticks = body->fall_ticks + 1;
     }
-    body->unk_90.value += motion->velocity_z;
+    body->unk_90.value += motion->velocity_z.v;
 
     if (!(body->action_state_flags & 4)) {
-        ground_height = sample_terrain_surface_height(motion->x.unk_02.unk_02,
-                               motion->y.unk_06.unk_06,
+        ground_height = sample_terrain_surface_height((u16)motion->x.w.i,
+                               (u16)motion->y.w.i,
                                (s16)(entity->ground_height - 0x20));
         if ((s16)ground_height < 0x200) {
             base_height = entity->ground_height;
@@ -145,11 +145,11 @@ void update_tyrant_actor(ActorRecord *body, TrailMotion *motion, SpriteFrameStat
             } else {
                 if ((s16)ground_height >= base_height) {
                     body->unk_90.value = 0;
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     entity->flags1C |= 0x08000000;
                     body->fall_ticks = 0;
                 } else {
-                    motion->velocity_z = 0;
+                    motion->velocity_z.v = 0;
                     entity->flags1C |= 0x08000000;
                     body->fall_ticks = 0;
                     body->unk_90.parts.high = ground_height - entity->ground_height;
@@ -173,7 +173,7 @@ void update_tyrant_actor(ActorRecord *body, TrailMotion *motion, SpriteFrameStat
         entity->flags1C &= 0xF7FFFFFF;
     }
 
-    motion->z =
+    motion->z.w.i =
         entity->ground_height + body->unk_90.parts.high;
     sprite->flags |= 0x40;
 

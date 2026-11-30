@@ -7,8 +7,7 @@
 
 
 extern CardSlotScreenEffect D_8040C5C0;
-extern u16 D_8040C5DE_LOAD[5];
-extern u16 D_8040C5DE_STORE[5];
+#include "town/data.h"
 extern u8 D_8040086C[];
 extern u8 D_80400894[];
 

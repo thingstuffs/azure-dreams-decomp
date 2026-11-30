@@ -127,16 +127,16 @@ void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, T_801
             scratch_page->uv_u_extent = render_data->unk_08.u8.unk_02;
             scratch_page->uv_v_extent = render_data->unk_08.u8.unk_03;
             if ((render_data->unk_00 ^ scratch_page->render_flags) & 1) {
-                flipped_left_x = (0 - ((s32)(0 - sprite_size->unk_4E.s16) / 2)) - scratch_page->sprite_offset_x;
+                flipped_left_x = (0 - ((s32)(0 - sprite_size->unk_4E) / 2)) - scratch_page->sprite_offset_x;
                 scratch_page->vertices[2].vx = flipped_left_x;
                 scratch_page->vertices[0].vx = flipped_left_x;
-                right_x = flipped_left_x - sprite_size->unk_4E.u16;
+                right_x = flipped_left_x - sprite_size->unk_4E;
             } else {
-                neg_width = 0 - sprite_size->unk_4E.s16;
+                neg_width = 0 - sprite_size->unk_4E;
                 left_x = ((s32)(neg_width + (neg_width >> 0x1F)) >> 1) - scratch_page->sprite_offset_x;
                 scratch_page->vertices[2].vx = left_x;
                 scratch_page->vertices[0].vx = left_x;
-                coord_offset = (u16)sprite_size->unk_4E.s16;
+                coord_offset = (u16)sprite_size->unk_4E;
                 right_x = left_x + coord_offset;
             }
             scratch_page->vertices[3].vx = right_x;

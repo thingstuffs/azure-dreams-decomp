@@ -10,8 +10,6 @@ typedef SoundVoiceRecord S_80085458;
 extern S_80085458 audio_voice_records[];
 
 
-#define ACTIVE_COUNT (*(s32 *)0x80073734)
-
 /* Process active records matching both key bytes and combine their masks. */
 /* MIDI callers also pass a release velocity; this driver ignores it. */
 void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity) {
@@ -25,7 +23,7 @@ void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity)
 
     record_index = 0;
     combined_mask = 0;
-    if (ACTIVE_COUNT > 0) {
+    if (audio_voice_count[0] > 0) {
         first_byte = first_key & 0xFF;
         second_byte = second_key & 0xFF;
         mask_entry = audio_voice_masks;
@@ -44,7 +42,7 @@ void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity)
                 }
             }
             mask_entry++;
-        } while (++record_index < ACTIVE_COUNT);
+        } while (++record_index < audio_voice_count[0]);
     }
     if (combined_mask != 0) {
         /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */

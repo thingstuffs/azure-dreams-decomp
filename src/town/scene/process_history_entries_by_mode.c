@@ -8,6 +8,8 @@
 extern Lookup group_history_slots[][3];
 
 /* Invoke the callback for nonzero row entries using the selected mode and bounds. */
+#include "town/scene/flags/call_reset_dispatch_state_flags_g01229.h"
+
 void process_history_entries_by_mode(void) {
     TownStateRecord *state;
     s32 mode;

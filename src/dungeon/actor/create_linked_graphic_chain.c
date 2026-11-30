@@ -61,6 +61,8 @@ extern u8 D_800260DC[];
 
 
 /* Creates six linked objects at the source position and initializes their position histories. */
+#include "dungeon/actor.h"
+
 void *create_linked_graphic_chain(ObjectPosition *source_pos, void *effect_value, s32 sprite_id, s16 effect_option) {
     s32 object_index;
     s32 sprite_index;

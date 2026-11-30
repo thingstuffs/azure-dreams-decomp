@@ -1,3 +1,4 @@
+#include "town/map/resource.h"
 #include "modules/town_map_props.h"
 #include "shared/dir_step.h"
 #include "town/scene/list_setup.h"
@@ -18,15 +19,7 @@ typedef union
     s16 h[10];
 }
 SpBuf;
-extern u8 *D_80073600[];
-extern s32 D_800D2134[][2];
-extern s32 D_800D214C[][2];
-extern s32 D_800D215C[];
 extern struct SpriteSourceEntry *D_800D216C[][2];
-extern s32 D_800D21B4[];
-extern s8 D_800D2238[];
-extern u8 D_800D225C[];
-extern u8 D_80112070[];
 
 /* town_map_mod_yorozu_item: Creates a town object by type and initializes its position and display data. */
 void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)

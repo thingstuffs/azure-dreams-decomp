@@ -1,3 +1,4 @@
+#include "engine/graphics/image_commands.h"
 #include "common.h"
 
 /* Rodata owner: the row's switch emits its jump table into this object's .rodata,

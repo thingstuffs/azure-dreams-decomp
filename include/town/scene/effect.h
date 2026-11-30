@@ -53,4 +53,10 @@ struct SpawnSeed;
 void spawn_offset_seed_effect(struct SpawnSeed *seed);
 void spawn_scattered_seed_effect(struct SpawnSeed *seed);
 
+extern u8 D_805267A8[];
+extern u8 D_805267AC[];
+extern u8 D_805301F0[];
+
+extern u8 D_802843E8[];
+extern s32 D_802843EC[];
 #endif

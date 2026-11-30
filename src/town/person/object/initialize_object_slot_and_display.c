@@ -4,10 +4,7 @@
 #include "town/person.h"
 #include "town/person/object.h"
 
-extern u8 fur_animation_lists[];
-extern u8 fur_descriptor[];
-extern u8 fur_state_handlers[];
-extern u8 fur_script_action_handlers[];
+#include "town/data.h"
 
 /* Initialize object slot 9, set its data pointers, and create its display object. */
 void init_fur_with_follower_sprite(TownObjectRecord *object, ObjectPosition *unused_a, struct SpriteFrameState *unused_b) {

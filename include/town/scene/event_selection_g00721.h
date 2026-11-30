@@ -28,10 +28,9 @@ typedef struct S_8001BD20_0 {
     void * unk_6000;
 } S_8001BD20_0;
 
-extern s32 find_first_enabled_entry_id(void);
-extern s32 check_event_value_in_list(s32);
-extern s32 town_selected_valid_entry[];
-s32 count_enabled_town_entries(void);
+#include "town/scene.h"
+#include "town/scene/event.h"
+#include "town/data.h"
 s32 reset_event_selection_and_advance(void);
 extern LocalValues D_80019164;
 extern s8 D_8001F2D4[];

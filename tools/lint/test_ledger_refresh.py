@@ -396,10 +396,29 @@ class UnionCastTests(Fixture):
         self.refresh('unions', write=True, base=base)
         return self.jsonl(R.UNIONS)[0]['retired_to_cast']
 
+    def test_witness_follows_the_renamed_operand_across_lines(self):
+        old = '    s->a = (u16)h[0] + 1;'
+        current = '    s->a = (u16)(h[0]\n        .vx) + 1;'
+        base = self.start(['src/town/walk.c:5 (u16)'], self.BASE.replace(old, current))
+        self.write(R.CAST_WITNESSES,
+                   'union_id\tfile\tfunction\tcast\tmember\tspan\tanchor\n'
+                   'include/town/half.h::Half.x\tsrc/town/walk.c\twalk\t(u16)\tvx\t2\ts->a = (u16)\n')
+        self.assertEqual(self.casts(base), ['src/town/walk.c:5,2 (u16) of vx'])
+        _, files = self.refresh('unions', base=base)
+        self.assertFalse(files.changed())
+
     def test_cast_moved_one_line_follows(self):
         base = self.start(['src/town/walk.c:8 (s16)'],
                           self.BASE.replace('#include "common.h"\n', '#include "common.h"\n#include "town/half.h"\n'))
         self.assertEqual(self.casts(base), ['src/town/walk.c:9 (s16)'])
+
+    def test_structured_cast_and_text_citations_follow_their_lines(self):
+        entry = {'site': 'src/town/walk.c:6', 'cast': '(u16)', 'from': 'half', 'to': 'value'}
+        base = self.start([entry, 'src/town/walk.c:8 (s16)'],
+                          self.BASE.replace('#include "common.h"\n', '#include "common.h"\n#include "town/half.h"\n'))
+        expected = [dict(entry, site='src/town/walk.c:7'), 'src/town/walk.c:9 (s16)']
+        self.assertEqual(self.casts(base), expected)
+        self.assertEqual(self.casts(base), expected)
 
     def test_several_identical_casts_pair_in_order(self):
         # every (u16) line moves down one; the line an old number now names still holds a (u16), so a check of the

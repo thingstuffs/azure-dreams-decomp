@@ -96,4 +96,10 @@ void *create_status_linked_render_effect(ObjectPosition *source_pos, s32 render_
 s32 render_actor_sprite_chain(void *initial_state, ObjectPosition *context, SpriteFrameState *entry);
 void update_owner_linked_pulsing_effect(void *effect_arg, ObjectPosition *position, SpriteFrameState *appearance);
 
+extern u8 blind_failed_message[];
+extern u8 blinded_message[];
+extern s32 item_lost_message;
+extern u8 paralysis_failed_message[];
+extern s32 paralysis_status_label;
+extern u8 paralyzed_message[];
 #endif

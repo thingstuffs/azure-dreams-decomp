@@ -12,37 +12,13 @@
 #include "shared/scratchpad.h"
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"
+#include "shared/vector.h"
 /* cfail-repair: tf7-phase1-cache-v3 */
 
 typedef struct { s32 w[4]; } Blk16;
 typedef struct { s32 w[2]; } Blk8;
 /* Draws a transformed sprite as horizontally displaced scanline quads. */
 
-typedef struct Row_818ED25C_S_80024A5C_1 {
-    u32 unk_00;
-} Row_818ED25C_S_80024A5C_1;   /* packet in func_80024A5C */
-
-typedef struct Row_818ED25C_S_80024A5C_2 {
-    u16 unk_00;
-    s16 unk_02;
-} Row_818ED25C_S_80024A5C_2;   /* work in func_80024A5C */
-
-
-typedef struct Row_818ED25C_S_80024A5C_4 {
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; s8 v; } at03; } unk_00;   /* overlapping accesses */
-    u32 unk_04;
-    u16 unk_08;
-    s16 unk_0A;
-    s32 unk_0C;
-} Row_818ED25C_S_80024A5C_4;   /* packet2 in func_80024A5C */
-
-typedef struct Row_818ED25C_S_80024A5C_6 {
-    u32 unk_00;
-} Row_818ED25C_S_80024A5C_6;   /* ot in func_80024A5C */
-
-typedef struct Row_818ED25C_S_80024A5C_7 {
-    void * unk_00;
-} Row_818ED25C_S_80024A5C_7;   /* pbase in func_80024A5C */
 
 /* Draws at a page-adjusted position with clipping commands and an optional black rectangle.
  * Keeping the page pointer live across setup and spelling the sign extension as one expression
@@ -50,6 +26,6 @@ typedef struct Row_818ED25C_S_80024A5C_7 {
 void PushMatrix();
 void PopMatrix();
 struct OrbChildEffect;
-void render_rotated_effect_quads(void *screen_pos, struct OrbChildEffect *effect, u32 *ordering_tag, u32 draw_mode);
-void draw_effect_and_restore_clip(struct OrbChildEffect *draw_data, RECT *clip_rect, void *screen_pos, u16 clear_rect, s16 draw_param);
+void render_rotated_effect_quads(SignedPair16 *screen_pos, struct OrbChildEffect *effect, u32 *ordering_tag, u32 draw_mode);
+void draw_effect_and_restore_clip(struct OrbChildEffect *draw_data, RECT *clip_rect, SignedPair16 *screen_pos, u16 clear_rect, s16 draw_param);
 #endif

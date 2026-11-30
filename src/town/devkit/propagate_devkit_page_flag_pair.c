@@ -1,8 +1,8 @@
+#include "town/devkit/stage_dispatch.h"
 #include "common.h"
 #include "town/devkit.h"
 #include "town/scene/flags.h"
 
-extern s16 D_80700BA4[];
 extern s16 D_80700BAC[];
 
 /* Copy the page's first flag into its second flag, then set the first flag. */

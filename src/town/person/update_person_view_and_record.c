@@ -12,7 +12,7 @@
 /* garbage-passthru: a2/a3 survive load_position_history_entry; explicit arguments add saves/reloads absent from retail. */
 #include "town/system/person_idle_dispatch.h"
 
-extern s32 D_800834A8;
+#include "shared/gpu_packets.h"
 
 /* Tracks idle time, runs the person's callback, and updates the sprite for its heading and mirror flag. */
 void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *record) {

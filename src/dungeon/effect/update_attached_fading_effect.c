@@ -13,7 +13,7 @@
 #endif
 
 
-extern s32 attached_fade_draw_address;
+#include "dungeon/data.h"
 
 /* Update an attached effect with damped vertical motion, fading, shrinking, and flashing. */
 void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {

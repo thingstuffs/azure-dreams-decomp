@@ -3,10 +3,6 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-extern char D_000034B0[];
-extern char D_000034BC[];
-extern char D_000034C4[];
-extern char D_000034CC[];
 extern s32 scene_captured_value;
 extern s32 scene_captured_flags;
 

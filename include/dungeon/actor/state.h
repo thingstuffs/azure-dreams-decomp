@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ACTOR_STATE_H
 #define DUNGEON_ACTOR_STATE_H
+struct ActorRecord;
 struct ObjectPosition;
 
 /* Function contracts owned by src/dungeon/actor/state/ (decision 74; maintained by tools/headers). */
@@ -32,7 +33,7 @@ struct SpriteFrameState;
 void refresh_actor_proximity_state(struct ActorRecord *context);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-s32 try_apply_confusion_status(void *ptr, s32 threshold_input, s32 kind_input);
+s32 try_apply_confusion_status(struct ActorRecord *ptr, s32 threshold_input, s32 kind_input);
 
 void *merge_creature_abilities_and_state(void *first, void *second, void *destination);
 s32 try_apply_status_effect(void *target, s16 chance, s16 duration);
@@ -51,4 +52,14 @@ u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target);
 
 void retire_effect_when_status_set(void *record_arg);
 
+extern s32 brainwash_applied_message[];
+extern s32 brainwash_blocked_message[];
+extern s32 brainwash_period[];
+extern s32 brainwash_player_side_prefix_text[];
+extern s32 brainwash_protected_message[];
+extern u8 confused_message[];
+extern s32 confusion_status_label[];
+extern u8 poison_failed_message[];
+extern u8 poisoned_message[];
+extern u8 species_default_ability[];
 #endif

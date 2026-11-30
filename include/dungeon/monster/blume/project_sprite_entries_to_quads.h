@@ -15,10 +15,7 @@
 
 typedef struct T_80170874_S_80DB9000_1 {
     u8 pad_00[0x4E];
-    union {
-        s16 s16;
-        u16 u16;
-    } unk_4E;
+    s16 unk_4E;
     u16 unk_50;
 } T_80170874_S_80DB9000_1;
 

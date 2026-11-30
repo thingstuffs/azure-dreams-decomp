@@ -283,6 +283,8 @@ typedef struct ActorRecord {
  * player-only field is reached as ((PlayerRecord *)actor)->field. */
 /* Player body in the static scene node; initialize_dungeon_actor clears and reuses it on setup.
  * The tail after ActorRecord is player-only and must not be read from pooled monster/familiar bodies. */
+struct SpritePartCommand;
+
 typedef struct PlayerRecord {
     /* 0x000 */ ActorRecord actor; /* shared player statistics and action state; occupies the first 0xBC bytes */
     /* 0x0BC */ struct DungeonItemEntry *held_item; /* item the player holds for the current action: begin_holding_item and the egg and menu target paths store it; the pickup animation renders it and tests its kind, the targeted action reads its slot number */
@@ -296,7 +298,7 @@ typedef struct PlayerRecord {
     /* 0x0E4 */ void *menu_alternate[2]; /* menu cache alternate familiar slots */
     /* 0x0EC */ unsigned char pad_EC[4];
     /* 0x0F0 */ void *selected_floor_entry; /* selected four-byte floor/map item entry, or null */
-    /* 0x0F4 */ int trail_sprite_source;                       /* player transition data */
+    /* 0x0F4 */ struct SpritePartCommand *trail_sprite_source;                       /* player transition data */
     /* 0x0F8 */ unsigned char pad_F8[2];
     /* 0x0FA */ unsigned char familiar_slot_state[2]; /* the blue collar unlocks slot one, deployment checks the slot state */
     /* 0x0FC */ int dungeon_money; /* gold collected during this dungeon visit */

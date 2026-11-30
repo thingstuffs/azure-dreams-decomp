@@ -1,3 +1,4 @@
+#include "town/minigame/snowball.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "town/event/state.h"
@@ -26,18 +27,9 @@
 #endif
 
 extern u8 D_80022B80[];
-extern s16 snowball_round_scores[];
 extern void *scene_object_payload_alias;
 extern s32 town_target_height_offset;
 extern u8 town_actor_interaction_address[];
-extern u8 D_800F2DC0[];
-extern u8 D_800F2E08[];
-extern u8 D_800F2E50[];
-extern u8 D_800F2E98[];
-extern u8 D_800F2EE0[];
-extern u8 D_800F2F28[];
-extern u8 D_800F2F80[];
-extern u8 D_800F2FE0[];
 
 /* Updates actor movement, animation, scoring, and departure through its state sequence. */
 void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition *motion, SpriteFrameState *sprite)

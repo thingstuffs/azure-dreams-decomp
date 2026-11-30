@@ -26,8 +26,7 @@ typedef struct S_800C4030_1 {
 extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
-extern u8 ground_item_to_gold_period[];
-extern u8 ground_item_to_gold_middle_text[];
+#include "shared/dungeon_floor.h"
 
 /* Handles a target or active-slot update and decrements the shared count on completion. */
 s32 convert_ground_items_to_gold(ActorRecord *target, s32 action, s16 action_type, s32 action_param)

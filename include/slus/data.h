@@ -173,7 +173,7 @@ extern s16 pending_sound_selection_entries[ ] [ 16 ];
 extern s32 primary_mode_resource_table;
 extern u8 primary_packet_limit_indices[ 16 ];
 extern u16 primary_voice_volume_scale_alias[ 8 ];
-extern void propagate_linked_removal_request(struct ResourceTransitionBody *body);
+#include "engine/text.h"
 extern u8 record_sort_key_weights[ 256 ];
 extern ResidentBitmapEntry resident_bitmap_key_map[ ];
 extern s32 resident_bitmap_special_value[ ];

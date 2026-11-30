@@ -14,8 +14,6 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 
-#define F(p, t, o) (*(t *)((u8 *)(p) + (o)))
-
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
@@ -107,24 +105,24 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         motion->x.w.i = owner_object->position->x.unsigned_parts.integer + origin_offset.vx;
         motion->y.w.i = owner_object->position->y.unsigned_parts.integer + origin_offset.vy;
         motion->z.w.i = owner_object->position->z.unsigned_parts.integer + origin_offset.vz;
-        self->timer.u = 8;
+        self->timer = 8;
         {
             s32 target_x = owner->target_tile_x * 64;
             s32 origin_x = (u16)motion->x.w.i - 32;
             motion->velocity_x.w.i = target_x - origin_x;
         }
-        motion->velocity_x.v /= self->timer.s;
+        motion->velocity_x.v /= self->timer;
         {
             s32 target_y = owner->target_tile_y * 64;
             s32 origin_y = (u16)motion->y.w.i - 32;
             motion->velocity_y.w.i = target_y - origin_y;
         }
-        motion->velocity_y.v /= self->timer.s;
+        motion->velocity_y.v /= self->timer;
         motion->velocity_z.w.i = sample_terrain_surface_height(
             (u16)motion->x.w.i, (u16)motion->y.w.i,
             (s16)(owner_object->position->z.unsigned_parts.integer - 48)) -
             ((u16)motion->z.w.i + 176);
-        motion->velocity_z.v /= self->timer.s;
+        motion->velocity_z.v /= self->timer;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         state = self->state.s + 1;
         self->state.s = state;
@@ -134,32 +132,32 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        timer = self->timer.u - 1;
-        self->timer.u = timer;
+        timer = self->timer - 1;
+        self->timer = timer;
         if (timer > 0)
             return;
-        self->timer.u = 12;
+        self->timer = 12;
         state = self->state.s + 1;
         self->state.s = state;
         return;
 
     case 2:
-        timer = self->timer.u - 1;
-        self->timer.u = timer;
+        timer = self->timer - 1;
+        self->timer = timer;
         if (timer > 0)
             return;
         if (owner->target == 0) {
-            self->timer.u = 8;
+            self->timer = 8;
             self->state.u = 5;
             return;
         }
         state = self->state.s + 1;
-        self->timer.u = 20;
+        self->timer = 20;
         self->state.s = state;
         return;
 
     case 3:
-        timer = self->timer.s;
+        timer = self->timer;
         if (timer % 3 == 0) {
             particle = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (particle != 0) {
@@ -190,49 +188,49 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
                 particle->position->z.v = (u32)motion->z.v + 0x100000;
                 particle->position->velocity_z.v = 0x40000;
 
-                F(child_data, u16, 30) = 0xa00;
-                F(child_data, u16, 28) = 0xa00;
-                F(child_data, u16, 16) = 0x20;
-                F(child_data, void *, 0) = landing_sprite_entries;
-                F(child_data, u16, 20) |= 0xe;
+                child_data->scale_y = 0xa00;
+                child_data->scale_x = 0xa00;
+                child_data->tpage_abr = 0x20;
+                child_data->frame_entry = landing_sprite_entries;
+                child_data->flags |= 0xe;
                 child_data->source = landing_sprite_entries[0].source;
                 particle_data = NODE_BODY(particle);
                 child_data->unk_04 = 0;
                 child_data->frame_ticks = 0;
-                F(child_data, u32, 12) = 0;
+                child_data->color.word = 0;
                 particle_data->owner = self;
                 particle_data->timer = 8;
                 particle_data->phase = 0;
             }
         }
-        timer = self->timer.u - 1;
-        self->timer.u = timer;
+        timer = self->timer - 1;
+        self->timer = timer;
         if (timer > 0)
             return;
         state = self->state.s + 1;
-        self->timer.u = 13;
+        self->timer = 13;
         self->state.s = state;
         return;
 
     case 4:
-        timer = self->timer.u - 1;
-        self->timer.u = timer;
+        timer = self->timer - 1;
+        self->timer = timer;
         if (timer > 0)
             return;
         if (owner->target != 0) {
             apply_attack_power_and_element_effects(owner->target, 10, self->variant, 2,
                           owner->facing, owner, 2);
         }
-        self->timer.u = 16;
+        self->timer = 16;
         state = self->state.s + 1;
         self->state.s = state;
         return;
 
     case 5:
-        timer = self->timer.u - 1;
-        self->timer.u = timer;
-        if ((self->child_activity.s & 0x8000) != 0) {
-            self->child_activity.u &= 0x7fff;
+        timer = self->timer - 1;
+        self->timer = timer;
+        if ((self->child_activity & 0x8000) != 0) {
+            self->child_activity &= 0x7fff;
             return;
         }
         if (timer > 0)

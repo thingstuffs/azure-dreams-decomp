@@ -10,14 +10,13 @@ extern s16 gym_lane_positions[];
 /* Controller body created by initialize_gym_minigame and linked at the
  * first word of every score object. Score updates signal flags 1/2 and
  * read the score signed; the controller initializes it unsigned. */
-typedef union GymHalf { s16 s; u16 u; } GymHalf;
 
 typedef struct GymState {
-    GymHalf state;
-    GymHalf timer;
+    s16 state;
+    s16 timer;
     u8 pad_04[2];
     u16 flags;
-    GymHalf score;
+    s16 score;
 } GymState;
 
 /* The gym initializer links this sprite to its controller and installs the
@@ -40,4 +39,11 @@ typedef struct GymScoreObject {
 void update_gym_minigame(GymState *state_obj);
 void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion);
 
+extern s32 D_80020054;
+extern s32 D_80026F0C;
+extern s16 D_80026F26;
+extern s32 D_80026F2C[];
+extern s32 D_80026F34;
+extern u8 gym_object_callback[];
+extern u8 gym_score_update_address[];
 #endif

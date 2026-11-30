@@ -6,7 +6,6 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 
-extern s32 D_8001A3B5;
 
 // Processes IDs 0xFB7 and 0xFB8, conditionally sets a data pointer, and invokes the context callback.
 s32 reset_hospital_flags_for_cherrl_scene03(void) {

@@ -5,7 +5,6 @@
 #include "town.h"
 #include "town/scene.h"
 
-extern u8 D_80018ED1[9];
 
 /* Select a result and override it when condition 12 is active. */
 void *select_data_with_table_override(TownObjectSet *selection_value, s32 unused, s32 selection_mode) {

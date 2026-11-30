@@ -24,7 +24,6 @@
 
 
 
-extern u8 D_800E2398[8];
 
 
 /* Updates the actor's item-use state, animation, and effects. */

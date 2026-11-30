@@ -8,7 +8,6 @@
 
 
 extern char D_8001B9E0[];
-extern u8 D_80020934[];
 
 extern void *select_address_based_input(s32, s32); /* Unprototyped: retail call passes more arguments than the callee reads */
 

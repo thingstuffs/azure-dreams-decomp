@@ -57,7 +57,7 @@ void spawn_manoeva_particle_burst(ObjectPosition *origin, SpriteFrameState *sour
             motion->velocity_z.w.i = ((0 - (rand() & 0xF)) - 8) * 2;
             motion->velocity_x.v = ((rand() & 3) - 2) << 0x10;
             motion->velocity_y.v = ((rand() & 3) - 2) << 0x10;
-            particle->body.lifetime.s = 0x10;
+            particle->body.lifetime = 0x10;
         }
         remaining -= 1;
     } while (remaining > 0);

@@ -49,7 +49,7 @@ s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosi
     S_800AC82C_6 *parent_rotation;
 
     tile->unk_06.as_s16 = 0;
-    phase = state->unk_9B.as_u8;
+    phase = state->unk_9B;
     if (phase != 0) {
         if (phase != 1) {
             return 0;
@@ -59,7 +59,7 @@ s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosi
         if (find_flagged_record_by_id(parent_data->source, 0) == 0) {
             return 0;
         }
-        state->unk_9B.as_u8 = (u8) (state->unk_9B.as_u8 + 1);
+        state->unk_9B = state->unk_9B + 1;
     }
     if (((ActorRecord *)actor)->hp_delta < 0) {
         clear_player_linked_action_flags();

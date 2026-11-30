@@ -4,8 +4,8 @@
 
 
 
-extern s32 D_8002D6A4[3];
-extern s32 D_8002D6A8[3];
+extern s32 D_8002D6A4[1];
+extern s32 D_8002D6A8[1];
 
 /* Initialize entry pointers, per-entry defaults, and shared data. */
 void card_background_init_entry_tables(CardBackgroundBody *object, s32 entry_count) {

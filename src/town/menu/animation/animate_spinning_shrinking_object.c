@@ -7,10 +7,6 @@
 #include "town/menu/animation.h"
 
 
-typedef union TownReciprocal {
-    u16 bits;
-    s16 signed_value;
-} TownReciprocal;
 
 /* Spin and shrink the object, update both transforms, and mark completion at zero extent. */
 s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *object, const struct ObjectPosition *point, struct SpriteFrameState *unused_sprite)

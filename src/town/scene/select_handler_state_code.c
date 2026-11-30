@@ -12,6 +12,8 @@ extern void func_80016D08(s32 slotIndex);
 extern void func_80016D7C(void);
 
 /* Release the object in the given slot and compact the slot list. */
+#include "town/scene/entry_requests.h"
+
 void select_handler_by_state_code_0x798(s32 slotIndex) {
     func_80016D08(slotIndex);
     func_80016D7C();

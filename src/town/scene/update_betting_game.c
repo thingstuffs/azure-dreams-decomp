@@ -106,19 +106,11 @@ typedef struct S_func_8080F4A4_8 {
  */
 void func_802441A4();                   /* extern */ /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 #include "town/scene/value_total_data.h"
-extern u32 D_80012BC8[4];
 extern u8 D_80095AA0[16];
 extern u8 D_8012F130[0x14];
 extern u8 collection_round_work[0x20];
-extern s32 D_802BC5C8[3];
-extern u8 D_802483B8[];
-extern u8 D_80290270[];
-extern u8 D_80290290[];
-extern u8 D_80290298[];
-extern u8 D_802902A8[];
 extern u8 D_8052B054[];
 extern u8 D_8052B1EC[];
-extern u8 D_8053012C[];
 /* Updates the betting game, its animations, and payout or refund coins. */
 void update_betting_game(S_func_8080F4A4_1 *game) {
     BettingCoinSpawnData spawn_data;

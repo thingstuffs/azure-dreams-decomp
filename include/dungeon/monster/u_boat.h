@@ -22,9 +22,9 @@ typedef struct ActorItemActionEffectBody {
 /* Phase, fade timer, and source link for U-Boat's two rotating aura effects. */
 typedef struct UBoatAuraEffectBody {
     u8 pad_00[0x2C];
-    union { s16 s; u16 u; } phase;
+    s16 phase;
     u8 pad_2E[0x8];
-    union { u16 s; s16 u; } ticks;
+    s16 ticks;
     s16 duration;
     u8 pad_3A[0x6];
     ActorRecord *owner;
@@ -67,4 +67,5 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
 void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot, SpriteFrameState *entity_arg, ActorRecord *state_arg);
 void complete_actor_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *entity);
 
+extern u8 u_boat_timed_effect_update_address[];
 #endif

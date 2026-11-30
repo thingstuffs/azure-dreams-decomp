@@ -21,9 +21,7 @@
 
 
 
-extern u8 battnel_action_resume_address[];
-extern u8 D_80173D04[];
-extern u8 D_80173D34[];
+#include "dungeon/data.h"
 
 /* Advances the actor's movement sequence and resets motion and animation on landing. */
 void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

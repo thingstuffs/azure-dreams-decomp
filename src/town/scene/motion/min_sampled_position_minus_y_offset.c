@@ -11,7 +11,6 @@ typedef struct {
 } UnkStruct;
 
 extern s16 find_minimum_sampled_position(UnkStruct *, s32 *, s32);
-extern s32 D_800CFD98[];
 
 /*
  * Copies the position with its stored Y offset subtracted and returns the minimum of two samples

@@ -11,7 +11,7 @@
 #include "dungeon/monster/saber.h"
 #include "dungeon/player/object.h"
 
-extern s32 saber_frame_set_1;
+#include "shared/gpu_packets.h"
 
 /* Clear the actor flag and apply an effect and animation change when allowed. */
 void begin_saber_action_and_spend_turn(ActorRecord *action_state, ObjectPosition *effect_arg, SpriteFrameState *anim_state, ActorRecord *actor) {

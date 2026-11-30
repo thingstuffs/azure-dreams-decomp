@@ -16,12 +16,12 @@ void populate_item_menu_page_entries(ItemMenuPart **parts, ItemMenuObject *objec
 void populate_item_menu_lower_entries(ItemMenuObject *object);
 void populate_current_item_menu_page(ItemMenuObject *object);
 /* extern */
-void update_item_menu_page_bounds(ItemMenuObject *object);
+#include "town/shop/position.h"
 /* extern */
 ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 position, s32 x, s32 y, void *entry);
 extern s32 D_800891F4;
 extern u8 D_800AF96C[];
-extern s32 advance_index_with_directional_clamp(s32, s32, s32);
+#include "engine/menu.h"
 extern int get_item_name(struct DungeonItemEntry *entry);
 #include "slus/sort_rank_81540.h"
 extern void SD_Call(s32);

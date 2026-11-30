@@ -6,19 +6,7 @@
 #include "town/map/map_cursor_input_g00641.h"
 #include "town/map/event_entry_data.h"
 
-extern void *D_800D1A0C[][2];
 extern u32 D_800D1D54[2];
-extern u8 D_800D1D5C[];
-extern u8 D_800D1D64[];
-extern u8 D_800D1D6C[];
-extern u8 D_800D1DB4[];
-extern u8 D_800D1DBC[];
-extern u8 D_800D1DC4[];
-extern u8 D_800D1DCC[];
-extern u8 D_800D1DD4[];
-extern u8 D_800D1DDC[];
-extern u8 D_800D1DE4[];
-extern u8 D_800D1DEC[];
 /* Builds a null-terminated entry list for the current map kind and variant. */
 void build_map_variant_entry_list(void) {
     s32 count;

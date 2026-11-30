@@ -3,8 +3,14 @@
 
 #include "common.h"
 
-s32 dispatch_scene_stage_if_counter_positive(s32 fallback_result);
-s32 set_stage_flag_one_if_ready(s32 fallback_result);
-s32 set_stage_flag_two_if_ready(s32 fallback_result);
+#include "town/devkit.h"
 
+extern u16 D_80700658[5];
+extern u16 D_8070065C[5];
+extern u16 D_80700660[5];
+extern u16 D_807009DC[];
+extern u16 D_A07009DE[];
+extern s16 D_80700BA4[];
+extern u8 D_A0700120[];
+extern u8 D_A0700134[];
 #endif

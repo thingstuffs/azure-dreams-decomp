@@ -29,7 +29,6 @@
 
 extern u8 D_80020224[];
 extern s32 town_money[];
-extern s16 slot_machine_symbol_payouts[16];
 extern u8 D_80024470[];
 
 extern SpriteSourceEntry D_8007947C[6];
@@ -93,7 +92,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
 
     payout_callback = D_80020224;
 
-    if ((u32)((u16)state->mode.u - 2) < 5U) {
+    if ((u32)((u16)state->mode - 2) < 5U) {
         ObjectPosition *angles = &view_reference_entity;
 
         angle = query_lowered_transform_position(angles);
@@ -111,12 +110,12 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
         }
     }
 
-    switch (state->mode.s) {
+    switch (state->mode) {
     case 0:
         state->flags = 0;
         state->count = 0;
         initialize_town_context_action();
-        state->mode.s = 1;
+        state->mode = 1;
     case 1:
     {
         s32 *money = town_money;
@@ -127,7 +126,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
             return;
         }
         SD_Call(0x523);
-        slot_bet_display_object[0] = (s32)create_floating_number_widget(0, -80, 64);
+        slot_bet_display_object = create_floating_number_widget(0, -80, 64);
         D_800834C8 = 0;
         stop_scene_player_and_defer_action_setup();
         money[0] -= 100;
@@ -175,7 +174,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
 
         if ((((u32)input->pressed_buttons) & 0x20) != 0) {
             state->timer = 10;
-            state->mode.s = 3;
+            state->mode = 3;
             return;
         }
 
@@ -185,7 +184,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
         }
         SD_Call(AUDIO_SLOT_START);
         state->timer = 20;
-        state->mode.s = 4;
+        state->mode = 4;
         return;
 
     case 3:
@@ -196,8 +195,8 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
             return;
         }
         town_money[0] += state->count * 100;
-        set_advance_inner_value_callback((void *)slot_bet_display_object[0]);
-        state->mode.s = 0;
+        set_advance_inner_value_callback(slot_bet_display_object);
+        state->mode = 0;
         return;
     }
 
@@ -218,7 +217,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
             index--;
             reel->state = (s16)reel_mode;
         } while (index >= 0);
-        state->mode.s = 5;
+        state->mode = 5;
         return;
     }
 
@@ -229,26 +228,26 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
         if (reel->state != 3) {
             return;
         }
-        state->mode.s = 6;
-        state->timer2.u = 0;
+        state->mode = 6;
+        state->timer2 = 0;
         return;
     }
 
     case 6:
         SD_Call(AUDIO_SLOT_SPIN);
         {
-            u16 timer = state->timer2.u;
-            state->timer2.u = timer - 1;
+            u16 timer = state->timer2;
+            state->timer2 = timer - 1;
             if ((s16)timer <= 0)
-                state->timer2.u = 0;
+                state->timer2 = 0;
         }
         if ((((u32)input->pressed_buttons) & 0x40) != 0 &&
-            state->timer2.s == 0) {
+            state->timer2 == 0) {
             SlotObject *reel;
             SD_Call(AUDIO_SLOT_REEL_STOP);
             reel = state->slot[state->timer];
             reel->state = 4;
-            state->timer2.u = 10;
+            state->timer2 = 10;
             state->timer++;
         }
         {
@@ -354,7 +353,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
             if (state->work == 0) {
                 state->timer = 10;
                 state->count = 0;
-                state->mode.s = 3;
+                state->mode = 3;
                 return;
             }
 
@@ -410,7 +409,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
                 }
             }
             state->timer = 0;
-            state->mode.s = 7;
+            state->mode = 7;
             return;
         }
 
@@ -426,11 +425,11 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
             s16 *digits = slot_payout_digits;
             if ((s16)digits[0] + (s16)digits[1] + (s16)digits[2] == 0) {
                 if ((state->flags & 2) == 0) {
-                    void *bet_display = (void *)slot_bet_display_object[0];
+                    ObjectNodeHeader *bet_display = slot_bet_display_object;
                     state->count = 0;
                     set_advance_inner_value_callback(bet_display);
                     state->timer = 10;
-                    state->mode.s = 3;
+                    state->mode = 3;
                 }
                 state->flags &= (u16)~2;
                 return;

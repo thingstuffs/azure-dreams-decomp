@@ -17,7 +17,7 @@ typedef struct S_800C0C48_0 {
 extern s16 paired_scene_flag_ids[66];
 extern s16 scene_resident_flag_ids[66];
 
-void clear_resident_bitmap_bit(s32 flag_id);
+#include "engine/object.h"
 
 /* Functions defined in this translation unit. */
 s32 clear_paired_flags_and_install_handler(void);

@@ -5,8 +5,6 @@ typedef s32 (*Callback)(s32);
 
 typedef struct CallbackTable { Callback entry[3]; } CallbackTable;
 extern CallbackTable D_A0700104;
-extern s16 D_A0700F34[];
-extern u8 *D_A0700F40;
 
 /* Dispatch a callback based on the number of leading set flags in the ID list. */
 s32 dispatch_by_leading_id_flags(void) {

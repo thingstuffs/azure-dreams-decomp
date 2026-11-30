@@ -1,3 +1,4 @@
+#include "town/scene/record_queries.h"
 #include "common.h"
 #include "town/scene/position_entries.h"
 #include "town/scene/entry_requests.h"
@@ -6,7 +7,6 @@
 #include "town/shop.h"
 
 extern ScenePositionEntry town_map_free_slot_check_response_entries[];
-extern s32 town_map_no_free_slots_response[];
 
 /* Processes a request by mode, returning a fallback pointer if the mode 7 check fails. */
 s32 select_response_checking_free_slots(void *request, s32 unused, s32 mode) {

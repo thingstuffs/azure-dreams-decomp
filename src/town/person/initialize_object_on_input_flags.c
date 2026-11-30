@@ -1,3 +1,4 @@
+#include "town/person/object_setup.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_index_slots.h"
@@ -12,7 +13,7 @@ typedef struct {
 } Obj;
 
 
-extern s32 input_flag_object_heading_entries[];
+#include "shared/object_node.h"
 
 // Process the flagged event, clear the object's indexed flag, and reset its state pointer.
 void initialize_object_on_input_flags(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *event) {

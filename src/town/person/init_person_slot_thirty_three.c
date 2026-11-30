@@ -2,6 +2,8 @@
 #include "shared/sprite_frame_state.h"
 
 /* Register person slot 33 with its four data tables. */
+#include "town/person/object_slots.h"
+
 void init_person_slot_thirty_three(TownObjectRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     TownObjectRecord *object = body;
 

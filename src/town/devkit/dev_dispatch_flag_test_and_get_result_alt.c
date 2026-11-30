@@ -1,3 +1,4 @@
+#include "town/devkit/stage_dispatch.h"
 #include "common.h"
 #include "town/scene/flags.h"
 #include "town/devkit.h"
@@ -14,8 +15,6 @@ typedef struct S_808B94E0_0 {
     s32 (*unk_6C)(s32);
 } S_808B94E0_0;   /* *(s32 *)(D_A0700000 + 0xB50) in dev_dispatch_flag_test_and_get_result_alt */
 extern u8 devkit_overlay_page[];
-extern u8 D_A0700120[];
-extern u8 D_A0700134[];
 
 /* Initializes flag-test state, emits a source mark, and returns the setup result. */
 s32 dev_dispatch_flag_test_and_get_result_alt(void) {

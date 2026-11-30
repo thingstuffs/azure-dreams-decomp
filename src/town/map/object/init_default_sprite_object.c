@@ -13,9 +13,7 @@
 #include "town/data.h"
 #include "town/map/state.h"
 
-extern u8 D_80089634[];
 
-extern u8 D_800D20F4[];
 
 /* Initializes the object with default data and updates its associated state. */
 void init_default_sprite_object(void *object_arg, ObjectPosition *init_arg, SpriteFrameState *state)

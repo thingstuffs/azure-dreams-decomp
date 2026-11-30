@@ -4,9 +4,8 @@
 #include "town/scene/milestone_rewards.h"
 #include "town/player/state.h"
 
-extern char scene_choice_text[];
-extern char D_8001D6B5[];
-extern char D_8001D7A5[];
+#include "town/data.h"
+#include "town/scene/dialogue.h"
 extern char D_800227FB[];
 
 /*

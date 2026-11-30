@@ -22,9 +22,8 @@ typedef struct SaveImage {
 
 extern s16 current_dungeon_floor;
 extern u8 level_module_read_descriptor_a[];
-extern void drain_cd_command_queue(void);
+#include "engine/cd.h"
 extern char level_module_read_descriptor_b[];
-extern void func_8003F320(void);
 
 /* Functions defined in this translation unit. */
 void request_scene_or_reload_level_module_a(void);

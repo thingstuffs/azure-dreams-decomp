@@ -14,6 +14,8 @@
    /* state in draw_fading_flickering_triangle */
 
 /* Advance the effect lifetime and draw a fading, flickering triangle. */
+#include "town/menu_callbacks_api.h"
+
 void draw_fading_flickering_triangle(FadingTriangleEffectBody *effect)
 {
     u16 angle;

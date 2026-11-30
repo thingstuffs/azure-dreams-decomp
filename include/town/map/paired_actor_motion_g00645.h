@@ -68,7 +68,7 @@ typedef struct EventToriInBody {
     /* 0x00 */ ObjectPosition *child_positions[2];
     /* 0x08 */ EventToriOriginCopy position;
     /* 0x18 */ Copy8 motion;
-    /* 0x20 */ union { s16 s; u16 u; } state;
+    /* 0x20 */ s16 state;
     /* 0x22 */ u16 ticks;
 } EventToriInBody;
 
@@ -89,15 +89,15 @@ typedef struct MotionSource {
 } MotionSource;
 
 /* arg1 in update_randomized_actor_movement */
-extern s32 check_town_target_and_callback(const void *object);
+#include "town/person.h"
 extern s16 SD_Call(s32);
-extern void unlink_node_if_registered(void *);
+#include "engine/node.h"
 extern s32 D_800E9E34[];
 extern s32 D_800E9E54[];
 extern u8 paired_actor_sprite_entries[];
 extern s32 D_800E9ECC[];
 struct ObjectPosition;
-extern void init_scene_node_mode_1(void *, struct ObjectPosition *, void *);
+#include "town/scene.h"
 extern u8 D_800BCE78[];
 extern s32 D_800D2130;
 

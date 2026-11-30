@@ -34,12 +34,12 @@ typedef struct SpinPhaseWork {
  * 0x18 bytes).  The update callbacks step `state`, count `delay` down, watch the `linked` object's status
  * bits and fade `color` by 0x080808 per frame before setting NODE_REMOVE in the header. */
 typedef struct SceneTileObject {
-    /* 0x00 */ union { s16 s; u16 u; } state; /* callback phase; stepped both as s16 and u16 in retail */
+    /* 0x00 */ s16 state; /* callback phase; stepped both as s16 and u16 in retail */
     /* 0x02 */ u16 delay; /* frames before the tile is shown (state 0) */
     /* 0x04 */ void *linked; /* object whose status bits end the current phase */
     /* 0x08 */ s32 color; /* packed 0xBBGGRR tile colour (TILE code word) */
     /* 0x0C */ u16 x;
-    /* 0x0E */ union { u16 u; s16 s; } y;
+    /* 0x0E */ u16 y;
     /* 0x10 */ u16 width;
     /* 0x12 */ u16 height;
     /* 0x14 */ s16 tpage_mode; /* GetTPage semi-transparency mode */
@@ -66,5 +66,8 @@ void show_delayed_scene_tile_until_complete(SceneTileObject *object);
 
 /* update_effect_position_spin_phases.c */
 void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *target_arg, SpriteFrameState *effect_arg);
+
+extern u8 D_8002004C[];
+extern u8 D_800245DC[];
 
 #endif

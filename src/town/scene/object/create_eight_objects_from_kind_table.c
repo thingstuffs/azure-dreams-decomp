@@ -47,7 +47,6 @@ typedef struct TableEntry {
 
 extern u8 D_80528B94[];
 extern TableEntry D_8052FF9C[][8];
-extern u8 D_80288EE0[];
 
 
 /* Create and initialize the owner's eight objects using its kind-specific table. */

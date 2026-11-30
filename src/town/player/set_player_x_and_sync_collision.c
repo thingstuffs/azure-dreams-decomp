@@ -4,7 +4,6 @@
 #include "shared/entity.h"
 #include "town/player.h"
 
-extern s8 D_800CFCEB;
 
 
 /* Set D_800CFCEB, initialize the record, and call copy_x_to_collision_motion. */

@@ -4,6 +4,8 @@
 typedef void (*Callback)();
 
 /* Invoke the callback and add two signed deltas to the current stats. */
+#include "town/scene.h"
+
 void apply_signed_stat_deltas(void *stat_deltas)
 {
     TownPositionState *first_stats;

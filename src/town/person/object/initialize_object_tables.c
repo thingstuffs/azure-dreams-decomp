@@ -4,10 +4,7 @@
 
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
-extern s32 D_800D54DC[];
-extern u8 D_800D55E8[];
 extern PersonDescriptor D_800D55F0;
-extern u8 D_800D5618[];
 extern TownIndexedHandler D_800D561C[];
 
 /* Initialize the object tables and clear its indexed status byte. */

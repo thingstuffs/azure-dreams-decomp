@@ -16,7 +16,7 @@
 #include "engine/entity.h"
 #include "dungeon/effect/shade.h"
 
-extern u8 attack_increase_message[];
+#include "shared/dungeon_floor.h"
 
 
 /* Handles an entity action, advancing capped counters and updating dungeon state. */

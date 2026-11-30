@@ -18,7 +18,6 @@
 
 
 
-extern u8 map_particle_child_update_address[];
 
 
 

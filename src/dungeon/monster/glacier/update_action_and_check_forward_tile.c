@@ -82,7 +82,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
             if (particle != 0) {
 
                 particle_work = NODE_BODY(particle);
-                particle_work->remaining.u = 0x28;
+                particle_work->remaining = 0x28;
                 particle->update_callback = D_80170B48;
                 register_node(particle, project_sprite_chain);
 

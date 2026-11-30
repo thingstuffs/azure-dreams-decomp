@@ -24,4 +24,28 @@ void init_scene_list_node(void *record, struct ObjectPosition *position, struct 
 void init_scene_node_mode_1(void *record, struct ObjectPosition *position, void *bounds);
 void init_scene_node_mode_2(void *record, struct ObjectPosition *position, struct CollisionBounds *bounds);
 
+extern u8 D_00000694[];
+extern u8 D_000006BC[];
+extern u8 D_00000730[];
+extern u8 D_00000758[];
+extern s32 D_00000DA0;
+extern u8 D_00000E0C[];
+extern s32 D_00000E48;
+extern s32 *D_00000E64[];
+extern u8 D_00000FE4[];
+extern s32 D_00001020;
+extern s32 *D_0000103C[];
+extern char D_A0700184[];
+extern char D_A07001AC[];
+extern s32 D_A0700B28[];
+extern s32 D_A0700B30;
+extern s32 *D_A0700B4C[];
+extern s32 D_800D58CC[];
+extern s32 D_800D58E0[];
+extern s32 D_800D62BC[];
+extern s32 D_800D6DA8[];
+extern s32 D_800D6E7C[];
+extern s32 D_800D6EFC[];
+extern s32 D_800D77B0[];
+extern s32 D_800D77B8[];
 #endif

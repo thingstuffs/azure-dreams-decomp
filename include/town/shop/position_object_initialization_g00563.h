@@ -62,10 +62,6 @@ void *allocate_list_node();
 /* extern */
 /* extern */
 extern s32 item_effect_descriptor;
-void dispatch_object_or_switch_alternate_state(func_800A075C_S_func_8009DEBC_0 *object, s32 source, s32 context);
-extern u8 item_object_bounds[];
-extern u8 tall_item_object_bounds[];
-extern u8 item_object_state_handlers[];
 
 /* Functions defined in this translation unit. */
 struct SpriteFrameState;

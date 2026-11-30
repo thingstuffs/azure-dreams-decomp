@@ -5,8 +5,7 @@
 #include "town/person.h"
 
 #include "town/person/object/initialize_object_entries_api.h"          /* extern */
-extern s8 D_80082710;
-extern s32 D_800D5360[];
+#include "shared/object_node.h"
 
 
 /* Initialize the actor, clear the shared flag, and set its handler and counter. */

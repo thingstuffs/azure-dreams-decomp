@@ -71,8 +71,7 @@ typedef struct R03_80172258_S_80172258_0 {
     u8 pad_00[0x8C];
     u8 * unk_8C;
     s32 unk_90;
-    u8 pad_94[0x2];
-    union { s16 s; u16 u; } unk_96;   
+    u8 pad_94[0x4];
     u16 unk_98;
     u8 pad_9A[0x1];
     u8 unk_9B;
@@ -121,9 +120,7 @@ typedef struct R03_80172A24_S_80172A24_0 {
 typedef struct R03_80172F14_S_80172F14_1 {
     u8 pad_00[0x8C];
     void * unk_8C;
-    u8 pad_90[0x6];
-    union { s16 s; u16 u; } timer;   
-    u8 pad_98[0x3];
+    u8 pad_90[0xB];
     u8 phase;
 } R03_80172F14_S_80172F14_1;
 typedef struct R03_80173358_S_80173358_0 {
@@ -166,9 +163,8 @@ struct S_80047738;
 s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
-void on_actor_status_updated(void *actor);
-s32 get_cd_command_queue_depth(void);
-void create_two_row_object_group(void *payload, s16 value_scale);
+#include "engine/cd.h"
+#include "dungeon/effect/particle.h"
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);

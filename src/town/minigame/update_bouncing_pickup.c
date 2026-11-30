@@ -19,7 +19,6 @@ extern CollisionBounds view_reference_bounds;
 
 
 
-extern TownRewardValues D_80020020;
 extern SpriteSourceEntry D_8007947C[6];
 
 /* Updates a bouncing pickup, awards its value on collection, and expires it. */

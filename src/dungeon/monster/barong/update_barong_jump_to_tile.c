@@ -16,10 +16,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern u8 D_801536F4[];
-extern u8 D_80157554[];
-extern u8 D_80157574[];
-extern u8 D_8015757C[];
 
 /* Updates actor movement and animation states and completes the timed action. */
 void update_barong_jump_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

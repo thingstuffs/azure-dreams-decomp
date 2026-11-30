@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-s32 test_resident_bitmap_bit(s32);
+#include "engine/object.h"
 
 #endif

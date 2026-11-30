@@ -3,6 +3,8 @@
 #include "town/map/body.h"
 
 /* Increase the record value by 0x200, clamp at 0x800, and handle the upper limit. */
+#include "town/map.h"
+
 void increase_town_record_value(TownMapBody *body) {
     Rec_D_80081FDC *record;
     Rec_D_80081FDC *first_record;

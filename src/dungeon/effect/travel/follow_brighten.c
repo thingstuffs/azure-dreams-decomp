@@ -110,13 +110,13 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
                     SpriteFrameState *target_record = NODE_HEADER(owner)->sprite;
                     u8 x = target_record->tile_x +
                            dir_step_x[self->direction];
-                    self->current_tile.tile.x.u = x;
-                    self->previous_tile.tile.x.u = x;
+                    self->current_tile.tile.x = x;
+                    self->previous_tile.tile.x = x;
                     {
                         u8 y = target_record->tile_y +
                                dir_step_y[self->direction];
-                        self->current_tile.tile.y.u = y;
-                        self->previous_tile.tile.y.u = y;
+                        self->current_tile.tile.y = y;
+                        self->previous_tile.tile.y = y;
                     }
                     {
                         s32 owner_coord = owner->target_tile_x;
@@ -205,13 +205,13 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
             if (x < 0) {
                 x += 63;
             }
-            self->current_tile.tile.x.u = x >> 6;
+            self->current_tile.tile.x = x >> 6;
             {
                 s32 y = motion->y.w.i;
                 if (y < 0) {
                     y += 63;
                 }
-                self->current_tile.tile.y.u = y >> 6;
+                self->current_tile.tile.y = y >> 6;
             }
         }
         if (self->previous_tile.packed == self->current_tile.packed) {
@@ -219,8 +219,8 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         }
         if (owner->target != 0) {
             /* BYTES: Comparing both coordinates keeps the word loads and high-half masks. */
-            if (owner->target_tile_x == self->current_tile.tile.x.s &&
-                owner->target_tile_y == self->current_tile.tile.y.s) {
+            if (owner->target_tile_x == self->current_tile.tile.x &&
+                owner->target_tile_y == self->current_tile.tile.y) {
                 s32 snap_x = owner->target_tile_x;
                 s32 snap_y;
                 snap_x <<= 6;
@@ -244,17 +244,17 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         }
 
         {
-            u8 old_x = self->current_tile.tile.x.u;
+            u8 old_x = self->current_tile.tile.x;
             s16 steps_left = self->tiles_left - 1;
-            u8 old_y = self->current_tile.tile.y.u;
+            u8 old_y = self->current_tile.tile.y;
             self->tiles_left = steps_left;
-            self->previous_tile.tile.x.u = old_x;
-            self->previous_tile.tile.y.u = old_y;
+            self->previous_tile.tile.x = old_x;
+            self->previous_tile.tile.y = old_y;
             if (steps_left != 0) {
-                s32 x = align_effect_coord(self->current_tile.tile.x.s);
+                s32 x = align_effect_coord(self->current_tile.tile.x);
                 s32 height = self->height.w.i;
                 s32 y;
-                y = align_effect_coord(self->current_tile.tile.y.s);
+                y = align_effect_coord(self->current_tile.tile.y);
                 if ((check_left_tile_and_center_height(x, y, height) << 16) == 0) {
                     break;
                 }

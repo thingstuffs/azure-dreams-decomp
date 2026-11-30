@@ -2,7 +2,7 @@
 #include "m2c_compat.h"
 #include "town/data.h"
 
-extern s32 D_80019544;
+#include "town/scene.h"
 
 typedef struct S_80480444_0 {
     u8 pad_00[0x20];

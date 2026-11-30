@@ -16,7 +16,7 @@ extern s16 sample_terrain_surface_height(u16, u16, s16);
 void update_actor_gravity(ActorRecord *object, ObjectPosition *motion, SpriteFrameState *entity) {
     SpriteFrameState *ent = entity;
     ActorRecord *update_obj = object;
-    DungeonCallback callback;
+    ActorActionHandler callback;
     s32 x;
     s32 y;
     s32 dx;
@@ -34,7 +34,7 @@ void update_actor_gravity(ActorRecord *object, ObjectPosition *motion, SpriteFra
     }
 
 
-    callback = update_obj->unk_8C.run;
+    callback = update_obj->unk_8C.handler;
     if (callback != 0) {
         callback(update_obj, motion, ent, update_obj);
     }

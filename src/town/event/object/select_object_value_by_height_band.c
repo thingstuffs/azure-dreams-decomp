@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/position_query.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"

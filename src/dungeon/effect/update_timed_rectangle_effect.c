@@ -12,8 +12,7 @@
 
 typedef struct Work {
     RECT rect;
-    s16 x;
-    s16 y;
+    SignedPair16 pos;
 } Work;
 
 extern RECT D_80024048;
@@ -51,10 +50,10 @@ void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unuse
     work.rect.y = 0x100;
     work.rect.w = 0x60;
     work.rect.h = 0x40;
-    work.x = 0x370;
-    work.y = 0x120;
+    work.pos.x = 0x370;
+    work.pos.y = 0x120;
     one = 1;
-    draw_effect_and_restore_clip(effect->ramp, &work.rect, &work.x, one, one);
+    draw_effect_and_restore_clip(effect->ramp, &work.rect, &work.pos, one, one);
     frame = effect->ticks;
     if (frame < 0x15) {
         sprite->color.c.b = (s8)((frame << 7) / 20);

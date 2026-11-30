@@ -14,13 +14,13 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
     ticks_left = fade_state->timer.u - 1;
     fade_state->timer.u = ticks_left;
 
-    switch (fade_state->state.s) {
+    switch (fade_state->state) {
     case 0:
         if ((ticks_left << 16) <= 0) {
             visual->flags = 12;
             visual->color.word = 0xC0C0C0;
             fade_state->timer.u = 12;
-            fade_state->state.u++;
+            fade_state->state++;
         }
         break;
 
@@ -37,7 +37,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
         }
         if (fade_state->timer.s <= 0) {
             noop_release_notification(D_80111FB0);
-            fade_state->state.u++;
+            fade_state->state++;
         }
         break;
     }
@@ -57,7 +57,7 @@ void decay_timed_display_object(TimedDisplayDecayBody *object)
     s32 decay_value;
     u16 prior_state;
 
-    state = object->state.s;
+    state = object->state;
     timer = object->timer.u - 1;
     object->timer.u = timer;
     switch (state) {
@@ -67,7 +67,7 @@ void decay_timed_display_object(TimedDisplayDecayBody *object)
         }
         object->timer.u = 12;
         object->completion_state = 3;
-        object->state.u++;
+        object->state++;
         return;
 
     case 1:
@@ -78,8 +78,8 @@ void decay_timed_display_object(TimedDisplayDecayBody *object)
         if (object->timer.s > 0) {
             return;
         }
-        prior_state = object->state.u;
-        object->state.u = prior_state + 1;
+        prior_state = object->state;
+        object->state = prior_state + 1;
         return;
 
     case 2:

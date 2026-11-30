@@ -1,3 +1,4 @@
+#include "dungeon/data.h"
 #include "shared/dungeon_height_query.h"
 #include "dungeon/item.h"
 #include "dungeon/item/message.h"
@@ -359,7 +360,6 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
 extern void update_actor_status_and_mp(ActorRecord *entity);
 extern void begin_pushed_actor_move(void *state_in, ObjectPosition *unused, void *position_in, void *actor_in);
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 zu_action_direction_frames[];
 
 /* Updates actor behavior, animation, and facing from its status and dungeon state. */
 /* Selects Zu's movement, attacks, spells, and turn processing, then maintains its idle frames and facing
@@ -1081,7 +1081,6 @@ typedef struct S_80172494_7 {
 } S_80172494_7;
 
 
-extern u8 directional_effect_entries[];
 
 /* Updates a staged movement action, spawns particles, and restores the actor when finished. */
 /* Animates Zu's backward windup and forward strike, emits particles while returning, then recenters and
@@ -1661,7 +1660,6 @@ typedef struct S_80173294_1 {
 
 
 #include "dungeon/level/unlink_entity_node_api.h"
-extern void distribute_experience_and_report_gains(EntityRec *entity);
 
 /* Advance the object removal animation, fade its sprite, and release it when finished. */
 void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data_arg, SpriteFrameState *sprite_data, void *object_data) {
@@ -1784,7 +1782,7 @@ void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data_arg, S
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-s32 update_actor_hop_and_shrink(void *animation, ObjectPosition *motion, SpriteFrameState *scale, void *render);
+s32 update_actor_hop_and_shrink(struct ActorRecord *animation, ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render);
 
 /* Forward all four bank callback arguments to the resident handler. */
 void update_zu_hop_and_shrink(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target) {
@@ -1976,7 +1974,6 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
 
 extern void update_actor_status_and_mp(ActorRecord *entity);
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 zu_action_direction_frames[];
 
    /* global in advance_zu_animation */
 
@@ -2204,7 +2201,7 @@ void update_zu_effect_fade(void *effect_arg, ObjectPosition *position, SpriteFra
     s32 quarter_angle;
     u16 angle;
 
-    state = effect->phase.s;
+    state = effect->phase;
     switch (state) {
     case 0:
         advance_sprite_animation_and_textures(visual);
@@ -2214,7 +2211,7 @@ void update_zu_effect_fade(void *effect_arg, ObjectPosition *position, SpriteFra
         }
         visual->color.word += 0xFFE7E7E8;
         if ((u8)visual->color.word < 0x30U) {
-            effect->phase.u++;
+            effect->phase++;
         }
 
         angle = effect->offset.vz + 10;
@@ -2269,7 +2266,6 @@ void update_zu_effect_fade(void *effect_arg, ObjectPosition *position, SpriteFra
 
 
 
-extern u8 zu_roar_direction_frames[];
 
 /* Start the actor's hit reaction, then build and post the damage message for it. */
 /* Starts Zu's targeted action when activity permits, randomizes flagged facing, and displays an
@@ -2330,7 +2326,6 @@ typedef struct {
 } Record10;
 
 extern s32 resolve_record_orientation_or_fallback();
-extern u32 advance_eligible_actor_or_perform_action(ActorRecord *, s16, s16);
 
 /* Retail stores each five-halfword record in a word-aligned 12-byte slot.
  * Keep the local copies at ten bytes; the storage wrapper owns the two zero
@@ -2340,9 +2335,6 @@ typedef struct {
 } __attribute__((aligned(4))) ParameterRecord5;
 const ParameterRecord5 zu_timed_effect_scale_x_steps = {{4096,3072,4096,6144,5120}};
 const ParameterRecord5 D_80170874 = {{4096,6144,4096,2048,3072}};
-extern u8 zu_object_callback[];
-extern u8 zu_timed_effect_return_direction_frames[];
-extern u8 zu_timed_effect_wait_direction_frames[];
 
 /* Updates a timed effect sequence and restores the actor animation when it finishes. */
 void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_input, SpriteFrameState *animation_input, ActorRecord *actor_input) {

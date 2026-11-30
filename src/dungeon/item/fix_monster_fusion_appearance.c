@@ -20,9 +20,7 @@ struct ObjectNodeHeader;
 
 struct DungeonItemEntry;
 
-extern u8 fusion_appearance_fix_period[];
-extern u8 fusion_appearance_fix_message[];
-extern u8 fusion_appearance_fix_lead_text[];
+#include "shared/dungeon_floor.h"
 
 
 typedef struct S_800BE120_0 {

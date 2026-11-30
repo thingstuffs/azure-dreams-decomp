@@ -10,4 +10,6 @@ s32 check_global_record_field_zero(void);
 s32 is_no_item_held(void);
 s32 check_current_record_value_not_29(void);
 
+extern s32 hud_button_labels[];
+extern void *hud_icon_record_lists[];
 #endif

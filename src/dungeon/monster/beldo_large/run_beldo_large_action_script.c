@@ -12,9 +12,6 @@
 #include "dungeon/monster/beldo_large_frames.h"
 #include "dungeon/monster/beldo_large_data.h"
 
-#define SEQUENCE_INDEX_ADVANCE(index, base) ((index) += (s32)(base))
-#define SEQUENCE_INDEX_BYTE(index, base) (*(u8 *)(index))
-
 /* BYTES: retail stores single bytes (sb) at +0xAA, +0xAF and +0xB0; ActorRecord declares a halfword and two scratch unions there until those fields are settled (R16) */
 /* The ring script sets script_active at startup. The form transition sets phase 1
  * before the script advances it to 2. Both bytes belong to this actor. */
@@ -28,8 +25,6 @@ extern void advance_multi_form_ring_phase(void);
 extern void advance_secondary_object_state(void);
 extern void func_80170838(void);
 
-extern u8 D_80173A60[];
-extern u8 D_80173A88[];
 extern u8 D_80173AF8;
 
 /* Interprets timed direction commands, relative script jumps, and form changes while updating actor status
@@ -45,7 +40,7 @@ s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *action_va
     s32 animation;
     s32 next_phase;
     s32 opcode;
-    s32 sequence_index;
+    long sequence_index;
     u8 *sequence;
     u8 *start_sequence;
     u8 *old_sequence;
@@ -133,8 +128,8 @@ top:
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                 (*(u8 **)&aux->frameTable) = sequence;
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                SEQUENCE_INDEX_ADVANCE(sequence_index, sequence);
-                select_sprite_entry(aux, SEQUENCE_INDEX_BYTE(sequence_index, sequence), 0);
+                sequence_index += (long)sequence;
+                select_sprite_entry(aux, *(u8 *)sequence_index, 0);
             }
             break;
 
@@ -156,8 +151,8 @@ top:
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                 (*(u8 **)&aux->frameTable) = start_sequence;
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                SEQUENCE_INDEX_ADVANCE(sequence_index, start_sequence);
-                select_sprite_entry(aux, SEQUENCE_INDEX_BYTE(sequence_index, start_sequence), aux->unk_04);
+                sequence_index += (long)start_sequence;
+                select_sprite_entry(aux, *(u8 *)sequence_index, aux->unk_04);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
@@ -175,8 +170,8 @@ top:
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                 sequence = ((*(u8 **)&aux->frameTable) = beldo_large_frame_set_1);
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                SEQUENCE_INDEX_ADVANCE(sequence_index, sequence);
-                select_sprite_entry(aux, SEQUENCE_INDEX_BYTE(sequence_index, sequence), 0);
+                sequence_index += (long)sequence;
+                select_sprite_entry(aux, *(u8 *)sequence_index, 0);
                 entity->action_phase++;
                 break;
             }
@@ -201,8 +196,8 @@ top:
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                 (*(u8 **)&aux->frameTable) = event_sequence;
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                SEQUENCE_INDEX_ADVANCE(sequence_index, event_sequence);
-                select_sprite_entry(aux, SEQUENCE_INDEX_BYTE(sequence_index, event_sequence), aux->unk_04);
+                sequence_index += (long)event_sequence;
+                select_sprite_entry(aux, *(u8 *)sequence_index, aux->unk_04);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
@@ -229,8 +224,8 @@ top:
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                 sequence = ((*(u8 **)&aux->frameTable) = beldo_large_frame_set_3);
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                SEQUENCE_INDEX_ADVANCE(sequence_index, sequence);
-                select_sprite_entry(aux, SEQUENCE_INDEX_BYTE(sequence_index, sequence), 0);
+                sequence_index += (long)sequence;
+                select_sprite_entry(aux, *(u8 *)sequence_index, 0);
                 entity->action_phase++;
                 break;
             }
@@ -288,8 +283,8 @@ top:
                     entity->unk_AC.byte = 0;
                     (*(u8 **)&aux->frameTable) = idle_sequence;
                     sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                    SEQUENCE_INDEX_ADVANCE(sequence_index, idle_sequence);
-                    select_sprite_entry(aux, SEQUENCE_INDEX_BYTE(sequence_index, idle_sequence), 0);
+                    sequence_index += (long)idle_sequence;
+                    select_sprite_entry(aux, *(u8 *)sequence_index, 0);
                 }
             }
             case 2:

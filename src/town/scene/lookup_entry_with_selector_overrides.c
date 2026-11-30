@@ -6,7 +6,6 @@
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 
-extern u8 D_800189CC[16];
 extern u8 D_8001A3AE[];
 extern u8 D_8001A495[];
 

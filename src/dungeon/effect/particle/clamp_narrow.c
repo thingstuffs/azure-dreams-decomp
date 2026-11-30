@@ -9,18 +9,10 @@
 #include "shared/record_ptrs.h"
 #include "shared/object_flags.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_80167A98_arg0.h"
-#include "records/Rec_func_80167A98_arg1.h"
 #include "dungeon/system.h"
 #include "engine/node.h"
 #include "slus.h"
 
-
-typedef struct S_80167C74_1 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} S_80167C74_1;
 
 typedef struct S_80167C74_4 {
     u8 pad_00[0x2];
@@ -73,29 +65,8 @@ typedef struct S_80167C74_10 {
     s16 unk_22;
 } S_80167C74_10;
 
-typedef struct S_80167C74_11 {
-    u8 pad_00[0xC];
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x1]; u8 v; } at01;
-        struct { u8 pad[0x2]; u8 v; } at02;
-    } unk_0C;   /* overlapping accesses */
-} S_80167C74_11;   /* arg2 in update_targeted_ribbon_trail */
-
-typedef struct S_80167C74_12 {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
-} S_80167C74_12;
 
 
-
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    u8 pad[0x5A];
-} PositionTableEntry;
 
 extern s32 D_80166D14(void *initial_state, void *context, void *data);
 
@@ -108,7 +79,7 @@ static __inline__ s16 clamp_narrow(s32 value)
 }
 
 /* Update trail motion, emit interpolated particles, and build fading trail segments. */
-void update_targeted_ribbon_trail(Rec_func_80167A98_arg0 *effect_data, Rec_func_80167A98_arg1 *origin, S_80167C74_11 *color) {
+void update_targeted_ribbon_trail(TargetedRibbonBody *effect_data, ObjectPosition *origin, SpriteFrameState *color) {
     u8 *motion_table;
     u8 *table_join;
     u8 *clamp_base;
@@ -170,12 +141,12 @@ void update_targeted_ribbon_trail(Rec_func_80167A98_arg0 *effect_data, Rec_func_
     S_80167C74_7 *pos_y1;
     S_80167C74_8 *pos_z1;
     RibbonSegmentBody *object_data;
-    S_80167C74_1 *target_pos;
+    ObjectPosition *target_pos;
     u8 *copy_row;
     S_80167C74_9 *trail_row;
     ObjectNodeHeader *object;
     S_80167C74_10 *interp_row;
-    S_80167C74_12 *head_pos;
+    s16 *head_pos;
     s32 table_base;
     u8 *case_base;
     u8 *interp_base;
@@ -187,17 +158,17 @@ void update_targeted_ribbon_trail(Rec_func_80167A98_arg0 *effect_data, Rec_func_
     s32 object_offset;
     s32 object_copy_index;
 
-    target_pos = effect_data->unk_24;
-    switch (((s16)(effect_data->unk_12))) {
+    target_pos = effect_data->target;
+    switch (effect_data->phase) {
     case 0:
-        velocity_y = effect_data->unk_60;
+        velocity_y = effect_data->velocity_y;
         phase_threshold = 0;
-        effect_data->unk_5C =
-            (s32) ((effect_data->unk_5C * 4) / 5);
-        trail_index = effect_data->unk_1C;
-        effect_data->unk_60 = (s32) ((velocity_y * 4) / 5);
-        effect_data->unk_64 =
-            (s32) ((effect_data->unk_64 * 4) / 5);
+        effect_data->velocity_x =
+            (s32) ((effect_data->velocity_x * 4) / 5);
+        trail_index = effect_data->ribbon_index;
+        effect_data->velocity_y = (s32) ((velocity_y * 4) / 5);
+        effect_data->velocity_z =
+            (s32) ((effect_data->velocity_z * 4) / 5);
         if (trail_index == 0)
             phase_threshold = 0x46;
         if (trail_index == 1)
@@ -205,29 +176,28 @@ void update_targeted_ribbon_trail(Rec_func_80167A98_arg0 *effect_data, Rec_func_
         if (trail_index == 2)
             phase_threshold = 0x1E;
         motion_table = (u8 *)0x80170000;
-        if (phase_threshold >= effect_data->unk_18) {
-            effect_data->unk_12 =
-                (s16) ((u16) effect_data->unk_12 + 1);
+        if (phase_threshold >= effect_data->ticks_left) {
+            effect_data->phase++;
             case_base = (u8 *)ribbon_vertices;
-            effect_data->unk_68 = (s32) ((s32) ((target_pos->unk_00
-                - (effect_data->unk_5C * 0x14))
-                - (origin->unk_00 + (*(s16 *)(case_base + (effect_data->unk_1C * 0x60))
+            effect_data->acceleration_x = (s32) ((s32) ((target_pos->x.v
+                - (effect_data->velocity_x * 0x14))
+                - (origin->x.v + (*(s16 *)(case_base + (effect_data->ribbon_index * 0x60))
                 << 0x11))) >> 7);
-            effect_data->unk_6C = (s32) ((s32) ((target_pos->unk_04
-                - (effect_data->unk_60 * 0x14))
-                - (origin->unk_04 + (*(s16 *)((effect_data->unk_1C * 0x60) + case_base + 2)
+            effect_data->acceleration_y = (s32) ((s32) ((target_pos->y.v
+                - (effect_data->velocity_y * 0x14))
+                - (origin->y.v + (*(s16 *)((effect_data->ribbon_index * 0x60) + case_base + 2)
                 << 0x11))) >> 7);
-            scaled_z = (effect_data->unk_64 * 0x14) + 0x200000;
-            effect_data->unk_70 = (s32) ((s32) ((target_pos->unk_08 - scaled_z)
-                - (origin->unk_08 + (*(s16 *)((effect_data->unk_1C * 0x60) + case_base + 4)
+            scaled_z = (effect_data->velocity_z * 0x14) + 0x200000;
+            effect_data->acceleration_z = (s32) ((s32) ((target_pos->z.v - scaled_z)
+                - (origin->z.v + (*(s16 *)((effect_data->ribbon_index * 0x60) + case_base + 4)
                 << 0x11))) >> 7);
-            effect_data->unk_1E = 0U;
+            effect_data->phase_ticks = 0U;
             break;
         }
         break;
     case 1:
-        phase_tick = effect_data->unk_1E + 1;
-        effect_data->unk_1E = phase_tick;
+        phase_tick = effect_data->phase_ticks + 1;
+        effect_data->phase_ticks = phase_tick;
         if (phase_tick == 0xC) {
             create_ribbon_head_sprite(effect_data, origin, color);
             ((PlayerRecord *)primary_actor_record)->damage_reaction_flags = (u16) (((PlayerRecord *)primary_actor_record)->damage_reaction_flags | 1);
@@ -235,15 +205,15 @@ void update_targeted_ribbon_trail(Rec_func_80167A98_arg0 *effect_data, Rec_func_
             initialize_timed_motion_step(6, 0xC);
             play_sound_if_enabled(0x601);
         }
-        if ((s16) effect_data->unk_1E >= 0x10) {
-            effect_data->unk_18 = 0;
+        if (effect_data->phase_ticks >= 0x10) {
+            effect_data->ticks_left = 0;
         }
-        effect_data->unk_5C = (s32) (effect_data->unk_5C
-            + effect_data->unk_68);
-        effect_data->unk_60 = (s32) (effect_data->unk_60
-            + effect_data->unk_6C);
-        effect_data->unk_64 = (s32) (effect_data->unk_64
-            + effect_data->unk_70);
+        effect_data->velocity_x = (s32) (effect_data->velocity_x
+            + effect_data->acceleration_x);
+        effect_data->velocity_y = (s32) (effect_data->velocity_y
+            + effect_data->acceleration_y);
+        effect_data->velocity_z = (s32) (effect_data->velocity_z
+            + effect_data->acceleration_z);
         break;
     default:
         motion_table = (u8 *)ribbon_vertices;
@@ -253,33 +223,33 @@ void update_targeted_ribbon_trail(Rec_func_80167A98_arg0 *effect_data, Rec_func_
     motion_table = (u8 *)ribbon_vertices;
 update_positions:
     table_join = motion_table;
-    move_x0 = effect_data->unk_5C;
-    pos_x0 = (u16 *)((effect_data->unk_1C * 0x60) + (s32)table_join);
+    move_x0 = effect_data->velocity_x;
+    pos_x0 = (u16 *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
     if (move_x0 < 0)
         move_x0 += 0xFFFF;
     *pos_x0 += move_x0 >> 0x10;
-    move_y0 = effect_data->unk_60;
-    pos_y0 = (void *)((effect_data->unk_1C * 0x60) + (s32)table_join);
+    move_y0 = effect_data->velocity_y;
+    pos_y0 = (void *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
     if (move_y0 < 0)
         move_y0 += 0xFFFF;
     pos_y0->unk_02 = (u16) (pos_y0->unk_02 + (move_y0 >> 0x10));
-    move_z0 = effect_data->unk_64;
-    pos_z0 = (void *)((effect_data->unk_1C * 0x60) + (s32)table_join);
+    move_z0 = effect_data->velocity_z;
+    pos_z0 = (void *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
     if (move_z0 < 0)
         move_z0 += 0xFFFF;
     pos_z0->unk_04 = (u16) (pos_z0->unk_04 + (move_z0 >> 0x10));
-    move_x1 = effect_data->unk_5C;
-    pos_x1 = (void *)((effect_data->unk_1C * 0x60) + (s32)table_join);
+    move_x1 = effect_data->velocity_x;
+    pos_x1 = (void *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
     if (move_x1 < 0)
         move_x1 += 0xFFFF;
     pos_x1->unk_06 = (u16) (pos_x1->unk_06 + (move_x1 >> 0x10));
-    move_y1 = effect_data->unk_60;
-    pos_y1 = (void *)((effect_data->unk_1C * 0x60) + (s32)table_join);
+    move_y1 = effect_data->velocity_y;
+    pos_y1 = (void *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
     if (move_y1 < 0)
         move_y1 += 0xFFFF;
     pos_y1->unk_08 = (u16) (pos_y1->unk_08 + (move_y1 >> 0x10));
-    move_z1 = effect_data->unk_64;
-    pos_z1 = (void *)((effect_data->unk_1C * 0x60) + (s32)table_join);
+    move_z1 = effect_data->velocity_z;
+    pos_z1 = (void *)((effect_data->ribbon_index * 0x60) + (s32)table_join);
     if (move_z1 < 0)
         move_z1 += 0xFFFF;
     clamp_pair = 0;
@@ -289,10 +259,10 @@ update_positions:
     do {
         clamp_axis = 0;
         do {
-            clamp_coord = (s16 *)(clamp_axis * 2 + (clamp_pair * 6 + (effect_data->unk_1C * 0x60 + (s32)clamp_base)));
+            clamp_coord = (s16 *)(clamp_axis * 2 + (clamp_pair * 6 + (effect_data->ribbon_index * 0x60 + (s32)clamp_base)));
             if (*clamp_coord >= 0x191)
                 *clamp_coord = limit_offset;
-            clamp_coord = (s16 *)(clamp_axis * 2 + (clamp_pair * 6 + (effect_data->unk_1C * 0x60 + (s32)clamp_base)));
+            clamp_coord = (s16 *)(clamp_axis * 2 + (clamp_pair * 6 + (effect_data->ribbon_index * 0x60 + (s32)clamp_base)));
             if (*clamp_coord < -0x190)
                 *clamp_coord = clamp_narrow(-0x190);
             clamp_axis += 1;
@@ -313,7 +283,7 @@ copy_pairs:
         do {
             copy_axis_offset = copy_axis * 2;
             copy_axis += 1;
-            copy_row = (u8 *)(((s32)copy_row_offset) + ((effect_data->unk_1C * 0x60)
+            copy_row = (u8 *)(((s32)copy_row_offset) + ((effect_data->ribbon_index * 0x60)
                 + (s32)((u8 *)table_base)));
             copy_dst = (u8 *)(copy_pair_offset + (s32)copy_row);
             copy_row -= 0xC;
@@ -333,11 +303,11 @@ copy_pairs:
         goto loop_2;
     particle_count = 0xA;
     interp_base = (u8 *)ribbon_vertices;
-    trail_row = (effect_data->unk_1C * 0x60) + interp_base;
+    trail_row = (effect_data->ribbon_index * 0x60) + interp_base;
     delta_x = (trail_row->unk_00 + trail_row->unk_06) - (trail_row->unk_18 + trail_row->unk_1E);
     delta_y = (trail_row->unk_02 + trail_row->unk_08) - (trail_row->unk_1A + trail_row->unk_20);
     delta_z = (trail_row->unk_04 + trail_row->unk_0A) - (trail_row->unk_1C + trail_row->unk_22);
-    if (effect_data->unk_12 == 0)
+    if (effect_data->phase == 0)
         particle_count = 3;
     history_index = 1;
     if (history_index < (particle_count + 1)) {
@@ -356,14 +326,14 @@ copy_pairs:
             step_x = sum_x / particle_count;
             effect_object = NODE_HEADER(effect_data);
             particle_life = 0xA;
-            interp_row = (S_80167C74_10 *)((effect_data->unk_1C * 0x60) + (u8 *)ribbon_vertices);
+            interp_row = (S_80167C74_10 *)((effect_data->ribbon_index * 0x60) + (u8 *)ribbon_vertices);
             interp_y0 = interp_row->unk_1A;
             interp_y1 = interp_row->unk_20;
             interp_x1 = interp_row->unk_1E;
             interp_z0 = interp_row->unk_1C;
             interp_x0 = interp_row->unk_18;
             interp_z1 = interp_row->unk_22;
-            create_jittered_child_effect(effect_object, color->unk_0C.at00.v, particle_life, (s16) (interp_x0 + interp_x1 + step_x),
+            create_jittered_child_effect(effect_object, color->color.word, particle_life, (s16) (interp_x0 + interp_x1 + step_x),
                 (s32) (s16) (interp_y0 + interp_y1 + step_y), (s32) (s16) (interp_z0 + interp_z1 + step_z));
             sum_z += delta_z;
             sum_y += delta_y;
@@ -372,9 +342,9 @@ copy_pairs:
         } while (history_index < (particle_count + 1));
     }
     object_table_base = (u8 *)&ribbon_vertices;
-    head_pos = (S_80167C74_12 *)((effect_data->unk_1C * 0x60) + (s32)object_table_base);
-    if ((head_pos->unk_00 != 0x190) && (head_pos->unk_02 != 0x190)
-        && (head_pos->unk_04 != 0x190)) {
+    head_pos = ribbon_vertices[effect_data->ribbon_index][0][0];
+    if ((head_pos[0] != 0x190) && (head_pos[1] != 0x190)
+        && (head_pos[2] != 0x190)) {
         object_index = 0;
         object_limit = 8;
         object_base = object_table_base;
@@ -392,10 +362,10 @@ copy_pairs:
                 object_flags->flags = (u16) (object_flags->flags | 0xC);
                 object_origin = object->position;
                 history_index = 0;
-                object_origin->x.v = (s32) origin->unk_00;
+                object_origin->x.v = (s32) origin->x.v;
                 color_weight = object_limit - object_index;
-                object_origin->y.v = (s32) origin->unk_04;
-                object_origin->z.v = (s32) origin->unk_08;
+                object_origin->y.v = (s32) origin->y.v;
+                object_origin->z.v = (s32) origin->z.v;
                 object_render = object->sprite;
                 object_render->scale_y = 0x1000;
                 object_render->scale_x = 0x1000;
@@ -403,11 +373,11 @@ copy_pairs:
                 object_render->color.c.g = 0x80;
                 object_render->color.c.r = 0x80;
                 do {
-                    scaled_red = (u8) color->unk_0C.at00.v * color_weight;
+                    scaled_red = (u8) color->color.word * color_weight;
                     object_data->colors[history_index].c.r = scaled_red / 8;
-                    scaled_green = color->unk_0C.at01.v * color_weight;
+                    scaled_green = color->color.c.g * color_weight;
                     object_data->colors[history_index].c.g = scaled_green / 8;
-                    scaled_blue = color->unk_0C.at02.v * color_weight;
+                    scaled_blue = color->color.c.b * color_weight;
                     object_data->colors[history_index].c.b = scaled_blue / 8;
                     history_index += 1;
                 } while (history_index < 4);
@@ -426,10 +396,10 @@ copy_pairs:
                     for (;;) {
                         object_axis_offset = object_axis * 2;
                         *object_pos = *(u16 *)(object_axis_offset + (table_offset + (object_offset
-                            + ((effect_data->unk_1C * 0x60) + (s32)object_base))));
+                            + ((effect_data->ribbon_index * 0x60) + (s32)object_base))));
                         object_axis += 1;
                         object_pos += 1;
-                        object_copy_index = object_offset + ((effect_data->unk_1C * 0x60)
+                        object_copy_index = object_offset + ((effect_data->ribbon_index * 0x60)
                             + (s32)object_base);
                         object_copy_index += 0xC;
                         object_axis_offset += table_offset + object_copy_index;
@@ -449,8 +419,8 @@ copy_pairs:
             history_offset += 0xC;
         } while (object_index < 7);
     }
-    life_left = (u16) effect_data->unk_18 - 1;
-    effect_data->unk_18 = life_left;
+    life_left = (u16) effect_data->ticks_left - 1;
+    effect_data->ticks_left = life_left;
     if ((life_left << 0x10) <= 0) {
         NODE_HEADER(effect_data)->flags = (u16) (NODE_HEADER(effect_data)->flags | 0x8000);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);

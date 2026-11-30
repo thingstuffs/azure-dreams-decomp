@@ -9,7 +9,7 @@
 #include "dungeon/data.h"
 #include "dungeon/item.h"
 
-extern s8 view_direction_depth_biases[];
+#include "modules/dungeon_ovl_7f43f800_p01.h"
 extern u8 D_800E2408[];
 extern u8 D_800E2450[];
 

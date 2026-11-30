@@ -22,7 +22,7 @@ typedef struct TerrainTileQuadBody {
     u16 unk_2A;
     u16 unk_2C;
     u8 pad_2E[0x1A];
-    union { s16 s; u16 u; } unk_48;
+    s16 unk_48;
     u8 pad_4A[0x2];
     s16 unk_4C;
 } TerrainTileQuadBody;

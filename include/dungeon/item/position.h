@@ -30,4 +30,7 @@ s32 get_rounded_facing_and_rounding_flag(s16 start_x, s16 start_y, s16 end_x, s1
 /* is_map_coordinate_out_of_bounds.c */
 s32 is_map_coordinate_out_of_bounds(s16 x, s16 y);
 
+extern u8 holy_beam_after_item_name_text[];
+extern u8 holy_beam_follow_up_message[];
+extern u8 holy_beam_period[];
 #endif

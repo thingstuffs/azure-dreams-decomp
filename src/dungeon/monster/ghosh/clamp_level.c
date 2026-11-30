@@ -24,7 +24,6 @@ extern u8 resident_globals_page[];
 s32 refresh_actor_facing_and_lifecycle(void *, void *, void *, void *);  /* extern */
 s16 sample_terrain_surface_height(u16, u16, s16);                   /* extern */
 void clear_actor_action_markers(u8 *state);                         /* extern */
-extern u8 D_800F927E[16];
 extern void ghosh_action_resume_address(void);
 extern ActorActionHandler ghosh_callbacks[256];
 

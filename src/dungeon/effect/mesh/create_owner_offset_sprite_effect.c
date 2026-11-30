@@ -30,7 +30,6 @@ typedef struct S_81977D08_4 {
 
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
-extern s32 D_8002548C;
 extern s32 D_800DEB70;
 
 /*

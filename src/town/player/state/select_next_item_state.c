@@ -5,7 +5,6 @@
 
 #include "town/player/action_initializers.h"
 #include "town/player.h"
-extern s32 town_item_menu_bag_full_message;
 
 extern s32 *town_player_action_callback;
 extern s32 town_interaction_pending;

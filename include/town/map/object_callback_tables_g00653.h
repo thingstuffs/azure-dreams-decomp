@@ -12,7 +12,6 @@ extern u8 D_800C1E50[];
 
 
 /* Functions defined in this translation unit. */
-void install_map_trigger_handlers(void);
-void run_map_trigger_callbacks(void);
+#include "town/map.h"
 
 #endif

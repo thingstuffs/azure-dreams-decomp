@@ -24,12 +24,11 @@ struct ObjectPosition;
 extern s32 menu_action_argument[];
 s32 check_familiar_deployment_placement(); /* extern */
 void *create_familiar_selection_marker(ActorRecord **entity_ref);
-void update_selection_tile_markers(ActorRecord *entity, s32 selection);
+#include "dungeon/menu_cache_linked_actor.h"
 extern M2C_UNK D_80023C58;
 extern M2C_UNK D_80088904;
 extern M2C_UNK dungeon_familiar_command_collar_buttons_label_message;
 extern M2C_UNK dungeon_familiar_command_direction_prompt_message;
-extern u8 dungeon_familiar_collar_lost_command_message[];
 
    /* actor in update_familiar_command_selection */
 

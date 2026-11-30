@@ -43,13 +43,13 @@ extern u16 D_80026324[];
 extern u16 D_80026326;
 extern s16 D_80026328[];
 extern s16 D_8002632A;
-extern u8 radial_effect_colors[];
+#include "dungeon/data.h"
 extern u8 D_80026474[];
-extern u8 staged_glow_data[];
 
 struct RadialColorEffectBody;
 void create_radial_effect_from_source(struct RadialColorEffectBody *, ObjectPosition *);
 s32 queue_glow_grid_quads(void);
 
 
+extern u8 dungeon_magic_reflect_gained_tail_message[9];
 #endif

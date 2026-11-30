@@ -13,4 +13,19 @@ void get_local_global_table(void);
 extern void *scene_event_results[];
 char *select_response_selector_status_flags(long long unused, s32 selection);
 
+extern s32 D_80017510;
+extern char D_8001B8CC[];
+extern char D_8001BFF8[];
+extern char D_800206CC[];
+extern char D_80021F90[];
+extern char D_8002242C[];
+extern char D_800224EE[];
+extern char D_800225DB[];
+extern char D_800225F5[];
+extern char D_8002264A[];
+extern s32 bar_milestone_award_levels[];
+extern s32 *D_80018E50;
+extern u8 D_80020934[];
+extern char D_80021386[];
+extern char D_80021484[];
 #endif

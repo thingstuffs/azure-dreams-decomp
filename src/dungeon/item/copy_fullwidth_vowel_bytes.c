@@ -1,7 +1,8 @@
 #include "common.h"
 #include "dungeon/item.h"
 
-extern u8 indefinite_article_n_suffix_text[];
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
 
 /* Copies two bytes from indefinite_article_n_suffix_text to the output for a full-width Latin vowel. */
 void *copy_fullwidth_vowel_bytes(void *dst, void *character) {

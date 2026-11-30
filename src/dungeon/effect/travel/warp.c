@@ -1,3 +1,7 @@
+#include "dungeon/effect/travel.h"
+#include "m2c_compat.h"
+#include "shared/gpu_packets.h"
+#include "shared/sprite_source.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_height_query.h"
@@ -46,8 +50,6 @@ typedef struct DungeonObject {
     u8 flag102;
 } DungeonObject;
 
-extern u8 warp_effect_texture_image[];
-extern u8 warp_effect_palette_row[];
 extern s16 D_800287A0;
 
 extern void upload_vram_row_and_cache(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
@@ -257,7 +259,6 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
 /* The render data the header's unk_0C points at. */
 
 void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
-extern u8 warp_phase_ellipse_parameters[9];
 
 /* Allocate and initialize an effect object from the supplied part data. */
 void *create_warp_phase_effect(ObjectPosition *source_pos, s32 offset_base) {
@@ -343,7 +344,7 @@ typedef struct Vec3u {
     u16 z;
 } Vec3u;
 
-extern void **actor_direction_sprites;
+extern s32 *actor_direction_sprites;
 
 extern void spawn_blinking_sprite_flash(s16, s16, s16);
 
@@ -576,7 +577,6 @@ void advance_effect_motion_and_speed(MotionRecord *motion, ObjectPosition *posit
 }
 
 
-extern u8 warp_scatter_sprite_source[12];
 extern s32 queue_linked_visible_rectangle_copies(RectangleCopy *, ObjectPosition *, SpriteFrameState *);
 
 /* Position block (three 4-byte slots, only the second halfword of each is used). */
@@ -684,9 +684,6 @@ typedef struct Rect {
 } Rect;
 
 void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
-extern u8 warp_follower_sprite_source[12];
-extern u8 warp_follower_ellipse_first_pass_parameters[12];
-extern u8 warp_follower_ellipse_second_pass_parameters[12];
 
 /* Creates an object at its owner's position and initializes its sprite and angle. */
 void create_warp_follower_sprite(ObjectNodeHeader *owner, s16 angle) {
@@ -741,7 +738,6 @@ void PushMatrix();
 void PopMatrix(void);
 void RotTrans(void *, void *, s32 *);
 void apply_attack_power_and_element_effects();
-extern s8 warp_piece_attachment_kinds[];
 
 /* Per-frame homing-projectile step: fade in/out, fly toward the target tile, wake anything it passes and expire. */
 void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -945,7 +941,6 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
 
 typedef struct Obj Obj;
 
-extern u8 warp_piece_link_parents[];
 
 extern s32 has_enough_available_nodes(s32 limit);
 

@@ -1,10 +1,9 @@
+#include "town/scene/component_values_data.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/scene/motion.h"
 #include "town/data.h"
 
-extern s32 home_leading_component_values[];
-extern u8 *D_80017CE0[];
 
 /* Process the stored value and its offset by 0x14, then return the stored value. */
 u8 *prepare_stored_value_pair(void) {

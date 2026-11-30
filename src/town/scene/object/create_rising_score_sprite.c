@@ -12,7 +12,7 @@
 #define NULL 0
 #endif
 
-extern u8 D_8028E170[];
+#include "m2c_compat.h"
 
 /* Creates an object and initializes its position and sprite data. */
 void create_rising_score_sprite(const RisingScoreSpawn *init_data, s32 y_position)

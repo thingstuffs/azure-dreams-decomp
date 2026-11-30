@@ -12,7 +12,6 @@ typedef struct {
 } BaloonTemplateNode;
 
 extern u8 D_800D6FEC[];
-extern u8 D_800E23C8[];
 
 /* Copy a directional sprite as a translucent four-frame copy and anchor it above the source. */
 void create_baloon_translucent_copy(void *unused, BaloonTemplateAnchor *anchor,

@@ -31,8 +31,6 @@ typedef struct S_81977B40_1 {
 } S_81977B40_1;   /* base in create_particle_burst_effect */
 
 
-extern u8 D_80024D84[9];
-extern u8 D_800251E8[9];
 
 typedef struct S_81977B40_2 {
     u8 pad_00[0x4];

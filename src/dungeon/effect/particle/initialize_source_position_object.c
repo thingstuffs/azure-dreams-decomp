@@ -42,7 +42,7 @@ typedef struct S_7FFE7BE8_5 {
 } S_7FFE7BE8_5;   /* arg1 in initialize_source_position_object */
 
 
-extern s32 D_8004136C;
+#include "shared/object_node.h"
 
 /* Initialize the object from its source and position, then configure its display state. */
 void initialize_source_position_object(S_7FFE7BE8_0 *object, S_7FFE7BE8_5 *source, ObjectPosition *position)

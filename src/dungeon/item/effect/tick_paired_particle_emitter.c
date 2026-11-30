@@ -57,7 +57,6 @@ typedef struct {
 } FuncItem;
 
 
-extern u8 orbiting_particle_sprite_source[];
 
 /* Spawns two particle effects at the source position, decrements the remaining count and marks the emitter for removal when it reaches zero. */
 void tick_paired_particle_emitter(PairedParticleEmitterState *source) {

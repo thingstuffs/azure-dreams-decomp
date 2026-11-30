@@ -7,7 +7,6 @@
 #include "town/player/state.h"
 
 extern char D_8001BCB4[];
-extern char D_80021484[];
 
 /* Selects a response string and triggers the event for selector 18. */
 char *select_message_text_marking_pad09(s32 unused, s32 passthru_1, s32 selector_id, s32 passthru_3)

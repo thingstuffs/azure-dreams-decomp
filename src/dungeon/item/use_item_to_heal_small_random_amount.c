@@ -22,8 +22,7 @@
 #include "dungeon/item/effect.h"
 
 
-extern u8 small_heal_period[];
-extern u8 small_heal_recovery_lead_text[];
+#include "shared/dungeon_floor.h"
 
 
 /* Applies a capped random stat gain to the target and displays its effect message. */

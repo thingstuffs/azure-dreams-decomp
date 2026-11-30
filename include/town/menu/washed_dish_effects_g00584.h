@@ -14,14 +14,9 @@ typedef struct {
     s32 words[3];
 } TownRecord;
 
-typedef struct {
-    s32 value;
-    s32 pad[2];
-} D800D0E44;
-
 extern s32 project_sprite_chain(void *group_data, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
 extern s32 classify_object_against_bounds(void *object, struct ObjectPosition *position);
-extern void unlink_node_if_registered(void *object);
+#include "engine/node.h"
 extern s32 D_800D0E40[3];
 
 extern s32 dish_counter;

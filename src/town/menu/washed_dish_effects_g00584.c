@@ -9,6 +9,8 @@
 #include "engine/node.h"
 
 /* Initialize the object state, shared counter, context resource, and callback. */
+#include "town/menu/object_setup.h"
+
 void initialize_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context) {
     TownRecord *resource_base;
 
@@ -47,7 +49,7 @@ void select_washed_dish_record_or_retire(TownObjectRecord *object, ObjectPositio
 s32 washed_dish_suu_set(s32 new_count) {
     s32 dish_count = new_count;
 
-    (*(D800D0E44 *)&dish_counter).value = dish_count;
+    dish_counter = dish_count;
     return dish_count;
 }
 

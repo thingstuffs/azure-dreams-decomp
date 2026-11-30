@@ -1,8 +1,7 @@
 #include "common.h"
 #include "town/scene/hooks.h"
 
-extern u8 D_80010000[];
-extern s32 D_800186B4;
+#include "modules/town_ovl_3fe0d0_p00.h"
 
 // Passes the table entry selected by callback 0x2D4 to callback 0x218.
 void forward_selected_entry_to_callback(void) {

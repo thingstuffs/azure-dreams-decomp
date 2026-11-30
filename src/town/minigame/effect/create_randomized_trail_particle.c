@@ -16,7 +16,6 @@
 s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 extern u8 D_800268DC[];
-extern u8 D_800F1564[];
 
 /* Creates a sprite effect offset from the source with randomized motion. */
 void create_randomized_trail_particle(ObjectPosition *source) {

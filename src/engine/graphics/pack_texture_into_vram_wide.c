@@ -46,8 +46,8 @@ void pack_texture_into_vram_wide(S_80047338_hdr *texture, S_80047338_rec *record
     rect.unk00 = wide_texture_pack_x + ((texture->unk4 << 6) & 0x3C0);
     rect.unk02 = wide_texture_pack_y + ((texture->unk4 << 4) & 0x100);
 
-    texture->unk8 = *(u8 *)&wide_texture_pack_x << 2;
-    texture->unk9 = *(u8 *)&wide_texture_pack_y;
+    texture->unk8 = (u8)wide_texture_pack_x << 2;
+    texture->unk9 = (u8)wide_texture_pack_y;
     wide_texture_pack_y += rect.unk06;
 
     decode_upload_image_from_wrapping_buffer(((u8 *)record->unkC + data_offset), &rect);

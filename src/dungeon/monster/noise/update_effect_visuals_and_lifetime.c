@@ -22,7 +22,7 @@ void update_effect_visuals_and_lifetime(void *state_arg, ObjectPosition *positio
 
     effect_coords = position;
 
-    ticks_left = state->ticks_remaining.s;
+    ticks_left = state->ticks_remaining;
     effect = effect_arg;
     if (ticks_left < 0x15) {
         brightness = (ticks_left << 7) / 20;
@@ -30,7 +30,7 @@ void update_effect_visuals_and_lifetime(void *state_arg, ObjectPosition *positio
             effect->color.c.b = brightness;
     }
 
-    ticks_left = state->ticks_remaining.s;
+    ticks_left = state->ticks_remaining;
     if (ticks_left >= 0x2B) {
         effect_size = effect->scale_y + 0x2BC;
         effect->scale_y = effect_size;
@@ -83,8 +83,8 @@ void update_effect_visuals_and_lifetime(void *state_arg, ObjectPosition *positio
         effect->depth_bias = 4;
     }
     advance_sprite_animation_and_textures(effect);
-    next_ticks = state->ticks_remaining.u - 1;
-    state->ticks_remaining.u = next_ticks;
+    next_ticks = state->ticks_remaining - 1;
+    state->ticks_remaining = next_ticks;
     if ((next_ticks << 16) <= 0) {
         (*(u16 *)((u8 *)state + -2)) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

@@ -1,11 +1,10 @@
+#include "town/scene/record_queries.h"
 #include "common.h"
 #include "shared/town_dispatch_object.h"
 #include "town/scene/motion.h"
 #include "town/scene.h"
 
 extern s32 scene_dispatch_started[];
-extern s32 D_8001B964[];
-extern s32 D_8001B994[];
 
 /* Dispatch a code using the active table, with special handling for code 0x3E. */
 void select_response_by_scene_started(s32 value, s32 special_value, s32 code) {

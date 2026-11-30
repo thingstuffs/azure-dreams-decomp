@@ -1,3 +1,4 @@
+#include "dungeon/monster/kewne.h"
 #include "dungeon/player/object.h"
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "shared/sprite_frame_state.h"
@@ -12,7 +13,7 @@
 
 
 extern struct Ent *prepare_directional_attack();
-extern u8 kewne_trail_attack_start_direction_frames[];
+#include "shared/dungeon_floor.h"
 extern u8 kewne_frame_set_3[];
 extern u8 kewne_frame_set[];
 

@@ -12,7 +12,8 @@ void *get_unused_text_buffer(); /* K&R: this retail call passes three ignored ar
 
 
 
-extern u8 dungeon_ghosh_fight_banner_message[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 
 typedef struct S_8016A9FC_0 {

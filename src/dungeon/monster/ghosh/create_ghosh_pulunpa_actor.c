@@ -6,7 +6,6 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor/animation.h"
 #include "slus/data.h"
-#define F(p,t,o) (*(t)((u8 *)(p)+(o)))
 extern s32 D_801714B0, ghosh_frame_set;
 struct ObjectNodeHeader;
 #include "dungeon/level/unlink_entity_node_api.h"
@@ -43,7 +42,8 @@ void create_ghosh_pulunpa_actor(u16 x, u16 y, s32 z) {
         sprite->tile_y = saved_y;
         sprite->depth_bias = -4;
         initialize_actor_sprite_and_animation(call_object, position, sprite, 0);
-        F(state, s16*, 0x2A) = 0x200;
+        /* BYTES: Non-struct store preserves scheduling around select_sprite_entry. */
+        *(s16 *)&state->facing = 0x200;
         select_sprite_entry(sprite, ((u8 *)(*(s32 * *)&sprite->frameTable))[((view_facing_angle_alias + 0x300) >> 9) & 7], 0);
         sprite->scale_y = 0x1800;
         sprite->scale_x = 0x1800;

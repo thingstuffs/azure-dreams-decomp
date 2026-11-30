@@ -9,7 +9,6 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/shade_callbacks_api.h"
 #include "dungeon/effect/shade.h"
-#include "dungeon/effect/shade/emit_particles_until_expired.h"
 
 
 
@@ -24,7 +23,7 @@ void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectP
     s16 particle_size;
     ObjectNodeHeader *parent;
     ObjectPosition *particle_motion;
-    M2C_UNK *particle_data;
+    void (*particle_update)(FadingMotionParticleBody *, ObjectPosition *, SpriteFrameState *);
     ObjectNodeHeader *particle;
     FadingMotionParticleBody *particle_state;
 
@@ -40,7 +39,7 @@ void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectP
     if ((s16) tick_or_offset < 0x14) {
         particle_index = 0;
         particle_size = 0x20;
-        particle_data = update_phased_jitter_effect;
+        particle_update = update_phased_jitter_effect;
         do {
             particle = allocate_flagged_object_node(0x212);
             if (particle != NULL) {
@@ -48,7 +47,7 @@ void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectP
                 particle_state = NODE_BODY(particle);
                 particle_state->remaining_ticks = particle_size;
                 particle_state->initial_ticks = particle_size;
-                particle->update_callback = particle_data;
+                particle->update_callback = particle_update;
                 particle_motion = particle->position;
                 tick_or_offset = rand() & 0x3F;
                 coord = particle_motion->x.w.i;

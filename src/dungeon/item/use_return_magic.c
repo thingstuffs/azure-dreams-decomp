@@ -16,9 +16,10 @@ typedef struct Entity {
     DungeonItemEntry *pending_item_action;
 } Entity;
 
-extern u8 return_magic_refused_period[];
-extern u8 familiar_return_magic_floor_restriction_message[];
-extern u8 return_magic_refused_lead_text[];
+#include "m2c_compat.h"
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/item.h"

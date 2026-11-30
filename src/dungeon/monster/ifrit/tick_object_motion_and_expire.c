@@ -14,7 +14,7 @@ void tick_object_motion_and_expire(ActorImpactEffectBody *object_data, void *mot
     SpriteFrameState *work= work_data;
     s16 timer;
 
-    work->color.word -= object->color_step.s;
+    work->color.word -= object->color_step;
     motion[0] += motion[3];
     motion[1] += motion[4];
     motion[2] += motion[5];

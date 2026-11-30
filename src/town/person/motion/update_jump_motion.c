@@ -12,8 +12,6 @@ typedef struct S_800CC070_1 {
 } S_800CC070_1;   /* arg1 in update_jump_motion */
 
 #include "town/person/object/initialize_object_entries_api.h"
-extern s32 D_800D6ABC;
-extern s32 D_800D6AD0;
 
 /* Advances a jump through ascent and descent, clamping the landing height. */
 void update_jump_motion(TownObjectRecord *actor, S_800CC070_1 *motion, struct SpriteFrameState *sprite, s16 jump_velocity)

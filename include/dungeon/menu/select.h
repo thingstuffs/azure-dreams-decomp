@@ -98,7 +98,7 @@ typedef struct S_8002520C_1 {
     u8 pad_04[0x2];
     s16 unk_06;
     u8 pad_08[0x2];
-    union { s16 s; u16 u; } unk_0A;   /* accessed as both */
+    u16 unk_0A;
     u8 pad_0C[0xA];
     u16 unk_16;
 } S_8002520C_1;   /* temp_s1 in func_8002520C */
@@ -207,8 +207,8 @@ typedef struct S_80025A14_0 {
     u8 pad_48[0x10];
     void * unk_58;
     u8 pad_5C[0x16];
-    union { s8 s; u8 u; } unk_72;   /* accessed as both */
-    union { s8 s; u8 u; } unk_73;   /* accessed as both */
+    u8 unk_72;
+    s8 unk_73;
 } S_80025A14_0;   /* state in func_80025A14 */
 
 typedef struct S_80025A14_1 {
@@ -264,8 +264,8 @@ typedef struct S_80025C94_0 {
     u8 pad_60[0xA];
     s16 unk_6A;
     u8 pad_6C[0x6];
-    union { s8 s; u8 u; } unk_72;   /* accessed as both */
-    union { s8 s; u8 u; } unk_73;   /* accessed as both */
+    u8 unk_72;
+    s8 unk_73;
     u8 pad_74[0x14];
     s16 unk_88;
 } S_80025C94_0;   /* temp_s0 in func_80025C94 */
@@ -371,7 +371,7 @@ typedef struct S_80026190_0 {
     void * unk_00;
     void * unk_04;
     u8 pad_08[0x14];
-    union { s16 s; u16 u; } unk_1C;   /* accessed as both */
+    s16 unk_1C;
     u8 pad_1E[0x8];
     u16 unk_26;
 } S_80026190_0;   /* owner in func_80026190 */
@@ -594,13 +594,13 @@ void switch_selected_preview(void *object, s16 new_index);
 void update_selection_menu_controller(S_80026190_0 *owner);
 /* Work shared by the fade controller and its four-quadrant draw callback. */
 typedef struct MenuFadeRect {
-    union { s16 s; u16 u; } x;
-    union { s16 s; u16 u; } y;
-    union { s16 s; u16 u; } extent_x;
-    union { s16 s; u16 u; } extent_y;
+    s16 x;
+    s16 y;
+    s16 extent_x;
+    s16 extent_y;
     SpriteColor color;
-    union { s16 s; u16 u; } frames_left;
-    union { s16 s; u16 u; } state;
+    u16 frames_left;
+    u16 state;
 } MenuFadeRect;
 
 void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *control);
@@ -619,7 +619,7 @@ struct ObjectNodeHeader;
 extern void step_actor_animation(SpriteFrameState *entity, s32 slot_index);
 extern s16 selection_menu_closing;
 extern u8 player_camera_reset_frames[];
-extern void drain_cd_command_queue(void);
+#include "engine/cd.h"
 extern void func_80042640(void *, s16);
 extern void copy_entity_record(void *, void *);
 extern s32 get_entity_class(void *);

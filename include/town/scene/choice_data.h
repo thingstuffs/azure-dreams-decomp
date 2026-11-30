@@ -13,4 +13,6 @@ typedef struct Destination {
 
 Destination *copy_indexed_entry_value(s32 index);
 
+extern void *choice_response_pointers[];
+extern u8 variant_default_response[];
 #endif

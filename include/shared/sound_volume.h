@@ -61,7 +61,7 @@ typedef struct SoundPlaybackState {
 typedef void (*sound_task_callback_fn)(void);
 
 /* Installed SoundTask completion functions; both take no arguments. */
-void apply_scaled_sound_slot_volume(void);
+#include "engine/audio/slots.h"
 void apply_scaled_cd_stream_volume(void);
 
 /* Audio fade and parameter-ramp state for the sequence and CD stream tasks.

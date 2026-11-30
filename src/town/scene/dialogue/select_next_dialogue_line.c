@@ -10,20 +10,6 @@
 
 typedef s32 (*StateQuery)(s32);
 
-extern s8 D_8001602A[];
-extern s8 D_80016359[];
-extern s8 D_800164CC[];
-extern s8 D_8001688A[];
-extern s8 D_80016BCF[];
-extern s8 D_80016C24[];
-extern s8 D_80016C77[];
-extern s8 D_80016CCE[];
-extern s8 D_80016D77[];
-extern s8 D_80016E0C[];
-extern s8 D_80017152[];
-extern s8 D_800172A3[];
-extern s8 D_800173E4[];
-extern s8 D_80017501[];
 
 /* Pick the next town dialogue line from the progress flags and money, marking each line seen as it is used. */
 s8 *select_next_dialogue_line(void) {

@@ -7,7 +7,6 @@
 
 #include "town/person/object/initialize_object_entries_api.h"
 void func_800CB570(TownObjectRecord *record, s32 forward_arg1, s32 forward_arg2);
-extern s32 D_800D694C[];
 
 /* Initialize the object's state, clear its slot flag, and set its counter to ten. */
 void initialize_object_with_ten_tick_counter(struct TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite) {

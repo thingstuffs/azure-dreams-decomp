@@ -6,7 +6,7 @@
 #include "m2c_compat.h"
 M2C_UNK func_80017398(); /* Unprototyped: one or two arguments; the second register argument is ignored. */             /* extern */
 extern M2C_UNK D_80017500;
-extern s16 scene_threshold_counter;
+#include "town/data.h"
 extern M2C_UNK *D_800175B8;
 void init_sbs12_scene(void);
 #endif

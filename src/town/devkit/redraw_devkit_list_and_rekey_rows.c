@@ -13,12 +13,7 @@ typedef struct Func808816D8Rec {
     u8 pad1[0x13];
 } Func808816D8Rec;
 
-extern s32 D_807007B0[3];
 extern Func808816D8Owner *D_80700E40[3];
-extern s32 * D_80700E48[];
-extern u8 D_807007D4[16];
-extern u8 D_807007FC[16];
-extern u8 D_80700774[16];
 extern void shift_index_and_add_offset(void);
 
 

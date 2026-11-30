@@ -23,8 +23,8 @@ void advance_or_block_fading_record(RadialParticleBurstBody *state, ObjectPositi
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
-    update_count = state->tick_count.u + 1;
-    state->tick_count.u = update_count;
+    update_count = state->tick_count + 1;
+    state->tick_count = update_count;
     if ((update_count << 0x10) > 0) {
         record->flags =
             (u16)(record->flags & 0xFF7F);

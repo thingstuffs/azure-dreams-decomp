@@ -17,6 +17,6 @@ extern s32 camera_default_origin_tail;
 
 /* Initialize state fields from globals and clear associated state. */
 
-void reset_camera_transition_fields(void);
+#include "engine/camera.h"
 
 #endif

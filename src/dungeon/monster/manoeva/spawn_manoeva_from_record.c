@@ -49,7 +49,7 @@ void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, Spri
     if (source_ref > 0) {
         entity = create_actor_node_at_tile(((u32)spawn_data->unk_1C.at00_u32.v >> 0xD) & 1,
                                position->tile_x, position->tile_y,
-                               spawn_data->unk_88.as_s16,
+                               spawn_data->unk_88,
                                get_item_sprite_source(((s32)(((u16)spawn_data->unk_60.as_s32 - 1) << 0x10) >> 0xE)
                                    + ((u8 *)dungeon_ground_items)));
         if (entity != NULL) {
@@ -79,7 +79,7 @@ void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, Spri
         if (spawn_data->unk_1C.at00_u32.v & 0x2000) {
             spawn_mode = 7;
         }
-        entity = create_entity(spawn_mode, position->tile_x, position->tile_y, spawn_data->unk_88.as_s16);
+        entity = create_entity(spawn_mode, position->tile_x, position->tile_y, spawn_data->unk_88);
         if (entity != NULL) {
             func_80042640(entity, entity->species);
             entity->flags14 = 0;

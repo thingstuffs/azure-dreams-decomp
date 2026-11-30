@@ -8,4 +8,5 @@ extern s32 town_map_primary_entry[2];
 extern s32 town_map_secondary_entry[2];
 extern s32 town_map_tertiary_entry[2];
 
+extern s32 *D_800718B0[];
 #endif

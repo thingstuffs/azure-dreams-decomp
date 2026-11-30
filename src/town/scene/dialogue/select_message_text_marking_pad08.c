@@ -6,8 +6,6 @@
 #include "town/scene/dialogue.h"
 #include "town/player/state.h"
 
-extern char D_8001BA48[];
-extern char D_800213D4[];
 
 /*
  * Returns selector-specific dialogue for IDs 12, 18, and 19, processes F_sbs32_pad08 for ID 19,

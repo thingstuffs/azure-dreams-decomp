@@ -13,4 +13,7 @@ void run_setup_on_timer_expiry(struct TownObjectRecord *object, struct ObjectPos
 /* Registered code-address alias for run_setup_on_timer_expiry. */
 void person_countdown_update_address(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
+extern s32 D_800C53F8;
+extern s32 D_800D6A98[];
+extern s32 countdown_object_heading_entries[];
 #endif

@@ -40,7 +40,7 @@ typedef struct S_80175A90_3 {
     u16 unk_0A;
 } S_80175A90_3;   /* arg0 in draw_randomized_shaded_polylines */
 
-extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *, void *);
+#include "dungeon/effect/particle/create_randomly_rotated_sprite_object.h"
 
 /*
  * Projects six jittered red three-point lines plus a center line between two positions, and queues

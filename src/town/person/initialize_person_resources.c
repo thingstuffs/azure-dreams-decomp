@@ -10,8 +10,6 @@
 #include "town/data.h"
 #include "town/person/object.h"
 
-extern s32 D_800D11D0[];
-extern s32 person_resource_heading_entries[];
 
 
 /* Initialize the object's resources, animation state, and callback table. */

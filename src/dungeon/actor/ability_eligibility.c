@@ -558,8 +558,9 @@ s32 check_entity_eligibility(void *entity) {
     u16 tile_flags;
     void *linked_entity;
     s32 check_result;
+    ActorRecord *actor = entity;
 
-    if ((*((u8 *)entity + 0x28) + *(s16 *)((u8 *)entity + 0x64)) > 0) {
+    if ((actor->hp + actor->hp_delta) > 0) {
         if (*(s32 *)((u8 *)entity + 0x1C) & ACTOR_PLAYER_SIDE) {
             linked_entity = *(void **)((u8 *)entity - 0x14);
             get_offset_map_cell_value_and_flags(*((u8 *)linked_entity + 0x24) - 1,

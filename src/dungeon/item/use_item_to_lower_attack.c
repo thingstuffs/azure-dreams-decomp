@@ -11,7 +11,8 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/player/state.h"
 
-extern u8 attack_decrease_message[];
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/item.h"

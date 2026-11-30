@@ -5,7 +5,6 @@
 #include "town/scene/motion.h"
 
 
-extern s32 D_800190C0[3];
 
 
 /* Store two 16.16 values, clear the third component, and invoke both callbacks. */

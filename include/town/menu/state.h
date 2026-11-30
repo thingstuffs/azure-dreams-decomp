@@ -38,4 +38,8 @@ void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition
 struct CatalogDisplay;
 void initialize_catalog_state(struct CatalogDisplay *state);
 
+extern s16 D_800D0A10[];
+extern s32 D_800D0A1C[];
+extern u16 D_800D0A34[];
+
 #endif

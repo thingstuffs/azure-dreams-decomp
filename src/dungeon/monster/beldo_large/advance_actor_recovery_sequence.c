@@ -24,11 +24,6 @@ typedef struct S_func_8016C64C_2 {
 
 
 extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-extern u8 D_80173A20[];
-extern u8 D_80173A28[];
-extern u8 D_80173A30[];
-extern u8 D_80173A38[];
-extern u8 D_80175DC0;
 #include "dungeon/monster/beldo_large_data.h"
 
 /* Move the actor back to its tile, update its animation, and advance its recovery state. */

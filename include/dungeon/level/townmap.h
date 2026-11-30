@@ -28,7 +28,7 @@ typedef struct town_map_7FFEE2A0_Struct_7FFEE2A0 {
 typedef struct town_map_7FFEE2E4_S_8008BA44_0 {
     void * unk_00;
     u8 pad_04[0x60];
-    union { s16 s; s16 u; } town_map_7FFEE2E4_unk_64;   
+    s16 town_map_7FFEE2E4_unk_64;
     s16 unk_66;
     M2C_UNK * unk_68;
     s32 unk_6C;
@@ -106,7 +106,7 @@ typedef struct town_map_7FFEE778_S_8008BED8_0 {
 } town_map_7FFEE778_S_8008BED8_0;
 extern s32 town_resource_descriptors[218];
 extern u8 town_resource_command[12];
-extern s32 town_map_resource_ids[];
+#include "town/data.h"
 extern void *find_free_pool_record(void);
 extern void init_unit_scale_record(void *, s32);
 extern void clear_word(s32 *value);

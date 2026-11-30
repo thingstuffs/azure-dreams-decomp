@@ -17,4 +17,5 @@ void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value
 void *move_and_fade_effect_sprite(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 type_id);
 void *spawn_dreamin_slot_b(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initial_value);
 
+extern u8 dungeon_dreamin_used_hypnosis_tail_message[];
 #endif

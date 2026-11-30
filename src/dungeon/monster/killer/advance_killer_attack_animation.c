@@ -16,7 +16,6 @@
 #include "dungeon/player/object.h"
 
 extern u8 killer_action_resume_address;
-extern u8 killer_attack_direction_frames[];
 
 /* Advances a timed directional animation and updates the actor when it completes. */
 void advance_killer_attack_animation(ActorRecord *action_state, ObjectPosition *actor_id, SpriteFrameState *animation, ActorRecord *actor) {

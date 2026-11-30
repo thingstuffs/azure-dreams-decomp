@@ -10,7 +10,6 @@
 #include "dungeon/data.h"
 
 
-extern u8 D_80025098[9];
 
 typedef struct S_818C3A3C_0 {
     u8 pad_00[0x8];

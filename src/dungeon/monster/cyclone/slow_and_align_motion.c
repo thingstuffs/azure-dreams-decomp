@@ -9,7 +9,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/actor.h"
 
-extern u8 cyclone_defeat_direction_frames;
 
 /* Slows directional motion, then aligns the entity to its tile and finishes the motion state. */
 void slow_and_align_motion(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {

@@ -2,7 +2,6 @@
 #include "town/scene/record_queries.h"
 #include "town/scene.h"
 
-extern s32 D_8001B3F2[3];
 extern s32 D_8001B71A[3];
 
 /* Returns special data for IDs 11 and 28 when their value is below -47. */

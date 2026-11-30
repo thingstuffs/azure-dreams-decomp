@@ -16,7 +16,7 @@
 #include "dungeon/player/state.h"
 #include "dungeon/actor.h"
 
-extern u8 trap_hiding_fallback_message[];
+#include "shared/dungeon_floor.h"
 extern u8 floor_objects[];
 
 

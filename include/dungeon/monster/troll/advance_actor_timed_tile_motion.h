@@ -11,9 +11,7 @@
 typedef struct T_80174C44_S_80174C44_0 {
     u8 pad_00[0x8C];
     void * unk_8C;
-    u8 pad_90[0x6];
-    union { s16 s; u16 u; } timer;   /* accessed as both */
-    u8 pad_98[0x3];
+    u8 pad_90[0xB];
     u8 phase;
 } T_80174C44_S_80174C44_0;   /* arg0 in func_80174C44 */
 
@@ -21,5 +19,5 @@ typedef struct T_80174C44_S_80174C44_0 {
 
 
 void advance_actor_timed_tile_motion(ActorRecord *controller, ObjectPosition *transform, SpriteFrameState *entity, ActorRecord *actor);
-void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state);
+#include "dungeon/monster/troll.h"
 #endif

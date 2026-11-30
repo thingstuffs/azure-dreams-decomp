@@ -372,10 +372,10 @@ next_pair:
             first_byte = pair->unk_00;
             if (first_byte != 0) {
                 if (((first_byte != default_first) ||
-                     (pair->ovl_1831370_81811C20_unk_01.s !=
+                     (pair->ovl_1831370_81811C20_unk_01 !=
                       default_pair[1])) &&
                     ((first_byte != compare_space) ||
-                     (pair->ovl_1831370_81811C20_unk_01.u != first_byte))) {
+                     (pair->ovl_1831370_81811C20_unk_01 != first_byte))) {
                     has_content = 1;
                 }
                 byte_offset += 2;

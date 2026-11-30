@@ -13,7 +13,7 @@
  * packed tile pairs are compared together when the effect crosses a tile. */
 typedef union TrackingTilePair {
     s16 packed;
-    struct { union { s8 s; u8 u; } x, y; } tile;
+    struct { s8 x; s8 y; } tile;
 } TrackingTilePair;
 
 typedef struct TrackingEffect {
@@ -91,4 +91,14 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
 #include "shared/dungeon_moving_views.h"
 void *create_tinted_travel_sprite(ObjectPosition *source_pos, s16 effect_param, s16 size);
 
+extern u8 dungeon_wind_reflect_gained_tail_message[9];
+extern u8 warp_effect_palette_row[];
+extern u8 warp_effect_texture_image[];
+extern u8 warp_follower_ellipse_first_pass_parameters[12];
+extern u8 warp_follower_ellipse_second_pass_parameters[12];
+extern u8 warp_follower_sprite_source[12];
+extern u8 warp_phase_ellipse_parameters[9];
+extern s8 warp_piece_attachment_kinds[];
+extern u8 warp_piece_link_parents[];
+extern u8 warp_scatter_sprite_source[12];
 #endif

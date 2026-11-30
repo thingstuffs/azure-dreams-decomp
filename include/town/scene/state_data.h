@@ -46,4 +46,6 @@ extern s32 scene_saved_choice_index;
 /* The library scene names the middle halfword of its three dependency flag IDs here. */
 extern s16 scene_request_flag_id;
 
+extern u8 D_80019A6C[];
+extern s32 D_80019A70[];
 #endif

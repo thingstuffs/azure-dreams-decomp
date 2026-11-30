@@ -3,7 +3,6 @@
 #include "dungeon/item/message.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/data.h"
-extern u8 fusion_period[];
 /* Build the status-effect name list for the object's 0x54 flag word, comma-separated; returns the fallback when no flag is set. */
 void *build_status_effect_name_list(void *obj, void *fallback)
 {

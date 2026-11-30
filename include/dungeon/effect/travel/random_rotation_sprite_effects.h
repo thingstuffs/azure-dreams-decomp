@@ -16,7 +16,7 @@
 #include "sdk/rand.h"
 /* Owner of the launched sprite sequence and its child counter at +0x14. */
 typedef struct LaunchedEffectBody {
-    void *owner;
+    ActorRecord *owner;
     u16 *context_flags;
     u8 unk8;
     u8 id;
@@ -60,8 +60,6 @@ typedef struct ovl_18b8824_81898EBC_Scratch {
     s16 ovl_18b8824_81898EBC_result;
     u16 ovl_18b8824_81898EBC_map_flags;
 } ovl_18b8824_81898EBC_Scratch;
-#define ovl_18b8824_81898EBC_U16_AT(p, n) (*(u16 *)((u8 *)(p) + (n)))
-#define ovl_18b8824_81898EBC_PTR_AT(p, n) (*(void **)((u8 *)(p) + (n)))
 #define ovl_18b8824_81898EBC_probe scratch.ovl_18b8824_81898EBC_probe
 #define ovl_18b8824_81898EBC_result scratch.ovl_18b8824_81898EBC_result
 #define ovl_18b8824_81898EBC_map_flags scratch.ovl_18b8824_81898EBC_map_flags

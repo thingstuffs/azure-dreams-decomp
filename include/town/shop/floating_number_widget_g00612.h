@@ -104,7 +104,7 @@ void init_display_blocks_at_position(s32, s32, s32, s32, s32);
 
 /* object in create_floating_number_widget */
 extern void lower_value_toward_target(struct ObjectNodeHeader *object);
-extern int dungeon_menu_tag(void *forwarded_ptr, int unused_arg, void *second_ptr);
+#include "dungeon/menu/object_table_initialization_g00375.h"
 
 /* Functions defined in this translation unit. */
 void initialize_panel_content_and_positions(S_800B19F8_0 *panel);

@@ -8,15 +8,13 @@ struct SpriteFrameState;
 
 void init_sound_threshold_action(s32 **record, struct ObjectPosition *unused, s32 setup_value);
 void set_deferred_dispatch_handler(TownObjectRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_context);
-void init_timed_dispatch_action(TownObjectRecord *record, struct ObjectPosition *unused_position, void *handler_context);
+#include "town.h"
 void init_actor_action_state(TownObjectRecord *record, void *unused, void *handler_context);
 s32 init_record_target_approach(TownObjectRecord *record, struct ObjectPosition *setup_value, struct SpriteFrameState *init_context);
 void init_linked_position_action(TownObjectRecord *record, struct ObjectPosition *unused_position, struct SpriteFrameState *setup_value);
 void init_ground_input_fallback(s32 **record, void *unused, void *handler_context);
 void init_button_transition_action(s32 **record, void *unused, void *handler_context);
 void init_unchanged_action_fallback(s32 **record, void *unused, void *handler_context);
-void init_flagged_entity_action(TownObjectRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *handler_context);
-void init_height_interpolation_action(TownObjectRecord *record, struct ObjectPosition *unused, void *handler_context);
 void init_target_tile_action(TownObjectRecord *record, struct ObjectPosition *unused_position, void *handler_context);
 void init_flagged_action_fallback(s32 **record, void *unused, void *handler_context);
 void init_input_action_fallback(s32 **record, void *unused, void *handler_context);
@@ -49,4 +47,6 @@ void initialize_record_and_clear_shared_flag(TownObjectRecord *record, struct Ob
 
 void init_input_angle_random_timer_action(TownObjectRecord *object, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
+extern s32 D_800D00D8;
+extern s32 D_800D0188;
 #endif

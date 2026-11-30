@@ -5,10 +5,6 @@
 #include "town/scene/flags.h"
 #include "town/scene/hooks.h"
 
-extern u8 D_8001C33C[];
-extern u8 D_8001E240[];
-extern u8 D_8001E27C[];
-extern u8 D_8001E2E0[];
 extern void *select_response_checking_free_slots(SquareSceneEntry *, s32, s32);
 extern s32 func_80017410(SquareSceneEntry *, s32);
 

@@ -19,7 +19,7 @@
 #include "dungeon/player/state.h"
 #include "dungeon/actor.h"
 
-extern u8 eyesight_restored_message[];
+#include "shared/dungeon_floor.h"
 
 /* Updates an entity and its effects, decrementing the shared counter on completion. */
 s32 use_item_to_restore_eyesight(ActorRecord *entity_arg, DungeonItemEntry *item_arg, s16 effect_arg)

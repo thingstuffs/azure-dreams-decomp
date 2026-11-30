@@ -11,7 +11,6 @@
 
 
 extern u8 town_map_resource_stream[];
-extern u8 D_8014F004[];
 
 /* Returns whether scene is less than bound. */
 static __inline__ s16 scene_below(s32 scene, s32 bound)

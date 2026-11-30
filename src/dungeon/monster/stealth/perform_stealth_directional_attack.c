@@ -11,7 +11,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/system.h"
 
-extern u8 stealth_attack_direction_frames[];
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 

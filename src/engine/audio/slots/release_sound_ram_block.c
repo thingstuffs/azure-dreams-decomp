@@ -12,11 +12,11 @@ void release_sound_ram_block(u32 addr)
     s32 i;
 
     for (i = 0; i < 16; i++) {
-        if (audio_ram_blocks[i].address.u == addr) {
+        if (audio_ram_blocks[i].address == addr) {
             for (; i < 16; i++) {
                 audio_ram_blocks[i].size = audio_ram_blocks[i + 1].size;
-                audio_ram_blocks[i].address.u = audio_ram_blocks[i + 1].address.u;
-                if (audio_ram_blocks[i].address.u == 0) {
+                audio_ram_blocks[i].address = audio_ram_blocks[i + 1].address;
+                if (audio_ram_blocks[i].address == 0) {
                     break;
                 }
             }

@@ -5,8 +5,7 @@
 #include "town/scene.h"
 
 
-extern void *restaurant_patty_new_mode_response_pointers[3];
-extern u8 D_8001A730[9];
+#include "shared/object_node.h"
 extern u8 scene_selector_one_mode_three_data[9];
 extern u8 scene_selector_one_default_data[9];
 

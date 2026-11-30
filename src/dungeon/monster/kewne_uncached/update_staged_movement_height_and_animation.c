@@ -20,8 +20,6 @@
 extern void create_parent_attached_effect(void *, void *, void *);
 
 extern u8 kewne_uncached_action_resume_address[9];
-extern u8 kewne_uncached_ellipse_attack_rise_direction_frames[8];
-extern u8 kewne_uncached_ellipse_attack_strike_direction_frames[8];
 
 
 

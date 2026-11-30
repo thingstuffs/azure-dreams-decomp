@@ -14,4 +14,11 @@ void reserve_twch_load(s32 character_id);
 
 void reserve_tw_mon_load(s32 reservation_value);
 
+extern u8 D_80526640[];
+
+extern u8 D_80080F48;
+extern u8 D_80080F98;
+extern u8 gym_test_string_format[];
+extern u8 gym_timer_format[];
+extern u8 D_8001FD7A[];
 #endif

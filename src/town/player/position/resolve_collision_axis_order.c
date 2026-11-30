@@ -9,7 +9,6 @@ s16 call_callee_8008_c_570_global_800_d_0414_parameter(s32 input_value, s32 para
 s16 call_callee_8008_c_610_global_800_d_0418_parameter(s32 input_value, s32 parameter);
 s16 call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(s32 input_value, s32 parameter);
 
-#define D_80100000 ((s32 *)0x80100000)
 
 /*
  * Chooses whether to apply X then Y boundary correction or Y then X from the signs of
@@ -59,7 +58,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             boundary_test = position->y.v < boundary_test;
             boundary_test ^= 1;
             if (x_hit == 0) {
-                probe_ptr = (ObjectPosition *)D_80100000;
+                probe_ptr = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
                 if (boundary_test == 0) {
                     s32 x_offset;
                     s32 y_offset;
@@ -76,7 +75,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
                     return;
                 }
             } else {
-                probe_ptr = (ObjectPosition *)D_80100000;
+                probe_ptr = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
             }
             probe_ptr = (ObjectPosition *)((s8 *)probe_ptr - 0x1A40);
             probe.x = position->x.v - probe_ptr->velocity_x.v;
@@ -106,7 +105,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
             probe.z = position->z.v;
             neg_y_hit = (call_callee_8008_c_6_b_8_global_800_d_041_c_parameter(&probe, 0) << 0x10) >= position->y.v;
             if (pos_x_hit == 0) {
-                pos_x_neg_y_motion = (ObjectPosition *)D_80100000;
+                pos_x_neg_y_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
                 if (neg_y_hit == 0) {
                     s32 x_offset;
                     s32 absolute_y;
@@ -124,7 +123,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
                     return;
                 }
             } else {
-                pos_x_neg_y_motion = (ObjectPosition *)D_80100000;
+                pos_x_neg_y_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
             }
             pos_x_neg_y_motion = (ObjectPosition *)((s8 *)pos_x_neg_y_motion - 0x1A40);
             probe.x = position->x.v - pos_x_neg_y_motion->velocity_x.v;
@@ -166,7 +165,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
                 probe_coord = probe_coord < y_test;
                 y_test = probe_coord ^ 1;
                 if (hit_a == 0) {
-                    neg_x_pos_y_motion = (ObjectPosition *)D_80100000;
+                    neg_x_pos_y_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
                     if (y_test == 0) {
                         s32 y_offset;
                         s32 absolute_x = abs(position->x.w.i);
@@ -181,7 +180,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
                         return;
                     }
                 } else {
-                    neg_x_pos_y_motion = (ObjectPosition *)D_80100000;
+                    neg_x_pos_y_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
                 }
                 neg_x_pos_y_motion = (ObjectPosition *)((s8 *)neg_x_pos_y_motion - 0x1A40);
                 probe.x = position->x.v - neg_x_pos_y_motion->velocity_x.v;
@@ -217,7 +216,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
                 axis_test = axis_test < probe_coord;
                 axis_test ^= 1;
                 if (hit_b == 0) {
-                    neg_xy_motion = (ObjectPosition *)D_80100000;
+                    neg_xy_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
                     if (axis_test == 0) {
                         s32 y_offset;
                         s32 absolute_x = abs(position->x.w.i);
@@ -233,7 +232,7 @@ void resolve_collision_axis_order(ObjectPosition *position) {
                         return;
                     }
                 } else {
-                    neg_xy_motion = (ObjectPosition *)D_80100000;
+                    neg_xy_motion = /* BYTES: the page pointer is built once and shared across the branches. */ (ObjectPosition *)0x80100000;
                 }
                 neg_xy_motion = (ObjectPosition *)((s8 *)neg_xy_motion - 0x1A40);
                 probe.x = position->x.v - neg_xy_motion->velocity_x.v;

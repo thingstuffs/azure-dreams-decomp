@@ -6,7 +6,6 @@
 #include "engine/message.h"
 #include "shared/game_state.h"
 
-extern u8 D_800D3C00[];
 
 
 typedef struct Packet {

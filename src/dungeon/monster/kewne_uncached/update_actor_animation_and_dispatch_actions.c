@@ -32,7 +32,6 @@ extern u8 kewne_uncached_slot_a_idle_direction_frames[];
 extern u8 kewne_uncached_slot_a_hurt_direction_frames[];
 extern u8 kewne_uncached_slot_a_spell_direction_frames[];
 extern u8 kewne_uncached_slot_a_sleep_direction_frames[];
-extern u8 D_80151CA0[];
 extern u8 kewne_uncached_slot_a_turn_direction_frames[];
 
 /* Update actor animation and dispatch dungeon actions based on status and position. */

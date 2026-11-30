@@ -17,7 +17,7 @@ typedef struct S_80171F30_4 {
     s16 unk_34;
 } S_80171F30_4;   /* tail in spawn_jittered_trail_particle */
 
-extern u8 ghosh_object_callback_2[];
+#include "dungeon/data.h"
 extern u8 D_80171CC0[];
 extern u8 D_80171E60[];
 

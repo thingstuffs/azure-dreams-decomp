@@ -1,7 +1,6 @@
 #include "common.h"
 #include "town/scene/flags.h"
 #include "town/devkit.h"
-extern s32 D_A0700A3C[];
 
 /* Run the indexed operation and return the base plus its table value. */
 s32 run_indexed_operation_plus_base(s32 table_index, s32 call_input, s32 call_param) {

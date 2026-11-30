@@ -15,7 +15,6 @@ typedef struct SceneActionReset {
      s16 action_countdown;
 } SceneActionReset;
 
-extern u8 D_800D01D8[];
 
 
 /*

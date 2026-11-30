@@ -5,10 +5,7 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-extern u8 home_default_event_response[];
 extern s32 D_8001E958;
-extern u8 D_8001EEA7[];
-extern u8 home_ending_event_response[];
 extern u8 D_80021CC0[];
 
 /* Selects a response buffer by request type, refreshing state for the initial request. */

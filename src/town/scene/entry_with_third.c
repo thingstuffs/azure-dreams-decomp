@@ -11,7 +11,7 @@
 #endif
 
 
-extern u8 D_8028DFD8[16];
+#include "town/data.h"
 extern u8 D_8052E40C[0x2000];
 
 /* Per-frame portrait step: lay out the panel on first entry, blink its tint and ease it toward its target. */

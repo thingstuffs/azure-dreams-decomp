@@ -8,12 +8,11 @@ struct ActorRecord;
 #include "sdk/abs.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/shade/row_quad_colors.h"
-extern u8 radial_effect_colors[];
+#include "dungeon/data.h"
 extern u8 D_80026474[];
 extern s16 D_80026476;
 extern u8 D_80026484[];
 extern u8 D_80026490[];
-extern u8 particle_target_height[];
 extern void draw_textured_ellipse(void *, void *, s32, s32);
 extern s32 get_sprite_attachment_vector(void *, void *, void *, s32);
 extern s32 func_8003DF74(void *, void *, void *, s32);

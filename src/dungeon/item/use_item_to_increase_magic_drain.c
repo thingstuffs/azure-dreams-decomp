@@ -22,8 +22,7 @@ struct ObjectNodeHeader;
 #include "dungeon/effect/shade.h"
 
 
-extern u8 magic_drain_increase_message[];
-extern u8 magic_drain_increase_fallback_message[];
+#include "shared/dungeon_floor.h"
 
 /* Applies an item effect with randomized duration and handles item consumption. */
 s32 use_item_to_increase_magic_drain(ActorRecord *target, DungeonItemEntry *item, s16 message_kind)

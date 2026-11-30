@@ -38,7 +38,7 @@ extern u8 hp_label_text[];
 extern u8 stat_pair_separator[];
 extern u8 attack_defense_labels[];
 #include "sdk/bzero.h"
-void set_display_entry_text_and_position(ItemMenuPart *, s32, s32, s16, s32);
+#include "town/shop/position.h"
 
 /* Unified declarations, checked against definitions and every merged caller. */
 extern char *strcat(char *dst, const char *src);

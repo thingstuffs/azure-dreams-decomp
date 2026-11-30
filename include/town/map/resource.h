@@ -30,4 +30,14 @@ void write_resource_command(s32 value, s8 code);
 
 extern u8 town_resource_command[];
 
+extern u32 D_800D1B64[2];
+
+extern u8 *D_80073600[];
+extern s32 D_800D2134[][2];
+extern s32 D_800D214C[][2];
+extern s32 D_800D215C[];
+extern s32 D_800D21B4[];
+extern s8 D_800D2238[];
+extern u8 D_800D225C[];
+extern u8 D_80112070[];
 #endif

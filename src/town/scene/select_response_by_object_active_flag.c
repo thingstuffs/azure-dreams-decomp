@@ -1,3 +1,4 @@
+#include "town/scene/record_queries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
@@ -6,9 +7,6 @@
 
 extern s32 get_referenced_object_active_flag(void);
 
-extern s32 D_8001BB3C;
-extern s32 D_8001E3B0;
-extern s32 D_8001E59B;
 
 // Returns the lookup result or an alternate pointer selected by the current state.
 void *select_response_by_object_active_flag(TownObjectSet *lookupValue, s32 unused, s32 lookupOption) {

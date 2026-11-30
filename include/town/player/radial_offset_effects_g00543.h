@@ -48,7 +48,7 @@ typedef struct {
 void select_record_entry_and_value(void *state,void *entries, short index);
 
 extern s32 town_radial_offset_callback;
-extern s32 radial_sprite_entries;
+#include "town/data.h"
 
 
 /* Functions defined in this translation unit. */

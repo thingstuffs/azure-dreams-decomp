@@ -16,10 +16,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern u8 D_801596F4[];
-extern u8 D_8015D554[];
-extern u8 D_8015D574[];
-extern u8 D_8015D57C[];
 
 /* Updates hop movement and animation, then finalizes the action when its timer expires. */
 void hop_actor_and_restore_scale(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

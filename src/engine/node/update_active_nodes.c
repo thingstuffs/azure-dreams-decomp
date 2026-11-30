@@ -11,8 +11,7 @@
 
 extern s32 D_800814A0;
 
-extern void scan_flagged_tiles_from_camera(void);
-extern void render_shaded_map_tiles(void);
+#include "town/map.h"
 
 /* Runs node callbacks, removes flagged nodes, and updates movement and drawing state. */
 void update_active_nodes(void)

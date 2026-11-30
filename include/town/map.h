@@ -377,7 +377,7 @@ typedef struct BurstParticleSpawnerObject {
     /* 0x00 */ u8 pad_00[0x48];
     /* 0x48 */ u16 timer;
     /* 0x4A */ u8 pad_4A[2];
-    /* 0x4C */ union { s16 s; u16 u; } state;
+    /* 0x4C */ s16 state;
 } BurstParticleSpawnerObject;
 
 /* spawn_burst_particles_around_origin.c */
@@ -459,5 +459,10 @@ void cycle_prop_output_values(struct YorozuMeshProp *record, struct ObjectPositi
 
 /* update_view_gray_level.c */
 void update_view_gray_level(void);
+
+
+typedef struct {
+    s32 value[5];
+} TownFiveWords;
 
 #endif

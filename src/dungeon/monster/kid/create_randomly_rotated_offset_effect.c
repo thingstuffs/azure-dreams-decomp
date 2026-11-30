@@ -11,7 +11,6 @@ typedef struct {
     u32 word[3];
 } __attribute__((packed)) Copy12;
 
-extern u8 kid_ray_sprite_source[12];
 
 
 
@@ -28,7 +27,7 @@ void create_randomly_rotated_offset_effect(void *unused_ptr, ObjectPosition *sou
     node = allocate_flagged_object_node(0x212);
     if (node != 0) {
         part = NODE_BODY(node);
-        part->lifetime.s = 65;
+        part->lifetime = 65;
         (node->update_callback) = animate_effect_colors;
         register_node(node, project_sprite_chain);
         data = node->sprite;
@@ -42,9 +41,9 @@ void create_randomly_rotated_offset_effect(void *unused_ptr, ObjectPosition *sou
         data->depth_bias = 6;
         data->scale_y = scale;
         data->scale_x = scale;
-        part->red.s = 0x70;
-        part->green.s = 0x10;
-        part->blue.s = 0x10;
+        part->red = 0x70;
+        part->green = 0x10;
+        part->blue = 0x10;
         data->color.c.b = 0;
         data->color.c.g = 0;
         data->color.c.r = 0;

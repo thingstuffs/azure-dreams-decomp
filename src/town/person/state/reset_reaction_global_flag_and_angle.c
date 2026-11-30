@@ -2,7 +2,7 @@
 #include "m2c_compat.h"
 #include "town/person/state.h"
 
-extern s8 D_800826B8;
+#include "town/data.h"
 
 
 /* Clear the global flag and set the object's field at 0x6E to 0xC00. */

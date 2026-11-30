@@ -3,7 +3,6 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-extern char D_8001B9E8[];
 
 /* Return D_8001B9E8 when query 0x930 succeeds, otherwise null. */
 char *select_address_based_input(void) {

@@ -166,7 +166,7 @@ typedef struct ovl_1831370_81811C20_S_80026C20_0 {
 } ovl_1831370_81811C20_S_80026C20_0;
 typedef struct ovl_1831370_81811C20_S_80026C20_1 {
     u8 unk_00;
-    union { u8 s; u8 u; } ovl_1831370_81811C20_unk_01;   
+    u8 ovl_1831370_81811C20_unk_01;
 } ovl_1831370_81811C20_S_80026C20_1;
 #define M2C_FIELD(expr, type_ptr, offset)  (*(type_ptr)((s8 *)(expr) + (offset)))
 extern s32 advance_index_with_single_wrap(s32 target, s32 input_value, s32 count);
@@ -174,7 +174,7 @@ extern u8 text_editor_pair_limits[9];
 s32 func_8004DC14();
 extern s16 SD_Call(s32);
 extern s32 memset();
-extern char * write_char_pair(u8 *buffer, char *code, s32 slot_index);
+#include "engine/text.h"
 extern void strcpy(s32, s32);
 extern s32 text_editor_packet_payload;
 extern u8 menu_selection_chain_indices[5];
@@ -182,7 +182,7 @@ extern u8 menu_selection_chain_indices[5];
 extern s32 text_editor_window_record_lists[2];
 extern s32 func_80048EE4(void *pool, s32 record_count);
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
-extern int func_8004CAA0(void *object, int unused, void *data);
+#include "engine/graphics.h"
 void flag_optional_object_for_removal(void *object);
 extern int D_800814A0;
 extern u8 text_editor_empty_pair[12];

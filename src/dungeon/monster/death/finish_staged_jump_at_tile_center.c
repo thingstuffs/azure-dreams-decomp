@@ -16,7 +16,6 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
 
-extern u8 death_leap_windup_direction_frames[8];
 
 /* Updates a staged jump animation and returns the actor to its tile center. */
 void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

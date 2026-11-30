@@ -44,7 +44,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *sprite, ObjectP
     s32 visible_01;
     s32 visible_012;
 
-    if (sprite->base_scale.s == 0) {
+    if (sprite->base_scale == 0) {
         return;
     }
 

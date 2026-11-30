@@ -21,7 +21,6 @@ typedef struct {
     s32 value;
 } Timer;
 
-extern void install_stored_value_handler(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg);
 extern void func_800C7C3C(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg);
 #include "town/person/object_setup.h"
 extern u8 D_800C7604[];

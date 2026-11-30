@@ -14,10 +14,10 @@
 
 
 
-extern u8 D_800D2348[];
-extern s32 D_800D2360;
 
 /* Initialize an object and its packet, then set the caller and global flags. */
+#include "town/minigame/object_setup.h"
+
 void spawn_state_position_object(TownObjectRecord *caller_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     ObjectNodeHeader *obj;
     LitMeshSprite *part;

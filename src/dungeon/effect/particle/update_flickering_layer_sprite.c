@@ -2,6 +2,7 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "sdk/libc.h"
@@ -47,7 +48,7 @@ void update_flickering_layer_sprite(LayeredSpritePulseBody *effect_data, void *u
     }
     advance_sprite_animation_and_textures(effect);
     if (effect_data->ticks_remaining <= 0) {
-        *((u16 *)((u8 *)effect_data - 0x2)) |= 0x8000;
+        NODE_HEADER(effect_data)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

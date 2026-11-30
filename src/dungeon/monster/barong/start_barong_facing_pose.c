@@ -25,7 +25,6 @@ typedef struct {
     s16 field9E;
 } First;
 
-extern u8 D_8017556C[];
 struct SpriteFrameState;
 
 /* Initialize state and configure the object using the direction lookup table. */

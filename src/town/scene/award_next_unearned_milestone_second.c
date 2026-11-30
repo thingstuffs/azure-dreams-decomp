@@ -4,7 +4,7 @@
 #include "town/player.h"
 #include "town/player/state.h"
 
-extern s32 bar_milestone_award_levels[];
+#include "shared/object_node.h"
 
 /* Award the first unearned 5/10/20 milestone for one of the three counters and return its reward. */
 void *award_next_unearned_milestone(s32 counter_id)

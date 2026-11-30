@@ -26,7 +26,6 @@ typedef struct EffectBase {
 
 
 
-extern s32 D_800D707C[];
 #include "dungeon/data.h"
 
 typedef struct S_80D659DC_0 {

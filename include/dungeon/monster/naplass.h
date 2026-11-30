@@ -9,4 +9,11 @@
 
 void advance_move_action_particles(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
+extern u8 D_8016E194[];
+extern u8 D_8016E1DC[];
+extern u8 D_801741EC[];
+extern u8 D_801741F4[];
+extern u8 D_801741FC[];
+
+extern u8 naplass_frame_set_4[8];
 #endif

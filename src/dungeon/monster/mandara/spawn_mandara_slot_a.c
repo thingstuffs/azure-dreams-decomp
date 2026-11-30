@@ -52,10 +52,6 @@ extern M2C_UNK mandara_slot_a_direction_frames;
 extern M2C_UNK mandara_slot_a_sleep_direction_frames;
 
 typedef void (*Callback)(void);
-typedef struct {
-    Callback callbacks[27];
-    u8 config[56];
-} ActorDefinition;
 
 #include "sdk/libgpu_types.h"
 

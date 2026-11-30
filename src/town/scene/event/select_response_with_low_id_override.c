@@ -1,12 +1,11 @@
+#include "town/scene/event_lookup_data.h"
 #include "common.h"
 #include "town/scene.h"
 
 extern s32 resolve_entry_flag(void *entry_table, s32 entry_id, s32 entry_type);
 extern void *apply_entry_position(void *entry_table, void *aux_table, s32 entry_id, s32 entry_type);
 
-extern u8 D_800189FC[16];
 extern u8 D_80018B98[16];
-extern u8 D_8001ABA0[16];
 
 /* Returns a direct lookup result or a table entry, with a special case for type 0xB. */
 void *select_response_with_low_id_override(s32 entry_id, s32 unused, s32 entry_type)

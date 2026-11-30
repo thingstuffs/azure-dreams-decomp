@@ -15,7 +15,7 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/naplass.h"
-extern u8 naplass_frame_set_4[8];
+#include "shared/gpu_packets.h"
 
 
 /* Start the actor's directional animation and update its action state when allowed. */

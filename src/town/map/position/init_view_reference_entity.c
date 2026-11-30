@@ -25,7 +25,7 @@ struct Rec_D_800FE490;
 #include "engine/scene.h"
 
 #include "town/scene/secondary_object_list_g00528.h"
-extern CollisionBounds view_reference_bounds;
+#include "town/player/initialize_scene_for_mode.h"
 
 /* Initializes the town object and sets its position from the current position entry. */
 void init_view_reference_entity(void) {

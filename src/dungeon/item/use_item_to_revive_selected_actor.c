@@ -17,8 +17,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/item/message.h"
 
-extern u8 revive_message[34];
-extern u8 revive_fallback_message[];
+#include "shared/dungeon_floor.h"
 extern void *familiar_record_slots[];
 
 typedef struct S_800C22EC_2 {

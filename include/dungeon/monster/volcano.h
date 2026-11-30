@@ -1,5 +1,6 @@
 #ifndef MODULE_DUNGEON_OVL_E0365C_H
 #define MODULE_DUNGEON_OVL_E0365C_H
+struct ActorRecord;
 #include "dungeon/level/tile_flags.h"
 #include "engine/node/registration.h"
 struct SpriteFrameState;
@@ -84,7 +85,7 @@ typedef struct E_80170E5C_S_80170E5C_1 {
     u8 pad_20[0x5];
     u8 unk_25;
     u8 pad_26[0x4];
-    union { s16 s; u16 u; } unk_2A;   /* accessed as both */
+    s16 unk_2A;
     u8 pad_2C[0x1A];
     u16 unk_46;
     u8 pad_48[0x1C];
@@ -160,16 +161,13 @@ typedef struct E_80171FD4_S_80171FC4_1 {
 /* Update action state and start a directional animation if the actor passes the checks. */
 
 typedef struct E_801720EC_S_801720EC_0 {
-    u8 pad_00[0x2A];
-    union { u16 s; s16 u; } unk_2A;   /* accessed as both */
-    u8 pad_2C[0x1A];
+    u8 pad_00[0x46];
     u16 unk_46;
     u8 pad_48[0x25];
     u8 unk_6D;
     u8 pad_6E[0x3];
     u8 unk_71;
-    u8 pad_72[0x16];
-    union { s16 s; u16 u; } unk_88;   /* accessed as both */
+    u8 pad_72[0x18];
 } E_801720EC_S_801720EC_0;   /* entity in func_801720EC */
 
 typedef struct E_801720EC_S_801720EC_1 {
@@ -208,8 +206,7 @@ typedef struct E_801724E8_S_801724E8_0 {
     u16 unk_98;
     u8 pad_9A[0x1];
     u8 unk_9B;
-    u8 pad_9C[0x2];
-    union { s16 s; u16 u; } unk_9E;   /* accessed as both */
+    u8 pad_9C[0x4];
     s32 unk_A0;
 } E_801724E8_S_801724E8_0;   /* arg0 in func_801724E8 */
 
@@ -301,9 +298,7 @@ typedef struct E_80172A58_S_80172A58_7 {
 typedef struct E_80172ED0_S_80172ED0_0 {
     u8 pad_00[0x8C];
     void * unk_8C;
-    u8 pad_90[0x6];
-    union { s16 s; u16 u; } timer;   /* accessed as both */
-    u8 pad_98[0x3];
+    u8 pad_90[0xB];
     u8 phase;
 } E_80172ED0_S_80172ED0_0;   /* arg0 in func_80172ED0 */
 
@@ -362,8 +357,7 @@ typedef struct E_80173A20_S_80173A20_3 {
     u32 unk_1C;
     u8 pad_20[0xA];
     u16 unk_2A;
-    u8 pad_2C[0x5C];
-    union { u16 s; s16 u; } unk_88;   /* accessed as both */
+    u8 pad_2C[0x5E];
 } E_80173A20_S_80173A20_3;   /* creature in func_80173A20 */
 
 typedef struct E_80173A20_S_80173A20_4 {
@@ -505,7 +499,7 @@ extern u8 D_801745F8[];
 extern void select_record_entry_and_value(void *state, void *entries, short index);
 struct SVECTOR;
 extern SpriteAttachment *resolve_record_orientation_or_fallback(SpriteAttachment *, SpriteFrameState *, struct SVECTOR *, s16);
-extern s32 get_cd_command_queue_depth(void);
+#include "engine/cd.h"
 extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern void func_80042640(void *, s32);
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
@@ -530,16 +524,14 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
  * performs modulo-16-bit arithmetic. One whole-bank declaration is used. */
 extern s32 get_actor_height_difference(void *,void *);
 extern s32 update_actor_proximity_flag(void *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
-extern s32 can_entity_gain_level(void *);
-extern void set_record_integer_tile_center(void *, s32, s32);
+extern void set_record_integer_tile_center(ObjectPosition *, s32, s32);
 extern s16 try_claim_dungeon_action_slot();
 s32 has_pending_dungeon_activity(void *unused_actor);
 s32 has_pending_actor_or_turn_action(void *unused_actor);
 struct S_80047738;
 
-extern s32 check_entity_interaction_compatibility();
+extern u32 check_entity_interaction_compatibility(void *, ActorRecord *);
 extern s32 generate_random_value(void);
-extern void on_actor_status_updated(void *);
 extern void update_actor_status_and_mp(ActorRecord *entity);
 extern void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
 extern s32 refresh_actor_facing_and_lifecycle();
@@ -548,7 +540,7 @@ extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPositio
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 extern s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
 extern s32 update_linked_actor_motion(void *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
-extern s32 update_actor_hop_and_shrink(void *,struct ObjectPosition *,struct SpriteFrameState *,void *);
+extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
 
 extern s32 interpolate_actor_to_terrain_tile(void *,void *,void *,void *);
 extern s32 update_spinning_actor_fall(void *,void *,SpriteFrameState *,void *);

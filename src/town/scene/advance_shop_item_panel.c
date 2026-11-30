@@ -8,7 +8,6 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-extern u8 D_8028E214[];
 extern u8 town_display_timing_table[];
 
 extern void create_object_position_configures_color(u32, s32, s32, u32);

@@ -15,14 +15,6 @@ typedef struct {
 } Event6;
 
 extern Event6 D_800D1910[];
-extern u16 D_80126494[];
-extern u16 D_8012669C[];
-extern u16 D_80126884[];
-extern u16 D_80126A6C[];
-extern u16 D_80126C54[];
-extern u16 D_80126E3C[];
-extern u16 D_80127024[];
-extern u16 D_80127FA8[];
 
 /* Draws the active town entry and its state-dependent overlays. */
 void initialize_building_scene_objects(void *draw_param) {

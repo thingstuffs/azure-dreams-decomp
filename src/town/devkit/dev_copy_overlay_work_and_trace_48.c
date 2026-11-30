@@ -1,3 +1,4 @@
+#include "town/devkit/page_trace_methods_data.h"
 #include "common.h"
 #include "m2c_compat.h"
 #include "shared/town_pointees.h"
@@ -17,10 +18,6 @@ typedef struct S_808B3620_3 {
 } S_808B3620_3;   /* *(volatile void **)(D_A0700000 + 0xF58) in dev_copy_overlay_work_and_trace_48 */
 
 extern u8 devkit_overlay_page[];
-extern u8 D_A0700150[];
-extern u8 D_A0700158[];
-extern u8 D_A0700168[];
-extern u8 D_A070017C[];
 
 /* The 0x34-byte overlay work block; gcc copies it with a 16-byte block-move loop plus one word. */
 typedef struct OverlayWork {

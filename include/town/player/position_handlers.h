@@ -35,4 +35,5 @@ void initialize_indexed_object_state(TownPlayerRecord *object, struct ObjectPosi
 void interpolate_actor_height_until_timeout(struct TownObjectRecord *state, struct ObjectPosition *motion, void *context);
 void update_airborne_object_until_ground(void *context, struct ObjectPosition *object, void *update_data);
 
+extern s32 D_800D0198;
 #endif

@@ -48,11 +48,11 @@ void interpolate_view_parameters(void *tracker) {
     blend_state->camera_position.parts.camera_position_y = (u16) ((u16)blend_state->camera_position.parts.camera_position_y) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 6))
         - blend_state->camera_position.parts.camera_position_y) >> 2);
     third_pending = (Row_81916800_S_81916800_3 *)D_80025B1C;
-    if (third_pending->unk_00.u != 0) {
+    if (third_pending->unk_00 != 0) {
         blend_state->camera_position.parts.camera_position_z = (u16) ((u16)blend_state->camera_position.parts.camera_position_z) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 8))
             - blend_state->camera_position.parts.camera_position_z) >> 2);
     }
-    third_pending->unk_00.s = (s8) (blend_state->camera_position.parts.camera_position_z != (s16) (*(u16 *)((u8 *)tracker + 8)));
+    third_pending->unk_00 = blend_state->camera_position.parts.camera_position_z != (s16) (*(u16 *)((u8 *)tracker + 8));
     blend_state->view_offset.parts.view_offset_x = (u16) ((s32) (((u16)blend_state->view_offset.parts.view_offset_x) << 0x10) >> 0x12);
     blend_state->view_offset.parts.view_offset_y = (u16) ((s32) (((u16)blend_state->view_offset.parts.view_offset_y) << 0x10) >> 0x12);
 }
@@ -208,7 +208,7 @@ void update_completion_counting_particle(TargetCompletionEffectBody *object_slot
     B22_81893474_EffectState *pre_object;
 
     pre_object = object_slot->owner;
-    pre_object->field_14.u += 1;
+    pre_object->field_14 += 1;
     advance_sprite_animation_and_textures(target);
     if (target->flags & 0x6000) {
         u16 object_count;
@@ -219,9 +219,9 @@ void update_completion_counting_particle(TargetCompletionEffectBody *object_slot
         post_object = object_slot->owner;
         *(u16 *)((u8 *)object_slot - 2) = slot_flags | 0x8000;
         global_flags = object_flag_block.flags;
-        object_count = post_object->y.u;
+        object_count = post_object->y;
         object_flag_block.flags = global_flags | 0x8000;
-        post_object->y.u = object_count + 1;
+        post_object->y = object_count + 1;
     }
 }
 
@@ -326,15 +326,15 @@ void *create_radial_effect_from_source(void *source_arg, Row_81917004_Copy24 *or
         *position = *origin;
 
         effect_state->unk_0E = source->unk_0E;
-        effect_state->unk_10.u = source->unk_10;
+        effect_state->unk_10 = source->unk_10;
 
         direction_factor = rsin(effect_state->unk_0E);
         position->word[0] -= (scaled_factor = direction_factor >> 4) *
-            (rsin(effect_state->unk_10.s) >> 4) * ((step_word >> 16) + 2) * 8;
+            (rsin(effect_state->unk_10) >> 4) * ((step_word >> 16) + 2) * 8;
 
         direction_factor_2 = rsin(effect_state->unk_0E);
         position->word[1] -= (scaled_factor = direction_factor_2 >> 4) *
-            (rcos(effect_state->unk_10.s) >> 4) * ((step_word >> 16) + 2) * 8;
+            (rcos(effect_state->unk_10) >> 4) * ((step_word >> 16) + 2) * 8;
 
         position->word[2] -=
             ((rcos(effect_state->unk_0E) >> 4) * ((step_word >> 16) + 2)) << 11;
@@ -574,7 +574,7 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func
     advance_sprite_animation_and_textures(visual);
     effect->timer++;
     visual->angle_z = (u16) (visual->angle_z + 0x200);
-    phase = effect->unk_04.s;
+    phase = effect->unk_04;
 
     switch (phase) {
     case 0:
@@ -600,8 +600,8 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func
     case 1:
         if (effect->timer >= 0x20) {
             effect->timer = 0U;
-            effect->unk_04.u =
-                (u16) (effect->unk_04.u + 1);
+            effect->unk_04 =
+                effect->unk_04 + 1;
         }
         break;
     case 2:
@@ -644,7 +644,7 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         effect->update_callback = &D_80025094;
         ((Row_81917A70_S_80025270_0 *)effect)->unk_20 = (s32)object;
         state->launch_delay = (s16) (saved_index * 7);
-        state->unk_04.s = 0;
+        state->unk_04 = 0;
         state->timer = 0;
         state->radius = 0;
         state->orbit_angle = (s16) (saved_index * 0x600);

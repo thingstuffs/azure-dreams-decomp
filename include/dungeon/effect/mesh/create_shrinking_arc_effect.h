@@ -19,39 +19,11 @@
 #include "dungeon/system.h"
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
+#include "dungeon/effect/mesh.h"
 #include "sdk/abs.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-/* Spell state for movement toward a target and its delayed attack. */
-typedef struct ApproachingImpactSpellBody {
-    SpellEffectHeader spell;
-    u8 pad_0C[0x2];
-    u16 direction;
-    u16 timer;
-    s16 travel_frames;
-    s16 child_updates;
-} ApproachingImpactSpellBody;
-typedef struct ovl_1930844_81910844_S_81910844_0_pre {
-    u16 unk_00;
-} ovl_1930844_81910844_S_81910844_0_pre;
-typedef struct RandomAngleSpriteEffectBody {
-    void *owner;
-    u8 pad_04[0x2];
-    union { u16 s; s16 u; } elapsed;
-    union { s16 s; u16 u; } duration;
-    u8 pad_0A[0x2];
-    s32 initial_z;
-} RandomAngleSpriteEffectBody;
-
-typedef struct RandomAngleSpriteEffectNode {
-    ObjectNodeHeader header;
-    RandomAngleSpriteEffectBody body;
-} RandomAngleSpriteEffectNode;
-typedef struct ovl_1930844_81910844_S_81910844_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} ovl_1930844_81910844_S_81910844_1;
 typedef struct ovl_1930844_81910844_S_81910844_2 {
     s32 unk_00;
     s32 unk_04;
@@ -71,18 +43,6 @@ typedef struct ovl_1930844_81910970_S_80024170_4 {
     u8 pad_00[0x8];
     s32 unk_08;
 } ovl_1930844_81910970_S_80024170_4;
-typedef struct {
-    s32 f0;
-    s32 f1;
-    s32 f2;
-    s32 f3;
-    s32 f4;
-    s32 f5;
-} ovl_1930844_81910970_Copy6;
-#define ovl_1930844_81910EC0_U8_AT(p, o)  (*(u8 *)((u8 *)(p) + (o)))
-#define ovl_1930844_81910EC0_S16_AT(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define ovl_1930844_81910EC0_U16_AT(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define ovl_1930844_81910EC0_S32_AT(p, o) (*(s32 *)((u8 *)(p) + (o)))
 #define ovl_1930844_81910EC0_GFX_ROOT_SLOT (&g_game_work)
 typedef struct ovl_1930844_819112CC_S_819112CC_0 {
     u8 pad_00[0xA];
@@ -110,16 +70,6 @@ typedef struct ovl_1930844_819112CC_S_819112CC_3 {
 } ovl_1930844_819112CC_S_819112CC_3;
 typedef struct {} ovl_1930844_819112CC_EmptyArg;
 #define ovl_1930844_819112CC_GFX_ROOT_SLOT (&g_game_work)
-typedef struct ovl_1930844_81911A8C_S_81911A8C_0_pre {
-    u16 unk_00;
-} ovl_1930844_81911A8C_S_81911A8C_0_pre;
-typedef struct ovl_1930844_81911A8C_S_81911A8C_0 {
-    void * unk_00;
-} ovl_1930844_81911A8C_S_81911A8C_0;
-typedef struct ovl_1930844_81911A8C_S_81911A8C_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} ovl_1930844_81911A8C_S_81911A8C_1;
 typedef struct ovl_1930844_81911A8C_S_81911A8C_2 {
     union { void * s; s32 u; } unk_00;   
 } ovl_1930844_81911A8C_S_81911A8C_2;
@@ -138,29 +88,6 @@ typedef struct ovl_1930844_81911A8C_S_81911A8C_4 {
     u8 pad_00[0x5];
     s8 unk_05;
 } ovl_1930844_81911A8C_S_81911A8C_4;
-typedef struct ovl_1930844_81911B9C_S_81911B9C_0 {
-    u8 pad_00[0x10];
-    M2C_UNK * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} ovl_1930844_81911B9C_S_81911B9C_0;
-typedef struct FivePointOrbitBody {
-    ApproachingImpactSpellBody *owner;
-    s16 state;
-    s16 timer;
-    s16 duration;
-    s16 angle;
-    u16 angle_step;
-    s16 scale;
-    u16 quad_height;
-    s16 blend_mode;
-    s16 ground_height;
-    Fixed1616 x[5];
-    Fixed1616 y[5];
-    u8 red;
-    u8 green;
-    u8 blue;
-} FivePointOrbitBody;
 typedef struct ovl_1930844_81912154_S_80025954_2 {
     u8 pad_00[0xC];
     s32 unk_0C;
@@ -189,19 +116,6 @@ typedef struct ovl_1930844_81912154_S_80025954_5 {
     s32 unk_10;
     s32 unk_14;
 } ovl_1930844_81912154_S_80025954_5;
-typedef struct ovl_1930844_81912154_S_80025954_7_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} ovl_1930844_81912154_S_80025954_7_pre;
-typedef struct ovl_1930844_81912154_S_80025954_8 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_00;   
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_04;   
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_08;   
-} ovl_1930844_81912154_S_80025954_8;
 typedef struct ovl_1930844_81912154_S_80025954_9 {
     u8 pad_00[0x13];
     u8 unk_13;
@@ -214,15 +128,12 @@ typedef struct ovl_1930844_81912154_S_80025954_11 {
     s32 unk_10;
     s32 unk_14;
 } ovl_1930844_81912154_S_80025954_11;
-typedef struct ovl_1930844_81912154_S_80025954_12 {
-    s32 unk_00;
-} ovl_1930844_81912154_S_80025954_12;
 typedef struct ovl_1930844_81912154_S_80025954_14 {
     u8 pad_00[0x14];
     u16 unk_14;
 } ovl_1930844_81912154_S_80025954_14;
 typedef struct ovl_1930844_81912154_LocalStack {
-    u8 motion[0x18];
+    ObjectPosition destination;
     GteOffset offset;
 } ovl_1930844_81912154_LocalStack;
 extern u8 shrinking_arc_sprite_source[9];
@@ -233,8 +144,9 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
 void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *origin, s16 step_index, s16 scale_factor);
 void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePointOrbitBody *shape, ObjectPosition *position, s16 scale_num, s16 scale_den);
 void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPosition *origin, s16 step_in, s16 duration_in);
-void draw_screen_overlay_fade(void *effect, void *unused, SpriteFrameState *fade_state);
-void create_screen_overlay_effect(s32 *initial_value);
+
+void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, void *unused, SpriteFrameState *fade_state);
+void create_screen_overlay_effect(FivePointOrbitBody *orbit);
 void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *position);
 void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance);
 #endif

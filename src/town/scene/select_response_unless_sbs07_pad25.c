@@ -1,3 +1,4 @@
+#include "town/scene/record_queries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "m2c_compat.h"
@@ -6,8 +7,7 @@
 #include "town/scene.h"
 
 extern ScenePositionEntry D_80018B18;
-extern s32 library_lookup_context;
-extern u8 D_8001C59A[16];
+#include "town/data.h"
 
 /* While script flag sbs07_pad25 is clear, apply the fixed entry position to the slot; once it is set,
  * return the fixed response D_8001C59A. */

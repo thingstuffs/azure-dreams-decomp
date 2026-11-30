@@ -9,6 +9,8 @@ typedef struct {
 extern Packed24 D_800D16E4;
 
 /* Copies two packed data blocks into a contiguous 36-byte destination. */
+#include "town/person/entity_display_owner_g00624.h"
+
 void copy_contiguous_display_blocks(void *dst) {
     void *src;
 

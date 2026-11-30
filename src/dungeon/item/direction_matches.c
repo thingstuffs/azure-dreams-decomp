@@ -4,32 +4,28 @@
 #include "common.h"
 #include "dungeon/level/direction_offsets.h"
 #include "dungeon/system/random.h"
+#include "dungeon/item.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/item/position.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"
 
-typedef struct { u8 b0; u8 b1; u8 b2; u8 b3; } Elem;
-
-
-extern Elem *get_active_room_entries(s16); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-
 /*
  * Tests the entry halfword against the direction selector: below two for 0, equal to two for 1, or
  * zero for 2; other selectors fail.
  */
-static __inline__ u8 direction_matches(Elem *entry, u8 direction) {
+static __inline__ u8 direction_matches(DungeonRoomEntry *entry, u8 direction) {
     u8 match = 0;
     switch (direction) {
     case 0:
-        match = *(s16 *)& entry->b2 < 2;
+        match = entry->kind < 2;
         break;
     case 1:
-        match = *(s16 *)& entry->b2 == 2;
+        match = entry->kind == 2;
         break;
     case 2:
-        match = *(s16 *)& entry->b2 == 0;
+        match = entry->kind == 0;
         break;
     }
     return match;
@@ -37,9 +33,9 @@ static __inline__ u8 direction_matches(Elem *entry, u8 direction) {
 
 /* Select a different route point, store its coordinates and update the actor's facing. */
 s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
-    Elem *s1;
-    Elem *scan_entry;
-    Elem *entry;
+    DungeonRoomEntry *s1;
+    DungeonRoomEntry *scan_entry;
+    DungeonRoomEntry *entry;
     s16 s0;
     s16 i;
     s16 count;
@@ -62,10 +58,10 @@ s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
             if (s1 != 0) {
                 count = dungeon_rooms[(s8)actor_held[0x26]].entry_count;
                 for (i = 0; i < count; i++) {
-                    scan_entry = (Elem *)((unsigned long)(i * sizeof(Elem)) + (unsigned long)s1);
-                    if (scan_entry->b0 != 0 && abs(actor_held[0x24] - scan_entry->b0) < 2 && abs(actor_held[0x25] - scan_entry->b1) < 2) {
+                    scan_entry = (DungeonRoomEntry *)((unsigned long)(i * sizeof(DungeonRoomEntry)) + (unsigned long)s1);
+                    if (scan_entry->x != 0 && abs(actor_held[0x24] - scan_entry->x) < 2 && abs(actor_held[0x25] - scan_entry->y) < 2) {
                         actor_held[0x27] = i;
-                        work_p[0x67] = scan_entry->b2;
+                        work_p[0x67] = scan_entry->kind;
                         break;
                     }
                 }
@@ -73,11 +69,11 @@ s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
                 s0 = generate_random_value();
                 if (c3 = dungeon_rooms[*(s8 *)(actor_held + 0x26)].entry_count, type = actor_held[0x26], c3 > 0) {
                     do {
-                        Elem *cand_entry;
+                        DungeonRoomEntry *cand_entry;
                         mod = s0 % dungeon_rooms[(s8)type].entry_count;
-                        cand_entry = (Elem *)((unsigned long)(mod * sizeof(Elem)) + (unsigned long)s1);
+                        cand_entry = (DungeonRoomEntry *)((unsigned long)(mod * sizeof(DungeonRoomEntry)) + (unsigned long)s1);
                         s0 = mod;
-                        if (cand_entry->b0 != 0) {
+                        if (cand_entry->x != 0) {
                             if (actor_held[0x27] != (s16)mod) {
                                 match = direction_matches(cand_entry, work_p[0x67]);
                                 if (match) {
@@ -102,9 +98,9 @@ s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
                     i = 0;
                     do {
                         mod = s0 % dungeon_rooms[(s8)type].entry_count;
-                        entry = (Elem *)((unsigned long)(mod * sizeof(Elem)) + (unsigned long)s1);
+                        entry = (DungeonRoomEntry *)((unsigned long)(mod * sizeof(DungeonRoomEntry)) + (unsigned long)s1);
                         s0 = mod;
-                        if (entry->b0 != 0) {
+                        if (entry->x != 0) {
                             if (actor_held[0x27] != (s16)mod) {
                                 match = direction_matches(entry, work_p[0x67]);
                                 if (match) {
@@ -156,9 +152,9 @@ s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
         }
 
 L_BCB8:
-        work_p[0x72] = s1[s0].b0;
-        work_p[0x73] = s1[s0].b1;
-        work_p[0x67] = s1[s0].b2;
+        work_p[0x72] = s1[s0].x;
+        work_p[0x73] = s1[s0].y;
+        work_p[0x67] = s1[s0].kind;
         *(u16 *)(work_p + 0x2A) = get_rounded_facing_and_rounding_flag(actor_held[0x24], actor_held[0x25], *(s8 *)(work_p + 0x72), *(s8 *)(work_p + 0x73), out);
         actor_held[0x27] = s0;
     } else {

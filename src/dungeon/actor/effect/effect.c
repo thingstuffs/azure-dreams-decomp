@@ -1,3 +1,4 @@
+#include "dungeon/data.h"
 #include "dungeon/player/saved_held_item_data.h"
 #include "shared/game_state.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -487,7 +488,6 @@ s32 get_item_sprite_source(void *item_data)
 }
 
 
-extern s32 item_lost_message;
 
 
 extern s32 find_first_empty_floor_item_slot(void);
@@ -668,7 +668,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
                 SetTransMatrix(transform);
                 SetRotMatrix(transform);
                 for (;;) {
-                    if (!(sprite->flags.u & 0x20)) {
+                    if (!(sprite->flags & 0x20)) {
                         tex_u = sprite->u;
                         scratch->uv_u_start = tex_u;
                         tex_width = sprite->width;
@@ -818,7 +818,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
                             PopMatrix();
                         }
                     }
-                    if (sprite->flags.s < 0) {
+                    if (sprite->flags < 0) {
                         break;
                     }
                     sprite++;
@@ -880,10 +880,6 @@ void compact_item_entry_table(s32 entry_index) {
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 
-extern u8 thrown_item_barong_catch;
-
-
-#define DUNGEON_FLAGS_PAGE ((s8 *)0x80080000)
 
 
 
@@ -893,11 +889,6 @@ typedef struct S_800A871C_15 {
     u8 pad_00[0x3D7C];
     void * unk_3D7C;
 } S_800A871C_15;
-
-typedef struct S_800A871C_16 {
-    u8 pad_00[0x14A0];
-    s32 unk_14A0;
-} S_800A871C_16;
 
 typedef struct S_800A871C_17 {
     u8 pad_00[0x13];
@@ -1064,12 +1055,11 @@ void update_dropped_object_motion(DroppedObjectMotionBody *object, register Obje
         world_page = (S_800A871C_15 *)0x800E0000;
 check_completion:
         if (((S_800A871C_22 *)(world_page->unk_3D7C))->unk_124 == 0) {
-            s8 *flags_page = DUNGEON_FLAGS_PAGE;
             s32 floor_flags;
             NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
-            floor_flags = ((S_800A871C_16 *)flags_page)->unk_14A0;
+            floor_flags = object_flag_block.flags;
             floor_flags |= 0x8000;
-            unlink_entity_node((((S_800A871C_16 *)flags_page)->unk_14A0 = floor_flags, (struct EntityLinkNode *)object_data));
+            unlink_entity_node((object_flag_block.flags = floor_flags, (struct EntityLinkNode *)object_data));
             return;
         }
         break;
@@ -1383,7 +1373,7 @@ s32 select_random_eligible_item_entry(void *actor)
         }
     }
 
-    if (*(u8 *)&random_pickup_enabled == 0) {
+    if (random_pickup_enabled == 0) {
         return result;
     }
     if (*((u8 *)actor + 0x49) != 0) {

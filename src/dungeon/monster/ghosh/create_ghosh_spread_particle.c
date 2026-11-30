@@ -6,7 +6,7 @@
 #include "sdk/libc.h"
 #include "dungeon/monster/ghosh_effect_direction_vectors_data.h"
 
-extern u8 ghosh_object_callback_2[];
+#include "dungeon/data.h"
 struct ObjectNodeHeader;
 extern void func_801718E4(u8 *effect, s32 *motion);
 

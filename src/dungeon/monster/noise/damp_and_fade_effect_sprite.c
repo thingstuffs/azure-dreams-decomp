@@ -29,7 +29,7 @@ typedef struct S_80D17000_2 {
    /* other in damp_and_fade_effect_sprite */
 
 
-extern s8 view_direction_depth_biases[8];
+#include "modules/dungeon_ovl_7f43f800_p01.h"
 
 /* Move and damp the effect, expand and fade its sprite, and expire its lifetime. */
 /* Moves, damps, expands, and fades the effect sprite, adjusting its draw depth against the stored anchor

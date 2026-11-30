@@ -13,11 +13,11 @@ typedef struct ProjectileState {
     void *launch_context; /* launch/action context; leading flags bit 0x80 releases the projectile */
     u8 pad_08[1];
     u8 spell_variant; /* spell variant byte passed to apply_attack_power_and_element_effects */
-    union { s16 s; u16 u; } phase; /* projectile phase: 0 await launch, 1 delay, 2 travel, 3 impact, 4 unlink, 5 cleanup */
+    s16 phase; /* projectile phase: 0 await launch, 1 delay, 2 travel, 3 impact, 4 unlink, 5 cleanup */
     union { s32 s; u16 u; } phase_ticks; /* phase countdown in update ticks; also offsets the emitted particle trail */
     s32 child_flags; /* child-activity flags; bit 0x8000 postpones cleanup for this update */
     u8 pad_14[0x3C];
-    union { s16 s; u16 u; } travel_ticks; /* travel/cleanup countdown, decremented once per projectile update */
+    s16 travel_ticks; /* travel/cleanup countdown, decremented once per projectile update */
 } ProjectileState;
 
 /* Position and velocity part of pooled projectile/particle nodes, reserved by allocate_list_node.
@@ -69,12 +69,12 @@ typedef struct ProjectileSprite {
  * func_80024020 selects the target and stores its tile for the projectile and its particles. */
 typedef struct ProjectileActor {
     u8 pad_00[0x2A];
-    union { s16 s; u16 u; } facing; /* facing angle used for the heading scan; 0x1000 units per turn */
+    s16 facing; /* facing angle used for the heading scan; 0x1000 units per turn */
     u8 pad_2C[0x34];
     union { void *p; s32 s; } target; /* target actor work pointer returned by scan_monster_along_heading, or zero */
     u8 pad_64[0x0E];
-    union { s8 s; u8 u; } target_tile_x; /* target tile column; interpreted as signed when constructing the target position */
-    union { s8 s; u8 u; } target_tile_y; /* target tile row; interpreted as signed when constructing the target position */
+    s8 target_tile_x; /* target tile column; interpreted as signed when constructing the target position */
+    s8 target_tile_y; /* target tile row; interpreted as signed when constructing the target position */
 } ProjectileActor;
 
 /* Object-header slice used by actor and projectile producers; allocate_list_node sets the part pointers.
@@ -95,7 +95,7 @@ typedef struct ProjectileParticle {
     u8 pad_08[0x40];
     u16 timer; /* update countdown; initially a 0..3 tick registration delay */
     s16 fade_step; /* red fade step/threshold; green and blue use one quarter of this step */
-    union { s16 s; u16 u; } phase; /* particle phase: 0 delay, 1 fade/shrink, 2 wait for animation completion */
+    s16 phase; /* particle phase: 0 delay, 1 fade/shrink, 2 wait for animation completion */
 } ProjectileParticle;
 
 /* Leading flag halfword of the caller-supplied launch context; this view owns no allocation.

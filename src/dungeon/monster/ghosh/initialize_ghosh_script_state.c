@@ -1,7 +1,6 @@
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
 
-extern u8 D_80174928[];
 
 /* Initialize the current object state and reset the default table counter. */
 void initialize_ghosh_script_state(void) {

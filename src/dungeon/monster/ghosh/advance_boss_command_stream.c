@@ -12,7 +12,6 @@
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/item.h"
 #include "dungeon/data.h"
-extern u8 D_80174A9C[];
 
 /* Advance the command stream and update the object's direction, animation, and effects. */
 s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context_arg, SpriteFrameState *entity_arg) {

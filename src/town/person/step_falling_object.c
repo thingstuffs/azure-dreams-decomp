@@ -7,7 +7,7 @@
 #include "town/scene.h"
 
 #include "town/person.h"
-extern s32 falling_object_xy_velocity[2];
+#include "town/data.h"
 
 
 /* Advance motion and handle ground contact or continued movement. */
@@ -22,8 +22,8 @@ void step_falling_object(OwnerCallbackObject *entity, ObjectPosition *motion, Sp
     motion->z.v += motion->velocity_z.v;
     if (query_lowered_transform_position(motion) < motion->z.w.i) {
         motion->z.w.i = query_lowered_transform_position(motion);
-        contacts_left = entity->contacts_left.as_u16 - 1;
-        entity->contacts_left.as_u16 = contacts_left;
+        contacts_left = entity->contacts_left - 1;
+        entity->contacts_left = contacts_left;
         if ((s16)contacts_left < 0) {
             unlink_node_if_registered(entity);
             initialize_falling_object_sprite(entity, motion, output);

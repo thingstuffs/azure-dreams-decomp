@@ -1,3 +1,4 @@
+#include "town/scene/entry_flag_queries.h"
 #include "slus/data.h"
 #include "slus/event_string_fallback_data.h"
 #include "script_symbols.h"
@@ -6,10 +7,8 @@
 #include "town/scene/flags.h"
 #include "town/player/state.h"
 
-extern char D_8001BF7C[];
 extern char D_8001C8AF[];
 extern char D_8001C8DC[];
-extern char D_80021EE4[];
 
 /*
  * Selects ID-12 dialogue from F_sbs32_pad11/F_sbs32_pad12 after processing F_sbs32_pad25; handles

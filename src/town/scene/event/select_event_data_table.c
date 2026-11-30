@@ -1,10 +1,8 @@
+#include "town/scene/event_lookup_data.h"
 #include "shared/town_event_state.h"
 #include "common.h"
 #include "town/scene/event.h"
 
-extern u8 D_800178F8[8];
-extern u8 D_800178FC[8];
-extern u8 D_80017918[8];
 
 /* Selects a byte table, using the current state to offset selector 2's table. */
 u8 *select_event_data_table(s32 unused, s32 selector)

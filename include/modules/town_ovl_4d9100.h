@@ -5,8 +5,8 @@
 #include "shared/town_root.h"
 extern char D_800173FC[];
 extern char *D_80017494;
-void init_sbs09_scene(void);
-void init_sbs12_scene(void);
+#include "town/scene/hooks/init_sbs09_scene.h"
+#include "town/scene/hooks/invoke_callback_and_set_shared_pointer_second.h"
 void init_scene_camera_preset(void);
 void init_scene_shared_buffer(void);
 void init_keima2_scene(void *callback_arg);

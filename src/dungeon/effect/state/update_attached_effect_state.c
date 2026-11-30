@@ -15,13 +15,7 @@
 #include "dungeon/item.h"
 
 extern s16 current_dungeon_floor;
-extern u8 D_800892C4[];
-extern u8 attached_effect_period[];
-extern u8 dungeon_attached_effect_magic_blind_lead_message[];
-extern u8 dungeon_attached_effect_magic_paralyze_lead_message[];
-extern u8 dungeon_attached_effect_wand_paralyze_lead_message[];
-extern u8 dungeon_attached_effect_wand_block_lead_message[];
-extern u8 dungeon_attached_effect_magic_blocked_tail_message[];
+#include "shared/dungeon_floor.h"
 extern volatile u8 *dungeon_actor_ring_anchor[];
 /* Applies secondary spell and event-record effects, updating actor status, values, and displayed messages. */
 s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecord *caster)

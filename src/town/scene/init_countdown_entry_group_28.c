@@ -1,3 +1,4 @@
+#include "town/scene/list_setup.h"
 #include "common.h"
 #include "town/person/object/initialize_object_entries_api.h"
 #include "shared/sprite_frame_state.h"
@@ -5,7 +6,6 @@
 #include "town/scene.h"
 #include "town/system.h"
 
-extern s32 D_800D6EFC[];
 
 /*
  * Initializes entries from D_800D6EFC, clears the indexed object slot, and installs run_setup_on_timer_expiry

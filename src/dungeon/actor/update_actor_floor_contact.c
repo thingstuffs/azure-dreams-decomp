@@ -20,7 +20,7 @@ void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, Sprit
     register ObjectPosition *motion = motion_arg;
     SpriteFrameState *entity= sprite;
     ActorRecord *object_base = object;
-    EntityCallback callback;
+    ActorActionHandler callback;
     s16 floor_height;
     u16 entity_flags;
     u16 global_flags = g_dungeon_status.flags;
@@ -30,7 +30,7 @@ void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, Sprit
         return;
     }
 
-    callback = object_base->unk_8C.run;
+    callback = object_base->unk_8C.handler;
     if (callback != 0) {
         callback(object_base, motion, entity, object_base);
     }

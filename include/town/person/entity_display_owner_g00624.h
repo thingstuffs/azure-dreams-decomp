@@ -22,7 +22,7 @@ typedef struct EntityDisplayLayout {
 
 /* extern */
 
-void upload_three_color_gradient_palette(s32 palette_slot, u8 *rgb_start, u8 *rgb_mid, u8 *rgb_end, s32 blend_row, s32 semitrans_end);
+#include "engine/graphics.h"
 void update_slot_menu_elements(StorageMenuObject *, EntityDisplayLayout *, s32);
 /* extern */
 void copy_contiguous_display_blocks(void *);

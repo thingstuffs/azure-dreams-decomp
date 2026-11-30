@@ -1,3 +1,4 @@
+#include "town/scene/position_entries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/state.h"
@@ -7,10 +8,6 @@
 
 
 extern s32 D_800178D8;
-extern u8 D_800179CC[];
-extern u8 D_80018481[];
-extern u8 D_80018642[];
-extern u8 D_80018B70[];
 
 /* Looks up entry data and applies entry-specific overrides. */
 s32 lookup_entry_and_apply_override(TownObjectSet *lookup_key, s32 unused, s32 entry_id)

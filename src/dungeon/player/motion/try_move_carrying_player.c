@@ -18,7 +18,8 @@ struct SpriteFrameState;
 #include "dungeon/player/position.h"
 #include "engine/graphics.h"
 
-extern u8 player_carry_move_frames[8];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 extern u8 player_carry_frames[8];
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"

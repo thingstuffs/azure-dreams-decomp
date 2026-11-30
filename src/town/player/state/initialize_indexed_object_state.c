@@ -13,7 +13,6 @@ typedef struct Struct_func_8009BDDC_arg0 {
     /* 0x0A */ s16 unkA;
 } Struct_func_8009BDDC_arg0;
 
-extern u8 D_800D01C8[];
 
 
 /* Initializes object state and resets global state before processing the supplied context. */

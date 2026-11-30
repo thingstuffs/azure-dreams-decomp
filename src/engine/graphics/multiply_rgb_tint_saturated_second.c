@@ -2,11 +2,9 @@
 #include "shared/vector.h"
 #include "engine/graphics.h"
 #include "sdk/libgte.h"
+#include "sdk/libgpu_packets.h"
+#include "slus/display_commands.h"
 
-#define U8_AT(p, o)  (*(u8 *)((u8 *)(p) + (o)))
-#define S8_AT(p, o)  (*(s8 *)((u8 *)(p) + (o)))
-#define S16_AT(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U32_AT(p, o) (*(u32 *)((u8 *)(p) + (o)))
 
 /* Builds a tinted flat or shaded triangle fan for an ellipse or quarter ellipse. */
 void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives,
@@ -21,10 +19,10 @@ void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives
     s32 center_y;
     s32 segment_count;
     s32 radius_y;
-    u8 *template;
-    u8 *flat_tri;
-    u8 *shaded_tri;
-    u8 *field_ptr;
+    u32 *template;
+    u32 *flat_tri;
+    u32 *shaded_tri;
+    void *field_ptr;
     u8 flags;
     u32 copied_word;
 
@@ -32,9 +30,9 @@ void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives
     template = primitives;
     shaded_tri = template;
     flat_tri = template;
-    radius_x = S16_AT(flat_tri, 0x10) - S16_AT(flat_tri, 0x08);
-    radius_y = S16_AT(flat_tri, 0x22) - S16_AT(flat_tri, 0x0A);
-    flags = U8_AT(style, 0);
+    radius_x = ((POLY_FT4 *)flat_tri)->x1 - ((POLY_FT4 *)flat_tri)->x0;
+    radius_y = ((POLY_FT4 *)flat_tri)->y3 - ((POLY_FT4 *)flat_tri)->y0;
+    flags = ((EllipseFanCommand *)style)->flags;
     if (!(flags & 0x20)) {
         segment_count = 0x10;
         if (flags & 0x10) {
@@ -44,30 +42,30 @@ void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives
         segment_count = 0x40;
     }
     angle_step = 0x1000 / segment_count;
-    flags = U8_AT(style, 0);
+    flags = ((EllipseFanCommand *)style)->flags;
     if (flags & 0x40) {
         if (flags & 1) {
             first_segment += 0x400;
-            center_x = S16_AT(primitives, 0x08) - radius_x;
+            center_x = ((POLY_FT4 *)primitives)->x0 - radius_x;
         } else {
-            center_x = S16_AT(primitives, 0x08);
+            center_x = ((POLY_FT4 *)primitives)->x0;
         }
-        if (U8_AT(style, 0) & 2) {
+        if (((EllipseFanCommand *)style)->flags & 2) {
             first_segment += 0x800;
             {
-                s32 corner_y = S16_AT(primitives, 0x0A);
+                s32 corner_y = ((POLY_FT4 *)primitives)->y0;
                 center_y = corner_y - radius_y;
             }
         } else {
-            center_y = S16_AT(primitives, 0x0A);
+            center_y = ((POLY_FT4 *)primitives)->y0;
         }
         segment_count = segment_count / 4;
     } else {
         radius_y = radius_y >> 1;
         radius_x = radius_x >> 1;
-        center_x = S16_AT(primitives, 0x08) + radius_x;
+        center_x = ((POLY_FT4 *)primitives)->x0 + radius_x;
         {
-            s32 corner_y = S16_AT(primitives, 0x0A);
+            s32 corner_y = ((POLY_FT4 *)primitives)->y0;
             center_y = corner_y + radius_y;
         }
     }
@@ -78,62 +76,62 @@ void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives
             s32 offset_y = (rsin(0) * radius_y) >> 12;
             edge_pos.vy = offset_y + center_y;
         }
-        S16_AT(shaded_tri, 0x08) = S8_AT(style, 0x08) + center_x;
-        S16_AT(shaded_tri, 0x0A) = S8_AT(style, 0x09) + center_y;
+        ((POLY_FT4 *)shaded_tri)->x0 = ((s8 *)style)[8] + center_x;
+        ((POLY_FT4 *)shaded_tri)->y0 = ((s8 *)style)[9] + center_y;
         if (shaded == 0) {
-            U8_AT(shaded_tri, 0x03) = 4;
+            ((u8 *)shaded_tri)[3] = 4;
         } else {
-            U8_AT(shaded_tri, 0x03) = 6;
+            ((u8 *)shaded_tri)[3] = 6;
         }
-        field_ptr = shaded_tri + 4;
-        U32_AT(primitives, 0x04) = U32_AT(style, 0x04);
+        field_ptr = &shaded_tri[1];
+        ((u32 *)primitives)[1] = ((EllipseFanCommand *)style)->center_color;
         multiply_rgb_tint_saturated(field_ptr, tint_a);
         multiply_rgb_tint_saturated(field_ptr, tint_b);
-        U8_AT(shaded_tri, 0x07) = U8_AT(style, 0x01) & 0x7F;
+        ((POLY_FT4 *)shaded_tri)->code = ((EllipseFanCommand *)style)->opcode & 0x7F;
         if (shaded != 0) {
-            field_ptr = shaded_tri + 0xC;
+            field_ptr = &shaded_tri[3];
             color_data = ((u8 *)color_data + 0xC);
-            U32_AT(shaded_tri, 0x0C) = U32_AT(color_data, 0);
+            shaded_tri[3] = *(u32 *)color_data;
             multiply_rgb_tint_saturated(field_ptr, tint_a);
             multiply_rgb_tint_saturated(field_ptr, tint_b);
-            U32_AT(shaded_tri, 0x14) = U32_AT(shaded_tri, 0x0C);
+            shaded_tri[5] = shaded_tri[3];
             segment = first_segment;
             if (segment <= first_segment + segment_count) {
                 do {
-                    U32_AT(shaded_tri, 0x00) = U32_AT(template, 0x00);
-                    U32_AT(shaded_tri, 0x04) = U32_AT(template, 0x04);
-                    U32_AT(shaded_tri, 0x08) = U32_AT(template, 0x08);
-                    U32_AT(shaded_tri, 0x0C) = U32_AT(template, 0x0C);
-                    copied_word = U32_AT(template, 0x14);
-                    U32_AT(shaded_tri, 0x10) = *(u32 *)&edge_pos;
-                    U32_AT(shaded_tri, 0x14) = copied_word;
+                    shaded_tri[0] = template[0];
+                    shaded_tri[1] = template[1];
+                    shaded_tri[2] = template[2];
+                    shaded_tri[3] = template[3];
+                    copied_word = template[5];
+                    shaded_tri[4] = *(u32 *)&edge_pos;
+                    shaded_tri[5] = copied_word;
                     edge_pos.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
                     {
                         s32 offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
                         edge_pos.vy = offset_y + center_y;
                     }
-                    U32_AT(shaded_tri, 0x18) = *(u32 *)&edge_pos;
+                    shaded_tri[6] = *(u32 *)&edge_pos;
                     segment++;
-                    shaded_tri += 0x1C;
+                    shaded_tri += 7;
                 } while (segment <= first_segment + segment_count);
             }
         } else {
             segment = first_segment;
             if (segment <= first_segment + segment_count) {
                 do {
-                    U32_AT(flat_tri, 0x00) = U32_AT(template, 0x00);
-                    U32_AT(flat_tri, 0x04) = U32_AT(template, 0x04);
-                    copied_word = U32_AT(template, 0x08);
-                    U32_AT(flat_tri, 0x0C) = *(u32 *)&edge_pos;
-                    U32_AT(flat_tri, 0x08) = copied_word;
+                    flat_tri[0] = template[0];
+                    flat_tri[1] = template[1];
+                    copied_word = template[2];
+                    flat_tri[3] = *(u32 *)&edge_pos;
+                    flat_tri[2] = copied_word;
                     edge_pos.vx = ((rcos(segment * angle_step) * radius_x) >> 12) + center_x;
                     {
                         s32 offset_y = (rsin(segment * angle_step) * radius_y) >> 12;
                         edge_pos.vy = offset_y + center_y;
                     }
-                    U32_AT(flat_tri, 0x10) = *(u32 *)&edge_pos;
+                    flat_tri[4] = *(u32 *)&edge_pos;
                     segment++;
-                    flat_tri += 0x14;
+                    flat_tri += 5;
                 } while (segment <= first_segment + segment_count);
             }
         }

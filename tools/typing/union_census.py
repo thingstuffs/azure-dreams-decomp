@@ -460,6 +460,77 @@ def census(root: Path):
     return sorted(rows, key=lambda r: (r['file'], r['line'], r['id']))
 
 
+def retire_view_unions(root, ledger, decisions, fields=(), cast_sites=()):
+    """Preserve history for retired views, members, and their scalar cast sites."""
+    lines = ledger.read_text().splitlines(keepends=True)
+    rows = {i: json.loads(line) for i, line in enumerate(lines) if line.strip()}
+    def retire(i, row, evidence):
+        if row['status'] != 'retired':
+            row.update(status='retired', evidence=evidence, retired_to_cast=[])
+            lines[i] = json.dumps(row, sort_keys=True) + '\n'
+
+    for view, evidence in decisions:
+        file, sep, name = view.partition('::')
+        path = Path(file)
+        if not sep or not name.isidentifier() or path.is_absolute() or '..' in path.parts:
+            raise ValueError('expected repository-relative file::view: ' + view)
+        source = root / path
+        if source.is_file() and any(agg['name'] == name for agg in aggregates_for_source(source)):
+            raise ValueError('view definition is still present: ' + view)
+        matches = [(i, row) for i, row in rows.items() if row['id'].startswith(view + '.')]
+        if not matches:
+            raise ValueError('no tracked union history for: ' + view)
+        for i, row in matches:
+            retire(i, row, evidence)
+
+    by_id = {row['id']: (i, row) for i, row in rows.items()}
+    for field, evidence in fields:
+        if field not in by_id:
+            raise ValueError('no tracked union history for: ' + field)
+        i, row = by_id[field]
+        path = Path(row['file'])
+        if path.is_absolute() or '..' in path.parts or not row['path'].isidentifier():
+            raise ValueError('expected a repository-relative union member: ' + field)
+        current = current_declared_types(root, [dict(row, status='retired')]).get(field)
+        prior_types = {member['type'] for member in row['members']}
+        if not current or current.startswith('union ') or current not in prior_types:
+            raise ValueError('member must have one of its previous declared types: ' + field)
+        retire(i, row, evidence)
+
+    citations = {}
+    for field, file, cast, anchor in cast_sites:
+        if field not in by_id or by_id[field][1]['status'] != 'retired':
+            raise ValueError('no retired union history for: ' + field)
+        path = Path(file)
+        if path.is_absolute() or '..' in path.parts or path.suffix != '.c':
+            raise ValueError('expected a repository-relative C source: ' + file)
+        scalar_cast = r'\((?:[A-Za-z_]\w*|(?:signed|unsigned) (?:char|short|int|long(?: long)?))\)'
+        if not re.fullmatch(scalar_cast, cast) or anchor.count(cast) != 1:
+            raise ValueError('expected a scalar cast in its source anchor: ' + anchor)
+        matches = [(number, line) for number, line in enumerate((root / path).read_text().splitlines(), 1)
+                   if anchor in line]
+        if len(matches) != 1 or matches[0][1].count(anchor) != 1:
+            raise ValueError('expected one source anchor in ' + file + ': ' + anchor)
+        number, _ = matches[0]
+        citations.setdefault(field, []).append(f'{path}:{number} {cast}')
+
+    for field, sites in citations.items():
+        i, row = by_id[field]
+        if len(set(sites)) != len(sites):
+            raise ValueError('duplicate cast citation for: ' + field)
+        if row.get('retired_to_cast') != sites:
+            row['retired_to_cast'] = sites
+            lines[i] = json.dumps(row, sort_keys=True) + '\n'
+
+    ledger.write_text(''.join(lines))
+
+
+def aggregates_for_source(path):
+    tokens = score.lex(path.read_text())
+    pairs, _ = score.pairs_of(tokens)
+    return aggregates(tokens, pairs)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path(__file__).resolve().parents[2])
@@ -468,8 +539,29 @@ def main(argv=None):
                         help='access_census.py access_sites.tsv with byte-exact retail joins')
     parser.add_argument('--check-loads', action='store_true',
                         help='report sign disagreements and insufficient coverage; never fail')
+    parser.add_argument('--retire-view', action='append', nargs=2, metavar=('FILE::VIEW', 'EVIDENCE'),
+                        help='retire the history of a deleted view without regenerating unrelated rows')
+    parser.add_argument('--retire-field', action='append', nargs=2, metavar=('FILE::VIEW.MEMBER', 'EVIDENCE'),
+                        help='retire the history of a member replaced by one of its previous types')
+    parser.add_argument('--set-retired-cast', action='append', nargs=4,
+                        metavar=('FILE::VIEW.MEMBER', 'SOURCE', 'CAST', 'ANCHOR'),
+                        help='replace a retired row’s scalar cast citations with all supplied source anchors')
     args = parser.parse_args(argv)
     root = args.root.resolve()
+    if args.retire_view or args.retire_field or args.set_retired_cast:
+        if not args.out or args.access_sites or args.check_loads:
+            parser.error('retirement requires an existing --out ledger and takes no census options')
+        views = args.retire_view or []
+        fields = args.retire_field or []
+        cast_sites = args.set_retired_cast or []
+        try:
+            retire_view_unions(root, args.out, views, fields, cast_sites)
+        except (ValueError, OSError) as exc:
+            parser.exit(1, str(exc) + '\n')
+        print(f'Retired union views: {len(views)}, fields: {len(fields)}')
+        if cast_sites:
+            print(f'Retired scalar cast citations: {len(cast_sites)}')
+        return
     rows = census(root)
     physical_count = len(rows)
     summary = Counter(r['kind'] for r in rows)

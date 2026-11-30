@@ -2,6 +2,7 @@
 #define ENGINE_TEXTURE_H
 /* Prototypes of the functions defined in src/engine/texture/ (one true prototype each; maintained by tools/headers). */
 
+#include "engine/texture/sprite_resources.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 
@@ -52,10 +53,8 @@ s32 queue_sprite_resource_in_free_slot(s32 value);
 void queue_sprite_resource_slot_reads(int slot_index, int value);
 
 /* register_and_upload_sprite_resource.c */
-void *register_and_upload_sprite_resource(s32 object_type, void *object);
 
 /* register_sprite_resource.c */
-void *register_sprite_resource(s32 type_id, void *entity);
 
 /* relocate_sprite_metadata_pointers.c */
 s32 relocate_sprite_metadata_pointers(void *object_addr);

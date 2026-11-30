@@ -9,7 +9,7 @@
 /* Timed visual state shared by the item-grab effect creator and its callback. */
 typedef struct ViperTimedEffectBody {
     u8 pad_00[0x96];
-    union { u16 s; s16 u; } timer;
+    s16 timer;
     u8 pad_98[0x3];
     u8 state;
 } ViperTimedEffectBody;

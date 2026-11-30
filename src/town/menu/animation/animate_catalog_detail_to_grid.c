@@ -18,11 +18,7 @@ typedef struct S_80125FB8_3 {
 } S_80125FB8_3;   /* object_data in animate_catalog_detail_to_grid */
 
 
-typedef struct TownInitialPosition {
-    void *data;
-    u16 x;
-    u16 y;
-} TownInitialPosition;
+#include "town/menu/catalog_grid_data.h"
 
 extern TownInitialPosition catalog_grid_layout[5];
 extern void *catalog_display_node_slots[];

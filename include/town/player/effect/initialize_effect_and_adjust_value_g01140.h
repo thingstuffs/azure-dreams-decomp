@@ -48,7 +48,7 @@ typedef struct S_800A5638_0_pre {
 typedef struct S_800A58CC_2 {
     void * unk_00;
     u8 pad_04[0x6];
-    union { u16 s; s16 u; } unk_0A;   /* accessed as both */
+    s16 unk_0A;
     u8 pad_0C[0x4];
     s16 unk_10;
 } S_800A58CC_2;
@@ -77,13 +77,12 @@ typedef struct S_800A5DF8_4 {
     void * unk_00;
     u8 pad_04[0x4];
     s16 unk_08;
-    union { u16 s; s16 u; } unk_0A;   /* accessed as both */
+    s16 unk_0A;
 } S_800A5DF8_4;
 
 typedef struct S_800A5FDC_0 {
     s32 unk_00;
-    u8 pad_04[0x6];
-    union { u16 s; s16 u; } unk_0A;   /* accessed as both */
+    u8 pad_04[0x8];
 } S_800A5FDC_0;
 
 /* the 0x10 bytes before arg0 in initialize_effect_and_adjust_value, addressed as arg0[-1] */
@@ -101,11 +100,11 @@ extern u8 town_position_reference_state[];
 #include "engine/texture.h"
 #include "sdk/abs.h"
 /* arg0 in update_object_view_transition */
-s32 read_map_cell_at_world_position(s16, s16);
+#include "town/map/position.h"
 /* extern */
 extern u8 D_800D0000[];
 extern u8 D_800A5DF8;
-s32 estimate_vector_length(s32, s32);
+#include "engine/resource.h"
 extern short SD_Call(int flags);
 void spawn_directional_effects(ObjectPosition *, s32);
 /* extern */

@@ -18,6 +18,6 @@ void fade_primitive_effect(void *, void *, u8 *);
 void update_palette_particle_transition(struct TransitionState *, void *, void *);
 extern const RectTable linked_particle_texture_rects;
 extern PackedVec3 D_8002533C;
-extern s16 parent_effect_update_flag;
+#include "dungeon/data.h"
 void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s16);
 #endif

@@ -15,6 +15,8 @@ typedef struct S_80019E7C_1 {
 
 
 /* Invokes the root callback and adjusts two object fields using signed offsets. */
+#include "town/scene.h"
+
 void apply_position_offset_pair(void *offsets)
 {
     Rec_D_80016000 *root;

@@ -2,6 +2,8 @@
 #include "town/shop.h"
 
 /* Counts the initial nonzero words at 0x8001029C, stopping at the first zero or after 20 entries. */
+#include "town/map/door.h"
+
 s32 count_used_item_slots(void) {
     s32 *entry;
     s32 i;

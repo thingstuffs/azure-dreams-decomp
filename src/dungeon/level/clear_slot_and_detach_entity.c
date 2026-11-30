@@ -28,6 +28,8 @@ extern EntitySlot dungeon_floor_object_positions[0x20];
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 /* Clears a slot's state and flags any attached entity before detaching it. */
+#include "dungeon/level.h"
+
 void clear_slot_and_detach_entity(s32 slot_index) {
     s32 slot_offset;
     EntitySlot *slot_base;

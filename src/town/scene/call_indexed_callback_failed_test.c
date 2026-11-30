@@ -1,4 +1,5 @@
 /* Relinked copy of town/func_80875404 (func_80875404.c); retail differs only at relocation sites. */
+#include "town/scene/entry_conditions.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
@@ -11,7 +12,6 @@ typedef struct {
     Callback callback[4];
 } CallbackTable;
 
-extern u8 D_80700018[];
 
 /* Call the indexed callback at the first failed value test or the end of the list. */
 s32 call_indexed_callback_failed_test(void)

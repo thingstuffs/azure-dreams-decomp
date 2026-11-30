@@ -36,20 +36,20 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *poi
     held_angle = base_angle;
     staged_fade_count++;
     if (effect->group_index != 0) {
-        angle = base_angle + effect->spin_angle.s * 0x10;
+        angle = base_angle + effect->spin_angle * 0x10;
     } else {
-        angle = held_angle - effect->spin_angle.s * 0x10;
+        angle = held_angle - effect->spin_angle * 0x10;
     }
     points->unk_02 = effect->center_x +
-        ((effect->radius.s * rcos(angle)) >> 10);
+        ((effect->radius * rcos(angle)) >> 10);
     points->unk_06 = effect->center_y +
-        ((effect->radius.s * rsin(angle)) >> 10);
+        ((effect->radius * rsin(angle)) >> 10);
     points->unk_0E = effect->center_x +
-        ((effect->radius.s * rcos(angle)) >> 10);
+        ((effect->radius * rcos(angle)) >> 10);
     points->unk_12 = effect->center_y +
-        ((effect->radius.s * rsin(angle)) >> 10);
+        ((effect->radius * rsin(angle)) >> 10);
 
-    state = effect->stage.s;
+    state = effect->stage;
     switch (state) {
     case 0:
         {
@@ -60,29 +60,29 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *poi
             u16 phase;
             u16 frames_left;
 
-            if (effect->max_radius.s > effect->radius.s) {
-                effect->radius.u++;
+            if ((s16)effect->max_radius > effect->radius) {
+                effect->radius++;
                 color = tint->color.c.g;
             } else {
                 color = tint->color.c.g;
             }
             target_color = effect->group_index;
-            fade_frames = effect->stage_ticks.s;
+            fade_frames = effect->stage_ticks;
             if (target_color != 0) {
                 target_color = 0xF0;
             } else {
                 target_color = 0x20;
             }
             tint->color.c.g = ((s32)(color + ((s32)((target_color - color) / fade_frames))));
-            frames_left = effect->stage_ticks.u - 1;
-            effect->stage_ticks.u = frames_left;
+            frames_left = effect->stage_ticks - 1;
+            effect->stage_ticks = frames_left;
             if ((frames_left << 16) > 0) {
                 return;
             }
             phase_duration = 0x18;
-            phase = effect->stage.u;
-            effect->stage_ticks.u = phase_duration;
-            effect->stage.u = phase + 1;
+            phase = effect->stage;
+            effect->stage_ticks = phase_duration;
+            effect->stage = phase + 1;
             return;
         }
 
@@ -92,13 +92,13 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *poi
 
             points->unk_16 += (s16)effect->rise_step >> 1;
             effect->rise_step++;
-            frames_left = effect->stage_ticks.u - 1;
-            effect->stage_ticks.u = frames_left;
+            frames_left = effect->stage_ticks - 1;
+            effect->stage_ticks = frames_left;
             if ((frames_left << 16) > 0) {
                 return;
             }
-            effect->stage_ticks.u = 0x10;
-            effect->stage.u++;
+            effect->stage_ticks = 0x10;
+            effect->stage++;
             return;
         }
 
@@ -113,7 +113,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *poi
                 (effect->object_index == 0)) {
                 glow = staged_glow_data;
                 glow_color = glow[0xC];
-                color_step = (0x14 - glow_color) / effect->stage_ticks.s;
+                color_step = (0x14 - glow_color) / effect->stage_ticks;
                 draw_params.words[0] = 0x01000340;
                 draw_params.words[1] = 0x00200020;
                 glow_color += color_step;
@@ -121,13 +121,13 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *poi
                 glow[0xD] = glow_color;
                 draw_textured_ellipse(glow, &draw_params.rect, 1, 0);
             }
-            frames_left = effect->stage_ticks.u - 1;
-            effect->stage_ticks.u = frames_left;
+            frames_left = effect->stage_ticks - 1;
+            effect->stage_ticks = frames_left;
             if ((frames_left << 16) > 0) {
                 return;
             }
-            effect->stage_ticks.u = 8;
-            effect->stage.u++;
+            effect->stage_ticks = 8;
+            effect->stage++;
             return;
         }
 
@@ -144,20 +144,20 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *poi
 
             points->unk_0A +=
                 (points->unk_16 - points->unk_0A) /
-                effect->stage_ticks.s;
+                effect->stage_ticks;
             angle_step = effect->spin_speed;
             effect->spin_speed = angle_step + 1;
-            effect->spin_angle.u += angle_step;
-            effect->radius.u +=
-                (((s32)(effect->max_radius.u << 16) >> 17) -
-                 effect->radius.s) / effect->stage_ticks.s;
+            effect->spin_angle += angle_step;
+            effect->radius +=
+                (((s32)(effect->max_radius << 16) >> 17) -
+                 effect->radius) / effect->stage_ticks;
 
             if ((effect->group_index == 0) &&
                 (effect->object_index == 0)) {
                 glow = staged_glow_data;
                 glow_color = glow[0xC];
                 color_step = (0x10 - glow_color) /
-                    effect->stage_ticks.s;
+                    effect->stage_ticks;
                 draw_params.words[0] = 0x01000340;
                 draw_params.words[1] = 0x00200020;
                 glow_color += color_step;
@@ -168,22 +168,22 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *poi
             if (effect->group_index != 0) {
                 fast_color = tint->color.c.g;
                 fade_step = fast_color /
-                    (effect->stage_ticks.s - 6);
+                    (effect->stage_ticks - 6);
                 fast_color -= fade_step;
                 tint->color.c.g = fast_color;
-                frames_left = effect->stage_ticks.u - 1;
-                effect->stage_ticks.u = frames_left;
+                frames_left = effect->stage_ticks - 1;
+                effect->stage_ticks = frames_left;
                 if ((s16)frames_left >= 7) {
                     return;
                 }
             } else {
                 slow_color = tint->color.c.g;
                 fade_step = slow_color /
-                    effect->stage_ticks.s;
+                    effect->stage_ticks;
                 slow_color -= fade_step;
                 tint->color.c.g = slow_color;
-                frames_left = effect->stage_ticks.u - 1;
-                effect->stage_ticks.u = frames_left;
+                frames_left = effect->stage_ticks - 1;
+                effect->stage_ticks = frames_left;
                 if ((frames_left << 16) > 0) {
                     return;
                 }

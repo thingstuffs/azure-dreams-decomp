@@ -31,7 +31,6 @@ extern u8 blume_action_resume_address[];
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 
-extern u8 D_8017540C[];
 
 /* Advance the actor action state and update its directional animation. */
 void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor_in) {

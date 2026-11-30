@@ -14,7 +14,6 @@
 #include "dungeon/effect/screen.h"
 
 extern u8 barong_action_resume_address[];
-extern u8 D_80175584[];
 
 
 

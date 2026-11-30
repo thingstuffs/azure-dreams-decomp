@@ -1,3 +1,4 @@
+#include "town/scene/list_setup.h"
 #include "common.h"
 #include "town/person/object/initialize_object_entries_api.h"
 #include "shared/sprite_frame_state.h"
@@ -5,7 +6,6 @@
 #include "town/scene.h"
 
 extern void run_record_countdown_follow_up(void *, s32, s32);
-extern s32 D_800D58CC[];
 
 /*
  * Initializes entries from D_800D58CC, clears the indexed object slot, and installs

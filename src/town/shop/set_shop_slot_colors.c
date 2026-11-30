@@ -29,7 +29,6 @@ typedef struct TownObject {
     TownColorBank *color_bank;
 } TownObject;
 
-extern s32 D_800D15EC[];
 
 /* Set a color slot's layer and end colors from the indexed flags and object palette. */
 void set_shop_slot_colors(TownObject *object, s32 index)

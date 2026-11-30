@@ -22,7 +22,7 @@ typedef struct S_80172B00_0 {
     ObjectNodeHeader *unk_AC;
 } S_80172B00_0;
 
-extern s8 view_direction_depth_biases[];
+#include "modules/dungeon_ovl_7f43f800_p01.h"
 
 /* Creates a child effect with copied position and sprite data and direction-dependent appearance. */
 void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *source_pos, SpriteFrameState *sprite_template) {

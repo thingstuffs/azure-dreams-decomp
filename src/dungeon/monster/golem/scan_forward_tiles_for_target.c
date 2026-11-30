@@ -15,9 +15,7 @@ struct ObjectPosition;
 #include "dungeon/player/object/action_state.h"
 
 typedef struct S_80172504_0 {
-    u8 pad_00[0x2A];
-    union { u16 s; s16 u; } unk_2A;   /* accessed as both */
-    u8 pad_2C[0x1A];
+    u8 pad_00[0x46];
     u16 unk_46;
     u8 pad_48[0x18];
     s32 unk_60;
@@ -28,8 +26,7 @@ typedef struct S_80172504_0 {
     u8 pad_72[0x12];
     u8 unk_84;
     u8 unk_85;
-    u8 pad_86[0x2];
-    union { s16 s; u16 u; } unk_88;   /* accessed as both */
+    u8 pad_86[0x4];
 } S_80172504_0;   /* entity in scan_forward_tiles_for_target */
 
 

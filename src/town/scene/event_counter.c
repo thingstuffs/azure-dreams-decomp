@@ -13,7 +13,7 @@
 #include "script_symbols.h"
 #include "town/player/script_flags.h"
 
-extern s32 D_80019178[];
+#include "town/scene/history.h"
 
 /* Apply the fixed operation codes and clear the first D_80019178 entry. */
 void reset_sbs11_flags_and_counter(void) {

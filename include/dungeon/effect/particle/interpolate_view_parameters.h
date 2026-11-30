@@ -1,5 +1,6 @@
 #ifndef DUNGEON_OVL_18E8800_H
 #define DUNGEON_OVL_18E8800_H
+struct ActorRecord;
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "m2c_compat.h"
@@ -129,7 +130,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
 void select_record_entry_and_value(void *state, void *entries, short index);
 extern const B31_818C8FD0_OffsetTable interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
-s32 try_apply_confusion_status(void *ptr, s32 threshold_input, s32 kind_input);        /* extern */
+s32 try_apply_confusion_status(struct ActorRecord *ptr, s32 threshold_input, s32 kind_input);        /* extern */
 extern s32 generate_random_value(void); /* extern */
 extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s32);
 extern void *func_8003DF74(void *, void *, void *, s32);

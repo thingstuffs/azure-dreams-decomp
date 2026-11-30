@@ -14,9 +14,7 @@ typedef struct State {
     Data20 *data20;
 } State;
 
-extern u8 D_80018348[];
 extern s32 D_800183D0;
-extern s32 carpenter_cached_row_index;
 
 /* Stores the selected table value and chains the state's callbacks on the shared buffer. */
 void chain_table_value_through_services(void) {

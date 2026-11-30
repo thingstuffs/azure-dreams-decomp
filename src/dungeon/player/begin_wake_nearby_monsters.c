@@ -7,7 +7,6 @@
 #define NULL 0
 #endif
 
-extern u8 D_800DCFF0[8];
 
 /* Starts action 0x24, clears linked action flags, doubles movement time, and selects its animation. */
 void begin_wake_nearby_monsters(ActorRecord *state_ptr, void *value, u8 *target_ptr, u8 *angle_ptr) {

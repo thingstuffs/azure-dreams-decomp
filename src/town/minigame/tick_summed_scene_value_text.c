@@ -11,7 +11,6 @@
 
 
 
-extern s16 snowball_round_scores[];
 
 /* Advances a text entry's delay, processes its string, and propagates the linked object's flag. */
 void tick_summed_scene_value_text(TownCollectionText *entry) {

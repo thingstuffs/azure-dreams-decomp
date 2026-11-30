@@ -17,13 +17,13 @@ void fade_scene_tile_when_linked_state_clears(SceneTileObject *entry) {
     s32 level;
 
     object = entry->linked;
-    state = entry->state.s;
-    prev_state = entry->state.u;
+    state = entry->state;
+    prev_state = entry->state;
 
     switch (state) {
     case 0:
         if (object->unk_00 == 0) {
-            entry->state.u = prev_state + 1;
+            entry->state = prev_state + 1;
         }
         break;
 

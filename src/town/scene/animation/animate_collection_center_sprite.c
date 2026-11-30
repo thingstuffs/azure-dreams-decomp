@@ -32,7 +32,7 @@ typedef struct {
 
 extern s16 D_80132AF2;
 extern PackedRect D_80526470;
-extern u8 D_8053067C[];
+#include "shared/object_node.h"
 
 
 

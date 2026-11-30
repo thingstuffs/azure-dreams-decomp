@@ -14,4 +14,13 @@ typedef struct {
 
 extern DevkitPageTraceMethods *devkit_page_trace_methods;
 
+extern u8 D_807028B0[];
+extern u8 D_807028BC[];
+extern u8 D_807028C4[];
+extern u8 D_807028D4[];
+extern u8 D_807028E8[];
+extern u8 D_A0700150[];
+extern u8 D_A0700158[];
+extern u8 D_A0700168[];
+extern u8 D_A070017C[];
 #endif

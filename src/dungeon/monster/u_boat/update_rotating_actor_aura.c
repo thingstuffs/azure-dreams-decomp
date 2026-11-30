@@ -49,53 +49,53 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         visual->angle_z = old_angle - 0xE70;
     }
 
-    state = effect->phase.s;
-    state_bits = effect->phase.u;
+    state = effect->phase;
+    state_bits = effect->phase;
     switch (state) {
     case 0:
     {
         u16 fade_step;
         s32 intensity;
 
-        fade_step = effect->ticks.s + 1;
+        fade_step = effect->ticks + 1;
         intensity = ((s32)(s16)fade_step << 7) / effect->duration;
-        effect->ticks.s = fade_step;
+        effect->ticks = fade_step;
         visual->color.c.r = intensity;
         visual->color.c.g = intensity;
         visual->color.c.b = intensity;
-        if (effect->ticks.u >= 5) {
-            effect->phase.u++;
+        if (effect->ticks >= 5) {
+            effect->phase++;
         }
     }
         break;
     case 1:
         if ((entity_saved->action_id == 0x19) ||
             (entity_saved->unk_B4.bytes[1] == 0)) {
-            effect->phase.u = state_bits + 1;
+            effect->phase = state_bits + 1;
             effect->duration = 0x14;
-            effect->ticks.s = 0x14;
+            effect->ticks = 0x14;
         }
         if (entity->action_id == 1) {
-            effect->phase.s = 3;
+            effect->phase = 3;
             effect->duration = 0x14;
-            effect->ticks.s = 0x14;
+            effect->ticks = 0x14;
         }
         if ((entity_saved->flags14 & 0x100000) &&
             (dungeon_actor_ring_anchor->action_id != 0x28)) {
-            effect->phase.s = 3;
+            effect->phase = 3;
             effect->duration = 0x14;
-            effect->ticks.s = 0x14;
+            effect->ticks = 0x14;
         }
         if (entity_base->unk_1E & 0x8000) {
-            effect->phase.s = 3;
+            effect->phase = 3;
             effect->duration = 0x14;
-            effect->ticks.s = 0x14;
+            effect->ticks = 0x14;
         }
         kind = record->frameTable;
         if ((kind == uboat_ready_frames) || (kind == D_800E2408)) {
-            effect->phase.s = 3;
+            effect->phase = 3;
             effect->duration = 0x14;
-            effect->ticks.s = 0x14;
+            effect->ticks = 0x14;
         }
         position->x.v = source_position->x.v;
         position->y.v = source_position->y.v;
@@ -112,13 +112,13 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         u16 fade_step;
         s32 intensity;
 
-        fade_step = effect->ticks.s - 1;
+        fade_step = effect->ticks - 1;
         intensity = ((s32)(s16)fade_step << 7) / effect->duration;
-        effect->ticks.s = fade_step;
+        effect->ticks = fade_step;
         visual->color.c.r = intensity;
         visual->color.c.g = intensity;
         visual->color.c.b = intensity;
-        if (effect->ticks.u <= 0) {
+        if (effect->ticks <= 0) {
             (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;

@@ -2,6 +2,8 @@
 #ifndef DUNGEON_ENGINE_TRANSITION_EFFECTS_H
 #define DUNGEON_ENGINE_TRANSITION_EFFECTS_H
 #include "common.h"
+#include "sdk/libgpu_types.h"
+#include "shared/sprite_frame_state.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_800287A4.h"
 #include "records/Rec_D_80083160.h"

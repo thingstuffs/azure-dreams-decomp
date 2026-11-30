@@ -23,7 +23,7 @@ void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectP
     Page8008 *flag_page;
 
     state = effect->state;
-    effect->timer.s--;
+    effect->timer--;
 
     switch (state) {
     case 0:
@@ -31,17 +31,17 @@ void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectP
             effect->state = 3;
             return;
         }
-        effect->timer.s = 3;
+        effect->timer = 3;
         effect->state++;
                         /* fall through */
     case 1:
         size_or_state = visual->scale_y - 0x50;
         visual->scale_y = size_or_state;
         visual->scale_x = size_or_state;
-        if (effect->timer.u < 0) {
+        if (effect->timer < 0) {
             state = 2;
             size_or_state = effect->state;
-            effect->timer.s = state;
+            effect->timer = state;
             size_or_state++;
             effect->state = size_or_state;
         }
@@ -51,7 +51,7 @@ void update_timed_effect_size_and_position(ViperTimedEffectBody *effect, ObjectP
         size_or_state = visual->scale_y - 0x80;
         visual->scale_y = size_or_state;
         visual->scale_x = size_or_state;
-        if (effect->timer.u < 0) {
+        if (effect->timer < 0) {
             size_or_state = effect->state;
             size_or_state++;
             effect->state = size_or_state;

@@ -11,7 +11,7 @@ struct TownObjectRecord;
 #include "shared/object_index_slots.h"
 
 
-s32 create_burst_particle_spawner(struct ObjectPosition *origin);
+#include "town/map/object.h"
 #include "town/person/object_setup.h"
 extern u8 brighten_object_heading_entries[];
 

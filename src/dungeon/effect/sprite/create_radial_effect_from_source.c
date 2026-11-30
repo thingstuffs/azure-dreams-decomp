@@ -1,3 +1,4 @@
+#include "dungeon/data.h"
 #include "shared/object_node_flags.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/dungeon_height_query.h"
@@ -68,10 +69,7 @@ struct S_func_81886800_1 {
         s32 s32;
         struct {
             u8 pad_2C[0x2];
-            union {
-                s16 s16;
-                u16 u16;
-            } unk_2E;
+            s16 unk_2E;
         } parts;
     } unk_2C;
     u8 pad_30[0x28];
@@ -181,10 +179,10 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     motion->y.w.i = owner_motion->y.w.i;
     if (owner_base->sprite->flags & 0x8000) {
         motion->z.w.i = owner_motion->z.w.i - 64;
-        effect->unk_2C.parts.unk_2E.u16 = motion->z.w.i;
+        effect->unk_2C.parts.unk_2E = motion->z.w.i;
     } else {
         motion->z.w.i = owner_motion->z.w.i + surface_pos[2];
-        effect->unk_2C.parts.unk_2E.u16 = motion->z.w.i;
+        effect->unk_2C.parts.unk_2E = motion->z.w.i;
     }
 
     {
@@ -375,7 +373,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         if ((timer << 16) != 0) {
             s32 world_x = (((s32)effect->unk_1C.parts.unk_1E.parts.unk_1E.s8 << 6) + 0x20) & 0xFFE0;
             s32 world_y = (((s32)effect->unk_1C.parts.unk_1E.parts.unk_1F.s8 << 6) + 0x20) & 0xFFE0;
-            collision = check_left_tile_and_center_height(world_x, world_y, effect->unk_2C.parts.unk_2E.s16);
+            collision = check_left_tile_and_center_height(world_x, world_y, effect->unk_2C.parts.unk_2E);
             if ((collision << 16) == 0) {
                 break;
             }
@@ -625,7 +623,6 @@ void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *
 }
 #include "shared/object_node.h"
 
-extern u16 D_80026326;
 
 /* Retail 81887570 (update_mesh_fade_color): fade the colour by 1/8 per call and mark the effect (header and global
  * flags) finished once red falls below eight.  effect is the effect's record; its header precedes it. */
@@ -1041,7 +1038,6 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
 
 s32 rsin(s32);                             /* extern */
 s32 rcos(s32);                             /* extern */
-extern s16 D_8002632A;
 extern u8 D_80026878[];
 
 /* Create an object offset from an origin and record its starting position. */
@@ -1115,7 +1111,6 @@ typedef struct Motion {
     s32 dz;
 } Motion;
 
-extern u16 D_80026326;
 
 /*
  * Integrates velocity with X/Y damping and Z acceleration 0x4000, fades each color channel by one
@@ -1391,7 +1386,6 @@ typedef struct {
     s16 pad;
 } Cell;
 
-extern s16 D_8002632A;
 extern u8 D_80026474[];
 extern Cell D_800264F8[];
 
@@ -1473,7 +1467,6 @@ void create_quad_fragment_effects(void) {
     D_8002632A = 0;
 }
 
-extern u8 dungeon_magic_reflect_gained_tail_message[9];
 
 /*
  * BUG: Unless the initial target effect succeeds, requests status 0x16 for the low input byte divided

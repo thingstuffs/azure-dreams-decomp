@@ -2,7 +2,6 @@
 #include "town/scene.h"
 #include "town/shop.h"
 
-extern s32 D_80018810;
 extern s32 *D_800189D8[];
 
 /* Calls select_town_response_data and sets the first pointer slot to D_80018810. */

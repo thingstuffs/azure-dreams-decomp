@@ -1,10 +1,10 @@
+#include "town/scene/flags/event_checks.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-extern u8 D_80019950[];
 extern u8 D_80019A10[];
 
 /* Select a data array based on flag 0x507, setting the flag on first use. */

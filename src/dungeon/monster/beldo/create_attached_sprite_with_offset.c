@@ -23,7 +23,6 @@ typedef struct {
     s32 d;
 } Copy4;
 
-extern void *beldo_object_callback[];
 extern void *allocate_list_node();
 extern s32 register_node();
 

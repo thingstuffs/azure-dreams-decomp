@@ -97,10 +97,9 @@ typedef struct { UA32 word[8]; } __attribute__((packed)) Table32;
 
 typedef struct { s16 x; u16 y; } ScriptDirection;
 
-#define SP1_X_AT(base, a) (((ScriptDirection *)((u8 *)(base) + ((((u16)(a)) >> 7) & 0x1C)))->x)
-#define SP1_Y_AT(base, a) (((ScriptDirection *)((u8 *)(base) + ((((u16)(a)) >> 7) & 0x1C)))->y)
-#define SP2_X_AT(base, a) (((ScriptDirection *)((u8 *)(base) + ((((u16)(a)) >> 7) & 0x1C)))->x)
-#define SP2_Y_AT(base, a) (((ScriptDirection *)((u8 *)(base) + ((((u16)(a)) >> 7) & 0x1C)))->y)
+static __inline__ ScriptDirection *script_direction_at(ScriptDirection *base, u16 angle) {
+    return &base[(angle >> 9) & 7];
+}
 
 #include "engine/texture/select_indirect_table_entry_api.h"              /* extern */
 #include "engine/graphics/select_sprite_entry_api.h"         /* extern */
@@ -108,13 +107,11 @@ typedef struct { s16 x; u16 y; } ScriptDirection;
 s32 ground_items_lack_special_pair();                      /* extern */
 void create_rotating_clipped_sprite(u32 *, s16);             /* extern */
 struct S_8016738C_3; void create_color_cycling_pulse(struct S_8016738C_3 *);                      /* extern */
-struct EntityRec; void create_layered_sprite_pulse(EntityRec *origin);                      /* extern */
 struct S_8016F5D8_0; struct S_8016F5D8_2; void update_phase_driven_motion_offset(ActorRecord *, ObjectPosition *, struct S_8016F5D8_0 *);      /* extern */
 void apply_script_direction_record(void *, ObjectPosition *, SpriteFrameState *);      /* extern */
 void create_action_offset_object(void);                            /* extern */
 extern Table32 beldo_direction_steps;
 extern Table32 D_80164AC0;
-extern u8 D_80173DAC[16];
 
 /* Advances a scripted movement sequence and updates the sprite facing. */
 /* Runs Beldo's timed leaps, turns, and sprite effects, changes map flags, and saves party state for a
@@ -279,7 +276,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             create_rotating_clipped_sprite((u32 *)(target_pos), 0);
             create_rotating_clipped_sprite((u32 *)(target_pos), 1);
             create_color_cycling_pulse((struct S_8016738C_3 *)(target_pos));
-            create_layered_sprite_pulse((struct EntityRec *)(target_pos));
+            create_layered_sprite_pulse(target_pos);
         }
         break;
     case 9:
@@ -291,16 +288,16 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         appear_frame = state_in->action_timer + 1;
         state_in->action_timer = appear_frame;
         if ((s16) appear_frame >= 2) {
-            u8 *offset_base = (u8 *)&offset_table;
-            u8 *direction_base;
+            ScriptDirection *offset_base = (ScriptDirection *)&offset_table;
+            ScriptDirection *direction_base;
             s32 angle_input_m;
             state_in->action_timer = 0U;
             state_in->action_id = (u8) (state_in->action_id + 1);
             sprite_in->flags = (u16) (sprite_in->flags & 0xFF7F);
-            motion_in->x.w.i = (u16) ((u16)target_pos->x.w.i + (SP1_X_AT(offset_base,
-                target_state->unk_2A) * 0x28));
-            motion_in->y.w.i = (s16) ((u16)target_pos->y.w.i + ((s16) SP1_Y_AT(offset_base,
-                target_state->unk_2A) * 0x28));
+            motion_in->x.w.i = (u16) ((u16)target_pos->x.w.i + (script_direction_at(offset_base,
+                target_state->unk_2A)->x * 0x28));
+            motion_in->y.w.i = (s16) ((u16)target_pos->y.w.i + ((s16) script_direction_at(offset_base,
+                target_state->unk_2A)->y * 0x28));
             state_in->unk_90.parts.high = -0x18;
             state_in->unk_9E = 0;
             state_in->unk_A0.value = 0;
@@ -315,9 +312,9 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             sprite_in->frameTable = beldo_large_frame_set_14;
             select_sprite_entry(sprite_in, beldo_large_frame_set_14[((s32) (((S_80171D74_6 *)((&g_game_work.view.camera_rotation.parts.viewAngle)))->unk_00
                 + owner_state->facing + 0x100) >> 9) & 7], 0);
-            direction_base = (u8 *)&direction_table;
-            motion_in->velocity_x.v = (0 - (SP2_X_AT(direction_base, owner_state->facing) << 0x10));
-            motion_in->velocity_y.v = (void *) (0 - (SP2_Y_AT(direction_base, owner_state->facing)
+            direction_base = (ScriptDirection *)&direction_table;
+            motion_in->velocity_x.v = (0 - (script_direction_at(direction_base, owner_state->facing)->x << 0x10));
+            motion_in->velocity_y.v = (void *) (0 - (script_direction_at(direction_base, owner_state->facing)->y
                 << 0x10));
             create_action_offset_object();
             update_phase_driven_motion_offset(state_in, motion_in, sprite_in);
@@ -527,16 +524,16 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             owner_state->facing = angle_input_m;
         }
         if (state_in->action_timer >= 0x18) {
-            u8 *direction_base;
+            ScriptDirection *direction_base;
             state_in->action_timer = 0U;
             state_in->action_id = (u8) (state_in->action_id + 1);
             sprite_in->frameTable = beldo_large_frame_set_8;
             sprite_in->flags = (u16) (sprite_in->flags & 0xF7FF);
             select_sprite_entry(sprite_in, beldo_large_frame_set_8[((s32) (((S_80171D74_6 *)((&g_game_work.view.camera_rotation.parts.viewAngle)))->unk_00
                 + owner_state->facing + 0x100) >> 9) & 7], 0);
-            direction_base = (u8 *)&direction_table;
-            motion_in->velocity_x.v = (SP2_X_AT(direction_base, owner_state->facing) << 0x14);
-            motion_in->velocity_y.v = (SP2_Y_AT(direction_base, owner_state->facing) << 0x14);
+            direction_base = (ScriptDirection *)&direction_table;
+            motion_in->velocity_x.v = (script_direction_at(direction_base, owner_state->facing)->x << 0x14);
+            motion_in->velocity_y.v = (script_direction_at(direction_base, owner_state->facing)->y << 0x14);
             motion_in->velocity_z.v = (void *)0xFFF00000;
         }
         break;
@@ -556,13 +553,13 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         break;
     case 30:
         {
-            u8 *direction_base;
+            ScriptDirection *direction_base;
             u16 angle;
             u16 direction_y;
             angle = owner_state->facing;
-            direction_base = (u8 *)&direction_table;
-            motion_in->velocity_x.v = (SP2_X_AT(direction_base, angle) << 0x13);
-            direction_y = SP2_Y_AT(direction_base, owner_state->facing);
+            direction_base = (ScriptDirection *)&direction_table;
+            motion_in->velocity_x.v = (script_direction_at(direction_base, angle)->x << 0x13);
+            direction_y = script_direction_at(direction_base, owner_state->facing)->y;
             motion_in->velocity_z.v = (void *)0xFFFB0000;
             motion_in->velocity_y.v = (void *) (direction_y << 0x13);
             state_in->action_timer = 0;
@@ -666,12 +663,12 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             }
             speed = ((0x61 - state_in->action_timer) * 0x60000) / 97;
             {
-                u8 *direction_base = (u8 *)&direction_table;
-                s32 direction_x = SP2_X_AT(direction_base, owner_state->facing);
+                ScriptDirection *direction_base = (ScriptDirection *)&direction_table;
+                s32 direction_x = script_direction_at(direction_base, owner_state->facing)->x;
                 motion_in->velocity_x.v = speed * direction_x;
                 angle_tmp = (s32)&direction_table;
                 {
-                    s16 direction_y = (s16) SP2_Y_AT(angle_tmp, owner_state->facing);
+                    s16 direction_y = (s16) script_direction_at((ScriptDirection *)angle_tmp, owner_state->facing)->y;
                     motion_in->velocity_y.v = speed * direction_y;
                 }
                 motion_in->x.v += motion_in->velocity_x.v;

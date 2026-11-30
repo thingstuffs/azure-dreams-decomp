@@ -16,7 +16,6 @@
 extern void lookup_entry_with_default_fallback(void *entries, s32 entry_mode);
 
 /* Functions defined in this translation unit. */
-void process_flagged_entries_mode_append(void *entries);
-void process_flagged_entries_after_header(u8 *entries);
+#include "town/scene.h"
 
 #endif

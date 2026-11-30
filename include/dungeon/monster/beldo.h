@@ -43,4 +43,9 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
 void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *state);
 
 s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite);
+extern u8 D_80173EC4[];
+extern u8 D_80173EDC[8];
+extern u8 D_80173EE4[];
+
+extern void *beldo_object_callback[];
 #endif

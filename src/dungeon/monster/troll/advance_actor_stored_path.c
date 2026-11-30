@@ -24,7 +24,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     u8 *current_table;
     u8 *path_entry;
 
-    if (((T_80172CC0_S_80172CC0_0 *)state)->unk_71.s <= 0) {
+    if (((T_80172CC0_S_80172CC0_0 *)state)->unk_71 <= 0) {
         return;
     }
     path_length = state->movement_queue_state;
@@ -93,7 +93,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     do {
     } while (0);
     actor->tile_y = ((T_80172CC0_S_80172CC0_2 *)path_entry)->unk_7C;
-    ((T_80172CC0_S_80172CC0_0 *)state)->unk_8A.u++;
+    ((T_80172CC0_S_80172CC0_0 *)state)->unk_8A++;
     {
         s32 next_x = actor->tile_x;
         s32 next_y = actor->tile_y;

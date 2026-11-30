@@ -18,10 +18,8 @@
 #include "dungeon/player.h"
 #include "dungeon/system.h"
 
-extern u8 player_item_render_update_address[];
+#include "dungeon/data.h"
 extern u8 player_carry_frames[8];
-extern u8 dungeon_map_item_used_infix_message[9];
-extern u8 dungeon_map_item_used_period_message[9];
 
 typedef struct S_800927E4_0 {
     u8 pad_00[0x8C];
@@ -39,18 +37,6 @@ typedef struct S_800927E4_0 {
 
    /* (void *)coordUnsigned in func_800927E4 */
 
-typedef struct S_800927E4_9 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    void * unk_90;
-    u8 pad_94[0x8];
-    void * unk_9C;
-    u8 pad_A0[0x8];
-    s16 unk_A8;
-    s16 unk_AA;
-    u8 pad_AC[0x2];
-    s16 unk_AE;
-} S_800927E4_9;   /* effect in func_800927E4 */
 
 typedef struct S_800927E4_10 {
     u8 pad_00[0x1];
@@ -67,9 +53,9 @@ enum PlayerItemUsePhase {
 /* Advances a directional animation, spawns its effect and message, and handles completion. */
 void animate_and_display_item_use(ActorRecord *body, s32 actor_id, SpriteFrameState *sprite, ActorRecord *actor) {
     SVECTOR offset;
-    ObjectNodeHeader *effect_obj;
+    HeldItemAttachmentNode *effect_obj;
     ObjectPosition *effect_prim;
-    S_800927E4_9 *effect;
+    HeldItemAttachment *effect;
     S_800927E4_10 *entity;
     void *text;
     void *text_root;
@@ -142,12 +128,12 @@ void animate_and_display_item_use(ActorRecord *body, s32 actor_id, SpriteFrameSt
                 owner_obj, ((S_800927E4_0 *)body)->unk_110, zero, zero, 0);
             if (effect_obj != 0) {
 
-                effect_obj->update_callback = player_item_render_update_address;
-                effect_prim = effect_obj->position;
+                effect_obj->header.update_callback = player_item_render_update_address;
+                effect_prim = effect_obj->header.position;
                 effect_prim->x.w.i = (sprite->tile_x << 6) + 0x20;
                 effect_prim->y.w.i = (sprite->tile_y << 6) + 0x20;
 
-                effect = NODE_BODY(effect_obj);
+                effect = &effect_obj->attachment;
                 if (sprite->flags & 0x8000) {
                     effect_prim->z.w.i = actor->ground_height - 0x50;
                 } else {
@@ -157,17 +143,17 @@ void animate_and_display_item_use(ActorRecord *body, s32 actor_id, SpriteFrameSt
                     tail_value += ((u16)actor->ground_height);
                     effect_prim->z.w.i = tail_value;
                 }
-                effect->unk_A8 = 0x1E;
-                effect->unk_AA = 2;
-                effect->unk_90 = sprite;
-                effect->unk_8C = actor_id;
-                effect->unk_9C = (u8 *)body + 0x108;
+                effect->lifetime = 0x1E;
+                effect->visibility = 2;
+                effect->source_sprite = (struct TileObject *)sprite;
+                effect->target_position = (ObjectPosition *)(unsigned long)(u32)actor_id;
+                effect->item = (DungeonItemEntry *)((u8 *)body + 0x108);
 
                 entity = ((S_800927E4_0 *)body)->unk_110;
                 if (entity != 0 && entity->unk_01 == ITEM_KIND_BALL &&
                     entity->unk_02 != 0) {
-                    effect->unk_AE = 1;
-                    effect->unk_A8 = 0x3C;
+                    effect->pulse = 1;
+                    effect->lifetime = 0x3C;
                 }
             }
 

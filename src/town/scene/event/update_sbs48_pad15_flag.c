@@ -1,3 +1,4 @@
+#include "town/scene/flags/event_checks.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -7,7 +8,6 @@
 #include "town/player/state.h"
 
 extern M2C_UNK D_80017A00;
-extern s32 *D_80017A98;
 
 /* Ask the scene object for its mode and raise the matching 0xBE9 event, then arm the next handler. */
 void update_sbs48_pad15_flag(void) {

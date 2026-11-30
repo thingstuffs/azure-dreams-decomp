@@ -6,10 +6,7 @@
 typedef struct Vec3s { s16 x; s16 y; s16 z; s16 pad; } Vec3s;
 typedef void (*ReportValue)(const char *, const char *, s32);
 
-extern char D_8001610C[8];
-extern char blend_position_first_vector_label[8];
-extern char blend_position_second_vector_label[8];
-extern char blend_position_result_vector_label[8];
+#include "shared/object_node.h"
 /* Blends s0 and s1 into s, reports their x values, and stores the result coordinates. */
 void blend_position_and_trace(s32 first_input, s32 second_input, s32 blend_weight, s32 remaining_weight)
 {

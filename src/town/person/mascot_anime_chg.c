@@ -9,7 +9,6 @@ typedef struct S_800C830C_0 {
 
 
 extern S_800C830C_0 *D_80082674;
-extern s32 D_800D61F8[];
 
 /* mascot_anime_chg: set the mascot animation from the indexed script value. */
 void mascot_anime_chg(s32 value_index) {

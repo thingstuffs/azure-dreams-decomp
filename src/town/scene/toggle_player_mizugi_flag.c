@@ -15,7 +15,6 @@ typedef struct TownRoot {
     TownCallback *callback;
 } TownRoot;
 
-extern s32 D_800190D4;
 
 /* Dispatches state-dependent actions for two IDs, then invokes the town callback. */
 void toggle_player_mizugi_flag(void)

@@ -505,7 +505,7 @@ void advance_grineut_stored_path(ActorRecord *action, ObjectPosition *action_id,
     u8 new_x;
     u8 new_y;
 
-    if (((R07_80171570_S_80171570_0 *)state)->unk_71.s <= 0) {
+    if (((R07_80171570_S_80171570_0 *)state)->unk_71 <= 0) {
         return;
     }
     if (state->movement_queue_state <= state->unk_8A) {

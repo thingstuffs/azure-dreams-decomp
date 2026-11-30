@@ -1,3 +1,4 @@
+#include "town/devkit/page_trace_methods_data.h"
 #include "common.h"
 #include "town/devkit.h"
 #include "town/data.h"
@@ -14,11 +15,6 @@ typedef struct {
 
 extern u8 D_807030AC[];
 extern IntGlobal D_807030A8;
-extern u8 D_807028B0[];
-extern u8 D_807028BC[];
-extern u8 D_807028C4[];
-extern u8 D_807028D4[];
-extern u8 D_807028E8[];
 
 /* Copies the scene record to overlay work, reports both kinds, and marks sn_main.c line 47. */
 void dev_copy_overlay_work_and_trace_47(s32 *p) {

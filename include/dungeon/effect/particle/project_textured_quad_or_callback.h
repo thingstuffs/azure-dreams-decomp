@@ -95,4 +95,5 @@ void apply_water_protect_status(void *, s32, void *);
 extern s16 sphere_particle_effect_updated;
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];
+extern u8 water_protect_text[38];
 #endif

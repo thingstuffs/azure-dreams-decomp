@@ -10,7 +10,7 @@ void initialize_shop_display_records(void *destination, S_800B0870_1 *source) {
 
     {
         S_800B0870_0 *record = (S_800B0870_0 *)destination;
-        record->unk_01.s = 0x2A;
+        record->unk_01 = 0x2A;
         sourceByte4 = source->unk_04;
         record->unk_0A = sourceByte4;
         sourceByte6 = source->unk_06;
@@ -22,7 +22,7 @@ void initialize_shop_display_records(void *destination, S_800B0870_1 *source) {
     destination += 0xC;
     {
         S_800B0870_0 *record = (S_800B0870_0 *)destination;
-        record->unk_01.u = 0x81;
+        record->unk_01 = 0x81;
         record->unk_04.at00u.v = 0;
         record->unk_04.at02.v = 1;
         record->unk_00 = (u8) (record->unk_00 | 0x80);

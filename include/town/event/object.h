@@ -40,4 +40,6 @@ void select_object_value_by_height_band(TownObjectRecord *object, void *context,
 
 void update_object_and_dispatch_actions(struct Obj800AD0E4 *timer_obj, ObjectPosition *object, SpriteFrameState *sprite);
 
+extern s32 D_800F8B6C[];
+
 #endif

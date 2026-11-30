@@ -63,7 +63,7 @@ typedef struct {
 /* cfail-repair: tf7-phase1-cache-v3 */
 extern LocalPoints attached_particle_points;
 #include "dungeon/effect/sprite/directional_entries.h"
-extern s16 particle_effect_active;
+#include "dungeon/effect/motion.h"
 extern void func_800246DC(void *effect, void *position);
 
 /* Updates an effect through attachment, spawning, tracking, and cleanup. */

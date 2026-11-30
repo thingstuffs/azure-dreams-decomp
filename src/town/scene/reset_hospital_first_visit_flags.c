@@ -6,7 +6,6 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 
-extern s32 D_8001C9F4;
 
 typedef void (*TownCallback)(s32, s32);
 

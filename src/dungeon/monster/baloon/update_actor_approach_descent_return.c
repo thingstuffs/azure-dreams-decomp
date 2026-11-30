@@ -43,10 +43,6 @@ typedef struct WorldStatePage {
 extern s32 dungeon_mode_state;
 
 extern u8 D_80170940[];
-extern u8 dungeon_baloon_ascent_impossible_message[];
-extern u8 dungeon_baloon_ascent_with_infix_message[];
-extern u8 dungeon_baloon_ascent_current_level_tail_message[];
-extern u8 dungeon_baloon_ascent_top_floor_message[];
 
 extern s32 get_entity_class(void *);
 #include "dungeon/actor/spend_actor_mp_api.h"
@@ -69,7 +65,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
     s32 return_ticks;
     s32 direction;
     void *text_start;
-    u8 *companion;
+    ActorRecord *companion;
 
     {
         u32 state = action->action_phase;
@@ -130,8 +126,8 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
                 if (actor->level >= current_dungeon_floor) {
                     slot = 0;
                     do {
-                        companion = *(u8 **)(((u8 *)dungeon_actor_ring_anchor) + 0xAC + slot * 4);
-                        if ((companion != 0) && (companion != (u8 *)actor)) {
+                        companion = *(ActorRecord **)(((u8 *)dungeon_actor_ring_anchor) + 0xAC + slot * 4);
+                        if ((companion != 0) && (companion != actor)) {
                             companion_type = get_entity_class(companion);
                             create_orbiting_teleport_effect(companion, actor_event_values[companion_type], (s16)slot, 0);
                         }

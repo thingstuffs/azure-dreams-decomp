@@ -33,11 +33,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
 #include "sdk/abs.h"
 
 typedef struct S_812A524C_0 {
-    union { s16 s; u16 u; } unk_00;   /* accessed as both */
+    s16 unk_00;
 } S_812A524C_0;   /* &D_800FBE22 in func_80170A4C */
 
 typedef struct S_812A524C_1 {
-    union { s16 s; u16 u; } unk_00;   /* accessed as both */
+    s16 unk_00;
 } S_812A524C_1;   /* &D_800FBE20 in func_80170A4C */
 
 
@@ -70,7 +70,7 @@ typedef struct S_812A524C_34 {
 } S_812A524C_34;   /* temp_v1_3 in func_80170A4C */
 
 typedef struct S_812A524C_36 {
-    union { s32 n; s32 v; } unk_00;   /* accessed as both */
+    s32 unk_00;
 } S_812A524C_36;   /* &D_800E296C in func_80170A4C */
 
 

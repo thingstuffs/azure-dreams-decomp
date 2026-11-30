@@ -17,7 +17,7 @@
 /* BYTES: The scalar keeps the completion-word LUI before the store marking the core for removal. */
 extern s32 D_800814A0;
 
-void update_orbit_burst_spell(OrbitBurstSpell *spell, SpellMotion *motion, SpriteFrameState *sprite) {
+void update_orbit_burst_spell(OrbitBurstSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;
     s16 delta[3];
@@ -91,11 +91,11 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, SpellMotion *motion, Sprit
             if (spell->duration == 0) {
                 spell->duration = 1;
             }
-            motion->step_x.w.i = (target_position->x.w.i - motion->x.w.i) / spell->duration;
-            motion->step_y.w.i = (target_position->y.w.i - motion->y.w.i) / spell->duration;
+            motion->velocity_x.w.i = (target_position->x.w.i - motion->x.w.i) / spell->duration;
+            motion->velocity_y.w.i = (target_position->y.w.i - motion->y.w.i) / spell->duration;
             {
                 ActorRecord *target = caster->target;
-                motion->step_z.w.i = (target->ground_height - motion->z.w.i) / spell->duration;
+                motion->velocity_z.w.i = (target->ground_height - motion->z.w.i) / spell->duration;
             }
             spell->effect.phase++;
         } else {
@@ -142,18 +142,18 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, SpellMotion *motion, Sprit
             if (spell->duration == 0) {
                 spell->duration = 1;
             }
-            motion->step_x.v = (target_position->x.v - motion->x.v) / spell->duration;
-            motion->step_y.v = (target_position->y.v - motion->y.v) / spell->duration;
-            motion->step_z.v = (target_position->z.v - motion->z.v) / spell->duration;
+            motion->velocity_x.v = (target_position->x.v - motion->x.v) / spell->duration;
+            motion->velocity_y.v = (target_position->y.v - motion->y.v) / spell->duration;
+            motion->velocity_z.v = (target_position->z.v - motion->z.v) / spell->duration;
             spell->effect.phase = 7;
         }
         spell->timer = 0;
         spell->age = 0;
         break;
     case 2:
-        motion->x.w.i += motion->step_x.w.i;
-        motion->y.w.i += motion->step_y.w.i;
-        motion->z.w.i += motion->step_z.w.i;
+        motion->x.w.i += motion->velocity_x.w.i;
+        motion->y.w.i += motion->velocity_y.w.i;
+        motion->z.w.i += motion->velocity_z.w.i;
         if (spell->timer >= spell->duration) {
             spell->timer = 0;
             spell->effect.phase++;
@@ -218,35 +218,35 @@ void update_orbit_burst_spell(OrbitBurstSpell *spell, SpellMotion *motion, Sprit
         break;
     case 7:
         if (spell->timer < 5 && spell->timer <= spell->duration) {
-            motion->x.w.i += motion->step_x.w.i * spell->timer;
-            motion->y.w.i += motion->step_y.w.i * spell->timer;
-            motion->z.w.i += motion->step_z.w.i * spell->timer;
+            motion->x.w.i += motion->velocity_x.w.i * spell->timer;
+            motion->y.w.i += motion->velocity_y.w.i * spell->timer;
+            motion->z.w.i += motion->velocity_z.w.i * spell->timer;
             create_random_rotation_effect_sprite(spell, motion);
-            motion->x.w.i -= motion->step_x.w.i * spell->timer;
-            motion->y.w.i -= motion->step_y.w.i * spell->timer;
-            motion->z.w.i -= motion->step_z.w.i * spell->timer;
+            motion->x.w.i -= motion->velocity_x.w.i * spell->timer;
+            motion->y.w.i -= motion->velocity_y.w.i * spell->timer;
+            motion->z.w.i -= motion->velocity_z.w.i * spell->timer;
         } else if (spell->timer <= spell->duration) {
             if (spell->duration < 4) {
-                motion->x.w.i += motion->step_x.w.i * (spell->duration + 1);
-                motion->y.w.i += motion->step_y.w.i * (spell->duration + 1);
-                motion->z.w.i += motion->step_z.w.i * (spell->duration + 1);
+                motion->x.w.i += motion->velocity_x.w.i * (spell->duration + 1);
+                motion->y.w.i += motion->velocity_y.w.i * (spell->duration + 1);
+                motion->z.w.i += motion->velocity_z.w.i * (spell->duration + 1);
                 create_random_rotation_effect_sprite(spell, motion);
-                motion->x.w.i -= motion->step_x.w.i * spell->duration;
-                motion->y.w.i -= motion->step_y.w.i * spell->duration;
-                motion->z.w.i -= motion->step_z.w.i * spell->duration;
+                motion->x.w.i -= motion->velocity_x.w.i * spell->duration;
+                motion->y.w.i -= motion->velocity_y.w.i * spell->duration;
+                motion->z.w.i -= motion->velocity_z.w.i * spell->duration;
             } else {
-                motion->x.w.i += motion->step_x.w.i * 5;
-                motion->y.w.i += motion->step_y.w.i * 5;
-                motion->z.w.i += motion->step_z.w.i * 5;
+                motion->x.w.i += motion->velocity_x.w.i * 5;
+                motion->y.w.i += motion->velocity_y.w.i * 5;
+                motion->z.w.i += motion->velocity_z.w.i * 5;
                 create_random_rotation_effect_sprite(spell, motion);
-                motion->x.w.i -= motion->step_x.w.i * 4;
-                motion->y.w.i -= motion->step_y.w.i * 4;
-                motion->z.w.i -= motion->step_z.w.i * 4;
+                motion->x.w.i -= motion->velocity_x.w.i * 4;
+                motion->y.w.i -= motion->velocity_y.w.i * 4;
+                motion->z.w.i -= motion->velocity_z.w.i * 4;
             }
         } else if (spell->timer <= spell->duration + 4 && spell->timer <= spell->duration * 2) {
-            motion->x.w.i += motion->step_x.w.i;
-            motion->y.w.i += motion->step_y.w.i;
-            motion->z.w.i += motion->step_z.w.i;
+            motion->x.w.i += motion->velocity_x.w.i;
+            motion->y.w.i += motion->velocity_y.w.i;
+            motion->z.w.i += motion->velocity_z.w.i;
         } else {
             spell->effect.phase = 6;
             spell->timer = 0;

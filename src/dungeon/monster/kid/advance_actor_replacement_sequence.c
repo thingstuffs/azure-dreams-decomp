@@ -36,10 +36,6 @@ typedef struct S_80174B20_16 {
     u16 unk_2A;
 } S_80174B20_16;   /* ((S_80174B20_14 *)arg3)->unk_60 in advance_actor_replacement_sequence */
 
-typedef struct S_80174B20_2 {
-    u8 unk_00;
-} S_80174B20_2;   /* &D_8017521D in advance_actor_replacement_sequence */
-
 
 typedef struct S_80174B20_7 {
     u8 pad_00[0x14A0];
@@ -83,9 +79,7 @@ s32 lookup_masked_byte_table(ActorRecord *actor);  /* extern */
 #include "dungeon/select_nearby_target_and_initialize_slot_api.h" /* extern */
 
 s32 project_kid_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
-extern s32 kid_fade_effect_image_offsets[];
 extern s16 kid_effect_depth_offset;
-extern s32 kid_effect_sprite_source;
 
 /* Advances the actor replacement sequence, including its visual effects and cleanup. */
 /* Loads Kid's transition effects, fades the view tint and emits seven rotated sprites, then replaces the
@@ -140,7 +134,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         run_cd_image_commands(&kid_image_commands, &kid_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         Control_CD(0x15, read_stream_cue_start_offset(), NULL);
-        (*(s8 *)&kid_effect_load_done) = 0;
+        kid_effect_load_done = 0;
         Control_CD(0xFF, set_byte_one, &kid_effect_load_done);
         select_nearby_target_and_initialize_slot((s32)(((u8 *)actor - 0x20)), position, 8, 0x300);
         state->action_timer = 0x10U;
@@ -150,7 +144,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         fade_ticks = previous_ticks - 1;
         state->action_timer = fade_ticks;
         if ((fade_ticks << 0x10) <= 0) {
-            effect_ready = ((S_80174B20_2 *)(&kid_effect_load_done))->unk_00;
+            effect_ready = kid_effect_load_done;
             state->action_timer = previous_ticks;
             if (effect_ready == 0) {
                 return;

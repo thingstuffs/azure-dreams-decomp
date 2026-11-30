@@ -3,7 +3,7 @@
 #include "town/person.h"
 #include "town/person/motion.h"
 
-extern s32 falling_object_xy_velocity[2];
+#include "town/data.h"
 
 /* Moves the object by its velocity and switches callbacks when vertical velocity is nonnegative. */
 void move_object_velocity(OwnerCallbackObject *owner, ObjectPosition *position, SpriteFrameState *unused_output)

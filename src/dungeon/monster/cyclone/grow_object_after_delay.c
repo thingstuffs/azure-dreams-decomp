@@ -14,19 +14,19 @@ void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosit
     u16 phase_u;
     u16 scale;
 
-    animation->ticks.s = animation->ticks.s + 1;
+    animation->ticks = animation->ticks + 1;
     advance_sprite_animation_and_textures(object);
     if (object->flags & 0x6000) {
         direction_index = g_game_work.view.camera_rotation.parts.viewAngle;
-        direction_index += animation->facing_angle.s;
+        direction_index += animation->facing_angle;
         direction_index += 0x100;
         direction_index >>= 9;
         direction_index &= 7;
         select_sprite_entry(object, cyclone_move_direction_frames[direction_index], 0);
     }
 
-    phase = animation->phase.s;
-    phase_u = animation->phase.u;
+    phase = animation->phase;
+    phase_u = animation->phase;
     if (phase != 1) {
         if (phase >= 2) {
             return;
@@ -34,10 +34,10 @@ void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosit
         if (phase != 0) {
             return;
         }
-        if (animation->ticks.u < 8) {
+        if (animation->ticks < 8) {
             return;
         }
-        animation->phase.u = phase_u + 1;
+        animation->phase = phase_u + 1;
         return;
     }
     scale = object->scale_y + 0x100;
@@ -46,6 +46,6 @@ void grow_object_after_delay(DirectionalRenderObjectBody *animation, ObjectPosit
     if ((u16)scale >= 0x1000U || object->scale_y >= 0x1000U) {
         object->scale_y = 0x1000;
         object->scale_x = 0x1000;
-        animation->phase.u = animation->phase.u + 1;
+        animation->phase = animation->phase + 1;
     }
 }

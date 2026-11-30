@@ -1,3 +1,4 @@
+#include "town/minigame/object_setup.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -43,8 +44,6 @@ extern u8 D_80023DE0[];
 extern u8 D_80023EB0[];
 
 extern u8 D_80024470[];
-extern u8 D_800244A0[];
-extern u8 D_800246E0[];
 
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 

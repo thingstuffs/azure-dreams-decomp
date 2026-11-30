@@ -3,6 +3,6 @@
 
 #include "common.h"
 
-void run_cd_image_commands(u32 *, u8 *, s32);
+#include "engine/graphics.h"
 
 #endif

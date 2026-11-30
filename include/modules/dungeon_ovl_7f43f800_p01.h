@@ -9,8 +9,7 @@
 typedef struct T_80170AD0_S_80170AD0_0 {
     u8 pad_00[0x94];
     s16 unk_94;
-    union { s16 s; u16 u; } unk_96;   /* accessed as both */
-    u8 pad_98[0xA];
+    u8 pad_96[0xC];
     s16 unk_A2;
     u8 pad_A4[0x4];
     void * unk_A8;

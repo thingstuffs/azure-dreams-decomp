@@ -16,7 +16,6 @@
 
 extern u8 D_80175DDC[8];
 extern u8 D_80175DE4[8];
-extern u8 troll_ranged_form_attack_direction_frames[8];
 
 /* Advance a timed action sequence with directional animation and sound effects. */
 void advance_timed_directional_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {

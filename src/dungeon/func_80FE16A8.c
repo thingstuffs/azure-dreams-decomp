@@ -40,6 +40,8 @@ typedef struct ActionState {
 } ActionState;
 
 /* Updates the entity action, facing direction, and animation from dungeon state. */
+#include "dungeon.h"
+
 void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
 {
     u8 *anim_table;

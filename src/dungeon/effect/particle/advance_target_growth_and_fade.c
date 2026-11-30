@@ -118,10 +118,6 @@ typedef struct S_func_818DA800_11 {
 } S_func_818DA800_11;
 
 
-#define D_80024538 ((u8 *)advance_target_growth_and_fade)
-#define D_80024684 ((u8 *)ramp_progress_value_over_countdown)
-
-
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
@@ -211,7 +207,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
     }
     {
         actor_or_corner = 3;
-        image_base = D_80024538;
+        image_base = advance_target_growth_and_fade;
         resource_base = ribbon_sprite_entries;
         do {
             ObjectNodeHeader *burst_obj;
@@ -280,7 +276,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
             u16 effect_z;
             s32 duration;
             register_node(impact_obj, draw_rippled_screen_strips);
-            impact_obj->unk_10 = D_80024684;
+            impact_obj->unk_10 = ramp_progress_value_over_countdown;
             child_state = (S_func_818DA800_8 *)((u8 *)impact_obj + 0x20);
             child_state->unk_04 = motion->unk_00.half.unk_02;
             effect_y = motion->unk_04.half.unk_06;

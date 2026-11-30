@@ -1,4 +1,5 @@
 /* Relinked copy of town/func_80880298 (func_80880298.c); its callback table puts the two entries at +0x64/+0x70 (twin +0x68/+0x74), otherwise retail differs only at relocation sites. */
+#include "town/scene/list_setup.h"
 #include "common.h"
 #include "town/devkit.h"
 #include "town/scene.h"
@@ -8,11 +9,6 @@ typedef struct {
     void *record_list;
 } GlobalState;
 
-extern s32 D_A0700B30;
-extern char D_A0700184[];
-extern char D_A07001AC[];
-extern s32 D_A0700B28[];
-extern s32 *D_A0700B4C[];
 extern GlobalState *D_A0700B44[];
 
 /* Selects a record list and resolves its indices through the global lookup table. */

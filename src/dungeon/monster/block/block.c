@@ -1,3 +1,4 @@
+#include "dungeon/player/object/experience.h"
 #include "shared/object_node.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/entity.h"
@@ -67,7 +68,7 @@ void expand_then_shrink_effect(void *effect_arg, void *unused, SpriteFrameState 
     s32 fade_brightness;
     u8 brightness;
 
-    state = effect->unk_1C.s;
+    state = effect->unk_1C;
     switch (state) {
     case 0:
         visual->scale_x += 0x258;
@@ -79,21 +80,21 @@ void expand_then_shrink_effect(void *effect_arg, void *unused, SpriteFrameState 
         if (visual->scale_x < 0x1770) {
             break;
         }
-        effect->unk_1C.u++;
+        effect->unk_1C++;
         break;
     case 1:
         visual->tpage_abr = 0x20;
         visual->color.c.b = 0x50;
         visual->color.c.g = 0x50;
         visual->color.c.r = 0x50;
-        effect->unk_1C.u++;
+        effect->unk_1C++;
         break;
     case 2:
         visual->tpage_abr = 0x60;
-        effect->unk_24.s--;
+        effect->unk_24--;
         visual->scale_x -= 0x190;
         visual->scale_y -= 0x190;
-        fade_brightness = (effect->unk_24.u << 7) /
+        fade_brightness = (effect->unk_24 << 7) /
                    effect->unk_26;
         visual->color.c.b = fade_brightness;
         visual->color.c.g = fade_brightness;
@@ -102,7 +103,7 @@ void expand_then_shrink_effect(void *effect_arg, void *unused, SpriteFrameState 
     }
 
     visual->angle_z += 0x190;
-    if (effect->unk_24.u <= 0) {
+    if (effect->unk_24 <= 0) {
         (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -409,7 +410,7 @@ void dispatch_actor_turn_and_motion(ActorRecord *state, ObjectPosition *motion, 
    }
   }
   actor_flags=actor->flags1C;
-  if(!(actor_flags & 0x2000) && ((s8)room<0 || !(((CB_8017102C_S_8017102C_5 *)((u8 *)dungeon_rooms+(s8)room*20))->unk_0C & 2)) && !(actor_flags & 0x430)) {
+  if(!(actor_flags & 0x2000) && ((s8)room<0 || !(dungeon_rooms[(s8)room].flags & 2)) && !(actor_flags & 0x430)) {
    if((test_neighbor_position_relation(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y)<<16)!=0)
     actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y,&terrain_flags);
   }
@@ -527,7 +528,7 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
     s16 detour_check;
     s32 actor_flags;
     s32 trial_angle;
-    s32 current_angle;   /* also receives the blocker lookups below: retail keeps them in one register */
+    long current_angle;   /* Also carries the blocker lookup results. */
     u16 turn_flags;
     s16 turn_index;
     s16 *turn_table;
@@ -553,7 +554,7 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
     actor_flags = actor_data->flags1C;
     if (actor_flags & 0x410) {
         if (actor_flags & 0x400) {
-            current_angle = (s32)find_adjacent_actor(actor_data, position_data->tile_x, position_data->tile_y);
+            current_angle = (long)find_adjacent_actor(actor_data, position_data->tile_x, position_data->tile_y);
             blocker = (EntityRec *)current_angle;
             if (blocker != 0) {
                 SpriteFrameState *blocker_owner = ((ObjectNodeHeader *)blocker - 1)->sprite;
@@ -624,7 +625,7 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
         select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
-        current_angle = (s32)probe_directional_neighbor(actor_data, position_data->tile_x, position_data->tile_y, actor_data->facing);
+        current_angle = (long)probe_directional_neighbor(actor_data, position_data->tile_x, position_data->tile_y, actor_data->facing);
         blocker = (EntityRec *)current_angle;
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
@@ -1176,13 +1177,13 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
             if ((s8)alternate) {
                 actor->unk_60 = target_actor = primary_actor_record;
                 target_entity = *(CB_80172BCC_S_func_80C953CC_3 **)((u8 *)target_actor - 0x14);
-                actor->unk_72.u8 = target_entity->unk_24;
-                actor->unk_73.u8 = target_entity->unk_25;
+                actor->unk_72 = target_entity->unk_24;
+                actor->unk_73 = target_entity->unk_25;
             } else if (item_action_definitions[part->unk_00].kind == 2) {
                 if ((target_actor = actor->unk_60) != 0) {
                     target_entity = *(CB_80172BCC_S_func_80C953CC_3 **)((u8 *)target_actor - 0x14);
-                    actor->unk_72.u8 = target_entity->unk_24;
-                    actor->unk_73.u8 = target_entity->unk_25;
+                    actor->unk_72 = target_entity->unk_24;
+                    actor->unk_73 = target_entity->unk_25;
                 }
             } else {
                 s32 target_x;
@@ -1192,10 +1193,10 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
                     scan_actor_along_heading(actor, entity->tile_x,
                                   entity->tile_y,
                                   actor->unk_2A, 0x10);
-                target_x = abs(actor->unk_72.s8);
-                target_y = abs(actor->unk_73.s8);
-                actor->unk_72.u8 = target_x;
-                actor->unk_73.u8 = target_y;
+                target_x = abs(actor->unk_72);
+                target_y = abs(actor->unk_73);
+                actor->unk_72 = target_x;
+                actor->unk_73 = target_y;
             }
 
             if (create_actor_spell_effect(actor, part, alternate, (u8 *)work + 0x98) != 0) {
@@ -1215,8 +1216,8 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
             advance_status_timers(actor);
             actor->unk_6D--;
             work->unk_8C.address = dispatch_actor_turn_and_motion;
-            actor->unk_73.u8 = 0;
-            actor->unk_72.u8 = 0;
+            actor->unk_73 = 0;
+            actor->unk_72 = 0;
             actor->unk_46 &= 0x7FFF;
         }
         break;
@@ -1294,8 +1295,8 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
         part->unk_0A--;
         work->unk_8C.address = dispatch_actor_turn_and_motion;
         advance_status_timers(actor);
-        actor->unk_73.u8 = 0;
-        actor->unk_72.u8 = 0;
+        actor->unk_73 = 0;
+        actor->unk_72 = 0;
         actor->unk_6D--;
         actor->unk_46 &= 0x7FFF;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
@@ -2343,7 +2344,7 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         run_cd_image_commands(&block_image_commands, &block_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         Control_CD(0x15, read_stream_cue_start_offset(), NULL);
-        (*(s8 *)&block_effect_load_done) = 0;
+        block_effect_load_done = 0;
         Control_CD(0xFF, &resource_completion_callback_address, &block_effect_load_done);
         select_nearby_target_and_initialize_slot(actor - 0x20, position, 8, 0x300);
         state->timer = 0x10U;
@@ -2355,7 +2356,7 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         fade_ticks = previous_ticks - 1;
         state->timer = fade_ticks;
         if ((fade_ticks << 0x10) <= 0) {
-            status = ((CB_80174D14_S_80C97514_2 *)(&block_effect_load_done))->unk_00;
+            status = block_effect_load_done;
             state->timer = previous_ticks;
             if (status == 0) {
                 return;

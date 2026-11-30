@@ -18,18 +18,6 @@ struct S_80098614_0;
 
 
 
-typedef struct S_80098CF8_5 {
-    u8 pad_00[0x8C];
-    void *unk_8C;
-    void * unk_90;
-    u8 pad_94[0x4];
-    s32 unk_98;
-    void * unk_9C;
-    u8 pad_A0[0x8];
-    s16 unk_A8;
-    u8 pad_AA[0x2];
-    s16 unk_AC;
-} S_80098CF8_5;   /* state in begin_holding_item */
 
 typedef struct S_80098CF8_6 {
     u8 pad_00[0x8C];
@@ -43,12 +31,8 @@ typedef struct S_80098CF8_6 {
     s32 unk_124;
 } S_80098CF8_6;   /* held in a saved local of begin_holding_item */
 
-extern u8 player_item_render_update_address[];
+#include "dungeon/data.h"
 extern u8 player_carry_frames[8];
-extern u8 dungeon_item_hold_conflict_lead_message[];
-extern u8 dungeon_item_held_tail_message[];
-extern u8 dungeon_item_held_cursed_cannot_remove_tail_message[];
-extern u8 dungeon_item_held_taken_off_tail_message[];
 
 /* Check the item, report restrictions, and create an action object for the actor and target. */
 void *begin_holding_item(void *actor, void *action, void *target, void *item)
@@ -58,10 +42,10 @@ void *begin_holding_item(void *actor, void *action, void *target, void *item)
 
     s32 held_word;
     ActorRecord *actor_state;
-    register ObjectNodeHeader *result;
+    register HeldItemAttachmentNode *result;
     void *message_id;
     ObjectPosition *primitive;
-    S_80098CF8_5 *state;
+    HeldItemAttachment *state;
     void *text_cursor;
 
     actor_state = actor;
@@ -114,28 +98,29 @@ print_message:
     {
         s32 height;
 
-        result->update_callback = player_item_render_update_address;
-        primitive = result->position;
+        result->header.update_callback = player_item_render_update_address;
+        primitive = result->header.position;
         primitive->x.w.i = (((SpriteFrameState *)target)->tile_x << 6) + 0x20;
         primitive->y.w.i = (((SpriteFrameState *)target)->tile_y << 6) + 0x20;
         height = ((u16)actor_state->ground_height);
         message = target;
         primitive->z.w.i = height - 0x30;
 
-        state = NODE_BODY(result);
+        state = &result->attachment;
         {
             s32 data_word;
             u8 *sound_table;
             S_80098CF8_6 *actor_view = actor;
+            /* BYTES: Copy the packed item in one word, as in the carried slot. */
             data_word = *(s32 *)item;
-            state->unk_AC = 1;
-            state->unk_90 = message;
-            state->unk_8C = action;
-            state->unk_A8 = 6;
-            state->unk_98 = data_word;
+            state->expiry_mode = 1;
+            state->source_sprite = message;
+            state->target_position = action;
+            state->lifetime = 6;
+            state->item_copy = data_word;
             actor_view->unk_BC = item;
             held_word = *(s32 *)item;
-            state->unk_9C = &held_item_record;
+            state->item = &held_item_record;
             actor_view->unk_8C = 0;
             actor_view->unk_124 = 0;
             *(s32 *)&held_item_record = held_word;

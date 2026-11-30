@@ -161,12 +161,6 @@ typedef struct TownWindowItemRecord { u8 pad_00[0x14]; u8 unk_14; u8 pad_15[0x37
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define FIELD(base, type, offset) (*(type *)((u8 *)(base) + (offset)))
 #define TOWN_SYSTEM_SCRATCH ((func_8009FE60_TownSystemScratch *)0x80016000U)
-#define BYTE_AT(base, offset) (*(u8 *)((u8 *)(base) + (offset)))
-#define HALF_AT(base, offset) (*(u16 *)((u8 *)(base) + (offset)))
-#define WORD_AT(base, offset) (*(s32 *)((u8 *)(base) + (offset)))
-#define POINTER_AT(base, offset) (*(void **)((u8 *)(base) + (offset)))
-#define WD(p, off) (*(s32 *)((u8 *)(p) + (off)))
-#define PP(p, off) (*(u8 **)((u8 *)(p) + (off)))
 #define TB(idx, off) (D_80010000[(idx) * 4 + (off)])
 
 void create_entry_builder_controller(void);
@@ -203,9 +197,8 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *placemen
 
 #include "engine/node/registration.h"
 void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 word_count);
-void update_map_world_extents(void);
-void run_dual_context_callbacks(void);
-s32 test_resident_bitmap_bit(s32 bit_id);
+#include "town/map.h"
+#include "engine/object.h"
 s32 check_four_vector_half_turn_gaps();
 extern void *allocate_list_node(s32 size, void *template);
 struct S_8008B23C_0;
@@ -216,20 +209,20 @@ void func_80047784(SpriteFrameState *object, s16 table_index, s16 entry_index);
 void unlink_node_if_registered(void *block_data);
 extern void advance_sprite_animation_and_textures(void *callback_data);
 s32 update_object_and_clear_status_fields();
-extern void set_state_bytes_from_flags(s32 flags, u8 *state);
+#include "town/player/state.h"
 extern s32 update_state_when_active(s32 state);
 void register_node_if_unregistered(void *block_data, void *registration_id);
 struct MovingCollider;
-void initialize_object_and_maybe_play_sound(TownObjectRecord *object, struct MovingCollider *collider, ObjectPosition *motion, struct SpriteFrameState *unused);
+#include "town/event/object.h"
 extern void del_t_item_w_ptr(DungeonItemEntry *entry);
 void restore_actor_stats_from_snapshot();
 struct ActorRecord;
 void *load_and_open_monster_status_display(struct ActorRecord *actor, s32 second_arg, s32 third_arg, s32 fourth_arg, s32 fifth_arg);
 struct ObjectNodeHeader;
 void destroy_monster_status_object(struct ObjectNodeHeader *object);
-extern void *create_item_view_for_entry(s32 first, void *data, s32 value);
+#include "engine/item.h"
 void clear_action_globals(void);
-void * open_twin_souko(s32 option);
+#include "town/shop/resource_entry_initialization_g01156.h"
 
 extern u8 lit_mesh_renderer_address[];
 extern TownRectangle **town_script_slot_cursor;
@@ -257,7 +250,7 @@ extern u8 D_800D0788[];
 extern void *D_80100B0C;
 extern TownWindowItemRecord *town_target_record;
 extern s32 item_kind_script_words[];
-extern struct ActorRecord town_actor_scratch;
+#include "town/data.h"
 extern void *monster_status_window;
 extern func_800A0C74_S_8009E3D4_0 *active_item_view;
 extern s32 D_80100A08;

@@ -54,7 +54,6 @@ struct DungeonSub1 {
     s8 field9c;
 };
 
-extern u8 D_8015EA7C[];
 extern M2C_UNK killer_slot_d_action_resume_address;
 extern M2C_UNK killer_slot_d_direction_frames;
 extern M2C_UNK killer_slot_d_sleep_direction_frames;

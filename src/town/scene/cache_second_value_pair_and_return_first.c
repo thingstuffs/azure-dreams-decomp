@@ -6,8 +6,7 @@ typedef struct TownValuePair {
     s32 second_value;
 } TownValuePair;
 
-extern void *D_800189D0;
-extern s32 D_800189D4;
+#include "town/scene.h"
 
 /* Caches the second D_800189D0 pair value in D_800189D4 and returns its first value. */
 s32 cache_second_value_pair_and_return_first(void) {

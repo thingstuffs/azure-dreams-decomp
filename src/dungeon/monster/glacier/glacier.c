@@ -47,7 +47,7 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
         position->z.w.frac = 0;
         if (effect->contacted_ground == 0) {
             effect->contacted_ground = 1;
-            effect->remaining.s = 0;
+            effect->remaining = 0;
         }
     }
 
@@ -66,8 +66,8 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
         sprite->scale_y = 0x1000;
     }
 
-    effect->remaining.u = effect->remaining.u - 1;
-    if ((s16)effect->remaining.u <= 0) {
+    effect->remaining = effect->remaining - 1;
+    if (effect->remaining <= 0) {
         s32 *status_page = (s32 *)0x80080000;
         NODE_HEADER(effect)->flags |= 0x8000;
         status_page[0x14A0 / 4] |= 0x8000;

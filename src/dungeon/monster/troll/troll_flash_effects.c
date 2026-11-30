@@ -36,13 +36,13 @@ void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPo
     s32 scaledRemaining;
     u16 remainingCount;
 
-    remainingCount = countdownState->remaining_count.u - 1;
+    remainingCount = countdownState->remaining_count - 1;
     scaledRemaining = (s32) ((s32) (remainingCount << 16) >> 9) / countdownState->divisor;
-    countdownState->remaining_count.u = remainingCount;
+    countdownState->remaining_count = remainingCount;
     output->color.c.r = scaledRemaining;
     output->color.c.b = scaledRemaining;
     output->color.c.g = scaledRemaining;
-    if ((s16) countdownState->remaining_count.u <= 0) {
+    if (countdownState->remaining_count <= 0) {
         ((u16 *)countdownState)[-1] |= 0x8000;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
@@ -134,7 +134,7 @@ void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, void *posit
         position->unk_08.at00u.v = 0;
         if (effect->unk_0E == 0) {
             effect->unk_0E = 1;
-            effect->unk_18.s = 0;
+            effect->unk_18 = 0;
         }
     }
 
@@ -156,8 +156,8 @@ void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, void *posit
         sprite->scale_y = 0x1000;
     }
 
-    ticks_left = effect->unk_18.u - 1;
-    effect->unk_18.u = ticks_left;
+    ticks_left = effect->unk_18 - 1;
+    effect->unk_18 = ticks_left;
     if ((s16)ticks_left <= 0) {
         (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -353,7 +353,7 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
         return;
     }
     effect_state = NODE_BODY(effect);
-    effect_state->remaining_count.s = 0xa;
+    effect_state->remaining_count = 0xa;
     effect_state->divisor = 0xa;
     effect->update_callback = (void *)&update_normalized_gray_fade;
     effect_state->facing = actor->facing;
@@ -473,50 +473,50 @@ void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *posi
 
 /* Spawns a growing, rotating flash at an offset from the supplied position. */
 void spawn_growing_rotating_flash(ActorRecord *unused, ObjectPosition *position, SpriteFrameState *unused_sprite) {
-    T_80171928_Object *object;
+    ObjectNodeHeader *object;
     GrowingRotatingFlashBody *body;
     SpriteFrameState *child;
     ObjectPosition *object_pos;
 
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
-        body = (u8 *)object + 0x20;
+        body = NODE_BODY(object);
         body->lifetime = 0x1C;
         body->duration = 0x1C;
-        object->header.update_callback = &update_growing_rotating_flash;
-        register_node(&object->header, project_sprite_chain);
-        child = object->header.sprite;
+        object->update_callback = &update_growing_rotating_flash;
+        register_node(object, project_sprite_chain);
+        child = object->sprite;
         child->tpage_abr = 0x60;
         child->flags |= 0xC;
-        object_pos = object->header.position;
+        object_pos = object->position;
         object_pos->x.v = position->x.v;
         object_pos->y.v = position->y.v;
         object_pos->z.v = position->z.v + (s32)0xFFB00000;
-        child = object->header.sprite;
+        child = object->sprite;
         child->scale_y = 0x190;
         child->scale_x = 0x190;
         child->color.c.b = 0x80;
         child->color.c.g = 0x80;
         child->color.c.r = 0x80;
-        object->blob = D_80175EDC;
-        child->source = &object->blob;
+        body->source_copy = D_80175EDC;
+        child->source = &body->source_copy;
     }
 }
 
 /* Update position and part state, then mark the object used unless its part is exempt. */
 void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, ObjectPosition *position, SpriteFrameState *part_state)
 {
-    T_80171A38_S_80171A38_1 *record;
-    T_80171A38_S_80171A38_2 *part;
-    T_80171A38_S_80171A38_5 *base_position;
+    ObjectNodeHeader *record;
+    SpriteFrameState *part;
+    ObjectPosition *base_position;
     u16 part_value;
     T_80171A38_Vec3s position_delta;
 
-    record = (u8 *)object->owner_body - 0x20;
-    if ((record->unk_1E & 0x8000) == 0) {
-        part = record->unk_0C;
-        part_value = part->unk_06;
-        base_position = record->unk_08;
+    record = NODE_HEADER(object->owner_body);
+    if ((record->flags & NODE_REMOVE) == 0) {
+        part = record->sprite;
+        part_value = part->depth_bias;
+        base_position = record->position;
         part_state->depth_bias = part_value + 1;
 
         if (part->unk_04 == 0) {
@@ -540,26 +540,25 @@ void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, Objec
             part_state->scale_x = 0x400;
         }
 
-        position->x.unsigned_parts.integer = base_position->unk_02;
-        position->y.unsigned_parts.integer = base_position->unk_06;
-        position->z.unsigned_parts.integer = base_position->unk_0A;
+        position->x.w.i = base_position->x.w.i;
+        position->y.w.i = base_position->y.w.i;
+        position->z.w.i = base_position->z.w.i;
 
         if (resolve_record_orientation_or_fallback(
-                ((T_80171A38_S_80171A38_6 *)(record->unk_0C))->unk_08,
-                record->unk_0C, &position_delta, 0) != 0) {
+                record->sprite->source, record->sprite, &position_delta, 0) != 0) {
             position->x.unsigned_parts.integer += position_delta.x;
             position->y.unsigned_parts.integer += position_delta.y;
             position->z.unsigned_parts.integer += position_delta.z;
         }
 
-        if (part->unk_2C == troll_kind13_direction_frames ||
-            part->unk_2C == troll_kind14_direction_frames ||
-            part->unk_2C == troll_kind15_direction_frames) {
+        if (part->frameTable == troll_kind13_direction_frames ||
+            part->frameTable == troll_kind14_direction_frames ||
+            part->frameTable == troll_kind15_direction_frames) {
             return;
         }
     }
 
-    ((T_80171A38_S_80171A38_0_pre *)object)[-1].unk_00 |= 0x8000;
+    NODE_HEADER(object)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
@@ -568,13 +567,15 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
 {
     T_80171BEC_Offset3 offset;
     ObjectNodeHeader *object;
+    TrackedAttachmentSpriteBody *attachment;
     SpriteFrameState *render;
-    T_80171BEC_S_80171BEC_5 *owner;
+    SpriteFrameState *owner;
     ObjectPosition *position;
 
     object = allocate_list_node(0x212, &scene_object_list_anchor.next);
     if (object != 0) {
-        ((T_80171BEC_S_80171BEC_0 *)object)->unk_40 = body;
+        attachment = NODE_BODY(object);
+        attachment->owner_body = body;
         object->update_callback = &update_tracked_attachment_sprite;
         register_node(object, project_sprite_chain);
 
@@ -588,8 +589,8 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
         position->y.v = base_position->y.v;
         position->z.v = base_position->z.v;
 
-        owner = ((T_80171BEC_S_80171BEC_4_pre *)body)[-1].unk_00;
-        if (resolve_record_orientation_or_fallback(owner->unk_08, owner, &offset, 0) != 0) {
+        owner = NODE_HEADER(body)->sprite;
+        if (resolve_record_orientation_or_fallback(owner->source, owner, &offset, 0) != 0) {
             (position->x).unsigned_parts.integer += (offset.x);
             (position->y).unsigned_parts.integer += (offset.y);
             (position->z).unsigned_parts.integer += (offset.z);
@@ -601,8 +602,8 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
         render->color.c.b = 0x80;
         render->color.c.g = 0x80;
         render->color.c.r = 0x80;
-        *(T_80171BEC_Packed3 *)((u8 *)object + 0x44) = D_80175EE8;
-        render->source = (u8 *)object + 0x44;
+        attachment->source_copy = D_80175EE8;
+        render->source = &attachment->source_copy;
     }
 }
 
@@ -725,9 +726,7 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
             }
         }
 
-        call_object = (s32)object;
-        call_position = (s32)position;
-        initialize_actor_sprite_and_animation((void *)call_object, (void *)call_position, sprite,
+        initialize_actor_sprite_and_animation(object, position, sprite,
             (s16)init_flags);
         record_addr->action_id = 0xFF;
         record_addr->route_room = -1;

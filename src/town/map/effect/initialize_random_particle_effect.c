@@ -24,7 +24,6 @@ extern s32 register_node(); /* Unprototyped: two, three or four arguments; retai
 
 
 
-extern u8 map_particle_child_update_address[];
 
 
 /* Initialize a random effect angle and spawn its particle and textured children. */

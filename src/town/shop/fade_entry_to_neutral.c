@@ -9,6 +9,8 @@
  * compiler doesn't materialize an extra address-computation instruction. */
 
 /* Update the sub-object, clamp its color channels to neutral, and switch callbacks at the threshold. */
+#include "town/shop_callbacks_api.h"
+
 void fade_entry_to_neutral(void *sub_object)
 {
     u8 *sub_object_bytes = sub_object;

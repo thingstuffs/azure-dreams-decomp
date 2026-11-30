@@ -30,7 +30,7 @@ typedef struct {
 
 extern u8 timed_action_direction_frames[];
 extern u8 player_interaction_handler_entries[];
-extern s32 town_player_target_adjustment;
+#include "town/data.h"
 extern u8 D_8009B0EC[];
 extern u8 D_8009B014[];
 extern void *D_8009AFF4[];

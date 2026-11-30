@@ -4,11 +4,6 @@
 #include "town/menu/catalog_grid_data.h"
 #include "town/menu.h"
 
-typedef struct TownInitialPosition {
-    void *data;
-    u16 x;
-    u16 y;
-} TownInitialPosition;
 
 extern TownInitialPosition catalog_grid_layout[5];
 extern s8 D_80128614[];

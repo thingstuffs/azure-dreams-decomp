@@ -24,7 +24,6 @@
 
 extern void create_tracking_fade_sprite(void *, ObjectPosition *, void *, void *);
 
-extern u8 hikewne_item_use_direction_frames[];
 
 
 

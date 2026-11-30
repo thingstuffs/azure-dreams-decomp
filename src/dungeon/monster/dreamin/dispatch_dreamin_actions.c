@@ -34,11 +34,6 @@ extern u8 dreamin_action_continuation_address[];
 
 extern u8 D_8017389C[];
 
-typedef struct S_80170E68_4 {
-    u8 pad_00[0xC];
-    u16 unk_0C;
-} S_80170E68_4;   /* entry in dispatch_dreamin_actions */
-
 /* Dispatch actor behavior and update its facing animation from dungeon state. */
 void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state) {
     u16 *dungeon_status;
@@ -47,8 +42,8 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
     s32 result;
     s32 action_kind;
     s32 entry_index;
-    u8 *entry_base;
-    u8 *entry;
+    DungeonRoom *entry_base;
+    DungeonRoom *entry;
     ActorRecord *player;
     s16 distance;
     u16 status_flags;
@@ -196,11 +191,11 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         if ((flags & 0x2000) == 0) {
             entry_index = (s8)result;
             if (entry_index >= 0) {
-                entry_base = (u8 *)dungeon_rooms;
-                entry = entry_base + entry_index * 20;
+                entry_base = dungeon_rooms;
+                entry = &entry_base[entry_index];
             }
             if (entry_index < 0 ||
-                !(((S_80170E68_4 *)entry)->unk_0C & 2)) {
+                !(entry->flags & 2)) {
                 if ((flags & 0x430) == 0) {
                     if ((s16)test_neighbor_position_relation(
                             sprite->tile_x, sprite->tile_y,

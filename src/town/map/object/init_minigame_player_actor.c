@@ -8,7 +8,6 @@
 #include "town/map/object.h"
 
 
-extern u8 D_800D0C58[];
 
 /* Initializes object and rendering data and registers its resources. */
 void init_minigame_player_actor(TownCourseActor *object_data, struct ObjectPosition *unused_position, SpriteFrameState *render_data) {

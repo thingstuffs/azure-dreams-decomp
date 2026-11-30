@@ -1,3 +1,4 @@
+#include "town/scene/entry_flag_queries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player.h"
@@ -6,8 +7,6 @@
 #include "town/scene/position_entries.h"
 #include "town/scene.h"
 
-extern u8 D_8001BDB4[16];
-extern u8 D_8001E20F[16];
 
 /* Selects context data and overrides it when both event flags are set. */
 u8 *select_context_data_with_flag_override(TownObjectSet *context, s32 unused, s32 selector) {

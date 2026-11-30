@@ -26,7 +26,7 @@ void mark_cached_secondary_node_for_removal(CachedPartyCommandState *state);
 void complete_party_command_state_release(CachedPartyCommandState *state);
 void set_party_command_marker(ObjectNodeHeader *node);
 
-extern u8 cached_no_linked_actor_notice[];
+#include "dungeon/menu_cache_linked_actor.h"
 void check_party_menu_close_signal(void *body);
 ObjectNodeHeader *create_party_actor_choice(ObjectNodeHeader *owner, s32 actor_index);
 CachedSelectionPanelNode *create_party_command_panel(ObjectNodeHeader *owner);

@@ -6,13 +6,15 @@
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"
 #include "dungeon/effect/sprite/advance_fading_effect.h"
+#include "dungeon/effect.h"
+#include "sdk/libgpu_packets.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "shared/game_work.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/actor/state.h"
-void (*const dungeon_ovl_188298c_entry)(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition *motion, SpriteFrameState *render_data) = move_to_linked_object;
+void (*const dungeon_ovl_188298c_entry)(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data) = move_to_linked_object;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
 void apply_status_to_nearby_actors(s32 x, s32 y, void *kind, s32 flags) {
@@ -36,12 +38,12 @@ void apply_status_to_nearby_actors(s32 x, s32 y, void *kind, s32 flags) {
 
 /* Expands and fades a sprite, restarts at frame 4 after its first completed animation, and removes it
    after the second. */
-void fade_sprite_and_replay_once(ovl_188298c_8186298C_Arg0Ent *state, void *unused, SpriteFrameState *effect)
+void fade_sprite_and_replay_once(RisingReplaySpriteBody *state, void *unused, SpriteFrameState *effect)
 {
     u16 size;
     u8 brightness;
 
-    state->unk00->unk14++;
+    state->owner->active++;
     size = effect->scale_y + 0x400;
     brightness = effect->color.c.b - 4;
     effect->scale_y = size;
@@ -52,31 +54,34 @@ void fade_sprite_and_replay_once(ovl_188298c_8186298C_Arg0Ent *state, void *unus
     advance_sprite_animation_and_textures(effect);
 
     if (effect->flags & 0x6000) {
-        if (state->unk04 != 0) {
+        if (state->replayed != 0) {
             NODE_HEADER(state)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         } else {
             select_record_entry_and_value(effect, rising_sprite_entries, 4);
-            state->unk04 = 1;
+            state->replayed = 1;
         }
     }
 }
 
 /* Creates a gray sprite at the source's horizontal coordinates with a randomized vertical offset. */
-void spawn_rising_sprite_at_source(s32 owner, ObjectPosition *source)
+void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition *source)
 {
     s32 roll;
     SpriteFrameState *render;
     ObjectPosition *position;
     int white;
     ObjectNodeHeader *obj;
+    RisingReplaySpriteBody *body;
+
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
-        *((s32 *) (NODE_BODY(obj))) = owner;
-        obj->update_callback = (void *)fade_sprite_and_replay_once;
+        body = NODE_BODY(obj);
+        body->owner = owner;
+        obj->update_callback = fade_sprite_and_replay_once;
         render = obj->sprite;
-        *((((s8 *) obj) + 0x24)) = 0;
+        body->replayed = 0;
         white = 0x80;
         render->color.c.b = white;
         render->color.c.g = white;
@@ -102,10 +107,10 @@ void spawn_rising_sprite_at_source(s32 owner, ObjectPosition *source)
    finishes. */
 void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *state, ObjectPosition *context, SpriteFrameState *target) {
     u16 update_count;
-    ovl_188298c_81862B74_S_81862B74_1 *linked_object;
+    LinkedTargetEffectBody *linked_object;
 
     linked_object = state->owner;
-    linked_object->unk_14 = (u16) (linked_object->unk_14 + 1);
+    linked_object->active++;
     advance_sprite_animation_and_textures(target);
     update_count = state->update_count + 1;
     state->update_count = update_count;
@@ -113,21 +118,23 @@ void animate_and_spawn_rising_sprite(RadiusDirectionalEffectsBody *state, Object
         spawn_rising_sprite_at_source(state->owner, context);
     }
     if (target->flags & 0x6000) {
-        ((ovl_188298c_81862B74_S_81862B74_0_pre *)state)[-1].unk_00 = (u16) (((ovl_188298c_81862B74_S_81862B74_0_pre *)state)[-1].unk_00 | 0x8000);
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
 
 /* Creates a center sprite or sprites along eight radial tile directions, stopping each direction at
    blocked terrain. */
-void create_radius_directional_effects(s32 effect_param, ObjectPosition *origin_arg, s16 radius_arg, u8 *blocked_dirs) {
+void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosition *origin_arg, s16 radius_arg, u8 *blocked_dirs) {
     s16 target_y;
     s16 target_x;
     s32 source_y;
     s32 source_x;
     s32 direction;
-    ovl_188298c_81862C28_S_81862C28_1 *effect_data;
-    ovl_188298c_81862C28_S_81862C28_0 *effect;
+    SpriteFrameState *effect_data;
+    RadiusDirectionalEffectsBody *body;
+    ObjectPosition *position;
+    ObjectNodeHeader *effect;
     s16 tile_x;
     s16 tile_dy;
     s16 origin_z;
@@ -135,29 +142,29 @@ void create_radius_directional_effects(s32 effect_param, ObjectPosition *origin_
     if (radius_arg == 0) {
         effect = allocate_flagged_object_node(0x212);
         if (effect != 0) {
-            effect_data = effect->unk_0C;
-            effect->unk_10 = animate_and_spawn_rising_sprite;
-            effect->unk_20 = effect_param;
-            effect->unk_24 = 0;
-            effect_data->unk_0E = 0x80;
-            effect_data->unk_0D = 0x80;
-            effect_data->unk_0C = 0x80;
+            effect_data = effect->sprite;
+            effect->update_callback = animate_and_spawn_rising_sprite;
+            body = NODE_BODY(effect);
+            body->owner = owner;
+            body->update_count = 0;
+            effect_data->color.c.b = 0x80;
+            effect_data->color.c.g = 0x80;
+            effect_data->color.c.r = 0x80;
             select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
-            effect_data->unk_1C = 0x1000;
-            effect_data->unk_1E = 0x3000;
-            effect_data->unk_12 = 0x7E0B;
-            effect_data->unk_10 |= 0x20;
-            effect_data->unk_14 |= 0x10C;
+            effect_data->scale_x = 0x1000;
+            effect_data->scale_y = 0x3000;
+            effect_data->clut = 0x7E0B;
+            effect_data->tpage_abr |= 0x20;
+            effect_data->flags |= 0x10C;
             register_node(effect, project_sprite_chain);
-            effect_data = effect->unk_08;
-            effect_data->unk_02 = origin_arg->x.unsigned_parts.integer;
-            effect_data->unk_06 = origin_arg->y.unsigned_parts.integer;
-            effect_data->unk_0A = origin_arg->z.unsigned_parts.integer;
+            position = effect->position;
+            position->x.w.i = origin_arg->x.unsigned_parts.integer;
+            position->y.w.i = origin_arg->y.unsigned_parts.integer;
+            position->z.w.i = origin_arg->z.unsigned_parts.integer;
         }
     } else {
         for (direction = 0; direction < 8; direction++) {
-            effect_data = blocked_dirs + direction;
-            if (effect_data->unk_00 == 0) {
+            if (blocked_dirs[direction] == 0) {
                 source_x = origin_arg->x.w.i;
                 tile_x = (source_x / 64) + ((u16)dir_step_x[direction] * (u16)radius_arg);
                 source_y = origin_arg->y.w.i;
@@ -166,30 +173,31 @@ void create_radius_directional_effects(s32 effect_param, ObjectPosition *origin_
                 target_x = ((tile_x << 0x10) >> 0xA) + 0x20;
                 target_y = ((tile_dy << 0x10) >> 0xA) + 0x20;
                 if ((check_left_tile_and_center_height(target_x & 0xFFE0, target_y & 0xFFE0, origin_z) << 0x10) != 0) {
-                    effect_data->unk_00 = 1;
+                    blocked_dirs[direction] = 1;
                     continue;
                 }
                 effect = allocate_flagged_object_node(0x212);
                 if (effect != 0) {
-                    effect_data = effect->unk_0C;
-                    effect->unk_10 = animate_and_spawn_rising_sprite;
-                    effect->unk_20 = effect_param;
-                    effect->unk_24 = 0;
-                    effect_data->unk_0E = 0x40;
-                    effect_data->unk_0D = 0x40;
-                    effect_data->unk_0C = 0x40;
+                    effect_data = effect->sprite;
+                    effect->update_callback = animate_and_spawn_rising_sprite;
+                    body = NODE_BODY(effect);
+                    body->owner = owner;
+                    body->update_count = 0;
+                    effect_data->color.c.b = 0x40;
+                    effect_data->color.c.g = 0x40;
+                    effect_data->color.c.r = 0x40;
                     select_record_entry_and_value(effect_data, countdown_sprite_entries, 0);
-                    effect_data->unk_1C = 0x1000;
-                    effect_data->unk_1E = 0x1800;
-                    effect_data->unk_12 = 0x7E0B;
-                    effect_data->unk_10 |= 0x20;
-                    effect_data->unk_14 |= 0x10C;
+                    effect_data->scale_x = 0x1000;
+                    effect_data->scale_y = 0x1800;
+                    effect_data->clut = 0x7E0B;
+                    effect_data->tpage_abr |= 0x20;
+                    effect_data->flags |= 0x10C;
                     register_node(effect, project_sprite_chain);
-                    effect_data = effect->unk_08;
-                    effect_data->unk_02 = target_x;
-                    effect_data->unk_06 = target_y;
-                    effect_data->unk_0A = origin_arg->z.unsigned_parts.integer;
-                    effect_data->unk_0A = get_surface_height_at_record(effect_data);
+                    position = effect->position;
+                    position->x.w.i = target_x;
+                    position->y.w.i = target_y;
+                    position->z.w.i = origin_arg->z.unsigned_parts.integer;
+                    position->z.w.i = get_surface_height_at_record(position);
                 }
             }
         }
@@ -203,18 +211,18 @@ static __inline__ s32 first_delta_s32_s32(s32 end, s32 start)
 }
 
 /* Interpolates and projects a shaded line, then links it into the depth ordering table. */
-s32 project_and_queue_shaded_line(void *line, SpriteFrameState *unused_render_context)
+s32 project_and_queue_shaded_line(LinkedTargetEffectBody *line, SpriteFrameState *unused_render_context)
 {
-    ovl_188298c_81862ED8_S_800246D8_3 *line_or_red;
-    ovl_188298c_81862ED8_S_800246D8_0 *scratch = (ovl_188298c_81862ED8_S_800246D8_0 *)0x1F800000;
-    ovl_188298c_81862ED8_S_800246D8_2 *packet;
-    void *projection_out_a;
-    void *projection_out_b;
-    ovl_188298c_81862ED8_PackedDelta delta;
+    LinkedTargetEffectBody *line_or_red;
+    s32 line_red;
+    ShadedSpellLineScratch *scratch = (ShadedSpellLineScratch *)0x1F800000;
+    LINE_G2 *packet;
+    s32 *projection_out_a;
+    s32 *projection_out_b;
+    Fixed1616 delta;
     s32 mask_or_phase;
     s32 phase_or_depth;
     s32 multiplier;
-    ovl_188298c_81862ED8_S_800246D8_3 *line_bytes = line;
     s32 y;
     s32 first_z;
     s32 second_z;
@@ -223,22 +231,22 @@ s32 project_and_queue_shaded_line(void *line, SpriteFrameState *unused_render_co
     u32 *ordering_table;
     GpuContext *render_ctx = g_game_work.draw_buffer;
 
-    scratch->unk_18 = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
+    scratch->ordering_table = &render_ctx->orderTag[GPU_ORDER_DEPTH_BASE];
     packet = render_ctx->packetCursor;
-    line_or_red = line_bytes;
-    render_ctx->packetCursor = (u8 *)packet + 0x14;
+    line_or_red = line;
+    render_ctx->packetCursor = packet + 1;
 
-    packet->unk_00.at03.v = 4;
-    packet->unk_07 = 0x50;
+    ((GpuLinkTag *)&packet->tag)->len = 4;
+    packet->code = 0x50;
 
-    scratch->unk_64 = line_or_red->unk_22;
-    scratch->unk_66 = line_or_red->unk_26;
-    scratch->unk_68 = line_or_red->unk_2A;
-    scratch->unk_6C = line_or_red->unk_3A;
-    scratch->unk_6E = line_or_red->unk_3E;
-    scratch->unk_70 = line_or_red->unk_42;
+    scratch->start_x = (u16)line_or_red->saved.x.w.i;
+    scratch->start_y = (u16)line_or_red->saved.y.w.i;
+    scratch->start_z = (u16)line_or_red->saved.z.w.i;
+    scratch->end_x = (u16)line_or_red->target[0].w.i;
+    scratch->end_y = (u16)line_or_red->target[1].w.i;
+    scratch->end_z = (u16)line_or_red->target[2].w.i;
 
-    phase_or_depth = line_or_red->unk_10 - 1;
+    phase_or_depth = line_or_red->timer - 1;
     switch (phase_or_depth) {
     case 0:
     case 1:
@@ -256,59 +264,59 @@ s32 project_and_queue_shaded_line(void *line, SpriteFrameState *unused_render_co
         s32 step_y;
         s32 end_z;
 
-        delta.word = first_delta_s32_s32(scratch->unk_6C, (x0 = scratch->unk_64))
+        delta.v = first_delta_s32_s32(scratch->end_x, (x0 = scratch->start_x))
         << 16;
-        delta.word >>= 3;
-        delta.word *= line_or_red->unk_10 + 1;
+        delta.v >>= 3;
+        delta.v *= line_or_red->timer + 1;
 
-        y0 = scratch->unk_66;
+        y0 = scratch->start_y;
         mask = 0xFFFF0000;
-        step_x = (delta.word & mask) >> 16;
-        delta.half.high = scratch->unk_6E - y0;
-        delta.word &= mask;
-        scratch->unk_6C = x0 + step_x;
-        delta.word >>= 3;
-        delta.word *= line_or_red->unk_10 + 1;
+        step_x = (delta.v & mask) >> 16;
+        delta.w.i = scratch->end_y - y0;
+        delta.v &= mask;
+        scratch->end_x = x0 + step_x;
+        delta.v >>= 3;
+        delta.v *= line_or_red->timer + 1;
 
-        end_z = scratch->unk_70;
-        z0 = scratch->unk_68;
-        step_y = delta.half.high;
-        delta.half.high = end_z - z0;
-        delta.word &= mask;
-        scratch->unk_6E = y0 + step_y;
-        delta.word >>= 3;
-        delta.word *= line_or_red->unk_10 + 1;
-        z0 += delta.half.high;
-        scratch->unk_70 = z0;
+        end_z = scratch->end_z;
+        z0 = scratch->start_z;
+        step_y = delta.w.i;
+        delta.w.i = end_z - z0;
+        delta.v &= mask;
+        scratch->end_y = y0 + step_y;
+        delta.v >>= 3;
+        delta.v *= line_or_red->timer + 1;
+        z0 += delta.w.i;
+        scratch->end_z = z0;
     }
         {
             s32 level;
 
-            mask_or_phase = line_or_red->unk_10;
+            mask_or_phase = line_or_red->timer;
             multiplier = 15;
             level = mask_or_phase + 1;
-            line_or_red = (ovl_188298c_81862ED8_S_800246D8_3 *)(level * multiplier);
+            line_red = (level * multiplier);
             multiplier = 23;
             y = level * multiplier;
             level = 0x40;
-            packet->unk_04 = level;
-            packet->unk_05 = level;
-            packet->unk_06 = level;
+            packet->r0 = level;
+            packet->g0 = level;
+            packet->b0 = level;
             level -= (7 - mask_or_phase) * 8;
-            multiplier = (s32)line_or_red + 0x40;
-            packet->unk_0D = level;
-            packet->unk_0C = multiplier;
+            multiplier = line_red + 0x40;
+            packet->g1 = level;
+            packet->r1 = multiplier;
             multiplier = y + 0x40;
-            packet->unk_0E = multiplier;
+            packet->b1 = multiplier;
         }
         break;
     case 7:
-        packet->unk_04 = 0x40;
-        packet->unk_05 = 0x40;
-        packet->unk_06 = 0x40;
-        packet->unk_0C = 0x7F;
-        packet->unk_0D = 0;
-        packet->unk_0E = 0xFF;
+        packet->r0 = 0x40;
+        packet->g0 = 0x40;
+        packet->b0 = 0x40;
+        packet->r1 = 0x7F;
+        packet->g1 = 0;
+        packet->b1 = 0xFF;
         break;
     case 8:
     case 9:
@@ -326,106 +334,106 @@ s32 project_and_queue_shaded_line(void *line, SpriteFrameState *unused_render_co
         s32 step_y;
         s32 end_z;
 
-        delta.word = first_delta_s32_s32(scratch->unk_6C, (x0 = scratch->unk_64))
+        delta.v = first_delta_s32_s32(scratch->end_x, (x0 = scratch->start_x))
         << 16;
-        delta.word >>= 3;
-        delta.word *= line_or_red->unk_10 - 7;
+        delta.v >>= 3;
+        delta.v *= line_or_red->timer - 7;
 
-        y0 = scratch->unk_66;
+        y0 = scratch->start_y;
         mask = 0xFFFF0000;
-        step_x = (delta.word & mask) >> 16;
-        delta.half.high = scratch->unk_6E - y0;
-        delta.word &= mask;
-        scratch->unk_64 = x0 + step_x;
-        delta.word >>= 3;
-        delta.word *= line_or_red->unk_10 - 7;
+        step_x = (delta.v & mask) >> 16;
+        delta.w.i = scratch->end_y - y0;
+        delta.v &= mask;
+        scratch->start_x = x0 + step_x;
+        delta.v >>= 3;
+        delta.v *= line_or_red->timer - 7;
 
-        end_z = scratch->unk_70;
-        z0 = scratch->unk_68;
-        step_y = delta.half.high;
-        delta.half.high = end_z - z0;
-        delta.word &= mask;
-        scratch->unk_66 = y0 + step_y;
-        delta.word >>= 3;
-        delta.word *= line_or_red->unk_10 - 7;
-        z0 += delta.half.high;
-        scratch->unk_68 = z0;
+        end_z = scratch->end_z;
+        z0 = scratch->start_z;
+        step_y = delta.w.i;
+        delta.w.i = end_z - z0;
+        delta.v &= mask;
+        scratch->start_y = y0 + step_y;
+        delta.v >>= 3;
+        delta.v *= line_or_red->timer - 7;
+        z0 += delta.w.i;
+        scratch->start_z = z0;
     }
         {
             s32 k;
             s32 k23;
 
-            y = line_or_red->unk_10;
+            y = line_or_red->timer;
             k = 15;
             mask_or_phase = y - 7;
-            line_or_red = (ovl_188298c_81862ED8_S_800246D8_3 *)(mask_or_phase * k);
+            line_red = (mask_or_phase * k);
             k23 = 23;
             mask_or_phase *= k23;
-            packet->unk_0D = 0;
-            packet->unk_05 = (k - y) * 8;
+            packet->g1 = 0;
+            packet->g0 = (k - y) * 8;
             multiplier = 0x7F;
-            packet->unk_0C = multiplier;
+            packet->r1 = multiplier;
             multiplier = 0xFF;
-            packet->unk_0E = multiplier;
-            multiplier = (s32)line_or_red + 0x40;
-            packet->unk_04 = multiplier;
+            packet->b1 = multiplier;
+            multiplier = line_red + 0x40;
+            packet->r0 = multiplier;
             multiplier = mask_or_phase + 0x40;
-            packet->unk_06 = multiplier;
+            packet->b0 = multiplier;
         }
         break;
     }
 
     projection_out_a = &scratch->depth_cue;
     projection_out_b = &scratch->gte_flag;
-    first_z = RotTransPers((void *)((u32)scratch | 0x64),
-                            (void *)((u32)scratch | 0xD8), projection_out_a, projection_out_b);
-    scratch->unk_F4 = first_z;
-    second_z = RotTransPers((void *)((u32)scratch | 0x6C),
-                             (void *)((u32)scratch | 0xDC), projection_out_a, projection_out_b);
-    scratch->unk_F8 = second_z;
+    /* The projector reads a short vector and writes the screen pair as one word. */
+    first_z = RotTransPers((SVECTOR *)&scratch->start_x,
+                            (s32 *)&scratch->start_screen_x, projection_out_a, projection_out_b);
+    scratch->start_depth = first_z;
+    second_z = RotTransPers((SVECTOR *)&scratch->end_x,
+                             (s32 *)&scratch->end_screen_x, projection_out_a, projection_out_b);
+    scratch->end_depth = second_z;
 
-    packet->unk_08 = scratch->unk_D8;
-    packet->unk_0A = scratch->unk_DA;
-    packet->unk_10 = scratch->unk_DC;
-    packet->unk_12 = scratch->unk_DE;
+    packet->x0 = scratch->start_screen_x;
+    packet->y0 = scratch->start_screen_y;
+    packet->x1 = scratch->end_screen_x;
+    packet->y1 = scratch->end_screen_y;
 
-    depth_sum = scratch->unk_F4;
-    depth_sum += scratch->unk_F8;
+    depth_sum = scratch->start_depth;
+    depth_sum += scratch->end_depth;
     depth_or_tag = (s32)(depth_sum + ((u32)depth_sum >> 31)) >> 1;
-    scratch->unk_B4 = depth_or_tag;
+    scratch->depth_bucket = depth_or_tag;
     if ((u32)depth_or_tag < 0x1E0U) {
-        u32 entry_addr;
+        unsigned long entry_addr;
         u32 *ot_base;
         s32 low_mask;
         low_mask = 0x00FFFFFF;
         entry_addr = depth_or_tag << 2;
-        ot_base = scratch->unk_18;
+        ot_base = scratch->ordering_table;
         depth_or_tag = 0xFF000000;
-        entry_addr += (u32)ot_base;
-        packet->unk_00.at00.v =
-            (packet->unk_00.at00.v & depth_or_tag) |
-            (*(u32 *)entry_addr & low_mask);
+        /* BYTES: The depth calculation and link write change when the table is indexed directly. */
+        entry_addr += (unsigned long)ot_base;
+        ((GpuLinkTag *)&packet->tag)->addr = *(u32 *)entry_addr & low_mask;
 
-        phase_or_depth = scratch->unk_B4;
-        ordering_table = scratch->unk_18;
+        phase_or_depth = scratch->depth_bucket;
+        ordering_table = scratch->ordering_table;
         ordering_table[phase_or_depth] =
             (ordering_table[phase_or_depth] & depth_or_tag) |
-            ((u32)packet & low_mask);
+            ((unsigned long)packet & low_mask);
     }
 
     return 0;
 }
 
 /* Moves a line effect to a linked actor or forward tile, emits radial sprites, and applies a nearby status effect. */
-void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition *motion, SpriteFrameState *render_data)
+void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion, SpriteFrameState *render_data)
 {
-    u8 *root;
+    ActorRecord *root;
     ovl_188298c_818632E4_RootPrefix *prefix;
     ovl_188298c_818632E4_Lookup *lookup;
     SpriteFrameState *lookup_2;
     ObjectPosition *root_motion;
 
-    u8 *linked_root;
+    ActorRecord *linked_root;
     u8 *slot;
     SVECTOR delta;
     u16 final_x;
@@ -441,14 +449,14 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
     u32 elapsed;
 
     elapsed = (u16)ctrl->timer;
-    state = ctrl->state;
-    root = ctrl->root;
+    state = ctrl->spell.phase;
+    root = ctrl->spell.caster;
     ctrl->timer = elapsed + 1;
     switch (state) {
     case 0:
         ctrl->timer = 0;
-        ctrl->state++;
-        ctrl->angle = (*(u16 *)(root + 0x2A) >> 9) & 7;
+        ctrl->spell.phase++;
+        ctrl->angle = ((u16)root->facing >> 9) & 7;
         step = 7;
         slot = (u8 *)ctrl + 7;
         do {
@@ -459,7 +467,7 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
         render_data->color.word = 0x00808080;
 
     case 1:
-        prefix = (ovl_188298c_818632E4_RootPrefix *)(root - 0x20);
+        prefix = (ovl_188298c_818632E4_RootPrefix *)NODE_HEADER(root);
         if (resolve_record_orientation_or_fallback(prefix->lookup->source, prefix->lookup, &delta, 0) == 0) {
             if (!(prefix->lookup->flags & 0x8000)) {
                 break;
@@ -478,38 +486,39 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
         } else {
             motion->z.w.i = start_z - 64;
         }
-        if (!(*ctrl->flags & 0x80)) {
+        if (!(*ctrl->spell.context & 0x80)) {
             break;
         }
 
         ctrl->saved = *motion;
-        linked_root = *(u8 **)(root + 0x60);
+        linked_root = root->target;
         if (linked_root != 0) {
-            prefix = (ovl_188298c_818632E4_RootPrefix *)*(ObjectPosition **)(linked_root - 0x18);
+            prefix = (ovl_188298c_818632E4_RootPrefix *)NODE_HEADER(linked_root)->position;
 
             start_coord = motion->x.w.i;
             delta.vx = __builtin_abs(((ObjectPosition *)prefix)->x.w.i - start_coord);
 
             delta.vy = __builtin_abs(((ObjectPosition *)prefix)->y.w.i - motion->y.w.i);
 
-            linked_root = *(u8 **)(root + 0x60);
+            linked_root = root->target;
             start_coord = motion->z.w.i;
-            delta.vz = __builtin_abs(*(s16 *)(linked_root + 0x88) - start_coord);
+            delta.vz = __builtin_abs(linked_root->ground_height - start_coord);
 
-            linked_root = *(u8 **)(root + 0x60);
-            lookup = *(ovl_188298c_818632E4_Lookup **)(linked_root - 0x14);
+            linked_root = root->target;
+            lookup = (ovl_188298c_818632E4_Lookup *)NODE_HEADER(linked_root)->sprite;
             ctrl->cell_x = lookup->cell_x;
             ctrl->cell_y = lookup->cell_y;
 
-            ctrl->target[0].val = ((ObjectPosition *)prefix)->x.v;
-            ctrl->target[1].val = ((ObjectPosition *)prefix)->y.v;
-            diff = *(u16 *)(*(u8 **)(root + 0x60) + 0x88);
-            ctrl->target[2].h.lo = 0;
-            ctrl->target[2].h.hi = diff;
+            ctrl->target[0].v = ((ObjectPosition *)prefix)->x.v;
+            ctrl->target[1].v = ((ObjectPosition *)prefix)->y.v;
+            linked_root = root->target;
+            diff = (u16)linked_root->ground_height;
+            ctrl->target[2].w.frac = 0;
+            ctrl->target[2].w.i = diff;
 
-            motion->velocity_x.v = (ctrl->target[0].val - motion->x.v) / 15;
-            motion->velocity_y.v = (ctrl->target[1].val - motion->y.v) / 15;
-            motion->velocity_z.v = (ctrl->target[2].val - motion->z.v) / 15;
+            motion->velocity_x.v = (ctrl->target[0].v - motion->x.v) / 15;
+            motion->velocity_y.v = (ctrl->target[1].v - motion->y.v) / 15;
+            motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / 15;
         } else {
             step = 0;
             lookup_2 = prefix->lookup;
@@ -521,7 +530,7 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
             do {
                 if ((s16)check_layer_offset_height(((s16)cell_x << 6) & 0xFFC0,
                                        ((s16)cell_y << 6) & 0xFFC0,
-                                       *(s16 *)(root + 0x88),
+                                       root->ground_height,
                                        (s16)(ctrl->angle << 9)) != 0) {
                     break;
                 }
@@ -534,7 +543,7 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
                     u16 root_z;
 
                     direction = (s16)ctrl->angle;
-                    root_z = *(u16 *)(root + 0x88);
+                    root_z = (u16)root->ground_height;
                     lookup = &dir_step_x[direction];
                     x_step = lookup;
                     probe_z = (s16)(root_z - 32);
@@ -546,7 +555,7 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
                 if ((s16)floor_height >= 513) {
                     break;
                 }
-                if ((s16)(floor_height - *(u16 *)(root + 0x88)) < -63) {
+                if ((s16)(floor_height - (u16)root->ground_height) < -63) {
                     break;
                 }
 
@@ -565,27 +574,27 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
             {
 
                 prefix = (ovl_188298c_818632E4_RootPrefix *)ctrl->target;
-                ((ovl_188298c_818632E4_Fixed32 *)prefix)[2].val = 0;
-                ((ovl_188298c_818632E4_Fixed32 *)prefix)[1].val = 0;
-                ctrl->target[0].val = 0;
-                ((ovl_188298c_818632E4_Fixed32 *)prefix)[0].h.hi = ((final_x << 16) >> 10) + 32;
-                ((ovl_188298c_818632E4_Fixed32 *)prefix)[1].h.hi = ((final_y << 16) >> 10) + 32;
-                ((ovl_188298c_818632E4_Fixed32 *)prefix)[2].h.hi = -1024;
-                ((ovl_188298c_818632E4_Fixed32 *)prefix)[2].h.hi = sample_terrain_surface_height((u16)((ovl_188298c_818632E4_Fixed32 *)prefix)[0].h.hi,
-                                               (u16)((ovl_188298c_818632E4_Fixed32 *)prefix)[1].h.hi, -1024);
-                if ((s16)((ovl_188298c_818632E4_Fixed32 *)prefix)[2].h.hi >= 513) {
-                    ((ovl_188298c_818632E4_Fixed32 *)prefix)[2].h.hi = motion->z.w.i + 32;
+                ((Fixed1616 *)prefix)[2].v = 0;
+                ((Fixed1616 *)prefix)[1].v = 0;
+                ctrl->target[0].v = 0;
+                ((Fixed1616 *)prefix)[0].w.i = ((final_x << 16) >> 10) + 32;
+                ((Fixed1616 *)prefix)[1].w.i = ((final_y << 16) >> 10) + 32;
+                ((Fixed1616 *)prefix)[2].w.i = -1024;
+                ((Fixed1616 *)prefix)[2].w.i = sample_terrain_surface_height((u16)((Fixed1616 *)prefix)[0].w.i,
+                                               (u16)((Fixed1616 *)prefix)[1].w.i, -1024);
+                if ((s16)((Fixed1616 *)prefix)[2].w.i >= 513) {
+                    ((Fixed1616 *)prefix)[2].w.i = motion->z.w.i + 32;
                 }
             }
 
-            motion->velocity_x.v = (ctrl->target[0].val - motion->x.v) / 15;
-            motion->velocity_y.v = (ctrl->target[1].val - motion->y.v) / 15;
-            motion->velocity_z.v = (ctrl->target[2].val - motion->z.v) / 15;
+            motion->velocity_x.v = (ctrl->target[0].v - motion->x.v) / 15;
+            motion->velocity_y.v = (ctrl->target[1].v - motion->y.v) / 15;
+            motion->velocity_z.v = (ctrl->target[2].v - motion->z.v) / 15;
             ctrl->cell_x = final_x;
             ctrl->cell_y = final_y;
         }
         ctrl->timer = 0;
-        ctrl->state++;
+        ctrl->spell.phase++;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         break;
 
@@ -598,7 +607,7 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
             break;
         }
         ctrl->timer = 0;
-        ctrl->state++;
+        ctrl->spell.phase++;
         create_radius_directional_effects(ctrl, motion, 0, &ctrl->slots[0]);
         break;
 
@@ -615,22 +624,22 @@ void move_to_linked_object(ovl_188298c_818632E4_Controller *ctrl, ObjectPosition
             break;
         }
         ctrl->timer = 0;
-        ctrl->state++;
+        ctrl->spell.phase++;
         break;
 
     case 4:
         if (ctrl->timer < 36) {
             break;
         }
-        apply_status_to_nearby_actors(ctrl->cell_x, ctrl->cell_y, root, ctrl->kind);
+        apply_status_to_nearby_actors(ctrl->cell_x, ctrl->cell_y, root, ctrl->spell.variant);
         ctrl->timer = 0;
-        ctrl->state++;
+        ctrl->spell.phase++;
         break;
 
     case 5:
         if (ctrl->active == 0) {
             g_dungeon_status.active_actor = 0;
-            *(u16 *)((u8 *)ctrl - 2) |= NODE_REMOVE;
+            NODE_HEADER(ctrl)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
 

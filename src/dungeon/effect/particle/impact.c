@@ -1194,8 +1194,6 @@ typedef struct {
     s32 words[4];
 } Aligned16;
 
-#define U16_AT(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define S16_AT(p, o) (*(s16 *)((u8 *)(p) + (o)))
 
 extern s16 D_8002992C;
 
@@ -1373,7 +1371,8 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
             if (next_tick >= 0x28) {
                 D_8002992C = 0;
                 D_80028630 = 0;
-                U16_AT(effect_in, -2) |= NODE_REMOVE;
+                /* BYTES: NODE_HEADER(effect_in)->flags changes address calculation vs -2 offset. */
+                *(u16 *)((u8 *)effect_in - 2) |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
         }
@@ -1433,7 +1432,6 @@ typedef struct {
 
 extern void *allocate_list_node(s32, void *);
 
-extern u8 owner_following_chain_sources[];
 s32 draw_linked_model_chain(void *, s32, void *);
 
 typedef struct S_80025CE8_0 {
@@ -1802,7 +1800,6 @@ typedef struct S_func_80026418_0 {
     u16 unk_2A;
 } S_func_80026418_0;
 
-extern u8 particle_fade_image[];
 
 extern void upload_vram_row_and_cache(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 

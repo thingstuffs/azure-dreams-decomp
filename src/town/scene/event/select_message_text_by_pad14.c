@@ -7,15 +7,8 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-extern char D_8001BFF8[];
 extern char D_8001C8AF[];
 extern char D_8001C8DC[];
-extern char D_80021F90[];
-extern char D_8002242C[];
-extern char D_800224EE[];
-extern char D_800225DB[];
-extern char D_800225F5[];
-extern char D_8002264A[];
 
 /* Select dialogue from event state and update flags for the selected interaction. */
 char *select_message_text_by_pad14(void *unused_0, s32 unused_1, s32 dialogue_id)

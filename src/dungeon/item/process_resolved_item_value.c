@@ -27,7 +27,9 @@ typedef struct { DirectionPair v[8]; } DirectionTable;
 extern DirectionTable resolved_item_direction_table;
 extern u8 D_80024024[];
 extern u8 D_80024E5C[];
-extern u8 directional_projectile_frame_indices[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
+#include "shared/sprite_source.h"
 
 #include "shared/object_flags.h"
 #include "shared/game_work.h"

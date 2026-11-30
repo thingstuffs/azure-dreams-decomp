@@ -1,10 +1,8 @@
+#include "town/map/building_grid_g00638.h"
 #include "common.h"
 #include "town/map.h"
-extern u8 D_80010000[];
+#include "modules/town_ovl_3fe0d0_p00.h"
 
-typedef struct {
-    s32 value[5];
-} TownFiveWords;
 
 typedef struct {
     s32 value[4];
@@ -12,10 +10,7 @@ typedef struct {
 
 extern TownFiveWords building_pair_indices;
 extern TownFourWords D_800895F0;
-extern u8 D_800133A6;
-extern u8 D_800133BA;
-extern u8 D_800133C8;
-extern u8 D_800133E6;
+#include "shared/object_node.h"
 
 /* Checks fixed value pairs and requires all four table values among five indexed pairs. */
 s32 check_required_building_slots(void)

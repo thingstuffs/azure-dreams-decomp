@@ -14,31 +14,6 @@
 #include "dungeon/system.h"
 
 
-typedef struct S_8195281C_1 {
-    union { s32 i; void * p; } unk_00;   /* accessed as both */
-} S_8195281C_1;   /* D_800814A8 in func_8195281C */
-
-
-typedef struct S_8195281C_3 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x7D];
-    u8 unk_A9;
-} S_8195281C_3;
-
-
-
-   /* D_800E3D7C[0] in func_8195281C */
-
-   /* D_800814A0 in func_8195281C */
-
-typedef struct S_8195281C_10 {
-    u8 pad_00[0x60];
-    void * unk_60;
-    u8 pad_64[0x90];
-    s32 * unk_F4;
-} S_8195281C_10;   /* ((S_8195281C_1 *)D_800814A8)->unk_00.i in func_8195281C */
-
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The switch table follows it at 0x80024008
  * (gcc's .align 3 for jump tables), and the code starts after the table. */
@@ -56,13 +31,13 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
     s32 stage;
     ActorRecord *model;
     SpriteFrameState *model_colors;
-    S_8195281C_3 *actor_state;
+    ActorRecord *actor_state;
     u16 ready_stage;
     u16 actor_param;
     ActorRecord *model_owner;
     u16 fade_stage;
     ActorRecord *actor_counters;
-    void **actor_slot;
+    ActorRecord **actor_slot;
 
     model_colors = color_data;
     stage = effect->spell.phase;
@@ -74,11 +49,11 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
         draw_textured_ellipse(&D_800DF334, &upload_rect.rect, 1, 0);
         upload_rect.words[0] = 0x01000360;
         draw_textured_ellipse(D_80024980, &upload_rect.rect, 1, 0);
-        ((S_8195281C_10 *)(((S_8195281C_1 *)((int *)(&primary_actor_record)))->unk_00.i))->unk_F4 = directional_effect_sprite_data;
+        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = directional_effect_sprite_data;
         create_timed_model_effect(NODE_HEADER(effect->spell.caster), effect->spell.context, 0, 0);
         effect->spell.phase++;
     case 1:
-        actor_slot = (void **) ((int *)(&primary_actor_record));
+        actor_slot = &primary_actor_record;
         if (!(*effect->spell.context & 0x80)) {
             break;
         }
@@ -87,13 +62,13 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
         actor_counters->unk_A4.halves.high.u = (u16) (actor_counters->unk_A4.halves.high.u - 1);
         (*(u8 *)&actor_counters->unk_A8) = (u8) effect->spell.spell_id;
         actor_state = *actor_slot;
-        actor_state->unk_A9 = (u8) effect->spell.variant;
+        ((u8 *)&actor_state->unk_A8)[1] = (u8)effect->spell.variant;
         actor_state = *actor_slot;
         D_800249A4 = 0;
         ready_stage = effect->spell.phase;
-        actor_param = actor_state->unk_2A;
+        actor_param = (u16)actor_state->facing;
         effect->spell.phase = ready_stage + 1;
-        effect->unk_14.u = actor_param;
+        effect->unk_14 = actor_param;
         break;
     case 2:
         if (effect->countdown == 8) {
@@ -104,14 +79,14 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
         if ((delay_left << 0x10) > 0) {
             break;
         }
-        model_owner = ((S_8195281C_1 *)((int *)(&primary_actor_record)))->unk_00.p;
+        model_owner = primary_actor_record;
         effect->countdown = 0x20;
-        create_spiral_spawner(NODE_HEADER(effect), effect->unk_14.s, effect->spell.variant,
+        create_spiral_spawner(NODE_HEADER(effect), effect->unk_14, effect->spell.variant,
             model_owner->target);
         effect->spell.phase++;
         break;
     case 3:
-        model = ((S_8195281C_10 *)(((S_8195281C_1 *)((int *)(&primary_actor_record)))->unk_00.i))->unk_60;
+        model = primary_actor_record->target;
         if (model != 0) {
             model_colors = NODE_HEADER(model)->sprite;
             model->flags1C = (model->flags1C | 0x10000000);
@@ -187,21 +162,21 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
 
     D_800249A6[0]++;
 
-    if (D_800249A4 != 0 && effect->state.s < 2) {
+    if (D_800249A4 != 0 && effect->state < 2) {
         effect->velocity_x =
-            rcos(effect->orbit_angle.s) *
+            rcos(effect->orbit_angle) *
             effect->radius * 8;
         effect->velocity_y =
-            rsin(effect->orbit_angle.s) *
+            rsin(effect->orbit_angle) *
             effect->radius * 8;
-        effect->state.s = 2;
+        effect->state = 2;
     }
 
     ((S_81952B4C_1 *)position)->unk_0E = position->x.unsigned_parts.integer;
     ((S_81952B4C_1 *)position)->unk_12 = position->y.unsigned_parts.integer;
     ((S_81952B4C_1 *)position)->unk_16 = position->z.unsigned_parts.integer;
 
-    state = effect->state.s;
+    state = effect->state;
     switch (state) {
     case 0:
         scale = sprite->scale_y;
@@ -223,11 +198,11 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
 
         position->x.v =
             (effect->center_x << 16) +
-            rcos(effect->orbit_angle.s) *
+            rcos(effect->orbit_angle) *
             effect->radius * 8;
         position->y.v =
             (effect->center_y << 16) +
-            rsin(effect->orbit_angle.s) *
+            rsin(effect->orbit_angle) *
             effect->radius * 8;
 
         effect->velocity_z -= 0x5000;
@@ -237,11 +212,11 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
             effect->radius = 0x40;
         }
 
-        effect->orbit_angle.u += 0x180;
+        effect->orbit_angle += 0x180;
         frames_left = (u16)effect->frames_left - 1;
         effect->frames_left = frames_left;
         if ((frames_left << 16) <= 0) {
-            effect->state.u++;
+            effect->state++;
         }
 
         break;
@@ -261,7 +236,7 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
         if ((s8)brightness <= 0) {
             (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-            effect->state.u++;
+            effect->state++;
             object_flag_block.flags = global_flags;
             return;
         }

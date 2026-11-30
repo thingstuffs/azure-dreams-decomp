@@ -11,8 +11,6 @@
 #include "dungeon/effect/screen.h"
 #include "slus/data.h"
 
-extern u8 angular_effect_sprite_source[9];
-extern u8 angular_effect_ellipse_source[9];
 /* Creates four groups of 32 effect objects with angularly distributed motion. */
 void *create_four_groups_of_angular_effects(s16 pos_x, s16 pos_y, s16 pos_z, s32 unused)
 {

@@ -25,14 +25,8 @@ extern void *familiar_record_slots[];
 s16 check_familiar_deployment_placement(); /* extern */
 extern u8 dungeon_familiar_red_collar_label_message[15];
 extern u8 dungeon_familiar_blue_collar_label_message[16];
-extern u8 dungeon_familiar_collar_holder_blocks_takeout_message[];
-extern u8 dungeon_familiar_lost_request_first_lead_message[19];
-extern u8 dungeon_familiar_lost_request_first_tail_message[14];
-extern u8 dungeon_familiar_no_place_lead_message[31];
-extern u8 dungeon_familiar_no_place_period_message[3];
-extern u8 dungeon_familiar_lost_request_second_lead_message[19];
-extern u8 dungeon_familiar_lost_request_second_tail_message[14];
-extern u8 dungeon_familiar_fainted_cannot_take_out_tail_message[54];
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
 
    /* entry in request_familiar_deployment_change */
 

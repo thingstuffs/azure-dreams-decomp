@@ -1,3 +1,4 @@
+#include "town/scene/record_queries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/scene/position_entries.h"
@@ -8,7 +9,6 @@
 
 extern ScenePositionEntry D_80018B00;
 extern s32 D_80019A30;
-extern s32 D_80019ACC;
 
 /* Prepare request state and select a result buffer based on status checks. */
 void *select_response_marking_sbs07_pad21(TownObjectSet *request_id, s32 unused, s32 request_value)

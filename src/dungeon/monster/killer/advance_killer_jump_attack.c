@@ -31,12 +31,8 @@ typedef struct S_80173C20_1 {
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 
-extern u8 dungeon_killer_psyched_up_tail_message[];
-extern u8 dungeon_killer_true_power_tail_message[];
+#include "shared/dungeon_floor.h"
 extern u8 killer_action_resume_address;
-extern u8 killer_jump_attack_leap_direction_frames[];
-extern u8 killer_jump_attack_strike_direction_frames[];
-extern u8 killer_jump_attack_recover_direction_frames[];
 
 /* Displays a directional message, animates a rising attack, applies damage, spends MP, and restores actor
  * state. */

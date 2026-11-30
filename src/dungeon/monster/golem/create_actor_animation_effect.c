@@ -12,13 +12,9 @@
 
    /* dst in create_actor_animation_effect */
 
-typedef struct {
-    s32 w[6];
-} Block24;
 
 
-
-extern u8 golem_object_callback[9];
+#include "dungeon/data.h"
 
 /* Creates and initializes an object, copies its data, and applies queried offsets. */
 void * create_actor_animation_effect(ActorRecord *unused, ObjectPosition *position, SpriteFrameState *sprite)
@@ -46,7 +42,7 @@ void * create_actor_animation_effect(ActorRecord *unused, ObjectPosition *positi
         select_sprite_entry(primitive, 0x37, 0);
 
         object_data = object->position;
-        *(Block24 *)object_data = *(Block24 *)position;
+        *object_data = *position;
 
         offsets.distance[2] = 0;
         offsets.distance[1] = 0;

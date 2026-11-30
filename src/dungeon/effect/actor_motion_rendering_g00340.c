@@ -11,7 +11,7 @@ void update_pending_entity_action(Rec_func_800A9E70_arg0 *actor, ObjectPosition 
     s32 next_state;
 
     if ((entity->flags1C & ACTOR_PLAYER_SIDE) || (entity->flags14 & ACTOR_PARTY_MEMBER)) {
-        if ((u32)(actor->unk_9A.as_u8 - 0x13) >= 2U) {
+        if ((u32)(actor->unk_9A - 0x13) >= 2U) {
             if (entity->unk_6D == 0) {
                 if (pending_marked_actor_count == 0) {
                     if ((has_pending_dungeon_activity(entity) << 0x10) != 0) {
@@ -49,8 +49,8 @@ void update_pending_entity_action(Rec_func_800A9E70_arg0 *actor, ObjectPosition 
                     } else {
                         next_state = 1;
                     }
-                    actor->unk_9A.as_u8 = next_state;
-                    actor->unk_9B.as_u8 = 0;
+                    actor->unk_9A = next_state;
+                    actor->unk_9B = 0;
                 } else if (entity->flags1C & 0x02000000) {
                     actor->unk_8C = 0;
                     entity->unk_71 = 0;
@@ -59,8 +59,8 @@ void update_pending_entity_action(Rec_func_800A9E70_arg0 *actor, ObjectPosition 
                         begin_actor_fade_draw(actor, update_arg1, update_arg2, entity);
                         return;
                     }
-                    actor->unk_9A.as_u8 = 0;
-                    actor->unk_9B.as_u8 = 0;
+                    actor->unk_9A = 0;
+                    actor->unk_9B = 0;
                 }
             }
         }
@@ -68,87 +68,87 @@ void update_pending_entity_action(Rec_func_800A9E70_arg0 *actor, ObjectPosition 
 }
 
 /* Runs actor callbacks, advances motion, and updates ground contact and rendering. */
-void update_actor_motion_and_rendering(u8 *actor, ObjectPosition *motion, u8 *render) {
+void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *render) {
     u16 global_flags = g_dungeon_status.flags;
-    u8 *actor_alias = actor;
+    ActorRecord *actor_alias = actor;
     s16 old_state;
     ActorCallback callback;
     s16 ground_height;
     u16 old_height;
 
     if (global_flags & 0x2000) {
-        U8_AT(actor, 0x71) &= 0x7F;
+        actor->movement_queue_state &= 0x7F;
         return;
     }
 
-    old_state = (s8)U8_AT(actor, 0x6D);
-    U16_AT(actor, 0x98) &= 0xFBFF;
+    old_state = actor->pending_turn_updates;
+    actor->action_state_flags &= 0xFBFF;
 
-    if (U32_AT(actor, 0x14) & 0x00100000) {
+    if (actor->flags14 & 0x00100000) {
         return;
     }
 
     update_pending_entity_action(actor, motion, render, actor);
 
-    callback = *(ActorCallback *)(actor + 0x8C);
+    callback = actor->unk_8C.address;
     if (callback != 0) {
         callback(actor, motion, render, actor);
     }
 
-    actor_render_callbacks[U8_AT(actor, 0x9A)](actor, motion, render, actor);
+    actor_render_callbacks[actor->action_id](actor, motion, render, actor);
 
-    if ((s16)old_state != S8_AT(actor, 0x6D)) {
+    if ((s16)old_state != actor->pending_turn_updates) {
         try_move_actor_to_valid_position(actor, motion, render, actor);
     }
 
-    if (!(U16_AT(render, 0x14) & 0x8000)) {
-        apply_monster_koyaw_data((void *)U32_AT(actor, 0x1C), render + 0xC);
+    if (!(render->flags & 0x8000)) {
+        apply_monster_koyaw_data((void *)actor->flags1C, &render->color);
     }
-    U16_AT(render, 0x14) |= 0x7000;
+    render->flags |= 0x7000;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
 
-    if (U16_AT(actor, 0x98) & 8) {
-        U8_AT(actor, 0x9D) = 0;
+    if (actor->action_state_flags & 8) {
+        actor->fall_ticks = 0;
     } else {
-        motion->velocity_z.v += (S8_AT(actor, 0x9D) * 5) << 14;
-        U8_AT(actor, 0x9D)++;
+        motion->velocity_z.v += (actor->fall_ticks * 5) << 14;
+        actor->fall_ticks++;
     }
 
-    S32_AT(actor, 0x90) += motion->velocity_z.v;
+    actor->unk_90.value += motion->velocity_z.v;
 
-    if (!(U16_AT(actor, 0x98) & 4) &&
+    if (!(actor->action_state_flags & 4) &&
         (ground_height = sample_terrain_surface_height(
-             U16_AT(motion, 2),
-             U16_AT(motion, 6),
-             (s16)(U16_AT(actor_alias, 0x88) - 0x20))) < 0x200) {
-        old_height = U16_AT(actor_alias, 0x88);
-        if ((S16_AT(actor, 0x92) + S16_AT(actor_alias, 0x88)) < (s16)ground_height) {
-            U32_AT(actor_alias, 0x1C) &= 0xF7FFFFFF;
+             (u16)motion->x.w.i,
+             (u16)motion->y.w.i,
+             (s16)((u16)actor_alias->ground_height - 0x20))) < 0x200) {
+        old_height = actor_alias->ground_height;
+        if ((actor->unk_90.parts.high + actor_alias->ground_height) < (s16)ground_height) {
+            actor_alias->flags1C &= 0xF7FFFFFF;
         } else {
-            if ((s16)ground_height >= S16_AT(actor_alias, 0x88)) {
-                S32_AT(actor, 0x90) = 0;
+            if ((s16)ground_height >= actor_alias->ground_height) {
+                actor->unk_90.value = 0;
             } else {
-                S16_AT(actor, 0x92) = (s16)ground_height - old_height;
+                actor->unk_90.parts.high = (s16)ground_height - old_height;
             }
-            U8_AT(actor, 0x9D) = 0;
+            actor->fall_ticks = 0;
             motion->velocity_z.v = 0;
-            U32_AT(actor_alias, 0x1C) |= 0x08000000;
+            actor_alias->flags1C |= 0x08000000;
         }
-        if (U32_AT(actor_alias, 0x1C) & 0x40000000) {
-            U32_AT(actor_alias, 0x1C) &= 0xBFFFFFFF;
+        if (actor_alias->flags1C & 0x40000000) {
+            actor_alias->flags1C &= 0xBFFFFFFF;
             ground_height = sample_terrain_surface_height(
-                (U8_AT(render, 0x24) << 6) | 0x20,
-                (U8_AT(render, 0x25) << 6) | 0x20,
-                (s16)(U16_AT(actor_alias, 0x88) - 0x20));
-            S16_AT(actor, 0x92) += U16_AT(actor_alias, 0x88) - (s16)ground_height;
-            U16_AT(actor_alias, 0x88) = ground_height;
+                (render->tile_x << 6) | 0x20,
+                (render->tile_y << 6) | 0x20,
+                (s16)((u16)actor_alias->ground_height - 0x20));
+            actor->unk_90.parts.high += (u16)actor_alias->ground_height - (s16)ground_height;
+            actor_alias->ground_height = ground_height;
         }
     } else {
-        U32_AT(actor_alias, 0x1C) &= 0xF7FFFFFF;
+        actor_alias->flags1C &= 0xF7FFFFFF;
     }
 
-    U16_AT(motion, 0xA) = U16_AT(actor_alias, 0x88) + U16_AT(actor, 0x92);
-    U16_AT(render, 0x14) |= 0x40;
+    motion->z.w.i = (u16)actor_alias->ground_height + (u16)actor->unk_90.parts.high;
+    render->flags |= 0x40;
 }

@@ -32,7 +32,7 @@ typedef struct S_func_80016D74_2 {
 
 extern s32 D_80018FB4;
 extern ScenePositionEntry D_80018FB8[];
-extern s32 scene_request_context;
+#include "town/data.h"
 extern s32 func_80018BD0(s32);
 
 /* Functions defined in this translation unit. */

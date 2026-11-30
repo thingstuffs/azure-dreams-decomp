@@ -7,14 +7,6 @@
 #define NULL 0
 #endif
 
-extern s32 D_8001A20C;
-extern s32 D_8001A2E7;
-extern s32 D_8001A348;
-extern s32 D_8001A526;
-extern s32 D_8001A5E8;
-extern s32 D_8001A685;
-extern s32 D_8001A8BC;
-extern s32 D_8001A91D;
 
 
 /* Selects a response table for four selectors, choosing alternate data for statuses -0x30 and -0x38. */

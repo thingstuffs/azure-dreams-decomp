@@ -62,7 +62,7 @@ extern s32 link_indexed_entry_chain(s32, s32);
 extern short SD_Call(int flags);
 extern u8 menu_cursor_target_positions[];
 
-extern ObjectNodeHeader *dungeon_menu_object;
+#include "dungeon/data.h"
 
 /* Functions defined in this translation unit. */
 void move_value_toward_target(u8 *object_data, s32 unused_coord, s32 unused_y);

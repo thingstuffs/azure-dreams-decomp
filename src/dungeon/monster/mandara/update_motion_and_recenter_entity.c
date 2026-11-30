@@ -9,7 +9,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 
-extern u8 mandara_defeat_direction_frames[];
 
 /* Updates directional motion, then recenters the entity on its tile and finishes the action. */
 void update_motion_and_recenter_entity(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {

@@ -206,7 +206,6 @@ void _spu_Fr_(s32 ram_address, s16 spu_address, s32 block_count)
  */
 
 typedef char *va_list_t;
-#define VA_START(ap, last) (ap = (char *)&(last) + sizeof(s32))
 #define VA_ARG(ap, T)      (ap += sizeof(T), *(T *)(ap - sizeof(T)))
 
 /* Sets the SPU transfer address or direction, or starts a DMA transfer. */
@@ -224,7 +223,7 @@ s32 _spu_t(s32 command, ...)
     s32 transfer_mode;
     s32 dma_control;
 
-    VA_START(args, command);
+    args = (char *)&command + sizeof(s32);
 
     switch (command) {
     case 2:

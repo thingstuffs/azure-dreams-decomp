@@ -43,10 +43,9 @@ typedef struct S_80172790_3 {
     s16 unk_4C;
 } S_80172790_3;   /* part in update_staged_actor_movement */
 
-extern u8 directional_effect_entries[];
+#include "dungeon/data.h"
 extern u8 kid_action_resume_address[];
 extern u8 D_801743EC[];
-extern u8 kid_backward_leap_direction_frames[];
 
 /* Updates an actor's staged movement, particle effects, and return to its tile. */
 /* Animates a backward leap and forward strike with particle trails, resolves damage, then recenters and

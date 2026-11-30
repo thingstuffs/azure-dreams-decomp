@@ -94,7 +94,19 @@ typedef struct DirectionalParticleChainBody {
 void update_spark_emitter_effect(DirectionalParticleChainBody *effect, ObjectPosition *position);
 void update_timed_effect_animation(struct ScatteredTimedEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 
-struct DirectionalEffectWork;
+/* Callback body of the directional projectile; child callbacks mark activity
+ * at +0x10 while the controller waits to retire. */
+typedef struct DirectionalEffectWork {
+    struct ActorRecord *owner;
+    u16 *animation_flags;
+    u8 pad_08[2];
+    s16 state;
+    u8 pad_0C[4];
+    s32 child_flags;
+    u8 pad_14[0x3C];
+    s16 ticks_left;
+    u16 frame;
+} DirectionalEffectWork;
 void update_directional_actor_effect(struct DirectionalEffectWork *effect, ObjectPosition *motion, void *context);
 
 void create_owner_linked_mirrored_sprite(void *effect, ObjectPosition *source_position, SpriteFrameState *source_sprite);
@@ -112,7 +124,6 @@ void update_color_cycling_pulse(ColorCyclingPulseBody *state_data, void *unused,
 void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *rotation);
 void update_staged_particle_emitter(void *effect_data);
 
-struct DirectionalEffectWork;
 typedef struct DirectionalActorEffectBody {
     struct DirectionalEffectWork *owner;
     u8 pad_04[0x8];
@@ -158,8 +169,8 @@ typedef struct DisplaySpawnerEffectBody {
 
 /* Shared countdown, phase, position toggle, and linked child records for staged effects. */
 typedef struct ParticleCleanupEffectBody {
-    union { s16 s; u16 u; } unk_00;
-    union { u16 s; s16 u; } unk_02;
+    s16 unk_00;
+    s16 unk_02;
     u8 pad_04[0x6];
     s16 bob_phase;
     s16 unk_0C;
@@ -228,7 +239,7 @@ void update_landing_particle_fade(struct ScatterLandingSparksOnGridBody *object,
 struct ObjectNodeHeader;
 struct ParticleCleanupWork;
 void create_forward_layered_sprite_pulse(s32 unused_phase, void *unused_target_state);
-void create_layered_sprite_pulse(EntityRec *origin);
+void create_layered_sprite_pulse(ObjectPosition *origin);
 void create_random_velocity_child_effect(struct ObjectNodeHeader *parent, s32 state_value, s16 pair_value, s16 offset_x, s16 offset_y, s16 offset_z);
 void create_short_lived_child_particle(struct ObjectNodeHeader *source, s16 effect_param, s32 state_value, s16 offset_x, s16 offset_y, s16 offset_z, s32 motion_z);
 void update_effect_particles_and_cleanup(struct ParticleCleanupWork *effect, ObjectPosition *motion, SpriteFrameState *sprite);
@@ -279,9 +290,28 @@ typedef struct LayeredSpritePulseBody {
 void clear_circular_list_flags(void);
 void spawn_shrinking_particles_at_tile(void *list_head, s32 x, s32 y, s16 upper_bound, s16 lower_bound);
 
-#include "records/Rec_func_80167A98_arg0.h"
-#include "records/Rec_func_80167A98_arg1.h"
-void create_ribbon_head_sprite(Rec_func_80167A98_arg0 *source, Rec_func_80167A98_arg1 *origin, void *unused_color);
+/* A ribbon emitter's countdown, target and moving endpoints. */
+typedef struct TargetedRibbonBody {
+    u8 pad_00[0x12];
+    s16 phase;
+    u8 pad_14[4];
+    s16 ticks_left;
+    s16 unk_1A;
+    s16 ribbon_index;
+    s16 phase_ticks;
+    u8 pad_20[4];
+    ObjectPosition *target;
+    u8 pad_28[0x34];
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
+    s32 acceleration_x;
+    s32 acceleration_y;
+    s32 acceleration_z;
+    s16 vertices[4][3];
+} TargetedRibbonBody;
+
+void create_ribbon_head_sprite(TargetedRibbonBody *source, ObjectPosition *origin, void *unused_color);
 
 void create_terrain_seeking_point_effect(struct ObjectNodeHeader *source, s32 property_34, s32 property_28, s16 property_52, s16 x_offset, s16 y_offset, s16 z_offset);
 struct TexturedSparkSphereBody;
@@ -349,4 +379,7 @@ struct ObjectNodeHeader;
 void create_jittered_child_effect(struct ObjectNodeHeader *parent, s32 effect_value, s16 effect_size,
                                   s16 offset_x, s16 offset_y, s16 offset_z);
 
+extern s32 D_8004136C;
+extern u8 color_cycling_pulse_sprite_sources[48];
+extern u8 ribbon_particle_update_address[];
 #endif

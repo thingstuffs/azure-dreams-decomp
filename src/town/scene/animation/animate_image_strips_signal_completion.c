@@ -11,9 +11,6 @@ typedef struct S_8052DC78_0 {
 
 
 
-extern u8 D_805305B8[];
-extern u8 D_805305D8[];
-extern u8 D_80530638[];
 
 typedef struct CallbackState {
     u8 pad_00[0x5C];

@@ -5,7 +5,7 @@
 
 
 /* Fade the primitive as the effect countdown expires, then set completion flags. */
-void fade_out_timed_effect(RotateAndRestoreActorStateBody *effect, s32 unused, SpriteFrameState *primitive)
+void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused, SpriteFrameState *primitive)
 {
     s16 ticks_left;
 

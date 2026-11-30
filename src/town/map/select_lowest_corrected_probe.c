@@ -2,7 +2,7 @@
 #include "shared/vector.h"
 #include "sdk/libc.h"
 
-typedef struct { s32 x; s32 y; s32 z; s32 pad; } Vec4i;
+#include "town/scene/corrected_probe_samples_data.h"
 typedef struct { IntVector3 work; s32 unused[3]; s32 item; } WorkArea;
 
 s32 sign_of_q12_dot_product(s32, s32, s32);

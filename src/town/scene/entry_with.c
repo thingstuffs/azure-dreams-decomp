@@ -1,17 +1,9 @@
 #include "common.h"
 #include "shared/town_scene_image.h"
 
-extern const u8 D_800160C0[];
-extern const u8 D_800160F8[];
-extern const u8 D_800173AC[];
-extern const u8 D_800173BC[];
+#include "town/scene.h"
 extern const u8 D_80017420[];
-extern const u8 D_80017434[];
-extern const u8 D_8001746C[];
 extern const u8 D_80017478[];
-extern const u8 D_800176AC[];
-extern const u8 D_800176B0[];
-extern const u8 D_80017724[];
 
 /* Initialized data at the tail of the 3-sector scene image TOWN [0x651000,0x652800) (room 0x1D),
  * read to 0x80016000 by the scene loader: 0x800173A4..0x80017800.  Words [31..35] are the

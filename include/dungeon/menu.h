@@ -127,4 +127,6 @@ void begin_map_marker_draw(void);
 
 s32 create_map_position_object(s32 world_x, s32 world_z);
 
+extern u8 menu_entry_link_order;
+extern u8 menu_entry_link_order_alt[];
 #endif

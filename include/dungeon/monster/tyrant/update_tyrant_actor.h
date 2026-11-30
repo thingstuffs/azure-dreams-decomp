@@ -6,7 +6,6 @@
 #include "shared/dir_step.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "shared/dungeon_trail_views.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
 #include "engine/texture.h"
@@ -33,6 +32,6 @@ extern void func_80042984(void *entity);
 extern void advance_sprite_animation_and_textures(void *entity);
 extern s32 refresh_actor_facing_and_lifecycle();
 extern T_80170AA4_EntityCallback tyrant_callbacks[];
-void update_tyrant_actor(ActorRecord *body, TrailMotion *motion, SpriteFrameState *sprite);
+void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *map_object_arg, ActorRecord *actor_state_arg);
 #endif

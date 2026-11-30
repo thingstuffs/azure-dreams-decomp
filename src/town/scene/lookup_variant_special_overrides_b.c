@@ -1,9 +1,9 @@
+#include "town/scene/position_entries.h"
 #include "common.h"
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 #include "town/scene.h"
 
-extern u8 D_80018980[];
 extern u8 D_80019104[];
 extern u8 D_80019397[];
 extern u8 D_800197D0[];

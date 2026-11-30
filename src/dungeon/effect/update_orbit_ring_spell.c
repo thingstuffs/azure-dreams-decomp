@@ -21,7 +21,7 @@
 extern s32 D_800814A0;
 
 
-void update_orbit_ring_spell(OrbitRingSpell *spell, SpellMotion *motion, SpriteFrameState *sprite) {
+void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;
     ObjectPosition destination;
     s16 delta[3];
@@ -89,11 +89,11 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, SpellMotion *motion, SpriteF
             if (spell->duration == 0) {
                 spell->duration = 1;
             }
-            motion->step_x.w.i = (target_position->x.w.i - motion->x.w.i) / spell->duration;
-            motion->step_y.w.i = (target_position->y.w.i - motion->y.w.i) / spell->duration;
+            motion->velocity_x.w.i = (target_position->x.w.i - motion->x.w.i) / spell->duration;
+            motion->velocity_y.w.i = (target_position->y.w.i - motion->y.w.i) / spell->duration;
             {
                 ActorRecord *target = caster->target;
-                motion->step_z.w.i = (target_position->z.w.i - (entity_height_offsets[target->species] >> 1) -
+                motion->velocity_z.w.i = (target_position->z.w.i - (entity_height_offsets[target->species] >> 1) -
                                       motion->z.w.i) / spell->duration;
             }
             spell->effect.phase++;
@@ -141,18 +141,18 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, SpellMotion *motion, SpriteF
             if (spell->duration == 0) {
                 spell->duration = 1;
             }
-            motion->step_x.v = (target_position->x.v - motion->x.v) / spell->duration;
-            motion->step_y.v = (target_position->y.v - motion->y.v) / spell->duration;
-            motion->step_z.v = (target_position->z.v - motion->z.v) / spell->duration;
+            motion->velocity_x.v = (target_position->x.v - motion->x.v) / spell->duration;
+            motion->velocity_y.v = (target_position->y.v - motion->y.v) / spell->duration;
+            motion->velocity_z.v = (target_position->z.v - motion->z.v) / spell->duration;
             spell->effect.phase = 7;
         }
         spell->trail = create_coordinate_sprite_effect(spell, (ObjectPosition *)motion);
         spell->timer = 0;
         break;
     case 2:
-        motion->x.w.i += motion->step_x.w.i;
-        motion->y.w.i += motion->step_y.w.i;
-        motion->z.w.i += motion->step_z.w.i;
+        motion->x.w.i += motion->velocity_x.w.i;
+        motion->y.w.i += motion->velocity_y.w.i;
+        motion->z.w.i += motion->velocity_z.w.i;
         if (spell->trail) {
             *spell->trail->position = *(ObjectPosition *)motion;
         }
@@ -221,9 +221,9 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, SpellMotion *motion, SpriteF
         }
         break;
     case 7:
-        motion->x.w.i += motion->step_x.w.i;
-        motion->y.w.i += motion->step_y.w.i;
-        motion->z.w.i += motion->step_z.w.i;
+        motion->x.w.i += motion->velocity_x.w.i;
+        motion->y.w.i += motion->velocity_y.w.i;
+        motion->z.w.i += motion->velocity_z.w.i;
         if (spell->trail) {
             *spell->trail->position = *(ObjectPosition *)motion;
         }

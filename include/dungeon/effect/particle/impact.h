@@ -65,4 +65,6 @@ s32 draw_linked_meshes(void *, void *, void *);
 void advance_rotating_ballistic_particle_and_expire(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_owner_following_effect(struct OwnerFollowingWork *, struct ObjectPosition *, struct SpriteFrameState *);
 void update_impact_particle_fast_shrink(ImpactParticleWork *, struct ObjectPosition *, struct SpriteFrameState *);
+extern u8 owner_following_chain_sources[];
+extern u8 particle_fade_image[];
 #endif

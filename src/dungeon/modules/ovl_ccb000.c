@@ -1,3 +1,4 @@
+#include "dungeon/player/object/experience.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_status_flags.h"
@@ -58,7 +59,7 @@ void expand_then_shrink_effect(void *effect_arg, void *unused, SpriteFrameState 
     s32 fade_brightness;
     u8 brightness;
 
-    state = effect->unk_1C.s;
+    state = effect->unk_1C;
     switch (state) {
     case 0:
         visual->scale_x += 0x258;
@@ -70,21 +71,21 @@ void expand_then_shrink_effect(void *effect_arg, void *unused, SpriteFrameState 
         if (visual->scale_x < 0x1770) {
             break;
         }
-        effect->unk_1C.u++;
+        effect->unk_1C++;
         break;
     case 1:
         visual->tpage_abr = 0x20;
         visual->color.c.b = 0x50;
         visual->color.c.g = 0x50;
         visual->color.c.r = 0x50;
-        effect->unk_1C.u++;
+        effect->unk_1C++;
         break;
     case 2:
         visual->tpage_abr = 0x60;
-        effect->unk_24.s--;
+        effect->unk_24--;
         visual->scale_x -= 0x190;
         visual->scale_y -= 0x190;
-        fade_brightness = (effect->unk_24.u << 7) /
+        fade_brightness = (effect->unk_24 << 7) /
                    effect->unk_26;
         visual->color.c.b = fade_brightness;
         visual->color.c.g = fade_brightness;
@@ -93,7 +94,7 @@ void expand_then_shrink_effect(void *effect_arg, void *unused, SpriteFrameState 
     }
 
     visual->angle_z += 0x190;
-    if (effect->unk_24.u <= 0) {
+    if (effect->unk_24 <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -398,7 +399,7 @@ void dispatch_block_turn_actions_slot_c(CL_CCB000_8017102C_S_8017102C_0 *state, 
    }
   }
   actor_flags=actor->unk_1C;
-  if(!(actor_flags & 0x2000) && ((s8)room<0 || !(((CL_CCB000_8017102C_S_8017102C_5 *)((u8 *)dungeon_rooms+(s8)room*20))->unk_0C & 2)) && !(actor_flags & 0x430)) {
+  if(!(actor_flags & 0x2000) && ((s8)room<0 || !(dungeon_rooms[(s8)room].flags & 2)) && !(actor_flags & 0x430)) {
    if((test_neighbor_position_relation(sprite->tile.bytes.x,sprite->tile.bytes.y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y)<<16)!=0)
     actor->unk_2A=get_rounded_facing_and_rounding_flag(sprite->tile.bytes.x,sprite->tile.bytes.y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y,&terrain_flags);
   }
@@ -423,10 +424,10 @@ void advance_block_path_slot_c(void *motion, ObjectPosition *update_param, void 
     s16 stored_result;
     s32 result_code;
 
-    if (((CL_CCB000_80171590_S_80171590_0 *)state)->unk_71.s <= 0) {
+    if ((s8)((CL_CCB000_80171590_S_80171590_0 *)state)->unk_71 <= 0) {
         return;
     }
-    if (!((s32)((CL_CCB000_80171590_S_80171590_0 *)state)->unk_71.u > ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A.s)) {
+    if (!((s32)((CL_CCB000_80171590_S_80171590_0 *)state)->unk_71 > ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A)) {
         return;
     }
 
@@ -449,16 +450,16 @@ void advance_block_path_slot_c(void *motion, ObjectPosition *update_param, void 
     heading = get_rounded_facing_and_rounding_flag(
         old_x,
         old_y,
-        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A.s))->unk_74,
-        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A.s))->unk_7C,
+        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A))->unk_74,
+        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A))->unk_7C,
         &rounding_owner->action_state_flags);
     move_result = check_movement_clearance_and_height(heading, entity, state, 0x20);
 
     ((CL_CCB000_80171590_S_80171590_1 *)entity)->unk_24 =
-        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A.s))->unk_74;
+        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A))->unk_74;
     ((CL_CCB000_80171590_S_80171590_1 *)entity)->unk_25 =
-        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A.s))->unk_7C;
-    ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A.u++;
+        ((CL_CCB000_80171590_S_80171590_3 *)((u8 *)state + ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A))->unk_7C;
+    ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_8A++;
 
     new_x = ((CL_CCB000_80171590_S_80171590_1 *)entity)->unk_24;
     new_y = ((CL_CCB000_80171590_S_80171590_1 *)entity)->unk_25;
@@ -499,7 +500,7 @@ void advance_block_path_slot_c(void *motion, ObjectPosition *update_param, void 
     }
     ((CL_CCB000_80171590_S_80171590_2 *)motion)->unk_96 = 8;
     {
-        s32 step_count = ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_71.u;
+        s32 step_count = ((CL_CCB000_80171590_S_80171590_0 *)state)->unk_71;
         if (step_count > 0) {
             ((CL_CCB000_80171590_S_80171590_2 *)motion)->unk_96 = 8 / step_count;
         }
@@ -515,7 +516,7 @@ void choose_block_move_slot_c(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
     s16 detour_check;
     s32 actor_flags;
     s32 trial_angle;
-    s32 current_angle;   /* also receives the blocker lookups below: retail keeps them in one register */
+    long current_angle;   /* Also carries the blocker lookup results. */
     u16 turn_flags;
     s16 turn_index;
     s16 *turn_table;
@@ -537,11 +538,11 @@ void choose_block_move_slot_c(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
         return;
     }
 
-    update_actor_proximity_flag(position_data, actor_data, 3, 6, &move_data->unk_9C.as_s8);
+    update_actor_proximity_flag(position_data, actor_data, 3, 6, &move_data->unk_9C);
     actor_flags = actor_data->flags1C;
     if (actor_flags & 0x410) {
         if (actor_flags & 0x400) {
-            current_angle = (s32)find_adjacent_actor(actor_data, position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y);
+            current_angle = (long)find_adjacent_actor(actor_data, position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y);
             blocker = (EntityRec *)current_angle;
             if (blocker != 0) {
                 SpriteFrameState *blocker_owner = NODE_HEADER(blocker)->sprite;
@@ -603,16 +604,16 @@ void choose_block_move_slot_c(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->unk_9C.as_s8, (u8 *)actor_data,
+                select_actor_route_target((u8 *)position_data, move_data->unk_9C, (u8 *)actor_data,
                               &move_data->unk_98);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->unk_9C.as_s8, (u8 *)actor_data,
+        select_actor_route_target((u8 *)position_data, move_data->unk_9C, (u8 *)actor_data,
                       &move_data->unk_98);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
-        current_angle = (s32)probe_directional_neighbor(actor_data, position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y, actor_data->facing);
+        current_angle = (long)probe_directional_neighbor(actor_data, position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y, actor_data->facing);
         blocker = (EntityRec *)current_angle;
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
@@ -646,7 +647,7 @@ void choose_block_move_slot_c(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->unk_9C.as_s8, (u8 *)actor_data,
+            select_actor_route_target((u8 *)position_data, move_data->unk_9C, (u8 *)actor_data,
                           &move_data->unk_98);
         }
     }
@@ -717,7 +718,7 @@ void choose_block_move_slot_c(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
 
     {
         actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        move_data->unk_9C.as_u8 = position_data->room_index;
+        move_data->unk_9C = position_data->room_index;
         actor_data->pending_turn_updates--;
         g_dungeon_status.activity_counts.parts.pending_movement_count++;
     }
@@ -749,7 +750,7 @@ void begin_block_hop_slot_c(ActorRecord *state, ObjectPosition *unused_position,
 /* Starts a directional attack on a compatible nearby actor when height and dungeon activity allow it. */
 s32 try_begin_block_attack_slot_c(Rec_func_800A9E70_arg0 *action_state, ObjectPosition *motion_param, void *sprite_arg, ActorRecord *actor)
 {
-    s32 target_angle;
+    ActorRecord *neighbor;
     u16 status_flags;
     u8 actor_flags;
     s32 unused[2]; /* never accessed: retail's frame reserves 8 bytes for this unused local */
@@ -761,9 +762,9 @@ s32 try_begin_block_attack_slot_c(Rec_func_800A9E70_arg0 *action_state, ObjectPo
         return -1;
     }
 
-    target_angle = probe_directional_neighbor(actor, ((CL_CCB000_80171FBC_S_80171DA0_1 *)sprite_arg)->unk_24,
+    neighbor = probe_directional_neighbor(actor, ((CL_CCB000_80171FBC_S_80171DA0_1 *)sprite_arg)->unk_24,
                            ((CL_CCB000_80171FBC_S_80171DA0_1 *)sprite_arg)->unk_25, actor->facing);
-    if ((check_entity_interaction_compatibility(actor, target_angle) << 16) == 0) {
+    if ((check_entity_interaction_compatibility(actor, neighbor) << 16) == 0) {
         return 0;
     }
 
@@ -774,7 +775,7 @@ s32 try_begin_block_attack_slot_c(Rec_func_800A9E70_arg0 *action_state, ObjectPo
     if (!(actor->action_flags & ACTOR_ACTION_PENDING) && (status_flags & 8)) {
         return -1;
     }
-    if ((u16)(-get_actor_height_difference(target_angle, actor) + 0x40) >= 0x81U) {
+    if ((u16)(-get_actor_height_difference(neighbor, actor) + 0x40) >= 0x81U) {
         return 0;
     }
     if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
@@ -783,8 +784,8 @@ s32 try_begin_block_attack_slot_c(Rec_func_800A9E70_arg0 *action_state, ObjectPo
 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), motion_param, 8, 0x300);
     if ((try_claim_dungeon_action_slot(actor) << 16) == 0) {
-        action_state->unk_9A.as_u8 = 0x11;
-        action_state->unk_9B.as_u8 = 0;
+        action_state->unk_9A = 0x11;
+        action_state->unk_9B = 0;
         action_state->unk_8C = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
@@ -1154,13 +1155,13 @@ void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, Spri
             if ((s8)alternate) {
                 actor->unk_60 = target_actor = primary_actor_record;
                 target_entity = NODE_HEADER(target_actor)->sprite;
-                actor->unk_72.u8 = target_entity->tile_x;
-                actor->unk_73.u8 = target_entity->tile_y;
+                actor->unk_72 = target_entity->tile_x;
+                actor->unk_73 = target_entity->tile_y;
             } else if (item_action_definitions[part->unk_00].kind == 2) {
                 if ((target_actor = actor->unk_60) != 0) {
                     target_entity = NODE_HEADER(target_actor)->sprite;
-                    actor->unk_72.u8 = target_entity->tile_x;
-                    actor->unk_73.u8 = target_entity->tile_y;
+                    actor->unk_72 = target_entity->tile_x;
+                    actor->unk_73 = target_entity->tile_y;
                 }
             } else {
                 s32 target_x;
@@ -1170,10 +1171,10 @@ void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, Spri
                     scan_actor_along_heading(actor, entity->tile_x,
                                   entity->tile_y,
                                   actor->unk_2A, 0x10);
-                target_x = abs(actor->unk_72.s8);
-                target_y = abs(actor->unk_73.s8);
-                actor->unk_72.u8 = target_x;
-                actor->unk_73.u8 = target_y;
+                target_x = abs(actor->unk_72);
+                target_y = abs(actor->unk_73);
+                actor->unk_72 = target_x;
+                actor->unk_73 = target_y;
             }
 
             if (create_actor_spell_effect(actor, part, alternate, &work->action_state_flags) != 0) {
@@ -1193,8 +1194,8 @@ void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, Spri
             advance_status_timers(actor);
             actor->unk_6D--;
             work->unk_8C.address = dispatch_block_turn_actions_slot_c;
-            actor->unk_73.u8 = 0;
-            actor->unk_72.u8 = 0;
+            actor->unk_73 = 0;
+            actor->unk_72 = 0;
             actor->unk_46 &= 0x7FFF;
         }
         break;
@@ -1272,8 +1273,8 @@ void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, Spri
         part->unk_0A--;
         work->unk_8C.address = dispatch_block_turn_actions_slot_c;
         advance_status_timers(actor);
-        actor->unk_73.u8 = 0;
-        actor->unk_72.u8 = 0;
+        actor->unk_73 = 0;
+        actor->unk_72 = 0;
         actor->unk_6D--;
         actor->unk_46 &= 0x7FFF;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
@@ -1303,14 +1304,14 @@ void update_block_value_reaction_slot_c(CL_CCB000_801730E0_S_801730E0_0 *state, 
         state->phase = state->phase + 1;
         if (entity->hp != 0) {
             if (action->flags & 0x8000) {
-                state->timer.s = 0;
+                state->timer = 0;
                 state->phase = 2;
                 return;
             }
             wait_ticks = -1U;
             if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP))
                 wait_ticks = 8;
-            state->timer.s = wait_ticks;
+            state->timer = wait_ticks;
         } else {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
@@ -1319,14 +1320,14 @@ void update_block_value_reaction_slot_c(CL_CCB000_801730E0_S_801730E0_0 *state, 
             return;
         }
     case 1:
-        if (state->timer.u > 0) {
-            ticks_left = state->timer.s - 1;
-            state->timer.s = ticks_left;
+        if (state->timer > 0) {
+            ticks_left = state->timer - 1;
+            state->timer = ticks_left;
         } else {
             if (action->flags & 0x6000)
-                state->timer.s = 0;
+                state->timer = 0;
         }
-        if (state->timer.u != 0)
+        if (state->timer != 0)
             return;
         if (entity->hp == 0) {
             motion->velocity_z.v = 0;
@@ -1336,12 +1337,12 @@ void update_block_value_reaction_slot_c(CL_CCB000_801730E0_S_801730E0_0 *state, 
             return;
         }
         initialize_timed_motion_step(1, 1);
-        state->timer.s = 8;
+        state->timer = 8;
         state->phase = state->phase + 1;
         return;
     case 2:
-        ticks_left = state->timer.s - 1;
-        state->timer.s = ticks_left;
+        ticks_left = state->timer - 1;
+        state->timer = ticks_left;
         if ((ticks_left << 0x10) > 0)
             return;
         motion->velocity_z.v = 0;
@@ -2293,7 +2294,7 @@ void update_block_replacement_slot_c(CL_CCB000_80174D14_S_80C97514_0 *state, Obj
         run_cd_image_commands(&block_slot_c_image_commands, &block_slot_c_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         Control_CD(0x15, read_stream_cue_start_offset(), NULL);
-        (*(s8 *)&block_slot_c_effect_load_done) = 0;
+        block_slot_c_effect_load_done = 0;
         Control_CD(0xFF, &resource_completion_callback_address, &block_slot_c_effect_load_done);
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
         state->timer = 0x10U;
@@ -2304,7 +2305,7 @@ void update_block_replacement_slot_c(CL_CCB000_80174D14_S_80C97514_0 *state, Obj
         fade_ticks = previous_ticks - 1;
         state->timer = fade_ticks;
         if ((fade_ticks << 0x10) <= 0) {
-            status = ((CL_CCB000_80174D14_S_80C97514_2 *)(&block_slot_c_effect_load_done))->unk_00;
+            status = block_slot_c_effect_load_done;
             state->timer = previous_ticks;
             if (status == 0) {
                 return;

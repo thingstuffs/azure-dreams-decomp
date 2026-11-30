@@ -7,7 +7,6 @@
 typedef struct {
     u8 data[24];
 } Config24;
-extern u8 D_8016A87C[];
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 

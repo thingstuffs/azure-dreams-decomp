@@ -16,8 +16,8 @@ typedef struct Object {
     u8 flags;
 } Object;
 
-extern u8 item_reveal_middle_text[];
-extern u8 item_reveal_closing_text[];
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
 
 #include "dungeon/actor/effect.h"
 

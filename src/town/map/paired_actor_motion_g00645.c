@@ -393,7 +393,7 @@ void update_tori_pair_motion(EventToriInBody *pair) {
     ObjectPosition *y_motion;
     ObjectPosition *member_motion;
 
-    state = pair->state.s;
+    state = pair->state;
     tick = (pair->ticks + 1) & 7;
     pair->ticks = tick;
     switch (state) {
@@ -456,7 +456,7 @@ void update_tori_pair_motion(EventToriInBody *pair) {
             if (second_motion->x.v < stop_x) {
                 second_motion->velocity_x.v = 0;
                 first_motion->velocity_x.v = 0;
-                pair->state.u += 1;
+                pair->state += 1;
             }
         }
         break;

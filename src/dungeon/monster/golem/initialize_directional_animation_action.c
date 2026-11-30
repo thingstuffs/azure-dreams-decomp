@@ -12,7 +12,6 @@
 #include "shared/object_node.h"
 
 
-extern u8 D_80175F30[];
 
 /* Initialize the entity's action state and directional animation when allowed. */
 s32 initialize_directional_animation_action(GolemActionWork *state_ptr, ObjectPosition *action_arg, SpriteFrameState *sprite_ptr, ActorRecord *entity_ptr) {

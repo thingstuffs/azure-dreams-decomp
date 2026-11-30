@@ -25,7 +25,6 @@ typedef struct Row_818E71DC_S_800249DC_2 {
 } Row_818E71DC_S_800249DC_2;   /* arg1 in func_800249DC */
 
 /* Advance the target, ease the position toward it, and update visual brightness and flags. */
-#define S32_AT(p, o) (*(s32 *)((u8 *)(p) + (o)))
 
 /* Advances the effect state and frame coordinates, setting flags when its timer expires. */
 #ifndef NULL
@@ -39,7 +38,7 @@ typedef struct Row_818E747C_S_80024C7C_1 {
 
 
 typedef struct Row_818E747C_S_80024C7C_3 {
-    union { s32 s; u32 u; } unk_00;   /* accessed as both */
+    s32 unk_00;
     u32 unk_04;
     u16 unk_08;
     u16 unk_0A;

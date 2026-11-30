@@ -18,8 +18,8 @@
 #include "dungeon/system/random_range.h"
 
 extern u8 player_carry_frames[8];
-extern u8 dungeon_lift_object_dislike_tail_message[];
-extern u8 dungeon_lift_object_too_heavy_tail_message[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 
 #line 1 "a"

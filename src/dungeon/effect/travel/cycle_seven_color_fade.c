@@ -923,8 +923,8 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             frame.offset.distance[2] = (u16) target_dz;
             state->travel_ticks = target_dx;
             do {
-                if (((B28_818B7F38_S_80025738_9 *)target_delta_cursor)->unk_18.s > state->travel_ticks) {
-                    state->travel_ticks = ((B28_818B7F38_S_80025738_9 *)target_delta_cursor)->unk_18.u;
+                if (((B28_818B7F38_S_80025738_9 *)target_delta_cursor)->unk_18 > state->travel_ticks) {
+                    state->travel_ticks = ((B28_818B7F38_S_80025738_9 *)target_delta_cursor)->unk_18;
                 }
                 index += 1;
                 target_delta_cursor += 1;
@@ -987,8 +987,8 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             frame.offset.distance[2] = abs(destination->unk_08.at02.v - motion_in->z.w.i);
             state->travel_ticks = frame.offset.distance[0];
             do {
-                if (((B28_818B7F38_S_80025738_11 *)path_delta_cursor)->unk_18.s > state->travel_ticks) {
-                    state->travel_ticks = ((B28_818B7F38_S_80025738_11 *)path_delta_cursor)->unk_18.u;
+                if (((B28_818B7F38_S_80025738_11 *)path_delta_cursor)->unk_18 > state->travel_ticks) {
+                    state->travel_ticks = ((B28_818B7F38_S_80025738_11 *)path_delta_cursor)->unk_18;
                 }
                 index += 1;
                 path_delta_cursor += 1;

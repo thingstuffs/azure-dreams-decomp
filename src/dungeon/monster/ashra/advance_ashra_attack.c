@@ -16,7 +16,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/data.h"
 
-extern u8 ashra_action_continuation_address[];
 
 /* Advance the actor's animation state and clean up when it finishes. */
 void advance_ashra_attack(ActorRecord *action, ObjectPosition *actor_id, SpriteFrameState *sprite, ActorRecord *actor) {

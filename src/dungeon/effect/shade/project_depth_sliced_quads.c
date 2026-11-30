@@ -18,7 +18,7 @@
 void project_depth_sliced_quads(void *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
-    u8 **render_context = (u8 **)((u8 *)(&g_game_work));
+    GameWork *render_context = &g_game_work;
     POLY_F4 *packet;
     s32 ot_index;
     s32 depth_span;
@@ -30,7 +30,7 @@ void project_depth_sliced_quads(void *geometry, ObjectPosition *position, Sprite
     u16 depth_edges[4];
     MATRIX matrix;
 
-    scratch->ordering_table = (u32 *)(*render_context + 0xB0);
+    scratch->ordering_table = &render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->local_matrix.t[0] = position->x.w.i;
     scratch->local_matrix.t[1] = position->y.w.i;
     scratch->local_matrix.t[2] = position->z.w.i;
@@ -76,8 +76,8 @@ void project_depth_sliced_quads(void *geometry, ObjectPosition *position, Sprite
             depth_edges[2] -= 0x10;
             depth_edges[3] -= 0x10;
 
-            packet = ((GpuContext *)(*render_context))->packetCursor;
-            ((GpuContext *)(*render_context))->packetCursor = packet + 1;
+            packet = render_context->draw_buffer->packetCursor;
+            render_context->draw_buffer->packetCursor = packet + 1;
             ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                                      &scratch->vertices[2], &scratch->vertices[3],
                                      (s32 *)&packet->x0, (s32 *)&packet->x1,
@@ -124,8 +124,8 @@ void project_depth_sliced_quads(void *geometry, ObjectPosition *position, Sprite
         scratch->vertices[2].vz = depth_edges[2];
         scratch->vertices[3].vz = depth_edges[3];
 
-        packet = ((GpuContext *)(*render_context))->packetCursor;
-        ((GpuContext *)(*render_context))->packetCursor = packet + 1;
+        packet = render_context->draw_buffer->packetCursor;
+        render_context->draw_buffer->packetCursor = packet + 1;
         ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                                  &scratch->vertices[2], &scratch->vertices[3],
                                  (s32 *)&packet->x0, (s32 *)&packet->x1,

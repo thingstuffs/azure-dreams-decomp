@@ -3,7 +3,6 @@
 #include "town/map.h"
 #include "town/scene/motion.h"
 
-extern s32 D_800CFD58;
 
 typedef struct {
     s32 x;

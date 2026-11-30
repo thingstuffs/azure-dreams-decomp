@@ -56,7 +56,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
     u8 *direction_x;
     s32 direction_offset;
     caster = effect->caster;
-    target = (ProjectileActor *)caster->facing.u;
+    target = (ProjectileActor *)(u16)caster->facing;
     caster_obj = NODE_HEADER(caster);
     caster_sprite = NODE_HEADER(caster)->sprite;
     direction_offset = ((u32)target) >> 8;
@@ -64,7 +64,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
     step_x = dir_step_x[direction_offset >> 1];
     step_y = dir_step_y[direction_offset >> 1];
 
-    if ((u32)(effect->phase.u - 1) < 3) {
+    if ((u32)((u16)effect->phase - 1) < 3) {
         index_or_x = 9;
         do {
             child = allocate_list_node(0x312, &scene_object_list_anchor.next);
@@ -77,7 +77,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
                     motion->y.v + (((rand() & 0x3FF) - 511) << 9);
                 child->position->z.v =
                     motion->z.v + (((rand() & 0x3FF) - 511) << 9);
-                if (effect->phase.s == 2) {
+                if (effect->phase == 2) {
                     child->position->velocity_x.v =
                         motion->velocity_x.v >> 2;
                     child->position->velocity_y.v =
@@ -106,18 +106,18 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
                 ((ProjectileSprite *)sprite_or_x)->frame_ticks = 0;
                 ((ProjectileSprite *)sprite_or_x)->color.at00u.v = 0x3030C0;
                 particle_data->parent = effect;
-                particle_data->phase.u = 0;
+                particle_data->phase = 0;
                 particle_data->timer = rand() & 3;
                 particle_data->fade_step = index_or_x + 40;
-                particle_data->target_tile_x = (s8)caster->target_tile_x.u;
-                particle_data->target_tile_y = (s8)caster->target_tile_y.u;
+                particle_data->target_tile_x = caster->target_tile_x;
+                particle_data->target_tile_y = caster->target_tile_y;
             }
             index_or_x--;
         } while (index_or_x >= 0);
     }
 
-    effect->travel_ticks.u = effect->travel_ticks.u - 1;
-    state = effect->phase.s;
+    effect->travel_ticks = effect->travel_ticks - 1;
+    state = effect->phase;
     switch (state) {
     case 0:
         if ((((AnimationFlags *)effect->launch_context)->action_state_flags & 0x80) == 0) {
@@ -140,7 +140,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         offset_y = caster_sprite->tile_x;
         target = scan_actor_along_heading(caster, offset_y,
                                        caster_sprite->tile_y,
-                                       caster->facing.s, range);
+                                       caster->facing, range);
         caster->target.p = target;
         if (target == 0) {
             distance = 0;
@@ -158,7 +158,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
                                        (s16)(caster_obj->position->z.unsigned_parts.integer - 128));
                 }
                 probe_tile_y = offset_y & 0xFFFF;
-                if ((s16)check_enabled_neighbor_height(sprite_or_x, probe_tile_y, ground_z, caster->facing.s,
+                if ((s16)check_enabled_neighbor_height(sprite_or_x, probe_tile_y, ground_z, caster->facing,
                                   caster->target.s) != 0) {
                     break;
                 }
@@ -166,21 +166,21 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
                 distance++;
                 tile_dx += step_x;
             }
-            caster->target_tile_x.u = caster_sprite->tile_x + step_x * distance;
+            caster->target_tile_x = caster_sprite->tile_x + step_x * distance;
             target_tile = caster_sprite->tile_y + step_y * distance;
         } else {
             sprite_or_x = (s32)NODE_HEADER(target)->sprite;
             if ((((ProjectileSprite *)sprite_or_x)->unk_14 & 0x8000) && (effect_sprite->flags & 0x8000)) {
-                effect->phase.s = 3;
+                effect->phase = 3;
                 return;
             }
-            caster->target_tile_x.u = ((ProjectileSprite *)sprite_or_x)->tile_x;
+            caster->target_tile_x = ((ProjectileSprite *)sprite_or_x)->tile_x;
             target_tile = ((ProjectileSprite *)sprite_or_x)->tile_y;
         }
-        caster->target_tile_y.u = target_tile;
-        target_tile = caster->target_tile_x.s;
+        caster->target_tile_y = target_tile;
+        target_tile = caster->target_tile_x;
         target_pos.x.w.i = (target_tile << 6) + 32;
-        target_tile = caster->target_tile_y.s;
+        target_tile = caster->target_tile_y;
         target_pos.y.w.i = (target_tile << 6) + 32;
         target_pos.z.w.i = (s16)sample_terrain_surface_height(target_pos.x.unsigned_parts.integer, target_pos.y.unsigned_parts.integer,
                                            (s16)(caster_obj->position->z.unsigned_parts.integer - 48));
@@ -199,15 +199,15 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         }
         travel_frames = distance / 8;
         travel_frames++;
-        effect->travel_ticks.s = travel_frames;
-        motion->velocity_x.v = (index_or_x << 16) / effect->travel_ticks.s;
-        motion->velocity_y.v = (offset_y << 16) / effect->travel_ticks.s;
+        effect->travel_ticks = travel_frames;
+        motion->velocity_x.v = (index_or_x << 16) / effect->travel_ticks;
+        motion->velocity_y.v = (offset_y << 16) / effect->travel_ticks;
         motion->velocity_z.v = (target_pos.z.v - motion->z.v) /
-                                 effect->travel_ticks.s;
+                                 effect->travel_ticks;
         effect->phase_ticks.s = 8;
-        effect->travel_ticks.u = effect->travel_ticks.u + effect->phase_ticks.u;
+        effect->travel_ticks = effect->travel_ticks + effect->phase_ticks.u;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        effect->phase.u = effect->phase.u + 1;
+        effect->phase = effect->phase + 1;
         return;
 
     case 1:
@@ -216,7 +216,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
             return;
         }
         effect->phase_ticks.s = 12;
-        effect->phase.u = effect->phase.u + 1;
+        effect->phase = effect->phase + 1;
         return;
 
     case 2:
@@ -232,19 +232,19 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         if (world_x < 0) {
             world_x += 63;
         }
-        if ((world_x >> 6) == (s8)caster->target_tile_x.u) {
+        if ((world_x >> 6) == caster->target_tile_x) {
             world_y = motion->y.w.i;
             if (world_y < 0) {
                 world_y += 63;
             }
-            if ((world_y >> 6) == (s8)caster->target_tile_y.u) {
-                effect->travel_ticks.u = 0;
+            if ((world_y >> 6) == caster->target_tile_y) {
+                effect->travel_ticks = 0;
             }
         }
-        if (effect->travel_ticks.s > 0) {
+        if (effect->travel_ticks > 0) {
             return;
         }
-        effect->phase.u = effect->phase.u + 1;
+        effect->phase = effect->phase + 1;
         motion->velocity_x.v = step_x << 16;
         motion->velocity_y.v = step_y << 16;
         return;
@@ -255,10 +255,10 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         motion->z.v += motion->velocity_z.v;
         if (caster->target.s != 0) {
             apply_attack_power_and_element_effects(caster->target.p, 10, effect->spell_variant, 1,
-                          caster->facing.s, caster, 2);
+                          caster->facing, caster, 2);
         }
-        effect->travel_ticks.s = 16;
-        effect->phase.u = effect->phase.u + 1;
+        effect->travel_ticks = 16;
+        effect->phase = effect->phase + 1;
         return;
 
     case 4:
@@ -266,7 +266,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        effect->phase.u = effect->phase.u + 1;
+        effect->phase = effect->phase + 1;
         return;
 
     case 5:
@@ -275,7 +275,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
             effect->child_flags = flags & ~0x8000;
             return;
         }
-        if (effect->travel_ticks.s > 0) {
+        if (effect->travel_ticks > 0) {
             return;
         }
         g_dungeon_status.active_actor = 0;
@@ -411,7 +411,7 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
             motion->velocity_x.v = 0;
         }
     }
-    state = effect->phase.s;
+    state = effect->phase;
     timer = effect->timer - 1;
     effect->timer = timer;
     switch (state) {
@@ -421,7 +421,7 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
             return;
         }
         register_node(NODE_HEADER(effect), project_sprite_chain);
-        effect->phase.u = effect->phase.u + 1;
+        effect->phase = effect->phase + 1;
         return;
     case 1:
         advance_sprite_animation_and_textures(sprite);
@@ -446,7 +446,7 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
             sprite->unk_04 = 0;
             sprite->frame_ticks = 0;
             sprite->source = sprite_word;
-            effect->phase.u = effect->phase.u + 1;
+            effect->phase = effect->phase + 1;
         } else {
             sprite_scale = sprite->scale_y - 0x200;
             sprite->scale_y = sprite_scale;

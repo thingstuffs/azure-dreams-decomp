@@ -3,8 +3,6 @@
 #include "town/scene.h"
 
 
-extern void *D_80019698[3];
-extern u8 D_8001A730[9];
 extern u8 scene_selector_one_mode_three_data[9];
 extern u8 scene_selector_one_default_data[9];
 

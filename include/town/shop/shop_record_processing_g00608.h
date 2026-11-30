@@ -8,7 +8,7 @@
 
 typedef struct S_800B0870_0 {
     u8 unk_00;
-    union { s8 s; u8 u; } unk_01;   /* accessed as both */
+    u8 unk_01;
     u8 unk_02;
     u8 unk_03;
     union {

@@ -23,7 +23,7 @@ typedef struct S_80170890_5 {
 
 
 extern u8 D_80170AE8[];
-extern u8 cyclone_move_direction_frames[];
+#include "dungeon/monster/cyclone_frames.h"
 #include "dungeon/monster/cyclone.h"
 
 extern u8 cyclone_palette_row[];

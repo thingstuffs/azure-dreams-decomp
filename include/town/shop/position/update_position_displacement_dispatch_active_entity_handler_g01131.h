@@ -97,7 +97,7 @@ AllocatedObject *create_animated_menu_ring(ObjectPosition *source);
 /* extern */
 void spawn_randomized_motion_burst(ObjectPosition *input);
 extern void D_800935BC();
-void unlink_node_if_registered(void *block_data);
+#include "engine/node.h"
 extern void D_8009F2A8();
 /* extern */
 void *get_mode_table_entry(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
@@ -110,7 +110,7 @@ void func_80042640(void *obj, s16 monsterId);
 /* extern */
 /* extern */
 void set_window_sprite_for_mode(void *,struct SpriteFrameState *, s32, s32);
-extern struct ActorRecord town_actor_scratch;
+#include "town/data.h"
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern s32 scene_object_payload_alias[3];
@@ -119,7 +119,7 @@ extern s32 scene_object_payload_alias[3];
 void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *motion, struct SpriteFrameState *sprite);
 void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, struct SceneCollider *selected, ObjectPosition *motion, struct SpriteFrameState *context);
 void start_slot_entity_move_toward_view(Rec_func_8009EE9C_arg0 *entity, struct SceneCollider *action, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
-s32 get_target_itemp(void);
+#include "town/shop/position.h"
 void jitter_and_pulse_entity_scale(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite);
 void bob_entity_and_wait_for_event(TownObjectRecord *state, struct SceneCollider *event, ObjectPosition *target, struct SpriteFrameState *context);
 void unlink_entity_and_set_bob_handler(Rec_func_8009EE9C_arg0 *record, struct SceneCollider *unused_entry, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);

@@ -21,8 +21,6 @@ typedef s32 M2C_UNK;
 
 extern u8 D_80158A30[];
 extern M2C_UNK D_80158E5C;
-extern u8 D_8015BD0C[];
-extern u8 D_8015BD4C[];
 
 /* Allocates a dungeon object and initializes its flags, parts, and actor state. */
 /* Creates Battnel with default frames at D_8015BD0C, applies spawn flags, and attempts valid tile

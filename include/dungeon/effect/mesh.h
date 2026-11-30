@@ -1,6 +1,10 @@
 #ifndef DUNGEON_EFFECT_MESH_H
 #define DUNGEON_EFFECT_MESH_H
 #include "common.h"
+#include "dungeon/effect/spell_effect.h"
+#include "shared/vector.h"
+#include "engine/graphics.h"
+#include "sdk/libgpu_types.h"
 #include "shared/sprite_part_command.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -67,7 +71,7 @@ typedef struct ExpandingFadeEffectBody {
     u8 pad_00[0x4];
     u16 age;
     s16 radius;
-    union { s16 s; u16 u; } angle;
+    s16 angle;
     u16 height_offset;
     u8 pad_0C[0xF8];
 } ExpandingFadeEffectBody;
@@ -76,7 +80,7 @@ typedef struct ExpandingFadeEffectBody {
 typedef struct RandomRadialVectorEffectBody {
     s32 color;
     u8 pad_04[0xC];
-    union { s16 s; u16 u; } intensity;
+    s16 intensity;
     s16 divisor;
     s16 point_count;
     s16 point_x[23];
@@ -160,9 +164,99 @@ void create_interpolated_line_effect(s32 object_arg, s32 *start_pos, s32 *end_po
 void append_coordinate_record(s32 x, s32 y, s32 value, s32 store_value);
 s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y);
 
-struct ApproachingImpactSpellBody;
+/* Spell state for movement toward a target and its delayed attack. */
+typedef struct ApproachingImpactSpellBody {
+    SpellEffectHeader spell;
+    u8 pad_0C[0x2];
+    u16 direction;
+    u16 timer;
+    s16 travel_frames;
+    s16 child_updates;
+} ApproachingImpactSpellBody;
+typedef struct RandomAngleSpriteEffectBody {
+    ApproachingImpactSpellBody *owner;
+    u8 pad_04[0x2];
+    s16 elapsed;
+    s16 duration;
+    u8 pad_0A[0x2];
+    s32 initial_z;
+} RandomAngleSpriteEffectBody;
+
+typedef struct FivePointOrbitBody {
+    ApproachingImpactSpellBody *owner;
+    s16 state;
+    s16 timer;
+    s16 duration;
+    s16 angle;
+    u16 angle_step;
+    s16 scale;
+    u16 quad_height;
+    s16 blend_mode;
+    s16 ground_height;
+    Fixed1616 x[5];
+    Fixed1616 y[5];
+    u8 red;
+    u8 green;
+    u8 blue;
+} FivePointOrbitBody;
+
 void *create_five_point_orbit_effect(struct ApproachingImpactSpellBody *owner, ObjectPosition *source_data, s16 ground_height);
 
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];
+/* Full-screen fade keeps its owning spell active until the countdown ends. */
+typedef struct ScreenOverlayFadeBody {
+    struct ApproachingImpactSpellBody *owner;
+} ScreenOverlayFadeBody;
+
+/* Upper strip displayed while its countdown is active. */
+typedef struct StripCountdownBody {
+    u16 pad_00;
+    u16 counter;
+    u8 pad_04[0x6];
+    u16 unk_0A;
+    u16 unk_0C;
+} StripCountdownBody;
+
+typedef struct TravelingSpriteEffectBody {
+    s16 state;
+    u16 timer;
+    u8 pad_04[0x6];
+    u16 unk_0A;
+    u16 unk_0C;
+    u8 pad_0E[0x2A];
+    ActorRecord *owner;
+    ActorRecord *target;
+    TravelingSpellBody *parent;
+    StripCountdownBody *mask_child;
+    struct TravelingSpriteEffectBody *strip_child;
+    void *pulse_child;
+    u8 pad_50[0x2];
+    s16 slot_phase[8];
+    u16 strip_top;
+    u16 slot_offset[8];
+} TravelingSpriteEffectBody;
+
+typedef struct StripScreenPoint {
+    u16 x;
+    s16 y;
+} StripScreenPoint __attribute__((packed));
+
+/* Per-update attachment, clipping and directional step work. */
+typedef struct TravelingStripWorkspace {
+    SpriteAttachmentVector attachment;
+    RECT clip;
+    StripScreenPoint destination;
+    u8 pad_14[4];
+    SignedPair16 direction_steps[8];
+} TravelingStripWorkspace;
+
+extern u8 D_8007CCD8[];
+extern s32 random_angle_sprite_sources[];
+extern s32 wind_protect_text;
+extern u8 D_80024050[];
+extern u8 D_80024D84[9];
+extern u8 D_800251E8[9];
+extern s32 D_8002548C;
+
 #endif

@@ -50,7 +50,7 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
             offset = &offsets.entries[(actor->facing >> 9) & 7];
             x_offset = offset->x;
             x_sum = tile_x + x_offset;
-            y_offset = offset->y.s;
+            y_offset = offset->y;
             x_sum = x_sum & 0xFFFF;
             coord_value = sprite->tile_y + y_offset;
             saber_attack_actors_on_target_tile(effect_actor, x_sum, coord_value & 0xFFFF, height);
@@ -76,7 +76,7 @@ void advance_directional_effect_action(ActorRecord *action, ObjectPosition *moti
             tile_x = sprite->tile_x;
             coord_value = offset->x;
             x_sum = tile_x + coord_value;
-            y_offset = offset->y.s;
+            y_offset = offset->y;
             coord_value = sprite->tile_y + y_offset;
             x = x_sum & 0xFFFF;
             resolve_saber_hits_on_target_tile(actor, x, coord_value & 0xFFFF, height);

@@ -1,3 +1,4 @@
+#include "town/scene/entry_flag_queries.h"
 #include "slus/data.h"
 #include "slus/event_string_fallback_data.h"
 #include "script_symbols.h"
@@ -7,10 +8,8 @@
 #include "town/player/state.h"
 #include "town.h"
 
-extern char scene_choice_text[];
+#include "town/data.h"
 extern char D_8001D000[];
-extern char D_8001D3CC[];
-extern char D_80022694[];
 
 /* Selects a response from the selector and status flags, updating flags for special cases. */
 char *select_response_selector_status_flags(long long unused, s32 selection)

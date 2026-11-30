@@ -148,6 +148,8 @@ s8 *copy_decoder_blocks_to_globals(s8 *data) {
 }
 
 /* Returns the unsigned 16-bit value at the given pointer. */
+#include "movie/playback/decoder_command.h"
+
 s32 read_decoder_word_count(u16 *command) {
     return *command;
 }

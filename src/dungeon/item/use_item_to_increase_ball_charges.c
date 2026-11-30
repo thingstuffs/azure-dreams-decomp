@@ -9,9 +9,10 @@
 #include "shared/dungeon_status.h"
 
 
-extern u8 ball_charge_gain_lead_text[];
-extern u8 ball_charge_gain_suffix_text[];
-extern u8 ball_charge_gain_fallback_message[];
+#include "m2c_compat.h"
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/actor.h"

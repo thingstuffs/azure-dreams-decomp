@@ -1,3 +1,4 @@
+#include "town/scene/flags/event_checks.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -7,7 +8,6 @@
 
 typedef s32 (*TownCallback)();
 
-extern s8 D_8001BD48[];
 
 /* Selects a town event from flag checks or invokes the default town callback. */
 s32 check_hospital_nurse_prerequisites(void) {

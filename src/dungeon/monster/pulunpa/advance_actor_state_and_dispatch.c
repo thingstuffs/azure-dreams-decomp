@@ -22,8 +22,6 @@ extern u8 pulunpa_action_resume_address[];
 extern u8 pulunpa_variant_action_address[];
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor.h"
-extern u8 D_80176308[];
-extern u8 D_80176368[];
 
 /* Advance the actor state, select directional sprite data, and dispatch entity actions. */
 void advance_actor_state_and_dispatch(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)

@@ -10,7 +10,6 @@
 #include "dungeon/monster/nyuel.h"
 
 extern u8 nyuel_action_resume_address[];
-extern u8 nyuel_frame_set[];
 
 /* Updates decaying movement and tile alignment before advancing or finishing the action. */
 void update_decaying_movement_and_alignment(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *actor_data) {

@@ -4,9 +4,6 @@
 #include "town/event.h"
 #include "town/data.h"
 
-extern s32 D_800D06F8[];
-extern s32 D_800F8BCC[];
-extern s32 D_800F8BD8[];
 
 /* Assign the object data table and initialize it with the shared tables. */
 void initialize_object_resource_table(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *state) {

@@ -33,7 +33,8 @@ extern u8 blume_action_resume_address[];
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
 
-extern u8 blume_spell_effect_commands[12];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 
    /* coords in cast_blume_targeted_spell */

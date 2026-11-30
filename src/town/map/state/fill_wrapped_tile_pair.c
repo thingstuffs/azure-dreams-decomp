@@ -3,7 +3,6 @@
 #include "shared/game_work.h"
 #include "town/map/state.h"
 
-extern const u16 D_80089660[8];
 
 /* Writes a selected pair of 16-bit values to adjacent positions in the wrapped buffer. */
 void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s32 pair_index) {

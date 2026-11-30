@@ -17,8 +17,6 @@ extern void fill_position_history(void);
 #include "town/person/object.h"
 #include "town/person/state_updates.h"
 
-extern u8 person_approach_state_address[];
-extern s32 D_800D1200[];
 
 /* Creates an object and initializes its state, rendering data, and position. */
 void create_person_object(void) {

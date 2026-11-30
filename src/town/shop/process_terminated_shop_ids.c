@@ -5,6 +5,8 @@
 #include "town/data.h"
 
 /* Processes the terminated ID list, 54 evenly spaced IDs, and ID 0xD31. */
+#include "town/map/door.h"
+
 void clear_resident_bit_patterns(void)
 {
     s32 list_index;

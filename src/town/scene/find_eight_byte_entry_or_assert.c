@@ -6,7 +6,7 @@
 
 typedef void (*Callback3)(s32 *, s32 *, s32);
 
-extern u8 D_80010000[];
+#include "modules/town_ovl_3fe0d0_p00.h"
 extern s32 D_80016064[];
 extern s32 D_8001608C[];
 

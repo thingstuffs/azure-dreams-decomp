@@ -74,8 +74,6 @@ extern Copy8 D_80526440[];
 extern u8 D_8052A0A4[];
 extern u8 D_8052AE20[];
 extern u8 D_805300C4[];
-extern u8 D_805300DC[];
-extern u8 D_80530668[];
 
 /* Creates and initializes a group of town objects and loads their graphics. */
 void create_collection_center_group(void)

@@ -42,18 +42,16 @@ extern s32 lookup_masked_byte_table(ActorRecord *actor);
 extern void unlink_entity_node();
 extern void *advance_staged_entity_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern void *create_status_linked_render_effect();
-extern void create_orbiting_tinted_sprite();
+#include "dungeon/monster/unicorn/update_tinted_sprite_effect.h"
 
    /* the 0x2 bytes before arg0 in update_unicorn_transition, addressed as arg0[-1] */
 
 typedef struct S_80174704_0 {
-    u8 pad_00[0x96];
-    union { u16 u; s16 s; } unk_96;   /* accessed as both */
-    u8 pad_98[0x3];
+    u8 pad_00[0x9B];
     u8 unk_9B;
     u8 pad_9C[0x10];
     u8 *unk_AC;
-    union { s16 s; u16 u; } unk_B0;   /* accessed as both */
+    u8 pad_B0[0x2];
 } S_80174704_0;   /* arg0 in update_unicorn_transition */
 
 typedef struct S_80174704_1 {

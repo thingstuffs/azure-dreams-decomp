@@ -1,3 +1,4 @@
+#include "town/scene/record_actions.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -7,8 +8,6 @@
 #include "town/scene/motion.h"
 #include "town/data.h"
 
-extern s32 D_80018EAC;
-extern s32 D_80018EC4;
 
 /* Update flag 0x681 when triggered and dispatch the corresponding record. */
 void lookup_entry_after_grid_match(TownObjectSet *dispatch_context, s32 unused, s32 dispatch_arg)

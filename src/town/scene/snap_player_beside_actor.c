@@ -7,6 +7,8 @@ typedef s32 (*Callback2)(s32, void *);
 
 
 /* Runs object callbacks and adjusts a type-3 state value if it lies within the saved-value window. */
+#include "town/scene/entry_requests.h"
+
 s32 snap_player_beside_actor(void) {
     Rec_D_80016000 **object_slot;
     TownPositionState *initial_state;

@@ -11,7 +11,7 @@ typedef struct ActorImpactEffectBody {
     u8 pad_00[0x96];
     u16 lifetime;
     u8 pad_98[0xC];
-    union { s32 s; u32 u; } color_step;
+    s32 color_step;
 } ActorImpactEffectBody;
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
@@ -29,4 +29,9 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
 
 void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 
+extern u8 D_8017087C[];
+
+extern u8 ifrit_attack_direction_frames[];
+extern u8 ifrit_defeat_direction_frames[];
+extern u8 ifrit_item_use_direction_frames[];
 #endif

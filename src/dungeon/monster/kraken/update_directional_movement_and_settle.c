@@ -19,7 +19,6 @@
 
 
 extern u8 kraken_action_resume_address[];
-extern u8 kraken_charge_windup_direction_frames[];
 
 /* Updates directional movement and animation, then settles the actor on its destination tile. */
 void update_directional_movement_and_settle(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

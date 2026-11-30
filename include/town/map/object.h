@@ -75,4 +75,8 @@ void enable_camera_target_selection(struct TownCameraState *object);
 /* trigger_effect_when_in_range.c */
 s32 trigger_effect_when_in_range(TownRangeEffectObject *object);
 
+extern u8 D_80089634[];
+extern u8 D_800D0C58[];
+extern u8 D_800D20F4[];
+
 #endif

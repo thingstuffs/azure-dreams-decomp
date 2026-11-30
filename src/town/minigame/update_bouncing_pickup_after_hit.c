@@ -17,8 +17,6 @@
 extern CollisionBounds view_reference_bounds;
 
 
-extern TownRewardValues D_80020278;
-extern s32 pickup_denomination_sprites[];
 
 /* Updates a bouncing pickup, awards its value on collision, and expires it. */
 void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -48,7 +46,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
         }
         SD_Call(0x501);
         motion->z.v = 0;
-        object->timer.s = 15;
+        object->timer = 15;
         motion->velocity_x.v = ((rand() % 320) - 64) << 12;
         motion->velocity_y.v = (rand() % 96 + 128) << 12;
         motion->velocity_z.v = 0xFFF00000;
@@ -58,12 +56,12 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
     case 1:
         advance_sprite_animation_and_textures(sprite);
         motion->velocity_z.v += 0x40000;
-        object->timer.u--;
+        object->timer--;
         if (motion->z.v < 0) {
             return;
         }
         SD_Call(0x501);
-        if (object->timer.s > 0) {
+        if (object->timer > 0) {
             motion->z.v = 0;
             motion->velocity_z.v = -motion->velocity_z.v;
             return;
@@ -72,25 +70,25 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         motion->velocity_z.v = ((rand() & 0xFF) << 11) - 0x150000;
-        object->timer.s = (rand() & 0xF) + 30;
+        object->timer = (rand() & 0xF) + 30;
         object->state.u++;
         return;
 
     case 2:
         advance_sprite_animation_and_textures(sprite);
         motion->velocity_z.v += 0x30000;
-        object->timer.u--;
+        object->timer--;
         collision_addr = 0x80020000;
         if (motion->z.v >= 0) {
             motion->z.v = 0;
-            if (object->timer.s < 0) {
+            if (object->timer < 0) {
                 sprite_data = pickup_denomination_sprites[object->denomination];
                 sprite->clut = 0;
                 sprite->unk_04 = 0;
                 sprite->frame_ticks = 0;
                 sprite->source = sprite_data;
                 motion->velocity_z.v = 0;
-                object->timer.s = 150;
+                object->timer = 150;
                 object->state.u++;
             } else {
                 motion->velocity_z.v = -motion->velocity_z.v >> 1;
@@ -118,9 +116,9 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
         }
 
     case 3:
-        object->timer.u--;
-        if (object->timer.s < 0) {
-            object->timer.s = 31;
+        object->timer--;
+        if (object->timer < 0) {
+            object->timer = 31;
             object->state.u++;
         }
         if (offset_boxes_overlap(minigame_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) == 0) {
@@ -149,15 +147,15 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
         }
         {
             s32 sprite_flags;
-            if ((object->timer.u >> 2) & 1) {
+            if ((object->timer >> 2) & 1) {
                 sprite_flags = sprite->flags | 0x80;
             } else {
                 sprite_flags = sprite->flags & 0xFF7F;
             }
             sprite->flags = sprite_flags;
         }
-        object->timer.u--;
-        if (object->timer.s > 0) {
+        object->timer--;
+        if (object->timer > 0) {
             return;
         }
         object->state.s = 255;

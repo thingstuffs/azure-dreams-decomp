@@ -3,10 +3,8 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-extern u8 D_80018A58[];
 extern u8 D_80019104[];
 extern u8 D_800197D0[];
-extern u8 D_8001AE04[];
 
 /* Look up the entry for (key, kind); kinds 0x2D and 0x2E have override records when func_80017A54 accepts them. */
 void *lookup_scene_entry_with_kind_overrides(TownObjectSet *key, s32 unused, s32 kind) {

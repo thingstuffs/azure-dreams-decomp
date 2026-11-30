@@ -1,3 +1,4 @@
+#include "town/scene/entry_flag_queries.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "town/scene/flags.h"
@@ -7,8 +8,6 @@
 typedef s32 (*IndexFunc)(s32);
 typedef void (*UseFunc)(s16, s8);
 
-extern s8 *D_80018880[];
-extern s16 D_8001888C[];
 
 /* Applies selected values to entries whose condition checks match their flags. */
 void apply_selected_values_for_matching_flags(void) {

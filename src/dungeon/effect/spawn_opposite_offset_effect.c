@@ -82,7 +82,7 @@ void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {
         effect_params->blue.initial_value = 0x10;
         effect_params->green.initial_value = 0x10;
         effect_params->red.initial_value = 0x10;
-        effect_params->lifetime.radial_lifetime = (rand() & 3) | 4;
+        effect_params->lifetime = (rand() & 3) | 4;
         effect_params->acceleration_z = 0x800;
     }
 }

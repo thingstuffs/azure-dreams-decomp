@@ -53,8 +53,6 @@ typedef struct S_8016E4E8_6 {
     u16 unk_00;
 } S_8016E4E8_6;   /* src_word in emit_multi_form_ring_geometry */
 
-extern u8 D_8016E450[];
-extern u8 D_8016E4A4[];
 extern u8 ribbon_texture_command[12];
 
 /* Advances the color fade and creates two rows of animated textured geometry. */
@@ -82,48 +80,48 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, s32 *ori
     u8 *dst_coord;
     s32 state;
 
-    state = animation->unk_12.s;
+    state = animation->unk_12;
     switch ((u32)state) {
     case 0:
         color->color.c.r =
-            (animation->unk_00.u * (50 - animation->unk_18.s)) / 10;
+            (animation->unk_00 * (50 - animation->unk_18)) / 10;
         color->color.c.g =
-            (animation->base_g * (50 - animation->unk_18.s)) / 10;
+            (animation->base_g * (50 - animation->unk_18)) / 10;
         color->color.c.b =
-            (animation->base_b * (50 - animation->unk_18.s)) / 10;
-        animation->unk_18.u--;
-        if (animation->unk_18.s >= 41) {
+            (animation->base_b * (50 - animation->unk_18)) / 10;
+        animation->unk_18--;
+        if (animation->unk_18 >= 41) {
             break;
         }
-        animation->unk_12.u++;
+        animation->unk_12++;
         break;
 
     case 2:
-        animation->unk_18.u++;
-        if (animation->unk_18.s < 20) {
+        animation->unk_18++;
+        if (animation->unk_18 < 20) {
             break;
         }
-        animation->unk_18.u = 0;
-        animation->unk_12.u++;
+        animation->unk_18 = 0;
+        animation->unk_12++;
         break;
 
     case 3:
-        animation->unk_18.u = 20;
-        animation->unk_12.u++;
+        animation->unk_18 = 20;
+        animation->unk_12++;
         break;
 
     case 4:
-        animation->unk_18.u--;
+        animation->unk_18--;
         color->color.c.r =
-            (animation->unk_00.u * animation->unk_18.s) / 20;
+            (animation->unk_00 * animation->unk_18) / 20;
         color->color.c.g =
-            (animation->base_g * animation->unk_18.s) / 20;
+            (animation->base_g * animation->unk_18) / 20;
         color->color.c.b =
-            (animation->base_b * animation->unk_18.s) / 20;
-        if (animation->unk_18.s > 0) {
+            (animation->base_b * animation->unk_18) / 20;
+        if (animation->unk_18 > 0) {
             break;
         }
-        animation->unk_12.u++;
+        animation->unk_12++;
         break;
 
     case 5:
@@ -219,9 +217,9 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, s32 *ori
             continue;
         }
 
-        if (animation->unk_12.s < 5) {
-            tick_count = animation->unk_1A.u;
-            animation->unk_1A.u = tick_count + 1;
+        if (animation->unk_12 < 5) {
+            tick_count = animation->unk_1A;
+            animation->unk_1A = tick_count + 1;
             if ((tick_count & 0xF) == 1) {
                 play_sound_if_enabled(0x60E);
             }

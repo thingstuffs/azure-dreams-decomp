@@ -13,7 +13,7 @@
 /* External words used to select item categories. */
 
 extern void save_or_restore_random_seed(s32 a0);
-extern void restore_dungeon_random_seed(s32 a0);
+#include "dungeon/system.h"
 
 /* Shuffles item pointers in enabled categories and restores item-effect links. */
 void shuffle_enabled_item_categories(void)

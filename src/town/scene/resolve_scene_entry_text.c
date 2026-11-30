@@ -1,15 +1,9 @@
+#include "town/scene/position_entries.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 
-extern u8 D_8001759C[];
-extern u8 D_8001768C[];
-extern char D_8001857B[];
-extern char D_80018898[];
-extern char D_80017AB4[];
-extern char D_80018042[];
-extern char D_800182CA[];
 
 /* Resolve the scene entry, using its alternate text when its flag is set. */
 char *resolve_scene_entry_text(TownObjectSet *context, s32 unused, s32 selection)

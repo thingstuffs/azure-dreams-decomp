@@ -9,9 +9,7 @@
 
 
 extern void *familiar_record_slots[];
-extern u8 dungeon_familiar_lost_resolve_lead_message[16];
-extern u8 dungeon_familiar_lost_resolve_tail_message[16];
-extern u8 dungeon_familiar_collar_lost_resolve_message[16];
+#include "shared/dungeon_floor.h"
 
 extern s32 find_actor_ring_slot_by_value(void *target_value); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 

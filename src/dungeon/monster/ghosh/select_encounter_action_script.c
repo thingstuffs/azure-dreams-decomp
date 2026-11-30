@@ -1,7 +1,6 @@
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
 
-extern u8 *D_801749BC[];
 
 /* Select a table entry, reset its counter, and mark the object state active. */
 void select_encounter_action_script(s32 table_index) {

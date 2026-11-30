@@ -1,3 +1,4 @@
+#include "dungeon/monster/snowman_hop_data.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "dungeon/monster/snowman_frames.h"
@@ -17,8 +18,8 @@
 #include "sdk/libgte.h"
 
 extern s32 D_8016B7F4;
-extern u8 snowman_slot_f_hop_direction_frames[];
-extern u8 snowman_slot_f_landing_direction_frames[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 /* Updates hop movement and animation, then completes the timed action. */
 void update_hop_movement_and_animation(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor) {

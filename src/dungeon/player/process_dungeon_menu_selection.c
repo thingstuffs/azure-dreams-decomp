@@ -65,12 +65,6 @@ extern u8 player_carry_frames[];
 extern u8 actor_default_frames[];
 extern M2C_UNK D_800E0462;
 extern M2C_UNK dungeon_menu_item_bag_full_tail_message;
-extern u8 dungeon_menu_give_equipped_item_refused_message[];
-extern u8 dungeon_menu_give_no_familiar_message[];
-extern u8 dungeon_menu_no_place_first_lead_message[32];
-extern u8 dungeon_menu_no_place_first_period_message[3];
-extern u8 dungeon_menu_no_place_second_lead_message[32];
-extern u8 dungeon_menu_no_place_second_period_message[3];
 extern void *familiar_record_slots[];
 extern void *dungeon_menu_action_state[];
 
@@ -100,7 +94,7 @@ void process_dungeon_menu_selection(void *state, s32 context, SpriteFrameState *
     S_80090C10_4 *selection;
     ActorRecord *companion;
 
-    phase = ((Rec_func_8008D024_arg0 *)state)->unk_9B.as_u8;
+    phase = ((Rec_func_8008D024_arg0 *)state)->unk_9B;
     switch (phase) {
     case ITEM_MENU_INIT:
         spell_effect_selector_cache = -1;
@@ -121,7 +115,7 @@ void process_dungeon_menu_selection(void *state, s32 context, SpriteFrameState *
                     0, 1);
             }
         }
-        ((Rec_func_8008D024_arg0 *)state)->unk_9B.as_u8 = (u8) (((Rec_func_8008D024_arg0 *)state)->unk_9B.as_u8 + 1);
+        ((Rec_func_8008D024_arg0 *)state)->unk_9B = ((Rec_func_8008D024_arg0 *)state)->unk_9B + 1;
     case ITEM_MENU_OPEN:
         menu = ((S_80090C10_1 *)(&dungeon_menu_action_state))->unk_00.u(((S_80090C10_1 *)(&dungeon_menu_action_state))->unk_04,
             ((S_80090C10_1 *)(&dungeon_menu_action_state))->unk_08);
@@ -134,7 +128,7 @@ void process_dungeon_menu_selection(void *state, s32 context, SpriteFrameState *
         selection = (S_80090C10_4 *)&selected_item_record_alias;
         selection->unk_04 = 0;
         selection->unk_08 = 0;
-        ((Rec_func_8008D024_arg0 *)state)->unk_9B.as_u8 = (u8) (((Rec_func_8008D024_arg0 *)state)->unk_9B.as_u8 + 1);
+        ((Rec_func_8008D024_arg0 *)state)->unk_9B = ((Rec_func_8008D024_arg0 *)state)->unk_9B + 1;
     case ITEM_MENU_WAIT:
         break;
     default:
@@ -205,7 +199,7 @@ void process_dungeon_menu_selection(void *state, s32 context, SpriteFrameState *
         if (selected_item_record_alias.item->kind != ITEM_KIND_TRAP) {
             return;
         }
-        ((Rec_func_8008D024_arg0 *)state)->unk_9B.as_u8 = 3U;
+        ((Rec_func_8008D024_arg0 *)state)->unk_9B = 3U;
         return;
     case 5:
         append_packed_action_record(actor, 0x58, 0, get_item_slot_number(selected_item_record_alias.item));

@@ -16,7 +16,7 @@ void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, Obje
     FixedTileEffectIfAvailableBody *state = state_data;
     SpriteFrameState *actor = actor_data;
 
-    if (state->phase.s == 0) {
+    if (state->phase == 0) {
         pulse = rsin(state->angle << 7) >> 6;
         pulse_color = pulse + 0x80;
         pulse = (s32) (pulse << 0x10) >> 0x11;
@@ -26,7 +26,7 @@ void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, Obje
         actor->color.c.r = pulse_color;
         if (D_80173AF8 != 0) {
             state->fade_ticks = 0x20;
-            state->phase.u = (u16) (state->phase.u + 1);
+            state->phase = state->phase + 1;
         }
     } else {
         fade_color = actor->color.c.r;

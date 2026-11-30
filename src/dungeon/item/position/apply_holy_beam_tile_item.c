@@ -23,9 +23,6 @@
 #include "dungeon/effect/dispatch.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern u8 holy_beam_period[];
-extern u8 holy_beam_after_item_name_text[];
-extern u8 holy_beam_follow_up_message[];
 
 
    /* the 0x14 bytes before arg0 in apply_holy_beam_tile_item, addressed as arg0[-1] */
@@ -67,7 +64,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
                           body->ground_height, 6, object);
     entries = dungeon_floor_object_positions;
     ((S_800C2CDC_2 *)object_fields)->unk_20 = entry_index;
-    entries[entry_index].field8.s = 0;
+    entries[entry_index].field8 = 0;
 
     handle = get_unused_text_buffer();
     object = write_text_byte_and_advance(8, handle);

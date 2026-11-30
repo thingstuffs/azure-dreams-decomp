@@ -919,7 +919,7 @@ def rederive(rows, results, texts, history=None, layouts=None):
         mapping = relocate(row, stale, texts, history, layouts)
         new_list = []
         for entry in row['retired_to_cast']:
-            if entry in mapping:
+            if isinstance(entry, str) and entry in mapping:
                 replacement, how = mapping[entry]
                 changes.append(dict(id=row['id'], old=entry, new=replacement, how=how))
                 new_list.append(replacement)

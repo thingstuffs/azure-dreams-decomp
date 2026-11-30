@@ -1,3 +1,4 @@
+#include "dungeon/effect/motion.h"
 #include "shared/audio_commands.h"
 #include "shared/sound_state.h"
 #include "shared/dungeon_actor_callbacks.h"
@@ -110,13 +111,7 @@ typedef struct S_800253C0_18 {
 } S_800253C0_18;   /* (void *)((i << 2) + (s32)arg0) in advance_paired_object_sequence */
 
 
-extern u8 player_facing_camera_direction_frames[];
-extern u8 player_facing_camera_end_direction_frames[];
-extern u8 paired_sequence_link_text[];
-extern u8 fusion_period[];
-extern u8 paired_sequence_second_line_text[];
-extern u8 paired_sequence_target_suffix_text[];
-extern u8 paired_sequence_ellipse_parameters[];
+#include "dungeon/data.h"
 
 extern void *create_six_trailing_effects(s16, s16, s16, void *);
 #include "dungeon/effect/screen.h"

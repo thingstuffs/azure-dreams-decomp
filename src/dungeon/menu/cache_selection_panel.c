@@ -303,6 +303,8 @@ s32 prepare_selection_parts(CachedSelectionPanel *panel, s32 count)
     return ready;
 }
 
+#include "dungeon/menu_cache_party_menu.h"
+
 CachedSelectionPanelNode *create_party_command_panel(ObjectNodeHeader *owner)
 {
     CachedSelectionPanelNode *node = allocate_flagged_object_node(0);

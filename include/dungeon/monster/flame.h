@@ -43,13 +43,14 @@ struct S_800AD594_0;
 struct SpriteFrameState;
 struct ObjectPosition;
 
-#define U8(p, o)  (*(u8 *)((u8 *)(p) + (o)))
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U32(p, o) (*(u32 *)((u8 *)(p) + (o)))
-#define S32(p, o) (*(s32 *)((u8 *)(p) + (o)))
-#define PTR(p, o) (*(void **)((u8 *)(p) + (o)))
 #define NULL 0
+
+typedef struct FlameSpriteGroup {
+    u8 pad_00[2];
+    s16 count;
+    u8 pad_04[4];
+    SpriteFrameState sprites[1];
+} FlameSpriteGroup;
 
 typedef struct R06_8017087C_S_8017087C_1 {
     u8 pad_00[0x13];
@@ -112,14 +113,9 @@ typedef struct R06_8017140C_S_8017140C_1 {
 } R06_8017140C_S_8017140C_1;
 
 typedef struct R06_80171964_S_8017169C_0 {
-    u8 pad_00[0x1C];
-    union { s32 s; u32 u; } unk_1C;   
-    u8 pad_20[0xA];
+    u8 pad_00[0x2A];
     s16 unk_2A;
-    u8 pad_2C[0x45];
-    union { s8 s; u8 u; } unk_71;   
-    u8 pad_72[0x18];
-    union { s16 s; u16 u; } unk_8A;   
+    u8 pad_2C[0x60];
 } R06_80171964_S_8017169C_0;
 
 typedef struct R06_80171964_S_8017169C_2 {
@@ -186,7 +182,7 @@ typedef struct R06_801734B0_S_801734B0_0 {
 
 typedef struct R06_801734B0_S_801734B0_2 {
     u8 pad_00[0x1C];
-    union { u32 s; s32 u; } unk_1C;   
+    s32 unk_1C;
     u8 pad_20[0x5];
     u8 unk_25;
     u8 pad_26[0x4];
@@ -282,7 +278,7 @@ typedef struct R06_80174334_S_80174334_5 {
     union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_04;   
     union {
         s32 word;
-        struct { union { u16 u; s16 s; } x; union { u16 u; s16 s; } y; } parts;
+        struct { s16 x; s16 y; } parts;
     } xy0;
     u16 unk_0C;
     u16 unk_0E;
@@ -303,7 +299,7 @@ typedef struct R06_80174334_S_80174334_5 {
     u32 unk_28;
     union {
         s32 word;
-        struct { union { u16 u; s16 s; } x; union { u16 u; s16 s; } y; } parts;
+        struct { s16 x; s16 y; } parts;
     } xy3;
     union {
         struct { u16 v; } at00;
@@ -342,9 +338,7 @@ typedef struct R06_80175270_S_80175270_0_pre {
     u16 unk_00;
 } R06_80175270_S_80175270_0_pre;
 typedef struct R06_80175270_S_80175270_0 {
-    u8 pad_00[0x96];
-    union { s16 s; u16 u; } timer;   
-    u8 pad_98[0x3];
+    u8 pad_00[0x9B];
     u8 phase;
     u8 pad_9C[0x1E];
     s16 unk_BA;
@@ -354,9 +348,7 @@ typedef struct R06_80175270_S_80175270_1 {
     u8 unk_13;
     u8 pad_14[0x8];
     u32 unk_1C;
-    u8 pad_20[0xA];
-    union { u16 u; s16 s; } unk_2A;   
-    u8 pad_2C[0x34];
+    u8 pad_20[0x40];
     void * unk_60;
     u8 pad_64[0x9];
     u8 unk_6D;
@@ -424,7 +416,7 @@ struct ObjectNodeHeader;
 s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
-s32 get_cd_command_queue_depth(void);
+#include "engine/cd.h"
 void unlink_entity_node();
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
@@ -432,7 +424,6 @@ s32 func_80042900(ActorRecord *entry, s32 effect_id);
 void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance();
 
-void on_actor_status_updated(void *actor);
 s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosition *position, Rec_D_80082E80 *tile, void *actor);
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
 s32 update_spinning_actor_fall();
@@ -441,10 +432,9 @@ void project_sprite_commands(void *context, struct ObjectPosition *position, str
 void unlink_node();
 void select_record_entry_and_value(void *state, void *entries, short index);
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
-void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute);
 s32 read_stream_cue_start_offset(void);
 s32 lookup_masked_byte_table(ActorRecord *actor);
-void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
+#include "dungeon/item.h"
 void *create_status_linked_render_effect();
 extern u8 child_texture_entries[];
 extern u8 flame_direction_frames[];
@@ -479,7 +469,7 @@ void finish_flame_linked_motion(ActorRecord *state, ObjectPosition *entity, Spri
 void complete_flame_attack_animation(R06_8017278C_S_8017278C_0 *action, struct ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
 void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void damp_flame_motion_and_recenter(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity);
-void fade_sprites_and_remove_entity(void *actor, ObjectPosition *unused, struct SpriteFrameState *sprite, void *entity);
+void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, struct SpriteFrameState *sprite, ActorRecord *entity);
 void update_flame_hop_shrink(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_flame_removal(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void grow_hopping_flame(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

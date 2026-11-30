@@ -10,10 +10,12 @@ typedef struct CallbackTable {
     s32 (*callback)(s32);
 } CallbackTable;
 
-extern s32 casino_slot_scene_record;
-extern s32 *D_800179D8;
+#include "town/data.h"
+#include "town/scene.h"
 
 /* Initialize callback data, invoke the owner callback, and dispatch conditional updates. */
+#include "modules/town_ovl_5ff1d0.h"
+
 void start_casino_slot_and_update_flags(void)
 {
     s32 zero = 0;

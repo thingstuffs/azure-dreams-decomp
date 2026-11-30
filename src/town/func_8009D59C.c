@@ -11,7 +11,6 @@
 #include "town.h"
 #include "town/player/motion.h"
 
-extern s32 D_800D0198;
 
 /*
  * Selects D_800D0198, clears the indexed object slot and entity motion fields, and installs

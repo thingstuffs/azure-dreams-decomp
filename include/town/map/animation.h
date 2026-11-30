@@ -103,4 +103,13 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *state);
 
 void copy_position_integer_parts(SVECTOR *destination, const ObjectPosition *source);
 
+extern u16 D_80111F68[];
+extern u16 D_80111F88[];
+
+extern u8 D_801118C8[];
+extern u8 D_80111AC8[];
+extern u8 D_80111CC8[];
+extern u8 D_80111EE8[];
+extern u8 D_80111F08[];
+extern u8 D_80111F28[];
 #endif

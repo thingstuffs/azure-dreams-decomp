@@ -1,8 +1,8 @@
+#include "town/scene/indexed_values_data.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/player.h"
 
-extern s32 D_80019144[];
 
 /* Return the indexed table value, using entry 40 for indices of 41 or greater. */
 s32 get_clamped_indexed_value(void) {

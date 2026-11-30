@@ -275,7 +275,7 @@ s16 get_surface_height_at_record();
 
 extern M2C_UNK D_800240F0;
 extern M2C_UNK D_8002455C[];
-extern SpriteSourceEntry spark_sprite_entries[];
+#include "dungeon/data.h"
 extern M2C_UNK D_80024918;
 extern M2C_UNK D_800DE5DC;
 
@@ -289,5 +289,5 @@ void update_textured_offset_effect(EffectWithEndpointsBody *object);
 void allocate_effect_with_endpoints(s32 object_value, ObjectPosition *start_pos, void *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
     Row_8194D1E4_FourWords params_b, Row_8194D1E4_Packed8 packed_params);
 void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position);
-extern u8 actor_direction_sprites[];
+extern s32 *actor_direction_sprites;
 #endif

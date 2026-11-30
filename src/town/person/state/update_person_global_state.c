@@ -5,7 +5,6 @@
 
 extern s32 scene_object_payload_alias;
 extern u8 town_input_motion_address[];
-extern u16 D_80100D62;
 
 /* Copy global state into the object and values, then conditionally call set_person_velocity_from_angle. */
 void update_person_global_state(void *object, s32 call_arg, ObjectPosition *values) {

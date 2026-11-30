@@ -22,9 +22,9 @@ s32 reserve_sound_ram_block(u32 addr, s32 size)
         return -1;
     }
     block = audio_ram_blocks;
-    if (audio_ram_blocks[0].address.u == 0) {
+    if (audio_ram_blocks[0].address == 0) {
         if (addr + size < (u32)(0x80000 - sound_ram_reserved_sizes[sound_ram_reserve_mode[0]])) {
-            audio_ram_blocks[0].address.u = addr;
+            audio_ram_blocks[0].address = addr;
             block->size = size;
             sort_sound_ram_blocks();
             return addr;
@@ -34,7 +34,7 @@ s32 reserve_sound_ram_block(u32 addr, s32 size)
     reserve_index = sound_ram_reserve_mode[0];
     for (slot = 0; slot < 16; slot++, block++) {
         if (slot == 0) {
-            next_addr = audio_ram_blocks[0].address.u;
+            next_addr = audio_ram_blocks[0].address;
             if (addr < next_addr) {
                 if (next_addr < size + addr) {
                     return -1;
@@ -46,16 +46,16 @@ s32 reserve_sound_ram_block(u32 addr, s32 size)
                 }
                 goto check_slot;
 insert_first:
-                audio_ram_blocks[slot].address.u = addr;
+                audio_ram_blocks[slot].address = addr;
                 audio_ram_blocks[slot].size = size;
                 goto check_slot;
             }
-        } else if (addr < block->address.u) {
+        } else if (addr < block->address) {
             continue;
         }
-        block_addr = block->address.u;
+        block_addr = block->address;
         if (block_addr == addr) {
-            block->address.u = addr;
+            block->address = addr;
             block->size = size;
             return addr;
         }
@@ -63,7 +63,7 @@ insert_first:
         next_block = &audio_ram_blocks[next_slot];
         if (next_block->size == 0) {
             if (size + addr < (u32)(0x80000 - sound_ram_reserved_sizes[reserve_index])) {
-                next_block->address.u = addr;
+                next_block->address = addr;
                 next_block->size = size;
                 break;
             }
@@ -72,7 +72,7 @@ insert_first:
         if (block_addr >= addr) {
             continue;
         }
-        next_addr = next_block->address.u;
+        next_addr = next_block->address;
         if (addr >= next_addr) {
             continue;
         }
@@ -84,7 +84,7 @@ insert_first:
         }
         for (; slot < 16; slot++) {
             if (audio_ram_blocks[slot].size == 0) {
-                audio_ram_blocks[slot].address.u = addr;
+                audio_ram_blocks[slot].address = addr;
                 audio_ram_blocks[slot].size = size;
                 break;
             }

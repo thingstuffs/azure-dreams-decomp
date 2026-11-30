@@ -1,3 +1,4 @@
+#include "town/minigame/tako.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
@@ -10,7 +11,6 @@
 #include "town/minigame/tako_child_body.h"
 
 extern u8 tako_minigame_sprites[16];
-extern u8 D_800F79E8[16];
 
 
 /* Updates entity animation, vertical motion, particles, and timed removal. */

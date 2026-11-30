@@ -19,7 +19,6 @@ typedef struct {
 extern void func_80164BA4(void *);
 
 extern u8 D_80173C8C[];
-extern u8 D_80173D74[];
 
 /* Set up the active object's handler and direction, then update its two linked entries. */
 void begin_multi_form_directional_script(void)

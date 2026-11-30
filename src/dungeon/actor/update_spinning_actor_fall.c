@@ -60,7 +60,7 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
             NODE_HEADER(object)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         } else {
-            ((Rec_D_80082E80 *)object)->unk_88.as_u16 = sample_terrain_surface_height(
+            ((Rec_D_80082E80 *)object)->unk_88 = sample_terrain_surface_height(
                 (tile->tile_x << 6) | 0x20,
                 (tile->tile_y << 6) | 0x20,
                 -0x400);

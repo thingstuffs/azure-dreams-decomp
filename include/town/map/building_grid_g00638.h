@@ -25,4 +25,16 @@ void initialize_building_scene_objects(void *draw_param);
 struct GameWork;
 void no_op_building_callback(struct GameWork *work, s32 size, s32 limit);
 
+extern u16 D_80126494[];
+extern u16 D_8012669C[];
+extern u16 D_80126884[];
+extern u16 D_80126A6C[];
+extern u16 D_80126C54[];
+extern u16 D_80126E3C[];
+extern u16 D_80127024[];
+extern u16 D_80127FA8[];
+extern u8 D_800133A6;
+extern u8 D_800133BA;
+extern u8 D_800133C8;
+extern u8 D_800133E6;
 #endif

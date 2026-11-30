@@ -19,7 +19,7 @@ typedef struct S_81814C48_2 {
 
 
 extern s32 rand();
-extern s16 particle_effect_active;
+#include "dungeon/effect/motion.h"
 
 /* Updates a position with randomized motion, reduces speed, and flags completion. */
 void update_randomized_motion_and_completion(PointRecord *state, void *position_arg, void *linked_state)

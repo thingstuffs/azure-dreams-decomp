@@ -5,8 +5,7 @@
 #include "town/person/state.h"
 
 #include "town/person/object/initialize_object_entries_api.h"          /* extern */
-extern s8 D_800826B8;
-extern s32 D_800D6540[];
+#include "town/data.h"
 
 
 /* Initialize the object, clear the shared flag, and set its callback. */

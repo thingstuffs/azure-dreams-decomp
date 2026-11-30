@@ -17,7 +17,8 @@ typedef ActorActionHandler Callback;
 extern s32 refresh_actor_facing_and_lifecycle();
 extern s16 sample_terrain_surface_height();
 
-extern u8 glacier_action_resume_address;
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 extern Callback glacier_callbacks[];
 
 

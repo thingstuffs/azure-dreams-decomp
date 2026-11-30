@@ -11,7 +11,7 @@ s32 dispatch_effect_rendering(B22_81893474_EffectState *effect, s32 position, s3
 {
     s32 dispatch_index;
 
-    dispatch_index = effect->state.s;
+    dispatch_index = effect->state;
     switch (dispatch_index) {
     case 3:
         draw_concentric_effect_layers(effect, position, render_param);

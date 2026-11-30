@@ -10,7 +10,6 @@
 extern void clear_item_slot(void *, void *); /* Unprototyped: retail call passes more arguments than the callee reads */
 extern s32 D_8015CFE4[];
 
-typedef struct { s32 value; } ItemWord;
 
 /* Removes a nearby or carried item and passes it to the item handler. */
  void * pick_up_adjacent_item(void *origin, ActorRecord *actor) {

@@ -4,8 +4,7 @@
 #include "town/person/object/initialize_object_entries_api.h"
 #include "engine/window.h"
 #include "town/person.h"
-extern u8 D_800C9AD4[];
-extern s32 reaction_movement_heading_entries[];
+#include "shared/object_node.h"
 
 // Initialize the object's data, movement state, and variant.
 void initialize_reaction_movement(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

@@ -7,7 +7,6 @@
 #include "town/player/position_handlers.h"
 
 
-extern s32 D_800D0100;
 
 /* Selects D_800D0100 and installs D_80091EB4 with action count 4. */
 void init_height_interpolation_action(TownObjectRecord *record, struct ObjectPosition *unused, void *handler_context) {

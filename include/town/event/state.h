@@ -46,4 +46,6 @@ void update_timed_object_to_height_limit(void *object, ObjectPosition *motion, S
 void fade_object_primitive(void *object, ObjectPosition *unusedContext, u8 *primitive);
 void spawn_randomized_effect_parts(u8 *source_data, s32 spawn_arg);
 
+extern s32 D_800F8CEC[];
+
 #endif

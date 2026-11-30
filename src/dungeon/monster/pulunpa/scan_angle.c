@@ -26,7 +26,6 @@ typedef struct S_80175E6C_6_pre {
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor/state.h"
 
-extern u8 D_80176348[];
 
 /*
  * Converts the direction index to an angle by shifting it left nine bits, returning the signed low

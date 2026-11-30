@@ -21,7 +21,7 @@ void update_tile_row_position(void *object_arg) {
     S_80021028_1 *objectData;
 
     objectData = object->linked;
-    object->y.s = (s16) ((objectData->unk_06 * 0xC) + 0x1E);
+    object->y = (s16) ((objectData->unk_06 * 0xC) + 0x1E);
     if (objectData->unk_04 & 0x8000) {
         object_view[-1].flags = (u16) (object_view[-1].flags | 0x8000);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);

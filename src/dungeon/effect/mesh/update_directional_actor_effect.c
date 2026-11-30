@@ -1,7 +1,9 @@
+#include "dungeon/data.h"
 #include "dungeon/effect/mesh.h"
 #include "shared/audio_commands.h"
 /* Timed target tinting, source-relative arcing motion, and linked effect setup. */
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 #include "modules/dungeon_ovl_19ba800.h"
 #include "common.h"
 #include "shared/tile_object.h"
@@ -15,10 +17,7 @@
 #include "slus.h"
 #include "dungeon/system.h"
 
-#define U8_AT(p, off) (*(u8 *)((u8 *)(p) + (off)))
-#define U32_AT(p, off) (*(u32 *)((u8 *)(p) + (off)))
-
-extern u8 D_80024A64[];
+extern SpritePartCommand D_80024A64[];
 extern u16 child_effects_alive_count[];
 
 extern u8 resident_globals_page[];
@@ -46,7 +45,8 @@ void update_directional_actor_effect(TargetTintWork *state_data)
     effect_flags = &g_game_work;
     switch (phase) {
     case 0:
-        U32_AT(primary_actor_record, 0xF4) = (u32)D_80024A64;
+        /* BYTES: primary_actor_record is typed ActorRecord *; player tail lives past 0xBC. */
+        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = D_80024A64;
         create_linked_effect_controller(NODE_HEADER(state->owner), state->animation);
         result = (u16)state->phase;
         result++;
@@ -69,7 +69,8 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         } else {
             play_sound_if_enabled(AUDIO_RESUME_CD);
         }
-        U8_AT(primary_actor_record, 0xA8) = state->variant;
+        /* BYTES: Low-byte store into halfword scratch unk_A8. */
+        *(u8 *)&primary_actor_record->unk_A8 = state->variant;
         state->facing = primary_actor_record->facing;
         state->phase++;
         break;
@@ -134,7 +135,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
         draw_params.words[0] = 0x01000360;
         draw_params.words[1] = 0x00200020;
         draw_textured_ellipse(draw_data, &draw_params.rect, 1, 0);
-        U8_AT(draw_data, 8) += 0x10;
+        draw_data[8] += 0x10;
     }
     child_effects_alive_count[0] = 0;
 }
@@ -171,8 +172,7 @@ typedef struct Vec3s {
     s16 z;
 } Vec3s;
 
-extern s8 jitter_phase_amplitudes[];
-extern void *actor_direction_sprites;
+extern s32 *actor_direction_sprites;
 
 /* Ordinary declaration: the private selector authenticates this one
  * returning tail by qid/geometry/context instead of using an asm symbol alias. */
@@ -192,7 +192,7 @@ void update_delayed_arc_effect(LinkedEffectControllerBody *self, ObjectPosition 
     ObjectPosition *target_node;
     ObjectNodeHeader *call_node;
     ObjectPosition *position;
-    void *entry_base;
+    s32 *entry_base;
     ObjectNodeHeader *object_entry;
     ObjectNodeHeader *created;
     SpritePartCommand *table_end;

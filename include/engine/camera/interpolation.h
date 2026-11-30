@@ -1,10 +1,6 @@
 #ifndef ENGINE_CAMERA_INTERPOLATION_H
 #define ENGINE_CAMERA_INTERPOLATION_H
 #include "common.h"
-typedef union CameraHalfword {
-    s16 s;
-    u16 u;
-} CameraHalfword;
 /* Rotation normalization wraps signed angles through their low 12 bits. */
 typedef struct CameraRotationTarget {
     s16 x;
@@ -15,7 +11,7 @@ typedef struct CameraRotationTarget {
  * Deltas are written signed and read as unsigned bits before signed scaling. */
 typedef struct CameraInterpolationBody {
     void *output;
-    CameraHalfword delta[3];
+    s16 delta[3];
     u8 pad_0A[2];
     u16 target[3];
     u8 pad_12[2];

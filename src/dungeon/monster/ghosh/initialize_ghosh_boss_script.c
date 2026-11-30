@@ -17,7 +17,6 @@ typedef struct {
 
 extern void clear_actor_pending_update_markers(void *state);
 
-extern u8 D_80174B38[];
 extern Unaligned32 D_80174C58;
 
 /* Initialize shared state and update the two active entries and their header flags. */

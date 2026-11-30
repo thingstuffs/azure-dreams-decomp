@@ -7,7 +7,7 @@
 
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person.h"
-extern s32 countdown_object_heading_entries[];
+#include "shared/object_node.h"
 
 
 /* Initialize the actor state, clear its entry flag, and set a callback with a 32-tick countdown. */

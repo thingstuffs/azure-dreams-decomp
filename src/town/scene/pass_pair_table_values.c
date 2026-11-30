@@ -3,7 +3,7 @@
 #include "town/scene.h"
 
 extern void func_80000B90(u16);
-extern u8 D_FFFFFE94[];
+#include "town/data.h"
 
 /* Pass a pair of 16-bit table values to func_80000B90. */
 void pass_pair_table_values(void) {

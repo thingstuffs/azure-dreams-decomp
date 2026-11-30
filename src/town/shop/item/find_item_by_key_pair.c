@@ -4,7 +4,6 @@
 #include "town/shop.h"
 #include "town/shop/item.h"
 
-extern u8 D_8008910C[];
 
 /* Finds the first item with both key bytes within the player's home rank limit, or returns NULL. */
 u8 *find_item_by_key_pair(s32 first_key, s32 second_key) {

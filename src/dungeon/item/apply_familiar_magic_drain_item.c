@@ -19,9 +19,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/item/message.h"
 
-extern u8 familiar_magic_drain_message[41];
-extern u8 familiar_magic_drain_player_message[];
-extern u8 familiar_magic_drain_fallback_message[];
+#include "shared/dungeon_floor.h"
 
 /* Processes an entity action, preserves its state flag, and updates the shared counter. */
 s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *action, s16 action_param) {

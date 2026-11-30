@@ -21,28 +21,10 @@ struct ObjectNodeHeader;
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-void advance_actor_status_turn_second(s32 actor, s32 action_context, s32 sprite, u8 *state);
+void advance_actor_status_turn_second(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
 #include "shared/sprite_source.h"
 #include "dungeon/actor/position.h"
-extern SpriteSourceEntry ice_wall_sprite_source[];
-
-typedef struct S_800D2CB4_0 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    u8 pad_20[0x68];
-    s16 unk_88;
-    u8 pad_8A[0x2];
-    void (*unk_8C)(s32,  s32,  s32,  u8 *);
-    u8 pad_90[0xA];
-    s8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-    u8 pad_9D[0x1];
-    s16 unk_9E;
-} S_800D2CB4_0;
+#include "dungeon/effect/transform.h"
 
 /* Creates a dungeon object at the given tile and initializes its graphics and state. */
 void *create_actor_graphics_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16 height) {
@@ -51,7 +33,7 @@ void *create_actor_graphics_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16
     SpriteFrameState *graphics;
     ObjectPosition *position;
     ObjectNodeHeader *object;
-    S_800D2CB4_0 *state;
+    ActorRecord *state;
     u8 saved_x;
     s16 saved_height;
     u8 saved_y;
@@ -67,11 +49,11 @@ void *create_actor_graphics_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (object != NULL) {
         state = NODE_BODY(object);
-        state->unk_13 = MONSTER_WALL_OF_ICE;
+        state->species = MONSTER_WALL_OF_ICE;
         kind = (s16) saved_kind;
         if (kind == 1) {
-            state->unk_14 = (s32) (state->unk_14 | ACTOR_CLASS_ENABLED);
-            state->unk_1C = (s32) (state->unk_1C | ACTOR_PLAYER_SIDE);
+            state->flags14 = (s32) (state->flags14 | ACTOR_CLASS_ENABLED);
+            state->flags1C = (s32) (state->flags1C | ACTOR_PLAYER_SIDE);
         }
         register_node(object, &render_actor_part_chain);
         position = object->position;
@@ -87,24 +69,24 @@ void *create_actor_graphics_at_tile(s16 object_kind, u16 tile_x, u16 tile_y, s16
         graphics->tpage_abr = (u16) (graphics->tpage_abr | 0x20);
         graphics->flags = (u16) (graphics->flags | 0x100);
         object->update_callback = &dispatch_actor_actions_and_integrate_gravity;
-        state->unk_8C = &advance_actor_status_turn_second;
+        state->unk_8C.handler = &advance_actor_status_turn_second;
         graphics->room_index = find_active_rect_containing_point(graphics->tile_x, graphics->tile_y);
         set_record_integer_tile_center(position, graphics->tile_x, graphics->tile_y);
-        state->unk_88 = sample_terrain_surface_height(((u16)(position->x.w.i)), ((u16)(position->y.w.i)), position->z.w.i);
+        state->ground_height = sample_terrain_surface_height(((u16)(position->x.w.i)), ((u16)(position->y.w.i)), position->z.w.i);
         graphics->color.word = 0x808080;
         graphics->flags = (u16) (graphics->flags | 0x8000);
         insert_node_before_primary_actor(object);
         call_x = graphics->tile_x;
         call_y = graphics->tile_y;
         tile_flags = 0x3000;
-        if (state->unk_1C & ACTOR_PLAYER_SIDE) {
+        if (state->flags1C & ACTOR_PLAYER_SIDE) {
             tile_flags = 0x300;
         }
         cycle_map_cell_flags(call_x, call_y, tile_flags);
-        state->unk_9A = 0xE;
-        state->unk_9C = -1;
+        state->action_id = 0xE;
+        state->route_room = -1;
         state->unk_9E = 0;
-        state->unk_1C = (s32) (state->unk_1C | (ACTOR_REFRESH_GROUND | ACTOR_ASLEEP));
+        state->flags1C = (s32) (state->flags1C | (ACTOR_REFRESH_GROUND | ACTOR_ASLEEP));
     }
     return state;
 }

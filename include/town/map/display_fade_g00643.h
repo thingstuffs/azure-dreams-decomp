@@ -13,13 +13,13 @@
 #define S32_AT(p, o) (*(s32 *)((u8 *)(p) + (o)))
 
 typedef struct TimedColorFadeObject {
-    /* 0x00 */ union { s16 s; u16 u; } state;
+    /* 0x00 */ s16 state;
     /* 0x02 */ union { u16 u; s16 s; } timer;
 } TimedColorFadeObject;
 
 /* Body advanced by decay_timed_display_object. */
 typedef struct TimedDisplayDecayBody {
-    /* 0x00 */ union { s16 s; u16 u; } state;
+    /* 0x00 */ s16 state;
     /* 0x02 */ union { u16 u; s16 s; } timer;
     /* 0x04 */ u8 pad_04[4];
     /* 0x08 */ s32 decay_value;

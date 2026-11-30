@@ -9,7 +9,7 @@
 
 
 
-extern s32 actor_fade_draw_address;
+#include "dungeon/data.h"
 
 
 /* Resets object state, runs object setup, and updates property and status flags. */
@@ -17,11 +17,11 @@ void begin_actor_fade_draw(void *object_state_arg, void *unused_context, Rec_D_8
     Rec_func_800A9E70_arg0 *object_state = object_state_arg;
     void *object;
 
-    object_state->unk_9A.as_s8 = 0x13;
-    object_state->unk_9B.as_s8 = 0;
+    object_state->unk_9A = 0x13;
+    object_state->unk_9B = 0;
     object_state->unk_8C = 0;
     properties->unk_14.at00_u16.v = (u16)(properties->unk_14.at00_u16.v & 0xF7FF);
-    object_state->unk_96.as_s16 = 0;
+    object_state->unk_96 = 0;
     object = object_state_arg - 0x20;
     g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
     unlink_node(object);

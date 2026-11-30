@@ -8,7 +8,6 @@
 
 extern ScenePositionEntry D_80017A18;
 extern u8 D_80017B5C[9];
-extern u8 D_80018AE5[9];
 
 
 /* Selects a result for the context, applying an override when both checks pass. */

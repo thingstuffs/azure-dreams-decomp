@@ -4,56 +4,14 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
-#include "shared/object_links.h"
 #include "shared/record_ptrs.h"
 #include "shared/object_flags.h"
 #include "shared/entity.h"
 #include "sdk/libgte.h"
 #include "dungeon/player/item.h"
 
-   /* the 0x2 bytes before arg0 in update_held_item_attachment, addressed as arg0[-1] */
-
-typedef struct S_8008D470_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    void * unk_90;
-    u8 pad_94[0x8];
-    DungeonItemEntry *unk_9C;
-    u8 pad_A0[0x2];
-    s16 unk_A2;
-    u16 unk_A4;
-    u8 pad_A6[0x2];
-    u16 unk_A8;
-    s16 unk_AA;
-    s16 unk_AC;
-    s16 unk_AE;
-    u8 pad_B0[0x4];
-    u16 unk_B4;
-} S_8008D470_0;   /* arg0 in update_held_item_attachment */
-
-typedef struct S_8008D470_1 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x10];
-    u32 unk_1C;
-    u8 pad_20[0x104];
-    void * unk_124;
-} S_8008D470_1;   /* target in update_held_item_attachment */
-
-
-
-typedef struct S_8008D470_6 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
-} S_8008D470_6;   /* ((S_8008D470_0 *)arg0)->unk_8C in update_held_item_attachment */
-
-   /* ((S_8008D470_1 *)target)->unk_124 in update_held_item_attachment */
-
-
-
 /* Move the effect toward its target, pulse its brightness, and handle expiration. */
-void update_held_item_attachment(S_8008D470_0 *effect, ObjectPosition *position, SpriteFrameState *visual) {
+void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *position, SpriteFrameState *visual) {
     SVECTOR offsets;
     s16 state;
     s32 expiry_mode;
@@ -64,68 +22,69 @@ void update_held_item_attachment(S_8008D470_0 *effect, ObjectPosition *position,
     register s16 update_result;
     DroppedItemNode *spawn_handle;
     register s32 position_updated;
-    u16 steps_left;
+    s16 steps_left;
     u8 intensity;
-    S_8008D470_1 *target;
+    PlayerRecord *target;
     SpriteFrameState *source_sprite;
     DroppedObjectMotionBody *entity;
 
-    state = effect->unk_A2;
+    state = effect->phase;
     position_updated = 0;
     switch (state) {
     case 0:
-        effect->unk_A4 = 6;
-        effect->unk_A2 = effect->unk_A2 + 1;
+        effect->approach_ticks = 6;
+        effect->phase = effect->phase + 1;
     case 1:
-        source_sprite = effect->unk_90;
+        /* The orientation helper reads the resident tile sprite's display prefix. */
+        source_sprite = (SpriteFrameState *)effect->source_sprite;
         if (resolve_record_orientation_or_fallback(source_sprite->source, source_sprite, &offsets, 0) != 0 &&((PlayerRecord *)dungeon_actor_ring_anchor)->unk_124 != 0) {
             visual->scale_x = 0x1000;
-            steps_left = effect->unk_A4 - 1;
-            effect->unk_A4 = steps_left;
-            if ((s16)steps_left > 0) {
+            steps_left = effect->approach_ticks - 1;
+            effect->approach_ticks = steps_left;
+            if (steps_left > 0) {
                 current_x = position->x.v;
                 position->x.v = current_x +
-                    (((S_8008D470_6 *)(effect->unk_8C))->unk_00.at00.v +
-                     (offsets.vx << 16) - current_x) / (s16)steps_left;
+                    (effect->target_position->x.v +
+                     (offsets.vx << 16) - current_x) / steps_left;
 
                 current_y = position->y.v;
                 position->y.v = current_y +
-                    (((S_8008D470_6 *)(effect->unk_8C))->unk_04.at00.v +
-                     (offsets.vy << 16) - current_y) / ((s16)effect->unk_A4);
+                    (effect->target_position->y.v +
+                     (offsets.vy << 16) - current_y) / effect->approach_ticks;
 
                 current_z = position->z.v;
                 position->z.v = current_z +
-                    (((S_8008D470_6 *)(effect->unk_8C))->unk_08.at00.v +
-                     (offsets.vz << 16) - (((s16)effect->unk_A4) << 21) - current_z) /
-                    ((s16)effect->unk_A4);
+                    (effect->target_position->z.v +
+                     (offsets.vz << 16) - (effect->approach_ticks << 21) - current_z) /
+                    effect->approach_ticks;
             } else {
-                effect->unk_A4 = 0;
-                position->x.unsigned_parts.integer = ((S_8008D470_6 *)(effect->unk_8C))->unk_00.at02.v
+                effect->approach_ticks = 0;
+                position->x.unsigned_parts.integer = effect->target_position->x.unsigned_parts.integer
                     + (u16)offsets.vx;
-                position->y.unsigned_parts.integer = ((S_8008D470_6 *)(effect->unk_8C))->unk_04.at02.v
+                position->y.unsigned_parts.integer = effect->target_position->y.unsigned_parts.integer
                     + (u16)offsets.vy;
-                position->z.unsigned_parts.integer = ((S_8008D470_6 *)(effect->unk_8C))->unk_08.at02.v
+                position->z.unsigned_parts.integer = effect->target_position->z.unsigned_parts.integer
                     + (u16)offsets.vz;
             }
-            if (effect->unk_AA == 0) {
-                effect->unk_AA = 1;
+            if (effect->visibility == 0) {
+                effect->visibility = 1;
             }
             position_updated = 1;
         } else {
-            state = effect->unk_AA;
+            state = effect->visibility;
             if (state == 0) {
                 visual->scale_x = 0;
             } else if (state == 1) {
-                if (effect->unk_AE == 0) {
-                    ((ObjectStatusPrefix16 *)effect)[-1].flags |= 0x8000;
+                if (effect->pulse == 0) {
+                    NODE_HEADER(effect)->flags |= NODE_REMOVE;
                     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 }
             }
         }
     }
 
-    if (effect->unk_AE != 0) {
-        brightness = (rsin(((s16)effect->unk_B4) << 8) >> 6) + 0x80;
+    if (effect->pulse != 0) {
+        brightness = (rsin(effect->pulse_phase << 8) >> 6) + 0x80;
         intensity = visual->color.c.r;
         intensity += (brightness - intensity) >> 2;
         visual->color.c.r = intensity;
@@ -133,32 +92,33 @@ void update_held_item_attachment(S_8008D470_0 *effect, ObjectPosition *position,
         visual->color.c.b = intensity;
     }
 
-    effect->unk_B4++;
-    effect->unk_A8--;
-    if (((s16)effect->unk_A8) <= 0) {
-        expiry_mode = effect->unk_AC;
-        effect->unk_A8 = 0;
+    effect->pulse_phase++;
+    effect->lifetime--;
+    if (effect->lifetime <= 0) {
+        expiry_mode = effect->expiry_mode;
+        effect->lifetime = 0;
         if (expiry_mode == 1) {
-            spawn_handle = create_dropped_item_object(effect, position, visual, primary_actor_record, effect->unk_9C,
+            spawn_handle = create_dropped_item_object(effect, position, visual, primary_actor_record, effect->item,
                 -1);
             if (spawn_handle != 0) {
                 entity = &spawn_handle->body;
-                target = dungeon_actor_ring_anchor;
+                target = (PlayerRecord *)dungeon_actor_ring_anchor;
                 target->unk_124 = entity;
                 entity->item = (s32 *)&held_item_record;
                 entity->state_flags |= 0x80000;
-                ((ActorRecord *)(target->unk_124))->target = target;
-                target->unk_1C |= 0x100000;
-                ((ObjectStatusPrefix16 *)effect)[-1].flags |= 0x8000;
+                /* BYTES: Read the newly stored player link before setting the item's owner. */
+                ((DroppedObjectMotionBody *)target->unk_124)->source_actor = &target->actor;
+                target->actor.flags1C |= 0x100000;
+                NODE_HEADER(effect)->flags |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
         } else if (expiry_mode == 2) {
-            ((ObjectStatusPrefix16 *)effect)[-1].flags |= 0x8000;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         } else if (expiry_mode == 0) {
             update_result = position_updated;
             if (update_result == 0) {
-                ((ObjectStatusPrefix16 *)effect)[-1].flags |= 0x8000;
+                NODE_HEADER(effect)->flags |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             }
         }

@@ -33,15 +33,8 @@ typedef struct Unit {
 } Unit;
 
 extern char D_80088A80[];
-extern char dungeon_ground_item_collect_obtained_tail_message[];
-extern char dungeon_ground_item_you_are_on_first_lead_message[];
-extern char dungeon_ground_item_you_are_on_second_lead_message[];
-extern char dungeon_ground_item_obtained_first_tail_message[];
-extern char dungeon_ground_item_two_familiars_first_line_message[];
-extern char dungeon_ground_item_two_familiars_second_line_message[];
-extern char dungeon_ground_item_bag_full_message[];
-extern char dungeon_ground_item_you_are_on_third_lead_message[];
-extern char dungeon_ground_item_obtained_second_tail_message[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 #include "dungeon/item.h"
 

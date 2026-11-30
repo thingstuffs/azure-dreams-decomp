@@ -19,8 +19,7 @@
 
 
 extern u8 D_800DCFF8[];
-extern u8 dungeon_wake_nearby_monsters_message;
-extern u8 dungeon_wake_nearby_monsters_no_effect_message;
+#include "shared/gpu_packets.h"
 
 typedef struct S_80092E90_3 {
     u8 pad_00[0x4];

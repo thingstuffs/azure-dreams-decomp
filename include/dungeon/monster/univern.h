@@ -81,14 +81,9 @@ typedef struct R17_80170BB8_S_if_0 {
 } R17_80170BB8_S_if_0;
 
 typedef struct R17_801718D0_S_801718D0_0 {
-    u8 pad_00[0x1C];
-    union { s32 s; u32 u; } unk_1C;   
-    u8 pad_20[0xA];
+    u8 pad_00[0x2A];
     s16 unk_2A;
-    u8 pad_2C[0x45];
-    union { s8 s; u8 u; } unk_71;   
-    u8 pad_72[0x18];
-    union { s16 s; u16 u; } unk_8A;   
+    u8 pad_2C[0x60];
 } R17_801718D0_S_801718D0_0;
 
 
@@ -156,8 +151,7 @@ typedef struct R17_80173244_S_80173354_1 {
     u8 pad_00[0x8C];
     void * unk_8C;
     s32 unk_90;
-    u8 pad_94[0x2];
-    union { s16 s; u16 u; } timer;   
+    u8 pad_94[0x4];
     u16 unk_98;
     u8 pad_9A[0x1];
     u8 phase;
@@ -264,7 +258,7 @@ struct ObjectNodeHeader;
 s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
-s32 get_cd_command_queue_depth(void);
+#include "engine/cd.h"
 void unlink_entity_node();
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
@@ -272,7 +266,6 @@ s32 func_80042900(ActorRecord *entry, s32 effect_id);
 void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance();
 
-void on_actor_status_updated(void *actor);
 s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosition *position, Rec_D_80082E80 *tile, void *actor);
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
 s32 update_spinning_actor_fall();

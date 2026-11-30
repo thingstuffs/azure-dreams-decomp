@@ -13,7 +13,7 @@
 
 
 
-extern u8 griffon_slot_d_defeat_direction_frames[];
+#include "shared/gpu_packets.h"
 
 /* Advances entity movement through its phases and settles it at the tile center. */
 void advance_entity_movement_and_settle_tile(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {

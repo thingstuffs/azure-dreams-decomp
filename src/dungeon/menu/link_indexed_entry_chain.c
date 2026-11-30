@@ -7,8 +7,7 @@ typedef struct S_800DCA1C_0 {
     s32 unk_0C;
 } S_800DCA1C_0;
 
-extern u8 menu_entry_link_order;
-extern u8 menu_entry_link_order_alt[];
+#include "shared/object_node.h"
 
 /* Link entries to their predecessors in the selected index order and return the last entry. */
 s32 link_indexed_entry_chain(s32 entries_base, s32 use_alt_order) {

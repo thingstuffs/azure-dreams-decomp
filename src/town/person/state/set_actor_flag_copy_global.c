@@ -6,10 +6,6 @@
 #include "town/person/state.h"
 
 
-extern u8 D_800D61C4[];
-extern u8 D_800D61CC[];
-extern u8 D_800D61F4[];
-extern u8 D_800D6200[];
 
 /* Set the actor flag, copy the global value into its state, and configure mode 2 with its tables. */
 void set_actor_flag_copy_global(TownObjectRecord *actor, ObjectPosition *unused, struct SpriteFrameState *state) {

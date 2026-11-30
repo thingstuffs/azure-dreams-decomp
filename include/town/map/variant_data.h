@@ -74,4 +74,18 @@ extern TownBuildingRecord town_building_records[67];
 extern TownBuildingSlotRectangle town_building_slot_rectangles[34];
 extern TownMapVariantRecord town_map_variants[];
 
+extern void *D_800D1A0C[][2];
+extern u32 D_800D1BF4[2];
+extern u8 D_800D1D5C[];
+extern u8 D_800D1D64[];
+extern u8 D_800D1D6C[];
+extern u8 D_800D1DB4[];
+extern u8 D_800D1DBC[];
+extern u8 D_800D1DC4[];
+extern u8 D_800D1DCC[];
+extern u8 D_800D1DD4[];
+extern u8 D_800D1DDC[];
+extern u8 D_800D1DE4[];
+extern u8 D_800D1DEC[];
+extern u8 D_8014F004[];
 #endif

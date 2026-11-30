@@ -4,10 +4,9 @@
 #include "town/player/state.h"
 #include "town/scene.h"
 
-extern s32 restaurant_patty_love_mode_response_pointers[];
+#include "shared/object_node.h"
 extern u8 scene_selector_one_mode_three_data[];
 extern u8 scene_selector_one_default_data[];
-extern u8 D_80020C9C[];
 
 /* Selects mode-specific data for selectors 1 and 3, or runs the selector-8 check and event. */
 s32 select_data_by_mode_and_index(void *unused0, s32 unused1, s32 selector) {

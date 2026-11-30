@@ -65,13 +65,9 @@ typedef struct TownPos {
     s16 h0E;
 } TownPos;
 
-extern u8 collection_cutscene_angle_format[];
 
 extern u8 D_8002241C[];
 extern u8 D_80022454[];
-extern u8 D_80022C2C[];
-extern s16 snowball_round_scores[];
-extern s16 snowball_round_score_text[];
 extern s32 scene_object_payload_alias;
 extern u8 town_interaction_action_address[];
 

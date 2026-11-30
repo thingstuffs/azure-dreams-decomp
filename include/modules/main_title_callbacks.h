@@ -8,7 +8,7 @@ struct MainTitleValueEntry;
 struct MainValue;
 struct ColorEffect;
 struct ObjectPosition;
-void start_settings_after_transition(void *object_data_addr);
+#include "frontend/libcard.h"
 void create_settings_controller_and_flag_removal(void *entry);
 void mark_node_for_removal(unsigned short *data);
 void func_80089A14(unsigned short *data);

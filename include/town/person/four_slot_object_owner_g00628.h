@@ -10,7 +10,7 @@
 
 
 
-extern u8 item_menu_slot_handler_address[];
+#include "town/data.h"
 extern void func_800B3558(void *);
 extern void func_800B474C(void *);
 extern void set_alternate_menu_entry_coordinates(void *);

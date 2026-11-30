@@ -5,6 +5,8 @@
 
 
 /* Decrement the countdown, setting completion flags on expiry or advancing the position. */
+#include "town/person/timed_actor_motion_g00677.h"
+
 void slide_until_countdown_expires(TownObjectRecord *object, s32 *position) {
     u16 countdown;
 

@@ -14,10 +14,7 @@ typedef struct card_dev_event_table {
 
 extern card_dev_event_table D_80400054;
 extern card_dev_event_table D_80400068;
-s32 poll_selected_card_slot(void);
-s32 card_dev_clear_op_failed(void);
-s32 card_dev_clear_op_busy(void);
-s32 process_selection(void);
-s32 card_dev_advance_boot_step(void);
+#include "frontend/card/service.h"
+#include "frontend/card.h"
 
 #endif

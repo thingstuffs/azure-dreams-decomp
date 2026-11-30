@@ -225,7 +225,7 @@ typedef struct ovl_18d0850_818B1664_LargeScalar {
 #include "dungeon/effect/screen.h"
 #include "sdk/abs.h"
 #include "sdk/libgpu.h"
-extern s32 get_random_scaled_value(s16 input_value);
+#include "dungeon/system.h"
 extern void advance_sprite_animation_and_textures(void *);
 extern s32 D_800814A0;
 void select_record_entry_and_value(void *state_data, void *entry_data, short index);

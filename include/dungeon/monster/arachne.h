@@ -1,5 +1,6 @@
 #ifndef DUNGEON_RESOURCE12_SLOT0_H
 #define DUNGEON_RESOURCE12_SLOT0_H
+struct ActorRecord;
 
 #include "dungeon/effect/particle/vertex_transform.h"
 #include "shared/dungeon_effect_status.h"
@@ -99,15 +100,10 @@ typedef struct R12_801720B4_S_80172628_0 {
 typedef struct R12_80172654_S_80172654_0 {
     u8 pad_00[0x8C];
     void * unk_8C;
-    u8 pad_90[0x6];
-    union { u16 s; s16 u; } timer;   
-    u8 pad_98[0x3];
-    union { u8 s; u8 u; } phase;   
+    u8 pad_90[0xC];
 } R12_80172654_S_80172654_0;
 typedef struct R12_80172654_S_80172654_1 {
-    u8 pad_00[0x2A];
-    union { u16 s; s16 u; } unk_2A;   
-    u8 pad_2C[0x1A];
+    u8 pad_00[0x46];
     u16 unk_46;
     u8 pad_48[0x25];
     s8 unk_6D;
@@ -159,7 +155,7 @@ typedef struct R12_80172FE8_S_801730B8_1 {
     u8 pad_00[0x8C];
     void * unk_8C;
     u8 pad_90[0x6];
-    union { s16 s; u16 u; } timer;   
+    s16 timer;
     u8 pad_98[0x3];
     u8 phase;
 } R12_80172FE8_S_801730B8_1;
@@ -271,7 +267,7 @@ typedef struct ArachneActionEffectBody {
     } unk_00;
     union { s32 s32; u32 u32; u8 u8; } unk_08;
     u8 pad_0C[0x2];
-    union { u16 u; s16 s; } unk_0E;
+    s16 unk_0E;
     u16 facing;
     s16 ground_delta;
 } ArachneActionEffectBody;
@@ -422,20 +418,14 @@ typedef struct R12_80175470_S_80175470_0_pre {
     u16 unk_00;
 } R12_80175470_S_80175470_0_pre;
 typedef struct R12_80175470_S_80175470_0 {
-    u8 pad_00[0x96];
-    union { u16 u; s16 s; } timer;   
-    u8 pad_98[0x3];
-    union { u8 n; u8 v; } phase;   
-    u8 pad_9C[0xC];
+    u8 pad_00[0xA8];
     void * unk_A8;
     s16 unk_AC;
 } R12_80175470_S_80175470_0;
 typedef struct R12_80175470_S_80175470_1 {
     u8 pad_00[0x13];
     u8 unk_13;
-    u8 pad_14[0x16];
-    union { u16 u; s16 s; } unk_2A;   
-    u8 pad_2C[0x34];
+    u8 pad_14[0x4C];
     void * unk_60;
     u8 pad_64[0x9];
     u8 unk_6D;
@@ -485,12 +475,11 @@ struct ObjectNodeHeader;
 s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
-void on_actor_status_updated(void *actor);
 s32 resolve_record_orientation_or_fallback();
-s32 get_cd_command_queue_depth(void);
-void create_two_row_object_group(void *payload, s16 value_scale);
+#include "engine/cd.h"
+#include "dungeon/effect/particle.h"
 void unlink_entity_node();
-s32 update_actor_hop_and_shrink(void *animation, struct ObjectPosition *motion, SpriteFrameState *scale, void *render);
+s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render);
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
@@ -518,10 +507,10 @@ struct MATRIX *RotMatrix(void *, void *);
 void unlink_node();
 void select_record_entry_and_value(void *state, void *entries, short index);
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
-void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute);
+#include "engine/graphics.h"
 s32 read_stream_cue_start_offset(void);
 s32 lookup_masked_byte_table(ActorRecord *actor);
-void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
+#include "dungeon/item.h"
 void *create_status_linked_render_effect();
 extern u8 arachne_direction_frames[];
 extern u8 arachne_alt_direction_frames[];

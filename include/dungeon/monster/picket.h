@@ -26,4 +26,10 @@ void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteF
 
 void start_picket_action_if_idle(ActorRecord *entity, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
+typedef struct { s32 value; } ItemWord;
+
+extern u8 dungeon_picket_exclamation_message[];
+extern u8 dungeon_picket_steal_failed_tail_message[];
+extern u8 dungeon_picket_steal_item_lead_message[];
+extern u8 picket_frame_set_7;
 #endif

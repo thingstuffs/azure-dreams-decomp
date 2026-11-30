@@ -41,8 +41,8 @@ void begin_player_push(Rec_func_8008ACDC_arg0 *action, s32 context, SpriteFrameS
 
     sprite->frameTable = player_push_frames;
     state = move_state;
-    action->unk_9A.as_u8 = 0x18;
-    action->unk_9B.as_u8 = 0;
+    action->unk_9A = 0x18;
+    action->unk_9B = 0;
     action->unk_8C.as_s32 = 0;
 
     if ((s16)state != -2) {
@@ -69,9 +69,9 @@ void begin_player_push(Rec_func_8008ACDC_arg0 *action, s32 context, SpriteFrameS
                 actor->unk_1C |= 0x40000000;
                 g_dungeon_status.movement_frames_left = 0x20;
                 g_dungeon_status.flags |= 8;
-                action->unk_9B.as_u8 = 0x10;
+                action->unk_9B = 0x10;
                 sprite->frameTable = player_push_start_frames;
-                action->unk_96.as_s16 = 4;
+                action->unk_96 = 4;
                 append_packed_action_record(actor, 8, 0, 0);
                 play_sound_if_enabled(0x50B);
                 check_tile_entry_at_adjusted_height(action, context, sprite, actor);

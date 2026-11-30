@@ -1,3 +1,4 @@
+#include "town/scene/list_setup.h"
 #include "common.h"
 #include "town/person/object/initialize_object_entries_api.h"
 #include "shared/sprite_frame_state.h"
@@ -6,7 +7,6 @@
 #include "town/person/motion_callbacks_api.h"
 
 
-extern s32 D_800D6DA8[];
 
 /*
  * Initializes entries from D_800D6DA8, clears the indexed object slot, and installs func_800CC644

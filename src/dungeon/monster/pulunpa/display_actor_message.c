@@ -5,7 +5,8 @@
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/system.h"
 
-extern s8 dungeon_pulunpa_collar_jack_attack_message[9];
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
 
 /*
  * Appends the entity name and expanded dungeon_pulunpa_collar_jack_attack_message message to an unused text buffer, terminates it,

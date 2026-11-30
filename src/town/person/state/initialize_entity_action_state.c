@@ -5,7 +5,6 @@
 #include "town/person/state.h"
 #include "town/person/object.h"
 
-extern s32 D_800D68D4[];
 
 /* Initializes an entity, sets its state to 6, and copies its table entry's byte. */
 void initialize_entity_action_state(TownObjectRecord *entity, ObjectPosition *unused_position, SpriteFrameState *sprite) {

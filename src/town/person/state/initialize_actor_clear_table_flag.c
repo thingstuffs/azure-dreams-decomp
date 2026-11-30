@@ -5,7 +5,6 @@
 #include "town/person/state.h"
 
 #include "town/person/object/initialize_object_entries_api.h"          /* extern */
-extern s32 D_800D54BC[];
 
 
 /* Initialize the actor, clear its table flag, and install its handler. */

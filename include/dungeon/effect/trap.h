@@ -39,10 +39,9 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event);
 
 /* Fade callback body allocated by create_grid_effect_object (flags 2).
  * The cleared phase starts brightening; the constructor seeds four steps. */
-typedef union TrapFadeHalf { s16 s; u16 u; } TrapFadeHalf;
 typedef struct TrapFadeWork {
-    TrapFadeHalf phase;
-    TrapFadeHalf frames_left;
+    s16 phase;
+    s16 frames_left;
     s16 value;
     s16 mode;
 } TrapFadeWork;
@@ -82,11 +81,35 @@ typedef struct FourOwnerSpriteEffectsBody {
     s16 state;
     u16 timer;
     s16 mode;
-    union { s16 s; u16 u; } threshold;
+    s16 threshold;
     u16 frame_count;
 } FourOwnerSpriteEffectsBody;
 
 /* Both retail callers pass 0x10 in the second register; the helper ignores it. */
 void apply_mode_selected_trap_mask(ActorRecord *target, s32 unused_mask);
 
+extern u8 bouncing_effect_common_source[];
+extern u8 bouncing_effect_rare_source[];
+extern u8 chance_trap_burst_parameters[];
+extern u8 floor_trap_update_address[];
+extern u8 four_owner_sprite_source[];
+extern u8 frog_status_text[];
+extern u8 monster_den_spawn_text;
+extern u8 owned_tile_center_sprite_sources[];
+extern u8 poison_trap_text[17];
+extern u8 random_status_effect_text[];
+extern u8 random_trap_outcome_text[];
+extern s32 sleep_status_label;
+extern u8 step_trap_burst_parameters[];
+extern u8 trap_first_item_reduced_text[18];
+extern u8 trap_first_item_unchanged_text[18];
+extern u8 trap_hit_text[];
+extern u8 trap_record_effect_text[17];
+extern u8 trap_resource_slot;
+extern u8 trap_second_item_reduced_text[18];
+extern u8 trap_second_item_unchanged_text[18];
+extern u8 trap_trigger_text[];
+extern u8 z_transition_already_active_text;
+extern u8 z_transition_end_text[];
+extern u8 z_transition_flip_text[];
 #endif

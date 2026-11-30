@@ -5,7 +5,7 @@
 #include "town/shop.h"
 
 
-void set_display_entry_text_and_position(ItemMenuPart *entry, s32 text, s32 style, s16 x, s32 y);
+#include "town/shop/position.h"
 
 typedef struct S_800B6094_0 {
     u8 unk_00;

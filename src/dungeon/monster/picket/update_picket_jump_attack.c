@@ -20,7 +20,6 @@
 typedef struct Node Node;
 
 extern u8 picket_action_resume_address[];
-extern u8 picket_frame_set_7;
 
 /* Updates movement animation and settles the actor at its target tile. */
 void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)

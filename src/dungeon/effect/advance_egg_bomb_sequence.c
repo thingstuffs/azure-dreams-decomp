@@ -1,3 +1,4 @@
+#include "dungeon/effect.h"
 #include "dungeon/actor/status.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
@@ -31,9 +32,8 @@ s32 choose_best_eligible_entry(); /* Unprototyped: uses the value as a pointer w
 #include "dungeon/actor/effect.h"
 #include "dungeon/player/object.h"
 #include "shared/object_node.h"
-extern u8 egg_bomb_no_room_message[];
-extern u8 egg_bomb_spawn_prefix_text[20];
-extern u8 egg_bomb_spawn_suffix_text[12];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 
 typedef struct S_800B7774_2 {

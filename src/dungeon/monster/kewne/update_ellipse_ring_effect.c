@@ -1,5 +1,6 @@
 /* Kewne actor rendering, moving sprite effects, and projected ellipse geometry. */
 #include "shared/gpu_packets.h"
+#include "sdk/libgpu_packets.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "modules/dungeon_ovl_9c32d4.h"
@@ -12,14 +13,14 @@
  * effect. */
 void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *output, SpriteFrameState *sprite)
 {
-    ovl_9c32d4_809A32D4_LocalArgs draw_region;
+    EllipseDrawRegion draw_region;
     GpuContext *initial_page;
     GpuContext *rect_page;
     GpuContext *region_page;
     GpuContext *base_page;
     u32 *packet_list;
     void *page_packet;
-    ovl_9c32d4_809A32D4_S_80174AD4_2 *rect_packet;
+    TILE *rect_packet;
     void *region_packet;
     u8 alternate_page;
     u8 adjust_y;
@@ -45,40 +46,40 @@ void update_ellipse_ring_effect(KewneEllipseEffect *actor, ObjectPosition *outpu
         AddPrim(packet_list, page_packet);
 
         draw_y = 0x110;
-        draw_region.x = 0x340;
-        draw_region.y = 0x100;
-        draw_region.w = 0x20;
-        draw_region.h = 0x20;
+        draw_region.area.x = 0x340;
+        draw_region.area.y = 0x100;
+        draw_region.area.w = 0x20;
+        draw_region.area.h = 0x20;
         texture_u = 0x350;
-        draw_region.u = texture_u;
+        draw_region.texture_u = texture_u;
         adjust_y = alternate_page;
         if (adjust_y != 0) {
             draw_y = 0x30;
         }
-        draw_region.v = draw_y;
+        draw_region.texture_v = draw_y;
 
-        emit_concentric_ellipse_quads(0x10, 0x10, 0, 0, texture_u, draw_region.v,
+        emit_concentric_ellipse_quads(0x10, 0x10, 0, 0, texture_u, draw_region.texture_v,
                       &actor->outer_color, &actor->inner_color, packet_list, 0, 0x20);
 
         rect_page = DUNGEON_FROM_PAGE;
         rect_packet = rect_page->packetCursor;
-        rect_page->packetCursor = (u8 *)rect_packet + 0x10;
-        rect_packet->unk_04 = 0x60000000;
-        rect_packet->unk_03 = 3;
-        rect_packet->unk_08 = draw_region.x;
-        draw_y = draw_region.y;
+        rect_page->packetCursor = rect_packet + 1;
+        *(u32 *)&rect_packet->r0 = 0x60000000;
+        ((GpuLinkTag *)&rect_packet->tag)->len = 3;
+        rect_packet->x0 = draw_region.area.x;
+        draw_y = draw_region.area.y;
         if (adjust_y != 0) {
             draw_y -= 0xE0;
         }
-        packed_size = *(s32 *)&draw_region.w;
-        rect_packet->unk_0A = draw_y;
-        rect_packet->unk_0C = packed_size;
+        packed_size = *(s32 *)&draw_region.area.w;
+        rect_packet->y0 = draw_y;
+        *(s32 *)&rect_packet->w = packed_size;
         AddPrim(packet_list, rect_packet);
 
         region_page = DUNGEON_FROM_PAGE;
         region_packet = region_page->packetCursor;
         region_page->packetCursor = (u8 *)region_packet + 0xC;
-        SetDrawArea(region_packet, &draw_region);
+        SetDrawArea(region_packet, &draw_region.area);
         AddPrim(packet_list, region_packet);
         actor->state++;
     } else if (state == 1) {

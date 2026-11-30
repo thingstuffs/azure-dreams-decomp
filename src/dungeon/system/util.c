@@ -1,3 +1,5 @@
+#include "dungeon/system.h"
+#include "dungeon/data.h"
 #include "common.h"
 #include "slus/gp_d92c_owned.h"
 #include "dungeon/item/actor_target.h"
@@ -510,7 +512,6 @@ s32 draw_expanding_screen_rectangle(S_800A5FC0_2 *state) {
     return 0;
 }
 
-extern void *floor_exit_screen_rectangle;
 
 typedef struct S_800A6104_0 {
     u8 pad_00[0x20];
@@ -665,8 +666,6 @@ void *create_fullscreen_grayscale_ramp(s16 initialValue) {
 }
 
 
-extern u8 dungeon_item_fed_first_infix_message[];
-extern u8 dungeon_item_hits_infix_message[];
 
 /* Builds and displays an item message with the selected phrase and entity name. */
 void display_item_status_message(void *entity, struct DungeonItemEntry *item, s32 message_kind) {
@@ -686,7 +685,6 @@ void display_item_status_message(void *entity, struct DungeonItemEntry *item, s3
 
 #include "dungeon/item/message.h"
 
-extern u8 dungeon_item_fed_second_infix_message[];
 
 void display_actor_item_status_message(void *actor, struct DungeonItemEntry *item) {
     void *original_value;
@@ -704,7 +702,6 @@ void display_actor_item_status_message(void *actor, struct DungeonItemEntry *ite
 
 /* cfail-repair: tf7-phase1-cache-v3 */
 
-extern u8 dungeon_trap_did_not_work_message[];
 
 /* Passes dungeon_trap_did_not_work_message to display_formatted_context_message by address. */
 void display_fixed_item_action_message(void) {

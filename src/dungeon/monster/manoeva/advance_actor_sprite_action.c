@@ -16,7 +16,6 @@
 #include "dungeon/monster/manoeva/action_sprite_effect.h"
 
 extern u8 manoeva_action_resume_address[];
-extern u8 D_80176600[];
 extern u8 manoeva_frame_set_2[];
 
 /* Advances an actor's animation sequence and handles its completion. */

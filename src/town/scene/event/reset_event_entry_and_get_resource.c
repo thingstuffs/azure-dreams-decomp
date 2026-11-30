@@ -1,8 +1,8 @@
+#include "town/scene/resource.h"
 #include "shared/town_event_state.h"
 #include "common.h"
 #include "town/scene/event.h"
 
-extern u8 D_8001FD7A[];
 
 /* Reset byte 5 and set byte 1 of the first entry, then return D_8001FD7A. */
 u8 *reset_event_entry_and_get_resource(void) {

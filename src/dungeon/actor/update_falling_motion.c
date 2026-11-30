@@ -12,9 +12,11 @@
 
 typedef void (*Callback)(void *, void *, void *, s32);
 
-extern s32 read_map_cell_at_world_position(s16, s16);
+#include "town/map/position.h"
 
 /* Updates motion, handles ground contact, and checks the tile height limit. */
+#include "dungeon/actor_callbacks_api.h"
+
 void update_falling_motion(void *owner, void *actor, void *motion, s32 callback_arg) {
     s16 ground_height;
     s32 ground_height_s32;

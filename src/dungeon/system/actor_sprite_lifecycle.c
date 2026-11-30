@@ -91,7 +91,7 @@ s32 refresh_actor_facing_and_lifecycle(Rec_func_800A9E70_arg0 *anim, s32 action_
 
     if ((entity->flags1C & ACTOR_PLAYER_SIDE) ||
         (entity->flags14 & ACTOR_PARTY_MEMBER)) {
-        if ((u32)(anim->unk_9A.as_u8 - 0x13) >= 2U) {
+        if ((u32)(anim->unk_9A - 0x13) >= 2U) {
             if (entity->pending_turn_updates == 0) {
                 if (pending_marked_actor_count == 0) {
                     if ((has_pending_dungeon_activity(entity) << 0x10) != 0) {
@@ -130,9 +130,9 @@ s32 refresh_actor_facing_and_lifecycle(Rec_func_800A9E70_arg0 *anim, s32 action_
                         } else {
                             next_anim = 2;
                         }
-                        anim->unk_9A.as_u8 = next_anim;
+                        anim->unk_9A = next_anim;
                     }
-                    anim->unk_9B.as_u8 = 0;
+                    anim->unk_9B = 0;
                 } else if (entity->flags1C & 0x02000000) {
                     anim->unk_8C = 0;
                     entity->movement_queue_state = 0;
@@ -141,8 +141,8 @@ s32 refresh_actor_facing_and_lifecycle(Rec_func_800A9E70_arg0 *anim, s32 action_
                         begin_actor_fade_draw(anim, action_arg, sprite, entity);
                         return 0;
                     }
-                    anim->unk_9A.as_u8 = 0;
-                    anim->unk_9B.as_u8 = 0;
+                    anim->unk_9A = 0;
+                    anim->unk_9B = 0;
                 }
             }
         }

@@ -5,14 +5,8 @@
 #include "common.h"
 #include "shared/game_work.h"
 
-typedef struct {
-    s16 unk00;
-    s16 unk02;
-    s16 unk04;
-    s16 unk06;
-} S_80047270_hdr;
+#include "slus/owned_80047338.h"
 
-extern void decode_upload_image_from_wrapping_buffer(void *a0, S_80047270_hdr *a1);
 extern u16 narrow_texture_pack_x;
 extern u16 narrow_texture_pack_y;
 extern u16 narrow_texture_pack_column_width;

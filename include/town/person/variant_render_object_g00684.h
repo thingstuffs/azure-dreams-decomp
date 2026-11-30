@@ -53,7 +53,6 @@ struct IntVector3;
 /* extern (function symbol used as callback) */
 /* extern */
 
-void unlink_node_if_registered(void *block_data);
 /* extern */
 /* extern */
 void clear_object_slot_and_mark_removed(void *);
@@ -66,6 +65,6 @@ extern void *D_800D68B0[];
 /* Functions defined in this translation unit. */
 void update_entity_relative_position(TownVariantSpriteBody *entity, struct ObjectPosition *out_pos);
 void invoke_object_handler(S_800CBAAC_0 *object, ObjectPosition *position, SpriteFrameState *sprite);
-void allocate_variant_object(s32 variant, s32 x, s32 y);
+#include "town/person.h"
 
 #endif

@@ -4,7 +4,6 @@
 #include "town.h"
 
 extern M2C_UNK D_800190F0;
-extern s32 *D_80019270;
 
 /* Point D_80019270 at D_800190F0. */
 void initialize_scene_entry_data_a(void) {

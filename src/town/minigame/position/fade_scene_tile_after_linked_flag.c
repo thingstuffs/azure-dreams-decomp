@@ -17,12 +17,12 @@ void fade_scene_tile_after_linked_flag(SceneTileObject *effect) {
     s32 fade_value;
 
     linked_object = effect->linked;
-    state = effect->state.s;
+    state = effect->state;
 
     switch (state) {
     case 0:
         if (linked_object->flags & 8) {
-            effect->state.u++;
+            effect->state++;
         }
         break;
 

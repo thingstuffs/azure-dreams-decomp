@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 extern char D_800227FB[];
-extern char scene_choice_text[];
+#include "town/data.h"
 
 
 

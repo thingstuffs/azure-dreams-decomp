@@ -87,8 +87,8 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
                 direction = (actor->approach_direction +
                              ((s32)((u16)primary_actor_record->facing << 16) >> 25)) & 7;
                 offset = direction * 2;
-                target_x = target->tile_position.parts.tile_x + U16_AT(((s8 *)dir_step_x), offset);
-                target_y = target->tile_position.parts.tile_y + U16_AT(((s8 *)dir_step_y), offset);
+                target_x = target->tile_position.parts.tile_x + (u16)dir_step_x[direction];
+                target_y = target->tile_position.parts.tile_y + (u16)dir_step_y[direction];
                 if ((position->tile_x == (u16)target_x) &&
                     (position->tile_y == (u16)target_y)) {
                     actor->movement_queue_state &= 0x7F;
@@ -107,7 +107,7 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
 
                         actor->facing = get_rounded_facing_and_rounding_flag(
                             position->tile_x, position->tile_y,
-                            U8_AT(fallback, 0x24), U8_AT(fallback, 0x25), angle_work);
+                            fallback[0x24], fallback[0x25], angle_work);
                     }
                 }
             }
@@ -116,23 +116,22 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
 
                 if ((test_neighbor_position_relation(
                          position->tile_x, position->tile_y,
-                         U8_AT(target, 0x24), U8_AT(target, 0x25)) << 16) != 0) {
+                         target[0x24], target[0x25]) << 16) != 0) {
                     limit_turn = 1;
                 }
             }
         }
     } else {
         s32 tile_kind;
-        s32 offset;
-        u8 *tile_table;
+        DungeonRoom *room;
+        DungeonRoom *tile_table;
 
         tile_kind = (s8)position->room_index;
         if (tile_kind >= 0) {
-            tile_table = (u8 *)dungeon_rooms;
-            offset = tile_kind * 0x14;
-            offset += (s32)tile_table;
+            tile_table = dungeon_rooms;
+            room = &tile_table[tile_kind];
         }
-        if (tile_kind >= 0 && (U16_AT((u8 *)offset, 0xC) & 2)) {
+        if (tile_kind >= 0 && (room->flags & 2)) {
             select_actor_route_target(position, move_work->route_room, actor, &move_work->action_state_flags);
         } else
             if (actor->action_flags & 0x8000) {
@@ -170,10 +169,10 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
 
                         actor->facing = get_rounded_facing_and_rounding_flag(
                             position->tile_x, position->tile_y,
-                            U8_AT(goal, 0x24), U8_AT(goal, 0x25), angle_work);
+                            goal[0x24], goal[0x25], angle_work);
                         if ((test_neighbor_position_relation(
                                  position->tile_x, position->tile_y,
-                                 U8_AT(goal, 0x24), U8_AT(goal, 0x25)) << 16) != 0) {
+                                 goal[0x24], goal[0x25]) << 16) != 0) {
                             if ((check_diagonal_side_height(
                                      ((actor->facing >> 9) & 0xFFFF),
                                      position->tile_x, position->tile_y,
@@ -222,7 +221,7 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
 
                 step += move_offset;
                 position->tile_x += *step;
-                position->tile_y += U8_AT(((s8 *)dir_step_y), move_offset);
+                position->tile_y += ((u8 *)dir_step_y)[move_offset];
             }
             cycle_map_cell_flags(
                 position->tile_x, position->tile_y,
@@ -231,7 +230,8 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
         }
 
         if ((step_index == 0) &&
-            (reference_tile_position_alias != U16_AT(position, 0x24)) &&
+            /* BYTES: Packed halfword comparison across adjacent tile_x/tile_y bytes. */
+            (reference_tile_position_alias != *(u16 *)&position->tile_x) &&
             ((check_entity_relation(
                   actor, NODE_BODY(primary_actor_record->previous_actor_header)) << 16) != 0)) {
             return;

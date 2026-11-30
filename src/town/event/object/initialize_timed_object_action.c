@@ -3,7 +3,6 @@
 #include "town/event/object.h"
 #include "shared/sprite_frame_state.h"
 
-extern s32 D_800F8B6C[];
 
 /* Initialize the record, clear its counter, and set its flags. */
 void initialize_timed_object_action(TownObjectRecord *context, ObjectPosition *source, SpriteFrameState *record) {

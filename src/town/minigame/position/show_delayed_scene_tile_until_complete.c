@@ -24,7 +24,7 @@ void show_delayed_scene_tile_until_complete(SceneTileObject *object)
     u16 next_state;
     u32 page;
 
-    state = object->state.s;
+    state = object->state;
     status_data = object->linked;
     switch (state) {
     case 0:
@@ -34,11 +34,11 @@ void show_delayed_scene_tile_until_complete(SceneTileObject *object)
             return;
         }
         flags = object->flags;
-        next_state = object->state.u;
+        next_state = object->state;
         flags &= 0xFFFD;
         next_state++;
         object->flags = flags;
-        object->state.u = next_state;
+        object->state = next_state;
         break;
     case 1:
         if (status_data->flags & TOWN_COLLECTION_FINISHED) {

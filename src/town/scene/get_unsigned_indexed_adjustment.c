@@ -1,10 +1,9 @@
+#include "town/scene/selection_adjustments.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/devkit.h"
 
 extern s32 scene_captured_flags[];
-extern u8 D_00004154[];
-extern s32 D_0000414C[];
 extern OvWork D_000045F8;
 
 /* Return the base value plus the unsigned-index table adjustment. */

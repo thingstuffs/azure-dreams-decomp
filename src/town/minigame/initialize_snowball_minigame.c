@@ -1,3 +1,4 @@
+#include "town/minigame/snowball.h"
 #include "shared/entity.h"
 #include "common.h"
 #include "town/minigame.h"
@@ -72,13 +73,6 @@ extern u8 D_80020260[];
 extern u8 D_80020360[];
 
 extern struct CollisionBounds D_80026DC8;
-extern void *D_80026EE0[];
-extern void *D_80026F04[];
-extern void *D_80026F08[];
-extern s16 snowball_round_scores[];
-extern s16 snowball_round_score_text[];
-extern s32 D_800272C0[];
-extern u8 D_800F2F28[];
 
 #include "slus.h"
 

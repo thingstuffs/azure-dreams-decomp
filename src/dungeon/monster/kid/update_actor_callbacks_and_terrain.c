@@ -21,7 +21,8 @@ extern u8 kid_direction_frames[12];
 extern u8 kid_alt_direction_frames[12];
 extern u8 kid_frame_set_1[12];
 extern u8 kid_frame_set_2[12];
-extern void *kid_callbacks[3];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 
 

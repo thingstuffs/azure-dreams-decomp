@@ -12,7 +12,8 @@ struct ColorEffectSource;
 void create_owner_color_sprite(struct ColorEffectSource *source, unsigned int color);
 
 
-void advance_damped_effect_motion(void *effect, ObjectPosition *motion, SpriteFrameState *color);
+struct FadingMotionParticleBody;
+void advance_damped_effect_motion(struct FadingMotionParticleBody *effect, ObjectPosition *motion, SpriteFrameState *color);
 void *create_motion_copy_sprite(void *node_value, ObjectPosition *initial_data);
 
 void *create_fading_particle_ring(void *owner_body, void *source, int unused, int object_value);
@@ -48,6 +49,18 @@ void create_attached_effect(Rec_func_800247B8_arg0 *owner, void *unused_motion, 
 void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsigned short sound_id);
 
 #include "records/Rec_func_800D4BD4_arg1.h"
+
+/* Color and countdown shared by the damped and jittering particles. */
+typedef struct FadingMotionParticleBody {
+    u8 pad_00[0xC];
+    SpriteColor color;
+    u8 pad_10[0xE];
+    s16 remaining_ticks;
+    s16 initial_ticks;
+    u8 pad_22[0x2];
+    struct Rec_func_800D4BD4_arg1 *source_emitter;
+} FadingMotionParticleBody;
+
 void init_fading_particle_from_emitter(ObjectNodeHeader *object, Rec_func_800D4BD4_arg1 *source, ObjectPosition *position, s32 unused_spawn_context);
 void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectPosition *position, s32 spawn_context);
 void create_colored_effect_with_event(ObjectNodeHeader *source, s32 color, unsigned short event_id);
@@ -82,5 +95,9 @@ typedef struct SourceColorEffect {
 void create_parent_particle_color_effect(struct ColorEffectSource *source, u32 color);
 void create_periodic_source_color_effect(struct ColorEffectSource *source, u32 color);
 void create_alternating_tick_color_effect(struct ColorEffectSource *source, u32 color);
+
+extern u8 D_800241D4[9];
+extern u8 D_80025098[9];
+extern u8 D_800E1D28[9];
 
 #endif

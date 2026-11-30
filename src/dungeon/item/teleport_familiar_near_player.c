@@ -68,7 +68,7 @@ void *teleport_familiar_near_player(void *object, s16 action_arg) {
         } else {
             target_height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
                                           ((tile_y << 6) + 0x20) & 0xFFE0,
-                                          (s16)(((Rec_D_80082E80 *)object)->unk_88.as_u16 - 0x20));
+                                          (s16)(((Rec_D_80082E80 *)object)->unk_88 - 0x20));
             task_data->height = target_height;
             if ((s16)target_height >= 0x201) {
                 task_data->height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
@@ -78,7 +78,7 @@ void *teleport_familiar_near_player(void *object, s16 action_arg) {
         }
         position[0x24] = (u8)tile_x;
         position[0x25] = (u8)tile_y;
-        ((Rec_D_80082E80 *)object)->unk_88.as_u16 = task_data->height;
+        ((Rec_D_80082E80 *)object)->unk_88 = task_data->height;
         task->update_callback = tick_height_restore_effect;
         task_data->target = object;
         task_data->remaining_ticks = 0x20;

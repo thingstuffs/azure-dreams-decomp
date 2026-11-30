@@ -1,3 +1,4 @@
+#include "town/scene/event_buffer_data.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "m2c_compat.h"
@@ -9,7 +10,6 @@
 
 extern M2C_UNK D_80019814;
 extern M2C_UNK D_80019884;
-extern s32 D_80019AF8;
 
 /* Initializes data pointers and computes the selected eight-byte entry address. */
 void init_entry_pointers(void) {

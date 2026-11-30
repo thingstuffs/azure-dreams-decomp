@@ -10,4 +10,7 @@ struct AttachedSpriteWithOffsetBody;
 
 void sync_old_beldo_part_to_owner(struct AttachedSpriteWithOffsetBody *root, struct ObjectPosition *output_transform, struct SpriteFrameState *target_part);
 
+extern s8 D_8006BDA8;
+extern s8 D_8006BDB8;
+extern s32 D_80085990;
 #endif

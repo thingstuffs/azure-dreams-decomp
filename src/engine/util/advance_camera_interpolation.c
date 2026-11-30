@@ -23,13 +23,13 @@ void advance_camera_interpolation(CameraInterpolationBody *record_data) {
         record_data->progress = 0x1000;
         ((ViewSlot *)((u8 *)record_data - 4))->callback = 0;
     }
-    delta_x = record_data->delta[0].u;
+    delta_x = record_data->delta[0];
     output[0] = (s16) ((record_data->target[0] - delta_x)
         + ((s32) ((s16) delta_x * record_data->progress) >> 0xC));
-    delta_y = record_data->delta[1].u;
+    delta_y = record_data->delta[1];
     output[1] = (s16) ((record_data->target[1] - delta_y)
         + ((s32) ((s16) delta_y * record_data->progress) >> 0xC));
-    delta_z = record_data->delta[2].u;
+    delta_z = record_data->delta[2];
     output[2] = (s16) ((record_data->target[2] - delta_z)
         + ((s32) ((s16) delta_z * record_data->progress) >> 0xC));
 }

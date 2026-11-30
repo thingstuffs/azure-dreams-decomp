@@ -21,8 +21,6 @@
 
 
 
-extern u8 D_800E23B8[];
-extern u8 D_800E23C0[];
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 

@@ -371,4 +371,54 @@ extern u8 slot_31_second_registration_table[];
 
 void initialize_scene_slot_82(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 
+s32 rand_sn(s32 limit);
+
+extern s32 D_80018AD0;
+extern u8 D_8001C33C[];
+extern s32 D_00000D9C;
+extern u8 D_8001A730[9];
+extern char D_8001B9E8[];
+extern u8 D_8001C354[];
+extern u8 D_8001EEA7[];
+extern char D_000034B0[];
+extern char D_000034BC[];
+extern char D_000034C4[];
+extern char D_000034CC[];
+extern const u8 D_8001606C[];
+extern const u8 D_800160C0[];
+extern const u8 D_800160F8[];
+extern const u8 D_80016124[];
+extern const u8 D_800173AC[];
+extern const u8 D_800173BC[];
+extern const u8 D_80017434[];
+extern const u8 D_8001746C[];
+extern s32 D_800174DC;
+extern const u8 D_800176AC[];
+extern const u8 D_800176B0[];
+extern const u8 D_80017724[];
+extern s32 D_80017768;
+extern s32 D_80017788;
+extern s32 D_80017868;
+extern s32 D_800178D4;
+extern s32 *D_800179D8;
+extern u8 D_80017B10[];
+extern u8 D_800181F7[];
+extern u8 D_800188D0[];
+extern void *D_800189D0;
+extern s32 D_800189D4;
+extern u8 D_80018FD0[];
+extern u8 D_800190B8[];
+extern s32 D_800190D4;
+extern s32 D_80019544;
+extern s32 D_8001A3B5;
+extern s8 D_8001C921[];
+extern s32 D_8001C9F4;
+extern u8 D_8001D6B0[];
+extern u8 D_8001D7A0[];
+extern u8 D_8001F2DC[];
+extern u8 D_8001F2F4[];
+extern u8 D_800D3C00[];
+extern s32 D_80526430[3];
+extern u32 D_80530100[];
+
 #endif

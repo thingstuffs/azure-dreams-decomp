@@ -1,3 +1,4 @@
+#include "town/player.h"
 #include "common.h"
 #include "shared/action_handler_tables_data.h"
 #include "shared/object_node.h"
@@ -7,7 +8,6 @@
 extern void dispatch_selected_entry_if_nonzero(void *entries, void *record,void *handler_param);
 extern void init_motion_action_callback(void *block, s32 header_param_08, s32 header_param_0c);
 
-extern u8 D_8006CADE[];
 extern u8 scene_object_payload_alias[];
 
 /* Set the block's 12-bit value and apply its header parameters. */

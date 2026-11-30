@@ -18,11 +18,6 @@ extern void D_805268D4(TownCollectionPanel *);
 
 extern u8 D_80527250[];
 extern u8 D_80527D5C[];
-extern u8 D_8052FF84[];
-extern char *D_805300BC[];
-extern s16 D_80530666[];
-extern s16 D_805306D6[];
-extern char D_805306D8[4];
 
 /* Initializes the town display nodes, panel lines, and content entries. */
 s32 init_panel_display_nodes(void) {

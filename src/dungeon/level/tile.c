@@ -1,3 +1,4 @@
+#include "dungeon/data.h"
 #include "shared/actor_status_flags.h"
 #include "shared/game_state.h"
 #include "dungeon/level/room_flags.h"
@@ -842,7 +843,6 @@ typedef struct {
 
 struct Node;
 s32 is_map_coordinate_out_of_bounds(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */                        /* extern */
-extern u8 thrown_item_barong_catch;
 
 typedef struct S_8009AF18_0 {
     u8 pad_00[0x24];

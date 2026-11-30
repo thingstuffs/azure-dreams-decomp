@@ -16,7 +16,7 @@
 #include "engine/entity.h"
 #include "dungeon/effect/shade.h"
 
-extern u8 defense_increase_message[];
+#include "shared/dungeon_floor.h"
 
 /* Updates entity state and progress counters, then triggers the associated effects. */
 s32 use_item_to_increase_defense(ActorRecord *entity, DungeonItemEntry *update_value, s16 update_mode)

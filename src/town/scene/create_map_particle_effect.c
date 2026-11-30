@@ -23,7 +23,6 @@ extern u8 clipped_sprite_renderer_address[];
 
 
 
-extern u8 map_particle_child_update_address[];
 
 void create_map_particle_effect(EffectState *parent, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {

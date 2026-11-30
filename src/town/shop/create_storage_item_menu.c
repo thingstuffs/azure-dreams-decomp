@@ -13,7 +13,7 @@
 #include "town/shop/object.h"
 #include "town/shop/state.h"
 #include "town/shop.h"
-extern int dungeon_menu_tag(void *forwarded_ptr, int unused_arg, void *second_ptr);
+#include "dungeon/menu/object_table_initialization_g00375.h"
 
 StorageMenuNode *create_storage_item_menu(ObjectNodeHeader *owner) {
     StorageMenuNode *object;

@@ -23,8 +23,8 @@ void begin_pushed_actor_move(void *state_in, ObjectPosition *unused, void *posit
     s32 tile_mask;
     s32 move_mask;
 
-    state->unk_9A.as_s8 = 0xA;
-    state->unk_9B.as_s8 = 0;
+    state->unk_9A = 0xA;
+    state->unk_9B = 0;
     state->unk_8C = 0;
     move_mask = 0x3000;
     if (actor->flags1C & ACTOR_PLAYER_SIDE) {
@@ -39,7 +39,7 @@ void begin_pushed_actor_move(void *state_in, ObjectPosition *unused, void *posit
     position->tile_y = (u8) (position->tile_y + dir_step_y[direction_index >> 1]);
     cycle_map_cell_flags(position->tile_x, position->tile_y, tile_mask);
     actor->flags1C = (actor->flags1C & ~ACTOR_PUSH_PENDING);
-    state->unk_96.as_s16 = 0x21;
+    state->unk_96 = 0x21;
     state->unk_98 = (u16) (state->unk_98 | 8);
     g_dungeon_status.activity_counts.parts.pending_action_count = (u16)((u16) g_dungeon_status.activity_counts.parts.pending_action_count + 1);
 }

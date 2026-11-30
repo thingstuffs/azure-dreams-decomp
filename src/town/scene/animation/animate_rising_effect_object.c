@@ -32,8 +32,6 @@ typedef struct S_8052F2C8_3 {
 
 extern void create_object_position_configures_color(s32 color, s32 x, s32 y, s32 z);
 extern u32 D_80095AAC;
-extern u8 D_8028E17C[];
-extern u8 D_8028E188[];
 extern void D_8052F8C4();
 
 /* Per-frame step for the town scene object: dispatch its mode and update the sprite it draws. */
@@ -78,7 +76,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
     sprite = incoming;
 
     if (root->progress == 9) {
-        mode = obj_held->mode.s;
+        mode = obj_held->mode;
         if (mode == 1 && state_held->x.v <= 0x04DFFFFF) {
             state = root->column;
             switch (state) {
@@ -107,7 +105,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         }
     }
 
-    switch (obj_held->mode.s) {
+    switch (obj_held->mode) {
     case 0:
         if (obj_held->timer == 0x10) {
             root->flags |= 4;
@@ -122,7 +120,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         func_80058F88(0x518);
         data0 = root->score;
         data0->completed++;
-        obj_held->mode.s = 1;
+        obj_held->mode = 1;
         sprite->flags &= 0xFF7F;
         break;
 
@@ -139,7 +137,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
             }
             sprite->flags |= 0x80;
             func_80058F88(0x506);
-            obj_held->mode.s = 2;
+            obj_held->mode = 2;
             break;
         }
         {
@@ -168,7 +166,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         if (kind < 3U) {
             func_80058F88(0x513);
             obj_held->velocity_x = 0x180000;
-            obj_held->mode.s = 3;
+            obj_held->mode = 3;
             obj_held->flags |= 4;
             data1 = root->score;
             root->progress++;
@@ -218,7 +216,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
             }
             count--;
         } while (count >= 0);
-        obj_held->mode.u = 0xFF;
+        obj_held->mode = 0xFF;
         break;
 
     case 2:
@@ -233,7 +231,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         timer_end = (u16)obj_held->timer - 1;
         obj_held->timer = timer_end;
         if ((timer_end << 16) <= 0) {
-            obj_held->mode.u = 0xFF;
+            obj_held->mode = 0xFF;
         }
         break;
 
@@ -244,7 +242,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         if (sum3 > 0x055FFFFF) {
             obj_held->timer = 5;
             func_80058F88(0x50C);
-            obj_held->mode.s = 4;
+            obj_held->mode = 4;
         }
         break;
 
@@ -259,7 +257,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         timer_end = (u16)obj_held->timer - 1;
         obj_held->timer = timer_end;
         if ((timer_end << 16) <= 0) {
-            obj_held->mode.u = 0xFF;
+            obj_held->mode = 0xFF;
         }
         break;
 

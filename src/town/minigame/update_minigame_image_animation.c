@@ -1,3 +1,4 @@
+#include "town/minigame/object_setup.h"
 #include "common.h"
 #include "shared/object_flags.h"
 #include "shared/object_links.h"
@@ -6,8 +7,6 @@
 #include "town/minigame.h"
 #include "town/data.h"
 
-extern u32 D_80024660[];
-extern u32 D_800246C0[];
 
 
    /* the 0x2 bytes before arg0 in update_minigame_image_animation, addressed as arg0[-1] */
@@ -23,10 +22,10 @@ void update_minigame_image_animation(MinigameImageAnimationObject *anim)
     rect.w = 0x10;
     rect.h = 1;
 
-    switch (anim->state.s) {
+    switch (anim->state) {
     case 0:
         anim->timer = 0x78;
-        anim->state.u++;
+        anim->state++;
         break;
     case 1:
         break;

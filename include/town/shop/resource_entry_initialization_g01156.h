@@ -48,7 +48,7 @@ extern void func_800B3A80(s32);
 extern void release_storage_item_menu(StorageMenuNode *object);
 extern void release_storage_owner_menu(StorageMenuNode *object);
 #include "slus/gp_shared_8099c.h"
-void came_bright_set(u32 brightness);
+#include "town/map.h"
 
 /* Functions defined in this translation unit. */
 void collect_enabled_entry_pointers(DungeonItemEntry **entries, s32 entry_count);

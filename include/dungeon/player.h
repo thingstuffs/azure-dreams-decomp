@@ -91,4 +91,43 @@ void advance_category_action_callback(ActorRecord *object, ObjectPosition *unuse
 
 void finish_player_action_animation(ActorRecord *target, ObjectPosition *unused, SpriteFrameState *flag_data, ActorRecord *source);
 
+extern u8 D_80081471;
+extern u8 dungeon_actor_exhausted_tail_message[17];
+extern u8 dungeon_familiar_collar_holder_blocks_takeout_message[];
+extern u8 dungeon_familiar_collar_lost_command_message[];
+extern u8 dungeon_familiar_collar_lost_resolve_message[16];
+extern u8 dungeon_familiar_fainted_cannot_take_out_tail_message[54];
+extern u8 dungeon_familiar_lost_request_first_lead_message[19];
+extern u8 dungeon_familiar_lost_request_first_tail_message[14];
+extern u8 dungeon_familiar_lost_request_second_lead_message[19];
+extern u8 dungeon_familiar_lost_request_second_tail_message[14];
+extern u8 dungeon_familiar_lost_resolve_lead_message[16];
+extern u8 dungeon_familiar_lost_resolve_tail_message[16];
+extern u8 dungeon_familiar_no_place_lead_message[31];
+extern u8 dungeon_familiar_no_place_period_message[3];
+extern u8 dungeon_familiar_recall_floor_forbidden_tail_message[];
+extern u8 dungeon_familiar_returned_to_bag_tail_message[26];
+extern u8 dungeon_familiar_taken_out_tail_message[18];
+extern u8 dungeon_map_item_used_infix_message[9];
+extern u8 dungeon_map_item_used_period_message[9];
+extern u8 dungeon_menu_give_equipped_item_refused_message[];
+extern u8 dungeon_menu_give_no_familiar_message[];
+extern u8 dungeon_menu_no_place_first_lead_message[32];
+extern u8 dungeon_menu_no_place_first_period_message[3];
+extern u8 dungeon_menu_no_place_second_lead_message[32];
+extern u8 dungeon_menu_no_place_second_period_message[3];
+extern u8 dungeon_player_eating_ate_infix_message[];
+extern u8 dungeon_player_eating_period_message[];
+extern u8 dungeon_wake_nearby_monsters_message;
+extern u8 dungeon_wake_nearby_monsters_no_effect_message;
+extern u8 D_800DCFF0[8];
+extern u8 D_800DD010[8];
+extern u8 D_800DD020[];
+extern u8 D_800DD0E8;
+extern u8 D_800DD100[];
+extern u16 D_800DD258;
+extern u16 D_800DD25A;
+extern u8 D_800E04BA[];
+extern u8 D_800E04E6[];
+
 #endif

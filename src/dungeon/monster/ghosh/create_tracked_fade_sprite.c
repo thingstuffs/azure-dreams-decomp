@@ -8,7 +8,6 @@
 #include "dungeon/monster/ghosh.h"
 #include "engine/node.h"
 
-extern u8 D_80174ABC[];
 
 /* Create an effect linked to its owner and initialize its position and rendering. */
 /* Creates a black Ghosh effect at the supplied position and links its owner and source position for later

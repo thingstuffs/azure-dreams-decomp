@@ -7,12 +7,11 @@
 #include "town/map/saved_sound_data.h"
 #include "town/map/sound_settings_data.h"
 
-extern u16 fallback_sound_pairs[];
-extern s32 find_sound_entry_or_terminator_index(s32 target_value);
+#include "town/map/sound_selection_g00648.h"
+#include "town/map.h"
 extern s16 SD_Call(s32);
 
 
 /* Functions defined in this translation unit. */
-s32 town_sd_sq_callagain_sub(s32 sequence_flags);
 
 #endif

@@ -10,6 +10,8 @@ extern void handle_sequence_control_code(s32 a0);
 extern void start_pending_selection(void);
 
 /* Dispatches a status transition or queues a packed selection for playback. */
+#include "engine/audio/commands.h"
+
 void dispatch_audio_command(s32 code)
 {
     s32 packed_code = code;

@@ -99,9 +99,7 @@ typedef struct SignedHeight {
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/level/room_count_data.h"
 extern s32 garuda_slot_f_action_callback;
-extern u8 paired_move_idle_direction_frames[];
-extern u8 paired_move_start_direction_frames[];
-extern u8 paired_move_fall_rise_direction_frames[];
+#include "dungeon/data.h"
 
 /* Updates paired actor movement, tile placement, animations, and restored flags. */
 void restore_bank_actor_callback(PairAction *actor, ActorMotion *motion, SpriteFrameState *sprite, ActorRecord *entity) {

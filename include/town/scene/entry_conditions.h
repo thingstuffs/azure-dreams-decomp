@@ -12,4 +12,10 @@ s32 scene_condition_false_g(void);
 s32 scene_condition_false_h(void);
 s32 scene_condition_false_i(void);
 
+extern u8 D_000008D8[];
+extern s16 *D_00000DB0[];
+extern s16 *D_00000F20[];
+extern u8 D_A06FF53C[];
+extern u8 D_A06FF554[];
+extern u8 D_80700018[];
 #endif

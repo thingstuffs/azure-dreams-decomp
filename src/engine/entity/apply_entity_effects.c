@@ -4,8 +4,6 @@
 #include "common.h"
 #include "engine/entity.h"
 
-#define S32(o, p) (*(s32 *)((u8 *)(p) + (o)))
-
 
 /* Apply entity effects to scale, stats, and status flags. */
 void apply_entity_effects(void *entity)
@@ -27,7 +25,8 @@ void apply_entity_effects(void *entity)
             u8 read_scale;
 
             base_scale = (u16)actor->turn_speed;
-            read_scale = (u32)S32(0x84, actor) >> 24;
+            /* BYTES: loads 32-bit word at 0x84 and shifts right 24 rather than byte load at 0x87. */
+            read_scale = (u32)(*(s32 *)&actor->accuracy) >> 24;
             actor->turn_speed = base_scale * 2;
             read_scale *= 2;
             actor->unk_87 = read_scale;

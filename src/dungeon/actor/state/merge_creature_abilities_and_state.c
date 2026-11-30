@@ -30,7 +30,8 @@ typedef struct {
     u8 flags;
     u8 pad_11[3];
 } D_8006DE24_Record;
-extern u8 species_default_ability[];
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
 extern void *familiar_record_slots[];
 extern u8 familiar_record_storage[];
 extern u8 resident_globals_page[];

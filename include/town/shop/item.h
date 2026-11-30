@@ -136,4 +136,8 @@ void update_item_menu_selection(ItemMenuObject *obj);
 void update_item_menu_frame(ItemMenuObject *entity);
 void advance_item_menu_open_ramp(ItemMenuObject *object);
 
+extern u8 D_8008910C[];
+extern char *D_800D156C[];
+extern s32 D_800D15B8;
+
 #endif

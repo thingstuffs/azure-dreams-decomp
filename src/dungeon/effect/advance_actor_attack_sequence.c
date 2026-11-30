@@ -26,8 +26,7 @@ extern u8 player_attack_frame_groups_alt[];
 typedef struct S_800B348C_0 {
     u8 pad_00[0x8C];
     void (*unk_8C)(void *, void *, void *, void *);
-    u8 pad_90[0x6];
-    union { u16 u; s16 s; } unk_96;   /* accessed as both */
+    u8 pad_90[0x8];
     u16 unk_98;
     u8 pad_9A[0x1];
     u8 unk_9B;

@@ -1,6 +1,7 @@
 /* Relink of matched dungeon/func_80F8A8F4; every changed retail word is a paired relocation. */
 #define D_80170854 D_8016A854
 #define zu_roar_direction_frames zu_slot_f_roar_direction_frames
+#include "dungeon/actor/hit_reaction_slot_f.h"
 #include "modules/dungeon_ovl_fa7000.h"
 #include "dungeon/system/random.h"
 #include "dungeon/actor/hit_reaction_slot_f.h"
@@ -18,7 +19,7 @@
 #include "dungeon/system.h"
 
 extern const u8 D_8016A854[20];
-extern u8 zu_slot_f_roar_direction_frames[];
+#include "dungeon/data.h"
 
 /* Start the actor's hit reaction, then build and post the damage message for it. */
 void begin_actor_hit_reaction(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

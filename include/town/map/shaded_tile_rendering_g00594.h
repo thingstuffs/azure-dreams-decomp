@@ -230,8 +230,6 @@ typedef struct MapQuadScratch {
 
 extern s8 map_tile_uvs[12];
 /* Functions defined in this translation unit. */
-void set_texture_quad_32_uv(u16 texture_page, u16 palette, u8 texture_u, u8 texture_v);
-void render_shaded_map_tiles(void);
-void draw_empty_map_cell_quads(u32 packet_limit);
+#include "town/map.h"
 
 #endif

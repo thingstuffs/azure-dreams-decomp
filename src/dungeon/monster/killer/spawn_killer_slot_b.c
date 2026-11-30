@@ -35,7 +35,6 @@ check for the proven-region rename of func_80152800. */
     void func_80152800(void);
 #endif
 
-extern u8 D_80152A7C[];
 extern M2C_UNK killer_slot_b_action_resume_address;
 extern M2C_UNK killer_slot_b_direction_frames;
 extern M2C_UNK killer_slot_b_sleep_direction_frames;

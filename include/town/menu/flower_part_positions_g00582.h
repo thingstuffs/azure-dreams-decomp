@@ -40,7 +40,7 @@ typedef struct {
 } ObjectSlot;
 
 /* extern */
-extern void unlink_node_if_registered(void *);
+#include "engine/node.h"
 
 /* Functions defined in this translation unit. */
 void present_flower_set(s32 initial_value);

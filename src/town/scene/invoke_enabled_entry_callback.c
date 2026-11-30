@@ -1,3 +1,4 @@
+#include "town/scene/record_actions.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
@@ -6,8 +7,6 @@
 #include "town/player.h"
 
 
-extern u8 D_8001F244[];
-extern u8 D_8001F288[];
 
 typedef s32 (*TownCallback)(s32, u8, s32, s32);
 

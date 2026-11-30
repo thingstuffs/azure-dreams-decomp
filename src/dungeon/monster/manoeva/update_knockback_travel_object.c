@@ -90,33 +90,33 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
     u16 removal_flags;
     u16 timer;
 
-    state = motion->phase.s;
+    state = motion->phase;
     switch (state) {
     case 0:
         target_coord_x = motion->target_tile_x << 6;
         current_coord_x = position->unk_00.at02.v - 0x20;
         delta_x = target_coord_x - current_coord_x;
         position->unk_00.at00.v +=
-            (delta_x << 16) / motion->ticks_left.s;
+            (delta_x << 16) / motion->ticks_left;
 
         target_coord_y = motion->target_tile_y << 6;
         current_coord_y = position->unk_04.at02.v - 0x20;
         delta_y = target_coord_y - current_coord_y;
         position->unk_04.at00.v +=
-            (delta_y << 16) / motion->ticks_left.s;
+            (delta_y << 16) / motion->ticks_left;
 
-        height_offset = rsin(motion->ticks_left.s << 6) >> 4;
+        height_offset = rsin(motion->ticks_left << 6) >> 4;
         position->unk_08.at00.v +=
-            (((motion->target_height.s - height_offset) -
+            (((motion->target_height - height_offset) -
               position->unk_08.at02.v) << 16) /
-            motion->ticks_left.s;
+            motion->ticks_left;
 
-        if (motion->ticks_left.s == 6) {
+        if (motion->ticks_left == 6) {
             select_sprite_entry(record, 0x42, 0);
         }
 
-        timer = motion->ticks_left.u - 1;
-        motion->ticks_left.u = timer;
+        timer = motion->ticks_left - 1;
+        motion->ticks_left = timer;
         if ((s16)timer > 0) {
             break;
         }
@@ -127,9 +127,9 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
         target_coord = motion->target_tile_y;
         target_coord = (target_coord << 6) + 0x20;
         position->unk_04.at02.v = target_coord;
-        position->unk_08.at02u.v = motion->target_height.u;
+        position->unk_08.at02u.v = motion->target_height;
         select_sprite_entry(record, 0x43, 0);
-        motion->phase.u++;
+        motion->phase++;
         break;
 
     case 1:
@@ -147,7 +147,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             used_page = 0x80080000;
             removal_flags = *(u16 *)((u8 *)motion - 2);
-            flags = motion->inherited_flags.s;
+            flags = motion->inherited_flags;
             removal_flags |= 0x8000;
             *(u16 *)((u8 *)motion - 2) = removal_flags;
             state_page = &entity_spawn_variant_code;
@@ -160,17 +160,17 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
             created = spawn_manoeva(spawn_kind,
                 motion->target_tile_x,
                 motion->target_tile_y,
-                motion->target_height.s);
+                motion->target_height);
             if (created != 0) {
                 func_80042640(created, 0x1E);
                 created->unk_14 &= ~7;
                 created_flags_14 = created->unk_14;
-                motion_flags = motion->inherited_flags.u;
+                motion_flags = motion->inherited_flags;
                 created->unk_1C &= ~7;
                 created_flags_1c = created->unk_1C;
                 created_flags_14 |= motion_flags;
                 created->unk_14 = created_flags_14;
-                created_flags_1c |= motion->inherited_flags.u;
+                created_flags_1c |= motion->inherited_flags;
                 created->unk_1C = created_flags_1c;
 
                 created->unk_05 =

@@ -17,6 +17,46 @@ typedef struct EntityPanelObjectBody {
     u16 palette_row_offset;
 } EntityPanelObjectBody;
 
-/* Retail allocator return and flag word; identical to the incoming shared declaration. */
-void *allocate_flagged_object_node(int flags);
+/* Phase timing and the map cell's height for the installed panel-motion update. */
+typedef struct TimedPanelMotionBody {
+    u16 *tile_height;
+    s16 phase;
+    s16 ticks_left;
+    u8 pad_08[6];
+    s16 heading;
+} TimedPanelMotionBody;
+
+/* Countdown initialized by create_sprite_chain_effect. */
+typedef struct SpriteChainEffectBody {
+    u8 pad_00[6];
+    u16 ticks_left;
+} SpriteChainEffectBody;
+
+#include "engine/scene.h"
+
+/* Body of the floating number / icon widget (allocate_list_node flags 0x12): build_floating_number_widget and
+ * build_owned_floating_number_widget create it, install update_fading_effect_scale and register
+ * transform_linked_quad_batches, which reads the first three members as its batch head. */
+typedef struct FloatingNumberWidget {
+    void *field00;
+    void *field04;
+    u16 projection_mode;
+    s16 field0A;
+    s16 field0C;
+    u8 pad0E[2];
+    u32 box_color0;
+    u32 box_color1;
+    u32 box_color2;
+    u32 box_color3;
+    s16 fade_state; /* HUD_FADE_IN, then HUD_FADE_HOLD; HUD_FADE_OUT once the dismiss predicate holds */
+    s16 fade_steps; /* frames left in the current fade; the updater divides the remaining scale and brightness by it */
+    s16 dismiss_predicate_id; /* index into hud_widget_fade_predicates */
+    u16 fade_in_delay; /* frames before the fade-in starts */
+    void *text_buffers[4]; /* text records of the widget (the first from allocate_text_record_buffer); the updater marks each nonzero one for removal */
+    u32 icon_tint_color;
+    u32 field3C;
+    u8 pad40[0x10];
+    void *slots[6]; /* Up to five linked entries and the cleared terminating slot. */
+} FloatingNumberWidget;
+
 #endif

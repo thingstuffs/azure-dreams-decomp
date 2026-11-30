@@ -45,8 +45,6 @@ typedef struct S_800970FC_8 {
 
 extern u8 scene_object_payload_alias[];
 extern PlayerOverlayTextureRect player_overlay_texture_rect;
-extern u8 D_800D04D8[];
-extern u8 D_800D04E0[];
 
 #define CUR_CTX (*page_state)
 #define CUR_PAGE (g_game_work.draw_buffer)

@@ -66,9 +66,6 @@ typedef struct AnimData {
     u32 pad8;
 } AnimData;
 
-extern u8 D_800F7DD4[];
-extern u8 D_800F7D64[];
-extern u8 D_800200FC[];
 extern HalfTable D_800200E4;
 extern HalfTable D_800200F0;
 

@@ -19,4 +19,10 @@ typedef struct CatalogGridPacket {
 
 extern CatalogGridPacket catalog_grid_packets[16];
 
+typedef struct TownInitialPosition {
+    void *data;
+    u16 x;
+    u16 y;
+} TownInitialPosition;
+
 #endif

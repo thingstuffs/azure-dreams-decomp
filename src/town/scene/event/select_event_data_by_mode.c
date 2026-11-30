@@ -1,10 +1,10 @@
+#include "town/scene/event_lookup_data.h"
 #include "shared/town_event_state.h"
 #include "common.h"
 #include "town/scene/event.h"
 
 extern u8 scene_event_data[];
-extern u8 scene_mode_event_data[];
-extern void *D_80018034[];
+#include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Select fixed data by mode or look up data using the current table index. */
 void *select_event_data_by_mode(s32 unused_value, s32 unused_option, s32 mode)

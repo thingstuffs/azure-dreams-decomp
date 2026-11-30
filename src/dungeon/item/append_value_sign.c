@@ -1,7 +1,8 @@
 #include "common.h"
 #include "dungeon/item.h"
 
-extern u8 *value_sign_text_pointer[];
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
 
 /* Append two bytes selected by the sign of the value, or nothing for zero. */
 void *append_value_sign(s32 value, u8 *buffer) {

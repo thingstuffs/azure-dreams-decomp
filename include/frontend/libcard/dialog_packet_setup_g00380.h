@@ -20,7 +20,7 @@ typedef struct {
 } Fields;
 
 extern u8 D_800200A0[];
-void card_boot_center_message_dialog_display(CardMessageDialogBody *);
+#include "frontend/libcard/message.h"
 
 /* Functions defined in this translation unit. */
 void *card_boot_build_paired_dialog_packets(void *buffer, struct CardMessageDialogBody *unused);

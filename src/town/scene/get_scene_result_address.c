@@ -1,7 +1,7 @@
+#include "town/scene/record_queries.h"
 #include "common.h"
 #include "town/scene.h"
 
-extern u8 D_8001C769[];
 extern u8 D_8001D244[];
 
 /* Returns the shared result address when the input check succeeds. */

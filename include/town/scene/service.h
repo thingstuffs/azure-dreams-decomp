@@ -22,4 +22,17 @@ s32 get_item_buy_money_from_scene_record(void);
 
 void call_service_2cc_with_zero(void);
 
+extern u8 D_80017AD0;
+extern u8 D_80018348[];
+extern u8 D_8001E978[];
+
+typedef struct TownServiceSlot2D8 {
+    u8 pad_000[0x2D8];
+    int (*callback_2D8)();
+} TownServiceSlot2D8;
+typedef struct TownServiceSlot2DC {
+    u8 pad_000[0x2DC];
+    int (*callback_2DC)();
+} TownServiceSlot2DC;
+
 #endif

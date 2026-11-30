@@ -1,3 +1,4 @@
+#include "town/scene/data_access.h"
 #include "script_symbols.h"
 #include "shared/town_pointees.h"
 #include "common.h"
@@ -9,9 +10,6 @@
 
 
 extern s32 D_80018FE0;
-extern s32 *D_8001917C;
-extern s32 D_8001C328;
-extern s32 D_8001C7C4;
 
 
 /* Initializes the data pointer, conditionally selects a data source, and dispatches an action. */

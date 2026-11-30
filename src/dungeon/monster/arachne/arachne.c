@@ -1099,7 +1099,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
                 effect_data->unk_00.values.unk_02 = position->y.w.i + effect_offset[1];
                 effect_data->unk_00.values.unk_04 = position->z.w.i + effect_offset[2];
                 effect_data->unk_08.s32 = 0xC0C0C0;
-                effect_data->unk_0E.u = 8;
+                effect_data->unk_0E = 8;
                 effect_data->ground_delta =
                     sample_terrain_surface_height(((sprite->tile_x + dir_x) << 6) & 0xFFC0,
                                   ((sprite->tile_y + dir_y) << 6) & 0xFFC0,(s16)((s16)(position->z.w.i - 0x80))) -
@@ -1351,7 +1351,7 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
             return;
         }
         if (entity->flags & 0x8000) {
-            action->timer.s = 0;
+            action->timer = 0;
             action->phase = 2;
             return;
         }
@@ -1360,7 +1360,7 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
         } else {
             timer = -1;
         }
-        action->timer.s = timer;
+        action->timer = timer;
         motion->velocity_x.v -= motion->velocity_x.v / 4;
         motion->velocity_y.v -= motion->velocity_y.v / 4;
                         /* fall through */
@@ -1370,12 +1370,12 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
             dir_step_x[direction] << 14;
         motion->velocity_y.v -=
             dir_step_y[direction] << 14;
-        if (action->timer.s > 0) {
-            action->timer.s = action->timer.u - 1;
+        if (action->timer > 0) {
+            action->timer = action->timer - 1;
         } else if (entity->flags & 0x6000) {
-            action->timer.s = 0;
+            action->timer = 0;
         }
-        if (action->timer.s != 0) {
+        if (action->timer != 0) {
             return;
         }
         if (source->hp == 0) {
@@ -1385,13 +1385,13 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
             begin_actor_display_action(action, motion, entity, arachne_reset_frames);
             return;
         } else {
-            action->timer.s = 8;
+            action->timer = 8;
             action->phase++;
         }
         return;
 
     case 2:
-        if (action->timer.s != 0) {
+        if (action->timer != 0) {
             {
                 s32 target_x = entity->tile_x << 6;
                 s32 current_x = motion->x.w.i - 0x20;
@@ -1405,8 +1405,8 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
                 motion->velocity_y.v = ((target_y - current_y) << 15) >> 1;
             }
         }
-        timer = action->timer.u - 1;
-        action->timer.s = timer;
+        timer = action->timer - 1;
+        action->timer = timer;
         if ((timer << 16) > 0) {
             return;
         }
@@ -1848,8 +1848,8 @@ void dim_effect_after_delay(ArachneActionEffectBody *effect) {
     state = *(s16 *)((u8 *)effect + 0xC);
     switch (state) {
     case 0:
-        timer = effect->unk_0E.u - 1;
-        effect->unk_0E.u = timer;
+        timer = effect->unk_0E - 1;
+        effect->unk_0E = timer;
         if ((timer << 16) > 0) {
             return;
         }
@@ -1932,7 +1932,7 @@ grid_loop:
             s32 angle;
             s32 point_offset;
 
-            next_node = row * ((8 - effect->unk_0E.s) << 4);
+            next_node = row * ((8 - effect->unk_0E) << 4);
             point_base = &(frame.points)[0][0];
             point_offset = col << 3;
             point_offset += row << 6;
@@ -2119,7 +2119,7 @@ void transform_and_queue_line_packets(R12_80174618_S_80174618_4 *endpoints, R12_
 {
     u8 *line_packet;
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
-    u8 *draw_packet;
+    DR_MODE *draw_packet;
     GameWork *work_base;
     GpuContext *context;
     u8 *screen_start;
@@ -2230,7 +2230,7 @@ void transform_and_queue_line_packets(R12_80174618_S_80174618_4 *endpoints, R12_
 
         draw_context = work_base->draw_buffer;
         draw_packet = draw_context->packetCursor;
-        draw_context->packetCursor = draw_packet + 0xC;
+        draw_context->packetCursor = draw_packet + 1;
         SetDrawMode(draw_packet, 0, 0, (u16)GetTPage(0, 1, 0, 0), 0);
 
         ((R12_80174618_P_TAG *)draw_packet)->addr = ((R12_80174618_P_TAG *)&scratch->ordering_table[scratch->ot_index])->addr;

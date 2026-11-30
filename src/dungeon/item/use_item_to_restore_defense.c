@@ -18,7 +18,7 @@
 #include "shared/object_node.h"
 #include "dungeon/item/effect.h"
 
-extern u8 defense_restore_message[];
+#include "shared/dungeon_floor.h"
 
 
 

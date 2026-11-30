@@ -13,10 +13,10 @@ void expire_effect_at_unit_scale(ParticleCleanupEffectBody *state, ObjectPositio
     s32 remaining_ticks;
     SpriteFrameState *scale = scale_data;
 
-    state->unk_02.s -= 1;
+    state->unk_02 -= 1;
     scale->scale_x = 0x1000;
     scale->scale_y = 0x1000;
-    remaining_ticks = state->unk_02.u;
+    remaining_ticks = state->unk_02;
     particle_update_flag = 1;
     if (remaining_ticks <= 0) {
         NODE_HEADER(state)->flags |= NODE_REMOVE;
@@ -51,31 +51,31 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *state, void *positio
         return;
     }
 
-    state->unk_02.s--;
+    state->unk_02--;
     if (state->bob_phase == 0) {
         state->bob_phase = 1;
-        position->unk_08.u += -0x20000;
+        position->unk_08 += -0x20000;
     } else {
         state->bob_phase = 0;
-        position->unk_08.u += 0x20000;
+        position->unk_08 += 0x20000;
     }
     object = state->target;
     linked_visual = ((Row_818FEF80_S_818FEF80_1_pre *)object)[-1].unk_00;
     visual->unk_14 &= 0xFF7F;
     linked_visual->unk_14 |= 0x80;
 
-    ticks_left = state->unk_02.u;
+    ticks_left = state->unk_02;
     if (ticks_left < 0x3C) {
         visual->unk_0E = (((0x3C - ticks_left) << 6) / 60) + 0x40;
-        visual->unk_0D = (((0x3C - state->unk_02.u) << 6) / 60) + 0x40;
-        visual->unk_0C = (((0x3C - state->unk_02.u) << 6) / 60) + 0x40;
+        visual->unk_0D = (((0x3C - state->unk_02) << 6) / 60) + 0x40;
+        visual->unk_0C = (((0x3C - state->unk_02) << 6) / 60) + 0x40;
     } else {
         visual->unk_0E = (((ticks_left - 0x3C) << 6) / 60) + 0x40;
-        visual->unk_0D = (((state->unk_02.u - 0x3C) << 6) / 60) + 0x40;
-        visual->unk_0C = (((state->unk_02.u - 0x3C) << 6) / 60) + 0x40;
+        visual->unk_0D = (((state->unk_02 - 0x3C) << 6) / 60) + 0x40;
+        visual->unk_0C = (((state->unk_02 - 0x3C) << 6) / 60) + 0x40;
     }
 
-    if (state->unk_02.u <= 0) {
+    if (state->unk_02 <= 0) {
         u16 linked_flags;
 
         ((Row_818FEF80_S_818FEF80_0_pre *)state)[-1].unk_00 |= 0x8000;
@@ -118,7 +118,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
         effect->bob_phase = 0;
         offset_state->unk_08 += 0x20000;
     }
-    stage = effect->unk_00.s;
+    stage = effect->unk_00;
     switch (stage) {
     case 0:
         tile_col = 0;
@@ -159,7 +159,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
             column_x += 0x18;
         } while (tile_col < 4);
 
-        effect->unk_00.u++;
+        effect->unk_00++;
         ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_14 &= 0xFF7F;
 
     case 1:
@@ -172,28 +172,28 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
         draw_transformed_sprite_with_clip_rect(effect->still_child, &tile_rect, draw_pos, 0, 1);
 
         draw_pos[0] = moving_rect.x + (moving_rect.w >> 1) - 6;
-        rounded_frame = effect->unk_02.u;
+        rounded_frame = effect->unk_02;
         y_offset = (rounded_frame / 4) - 0x4E;
         draw_pos[1] = moving_rect.y - y_offset;
         draw_transformed_sprite_with_clip_rect(effect->animated_child, &moving_rect, draw_pos, 1, 1);
 
-        frame = effect->unk_02.u;
+        frame = effect->unk_02;
         if (frame < 0x15) {
             ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0E = (frame << 7) / 20;
-            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0D = (effect->unk_02.u << 7) / 20;
-            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0C = (effect->unk_02.u << 7) / 20;
+            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0D = (effect->unk_02 << 7) / 20;
+            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0C = (effect->unk_02 << 7) / 20;
         }
-        if (effect->unk_02.u >= 0x51) {
-            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0E = ((0x64 - effect->unk_02.u) << 7) / 20;
-            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0D = ((0x64 - effect->unk_02.u) << 7) / 20;
-            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0C = ((0x64 - effect->unk_02.u) << 7) / 20;
+        if (effect->unk_02 >= 0x51) {
+            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0E = ((0x64 - effect->unk_02) << 7) / 20;
+            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0D = ((0x64 - effect->unk_02) << 7) / 20;
+            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0C = ((0x64 - effect->unk_02) << 7) / 20;
         }
 
-        next_frame = (u16)effect->unk_02.u + 1;
-        effect->unk_02.u = next_frame;
+        next_frame = (u16)effect->unk_02 + 1;
+        effect->unk_02 = next_frame;
         if (next_frame >= 0x65) {
-            effect->unk_02.u = 0;
-            effect->unk_00.u++;
+            effect->unk_02 = 0;
+            effect->unk_00++;
             ((Row_818FF19C_S_818FF19C_3 *)effect->spawner)->unk_90 = 1;
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;

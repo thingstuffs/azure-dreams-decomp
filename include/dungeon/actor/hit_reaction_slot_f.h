@@ -8,4 +8,5 @@
 
 void begin_actor_hit_reaction(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
+extern u8 zu_slot_f_roar_direction_frames[];
 #endif

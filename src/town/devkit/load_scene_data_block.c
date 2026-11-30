@@ -8,13 +8,7 @@ typedef struct {
     u8 *data;
 } TownObject;
 
-extern s32 D_8070309C;
-extern u8 D_807028F4[];
-extern u8 D_8070291C[];
 extern TownObject *D_807030AC;
-extern u8 D_80702FB8[];
-extern u8 *D_8070306C[];
-extern u8 **D_807030B4;
 
 /* Reset the town display, pick the scene's data block and relocate its pointer table. */
 void load_scene_data_block(s32 scene, s32 mode)

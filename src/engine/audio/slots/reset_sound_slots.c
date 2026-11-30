@@ -47,7 +47,7 @@ void reset_sound_slots(void)
         audio_sequence_slots[i].right_gain = 0x7F;
         audio_sequence_slots[i].left_gain = 0x7F;
         audio_ram_blocks[i].size = 0;
-        audio_ram_blocks[i].address.s = 0;
+        audio_ram_blocks[i].address = 0;
     }
 
     audio_slot_service_word[0] = 0x1000;

@@ -16,13 +16,8 @@ typedef void (*Callback)(void *, void *, void *, void *);
 
 extern s32 refresh_actor_facing_and_lifecycle();
 
-extern s32 death_slot_d_action_resume_address;
-extern u8 death_slot_d_direction_frames[8];
-extern u8 death_slot_d_hurt_direction_frames[8];
-extern u8 death_slot_d_leap_launch_direction_frames[8];
-extern u8 death_slot_d_leap_land_direction_frames[8];
-extern u8 death_slot_d_leap_recover_direction_frames[8];
-extern u8 death_slot_d_defeat_direction_frames[8];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 extern Callback death_slot_d_callbacks[];
 
 typedef struct S_8015F3A8_2 {

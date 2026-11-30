@@ -23,7 +23,7 @@ typedef struct S_81978428_6 {
     u8 pad_04[0x2];
     u16 unk_06;
     u8 pad_08[0x2];
-    union { u16 s; s16 u; } unk_0A;   /* accessed as both */
+    s16 unk_0A;
 } S_81978428_6;   /* work in update_placed_effect_animation */
 
 typedef struct S_81978428_8 {
@@ -186,17 +186,17 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
                     target_pos->unk_02 += tile_step << 6;
                     tile_step_2 = dir_step_y[(player->facing >> 9) & 7];
                     target_pos->unk_06 += tile_step_2 << 6;
-                    target_pos->unk_0A.s = player->ground_height;
+                    target_pos->unk_0A = player->ground_height;
                 }
-                target_pos->unk_0A.s = get_surface_height_at_record(target_pos);
-                if (target_pos->unk_0A.u >= 0x201) {
+                target_pos->unk_0A = get_surface_height_at_record(target_pos);
+                if (target_pos->unk_0A >= 0x201) {
                     ActorRecord *player;
                     player = primary_actor_record;
-                    target_pos->unk_0A.s = player->ground_height;
+                    target_pos->unk_0A = player->ground_height;
                 }
 
                 if ((check_left_tile_and_center_height(target_pos->unk_02, target_pos->unk_06,
-                                    target_pos->unk_0A.u) << 16) != 0) {
+                                    target_pos->unk_0A) << 16) != 0) {
                     ActorRecord *player;
 
                     player = primary_actor_record;
@@ -204,12 +204,12 @@ void update_placed_effect_animation(State81978428 *state, s32 *position_out)
                     target_pos->unk_02 -= tile_step_3 << 6;
                     tile_step_4 = dir_step_y[(player->facing >> 9) & 7];
                     target_pos->unk_06 -= tile_step_4 << 6;
-                    target_pos->unk_0A.s = player->ground_height;
-                    target_pos->unk_0A.s = get_surface_height_at_record(target_pos);
-                    if (target_pos->unk_0A.u >= 0x201) {
+                    target_pos->unk_0A = player->ground_height;
+                    target_pos->unk_0A = get_surface_height_at_record(target_pos);
+                    if (target_pos->unk_0A >= 0x201) {
                         ActorRecord *height_player;
                         height_player = primary_actor_record;
-                        target_pos->unk_0A.s = height_player->ground_height;
+                        target_pos->unk_0A = height_player->ground_height;
                     }
                     break;
                 }

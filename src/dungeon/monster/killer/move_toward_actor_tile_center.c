@@ -1,3 +1,4 @@
+#include "dungeon/monster/killer.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "engine/graphics/select_sprite_entry_api.h"
@@ -56,8 +57,8 @@ typedef struct {
 } Entity;
 
 extern u8 killer_action_resume_address[];
-extern u8 killer_hop_direction_frames[];
-extern u8 killer_landing_direction_frames[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 struct SpriteFrameState;
 extern void spend_actor_mp(Entity *, s32);

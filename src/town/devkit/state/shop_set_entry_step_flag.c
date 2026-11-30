@@ -1,9 +1,11 @@
 #include "common.h"
 #include "town/shop/state.h"
 
-extern u8 D_80701E2C[];
+#include "town/devkit/state.h"
 
 /* Set flag 0x1F9 when the selected entry has bit 0 set. */
+#include "town/devkit/state.h"
+
 void set_entry_bit_flag(s32 row_index, s32 entry_index) {
     s32 offset;
 

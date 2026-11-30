@@ -8,8 +8,16 @@
 /* Monster-owned imports; preserve their registered declaration contracts. */
 extern u8 mandara_direction_frames[];
 
-/* Lifetime and initial placement for the rotating wavy-strip effect. */
-typedef struct RotateAndRestoreActorStateBody {
+/* Texture dimensions read by the wavy strip renderer. */
+typedef struct MandaraStripMaterial {
+    u8 pad_00[4];
+    u8 texture_width;
+    u8 pad_05;
+    s16 texture_height;
+} __attribute__((packed)) MandaraStripMaterial;
+
+/* Lifetime and placement for the wavy strips drawn during the spell. */
+typedef struct MandaraWavyStripBody {
     u8 pad_00[0x96];
     s16 ticks_remaining;
     u8 pad_98[0x2];
@@ -20,7 +28,7 @@ typedef struct RotateAndRestoreActorStateBody {
     u16 vertical_motion;
     u8 pad_A8[0x4];
     u32 color;
-} RotateAndRestoreActorStateBody;
+} MandaraWavyStripBody;
 
 
 
@@ -31,8 +39,8 @@ void fade_remove_entity_and_update_tile(ActorRecord *fade_state, ObjectPosition 
 void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entity, SpriteFrameState *sprite, ActorRecord *entity);
 
 /* Callback entry points. */
-s32 draw_layered_wavy_object_strips(RotateAndRestoreActorStateBody *object_data, void *unused, SpriteFrameState *appearance);
-void fade_out_timed_effect(RotateAndRestoreActorStateBody *effect, s32 unused, SpriteFrameState *primitive);
+s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPosition *unused, SpriteFrameState *appearance);
+void fade_out_timed_effect(MandaraWavyStripBody *effect, ObjectPosition *unused, SpriteFrameState *primitive);
 
 /* Animation counters and the image buffer consumed by StoreImage. */
 typedef struct MandaraEntryEffectBody {
@@ -44,7 +52,7 @@ typedef struct MandaraEntryEffectBody {
     s16 image_data_02;
     s16 image_data_04;
     s16 image_data_06;
-    union { s16 s; u16 u; } duration;
+    s16 duration;
 } MandaraEntryEffectBody;
 
 void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect);
@@ -57,4 +65,15 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
 
 void *create_mandara_actor(s16 mode, s32 value1, s16 value2, s16 value3);
 
+extern u8 D_80158B40[];
+extern u8 D_8015EB40[];
+extern u8 D_8016AB40[];
+
+typedef struct { u8 pad[6]; u16 count; } CountView;
+
+extern u8 dungeon_mandara_merry_dance_tail_message[];
+extern u8 mandara_attack_direction_frames[];
+extern u8 mandara_defeat_direction_frames[];
+extern u8 mandara_hop_direction_frames[];
+extern u8 mandara_landing_direction_frames[];
 #endif

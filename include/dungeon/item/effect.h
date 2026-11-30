@@ -8,8 +8,26 @@
 struct EntityFields;
 struct SpriteFrameState;
 
-/* Body initialized by create_orbiting_teleport_effect. The installed updater
- * still uses its S_800C4F20_0/_10 views at the same offsets. */
+/* Resource passed to the teleport sprite's mesh renderer. */
+struct PackedQuadVertex;
+
+typedef struct TeleportMeshFace {
+    u8 v0;
+    u8 v1;
+    u8 v2;
+    u8 pad_03[8];
+    s8 flags;
+} TeleportMeshFace;
+
+typedef struct TeleportMesh {
+    struct PackedQuadVertex *vertices;
+    u8 pad_04[4];
+    TeleportMeshFace *faces;
+} TeleportMesh;
+
+extern TeleportMesh orbiting_teleport_mesh;
+
+/* Orbit state and mesh colors initialized by create_orbiting_teleport_effect. */
 typedef struct OrbitingTeleportEffectBody {
     u8 pad_00[0x1C];
     ObjectPosition *owner_position;
@@ -19,8 +37,8 @@ typedef struct OrbitingTeleportEffectBody {
     s16 phase_ticks;
     s16 orbit_offset_phase;
     s16 orbit_angle;
-    s16 effect_value;
-    s16 size_offset;
+    s16 hue;
+    s16 shade_offset;
     u8 pad_34[2];
     s16 exit_mode;
 } OrbitingTeleportEffectBody;
@@ -43,7 +61,7 @@ typedef struct PairedParticleEmitterState {
 void *create_linked_actor_fade_effect(struct EntityFields *source);
 
 /* create_orbiting_teleport_effect.c */
-void *create_orbiting_teleport_effect(void *owner, s16 effect_value, s16 direction, s16 effect_mode);
+void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction, s16 effect_mode);
 
 /* create_return_magic_effect.c */
 void *create_return_magic_effect(s32 value);
@@ -71,6 +89,7 @@ typedef struct HeightRestoreTask {
 void tick_height_restore_effect(HeightRestoreTask *task);
 
 /* update_orbiting_teleport_effect.c */
-void update_orbiting_teleport_effect(void *anim, ObjectPosition *position, struct SpriteFrameState *transform);
+void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPosition *position, struct SpriteFrameState *transform);
 
+extern u8 orbiting_particle_sprite_source[];
 #endif

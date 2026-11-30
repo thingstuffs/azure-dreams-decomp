@@ -207,7 +207,7 @@ extern u8 D_800246F0[];
 #include "dungeon/effect/sprite/directional_entries.h"
 extern Row_819A1654_GlobalState D_800814A0[];
 extern Row_819A1654_LookupGlobal reference_tile_object[];
-extern s16 linked_effect_chain_count[6];
+#include "dungeon/data.h"
 extern u16 D_80082E94;
 
 extern const Row_819A1654_PointTable linked_effect_octant_offsets[1];

@@ -126,7 +126,7 @@ typedef struct S_800A4A9C_0 {
 
 #include "engine/item.h"
 #include "sdk/abs.h"
-extern s32 get_rounded_facing_and_rounding_flag(s16 start_x, s16 start_y, s16 end_x, s16 end_y, u16 *flags);
+#include "dungeon/item/position.h"
 extern s32 generate_random_value(void);
 extern s32 check_entity_interaction_compatibility(void *, void *);
 /* data in find_eligible_nearby_entry */

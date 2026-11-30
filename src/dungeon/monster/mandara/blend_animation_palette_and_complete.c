@@ -45,7 +45,7 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
 
     next_frame = effect->frame + 1;
     effect->frame = next_frame;
-    if (effect->duration.s < (s16)next_frame) {
+    if (effect->duration < (s16)next_frame) {
         flags_page = (s32 *)(u32)0x80080000;
         NODE_HEADER(effect)->flags = NODE_HEADER(effect)->flags | 0x8000;
         flags_page[0x14A0 / 4] |= 0x8000;
@@ -63,7 +63,7 @@ void blend_animation_palette_and_complete(MandaraEntryEffectBody *effect)
         blend_frame = effect->frame;
     } else {
         buffer[1] = 0x102;
-        column = effect->duration.s;
+        column = effect->duration;
         frame = effect->frame;
         blend_frame = (u16)column - frame;
     }
@@ -96,17 +96,17 @@ unpack_pair:
                 goto unpack_pair;
             }
 
-            channel_pair = effect->duration.s;
+            channel_pair = effect->duration;
             channel_pair = ((buffer[0x105] - buffer[0x104]) * blend_scale) / channel_pair;
             buffer[0x104] = (u16)buffer[0x104] + channel_pair;
             buffer[0x108] = (u16)buffer[0x108] +
-                ((buffer[0x109] - buffer[0x108]) * blend_scale) / effect->duration.s;
+                ((buffer[0x109] - buffer[0x108]) * blend_scale) / effect->duration;
             {
                 s32 blue_step;
                 s32 pixel_offset;
 
                 blue_step = ((buffer[0x10D] - buffer[0x10C]) * blend_scale) /
-                    effect->duration.s;
+                    effect->duration;
                 pixel_offset = palette_index << 1;
                 palette_index--;
                 buffer[0x10C] = (u16)buffer[0x10C] + blue_step;

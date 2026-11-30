@@ -4,7 +4,6 @@
 #include "town/player/state.h"
 
 extern u8 scene_rows[];
-extern u8 D_80019A6C[];
 
 /* Return the cached blob when the cue is already playing, otherwise start it and return the state's row. */
 s32 get_cue_table_entry(void) {

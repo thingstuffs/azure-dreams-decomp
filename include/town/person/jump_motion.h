@@ -6,7 +6,7 @@
 
 struct S_800CC070_1;
 
-void set_initial_jump_velocity(TownObjectRecord *jump_state, struct S_800CC070_1 *body, struct SpriteFrameState *sprite);
+#include "town/person/motion.h"
 void update_jump_motion(TownObjectRecord *actor, struct S_800CC070_1 *motion, struct SpriteFrameState *sprite, s16 jump_velocity);
 void move_flag_object_with_step_minus_10(TownObjectRecord *object, s32 motion, struct SpriteFrameState *sprite);
 void move_flag_object_with_step_minus_15(TownObjectRecord *object, s32 motion, struct SpriteFrameState *sprite);

@@ -10,7 +10,7 @@ typedef struct CollidingSpriteParticleBody {
     u8 unk_00[0x14];
     s16 contacted_ground;
     u8 unk_16[0x8];
-    union { s16 s; u16 u; } remaining;
+    s16 remaining;
     u16 animation_tick;
     u8 unk_22[0x2E];
     s32 velocity_x;
@@ -59,4 +59,6 @@ void *find_eligible_actor_on_tile(u8 *current, s32 wanted_24, s32 wanted_25, s32
 
 void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 
+extern u8 glacier_action_resume_address;
+extern u8 glacier_object_callback_2[];
 #endif

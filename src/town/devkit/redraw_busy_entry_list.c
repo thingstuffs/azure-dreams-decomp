@@ -13,12 +13,8 @@ typedef struct Func808816D8Rec {
     u8 pad1[0x13];
 } Func808816D8Rec;
 
-extern s32 D_80700740[3];
 extern Func808816D8Owner *D_80701000[3];
-extern s32 * D_80701008[];
-extern u8 D_807007A8[16];
 extern u8 D_807007D0[16];
-extern u8 D_80700704[16];
 
 
 /* Devkit list redraw: raise the busy flag, rebuild the list and re-key every row. */

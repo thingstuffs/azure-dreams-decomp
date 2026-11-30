@@ -1,3 +1,6 @@
+#include "dungeon/player/object/action_state.h"
+#include "dungeon/player/object/experience.h"
+#include "dungeon/data.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/game_state.h"
 #include "dungeon/item/message.h"
@@ -20,7 +23,6 @@
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/pending_marked_actor_count_data.h"
-#define F(p,t,o) (*(t *)((u8 *)(p) + (o)))
 extern s32 entity_level_thresholds[];
 extern u8 D_800E0000[];
 /* Checks whether an entity can level up with its current experience. */
@@ -51,8 +53,8 @@ s32 can_entity_gain_level(void *entity) {
         return can_level_up;
     }
     if (actor->species == 0) {
-                 /* Required for byte-exact code generation. */
-        if (F(F(D_800E0000, u8 *, 0x3D7C), u8, 0x9A) == 0x22) {
+        /* BYTES: native module import inventory pins D_800E0000 as base symbol for dungeon_actor_ring_anchor (+0x3D7C). */
+        if ((*(ActorRecord **)(D_800E0000 + 0x3D7C))->action_id == 0x22) {
             return can_level_up;
         }
     }
@@ -77,10 +79,6 @@ s32 can_entity_gain_level(void *entity) {
 
 extern void apply_entity_effects(void *entity); /* Slot contract: loading images do not establish one callee contract. */
 
-extern u8 dungeon_level_up_banner_message[];
-extern u8 dungeon_level_now_level_infix_message[];
-extern u8 dungeon_level_stat_level_infix_message[];
-extern u8 dungeon_level_increased_tail_message[];
 
 /* Raise the entity one level, update its stats, XP reward and abilities, and optionally display a message. */
 s32 raise_entity_level(ActorRecord *actor, s32 show_message) {
@@ -427,10 +425,6 @@ loop_0:
 #include "m2c_compat.h"
 
 extern s32 entity_level_thresholds[];
-extern u8 dungeon_level_down_banner_message[15];
-extern u8 dungeon_level_demoted_to_level_infix_message[24];
-extern u8 dungeon_level_stat_decrease_level_infix_message[9];
-extern u8 dungeon_level_decreased_tail_message[18];
 
 /* Lower an entity by one level, adjust its stats and spells, and optionally show a message. */
 s32 lower_entity_level(ActorRecord *body, s32 show_message) {
@@ -1012,11 +1006,6 @@ s32 distribute_experience_awards(S_800A2DB8_0 *source)
 
 extern void *monster_species_table;
 
-extern u8 dungeon_defeat_reward_defeated_lead_message[12];
-extern u8 dungeon_defeat_reward_first_obtained_infix_message[13];
-extern u8 dungeon_defeat_reward_first_exp_tail_message[8];
-extern u8 dungeon_defeat_reward_second_obtained_infix_message[13];
-extern u8 dungeon_defeat_reward_second_exp_tail_message[8];
 
 typedef struct S_800A2FE0_2 {
     u8 pad_00[0x13];

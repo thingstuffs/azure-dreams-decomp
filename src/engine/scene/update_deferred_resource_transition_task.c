@@ -5,9 +5,7 @@
 #include "engine/resource.h"
 #include "engine/scene.h"
 #include "slus.h"
-#define D_80080A86_store (*(s8 *)0x80080A86)
 extern s32 D_800814A0_load[3];
-#define D_800814A0_store (*(s32 *)0x800814A0)
 typedef struct S_80043FD0_Node
 {
     struct S_80043FD0_Node *next;
@@ -28,7 +26,8 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
                 controller->slot_index = reserve_transition_slot(5, slot_arg);
             }
             unflag_all_active_nodes();
-            D_80080A86_store = 0;
+            /* BYTES: direct address store avoids gp-relative addressing on node_update_mode. */
+            *(s8 *)0x80080A86 = 0;
             controller->state = 0;
         }
         return;
@@ -46,12 +45,14 @@ void update_deferred_resource_transition_task(ScheduleDeferredResourceTransition
             return;
         }
         flag_all_active_nodes();
-        D_80080A86_store = (state = 1);
+        /* BYTES: direct address store avoids gp-relative addressing on node_update_mode. */
+        *(s8 *)0x80080A86 = (state = 1);
         node->field_1E &= 0xF3FF;
     }
     NODE_HEADER(controller)->flags |= 0x8000;
     global_flags = D_800814A0_load[0];
     global_flags |= 0x8000;
 
-    D_800814A0_store = global_flags;
+    /* BYTES: separate address store preserves reload/store sequence on object_flag_block. */
+    *(s32 *)0x800814A0 = global_flags;
 }

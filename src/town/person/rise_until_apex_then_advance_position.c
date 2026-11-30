@@ -1,3 +1,4 @@
+#include "town/person/motion.h"
 #include "common.h"
 #include "m2c_compat.h"
 #include "shared/entity.h"
@@ -7,7 +8,6 @@
 
 #include "town/person/object/initialize_object_entries_api.h"  /* extern */
 #include "town/person/object_setup.h"
-extern s32 D_800D6290[];
 
 
 /*

@@ -68,16 +68,13 @@ typedef ActorActionHandler R16_80170A58_Callback;
 typedef struct R16_80171014_S_80171014_0 {
     u8 pad_00[0x8C];
     s32 unk_8C;
-    u8 pad_90[0x2];
-    union { u16 u; s16 s; } unk_92;   
-    u8 pad_94[0x4];
+    u8 pad_90[0x8];
     u16 unk_98;
     u8 unk_9A;
     u8 unk_9B;
     u8 pad_9C[0x2];
     s16 unk_9E;
-    u8 pad_A0[0x2];
-    union { s16 s; u16 u; } unk_A2;   
+    u8 pad_A0[0x4];
 } R16_80171014_S_80171014_0;
 
 typedef struct R16_80171574_S_80171FC8_0 {
@@ -85,11 +82,9 @@ typedef struct R16_80171574_S_80171FC8_0 {
     s32 unk_1C;
     u8 pad_20[0xA];
     s16 unk_2A;
-    u8 pad_2C[0x45];
-    union { s8 s; u8 u; } unk_71;   
-    u8 pad_72[0x16];
+    u8 pad_2C[0x5C];
     u16 unk_88;
-    union { s16 s; u16 u; } unk_8A;   
+    u8 pad_8A[0x2];
 } R16_80171574_S_80171FC8_0;
 
 typedef struct R16_80171574_S_80171FC8_2 {
@@ -157,9 +152,7 @@ typedef struct R16_801725A4_S_801725A4_1 {
     void * unk_60;
     u8 pad_64[0x9];
     u8 unk_6D;
-    u8 pad_6E[0x4];
-    union { u8 s; s8 u; } unk_72;   
-    union { u8 s; s8 u; } unk_73;   
+    u8 pad_6E[0x6];
 } R16_801725A4_S_801725A4_1;
 
 typedef struct R16_801725A4_S_801725A4_3 {
@@ -172,7 +165,7 @@ typedef struct R16_801729D8_S_80173294_0 {
     u8 pad_00[0x8C];
     void * unk_8C;
     u8 pad_90[0x6];
-    union { s16 s; u16 u; s16 p; } timer;   
+    s16 timer;
     u8 pad_98[0x3];
     u8 phase;
 } R16_801729D8_S_80173294_0;
@@ -210,8 +203,8 @@ typedef struct AngledSourceEffectBody {
     u8 pad_03[0x17];
     s16 lifetime;
     u8 pad_1C[0x2];
-    union { s16 s; u16 u; } angle;
-    union { s16 s; u16 u; } radius;
+    s16 angle;
+    s16 radius;
     u8 pad_22[0x1E];
     s32 center_x;
     s32 center_y;
@@ -227,10 +220,6 @@ typedef struct R16_80173904_S_80173904_3 {
 
 
 
-
-typedef struct R16_80173CEC_S_80173CEC_2 {
-    u8 unk_00;
-} R16_80173CEC_S_80173CEC_2;
 
 typedef struct R16_80173CEC_S_80173CEC_4 {
     u8 unk_00;
@@ -273,14 +262,13 @@ struct ObjectNodeHeader;
 s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
-s32 get_cd_command_queue_depth(void);
+#include "engine/cd.h"
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
 void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance();
 
-void on_actor_status_updated(void *actor);
 
 s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosition *position, Rec_D_80082E80 *tile, void *actor);
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
@@ -290,7 +278,7 @@ void project_sprite_commands(void *context, struct ObjectPosition *position, str
 void select_record_entry_and_value(void *state, void *entries, short index);
 void unlink_node();
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
-void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute);
+#include "engine/graphics.h"
 int read_stream_cue_start_offset(void);
 s32 lookup_masked_byte_table(ActorRecord *actor);
 void unlink_entity_node(struct EntityLinkNode *node);
@@ -306,15 +294,15 @@ extern u8 D_80174214[];
 extern u8 clown_frame_set[];
 extern u8 D_80174244[];
 extern u8 clown_frame_set_1[];
-extern u8 clown_fade_count[];
+extern s16 clown_fade_count;
 #include "dungeon/effect/sprite/shared_entries.h"
 extern u8 D_801742E8[];
 extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
 extern u8 D_801742CC[];
 extern u8 D_801742D4[];
-extern u8 clown_image_load_done[];
-extern u8 clown_effect_load_done[];
+extern u8 clown_image_load_done;
+extern u8 clown_effect_load_done;
 void *spawn_clown_actor(s16 spawn_flags, s32 attr_a, s32 attr_b, s32 attr_c);
 void update_clown_actor(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, SpriteFrameState *map_object, ActorRecord *creature);

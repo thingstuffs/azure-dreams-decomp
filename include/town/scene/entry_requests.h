@@ -72,4 +72,13 @@ s32 all_entries_pass_check(s16 *values);
 /* Set the current town scene entry state byte to 3. */
 void set_selected_entry_state_3(void);
 
+extern u8 D_80018640[];
+extern u8 D_80018A58[];
+extern u8 D_80018C7E[];
+extern s32 D_80019170;
+extern s32 D_80019174;
+extern u8 D_8001AE04[];
+extern s32 D_800178A8;
+extern s32 D_80017AA0;
+extern s32 D_8001C378;
 #endif

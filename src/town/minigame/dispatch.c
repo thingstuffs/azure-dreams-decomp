@@ -1,3 +1,4 @@
+#include "town/minigame/dispatch.h"
 #include "town/minigame.h"
 /* Starts town minigames, runs their resource setup, and dispatches table-selected map operations. */
 #include "town/minigame/dispatch.h"
@@ -81,7 +82,6 @@ void scr_func_sn_casino_slot(void) {
 
 typedef struct InputRecord InputRecord;
 
-extern s32 D_800D4758[];
 
 /* change_map_of: Change the map using the selected table entry. */
 s32 change_map_of(s32 map_index) {
@@ -89,9 +89,10 @@ s32 change_map_of(s32 map_index) {
     return 0;
 }
 
-extern s16 D_800D4770[];
 
 /* Dispatches each table pair's second value according to the test of its first value. */
+#include "town/map/door.h"
+
 void sync_resident_flag_pairs(void) {
     s16 *test_id;
     s16 *target_id;

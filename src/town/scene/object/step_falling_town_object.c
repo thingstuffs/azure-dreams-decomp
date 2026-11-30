@@ -32,7 +32,6 @@ typedef struct {
 extern u8 score_bounce_motion_data[16];
 extern Copy12 D_80526760;
 extern u8 falling_object_update_address[16];
-extern s32 D_805301C0[4];
 
 /* Per-frame step for the falling town object: integrate its motion and bounce it when it reaches the ground. */
 void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, SpriteFrameState *part) {

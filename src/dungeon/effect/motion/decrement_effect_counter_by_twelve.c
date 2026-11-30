@@ -12,7 +12,7 @@
  * Sets D_800259AC, subtracts twelve from the signed 16-bit counter at offset 0x32, and flags
  * removal at zero or below.
  */
-void decrement_effect_counter_by_twelve(RandomOffsetEffectObjectBody *object)
+void decrement_effect_counter_by_twelve(JitteredCountdownParticleBody *object)
 {
     u16 counter;
 
@@ -21,7 +21,7 @@ void decrement_effect_counter_by_twelve(RandomOffsetEffectObjectBody *object)
     counter -= 12;
     object->brightness = counter;
     if ((counter << 16) <= 0) {
-        ((u16 *)object)[-1] |= NODE_REMOVE;
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -29,14 +29,14 @@ void decrement_effect_counter_by_twelve(RandomOffsetEffectObjectBody *object)
 /* Creates a shaded particle at a jittered source offset and stores the supplied countdown and
    rendering values. */
 void create_jittered_countdown_effect(
-    ObjectNodeHeader *source, s16 field_14_value, void *payload, s16 field_32_value,
+    ObjectNodeHeader *source, s16 field_14_value, u32 color, s16 field_32_value,
     s16 x_offset, s16 y_offset, s16 z_offset)
 {
     s16 held_x_offset = x_offset;
     s16 held_y_offset = y_offset;
     s16 held_z_offset = z_offset;
     ObjectNodeHeader *object;
-    RandomOffsetEffectObjectBody *state;
+    JitteredCountdownParticleBody *state;
 
     object = allocate_list_node(0x211, &source->next);
     if (object != NULL) {
@@ -53,19 +53,19 @@ void create_jittered_countdown_effect(
         object->update_callback = decrement_effect_counter_by_twelve;
 
         x_jitter = rand() & 0x1F;
-        x_pos = ((Row_818F33BC_S_80024BBC_6 *)(source->position))->unk_02;
+        x_pos = source->position->x.unsigned_parts.integer;
         x_dest = object->position;
         x_pos += x_jitter;
         x_dest->x.w.i = (s16)x_pos + (s16)(held_x_offset - 0x10);
         y_jitter = rand() & 0x1F;
-        y_pos = ((Row_818F33BC_S_80024BBC_6 *)(source->position))->unk_06;
+        y_pos = source->position->y.unsigned_parts.integer;
         y_dest = object->position;
         y_pos += y_jitter;
         y_dest->y.w.i = (s16)y_pos + (s16)(held_y_offset - 0x10);
 
         state = NODE_BODY(object);
         z_jitter = rand() & 0x1F;
-        z_pos = ((Row_818F33BC_S_80024BBC_6 *)(source->position))->unk_0A;
+        z_pos = source->position->z.unsigned_parts.integer;
         z_dest = object->position;
         z_pos += z_jitter;
         z_dest->z.w.i = (s16)z_pos + (s16)(held_z_offset - 0x10);
@@ -73,7 +73,7 @@ void create_jittered_countdown_effect(
         state->brightness = field_32_value;
         register_node(object, draw_linked_shaded_tiles);
         state->unk_50 = -0x2000;
-        state->unk_08.p = payload;
+        state->color.word = color;
     }
 }
 

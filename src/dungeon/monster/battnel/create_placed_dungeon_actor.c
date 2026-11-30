@@ -17,9 +17,6 @@
 
 
 
-extern u8 D_8015EA30[];
-extern u8 D_80161D0C[];
-extern u8 D_80161D4C[];
 extern M2C_UNK D_8015EE5C;
 
 /* Creates a dungeon actor with the supplied placement and spawn flags. */

@@ -1,68 +1,41 @@
 #include "common.h"
 #include "shared/object_flags.h"
-#include "dungeon/effect.h"
-
-typedef struct S_800251F0_0 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x6];
-    u16 unk_0A;
-    s16 unk_0C;
-    u8 pad_0E[0x10];
-    u16 unk_1E;
-    u8 pad_20[0x8];
-    u8 unk_28;
-    u8 unk_29;
-    u8 pad_2A[0x62];
-    u16 unk_8C;
-} S_800251F0_0;   /* arg1 in update_timed_value_ramp_effect */
-
-typedef struct S_800251F0_1 {
-    u8 pad_00[0x6428];
-    s16 unk_6428;
-} S_800251F0_1;   /* page in update_timed_value_ramp_effect */
-
-
-extern u8 D_80020000[];
+#include "shared/object_node.h"
+#include "dungeon/effect/particle/get_a_random_sign_either.h"
 
 /*
  * Counts down the effect lifetime, advances an eight-step byte pattern, and grows a value trail up
  * to 32 entries. Increases trail values by two each update and flags removal when the timer
  * reaches zero.
  */
-void update_timed_value_ramp_effect(void *object_ptr)
+void update_timed_value_ramp_effect(OrbChildEffect *effect)
 {
-    S_800251F0_0 *object_bytes;
     u16 remaining_ticks;
     s32 value_index;
 
-    object_bytes = object_ptr;
-    remaining_ticks = object_bytes->unk_02;
-    ((S_800251F0_1 *)D_80020000)->unk_6428 = 1;
-    object_bytes->unk_02 = remaining_ticks - 1;
-    object_bytes->unk_8C += 200;
-    object_bytes->unk_0A++;
-    if ((s16)object_bytes->unk_0A >= 2) {
-        object_bytes->unk_0A = 0;
-        object_bytes->unk_0C = (u16)(object_bytes->unk_0C + 1);
+    remaining_ticks = effect->ticks;
+    rectangle_effect_updated = 1;
+    effect->ticks = remaining_ticks - 1;
+    effect->ramp_level += 200;
+    effect->interval++;
+    if (effect->interval >= 2) {
+        effect->interval = 0;
+        effect->count = (u16)(effect->count + 1);
     }
-    if (object_bytes->unk_0C >= 33) {
-        object_bytes->unk_0C = 32;
+    if (effect->count >= 33) {
+        effect->count = 32;
     }
 
     value_index = 0;
-    while (value_index < object_bytes->unk_0C) {
-        u8 *value_base;
-
-        value_base = (u8 *)object_bytes + value_index;
-        value_base[0x50] += 2;
+    while (value_index < effect->count) {
+        effect->values[value_index] += 2;
         value_index++;
     }
 
     {
         s32 state;
 
-        state = *(s16 *)((u8 *)object_bytes + 0x1E);
+        state = effect->frame;
         switch (state) {
         case 0:
         case 1:
@@ -70,24 +43,24 @@ void update_timed_value_ramp_effect(void *object_ptr)
         case 4:
         case 5:
         case 6:
-            object_bytes->unk_1E++;
-            object_bytes->unk_28 += 0x10;
+            effect->frame++;
+            effect->parts[0].u0 += 0x10;
             break;
         case 3:
-            object_bytes->unk_1E++;
-            object_bytes->unk_28 -= 0x30;
-            object_bytes->unk_29 += 0x20;
+            effect->frame++;
+            effect->parts[0].u0 -= 0x30;
+            effect->parts[0].v0 += 0x20;
             break;
         case 7:
-            object_bytes->unk_28 -= 0x30;
-            object_bytes->unk_29 -= 0x20;
-            object_bytes->unk_1E = 0;
+            effect->parts[0].u0 -= 0x30;
+            effect->parts[0].v0 -= 0x20;
+            effect->frame = 0;
             break;
         }
     }
 
-    if ((s16)object_bytes->unk_02 <= 0) {
-        (*(u16 *)((u8 *)object_bytes + -2)) |= NODE_REMOVE;
+    if (effect->ticks <= 0) {
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

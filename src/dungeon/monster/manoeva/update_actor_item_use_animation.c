@@ -38,7 +38,6 @@ typedef struct {
 
 extern u8 manoeva_action_resume_address[8];
 extern u8 manoeva_frame_set_1[8];
-extern u8 D_80176648[8];
 extern u8 manoeva_frame_set_2[8];
 
 

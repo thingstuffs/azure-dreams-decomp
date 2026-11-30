@@ -11,7 +11,8 @@
 #include "dungeon/effect/screen.h"
 
 
-extern u8 floor_map_reveal_message[];
+#include "m2c_compat.h"
+#include "shared/sprite_frame_state.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/actor.h"

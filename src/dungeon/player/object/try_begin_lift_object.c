@@ -14,7 +14,9 @@
 
 extern u8 resident_globals_page[];
 extern s32 get_lift_target_at_tile(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern u8 dungeon_lift_floor_forbidden_tail_message[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
+#include "shared/object_node.h"
 
 typedef struct S_8008C5C4_2 {
     u8 pad_00[0x8C];

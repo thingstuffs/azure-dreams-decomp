@@ -30,7 +30,7 @@ typedef struct Row_81916800_S_81916800_2 {
 } Row_81916800_S_81916800_2;   /* temp_v1 in func_80024024 */
 
 typedef struct Row_81916800_S_81916800_3 {
-    union { u8 u; s8 s; } unk_00;   /* accessed as both */
+    u8 unk_00;
 } Row_81916800_S_81916800_3;   /* flag in func_80024024 */
 
 typedef struct Row_81916800_S_81916800_4 {
@@ -203,7 +203,7 @@ typedef struct Row_81917004_S_80024804_1 {
 typedef struct Row_81917004_S_80024804_3 {
     u8 pad_00[0xE];
     s16 unk_0E;
-    union { u16 u; s16 s; } unk_10;   /* accessed as both */
+    s16 unk_10;
 } Row_81917004_S_80024804_3;   /* work in func_80024804 */
 
 /* Creates an effect with scaled parts and offsets it from the origin using the source orientation. */
@@ -306,7 +306,7 @@ typedef struct Row_81917A70_S_80025270_0 {
 /* State shared by the orbiting sprite and the directed effect it creates on expiry. */
 typedef struct AttachedRandomAngleEffectBody {
     void *owner;
-    union { s16 s; u16 u; } unk_04;
+    s16 unk_04;
     s16 timer;
     s16 launch_delay;
     u16 radius;

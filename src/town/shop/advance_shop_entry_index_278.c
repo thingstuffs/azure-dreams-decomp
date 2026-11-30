@@ -10,7 +10,6 @@ typedef struct ListLink {
     u16 next;
 } ListLink;
 
-extern u16 D_00000F12[];
 extern ListLink D_00000F28[];
 
 

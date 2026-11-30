@@ -13,7 +13,7 @@ typedef struct OwnerFollowingSpriteBody {
 } OwnerFollowingSpriteBody;
 
 short query_lowered_transform_position(void *position);
-unsigned int get_facing_sector(int angle);
+#include "town/person/motion.h"
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/vector.h"
@@ -32,5 +32,9 @@ void ease_reaction_position_to_target(TownObjectRecord *state, ObjectPosition *p
 void copy_view_position_with_height(TownObjectRecord *unused_object, ObjectPosition *position_out);
 
 void update_sprite_offset_and_position(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
+
+extern s16 D_800D5078[];
+extern const s32 D_800D5138;
+extern s32 D_800D513C;
 
 #endif

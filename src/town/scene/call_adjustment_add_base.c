@@ -1,10 +1,10 @@
+#include "town/scene/selection_adjustments.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/devkit.h"
 
 extern void func_80003BCC(s32);
 extern OvWork D_000045F8;
-extern s32 D_00004148[];
 
 /* Call func_80003BCC and return the base value plus its adjustment. */
 s32 call_adjustment_and_add_base(void) {

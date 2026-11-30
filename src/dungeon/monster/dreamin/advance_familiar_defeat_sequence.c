@@ -16,7 +16,8 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 extern void try_apply_action_by_chance(void *, s32, s32);
 
-extern u8 dungeon_dreamin_used_hypnosis_tail_message[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 extern u8 dreamin_action_continuation_address;
 extern u8 D_801738A4[];
 

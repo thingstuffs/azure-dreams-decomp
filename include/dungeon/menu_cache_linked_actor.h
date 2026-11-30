@@ -69,7 +69,7 @@ void release_cached_linked_actor_panel(ObjectNodeHeader *node);
 void update_selection_tile_markers(ActorRecord *entity, s32 selection);
 void begin_actor_command_update(ObjectNodeHeader *panel, s32 actor_index);
 void reset_actor_command_panel(ObjectNodeHeader *panel);
-void set_cached_actor_preview_target(ObjectNodeHeader *node, s32 actor_index);
+#include "dungeon/menu_cache_actor_choice.h"
 void reset_cached_linked_actor_preview(ObjectNodeHeader *node);
 const CachedActorActionText *find_cached_actor_action_text(const ActorRecord *actor, s32 variant);
 const char *get_cached_actor_action_label(const ActorRecord *actor, s32 variant);
@@ -89,7 +89,7 @@ void initialize_actor_command_request(CachedLinkedActorPanel *panel, ObjectNodeH
 void initialize_actor_command_row_layout(CachedLinkedActorPanel *panel);
 void bind_actor_command_part_vectors(ItemMenuPart **parts, DisplayPositionWords **buffers,
                                             DisplayPositionWords *common);
-void *get_menu_count_template(s32 count);
+#include "slus/menu_count_template.h"
 extern const char *const cached_actor_command_descriptions[6];
 
 void reset_actor_command_row_positions(CachedLinkedActorPanel *panel);

@@ -5,7 +5,7 @@
 
 #include "town/person/object/object_entries_aliases.h"
 #include "town/scene/event.h"
-extern s8 D_800826B8;
+#include "town/data.h"
 extern s32 D_800CA0D4;
 extern s32 primary_reaction_entries;
 

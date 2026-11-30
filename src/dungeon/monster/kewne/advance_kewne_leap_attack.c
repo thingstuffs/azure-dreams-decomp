@@ -13,8 +13,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 
-extern u8 kewne_leap_attack_direction_frames[];
-extern u8 kewne_turn_frames[];
+#include "dungeon/data.h"
 
 /* Updates the actor's directional motion and animation across three action states. */
 void advance_kewne_leap_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

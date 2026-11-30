@@ -11,7 +11,7 @@
 
 typedef struct Ent Ent;
 Ent *prepare_directional_attack(); /* extern */
-extern u8 nyuel_frame_set_8;
+#include "dungeon/data.h"
 
 /* Update action state and start a directional animation if the actor passes the checks. */
 void start_directional_animation_if_allowed(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor) {

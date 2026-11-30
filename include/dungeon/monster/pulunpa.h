@@ -34,4 +34,19 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
 
 void *spawn_pulunpa_in_slot_g(s16 flags, s16 kind_id, s16 variant, s16 spawn_value);
 
+extern u8 D_801762C8[];
+extern u8 D_801762D8[];
+extern u8 D_801762E0[];
+extern u8 D_80176308[];
+extern u8 D_80176318[];
+extern u8 D_80176328[];
+extern u8 D_80176348[];
+extern u8 D_80176358[];
+extern u8 D_80176368[];
+extern u8 D_80176370[];
+extern u8 D_80176378[];
+extern u8 D_80176440[9];
+
+extern s8 dungeon_pulunpa_collar_jack_attack_message[9];
+extern u8 dungeon_pulunpa_collar_took_over_tail_message[9];
 #endif

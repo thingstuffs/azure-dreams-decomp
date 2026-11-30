@@ -71,7 +71,7 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
         }
     }
 
-    life_scale = (effect->lifetime.s << 7) / effect->lifetime_divisor;
+    life_scale = (effect->lifetime << 7) / effect->lifetime_divisor;
     visual->color.c.b = life_scale;
     visual->color.c.g = life_scale;
     visual->color.c.r = life_scale;
@@ -95,8 +95,8 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
         visual->scale_y = 0x1000;
     }
 
-    life_left = effect->lifetime.u - 1;
-    effect->lifetime.u = life_left;
+    life_left = effect->lifetime - 1;
+    effect->lifetime = life_left;
     if ((life_left << 16) <= 0) {
         NODE_HEADER(effect)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

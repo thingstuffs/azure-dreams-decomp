@@ -13,7 +13,7 @@
 
 #include "dungeon/effect/tracked_sprite.h"
 
-s32 is_frame_packet_arena_overflowed(const u8 *cursor);
+#include "engine/entity.h"
 
 /* Functions defined in this translation unit. */
 

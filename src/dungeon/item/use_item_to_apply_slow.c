@@ -16,7 +16,7 @@
 #include "dungeon/player/state.h"
 #include "dungeon/system.h"
 
-extern u8 slow_applied_message[];
+#include "shared/dungeon_floor.h"
 
 /* Applies the item's status effect to the target and consumes the handled item. */
 s32 use_item_to_apply_slow(ActorRecord *target, DungeonItemEntry *item, s16 use_kind)

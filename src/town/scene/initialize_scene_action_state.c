@@ -10,7 +10,7 @@ typedef struct SceneActionEntry {
     s16 flag_id;
 } SceneActionEntry;
 
-extern s16 theater_action_flag_id[5];
+#include "town/data.h"
 
 /* Initializes the object and selects follow-up actions from status checks. */
 s32 initialize_scene_action_state(SceneActionEntry *object, s32 value) {

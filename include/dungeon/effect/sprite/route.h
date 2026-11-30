@@ -312,7 +312,7 @@ extern s16 linked_point_effect_updated[5];
 struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s32);
 void *func_8003DF74(void *, void *, void *, s32);
 s32 check_left_tile_and_center_height(s32 x, s32 y, s32 z);
-extern s32 try_apply_confusion_status(void *ptr, s32 threshold_input, s32 kind_input);
+#include "dungeon/actor/state.h"
 extern void drain_audio_commands_and_service_channels(void);
 extern s32 generate_random_value(void);
 #endif

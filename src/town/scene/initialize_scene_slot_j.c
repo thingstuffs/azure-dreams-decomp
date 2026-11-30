@@ -4,6 +4,8 @@
 
 
 /* Registers the object in scene slot 31 using the four local setup tables. */
+#include "town/scene/object_slots.h"
+
 void initialize_scene_slot_31(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
     register_object_slot_with_tables(object, 31, slot_31_first_registration_table, slot_31_second_registration_table, slot_31_first_source_table, slot_31_second_source_table);

@@ -105,8 +105,8 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
             (s16)get_spell_range(0x23));
         actor->unk_60 = found_target;
         if (found_target == 0) {
-            actor->unk_72.s = actor_data->unk_24;
-            actor->unk_73.s = actor_data->unk_25;
+            actor->unk_72 = actor_data->unk_24;
+            actor->unk_73 = actor_data->unk_25;
         } else {
             render_state = found_target[-1].unk_00;
             if (render_state->flags & 0x8000) {
@@ -115,8 +115,8 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
                     return;
                 }
             }
-            actor->unk_72.s = render_state->tile_x;
-            actor->unk_73.s = render_state->tile_y;
+            actor->unk_72 = render_state->tile_x;
+            actor->unk_73 = render_state->tile_y;
         }
         motion_arg->unk_00.at02.v =
             ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_00.at02.v;
@@ -127,7 +127,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
         effect_arg->unk_50 = 8;
 
         {
-            s32 delta_x = actor->unk_72.u;
+            s32 delta_x = actor->unk_72;
             s32 origin_x = motion_arg->unk_00.at02.v;
             delta_x <<= 6;
             origin_x -= 0x20;
@@ -136,7 +136,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
         }
         motion_arg->unk_0C.at00.v /= ((s16)effect_arg->unk_50);
         {
-            s32 delta_y = actor->unk_73.u;
+            s32 delta_y = actor->unk_73;
             s32 origin_y = motion_arg->unk_04.at02.v - 0x20;
             delta_y <<= 6;
             delta_y -= origin_y;

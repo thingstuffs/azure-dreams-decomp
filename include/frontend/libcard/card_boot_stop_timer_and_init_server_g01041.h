@@ -27,6 +27,5 @@ void save_and_clear_actor_blind_flag(void);
 
 
 /* Functions defined in this translation unit. */
-void card_boot_stop_timer_and_init_server(void);
 
 #endif

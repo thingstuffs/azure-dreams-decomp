@@ -14,7 +14,9 @@
 #include "dungeon/player.h"
 #include "shared/game_state.h"
 extern u8 dungeon_button_latch;
-extern u8 dungeon_actor_exhausted_tail_message[17];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
+#include "shared/object_node.h"
 
    /* input in advance_actor_death_transition */
 

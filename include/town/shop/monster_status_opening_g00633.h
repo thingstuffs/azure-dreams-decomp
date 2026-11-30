@@ -10,7 +10,6 @@ struct ShopFirstCallbackObject;
 #include "shared/widget_views.h"
 
 
-s32 select_display_spacing_table_entry();
 /* extern */
 int read_display_spacing_word(int);
 /* extern */
@@ -19,7 +18,7 @@ s32 read_display_spacing_byte();
 void set_monster_status_panel_height();
 /* extern */
 extern u8 D_80089344[];
-extern void build_monster_status_display(ShopFirstCallbackObject *object);
+#include "town/shop/monster_status_display_chains_g00632.h"
 
 
 /* Functions defined in this translation unit. */

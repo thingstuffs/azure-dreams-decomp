@@ -5,7 +5,6 @@
 
 typedef s32 (*TownCallback)(s8 *);
 
-extern s32 D_80017788;
 
 /* Pass the byte pair 0x12, 0x17 to the town callback and store its result. */
 void store_scene_service_response(void) {

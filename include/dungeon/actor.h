@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ACTOR_H
 #define DUNGEON_ACTOR_H
+struct ActorRecord;
 #include "common.h"
 #include "shared/object_node.h"
 #include "records/Rec_func_800A9E70_arg0.h"
@@ -106,7 +107,7 @@ s32 has_brainwash_protection(ActorRecord *entity);
 s32 trigger_actor_floor_trap(SpriteFrameState *actor, ActorRecord *ctx);
 
 #include "shared/town_object.h"
-void advance_actor_status_turn(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, u8 *state);
+void advance_actor_status_turn(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
 void apply_setup_on_timeout_variant_3(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void begin_actor_floor_trap_action(struct SpriteFrameState *unused, ActorRecord *object);
 void begin_actor_throw_from_attachment(Rec_func_800A9E70_arg0 *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity);
@@ -114,7 +115,7 @@ s32 check_entity_flag_4000(ActorRecord *entity);
 void store_cached_value_at_pointer(void);
 void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, SpriteFrameState *sprite);
 
-s32 update_actor_hop_and_shrink(void *animation, ObjectPosition *motion, SpriteFrameState *scale, void *render_arg);
+s32 update_actor_hop_and_shrink(struct ActorRecord *animation, ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render_arg);
 
 
 s32 forward_actor_defeat_removal(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -136,4 +137,18 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
                                              void *effect_param, SpriteFrameState *source);
 void *create_linked_graphic_chain(ObjectPosition *source_pos, void *effect_value, s32 sprite_id, s16 effect_option);
 
+extern u8 angular_effect_ellipse_source[9];
+extern u8 angular_effect_sprite_source[9];
+extern u8 dungeon_actor_returned_to_town_tail_message[36];
+extern u8 feed_large_mp_gain_text[];
+extern u8 feed_medium_mp_gain_text[];
+extern u8 feed_no_mp_gain_text[];
+extern u8 feed_period[];
+extern u8 feed_refused_anorexia_text[];
+extern u8 feed_small_mp_gain_text[];
+extern u8 magic_bind_applied_message[37];
+extern u8 magic_bind_failed_message[27];
+extern s32 magic_bind_status_label;
+extern u8 party_stage_advanced_message[];
+extern u8 status_flag_blocked_action_message[];
 #endif

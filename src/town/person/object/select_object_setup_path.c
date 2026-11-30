@@ -3,7 +3,7 @@
 #include "engine/script.h"
 #include "town/person/object.h"
 #include "town/person/object_setup.h"
-extern u8 script_camera_target_slot;
+#include "town/data.h"
 
 /* Select the object setup path after a successful request. */
 s32 select_object_setup_path(TownObjectRecord *object, ObjectPosition *request_data, SpriteFrameState *request_param) {

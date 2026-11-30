@@ -12,6 +12,8 @@
 extern void func_800B5020(void *a0);
 
 /* Releases display entries and linked resources, then marks the object and global list for cleanup. */
+#include "town/shop/resource_entry_initialization_g01156.h"
+
 void release_storage_owner_menu(StorageMenuNode *object)
 {
     StorageMenuObject *resourceFields;

@@ -1,10 +1,10 @@
+#include "town/devkit/stage_dispatch.h"
 #include "common.h"
 #include "town/data.h"
 #include "town/devkit.h"
 #include "town/devkit/flag_test_imports.h"
 #include "town/shop/state.h"
 
-extern u16 D_A07009DE[];
 extern DevkitShopFlagLink D_A0700A00[];
 
 /* Advance the entry at `index`: start its 0x152 step when eligible, otherwise run the entry's operation with 0 and return the index. */

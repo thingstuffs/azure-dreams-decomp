@@ -22,7 +22,6 @@ struct Rec_func_800A9E70_arg0; s32 update_boss_action_result(ActorRecord *, Obje
 void func_8017092C(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *flag_owner); /* extern */
 s32 advance_boss_command_stream(ActorRecord *object_arg, ObjectPosition *context_arg, SpriteFrameState *entity_arg);     /* extern */
 #include "dungeon/monster/ghosh.h"
-extern u8 D_80174A64[];
 
 /* Updates actor state, directional animation, and action handling. */
 void update_boss_actor_action(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {

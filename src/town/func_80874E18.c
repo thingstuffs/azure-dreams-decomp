@@ -22,7 +22,6 @@ typedef struct {
 } CallbackOwner;
 
 extern InputTable devkit_globals_page;
-extern s16 D_80700BB2[];
 extern State *devkit_state_slots[3];
 extern CallbackOwner *devkit_callback_owner[4];
 

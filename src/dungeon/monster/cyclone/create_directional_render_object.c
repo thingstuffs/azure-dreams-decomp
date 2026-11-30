@@ -42,7 +42,7 @@ void *create_directional_render_object(ActorRecord *direction_src, Copy24 *initi
         object->update_callback = &D_8017573C;
         register_node(object, project_sprite_chain);
         object_state = NODE_BODY(object);
-        object_state->facing_angle.u =
+        object_state->facing_angle =
             direction_ref->facing;
         render_data = object->sprite;
         render_data->animation_resource =
@@ -55,7 +55,7 @@ void *create_directional_render_object(ActorRecord *direction_src, Copy24 *initi
         select_sprite_entry(
             render_data,
             cyclone_view_direction_entries[
-                ((g_game_work.view.camera_rotation.parts.viewAngle + object_state->facing_angle.s + 0x100) >> 9) &
+                ((g_game_work.view.camera_rotation.parts.viewAngle + object_state->facing_angle + 0x100) >> 9) &
                 7],
             0);
         data_dst = object->position;

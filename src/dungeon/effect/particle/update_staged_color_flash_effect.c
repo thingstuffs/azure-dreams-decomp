@@ -1,5 +1,6 @@
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 #include "shared/audio_commands.h"
 /* Staged target motion, layered sprite-chain drawing, and delayed sprite fading. */
 #include "shared/object_node.h"
@@ -373,12 +374,6 @@ void update_staged_color_flash_effect(s32 effect_or_count) {
 
 #define OTP(d) (&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + (d))
 
-#define LOAD_PTR(p) (*(u8 **)(p))
-#define LOAD_U32(p) (*(u32 *)(p))
-#define STORE_U32(p, v) (*(u32 *)(p) = (v))
-#define STORE_U16(p, v) (*(u16 *)(p) = (v))
-#define STORE_U8(p, v) (*(u8 *)(p) = (v))
-
 /* Draw textured quads with randomized texture and horizontal jitter for each linked effect node. */
 s32 draw_layered_vertical_sprite_chain(u8 *first_node)
 {
@@ -387,12 +382,12 @@ s32 draw_layered_vertical_sprite_chain(u8 *first_node)
     ProjectedXY screen_coords[3];
     u8 *node;
     u8 *effect_node;
-    u8 *next_link;
+    ObjectNodeHeader *next_link;
     GameWork *render_state;
     GpuContext *alloc_ctx;
     GpuContext *alloc_ctx_2;
-    u8 *ot_entry;
-    u8 *prim;
+    GpuContext *ot_entry;
+    POLY_FT4 *prim;
     ProjectedXY *screen_base;
     ProjectedXY *screen_pos;
     register ProjectedXY *scratch_or_height;
@@ -440,78 +435,80 @@ s32 draw_layered_vertical_sprite_chain(u8 *first_node)
         if ((u32)depth_bucket < 0x1E0) {
             alloc_ctx = render_state->draw_buffer;
             prim = alloc_ctx->packetCursor;
-            alloc_ctx->packetCursor = prim + 0x34;
-            STORE_U32(prim + 4, 0x00808080);
+            alloc_ctx->packetCursor = (u8 *)prim + 0x34;
+            /* BYTES: Copy the full color word before setting the primitive header. */
+            *(u32 *)&prim->r0 = 0x00808080;
             SetPolyFT4(prim);
             SetSemiTrans(prim, 1);
-            STORE_U16(prim + 0x16, GetTPage(0, 0, 0x2C0, 0x100));
-            STORE_U16(prim + 0x0E, GetClut(0xA0, 0x1F7));
+            prim->tpage = GetTPage(0, 0, 0x2C0, 0x100);
+            prim->clut = GetClut(0xA0, 0x1F7);
 
             ((Scratch *)&screen_coords[2])->word = (s32)scratch_or_height / 6;
             vertex_x = screen_coords[0].x;
             half_width = ((Scratch *)&screen_coords[2])->half;
             vertex_x += half_width;
-            STORE_U16(prim + 0x10, vertex_x);
-            STORE_U16(prim + 8, vertex_x);
+            prim->x1 = vertex_x;
+            prim->x0 = vertex_x;
             vertex_x = screen_coords[0].x - half_width;
-            STORE_U16(prim + 0x20, vertex_x);
-            STORE_U16(prim + 0x18, vertex_x);
+            prim->x3 = vertex_x;
+            prim->x2 = vertex_x;
             base_y = screen_coords[0].y;
-            STORE_U16(prim + 0x1A, base_y);
-            STORE_U16(prim + 0x0A, base_y);
+            prim->y2 = base_y;
+            prim->y0 = base_y;
             tip_y = screen_coords[1].y;
-            STORE_U16(prim + 0x22, tip_y);
-            STORE_U16(prim + 0x12, tip_y);
+            prim->y3 = tip_y;
+            prim->y1 = tip_y;
 
             tex_value = 7 - *(s16 *)(effect_node + 0x2A);
             ((Scratch *)&screen_coords[2])->word = tex_value;
-            ot_entry = (u8 *)(depth_bucket * 4);
+            ot_entry = (GpuContext *)(depth_bucket * 4);
             tex_u_end = (((Scratch *)&screen_coords[2])->byte & 3) << 5;
             tex_u_start = tex_u_end - 0x80;
             tex_u_end -= 0x61;
-            STORE_U8(prim + 0x1C, tex_u_start);
-            STORE_U8(prim + 0x0C, tex_u_start);
-            STORE_U8(prim + 0x24, tex_u_end);
-            STORE_U8(prim + 0x14, tex_u_end);
+            prim->u2 = tex_u_start;
+            prim->u0 = tex_u_start;
+            prim->u3 = tex_u_end;
+            prim->u1 = tex_u_end;
             tex_value = ((Scratch *)&screen_coords[2])->word >> 2;
             tex_value <<= 5;
-            STORE_U8(prim + 0x25, tex_value);
-            STORE_U8(prim + 0x1D, tex_value);
-            STORE_U8(prim + 0x15, tex_value + 0x1F);
-            STORE_U8(prim + 0x0D, tex_value + 0x1F);
+            prim->v3 = tex_value;
+            prim->v2 = tex_value;
+            prim->v1 = tex_value + 0x1F;
+            prim->v0 = tex_value + 0x1F;
             {
                 u32 ot_tag;
                 tag_mask = 0xFF000000;
                 setaddr(prim, getaddr(OTP(depth_bucket)));
-                ot_entry += (u32)render_state->draw_buffer;
-                ot_tag = LOAD_U32(ot_entry + 0xB0);
+                ot_entry = (GpuContext *)((long)ot_entry + (long)render_state->draw_buffer);
+                ot_tag = ot_entry->orderTag[GPU_ORDER_DEPTH_BASE];
                 ot_tag &= tag_mask;
-                STORE_U32(ot_entry + 0xB0, ot_tag | ((u32)prim & 0xFFFFFF));
+                ot_entry->orderTag[GPU_ORDER_DEPTH_BASE] = ot_tag | ((u32)prim & 0xFFFFFF);
             }
         }
 
         alloc_ctx_2 = render_state->draw_buffer;
         prim = alloc_ctx_2->packetCursor;
-        alloc_ctx_2->packetCursor = prim + 0x34;
-        STORE_U32(prim + 4, 0x00161616);
+        alloc_ctx_2->packetCursor = (u8 *)prim + 0x34;
+        /* BYTES: Copy the full color word before setting the primitive header. */
+        *(u32 *)&prim->r0 = 0x00161616;
         SetPolyFT4(prim);
         SetSemiTrans(prim, 1);
-        STORE_U16(prim + 0x16, GetTPage(0, 3, 0x2C0, 0x100));
-        STORE_U16(prim + 0x0E, GetClut((rand() & 0xF) << 4, 0x1F8));
+        prim->tpage = GetTPage(0, 3, 0x2C0, 0x100);
+        prim->clut = GetClut((rand() & 0xF) << 4, 0x1F8);
 
         index_or_jitter = rand() & 1;
         tex_value = *(u8 *)&uv_choices[index_or_jitter];
-        STORE_U8(prim + 0x1C, tex_value);
-        STORE_U8(prim + 0x0C, tex_value);
+        prim->u2 = tex_value;
+        prim->u0 = tex_value;
         tex_value = *(u8 *)&uv_choices[index_or_jitter] + 0x5F;
-        STORE_U8(prim + 0x24, tex_value);
-        STORE_U8(prim + 0x14, tex_value);
+        prim->u3 = tex_value;
+        prim->u1 = tex_value;
         tex_value = *((u8 *)&uv_choices[index_or_jitter] + 8) + 0x20;
-        STORE_U8(prim + 0x15, tex_value);
-        STORE_U8(prim + 0x0D, tex_value);
+        prim->v1 = tex_value;
+        prim->v0 = tex_value;
         tex_value = *((u8 *)&uv_choices[index_or_jitter] + 8);
-        STORE_U8(prim + 0x25, tex_value);
-        STORE_U8(prim + 0x1D, tex_value);
+        prim->v3 = tex_value;
+        prim->v2 = tex_value;
 
         random_value = rand();
         index_or_jitter = (random_value % 64) - 0x20;
@@ -520,30 +517,30 @@ s32 draw_layered_vertical_sprite_chain(u8 *first_node)
         ot_or_coord = screen_coords[0].x;
         jitter_half_width = ((Scratch *)&screen_coords[2])->half;
         vertex_x = ot_or_coord + jitter_half_width + index_or_jitter;
-        STORE_U16(prim + 0x10, vertex_x);
-        STORE_U16(prim + 8, vertex_x);
+        prim->x1 = vertex_x;
+        prim->x0 = vertex_x;
         vertex_x = screen_coords[0].x - jitter_half_width + index_or_jitter * 2;
-        STORE_U16(prim + 0x20, vertex_x);
-        STORE_U16(prim + 0x18, vertex_x);
+        prim->x3 = vertex_x;
+        prim->x2 = vertex_x;
         base_y = screen_coords[0].y;
-        ot_entry = (u8 *)(depth_bucket * 4);
-        STORE_U16(prim + 0x1A, base_y);
-        STORE_U16(prim + 0x0A, base_y);
+        ot_entry = (GpuContext *)(depth_bucket * 4);
+        prim->y2 = base_y;
+        prim->y0 = base_y;
         tip_y = screen_coords[1].y;
-        STORE_U16(prim + 0x22, tip_y);
-        STORE_U16(prim + 0x12, tip_y);
+        prim->y3 = tip_y;
+        prim->y1 = tip_y;
 
         {
             u32 ot_tag;
             tag_mask = 0xFF000000;
             setaddr(prim, getaddr(OTP(depth_bucket)));
-            ot_entry += (u32)render_state->draw_buffer;
-            ot_tag = LOAD_U32(ot_entry + 0xB0);
+            ot_entry = (GpuContext *)((long)ot_entry + (long)render_state->draw_buffer);
+            ot_tag = ot_entry->orderTag[GPU_ORDER_DEPTH_BASE];
             ot_tag &= tag_mask;
-            STORE_U32(ot_entry + 0xB0, ot_tag | ((u32)prim & 0xFFFFFF));
+            ot_entry->orderTag[GPU_ORDER_DEPTH_BASE] = ot_tag | ((u32)prim & 0xFFFFFF);
         }
 
-    } while (((next_link = LOAD_PTR(node - 8)) != 0) && ((node = next_link + 0x20), 1));
+    } while (((next_link = NODE_HEADER(node)->chain_next) != 0) && ((node = NODE_BODY(next_link)), 1));
 
     return 0;
 }

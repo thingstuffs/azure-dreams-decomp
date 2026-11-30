@@ -35,7 +35,7 @@ typedef struct SteeringEffectWork {
     u8 pad_16;
     u8 state;
     u8 pad_18[0x1A];
-    union { u16 u; s16 s; } timer;   /* accessed as both */
+    s16 timer;
     s16 fade_length;
     s16 origin_x, origin_y, origin_z;
     u8 pad_3C[4];

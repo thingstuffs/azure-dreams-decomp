@@ -17,8 +17,8 @@ typedef struct S_8001B828_0 {
 #include "town/player/state.h"
 #include "town/scene/event.h"
 
-extern u8 scene_mode_event_data[];
-extern u8 home_default_event_response[];
+#include "modules/town_ovl_3fe0d0_p00.h"
+#include "town/data.h"
 
 
 /* Dispatches requests by mode, refreshing the state code before selecting a response. */

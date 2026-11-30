@@ -6,10 +6,107 @@ import sys
 import unittest
 
 from tools.typing.union_census import (census, main, add_access_loads,
-                                       load_check, load_votes, retain_retired_loads)
+                                       load_check, load_votes, retain_retired_loads,
+                                       retire_view_unions)
 
 
 class UnionCensusTests(unittest.TestCase):
+    def test_retire_deleted_view_preserves_unrelated_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'effect.c'
+            ledger = root / 'unions.jsonl'
+            source.write_text('typedef struct View { int value; } View;\n')
+            decision = [('effect.c::View', 'The sprite record supplies the same fields.')]
+            first = '{"id":"effect.c::View.value","status":"unproven","members":[]}\n'
+            other = '{"id":"effect.c::Other.value","status":"unproven"}\n'
+            ledger.write_text(first + other)
+
+            with self.assertRaisesRegex(ValueError, 'view definition is still present'):
+                retire_view_unions(root, ledger, decision)
+            self.assertEqual(ledger.read_text(), first + other)
+
+            source.write_text('typedef struct Other { int value; } Other;\n')
+            retire_view_unions(root, ledger, decision)
+            retired, untouched = ledger.read_text().splitlines(keepends=True)
+            self.assertEqual(untouched, other)
+            self.assertEqual(json.loads(retired), {
+                'id': 'effect.c::View.value', 'status': 'retired', 'members': [],
+                'evidence': decision[0][1], 'retired_to_cast': [],
+            })
+
+    def test_retire_field_checks_declared_type_and_preserves_sibling(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'effect.c'
+            ledger = root / 'unions.jsonl'
+            field = 'effect.c::Effect.ticks'
+            row = dict(id=field, file='effect.c', owner='Effect', path='ticks',
+                       status='unproven', members=[{'type': 's16'}, {'type': 'u16'}])
+            sibling = '{"id":"effect.c::Effect.frames","status":"unproven"}\n'
+            original = json.dumps(row) + '\n' + sibling
+            ledger.write_text(original)
+            decision = (field, 'The signed countdown needs no value cast.')
+            for member in ('union { s16 s; u16 u; } ticks;', 's32 ticks;', 's16 other;'):
+                source.write_text(f'typedef struct Effect {{ {member} }} Effect;\n')
+                with self.assertRaisesRegex(ValueError, 'previous declared types'):
+                    retire_view_unions(root, ledger, [], [decision])
+                self.assertEqual(ledger.read_text(), original)
+
+            source.write_text('typedef struct Effect { s16 ticks; } Effect;\n')
+            retire_view_unions(root, ledger, [], [decision])
+            first, second = ledger.read_text().splitlines(keepends=True)
+            self.assertEqual(second, sibling)
+            self.assertEqual(json.loads(first), dict(row, status='retired',
+                                                     evidence=decision[1], retired_to_cast=[]))
+
+    def test_retired_cast_citations_follow_source_anchors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'effect.c'
+            ledger = root / 'unions.jsonl'
+            field = 'effect.h::View.height'
+            first = 'rise = (u16)actor->ground_height;'
+            second = 'step = (u16)actor->ground_height;'
+            row = dict(id=field, status='retired', retired_to_cast=['effect.c:2 (u16)'])
+            original = json.dumps(row) + '\n'
+            unrelated = '{"id":"effect.h::Other.value","status":"retired"}\n'
+            ledger.write_text(original + unrelated)
+            sites = [(field, 'effect.c', '(u16)', anchor) for anchor in (first, second)]
+
+            source.write_text(f'\n\n{first}\n{first}\n{second}\n')
+            with self.assertRaisesRegex(ValueError, 'expected one source anchor'):
+                retire_view_unions(root, ledger, [], cast_sites=sites)
+            self.assertEqual(ledger.read_text(), original + unrelated)
+
+            source.write_text(f'\n\n{first}\n{second}\n')
+            retire_view_unions(root, ledger, [], cast_sites=sites)
+            updated, untouched = ledger.read_text().splitlines(keepends=True)
+            self.assertEqual(untouched, unrelated)
+            self.assertEqual(json.loads(updated), dict(row, retired_to_cast=[
+                'effect.c:3 (u16)', 'effect.c:4 (u16)',
+            ]))
+            retire_view_unions(root, ledger, [], cast_sites=sites)
+            self.assertEqual(ledger.read_text(), updated + unrelated)
+
+    def test_retired_cast_citations_accept_pointer_width_scalars(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ledger = root / 'unions.jsonl'
+            field = 'effect.c::cursor.cursor'
+            row = dict(id=field, status='retired', retired_to_cast=[])
+            ledger.write_text(json.dumps(row) + '\n')
+            anchor = 'address = (unsigned long)cursor;'
+            (root / 'effect.c').write_text(anchor + '\n')
+
+            retire_view_unions(root, ledger, [], cast_sites=[
+                (field, 'effect.c', '(unsigned long)', anchor),
+            ])
+
+            self.assertEqual(json.loads(ledger.read_text()), dict(row, retired_to_cast=[
+                'effect.c:1 (unsigned long)',
+            ]))
+
     def test_loads_count_retail_opcodes_and_report_majority(self):
         row = dict(id='include/e.h::Effect.ticks', file='include/e.h', line=7,
                    owner='Effect', path='ticks', status='retired',

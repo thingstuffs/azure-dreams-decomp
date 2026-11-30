@@ -20,8 +20,6 @@ typedef struct SpinContext {
     s16 sector;
 } SpinContext;
 
-extern u8 D_8002004C[];
-extern u8 D_800245DC[];
 
 /* Update the effect position, spin phases, animated icons, and rotation sound. */
 void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *target_arg, SpriteFrameState *effect_arg)

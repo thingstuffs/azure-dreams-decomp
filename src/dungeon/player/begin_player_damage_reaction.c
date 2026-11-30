@@ -30,8 +30,8 @@ void begin_player_damage_reaction(void *action, ObjectPosition *unused, void *sp
         direction_entry = direction_table + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);
         set_sprite_animation_frame(sprite, *direction_entry, 0, 1);
     }
-    ((Rec_func_8008ACDC_arg0 *)action)->unk_9A.as_s8 = 7;
-    ((Rec_func_8008ACDC_arg0 *)action)->unk_9B.as_s8 = 0;
+    ((Rec_func_8008ACDC_arg0 *)action)->unk_9A = 7;
+    ((Rec_func_8008ACDC_arg0 *)action)->unk_9B = 0;
     ((Rec_func_8008ACDC_arg0 *)action)->unk_8C.as_s32 = 0;
     clear_player_linked_action_flags();
     if (!(generate_random_value() & 1)) {
@@ -42,7 +42,7 @@ void begin_player_damage_reaction(void *action, ObjectPosition *unused, void *sp
     {
         s32 mode_mask = 0x20000000;
         if (actor->flags1C & mode_mask) {
-            ((Rec_func_8008ACDC_arg0 *)action)->unk_96.as_s16 = (s16) pending_player_damage_kind;
+            ((Rec_func_8008ACDC_arg0 *)action)->unk_96 = pending_player_damage_kind;
         }
     }
 }

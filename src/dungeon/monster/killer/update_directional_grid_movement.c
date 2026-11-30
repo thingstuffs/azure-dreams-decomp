@@ -10,7 +10,6 @@
 #include "dungeon/monster/killer.h"
 
 extern u8 killer_action_resume_address;
-extern u8 killer_defeat_direction_frames[];
 
 /* Updates directional movement, then stops or returns the entity to its grid position. */
 void update_directional_grid_movement(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *source) {

@@ -41,10 +41,8 @@ s16 get_tile_chebyshev_distance();
 
 void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, struct SpriteFrameState *actor, void *model);
 extern u8 effect_update_tag[];
-extern u8 naplass_action_continuation_address[];
-extern u8 D_801741EC[];
-extern u8 D_801741F4[];
-extern u8 D_801741FC[];
+#include "dungeon/monster/naplass/allocate_actor_effect_object.h"
+#include "dungeon/monster/naplass.h"
 
 /* Advances the actor effect sequence, updating directional animation and its attached effect. */
 /* Animates status slot 1, processes MP and turn updates while active, and releases its linked sprite

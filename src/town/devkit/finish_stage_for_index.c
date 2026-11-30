@@ -1,3 +1,4 @@
+#include "town/devkit/stage_dispatch.h"
 #include "common.h"
 #include "town/scene/flags.h"
 #include "town/shop/state.h"
@@ -6,9 +7,6 @@
 #include "town/data.h"
 
 extern DevkitFlagPair D_80700638[];
-extern u16 D_80700658[5];
-extern u16 D_8070065C[5];
-extern u16 D_80700660[5];
 extern DevkitShopFlagLink D_80700650[3];
 
 /* Clear the pending flags for the index's stage and return the follow-up handler's result. */

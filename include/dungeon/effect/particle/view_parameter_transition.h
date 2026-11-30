@@ -54,9 +54,9 @@ typedef struct MovingColorWork {
     u8 variant;
     s16 state;
     u8 pad_0C[0x6C];
-    union { s16 s; u16 u; } target_height;
+    s16 target_height;
     u8 flags;
-    union { s8 s; u8 u; } flight_ticks;
+    s8 flight_ticks;
     u8 pad_7C[2];
     s16 direction;
     u8 pad_80[2];
@@ -80,4 +80,5 @@ void advance_rotating_fading_effect(DungeonState *anim, ObjectPosition *position
 void lift_attached_particle_above_terrain_and_age(PointRecord *state, ObjectPosition *position);
 void try_apply_fire_protect_status(ActorRecord *entity, s32 effect_param, void *context);
 void spawn_parent_attached_effect( ObjectNodeHeader *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
+extern s32 dungeon_flame_protection_gained_tail_message;
 #endif

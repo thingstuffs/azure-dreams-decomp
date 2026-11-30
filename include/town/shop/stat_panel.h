@@ -13,8 +13,8 @@ void DrawSync(s32);
 void LoadImage(void *, s32);
 /* extern */
 #include "slus/display_resource_cache_keys_data.h"
-extern s32 lookup_patterned_display_icon(s32 value);
-extern s32 D_80077FBC[];
+#include "engine/entity.h"
+#include "town/shop/display_element_layout_g00630.h"
 /* D_80082E6A: standalone byte global, declared >8B to force %hi/%lo
  * addressing (matches src/w_80047694.c sibling; same symbol, same form). */
 /* D_800D1790: declared >8B so a plain value load also uses %hi/%lo. */
@@ -34,7 +34,7 @@ extern u8 attack_defense_labels[8];
 extern u8 D_80089340[8];
 
 extern char *strcat(char *dst, const char *src);
-extern void set_display_entry_text_and_position(ItemMenuPart *entry, s32 text, s32 style, s16 x, s32 y);
+#include "town/shop/position.h"
 
 /* Functions defined in this translation unit. */
 #include "town/shop/stat_panel_callbacks_api.h"

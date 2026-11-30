@@ -3,8 +3,6 @@
 #include "town/devkit/old_minigame_imports.h"
 
 
-extern u8 gym_test_string_format[];
-extern u8 D_80526640[];
 extern u8 D_8052B2A4[];
 
 /* Initialize the resource pair and assign data to the created object. */

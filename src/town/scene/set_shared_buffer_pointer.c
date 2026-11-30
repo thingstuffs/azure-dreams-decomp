@@ -1,7 +1,9 @@
+#include "town/scene/data_access.h"
 #include "common.h"
 #include "m2c_compat.h"
 
-extern u8 D_800176D4[];
-extern void *D_8001778C;
+#include "town/scene.h"
 /* Stores D_800176D4 in D_8001778C. */
+#include "modules/town_ovl_5ff1d0.h"
+
 void set_shared_buffer_pointer(void) { D_8001778C = D_800176D4; }

@@ -55,10 +55,10 @@ void update_brightening_growth_effect(Row_8189EA64_S_80024264_0 *sequence, s32 u
 
     owner = sequence->unk_08;
     owner->unk_14++;
-    sequence->unk_02.u++;
+    sequence->unk_02++;
     advance_sprite_animation_and_textures(record);
 
-    state = sequence->unk_00.s;
+    state = sequence->unk_00;
     switch (state) {
     case 0:
     {
@@ -76,11 +76,11 @@ void update_brightening_growth_effect(Row_8189EA64_S_80024264_0 *sequence, s32 u
         record->scale_y = word_or_frame;
         low_word += 0x100;
         record->scale_x = low_word;
-        if (sequence->unk_02.s < sequence->unk_04) {
+        if (sequence->unk_02 < sequence->unk_04) {
             return;
         }
-        sequence->unk_02.u = 0;
-        sequence->unk_00.u++;
+        sequence->unk_02 = 0;
+        sequence->unk_00++;
         return;
     }
     case 1:
@@ -96,13 +96,13 @@ void update_brightening_growth_effect(Row_8189EA64_S_80024264_0 *sequence, s32 u
         record->color.c.g = channel_value;
         record->color.c.r = channel_value;
         record->scale_x = low_word;
-        next_high_word = sequence->unk_02.s << 8;
+        next_high_word = sequence->unk_02 << 8;
         record->scale_y = next_high_word;
-        if (sequence->unk_02.s < sequence->unk_04) {
+        if (sequence->unk_02 < sequence->unk_04) {
             return;
         }
-        sequence->unk_02.u = 0;
-        sequence->unk_00.u++;
+        sequence->unk_02 = 0;
+        sequence->unk_00++;
         return;
     }
     case 2:
@@ -113,15 +113,15 @@ void update_brightening_growth_effect(Row_8189EA64_S_80024264_0 *sequence, s32 u
         record->color.c.b = channel_value;
         record->color.c.g = channel_value;
         record->color.c.r = channel_value;
-        word_or_frame = sequence->unk_02.s;
+        word_or_frame = sequence->unk_02;
 
         next_high_word = (word_or_frame + 0x10) << 8;
         record->scale_y = next_high_word;
-        if (sequence->unk_02.s < sequence->unk_04) {
+        if (sequence->unk_02 < sequence->unk_04) {
             return;
         }
-        sequence->unk_02.u = 0;
-        sequence->unk_00.u++;
+        sequence->unk_02 = 0;
+        sequence->unk_00++;
         return;
     }
     case 3:

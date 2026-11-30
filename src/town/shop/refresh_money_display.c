@@ -1,3 +1,4 @@
+#include "town/shop.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "engine/text.h"
@@ -12,7 +13,6 @@ typedef struct {
     void **handle;
 } Func800B40ACArg;
 
-extern u8 town_money_display_gold_suffix_message[];
 
 /* Refreshes the display with the formatted global value and its suffix. */
 void refresh_money_display(Func800B40ACArg *display) {

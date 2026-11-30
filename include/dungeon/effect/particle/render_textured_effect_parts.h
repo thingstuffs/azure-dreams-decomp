@@ -188,4 +188,6 @@ typedef struct DecrementObjectCounterBody {
     s32 unk_60;
 } DecrementObjectCounterBody;
 
+extern s32 cycling_offset_particle_sprite_source[];
+extern u8 projectile_impact_sprite_source[];
 #endif

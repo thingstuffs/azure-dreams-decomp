@@ -12,7 +12,8 @@
 #include "dungeon/system.h"
 
 
-extern u8 stealth_fade_out_direction_frames[9];
+#include "shared/gpu_packets.h"
+#include "shared/object_node.h"
 
 /* Start the actor's reaction step: clear its 0x71 busy bit and, when the global 0x2000 mode is off and the ready query says 0, randomise its facing, arm state 0x17, cue 0x811 and point the part at the direction table. */
 void start_actor_reaction_step(ActorRecord *owner, ObjectPosition *unused, SpriteFrameState *part, ActorRecord *actor) {

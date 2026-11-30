@@ -213,8 +213,8 @@ u8 *project_depth_strips_and_quads(S_800AFFB4_0 *origin, void *unused, S_800AFFB
     (void)unused;
     visible_strips = 0;
     texture_index = texture_arg;
-    shade_offset = origin->unk_08.s >= 0xE00;
-    entry_v = origin->unk_08.u;
+    shade_offset = origin->unk_08 >= 0xE00;
+    entry_v = (u16)origin->unk_08;
     coord_bits = entry_v - 0x6200;
     vertex_value = entry_v - 0x5400;
     render_data_in->unk_7C = coord_bits;

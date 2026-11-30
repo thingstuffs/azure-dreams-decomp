@@ -15,7 +15,6 @@
 
 extern u8 blume_action_resume_address[];
 
-extern u8 blume_strike_direction_frames[];
 
 
 

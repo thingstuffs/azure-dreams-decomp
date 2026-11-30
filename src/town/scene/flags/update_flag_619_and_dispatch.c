@@ -1,3 +1,4 @@
+#include "town/scene/entry_flag_queries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -5,7 +6,7 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 
-extern s32 pool_map_change_destination[];
+#include "shared/object_node.h"
 
 /* Conditionally updates flag 0x619, then dispatches D_800190C0 to the callback. */
 void change_map_after_flag_test(void) {

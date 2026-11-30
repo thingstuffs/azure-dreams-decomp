@@ -10,7 +10,6 @@ typedef struct {
     u16 field_2;
 } TownPair;
 
-extern u16 D_00000DA6[];
 extern DevkitShopFlagLink D_00000DB4[];
 
 extern s32 is_next_entry_zero_after_skipping_b(s32 index);

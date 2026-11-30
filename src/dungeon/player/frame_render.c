@@ -49,7 +49,7 @@ typedef struct S_8003E2D8 S_8003E2D8;
 typedef s32 (*Callback)(void *, struct ObjectPosition *, struct SpriteFrameState *);
 
 extern s32 D_800814A0;
-extern void remove_marked_active_nodes(void);
+#include "engine/scene.h"
 extern Callback D_800DCF80[];
 extern u8 D_800E0000[];
 

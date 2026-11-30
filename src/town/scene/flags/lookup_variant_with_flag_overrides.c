@@ -1,3 +1,4 @@
+#include "town/scene/entry_flag_queries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/scene/flags.h"
@@ -7,7 +8,6 @@
 
 extern u8 D_800189D8[];
 extern u8 D_80019104[];
-extern u8 D_8001A212[];
 extern u8 D_8001ABCC[];
 extern u8 D_80019397[];
 

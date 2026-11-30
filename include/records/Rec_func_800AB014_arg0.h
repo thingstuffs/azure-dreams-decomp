@@ -14,9 +14,7 @@ typedef struct Rec_func_800AB014_arg0 {
     M2C_UNK * unk_50;
     u8 pad_54[0x18];
     s16 unk_6C;
-    u8 pad_6E[0x4];
-    union { s16 as_s16; u16 as_u16; } unk_72;   /* read as s16 by 1, u16 by 1 */
-    u8 pad_74[0x1C];
+    u8 pad_6E[0x22];
     s16 unk_90;
 } Rec_func_800AB014_arg0;
 

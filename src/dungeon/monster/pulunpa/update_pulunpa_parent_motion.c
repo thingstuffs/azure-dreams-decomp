@@ -9,26 +9,25 @@
 
 extern u8 pulunpa_action_resume_address[];
 extern u8 pulunpa_variant_action_address[];
-extern u8 D_801762C8[];
+#include "dungeon/monster/pulunpa.h"
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/monster/pulunpa_frame_set_3.h"
-extern u8 D_80176328[];
 
 /* Updates object state or selects a source table entry from the target direction. */
 /* Updates Pulunpa's parent-relative motion and floor traps, then restores the idle frames for its normal
  * or alternate form. */
 void update_pulunpa_parent_motion(void *object_arg, ObjectPosition *position, void *source_arg, ActorRecord *actor) {
-    void *object = object_arg;
+    ActorRecord *object = (ActorRecord *)object_arg;
     SpriteFrameState *source= source_arg;
     ActorRecord *target = actor;
     void *state_table;
 
     if (update_actor_transform_from_parent(object_arg, position, source_arg, actor) != 0) {
         if ((check_actor_floor_trap(source, target) << 0x10) > 0) {
-            if (*((u8 *)object + 0xA7) != 0) {
-                *(void **)((u8 *)object + 0x8C) = pulunpa_variant_action_address;
+            if (((u32)object->unk_A4.value >> 24) != 0) {
+                object->unk_8C.address = pulunpa_variant_action_address;
             } else {
-                *(void **)((u8 *)object + 0x8C) = pulunpa_action_resume_address;
+                object->unk_8C.address = pulunpa_action_resume_address;
             }
         }
         return;

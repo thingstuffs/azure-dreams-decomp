@@ -6,7 +6,6 @@
 #include "town/scene.h"
 #include "town/player.h"
 #include "town/scene/history.h"
-extern u8 D_80018FD0[];
 
 
 typedef struct S_806D85A0_1 {

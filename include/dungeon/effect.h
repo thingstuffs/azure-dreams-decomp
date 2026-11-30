@@ -86,14 +86,14 @@ void update_oriented_offset_effect_position(PayloadObjectBody *state, ObjectPosi
 struct Object;
 struct Other;
 s32 prepare_quarter_damage_return(struct Object *object, ActorRecord *source);
-s32 draw_linked_segment_aligned_quads(void *initial_state, s32 value, SpriteFrameState *data);
+s32 draw_linked_segment_aligned_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *data);
 s32 select_nearby_target_and_initialize_slot(void *tracked_object, void *target_data, s32 target_id, s32 slot_value);
 void setup_object_within_planar_range(void *object, s32 x, s32 y, s32 height, s32 mode, s32 settings);
 
 struct ObjectNodeHeader;
 void *create_item_drop_effect(u32 x, u32 y, s32 z, void *effect_data);
 void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, struct ObjectNodeHeader **allocation_head);
-void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record, SpriteFrameState *sprite, s32 depth_offset);
+void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record, SpriteFrameState *sprite, s32 depth_offset);
 
 s32 apply_camera_offset_and_select_target(void *object_addr, void *source_pos, s32 helper_arg, s32 slot_value);
 
@@ -120,9 +120,40 @@ void update_anchored_fading_effect(struct ActorValuePopupBody *effect, ObjectPos
 void update_attached_fading_effect(struct ActorValuePopupBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 
 struct OrbitRingSpell;
-struct SpellMotion;
-void update_orbit_ring_spell(struct OrbitRingSpell *spell, struct SpellMotion *motion, SpriteFrameState *sprite);
+struct ObjectPosition;
+void update_orbit_ring_spell(struct OrbitRingSpell *spell, struct ObjectPosition *motion, SpriteFrameState *sprite);
 /* The callback at 0x80024714 reads only its first argument. */
 s32 draw_rippled_screen_strips(void *entry);
 
+/* Scratch work used to project both ends of a shaded spell line. */
+typedef struct ShadedSpellLineScratch {
+    u8 pad_00[0x18];
+    u32 *ordering_table;
+    u8 pad_1c[0x48];
+    u16 start_x;
+    u16 start_y;
+    u16 start_z;
+    u8 pad_6a[2];
+    u16 end_x;
+    u16 end_y;
+    u16 end_z;
+    u8 pad_72[0x12];
+    s32 depth_cue;
+    s32 gte_flag;
+    u8 pad_8c[0x28];
+    s32 depth_bucket;
+    u8 pad_b8[0x20];
+    u16 start_screen_x;
+    u16 start_screen_y;
+    u16 end_screen_x;
+    u16 end_screen_y;
+    u8 pad_e0[0x14];
+    s32 start_depth;
+    s32 end_depth;
+} ShadedSpellLineScratch;
+
+extern u8 egg_bomb_no_room_message[];
+extern u8 egg_bomb_spawn_prefix_text[20];
+extern u8 egg_bomb_spawn_suffix_text[12];
+extern u8 *value_popup_label_texts[];
 #endif

@@ -10,6 +10,8 @@
 extern s32 map_angle_to_cardinal_direction(s32, void *); /* This call also passes the selected body in a1. */
 
 /* anyone_now_ang_get: store the selected object's current angle in the script result. */
+#include "town/person/cardinal_direction.h"
+
 void anyone_now_ang_get(s32 object_slot) {
     ScriptController *controller = &runtime_script_state;
     ObjectNodeHeader *entry;

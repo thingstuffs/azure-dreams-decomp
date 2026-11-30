@@ -94,7 +94,7 @@ void spawn_randomized_radial_burst(ObjectPosition *origin)
                 sprite->tpage_abr = 0x60;
                 sprite->clut = 0x7E80;
                 sprite->flags |= 0x10C;
-                effect_state->lifetime.radial_lifetime = (rand() & 3) | 0x10;
+                effect_state->lifetime = (rand() & 3) | 0x10;
                 effect_state->green.initial_value = 0x10;
                 effect_state->red.initial_value = 0x10;
                 effect_state->blue.initial_value = 8;

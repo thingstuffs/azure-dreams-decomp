@@ -19,11 +19,11 @@ typedef struct S_80098614_0 {
 
 extern u8 D_800E07C0[];
 extern u8 D_800E07D3[];
-extern s32 *actor_direction_sprites[];
+extern s32 *actor_direction_sprites;
 /* Retail sets a3 to 10 at 0x80099114 before reading it; no incoming argument. */
 extern void *get_unused_text_buffer(void);
-extern s32 play_sound_if_enabled(s32 query_value);
-void clear_alternate_texture_regions(s16 use_alt_rect);
+#include "dungeon/system.h"
+#include "engine/graphics.h"
 void load_default_object_palette(short index);
 int load_wand_palette(short index);
 extern u8 item_suffix_strings_crystal_bell_loupe[];

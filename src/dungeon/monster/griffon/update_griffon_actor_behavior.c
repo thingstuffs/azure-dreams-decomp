@@ -979,7 +979,7 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             D_80174C54[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->action_state_flags |= 8;
-        ((R08_8017245C_S_80172478_2 *)actor)->unk_1C.s &= 0xF7FFFFFF;
+        ((R08_8017245C_S_80172478_2 *)actor)->unk_1C &= 0xF7FFFFFF;
         action->unk_A8 = 5;
         action->unk_A4.value = 0;
         action->action_phase++;
@@ -1018,7 +1018,7 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
 
         action->unk_90.value = 0;
         action->action_state_flags &= 0xFFF7;
-        ((R08_8017245C_S_80172478_2 *)actor)->unk_1C.s |= 0x08000000;
+        ((R08_8017245C_S_80172478_2 *)actor)->unk_1C |= 0x08000000;
         action->action_phase++;
         break;
     case 2:

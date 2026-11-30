@@ -10,7 +10,9 @@
 #include "shared/dungeon_status.h"
 
 
-extern u8 trap_reveal_message[];
+#include "m2c_compat.h"
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/actor.h"

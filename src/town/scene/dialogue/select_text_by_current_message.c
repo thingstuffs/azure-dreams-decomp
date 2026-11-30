@@ -5,8 +5,6 @@
 
 typedef s32 (*TownCallback)(s32);
 
-extern u8 D_80016300[];
-extern u8 D_800164EB[];
 
 /* Selects a message based on the current message, callback result, and town state. */
 u8 *select_text_by_current_message(void)

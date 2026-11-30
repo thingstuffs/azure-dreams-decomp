@@ -17,7 +17,7 @@ struct SpriteFrameState;
 typedef struct ActorActionEffectBody {
     u8 pad_00[0x94];
     s16 facing;
-    union { s16 s; u16 u; } remaining_count;
+    s16 remaining_count;
     u8 pad_98[0x6];
     s16 divisor;
 } ActorActionEffectBody;
@@ -62,7 +62,7 @@ typedef struct T_80170F94_S_80170F94_1 {
     u8 pad_00[0xE];
     s16 unk_0E;
     u8 pad_10[0x8];
-    union { s16 s; u16 u; } unk_18;   /* accessed as both */
+    u16 unk_18;
     u16 unk_1A;
     u8 pad_1C[0x24];
     s32 unk_40;
@@ -221,72 +221,23 @@ typedef struct GrowingRotatingFlashBody {
     u8 pad_00[0x18];
     u16 lifetime;
     u16 duration;
+    u8 pad_1C[8];
+    T_80171928_Blob12 source_copy;
 } GrowingRotatingFlashBody;
 
 typedef struct {
-    u8 pad0[8];
-    void *field8;
-    u8 color_c;
-    u8 color_d;
-    u8 color_e;
-    u8 padf;
-    s16 value10;
-    u8 pad12[2];
-    u16 flags14;
-    u8 pad16[6];
-    s16 value1c;
-    s16 value1e;
-} T_80171928_Child;
-
-typedef struct {
-    ObjectNodeHeader header;
-    u8 pad20[0x24];
-    T_80171928_Blob12 blob;
-} T_80171928_Object;
-
-typedef struct T_80171A38_S_80171A38_0_pre {
-    u16 unk_00;
-} T_80171A38_S_80171A38_0_pre;   /* the 0x2 bytes before arg0 in func_80171A38, addressed as arg0[-1] */
+    u8 bytes[12];
+} T_80171BEC_Packed3;
 
 /* Owner body stored in the tracked attachment node at body offset 0x20. */
 typedef struct TrackedAttachmentSpriteBody {
     u8 pad_00[0x20];
     ActorRecord *owner_body;
+    T_80171BEC_Packed3 source_copy;
 } TrackedAttachmentSpriteBody;
 
 
-typedef struct T_80171A38_S_80171A38_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    u8 pad_10[0xE];
-    u16 unk_1E;
-} T_80171A38_S_80171A38_1;   /* record in func_80171A38 */
 
-typedef struct T_80171A38_S_80171A38_2 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0x1];
-    u16 unk_06;
-    u8 pad_08[0x24];
-    void * unk_2C;
-} T_80171A38_S_80171A38_2;   /* part in func_80171A38 */
-
-
-
-typedef struct T_80171A38_S_80171A38_5 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} T_80171A38_S_80171A38_5;   /* source in func_80171A38 */
-
-typedef struct T_80171A38_S_80171A38_6 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} T_80171A38_S_80171A38_6;   /* ((T_80171A38_S_80171A38_1 *)record)->unk_0C in func_80171A38 */
 
 typedef struct {
     s16 x;
@@ -294,41 +245,12 @@ typedef struct {
     s16 z;
 } T_80171A38_Vec3s;
 
-typedef struct T_80171BEC_S_80171BEC_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0x2C];
-    void * unk_40;
-} T_80171BEC_S_80171BEC_0;   /* object in func_80171BEC */
-
-
-typedef struct T_80171BEC_S_80171BEC_3 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} T_80171BEC_S_80171BEC_3;   /* arg1 in func_80171BEC */
-
-typedef struct T_80171BEC_S_80171BEC_4_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} T_80171BEC_S_80171BEC_4_pre;   /* the 0x14 bytes before arg0 in func_80171BEC, addressed as arg0[-1] */
-
-typedef struct T_80171BEC_S_80171BEC_5 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} T_80171BEC_S_80171BEC_5;   /* owner in func_80171BEC */
 
 typedef struct {
     u16 x;
     u16 y;
     u16 z;
 } T_80171BEC_Offset3;
-
-typedef struct {
-    u8 bytes[12];
-} T_80171BEC_Packed3;
 
 #include "shared/sprite_frame_state.h"
 
@@ -369,12 +291,9 @@ void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPo
 void update_saved_rgb_fade(T_80170E2C_FadeState *fade, ObjectPosition *unused, SpriteFrameState *output);
 void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosition *unused, SpriteFrameState *visual);
 void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, void *position,struct SpriteFrameState *sprite);
-void create_targeted_motion_effect(ActorRecord *source_handle, ObjectPosition *origin, SpriteFrameState *unused, ActorRecord *target);
-void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *source_pos, SpriteFrameState *sprite_template, ActorRecord *actor);
-void spawn_growing_rotating_flash(ActorRecord *unused, ObjectPosition *position, SpriteFrameState *unused_sprite);
+#include "dungeon/monster/troll.h"
 void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, ObjectPosition *position, SpriteFrameState *part_state);
 void create_tracked_attachment_sprite(ActorRecord *attachment, ObjectPosition *base_position);
 void * create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initial_height);
-void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state);
 
 #endif

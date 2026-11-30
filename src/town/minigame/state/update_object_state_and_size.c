@@ -21,12 +21,12 @@ void update_object_state_and_size(SceneTileObject *object) {
 
     obj = object;
 
-    state = obj->state.s;
-    state_bits = (u16) obj->state.s;
+    state = obj->state;
+    state_bits = obj->state;
 
     switch (state) {
     case 0:
-        obj->state.u = state_bits + 1;
+        obj->state = state_bits + 1;
         break;
     case 1:
     {
@@ -44,7 +44,7 @@ void update_object_state_and_size(SceneTileObject *object) {
         if (coord < 0) {
             coord += 0x1F;
         }
-        obj->y.u = (u16) ((coord >> 5) + 0x75);
+        obj->y = (u16) ((coord >> 5) + 0x75);
         coord = (*coords_ref)->z.w.i;
         coord = 0 - coord;
         offset = coord >> 6;
@@ -59,8 +59,8 @@ void update_object_state_and_size(SceneTileObject *object) {
         obj->width = size;
         obj->x =
             (u16) (obj->x - offset);
-        obj->y.u =
-            (u16) (obj->y.u - offset);
+        obj->y =
+            (u16) (obj->y - offset);
         break;
     }
     case 2:

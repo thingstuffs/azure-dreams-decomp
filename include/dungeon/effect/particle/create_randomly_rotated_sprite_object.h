@@ -99,7 +99,7 @@ typedef struct B22_818930F8_S_818930F8_1 {
 } B22_818930F8_S_818930F8_1;
 typedef struct TimedTransformCopyEffectBody {
     union { void *linked_counter; s32 owner_value; } owner;
-    union { u16 frame_count; s16 base_height; } frame;
+    s16 frame;
     s16 frame_limit;
 } TimedTransformCopyEffectBody;
 typedef struct B22_81892C5C_S_81892C5C_4 {
@@ -185,4 +185,5 @@ extern void initialize_timed_motion_step(s32, s32);
 extern s32 check_left_tile_and_center_height(s32, s32, s32);
 extern s16 get_surface_height_at_record(void *);
 extern s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
+extern s32 animated_sprite_burst_frames;
 #endif

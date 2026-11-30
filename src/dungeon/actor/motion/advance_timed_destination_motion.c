@@ -17,16 +17,16 @@ void advance_timed_destination_motion(Rec_func_8008ACDC_arg0 *action, ObjectPosi
     u16 delay;
     u8 state;
     s32 vertical_speed;
-    state = action->unk_9B.as_u8;
+    state = action->unk_9B;
     switch (state) {
     case 0:
     case 8:
     case 10:
-        delay = action->unk_96.as_u16 - 1;
-        action->unk_96.as_u16 = delay;
+        delay = action->unk_96 - 1;
+        action->unk_96 = delay;
         if ((s16)delay > 0)
             return;
-        state = action->unk_9B.as_u8;
+        state = action->unk_9B;
         vertical_speed = 8;
         if (state == 0) {
             vertical_speed = 0xFFF00000;
@@ -40,7 +40,7 @@ void advance_timed_destination_motion(Rec_func_8008ACDC_arg0 *action, ObjectPosi
         process_unflagged_linked_entries(actor->next_actor_header);
         g_dungeon_status.flags |= 0x812;
         action->unk_98 &= 0xFFF3;
-        action->unk_9B.as_u8++;
+        action->unk_9B++;
         play_sound_if_enabled(0x50A);
         return;
     case 1:
@@ -61,9 +61,9 @@ void advance_timed_destination_motion(Rec_func_8008ACDC_arg0 *action, ObjectPosi
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, destination->tile_x, destination->tile_y);
-        if (action->unk_9B.as_u8 >= 10) {
+        if (action->unk_9B >= 10) {
             g_dungeon_status.movement_frames_left = 1;
-            action->unk_9B.as_u8++;
+            action->unk_9B++;
             return;
         }
         if (action->unk_100 >= 0) {

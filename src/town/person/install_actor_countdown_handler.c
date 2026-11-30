@@ -3,7 +3,6 @@
 #include "m2c_compat.h"
 #include "town/person.h"
 
-extern s32 D_800C53F8;
 
 
 /* Clear the actor table flag, install its handler, and set its counter to 10. */

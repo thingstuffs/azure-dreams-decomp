@@ -51,6 +51,6 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
         effect_state->owner_action = action;
         effect_state->owner_action_flags = flags;
         effect_state->owner_node = source;
-        effect_state->base_scale.s = 0x1000;
+        effect_state->base_scale = 0x1000;
     }
 }

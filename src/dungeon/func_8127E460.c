@@ -2,11 +2,8 @@
 #include "common.h"
 #include "dungeon/stale_bank_imports.h"
 #include "shared/game_state.h"
-extern s32 beldo_effect_stream_stale_bank;
-extern s32 beldo_active_entity_stale_bank;
-extern s16 beldo_command_ticks_stale_bank;
+#include "dungeon/data.h"
 extern u8 *D_80172F90;
-extern s32 beldo_effect_scripts_stale_bank;
 
 typedef struct FlagsPage {
     u8 pad_00[0x3714];
@@ -24,6 +21,8 @@ typedef struct ActiveState {
 } ActiveState;
 
 /* Resets state and processes occupied entries in the two-slot object table. */
+#include "dungeon.h"
+
 void reset_state_occupied_entries(void) {
     s16 slot_index;
     s16 next_slot;

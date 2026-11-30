@@ -5,7 +5,6 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 
-extern s32 D_80018054[];
 
 /* Return the player's table value, calling func_8001E578 if its town record value is zero. */
 s32 get_player_entry_value(void) {

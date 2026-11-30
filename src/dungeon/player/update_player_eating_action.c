@@ -1,3 +1,4 @@
+#include "dungeon/player.h"
 #include "dungeon/player/held_item_kind_data.h"
 #include "dungeon/system.h"
 #include "dungeon/item/message/text.h"
@@ -18,33 +19,19 @@
 
 
 u8 * append_item_reveal_text(s32, u8 *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-s32 play_sound_if_enabled(s32 query_value);
-extern u8 player_item_render_update_address[];
-extern u8 D_800DD100[];
-extern u8 dungeon_player_eating_ate_infix_message[];
-extern u8 dungeon_player_eating_period_message[];
+#include "dungeon/data.h"
 
    /* call_arg in update_player_eating_action */
 
-typedef struct S_8009255C_7 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    void * unk_90;
-    u8 pad_94[0x8];
-    void * unk_9C;
-    u8 pad_A0[0x8];
-    s16 unk_A8;
-    s16 unk_AA;
-} S_8009255C_7;
 
 /* Turn the actor, spawn the action object and message, and handle completion. */
 void update_player_eating_action(ActorRecord *controller, s32 action_id, SpriteFrameState *actor, ActorRecord *transform) {
     void *text_start;
     void *text_cursor;
     s32 state;
-    ObjectNodeHeader *spawned;
+    HeldItemAttachmentNode *spawned;
     ObjectPosition *position;
-    S_8009255C_7 *spawned_state;
+    HeldItemAttachment *spawned_state;
     SpriteFrameState *animation_actor;
     u8 *animation_entry;
     u8 *animation_table;
@@ -83,20 +70,20 @@ void update_player_eating_action(ActorRecord *controller, s32 action_id, SpriteF
         spawned = create_item_render_object(
             NODE_HEADER(controller), controller_view->unk_110, 0, 0, 0);
         if (spawned != NULL) {
-            spawned->update_callback = player_item_render_update_address;
-            position = spawned->position;
+            spawned->header.update_callback = player_item_render_update_address;
+            position = spawned->header.position;
             position->x.w.i =
                 (actor->tile_x << 6) + 0x20;
             position->y.w.i =
                 (actor->tile_y << 6) + 0x20;
             position->z.w.i =
                 transform->ground_height - 0x30;
-            spawned_state = NODE_BODY(spawned);
-            spawned_state->unk_A8 = 0x1E;
-            spawned_state->unk_AA = 2;
-            spawned_state->unk_90 = actor;
-            spawned_state->unk_8C = action_id;
-            spawned_state->unk_9C = ((void *)controller) + 0x108;
+            spawned_state = &spawned->attachment;
+            spawned_state->lifetime = 0x1E;
+            spawned_state->visibility = 2;
+            spawned_state->source_sprite = (struct TileObject *)actor;
+            spawned_state->target_position = (ObjectPosition *)(unsigned long)(u32)action_id;
+            spawned_state->item = (DungeonItemEntry *)(((void *)controller) + 0x108);
             text_cursor = get_unused_text_buffer();
             text_start = text_cursor;
             text_cursor = write_text_byte_and_advance(8, text_cursor);

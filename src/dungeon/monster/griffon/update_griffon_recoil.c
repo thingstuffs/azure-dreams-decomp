@@ -14,7 +14,7 @@
 
 
 extern u8 griffon_slot_f_action_callback;
-extern u8 griffon_slot_f_defeat_direction_frames[];
+#include "shared/gpu_packets.h"
 
 /* Updates directional motion and animation, then settles the entity at its tile center. */
 void update_griffon_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)

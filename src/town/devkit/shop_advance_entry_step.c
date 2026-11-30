@@ -1,12 +1,11 @@
+#include "town/devkit/shop_selection_data.h"
 #include "common.h"
 #include "town/shop/state.h"
 #include "town/devkit.h"
 #include "town/devkit/state.h"
 #include "town/data.h"
 
-extern u16 D_80701DCE[];
 
-extern void clear_indexed_flag(s32 value);
 
 /* Advance the selected flag row and process entry zero when required. */
 s32 advance_selected_flag_row(s32 index) {

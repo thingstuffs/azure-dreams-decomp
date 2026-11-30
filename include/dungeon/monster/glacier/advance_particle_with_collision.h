@@ -8,7 +8,7 @@ struct ObjectPosition;
 
 typedef struct DirectionalEffectBody {
     u8 pad_00[0x1E];
-    union { u16 unsigned_value; s16 signed_value; } remaining_ticks;
+    s16 remaining_ticks;
     u8 pad_20[0x30];
     s32 velocity_x;
     s32 velocity_y;

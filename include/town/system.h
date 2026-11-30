@@ -48,4 +48,6 @@ s32 sum_flagged_entry_prices(struct DungeonItemEntry *entry, s32 mode);
 void buy_flagged_entries(void *value);
 void sell_flagged_entries(u8 *base_value);
 
+extern u8 D_80023FA8[];
+
 #endif

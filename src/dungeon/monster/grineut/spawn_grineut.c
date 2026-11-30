@@ -11,8 +11,7 @@
  * home bank does not rebind them, so the address names stay. */
 extern u8 D_80164A28[];
 extern u8 D_80164E54[];
-extern u8 grineut_slot_e_direction_frames[];
-extern u8 grineut_slot_e_sleep_direction_frames[];
+#include "shared/gpu_packets.h"
 
 /* Allocate Grineut, set its spawn state and frames, and try a valid tile. */
 void *spawn_grineut(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)

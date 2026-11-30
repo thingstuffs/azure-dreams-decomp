@@ -26,6 +26,8 @@ typedef struct { s32 words[21]; } TownRecord;
 void itm_mon_koyaw_set(s32 slot, u8 *entry_flags, TownRecord *record, s8 record_byte);
 
 /* Move toward the target and finalize the object when its countdown expires. */
+#include "town/shop_callbacks_api.h"
+
 void move_item_to_shop_target_and_store(void *object_arg, struct MovingCollider *context, ObjectPosition *motion) {
     Rec_D_80082D58 *object = object_arg;
     s32 *global_flags;

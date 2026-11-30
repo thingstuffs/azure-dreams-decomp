@@ -100,7 +100,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             facing = action->unk_AC.halves.low.u;
             effect_state->image_data_04 = 0x100;
             effect_state->image_data_06 = 1;
-            effect_state->duration.s = 8;
+            effect_state->duration = 8;
             effect_state->image_data_02 = (s16)facing >> 6;
             action->action_timer = 8;
             effect_state->frame = 0;
@@ -189,7 +189,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
                 facing = action->unk_AC.halves.low.u;
                 effect_state->image_data_04 = 0x100;
                 effect_state->image_data_06 = 1;
-                effect_state->duration.s = 8;
+                effect_state->duration = 8;
                 effect_state->image_data_02 = (s16)facing >> 6;
                 action->action_timer = 8;
                 effect_state->frame = 0;
@@ -301,7 +301,7 @@ second_call:
             angle = action->unk_AC.halves.low.u;
             effect_state->image_data_04 = 0x100;
             effect_state->image_data_06 = 1;
-            effect_state->duration.s = 8;
+            effect_state->duration = 8;
             effect_state->image_data_02 = (s16)angle >> 6;
             action->action_timer = 8;
             effect_state->frame = 0;

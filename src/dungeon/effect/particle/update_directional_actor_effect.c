@@ -8,19 +8,6 @@
 #include "records/Rec_func_800249DC_arg0.h"
 #include "dungeon/effect/particle.h"
 
-/* Callback body of the directional projectile; child callbacks mark activity
- * at +0x10 while the controller waits to retire. */
-typedef struct DirectionalEffectWork {
-    struct ActorRecord *owner;
-    u16 *animation_flags;
-    u8 pad_08[2];
-    union { s16 s; u16 u; } state;
-    u8 pad_0C[4];
-    s32 child_flags;
-    u8 pad_14[0x3C];
-    union { s16 s; u16 u; } ticks_left;
-    u16 frame;
-} DirectionalEffectWork;
 /* Directional particle travel, target impact geometry, and timed status effects. */
 #include "shared/entity.h"
 #include "modules/dungeon_ovl_190681c.h"
@@ -71,14 +58,14 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
 
     {
         actor = effect->owner;
-        original_count = effect->ticks_left.u;
-        state = effect->state.s;
+        original_count = (u16)effect->ticks_left;
+        state = effect->state;
         count = original_count - 1;
     }
     actor_data = NODE_HEADER(actor)->sprite;
     actor_header = NODE_HEADER(actor);
 
-    effect->ticks_left.u = (u16)count;
+    effect->ticks_left = count;
     if (state > 0) {
         actor = effect->owner;
         switch (state) {
@@ -118,7 +105,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 particle_data->trail.motion.unk_34 = motion->velocity_x.v;
                 particle_data->trail.motion.unk_38 = motion->velocity_y.v;
                 particle_data->trail.motion.unk_3C = motion->velocity_z.v;
-                particle_data->trail.motion.unk_48 = effect->ticks_left.u;
+                particle_data->trail.motion.unk_48 = effect->ticks_left;
 
                 {
                     s16 flags;
@@ -143,7 +130,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
     }
 
     {
-        s32 mode = effect->state.s;
+        s32 mode = effect->state;
         switch (mode) {
         case 0:
         {
@@ -166,7 +153,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                     render_data = NODE_HEADER(target)->sprite;
                     if ((render_data->flags & 0x8000) != 0) {
                         if ((((SpriteFrameState *)context_arg)->flags & 0x8000) != 0) {
-                            effect->state.u = 240;
+                            effect->state = 240;
                             return;
                         }
                     }
@@ -192,7 +179,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 if (distance < 4)
                     distance = 4;
                 frames = distance << 2;
-                effect->ticks_left.u = (u16)frames;
+                effect->ticks_left = frames;
                 abs_y = actor->target_tile_x;
                 delta_x = motion->x.w.i;
                 abs_y <<= 6;
@@ -206,7 +193,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 velocity_y = motion->y.w.i;
                 state = delta_x << 16;
                 motion->velocity_x.v = state;
-                delta_x = effect->ticks_left.s;
+                delta_x = effect->ticks_left;
                 velocity_y = abs_y - velocity_y;
                 velocity_y /= delta_x;
                 motion->velocity_y.v = velocity_y << 16;
@@ -217,13 +204,13 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                     s32 velocity_z;
                     s32 travel_frames;
                     velocity_z = motion->z.w.i;
-                    travel_frames = effect->ticks_left.s;
+                    travel_frames = effect->ticks_left;
                     velocity_z = (distance - velocity_z) / travel_frames;
                     motion->velocity_z.v = velocity_z << 16;
                 }
                 effect->frame = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                effect->state.u = (u16)(effect->state.u + 1);
+                effect->state = (u16)(effect->state + 1);
                 return;
             }
             break;
@@ -232,7 +219,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         case 1:
         {
             s16 frame_counter;
-            if (effect->ticks_left.s >= 0) {
+            if (effect->ticks_left >= 0) {
                 motion->x.v += motion->velocity_x.v;
                 motion->y.v += motion->velocity_y.v;
                 motion->z.v += motion->velocity_z.v;
@@ -242,9 +229,9 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             if (frame_counter >= 8) {
                 effect->frame = 4;
             }
-            if (effect->ticks_left.s <= 0 && (s16)effect->frame == 7) {
-                effect->ticks_left.u = 8;
-                effect->state.u = (u16)(effect->state.u + 1);
+            if (effect->ticks_left <= 0 && (s16)effect->frame == 7) {
+                effect->ticks_left = 8;
+                effect->state = (u16)(effect->state + 1);
                 return;
             }
             break;
@@ -254,7 +241,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
         {
             u16 frame_counter = effect->frame + 1;
             effect->frame = frame_counter;
-            if (effect->ticks_left.s == mode) {
+            if (effect->ticks_left == mode) {
                 if (actor->target != 0) {
                     particle = allocate_list_node(770, &scene_object_list_anchor.next);
                     if (particle != 0) {
@@ -273,13 +260,13 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                     }
                 }
             }
-            if (effect->ticks_left.s <= 0) {
+            if (effect->ticks_left <= 0) {
                 if (actor->target != 0) {
-                    effect->state.u = 240;
+                    effect->state = 240;
                     return;
                 }
                 unlink_node((u8 *)effect - 32);
-                effect->state.u = 255;
+                effect->state = 255;
                 return;
             }
             break;
@@ -287,21 +274,21 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
 
         case 240:
             unlink_node((u8 *)effect - 32);
-            effect->ticks_left.u = 10;
+            effect->ticks_left = 10;
             initialize_timed_motion_step(8, 16);
-            effect->state.u = (u16)(effect->state.u + 1);
+            effect->state = (u16)(effect->state + 1);
             return;
 
         case 241:
-            select_target_sprite_scale(actor->target, effect->ticks_left.s);
-            if (effect->ticks_left.s == 6 && try_trigger_target_record_effect(actor->target, 4, actor) == 0 &&
+            select_target_sprite_scale(actor->target, effect->ticks_left);
+            if (effect->ticks_left == 6 && try_trigger_target_record_effect(actor->target, 4, actor) == 0 &&
                 actor->target != 0) {
                 try_apply_paralysis_effect(actor->target, current_spell_effect_variant == 255 ? 255 : 16, 4);
             }
-            if (effect->ticks_left.s > 0)
+            if (effect->ticks_left > 0)
                 break;
             unlink_node((u8 *)effect - 32);
-            effect->state.u = 255;
+            effect->state = 255;
             return;
 
         case 255:
@@ -312,14 +299,14 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 effect->child_flags = effect_flags & ~0x8000;
                 return;
             } else {
-                effect->ticks_left.u = 10;
-                effect->state.u = (u16)(effect->state.u + 1);
+                effect->ticks_left = 10;
+                effect->state = (u16)(effect->state + 1);
                 return;
             }
         }
 
         case 256:
-            if (effect->ticks_left.s < 0) {
+            if (effect->ticks_left < 0) {
                 g_dungeon_status.active_actor = 0;
                 ((ObjectStatusPrefix16 *)effect)[-1].flags = (u16)(((ObjectStatusPrefix16 *)effect)[-1].flags | 0x8000);
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;

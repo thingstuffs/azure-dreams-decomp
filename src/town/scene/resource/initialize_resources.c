@@ -10,8 +10,9 @@
 
 extern u32 town_scene_resource_descriptor[2];
 extern u32 D_800D1D54[2];
-extern u8 D_80080F48;
-extern u8 D_80080F98;
+#include "shared/game_state.h"
+#include "shared/sprite_frame_state.h"
+#include "shared/timed_stream.h"
 /* Initialize town resources and configure the scene. */
 void initialize_resources(void)
 {

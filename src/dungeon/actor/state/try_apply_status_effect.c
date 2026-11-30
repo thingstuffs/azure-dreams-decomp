@@ -6,8 +6,7 @@
 struct State;
 
 extern s32 poison_status_label[];
-extern u8 poisoned_message[];
-extern u8 poison_failed_message[];
+#include "shared/dungeon_floor.h"
 
 /* Attempt to apply a status effect to the target and report success or failure. */
 s32 try_apply_status_effect(void *target, s16 chance, s16 duration) {

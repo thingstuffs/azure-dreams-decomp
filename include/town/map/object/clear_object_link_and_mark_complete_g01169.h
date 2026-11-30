@@ -25,10 +25,8 @@ extern u8 D_800BB6C4[];
 
 
 /* Functions defined in this translation unit. */
-void retire_object_when_out_of_bounds(TownObjectRecord *object, ObjectPosition *context);
+#include "town/map/object.h"
 void init_lit_mesh_object(void *object_id, ObjectPosition *object, struct LitMeshSprite *sprite);
-void update_spinning_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *state);
-void update_static_object(TownObjectRecord *object, ObjectPosition *position);
 void init_static_object_long_delay(void *object, ObjectPosition *context, struct LitMeshSprite *state);
 void init_static_object_short_delay(void *object, ObjectPosition *context, struct LitMeshSprite *state);
 

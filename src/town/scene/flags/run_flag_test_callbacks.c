@@ -12,7 +12,7 @@ typedef struct {
 } CallbackEntry;
 
 extern s32 test_object_bitmap_bit(s32 flagIndex);
-extern s16 repeat_entry_flag_id;
+#include "town/data.h"
 
 typedef struct S_80016818_0 {
     s32 unk_00;

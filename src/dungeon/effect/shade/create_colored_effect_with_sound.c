@@ -16,6 +16,8 @@ void emit_particles_until_expired(Rec_func_800D4BD4_arg1 *emitter, ObjectPositio
 #include "dungeon/system.h"
 
 /* Creates a colored effect at the source position and optionally plays a sound. */
+#include "dungeon/effect/shade.h"
+
 void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsigned short sound_id)
 {
     DungeonGlobalStatus *effect_state;

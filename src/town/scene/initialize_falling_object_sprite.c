@@ -6,7 +6,7 @@
 #include "town/scene.h"
 #include "shared/sprite_source.h"
 extern SpriteSourceEntry falling_object_sprite_sources[];
-extern s32 common_object_state_handlers[];
+#include "town/data.h"
 void initialize_falling_object_sprite(FallingObjectState *object, ObjectPosition *context, SpriteFrameState *sprite) {
     select_record_entry_and_value(sprite, falling_object_sprite_sources, 0);
     init_scene_list_node(object, context, &common_object_bounds);

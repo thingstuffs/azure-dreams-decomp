@@ -1,3 +1,4 @@
+#include "town/scene/entry_flag_queries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
@@ -5,8 +6,6 @@
 #include "town/scene/position_entries.h"
 #include "town/scene.h"
 
-extern s32 D_8001BB6C;
-extern u8 D_8001F8B5[];
 
 
 /* Return the dispatch result, overriding it when the 0x1390 check succeeds. */

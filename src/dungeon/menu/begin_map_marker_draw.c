@@ -8,6 +8,8 @@ typedef s32 M2C_UNK;
 extern M2C_UNK map_marker_ellipse_parameters;
 
 /* Submit a fixed command and set the global activation flag. */
+#include "dungeon/menu.h"
+
 void begin_map_marker_draw(void) {
     GpuRectBuffer command;
 

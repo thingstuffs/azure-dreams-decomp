@@ -16,7 +16,6 @@ typedef struct {
 } OverlayWork;
 
 extern UnalignedWord D_A0700140;
-extern u8 *D_A0700F40;
 extern CallbackOwner *devkit_kind_callback_owner[4];
 extern OverlayWork D_000012F0;
 

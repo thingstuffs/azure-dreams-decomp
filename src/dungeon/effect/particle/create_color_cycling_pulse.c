@@ -14,7 +14,7 @@ typedef struct {
     s32 word[3];
 } __attribute__((packed)) PackedCopy12;
 
-extern u8 color_cycling_pulse_sprite_sources[48];
+#include "m2c_compat.h"
 
    /* ctrl in create_color_cycling_pulse */
 

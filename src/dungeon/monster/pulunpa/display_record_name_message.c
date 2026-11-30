@@ -4,8 +4,9 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/pulunpa.h"
 
-extern u8 D_80176440[9];
-extern u8 dungeon_pulunpa_collar_took_over_tail_message[9];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
+#include "shared/object_node.h"
 /* Builds and displays a message containing the record's name between fixed text. */
 void display_record_name_message(void *record)
 {

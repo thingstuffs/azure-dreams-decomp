@@ -1,10 +1,9 @@
+#include "town/scene/entry_flag_queries.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
 #include "town/scene/flags.h"
 
-extern u8 D_8001E259[];
-extern u8 D_8001E405[];
 
 /* Select a handler and data pointer based on the query for 0xD53. */
 void *select_alternating_handler_data(void) {

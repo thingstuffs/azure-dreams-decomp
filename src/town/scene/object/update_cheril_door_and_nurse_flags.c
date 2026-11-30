@@ -4,9 +4,7 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 
-extern s32 D_80018FEC;
-extern s32 *D_800190D8;
-extern s32 D_80019A74;
+#include "town/scene/object.h"
 
 /* Initializes state pointers and updates flags based on the current state. */
 void update_cheril_door_and_nurse_flags(void) {

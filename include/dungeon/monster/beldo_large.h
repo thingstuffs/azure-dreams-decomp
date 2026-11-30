@@ -17,7 +17,7 @@ extern SpritePartTexture encounter_overlay_part_command;
 /* State shared by encounter overlay construction and its slide callback. */
 typedef struct EncounterOverlayBody {
     u8 pad_00[0x12];
-    union { s16 s; u16 u; } unk_12;
+    u16 unk_12;
     u8 pad_14[0x4];
     u16 slide_timer;
     u8 pad_1A[0x2];
@@ -28,18 +28,18 @@ typedef struct EncounterOverlayBody {
 
 /* Body fields observed across the single multi-form segment ring generation. */
 typedef struct MultiFormSegmentRingBody {
-    union { u8 u; s8 s; } unk_00;
+    u8 unk_00;
     u8 base_g;
     u8 base_b;
     u8 pad_03[0x0F];
-    union { u16 u; s16 s; } unk_12;
+    s16 unk_12;
     u8 pad_14[0x4];
-    union { u16 u; s16 s; } unk_18;
-    union { u16 u; s16 s; } unk_1A;
+    s16 unk_18;
+    u16 unk_1A;
     s16 unk_1C;
     u16 frame_count;
     u8 pad_20[0x54];
-    union { s16 s; u16 u; } unk_74;
+    s16 unk_74;
     s16 unk_76;
     s16 unk_78;
     s16 unk_7A;
@@ -50,13 +50,13 @@ typedef struct MultiFormSegmentRingBody {
     u16 unk_84;
     s16 unk_86;
     s16 unk_88;
-    union { s16 s; u16 u; } unk_8A;
+    s16 unk_8A;
 } MultiFormSegmentRingBody;
 
 /* Callback state initialized by create_action_offset_object. */
 typedef struct ActionOffsetObjectBody {
     u8 pad_00[0x12];
-    union { s16 s; u16 u; } unk_12;
+    s16 unk_12;
     u8 pad_14[0x10];
     void *source_data;
     u8 pad_28[0x30];
@@ -67,7 +67,7 @@ typedef struct ActionOffsetObjectBody {
 /* Motion state, source link, tile coordinates, and height accumulator for the linked encounter object. */
 typedef struct LinkedObjectPositionBody {
     u8 pad_00[0x12];
-    union { s16 s; u16 u; } phase;
+    u16 phase;
     u8 pad_14[0x4];
     u16 elapsed_frames;
     u8 pad_1A[0xA];
@@ -82,16 +82,14 @@ typedef struct LinkedObjectPositionBody {
 /* Phase and frame counter for the secondary encounter blink callback. */
 typedef struct SecondaryEncounterObjectBody {
     u8 pad_00[0x12];
-    union { s16 s; u16 u; } phase;
+    s16 phase;
     u8 pad_14[0x4];
     u16 frame;
 } SecondaryEncounterObjectBody;
 
 /* Phase, lifetime, copied initial position, and vertical progression for the player-centered emitter. */
 typedef struct PlayerCenteredSequenceEffectBody {
-    u8 pad_00[0x12];
-    union { s16 s; u16 u; } phase;
-    u8 pad_14[0x4];
+    u8 pad_00[0x18];
     u16 ticks_remaining;
     u8 pad_1A[0xE];
     u8 initial_data[0xC];
@@ -156,4 +154,27 @@ s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *action_ct
 void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *movement);
 void start_actor_attack(ActorRecord *action_state, ObjectPosition *check_arg, void *action_arg, ActorRecord *entity);
 
+extern u8 D_80175DC0;
+extern u8 D_8016E450[];
+extern u8 D_8016E4A4[];
+extern u8 D_801739F8[];
+extern u8 D_80173A08[];
+extern u8 D_80173A10[];
+extern u8 D_80173A18[];
+extern u8 D_80173A20[];
+extern u8 D_80173A28[];
+extern u8 D_80173A30[];
+extern u8 D_80173A38[];
+extern u8 D_80173A60[];
+extern u8 D_80173A88[];
+extern u8 D_80173B88[];
+extern u8 *D_80173C94[];
+extern u8 D_80173D74[];
+extern u8 D_80173DAC[16];
+extern u8 D_80173DDC[];
+extern s32 D_80175D48;
+extern void *D_80175D68;
+extern u8 D_80175DBC[];
+
+extern u8 D_04816000;
 #endif

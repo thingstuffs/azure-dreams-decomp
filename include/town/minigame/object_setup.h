@@ -9,4 +9,22 @@ void spawn_state_position_object(TownObjectRecord *caller_data, ObjectPosition *
 
 void initialize_actor_with_visual_child(void *object, ObjectPosition *position, struct SpriteFrameState *state);
 
+extern u8 D_800223D8[8];
+extern u8 D_800223E0[8];
+extern void *D_80024468;
+extern void *D_8002446C;
+extern u8 D_800244A0[];
+extern u8 D_800246E0[];
+extern u8 D_800D232C[];
+extern s32 D_800D2344[3];
+extern u8 D_800D2348[];
+extern s32 D_800D2360;
+extern u8 D_800D2364[];
+extern s32 D_800D237C[];
+extern s32 D_800F29B4[3];
+extern u8 D_800F9F78[];
+extern u32 D_80024660[];
+extern u32 D_800246C0[];
+extern u8 D_800F8E9C[16];
+extern u16 indicator_blink_flag_masks[8];
 #endif

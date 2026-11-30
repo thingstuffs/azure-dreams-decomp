@@ -93,7 +93,7 @@ typedef struct {
 extern s32 resolve_record_orientation_or_fallback();
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
-extern s8 view_direction_depth_biases[];
+#include "modules/dungeon_ovl_7f43f800_p01.h"
 extern Packed32 D_80170838;
 extern u8 D_80174E90[];
 extern u8 noise_frame_set_1[];

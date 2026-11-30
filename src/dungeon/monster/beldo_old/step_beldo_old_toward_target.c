@@ -29,11 +29,8 @@ extern s32 return_zero_fn(void *, void *, void *, void *);
 extern void find_active_rect_containing_point(void *, s8, void *, void *); /* Unprototyped: stale-bank call (include/dungeon/stale_bank_imports.h); its callee at this address is not shown to be this function */
 extern void initialize_indexed_object_and_lookup_value(s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
-extern s8 D_8006BDA8;
-extern s8 D_8006BDB8;
 extern ActorRecord *beldo_old_target_actor;   /* the primary actor pointer in this build */
 extern u8 free_node_list_head[];
-extern s32 D_80085990;
 extern DungeonRoom D_800E1D50[];   /* this build's room table */
 
 /* Updates an actor's movement direction, position, and remaining path steps. */
@@ -67,7 +64,7 @@ void step_beldo_old_toward_target(Rec_func_800A9E70_arg0 *move_state_arg, void *
         return;
     }
 
-    func_800A06B4(position_arg, actor_arg, 3, 6, &move_state_arg->unk_9C.as_s8);
+    func_800A06B4(position_arg, actor_arg, 3, 6, &move_state_arg->unk_9C);
     actor_flags = actor_arg->flags1C;
     if (actor_flags & 0x410) {
         if (actor_flags & 0x400) {
@@ -138,13 +135,13 @@ void step_beldo_old_toward_target(Rec_func_800A9E70_arg0 *move_state_arg, void *
                     limit_detour = 1;
                 }
             } else {
-                find_active_rect_containing_point(position_arg, move_state_arg->unk_9C.as_s8, actor_arg,
+                find_active_rect_containing_point(position_arg, move_state_arg->unk_9C, actor_arg,
                               &move_state_arg->unk_98);
             }
         }
     } else if ((s8)position_arg->room_index >= 0 &&
                D_800E1D50[(s8)position_arg->room_index].flags & ROOM_HOLY_BEAM) {
-        find_active_rect_containing_point(position_arg, move_state_arg->unk_9C.as_s8, actor_arg,
+        find_active_rect_containing_point(position_arg, move_state_arg->unk_9C, actor_arg,
                       &move_state_arg->unk_98);
     } else if (!(actor_arg->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)func_8009F2E0(actor_arg, position_arg->tile_x,
@@ -183,7 +180,7 @@ void step_beldo_old_toward_target(Rec_func_800A9E70_arg0 *move_state_arg, void *
                 }
             }
         } else {
-            find_active_rect_containing_point(position_arg, move_state_arg->unk_9C.as_s8, actor_arg,
+            find_active_rect_containing_point(position_arg, move_state_arg->unk_9C, actor_arg,
                           &move_state_arg->unk_98);
         }
     }
@@ -255,7 +252,7 @@ void step_beldo_old_toward_target(Rec_func_800A9E70_arg0 *move_state_arg, void *
     {
         S_8127C3E0_6 *dungeon_counts = (S_8127C3E0_6 *)&D_80085990;
         actor_arg->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        move_state_arg->unk_9C.as_u8 = position_arg->room_index;
+        move_state_arg->unk_9C = position_arg->room_index;
         actor_arg->pending_turn_updates--;
         dungeon_counts->unk_08++;
     }

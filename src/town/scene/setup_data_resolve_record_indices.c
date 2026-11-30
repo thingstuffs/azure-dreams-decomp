@@ -1,3 +1,4 @@
+#include "town/scene/list_setup.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/devkit/flag_test_imports.h"
@@ -19,13 +20,8 @@ typedef struct {
     u8 unk0[0x10];
     u8 *ptr_10;
 } TownData;
-extern s32 D_00001020;
 extern TownState *D_00001040[];
 extern TownData *D_00001034[];
-extern s32 *D_0000103C[];
-extern u8 D_00000694[];
-extern u8 D_000006BC[];
-extern u8 D_00000FE4[];
 
 /* Sets up town data and resolves record indices through the lookup table. */
 void setup_data_and_resolve_record_indices(s32 unused_list_length, s32 unused_record_value) {

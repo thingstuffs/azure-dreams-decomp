@@ -1,3 +1,9 @@
+#include "shared/dungeon_floor.h"
+#include "shared/entity.h"
+#include "shared/gpu_packets.h"
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
+#include "shared/sprite_source.h"
 #include "dungeon/effect.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/status.h"
@@ -39,7 +45,6 @@ const s16 transition_direction_offsets[8][2] = {{32,0},{32,32},{0,32},{-32,32},{
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 
-extern s32 dungeon_flame_protection_gained_tail_message;
 
 
 
@@ -217,9 +222,9 @@ void spawn_parent_attached_effect(ObjectNodeHeader *parent, s16 field_34, s32 fi
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, (ObjectNodeHeader **)source_obj);
+    spawned = allocate_list_node(0x211, &source_obj->next);
     if (spawned != 0) {
-        spawned->update_callback = (void *)lift_attached_particle_above_terrain_and_age;
+        spawned->update_callback = lift_attached_particle_above_terrain_and_age;
         jitter_x = rand() & 0x1F;
         position_x = source_obj->position->x.w.i;
         dest_x = spawned->position;
@@ -370,37 +375,26 @@ void advance_rotating_fading_effect(DungeonState *anim, ObjectPosition *position
 }
 
 
-#define S8_AT(p, o)  (*(s8 *)((u8 *)(p) + (o)))
-#define U8_AT(p, o)  (*(u8 *)((u8 *)(p) + (o)))
-#define S16_AT(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U16_AT(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define S32_AT(p, o) (*(s32 *)((u8 *)(p) + (o)))
-#define PTR_AT(p, o) (*(u8 **)((u8 *)(p) + (o)))
-
-
-
-
-
 /* Updates a moving effect, its particles, target color animation, and cleanup. */
 void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, ObjectPosition *effect_pos, SpriteFrameState *effect_display) {
     s16 origin_offset[4];
     OffsetPair direction_offsets[8];
     SpriteFrameState *display = effect_display;
-    u8 *owner;
-    u8 *entity;
+    ActorRecord *owner;
+    void *entity;
     ObjectNodeHeader *source;
     ObjectPosition *source_position;
     u8 *copy_page;
-    u8 *copy_source;
+    void *copy_source;
     void **jump_table;
     s32 state;
 
-    owner = effect_data->owner;
+    owner = (ActorRecord *)effect_data->owner;
     copy_page = (u8 *)0x80020000;
     *(AggU32 *)direction_offsets = *(AggU32 *)&transition_direction_offsets;
     state = effect_data->state;
-    entity = owner - 0x20;
-    source_position = PTR_AT(entity, 0x08);
+    entity = NODE_HEADER(owner);
+    source_position = ((ObjectNodeHeader *)entity)->position;
     switch (state) {
     case 0:
         display->color.word = 0x00808080;
@@ -411,7 +405,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         memcpy(effect_data->sprite_data.bytes, copy_source, 12);
         display->source = effect_data->sprite_data.bytes;
         {
-            u32 owner_bits = U16_AT(owner, 0x2A);
+            u32 owner_bits = (u16)owner->facing;
 
             attached_particles_alive = 1;
             effect_data->direction = (owner_bits >> 9) & 7;
@@ -420,11 +414,12 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
     case 1:
     {
-        u8 *record = PTR_AT(entity, 0x0C);
+        ObjectNodeHeader *owner_hdr = entity;
+        SpriteFrameState *record = owner_hdr->sprite;
         void *has_origin;
 
-        has_origin = get_sprite_attachment_vector(PTR_AT(record, 0x08), record, origin_offset, 0);
-        if (has_origin == 0 && !(U16_AT(PTR_AT(entity, 0x0C), 0x14) & 0x8000)) {
+        has_origin = get_sprite_attachment_vector(record->source, record, origin_offset, 0);
+        if (has_origin == 0 && !(owner_hdr->sprite->flags & 0x8000)) {
             break;
         }
 
@@ -433,7 +428,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         state = source_position->z.unsigned_parts.integer;
         effect_pos->z.unsigned_parts.integer = state;
 
-        if (!(U16_AT(PTR_AT(entity, 0x0C), 0x14) & 0x8000)) {
+        if (!(owner_hdr->sprite->flags & 0x8000)) {
             effect_pos->x.unsigned_parts.integer += (u16)origin_offset[0];
             effect_pos->y.unsigned_parts.integer += (u16)origin_offset[1];
             effect_pos->z.unsigned_parts.integer += (u16)origin_offset[2];
@@ -472,32 +467,33 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         }
 
         {
-            u32 target = (u32)PTR_AT(owner, 0x60);
+            u32 target = (u32)owner->target;
             if (target != 0) {
                 SpriteFrameState *sprite;
                 s32 delta;
 
                 {
-
                     u32 table;
+                    ObjectPosition *target_pos;
 
-                    copy_source = PTR_AT((u8 *)target, -0x18);
+                    copy_source = NODE_HEADER(owner->target)->position;
+                    target_pos = copy_source;
                     table = (u32)entity_height_offsets;
-                    target = U8_AT((u8 *)target, 0x13);
+                    target = ((ActorRecord *)target)->species;
                     target += table;
-                    table = U8_AT((u8 *)target, 0x00);
-                    target = U16_AT(copy_source, 0x0A);
+                    table = *(u8 *)target;
+                    target = (u16)target_pos->z.w.i;
                     table += 0x20;
                     target -= table;
 
                     table = (u32)((u8 *)dir_step_x);
-                    effect_data->target_height.s = target;
+                    effect_data->target_height = target;
                     target = effect_data->direction;
                     sprite = NODE_HEADER(owner)->sprite;
                     target <<= 1;
                     target += table;
                     table = sprite->tile_x;
-                    target = U8_AT((u8 *)target, 0x00);
+                    target = *(u8 *)target;
                     table += target;
                     effect_data->next_tile_x = table;
 
@@ -506,37 +502,37 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                     target <<= 1;
                     target += table;
                     table = sprite->tile_y;
-                    target = U8_AT((u8 *)target, 0x00);
+                    target = *(u8 *)target;
                     table += target;
                     effect_data->next_tile_y = table;
                 }
 
                 {
-                    s32 owner_axis = S8_AT(owner, 0x72);
+                    s32 owner_axis = owner->target_tile_x;
                     u32 sprite_axis = sprite->tile_x;
 
                     if (owner_axis != sprite_axis) {
                     } else {
-                        owner_axis = S8_AT(owner, 0x73);
+                        owner_axis = owner->target_tile_y;
                         sprite_axis = sprite->tile_y;
                     }
                     delta = owner_axis - sprite_axis;
                 }
                 delta = abs(delta);
-                effect_data->flight_ticks.u = (u8)((delta * 2) - 1);
+                effect_data->flight_ticks = (delta * 2) - 1;
             } else {
-                s32 height = U16_AT(owner, 0x88);
-                effect_data->flight_ticks.u = 0x20;
-                effect_data->target_height.s = (s16)(height - 0x50);
+                s32 height = (u16)owner->ground_height;
+                effect_data->flight_ticks = 0x20;
+                effect_data->target_height = height - 0x50;
             }
 
         }
         effect_pos->velocity_x.v = direction_offsets[effect_data->direction].x << 16;
         effect_pos->velocity_y.v = (u16)direction_offsets[effect_data->direction].y << 16;
-        effect_pos->velocity_z.v = ((effect_data->target_height.s << 16) -
-            effect_pos->z.v) / effect_data->flight_ticks.s;
+        effect_pos->velocity_z.v = ((effect_data->target_height << 16) -
+            effect_pos->z.v) / effect_data->flight_ticks;
         {
-            s8 timer = effect_data->flight_ticks.s;
+            s8 timer = effect_data->flight_ticks;
             s16 timer_copy;
             s32 duration_squared;
 
@@ -544,7 +540,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             duration_squared = timer * timer_copy;
             effect_data->timer = 0;
             effect_data->state++;
-            effect_data->initial_ticks = effect_data->flight_ticks.s;
+            effect_data->initial_ticks = effect_data->flight_ticks;
             effect_data->ticks_squared = duration_squared;
         }
         break;
@@ -552,7 +548,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
     case 2:
     {
-        for (entity = 0; (s32)entity < 4; entity++) {
+        for (entity = 0; (s32)entity < 4; entity = (u8 *)entity + 1) {
             {
                 s32 random = rand();
                 u8 *task;
@@ -577,28 +573,28 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
 
         {
             s32 timer = effect_data->initial_ticks;
-            s32 remaining = effect_data->flight_ticks.s;
+            s32 remaining = effect_data->flight_ticks;
             timer -= remaining;
             display->color.c.r = (((timer * timer) * 7) << 5) /
                 effect_data->ticks_squared + 0x14;
         }
         {
             s32 timer = effect_data->initial_ticks;
-            s32 remaining = effect_data->flight_ticks.s;
+            s32 remaining = effect_data->flight_ticks;
             timer -= remaining;
             display->color.c.g = ((timer * timer) << 7) /
                 effect_data->ticks_squared + 0x14;
         }
         {
             s32 timer = effect_data->initial_ticks;
-            s32 remaining = effect_data->flight_ticks.s;
+            s32 remaining = effect_data->flight_ticks;
             timer -= remaining;
             display->color.c.b = ((timer * timer) << 7) /
                 effect_data->ticks_squared + 0x14;
         }
 
         if ((check_adjacent_tile_height_clearance(effect_pos->x.unsigned_parts.integer, effect_pos->y.unsigned_parts.integer,
-                effect_pos->z.w.i, PTR_AT(owner, 0x60)) << 16) != 0) {
+                effect_pos->z.w.i, owner->target) << 16) != 0) {
             effect_data->state = 8;
             effect_data->timer = 0;
             display->color.c.b = 0;
@@ -607,16 +603,18 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             break;
         }
 
-        effect_data->flight_ticks.u--;
-        if (effect_data->flight_ticks.s <= 0) {
-            if (PTR_AT(owner, 0x60) != 0) {
+        effect_data->flight_ticks--;
+        if (effect_data->flight_ticks <= 0) {
+            if (owner->target != 0) {
+                ObjectPosition *target_pos;
 
                 effect_data->state = 3;
                 effect_data->timer = 0;
-                copy_source = PTR_AT(PTR_AT(owner, 0x60), -0x18);
-                effect_pos->x.unsigned_parts.integer = U16_AT(copy_source, 0x02);
-                effect_pos->y.unsigned_parts.integer = U16_AT(copy_source, 0x06);
-                effect_pos->z.unsigned_parts.integer = effect_data->target_height.u;
+                copy_source = NODE_HEADER(owner->target)->position;
+                target_pos = copy_source;
+                effect_pos->x.unsigned_parts.integer = (u16)target_pos->x.w.i;
+                effect_pos->y.unsigned_parts.integer = (u16)target_pos->y.w.i;
+                effect_pos->z.unsigned_parts.integer = effect_data->target_height;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 break;
             }
@@ -649,37 +647,45 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         if (source != 0) {
             s32 trig;
 
-            entity = NODE_BODY(source);
             {
-                u16 spawn_count = effect_data->timer;
-                S16_AT(entity, 0x0A) = 0x80;
-                S16_AT(entity, 0x02) = 8 - spawn_count;
-            }
-            {
-                s32 spawn_counter = effect_data->timer;
-                S16_AT(entity, 0x0C) = spawn_counter << 9;
-            }
-            copy_source = PTR_AT(PTR_AT(owner, 0x60), -0x18);
-            S32_AT(entity, 0x4C) = S32_AT(copy_source, 0x00);
-            S32_AT(entity, 0x50) = S32_AT(copy_source, 0x04);
-            S32_AT(source, 0x10) = (s32)advance_rotating_fading_effect;
-            register_node(source, project_sprite_chain);
+                DungeonState *anim;
+                ObjectPosition *target_pos;
+                ObjectPosition *spawn_pos;
+                entity = NODE_BODY(source);
+                anim = entity;
+                {
+                    u16 spawn_count = effect_data->timer;
+                    anim->count = 0x80;
+                    anim->timer = 8 - spawn_count;
+                }
+                {
+                    s32 spawn_counter = effect_data->timer;
+                    anim->angle = spawn_counter << 9;
+                }
+                copy_source = NODE_HEADER(owner->target)->position;
+                target_pos = copy_source;
+                anim->base0 = target_pos->x.v;
+                anim->base1 = target_pos->y.v;
+                source->update_callback = advance_rotating_fading_effect;
+                register_node(source, project_sprite_chain);
 
-            {
-                SpriteFrameState *spawn_display = source->sprite;
-                spawn_display->tpage_abr = 0x20;
-                spawn_display->flags |= 0x0C;
-            }
-            display = PTR_AT(source, 0x08);
+                {
+                    SpriteFrameState *spawn_display = source->sprite;
+                    spawn_display->tpage_abr = 0x20;
+                    spawn_display->flags |= 0x0C;
+                }
+                display = (SpriteFrameState *)source->position;
+                spawn_pos = (ObjectPosition *)display;
 
-            trig = rsin(S16_AT(entity, 0x0C));
-            S32_AT(display, 0x00) = S32_AT(entity, 0x4C) +
-                (S16_AT(entity, 0x0A) * trig * 0x10);
-            trig = rcos(S16_AT(entity, 0x0C));
-            S32_AT(display, 0x04) = S32_AT(entity, 0x50) +
-                (S16_AT(entity, 0x0A) * trig * 0x10);
-            S32_AT(display, 0x08) = effect_pos->z.v +
-                (entity_height_offsets[U8_AT(PTR_AT(owner, 0x60), 0x13)] << 16);
+                trig = rsin(anim->angle);
+                spawn_pos->x.v = anim->base0 +
+                    (anim->count * trig * 0x10);
+                trig = rcos(anim->angle);
+                spawn_pos->y.v = anim->base1 +
+                    (anim->count * trig * 0x10);
+                spawn_pos->z.v = effect_pos->z.v +
+                    (entity_height_offsets[((ActorRecord *)owner->target)->species] << 16);
+            }
 
             {
                 SpriteFrameState *spawn_display = source->sprite;
@@ -720,7 +726,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 effect_data->sprite_data.fields.unk_9C -= 0x18;
             }
 
-            for (entity = 0; (s32)entity < 4; entity++) {
+            for (entity = 0; (s32)entity < 4; entity = (u8 *)entity + 1) {
                 {
                     s32 random = rand();
                     u8 *task;
@@ -737,10 +743,10 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         }
 
         if (effect_data->timer >= 50) {
-            u8 *target = PTR_AT(owner, 0x60);
+            ActorRecord *target = owner->target;
 
-            S32_AT(target, 0x1C) |= 0x10000000;
-            target_display = PTR_AT(target, -0x14);
+            target->flags1C |= 0x10000000;
+            target_display = NODE_HEADER(target)->sprite;
             if (effect_data->timer >= 76) {
                 target_display->color.c.b += 3;
                 target_display->color.c.g += 3;
@@ -753,14 +759,14 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         }
 
         if (effect_data->timer >= 101) {
-            u8 *target = PTR_AT(owner, 0x60);
-            target_display = PTR_AT(target, -0x14);
+            ActorRecord *target = owner->target;
+            target_display = NODE_HEADER(target)->sprite;
 
-            S32_AT(target, 0x1C) &= 0xEFFFFFFF;
+            target->flags1C &= 0xEFFFFFFF;
             target_display->color.c.b = 0x80;
             target_display->color.c.g = 0x80;
             target_display->color.c.r = 0x80;
-            try_apply_fire_protect_status(PTR_AT(owner, 0x60), effect_data->variant, owner);
+            try_apply_fire_protect_status(owner->target, effect_data->variant, owner);
             effect_data->state = 8;
             effect_data->timer = 0x1E;
         }

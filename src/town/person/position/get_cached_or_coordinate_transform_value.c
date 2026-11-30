@@ -8,7 +8,7 @@ typedef struct {
     void *object;
 } ObjectEntry;
 
-extern s16 D_800D5078[];
+#include "town/person/position.h"
 
 #include "town/person/object_setup.h"
 #include "town/person/position.h"

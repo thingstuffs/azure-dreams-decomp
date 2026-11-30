@@ -27,8 +27,7 @@ typedef struct T_80172664_S_80172664_1 {
     u8 pad_00[0x8C];
     u8 * unk_8C;
     s32 unk_90;
-    u8 pad_94[0x2];
-    union { u16 s; s16 u; } timer;   /* accessed as both */
+    u8 pad_94[0x4];
     u16 unk_98;
     u8 pad_9A[0x1];
     u8 phase;
@@ -57,7 +56,7 @@ typedef struct T_80172664_S_80172664_3 {
 
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
-extern u8 unicorn_action_continuation_address;
+#include "dungeon/monster/unicorn.h"
 extern u8 D_80174D7C;
 extern u8 D_80174D84;
 extern u8 D_80174D8C;

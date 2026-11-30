@@ -7,8 +7,7 @@
 #include "town/scene/hooks.h"
 
 extern s16 D_800160B0;
-extern s16 repeat_entry_flag_id;
-extern s32 *installed_object_sets;
+#include "town/data.h"
 extern M2C_UNK D_80016E48;
 extern M2C_UNK D_80016F88;
 extern s32 D_80016FC8;

@@ -131,4 +131,22 @@ void update_person_global_state(void *object, s32 call_arg, ObjectPosition *valu
 
 void step_heading_turn_sequence_reversed(TownObjectRecord *sequence);
 
+extern u8 D_800CDA6C[];
+extern s32 D_800D5360[];
+extern s32 D_800D54BC[];
+extern s32 D_800D54C4[];
+extern s32 D_800D5540[];
+extern s32 D_800D5590[];
+extern s32 D_800D5944[];
+extern s32 D_800D6110[];
+extern u8 D_800D61C4[];
+extern u8 D_800D61CC[];
+extern u8 D_800D61F4[];
+extern u8 D_800D6200[];
+extern s32 D_800D6540[];
+extern s32 D_800D68D4[];
+extern s32 D_800D6A70[];
+extern u16 D_80100D62;
+
+extern s8 D_80082710;
 #endif

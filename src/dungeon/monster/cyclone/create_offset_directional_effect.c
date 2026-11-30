@@ -29,11 +29,7 @@ typedef struct {
 
 
 
-typedef struct {
-    u8 pad00[4];
-    s16 direction_index;
-    u16 base_clut;
-} FuncTail;
+#include "dungeon/monster/cyclone.h"
 
 typedef struct {
     ObjectNodeHeader header;

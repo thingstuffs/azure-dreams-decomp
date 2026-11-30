@@ -7,9 +7,7 @@
 #include "town/player/state.h"
 
 
-extern char D_8001B8CC[];
 extern char D_8001B9E0[];
-extern char D_800206CC[];
 
 extern void *select_address_based_input(s32, s32); /* Unprototyped: retail call passes more arguments than the callee reads */
 

@@ -11,7 +11,7 @@
 
 
 extern ScenePositionEntry town_map_selfi_talk_response_entries;
-extern u8 town_map_square_flag_override_response;
+#include "town/data.h"
 
 /* Resolve a table result and apply the conditional override or fallback action. */
 s32 select_response_setting_slefy_talk(void *context, s32 unused, s32 entry_key) {

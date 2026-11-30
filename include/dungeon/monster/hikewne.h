@@ -43,4 +43,6 @@ s32 try_hikewne_attack(ActorRecord *action, ObjectPosition *effect, SpriteFrameS
 
 void advance_hikewne_attack_animation(ActorRecord *action_data, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor_data);
 
+extern u8 hikewne_item_use_direction_frames[];
+extern u8 hikewne_motion_frame_set;
 #endif

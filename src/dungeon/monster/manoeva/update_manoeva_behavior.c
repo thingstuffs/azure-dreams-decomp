@@ -27,9 +27,7 @@ void begin_manoeva_action_23(ActorRecord *action, ObjectPosition *unused, Sprite
 
 extern u8 manoeva_action_resume_address[];
 extern u8 manoeva_frame_set_1[];
-extern u8 D_801765E0[];
 extern u8 manoeva_sleep_frames[];
-extern u8 D_80176660[];
 
 /* Update dungeon actor behavior, facing, and directional animation. */
 void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update_context_in, SpriteFrameState *map_object, ActorRecord *actor_data) {

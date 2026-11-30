@@ -20,19 +20,19 @@ void move_fade_and_accelerate_effect(T_80170F0C_S_func_80D1170C_1 *effect, IntVe
     position->y += effect->unk_44;
     position->z += effect->unk_48;
 
-    color_product = effect->unk_00 * effect->unk_32.unk_32;
+    color_product = effect->unk_00 * effect->unk_32;
     red = color_product / effect->unk_34;
     effect->unk_04.bytes.unk_04 = red;
-    color_product = effect->unk_01 * effect->unk_32.unk_32;
+    color_product = effect->unk_01 * effect->unk_32;
     green = color_product / effect->unk_34;
     effect->unk_04.bytes.unk_05 = green;
-    color_product = effect->unk_02 * effect->unk_32.unk_32;
+    color_product = effect->unk_02 * effect->unk_32;
     blue = color_product / effect->unk_34;
 
     effect->unk_48 += effect->unk_54;
-    life_left = effect->unk_32.unk_32_u;
+    life_left = effect->unk_32;
     life_left -= 1;
-    effect->unk_32.unk_32_u = life_left;
+    effect->unk_32 = life_left;
     effect->unk_04.bytes.unk_06 = blue;
     effect->unk_08 = effect->unk_04.unk_04;
 

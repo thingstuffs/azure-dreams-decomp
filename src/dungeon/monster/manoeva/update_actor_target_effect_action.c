@@ -43,7 +43,7 @@ typedef struct S_80173D78_5 {
 } S_80173D78_5;   /* base in update_actor_target_effect_action */
 
 extern u8 D_8017086C[];
-extern u8 dungeon_manoeva_transform_refused_period_message[];
+#include "shared/dungeon_floor.h"
 
 void unlink_entity_node();
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"

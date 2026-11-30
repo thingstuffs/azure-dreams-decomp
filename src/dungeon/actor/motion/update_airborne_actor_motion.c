@@ -17,8 +17,7 @@ struct ObjectPosition;
 typedef struct S_800974DC_0 {
     u8 pad_00[0x8C];
     void (*unk_8C)(void *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
-    u8 pad_90[0x6];
-    union { u16 s; s16 u; } unk_96;   /* accessed as both */
+    u8 pad_90[0x8];
     u16 unk_98;
     u8 pad_9A[0x1];
     u8 unk_9B;

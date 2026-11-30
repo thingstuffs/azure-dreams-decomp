@@ -2,20 +2,8 @@
 #define DUNGEON_OVL_BDB094_H
 #include "common.h"
 #include "shared/object_node.h"
+#include "shared/entity.h"
 #include "shared/slus_callbacks.h"
-
-typedef struct {
-    u8 pad0[10];
-    s16 unkA;
-} Func80BBB094PartA;
-
-typedef struct {
-    u8 pad0[0x24];
-    u8 unk24;
-    u8 unk25;
-    u8 pad26[6];
-    void *unk2C;
-} Func80BBB094PartB;
 
 typedef struct {
     u8 pad0[0x13];
@@ -33,8 +21,8 @@ typedef struct {
 
 typedef struct {
     u8 pad0[8];
-    Func80BBB094PartA *unk8;
-    Func80BBB094PartB *unkC;
+    ObjectPosition *position;
+    struct SpriteFrameState *sprite;
     void *unk10;
     u8 pad14[12];
     Func80BBB094PartC unk20;
@@ -50,8 +38,7 @@ extern Func80BBB094Object *func_8003FD64(s32, void *);
 extern void register_node(Func80BBB094Object *, void *);
 extern s32 generate_random_value(void);
 extern void set_or_clear_actor_status_slot(Func80BBB094PartC *, s32, s32);
-extern void initialize_actor_sprite_and_animation(Func80BBB094Object *, Func80BBB094PartA *,
-                          Func80BBB094PartB *, s32);
+extern void initialize_actor_sprite_and_animation(void *, void *, struct SpriteFrameState *, s32);
 extern void try_move_actor_to_valid_position(void *,void *,void *,void *);
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */

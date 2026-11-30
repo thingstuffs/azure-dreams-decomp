@@ -14,6 +14,8 @@ extern u8 D_800D6B18[];
  * Configures scene slot 72 with the four local tables, stores 4 in render halfword 9, and clears
  * flag 0x100 in halfword 10.
  */
+#include "town/person/object_slots.h"
+
 void configure_actor_slot_72_and_render_state(TownObjectRecord *context, ObjectPosition *unused, struct SpriteFrameState *stateWords) {
     register_object_slot_with_tables(context, 0x48, D_800D6B14, D_800D6B18, D_800D6AE4,
                   D_800D6AEC);

@@ -87,7 +87,7 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
     s32 increment;
 
     owner = step_state->target.owner;
-    owner->field_14.u += 1;
+    owner->field_14 += 1;
     step_state->update_count++;
 
     total = accumulator->z.v;
@@ -152,8 +152,8 @@ void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {
 
     linkedCounter = counter_state->owner.linked_counter;
     linkedCounter->unk_14 = (u16) (linkedCounter->unk_14 + 1);
-    incrementedCount = counter_state->frame.frame_count + 1;
-    counter_state->frame.frame_count = incrementedCount;
+    incrementedCount = counter_state->frame + 1;
+    counter_state->frame = incrementedCount;
     if ((s16) incrementedCount >= counter_state->frame_limit) {
         NODE_HEADER(counter_state)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
@@ -193,7 +193,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
     initial_context = ot_ctx->draw_buffer;
     scratch->ordering_table = &initial_context->orderTag[GPU_ORDER_DEPTH_BASE];
     for (;;) {
-        base_height = effect->frame.base_height;
+        base_height = effect->frame;
         scratch->vertices[0].vz = scratch->vertices[1].vz =
             scratch->vertices[2].vz = center->z.w.i;
         radius = (s16)((base_height + 1) << 5);
@@ -203,7 +203,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
         for (segment = 0; segment < 8; segment++) {
             GpuContext *render_context;
             s32 end_y_scaled;
-            void *polyline;
+            B22_81892C5C_S_81892C5C_4 *polyline;
             s32 start_angle;
             s32 angle_base;
             s32 mid_angle;
@@ -213,17 +213,17 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
 
             render_context = ot_ctx->draw_buffer;
             polyline = render_context->packetCursor;
-            render_context->packetCursor = (u8 *)polyline + 0x18;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_00.at03.v = 5;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_07 = 0x48;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_14 = 0x55555555;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_07 |= 2;
+            render_context->packetCursor = polyline + 1;
+            polyline->unk_00.at03.v = 5;
+            polyline->unk_07 = 0x48;
+            polyline->unk_14 = 0x55555555;
+            polyline->unk_07 |= 2;
             angle_base = angle_step << 1;
             start_angle = segment * angle_base;
-            height = effect->frame.base_height;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_05 = 0;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_06 = 0;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_04 =
+            height = effect->frame;
+            polyline->unk_05 = 0;
+            polyline->unk_06 = 0;
+            polyline->unk_04 =
                 (s8)(-0x80 - (height << 4));
 
             x_trig = rsin(start_angle);
@@ -260,18 +260,18 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
                     &scratch->depth_cue, &scratch->gte_flag);
             }
 
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_08 = scratch->screen[0].x;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_0A = scratch->screen[0].y;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_0C = scratch->screen[1].x;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_0E = scratch->screen[1].y;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_10 = scratch->screen[2].x;
-            ((B22_81892C5C_S_81892C5C_4 *)polyline)->unk_12 = scratch->screen[2].y;
+            polyline->unk_08 = scratch->screen[0].x;
+            polyline->unk_0A = scratch->screen[0].y;
+            polyline->unk_0C = scratch->screen[1].x;
+            polyline->unk_0E = scratch->screen[1].y;
+            polyline->unk_10 = scratch->screen[2].x;
+            polyline->unk_12 = scratch->screen[2].y;
 
             {
                 u32 otz = scratch->ot_index;
 
                 if (otz < 0x1E0) {
-                    void *tpage;
+                    DR_MODE *tpage;
 
                     addPrim(scratch->ordering_table + scratch->ot_index, polyline);
 
@@ -280,7 +280,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
 
                         draw_context = ot_ctx->draw_buffer;
                         tpage = draw_context->packetCursor;
-                        draw_context->packetCursor = (u8 *)tpage + 0xC;
+                        draw_context->packetCursor = tpage + 1;
                     }
                     SetDrawMode(tpage, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
 
@@ -317,7 +317,7 @@ void *create_timed_transform_copy_effect(s32 object_arg, ObjectPosition *source_
         object->update_callback = expire_counted_child_effect;
         body = NODE_BODY(object);
         body->owner.owner_value = object_arg;
-        body->frame.frame_count = 0;
+        body->frame = 0;
         body->frame_limit = initial_value;
         data = object->position;
         *data = *source_data;
@@ -366,7 +366,6 @@ void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, B22_818931
     }
 }
 
-extern s32 animated_sprite_burst_frames;
 /* Spawns a primary effect and eight randomly offset particles from the supplied data. */
 void create_animated_sprite_burst(s32 source, B22_81893244_Func81893244Data *initial_data, s16 status_param) {
     SpriteFrameState *sprite;
@@ -428,7 +427,6 @@ void create_animated_sprite_burst(s32 source, B22_81893244_Func81893244Data *ini
 #include "shared/dir_step.h"
 #include "shared/entity.h"
 
-#define U16_AT(p, n) (*(u16 *)((u8 *)(p) + (n)))
 #define probe scratch.probe
 #define result scratch.result
 #define map_flags scratch.map_flags
@@ -456,7 +454,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
     state = effect_state;
     motion = effect_motion;
     state->timer.s++;
-    state_id = state->state.s;
+    state_id = state->state;
     owner = state->owner.actor;
     part = color_part;
     switch (state_id) {
@@ -472,8 +470,8 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
                 origin->tile_position.parts.tile_y + dir_step_y[offset >> 1], &result);
         }
         state->timer.s = 0;
-        state->state.s++;
-        state->direction.s = (owner->facing >> 9) & 7;
+        state->state++;
+        state->direction = (owner->facing >> 9) & 7;
         state->status = 0;
         part->color = 0x00808080;
 
@@ -497,7 +495,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
         } else {
             motion->z.w.i = source_z - 0x40;
         }
-        if (!(U16_AT(state->image.address, 0) & 0x80)) {
+        if (!(*state->image.flags & 0x80)) {
             break;
         }
         target_pos = &scratch.work;
@@ -509,45 +507,45 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
             {
                 short *x_table = dir_step_x;
                 direction_bits = (u16)direction_node->facing;
-                state->x.s = position_base->tile_position.parts.tile_x +
+                state->x = position_base->tile_position.parts.tile_x +
                     x_table[((u32)direction_bits >> 9) & 7];
             }
             {
                 short *y_table = dir_step_y;
                 direction_bits = (u16)direction_node->facing;
-                state->y.s = position_base->tile_position.parts.tile_y +
+                state->y = position_base->tile_position.parts.tile_y +
                     y_table[((u32)direction_bits >> 9) & 7];
             }
         } else {
-            state->x.s = reference_tile_object.tile_position.parts.tile_x + dir_step_x[state->direction.s];
-            state->y.s = reference_tile_object.tile_position.parts.tile_y + dir_step_y[state->direction.s];
+            state->x = reference_tile_object.tile_position.parts.tile_x + dir_step_x[state->direction];
+            state->y = reference_tile_object.tile_position.parts.tile_y + dir_step_y[state->direction];
         }
         {
             ActorRecord *height_node;
             s32 tile_coord;
 
-            tile_coord = state->x.s;
+            tile_coord = state->x;
             target_pos->x.w.i = tile_coord * 64 + 0x20;
-            tile_coord = state->y.s;
+            tile_coord = state->y;
             height_node = primary_actor_record;
             target_pos->y.w.i = tile_coord * 64 + 0x20;
             target_pos->z.w.i = height_node->ground_height - 0x20;
         }
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
         state->z.s = target_pos->z.w.i;
-        get_offset_map_cell_value_and_flags(state->x.s - 1, state->y.s, 0, &map_flags);
+        get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &map_flags);
         if ((map_flags & 0x3300) != 0 ||
             (target_z = target_pos->z.w.i) > 0x200 ||
             (check_left_tile_and_center_height((u16)target_pos->x.w.i, (u16)target_pos->y.w.i, target_z) << 16) != 0 ||
             (increment_bounded_counter() << 16) == 0) {
-            state->state.s = 7;
+            state->state = 7;
         } else {
             if ((owner_data->flags | 0x2000) == 0) {
                 state->status = 2;
             } else {
                 state->status = 1;
             }
-            state->state.s++;
+            state->state++;
         }
         {
             s32 delta_x;
@@ -570,13 +568,13 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
             delta_z = abs(delta_z);
             probe[2] = delta_z;
         }
-        state->duration.s = 12;
-        motion->velocity_x.v = (target_pos->x.v - motion->x.v) / state->duration.s;
-        motion->velocity_y.v = (target_pos->y.v - motion->y.v) / state->duration.s;
-        motion->velocity_z.v = (target_pos->z.v - motion->z.v) / state->duration.s;
-        create_randomly_rotated_sprite_object(state, motion, state->duration.s);
-        create_randomly_rotated_sprite_object(state, motion, state->duration.s);
-        create_randomly_rotated_sprite_object(state, motion, state->duration.s);
+        state->duration = 12;
+        motion->velocity_x.v = (target_pos->x.v - motion->x.v) / state->duration;
+        motion->velocity_y.v = (target_pos->y.v - motion->y.v) / state->duration;
+        motion->velocity_z.v = (target_pos->z.v - motion->z.v) / state->duration;
+        create_randomly_rotated_sprite_object(state, motion, state->duration);
+        create_randomly_rotated_sprite_object(state, motion, state->duration);
+        create_randomly_rotated_sprite_object(state, motion, state->duration);
         state->timer.s = 0;
         break;
 
@@ -584,12 +582,12 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
         motion->z.v += motion->velocity_z.v;
-        if (state->timer.s < state->duration.s) {
+        if (state->timer.s < state->duration) {
             break;
         }
         create_vertical_acceleration_sprite(state, motion, 12);
         state->timer.s = 0;
-        state->state.s++;
+        state->state++;
         break;
 
     case 3:
@@ -598,7 +596,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
         }
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         state->timer.s = 0;
-        state->state.s++;
+        state->state++;
         break;
 
     case 4:
@@ -608,7 +606,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
         create_animated_sprite_burst(state, motion, 16);
         initialize_timed_motion_step(8, 36);
         state->timer.s = 0;
-        state->state.s++;
+        state->state++;
         break;
 
     case 5:
@@ -621,7 +619,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
             u32 effect_id;
             s32 variation;
 
-            spawned_effect = create_actor_at_tile(state->status, state->x.s, state->y.s, state->z.s);
+            spawned_effect = create_actor_at_tile(state->status, state->x, state->y, state->z.s);
             func_80042640(spawned_effect, 51);
             variation = generate_random_value();
             effect_id = state->id;
@@ -637,11 +635,11 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
             spawned_effect->max_hp = clamped_strength;
         }
         state->timer.s = 0;
-        state->state.s++;
+        state->state++;
         break;
 
     case 6:
-        if (state->field_14.s != 0) {
+        if ((s16)state->field_14 != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
@@ -652,11 +650,11 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
     case 7:
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;
-        if (state->timer.s >= state->duration.s) {
-            state->state.s = 6;
+        if (state->timer.s >= state->duration) {
+            state->state = 6;
             state->timer.s = 0;
         }
     }
 
-    state->field_14.s = 0;
+    state->field_14 = 0;
 }

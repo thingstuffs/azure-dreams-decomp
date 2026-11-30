@@ -99,7 +99,6 @@ typedef struct S_func_80174228_10 {
 static __inline__ s16 divide_tex(s16 n) { return n / 23; }
 extern void transform_rotated_vertices();
 
-extern u8 D_8017087C[];
 
 /*
  * Draws each linked effect as 23 shaded texture strips with a mirrored height profile and center

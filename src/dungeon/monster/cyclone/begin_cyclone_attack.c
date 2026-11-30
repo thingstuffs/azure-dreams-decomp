@@ -13,7 +13,7 @@ typedef struct Ent Ent;
 
 
 Ent *prepare_directional_attack(); /* extern */
-extern u8 cyclone_attack_start_direction_frames;
+#include "shared/gpu_packets.h"
 
 /*
  * Starts Cyclone's directional attack when an action slot is free, consumes a pending turn, and

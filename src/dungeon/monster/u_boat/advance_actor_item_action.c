@@ -26,7 +26,7 @@ typedef struct Copy48 {
 
 
 extern u8 D_800D58D8[];
-extern s8 view_direction_depth_biases[];
+#include "modules/dungeon_ovl_7f43f800_p01.h"
 extern u8 D_800E2410[];
 #include "dungeon/monster/u_boat.h"
 #include "dungeon/item.h"

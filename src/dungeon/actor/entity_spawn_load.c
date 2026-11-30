@@ -20,20 +20,20 @@ s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
     s16 y;
     s32 attempts;
     s32 result;
-    DungeonArea *area;
+    DungeonRoom *area;
     DungeonFloorGenerationState *limits;
-    DungeonArea *areas;
+    DungeonRoom *areas;
 
     attempts = 0x100;
     limits = &floor_generation_state;
-    areas = (DungeonArea *)dungeon_rooms;
-
+    areas = dungeon_rooms;
     do {
         areaIndex = (u16)generate_random_value() % limits->room_count;
-        area = (DungeonArea *)((areaIndex * (s32)sizeof(*area)) + (unsigned long)areas);
-        if (area->enabled != 0) {
-            x = (u32)(generate_random_value() & 0xFFFF) % area->width;
-            y = (u32)(generate_random_value() & 0xFFFF) % area->height;
+        /* BYTES: Keep the stride product separate from the room table address. */
+        area = (DungeonRoom *)((areaIndex * (s32)sizeof(*area)) + (unsigned long)areas);
+        if (area->active != 0) {
+            x = (u32)(generate_random_value() & 0xFFFF) % area->w;
+            y = (u32)(generate_random_value() & 0xFFFF) % area->h;
             x += area->x;
             y += area->y;
             if ((s16)get_offset_map_cell_value_and_flags((s16)(x - 1), y, 0, &tile) != 0) {
@@ -76,8 +76,9 @@ s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
 /* Advances staged entity loading and replaces the entity while transferring its state. */
 s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
 {
-    S_800A504C_0 *base = (S_800A504C_0 *)((DungeonState *)&g_dungeon_status);
-    s32 count = base->unk_0A.s;
+    DungeonGlobalStatus *status = &g_dungeon_status;
+    s32 count = status->activity_counts.parts.pending_action_count;
+    ActorRecord *base;
     s32 offset;
     s32 load_result;
     u8 *load_spawned;
@@ -92,9 +93,9 @@ s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
     s32 flags_result;
     S_800A504C_6 *global_page;
     u8 *copy_call_entity;
-    s32 copy_call_zero;
+    void *copy_call_zero;
     s32 scale;
-    s32 replace_call_zero;
+    void *replace_call_zero;
     s32 load_kind;
     S_800A504C_4 *spawned;
     S_800A504C_4 *replacement;
@@ -157,7 +158,7 @@ case 2:
         if (spawned == NULL) {
             return 0;
         }
-        base = (S_800A504C_0 *)entity;
+        base = entity;
         tail_dst = (S_800A504C_3 *)spawned;
         saved_word_5c = tail_dst->unk_5C;
         saved_word_58 = tail_dst->unk_58;
@@ -191,12 +192,12 @@ case 2:
         copy_entity_record(spawned, entity);
         spawned->unk_14 &= ~0x4000;
 
-        tail_dst->unk_8C = base->unk_8C;
-        tail_dst->unk_90 = base->unk_90;
-        tail_dst->unk_94 = base->unk_94;
-        tail_dst->unk_98 = base->unk_98;
-        tail_dst->unk_9A = base->unk_9A;
-        tail_dst->unk_9B = base->unk_9B;
+        tail_dst->unk_8C = base->unk_8C.word;
+        tail_dst->unk_90 = base->unk_90.value;
+        tail_dst->unk_94 = base->sprite_direction;
+        tail_dst->unk_98 = base->action_state_flags;
+        tail_dst->unk_9A = base->action_id;
+        tail_dst->unk_9B = base->action_phase;
 
         offset = find_linked_object_slot_index(entity);
         record = ((S_800A504C_5 *)primary_actor_record);
@@ -212,8 +213,8 @@ case 2:
         flags_result = ((S_800A504C_4 *)shifted)->unk_10.at00.v;
         global_page = (S_800A504C_6 *)0x80080000;
         ((S_800A504C_4 *)shifted)->unk_10.at00.v = flags_result | update_flags;
-        update_flags = ((S_800A504C_1_pre *)entity)[-1].unk_12;
-        ((S_800A504C_1_pre *)entity)[-1].unk_12 = update_flags | 0x8000;
+        update_flags = NODE_HEADER(entity)->flags;
+        NODE_HEADER(entity)->flags = update_flags | 0x8000;
         update_flags_2 = global_page->unk_14A0;
         flags_result = 0;
         ((S_800A504C_7_pre *)D_800E0000)[-1].unk_00 = 0;
@@ -300,16 +301,16 @@ case 2:
             retain_spawn_resource(replacement->unk_10.at03.v, 3);
             replay_actor_status_slots(replacement);
             angle = ((u16)entity->facing);
-            (*(u16 *)((u8 *)replacement + 0x2A)) = angle;
+            ((ActorRecord *)replacement)->facing = angle;
             offset = ((g_game_work.view.camera_rotation.parts.viewAngle + (s16)angle + 0x100) >> 9) & 7;
             select_indirect_table_entry(entity_data, ((u8 *)entity_data->frameTable)[offset],
                           entity_data->unk_04);
             data_flags = entity_data->flags;
             sprite_resource_base = dungeon_resource_buffer;
             entity_data->flags = data_flags & 0xFFFE;
-            remaining_count = base->unk_0A.u;
+            remaining_count = (u16)status->activity_counts.parts.pending_action_count;
             staged_spawn_count = count;
-            base->unk_0A.s = (s16)(remaining_count - 1);
+            status->activity_counts.parts.pending_action_count = (s16)(remaining_count - 1);
             (*(u16 *)((u8 *)entity + -2)) |= 0x8000;
             global_flags = object_flag_block.flags;
             entity->unk_90.value = 0;

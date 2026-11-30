@@ -19,11 +19,7 @@ typedef struct S_801260E8_4 {
 } S_801260E8_4;   /* object_data in animate_catalog_previous_detail */
 
 
-typedef struct TownInitialPosition {
-    void *data;
-    u16 x;
-    u16 y;
-} TownInitialPosition;
+#include "town/menu/catalog_grid_data.h"
 
 extern void initialize_linked_value_records(void);
 extern void backup_and_clear_linked_values(void *);

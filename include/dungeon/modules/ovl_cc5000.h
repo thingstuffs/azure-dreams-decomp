@@ -16,7 +16,6 @@ void update_block_motion_and_facing_slot_d(ActorRecord *entity, struct ObjectPos
 void dispatch_block_turn_actions_slot_d(CL_CC5000_8017102C_S_8017102C_0 *state, void *motion, CL_CC5000_8017102C_S_8017102C_2 *sprite, struct ActorRecord *actor);
 void begin_block_hop_slot_d(ActorRecord *state, ObjectPosition *unused_position, CL_CC5000_80171F58_S_80171F58_1 *render_state, ActorRecord *entity);
 void finish_block_tile_move_slot_d(struct ActorRecord *state_arg,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
-void update_block_attack_slot_d(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void create_gray_fading_sprite_slot_d(void *unused_context, struct ObjectPosition *source_pos, struct SpriteFrameState *unused_value, s16 scale);
 void draw_shaded_effect_quad_slot_d(struct RadialBandSegment *quad, struct ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);
 s32 draw_linked_effect_quads_slot_d(void *point, struct ObjectPosition *position, SpriteFrameState *color);

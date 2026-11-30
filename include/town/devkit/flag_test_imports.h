@@ -30,40 +30,29 @@ void func_80700488(void);
 #ifndef AZ_FOREIGN_LOCAL_FUNC_80700590
 s32 func_80700590(s32, u8 *);
 #endif
-void clear_stored_id_bits(void);
+#include "town/devkit.h"
 void func_807006FC(u16);
 void func_807007D8(s32);
-void dev_report_kind_mode_sno_alt(s32);
 void func_80700894(s32);
 void func_807008D0(s32, s32);
 s32 func_80700928(s32);
-void trigger_selected_entry_operation(s32, s32);
 s32 func_80700A78(void);
 void func_80700BC4(s32);
-void clear_table_flag_pair(void);
 #ifndef AZ_FOREIGN_LOCAL_FUNC_80700C54
 void func_80700C54(s32);
 #endif
-s32 check_devkit_secondary_condition(s32);
-void grid_run_bit_set_operation_a(s32, s32);
 s32 func_80700D74(s32);
 #ifndef AZ_FOREIGN_LOCAL_FUNC_80700D84
 s32 func_80700D84(s32, s32, s32, s32);
 #endif
 s32 func_80700DC0(s16);
 s32 func_80700E3C(void);
-void grid_process_six_entry_pairs_a(void);
-void scale_stored_value_and_base_alt(void);
 void func_80700ED8(s32, s32);
 s32 func_80700F98(s32);
 #ifndef AZ_FOREIGN_LOCAL_FUNC_80701060
 s32 func_80701060(s32 *, s32);
 #endif
-void clear_six_devkit_bitmap_bits(void);
 void func_80701298(s32, s32);
-s32 call_devkit_callback_at_first_failure(void);
-void invoke_indexed_runtime_operation(s32);
-void scale_stored_value_and_base(void);
 /* --- end of imports --- */
 
 #endif

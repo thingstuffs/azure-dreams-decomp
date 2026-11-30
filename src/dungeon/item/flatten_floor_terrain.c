@@ -23,12 +23,7 @@
 
 extern u8 floor_objects[];
 extern u8 dungeon_floor_object_positions[];
-extern u8 floor_flatten_fallback_message;
 
-
-#define U8(p, o)  (*(u8  *)((u8 *)(p) + (o)))
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 
 /* Apply a target effect and clear dungeon entities and tiles when requested. */
 s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16 effect_id, void *context) {
@@ -62,7 +57,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
     }
     if ((u32) target <= 0x9FFFFFFFU) {
         display_actor_item_status_message(target, effect_arg);
-        if (feed_actor_restore_mp(target, U16(((u8 *)entity_action_selectors), target->species * 2) & 3, effect_arg) == 0) {
+        if (feed_actor_restore_mp(target, entity_action_selectors[target->species] & 3, effect_arg) == 0) {
             place_actor_item(target, effect_arg);
             return 1;
         }
@@ -84,8 +79,8 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
         entry_data = dungeon_floor_object_positions;
         entry_flags = floor_objects;
         for (effect_counter = 0; effect_counter < 0x20; effect_counter++) {
-            if (U8(entry_flags, effect_counter * 4 + 1) != 0) {
-                S16(entry_data, effect_counter * 0x18 + 0x12) = 0;
+            if (entry_flags[effect_counter * 4 + 1] != 0) {
+                *(s16 *)(entry_data + effect_counter * 0x18 + 0x12) = 0;
             }
         }
         y = 1;

@@ -10,6 +10,8 @@
  * Requests scene state 0xB at the selected building rectangle bottom center and clears the
  * selection. Uses rectangle zero and clears town_map_variant when no match is found.
  */
+#include "town/map.h"
+
 void clear_selected_entry_at_bottom_center(void)
 {
     s32 entry_index = 0x20;

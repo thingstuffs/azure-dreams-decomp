@@ -18,7 +18,7 @@
 #include "dungeon/system.h"
 
 extern M2C_UNK status_reset_lead_text;
-extern u8 status_reset_suffix_text[24];
+#include "shared/dungeon_floor.h"
 /* Kill one actor: the player takes the game-over path, others drop their message, clear their slots and decrement the live count. */
 s32 use_item_to_reset_actor_statuses(ActorRecord *actor, DungeonItemEntry *cause, s16 amount)
 {

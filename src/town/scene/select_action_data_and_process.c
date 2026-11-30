@@ -1,3 +1,4 @@
+#include "town/scene/record_actions.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
@@ -5,8 +6,6 @@
 #include "town/scene/event_buffer_data.h"
 #include "town/scene/flags.h"
 
-extern u8 D_8001DD86[];
-extern u8 D_8001DDA1[];
 
 /* Dispatch the selected action and return its associated data pointer. */
 void *select_action_data_and_process(s32 unused_1, s32 unused_2, s32 action) {

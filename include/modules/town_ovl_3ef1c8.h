@@ -120,11 +120,8 @@ s32 func_8001979C(s32 match_byte_1, s32 match_byte_0);
 void func_800187AC(void);
 s32 func_80019814(void *object, s32 index);
 s32 func_8001A220(s32, s32, s32);
-s32 check_any_entry_matches_predicate(void);
+#include "town/scene.h"
 void *lookup_variant_with_special_overrides(struct TownObjectSet *lookup_key, s32 unused, s32 entry_id);
-s32 consume_required_flag_once(s32 requiredFlag, s32 completionFlag);
-void *select_mode_response_marking_paty_new(s32 unused_0, s32 unused_1, s32 request_type);
-s32 *select_response_by_town_state_count(s32 first_value, s32 second_value, s32 unused_context);
 s32 select_response_with_count_override(s32 context, s32 check_value, s32 selector);
 void start_town_movie3(void);
 s32 select_scene_result_with_overrides(s32 context, s32 check_value, s32 selector);
@@ -133,14 +130,13 @@ s32 select_lookup_with_count_threshold(s32 object, s32 check_value, s32 selectio
 void invoke_handler_with_code_7_a_0(void);
 s32 check_progress_interaction_accepted(void);
 s32 select_interaction_result_with_refresh(s32 input, s32 check_value, s32 context);
-void invoke_match_callback_or_lookup(void);
 void invoke_handler_with_code_7_a_1(void);
 void invoke_alternate_handler_with_code_7_a_1(void);
 #include "town/scene/record_services.h"
 
 void invoke_handler_with_code_47_d(void);
 s32 *select_response_by_selector_and_flags(struct TownObjectSet *context, s32 check_value, s32 selector);
-s32 select_dialogue_with_flag_override(s32 speaker, s32 interaction, s32 dialogue_id);
+#include "town/scene/dialogue.h"
 s32 select_lookup_or_threshold_fallback(struct TownObjectSet *value, s32 check_value, s32 lookup_value);
 s32 select_object_response_by_status(struct TownObjectSet *object, s32 check_mode, s32 context);
 s8 *get_progress_byte_pointer(void);

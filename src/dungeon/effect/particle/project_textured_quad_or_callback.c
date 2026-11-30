@@ -1,4 +1,11 @@
 #include "common.h"
+#include "m2c_compat.h"
+#include "shared/dungeon_floor.h"
+#include "shared/entity.h"
+#include "shared/gpu_packets.h"
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
+#include "common.h"
 #include "sdk/libc.h"
 #include "shared/audio_commands.h"
 #include "shared/actor_property_flags.h"
@@ -23,7 +30,6 @@ void (*const dungeon_1894800_entry)(TargetParticleStatusSpellBody *, ObjectPosit
 
 #include "modules/dungeon_native_abi.h"
 
-extern u8 water_protect_text[38];
 
 #include "dungeon/effect/screen.h"
 

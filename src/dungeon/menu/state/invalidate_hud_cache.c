@@ -35,6 +35,8 @@ extern void update_state_activity_flags();
 extern s16 current_dungeon_floor;
 
 /* Initializes state with complemented global values and updates it until completion. */
+#include "dungeon/menu/object_table_initialization_g00375.h"
+
 void invalidate_hud_cache(void *context) {
     s16 global_value = current_dungeon_floor;
     S_800DC988_2 *source_data = primary_actor_record;

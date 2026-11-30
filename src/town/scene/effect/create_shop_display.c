@@ -50,14 +50,11 @@ extern u8 menu_entry_draw_callback_address[];
 extern u8 menu_cursor_object_template[];
 extern RootPair D_80526790;
 extern RootPair D_805267A0;
-extern u8 D_805267A8[];
-extern u8 D_805267AC[];
 extern u8 D_8052EA14[];
 extern u8 D_8052EDB8[];
 extern u8 D_8052FD0C[];
 extern u8 D_8052FD60[];
 
-extern u8 D_805301F0[];
 
 /* Build the shop display: the root object plus three item panels and their sprites. */
 s32 create_shop_display(void)

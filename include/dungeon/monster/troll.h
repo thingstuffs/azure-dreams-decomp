@@ -39,4 +39,11 @@ void spawn_random_color_burst_particle(ActorRecord *source, ObjectPosition *posi
 
 s32 draw_segmented_motion_line_chain(struct SegmentedLineState *state, ObjectPosition *position, SpriteFrameState *sprite);
 
+extern u8 troll_ranged_form_attack_direction_frames[8];
+extern u8 troll_slot_c_ranged_form_attack_direction_frames[8];
+extern u8 troll_slot_c_ranged_form_dormant_direction_frames[];
+extern u8 troll_slot_c_ranged_form_idle_direction_frames[];
+extern u8 troll_slot_c_ranged_form_walk_direction_frames[];
+extern u8 troll_slot_d_ranged_form_attack_direction_frames[8];
+extern u8 troll_slot_f_ranged_form_attack_direction_frames[8];
 #endif

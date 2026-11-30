@@ -1,3 +1,4 @@
+#include "town/minigame/object_setup.h"
 #include "town/paired_indicators.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -7,8 +8,6 @@
 #include "town/minigame.h"
 
 extern u8 D_80024334[16];
-extern u16 indicator_blink_flag_masks[8];
-extern u8 D_800F8E9C[16];
 
 /* Initialize two child objects, blink their color, and ease their positions toward active or resting targets. */
 void update_minigame_child_positions(PairedIndicators *state)

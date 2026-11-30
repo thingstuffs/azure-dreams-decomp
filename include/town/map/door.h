@@ -121,21 +121,19 @@ void tick_door_countdown(TownObjectRecord *object, TownObjectRecord *source, Obj
 void into_dn_door_jobs(void);
 s32 check_door_input_and_angle(TownObjectRecord *object, TownObjectRecord *collision_body);
 
-extern void unlink_node_if_registered(void *);
+#include "engine/node.h"
 extern s32 classify_object_against_bounds(void *, struct ObjectPosition *position);
-struct ObjectNodeHeader *create_default_display_object(struct TownObjectRecord *owner, u8 *active_flag, ObjectPosition *origin, s32 part_index);
-extern void initialize_player_entity_callbacks(s32 entity_id, s32 x, s32 y);
+#include "town/menu/object.h"
+#include "town/player/object.h"
 extern void change_map(struct InputRecord *input);
-extern s32 create_display_object_series(struct TownObjectRecord *owner, u8 *active_flag, ObjectPosition *origin, s32 count);
 s32 count_used_item_slots(void);
 void set_player_block_value(s32 value);
 s32 service_script_controller(void);
-s32 initialize_object_items_in_reverse(struct DoorTransitionEffect *object, struct ObjectPosition *origin, s32 item_count);
 void no_op_callback_a(struct DoorTransitionEffect *unused_effect, struct ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 void sound_set_cd_cue_parameters(s32 value0, s32 value1, s32 value2, s32 value3);
 void SD_Call(s32 value);
 extern void clear_resident_bit_patterns(void);
-extern void clear_resident_bitmap_bit(s32 a0);
+#include "engine/object.h"
 extern void apply_building_pending_updates(void);
 extern void sync_resident_flag_pairs(void);
 

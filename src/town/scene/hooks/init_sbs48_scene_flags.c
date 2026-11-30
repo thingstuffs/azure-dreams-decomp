@@ -5,11 +5,12 @@
 #include "town/player.h"
 #include "town/player/state.h"
 
-extern s16 D_80017A6C;
-extern s16 D_80017A74;
+#include "town/scene/hooks.h"
 
 
 /* Refresh the four menu labels plus the two fixed rows from the scene's state query. */
+#include "modules/town_ovl_4d9100.h"
+
 void init_sbs48_scene_flags(void) {
     s16 *label_cursor;
     s16 *state_cursor;

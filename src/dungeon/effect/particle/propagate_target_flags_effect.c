@@ -33,7 +33,6 @@ const NativeOffsets58 target_effect_direction_steps = {{{1,0},{1,1},{0,1},{-1,1}
 const RectTable target_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
 
 /* Updates a countdown-driven visual and clears its owner slot when the countdown expires. */
-extern void count_down_effect_by_eight(void *);
 #include "dungeon/effect/sprite/shared_entries.h"
 extern void draw_transformed_sprite_with_clip_rect(void *, Rect16 *, void *, s32, s32);
 extern Template12 staged_particle_small_sprite_source;
@@ -213,10 +212,7 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
     collide_x = position->x.unsigned_parts.integer;
     collide_y = position->y.unsigned_parts.integer;
     collide_z = position->z.w.i;
-    {
-        u8 *collision_page = (u8 *)&particle_activity - 0x69B4;
-        ((S_8196ACE4_2 *)collision_page)->unk_69B4 = 1;
-    }
+    particle_activity = 1;
     if (((s16)sample_terrain_surface_height(collide_x, collide_y, collide_z) < 0x200) && ((check_left_tile_and_center_height(position->x.unsigned_parts.integer,
         position->y.unsigned_parts.integer, position->z.w.i) << 0x10) != 0)) {
         position->x.v = (s32) (position->x.v - effect->velocity_x);

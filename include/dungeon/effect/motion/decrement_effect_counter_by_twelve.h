@@ -12,36 +12,11 @@
 #define NULL 0
 #endif
 
-typedef struct Row_818F33BC_S_80024BBC_2 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-} Row_818F33BC_S_80024BBC_2;   /* dest1 in func_80024BBC */
-
-typedef struct Row_818F33BC_S_80024BBC_3 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-} Row_818F33BC_S_80024BBC_3;   /* dest2 in func_80024BBC */
-
-typedef struct Row_818F33BC_S_80024BBC_4 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} Row_818F33BC_S_80024BBC_4;   /* dest3 in func_80024BBC */
-
-
-typedef struct Row_818F33BC_S_80024BBC_6 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} Row_818F33BC_S_80024BBC_6;   /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in func_80024BBC */
-
 /* Creates an object with randomized position offsets and initializes its state and callbacks. */
 void *allocate_list_node(s32, void *);
 extern s16 D_800259AC;
-void decrement_effect_counter_by_twelve(RandomOffsetEffectObjectBody *object);
+void decrement_effect_counter_by_twelve(JitteredCountdownParticleBody *object);
 void create_jittered_countdown_effect(
-    ObjectNodeHeader *source, s16 field_14_value, void *payload, s16 field_32_value,
+    ObjectNodeHeader *source, s16 field_14_value, u32 color, s16 field_32_value,
     s16 x_offset, s16 y_offset, s16 z_offset);
 #endif

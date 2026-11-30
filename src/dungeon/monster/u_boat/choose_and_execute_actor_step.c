@@ -22,11 +22,6 @@
 #define NULL 0
 #endif
 
-#define U16_AT(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define S32_AT(p, o) (*(s32 *)((u8 *)(p) + (o)))
-#define PTR_AT(p, o) (*(void **)((u8 *)(p) + (o)))
-
-extern s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 extern s32 check_directional_move_and_terrain();
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
@@ -52,7 +47,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
     s32 direction;
     s32 tile_type;
     s32 work_value;
-    void *node;
+    ActorRecord *node;
     SpriteFrameState *parent;
 
     turn_state = &g_dungeon_status;
@@ -85,7 +80,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
                 u8 *node_work;
                 s32 history_index;
 
-                parent = PTR_AT(node, -0x14);
+                parent = NODE_HEADER(node)->sprite;
                 node_work = (u8 *)work_data + 0x98;
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     position->tile_x, position->tile_y,
@@ -168,7 +163,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
         } else if (!(actor->action_flags & 0x8000)) {
             node = probe_directional_neighbor(actor, position->tile_x, position->tile_y,
                                  actor->facing);
-            if ((node != NULL) && (S32_AT(node, 0x1C) & 0x2000) &&
+            if ((node != NULL) && (node->flags1C & 0x2000) &&
                 (get_actor_height_difference(node, actor) < 0x81) &&
                 ((check_diagonal_side_height(
                       ((actor->facing >> 9) & 0xFFFF),

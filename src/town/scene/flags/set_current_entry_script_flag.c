@@ -5,7 +5,7 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 
-extern u8 D_80020000[];
+#include "dungeon/effect/particle/get_a_random_sign_either.h"
 
 /* Pass the current object set's flag to the module's flag writer. */
 void set_current_entry_script_flag(void)

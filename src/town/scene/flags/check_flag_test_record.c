@@ -4,7 +4,7 @@
 #include "town/scene/flags.h"
 
 s32 test_object_bitmap_bit(s32 flagIndex);                             /* extern */
-extern s16 repeat_entry_flag_id;
+#include "town/data.h"
 
 typedef struct S_80016584_0 {
     u8 pad_00[0x18];

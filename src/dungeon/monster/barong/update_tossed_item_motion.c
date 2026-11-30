@@ -60,11 +60,11 @@ void update_tossed_item_motion(TossedItemMotionBody *motion, S_801747F0_1 *posit
     s32 next_cell_y;
 
 settle:
-    if (motion->phase.s == 1) {
-        if (motion->settle_started.s == 0) {
-            motion->settle_started.u = (u16)(motion->settle_started.u + 1);
-            cell_y = motion->cell_y.s;
-            dx = position->unk_0E - motion->cell_x.s;
+    if (motion->phase == 1) {
+        if (motion->settle_started == 0) {
+            motion->settle_started = motion->settle_started + 1;
+            cell_y = motion->cell_y;
+            dx = position->unk_0E - motion->cell_x;
             target_cell_y = position->unk_12;
             if (dx < 0) {
                 dx = -dx;
@@ -92,10 +92,10 @@ settle:
                 move_frames = 0x10;
                 break;
             }
-            motion->settle_frames.u = move_frames;
+            motion->settle_frames = move_frames;
         }
-        frames_left = motion->settle_frames.u - 1;
-        motion->settle_frames.u = frames_left;
+        frames_left = motion->settle_frames - 1;
+        motion->settle_frames = frames_left;
         if (frames_left != 0) {
             {
                 s32 step_x;
@@ -111,13 +111,13 @@ settle:
                 step_y = position->unk_12 << 6;
                 offset_y = position->unk_04.at02.v - 0x20;
                 position->unk_04.at02.v = (u16)position->unk_04.at02.v + (step_y
-                    - offset_y) / motion->settle_frames.s;
+                    - offset_y) / motion->settle_frames;
             }
             position->unk_08.at02.v = (u16)position->unk_08.at02.v +
                 ((position->unk_16
-                    - position->unk_08.at02.v) / motion->settle_frames.s);
+                    - position->unk_08.at02.v) / motion->settle_frames);
         }
-        if (motion->settle_frames.s <= 0) {
+        if (motion->settle_frames <= 0) {
             colors[0] = motion->arg.index;
             colors[1] = motion->arg.group;
             colors[2] = motion->arg.param;
@@ -133,7 +133,7 @@ settle:
         }
     }
 fall:
-    if (motion->phase.s == 2) {
+    if (motion->phase == 2) {
         position->unk_08.at00.v += motion->velocity_z;
         motion->velocity_z += motion->acceleration_z;
         next_scale = object->scale_y - 0xC8;
@@ -142,16 +142,16 @@ fall:
         {
             s32 fall_cell_x;
             s32 fall_cell_y;
-            fall_cell_x = motion->cell_x.s;
-            fall_cell_y = motion->cell_y.s;
+            fall_cell_x = motion->cell_x;
+            fall_cell_y = motion->cell_y;
             height = position->unk_08.at02u.v;
             fall_height = position->unk_08.at02.v;
             if (((s16)sample_terrain_surface_height((fall_cell_x << 6) & 0xFFC0,
                                (fall_cell_y << 6) & 0xFFC0,
                                (s16)(height - 0x20)) - 7) < fall_height) {
                 position->unk_08.at02.v = (s16)sample_terrain_surface_height(
-                    (motion->cell_x.s << 6) & 0xFFC0,
-                    (motion->cell_y.s << 6) & 0xFFC0,
+                    (motion->cell_x << 6) & 0xFFC0,
+                    (motion->cell_y << 6) & 0xFFC0,
                     (s16)(position->unk_08.at02p.v - 0x20));
                 position->unk_08.at00u.v = 0;
                 NODE_HEADER(motion)->flags |= 0x8000;
@@ -165,7 +165,7 @@ fall:
     }
 
     do {
-        if (motion->phase.s != 0) {
+        if (motion->phase != 0) {
             return;
         }
         position->unk_00.at00.v += motion->velocity_x;
@@ -180,11 +180,11 @@ fall:
             directions = barong_direction_vectors;
             motion->velocity_y = velocity_y;
         }
-        direction = &directions[motion->direction.s];
-        next_cell_x = motion->cell_x.s + direction->x;
+        direction = &directions[motion->direction];
+        next_cell_x = motion->cell_x + direction->x;
         x = position->unk_00.at02.v;
         if (next_cell_x == (x / 64)) {
-            next_cell_y = motion->cell_y.s + direction->y;
+            next_cell_y = motion->cell_y + direction->y;
             y = position->unk_04.at02.v;
             if (next_cell_y == (y / 64)) {
                 if (((check_left_tile_and_center_height(position->unk_00.at02u.v,
@@ -200,8 +200,8 @@ fall:
                     motion->velocity_y = 0;
                     motion->acceleration_y = 0;
                 } else {
-                    motion->cell_x.u += (u8)directions[motion->direction.s].x;
-                    motion->cell_y.u += (u8)directions[motion->direction.s].y;
+                    motion->cell_x += (u8)directions[motion->direction].x;
+                    motion->cell_y += (u8)directions[motion->direction].y;
                 }
                 object->depth_bias = 0;
             }
@@ -210,25 +210,25 @@ fall:
         motion->velocity_z += motion->acceleration_z;
         height_2 = position->unk_08.at02u.v;
         flight_height = position->unk_08.at02.v;
-        if (((s16)sample_terrain_surface_height((motion->cell_x.s << 6) & 0xFFC0,
-                           (motion->cell_y.s << 6) & 0xFFC0,
+        if (((s16)sample_terrain_surface_height((motion->cell_x << 6) & 0xFFC0,
+                           (motion->cell_y << 6) & 0xFFC0,
                            (s16)(height_2 - 0x20)) - 0x10) < flight_height) {
             position->unk_08.at02.v = (s16)sample_terrain_surface_height(
-                (motion->cell_x.s << 6) & 0xFFC0,
-                (motion->cell_y.s << 6) & 0xFFC0,
+                (motion->cell_x << 6) & 0xFFC0,
+                (motion->cell_y << 6) & 0xFFC0,
                 (s16)(position->unk_08.at02p.v - 0x20));
             position->unk_08.at00u.v = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;
             motion->acceleration_x = 0;
             motion->velocity_x = 0;
-            motion->phase.u = motion->phase.u + 1;
-            if ((find_valid_floor_item_position(motion->cell_x.s, motion->cell_y.s,
+            motion->phase = motion->phase + 1;
+            if ((find_valid_floor_item_position(motion->cell_x, motion->cell_y,
                                (s16)(position->unk_08.at02p.v - 0x20),
                                &position->unk_0E,
                                &position->unk_12,
                                &position->unk_16) << 16) == 0) {
-                motion->phase.s = 2;
+                motion->phase = 2;
                 motion->velocity_z = 0xFFF80000;
             }
         }

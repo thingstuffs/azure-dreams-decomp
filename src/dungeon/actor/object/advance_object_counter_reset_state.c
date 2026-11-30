@@ -7,7 +7,6 @@
 #include "dungeon/actor/object.h"
 #include "town/person/object/initialize_object_entries_api.h"
 
-extern s32 D_800D6938[];
 
 
 /* Decrement the object's counter and switch state with a ten-tick counter when it expires. */

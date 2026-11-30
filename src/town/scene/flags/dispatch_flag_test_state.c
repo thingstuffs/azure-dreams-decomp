@@ -18,7 +18,7 @@ typedef struct S_80016BD4_1 {
 } S_80016BD4_1;
 
 
-extern s32 *installed_object_sets;
+#include "town/data.h"
 
 /* Dispatch the selected state callback with the current context value. */
 void dispatch_flag_test_state(void) {

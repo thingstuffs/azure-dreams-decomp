@@ -19,9 +19,9 @@ typedef struct S_800917EC_2 {
     s32 unk_08;
 } S_800917EC_2;
 
-void init_flagged_action_fallback(s32 **record, void *ptr, void *ptr2);
+#include "town/player/action_initializers.h"
 void initialize_action_object(s32 **record, struct ObjectPosition *ptr, void *ptr2);
-void play_periodic_sound(s32 count, s32 interval);
+#include "town/player.h"
 void resolve_collision_axis_order(ObjectPosition *position);
 void spawn_radial_effect_objects();
 extern u8 D_800D043C[];

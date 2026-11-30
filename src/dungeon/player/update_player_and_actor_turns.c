@@ -39,7 +39,7 @@ struct Dst;
 struct Elem;
 
 typedef s32 (*Callback4)(void *, void *, void *, void *);
-extern u8 destination_motion_resume_address[];
+#include "dungeon/data.h"
 #include "engine/texture.h"
 #include "dungeon/player/input.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
@@ -49,8 +49,6 @@ extern u8 destination_motion_resume_address[];
 #include "dungeon/data.h"
 
 struct Node;
-extern u16 D_800DD258;
-extern u16 D_800DD25A;
 extern u8 dungeon_button_latch;
 extern s32 familiar_turn_counters_alias;
 
@@ -117,11 +115,6 @@ typedef struct S_80089AA0_16 {
     u8 pad_30[0x2C];
     void * unk_5C;
 } S_80089AA0_16;   /* arg2 in update_player_and_actor_turns */
-
-typedef struct S_80089AA0_17 {
-    u8 pad_00[0xC];
-    u16 unk_0C;
-} S_80089AA0_17;   /* table_entry in update_player_and_actor_turns */
 
 
 typedef struct S_80089AA0_19 {
@@ -449,15 +442,15 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
     room_index = find_active_rect_containing_point(((S_80089AA0_16 *)sprite_or_root)->unk_24, ((S_80089AA0_16 *)sprite_or_root)->unk_25);
     {
         s32 table_index;
-        void *table_base;
-        S_80089AA0_17 *table_entry;
+        DungeonRoom *table_base;
+        DungeonRoom *table_entry;
         ((S_80089AA0_16 *)sprite_or_root)->unk_26 = room_index;
         room_index <<= 24;
         table_index = room_index >> 24;
         if (table_index >= 0) {
             table_base = dungeon_rooms;
-            table_entry = table_base + (table_index * 0x14);
-            table_entry->unk_0C = (u16) (table_entry->unk_0C | 1);
+            table_entry = &table_base[table_index];
+            table_entry->flags = (u16) (table_entry->flags | 1);
         }
     }
     apply_monster_koyaw_data(actor->flags1C, sprite_or_root + 0xC);

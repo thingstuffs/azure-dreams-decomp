@@ -27,16 +27,16 @@ typedef struct State8081FF68 {
     /* 0x48 */ void *parent;
     /* 0x4C */ void *slot[3];
     /* 0x58 */ s32 work;
-    /* 0x5C */ union { u16 u; s16 s; } mode;
+    /* 0x5C */ s16 mode;
     /* 0x5E */ s16 timer;
-    /* 0x60 */ union { u16 u; s16 s; } timer2;
+    /* 0x60 */ s16 timer2;
     /* 0x62 */ u16 flags;
     /* 0x64 */ u16 count;
 } State8081FF68;
 
 /* Body of the terminal-phase scene-text node. */
 typedef struct TerminalSceneTextObject {
-    /* 0x00 */ union { s16 s; u16 u; } state;
+    /* 0x00 */ s16 state;
     /* 0x02 */ u16 delay;
     /* 0x04 */ char *text;
     /* 0x08 */ u8 pad_08[4];
@@ -117,4 +117,5 @@ void update_tile_row_position(void *object);
 /* update_object_state_and_size.c */
 void update_object_state_and_size(SceneTileObject *object);
 
+extern s16 slot_machine_symbol_payouts[16];
 #endif

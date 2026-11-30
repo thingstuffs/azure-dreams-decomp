@@ -26,7 +26,7 @@ typedef struct S_800B2068_1 {
 
 extern DispatchFunc D_800D1638[];
 extern DispatchFunc D_800D1640[];
-s32 advance_index_with_directional_clamp(s32 index, s32 step, s32 count);
+#include "engine/menu.h"
 
 /* Functions defined in this translation unit. */
 void dispatch_indexed_handler(struct ObjectNodeHeader *node, s32 handler_index);

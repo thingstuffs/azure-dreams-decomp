@@ -30,7 +30,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
     s32 *velocity;
 
     timer = self->timer - 1;
-    state = self->state.s;
+    state = self->state;
     self->timer = timer;
     switch (state) {
     case 0:
@@ -75,8 +75,8 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
             spawn_count--;
         } while (spawn_count >= 0);
         if (test_resident_bit(0x97) != 0) {
-            next_state = self->state.u + 1;
-            self->state.u = next_state;
+            next_state = self->state + 1;
+            self->state = next_state;
             return;
         }
         return;
@@ -130,9 +130,9 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
             }
             spawn_count--;
         } while (spawn_count >= 0);
-        next_state = self->state.u + 1;
+        next_state = self->state + 1;
         self->timer = 0x10;
-        self->state.u = next_state;
+        self->state = next_state;
         return;
 
     }

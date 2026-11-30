@@ -20,21 +20,6 @@
 #define NULL 0
 #endif
 
-typedef struct DungeonArea {
-    u16 x;
-    u16 y;
-    u16 width;
-    u16 height;
-    u16 unk8;
-    s16 enabled;
-    u8 pad[8];
-} DungeonArea;
-
-typedef struct DungeonState {
-    u8 pad0[0xA];
-    s16 count;
-} DungeonState;
-
 typedef struct EntityCopyBlock {
     s32 words[4];
 } EntityCopyBlock;
@@ -61,28 +46,6 @@ typedef struct TablePage {
 } TablePage;
 
 typedef MonsterFactory SpawnFunc;
-
-typedef struct S_800A504C_0 {
-    u8 pad_00[0xA];
-    union { s16 s; u16 u; } unk_0A;   /* accessed as both */
-    u8 pad_0C[0x80];
-    s32 unk_8C;
-    s32 unk_90;
-    u16 unk_94;
-    u8 pad_96[0x2];
-    u16 unk_98;
-    u8 unk_9A;
-    u8 unk_9B;
-} S_800A504C_0;
-
-/* base in advance_staged_entity_load */
-typedef struct S_800A504C_1_pre {
-    u8 * unk_00;
-    u8 pad_04[0xE];
-    u16 unk_12;
-} S_800A504C_1_pre;
-
-/* the 0x14 bytes before entity in advance_staged_entity_load, addressed as entity[-1] */
 
 /* entity in advance_staged_entity_load */
 typedef struct S_800A504C_2_pre {
@@ -154,8 +117,8 @@ extern s32 func_80042640();
 extern void copy_entity_record();
 #include "engine/node.h"
 extern void select_indirect_table_entry(void *state_data, s16 table_index, s16 entry_index);
+void func_80047E30(void);
 extern s32 queue_cd_resource(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern s32 func_80047E30();
 extern void *register_and_upload_sprite_resource();
 extern s32 begin_sprite_resource_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern s32 read_sound_mode_blocking_status(s32 mode);

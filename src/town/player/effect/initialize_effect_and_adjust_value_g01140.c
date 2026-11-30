@@ -166,8 +166,8 @@ void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *obje
     if (yaw_delta < 0x80) {
         town->view.camera_rotation.parts.viewAngle = target_yaw;
     }
-    ticks = state_arg->unk_0A.s - 1;
-    state_arg->unk_0A.s = ticks;
+    ticks = state_arg->unk_0A - 1;
+    state_arg->unk_0A = ticks;
     {
         s32 shifted_ticks;
         s32 ticks_left;
@@ -175,7 +175,7 @@ void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *obje
         ticks_left = shifted_ticks >> 16;
         pitch_step = -0x2B0;
         if (ticks_left <= 0) {
-            state_arg->unk_0A.u = 0;
+            state_arg->unk_0A = 0;
         }
         pitch = ticks_left > 0
             ? (pitch_step -= town->view.camera_rotation.parts.camera_rotation_x, pitch_step /= ticks_left,
@@ -183,8 +183,8 @@ void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *obje
         : -0x2B0;
         town->view.camera_rotation.parts.camera_rotation_x = pitch;
     }
-    if ((state_arg->unk_0A.u == 0) && (town->view.camera_rotation.parts.viewAngle == target_yaw)) {
-        state_arg->unk_0A.u = 0;
+    if ((state_arg->unk_0A == 0) && (town->view.camera_rotation.parts.viewAngle == target_yaw)) {
+        state_arg->unk_0A = 0;
         state_arg->unk_00 = update_actor_movement_and_actions;
     }
 }
@@ -341,8 +341,8 @@ void update_actor_effect_transition(S_800A5DF8_4 *state, ObjectPosition *actor, 
     if ((angle & 0xFFF) < 0x80) {
         scene_state->view.camera_rotation.parts.viewAngle = 0;
     }
-    ticks_left = state->unk_0A.s - 1;
-    state->unk_0A.s = ticks_left;
+    ticks_left = state->unk_0A - 1;
+    state->unk_0A = ticks_left;
     {
         s32 shifted_ticks;
         s32 ticks;
@@ -350,7 +350,7 @@ void update_actor_effect_transition(S_800A5DF8_4 *state, ObjectPosition *actor, 
         ticks = shifted_ticks >> 16;
         offset_step = -0x280;
         if (ticks <= 0) {
-            state->unk_0A.u = 0;
+            state->unk_0A = 0;
         }
         next_offset = ticks > 0
             ? (offset_step -= scene_state->view.camera_rotation.parts.camera_rotation_x, offset_step /= ticks,
@@ -358,12 +358,12 @@ void update_actor_effect_transition(S_800A5DF8_4 *state, ObjectPosition *actor, 
         : -0x280;
         scene_state->view.camera_rotation.parts.camera_rotation_x = next_offset;
     }
-    if ((state->unk_0A.u == 0) &&
+    if ((state->unk_0A == 0) &&
         (scene_state->view.camera_rotation.parts.viewAngle == 0)) {
         if (state->unk_08 != 0) {
             initialize_effect_and_adjust_value(state, (actor), sprite);
         } else {
-            state->unk_0A.u = 0;
+            state->unk_0A = 0;
             state->unk_00 = D_800A5FDC;
         }
     }

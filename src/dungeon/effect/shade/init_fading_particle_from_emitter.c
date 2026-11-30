@@ -7,7 +7,6 @@
 #include "records/Rec_func_800D4BD4_arg1.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/shade.h"
-#include "dungeon/effect/shade/emit_particles_until_expired.h"
 #include "engine/node.h"
 #include "slus.h"
 

@@ -36,8 +36,7 @@ typedef struct {
     void *frame_table;
 } S_arg2;
 
-extern u8 player_facing_camera_direction_frames[];
-extern u8 player_facing_camera_end_direction_frames[];
+#include "dungeon/data.h"
 
 extern s32 resolve_record_orientation_or_fallback(s32, void *, void *, s32);
 

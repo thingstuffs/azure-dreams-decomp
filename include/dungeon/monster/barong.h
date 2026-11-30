@@ -25,18 +25,18 @@ typedef struct {
  * 0x6C-byte body prefix; position and sprite remain separate node records. */
 typedef struct TossedItemMotionBody {
     u8 unk_00[0x1C];
-    union { s16 s; u16 u; } phase;
-    union { s16 s; u16 u; } settle_started;
+    s16 phase;
+    s16 settle_started;
     u8 unk_20[4];
-    union { s16 s; u16 u; } direction;
-    union { u16 u; s16 s; } settle_frames;
+    s16 direction;
+    s16 settle_frames;
     u8 unk_28[4];
     BarongItemDescriptor arg;
     u8 unk_30[4];
     void *owner;
     u8 unk_38[0x18];
-    union { s8 s; u8 u; } cell_x;
-    union { s8 s; u8 u; } cell_y;
+    s8 cell_x;
+    s8 cell_y;
     u8 unk_52[2];
     s32 velocity_x;
     s32 velocity_y;
@@ -80,5 +80,26 @@ void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteF
 void update_barong_recoil(ActorRecord *action_arg, ObjectPosition *motion_arg, SpriteFrameState *sprite_arg, ActorRecord *entity_arg);
 
 void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite_in, ActorRecord *actor_in);
+
+extern u8 D_801536F4[];
+extern u8 D_80157554[];
+extern u8 D_80157574[];
+extern u8 D_8015757C[];
+extern u8 D_801596F4[];
+extern u8 D_8015D554[];
+extern u8 D_8015D574[];
+extern u8 D_8015D57C[];
+extern u8 D_8016F554[];
+extern u8 D_8016F574[];
+extern u8 D_8016F57C[];
+extern u8 D_8017556C[];
+extern u8 D_80175574[];
+extern u8 D_8017557C[];
+extern u8 D_80175584[];
+extern u8 D_8017558C[];
+extern u8 D_801755B4[];
+extern u8 D_801755BC[];
+extern u8 D_801755C4[];
+extern u8 D_80175660[];
 
 #endif

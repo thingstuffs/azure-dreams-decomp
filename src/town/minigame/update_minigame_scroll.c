@@ -6,16 +6,16 @@
 void update_minigame_scroll(MinigameDisplayObjectsBody *scroll)
 {
     s32 state;
-    state = scroll->state.s;
+    state = scroll->state;
     switch (state) {
 
     case 0:
-        scroll->scroll_offset.s = 0;
-        scroll->step.s = 0;
+        scroll->scroll_offset = 0;
+        scroll->step = 0;
         draw_scrolling_column(scroll->column,
                       scroll->column_offset,
-                      scroll->scroll_offset.s);
-        scroll->state.s = 1;
+                      scroll->scroll_offset);
+        scroll->state = 1;
         return;
 
     case 2:
@@ -24,34 +24,34 @@ void update_minigame_scroll(MinigameDisplayObjectsBody *scroll)
         tick = scroll->ticks;
         scroll->ticks = tick + 1;
         if ((tick & 1) != 0) {
-            if (scroll->step.s < 12) {
-                scroll->step.s++;
+            if (scroll->step < 12) {
+                scroll->step++;
             } else {
-                scroll->state.s = 3;
+                scroll->state = 3;
             }
         }
     }
 
     case 3:
-        scroll->scroll_offset.u = scroll->scroll_offset.u - scroll->step.u;
-        if ((s16)scroll->scroll_offset.u < 0) {
+        scroll->scroll_offset = scroll->scroll_offset - scroll->step;
+        if ((s16)scroll->scroll_offset < 0) {
             do {
-                scroll->scroll_offset.u += 32;
+                scroll->scroll_offset += 32;
                 scroll->column_offset = (scroll->column_offset + 1) % 12;
-            } while ((s16)scroll->scroll_offset.u < 0);
+            } while ((s16)scroll->scroll_offset < 0);
         }
-        draw_scrolling_column(scroll->column, scroll->column_offset, scroll->scroll_offset.s);
+        draw_scrolling_column(scroll->column, scroll->column_offset, scroll->scroll_offset);
         return;
 
     case 4:
-        scroll->scroll_offset.u -= (s32)(scroll->scroll_offset.u << 16) >> 18;
-        if ((s16)scroll->scroll_offset.u < 4) {
-            scroll->scroll_offset.u = 0;
-            scroll->state.u = 0;
+        scroll->scroll_offset -= (s32)(scroll->scroll_offset << 16) >> 18;
+        if ((s16)scroll->scroll_offset < 4) {
+            scroll->scroll_offset = 0;
+            scroll->state = 0;
         }
         draw_scrolling_column(scroll->column,
                       scroll->column_offset,
-                      scroll->scroll_offset.s);
+                      scroll->scroll_offset);
         return;
 
     case 1:

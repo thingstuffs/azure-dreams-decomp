@@ -34,36 +34,12 @@ typedef struct {
     u16 field_2;
     u16 field_4;
 } floor_generate_isolated_80284480_DungeonCell;
-typedef struct floor_generate_isolated_80284560_S_80017560_0 {
-    u8 pad_00[0xC];
-    s16 unk_0C;
-} floor_generate_isolated_80284560_S_80017560_0;
 typedef struct {
     u16 field_0;
     u16 field_2;
     u16 field_4;
 } floor_generate_isolated_80284584_DungeonCell;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
-typedef struct {
-    s32 words[2];
-    s16 field_8;
-    s16 field_A;
-    s16 field_C;
-    s16 field_E;
-    s32 field_10;
-} floor_generate_isolated_802846EC_DungeonEntry;
-typedef struct floor_generate_isolated_802847D8_S_800177D8_0 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-    u8 pad_0C[0x2];
-    u16 unk_0E;
-    void * unk_10;
-} floor_generate_isolated_802847D8_S_800177D8_0;
-typedef struct floor_generate_isolated_802847D8_S_800177D8_1 {
-    s8 unk_00;
-    s8 unk_01;
-    s16 unk_02;
-} floor_generate_isolated_802847D8_S_800177D8_1;
 typedef struct {
     u16 flags;
     u16 value;
@@ -84,13 +60,6 @@ typedef struct floor_generate_isolated_80284BEC_S_80017BEC_M {
     s16 unk_14;
 } floor_generate_isolated_80284BEC_S_80017BEC_M;
 typedef struct {
-    u16 x;
-    u16 y;
-    s16 width;
-    s16 height;
-    s8 pad[12];
-} floor_generate_isolated_80284EBC_DungeonEntry;
-typedef struct {
     u16 f0;
     u16 f2;
     u16 flags;
@@ -110,29 +79,12 @@ typedef struct floor_generate_isolated_80285464_MapCell {
     u16 value;
     s16 flags;
 } floor_generate_isolated_80285464_MapCell;
-typedef struct floor_generate_isolated_80285464_Room {
-    u16 x;
-    u16 y;
-    u16 w;
-    u16 h;
-    u8 pad08[2];
-    s16 active;
-    u8 pad0C[2];
-    s16 count;
-    u8 *tiles;
-} floor_generate_isolated_80285464_Room;
-typedef struct floor_generate_isolated_80285464_RoomCell {
-    u8 a;
-    u8 b;
-    u16 c;
-} floor_generate_isolated_80285464_RoomCell;
 typedef struct floor_generate_isolated_80285464_RecD {
     u8 f0;
     u8 f1;
     u8 f2;
     u8 f3;
 } floor_generate_isolated_80285464_RecD;
-#define floor_generate_isolated_80285464_ROOM_CELL(r, n) (*(floor_generate_isolated_80285464_RoomCell *)&generation_region_cell_entries[((n) << 2) + ((r) << 6)])
 typedef struct {
     s32 seed;
     u16 flags;
@@ -202,17 +154,6 @@ typedef struct floor_generate_isolated_80286AF8_DungeonCfg {
     s16 span_x;
     s16 span_y;
 } floor_generate_isolated_80286AF8_DungeonCfg;
-typedef struct floor_generate_isolated_80286AF8_Room {
-    u16 x;
-    u16 y;
-    u16 w;
-    u16 h;
-    s16 tint;
-    s16 active;
-    u16 link;
-    u8 pad0E[2];
-    u8 *tiles;
-} floor_generate_isolated_80286AF8_Room;
 typedef struct floor_generate_isolated_80286AF8_Pair {
     u8 a;
     u8 b;
@@ -224,15 +165,6 @@ typedef struct {
     s16 dir;
 } floor_generate_isolated_80287C4C_Pos;
 typedef floor_generate_isolated_80286AF8_MapCell floor_generate_isolated_80287C4C_DungeonCell;
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 w;
-    u16 h;
-    u8 pad08[2];
-    s16 active;
-    u8 pad0C[8];
-} floor_generate_isolated_80287C4C_Room;
 typedef struct {
     s16 x;
     s16 y;
@@ -305,14 +237,6 @@ typedef struct {
     u8 unused[0x146E];
     s16 level;
 } floor_generate_isolated_8028A5D8_DungeonPage;
-typedef struct floor_generate_isolated_8028AC34_S_8001DC34_0 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} floor_generate_isolated_8028AC34_S_8001DC34_0;
 typedef struct floor_generate_isolated_8028AC34_S_8001DC34_1_pre {
     s16 unk_00;
 } floor_generate_isolated_8028AC34_S_8001DC34_1_pre;
@@ -325,20 +249,11 @@ typedef struct {
     s16 unk4;
 } floor_generate_isolated_8028AD84_D_800EA000_Record;
 #define M2C_SYNC() 0
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 width;
-    u16 height;
-    s16 unk8;
-    s16 active;
-    u8 pad[8];
-} floor_generate_isolated_8028AE2C_DungeonArea;
-extern u8 generation_region_cell_entries[];
+extern DungeonRoomEntry generation_region_cell_entries[][16];
 extern s32 generate_random_value(void);
 extern s32 check_diagonal_side_height(u16, s16, s16, s16);
 extern s32 Control_CD(s32,void *, s32);
-extern void drain_cd_command_queue(void);
+#include "engine/cd.h"
 extern u8 *decompress_lz(u8 *src, u8 *dst);
 extern void func_8004068C(u8 *, u8 *);
 extern s32 get_surface_height_at_coordinates(s32, s32);
@@ -348,7 +263,7 @@ extern s16 floor_layout_loaded;
 extern s32 floor_loaded_content_flags;
 extern void apply_state_index_tile_masks(void);
 extern void bind_view_triplet_source(void *state);
-extern void runtime_load_packed_resource_chunks();
+extern void runtime_load_packed_resource_chunks(s16 entry_id, u8 *stream);
 extern void store_random_nibble(void);
 extern void clear_dungeon_cell_entries(void);
 extern void clear_dungeon_object_entries(void);
@@ -437,7 +352,7 @@ void place_room_trap_records(DungeonRoom *rect, s32 update_id);
 void mark_random_eligible_region_tiles(DungeonRoom *region, s32 unused);
 void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id);
 void write_rectangular_border(s16 left_x, s16 top_y, s16 right_x, s16 bottom_y, s32 tile_value_base);
-void clear_region_grid_rectangle(floor_generate_isolated_8028AC34_S_8001DC34_0 *region);
+void clear_region_grid_rectangle(DungeonRoom *region);
 void advance_generation_step_pair(void *step_state, s32 update_id);
 void retreat_generation_step_pair(void *step_state, s32 update_id);
 s16 get_minimum_stepped_cell_value(s32 x, s32 y, s32 count, s16 x_step, s16 y_step);

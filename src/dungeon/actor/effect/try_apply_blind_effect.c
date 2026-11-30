@@ -4,9 +4,7 @@
 #include "dungeon/menu.h"
 struct State;
 
-extern s32 blind_status_label;
-extern u8 blind_failed_message[];
-extern u8 blinded_message[];
+#include "dungeon/data.h"
 
 /* Attempt to apply a status effect and display the result. */
 s32 try_apply_blind_effect(void *entity, s16 chance, s16 effect_value) {

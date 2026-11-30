@@ -22,8 +22,6 @@ typedef struct S_81976BC0_1 {
     s16 unk_10;
 } S_81976BC0_1;   /* fields in create_random_angle_sprite_effect */
 
-extern u8 D_80024050[];
-extern s32 random_angle_sprite_sources[];
 
 /* Create an object and initialize its fields and randomized child state. */
 void create_random_angle_sprite_effect(ObjectNodeHeader *object_value, s32 field_value)

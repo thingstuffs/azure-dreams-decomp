@@ -1,4 +1,5 @@
 /* Relinked copy of town/func_808BB5EC (func_808BB5EC.c); retail differs only at relocation sites; the twin's jump loop is spelled as the indexed do-while of its sibling func_808816D8. */
+#include "town/scene/list_setup.h"
 #include "common.h"
 #include "town/scene.h"
 
@@ -19,13 +20,8 @@ typedef struct TownRecord {
     u8 pad1[0x13];
 } TownRecord;
 extern void func_80000C8C(void);
-extern s32 D_00000E48;
 extern TownState *D_00000E68[];
 extern TownData *D_00000E5C[];
-extern s32 *D_00000E64[];
-extern u8 D_00000730[];
-extern u8 D_00000758[];
-extern u8 D_00000E0C[];
 
 /* Sets up town data and resolves record indices through the lookup table. */
 void load_fixed_record_list(s32 unused_list_length, s32 unused_record_value) {

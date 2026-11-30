@@ -29,8 +29,6 @@ typedef struct {
 extern void clear_actor_action_markers(u8 *state);
 
 extern s8 spell_effect_selector_cache;
-extern s32 D_801748C8[];
-extern u8 *D_801749E0[];
 
 /* Reset map state, update coordinate lookup values, and process both active entries. */
 void reset_map_state_and_process_entries(void) {

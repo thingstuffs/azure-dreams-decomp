@@ -5,7 +5,6 @@
 #include "town/person.h"
 
 #include "town/person/object/initialize_object_entries_api.h"          /* extern */
-extern s32 D_800D5944[];
 
 
 /* Switch the actor state and callback when the countdown expires, then reset it to five ticks. */

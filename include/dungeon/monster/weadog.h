@@ -61,4 +61,11 @@ void advance_item_flight_to_floor(struct WeadogFlightBody *motion, struct S_func
 
 void finish_weadog_fade_in(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *context);
 
+typedef struct FlagBlock {
+    s32 value;
+    s32 pad[2];
+} FlagBlock;
+
+extern u8 D_80077C50[];
+extern u8 weadog_object_callback[];
 #endif

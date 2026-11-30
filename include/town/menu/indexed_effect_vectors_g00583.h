@@ -27,7 +27,7 @@ extern s32 scene_object_payload_alias[2];
 extern s32 town_position_callback_address;
 extern s32 D_80097EA0;
 extern s32 town_target_height_offset;
-extern void unlink_node_if_registered(void *object);
+#include "engine/node.h"
 
 /* Functions defined in this translation unit. */
 void create_item_category_effect(s32 index, s32 kind);

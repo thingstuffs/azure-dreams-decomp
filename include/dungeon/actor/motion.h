@@ -1,6 +1,7 @@
 #ifndef DUNGEON_ACTOR_MOTION_H
 #define DUNGEON_ACTOR_MOTION_H
 struct ActorRecord;
+struct ActorRecord;
 struct ObjectPosition;
 struct ObjectPosition;
 
@@ -15,7 +16,7 @@ typedef struct RisingLandingEffectBody {
     u8 pad_04[0x44];
     u16 timer;
     u8 pad_4A[2];
-    union { s16 s; u16 u; } state;
+    u16 state;
 } RisingLandingEffectBody;
 
 
@@ -44,7 +45,7 @@ s32 update_actor_transform_from_parent(struct Rec_func_800A9E70_arg0 *state, Obj
 
 void install_actor_action_handler_after_thrown_travel(struct CallbackOwner *owner, ObjectPosition *position, void *tile, ActorRecord *actor);
 
-s32 update_actor_hop_and_shrink(void *animation, struct ObjectPosition *motion, SpriteFrameState *scale, void *render);
+s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render);
 
 s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
 struct S_800D9884_0;

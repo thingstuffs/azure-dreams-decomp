@@ -3,55 +3,23 @@
 struct ItemMenuPart;
 struct DisplayPositionWords;
 #include "common.h"
+#include "shared/gpu_packets.h"
 #include "shared/menu_display.h"
 #include "shared/timed_stream.h"
 #include "m2c_compat.h"
 #include "records/Rec_func_80026CF0_arg0.h"
 #include "records/Rec_func_80027328_arg0.h"
 #include "shared/game_work.h"
-#include "records/Rec_func_80027AD0_arg0.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
-typedef struct ovl_1831cd8_81811CD8_S_80026CD8_0 {
-    u8 pad_00[0xC];
-    s32 * unk_0C;
-    s32 * unk_10;
-} ovl_1831cd8_81811CD8_S_80026CD8_0;
-typedef struct ovl_1831cd8_81811D0C_S_80026D0C_0 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    void * unk_10;
-} ovl_1831cd8_81811D0C_S_80026D0C_0;
-typedef struct ovl_1831cd8_81811D0C_S_80026D0C_1 {
-    void * unk_00;
-    void * unk_04;
-    s16 unk_08;
-} ovl_1831cd8_81811D0C_S_80026D0C_1;
-typedef struct ovl_1831cd8_81811D0C_S_80026D0C_2 {
-    void * unk_00;
-    void * unk_04;
-} ovl_1831cd8_81811D0C_S_80026D0C_2;
-typedef struct ovl_1831cd8_81811D0C_S_80026D0C_3 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} ovl_1831cd8_81811D0C_S_80026D0C_3;
 typedef struct ovl_1831cd8_81811D0C_S_80026D0C_4 {
     u8 pad_00[0xA];
     u8 unk_0A;
 } ovl_1831cd8_81811D0C_S_80026D0C_4;
-typedef struct ovl_1831cd8_81811D0C_S_80026D0C_5 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} ovl_1831cd8_81811D0C_S_80026D0C_5;
 typedef struct ovl_1831cd8_81811D0C_S_80026D0C_6 {
     u8 pad_00[0xB];
     u8 unk_0B;
 } ovl_1831cd8_81811D0C_S_80026D0C_6;
-typedef struct ovl_1831cd8_81811D0C_S_80026D0C_7 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-    s16 unk_0A;
-} ovl_1831cd8_81811D0C_S_80026D0C_7;
 typedef struct {
     u8 bytes[0x13];
 } ovl_1831cd8_81812008_Entry19;
@@ -88,7 +56,7 @@ typedef struct ovl_1831cd8_818124F0_S_800274F0_Arg {
     void *unk44;
     ovl_1831cd8_818124F0_S_800274F0_Nested *unk48;
     u8 pad4C[0x3C];
-    void *unk88;
+    struct MenuPanelParts *entries;
 } ovl_1831cd8_818124F0_S_800274F0_Arg;
 typedef struct ovl_1831cd8_818127A8_S_800277A8_1_pre {
     void (*unk_00)(s32 *);
@@ -108,58 +76,39 @@ typedef struct ovl_1831cd8_818127A8_S_800277A8_1 {
     s32 unk_40;
     s32 unk_44;
     u8 pad_48[0x40];
-    s32 unk_88;
+    struct MenuPanelParts *entries;
 } ovl_1831cd8_818127A8_S_800277A8_1;
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} ovl_1831cd8_81812AD0_RECT;
-typedef struct ovl_1831cd8_81812B44_S_80027B44_0 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} ovl_1831cd8_81812B44_S_80027B44_0;
-typedef struct ovl_1831cd8_81812B44_S_80027B44_1 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} ovl_1831cd8_81812B44_S_80027B44_1;
-typedef struct ovl_1831cd8_81812B44_S_80027B44_2 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} ovl_1831cd8_81812B44_S_80027B44_2;
-typedef struct {
-    s32 unk0;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} ovl_1831cd8_81812BBC_Inner;
-typedef struct {
-    s32 *unk0;
-    ovl_1831cd8_81812BBC_Inner *unk4;
-} ovl_1831cd8_81812BBC_Entry;
-typedef struct {
-    s32 unk0;
-    u8 pad4[0x1C];
-} ovl_1831cd8_81812BBC_Work;
-typedef struct ovl_1831cd8_81812C94_S_80027C94_0 {
-    s32 unk_00;
-    s32 unk_04;
-    u8 pad_08[0x38];
-    s32 unk_40;
-    u8 pad_44[0x44];
-    s32 unk_88;
-} ovl_1831cd8_81812C94_S_80027C94_0;
-typedef struct {
-    s32 current, maximum;
+/* The resource name combines a shared prefix and a row-specific suffix. */
+typedef struct MenuRowName {
+    s32 prefix;
+    char suffix[0x1C];
+} MenuRowName;
+typedef struct MenuPanelParts {
+    struct ItemMenuPart *labels[2];
+    s32 *cursor_value;
+    struct ItemMenuPart *auxiliary_label;
+    struct ItemMenuPart *top_row;
+    struct ItemMenuPart *progress_bar;
+    struct ItemMenuPart *rows[8];
+    struct ItemMenuPart *bottom_row;
+} MenuPanelParts;
+
+/* Panel state shared by the setup, progress update, and countdown routines. */
+typedef struct MenuProgressState {
+    s32 current;
+    s32 maximum;
     u8 pad08[0x24];
     FrameState cursor;
     u8 pad38[8];
     void *resource_names;
-    u8 pad44[0x44];
-    void *entries;
-} ovl_1831cd8_81812D08_ProgressState;
+    u8 pad44[8];
+    u8 *gradient_commands;
+    u8 pad50[0x1C];
+    DisplayPositionWords display_position;
+    u8 pad78[0xC];
+    struct S_800491F4 *linked_parts;
+    MenuPanelParts *entries;
+} MenuProgressState;
 typedef struct ovl_1831cd8_81812F34_S_80027F34_1 {
     u8 pad_00[0x80];
     void * unk_80;
@@ -216,66 +165,12 @@ typedef struct {
     ovl_1831cd8_81813050_Record0 *unk4;
     ovl_1831cd8_81813050_Record1 *unk8;
 } ovl_1831cd8_81813050_Header;
-typedef struct ovl_1831cd8_818130FC_S_800280FC_4 {
-    u8 pad_00[0x10];
-    void * unk_10;
-    u8 pad_14[0x24];
-    void * unk_38;
-} ovl_1831cd8_818130FC_S_800280FC_4;
-typedef struct ovl_1831cd8_818130FC_S_800280FC_5 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} ovl_1831cd8_818130FC_S_800280FC_5;
-typedef struct ovl_1831cd8_818130FC_S_800280FC_6 {
-    s32 unk_00;
-    void * unk_04;
-} ovl_1831cd8_818130FC_S_800280FC_6;
-typedef struct ovl_1831cd8_818130FC_S_800280FC_7 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-} ovl_1831cd8_818130FC_S_800280FC_7;
-typedef struct ovl_1831cd8_818130FC_S_800280FC_8 {
-    s32 unk_00;
-    void * unk_04;
-} ovl_1831cd8_818130FC_S_800280FC_8;
-typedef struct ovl_1831cd8_818130FC_S_800280FC_9 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-} ovl_1831cd8_818130FC_S_800280FC_9;
-typedef struct ovl_1831cd8_818130FC_S_800280FC_10 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-} ovl_1831cd8_818130FC_S_800280FC_10;
-typedef struct ovl_1831cd8_818130FC_S_800280FC_0 {
-    M2C_UNK ** unk_00;
-    M2C_UNK ** unk_04;
-    s32 unk_08;
-    s32 * unk_0C;
-    u8 pad_10[0x4];
-    s32 * unk_14;
-} ovl_1831cd8_818130FC_S_800280FC_0;
-typedef struct ovl_1831cd8_818130FC_S_800280FC_1 {
-    u8 pad_00[0x4C];
-    s32 unk_4C;
-} ovl_1831cd8_818130FC_S_800280FC_1;
-typedef struct ovl_1831cd8_818130FC_S_800280FC_2 {
-    s32 unk_00;
-    void * unk_04;
-} ovl_1831cd8_818130FC_S_800280FC_2;
-typedef struct ovl_1831cd8_818130FC_S_800280FC_3 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} ovl_1831cd8_818130FC_S_800280FC_3;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-typedef struct {
-    u8 pad00[0x4C];
-    s32 unk4C;
-    u8 pad50[0x6C - 0x50];
-    s32 unk6C[3];
-    u8 pad78[0x88 - 0x78];
-    s32 unk88;
-    s32 unk8C[7];
-} ovl_1831cd8_81813284_Unk818110CC;
+/* The allocated panel adds its buffer list after the shared progress work. */
+typedef struct MenuPanelBody {
+    MenuProgressState progress;
+    s32 buffers[7];
+} MenuPanelBody;
 typedef struct ovl_1831cd8_81813320_S_80028320_1 {
     u8 pad_00[0x80];
     void * unk_80;
@@ -334,23 +229,16 @@ typedef struct ovl_1831cd8_818133B4_S_800283B4_2 {
     u8 pad_00[0x1C];
     s32 unk_1C;
 } ovl_1831cd8_818133B4_S_800283B4_2;
-typedef struct {
-    u8 pad00[0x84];
-    s32 field84;
-    s32 field88;
-} ovl_1831cd8_8181345C_Sub8181345C;
-typedef struct {
-    u8 pad00[0x0C];
-    void *field0C;
-    u8 pad10[0x0E];
-    u16 flags;
-    ovl_1831cd8_8181345C_Sub8181345C sub;
-} ovl_1831cd8_8181345C_Obj8181345C;
+/* The pooled object passes its embedded menu display through the header's sprite slot. */
+typedef struct MenuPanelNode {
+    ObjectNodeHeader header;
+    MenuPanelBody body;
+} MenuPanelNode;
 typedef struct ovl_1831cd8_81813620_S_80028620_0 {
     u8 pad_00[0x20];
     s32 unk_20;
     u8 pad_24[0x64];
-    s32 unk_88;
+    MenuPanelParts *unk_88;
 } ovl_1831cd8_81813620_S_80028620_0;
 typedef struct { u8 pad[0x40]; s32 ready; } ovl_1831cd8_81813648_ReadyState;
 typedef struct {
@@ -379,11 +267,10 @@ extern void (*menu_update_callbacks[2])(void *);
 extern void (*menu_countdown_callbacks[2])(void *);
 extern void (*menu_page_countdown_callbacks[2])(void *);
 s32 advance_timed_tagged_stream(FrameState *state);
-extern void *build_tinted_gradient_rect();
 void *func_800499E8(u8 *cmd, const u8 *rect, u8 *tint);
-extern ovl_1831cd8_81812AD0_RECT menu_progress_bar_rect[2];
+extern RECT menu_progress_bar_rect[2];
 extern void strncat(void *, void *, s32);
-extern s32 func_8004DC14(void *, s32);
+extern void *func_8004DC14(char *text, s32 glyph_style);
 extern void flag_optional_object_for_removal(void *);
 extern s32 menu_entry_name_prefix;
 extern u8 menu_context_chain_indices[16];
@@ -394,7 +281,7 @@ extern M2C_UNK D_80078AB4;
 extern M2C_UNK D_80078AD8;
 struct FrameNode; extern struct FrameNode name_list_cursor_template;
 extern s32 func_80049004(s32 *buffer_slot, s32 entry_count, s32 clear_words);
-extern s32 append_allocated_node_body(s32 *values, s32 lookup_key);
+#include "engine/sprite.h"
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
 extern void register_node(void *, void *);
 extern void release_null_terminated_entries(void *);
@@ -403,9 +290,9 @@ extern int func_8004CAA0(void *object, int unused, void *data);
 extern u32 menu_line_light_color;
 extern u32 menu_line_dark_color;
 extern ovl_1831cd8_81813774_UnalignedBlock24 menu_record_template;
-void clear_menu_state_values(ovl_1831cd8_81811CD8_S_80026CD8_0 *state);
+void clear_menu_state_values(MenuPanelParts *parts);
 void set_entry_destination_and_value(Rec_func_80026CF0_arg0 *record, s32 value);
-void position_menu_grid_entries(ovl_1831cd8_81811D0C_S_80026D0C_0 *display, s32 cell_index);
+void position_menu_grid_entries(MenuPanelParts *parts, s32 cell_index);
 char *configure_menu_resource(s32 setup_value, s32 setup_data);
 s32 count_menu_entry_matches(s32 target_value);
 s32 count_menu_entry_pair_matches(s32 target_value, s32 prefix_value);
@@ -425,12 +312,12 @@ void handle_menu_button_input(void *menu);
 void invoke_enabled_menu_callback(s32 *record);
 void update_enabled_menu_callback(s32 *record);
 void advance_enabled_menu_stream(void *record);
-void draw_menu_progress_bar(void *context, s32 currentValue, s32 maxValue);
-void store_scaled_menu_ratio(ovl_1831cd8_81812B44_S_80027B44_0 *object, s32 numerator, s32 denominator);
-void position_scaled_entries(s32 object_table, s32 scale_numerator, s32 scale_denominator);
-void refresh_menu_entry_resources(void *entry_table, void *resource_names);
+void draw_menu_progress_bar(MenuProgressState *state, s32 current, s32 maximum);
+void store_scaled_menu_ratio(MenuPanelParts *parts, s32 numerator, s32 denominator);
+void position_scaled_entries(MenuPanelParts *parts, s32 scale_numerator, s32 scale_denominator);
+void refresh_menu_entry_resources(MenuPanelParts *parts, void *resource_names);
 void update_menu_object_data(void *object);
-void update_menu_progress_bar(ovl_1831cd8_81812D08_ProgressState *state);
+void update_menu_progress_bar(MenuProgressState *state);
 void dispatch_menu_update_callback(s32 *state);
 void tick_menu_countdown(s32 *countdownState);
 void run_menu_countdown_callback(s32 *state);
@@ -439,10 +326,10 @@ S_800491F4 *link_menu_record_nodes(S_800491F4 **nodes);
 S_800491F4 *build_menu_entry_chain(S_800491F4 **nodes);
 void *initialize_menu_record_for_mode(ovl_1831cd8_81812FF4_S_80027FF4_0 *object, s32 mode);
 void initialize_menu_header_records(void *unused, ovl_1831cd8_81813050_Header *header, ovl_1831cd8_81813050_Template0 *record_a, ovl_1831cd8_81813050_Record1 *record_b);
-void initialize_menu_panel_rows(void *panel, void *widgets);
+void initialize_menu_panel_rows(MenuProgressState *panel, MenuPanelParts *parts);
 void initialize_menu_record_range(void *record, s32 range_start, s32 value);
 void initialize_menu_object_from_data(void *object, s32 init_value, s32 init_value_2);
-s32 allocate_menu_object_buffers(ovl_1831cd8_81813284_Unk818110CC *object, s32 buffer_param);
+s32 allocate_menu_object_buffers(MenuPanelBody *object, s32 buffer_param);
 void install_menu_object_handler(s32 object_addr);
 void clear_menu_value_objects(void *state);
 void clear_menu_embedded_state(s32 object_addr);

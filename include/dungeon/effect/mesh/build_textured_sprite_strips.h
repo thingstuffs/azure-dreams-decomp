@@ -1,6 +1,6 @@
 #ifndef DUNGEON_OVL_1924800_H
 #define DUNGEON_OVL_1924800_H
-struct TravelingSpriteEffectBody;
+#include "dungeon/effect/mesh.h"
 #include "shared/dungeon_effect_views.h"
 #include "common.h"
 #include "slus/data.h"
@@ -14,11 +14,10 @@ struct TravelingSpriteEffectBody;
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
+#include "shared/vector.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/spell_effect.h"
 #include "sdk/libgte_matrix.h"
-
-/* Same three position slots, with the signed spawn and unsigned raise views
- * visible together. Retail loads at +2,+6,+10; raise also updates the z word. */
 
 typedef u8 *(*FnPtr)(void *, s32, void *, void *, u8 *);
 
@@ -27,36 +26,6 @@ typedef struct { s32 w0, w1, w2, w3; } Blk16;
 typedef struct { s32 w0, w1; } Blk8;
 
 typedef struct { s32 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9; } Blk40;
-
-typedef struct S_func_81904990_1 {
-    s32 unk_00;
-    void * unk_04;
-    u8 pad_08[0x72];
-    u16 unk_7A;
-    u16 unk_7C;
-} S_func_81904990_1;
-
-typedef struct S_func_81904990_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    union {
-        s32 as_s32_0C;
-        struct {
-            u8 pad_0C[0x3];
-            u8 unk_0F;
-        } as_u8_0F;
-    } unk_0C;
-    u16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-    u16 unk_1C;
-    u16 unk_1E;
-    u16 unk_20;
-    u16 unk_22;
-} S_func_81904990_2;
 
 typedef struct S_func_81904990_3 {
     u8 unk_00;
@@ -146,36 +115,6 @@ typedef struct ScreenRect {
     s32 size;
 } ScreenRect;
 
-typedef struct FillPacket {
-    u32 tag;       /* low 24 bits next address; byte 3 = word count (3) */
-    u32 command;   /* 0x60000000: monochrome rectangle, black */
-    u16 x;
-    s16 y;
-    s32 size;
-} FillPacket;
-
-typedef struct EffectRecord {
-    u8 pad_00[0x32];
-    s16 timer;
-} EffectRecord;
-
-typedef struct S_800251A0_0_pre {
-    u16 unk_00;
-} S_800251A0_0_pre;
-
-
-typedef struct DungeonAnimSlot {
-    u8 pad_00[0x50];
-    s16 slot_phase;
-    u8 pad_52[0x10];
-    u16 slot_offset;
-} DungeonAnimSlot;
-
-typedef struct CountdownRecord {
-    u16 pad_00;
-    u16 counter;
-} CountdownRecord;
-
 typedef struct {
     u8 bytes[0x20];
 } LocalPoints;
@@ -195,15 +134,6 @@ typedef struct {
 } PackedVector __attribute__((packed));
 
 typedef struct {
-    u16 x;
-    s16 y;
-} Point __attribute__((packed));
-
-typedef struct {
-    u8 bytes[8];
-} Copy8;
-
-typedef struct {
     u8 bytes[12];
 } Copy12;
 
@@ -211,184 +141,11 @@ typedef struct {
     u8 bytes[32];
 } Copy32;
 
-typedef struct {
-    s16 a;
-    s16 b;
-    s16 c;
-} Vec3;
-
-typedef struct S_func_81905FD0_1 {
-    void * owner;
-    void * launch_flags;
-    u8 pad_08[0x1];
-    u8 unk_09;
-    u16 phase;
-    u8 pad_0C[0x6C];
-    u16 target_height;
-    u8 flags;
-    u8 travel_ticks;
-    u8 pad_7C[0x2];
-    s16 direction;
-    u8 pad_80[0x2];
-    u16 timer;
-    u8 pad_84[0x4];
-    u16 unk_88;
-    u16 unk_8A;
-    u8 pad_8C[0x4];
-    s16 scale_shrinking;
-    u16 scale_timer;
-    s16 scale_period;
-    u16 scale_step;
-    u8 pad_98[0x4];
-    s16 child_done;
-    u8 pad_9E[0x1C];
-    u8 unk_BA;
-    u8 unk_BB;
-} S_func_81905FD0_1;
-
-typedef struct S_func_81905FD0_2 {
-    union {
-        u32 u32;
-        struct {
-            u8 pad_00[0x2];
-            u16 unk_02;
-        } u16_02;
-    } x;
-    union {
-        u32 u32;
-        struct {
-            u8 pad_04[0x2];
-            u16 unk_06;
-        } u16_06;
-    } y;
-    union {
-        s32 s32;
-        u32 u32;
-        struct {
-            u8 pad_08[0x2];
-            s16 unk_0A;
-        } s16_0A;
-        struct {
-            u8 pad_08[0x2];
-            u16 unk_0A;
-        } u16_0A;
-    } z;
-    u32 velocity_x;
-    u32 velocity_y;
-    s32 velocity_z;
-} S_func_81905FD0_2;
-
-typedef struct S_func_81905FD0_3 {
-    u8 pad_00[0x6];
-    u16 depth_bias;
-    void * source;
-    union {
-        u32 u32;
-        u8 u8;
-        struct {
-            u8 pad_0C[0x1];
-            u8 unk_0D;
-        } u8_0D;
-        struct {
-            u8 pad_0C[0x2];
-            u8 unk_0E;
-        } u8_0E;
-    } color;
-    u16 tpage_abr;
-    u8 pad_12[0x2];
-    u16 flags;
-    u8 pad_16[0x4];
-    u16 angle_z;
-    u16 scale_x;
-    u16 scale_y;
-    u8 pad_20[0x2];
-    s16 offset_y;
-    u8 tile_x;
-    u8 tile_y;
-} S_func_81905FD0_3;
-
-typedef struct S_func_81905FD0_4 {
-    u8 pad_00[0x2A];
-    u16 facing;
-    u8 pad_2C[0x34];
-    void * target;
-    u8 pad_64[0xE];
-    s8 target_tile_x;
-    s8 target_tile_y;
-    u8 pad_74[0x14];
-    u16 ground_height;
-} S_func_81905FD0_4;
-
-typedef struct S_func_81905FD0_5 {
-    u8 pad_00[0x8];
-    void * position;
-    SpriteFrameState *sprite;
-    void * unk_10;
-    u8 pad_14[0xA];
-    u16 unk_1E;
-} S_func_81905FD0_5;
-
-typedef struct S_func_81905FD0_6 {
-    u8 pad_00[0x13];
-    u8 species;
-    u32 property_flags;
-    u8 pad_18[0x4];
-    u32 state_flags;
-} S_func_81905FD0_6;
-
-typedef struct TravelingSpriteEffectBody {
-    s16 state;
-    u16 timer;
-    u8 pad_04[0x6];
-    u16 unk_0A;
-    u16 unk_0C;
-    u8 pad_0E[0x2A];
-    void *owner;
-    void *target;
-    void *parent;
-    void *mask_child;
-    void *strip_child;
-    void *pulse_child;
-    u8 pad_50[0x2];
-    s16 slot_phase[8];
-    u8 pad_62[0x2];
-    u16 slot_offset[8];
-} TravelingSpriteEffectBody;
-
-
-typedef struct S_func_81905FD0_8 {
-    u16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-    u8 pad_06[0x2];
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
-    s16 unk_12;
-} S_func_81905FD0_8;
-
-typedef struct S_func_81905FD0_9 {
-    s16 unk_00;
-    u16 unk_02;
-} S_func_81905FD0_9;
-
-typedef struct S_func_81905FD0_10 {
-    s16 unk_00;
-} S_func_81905FD0_10;
-
-
-typedef struct S_func_81905FD0_13 {
-    u8 pad_00[0x4];
-    u16 tpage;
-} S_func_81905FD0_13;
-
 extern const u16 strip_texture_rect[4];
 extern const u16 strip_small_texture_rect[4];
 extern const s16 strip_direction_steps[8][2];
 void *get_unused_text_buffer(void);
-extern void adjust_source_value_and_finalize(void *context, const void *source);
+#include "dungeon/item.h"
 #include "dungeon/effect/screen.h"
 #include "shared/entity.h"
 #include "sdk/libgpu.h"
@@ -414,17 +171,15 @@ extern u8 D_8002676C[12];
 extern u8 D_80026778[12];
 extern u8 D_80026784[24];
 extern u8 D_800267A8[12];
-extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, Vec3 *, s32);
-extern s32 func_8003DF74(void *, void *, Vec3 *, s32);
 void try_halve_actor_counter(u8 *entity, s32 chance, void *unused_context);
 void build_textured_sprite_strips(void *screen_pos, struct TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode);
-void draw_clipped_sprite_strips(s32 draw_data, ScreenRect *clip_rect, Point *screen_pos, u16 clear_rect, s16 draw_param);
+void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect *clip_rect, StripScreenPoint *screen_pos, u16 clear_rect, s16 draw_param);
 s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position);
-void raise_effect_to_height_limit(EffectRecord *object, ObjectPosition *source);
+void raise_effect_to_height_limit(PointRecord *object, ObjectPosition *source);
 void spawn_jittered_rising_tile_effect(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state);
-void tick_strip_effect_countdown(CountdownRecord *record);
+void tick_strip_effect_countdown(StripCountdownBody *record);
 void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *context, void *unused, SpriteFrameState *effect_data);
-void update_traveling_strip_effect(S_func_81905FD0_1 *effect, S_func_81905FD0_2 *motion, S_func_81905FD0_3 *render);
+void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *motion, SpriteFrameState *render);
 void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, void *unused, SpriteFrameState *target);
 #endif

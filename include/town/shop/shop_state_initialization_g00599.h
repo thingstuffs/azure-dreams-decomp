@@ -9,7 +9,7 @@
 #include "town/shop.h"
 #include "town/shop/object.h"
 
-void refresh_paged_selection_state(GridMenuObject *record);
+#include "town/shop/paged_selection_refresh_g00598.h"
 /* extern */
 void *allocate_paged_shop_item_list(ObjectNodeHeader *parent, s32 selected_index, s32 item_count, s32 page_index, s32 last_page, DungeonItemEntry *item_base, s32 display_mode);
 /* extern */

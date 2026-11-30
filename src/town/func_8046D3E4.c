@@ -2,7 +2,6 @@
 #include "town/scene/data_access.h"
 #include "town.h"
 
-extern s32 D_8001E960;
 
 /* Stores the supplied value in D_8001E960. */
 void set_scene_handler_value_e(s32 handler_value) {

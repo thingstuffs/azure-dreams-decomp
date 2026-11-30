@@ -1,3 +1,4 @@
+#include "town/minigame/tako.h"
 #include "common.h"
 #include "engine/menu.h"
 #include "shared/entity.h"
@@ -21,22 +22,16 @@
 
 
 
-extern u8 D_8002012C[];
 typedef struct {
     s32 v[4];
 } Word4;
 
 extern Word4 tako_score_label[];
-extern u8 D_8002013C[];
-extern u8 D_80020140[];
-extern u8 D_80020144[];
-extern u8 D_80020148[];
 extern u8 D_8002582C[];
 extern u8 D_80025BC8[];
 extern u8 D_80026B78[];
 extern u8 D_80026BC4[];
 extern u8 D_80026C54[];
-extern u8 D_80026F50[];
 extern s32 text_sprite_builder_address[4];
 
 extern u8 tako_minigame_sprites[];
@@ -197,7 +192,7 @@ next_right_row:
         final_state = NODE_BODY(object);
         final_extent = 0x1C;
         final_state->x = final_extent;
-        final_state->y.u = final_extent;
+        final_state->y = final_extent;
         final_state->width = 0x48;
         final_state->height = final_extent;
         final_state->tpage_mode = 2;

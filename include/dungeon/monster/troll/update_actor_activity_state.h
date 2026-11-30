@@ -101,7 +101,6 @@ extern void func_80047784(SpriteFrameState *object, s16 table_index, s16 entry_i
 extern s16 get_tile_chebyshev_distance();
 #include "dungeon/player/object/action_state.h"
 extern s32 generate_random_value(void);
-extern void on_actor_status_updated(void *actor);
 extern void update_actor_status_and_mp();
 extern void begin_pushed_actor_move(void *state_in, ObjectPosition *unused, void *position_in, void *actor_in);
 extern s32 begin_ready_actor_directional_action();
@@ -124,5 +123,5 @@ extern s32 troll_frame_set_4;
 void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, SpriteFrameState *sprite_in, ActorRecord *actor_in);
 void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosition *context, SpriteFrameState *animation, T_80175574_Obj3 *actor);
 void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *context, SpriteFrameState *display_arg, T_801759A0_Obj3 *state_arg);
-void update_troll_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state);
+#include "dungeon/monster/troll.h"
 #endif

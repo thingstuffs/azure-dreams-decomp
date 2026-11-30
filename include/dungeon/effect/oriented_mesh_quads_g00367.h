@@ -9,12 +9,6 @@
 #include "sdk/libgpu.h"
 #include "shared/sprite_frame_state.h"
 
-typedef struct Node {
-    s32 pad[2];
-    s32 value1;
-    SpriteFrameState *value2;
-} Node;
-
 typedef struct S_800CEFB8_0 {
     u8 pad_00[0x8D0];
     void * unk_8D0;
@@ -84,7 +78,10 @@ typedef struct S_SCRATCH {
     u16 unk_088;
     u16 unk_08A;
     u16 unk_08C;
-    u8 pad_08E[0x2A];
+    u8 pad_08E[0x2];
+    s32 depth_cue;
+    s32 gte_flag;
+    u8 pad_098[0x20];
     u16 start_screen_x;
     u16 start_screen_y;
     u8 pad_0BC[0x4];
@@ -124,7 +121,7 @@ typedef struct S_800CEFB8_8 {
     u8 pad_00[0x3];
     s8 unk_03;
     s32 unk_04;
-    union { u16 u; s16 s; } unk_08;   /* accessed as both */
+    s16 unk_08;
     u16 unk_0A;
     s16 unk_0C;
     u16 unk_0E;
@@ -136,7 +133,7 @@ typedef struct S_800CEFB8_8 {
     u16 unk_1A;
     union { struct { s16 v; } at00; struct { u8 pad[0x1]; u8 v; } at01; } unk_1C;   /* overlapping accesses */
     u8 pad_1E[0x2];
-    union { u16 u; s16 s; } unk_20;   /* accessed as both */
+    s16 unk_20;
     u16 unk_22;
     union {
         struct { s16 v; } at00;
@@ -157,7 +154,8 @@ s32 RotMatrix(void *, void *);
 u16 ratan2();
 
 /* Functions defined in this translation unit. */
-s32 draw_linked_oriented_mesh_quads(void *initial_state, s32 value, SpriteFrameState *data);
+struct ObjectPosition;
+s32 draw_linked_oriented_mesh_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *data);
 void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints, SpriteFrameState *sprite, s16 depth_bias, s16 orient_mode);
 
 #endif

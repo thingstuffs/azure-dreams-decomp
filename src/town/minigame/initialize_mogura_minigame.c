@@ -42,8 +42,6 @@ typedef struct S_80024100_2 {
     s16 unk_1A;
 } S_80024100_2;   /* part in initialize_mole_minigame */
 
-extern TownRewardValues D_80020090;
-extern TownRewardValues D_800200A8;
 extern s32 D_800243D8;
 extern s32 D_80024954;
 extern s32 D_800249A0;

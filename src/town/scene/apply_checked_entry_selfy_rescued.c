@@ -1,3 +1,4 @@
+#include "town/scene/record_actions.h"
 #include "town/scene.h"
 #include "town/player/script_flags.h"
 #include "town.h"
@@ -5,8 +6,6 @@
 #include "town/scene/entry_requests.h"
 #include "town/scene/flags.h"
 
-extern u8 D_8001C33C[];
-extern u8 D_8001E6B4[];
 extern void *dispatch_through_table_bb_5_c(SquareSceneEntry *, s32, s32);
 extern void *dispatch_through_table_bb_64(SquareSceneEntry *, s32, s32);
 extern void *dispatch_through_table_bb_74(SquareSceneEntry *, s32, s32);

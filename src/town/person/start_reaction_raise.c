@@ -8,7 +8,7 @@
 
 extern s32 primary_reaction_entries[];
 
-extern s8 D_800826B8;
+#include "town/data.h"
 
 
 /* Initializes entries from primary_reaction_entries, clears D_800826B8, and installs D_800C9FBC with count eight. */

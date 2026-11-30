@@ -12,7 +12,8 @@ typedef struct DungeonState {
     u32 flags;
 } DungeonState;
 
-extern void * blind_item_name_text[];
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
 
 /* Copies the selected text without its terminator and returns the destination end. */
 u8 *copy_selected_text_without_terminator(void *text_id, u8 *dest) {

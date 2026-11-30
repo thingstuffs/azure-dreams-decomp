@@ -8,7 +8,10 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-extern u8 defense_decrease_message[];
+#include "m2c_compat.h"
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/item.h"

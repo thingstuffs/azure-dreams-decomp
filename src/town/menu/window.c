@@ -742,21 +742,21 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
     render_state->scale_y = 0x1000;
     render_state->scale_x = 0x1000;
     render_state->color.word = 0x00808080;
-    WORD_AT(object, 0x48) = 0;
-    WORD_AT(object, 0x98) = 0;
-    BYTE_AT(object, 0x93) = 0;
+    (*(s32 *)((u8 *)object + 0x48)) = 0;
+    (*(s32 *)((u8 *)object + 0x98)) = 0;
+    (*(u8 *)((u8 *)object + 0x93)) = 0;
 
-    BYTE_AT(object, 0x4C) = entry->unk_00;
-    BYTE_AT(object, 0x4D) = entry->kind;
-    BYTE_AT(object, 0x4E) = entry->amount;
-    BYTE_AT(object, 0x4F) = entry->unk_03;
-    type = BYTE_AT(object, 0x4D);
+    (*(u8 *)((u8 *)object + 0x4C)) = entry->unk_00;
+    (*(u8 *)((u8 *)object + 0x4D)) = entry->kind;
+    (*(u8 *)((u8 *)object + 0x4E)) = entry->amount;
+    (*(u8 *)((u8 *)object + 0x4F)) = entry->unk_03;
+    type = (*(u8 *)((u8 *)object + 0x4D));
 
     if (type == 0x13) {
         TownSlotSnapshot *copy_table = GAME_STATE->item_monsters;
         TownSlotSnapshot *copy_src;
 
-        copy_src = (TownSlotSnapshot *)((u32)(BYTE_AT(object, 0x4F) & 0x1F) * 84U
+        copy_src = (TownSlotSnapshot *)((u32)((*(u8 *)((u8 *)object + 0x4F)) & 0x1F) * 84U
                               + (u8 *)copy_table);
         town_slot_snapshot = *copy_src;
     }
@@ -768,18 +768,18 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
         initialize_optional_object_state(object, position, render_state, item_object_state_handlers);
     }
 
-    if ((u32)(BYTE_AT(object, 0x4D) - 0x12) < 2) {
-        POINTER_AT(object, 0xC) = tall_item_object_bounds;
+    if ((u32)((*(u8 *)((u8 *)object + 0x4D)) - 0x12) < 2) {
+        (*(void **)((u8 *)object + 0xC)) = tall_item_object_bounds;
     }
-    type = BYTE_AT(object, 0x4D);
+    type = (*(u8 *)((u8 *)object + 0x4D));
 
     if (type == 0x12) {
         render_state->source = &item_effect_descriptor;
     } else if (type == 0x13) {
-        set_window_sprite_for_mode(object, render_state, BYTE_AT(object, 0x4C), D_80100B0C);
+        set_window_sprite_for_mode(object, render_state, (*(u8 *)((u8 *)object + 0x4C)), D_80100B0C);
     } else {
         render_state->source = (void *)lookup_item_category_mapped_value(
-            BYTE_AT(object, 0x4D), BYTE_AT(object, 0x4C));
+            (*(u8 *)((u8 *)object + 0x4D)), (*(u8 *)((u8 *)object + 0x4C)));
     }
 
     created->update_callback = dispatch_object_or_switch_alternate_state;
@@ -881,7 +881,7 @@ s32 t_soukowin_close_check(void) {
 /* Sets object type fields and selects the corresponding resource. */
 void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output)
 {
-    u32 resource;
+    void *resource;
     u8 mode;
     u8 type;
 
@@ -913,19 +913,18 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
     }
 
     if (is_map_state_in_special_range() == 0) {
-        resource = (u32)&retire_or_run_record_callback;
-        PP(object, -0x10) = (u8 *)resource;
+        NODE_HEADER(object)->update_callback = retire_or_run_record_callback;
     } else {
-        resource = (u32)dispatch_object_or_switch_alternate_state;
-        PP(object, -0x10) = (u8 *)resource;
+        NODE_HEADER(object)->update_callback = dispatch_object_or_switch_alternate_state;
     }
     if ((u32)(object->unk_4D - 0x12) < 2U) {
-        PP(object, 0xC) = tall_item_object_bounds;
+        /* BYTES: per-callback bounds pointer slot at +0xC in TownObjectRecord. */
+        *(u8 **)&object->pad_0C = tall_item_object_bounds;
     }
 
     type = object->unk_4D;
     if (type == 0x12) {
-        resource = (u32)&item_effect_descriptor;
+        resource = &item_effect_descriptor;
     } else if (type == 0x13) {
         u8 *data_base = (u8 *)0x80010000;
 
@@ -938,9 +937,9 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
                     + 0xA94]);
         return;
     } else {
-        resource = lookup_item_category_mapped_value(object->unk_4D, object->unk_4C);
+        resource = (void *)(long)lookup_item_category_mapped_value(object->unk_4D, object->unk_4C);
     }
-    WD(output, 8) = resource;
+    output->source = resource;
 }
 
 /* Updates an object's pulse brightness and handles its completion state. */

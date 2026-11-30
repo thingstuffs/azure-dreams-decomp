@@ -4,7 +4,6 @@
 typedef s32 M2C_UNK;
 
 
-extern u8 *D_80174BEC[];
 
 /* Select a table entry, reset its counter, and set the object flag. */
 void select_boss_command_script(s32 table_index) {

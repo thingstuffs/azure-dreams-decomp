@@ -12,6 +12,8 @@
  * Selects target_countdown_direction_frames, clears town_action_reset_byte, and installs target_action_update_address
  * with count 0x15.
  */
+#include "town/player/action_initializers.h"
+
 void init_twenty_one_tick_target_action(TownObjectRecord *record, void *unused, void *handler_context) {
     dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, record, handler_context);
     town_action_reset_byte[0] = 0;

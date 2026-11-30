@@ -11,4 +11,6 @@ void try_move_carrying_player(ActorRecord *controller, void *actor_id, SpriteFra
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s32 resolve_player_input_facing(s16 direction_offset, u16 *flags, u16 *angle);
 
+extern s16 D_80083464[];
+extern u8 player_carry_move_frames[8];
 #endif

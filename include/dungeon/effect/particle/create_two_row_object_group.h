@@ -22,7 +22,7 @@ typedef struct ScatteredTimedEffectBody {
 } ScatteredTimedEffectBody;
 
 /* Retail allocator return and flag word; identical to the incoming shared declaration. */
-void *allocate_flagged_object_node(int flags);
+#include "engine/scene.h"
 
 /* Shared packed-vertex projection record. */
 

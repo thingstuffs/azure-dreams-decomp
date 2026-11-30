@@ -20,8 +20,6 @@
 
 
 extern u8 pulunpa_action_resume_address[];
-extern u8 D_801762D8[];
-extern u8 D_801762E0[];
 
 /* Animate a hop to the actor's tile and finish the action when its timer expires. */
 void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

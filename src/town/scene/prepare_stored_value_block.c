@@ -1,9 +1,9 @@
+#include "town/scene/component_values_data.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/scene/motion.h"
 
-extern u8 *D_80017D4C;
-extern s32 home_leading_component_values[];
+#include "town/data.h"
 
 u8 *prepare_stored_value_block(void)
 {

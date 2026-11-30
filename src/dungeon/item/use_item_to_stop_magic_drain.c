@@ -20,8 +20,7 @@ struct ObjectNodeHeader;
 #include "dungeon/item/message.h"
 #include "dungeon/effect/shade.h"
 
-extern u8 magic_drain_stop_message[];
-extern u8 magic_drain_stop_fallback_message[];
+#include "shared/dungeon_floor.h"
 
 /* Applies an item effect to the target and handles item consumption. */
 s32 use_item_to_stop_magic_drain(ActorRecord *target, DungeonItemEntry *item, s16 message_kind)

@@ -21,7 +21,7 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
     u16 elapsed;
     u16 old_state;
 
-    state = motion->phase.s;
+    state = motion->phase;
     switch (state) {
     case 0:
         frame_2 = motion->elapsed_frames;
@@ -48,9 +48,9 @@ void update_vertical_motion_and_effect(LinkedObjectPositionBody *motion, ObjectP
             return;
         }
 
-        old_state = motion->phase.u;
+        old_state = motion->phase;
         motion->elapsed_frames = 0;
-        motion->phase.u = old_state + 1;
+        motion->phase = old_state + 1;
         return;
     case 2:
         position->z.v += 0x20000;

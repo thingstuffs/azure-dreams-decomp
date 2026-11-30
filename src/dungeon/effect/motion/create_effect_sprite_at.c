@@ -16,7 +16,7 @@ typedef s32 M2C_UNK;
 
 
 /* Creates a type 0x212 object, initializes its appearance, and copies the supplied components. */
-void *create_effect_sprite_at(SpellMotion *source) {
+void *create_effect_sprite_at(ObjectPosition *source) {
     SpriteFrameState *appearance;
     ObjectNodeHeader *object;
     ObjectPosition *components;

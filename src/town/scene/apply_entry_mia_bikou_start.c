@@ -4,8 +4,6 @@
 #include "town/scene/flags.h"
 #include "town/scene/hooks.h"
 
-extern u8 D_8001C33C[];
-extern u8 D_8001E36C[];
 extern s32 advance_mia_bikou_counter(SquareSceneEntry *, s32);
 extern void *select_record_by_mode(SquareSceneEntry *, s32, s32);
 

@@ -53,12 +53,9 @@ typedef struct {
 
 extern WordBlock4 D_80020010;
 extern WordBlock6 D_80020050;
-extern u8 D_80020068[];
 extern u8 D_800203D8[];
 extern u8 D_80020468[];
-extern u8 betting_ticket_text[];
 extern u8 D_80020900[];
-extern s16 D_8002430A[];
 
 extern void func_800201C8();
 extern void func_8002025C();

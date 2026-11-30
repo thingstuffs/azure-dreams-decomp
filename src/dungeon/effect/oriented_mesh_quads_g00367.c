@@ -1,4 +1,5 @@
 #include "shared/gpu_packets.h"
+#include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 /* Draws linked mesh quads using the selected orientation mode. */
 #include "dungeon/effect/oriented_mesh_quads_g00367.h"
@@ -7,38 +8,38 @@
 #include "engine/graphics/sprite_scratch.h"
 
 /* Process each linked state with draw_mesh_quads_with_orientation_mode in mode zero. */
-s32 draw_linked_segment_aligned_quads(void *initial_state, s32 value, SpriteFrameState *data) {
-    u8 *state = initial_state;
-    Node *next_node;
+s32 draw_linked_segment_aligned_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *data) {
+    void *state = initial_state;
+    ObjectNodeHeader *next_node;
 
     for (;;) {
-        draw_mesh_quads_with_orientation_mode(state, value, data, data->depth_bias, 0);
-        next_node = *(Node **)(state - 8);
+        draw_mesh_quads_with_orientation_mode(state, position, data, data->depth_bias, 0);
+        next_node = NODE_HEADER(state)->chain_next;
         if (next_node == 0) {
             break;
         }
-        state = (u8 *)next_node + 32;
-        value = next_node->value1;
-        data = next_node->value2;
+        state = NODE_BODY(next_node);
+        position = next_node->position;
+        data = next_node->sprite;
     }
     return 0;
 }
 
 /* Process each linked state with draw_mesh_quads_with_orientation_mode in mode one. */
-s32 draw_linked_oriented_mesh_quads(void *initial_state, s32 value, SpriteFrameState *data) {
-    u8 *state = initial_state;
-    Node *next_node;
+s32 draw_linked_oriented_mesh_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *data) {
+    void *state = initial_state;
+    ObjectNodeHeader *next_node;
     s32 mode = 1;
 
     for (;;) {
-        draw_mesh_quads_with_orientation_mode(state, value, data, data->depth_bias, mode);
-        next_node = *(Node **)(state - 8);
+        draw_mesh_quads_with_orientation_mode(state, position, data, data->depth_bias, mode);
+        next_node = NODE_HEADER(state)->chain_next;
         if (next_node == 0) {
             break;
         }
-        state = (u8 *)next_node + 32;
-        value = next_node->value1;
-        data = next_node->value2;
+        state = NODE_BODY(next_node);
+        position = next_node->position;
+        data = next_node->sprite;
     }
     return 0;
 }
@@ -86,7 +87,6 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
     scratch = (S_SCRATCH *)0x1F800000;
     global_base = g_game_work.draw_buffer;
 
-#define SPA(off) ((void *)((u8 *)scratch + (off)))
 
     scratch->translate_z = 0;
     scratch->unk_08C = 0;
@@ -232,25 +232,25 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
                     scratch->unk_082 = edge_coord;
                 }
             }
-            RotTransPers4(SPA(0x70), SPA(0x78), SPA(0x80), SPA(0x88),
+            RotTransPers4(&scratch->unk_070, &scratch->unk_078, &scratch->unk_080, &scratch->unk_088,
                           &packet_next->unk_08, &packet_next->unk_10, &packet_next->unk_18,
-                          &packet_next->unk_20, SPA(0x90), SPA(0x94));
+                          &packet_next->unk_20, &scratch->depth_cue, &scratch->gte_flag);
             if (draw_mode != 0) {
                 if ((scratch->start_screen_y << 0x10) < (scratch->end_screen_y << 0x10)) {
-                    packet_next->unk_08.u = (u16) (packet_next->unk_08.u + scratch->start_screen_x);
+                    packet_next->unk_08 = packet_next->unk_08 + scratch->start_screen_x;
                     packet_next->unk_10 = (u16) (packet_next->unk_10 + scratch->start_screen_x);
                     packet_next->unk_0A = (u16) (packet_next->unk_0A + scratch->start_screen_y);
                     packet_next->unk_12 = (u16) (packet_next->unk_12 + scratch->start_screen_y);
                     packet_next->unk_18 = (u16) (packet_next->unk_18 + scratch->end_screen_x);
-                    packet_next->unk_20.u = (u16) (packet_next->unk_20.u + scratch->end_screen_x);
+                    packet_next->unk_20 = packet_next->unk_20 + scratch->end_screen_x;
                     packet_next->unk_1A = (u16) (packet_next->unk_1A + scratch->end_screen_y);
                     packet_next->unk_22 = (u16) (packet_next->unk_22 + scratch->end_screen_y);
                 } else {
                     packet_next->unk_18 = (u16) (packet_next->unk_18 + scratch->start_screen_x);
-                    packet_next->unk_20.u = (u16) (packet_next->unk_20.u + scratch->start_screen_x);
+                    packet_next->unk_20 = packet_next->unk_20 + scratch->start_screen_x;
                     packet_next->unk_1A = (u16) (packet_next->unk_1A + scratch->start_screen_y);
                     packet_next->unk_22 = (u16) (packet_next->unk_22 + scratch->start_screen_y);
-                    packet_next->unk_08.u = (u16) (packet_next->unk_08.u + scratch->end_screen_x);
+                    packet_next->unk_08 = packet_next->unk_08 + scratch->end_screen_x;
                     packet_next->unk_10 = (u16) (packet_next->unk_10 + scratch->end_screen_x);
                     packet_next->unk_0A = (u16) (packet_next->unk_0A + scratch->end_screen_y);
                     packet_next->unk_12 = (u16) (packet_next->unk_12 + scratch->end_screen_y);
@@ -260,13 +260,13 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
                 packet_next->unk_1A = (u16) (packet_next->unk_1A + scratch->start_screen_y);
                 packet_next->unk_10 = (u16) (packet_next->unk_10 + scratch->end_screen_x);
                 packet_next->unk_12 = (u16) (packet_next->unk_12 + scratch->end_screen_y);
-                packet_next->unk_08.u = (u16) (packet_next->unk_08.u + scratch->start_screen_x);
+                packet_next->unk_08 = packet_next->unk_08 + scratch->start_screen_x;
                 packet_next->unk_0A = (u16) (packet_next->unk_0A + scratch->start_screen_y);
-                packet_next->unk_20.u = (u16) (packet_next->unk_20.u + scratch->end_screen_x);
+                packet_next->unk_20 = packet_next->unk_20 + scratch->end_screen_x;
                 packet_next->unk_22 = (u16) (packet_next->unk_22 + scratch->end_screen_y);
             }
             visible_a = 0;
-            if ((u32) ((packet_next->unk_08.u + 0x20) & 0xFFFF) < 0x181U) {
+            if ((u32) (((u16)packet_next->unk_08 + 0x20) & 0xFFFF) < 0x181U) {
                 coord_work = (packet_next->unk_0A + 0x20) & 0xFFFF;
                 visible_a = (u32) coord_work < 0x121U;
             }
@@ -283,7 +283,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
             }
             visible_d = 0;
             visible_abc = visible_ab | visible_c;
-            if ((u32) ((packet_next->unk_20.u + 0x20) & 0xFFFF) < 0x181U) {
+            if ((u32) (((u16)packet_next->unk_20 + 0x20) & 0xFFFF) < 0x181U) {
                 coord_work = (packet_next->unk_22 + 0x20) & 0xFFFF;
                 visible_d = (u32) coord_work < 0x121U;
             }
@@ -352,12 +352,12 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
                     s32 packed_uv;
                     s32 right_uv;
                     packet_next->unk_1C.at00.v = (s16) (scratch->texture_height.u16 | scratch->texture_u.u16);
-                    left_x = packet_next->unk_08.s;
+                    left_x = packet_next->unk_08;
                     packed_uv = scratch->texture_height.u16;
                     right_uv = scratch->texture_width.u16;
                     packed_uv |= right_uv;
                     packet_next->unk_24.at00.v = (s16) packed_uv;
-                    if (packet_next->unk_20.s < left_x) {
+                    if (packet_next->unk_20 < left_x) {
                         right_u = packet_next->unk_24.at00u.v;
                         packet_next->unk_24.at00u.v = (u8) (right_u + 0xFF);
                         packet_next->unk_14.u8 = right_u;

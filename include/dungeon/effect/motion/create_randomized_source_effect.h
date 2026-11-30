@@ -278,7 +278,7 @@ s32 read_sound_mode_blocking_status(s32);
 void drain_audio_commands_and_service_channels(void);
 void apply_attack_power_and_element_effects(void *, s32, u8, s32, s32, void *, s32);
 extern u8 D_80024048[];
-extern u8 homing_particle_sprite_entries[];
+#include "modules/dungeon_ovl_1852800.h"
 extern M2C_UNK D_80024288;
 extern M2C_UNK D_80024F74;
 extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, SpriteFrameState *value_record);

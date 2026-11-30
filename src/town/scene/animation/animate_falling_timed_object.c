@@ -10,18 +10,11 @@
 
 extern s32 func_80071494(); /* Unprototyped: JP identity rand(void); the surplus source arguments preserve the retail instruction stream. */
 
-extern u8 D_8028E568[];
 /* The selected entry starts at D_8028E568. Its next word supplies the sprite source. */
 extern struct {
     void *source;
     u8 trailing_data[8];
 } D_8028E56C;
-extern u8 D_8028E590[];
-extern u8 D_8028E600[];
-extern u8 D_805266C0[];
-extern u8 D_805266CC[];
-extern u8 D_805266D8[];
-extern u8 D_8053013C[];
 
 typedef struct FallingTimedSceneObject {
     u8 pad_00[0x48];
@@ -204,7 +197,7 @@ state0_finish:
             obj->unk_48 = D_805266D8;
             obj->flags |= 2;
             func_8023FA58(obj, motion, D_8053013C);
-            aux->level.u += 1;
+            aux->level += 1;
         }
         if (((s16)(obj->timer)) == 3) {
             entry_slot = &out->frame_entry;
@@ -312,7 +305,7 @@ state0_finish:
         motion->velocity_x.v = 0;
         {
             FallingSceneController *tail_aux = obj->owner;
-            tail_aux->value.u += 1;
+            tail_aux->value += 1;
         }
         obj->flags &= 0xFFFD;
         entry_slot = &out->frame_entry;

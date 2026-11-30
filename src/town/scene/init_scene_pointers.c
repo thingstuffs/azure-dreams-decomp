@@ -9,7 +9,7 @@
 
 void init_sbs48_scene_flags(void);                            /* extern */
 extern M2C_UNK D_80017A7C;
-extern s32 *D_80017B90;
+#include "town/scene/apply_global_pointer_deltas_a_g01232.h"
 extern M2C_UNK D_80017F64;
 
 

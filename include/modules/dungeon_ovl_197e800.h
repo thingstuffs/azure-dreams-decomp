@@ -66,15 +66,9 @@ typedef struct {
 } Target;
 typedef struct S_func_819615E4_2 {
     u8 pad_00[0x2A];
-    union {
-        s16 s16_value;
-        u16 u16_value;
-    } unk_2A;
+    s16 unk_2A;
     u8 pad_2C[0x5C];
-    union {
-        s16 s16_value;
-        u16 u16_value;
-    } unk_88;
+    s16 unk_88;
 } S_func_819615E4_2;
 typedef struct S_func_819615E4_3 {
     void *unk_00;
@@ -277,7 +271,7 @@ typedef struct S_81960530_4 {
     u16 unk_10;
     u8 pad_12[0x4];
     u8 unk_16;
-    union { u8 u; s8 s; } unk_17;   /* accessed as both */
+    s8 unk_17;
 } S_81960530_4;
 typedef struct S_81960530_5 {
     u32 unk_00;
@@ -309,29 +303,10 @@ typedef struct S_819602D8_0 {
     u8 pad_00[0x14];
     s32 unk_14;
 } S_819602D8_0;
-typedef struct S_8196012C_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} S_8196012C_0;
-typedef struct S_8196012C_3 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-    u8 pad_06[0x2];
-    s8 unk_08;
-    s8 unk_09;
-    s8 unk_0A;
-    s8 unk_0B;
-    u8 pad_0C[0x40];
-    s16 unk_4C;
-} S_8196012C_3;
 typedef struct S_8195FD40_0 {
     u8 pad_00[0x20];
-    u32 unk_20;
-    u8 pad_24[0xC];
+    u32 *ordering_table;
+    u8 pad_before_scale[0x10 - sizeof(u32 *)];
     u32 unk_30;
     u32 unk_34;
     u32 unk_38;
@@ -349,41 +324,6 @@ typedef struct S_8195FD40_0 {
     u16 unk_102;
     u16 unk_104;
 } S_8195FD40_0;
-typedef struct S_8195FD40_4 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x3]; s8 v; } at03; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x3]; s8 v; } at03; } unk_04;   /* overlapping accesses */
-    u16 unk_08;
-    u16 unk_0A;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 pad_0E[0x2];
-    u16 unk_10;
-    u16 unk_12;
-    s8 unk_14;
-    u8 unk_15;
-    u16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-    u8 unk_1C;
-    s8 unk_1D;
-    u8 pad_1E[0x2];
-    u16 unk_20;
-    u16 unk_22;
-    s8 unk_24;
-    s8 unk_25;
-} S_8195FD40_4;
-typedef struct S_8195FD40_5 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-    u8 pad_06[0x2];
-    u8 unk_08;
-    u8 unk_09;
-    u8 unk_0A;
-    u8 unk_0B;
-} S_8195FD40_5;
-typedef struct S_8195FD40_6 {
-    u32 unk_00;
-} S_8195FD40_6;
 typedef struct {
     s32 x;
     s32 y;
@@ -487,43 +427,6 @@ typedef struct SettlingTileMeshBody {
     s16 height_offset;
     s16 starting_height;
 } SettlingTileMeshBody;
-typedef struct S_8195ED3C_1 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    union { struct { void * v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
-    u8 pad_0C[0x10];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_8195ED3C_1;
-typedef struct S_8195ED3C_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} S_8195ED3C_2;
-typedef struct S_8195EB88_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x8];
-    u16 unk_14;
-} S_8195EB88_1;
-typedef struct S_8195EB88_3 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} S_8195EB88_3;
-typedef struct S_8195EB88_5 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_8195EB88_5;
 typedef struct CounterView {
     u16 value;
     u16 pad[5];
@@ -537,33 +440,26 @@ typedef struct S_8002401C_0 {
     u8 * unk_04;
     u8 unk_08;
     u8 unk_09;
-    union { s16 s; u16 u; } unk_0A;   /* accessed as both */
+    s16 unk_0A;
     void * unk_0C;
     u8 pad_10[0xC];
-    union { s16 s; u16 u; } unk_1C;   /* accessed as both */
+    s16 unk_1C;
 } S_8002401C_0;
-typedef struct S_8002401C_2_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_8002401C_2_pre;
-typedef struct S_8002401C_3 {
-    u8 pad_00[0xA6];
-    u16 unk_A6;
-} S_8002401C_3;
 typedef struct S_8002401C_4 {
     u16 unk_00;
 } S_8002401C_4;
 void update_directional_actor_effect(void *object);
 struct BrighteningFadeBody;
 void update_brightening_fading_effect(struct BrighteningFadeBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-void *create_brightening_fading_effect(S_8195ED3C_2 *source, s32 offset);
+void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *source_body);
 void update_shaking_tile_mesh(SettlingTileMeshBody *state, ObjectPosition *motion);
 void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coord_60);
 void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *origin);
 void project_height_grid_object_quad(void *unused, ObjectPosition *origin, struct SpriteFrameState *object, s16 tile_x, s16 tile_y);
 s32 draw_seven_by_seven_tile_grid(void *tile_data, ObjectPosition *draw_arg_1, struct SpriteFrameState *draw_arg_2);
 void create_animated_tile_grid(s16 x, s16 y, s16 z);
-void advance_ballistic_fading_effect(u16 *state, ObjectPosition *motion, SpriteFrameState *effect);
+struct BallisticTileFragmentBody;
+void advance_ballistic_fading_effect(struct BallisticTileFragmentBody *state, ObjectPosition *motion, SpriteFrameState *effect);
 void draw_depth_biased_textured_quad(s32 unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 void spawn_ballistic_tile_fragment_particle(s16 x, s16 y, s16 z, s16 tile_col, s16 tile_row);
 void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y);

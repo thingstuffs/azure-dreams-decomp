@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/menu_values.h"
 #include "town/menu.h"
 #include "town/menu/catalog.h"
 #include "town/data.h"

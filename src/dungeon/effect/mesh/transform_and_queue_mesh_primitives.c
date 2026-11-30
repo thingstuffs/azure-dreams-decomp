@@ -1,3 +1,4 @@
+#include "dungeon/data.h"
 #include "shared/audio_commands.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "shared/slus_callbacks.h"
@@ -15,6 +16,7 @@
 #include "engine/graphics.h"
 #include "dungeon/item/message.h"
 #include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 #include "dungeon/system.h"
 
 #include "dungeon/effect/screen.h"
@@ -25,7 +27,6 @@
 void (*const dungeon_189a800_entry)(ProjectileEffect *, ObjectPosition *, SpriteFrameState *) = update_projectile_trail_and_hit_effect;
 
 
-extern s32 wind_protect_text;
 
 /* Attempts to apply an effect and reports the outcome for flagged targets. */
 void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord *caster)
@@ -185,18 +186,18 @@ void transform_and_queue_mesh_primitives(S_func_800241A8_4 *mesh, ObjectPosition
             scratch->uv_u_extent = texture->b;
             scratch->uv_v_extent = texture->a;
 
-            scratch->vertices[0].vx = mesh->unk_58.as_u16_58;
-            scratch->vertices[1].vx = mesh->unk_5A.as_u16_5A;
-            scratch->vertices[2].vx = mesh->unk_5C.as_u16_5C;
-            scratch->vertices[3].vx = mesh->unk_5E.as_u16_5E;
-            scratch->vertices[0].vy = mesh->unk_60.as_u16_60;
-            scratch->vertices[1].vy = mesh->unk_62.as_u16_62;
-            scratch->vertices[2].vy = mesh->unk_64.as_u16_64;
-            scratch->vertices[3].vy = mesh->unk_66.as_u16_66;
-            scratch->vertices[0].vz = mesh->unk_68.as_u16_68;
-            scratch->vertices[1].vz = mesh->unk_6A.as_u16_6A;
-            scratch->vertices[2].vz = mesh->unk_6C.as_u16_6C;
-            scratch->vertices[3].vz = mesh->unk_6E.as_u16_6E;
+            scratch->vertices[0].vx = mesh->unk_58;
+            scratch->vertices[1].vx = mesh->unk_5A;
+            scratch->vertices[2].vx = mesh->unk_5C;
+            scratch->vertices[3].vx = mesh->unk_5E;
+            scratch->vertices[0].vy = mesh->unk_60;
+            scratch->vertices[1].vy = mesh->unk_62;
+            scratch->vertices[2].vy = mesh->unk_64;
+            scratch->vertices[3].vy = mesh->unk_66;
+            scratch->vertices[0].vz = mesh->unk_68;
+            scratch->vertices[1].vz = mesh->unk_6A;
+            scratch->vertices[2].vz = mesh->unk_6C;
+            scratch->vertices[3].vz = mesh->unk_6E;
 
             ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                                      &scratch->vertices[2], &scratch->vertices[3],
@@ -303,33 +304,33 @@ void transform_and_queue_mesh_primitives(S_func_800241A8_4 *mesh, ObjectPosition
             line = render_state->packetCursor;
             render_state->packetCursor = &line->unk_10;
 
-            coord_a = mesh->unk_58.as_s16_58;
-            coord_b = mesh->unk_5C.as_s16_5C;
+            coord_a = mesh->unk_58;
+            coord_b = mesh->unk_5C;
             midpoint = (coord_a + coord_b) / 2;
             scratch->vertices[2].vx = midpoint;
             scratch->vertices[0].vx = midpoint;
-            coord_a = mesh->unk_5A.as_s16_5A;
-            coord_b = mesh->unk_5E.as_s16_5E;
+            coord_a = mesh->unk_5A;
+            coord_b = mesh->unk_5E;
             midpoint = (coord_a + coord_b) / 2;
             scratch->vertices[3].vx = midpoint;
             scratch->vertices[1].vx = midpoint;
-            coord_a = mesh->unk_60.as_s16_60;
-            coord_b = mesh->unk_64.as_s16_64;
+            coord_a = mesh->unk_60;
+            coord_b = mesh->unk_64;
             midpoint = (coord_a + coord_b) / 2;
             scratch->vertices[2].vy = midpoint;
             scratch->vertices[0].vy = midpoint;
-            coord_a = mesh->unk_62.as_s16_62;
-            coord_b = mesh->unk_66.as_s16_66;
+            coord_a = mesh->unk_62;
+            coord_b = mesh->unk_66;
             midpoint = (coord_a + coord_b) / 2;
             scratch->vertices[3].vy = midpoint;
             scratch->vertices[1].vy = midpoint;
-            coord_a = mesh->unk_68.as_s16_68;
-            coord_b = mesh->unk_6C.as_s16_6C;
+            coord_a = mesh->unk_68;
+            coord_b = mesh->unk_6C;
             midpoint = (coord_a + coord_b) / 2;
             scratch->vertices[2].vz = midpoint;
             scratch->vertices[0].vz = midpoint;
-            end_z_a = mesh->unk_6A.as_s16_6A;
-            end_z_b = mesh->unk_6E.as_s16_6E;
+            end_z_a = mesh->unk_6A;
+            end_z_b = mesh->unk_6E;
             midpoint_z = (end_z_a + end_z_b) / 2;
             scratch->vertices[3].vz = midpoint_z;
             scratch->vertices[1].vz = midpoint_z;
@@ -395,20 +396,6 @@ s32 draw_chained_mesh_records(void *record, void *context, void *data) {
 }
 #include "shared/position_views.h"
 
-typedef struct S_8187B1F4_4 {
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; s8 v; } at03; } unk_00;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { s8 v; } at00u;
-        struct { u8 v; } at00p;
-        struct { u8 pad[0x1]; u8 v; } at01;
-        struct { u8 pad[0x2]; u8 v; } at02;
-        struct { u8 pad[0x3]; s8 v; } at03;
-    } unk_04;   /* overlapping accesses */
-} S_8187B1F4_4;
-
-#define VFIELD(base, type, offset) (((struct { u8 _pad_[offset]; type v; } *)(base))->v)
-
 typedef struct GlobalState {
     u8 pad[0x8D0];
     u8 *next;
@@ -428,8 +415,6 @@ typedef struct GlobalRef {
     GlobalState *cur;
 } GlobalRef;
 
-typedef struct PrimitiveTag { unsigned addr : 24; unsigned len : 8; } PrimitiveTag;
-
 /* Projects points and adds brightness-scaled pixel primitives to the ordering table. */
 s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 view_matrix[8];
@@ -441,11 +426,10 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
     GlobalState *cur_state;
     GlobalState *tag_state;
     u8 *ordering_table;
-    u8 *point_packet;
-    u8 *draw_mode_packet;
+    TILE_1 *point_packet;
+    DR_MODE *draw_mode_packet;
     u8 *unused_ptr;
     s32 point_index;
-    u16 *point_coords;
     u32 depth;
     s32 point_count;
     s32 hard_zero = 0;
@@ -482,55 +466,55 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
         ordering_table = (u8 *)state;
         state = (GlobalState *)state->next;
         ordering_table += 0xB0;
-        VFIELD(scratch, void *, 0x24) = ordering_table;
-        VFIELD(scratch, void *, 0x1C) = state;
+        scratch->ordering_table = (u32 *)ordering_table;
+        scratch->packet_cursor = state;
         point_index = 0;
         if (points->point_count > 0) {
-            point_coords = (u16 *)points;
             do {
-                scratch->position.vx = point_coords[point_index + 0xB];
-                scratch->position.vy = point_coords[point_index + 0x22];
+                scratch->position.vx = points->point_x[point_index];
+                scratch->position.vy = points->point_y[point_index];
                 vertex = &scratch->position;
-                component = point_coords[point_index + 0x39];
+                component = (u16)points->point_z[point_index];
                 cur_state = global->cur;
                 depth_cue = &scratch->depth_cue;
                 scratch->position.vz = component;
-                point_packet = cur_state->next;
+                point_packet = (TILE_1 *)cur_state->next;
                 projection_flags = &scratch->gte_flag;
-                cur_state->next = point_packet + 0xC;
-                depth = RotTransPers(vertex, point_packet + 8,
+                cur_state->next = (u8 *)(point_packet + 1);
+                depth = RotTransPers(vertex, &point_packet->x0,
                                       depth_cue, projection_flags);
-                VFIELD(scratch, u32, 0x100) = depth;
+                scratch->ot_index = depth;
                 if (depth < 0x1E0U) {
-                    ((S_8187B1F4_4 *)point_packet)->unk_04.at00.v = points->color;
-                    ((S_8187B1F4_4 *)point_packet)->unk_04.at00u.v =
-                        (s8)((((S_8187B1F4_4 *)point_packet)->unk_04.at00p.v *
-                        points->intensity.s) / points->divisor);
-                    ((S_8187B1F4_4 *)point_packet)->unk_04.at01.v =
-                        (u8)((((S_8187B1F4_4 *)point_packet)->unk_04.at01.v *
-                        points->intensity.s) / points->divisor);
-                    ((S_8187B1F4_4 *)point_packet)->unk_04.at02.v =
-                        (u8)((((S_8187B1F4_4 *)point_packet)->unk_04.at02.v *
-                        points->intensity.s) / points->divisor);
-                    ((S_8187B1F4_4 *)point_packet)->unk_00.at03.v = 2;
-                    ((S_8187B1F4_4 *)point_packet)->unk_04.at03.v = 0x6A;
-                    ((PrimitiveTag *)point_packet)->addr =
-                        ((PrimitiveTag *)((u8 *)VFIELD(scratch, void *, 0x24) +
-                               VFIELD(scratch, u32, 0x100) * 4))->addr;
-                    tail = (u8 *)(VFIELD(scratch, u32, 0x100) * 4);
-                    tail += (u32)VFIELD(scratch, void *, 0x24);
-                    ((PrimitiveTag *)tail)->addr = (u32)point_packet;
-                    draw_mode_packet = global->cur->next;
-                    global->cur->next = draw_mode_packet + 0xC;
+                    /* The packed color word is stored before channel scaling. */
+                    *(s32 *)&point_packet->r0 = points->color;
+                    point_packet->r0 =
+                        (s8)((point_packet->r0 *
+                        points->intensity) / points->divisor);
+                    point_packet->g0 =
+                        (u8)((point_packet->g0 *
+                        points->intensity) / points->divisor);
+                    point_packet->b0 =
+                        (u8)((point_packet->b0 *
+                        points->intensity) / points->divisor);
+                    ((GpuLinkTag *)&point_packet->tag)->len = 2;
+                    point_packet->code = 0x6A;
+                    ((GpuLinkTag *)point_packet)->addr =
+                        ((GpuLinkTag *)((u8 *)scratch->ordering_table +
+                               (u32)scratch->ot_index * 4))->addr;
+                    tail = (u8 *)((u32)scratch->ot_index * 4);
+                    tail += (u32)scratch->ordering_table;
+                    ((GpuLinkTag *)tail)->addr = (u32)point_packet;
+                    draw_mode_packet = (DR_MODE *)global->cur->next;
+                    global->cur->next = (u8 *)(draw_mode_packet + 1);
                     SetDrawMode(draw_mode_packet, 0, 0,
                                   GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-                    ((PrimitiveTag *)draw_mode_packet)->addr =
-                        ((PrimitiveTag *)((u8 *)VFIELD(scratch, void *, 0x24) +
-                               VFIELD(scratch, u32, 0x100) * 4))->addr;
-                    tag_state = (GlobalState *)(VFIELD(scratch, u32, 0x100) * 4);
+                    ((GpuLinkTag *)draw_mode_packet)->addr =
+                        ((GpuLinkTag *)((u8 *)scratch->ordering_table +
+                               (u32)scratch->ot_index * 4))->addr;
+                    tag_state = (GlobalState *)((u32)scratch->ot_index * 4);
                     tag_state = (GlobalState *)((u8 *)tag_state +
-                                                (u32)VFIELD(scratch, void *, 0x24));
-                    ((PrimitiveTag *)tag_state)->addr = (u32)draw_mode_packet;
+                                                (u32)scratch->ordering_table);
+                    ((GpuLinkTag *)tag_state)->addr = (u32)draw_mode_packet;
                     point_count = points->point_count;
                 } else {
                     point_count = points->point_count;
@@ -558,9 +542,9 @@ void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *object, Obje
     u16 remaining;
 
     target->angle_z += object_data->spin_rate;
-    remaining = object_data->intensity.u - 0x20;
+    remaining = object_data->intensity - 0x20;
     *(s16 *)(global_base + 0x694C) = 1;
-    object_data->intensity.u = remaining;
+    object_data->intensity = remaining;
     if ((s16)remaining <= 0) {
         NODE_HEADER(object_data)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -569,7 +553,6 @@ void rotate_point_cloud_until_expired(RandomRadialVectorEffectBody *object, Obje
 
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_types.h"
-#include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
 
 extern u8 resident_globals_page[];
@@ -800,7 +783,7 @@ void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 exten
         state->point_count = 0x17;
         effect->update_callback = rotate_point_cloud_until_expired;
         state->spin_rate = (rand() & 0x3F) + 0x3C;
-        state->intensity.s = extent;
+        state->intensity = extent;
         state->divisor = extent;
         register_node(effect, project_shaded_points_to_ordering_table);
         state->color = initial_value;
@@ -1196,14 +1179,6 @@ typedef struct {
 
 const PointTable projectile_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
 extern Copy12 projectile_trail_sprite_source;
-extern u8 D_8007CCD8[];
-
-#define U8(p, o) (*(u8 *)((u8 *)(p) + (o)))
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U32(p, o) (*(u32 *)((u8 *)(p) + (o)))
-#define S32(p, o) (*(s32 *)((u8 *)(p) + (o)))
-#define PTR(p, o) (*(void **)((u8 *)(p) + (o)))
 
 /* Update a projectile effect, its trail, and the target hit animation. */
 void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -1265,9 +1240,12 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
             }
         }
 
-        motion->x.w.i = U16(object_data, 2);
-        motion->y.w.i = U16(object_data, 6);
-        owner_z = U16(object_data, 0xA);
+        {
+            ObjectPosition *owner_pos = object_data;
+            motion->x.w.i = (u16)owner_pos->x.w.i;
+            motion->y.w.i = (u16)owner_pos->y.w.i;
+            owner_z = (u16)owner_pos->z.w.i;
+        }
         motion->z.w.i = owner_z;
         if (!(object->sprite->flags & 0x8000)) {
             motion->x.w.i = (u16)motion->x.w.i + origin_offset[0];
@@ -1296,14 +1274,20 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         hit_target = owner->target;
         offset_value = 0x10;
         if (hit_target != 0) {
-            object = PTR(hit_target, -0x18);
-            effect->target_x = U16(object, 2);
-            effect->target_y = U16(object, 6);
+            /* BYTES: Reusing object for the target position pointer preserves allocation. */
+            object = (void *)NODE_HEADER(hit_target)->position;
             {
-                s32 height = entity_height_offsets[U8(owner->target, 0x13)] + 0x20;
-                effect->target_z = U16(object, 0xA) - height;
+                /* BYTES: Typed view of reused object pointer. */
+                ObjectPosition *tpos = (ObjectPosition *)object;
+                effect->target_x = (u16)tpos->x.w.i;
+                effect->target_y = (u16)tpos->y.w.i;
+                {
+                    ActorRecord *tact = owner->target;
+                    s32 height = entity_height_offsets[tact->species] + 0x20;
+                    effect->target_z = (u16)tpos->z.w.i - height;
+                }
             }
-            owner_sprite = PTR(owner, -0x14);
+            owner_sprite = NODE_HEADER(owner)->sprite;
             effect->next_tile_x = owner_sprite->tile_x + *(u8 *)&dir_step_x[effect->direction];
             effect->next_tile_y = owner_sprite->tile_y + *(u8 *)&dir_step_y[effect->direction];
             {
@@ -1397,9 +1381,14 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
                     {
                         effect->state = 3;
                         effect->timer = 0;
-                        object = PTR(owner->target, -0x18);
-                        motion->x.w.i = U16(object, 2);
-                        motion->y.w.i = U16(object, 6);
+                        /* BYTES: Reusing object for the target position pointer preserves allocation. */
+                        object = (void *)NODE_HEADER(owner->target)->position;
+                        {
+                            /* BYTES: Typed view of reused object pointer. */
+                            ObjectPosition *tpos = (ObjectPosition *)object;
+                            motion->x.w.i = (u16)tpos->x.w.i;
+                            motion->y.w.i = (u16)tpos->y.w.i;
+                        }
                         motion->z.w.i = effect->target_z;
                         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                         return;
@@ -1436,10 +1425,13 @@ void update_projectile_trail_and_hit_effect(ProjectileEffect *effect, ObjectPosi
         object = allocate_flagged_object_node(0x12);
         object_data = NODE_BODY(object);
         if (object != 0) {
-            U16(object_data, 2) = 8;
-            U16(object_data, 4) = 8;
-            U16(object_data, 0xA) = 0x30;
-            S16(object_data, 0xC) = -0xDE;
+            {
+                StarSequenceBody *star = object_data;
+                star->frame = 8;
+                star->initial_count = 8;
+                star->radius = 0x30;
+                star->base_angle = -0xDE;
+            }
             object->update_callback = initialize_star_effect_sequence;
             spawn_sprite = object->sprite;
             spawn_sprite->tpage_abr = 0x20;
@@ -1514,13 +1506,17 @@ loop_0:
         red_scaled = (red_scaled - effect->timer) * 32;
         effect->red = red_scaled / 0x28;
 
-        object = PTR(owner->target, -0x18);
+        /* BYTES: Reusing object for the target position pointer preserves allocation. */
+        object = (void *)NODE_HEADER(owner->target)->position;
         for (particle_index = 0; particle_index < 2; particle_index++) {
+            /* BYTES: Typed view of reused object pointer. */
+            ObjectPosition *tpos = (ObjectPosition *)object;
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
-            create_random_radial_vector_effect((entity_height_offsets[U8(owner->target, 0x13)] >> 1) + 4,
-                          particle_color, 0x80, S16(object, 2), S16(object, 6),
-                          (s16)(U16(object, 0xA) -
-                                (entity_height_offsets[U8(owner->target, 0x13)] >> 1)));
+            /* BYTES: Reloading owner->target for each species lookup preserves schedule. */
+            create_random_radial_vector_effect((entity_height_offsets[((ActorRecord *)owner->target)->species] >> 1) + 4,
+                          particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,
+                          (s16)((u16)tpos->z.w.i -
+                                (entity_height_offsets[((ActorRecord *)owner->target)->species] >> 1)));
         }
         if (effect->timer >= 0x28) {
             effect->timer = 0;
@@ -1541,18 +1537,25 @@ loop_0:
             effect->red = ((0x46 - effect->timer) * 0xE0) / 0x23;
         }
 
-        object = PTR(owner->target, -0x18);
+        /* BYTES: Reusing object for the target position pointer preserves allocation. */
+        object = (void *)NODE_HEADER(owner->target)->position;
         for (particle_index = 0; particle_index < 2; particle_index++) {
+            /* BYTES: Typed view of reused object pointer. */
+            ObjectPosition *tpos = (ObjectPosition *)object;
             particle_color = (effect->blue << 16) + (effect->green << 8) + effect->red;
-            create_random_radial_vector_effect((entity_height_offsets[U8(owner->target, 0x13)] >> 1) + 4,
-                          particle_color, 0x80, S16(object, 2), S16(object, 6),
-                          (s16)(U16(object, 0xA) -
-                                (entity_height_offsets[U8(owner->target, 0x13)] >> 1)));
+            /* BYTES: Reloading owner->target for each species lookup preserves schedule. */
+            create_random_radial_vector_effect((entity_height_offsets[((ActorRecord *)owner->target)->species] >> 1) + 4,
+                          particle_color, 0x80, tpos->x.w.i, tpos->y.w.i,
+                          (s16)((u16)tpos->z.w.i -
+                                (entity_height_offsets[((ActorRecord *)owner->target)->species] >> 1)));
         }
 
         target = owner->target;
-        U32(target, 0x1C) |= 0x10000000;
-        target_data = PTR(target, -0x14);
+        {
+            ActorRecord *tact = target;
+            tact->flags1C |= 0x10000000;
+        }
+        target_data = NODE_HEADER(target)->sprite;
         if (effect->timer >= 0x24) {
             target_data->color.c.r -= 3;
             target_data->color.c.g -= 3;
@@ -1567,9 +1570,9 @@ loop_0:
         }
 
         {
-            void *released = owner->target;
-            target_data = PTR(released, -0x14);
-            U32(released, 0x1C) &= 0xEFFFFFFF;
+            ActorRecord *released = owner->target;
+            target_data = NODE_HEADER(released)->sprite;
+            released->flags1C &= 0xEFFFFFFF;
         }
         target_data->color.c.b = 0x80;
         target_data->color.c.g = 0x80;
@@ -1588,8 +1591,10 @@ loop_0:
         effect_busy = point_cloud_update_flag[0];
         effect->timer = finish_tick;
         if (effect_busy == 0) {
-            S32(D_8007CCD8 + 13096, 0x346C) = 0;
-            U16(effect, -2) |= 0x8000;
+            /* BYTES: Explicit offset arithmetic preserves split address setup and header-flag load. */
+            *(s32 *)((u8 *)(D_8007CCD8 + 13096) + 0x346C) = 0;
+            /* BYTES: NODE_HEADER(effect)->flags changes address calculation vs -2 offset. */
+            *(u16 *)((u8 *)effect - 2) |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }

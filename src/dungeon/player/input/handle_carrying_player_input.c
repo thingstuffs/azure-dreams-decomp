@@ -74,13 +74,13 @@ void handle_carrying_player_input(void *object, void *aux_entity, SpriteFrameSta
     S_8008EAC8_6 *record;
     void *looked_up;
 
-    if (((Rec_func_8008ACDC_arg0 *)object)->unk_9A.as_u8 != 0xE) {
+    if (((Rec_func_8008ACDC_arg0 *)object)->unk_9A != 0xE) {
         if (((Rec_func_8008ACDC_arg0 *)object)->unk_A2 & 0x100) {
             begin_wake_nearby_monsters(object, aux_entity, sprite, entity);
             return;
         }
     }
-    ((Rec_func_8008ACDC_arg0 *)object)->unk_9A.as_u8 = 0xEU;
+    ((Rec_func_8008ACDC_arg0 *)object)->unk_9A = 0xEU;
     if (!(((ActorRecord *)entity)->flags14 & 0x100000)) {
         select_position_data_and_update_owner(sprite, entity);
         ((EntityRec *)aux_entity)->unk_10 = 0;
@@ -88,7 +88,7 @@ void handle_carrying_player_input(void *object, void *aux_entity, SpriteFrameSta
         set_record_integer_tile_center(aux_entity, sprite->tile_x, sprite->tile_y);
     }
     sprite->flags = (u16) (sprite->flags & 0xF7FF);
-    ((Rec_func_8008ACDC_arg0 *)object)->unk_9B.as_s8 = 0;
+    ((Rec_func_8008ACDC_arg0 *)object)->unk_9B = 0;
     g_dungeon_status.flags = (u16) (g_dungeon_status.flags & 0xFF7F);
     value_64 = ((ActorRecord *)entity)->hp_delta;
     if ((value_64 < 0) || (((Rec_func_8008ACDC_arg0 *)object)->unk_10C & 1)) {
@@ -283,7 +283,7 @@ void handle_carrying_player_input(void *object, void *aux_entity, SpriteFrameSta
                         try_begin_put_down_carried_object(object, aux_entity, sprite, entity);
                         return;
                     case 0x30:
-                        ((Rec_func_8008ACDC_arg0 *)object)->unk_96.as_s16 = 6;
+                        ((Rec_func_8008ACDC_arg0 *)object)->unk_96 = 6;
                         begin_throw_carried_object(object, aux_entity, sprite, entity);
                         return;
                     default:
@@ -351,7 +351,7 @@ void handle_carrying_player_input(void *object, void *aux_entity, SpriteFrameSta
                                 try_begin_put_down_carried_object(object, aux_entity, sprite, entity);
                                 return;
                             }
-                            ((Rec_func_8008ACDC_arg0 *)object)->unk_96.as_s16 = 6;
+                            ((Rec_func_8008ACDC_arg0 *)object)->unk_96 = 6;
                             begin_throw_carried_object(object, aux_entity, sprite, entity);
                             return;
                         }

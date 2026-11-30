@@ -56,4 +56,6 @@ void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPositio
 /* update_player_minigame_motion.c */
 void update_player_minigame_motion(struct TownCourseActor *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
+extern const u8 *D_800D212C;
+
 #endif

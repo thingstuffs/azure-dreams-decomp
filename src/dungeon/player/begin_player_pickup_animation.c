@@ -4,6 +4,7 @@
 #include "common.h"
 #include "shared/game_work.h"
 #include "dungeon/player.h"
+#include "dungeon/player/item.h"
 #include "dungeon/actor/effect.h"
 #include "engine/graphics.h"
 #include "dungeon/system.h"
@@ -12,16 +13,16 @@
 #endif
 
 extern u8 player_carry_frames[8];
-extern u8 player_item_render_update_address[];
+#include "dungeon/data.h"
 
 /* Create an effect at the target and initialize its state and sound. */
 void begin_player_pickup_animation(ActorRecord *actor, s32 effect_arg, u8 *target, ActorRecord *source) {
     PlayerRecord *player = (PlayerRecord *)actor;
     u16 flags;
     s32 direction;
-    ObjectNodeHeader *effect;
+    HeldItemAttachmentNode *effect;
     ObjectPosition *transform;
-    u8 *effect_state;
+    HeldItemAttachment *effect_state;
     s32 sound_id;
 
     actor->action_id = 0x23;
@@ -39,17 +40,17 @@ void begin_player_pickup_animation(ActorRecord *actor, s32 effect_arg, u8 *targe
     effect = create_item_render_object(NODE_HEADER(actor), player->held_item, 0, 0, 0);
     *(void **)(((u8 *)actor) + 0x124) = effect;
     if (effect != NULL) {
-        effect->update_callback = player_item_render_update_address;
-        transform = effect->position;
+        effect->header.update_callback = player_item_render_update_address;
+        transform = effect->header.position;
         transform->x.w.i = (s16)((target[0x24] << 6) + 0x20);
         transform->y.w.i = (s16)((target[0x25] << 6) + 0x20);
-        effect_state = NODE_BODY(effect);
+        effect_state = &effect->attachment;
         transform->z.w.i = source->ground_height;
-        *(s16 *)(effect_state + 0xAA) = 1;
-        *(s16 *)(effect_state + 0xA8) = 0x1E;
-        *(u8 **)(effect_state + 0x90) = target;
-        *(s32 *)(effect_state + 0x8C) = effect_arg;
-        *(u8 **)(effect_state + 0x9C) = ((u8 *)effect) + 0xB8;
+        effect_state->visibility = 1;
+        effect_state->lifetime = 0x1E;
+        effect_state->source_sprite = (struct TileObject *)target;
+        effect_state->target_position = (ObjectPosition *)(unsigned long)(u32)effect_arg;
+        effect_state->item = (DungeonItemEntry *)&effect_state->item_copy;
 
         sound_id = 0x505;
         if (player->held_item->kind == 0xE) {
@@ -57,7 +58,7 @@ void begin_player_pickup_animation(ActorRecord *actor, s32 effect_arg, u8 *targe
         }
         play_sound_if_enabled(sound_id);
 
-        *(s16 *)(effect_state + 0xAE) = (s16)(source->action_flags == 1);
+        effect_state->pulse = (s16)(source->action_flags == 1);
         actor->action_flags = 0;
         return;
     }

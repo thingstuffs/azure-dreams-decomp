@@ -53,9 +53,6 @@ typedef struct S_80174234_2 {
 #include "dungeon/monster/picket.h"
 void *func_80170908(); /* Slot contract: loading images do not establish one callee contract. */                /* extern */
 extern u8 D_8017089C[];
-extern u8 dungeon_picket_steal_item_lead_message[];
-extern u8 dungeon_picket_exclamation_message[];
-extern u8 dungeon_picket_steal_failed_tail_message[];
 
 /*
  * Starts Picket's steal attempt: clears the busy bit, latches the link flag with a random facing

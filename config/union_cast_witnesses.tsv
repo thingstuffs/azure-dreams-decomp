@@ -1,0 +1,6 @@
+union_id	file	function	cast	member	span	anchor
+include/dungeon/effect/motion/update_nine_effect_launcher.h::ovl_19a332c_819835AC_S_819835AC_5.unk_88	src/dungeon/effect/motion/update_nine_effect_launcher.c	update_homing_effect_and_attached_copies	(s16)	unk_88	2	if (motion->z.half.unk_0A > (s16)
+include/dungeon/effect/sprite/intermediate_point_effect.h::point_slots.x	src/dungeon/effect/sprite/update_jittered_effect_points.c	update_randomized_intermediate_points	(u16)	vx	1	(u16)self->points[0].vx
+include/dungeon/effect/sprite/intermediate_point_effect.h::point_slots.y	src/dungeon/effect/sprite/update_jittered_effect_points.c	update_randomized_intermediate_points	(u16)	vy	1	(u16)self->points[0].vy
+include/dungeon/effect/sprite/intermediate_point_effect.h::point_slots.z	src/dungeon/effect/sprite/update_jittered_effect_points.c	update_randomized_intermediate_points	(u16)	vz	1	(u16)self->points[0].vz
+src/dungeon/effect/mesh/transform_and_queue_mesh_primitives.c::S_func_800241A8_6.unk_20	src/dungeon/effect/mesh/transform_and_queue_mesh_primitives.c	transform_and_queue_mesh_primitives	(u16)	unk_20	1	(u16)(packet->unk_20 +

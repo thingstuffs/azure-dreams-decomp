@@ -44,7 +44,7 @@ typedef struct S_800A6994_0 {
     u16 unk_38;
 } S_800A6994_0;
 
-extern s32 test_resident_bitmap_bit(s32 bit_id);
+#include "engine/object.h"
 extern s8 D_800A6684[];
 extern s32 bike_default_position[];
 extern s8 D_800D0C90[];
@@ -57,11 +57,11 @@ extern s32 town_movement_speed;
 extern void *D_80100E24_R;
 extern void advance_sprite_animation_and_textures(void *);
 extern s32 update_object_and_clear_status_fields(void *);
-extern void set_state_bytes_from_flags(s32 flags, u8 *state);
+#include "town/player/state.h"
 extern void create_colored_scaled_effect(StackRecord *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern void create_shrinking_white_fade_effect(StackRecord *);
-extern void update_target_from_previous_state(void);
-extern void apply_pending_indexed_value(s32, s32);
+#include "town/player/effect_handlers_g00576.h"
+#include "town/player.h"
 
 
 extern u8 D_800A5638[];

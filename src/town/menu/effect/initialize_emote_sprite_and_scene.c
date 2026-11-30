@@ -5,7 +5,7 @@
 #include "town/scene/list_setup.h"
 #include "m2c_compat.h"
 
-extern s32 common_object_state_handlers[];
+#include "town/data.h"
 #include "shared/sprite_source.h"
 #include "town/event/state.h"
 #include "town/data.h"

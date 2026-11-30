@@ -1,11 +1,10 @@
+#include "town/scene/record_actions.h"
 #include "common.h"
 #include "town/player/script_flags.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-extern u8 library_first_entry_response[16];
-extern u8 D_8001ADE7[16];
-extern u8 D_8001AE39[16];
+#include "shared/object_node.h"
 
 /* Checks prerequisites, conditionally performs an action, and returns its response. */
 void *select_entry_response_and_set_flag(TownObjectSet *object, s32 action_arg) {

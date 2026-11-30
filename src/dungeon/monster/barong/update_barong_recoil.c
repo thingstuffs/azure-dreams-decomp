@@ -18,7 +18,6 @@ extern u8 barong_action_resume_address[];
 #include "dungeon/monster/barong.h"
 #include "dungeon/actor.h"
 #include "dungeon/data.h"
-extern u8 D_8017558C[];
 
 /*
  * Runs Barong's hit recoil: knocks it back along its facing, glides it to its tile, then releases

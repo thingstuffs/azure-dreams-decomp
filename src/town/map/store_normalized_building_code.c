@@ -3,9 +3,6 @@
 #include "shared/game_state.h"
 
 
-typedef struct {
-    s32 value[5];
-} TownFiveWords;
 extern TownFiveWords building_pair_indices;
 
 typedef struct S_800B8B00_0 {

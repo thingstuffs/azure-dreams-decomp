@@ -89,7 +89,6 @@ typedef struct {
     u32 flags1c;
 } SecondaryBlock;
 
-extern u8 glacier_object_callback_2[];
 extern u8 D_8017612C[];
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"

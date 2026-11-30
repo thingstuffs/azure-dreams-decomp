@@ -24,7 +24,7 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data_arg, vo
     u16 frame;
     u16 blink_frame;
 
-    phase = state_data->phase.s;
+    phase = state_data->phase;
     switch ((u32) phase) {
     case 1:
         frame = state_data->frame + 1;
@@ -50,8 +50,8 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data_arg, vo
             encounter_blink_update_flag = 1;
         }
         if ((s16) state_data->frame >= 0x28) {
-            next_phase = state_data->phase.u + 1;
-            state_data->phase.u = next_phase;
+            next_phase = state_data->phase + 1;
+            state_data->phase = next_phase;
             return;
         }
         break;
@@ -76,7 +76,7 @@ void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data_arg, vo
         }
         if ((s16) state_data->frame >= 0x3C) {
             state_data->frame = 0U;
-            state_data->phase.s = (s16) ((u16) state_data->phase.s + 1);
+            state_data->phase = state_data->phase + 1;
             color_data->color.c.b = 0x80;
             color_data->color.c.g = 0x80;
             color_data->color.c.r = 0x80;

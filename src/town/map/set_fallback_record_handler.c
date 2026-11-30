@@ -4,8 +4,7 @@
 #include "town/map/object_callbacks_api.h"
 
 extern s32 D_800A5638;
-extern s32 D_800A5A98;
-extern s32 map_view_transition_address;
+#include "town/player/effect/initialize_effect_and_adjust_value_g01140.h"
 
 
 /* Set the record parameters and handler when the global handlers do not match. */

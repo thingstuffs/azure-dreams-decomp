@@ -6,6 +6,8 @@
 #include "dungeon/item.h"
 
    /* Advances to the next path coordinate and updates movement state and timing. */
+#include "dungeon.h"
+
 void advance_actor_along_path_points(ActorRecord *motion, s32 unused, void *position, ActorRecord *path)
 {
     s32 step_count;

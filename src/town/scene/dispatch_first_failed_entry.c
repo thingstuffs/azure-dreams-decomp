@@ -1,4 +1,5 @@
 /* Relinked copy of town/func_80875404 (func_80875404.c); retail differs only at relocation sites. */
+#include "town/scene/entry_conditions.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/devkit/flag_test_imports.h"
@@ -12,7 +13,7 @@ typedef struct {
     Callback callback[4];
 } CallbackTable;
 
-extern u8 D_A06FF53C[];
+#include "shared/object_node.h"
 
 /* Call the indexed callback at the first failed value test or the end of the list. */
 s32 dispatch_first_failed_entry(void)

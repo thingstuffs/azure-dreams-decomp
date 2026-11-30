@@ -32,11 +32,6 @@ extern Table32 beldo_direction_steps;
 
 
 
-typedef struct S_801677FC_6 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_801677FC_6;
-
 /* Spawn sixteen effects offset in the current object's facing direction with increasing sizes. */
 void create_forward_layered_sprite_pulse(s32 unused_phase, void *unused_target_state)
 {
@@ -48,7 +43,7 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, void *unused_target_s
     ObjectPosition *effect_pos;
     SpriteFrameState *sprite;
     ObjectPosition *source_pos;
-    S_801677FC_6 *source_state;
+    ActorRecord *source_state;
     ObjectNodeHeader *effect;
     LayeredSpritePulseBody *effect_state;
 
@@ -75,9 +70,9 @@ void create_forward_layered_sprite_pulse(s32 unused_phase, void *unused_target_s
                 source_pos->z.v + (s32)0xFFCE0000;
             effect_pos->x.w.i =
                 (u16)(((u16)(effect_pos->x.w.i)) +
-                ((*(s16 *)((u8 *)(&direction_offsets) + ((source_state->unk_2A >> 7) & 0x1C))) * 0x14));
+                ((*(s16 *)((u8 *)(&direction_offsets) + ((source_state->facing >> 7) & 0x1C))) * 0x14));
             size_step = effect_index << 9;
-            direction_entry = (u8 *)&direction_offsets + ((source_state->unk_2A >> 7) & 0x1C);
+            direction_entry = (u8 *)&direction_offsets + ((source_state->facing >> 7) & 0x1C);
             effect_pos->y.w.i =
                 (u16)(((u16)(effect_pos->y.w.i)) +
                 ((s16)((DirectionEntryFieldView_813307FC *)direction_entry)->field_02 * 0x14));

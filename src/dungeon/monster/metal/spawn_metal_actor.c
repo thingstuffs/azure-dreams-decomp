@@ -19,7 +19,7 @@
 extern u8 D_80171248[];
 extern u8 metal_action_resume_address[];
 extern u8 metal_frame_set_1[];
-extern u8 D_80174310[];
+#include "dungeon/monster/metal.h"
 
 /*
  * Spawns a Metal actor on its 0x112 node: sets its default frames, applies the side flags the low

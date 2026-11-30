@@ -2,12 +2,6 @@
 #include "town/map.h"
 #include "town/data.h"
 
-extern u8 D_801118C8[];
-extern u8 D_80111AC8[];
-extern u8 D_80111CC8[];
-extern u8 D_80111EE8[];
-extern u8 D_80111F08[];
-extern u8 D_80111F28[];
 
 extern void LoadImage();
 

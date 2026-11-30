@@ -17,8 +17,6 @@
 #include "sdk/libgte.h"
 
 extern u8 barong_action_resume_address[];
-extern u8 D_80175574[];
-extern u8 D_8017557C[];
 
 /* Updates an actor's arcing move to its tile and finishes the action when its timer expires. */
 void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

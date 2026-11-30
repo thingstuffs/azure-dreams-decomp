@@ -8,59 +8,9 @@
 #include "dungeon/player.h"
 
 
-typedef struct S_800B3D10_6 {
-    u8 unk_00;
-} S_800B3D10_6;   /* ((Rec_D_800E3D7C *)arg2)->unk_4C.as_pv in apply_spell_element_bonus */
-
 
 /* cfail-repair: tf7-phase1-cache-v3 */
 s32 resolve_alternate_spell_id(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */                             /* extern */
-
-typedef struct S_800B3D10_2 {
-    u8 unk_00;
-    u8 unk_01;
-} S_800B3D10_2;
-
-typedef struct S_800B3D10_3 {
-    u8 unk_00;
-    u8 unk_01;
-} S_800B3D10_3;
-
-typedef struct S_800B3D10_4 {
-    u8 unk_00;
-    u8 unk_01;
-} S_800B3D10_4;
-
-/* Keep the three effect variants expanded at their original case labels. */
-/* May return from the enclosing function and uses the caller locals. */
-#define APPLY_TYPE_BONUS(data, flag, kind, bonus_kind) \
-data = record->weapon; \
-record->flags14 = (s32) (record->flags14 | (flag)); \
-if (data->unk_01 == ITEM_KIND_WAND) { \
-    if (data->unk_00 == (kind)) { \
-        record->attack_power = (s16) ((u16) record->attack_power \
-            + ((s32) (record->attack_power * current_spell_effect_variant * 2) / (s32) (current_spell_effect_variant \
-            + 1))); \
-        return; \
-    } \
-    record->attack_power = (s16) ((u16) record->attack_power + ((s32) (record->attack_power * (current_spell_effect_variant \
-        + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant + 1))); \
-    return; \
-} \
-bonus_base = record->attack_power - ((s32) (get_clamped_adjusted_value(record) << 0x10) >> 0xF); \
-if (bonus_base < 0) { \
-    bonus_base = 0; \
-} \
-if (((S_800B3D10_6 *)(((ActorRecord *)record)->weapon))->unk_00 == (bonus_kind)) { \
-    record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant \
-        + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant \
-        + 1))); \
-} else { \
-    record->attack_power = (s16) ((u16) record->attack_power \
-        + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant \
-        + 1))); \
-} \
-return;
 
 /* Apply effect flags and value bonuses based on the effect and attached record data. */
 void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorRecord *record) {
@@ -69,9 +19,9 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
     s16 unused_value;
     s32 bonus_base;
     s32 updated_flags;
-    S_800B3D10_2 *type6_data;
-    S_800B3D10_3 *type7_data;
-    S_800B3D10_4 *type8_data;
+    DungeonItemEntry *type6_data;
+    DungeonItemEntry *type7_data;
+    DungeonItemEntry *type8_data;
 
     effect_offset = resolve_alternate_spell_id(effect_id) - 1;
     effect_index = (s16) effect_offset;
@@ -107,11 +57,98 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
         return;
     }
     case 6:
-        APPLY_TYPE_BONUS(type6_data, ACTOR_ELEMENT_FIRE, ITEM_SCARLET_WAND, 5);
+        type6_data = record->weapon;
+        record->flags14 = (s32) (record->flags14 | (ACTOR_ELEMENT_FIRE));
+        if (type6_data->kind == ITEM_KIND_WAND) {
+            if (type6_data->unk_00 == (ITEM_SCARLET_WAND)) {
+                record->attack_power = (s16) ((u16) record->attack_power
+                    + ((s32) (record->attack_power * current_spell_effect_variant * 2) / (s32) (current_spell_effect_variant
+                    + 1)));
+                return;
+            }
+            record->attack_power = (s16) ((u16) record->attack_power + ((s32) (record->attack_power * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant + 1)));
+            return;
+        }
+        bonus_base = record->attack_power - ((s32) (get_clamped_adjusted_value(record) << 0x10) >> 0xF);
+        if (bonus_base < 0) {
+            bonus_base = 0;
+        }
+        {
+            DungeonItemEntry *weapon = record->weapon;
+            if (weapon->unk_00 == (5)) {
+                record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
+                    + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
+                    + 1)));
+            } else {
+                record->attack_power = (s16) ((u16) record->attack_power
+                    + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
+                    + 1)));
+            }
+        }
+        return;
     case 7:
-        APPLY_TYPE_BONUS(type7_data, ACTOR_ELEMENT_WATER, ITEM_STREAM_WAND, 6);
+        type7_data = record->weapon;
+        record->flags14 = (s32) (record->flags14 | (ACTOR_ELEMENT_WATER));
+        if (type7_data->kind == ITEM_KIND_WAND) {
+            if (type7_data->unk_00 == (ITEM_STREAM_WAND)) {
+                record->attack_power = (s16) ((u16) record->attack_power
+                    + ((s32) (record->attack_power * current_spell_effect_variant * 2) / (s32) (current_spell_effect_variant
+                    + 1)));
+                return;
+            }
+            record->attack_power = (s16) ((u16) record->attack_power + ((s32) (record->attack_power * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant + 1)));
+            return;
+        }
+        bonus_base = record->attack_power - ((s32) (get_clamped_adjusted_value(record) << 0x10) >> 0xF);
+        if (bonus_base < 0) {
+            bonus_base = 0;
+        }
+        {
+            DungeonItemEntry *weapon = record->weapon;
+            if (weapon->unk_00 == (6)) {
+                record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
+                    + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
+                    + 1)));
+            } else {
+                record->attack_power = (s16) ((u16) record->attack_power
+                    + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
+                    + 1)));
+            }
+        }
+        return;
     case 8:
-        APPLY_TYPE_BONUS(type8_data, ACTOR_ELEMENT_WIND, ITEM_GULF_WAND, 7);
+        type8_data = record->weapon;
+        record->flags14 = (s32) (record->flags14 | (ACTOR_ELEMENT_WIND));
+        if (type8_data->kind == ITEM_KIND_WAND) {
+            if (type8_data->unk_00 == (ITEM_GULF_WAND)) {
+                record->attack_power = (s16) ((u16) record->attack_power
+                    + ((s32) (record->attack_power * current_spell_effect_variant * 2) / (s32) (current_spell_effect_variant
+                    + 1)));
+                return;
+            }
+            record->attack_power = (s16) ((u16) record->attack_power + ((s32) (record->attack_power * (current_spell_effect_variant
+                + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant + 1)));
+            return;
+        }
+        bonus_base = record->attack_power - ((s32) (get_clamped_adjusted_value(record) << 0x10) >> 0xF);
+        if (bonus_base < 0) {
+            bonus_base = 0;
+        }
+        {
+            DungeonItemEntry *weapon = record->weapon;
+            if (weapon->unk_00 == (7)) {
+                record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
+                    + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
+                    + 1)));
+            } else {
+                record->attack_power = (s16) ((u16) record->attack_power
+                    + ((bonus_base * current_spell_effect_variant) / (s32) (current_spell_effect_variant
+                    + 1)));
+            }
+        }
+        return;
     case 12:
     case 39:
     case 42:
@@ -163,5 +200,3 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
         return;
     }
 }
-
-#undef APPLY_TYPE_BONUS

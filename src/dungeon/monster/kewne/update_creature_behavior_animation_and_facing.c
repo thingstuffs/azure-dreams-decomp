@@ -31,7 +31,6 @@ extern u8 kewne_slot_f_idle_direction_frames[];
 extern u8 kewne_slot_f_hurt_direction_frames[];
 extern u8 kewne_slot_f_spell_direction_frames[];
 extern u8 kewne_slot_f_sleep_direction_frames[];
-extern u8 D_8016FEB0[];
 extern u8 kewne_slot_f_turn_direction_frames[];
 
 /* Updates creature behavior, animation, and facing according to its current state. */

@@ -6,4 +6,5 @@
 /* Pickup collision bounds at 0x80024488; extent is not established. */
 extern CollisionBounds minigame_pickup_bounds[];
 
+extern s32 pickup_denomination_sprites[];
 #endif

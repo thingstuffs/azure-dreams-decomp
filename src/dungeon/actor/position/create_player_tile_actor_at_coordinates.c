@@ -16,8 +16,6 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/effect.h"
 #include "dungeon/player/object.h"
 
-#define FLD(p, t, o) (*(t *)((u8 *)(p) + (o)))
-
 extern s32 salam_tile_actor_frames[];
 
 extern u8 actor_motion_resume_address;
@@ -44,6 +42,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
     ActorRecord *state;
     SpriteFrameState *sprite;
     GameWork *camera;
+    /* BYTES: Reusing one pointer local for entity->position and state preserves allocation. */
     void *state_tail;
     s32 direction_entry;
     D80089430_t *result_base;
@@ -58,14 +57,17 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
         entity->update_callback = update_actor_facing_and_lifecycle;
         state->species = 0x2f;
         state_tail = entity->position;
-        FLD(state_tail, u16, 0xA) = height;
-        sprite = entity->sprite;
-        sprite->tile_x = saved_tile_x;
-        sprite->tile_y = saved_tile_z;
-        sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
-        set_record_integer_tile_center(state_tail, sprite->tile_x, sprite->tile_y);
-        state->ground_height =
-            sample_terrain_surface_height(FLD(state_tail, u16, 2), FLD(state_tail, u16, 6), (s16)(FLD(state_tail, u16, 0xA) - 0x20));
+        {
+            ObjectPosition *pos = state_tail;
+            pos->z.w.i = height;
+            sprite = entity->sprite;
+            sprite->tile_x = saved_tile_x;
+            sprite->tile_y = saved_tile_z;
+            sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
+            set_record_integer_tile_center(pos, sprite->tile_x, sprite->tile_y);
+            state->ground_height =
+                sample_terrain_surface_height((u16)pos->x.w.i, (u16)pos->y.w.i, (s16)((u16)pos->z.w.i - 0x20));
+        }
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->color.word = 0x2c808080;
@@ -74,7 +76,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
         camera = &g_game_work;
         direction_entry = ((camera->view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 7) & 0x1C;
         direction_entry += (s32)state->unk_A4.address;
-        select_record_entry_and_value(sprite, FLD((void *)direction_entry, s32, 0), 0);
+        select_record_entry_and_value(sprite, *(s32 *)direction_entry, 0);
         insert_node_before_primary_actor(entity);
         *(ResultCopy *)((u8 *)entity + 0x54) = *(ResultCopy *)&salam_actor_name;
         state->flags1C |= ACTOR_REFRESH_GROUND;
@@ -90,13 +92,16 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
         tint = 0x404040;
         result_word4 = entity;
         tint_arg = 0;
-        FLD(state_tail, u8, 0x9A) = 0xFF;
-        FLD(state_tail, s8, 0x9C) = -1;
-        FLD(state_tail, void *, 0x8C) = &actor_motion_resume_address;
-        FLD(state_tail, s16, 0xB6) = 0x10;
-        state->flags1C |= 0x40000;
-        FLD(state_tail, s16, 0x92) = -0x20;
-        FLD(state_tail, s32, 0xAC) = tint;
+        {
+            ActorRecord *tail = state_tail;
+            tail->action_id = 0xFF;
+            tail->route_room = -1;
+            tail->unk_8C.address = &actor_motion_resume_address;
+            tail->unk_B4.halves.high.s = 0x10;
+            state->flags1C |= 0x40000;
+            tail->unk_90.parts.high = -0x20;
+            tail->unk_AC.value = tint;
+        }
         create_source_linked_fading_effect(result_word4, tint_arg);
         register_node(entity, project_sprite_chain);
         set_or_clear_actor_status_slot(state, STATUS_NO_TILE_OCCUPANCY, 0);

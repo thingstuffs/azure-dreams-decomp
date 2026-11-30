@@ -49,7 +49,6 @@ extern u8 blume_slot_g_direction_steps[];
 
 extern u8 blume_action_resume_address[];
 #include "dungeon/monster/blume.h"
-extern u8 blume_particle_frames[];
 
 /* Spawns directional particles, advances the actor animation, and resets its state after a delay. */
 /* Emits two directional particle bursts, toggles the target's paired status, and spends MP before

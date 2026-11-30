@@ -18,7 +18,7 @@ typedef struct FollowerRecord {
 } FollowerRecord;
 typedef struct EffectSprite {
     u8 pad_00[6]; s16 unk_06; void *unk_08;
-    union { s32 color; s32 unk_0C; } shade;
+    u8 pad_0C[0x4];
     u8 pad_10[10]; s16 angle; s16 size; s16 size_max;
 } EffectSprite;
 extern u16 warp_effect_counters[8];

@@ -3,7 +3,6 @@
 #include "town/scene/flags.h"
 #include "town/scene/hooks.h"
 
-extern u8 D_A0700F2C[];
 
 /* Pass the indexed table value to clear_indexed_flag_bit_unless_index_one. */
 void forward_indexed_table_value(s32 index) {

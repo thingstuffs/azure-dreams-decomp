@@ -1,3 +1,4 @@
+#include "town/scene/entry_flag_queries.h"
 #include "common.h"
 #include "shared/town_root.h"
 #include "shared/record_ptrs.h"
@@ -10,8 +11,6 @@ typedef struct S_8001C7A0_1 {
     void * unk_10;
 } S_8001C7A0_1;   /* owner in select_record_by_four_flags */
 
-extern s16 D_80018740[];
-extern u8 D_80018748[];
 
 typedef struct {
     u8 flags[4];

@@ -5,8 +5,7 @@
 #include "town/scene/motion.h"
 #include "town/scene/component_values_data.h"
 
-extern s32 home_leading_component_values[];
-extern s32 D_80017BD8[13];
+#include "town/data.h"
 
 // Prepares and returns the shared buffer using the selected entry's value.
 s32 *prepare_selected_entry_buffer(s32 entryIndex) {

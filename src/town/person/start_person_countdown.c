@@ -6,7 +6,6 @@
 
 #include "shared/object_index_slots.h"
 
-extern s32 D_800D6A98[];
 
 
 void start_person_countdown(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *output) {

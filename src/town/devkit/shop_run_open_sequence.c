@@ -1,15 +1,11 @@
+#include "town/devkit/shop_selection_data.h"
 #include "common.h"
 #include "town/devkit.h"
 #include "town/devkit/state.h"
 #include "town/devkit/flag_test_imports.h"
 
 
-extern s32 D_80701DC4_0[];
-extern s32 D_80701DC4_1[];
-extern s32 D_80701DC4_2[];
-extern s32 D_80701DC4_3[];
-extern s32 D_80701DC8_0[];
-extern s32 D_80701DC8_1[];
+#include "shared/object_node.h"
 
 /* Initialize flag-row selection, report diagnostics, and return the stored word. */
 s32 initialize_flag_selection(void) {

@@ -17,12 +17,7 @@
 
 struct DungeonItemEntry;
 
-extern u8 equipment_upgrade_space_text[];
-extern u8 equipment_upgrade_period[];
-extern u8 equipment_upgrade_action_sequence[];
-extern u8 equipment_upgrade_lead_text[];
-extern u8 equipment_upgrade_cursed_item_message[];
-extern u8 equipment_upgrade_no_equipment_message[];
+#include "shared/dungeon_floor.h"
 
 /* Applies an item effect to its target and prepares the resulting message. */
 s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item, s16 effect_type, void *effect_value) {

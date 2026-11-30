@@ -5,7 +5,6 @@
 #include "town/data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-extern s16 D_80530000[];
 
 /* Waits for a delay, passes the eight-entry sum to func_80058588, and handles a linked cleanup flag. */
 void update_panel_aggregate_value(TownCollectionText *entry) {

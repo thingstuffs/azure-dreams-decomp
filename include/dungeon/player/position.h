@@ -21,4 +21,6 @@ s16 check_tile_entry_at_adjusted_height(void *context, s32 data, SpriteFrameStat
 
 s16 find_flagged_tile_entry(ActorRecord *body, s32 unused, void *position, void *lookup_context);
 
+extern u8 D_800DD120[];
+
 #endif

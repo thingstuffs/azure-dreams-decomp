@@ -36,9 +36,9 @@ extern void release_item_menu_child_object(ItemMenuObjectNode *object);
 extern void schedule_item_menu_child_release(ObjectNodeHeader *object);
 extern void set_advance_inner_value_callback(s32 object); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern void enqueue_script_message_command(void);
-extern void create_selected_town_object(void);
+#include "town/player/selection_object_action_g00534.h"
 
 /* Functions defined in this translation unit. */
-void * create_item_menu_object(s32 selector);
+#include "town/shop.h"
 
 #endif

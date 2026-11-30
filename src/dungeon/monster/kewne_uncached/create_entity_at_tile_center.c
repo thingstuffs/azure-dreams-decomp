@@ -144,13 +144,13 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     facing_map = *facing_map_src;
     flag_base = &g_game_work;
     facing_lookup = (u16 *)&facing_map;
-    if (((S_812A524C_0 *)(&D_800FBE22))->unk_00.s != ((S_812A524C_1 *)(&script_motion_phase))->unk_00.s) {
-        ((S_812A524C_0 *)(&D_800FBE22))->unk_00.u = (u16) ((S_812A524C_1 *)(&script_motion_phase))->unk_00.u;
+    if (((S_812A524C_0 *)(&D_800FBE22))->unk_00 != ((S_812A524C_1 *)(&script_motion_phase))->unk_00) {
+        ((S_812A524C_0 *)(&D_800FBE22))->unk_00 = ((S_812A524C_1 *)(&script_motion_phase))->unk_00;
     }
-    if (((S_812A524C_1 *)(&script_motion_phase))->unk_00.s
+    if (((S_812A524C_1 *)(&script_motion_phase))->unk_00
         != dungeon_actor_ring_anchor->action_id) {
-        ((S_812A524C_1 *)(&script_motion_phase))->unk_00.u =
-            (u16) dungeon_actor_ring_anchor->action_id;
+        ((S_812A524C_1 *)(&script_motion_phase))->unk_00 =
+            dungeon_actor_ring_anchor->action_id;
     }
     action_state = actor_in->unk_B8;
     if (action_state == 2) {
@@ -227,12 +227,12 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                             }
                             current_kind = dungeon_actor_ring_anchor->action_id;
                             if ((current_kind != 0x19) && (current_kind != 0x1B)
-                                && ((((S_812A524C_0 *)(&D_800FBE22))->unk_00.s == 0x1B)
-                                    || (((S_812A524C_0 *)(&D_800FBE22))->unk_00.s == 0x1F)
-                                    || (((S_812A524C_0 *)(&D_800FBE22))->unk_00.s == 0x20)
-                                    || (((S_812A524C_1 *)(&script_motion_phase))->unk_00.s == 0x1B)
-                                    || (((S_812A524C_1 *)(&script_motion_phase))->unk_00.s == 0x1F)
-                                    || (((S_812A524C_1 *)(&script_motion_phase))->unk_00.s == 0x20))) {
+                                && ((((S_812A524C_0 *)(&D_800FBE22))->unk_00 == 0x1B)
+                                    || (((S_812A524C_0 *)(&D_800FBE22))->unk_00 == 0x1F)
+                                    || (((S_812A524C_0 *)(&D_800FBE22))->unk_00 == 0x20)
+                                    || (((S_812A524C_1 *)(&script_motion_phase))->unk_00 == 0x1B)
+                                    || (((S_812A524C_1 *)(&script_motion_phase))->unk_00 == 0x1F)
+                                    || (((S_812A524C_1 *)(&script_motion_phase))->unk_00 == 0x20))) {
                                 queue_pool_service_script(&D_8006F9D0);
                                 entity->pending_turn_updates = 0U;
                                 actor_in->action_phase = 0;
@@ -591,11 +591,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         }
     }
     if (actor_in->unk_B8 != 0) {
-        ((S_812A524C_36 *)(&dungeon_floor_flags))->unk_00.n |= 0x200000;
+        ((S_812A524C_36 *)(&dungeon_floor_flags))->unk_00 |= 0x200000;
     } else {
-        clear_flags = ((S_812A524C_36 *)(&dungeon_floor_flags))->unk_00.v;
+        clear_flags = ((S_812A524C_36 *)(&dungeon_floor_flags))->unk_00;
         clear_flags &= 0xFFDFFFFF;
-        ((S_812A524C_36 *)(&dungeon_floor_flags))->unk_00.v = clear_flags;
+        ((S_812A524C_36 *)(&dungeon_floor_flags))->unk_00 = clear_flags;
     }
     if (g_dungeon_status.flags & 0x2000) {
         update_special = actor_in->unk_8C.run;

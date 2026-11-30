@@ -26,8 +26,6 @@
 
 extern u8 golem_direction_frames[];
 extern u8 golem_frame_set_2[];
-extern u8 D_80175F50;
-extern u8 D_80175F60;
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern void advance_grineut_stored_path();

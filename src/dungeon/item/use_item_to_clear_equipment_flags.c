@@ -18,9 +18,7 @@
 extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
-extern u8 uncurse_first_equipment_message[];
-extern u8 uncurse_second_equipment_message[];
-extern u8 uncurse_nothing_cursed_message[];
+#include "shared/dungeon_floor.h"
 
 /* Applies a curse-removal item effect and reports changes to equipped items. */
 s32 use_item_to_clear_equipment_flags(ActorRecord *target, DungeonItemEntry *item, s16 use_mode, s32 use_context)

@@ -1,3 +1,5 @@
+#include "dungeon/menu/panel_callbacks.h"
+#include "dungeon/data.h"
 #include "dungeon/player/held_item_kind_data.h"
 #include "engine/audio/sequence.h"
 #include "dungeon/item/message.h"
@@ -26,7 +28,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/data.h"
 
-extern s32 allocate_text_record_buffer(void);
+extern u8 *allocate_text_record_buffer(void);
 extern M2C_UNK actor_status_panel_frame_records;
 /* Creates an entity panel with numeric labels, centered text, and a shaded background. */
 void *create_actor_status_panel(ActorRecord *owner)
@@ -172,14 +174,14 @@ void *create_actor_status_panel(ActorRecord *owner)
  * Allocates an unflagged object node and returns its data address at offset 0x20, or zero if
  * allocation fails.
  */
-s32 allocate_text_record_buffer(void) {
-    void *value;
-    s32 adjusted_value;
+u8 *allocate_text_record_buffer(void) {
+    ObjectNodeHeader *value;
+    u8 *adjusted_value;
 
     value = allocate_flagged_object_node(0);
     adjusted_value = 0;
     if (value != 0) {
-        adjusted_value = value + 0x20;
+        adjusted_value = NODE_BODY(value);
     }
     return adjusted_value;
 }
@@ -345,52 +347,10 @@ s32 check_current_record_value_not_29(void) {
 }
 #include "shared/object_flags.h"
 
-/* Body of the floating number / icon widget (allocate_list_node flags 0x12): build_floating_number_widget and
- * build_owned_floating_number_widget create it, install update_fading_effect_scale and register
- * transform_linked_quad_batches, which reads the first three members as its batch head. */
-typedef struct FloatingNumberWidget FloatingNumberWidget;
-
-struct FloatingNumberWidget {
-    void *field00;
-    void *field04;
-    u16 projection_mode;
-    s16 field0A;
-    s16 field0C;
-    u8 pad0E[2];
-    u32 box_color0;
-    u32 box_color1;
-    u32 box_color2;
-    u32 box_color3;
-    s16 fade_state; /* HUD_FADE_IN, then HUD_FADE_HOLD; HUD_FADE_OUT once the dismiss predicate holds */
-    s16 fade_steps; /* frames left in the current fade; the updater divides the remaining scale and brightness by it */
-    s16 dismiss_predicate_id; /* index into hud_widget_fade_predicates */
-    u16 fade_in_delay; /* frames before the fade-in starts */
-    void *text_buffers[4]; /* text records of the widget (the first from allocate_text_record_buffer); the updater marks each nonzero one for removal */
-    u32 icon_tint_color;
-    u32 field3C;
-    u8 pad40[0x10];
-    void *slots[4];
-};
-
 typedef struct FloatingNumberWidgetNode {
     ObjectNodeHeader node;
     FloatingNumberWidget sub;
 } FloatingNumberWidgetNode;
-
-typedef struct S_800B14FC_1 {
-    u8 pad_00[0xC];
-    union {
-        struct { u8 v; } at00;
-        struct { u32 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-        struct { u8 pad[0x2]; u8 v; } at02;
-    } unk_0C;   /* overlapping accesses */
-    u8 pad_10[0xE];
-    u16 unk_1E;
-    u8 pad_20[0x30];
-    void * unk_50;
-} S_800B14FC_1;   /* render.p in update_fading_effect_scale */
-
 
 #include "dungeon/menu/panel_callbacks.h"
 
@@ -403,9 +363,10 @@ enum HudFadeState {
 extern void func_8004E994(void *object);
 
 /* Updates effect scale and brightness, then releases its objects when fading out ends. */
-void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *unused, void *render_arg)
+void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *unused, SpriteFrameState *render_arg)
 {
-    struct { void *p; } render = {render_arg};
+    struct { u8 *cursor; } cleanup = {(u8 *)effect};
+    SpriteFrameState *sprite = render_arg;
     hud_fade_predicate_fn *dispatch_table;
     s32 dispatch_entry;
     s16 state;
@@ -442,17 +403,17 @@ void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *un
             }
 
             {
-                u16 scale = ((S_800B14FC_1 *)render.p)->unk_1E;
-                ((S_800B14FC_1 *)render.p)->unk_1E = scale + (0x1000 - scale) / steps;
+                u16 scale = sprite->scale_y;
+                sprite->scale_y = scale + (0x1000 - scale) / steps;
             }
 
             {
-                u8 brightness = ((S_800B14FC_1 *)render.p)->unk_0C.at02.v;
+                u8 brightness = sprite->color.c.b;
                 steps = effect->fade_steps;
                 brightness += (0x80 - brightness) / steps;
-                ((S_800B14FC_1 *)render.p)->unk_0C.at02.v = brightness;
-                ((S_800B14FC_1 *)render.p)->unk_0C.at01.v = brightness;
-                ((S_800B14FC_1 *)render.p)->unk_0C.at00.v = brightness;
+                sprite->color.c.b = brightness;
+                sprite->color.c.g = brightness;
+                sprite->color.c.r = brightness;
             }
 
             {
@@ -463,8 +424,8 @@ void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *un
                 }
             }
 
-            ((S_800B14FC_1 *)render.p)->unk_1E = 0x1000;
-            ((S_800B14FC_1 *)render.p)->unk_0C.at00u.v = 0x00808080;
+            sprite->scale_y = 0x1000;
+            sprite->color.word = 0x00808080;
             effect->fade_state = effect->fade_state + 1;
             return;
         }
@@ -474,16 +435,16 @@ void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *un
             s16 steps;
             steps = effect->fade_steps;
             if (steps != 0) {
-                u16 scale = ((S_800B14FC_1 *)render.p)->unk_1E;
-                ((S_800B14FC_1 *)render.p)->unk_1E = scale + (-(s32)scale / steps);
+                u16 scale = sprite->scale_y;
+                sprite->scale_y = scale + (-(s32)scale / steps);
 
                 {
-                    u8 brightness = ((S_800B14FC_1 *)render.p)->unk_0C.at02.v;
+                    u8 brightness = sprite->color.c.b;
                     steps = effect->fade_steps;
                     brightness += (-(s32)brightness / steps);
-                    ((S_800B14FC_1 *)render.p)->unk_0C.at02.v = brightness;
-                    ((S_800B14FC_1 *)render.p)->unk_0C.at01.v = brightness;
-                    ((S_800B14FC_1 *)render.p)->unk_0C.at00.v = brightness;
+                    sprite->color.c.b = brightness;
+                    sprite->color.c.g = brightness;
+                    sprite->color.c.r = brightness;
                 }
             }
 
@@ -495,16 +456,17 @@ void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *un
                 }
             }
 
-            render.p = effect;
+            /* Walk the tagged slots from the widget body while retaining the cleanup call order. */
+            cleanup.cursor = (u8 *)effect;
             for (;;) {
-                void *object = ((S_800B14FC_1 *)render.p)->unk_50;
+                void *object = *(void **)(cleanup.cursor + ((u8 *)effect->slots - (u8 *)effect));
 
-                if ((s32)object > 0) {
-                    render.p = (u8 *)render.p + 4;
+                if ((s32)(long)object > 0) {
+                    cleanup.cursor += sizeof(effect->slots[0]);
                     func_8004E994(object);
                     continue;
                 }
-                render.p = (u8 *)render.p + 4;
+                cleanup.cursor += sizeof(effect->slots[0]);
                 if (object == (void *)0) {
                     break;
                 }
@@ -553,10 +515,8 @@ typedef struct AcMeta {
 
 
 
-extern void *hud_icon_record_lists[];
-extern s32 hud_button_labels[];
 
-extern s32 allocate_text_record_buffer(void);
+extern u8 *allocate_text_record_buffer(void);
 
 /* Build the floating number/icon widget: allocate it and lay out its digit sprites for the given style. */
 void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style, s16 compact, u16 unused_flags) {
@@ -632,7 +592,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
             base_2 = (u8 *)hud_button_labels;
             table_entry = (s32 *)((style_byte * 4) + base_2);
             hard_zero = 0;
-            *(void **)((u8 *)sub + 0x50 + count * 4) = build_positioned_text_glyphs((void *)slot_x, *table_entry, hard_zero);
+            sub->slots[count] = build_positioned_text_glyphs((void *)slot_x, *table_entry, hard_zero);
             style_hold = strlen(*table_entry) * 8;
             count++;
             tmp = value_a << 2;
@@ -656,7 +616,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
             *(u32 *)cursor = color1;
             cursor += 4;
             buf = (u8 *)buf + 0x60;
-            *(void **)((u8 *)sub + 0x50 + count++ * 4) = buf;
+            sub->slots[count++] = buf;
             slot_x = (s32)buf;
             prev_arg = (u8 *)buf - 0x60;
             new_buf = copy_record_list((void *)slot_x, prev_arg);
@@ -664,12 +624,11 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
             buf = new_buf;
             offset_record_coordinates((void *)slot_x, 1, 1);
             color2 = 0x80808;
-            tmp = count << 2;
+            tmp = count * sizeof(sub->slots[0]);
             count++;
             base_offset = -0xA;
-            tmp += (s32)sub;
             *(u32 *)cursor = color2;
-            *(void **)((u8 *)tmp + 0x50) = buf;
+            *(void **)((u8 *)sub->slots + tmp) = buf;
             ((u8 *)buf)[1] = 0x38;
             if (value_a == 0) {
                 base_offset = -2;
@@ -716,7 +675,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
             ((u8 *)buf)[1] = tail_flags;
             *(s32 *)((u8 *)buf + 0x14) = tail_field1c;
             buf = (u8 *)buf + 0x18;
-            *(void **)((u8 *)sub + 0x50 + count * 4) = buf;
+            sub->slots[count] = buf;
             ((u8 *)buf)[1] = 0x81;
             *(s16 *)((u8 *)buf + 4) = 0x20;
             *(s16 *)((u8 *)buf + 6) = 0;
@@ -726,45 +685,6 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
         sub->fade_in_delay = unused_flags;
     }
 }
-typedef struct S_800B1B10_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void (*unk_10)(FloatingNumberWidget *, ObjectPosition *, void *);
-    u8 pad_14[0xC];
-    void * unk_20;
-    u8 pad_24[0x34];
-    s32 unk_58;
-    u8 pad_5C[0x14];
-    s32 unk_70;
-    s32 unk_74;
-} S_800B1B10_0;   /* obj in build_owned_floating_number_widget */
-
-
-typedef struct S_800B1B10_2 {
-    void *unk_00;
-    void * unk_04;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    u8 pad_0E[0x2];
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    u8 pad_20[0x2];
-    s16 unk_22;
-    s16 unk_24;
-    u16 unk_26;
-    s32 unk_28;
-    s32 unk_2C;
-    s32 unk_30;
-} S_800B1B10_2;   /* sub in build_owned_floating_number_widget */
-
-typedef struct S_800B1B10_4 {
-    u8 unk_00;
-    u8 unk_01;
-} S_800B1B10_4;   /* owner_held in build_owned_floating_number_widget */
 
 typedef struct S_800B1B10_5 {
     u8 unk_00;
@@ -785,17 +705,11 @@ typedef struct S_800B1B10_5 {
     s32 unk_14;
 } S_800B1B10_5;   /* (void *) b_held in build_owned_floating_number_widget */
 
-typedef struct S_800B1B10_6 {
-    u8 pad_00[0x50];
-    s32 unk_50;
-} S_800B1B10_6;   /* ((style_held++ * 4) + sub) in build_owned_floating_number_widget */
-
-extern s32 allocate_text_record_buffer(void);
+extern u8 *allocate_text_record_buffer(void);
 
 /* Build the floating number/icon widget for the owner: allocate it and lay out its digit sprites. */
 void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags) {
     u16 saved_flags;
-    S_800B1B10_4 *owner_held = owner;
     DungeonItemEntry *item = owner;
     s32 a_held = value_a;
     s32 b_held = value_b;
@@ -805,7 +719,7 @@ void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s
     register s16 compact_s16;
     s32 offset;
     void *obj;
-    ObjectNodeHeader *obj_header;
+    FloatingNumberWidgetNode *widget;
     s32 obj_2;
     s32 style_byte;
     s32 geom;
@@ -814,10 +728,12 @@ void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s
     s32 copy_a;
     s32 copy_b;
     void *value_4;
-    union { void *pointer; s32 bits; } glyph_end; /* BYTES: retain the masked glyph-end word and pointer lifetime. */
+    void *glyph_end;
     s32 tail;
-    S_800B1B10_2 *sub;
+    FloatingNumberWidget *sub;
     s32 *slots;
+    u8 *text_buffer;
+    u8 *records;
     ObjectPosition *header;
     void *part;
     SpriteFrameState *meta;
@@ -828,47 +744,47 @@ void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s
     obj = allocate_list_node(call_kind, alloc_data);
     compact_s16 = compact_held;
     if (obj != 0) {
-        obj_header = obj;
-        meta = obj_header->sprite;
-        header = obj_header->position;
+        widget = obj;
+        meta = widget->node.sprite;
+        header = widget->node.position;
         sub = NODE_BODY(obj);
         header->x.w.i = a_held;
         header->y.w.i = b_held;
-        sub->unk_08 = 1;
+        sub->projection_mode = 1;
         meta->scale_x = 0x1000;
         meta->color.word = 0;
-        ((S_800B1B10_0 *)obj)->unk_10 = update_fading_effect_scale;
+        widget->node.update_callback = update_fading_effect_scale;
         register_node(obj, transform_linked_quad_batches);
         call_kind = 3;
         style_byte = (s32) (style_held << 0x10) >> 0x18;
-        sub->unk_24 = (s16) style_byte;
-        sub->unk_0A = a_held;
-        sub->unk_0C = b_held;
-        sub->unk_00 = (obj + 0x70);
-        sub->unk_04 = (obj + 0x58);
+        sub->dismiss_predicate_id = (s16) style_byte;
+        sub->field0A = a_held;
+        sub->field0C = b_held;
+        sub->field00 = sub->slots;
+        sub->field04 = &sub->icon_tint_color;
         if (has_enough_available_nodes(call_kind) != 0) {
-            a_held = (s32) allocate_text_record_buffer();
+            text_buffer = allocate_text_record_buffer();
             slots = (obj + 0x5C);
-            sub->unk_28 = a_held;
-            b_held = a_held;
-            ((S_800B1B10_0 *)obj)->unk_70 = b_held;
-            part = lookup_item_category_mapped_value(owner_held->unk_01, owner_held->unk_00);
+            sub->text_buffers[0] = text_buffer;
+            records = text_buffer;
+            widget->sub.slots[0] = records;
+            part = lookup_item_category_mapped_value(item->kind, item->unk_00);
             style_held = 2;
-            b_held = (s32) copy_record_list((void *) b_held, part);
-            or_record_list_halfword_flags((void *) a_held, 0x20);
-            or_flags_into_record_list((void *) a_held, style_held);
+            records = copy_record_list(records, part);
+            or_record_list_halfword_flags(text_buffer, 0x20);
+            or_flags_into_record_list(text_buffer, style_held);
             {
                 s32 color_v0;
                 color_v0 = 0x808080;
-                ((S_800B1B10_0 *)obj)->unk_58 = color_v0;
+                widget->sub.icon_tint_color = color_v0;
             }
             value_4 = get_unused_text_buffer();
             *append_item_name_with_value(item, value_4) = 0;
-            glyph_end.pointer = decode_fullwidth_text((void *) b_held, value_4, 0);
+            glyph_end = decode_fullwidth_text(records, value_4, 0);
             {
-                s32 mask_v1;
-                mask_v1 = 0x7FFFFFFF;
-                ((S_800B1B10_0 *)obj)->unk_74 = glyph_end.bits & mask_v1;
+                unsigned long mask_v1;
+                mask_v1 = ~0x80000000UL;
+                widget->sub.slots[1] = (void *)((unsigned long)glyph_end & mask_v1);
             }
             obj_2 = strlen(value_4) * 4;
             if ((compact_held << 0x10) != 0) {
@@ -877,15 +793,15 @@ void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s
             } else {
                 offset = 0x8A;
             }
-            offset_record_coordinates((void *) b_held, offset, (s16) ((0 - (s8) ((u8)((S_800B1B10_5 *)((void *) b_held))->unk_03))
+            offset_record_coordinates(records, offset, (s16) ((0 - ((S_800B1B10_5 *)records)->unk_03)
                 - 0xE));
             offset = 8;
             if ((compact_s16 << 0x10) != 0) {
                 offset = 4;
             }
-            set_record_flags_and_negate_x((void *) b_held, offset);
-            or_record_list_halfword_flags((void *) b_held, 0x20);
-            or_flags_into_record_list((void *) b_held, 2);
+            set_record_flags_and_negate_x(records, offset);
+            or_record_list_halfword_flags(records, 0x20);
+            or_flags_into_record_list(records, 2);
             {
                 s32 color_v0;
                 color_v0 = 0x808080;
@@ -893,51 +809,51 @@ void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s
             }
             slots++;
             strlen(value_4);
-            b_held = (s32) allocate_text_record_buffer();
-            sub->unk_2C = b_held;
+            records = allocate_text_record_buffer();
+            sub->text_buffers[1] = records;
             {
-                s32 mask_v0;
-                mask_v0 = 0x7FFFFFFF;
-                ((S_800B1B10_6 *)(((style_held++ * 4) + (u8 *)sub)))->unk_50 = b_held & mask_v0;
+                unsigned long mask_v0;
+                mask_v0 = ~0x80000000UL;
+                sub->slots[style_held++] = (void *)((unsigned long)records & mask_v0);
             }
-            copy_record_list((void *) b_held, glyph_end.pointer);
-            offset_record_coordinates(glyph_end.pointer, 1, 1);
-            b_held = (s32) allocate_text_record_buffer();
-            sub->unk_30 = b_held;
+            copy_record_list(records, glyph_end);
+            offset_record_coordinates(glyph_end, 1, 1);
+            records = allocate_text_record_buffer();
+            sub->text_buffers[2] = records;
             *slots = 0x80808;
             geom = 0x80000;
-            ((S_800B1B10_6 *)(((style_held * 4) + (u8 *)sub)))->unk_50 = b_held;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_01 = 0x38U;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_02 = -0xA;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_03 = -0x10;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_0A = (s8) (obj_2 + 0x18);
-            ((S_800B1B10_5 *)((void *) b_held))->unk_09 = 0;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_08 = 0;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_0B = 0x14;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_00 = 0xC0;
-            sub->unk_10 = 0;
-            sub->unk_14 = 0;
+            sub->slots[style_held] = records;
+            ((S_800B1B10_5 *)records)->unk_01 = 0x38U;
+            ((S_800B1B10_5 *)records)->unk_02 = -0xA;
+            ((S_800B1B10_5 *)records)->unk_03 = -0x10;
+            ((S_800B1B10_5 *)records)->unk_0A = (s8) (obj_2 + 0x18);
+            ((S_800B1B10_5 *)records)->unk_09 = 0;
+            ((S_800B1B10_5 *)records)->unk_08 = 0;
+            ((S_800B1B10_5 *)records)->unk_0B = 0x14;
+            ((S_800B1B10_5 *)records)->unk_00 = 0xC0;
+            sub->box_color0 = 0;
+            sub->box_color1 = 0;
             geom |= 0x4008;
-            sub->unk_18 = geom;
-            sub->unk_1C = geom;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_04.at00.v = (s32) sub->unk_10;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_0C = (s32) sub->unk_14;
-            copy_a = sub->unk_18;
+            sub->box_color2 = geom;
+            sub->box_color3 = geom;
+            ((S_800B1B10_5 *)records)->unk_04.at00.v = (s32) sub->box_color0;
+            ((S_800B1B10_5 *)records)->unk_0C = (s32) sub->box_color1;
+            copy_a = sub->box_color2;
             style_held++;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_10 = copy_a;
-            copy_b = sub->unk_1C;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_01 |= 2;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_14 = copy_b;
-            b_held += 0x18;
-            ((S_800B1B10_6 *)(((style_held * 4) + (u8 *)sub)))->unk_50 = b_held;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_01 = 0x81;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_04.at00u.v = 0x20;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_04.at02.v = 0;
-            ((S_800B1B10_5 *)((void *) b_held))->unk_00 = 0xC0;
+            ((S_800B1B10_5 *)records)->unk_10 = copy_a;
+            copy_b = sub->box_color3;
+            ((S_800B1B10_5 *)records)->unk_01 |= 2;
+            ((S_800B1B10_5 *)records)->unk_14 = copy_b;
+            records += 0x18;
+            sub->slots[style_held] = records;
+            ((S_800B1B10_5 *)records)->unk_01 = 0x81;
+            ((S_800B1B10_5 *)records)->unk_04.at00u.v = 0x20;
+            ((S_800B1B10_5 *)records)->unk_04.at02.v = 0;
+            ((S_800B1B10_5 *)records)->unk_00 = 0xC0;
         }
-        sub->unk_22 = 4;
+        sub->fade_steps = 4;
         flags_held = saved_flags;
-        sub->unk_26 = flags_held;
+        sub->fade_in_delay = flags_held;
     }
 }
 
@@ -960,28 +876,15 @@ void cycle_dungeon_palette_row(EntityPanelObjectBody *state) {
 }
 
 /* cfail-repair: tf7-phase1-cache-v3 */
-typedef struct S_800B1F00_0 {
-    u8 pad_00[0x10];
-    void (*unk_10)(EntityPanelObjectBody *);
-} S_800B1F00_0;
-
-/* Create an object and assign cycle_dungeon_palette_row to its data pointer. */
+/* Install the palette-row callback on a new active node. */
 void create_palette_cycle_object(void) {
-    S_800B1F00_0 *object;
+    ObjectNodeHeader *object;
 
     object = allocate_flagged_object_node(0);
     if (object != 0) {
-        object->unk_10 = cycle_dungeon_palette_row;
+        object->update_callback = cycle_dungeon_palette_row;
     }
 }
-
-typedef struct S_800B1F34_0 {
-    s16 * unk_00;
-    u16 unk_04;
-    u16 unk_06;
-} S_800B1F34_0;   /* arg0 in advance_timed_panel_motion */
-
-
 
 enum PanelMotionState {
     PANEL_MOTION_INIT = 0,
@@ -991,66 +894,56 @@ enum PanelMotionState {
 };
 
 /* Advances timed motion phases, updates the output offset, and sets the global update flag. */
-void advance_timed_panel_motion(S_800B1F34_0 *animation, ObjectPosition *motion)
+void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition *motion)
 {
     s16 state;
-    u16 countdown;
+    s16 countdown;
     ActorRecord *update_state;
 
-    state = ((s16)animation->unk_04);
+    state = animation->phase;
     switch (state) {
     case PANEL_MOTION_INIT:
-        animation->unk_06 = 0x10;
-        animation->unk_04++;
+        animation->ticks_left = 0x10;
+        animation->phase++;
     case PANEL_MOTION_ACCELERATE:
         motion->velocity_z.v -= 0x4000;
-        countdown = animation->unk_06 - 1;
-        animation->unk_06 = countdown;
-        if ((s16)countdown < 0) {
-            animation->unk_06 = 0x40;
-            animation->unk_04++;
+        countdown = animation->ticks_left - 1;
+        animation->ticks_left = countdown;
+        if (countdown < 0) {
+            animation->ticks_left = 0x40;
+            animation->phase++;
         }
         break;
     case PANEL_MOTION_REVERSE:
         motion->velocity_z.v += 0x6000;
-        countdown = animation->unk_06 - 1;
-        animation->unk_06 = countdown;
-        if ((s16)countdown < 0) {
-            animation->unk_06 = 0x3C;
-            animation->unk_04++;
+        countdown = animation->ticks_left - 1;
+        animation->ticks_left = countdown;
+        if (countdown < 0) {
+            animation->ticks_left = 0x3C;
+            animation->phase++;
         }
     case PANEL_MOTION_WAIT:
-        countdown = animation->unk_06 - 1;
-        animation->unk_06 = countdown;
-        if ((s16)countdown < 0) {
+        countdown = animation->ticks_left - 1;
+        animation->ticks_left = countdown;
+        if (countdown < 0) {
             motion->velocity_z.v = 0;
-            animation->unk_06 = 0x3C;
-            animation->unk_04++;
+            animation->ticks_left = 0x3C;
+            animation->phase++;
         }
         break;
     }
     update_state = primary_actor_record;
     motion->z.v -= motion->velocity_z.v;
     update_state->flags1C |= 0x40000000;
-    *animation->unk_00 = 0x20 - motion->z.unsigned_parts.integer;
+    *animation->tile_height = 0x20 - motion->z.unsigned_parts.integer;
 }
 #include "shared/game_work.h"
-struct S_800B1F34_0;
-extern void advance_timed_panel_motion(struct S_800B1F34_0 *animation, ObjectPosition *motion);
 
 typedef struct S_800B2074_4 {
     s16 unk_00;
     u16 unk_02;
     u16 unk_04;
 } S_800B2074_4;
-
-typedef struct S_800B2074_5 {
-    u16 * unk_00;
-    u8 pad_04[0xA];
-    u16 unk_0E;
-    u8 pad_10[0x1A];
-    u16 unk_2A;
-} S_800B2074_5;
 
 typedef union { void *pointer; u32 word; } InitSlot;
 /* Creates an object at the given map position and updates its tile record. */
@@ -1062,7 +955,7 @@ s32 create_map_position_object(s32 world_x, s32 world_z) {
     void *init_object;
     void *init_data;
 
-    S_800B2074_5 *state_fields;
+    TimedPanelMotionBody *state_fields;
     u16 inherited_value;
     ObjectPosition *transform;
     SpriteFrameState *render_state;
@@ -1090,30 +983,30 @@ s32 create_map_position_object(s32 world_x, s32 world_z) {
         transform->x.w.i = pos_x;
         transform->y.w.i = pos_z;
         tile_addr += (((s32) (pos_x << 0xA) >> 0x10) + (((s32) (pos_z << 0xA) >> 0x10) << g_game_work.map.shiftX)) * 6;
-        ((S_800B2074_5 *)(object + 1))->unk_00 = (u16 *) (tile_addr + 2);
+        state_fields = NODE_BODY(object);
+        state_fields->tile_height = (u16 *)(tile_addr + 2);
         ((S_800B2074_4 *)tile_addr)->unk_00 = 3;
-        transform->z.w.i = (s16) (0 - *((S_800B2074_5 *)(object + 1))->unk_00);
+        transform->z.w.i = (s16) (0 - *state_fields->tile_height);
         ((S_800B2074_4 *)tile_addr)->unk_02 = (u16) (((S_800B2074_4 *)tile_addr)->unk_02 + 0x20);
         ((S_800B2074_4 *)tile_addr)->unk_04 = (u16) (((S_800B2074_4 *)tile_addr)->unk_04 | 1);
-        state_fields = NODE_BODY(object);
         play_sound_if_enabled(0x603);
         inherited_value = primary_actor_record->facing;
-        state_fields->unk_0E = inherited_value;
+        state_fields->heading = inherited_value;
     }
 }
 
 extern struct { s32 unk0; s32 pad[2]; } D_800814A0;
 
 /* Advances the accumulator and decrements the counter, setting flags on underflow. */
-void update_sprite_chain_countdown(void *counter_state, void *accumulator, void *update_arg) {
+void update_sprite_chain_countdown(SpriteChainEffectBody *counter, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 remaining;
 
-    *((s32 *) accumulator + 2) = *((s32 *) accumulator + 2) + 0x8000;
-    advance_sprite_animation_and_textures(update_arg);
-    remaining = *(u16 *) ((u8 *) counter_state + 6) - 1;
-    *(u16 *) ((u8 *) counter_state + 6) = remaining;
+    position->z.v += 0x8000;
+    advance_sprite_animation_and_textures(sprite);
+    remaining = counter->ticks_left - 1;
+    counter->ticks_left = remaining;
     if (remaining < 0) {
-        *(u16 *) ((u8 *) counter_state - 2) |= 0x8000;
+        NODE_HEADER(counter)->flags |= NODE_REMOVE;
         D_800814A0.unk0 = D_800814A0.unk0 | OBJECT_REMOVE_PENDING;
     }
 }
@@ -1123,45 +1016,31 @@ typedef struct {
     s32 word[6];
 } CopyBlock;
 
-typedef struct {
-    u8 pad00[0x0C];
-    s32 color;
-    u8 pad10[0x0C];
-    u16 scale_x;
-    u16 scale_y;
-} RenderPart;
-
-typedef struct {
-    ObjectNodeHeader node;
-    u8 pad20[6];
-    u16 kind;
-} Object;
-
-
-extern void update_sprite_chain_countdown(void *counter_state, void *accumulator, void *update_arg);
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /* Creates an object from the source block and initializes its render part. */
 void create_sprite_chain_effect(CopyBlock *source)
 {
-    Object *object;
+    ObjectNodeHeader *object;
+    SpriteChainEffectBody *counter;
     SpriteFrameState *part;
     void *copy_data;
     CopyBlock *copy_dst;
 
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {
-        object->node.update_callback = update_sprite_chain_countdown;
-        register_node(&object->node, project_sprite_chain);
-        copy_data = object->node.position;
+        object->update_callback = update_sprite_chain_countdown;
+        register_node(object, project_sprite_chain);
+        copy_data = object->position;
         copy_dst = copy_data;
         *copy_dst = *source;
 
-        part = object->node.sprite;
+        part = object->sprite;
         part->color.word = 0x00808080;
         part->scale_y = 0x1000;
         part->scale_x = 0x1000;
         select_record_entry_and_value(part, shared_sprite_entries, 0);
-        object->kind = 0x20;
+        counter = NODE_BODY(object);
+        counter->ticks_left = 0x20;
     }
 }

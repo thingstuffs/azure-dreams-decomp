@@ -4,9 +4,6 @@
 
 typedef void (*TownCallback)(void *, void *, s32);
 
-extern u8 D_807007B4[];
-extern u8 D_807007C0[];
-extern u8 D_807007C8[];
 extern u8 D_807007D0[];
 extern s32 devkit_scene_mode[];
 extern s32 devkit_scene_list_length[];

@@ -10,7 +10,6 @@
 #include "town/map/variant_data.h"
 #include "town/menu/window.h"
 
-extern u32 D_800D1BF4[2];
 
 typedef struct S_800B98B4_3 {
     u8 pad_00[0x33A4];

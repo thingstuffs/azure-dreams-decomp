@@ -16,7 +16,7 @@ typedef struct S_800D6804_1 {
     } unk_04;   /* overlapping accesses */
     s32 unk_08;
     u8 pad_0C[0x26];
-    union { s16 s; u16 u; } unk_32;   /* accessed as both */
+    s16 unk_32;
     s16 unk_34;
 } S_800D6804_1;   /* arg0 in advance_decaying_effect_state */
 
@@ -29,6 +29,8 @@ static __inline__ void decay_step(ObjectPosition *s)
 }
 
 /* Advance the state with a decaying delta and fade the effect color until its timer expires. */
+#include "dungeon/effect/shade_callbacks_api.h"
+
 void advance_decaying_effect_state(void *effect_arg, void *state_data)
 {
     S_800D6804_1 *effect = effect_arg;
@@ -37,17 +39,17 @@ void advance_decaying_effect_state(void *effect_arg, void *state_data)
     decay_step(state_data);
 
     effect->unk_04.at00.v =
-        (effect->unk_00 * effect->unk_32.s) /
+        (effect->unk_00 * effect->unk_32) /
         effect->unk_34;
     effect->unk_04.at01.v =
-        (effect->unk_01 * effect->unk_32.s) /
+        (effect->unk_01 * effect->unk_32) /
         effect->unk_34;
     effect->unk_04.at02.v =
-        (effect->unk_02 * effect->unk_32.s) /
+        (effect->unk_02 * effect->unk_32) /
         effect->unk_34;
 
-    frames_left = effect->unk_32.u - 1;
-    effect->unk_32.s = frames_left;
+    frames_left = effect->unk_32 - 1;
+    effect->unk_32 = frames_left;
     effect->unk_08 = effect->unk_04.at00u.v;
     if ((frames_left << 16) <= 0) {
         (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;

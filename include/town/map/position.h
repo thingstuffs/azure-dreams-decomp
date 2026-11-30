@@ -36,4 +36,6 @@ void create_town_map_entry_processor(void);
 /* write_map_mod_square.c */
 void write_map_mod_square(s16 top_left, s16 top_right, s16 bottom_left, s16 bottom_right, struct ObjectPosition *pos);
 
+extern u16 *D_800D17D8[];
+
 #endif

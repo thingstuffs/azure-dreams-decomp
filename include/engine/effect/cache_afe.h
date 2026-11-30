@@ -11,6 +11,6 @@ extern u16 cached_vsync_frame_id;
 
 /* Updates the cached upper bits and calls func_800542BC when they change. */
 
-s32 update_vsync_frame_id(s32 id_mode);
+#include "engine/graphics.h"
 
 #endif

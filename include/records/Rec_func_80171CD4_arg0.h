@@ -14,8 +14,7 @@ typedef struct Rec_func_80171CD4_arg0 {
     s32 unk_90;
     u8 pad_94[0x2];
     s16 unk_96;
-    u8 pad_98[0x2];
-    union { s8 as_s8; u8 as_u8; } unk_9A;   /* read as s8 by 1, u8 by 1 */
+    u8 pad_98[0x3];
     s8 unk_9B;
     u8 pad_9C[0x1];
     s8 unk_9D;

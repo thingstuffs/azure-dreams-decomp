@@ -23,7 +23,7 @@ typedef struct {
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 
-extern u8 level_decrease_message[28];
+#include "shared/dungeon_floor.h"
 
 /* Processes an entity's item interaction and consumes the item when finished. */
 s32 use_item_to_lower_level(ActorRecord *entity, DungeonItemEntry *item, s16 action) {

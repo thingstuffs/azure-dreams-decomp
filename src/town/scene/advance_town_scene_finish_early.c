@@ -4,8 +4,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 #include "town/player/state.h"
-extern u8 D_8001D7A0[];
-extern u8 D_8001D6B0[];
 
 typedef s32 (*Callback)(s32, s32);
 

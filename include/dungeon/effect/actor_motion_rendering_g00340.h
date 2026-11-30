@@ -7,14 +7,8 @@
 #include "dungeon/actor.h"
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
+#include "shared/sprite_frame_state.h"
 #include "records/Rec_func_800A9E70_arg0.h"
-
-#define U8_AT(p, o)  (*(u8 *)((u8 *)(p) + (o)))
-#define S8_AT(p, o)  (*(s8 *)((u8 *)(p) + (o)))
-#define U16_AT(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define S16_AT(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U32_AT(p, o) (*(u32 *)((u8 *)(p) + (o)))
-#define S32_AT(p, o) (*(s32 *)((u8 *)(p) + (o)))
 
 #include "dungeon/actor/callback.h"
 
@@ -27,6 +21,6 @@ extern s16 sample_terrain_surface_height(u16, u16, s16);
 
 /* Functions defined in this translation unit. */
 void update_pending_entity_action(Rec_func_800A9E70_arg0 *actor, ObjectPosition *update_arg1, s32 update_arg2, EntityRec *entity);
-void update_actor_motion_and_rendering(u8 *actor, ObjectPosition *motion, u8 *render);
+void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *render);
 
 #endif

@@ -24,7 +24,6 @@
 #include "dungeon/monster/dragon/transition_effect.h"
 typedef void (*DungeonCallback)(void *, void *, void *, void *);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 #include "dungeon/actor/callback.h"
 #include "dungeon/monster/garuda/actor_status_events_g00019.h"
 extern void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);

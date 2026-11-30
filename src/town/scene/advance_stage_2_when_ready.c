@@ -16,7 +16,7 @@ extern ValueHolder *devkit_stage_value_owner[3];
 extern State *devkit_state_slots[3];
 
 extern void shift_index_and_add_offset(s32 entry);
-extern void set_devkit_flag_by_index(s32 entry);
+#include "town/devkit.h"
 
 /* When gate 2 and the counter both pass, set stage flag 8 and return the stage handler's result. */
 s32 advance_stage_2_when_ready(s32 entry) {

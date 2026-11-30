@@ -21,7 +21,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
     u32 next_state;
     u32 next_timer;
 
-    state = transition->unk_12.s;
+    state = (s16)transition->unk_12;
     switch (state) {
     case 0:
     default:
@@ -32,10 +32,10 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
         return;
 
     case 2:
-        next_state = transition->unk_12.u;
+        next_state = transition->unk_12;
         next_timer = 0x11;
         transition->slide_timer = next_timer;
-        transition->unk_12.u = next_state + 1;
+        transition->unk_12 = next_state + 1;
         return;
 
     case 3:
@@ -46,7 +46,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
             return;
         }
         transition->slide_timer = 0x11;
-        transition->unk_12.u = transition->unk_12.u + 1;
+        transition->unk_12 = transition->unk_12 + 1;
         target->z.unsigned_parts.integer = 3;
         return;
 
@@ -68,10 +68,10 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
         return;
 
     case 10:
-        next_state = transition->unk_12.u;
+        next_state = transition->unk_12;
         next_timer = 0x14;
         transition->slide_timer = next_timer;
-        transition->unk_12.u = next_state + 1;
+        transition->unk_12 = next_state + 1;
         return;
 
     case 11:

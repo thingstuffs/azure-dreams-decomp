@@ -10,7 +10,6 @@ typedef struct {
 extern State *devkit_state_slots[3];
 
 extern void shift_index_and_add_offset(s32 carry_value);
-extern void set_devkit_flag_by_index(s32 carry_value);
 
 
 /* Devkit page 2: pass the value through when idle, else set the redraw flag and rescan. */

@@ -21,8 +21,8 @@ typedef struct ParentReturnEffectBody {
     u8 unk_16[0x1C];
     s16 fade_level;
     u8 unk_34[0x2];
-    union { s16 s; u16 u; } target_x;
-    union { s16 s; u16 u; } target_y;
+    s16 target_x;
+    s16 target_y;
     u16 target_z;
     u8 unk_3C[0x4];
     s32 velocity_x;
@@ -49,8 +49,7 @@ void finish_staged_jump_at_tile_center(ActorRecord *action, ObjectPosition *moti
 
 void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *entity);
 
-struct S_80173C40_0;
-void initialize_object_and_clear_state(struct S_80173C40_0 *object, ObjectPosition *position, SpriteFrameState *init_context, ActorRecord *actor);
+void initialize_object_and_clear_state(ActorRecord *object, ObjectPosition *position, SpriteFrameState *init_context, ActorRecord *actor);
 
 /* Directional frame entries; the full allocation extent is not inferred. */
 extern u8 death_frame_set[];
@@ -64,4 +63,47 @@ void begin_death_attack(ActorRecord *action_state, ObjectPosition *effect_contex
 s32 try_death_attack(ActorRecord *action_state, ObjectPosition *effect_arg, SpriteFrameState *target, ActorRecord *actor);
 void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, SpriteFrameState *entity_in, ActorRecord *actor_in);
 
+extern u8 death_leap_windup_direction_frames[8];
+extern s32 death_slot_a_action_resume_address;
+extern u8 death_slot_a_defeat_direction_frames[8];
+extern u8 death_slot_a_direction_frames[8];
+extern u8 death_slot_a_hurt_direction_frames[8];
+extern u8 death_slot_a_leap_land_direction_frames[8];
+extern u8 death_slot_a_leap_launch_direction_frames[8];
+extern u8 death_slot_a_leap_recover_direction_frames[8];
+extern s32 death_slot_b_action_resume_address;
+extern u8 death_slot_b_defeat_direction_frames[8];
+extern u8 death_slot_b_direction_frames[8];
+extern u8 death_slot_b_hurt_direction_frames[8];
+extern u8 death_slot_b_leap_land_direction_frames[8];
+extern u8 death_slot_b_leap_launch_direction_frames[8];
+extern u8 death_slot_b_leap_recover_direction_frames[8];
+extern s32 death_slot_c_action_resume_address;
+extern u8 death_slot_c_defeat_direction_frames[8];
+extern u8 death_slot_c_direction_frames[8];
+extern u8 death_slot_c_hurt_direction_frames[8];
+extern u8 death_slot_c_leap_land_direction_frames[8];
+extern u8 death_slot_c_leap_launch_direction_frames[8];
+extern u8 death_slot_c_leap_recover_direction_frames[8];
+extern s32 death_slot_d_action_resume_address;
+extern u8 death_slot_d_defeat_direction_frames[8];
+extern u8 death_slot_d_direction_frames[8];
+extern u8 death_slot_d_hurt_direction_frames[8];
+extern u8 death_slot_d_leap_land_direction_frames[8];
+extern u8 death_slot_d_leap_launch_direction_frames[8];
+extern u8 death_slot_d_leap_recover_direction_frames[8];
+extern s32 death_slot_e_action_resume_address;
+extern u8 death_slot_e_defeat_direction_frames[8];
+extern u8 death_slot_e_direction_frames[8];
+extern u8 death_slot_e_hurt_direction_frames[8];
+extern u8 death_slot_e_leap_land_direction_frames[8];
+extern u8 death_slot_e_leap_launch_direction_frames[8];
+extern u8 death_slot_e_leap_recover_direction_frames[8];
+extern s32 death_slot_f_action_resume_address;
+extern u8 death_slot_f_defeat_direction_frames[8];
+extern u8 death_slot_f_direction_frames[8];
+extern u8 death_slot_f_hurt_direction_frames[8];
+extern u8 death_slot_f_leap_land_direction_frames[8];
+extern u8 death_slot_f_leap_launch_direction_frames[8];
+extern u8 death_slot_f_leap_recover_direction_frames[8];
 #endif

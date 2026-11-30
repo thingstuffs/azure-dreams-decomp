@@ -136,18 +136,14 @@ typedef struct R10_80172C54_S_80172C54_0 {
     u16 unk_98;
     u8 pad_9A[0x1];
     u8 unk_9B;
-    u8 pad_9C[0x2];
-    union { s16 s; u16 u; } unk_9E;   
-    u8 pad_A0[0x4];
+    u8 pad_9C[0x8];
     s32 unk_A4;
 } R10_80172C54_S_80172C54_0;
 
 typedef struct R10_80173080_S_80173080_0 {
     u8 pad_00[0x8C];
     u8 * unk_8C;
-    u8 pad_90[0x6];
-    union { u16 u; s16 s; } timer;   
-    u8 pad_98[0x3];
+    u8 pad_90[0xB];
     u8 phase;
 } R10_80173080_S_80173080_0;
 typedef struct R10_80173080_S_80173080_3 {
@@ -159,8 +155,7 @@ typedef struct R10_80173080_S_80173080_3 {
 typedef struct R10_80173280_S_80173280_0 {
     u8 pad_00[0x8C];
     u8 * unk_8C;
-    u8 pad_90[0x6];
-    union { u16 s; s16 u; } timer;   
+    u8 pad_90[0x8];
     u16 unk_98;
     u8 pad_9A[0x1];
     u8 phase;
@@ -181,9 +176,7 @@ typedef struct R10_80173280_S_80173280_7 {
 typedef struct R10_8017380C_S_8017380C_0 {
     u8 pad_00[0x8C];
     void * unk_8C;
-    u8 pad_90[0x6];
-    union { s16 s; u16 u; } timer;   
-    u8 pad_98[0x3];
+    u8 pad_90[0xB];
     u8 phase;
 } R10_8017380C_S_8017380C_0;
 typedef struct R10_80173BBC_S_80173D4C_0 {
@@ -337,7 +330,7 @@ typedef struct R10_80174F24_S_func_80AF3724_2 {
 typedef struct RandomizedOscillatingEffectBody {
     u8 pad_00[0x18];
     s16 heading;
-    union { s16 s; u16 u; } age;
+    s16 age;
     u8 pad_1C[0xC];
     R10_80174F24_LocalPacket sprite_source;
     u8 pad_34[0x2E];
@@ -431,8 +424,7 @@ struct ObjectNodeHeader;
 s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
-void on_actor_status_updated(void *actor);
-s32 get_cd_command_queue_depth(void);
+#include "engine/cd.h"
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
@@ -447,11 +439,11 @@ void initialize_timed_motion_step(unsigned short countdown, unsigned int amount)
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 void unlink_node();
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
-void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute);
+#include "engine/graphics.h"
 s32 read_stream_cue_start_offset(void);
 s32 lookup_masked_byte_table(ActorRecord *actor);
 void unlink_entity_node(struct EntityLinkNode *node);
-void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
+#include "dungeon/item.h"
 void *create_status_linked_render_effect();
 #include "dungeon/effect/sprite/shared_entries.h"
 extern u8 snowman_direction_frames[];

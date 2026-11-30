@@ -3,7 +3,6 @@
 #include "engine/scene.h"
 #include "town/map/resource.h"
 
-extern u32 D_800D1B64[2];
 
 /* Pass D_800D1B64 to file_load_com. */
 void load_resource_data(void) {

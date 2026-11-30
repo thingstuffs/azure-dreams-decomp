@@ -24,13 +24,12 @@ void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *state, ObjectPosi
     u16 scale;
     s16 elapsed;
     s16 duration;
-    ovl_1930844_81910844_S_81910844_1 *owner;
+    ApproachingImpactSpellBody *owner;
 
     owner = state->owner;
-    owner->unk_14 =
-        (u16) (owner->unk_14 + 1);
-    state->elapsed.s =
-        (u16) (state->elapsed.s + 1);
+    owner->child_updates++;
+    state->elapsed =
+        (u16) (state->elapsed + 1);
     pos_x = motion->x.v;
     velocity_x = motion->velocity_x.v;
     pos_y = motion->y.v;
@@ -41,20 +40,19 @@ void advance_shrinking_arc_effect(RandomAngleSpriteEffectBody *state, ObjectPosi
         state->initial_z + motion->velocity_z.v;
     motion->z.v =
         state->initial_z -
-        ((rsin((0x800 / state->duration.s) *
-                        (s16) state->elapsed.s) >> 4) << 0xE);
-    scale_step = 0x200 / state->duration.s;
+        ((rsin((0x800 / state->duration) *
+                        state->elapsed) >> 4) << 0xE);
+    scale_step = 0x200 / state->duration;
     angle = visual->angle_z;
     scale = visual->scale_y;
     visual->angle_z = angle + 0x300;
     scale = scale - scale_step;
     visual->scale_y = scale;
     visual->scale_x = scale;
-    elapsed = state->elapsed.u;
-    duration = state->duration.s;
+    elapsed = state->elapsed;
+    duration = state->duration;
     if (elapsed > duration) {
-        ((ovl_1930844_81910844_S_81910844_0_pre *)state)[-1].unk_00 =
-            ((ovl_1930844_81910844_S_81910844_0_pre *)state)[-1].unk_00 | 0x8000;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -67,18 +65,18 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
     s32 initial_z;
     s32 rounded_random;
     SpriteFrameState *sprite;
-    RandomAngleSpriteEffectNode *effect;
+    ObjectNodeHeader *effect;
     RandomAngleSpriteEffectBody *effect_state;
     ObjectPosition *position;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
-        effect_state = &effect->body;
-        effect->header.update_callback = (void *)advance_shrinking_arc_effect;
+        effect_state = NODE_BODY(effect);
+        effect->update_callback = advance_shrinking_arc_effect;
         effect_state->owner = owner;
-        effect_state->elapsed.u = 0;
-        effect_state->duration.u = owner->travel_frames;
-        sprite = effect->header.sprite;
+        effect_state->elapsed = 0;
+        effect_state->duration = owner->travel_frames;
+        sprite = effect->sprite;
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
@@ -93,9 +91,9 @@ void * create_shrinking_arc_effect(ApproachingImpactSpellBody *owner, ObjectPosi
         sprite->angle_z = (random_value % 4096);
         sprite->scale_y = 0x400;
         sprite->scale_x = 0x400;
-        register_node(&effect->header, project_sprite_chain);
-        position = effect->header.position;
-        *(ovl_1930844_81910970_Copy6 *)position = *(ovl_1930844_81910970_Copy6 *)source_position;
+        register_node(effect, project_sprite_chain);
+        position = effect->position;
+        *position = *source_position;
         initial_z = position->z.v;
         effect_state->initial_z = initial_z;
         return effect;
@@ -119,7 +117,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
     void *start_screen;
     void *end_vertex;
     void *end_screen;
-    u8 * draw_mode_packet;
+    DR_MODE *draw_mode_packet;
     s32 radial_x;
     s32 radial_y;
     s32 ray_index = 0;
@@ -208,7 +206,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
             render_ptr = (void **) render_global;
             render_ctx = *render_ptr;
             draw_mode_packet = render_ctx->packetCursor;
-            render_ctx->packetCursor = draw_mode_packet + 0xC;
+            render_ctx->packetCursor = draw_mode_packet + 1;
             SetDrawMode(draw_mode_packet, 0, 0, GetTPage(0, effect_data->blend_mode, 0,
                 0) & 0xFFFF, 0);
             OT_SETADDR(draw_mode_packet, OT_GETADDR(projection->ordering_table
@@ -242,10 +240,10 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
     do {
         GpuContext **gfx_pool = &gfx_slot->draw_buffer;
         /* BYTES: A separate byte cursor changes the setup of the two edge addresses. */
-        u8 *start_point = (u8 *)shape + edge * 4;
+        FivePointOrbitBody *start_point = (FivePointOrbitBody *)((u8 *)shape + edge * 4);
         POLY_G4 *packet;
         DR_MODE *mode_packet;
-        u8 *end_point;
+        FivePointOrbitBody *end_point;
         s32 coord_delta;
         u16 coord;
         u16 vertex_y;
@@ -256,54 +254,55 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
 
         ((GpuLinkTag *)&packet->tag)->len = 8;
         packet->code = 0x3A;
-        packet->red0 = ovl_1930844_81910EC0_U8_AT(shape, 0x40);
-        packet->green0 = ovl_1930844_81910EC0_U8_AT(shape, 0x41);
-        packet->blue0 = ovl_1930844_81910EC0_U8_AT(shape, 0x42);
-        packet->red1 = ovl_1930844_81910EC0_U8_AT(shape, 0x40);
-        packet->green1 = ovl_1930844_81910EC0_U8_AT(shape, 0x41);
-        packet->blue1 = ovl_1930844_81910EC0_U8_AT(shape, 0x42);
-        packet->red2 = ovl_1930844_81910EC0_U8_AT(shape, 0x40);
-        packet->green2 = ovl_1930844_81910EC0_U8_AT(shape, 0x41);
-        packet->blue2 = ovl_1930844_81910EC0_U8_AT(shape, 0x42);
-        packet->red3 = ovl_1930844_81910EC0_U8_AT(shape, 0x40);
-        packet->green3 = ovl_1930844_81910EC0_U8_AT(shape, 0x41);
-        packet->blue3 = ovl_1930844_81910EC0_U8_AT(shape, 0x42);
+        packet->red0 = shape->red;
+        packet->green0 = shape->green;
+        packet->blue0 = shape->blue;
+        packet->red1 = shape->red;
+        packet->green1 = shape->green;
+        packet->blue1 = shape->blue;
+        packet->red2 = shape->red;
+        packet->green2 = shape->green;
+        packet->blue2 = shape->blue;
+        packet->red3 = shape->red;
+        packet->green3 = shape->green;
+        packet->blue3 = shape->blue;
 
-        end_point = (u8 *)shape + (((edge + 2) % 5) * 4);
+        /* BYTES: Byte-stepped edge cursor preserves address setup. */
+        end_point = (FivePointOrbitBody *)((u8 *)shape + (((edge + 2) % 5) * 4));
         {
-            u16 start_x = ovl_1930844_81910EC0_U16_AT(start_point, 0x1A);
+            u16 start_x = (u16)start_point->x[0].w.i;
 
             scratch->vertices[2].vx = start_x;
             scratch->vertices[0].vx = start_x;
         }
 
-        coord_delta = ovl_1930844_81910EC0_S32_AT(end_point, 0x18) - ovl_1930844_81910EC0_S32_AT(start_point, 0x18);
+        coord_delta = end_point->x[0].v - start_point->x[0].v;
         scratch->step_x = coord_delta;
         if (interpolate) {
             scratch->step_x = (coord_delta / divisor) * scale;
         }
 
         /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        coord = ovl_1930844_81910EC0_U16_AT(start_point, 0x1A) + ((u16 *)&scratch->step_x)[1];
+        coord = (u16)start_point->x[0].w.i + ((u16 *)&scratch->step_x)[1];
         scratch->vertices[3].vx = coord;
         scratch->vertices[1].vx = coord;
 
-        vertex_y = ovl_1930844_81910EC0_U16_AT(start_point, 0x2E);
+        vertex_y = (u16)start_point->y[0].w.i;
         scratch->vertices[2].vy = vertex_y;
         scratch->vertices[0].vy = vertex_y;
 
-        coord_delta = ovl_1930844_81910EC0_S32_AT(end_point, 0x2C) - ovl_1930844_81910EC0_S32_AT(start_point, 0x2C);
+        coord_delta = end_point->y[0].v - start_point->y[0].v;
         scratch->step_y = coord_delta;
         if (interpolate) {
             scratch->step_y = (coord_delta / divisor) * scale;
         }
 
         /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        vertex_y = ovl_1930844_81910EC0_U16_AT(start_point, 0x2E) + ((u16 *)&scratch->step_y)[1];
+        vertex_y = (u16)start_point->y[0].w.i + ((u16 *)&scratch->step_y)[1];
         scratch->vertices[3].vy = vertex_y;
         scratch->vertices[1].vy = vertex_y;
 
-        coord = (u16)position->z.w.i - ovl_1930844_81910EC0_U16_AT(shape, 0x10);
+        coord = (u16)position->z.w.i - shape->quad_height;
         scratch->vertices[1].vz = coord;
         scratch->vertices[0].vz = coord;
 
@@ -341,7 +340,7 @@ void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePo
             mode_packet = (*gfx_pool)->packetCursor;
             (*gfx_pool)->packetCursor = mode_packet + 1;
             SetDrawMode(mode_packet, 0, 0,
-                (u16)GetTPage(0, ovl_1930844_81910EC0_S16_AT(shape, 0x12), 0, 0), 0);
+                (u16)GetTPage(0, shape->blend_mode, 0, 0), 0);
 
             mode_packet->tag = (mode_packet->tag & length_mask) |
                 (scratch->ordering_table[scratch->ot_index] & addr_mask);
@@ -626,15 +625,13 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
 
 /* Queues a translucent full-screen overlay with countdown-dependent color and removes the effect when
    the count ends. */
-void draw_screen_overlay_fade(void *effect, void *unused, SpriteFrameState *fade_state) {
+void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, void *unused, SpriteFrameState *fade_state) {
 
     s8 green_blue;
     s8 frames_left;
     ovl_1930844_81911A8C_S_81911A8C_3 *overlay;
-    ovl_1930844_81911A8C_S_81911A8C_1 *effect_state;
 
-    effect_state = ((ovl_1930844_81911A8C_S_81911A8C_0 *)effect)->unk_00;
-    effect_state->unk_14 = (u16) (effect_state->unk_14 + 1);
+    effect->owner->child_updates++;
     overlay = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = overlay + 1;
     overlay->unk_0C = 0x140;
@@ -651,19 +648,21 @@ void draw_screen_overlay_fade(void *effect, void *unused, SpriteFrameState *fade
     frames_left = (u8) fade_state->frame_ticks - 1;
     fade_state->frame_ticks = frames_left;
     if ((frames_left << 0x18) == 0) {
-        (*(u16 *)((u8 *)effect + -2)) = (u16) (((ovl_1930844_81911A8C_S_81911A8C_0_pre *)effect)[-1].unk_00 | NODE_REMOVE);
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
-void create_screen_overlay_effect(s32 *initial_value) {
-    ovl_1930844_81911B9C_S_81911B9C_0 *object;
+void create_screen_overlay_effect(FivePointOrbitBody *orbit) {
+    ObjectNodeHeader *object;
+    ScreenOverlayFadeBody *body;
 
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
-        object->unk_10 = (void *)draw_screen_overlay_fade;
-        ((ObjectNodeHeader *)object)->sprite->frame_ticks = 0x10;
-        object->unk_20 = (s32) *initial_value;
+        object->update_callback = draw_screen_overlay_fade;
+        object->sprite->frame_ticks = 0x10;
+        body = NODE_BODY(object);
+        body->owner = orbit->owner;
     }
 }
 
@@ -807,7 +806,7 @@ void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *
         return;
 
     case 6:
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
@@ -822,7 +821,7 @@ void *create_five_point_orbit_effect(ApproachingImpactSpellBody *owner, ObjectPo
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != 0) {
-        obj->update_callback = (void *)update_five_point_orbit_effect;
+        obj->update_callback = update_five_point_orbit_effect;
         fields = NODE_BODY(obj);
         fields->owner = owner;
         fields->duration = 8;
@@ -873,10 +872,10 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
     s16 tile_y;
     s32 model;
     SpriteFrameState *source_sprite;
-    ovl_1930844_81912154_S_80025954_8 *destination;
+    ObjectPosition *destination;
     ObjectNodeHeader *owner_links;
     ActorRecord *owner;
-    ovl_1930844_81912154_S_80025954_7_pre *target;
+    ActorRecord *target;
     ObjectPosition *origin;
     ovl_1930844_81912154_S_80025954_9 *entity;
     SpriteFrameState *grid_source;
@@ -924,16 +923,16 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
         target = owner->target;
         if (target != NULL) {
             step_count = 1;
-            destination = target[-1].unk_00;
-            x_distance = destination->unk_00.at02.v - motion->x.w.i;
+            destination = NODE_HEADER(target)->position;
+            x_distance = destination->x.w.i - motion->x.w.i;
             x_distance = abs(x_distance);
             stack.offset.distance[0] = x_distance;
-            y_distance = destination->unk_04.at02.v - motion->y.w.i;
+            y_distance = destination->y.w.i - motion->y.w.i;
             y_distance = abs(y_distance);
             stack.offset.distance[1] = y_distance;
             entity = owner->target;
             z_table = entity_height_offsets[entity->unk_13] << 0x10;
-            z_distance = destination->unk_08.at02.v - z_table;
+            z_distance = destination->z.w.i - z_table;
             z_base = motion->z.w.i + 0x300000;
             z_distance -= z_base;
             stack.offset.distance[2] = abs(z_distance);
@@ -949,13 +948,13 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             if (travel_frames == 0) {
                 state->travel_frames = 1;
             }
-            motion->velocity_x.v = (destination->unk_00.at00.v
+            motion->velocity_x.v = (destination->x.v
                 - motion->x.v) / state->travel_frames;
-            motion->velocity_y.v = (destination->unk_04.at00.v
+            motion->velocity_y.v = (destination->y.v
                 - motion->y.v) / state->travel_frames;
             entity = owner->target;
             z_table2 = entity_height_offsets[entity->unk_13] << 0x10;
-            z_velocity = destination->unk_08.at00.v - z_table2;
+            z_velocity = destination->z.v - z_table2;
             z_base2 = motion->z.v + 0x300000;
             z_velocity -= z_base2;
             motion->velocity_z.v = z_velocity / state->travel_frames;
@@ -999,13 +998,13 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
                 end_tile_y = motion_value;
                 end_tile_x = source_coord;
             } while (step_count < 8);
-            destination = (ovl_1930844_81912154_S_80025954_8 *)stack.motion;
+            destination = &stack.destination;
             x_scaled = (u32) end_tile_x << 0x10;
             step_table = table_origin;
             x_scaled >>= 0xA;
             goto grid_coords;
         grid_hit:
-            destination = (ovl_1930844_81912154_S_80025954_8 *)stack.motion;
+            destination = &stack.destination;
             x_scaled = (u32) end_tile_x << 0x10;
             step_table = table_origin;
             x_scaled >>= 0xA;
@@ -1013,12 +1012,12 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             axis_delta = x_scaled;
             direction = (step_table[(s16) state->direction] + 1) << 5;
             axis_delta += direction;
-            destination->unk_00.at02.v = axis_delta;
+            destination->x.w.i = axis_delta;
             axis_delta = (u32) axis_delta << 0x10;
             model = ((s16) end_tile_y << 6) + ((dir_step_y[(s16) state->direction] + 1) << 5);
-            destination->unk_04.at02.v = model;
+            destination->y.w.i = model;
             axis_delta >>= 0x10;
-            destination->unk_08.at02u.v = motion->z.unsigned_parts.integer;
+            destination->z.w.i = motion->z.w.i;
             model = (u32) model << 0x10;
             axis_delta -= motion->x.w.i;
             axis_delta = __builtin_abs(axis_delta);
@@ -1036,9 +1035,9 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             if (travel_frames == 0) {
                 state->travel_frames = 1;
             }
-            motion->velocity_x.v = (((ovl_1930844_81912154_S_80025954_12 *)(stack.motion))->unk_00
+            motion->velocity_x.v = (stack.destination.x.v
                 - motion->x.v) / state->travel_frames;
-            y_velocity = (destination->unk_04.at00.v
+            y_velocity = (destination->y.v
                 - motion->y.v) / state->travel_frames;
             motion->velocity_z.v = 0;
             motion->velocity_y.v = y_velocity;
@@ -1081,7 +1080,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
     case 5:
         if (state->child_updates == 0) {
             g_dungeon_status.active_actor = 0;
-            (*(u16 *)((u8 *)state + -2)) = (u16) ((*(u16 *)((u8 *)state + -2)) | NODE_REMOVE);
+            NODE_HEADER(state)->flags |= NODE_REMOVE;
             (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         }
         break;

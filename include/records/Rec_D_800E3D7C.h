@@ -45,8 +45,7 @@ typedef struct Rec_D_800E3D7C {
     u8 pad_66[0x2];
     u8 unk_68;
     u8 unk_69;
-    union { s16 as_s16; u16 as_u16; } unk_6A;   /* read as s16 by 4, u16 by 41 */
-    u8 pad_6C[0x1];
+    u8 pad_6A[0x3];
     s8 unk_6D;
     u8 pad_6E[0x3];
     u8 unk_71;
@@ -55,8 +54,7 @@ typedef struct Rec_D_800E3D7C {
     u8 pad_74[0x10];
     s8 unk_84;
     s8 unk_85;
-    u8 pad_86[0x2];
-    union { s16 as_s16; u16 as_u16; } unk_88;   /* read as s16 by 16, u16 by 11 */
+    u8 pad_86[0x4];
     s16 unk_8A;
     u8 pad_8C[0xA];
     u16 unk_96;

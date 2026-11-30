@@ -5,7 +5,7 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-extern char scene_choice_text[];
+#include "town/data.h"
 extern char D_8001D000[];
 extern char D_800227FB[];
 

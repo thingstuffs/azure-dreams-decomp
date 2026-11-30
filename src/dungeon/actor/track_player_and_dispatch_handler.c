@@ -37,14 +37,14 @@ extern TownState scene_object_payload_alias;
 extern CollisionBounds D_800D0420;
 
 extern u8 town_actor_interaction_address[];
-extern s32 town_threshold_interaction_address;
+#include "town/data.h"
 extern u8 town_interaction_action_address[];
 extern s32 town_timed_state_address;
 extern s32 scene_fallback_request_address;
 extern u8 town_input_motion_address[];
 
 extern s32 check_object_type_and_data_tag(void *);
-extern void retry_sound_sequence_when_ready(void);
+#include "town/map.h"
 
 /* Adjusts the position and dispatches the current state handler for the owner. */
 void track_player_and_dispatch_handler(Rec_D_80082D58 *context, MovingCollider *owner, ObjectPosition *adjusted_pos, s32 dispatch_param)

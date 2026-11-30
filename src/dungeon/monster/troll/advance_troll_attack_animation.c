@@ -17,7 +17,6 @@
 
 extern u8 D_8016FDDC[8];
 extern u8 D_8016FDE4[8];
-extern u8 troll_slot_f_ranged_form_attack_direction_frames[8];
 
 /*
  * Stops motion and selects directional attack frames for action codes 13, 14, or 15. Schedules

@@ -20,7 +20,7 @@
 #include "dungeon/player/state.h"
 #include "shared/object_node.h"
 
-extern u8 wake_actor_fallback_message[];
+#include "shared/dungeon_floor.h"
 
 
 

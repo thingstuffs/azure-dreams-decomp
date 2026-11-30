@@ -29,10 +29,7 @@ extern u8 D_8001605C[];
 extern u8 lshop_assert_format[16];
 
 /* Functions defined in this translation unit. */
-void clear_shop_object_and_link(u8 *object_ref);
-void release_lshop_entry(s32 slotIndex);
-void compact_lshop_entry_list(void);
-void *find_unused_item_slot(void **slot_list);
+#include "town/shop/object.h"
 
 void func_80018BE4(s32 slot_index);
 void func_80018C58(void);

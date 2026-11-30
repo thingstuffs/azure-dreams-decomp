@@ -2249,7 +2249,7 @@ void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect
 
     directions = (*(R10_80174C70_LocalTable *)&oscillating_effect_directions);
 
-    frame = (u32)effect->age.s;
+    frame = (u32)effect->age;
     switch (frame) {
     case 0:
     case 1:
@@ -2304,7 +2304,7 @@ void update_effect_motion_and_brightness(RandomizedOscillatingEffectBody *effect
         return;
     }
 
-    effect->age.u++;
+    effect->age++;
 
     if (display->angle_z >= 0x1000) {
         display->angle_z -= 0x1000;
@@ -2386,7 +2386,7 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
     object = allocate_flagged_object_node(0x212);
     state = NODE_BODY(object);
     if (object != 0) {
-        state->age.s = 0;
+        state->age = 0;
         angle = 0;
         do {
             if (((g_game_work.view.camera_rotation.parts.viewAngle + angle + 0x100) >> 9 & 7) == 2) {

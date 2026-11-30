@@ -1,6 +1,7 @@
 #include "shared/dungeon_actor_callbacks.h"
 #include "common.h"
 #include "shared/game_work.h"
+#include "shared/tile_object.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/player.h"
 #include "dungeon/player/action_handlers_data.h"
@@ -9,23 +10,25 @@
 #include "dungeon/player/input.h"
 
 extern u8 player_camera_reset_frames[8];
-extern u8 D_800DD010[8];
 
 /* Advances the camera reset animation and resumes actor state handling. */
 void play_reset_pose_until_player_input(void *actor, void *context, void *animation, void *transform)
 {
     GameWork *camera = &g_game_work;
+    ActorRecord *camera_actor = transform;
+    ActorRecord *actor_state = actor;
+    TileObject *sprite = animation;
     s32 phase;
 
-    phase = *((u8 *)actor + 0x9B);
+    phase = actor_state->action_phase;
     switch (phase) {
     case 0:
-        if (*(u16 *)((u8 *)animation + 0x14) & 0xE000) {
+        if (sprite->sprite_flags & 0xE000) {
             *(u8 **)((u8 *)animation + 0x2C) = player_camera_reset_frames;
             set_sprite_animation_frame(animation,
                 player_camera_reset_frames[((camera->view.camera_rotation.parts.viewAngle +
-                    *(s16 *)((u8 *)transform + 0x2A) + 0x100) >> 9) & 7], 0, 1);
-            *((u8 *)actor + 0x9B) += 1;
+                    camera_actor->facing + 0x100) >> 9) & 7], 0, 1);
+            actor_state->action_phase += 1;
         }
         break;
     case 1:
@@ -33,8 +36,8 @@ void play_reset_pose_until_player_input(void *actor, void *context, void *animat
             *(u8 **)((u8 *)animation + 0x2C) = D_800DD010;
             set_sprite_animation_frame(animation,
                 D_800DD010[((camera->view.camera_rotation.parts.viewAngle +
-                    *(s16 *)((u8 *)transform + 0x2A) + 0x100) >> 9) & 7], 0, 1);
-            *((u8 *)actor + 0x9B) += 1;
+                    camera_actor->facing + 0x100) >> 9) & 7], 0, 1);
+            actor_state->action_phase += 1;
 
             g_dungeon_status.flags &= 0xFEFF;
             if ((s16)has_action_input_without_modifier() != 0) {
@@ -42,8 +45,8 @@ void play_reset_pose_until_player_input(void *actor, void *context, void *animat
                     g_dungeon_status.flags |= 4;
                 }
                 handle_player_input(actor, context, animation, transform);
-                if (*((u8 *)actor + 0x9A) != 0x17) {
-                    player_action_handlers[*((u8 *)actor + 0x9A)](actor, context, animation, transform);
+                if (actor_state->action_id != 0x17) {
+                    player_action_handlers[actor_state->action_id](actor, context, animation, transform);
                 }
             }
         }
@@ -54,8 +57,8 @@ void play_reset_pose_until_player_input(void *actor, void *context, void *animat
                 g_dungeon_status.flags |= 4;
             }
             handle_player_input(actor, context, animation, transform);
-            if (*((u8 *)actor + 0x9A) != 0x17) {
-                player_action_handlers[*((u8 *)actor + 0x9A)](actor, context, animation, transform);
+            if (actor_state->action_id != 0x17) {
+                player_action_handlers[actor_state->action_id](actor, context, animation, transform);
                 return;
             }
         }

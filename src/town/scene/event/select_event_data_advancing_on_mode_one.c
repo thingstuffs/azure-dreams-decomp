@@ -1,10 +1,10 @@
+#include "town/scene/event_lookup_data.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/scene/event.h"
 
 extern u8 scene_event_data[];
-extern u8 scene_mode_event_data[];
-extern u8 D_80022E7E[];
+#include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Select data by mode, calling advance_event_dispatch_state for mode one. */
 void *select_event_data_advancing_on_mode_one(s32 setup_value, s32 setup_option, s32 mode) {

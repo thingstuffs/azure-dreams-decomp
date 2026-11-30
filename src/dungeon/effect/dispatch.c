@@ -1,3 +1,4 @@
+#include "dungeon/data.h"
 #include "shared/scratchpad.h"
 #include "shared/game_state.h"
 #include "dungeon/globals.h"
@@ -39,12 +40,6 @@ struct ObjectPosition;
 #include "dungeon/player/camera_pitch_presets_data.h"
 #include "dungeon/player/camera_pitch_index_data.h"
 
-typedef struct S_800C55F4_0 {
-    u8 ** unk_00;
-    u8 pad_04[0x4];
-    u8 ** unk_08;
-} S_800C55F4_0;   /* descriptor in transform_mesh_and_append_draw_packets */
-
 typedef struct S_800C55F4_1 {
     u8 pad_00[0x20];
     u32 *ordering_table; /* the current draw context's depth buckets */
@@ -70,34 +65,9 @@ typedef struct S_800C55F4_1 {
 } S_800C55F4_1;   /* scratch in transform_mesh_and_append_draw_packets */
 
 
-typedef struct S_800C55F4_4 {
-    u8 unk_00;
-    u8 pad_01[0x315F];
-    u8 * unk_3160;
-} S_800C55F4_4;   /* page_record7 in transform_mesh_and_append_draw_packets */
-
    /* root in transform_mesh_and_append_draw_packets */
 
-typedef struct S_800C55F4_6 {
-    u32 unk_00;
-    u16 unk_04;
-} S_800C55F4_6;   /* (x << 3) + (u32)table in transform_mesh_and_append_draw_packets */
-
-typedef struct S_800C55F4_8 {
-    u8 pad_00[0x30];
-    s16 unk_30;
-    s16 unk_32;
-} S_800C55F4_8;   /* arg0_pin in transform_mesh_and_append_draw_packets */
-
    /* ((S_800C55F4_9 *)global_base)->unk_00 in transform_mesh_and_append_draw_packets */
-
-typedef struct Face {
-    u8 v0;
-    u8 v1;
-    u8 v2;
-    u8 pad_03[0x8];
-    s8 flags;
-} Face;
 
 /* Sign-extends the low 16 bits of the input to a 32-bit depth value. */
 static __inline__ s32 narrow_depth(s32 value)
@@ -106,7 +76,7 @@ static __inline__ s32 narrow_depth(s32 value)
 }
 
 /* Transform mesh triangles, shade visible vertices, and append draw packets to the ordering table. */
-void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_arg, SpriteFrameState *sprite, s32 depth_offset)
+void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record_arg, SpriteFrameState *sprite, s32 depth_offset)
 {
     ObjectPosition *record = record_arg;
     u8 saved_matrix[0x20];
@@ -116,9 +86,9 @@ void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_a
     u8 *screen_arg;
     void *perspective_out;
     void *flags_out;
-    S_800C55F4_0 *descriptor;
-    u8 *vertices;
-    Face *face;
+    TeleportMesh *descriptor;
+    PackedQuadVertex *vertices;
+    TeleportMeshFace *face;
     u8 *packet_code;
     GpuContext *render_state;
     u8 *packet;
@@ -139,8 +109,8 @@ void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_a
     descriptor = sprite->source;
     flags_out = (void *)0x1F800094;
 
-    vertices = descriptor->unk_00;
-    face = (Face *)descriptor->unk_08;
+    vertices = descriptor->vertices;
+    face = descriptor->faces;
 
     PushMatrix();
 
@@ -191,19 +161,19 @@ void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_a
 
     for (;;) {
         vertex_index = face->v0;
-        scratch->vertices[0].xy = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_00;
+        scratch->vertices[0].xy = vertices[vertex_index].xy;
         vertex_index = face->v1;
-        scratch->vertices[1].xy = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_00;
+        scratch->vertices[1].xy = vertices[vertex_index].xy;
         vertex_index = face->v2;
-        scratch->vertices[2].xy = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_00;
+        scratch->vertices[2].xy = vertices[vertex_index].xy;
         vertex_index = face->v0;
-        scratch->vertices[0].z = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_04;
+        scratch->vertices[0].z = vertices[vertex_index].z;
         vertex_index = face->v1;
-        scratch->vertices[1].z = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_04;
+        scratch->vertices[1].z = vertices[vertex_index].z;
         vertex_index = face->v2;
         perspective_arg = perspective_out;
         flags_arg = flags_out;
-        scratch->vertices[2].z = ((S_800C55F4_6 *)((vertex_index << 3) + (unsigned long)vertices))->unk_04;
+        scratch->vertices[2].z = vertices[vertex_index].z;
 
         {
             s32 depth;
@@ -237,10 +207,11 @@ void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_a
             vertex_depth = scratch->unk_C0;
             scratch->unk_C8 = third_depth - depth_bias;
             if (vertex_depth < 0x1E0) {
+                /* BYTES: A single typed receiver local changes the mesh draw schedule. */
                 s32 shade;
                 {
                     shade = 0x100;
-                    vector_arg = (u8 *)(((S_800C55F4_8 *)params)->unk_32);
+                    vector_arg = (u8 *)(((OrbitingTeleportEffectBody *)body)->shade_offset);
                     shade -= (s32)vector_arg;
                     shade -=
                         (scratch->unk_CC - vertex_depth) << 5;
@@ -252,7 +223,7 @@ void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_a
                     {
                         shade_arg = (u32)shade << 16;
                         shade_arg >>= 16;
-                        convert_hsv_to_rgb(((S_800C55F4_8 *)params)->unk_30,
+                        convert_hsv_to_rgb(((OrbitingTeleportEffectBody *)body)->hue,
                                       shade_arg, 0xFF, prim + 4);
                     }
                 }
@@ -261,7 +232,7 @@ void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_a
                     s32 second_delta;
 
                     vector_arg = (u8 *)0x100;
-                    shade_arg = ((S_800C55F4_8 *)params)->unk_32;
+                    shade_arg = ((OrbitingTeleportEffectBody *)body)->shade_offset;
                     second_delta = scratch->unk_CC;
                     shade = scratch->unk_C4;
                     vector_arg -= shade_arg;
@@ -275,7 +246,7 @@ void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_a
                     }
                     {
                         shade_arg = (s32)(s16)shade;
-                        convert_hsv_to_rgb(((S_800C55F4_8 *)params)->unk_30,
+                        convert_hsv_to_rgb(((OrbitingTeleportEffectBody *)body)->hue,
                                       shade_arg, 0xFF,
                                       prim + 0xC);
                     }
@@ -285,7 +256,7 @@ void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_a
                     s32 third_delta;
 
                     vector_arg = (u8 *)0x100;
-                    shade_arg = ((S_800C55F4_8 *)params)->unk_32;
+                    shade_arg = ((OrbitingTeleportEffectBody *)body)->shade_offset;
                     third_delta = scratch->unk_CC;
                     shade = scratch->unk_C8;
                     vector_arg -= shade_arg;
@@ -299,7 +270,7 @@ void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_a
                     }
                     {
                         shade_arg = (s32)(s16)shade;
-                        convert_hsv_to_rgb(((S_800C55F4_8 *)params)->unk_30,
+                        convert_hsv_to_rgb(((OrbitingTeleportEffectBody *)body)->hue,
                                       shade_arg, 0xFF,
                                       prim + 0x14);
                     }
@@ -307,9 +278,9 @@ void transform_mesh_and_append_draw_packets(u8 *params, ObjectPosition *record_a
 
                 SetPolyG3(prim);
                 packet = prim;
-                packet_flags = ((S_800C55F4_4 *)packet_code)->unk_00;
+                packet_flags = *packet_code;
                 prim += 0x1C;
-                ((S_800C55F4_4 *)packet_code)->unk_00 = packet_flags | 2;
+                *packet_code = packet_flags | 2;
                 packet_code += 0x1C;
                 AddPrim(scratch->ordering_table + scratch->unk_C0, packet);
 
@@ -570,16 +541,16 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
     MapGrid *fld;
     s32 st;
     GameState *sys;
-    u8 *room;
+    DungeonRoom *room;
     DungeonFloorGenerationState *cnt;
     DungeonFloorGenerationState *cnt2;
     DungeonRoom *rooms;
-    u8 *rbase;
+    DungeonRoom *rbase;
     DungeonRoom *rm;
     ActorRecord *e;
     SpriteFrameState *ep;
     void *o;
-    u8 *q;
+    ActorRecord *q;
     ActorRecord *p;
     s16 *tbl;
     s32 phase0;
@@ -686,14 +657,14 @@ void dispatch_action_callback_by_opcode(FloorCollapseWork *w) {
         return;
 L_found:
         w->room_index = phase;
-        t = *(u16 *)(room + 0);
+        t = room->x;
         t = t - 1;
         w->x0 = t;
-        w->x1 = t + *(u16 *)(room + 4) + 2;
-        t = *(u16 *)(room + 2);
+        w->x1 = t + room->w + 2;
+        t = room->y;
         t = t - 1;
         w->y0 = t;
-        w->y1 = t + *(u16 *)(room + 6) + 2;
+        w->y1 = t + room->h + 2;
         goto L_zero;
 L_third:
         r = expand_text_control_codes(floor_collapse_third_warning_text, hnd);
@@ -718,8 +689,9 @@ L_third:
             rbase = dungeon_rooms;
             cnt2 = cnt;
             do {
-                room = (u8 *)(phase * 20 + (long)rbase);
-                if (*(s16 *)(room + 10) != 0) {
+                /* BYTES: Keep the stride product separate from the room table address. */
+                room = (DungeonRoom *)(phase * (s32)sizeof(*room) + (unsigned long)rbase);
+                if (room->active != 0) {
                     goto L_found;
                 }
                 st = st - 1;
@@ -1331,7 +1303,6 @@ struct CentralChildEffectObject {
 };
 
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
-extern u8 central_effect_image[];
 extern void update_timed_tile_effect();
 extern void update_pulsing_color_fade();
 extern u8 D_800D0774[];

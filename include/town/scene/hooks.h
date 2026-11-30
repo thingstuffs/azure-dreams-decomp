@@ -146,4 +146,13 @@ void set_saved_choice_entry_flag(void);
 
 void dispatch_scene_request_with_flag_20_template(struct TownObjectSet *request, s32 unused, s32 value);
 
+extern u8 D_80016094[];
+extern void *D_80016DC8;
+extern s16 D_80017A6C;
+extern s16 D_80017A74;
+extern u8 D_80017EFC[];
+extern void *D_80017FC0;
+extern s32 D_800186B4;
+extern u8 D_A0700F2C[];
+
 #endif

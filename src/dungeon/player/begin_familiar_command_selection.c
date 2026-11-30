@@ -34,7 +34,7 @@ s32 begin_familiar_command_selection(Rec_func_8008D024_arg0 *actor, ObjectPositi
             if (!(target_flags & 0x80000)) {
                 actor->unk_104 = target;
                 actor->unk_9A = 0x27;
-                actor->unk_9B.as_s8 = 0;
+                actor->unk_9B = 0;
                 actor->unk_8C = 0;
                 create_actor_status_panel(target);
                 if ((action_mode << 0x10) == 0) {

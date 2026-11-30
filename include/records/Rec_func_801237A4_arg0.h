@@ -9,8 +9,7 @@
 #include "common.h"
 
 typedef struct Rec_func_801237A4_arg0 {
-    u8 pad_00[0x4];
-    union { s16 as_s16; u16 as_u16; } unk_04;   /* read as s16 by 1, u16 by 3 */
+    u8 pad_00[0x6];
     s16 unk_06;
     s16 unk_08;
     u8 unk_0A;

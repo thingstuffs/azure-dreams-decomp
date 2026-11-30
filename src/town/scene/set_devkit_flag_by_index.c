@@ -5,6 +5,8 @@
 #include "town/data.h"
 
 /* Pass the indexed table value to set_indexed_flag_bit. */
+#include "town/devkit.h"
+
 void set_devkit_flag_by_index(s32 index) {
     set_indexed_flag_bit(*(s16 *)(devkit_flag_ids + (index * 2)));
 }

@@ -17,10 +17,10 @@
 
 
 
-extern u8 D_800D232C[];
-extern s32 D_800D2344[3];
 
 /* Creates and initializes an object, then sets the caller and global flags. */
+#include "town/minigame/object_setup.h"
+
 void spawn_cursor_animation_object(TownObjectRecord *caller_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     FixedInteractionEffectBody *transform;
     ObjectPosition *position;

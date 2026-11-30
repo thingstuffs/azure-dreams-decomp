@@ -12,7 +12,7 @@ typedef struct {
     s32 acceleration_y;
     s32 acceleration_z;
     u8 pad_0C[2];
-    union { u16 remaining_frames; s16 radial_lifetime; } lifetime;
+    u16 lifetime;
     s16 acceleration_step;
     u8 pad_12[2];
     union { u8 decrement; s16 initial_value; } red;
@@ -35,5 +35,13 @@ s32 update_hop_and_shrink_callback(ActorRecord *state, ObjectPosition *context, 
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecord *caster);
+
+extern u8 attached_effect_period[];
+extern u8 dungeon_attached_effect_magic_blind_lead_message[];
+extern u8 dungeon_attached_effect_magic_blocked_tail_message[];
+extern u8 dungeon_attached_effect_magic_paralyze_lead_message[];
+extern u8 dungeon_attached_effect_wand_block_lead_message[];
+extern u8 dungeon_attached_effect_wand_paralyze_lead_message[];
+extern u8 D_800892C4[];
 
 #endif

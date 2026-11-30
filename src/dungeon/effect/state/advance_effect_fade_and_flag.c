@@ -59,8 +59,8 @@ void advance_effect_fade_and_flag(OppositeOffsetEffectBody *effect, ObjectPositi
             primitive->color.c.b = 0x80U;
         }
     }
-    life_left = effect->lifetime.remaining_frames - 1;
-    effect->lifetime.remaining_frames = life_left;
+    life_left = effect->lifetime - 1;
+    effect->lifetime = life_left;
     if ((life_left << 0x10) <= 0) {
         (*(u16 *)((u8 *)effect + -2)) = (u16) (((S_800B63A8_1_pre *)effect)[-1].unk_00 | NODE_REMOVE);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);

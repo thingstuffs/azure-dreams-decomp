@@ -28,7 +28,7 @@ void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPositio
         sprite->color.c.g = brightness;
         sprite->color.c.r = brightness;
     }
-    effect->angle.u = (u16) (effect->angle.u + 0x100);
+    effect->angle = effect->angle + 0x100;
     effect->radius++;
     height_offset = (u16) (effect->height_offset - 8) - (rand() % 9);
     effect->height_offset = height_offset;
@@ -43,10 +43,10 @@ void update_expanding_fade_effect(ExpandingFadeEffectBody *effect, ObjectPositio
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
-    position->x.v = (s32) (effect_position_source->x.v + (((rsin((s16) effect->angle.u)
+    position->x.v = (s32) (effect_position_source->x.v + (((rsin(effect->angle)
         >> 4) * effect->radius) << 8));
     position->y.v = (s32) (effect_position_source->y.v
-        + (((rcos((s16) effect->angle.u) >> 4) * effect->radius)
+        + (((rcos(effect->angle) >> 4) * effect->radius)
            << 8));
     position->z.w.i = (s16) (effect_position_source->z.w.i
         + effect->height_offset);

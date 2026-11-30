@@ -38,7 +38,7 @@ typedef struct OwnerCallbackObject {
     /* 0x00 */ u8 pad_00[0x50];
     /* 0x50 */ void (*callback)(struct OwnerCallbackObject *, ObjectPosition *, SpriteFrameState *);
     /* 0x54 */ u8 pad_54[0x3C];
-    /* 0x90 */ union { s16 as_s16; u16 as_u16; } contacts_left;
+    /* 0x90 */ s16 contacts_left;
 } OwnerCallbackObject;
 
 /* The callback's third context has a halfword at +0x12; its other fields
@@ -178,5 +178,8 @@ extern u8 slot_81_first_registration_table[];
 extern u8 slot_81_second_registration_table[];
 
 void init_person_slot_81(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
+
+extern s32 D_800D61F8[];
+extern s32 D_800D64F0[];
 
 #endif

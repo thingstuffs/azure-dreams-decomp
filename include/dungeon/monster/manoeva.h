@@ -21,9 +21,9 @@ typedef struct ManoevaTerrainEffectBody {
     u8 pad_10[4];
     SpriteFrameState *owner_sprite;
     ObjectPosition *owner_position;
-    union { s16 s; u16 u; } base_scale;
+    s16 base_scale;
     s16 expanding;
-    union { s16 s; u16 u; } wobble_phase;
+    s16 wobble_phase;
     s16 corner0_scale_x;
     s16 corner0_scale_y;
     s16 corner1_scale_x;
@@ -38,13 +38,20 @@ typedef struct ManoevaTerrainEffectBody {
 s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_force_state);
 typedef struct ManoevaParticleBurstBody {
     u8 pad_00[0x20];
-    union { s16 s; u16 u; } lifetime;
+    u16 lifetime;
 } ManoevaParticleBurstBody;
+typedef struct TimedColorTransitionState {
+    u8 pad_00[4];
+    u8 *watch;
+    u8 pad_08[0x16];
+    s16 phase;
+} TimedColorTransitionState;
+
 /* Lifetime, direction, and anchor fields for the timed Noise visual node. */
 typedef struct TimedActorVisualEffectBody {
     u8 pad_00[0x94];
     s16 direction;
-    union { s16 s; u16 u; } ticks_remaining;
+    u16 ticks_remaining;
     u8 pad_98[0x6];
     s16 secondary_ticks;
     u8 pad_A0[0x2];
@@ -54,7 +61,7 @@ typedef struct TimedActorVisualEffectBody {
 } TimedActorVisualEffectBody;
 void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context, SpriteFrameState *tile_in, ActorRecord *actor_in);
 void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_data, s16 position_index);
-void update_manoeva_actor_callbacks_and_floor_motion();
+void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite);
 
 
 
@@ -89,4 +96,13 @@ void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, Spri
 void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update_context_in, SpriteFrameState *map_object, ActorRecord *actor_data);
 void update_terrain_scaled_actor_effect(struct ManoevaTerrainEffectBody *effect, MovingPosition *out_position, SpriteFrameState *out_render);
 
+extern u8 D_801765E0[];
+extern u8 D_801765E8[9];
+extern u8 D_801765F0[];
+extern u8 D_801765F8[];
+extern u8 D_80176600[];
+extern u8 D_80176648[8];
+extern u8 D_80176660[];
+
+extern u8 dungeon_manoeva_transform_refused_period_message[];
 #endif

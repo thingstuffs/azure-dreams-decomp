@@ -39,8 +39,6 @@ extern s32 loaded_entity_sprite_resource;
 extern struct S_8009345C_4 familiar_deployment_slots;
 extern u8 dungeon_familiar_red_collar_label_message[15];
 extern u8 dungeon_familiar_blue_collar_label_message[16];
-extern u8 dungeon_familiar_returned_to_bag_tail_message[26];
-extern u8 dungeon_familiar_taken_out_tail_message[18];
 extern s32 familiar_turn_counters_alias[];
 extern void *familiar_record_slots[];
 

@@ -16,7 +16,6 @@
 #include "dungeon/player/object.h"
 
 
-extern u8 mandara_attack_direction_frames[];
 
 /* Advances the actor action animation and handles completion. */
 void advance_actor_action_animation_to_completion(ActorRecord *action, ObjectPosition *actor_id, SpriteFrameState *animation, ActorRecord *actor) {

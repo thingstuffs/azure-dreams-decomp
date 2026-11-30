@@ -14,8 +14,8 @@ typedef struct FallingSceneController {
     s16 state;
     s16 timer;
     u16 phase;
-    union { s16 s; u16 u; } value;
-    union { s16 s; u16 u; } level;
+    s16 value;
+    s16 level;
     s16 count;
     u16 flags;
 } FallingSceneController;
@@ -27,7 +27,7 @@ typedef struct RisingEffectObject {
     /* 0x00 */ struct RisingScorePanel *root;
     /* 0x04 */ s32 velocity_x;
     /* 0x08 */ s32 accel_x;
-    /* 0x0C */ union { s16 s; u16 u; } mode;
+    /* 0x0C */ s16 mode;
     /* 0x0E */ s16 timer;
     /* 0x10 */ u16 flags;
 } RisingEffectObject;
@@ -72,4 +72,22 @@ typedef struct BouncingScoreBody {
 } BouncingScoreBody;
 void animate_bouncing_score_object(BouncingScoreBody *st, struct ObjectPosition *mot, struct SpriteFrameState *act);
 
+extern u16 D_80132AEA[];
+extern u8 D_80526694[16];
+extern u8 D_805266C0[];
+extern u8 D_805266CC[];
+extern u8 D_805266D8[];
+extern u8 D_8052BC80[16];
+extern u8 D_8053013C[];
+
+extern u8 D_8028E17C[];
+extern u8 D_8028E188[];
+extern u8 D_8028E568[];
+extern u8 D_8028E590[];
+extern u8 D_8028E600[];
+extern u8 D_8028E628[16];
+extern u8 D_805305D8[];
+extern u8 D_80530638[];
+extern u8 D_8053067C[];
+extern u8 gym_survival_label[16];
 #endif

@@ -8,18 +8,14 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/manoeva.h"
 
-#define S16_AT(p, off) (*(s16 *)((u8 *)(p) + (off)))
-#define U16_AT(p, off) (*(u16 *)((u8 *)(p) + (off)))
-
-extern s32 actor_fade_draw_address;
+#include "dungeon/data.h"
 
 
 /* Advances the effect through color fades and animation changes, then marks it complete. */
-void update_timed_color_transition_effect(u8 *effect_state, s32 unused, SpriteFrameState *render_data) {
+void update_timed_color_transition_effect(TimedColorTransitionState *state, s32 unused, SpriteFrameState *render_data) {
     ObjectNodeHeader *effect;
-    void *node_storage;
 
-    switch (S16_AT(effect_state, 0x1E)) {
+    switch (state->phase) {
     case 0:
         render_data->color.c.code++;
         render_data->color.c.r += (0x80 - render_data->color.c.r) / render_data->color.c.code;
@@ -29,7 +25,7 @@ void update_timed_color_transition_effect(u8 *effect_state, s32 unused, SpriteFr
             break;
         }
         render_data->color.word = 0x00808080;
-        U16_AT(effect_state, 0x1E)++;
+        state->phase = (s16)((u16)state->phase + 1);
         break;
 
     case 1:
@@ -37,27 +33,25 @@ void update_timed_color_transition_effect(u8 *effect_state, s32 unused, SpriteFr
         if (render_data->color.c.code != 0) {
             break;
         }
-        node_storage = effect_state - 0x20;
-        effect = node_storage;
+        effect = NODE_HEADER(state);
         unlink_node(effect);
         render_data->clut += 0x80;
         render_data->flags &= 0xFFF3;
         register_node(effect, project_sprite_chain);
-        U16_AT(effect_state, 0x1E)++;
+        state->phase = (s16)((u16)state->phase + 1);
         break;
 
     case 2:
-        if (**(u8 **)(effect_state + 4) != 0x14) {
+        if (*state->watch != 0x14) {
             break;
         }
-        node_storage = effect_state - 0x20;
-        effect = node_storage;
+        effect = NODE_HEADER(state);
         unlink_node(effect);
         render_data->clut -= 0x80;
         render_data->flags |= 0xC;
         register_node(effect, &actor_fade_draw_address);
         render_data->color.c.code = 0;
-        U16_AT(effect_state, 0x1E)++;
+        state->phase = (s16)((u16)state->phase + 1);
         break;
 
     case 3:
@@ -66,9 +60,9 @@ void update_timed_color_transition_effect(u8 *effect_state, s32 unused, SpriteFr
             render_data->color.c.r = render_data->color.c.g =
                 render_data->color.c.b += -render_data->color.c.b / render_data->color.c.code;
         } else {
-            NODE_HEADER(effect_state)->flags |= NODE_REMOVE;
+            NODE_HEADER(state)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-            retire_tracked_effect_by_id(NODE_HEADER(effect_state));
+            retire_tracked_effect_by_id(NODE_HEADER(state));
         }
         break;
     }

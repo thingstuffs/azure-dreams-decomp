@@ -25,14 +25,7 @@
 extern void func_80171BE0(void *, void *, void *, void *);
 extern void func_801736B8(void *, void *, void *, void *);
 
-extern u8 D_80173EC4[];
-extern u8 D_80173EE4[];
 
-
-typedef struct S_80171514_3 {
-    u8 pad_00[0xC];
-    u16 unk_0C;
-} S_80171514_3;   /* entry in update_beldo_turn_action */
 
 /* Updates object animation, dispatches its action, and adjusts its facing. */
 /* Dispatches Beldo's movement and spells, replays stored commands in scripted mode, and maintains idle
@@ -44,8 +37,8 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
     s32 action_kind;
     s32 jump_index;
     s32 entry_index;
-    u8 *entry_base;
-    u8 *entry;
+    DungeonRoom *entry_base;
+    DungeonRoom *entry;
     s16 distance;
     void *callback_state;
 
@@ -199,8 +192,8 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
         entry_index = (s8)query_result;
         if (entry_index >= 0) {
             entry_base = dungeon_rooms;
-            entry = entry_index * 20 + entry_base;
-            if (((S_80171514_3 *)entry)->unk_0C & 2) {
+            entry = &entry_base[entry_index];
+            if (entry->flags & 2) {
                 return;
             }
         }

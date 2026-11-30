@@ -55,7 +55,8 @@ What is re-derived (each value is rewritten only when exactly one current value 
                   line diff's projection; it becomes `path CAST ... (cast gone)` only when no cast with that
                   text is left in the function.  Other entries whose line no longer holds the cast:
                   tools/lint/ledger_integrity.py's re-derivation (history anchor, git hunk offsets, the
-                  field rule without record layouts).
+                  field rule without record layouts). Source witnesses in config/union_cast_witnesses.tsv
+                  identify a retained cast by its function, member, and unique source anchor.
   layout_inline   tools/typing/refresh_layout_inline.py against --base (default HEAD); `tu_new` must exist.
 
 Frozen (never rewritten): `(renamed from X)` text, also `(renamed from X, earlier Y)`, and `previously X`
@@ -82,6 +83,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import csv
 import json
 import os
 from pathlib import Path
@@ -106,6 +108,7 @@ UNION_BASELINE = 'tools/lint/union_baseline.json'
 PROTO_BASELINE = 'tools/lint/proto_baseline.json'
 SOUNDNESS = 'tools/lint/soundness_gcc_baseline.json'
 UNIONS = 'ledger/unions.jsonl'
+CAST_WITNESSES = 'config/union_cast_witnesses.tsv'
 FLOORS = 'ledger/prototype_floors.jsonl'
 IDENTITIES = 'ledger/prototype_identities.jsonl'
 BRIDGES = 'ledger/bridge_casts.jsonl'
@@ -1070,6 +1073,14 @@ def identity_row(r, row, where):
 def union_rows(r, files):
     """ledger/unions.jsonl: ids/files of renamed headers (coupled), cited sites and prose, then cast lines."""
     renamed_ids = {}
+    evidence = files.read(CAST_WITNESSES)
+    witnesses = {}
+    if evidence:
+        for witness in csv.DictReader(evidence.splitlines(), delimiter='\t'):
+            row_id = witness['union_id']
+            if row_id in witnesses:
+                raise ValueError(f'{CAST_WITNESSES}: duplicate witness for {row_id}')
+            witnesses[row_id] = witness
 
     def row_fn(row, where):
         file = row.get('file')
@@ -1089,11 +1100,48 @@ def union_rows(r, files):
             renamed_ids[old_id] = new['id']
         elif 'id' in row:
             new['id'] = row['id']
+        if new.get('id') in witnesses:
+            apply_cast_witness(r, new, witnesses.pop(new['id']))
         return new
     refresh_jsonl(r, files, UNIONS, 'unions', row_fn)
+    for row_id in witnesses:
+        r.fail('unions', row_id, CAST_WITNESSES, 'witness names no union row')
     carry_casts(r, files)
     rederive_casts(r, files)
     return renamed_ids
+
+
+def apply_cast_witness(r, row, witness):
+    path, cast = witness['file'], witness['cast']
+    member, span = witness['member'], int(witness['span'])
+    source = r.tree.cached(path)
+    bounds = function_lines(source, witness['function']) if source is not None else None
+    lines = C.strip_comments(source).splitlines() if bounds else []
+    entries = row.get('retired_to_cast') or []
+    existing = []
+    for index, entry in enumerate(entries):
+        parsed = I.parse_entry(entry)
+        if parsed['kind'] == 'site' and parsed['path'] == path and I.squash(parsed['cast']) == I.squash(cast):
+            existing.append(index)
+    anchor = I.squash(witness['anchor'])
+    matching_lines = []
+    if bounds and anchor and span >= 1:
+        for line in range(bounds[0], bounds[1] - span + 2):
+            if anchor not in I.squash(lines[line - 1]):
+                continue
+            context = ' '.join(lines[line - 1:line - 1 + span])
+            if any(member in chain for chain in I.cast_targets(context, I.squash(cast), limit=len(lines[line - 1]))):
+                matching_lines.append(line)
+    if len(existing) != 1 or len(matching_lines) != 1:
+        r.fail('unions', row['id'], path, 'cast witness must identify one existing citation and one source expression')
+        return
+    line = matching_lines[0]
+    extent = f',{span}' if span > 1 else ''
+    replacement = f'{path}:{line}{extent} {cast} of {member}'
+    index = existing[0]
+    if entries[index] != replacement:
+        r.note('unions', row['id'], entries[index], replacement, 'source cast witness')
+        row['retired_to_cast'] = [*entries[:index], replacement, *entries[index + 1:]]
 
 
 def function_spans(text):
@@ -1112,6 +1160,12 @@ def cast_lines(lines, first, last, token):
     return [n for n in range(first, min(last, len(lines)) + 1) if token in I.squash(lines[n - 1])]
 
 
+def cast_entry_key(entry):
+    if isinstance(entry, dict):
+        return 'structured', json.dumps(entry, sort_keys=True)
+    return 'text', entry
+
+
 def match_carried(entries, pairs):
     """Decide, per BASE entry, whether the row already holds it where it points now or still as BASE wrote it.
 
@@ -1123,9 +1177,10 @@ def match_carried(entries, pairs):
     Returns {pair index: (row index, carried)}."""
     slots = collections.defaultdict(list)
     for index, entry in enumerate(entries):
-        if isinstance(entry, str):
-            slots[entry].append(index)
-    options = [[(i, True) for i in slots.get(target, [])] + [(i, False) for i in slots.get(entry, [])]
+        if isinstance(entry, (str, dict)):
+            slots[cast_entry_key(entry)].append(index)
+    options = [[(i, True) for i in slots.get(cast_entry_key(target), [])]
+               + [(i, False) for i in slots.get(cast_entry_key(entry), [])]
                for entry, target, _ in pairs]
     owner, chosen = {}, {}
 
@@ -1177,8 +1232,6 @@ def carry_casts(r, files):
         groups = collections.defaultdict(list)          # (path, function, token) -> [(entry, parsed, occurrences, first)]
         spans_at = {}
         for entry in base_row.get('retired_to_cast') or []:
-            if not isinstance(entry, str):
-                continue
             parsed = I.parse_entry(entry)
             if parsed['kind'] != 'site' or parsed['second']:
                 continue
@@ -1211,7 +1264,8 @@ def carry_casts(r, files):
             taken = collections.Counter()
             for entry, parsed, occurrences, old_first in members:
                 if not now:
-                    pairs.append((entry, ' '.join(f"{path} {parsed['rest'].strip()} {I.GONE}".split()), True))
+                    if isinstance(entry, str):
+                        pairs.append((entry, ' '.join(f"{path} {parsed['rest'].strip()} {I.GONE}".split()), True))
                     continue
                 if len(now) == len(occurrences):
                     choice = now[occurrences.index(parsed['line'])]
@@ -1222,8 +1276,12 @@ def carry_casts(r, files):
                     pool = [n for n in now if taken[n] < room[n]] or now
                     choice = min(pool, key=lambda n: (abs(n - projected), n))
                 taken[choice] += 1
-                pairs.append((entry, f'{path}:{choice}' + (f",{parsed['extra']}" if parsed['extra'] else '')
-                              + parsed['rest'], False))
+                site = f'{path}:{choice}'
+                if isinstance(entry, dict):
+                    target = dict(entry, site=site)
+                else:
+                    target = site + (f",{parsed['extra']}" if parsed['extra'] else '') + parsed['rest']
+                pairs.append((entry, target, False))
         new_entries = list(entries)
         for pair, (index, carried) in sorted(match_carried(entries, pairs).items()):
             entry, target, gone = pairs[pair]

@@ -10,7 +10,7 @@
 
 void decrement_entry_counter_if_flag(void);                            /* extern */
 extern ScenePositionEntry D_80018B38;
-extern s32 library_lookup_context;
+#include "town/data.h"
 
 /* Runs the town interaction handler and returns its saved result. */
 s32 select_response_starting_mia_bikou(TownObjectSet *object, s32 unused, s32 context) {

@@ -3,14 +3,10 @@
 #include "engine/menu.h"
 #include "slus.h"
 
-typedef union S_800504B4_Val {
-    s16 s;
-    u16 u;
-} S_800504B4_Val;
 
 typedef struct S_800504B4_Sub {
     s8 pad0[2];
-    S_800504B4_Val val;
+    s16 val;
 } S_800504B4_Sub;
 
 typedef struct S_800504B4_Elem {
@@ -31,13 +27,13 @@ void decay_gauge_counters(S_800504B4 *object, s32 unused_arg1, s32 unused_arg2)
     for (elem_index = 1; elem_index < 7; elem_index++) {
         S_800504B4_Elem *elem = object->arr[elem_index];
         S_800504B4_Sub *counter = elem->sub;
-        if (counter->val.s > 0) {
-            counter->val.u = counter->val.u - 0x100;
+        if (counter->val > 0) {
+            counter->val = counter->val - 0x100;
         } else {
-            counter->val.s = 0;
+            counter->val = 0;
         }
     }
-    if (object->arr[6]->sub->val.s == 0) {
+    if (object->arr[6]->sub->val == 0) {
         object->func = handle_selection_menu_object_input;
     }
     handle_selection_menu_input(object);

@@ -24,13 +24,9 @@ typedef struct State8081A3D8 {
     u16 flags;
 } State8081A3D8;
 
-extern u8 D_800200B4[];
-extern u8 spawn_survival_label[];
-extern u8 minigame_display_callback_a[];
 extern u8 D_80024B48[];
 extern s32 text_sprite_builder_address[4];
 
-extern u8 D_800F7DFC[];
 
 #include "slus.h"
 

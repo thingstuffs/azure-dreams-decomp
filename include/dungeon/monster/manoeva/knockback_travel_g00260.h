@@ -52,13 +52,13 @@ typedef struct KnockbackTravelObjectBody {
     SpriteFrameState *source;
     struct ObjectPosition *position;
     u8 pad1C[2];
-    union { s16 s; u16 u; } phase;
-    union { s16 s; u16 u; } ticks_left;
+    s16 phase;
+    s16 ticks_left;
     u8 pad22[0x10];
     s16 target_tile_x;
     s16 target_tile_y;
-    union { s16 s; u16 u; } target_height;
-    union { u16 s; u16 u; } inherited_flags;
+    s16 target_height;
+    u16 inherited_flags;
     u16 source_clut;
     u16 owner_byte;
 } KnockbackTravelObjectBody;

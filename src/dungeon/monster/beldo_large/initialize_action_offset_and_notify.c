@@ -7,7 +7,6 @@
 #include "dungeon/player.h"
 
 extern s16 beldo_large_direction_offsets[];
-extern u8 D_80175DBC[];
 
 /* Initializes an offset position and sends a message at action phase three. */
 void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, void *position)
@@ -16,7 +15,7 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, void *p
     u8 *object_position = *(u8 * *)&object->position;
     ActorRecord *actor = NODE_BODY(object);
 
-    if (action->unk_12.s == 0) {
+    if (action->unk_12 == 0) {
         s16 *direction_offsets = beldo_large_direction_offsets;
 
         ((s32 *)position)[0] = ((s32 *)object_position)[0];
@@ -30,7 +29,7 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, void *p
                      (((u16)actor->facing >> 7) & 0x1C) + 2) * 6;
     }
 
-    if (action->unk_12.s == 3) {
+    if (action->unk_12 == 3) {
         u8 *message;
 
         D_80175DBC[0] = 11;

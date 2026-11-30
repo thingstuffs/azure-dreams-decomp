@@ -1,3 +1,4 @@
+#include "town/scene/record_queries.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
@@ -15,8 +16,7 @@ typedef void (*Callback1)(s32);
    /* (offset - index) * 4 + (u8 *)arg0 in func_806D2AB0 */
 
 
-extern u8 main_assert_format[16];
-extern u8 main_source_file_name[16];
+#include "shared/object_node.h"
 
 /* Returns the entry index for a key, asserting at main.c line 54 if absent. */
 s32 find_event_entry_or_assert(s32 *entries, s32 target_key)

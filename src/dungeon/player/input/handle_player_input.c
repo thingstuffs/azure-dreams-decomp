@@ -52,7 +52,6 @@ void *select_item_record_pointer(); /* Unprototyped: one or two arguments; the s
 #include "engine/graphics.h"
 #include "engine/resource.h"
 struct S_8008C5C4_2;
-extern u8 player_facing_camera_direction_frames[];
 extern void (*actor_command_handlers[])(void);
 extern u8 active_actor_command_code;
 extern u8 dungeon_button_latch;
@@ -94,6 +93,8 @@ void handle_player_input(void *actor, void *motion, register void *sprite, void 
     void *call_sprite;
     u32 button_bits;
     GameWork *input;
+    ActorRecord *player_actor = actor;
+    ObjectPosition *position = motion;
 
     input = &g_game_work;
     action_state = ((ActorRecord *)actor)->action_id;
@@ -106,10 +107,10 @@ void handle_player_input(void *actor, void *motion, register void *sprite, void 
             ((ActorRecord *)actor)->action_id = 0xEU;
             ((ActorRecord *)actor)->unk_A0.parts.high = ((ActorRecord *)actor)->unk_A0.parts.high & 0xFEFF;
             ((SpriteFrameState *)sprite)->flags = (u16) (((SpriteFrameState *)sprite)->flags & 0xF7FF);
-            ((ActorRecord *)actor)->action_phase = 0;
+            player_actor->action_phase = 0;
             ((ActorRecord *)actor)->unk_A4.halves.low.u = 0U;
-            ((ObjectPosition *)motion)->velocity_y.v = 0;
-            ((ObjectPosition *)motion)->velocity_x.v = 0;
+            position->velocity_y.v = 0;
+            position->velocity_x.v = 0;
             set_record_integer_tile_center(motion, ((SpriteFrameState *)sprite)->tile_x, ((SpriteFrameState *)sprite)->tile_y);
         }
         ((ActorRecord *)actor)->action_timer = 0;

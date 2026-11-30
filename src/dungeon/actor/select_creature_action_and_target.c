@@ -14,6 +14,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/entity.h"
+#include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/level.h"
@@ -40,15 +41,15 @@ extern s32 get_action_slot_range(ActorRecord *actor, s32 entry_index);
 extern s32 check_left_tile_and_center_height();
 extern u32 find_nearest_floor_item_in_room();
 
-#define STEPVEC(neighbor_result)                                                            \
-    {                                                                                    \
-        u16 facing = ((*(u16 *)&creature->facing) >> 9) & 7;                                  \
-        direction = facing;                                                                 \
-        neighbor_result = find_eligible_actor_at_tile_and_height(creature,                                           \
-            (u16)(((TileObject *)position)->tile_position.parts.tile_x + (u16)dir_step_x[facing]),              \
-            (u16)(((TileObject *)position)->tile_position.parts.tile_y + (u16)dir_step_y[facing]),              \
-            creature->ground_height);                                                     \
-    }
+/* Look up the actor on the tile immediately ahead of the creature's current facing. */
+static __inline__ u8 *find_forward_neighbor(ActorRecord *creature, SpriteFrameState *pos, u16 *dir_out) {
+    u16 facing = ((u16)creature->facing >> 9) & 7;
+    *dir_out = facing;
+    return find_eligible_actor_at_tile_and_height(creature,
+        (u16)(pos->tile_x + (u16)dir_step_x[facing]),
+        (u16)(pos->tile_y + (u16)dir_step_y[facing]),
+        creature->ground_height);
+}
 
 /* Selects a creature's next action and target from its behavior, species, and nearby tiles. */
 s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, ActorRecord *creature, s32 lower_limit, u16 upper_limit, s8 *status_out_addr)
@@ -194,7 +195,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
                             if ((check_scaled_value_threshold(dungeon_actor_ring_anchor) << 16) != 0) {
                                 s32 result;
                                 register ActorRecord *player_target;
-                                creature->action_flags = (*(u16 *)&slot_or_distance + 1) | 0x8000;
+                                creature->action_flags = ((u16)slot_or_distance + 1) | 0x8000;
                                 (creature->facing) = get_rounded_facing_and_rounding_flag(
                                     ((TileObject *)position)->tile_position.parts.tile_x, ((TileObject *)position)->tile_position.parts.tile_y,
                                     idle_player_pos->tile_position.parts.tile_x, idle_player_pos->tile_position.parts.tile_y, &slot_or_distance);
@@ -221,7 +222,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
                                     {
                                         {
                                             s32 player_base, slot_action;
-                                            slot_index = *(u16 *)&slot_or_distance;
+                                            slot_index = (u16)slot_or_distance;
                                             player_base = (s32)primary_actor_record;
                                             slot_action = slot_index + 1;
                                             slot_action |= 0x8000;
@@ -282,7 +283,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
                             if ((check_scaled_value_threshold(primary_actor_record) << 16) != 0) {
                                 ActorRecord *player_target;
                                 register s32 target_direction;
-                                creature->action_flags = (*(u16 *)&slot_or_distance + 1) | 0x8000;
+                                creature->action_flags = ((u16)slot_or_distance + 1) | 0x8000;
                                 target_direction = get_rounded_facing_and_rounding_flag(
                                     ((TileObject *)position)->tile_position.parts.tile_x, ((TileObject *)position)->tile_position.parts.tile_y,
                                     follow_player_pos->tile_position.parts.tile_x, follow_player_pos->tile_position.parts.tile_y, &slot_or_distance);
@@ -307,7 +308,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
                                     {
                                         {
                                             s32 player_base, slot_action;
-                                            slot_index = *(u16 *)&slot_or_distance;
+                                            slot_index = (u16)slot_or_distance;
                                             player_base = (s32)primary_actor_record;
                                             slot_action = slot_index + 1;
                                             slot_action |= 0x8000;
@@ -369,7 +370,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
                                 {
                                     ActorRecord *player_target;
                                     register s32 target_direction;
-                                    creature->action_flags = (*(u16 *)&slot_or_distance + 1) | 0x8000;
+                                    creature->action_flags = ((u16)slot_or_distance + 1) | 0x8000;
                                     target_direction = get_rounded_facing_and_rounding_flag(
                                         ((TileObject *)position)->tile_position.parts.tile_x, ((TileObject *)position)->tile_position.parts.tile_y,
                                         assist_player_pos->tile_position.parts.tile_x, assist_player_pos->tile_position.parts.tile_y, &slot_or_distance);
@@ -397,7 +398,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
                                     }
                                     {
                                         s32 player_base, slot_action;
-                                        slot_index = *(u16 *)&slot_or_distance;
+                                        slot_index = (u16)slot_or_distance;
                                         player_base = (s32)primary_actor_record;
                                         slot_action = slot_index + 1;
                                         slot_action |= 0x8000;
@@ -501,7 +502,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
         slot_or_distance = found_slot;
         if ((found_slot << 16) >= 0) {
             if ((check_scaled_value_threshold(creature) << 16) != 0) {
-                slot_index = *(u16 *)&slot_or_distance;
+                slot_index = (u16)slot_or_distance;
                 creature->target = creature;
                 creature->action_flags = (slot_index + 1) | 0x8000;
                 return 4;
@@ -516,7 +517,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
     if (!(creature->action_state_flags & 0x100)) {
         break;
     }
-    STEPVEC(neighbor);
+    neighbor = find_forward_neighbor(creature, (SpriteFrameState *)position, &direction);
     if (neighbor[0x13] != 0) {
         break;
     }
@@ -687,7 +688,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
             break;
         }
     }
-    STEPVEC(neighbor);
+    neighbor = find_forward_neighbor(creature, (SpriteFrameState *)position, &direction);
     target = neighbor;
     if (target == NULL) {
         break;
@@ -725,7 +726,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
     if (!(creature->action_state_flags & 0x100)) {
         break;
     }
-    STEPVEC(neighbor);
+    neighbor = find_forward_neighbor(creature, (SpriteFrameState *)position, &direction);
     target = neighbor;
     if (target == NULL) {
         break;
@@ -751,7 +752,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
             break;
         }
     }
-    STEPVEC(neighbor);
+    neighbor = find_forward_neighbor(creature, (SpriteFrameState *)position, &direction);
     target = neighbor;
     if (target == NULL) {
         break;
@@ -776,7 +777,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
         if (!(creature->action_state_flags & 0x100)) {
             break;
         }
-        STEPVEC(neighbor);
+        neighbor = find_forward_neighbor(creature, (SpriteFrameState *)position, &direction);
         if (neighbor != ((u8 *)dungeon_actor_ring_anchor)) {
             break;
         }
@@ -821,8 +822,8 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
     }
     action_result = get_rounded_facing_and_rounding_flag(((TileObject *)position)->tile_position.parts.tile_x, ((TileObject *)position)->tile_position.parts.tile_y, tile_x, tile_y, &creature->action_state_flags);
     {
-        s32 target_x = *(u16 *)&tile_x;
-        s32 target_y = *(u16 *)&tile_y;
+        s32 target_x = (u16)tile_x;
+        s32 target_y = (u16)tile_y;
         s32 ability_flags = creature->action_state_flags;
         s32 x_delta, y_distance, y_delta;
         (creature->facing) = action_result;
@@ -917,11 +918,11 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
             u16 *y_steps = dir_step_y;
             do {
                 s32 next_x, next_y;
-                s32 step_direction = *(s16 *)&direction;
+                s32 step_direction = (s16)direction;
                 s32 x_step = x_steps[step_direction];
                 s32 y_step = y_steps[step_direction];
-                next_x = *(u16 *)&tile_x + x_step;
-                next_y = *(u16 *)&tile_y + y_step;
+                next_x = (u16)tile_x + x_step;
+                next_y = (u16)tile_y + y_step;
                 tile_x = next_x;
                 tile_y = next_y;
                 if ((check_left_tile_and_center_height((next_x << 6) & 0xFFC0, (next_y << 6) & 0xFFC0, (s16)(height + 0x20), next_x) << 16) != 0) {
@@ -1009,7 +1010,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
     if (!(creature->action_state_flags & 0x100)) {
         break;
     }
-    STEPVEC(neighbor);
+    neighbor = find_forward_neighbor(creature, (SpriteFrameState *)position, &direction);
     target = neighbor;
     if (target == NULL) {
         break;
@@ -1064,7 +1065,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
     if (!(creature->action_state_flags & 0x100)) {
         break;
     }
-    STEPVEC(neighbor);
+    neighbor = find_forward_neighbor(creature, (SpriteFrameState *)position, &direction);
     target = neighbor;
     if (target == NULL) {
         break;
@@ -1089,7 +1090,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, Acto
     case MONSTER_PULUNPA:
     if (creature->unk_A4.bytes[3] != 0) {
         if ((u8)(creature->unk_A8) == 0) {
-            STEPVEC(neighbor);
+            neighbor = find_forward_neighbor(creature, (SpriteFrameState *)position, &direction);
             target = neighbor;
             if (target != NULL) {
                 if (target == ((u8 *)dungeon_actor_ring_anchor)) {
@@ -1147,7 +1148,7 @@ check_forward_target:
         }
         target = NULL;
         if (creature->unk_AC.byte == 0) {
-            target = find_eligible_actor_at_tile_and_height(creature, *(u16 *)&tile_x, *(u16 *)&tile_y, creature->ground_height);
+            target = find_eligible_actor_at_tile_and_height(creature, (u16)tile_x, (u16)tile_y, creature->ground_height);
             if (target != NULL) {
                 u8 target_kind = target[0x13];
                 if ((u32)(target_kind - 1) >= 0x2D || target_kind == kind) {

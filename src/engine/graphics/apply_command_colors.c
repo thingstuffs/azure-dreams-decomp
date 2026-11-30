@@ -35,10 +35,11 @@ typedef struct S_8004C080_1 {
 
 /* Apply command colors or draw settings to a GPU packet and return the next record. */
 void *apply_command_colors(void *tint0, void *tint1,
-                    u8 *packet_arg, void *record, void *command_arg, s32 *count)
+                    void *packet_arg, void *record, void *command_arg, s32 *count)
 {
     S_8004C080_0 *command = command_arg;
     S_8004C080_1 *packet = packet_arg;
+    u8 *packet_bytes = packet_arg;
     u8 opcode;
     s32 primitive_type;
     s32 length_or_code;
@@ -51,7 +52,7 @@ void *apply_command_colors(void *tint0, void *tint1,
     primitive_type = opcode & 0xFC;
 
     if (primitive_type == 0x28) {
-        packet_color = packet_arg + 4;
+        packet_color = packet_bytes + 4;
         packet->unk_04.at00.v = command->unk_04.at00.v;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
@@ -61,7 +62,7 @@ void *apply_command_colors(void *tint0, void *tint1,
         packet->unk_14 = packet->unk_20;
         packet->unk_04.at03.v = command->unk_01;
     } else if (primitive_type == 0x48) {
-        packet_color = packet_arg + 4;
+        packet_color = packet_bytes + 4;
         packet->unk_04.at00.v = command->unk_04.at00.v;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
@@ -72,25 +73,25 @@ void *apply_command_colors(void *tint0, void *tint1,
         packet->unk_0C = packet->unk_20;
         packet->unk_10 = packet->unk_18;
     } else if (primitive_type == 0x38) {
-        packet_color = packet_arg + 4;
+        packet_color = packet_bytes + 4;
         packet->unk_04.at00.v = command->unk_04.at00.v;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
         record = (u8 *)record + 0xC;
         vertex_colors = record;
         length_or_code = 8;
-        packet_color = packet_arg + 0xC;
+        packet_color = packet_bytes + 0xC;
         packet->unk_03 = length_or_code;
         packet->unk_04.at03.v = primitive_type;
         packet->unk_04.at03.v = command->unk_01;
         packet->unk_0C = vertex_colors->vertex1_color;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
-        packet_color = packet_arg + 0x14;
+        packet_color = packet_bytes + 0x14;
         packet->unk_14 = vertex_colors->vertex2_color;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
-        packet_color = packet_arg + 0x1C;
+        packet_color = packet_bytes + 0x1C;
         packet->unk_1C = vertex_colors->vertex3_color;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);

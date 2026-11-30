@@ -103,4 +103,15 @@ void allocate_record_and_store_three_blocks(TownCollectionTextUpdate callback, c
 void create_initialize_eight_objects_table(void *owner_data);
 void create_object_pair_word(void *callback, void *pair_data, void *word_data, void *owner);
 
+extern char D_805306C8[][2];
+extern u32 D_80012BC8[4];
+extern u8 D_802483B8[];
+extern u8 D_80290270[];
+extern u8 D_80290290[];
+extern u8 D_80290298[];
+extern u8 D_802902A8[];
+extern s32 D_802BC5C8[3];
+extern u8 D_8053012C[];
+extern s16 D_805301CC[];
+extern s16 D_80530590[];
 #endif

@@ -8,13 +8,11 @@
 
 extern u8 D_8015DDC4[];
 extern u8 D_8015DDCC[];
-extern u8 troll_slot_c_ranged_form_walk_direction_frames[];
+#include "shared/gpu_packets.h"
 extern u8 D_8015DE24[];
 extern u8 D_8015DE2C[];
-extern u8 troll_slot_c_ranged_form_idle_direction_frames[];
 extern u8 D_8015DE54[];
 extern u8 D_8015DE5C[];
-extern u8 troll_slot_c_ranged_form_dormant_direction_frames[];
 
 struct SpriteFrameState;
 extern s32 update_actor_transform_from_parent(void *, void *, void *, void *);

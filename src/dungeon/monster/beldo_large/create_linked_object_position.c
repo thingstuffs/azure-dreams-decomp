@@ -26,7 +26,6 @@ typedef struct S_func_81339A5C_1 {
 
 extern s32 item_effect_descriptor;
 
-extern void *D_80175D68;
 
 /* Creates a linked object and initializes its position and rendering state. */
 void create_linked_object_position(void)

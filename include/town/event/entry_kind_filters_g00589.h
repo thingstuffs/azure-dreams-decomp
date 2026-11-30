@@ -13,13 +13,11 @@ struct DungeonItemEntry;
 extern s32 get_item_sell_money(struct DungeonItemEntry *entry);
 extern s8 town_query_item_types[];
 extern s32 town_query_sell_price_limits[];
-extern s32 find_sentinel_table_value_index(s32 target_value);
+#include "town/event.h"
 extern u8 D_8006BC7A;
 extern s32 *D_800D1038[];
 
 /* Functions defined in this translation unit. */
 s32 classify_listed_entry_type(struct DungeonItemEntry *entry);
-s32 filter_entry_by_kind(s32 unused, u8 *entry);
-s32 get_group_record_table_entry(s32 group_id, void *record);
 
 #endif

@@ -13,7 +13,7 @@
 
 
 extern u8 D_80164E54;
-extern u8 grineut_slot_e_defeat_direction_frames[];
+#include "shared/gpu_packets.h"
 
 /* Update directional motion, decelerate, and settle the entity at its tile center. */
 void decelerate_directional_motion_and_center(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity)

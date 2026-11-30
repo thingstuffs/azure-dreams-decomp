@@ -15,4 +15,6 @@ void advance_ashra_attack(ActorRecord *action, ObjectPosition *actor_id, SpriteF
 extern u8 ashra_direction_frames[];
 extern u8 ashra_sleep_direction_frames[];
 
+extern u8 D_801739C0[];
+
 #endif

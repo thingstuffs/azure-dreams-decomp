@@ -15,4 +15,6 @@ u8 *append_entity_display_text(void *record, u8 *out);
 u8 *append_item_name_with_value(DungeonItemEntry *data, u8 *buffer);
 u8 *clear_byte_and_advance(u8 *byte_ptr);
 
+extern u8 dungeon_trap_stepped_on_lead_message[];
+extern u8 dungeon_trap_stepped_on_tail_message[];
 #endif

@@ -3,12 +3,12 @@
 #include "frontend/card/menu_default_words.h"
 #include "frontend/card.h"
 
-extern s32 D_8002D694[];
-extern s32 D_8002D698[];
-extern s32 D_8002D69C[];
+extern s32 D_8002D694[1];
+extern s32 D_8002D698[1];
+extern s32 D_8002D69C[1];
 
-extern s32 D_8002D6A4[];
-extern s32 D_8002D6A8[];
+extern s32 D_8002D6A4[1];
+extern s32 D_8002D6A8[1];
 
 /* Initialize an entry from defaults and set its row position. */
 void card_dev_init_row_view(CardDevMenuEntry *entry, MenuDisplayBlock *placement, s32 *settings, s32 row_index) {

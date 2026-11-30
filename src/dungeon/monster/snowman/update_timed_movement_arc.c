@@ -1,3 +1,4 @@
+#include "dungeon/monster/snowman_hop_data.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "dungeon/monster/snowman_frames.h"
@@ -17,8 +18,8 @@
 #include "sdk/libgte.h"
 
 extern s32 D_801537F4;
-extern u8 snowman_slot_b_hop_direction_frames[];
-extern u8 snowman_slot_b_landing_direction_frames[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 /* Updates a timed movement arc, its animations, and the actor's completion state. */
 void update_timed_movement_arc(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor) {

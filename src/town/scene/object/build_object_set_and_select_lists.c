@@ -54,10 +54,6 @@ typedef struct S_8001A044_8 {
 struct MaskedSceneRecord;
 extern struct MaskedSceneRecord *find_masked_record_and_initialize(void *, void *);
 
-extern u8 object_count_trace_format[];
-extern u8 object_set_count_expression_label[];
-extern u8 object_select_count_expression_label[];
-extern u8 cdhd_count_label[];
 
 /* Builds the object-set table and grouped object-select lists, then reports their counts and the CD-header count. */
 void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)

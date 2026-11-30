@@ -67,8 +67,8 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
                 init_value = 8;
                 render->source = texture;
                 render->scale_x = render_flags;
-                state->stage_ticks.s = init_value;
-                state->max_radius.s = init_value;
+                state->stage_ticks = init_value;
+                state->max_radius = init_value;
                 state->object_index = object_index;
                 state->group_index = group_index;
                 state->center_x = x;

@@ -5,7 +5,7 @@
 
 /* Copy, in this TOWN script module, of the module-0 helper find_eligible_entry (src/town/scene/find_eligible_entry.c). */
 
-extern s32 scene_entry_rescan_requested;
+#include "town/data.h"
 
 /* Return the first entry whose flag is clear and whose callback returns zero, rescanning while scene_entry_rescan_requested is set. */
 s32 find_first_eligible_entry(TownObjectSet *set) {

@@ -15,8 +15,7 @@ typedef struct S_80091C64_0 {
     s32 * unk_8C;
     u8 pad_90[0x2];
     s16 unk_92;
-    u8 pad_94[0x2];
-    union { u16 s; s16 u; } unk_96;   /* accessed as both */
+    u8 pad_94[0x4];
     u16 unk_98;
     u8 pad_9A[0x1];
     u8 unk_9B;

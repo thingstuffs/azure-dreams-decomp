@@ -76,62 +76,62 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
 
             scale_cap = target_scale;
             if (scale_cap == 0x1000) {
-                scale_value = effect->base_scale.u;
-                if (effect->base_scale.s >= 0x1001) {
+                scale_value = effect->base_scale;
+                if (effect->base_scale >= 0x1001) {
                     next_scale = scale_value - 0x400;
-                    effect->base_scale.s = next_scale;
+                    effect->base_scale = next_scale;
                     if (next_scale < 0x1000) {
-                        effect->base_scale.s = scale_cap;
+                        effect->base_scale = scale_cap;
                     }
                 } else {
                     next_scale = scale_value + 0x400;
-                    effect->base_scale.s = next_scale;
+                    effect->base_scale = next_scale;
                     if (next_scale >= 0x1001) {
-                        effect->base_scale.s = scale_cap;
+                        effect->base_scale = scale_cap;
                     }
                 }
             } else {
-                next_scale = effect->base_scale.u + 0x800;
-                effect->base_scale.s = next_scale;
+                next_scale = effect->base_scale + 0x800;
+                effect->base_scale = next_scale;
                 if (scale_cap < next_scale) {
-                    effect->base_scale.s = target_scale;
+                    effect->base_scale = target_scale;
                 }
             }
         } else {
-            next_scale = effect->base_scale.u - 0x400;
-            effect->base_scale.s = next_scale;
+            next_scale = effect->base_scale - 0x400;
+            effect->base_scale = next_scale;
             if (next_scale < 0) {
-                effect->base_scale.s = 0;
+                effect->base_scale = 0;
             }
         }
 
         out_render->clut = effect->owner_sprite->clut;
         out_render->color.word = effect->owner_sprite->color.word;
-        out_render->scale_x = effect->base_scale.u +
-            (rcos(effect->wobble_phase.s << 8) >> 4);
-        out_render->scale_y = effect->base_scale.u +
-            (rsin(effect->wobble_phase.s << 8) >> 4);
+        out_render->scale_x = effect->base_scale +
+            (rcos(effect->wobble_phase << 8) >> 4);
+        out_render->scale_y = effect->base_scale +
+            (rsin(effect->wobble_phase << 8) >> 4);
 
         effect_kind = *effect->owner_action;
         if (effect_kind == 0xF) {
             effect->corner0_scale_x =
-                (rcos(effect->wobble_phase.s << 8) >> 3) + 0x1000;
+                (rcos(effect->wobble_phase << 8) >> 3) + 0x1000;
             effect->corner0_scale_y =
-                (rsin(effect->wobble_phase.s << 8) >> 3) + 0x1000;
+                (rsin(effect->wobble_phase << 8) >> 3) + 0x1000;
             effect->corner1_scale_x =
-                (rcos((effect->wobble_phase.s << 8) + 0x200) >> 3) + 0x1000;
+                (rcos((effect->wobble_phase << 8) + 0x200) >> 3) + 0x1000;
             effect->corner1_scale_y =
-                (rsin((effect->wobble_phase.s << 8) + 0x200) >> 3) + 0x1000;
+                (rsin((effect->wobble_phase << 8) + 0x200) >> 3) + 0x1000;
             effect->corner2_scale_x =
-                (rcos((effect->wobble_phase.s << 8) + 0x400) >> 3) + 0x1000;
+                (rcos((effect->wobble_phase << 8) + 0x400) >> 3) + 0x1000;
             effect->corner2_scale_y =
-                (rsin((effect->wobble_phase.s << 8) + 0x400) >> 3) + 0x1000;
+                (rsin((effect->wobble_phase << 8) + 0x400) >> 3) + 0x1000;
             effect->corner3_scale_x =
-                (rcos((effect->wobble_phase.s << 8) + 0x600) >> 3) + 0x1000;
+                (rcos((effect->wobble_phase << 8) + 0x600) >> 3) + 0x1000;
             effect->corner3_scale_y =
-                (rsin((effect->wobble_phase.s << 8) + 0x600) >> 3) + 0x1000;
+                (rsin((effect->wobble_phase << 8) + 0x600) >> 3) + 0x1000;
         } else if (effect_kind == 0) {
-            effect->base_scale.s = 0;
+            effect->base_scale = 0;
         } else {
             effect->corner3_scale_y = 0x1000;
             effect->corner3_scale_x = 0x1000;
@@ -152,5 +152,5 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
         }
         out_render->scale_y += 0x100;
     }
-    effect->wobble_phase.u++;
+    effect->wobble_phase++;
 }

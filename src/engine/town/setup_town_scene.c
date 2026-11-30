@@ -13,7 +13,7 @@
 
 s32 reserve_twch_load(s32);
 void reserve_tw_mon_load(s32 reservation_value);
-void plt_init_sleep_set(void);
+#include "town/player/initialize_scene_for_mode.h"
 extern u32 town_scene_resource_descriptor[2];
 extern u32 D_800D1D54[2];
 extern u32 D_800D1E7C[2];

@@ -25,7 +25,7 @@ typedef struct ovl_19a332c_81982864_S_80024064_0 {
     u16 * unk_04;
     u8 unk_08;
     u8 unk_09;
-    union { s16 s; u16 u; u16 p; } unk_0A;   
+    u16 unk_0A;
     s32 unk_0C;
     u8 pad_10[0xA];
     s16 unk_1A;
@@ -191,83 +191,11 @@ typedef struct LinkedHomingEffectBody {
     u8 previous_tile_x;
     u8 previous_tile_y;
     u16 aim_timer;
-    void * target;
+    ActorRecord *target;
 } LinkedHomingEffectBody;
-typedef struct ovl_19a332c_819835AC_S_819835AC_2 {
-    /* UNION: src/dungeon/effect/motion/update_nine_effect_launcher.c:463,574,666,671 - the callback's motion pointer supplies X halfword and full-word accesses. */
-    union {
-        s32 word;
-        struct {
-            u8 pad_00[0x2];
-            s16 unk_02;
-        } half;
-    } x;
-    /* UNION: src/dungeon/effect/motion/update_nine_effect_launcher.c:463,575,672,675 - the same motion pointer supplies Y halfword and full-word accesses. */
-    union {
-        s32 word;
-        struct {
-            u8 pad_04[0x2];
-            s16 unk_06;
-        } half;
-    } y;
-    /* UNION: src/dungeon/effect/motion/update_nine_effect_launcher.c:463,576,673,678 - the same motion pointer supplies Z halfword and full-word accesses. */
-    union {
-        s32 word;
-        struct {
-            u8 pad_08[0x2];
-            s16 unk_0A;
-        } half;
-    } z;
-    /* UNION: src/dungeon/effect/motion/update_nine_effect_launcher.c:655,667,1074 - the same motion pointer reads the X velocity word and its high half. */
-    union {
-        s32 word;
-        struct {
-            u8 pad_0C[0x2];
-            s16 unk_0E;
-        } half;
-    } velocity_x;
-    /* UNION: src/dungeon/effect/motion/update_nine_effect_launcher.c:656,668,1074 - the same motion pointer reads the Y velocity word and its high half. */
-    union {
-        s32 word;
-        struct {
-            u8 pad_10[0x2];
-            s16 unk_12;
-        } half;
-    } velocity_y;
-    /* UNION: src/dungeon/effect/motion/update_nine_effect_launcher.c:818,819,1075 - the same motion pointer writes the Z velocity high half and reads the full word. */
-    union {
-        s32 word;
-        struct {
-            u8 pad_14[0x2];
-            s16 unk_16;
-        } half;
-    } velocity_z;
-} ovl_19a332c_819835AC_S_819835AC_2;
-typedef struct ovl_19a332c_819835AC_S_819835AC_5 {
-    u8 pad_00[0x2A];
-    union {
-        s16 s16;
-        u16 u16;
-    } unk_2A;
-    u8 pad_2C[0x5C];
-    union {
-        s16 s16;
-        u16 u16;
-    } unk_88;
-} ovl_19a332c_819835AC_S_819835AC_5;
-typedef struct ovl_19a332c_819835AC_S_819835AC_6 {
-    u8 pad_00[0x5C];
-    s32 unk_5C;
-    u8 pad_60[0x28];
-    s16 unk_88;
-    u8 pad_8A[0xC];
-    s16 unk_96;
-    u8 pad_98[0xE];
-    u16 unk_A6;
-} ovl_19a332c_819835AC_S_819835AC_6;
 /* BYTES: Direct reads of the resident actor slots change the callback address setup. */
 typedef struct ActorPointerSlotView {
-    void * actor;
+    ActorRecord *actor;
 } ActorPointerSlotView;
 #define M2C_SFIELD(expr, offset) (((ovl_19a332c_819835AC_M2C_S32F *)((s8 *)(expr) + (offset)))->sf)
 /* The launcher assigns one 16-byte slot per child; its final word points to 22-byte animation entries. */
@@ -279,14 +207,6 @@ typedef struct ovl_19a332c_81984BF0_S_81984BF0_0 {
     u8 pad_00[0x5C];
     s32 unk_5C;
 } ovl_19a332c_81984BF0_S_81984BF0_0;
-typedef struct ovl_19a332c_81984C44_S_81984C44_1 {
-    u8 pad_00[0x26];
-    s8 unk_26;
-} ovl_19a332c_81984C44_S_81984C44_1;
-typedef struct ovl_19a332c_81984C44_S_81984C44_2 {
-    u8 pad_00[0x5C];
-    void * unk_5C;
-} ovl_19a332c_81984C44_S_81984C44_2;
 typedef struct ovl_19a332c_81984C44_S_81984C44_4 {
     u8 pad_00[0x26];
     s8 unk_26;
@@ -298,7 +218,7 @@ typedef struct ovl_19a332c_81984D4C_S_81984D4C_2 {
     u16 unk_0A;
 } ovl_19a332c_81984D4C_S_81984D4C_2;
 typedef struct ovl_19a332c_81984D4C_S_81984D4C_3 {
-    union { u8 u; s8 s; } unk_00;   
+    u8 unk_00;
 } ovl_19a332c_81984D4C_S_81984D4C_3;
 typedef struct ovl_19a332c_81984D4C_S_81984D4C_4 {
     u8 pad_00[0x2];
@@ -325,7 +245,7 @@ extern M2C_UNK tint_transition_image;
 extern M2C_UNK tint_transition_vram_row;
 extern s16 tint_transition_image_pending;
 extern u8 tint_transition_kind;
-extern void *tint_transition_source;
+extern ActorRecord *tint_transition_source;
 extern s32 resolve_record_orientation_or_fallback(s32, void *, u16 *, s32);
 extern void register_node(void *, void *);
 void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
@@ -342,7 +262,7 @@ s32 calculate_planar_heading(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
 void spawn_blinking_sprite_flash();
 extern u8 D_80026BC8[];
 extern u8 D_80026BD4[];
-extern s32 actor_direction_sprites;
+extern s32 *actor_direction_sprites;
 extern LauncherAnimationSlot D_80026B2C[];
 extern u8 D_80026BBC[];
 extern u8 D_80080010[];
@@ -361,14 +281,14 @@ void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPositi
 void *spawn_thirty_two_angled_particles(s16 x, s16 y, s16 z, s16 angle, s32 unused_context);
 void fade_effect_color_by_quarter(u16 *effect_data, s32 unused, SpriteFrameState *color);
 void *spawn_effect_actor_or_curved_trail(s16 x, s16 y, s16 z, s16 angle, s16 spawn_actor);
-void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, ovl_19a332c_819835AC_S_819835AC_2 *motion, SpriteFrameState *visual);
+void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *visual);
 void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle);
 void copy_anim_entry_and_widen_fields(AnimFrame *dst, AnimEntry *src);
 void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_index);
 void step_and_clamp_entry_index(SpriteFrameState *sprite, s16 *index_step, s32 min_index, s32 max_index);
 void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index);
 void clear_nonplayer_actor_node_flag(void *unused_actor);
-void *find_eligible_nearby_entity(void *source_entity);
+ActorRecord *find_eligible_nearby_entity(TileObject *source_entity);
 void ease_launcher_camera(void *tracker);
 s32 set_camera_track_target(s32 unused, s32 state_key, s32 value, s16 secondary_value);
 #endif

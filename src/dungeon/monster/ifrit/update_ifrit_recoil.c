@@ -10,7 +10,6 @@
 #include "dungeon/monster/ifrit.h"
 
 extern u8 ifrit_action_resume_address[];
-extern u8 ifrit_defeat_direction_frames[];
 
 /* Updates directional motion and settles the entity at its grid position. */
 void update_ifrit_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *source)

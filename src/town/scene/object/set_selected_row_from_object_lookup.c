@@ -8,7 +8,7 @@
 
 
 
-extern u8 scene_command_records;
+#include "town/data.h"
 
 /* Set the selected record index from the current object's lookup entry. */
 void set_selected_row_from_object_lookup(void) {

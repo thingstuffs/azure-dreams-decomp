@@ -4,11 +4,10 @@
 #include "sdk/libgpu.h"
 struct S_800244BC_2;
 void func_800244BC(void *, struct S_800244BC_2 *, s32);
-struct JitteredBoltSegmentBody;
-void update_jittered_effect_points(struct JitteredBoltSegmentBody *);
-s32 draw_chained_trail_quads(void *);
-struct IntermediatePointEffectBody;
-void update_randomized_intermediate_points(struct IntermediatePointEffectBody *);
+struct SpriteTrailBody;
+void update_jittered_effect_points(struct SpriteTrailBody *);
+s32 draw_chained_trail_quads(struct SpriteTrailBody *);
+void update_randomized_intermediate_points(struct SpriteTrailBody *);
 /* Texture-page and palette identifiers are 16-bit values; both signed and
  * unsigned caller views preserve the same low halfword stored by retail. */
 #endif

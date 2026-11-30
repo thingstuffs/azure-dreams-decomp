@@ -10,9 +10,6 @@
 #include "dungeon/item.h"
 #include "shared/tile_object.h"
 
-#define U8_AT(p, o)  (*(u8 *)((u8 *)(p) + (o)))
-#define U16_AT(p, o) (*(u16 *)((u8 *)(p) + (o)))
-
 
 
 extern s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);

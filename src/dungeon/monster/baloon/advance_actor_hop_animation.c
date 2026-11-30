@@ -17,7 +17,6 @@
 #include "dungeon/data.h"
 
 
-extern u8 D_800E2370[];
 
 /* Advances the actor's hop animation and finishes the action when its timer expires. */
 void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)

@@ -2,7 +2,6 @@
 #include "common.h"
 #include "town/shop.h"
 
-extern s8 D_80089268[];
 
 /* Return the selected value from the three global entries. */
 s32 get_mode_selected_value(void) {

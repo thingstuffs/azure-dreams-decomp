@@ -60,12 +60,12 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
         }
 
         SD_Call(0x512);
-        signed_score = child->score.s;
-        score = child->score.s;
+        signed_score = child->score;
+        score = child->score;
         if (signed_score < 9999) {
             if (obj->state == 0) {
                 score++;
-                child->score.s = score;
+                child->score = score;
                 if ((GAME_STATE->gym_high_score << 16) < (score << 16)) {
                     GAME_STATE->gym_high_score = score;
                 }
@@ -134,7 +134,7 @@ void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion)
             break;
         }
 
-        if (GAME_STATE->gym_high_score == child->score.s) {
+        if (GAME_STATE->gym_high_score == child->score) {
             sound_set_cd_cue_parameters(0, 0x2C3D, 0x01000001, 0x01000271);
             SD_Call(0x300);
             state = obj->state + 1;

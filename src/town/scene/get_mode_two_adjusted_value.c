@@ -1,10 +1,10 @@
 /* Relinked copy of town/func_808B81FC (func_808B81FC.c); it uses mode 2 (twin mode 3), otherwise retail differs only at relocation sites. */
+#include "town/scene/data_access.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/devkit.h"
 
 extern s32 scene_captured_value[];
-extern s32 D_00003FC4[];
 extern OvWork D_000045F8;
 
 extern s32 set_flag_entry_has_bit(s32 index, s32 mode);

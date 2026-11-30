@@ -15,8 +15,6 @@ typedef struct S_800C52D0_7 {
 } S_800C52D0_7;
 
 
-extern const s32 D_800D5138;
-extern s32 D_800D513C;
 
 typedef struct S_800C52D0_0 {
     u8 pad_00[0x9C];

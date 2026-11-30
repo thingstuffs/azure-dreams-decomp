@@ -10,7 +10,6 @@
 #include "shared/sprite_frame_state.h"
 #include "town/player/position.h"
 
-extern s32 D_800D0188;
 
 /* Plays sound 0x500, selects D_800D0188, and installs D_80093524 with count 0x1E. */
 void init_linked_position_action(TownObjectRecord *record, struct ObjectPosition *unused_position, SpriteFrameState *setup_value) {

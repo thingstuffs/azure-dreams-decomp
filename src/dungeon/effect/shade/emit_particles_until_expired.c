@@ -1,6 +1,5 @@
 #include "shared/entity.h"
 #include "dungeon/effect/shade.h"
-#include "dungeon/effect/shade/emit_particles_until_expired.h"
 
 struct ObjectNodeHeader;
 #include "shared/object_node.h"

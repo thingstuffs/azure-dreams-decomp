@@ -13,10 +13,6 @@ typedef struct GridData {
     GridPoint point[8];
 } GridData __attribute__((packed));
 
-typedef struct FlagBlock {
-    s32 value;
-    s32 pad[2];
-} FlagBlock;
 
 typedef struct S_func_80EDF000_1 {
     union {

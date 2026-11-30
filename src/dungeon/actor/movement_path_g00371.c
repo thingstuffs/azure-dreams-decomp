@@ -94,7 +94,7 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
 
     if (entity->unk_9A == ACTOR_STATE_NO_OP) {
         s16 hop_timer;
-        hop_timer = (s16)(--entity->unk_A0.u16);
+        hop_timer = (s16)(--entity->unk_A0);
         if (hop_timer == 2) {
             s32 hop_direction;
             entity->unk_98 |= 1;
@@ -103,19 +103,19 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
             select_record_entry_and_value(monster, actor_movement_frames[hop_direction], 0);
         }
 
-        if (entity->unk_A0.s16 == 0) {
+        if (entity->unk_A0 == 0) {
             motion->velocity_z.v = 0xFFE00000;
         }
 
-        if ((u16)(entity->unk_A0.u16 + 7) < 8) {
+        if ((u16)(entity->unk_A0 + 7) < 8) {
             motion->velocity_z.v += 0x40000;
         } else {
             motion->velocity_z.v = 0;
         }
 
-        if (entity->unk_A0.s16 < -7) {
+        if (entity->unk_A0 < -7) {
             entity->unk_98 &= 0xFFFE;
-            entity->unk_A0.u16 = (rand() & 0x3F) | 0x40;
+            entity->unk_A0 = (rand() & 0x3F) | 0x40;
         }
     } else {
         entity->unk_98 &= 0xFFFE;
@@ -133,11 +133,11 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
     if (!(entity->unk_98 & 4)) {
         floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer,
                                      motion->y.unsigned_parts.integer,
-                                     (s16)(actor->unk_88.u16 - 0x20));
+                                     (s16)(actor->unk_88 - 0x20));
         if (floor_height < 0x200) {
-            if (entity->unk_90.half.unk_92.s16 + actor->unk_88.s16 < floor_height) {
+            if (entity->unk_90.half.unk_92 + actor->unk_88 < floor_height) {
                 actor->unk_1C &= ACTOR_GROUNDED_CLEAR_MASK;
-            } else if (floor_height >= actor->unk_88.s16) {
+            } else if (floor_height >= actor->unk_88) {
                 entity->unk_90.s32 = 0;
                 motion->velocity_z.v = 0;
                 actor->unk_1C |= ACTOR_GROUNDED;
@@ -146,16 +146,16 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
                 motion->velocity_z.v = 0;
                 actor->unk_1C |= ACTOR_GROUNDED;
                 entity->unk_9D = 0;
-                entity->unk_90.half.unk_92.u16 = floor_height - actor->unk_88.u16;
+                entity->unk_90.half.unk_92 = floor_height - actor->unk_88;
             }
 
             if (actor->unk_1C & ACTOR_REFRESH_GROUND) {
                 actor->unk_1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
                 floor_height = sample_terrain_surface_height((monster->tile_x << 6) | 0x20,
                                              (monster->tile_y << 6) | 0x20,
-                                             (s16)(actor->unk_88.u16 - 0x20));
-                entity->unk_90.half.unk_92.u16 += actor->unk_88.u16 - floor_height;
-                actor->unk_88.u16 = floor_height;
+                                             (s16)(actor->unk_88 - 0x20));
+                entity->unk_90.half.unk_92 += actor->unk_88 - floor_height;
+                actor->unk_88 = floor_height;
             }
         } else {
             actor->unk_1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -164,7 +164,7 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
         actor->unk_1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
     motion->z.unsigned_parts.integer =
-        actor->unk_88.u16 + entity->unk_90.half.unk_92.u16;
+        actor->unk_88 + entity->unk_90.half.unk_92;
     monster->flags |= 0x40;
 }
 

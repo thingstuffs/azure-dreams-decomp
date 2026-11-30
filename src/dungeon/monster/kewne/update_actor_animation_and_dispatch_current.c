@@ -34,7 +34,6 @@ extern u8 kewne_slot_d_idle_direction_frames[];
 extern u8 kewne_slot_d_hurt_direction_frames[];
 extern u8 kewne_slot_d_spell_direction_frames[];
 extern u8 kewne_slot_d_sleep_direction_frames[];
-extern u8 D_80163EB0[];
 extern u8 kewne_slot_d_turn_direction_frames[];
 
 /* Update a dungeon actor's animation and dispatch its current behavior. */

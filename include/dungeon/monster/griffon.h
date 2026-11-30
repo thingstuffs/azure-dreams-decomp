@@ -1,5 +1,6 @@
 #ifndef DUNGEON_RESOURCE08_SLOT0_H
 #define DUNGEON_RESOURCE08_SLOT0_H
+struct ActorRecord;
 
 #include "shared/dungeon_effect_status.h"
 #include "shared/sound_state.h"
@@ -107,11 +108,11 @@ typedef struct R08_8017245C_S_80172478_0 {
     u8 unk_9B;
     u8 pad_9C[0x8];
     s32 unk_A4;
-    union { s16 s; u16 u; } unk_A8;   
+    u8 pad_A8[0x2];
 } R08_8017245C_S_80172478_0;
 typedef struct R08_8017245C_S_80172478_2 {
     u8 pad_00[0x1C];
-    union { u32 s; s32 u; } unk_1C;   
+    s32 unk_1C;
     u8 pad_20[0xA];
     s16 unk_2A;
     u8 pad_2C[0x1A];
@@ -148,9 +149,7 @@ typedef struct R08_80172CE8_S_80172CE8_2 {
 typedef struct R08_80173234_S_80173234_0 {
     u8 pad_00[0x8C];
     u8 * unk_8C;
-    u8 pad_90[0x6];
-    union { s16 s; u16 u; } timer;   
-    u8 pad_98[0x3];
+    u8 pad_90[0xB];
     u8 phase;
 } R08_80173234_S_80173234_0;
 typedef struct R08_80173234_S_80173234_1 {
@@ -217,9 +216,7 @@ typedef struct R08_80174648_S_80174648_0_pre {
     u16 unk_00;
 } R08_80174648_S_80174648_0_pre;
 typedef struct R08_80174648_S_80174648_0 {
-    u8 pad_00[0x96];
-    union { s16 s; u16 u; } timer;   
-    u8 pad_98[0x3];
+    u8 pad_00[0x9B];
     u8 phase;
     u8 pad_9C[0x10];
     void * unk_AC;
@@ -228,9 +225,7 @@ typedef struct R08_80174648_S_80174648_0 {
 typedef struct R08_80174648_S_80174648_1 {
     u8 pad_00[0x13];
     u8 unk_13;
-    u8 pad_14[0x16];
-    union { u16 u; s16 s; } unk_2A;   
-    u8 pad_2C[0x34];
+    u8 pad_14[0x4C];
     union { void * p; s32 i; } unk_60;   
     u8 pad_64[0x9];
     u8 unk_6D;
@@ -313,10 +308,9 @@ struct ObjectNodeHeader;
 s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
-void on_actor_status_updated(void *actor);
-s32 get_cd_command_queue_depth(void);
-void create_two_row_object_group(void *payload, s16 value_scale);
-s32 update_actor_hop_and_shrink(void *animation, struct ObjectPosition *motion, SpriteFrameState *scale, void *render);
+#include "engine/cd.h"
+#include "dungeon/effect/particle.h"
+s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render);
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
@@ -331,11 +325,11 @@ void project_sprite_commands(void *context, struct ObjectPosition *position, str
 void unlink_node();
 void select_record_entry_and_value(void *state, void *entries, short index);
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
-void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute);
+#include "engine/graphics.h"
 s32 read_stream_cue_start_offset(void);
 s32 lookup_masked_byte_table(ActorRecord *actor);
 void unlink_entity_node();
-void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
+#include "dungeon/item.h"
 void *create_status_linked_render_effect();
 extern u8 griffon_direction_frames[];
 extern u8 griffon_frame_set_3[];
@@ -410,4 +404,11 @@ void advance_directional_motion_to_center(void *motion_state, ObjectPosition *mo
 void update_directional_motion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 void update_griffon_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
 
+extern u8 D_8014CA50[];
+
+extern u8 griffon_slot_a_defeat_direction_frames[];
+extern u8 griffon_slot_b_action_callback;
+extern u8 griffon_slot_b_defeat_direction_frames[];
+extern u8 griffon_slot_d_defeat_direction_frames[];
+extern u8 griffon_slot_f_defeat_direction_frames[];
 #endif

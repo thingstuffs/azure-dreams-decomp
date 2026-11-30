@@ -1,3 +1,4 @@
+#include "dungeon/player/object/experience.h"
 #include "common.h"
 #include "shared/sys_flags.h"
 #include "shared/record_ptrs.h"
@@ -6,7 +7,6 @@
 #include "dungeon/actor.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern s32 can_entity_gain_level();
 #include "dungeon/actor/state.h"
 #include "dungeon/level.h"
 #include "dungeon.h"

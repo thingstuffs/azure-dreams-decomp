@@ -30,4 +30,5 @@ void update_monster_facing_and_contact(ActorRecord *body, ObjectPosition *motion
 
 void finish_nyuel_tile_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *value_arg, ActorRecord *actor_arg);
 
+extern u8 nyuel_frame_set[];
 #endif

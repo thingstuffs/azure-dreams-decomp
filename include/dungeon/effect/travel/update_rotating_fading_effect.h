@@ -26,7 +26,7 @@ typedef struct TargetTravelStatusBody {
     u8 pad_0C[0x2];
     u16 direction;
     u16 phase_ticks;
-    union { s16 as_s16; u16 as_u16; } unk_12;
+    s16 unk_12;
     s16 active_children;
 } TargetTravelStatusBody;
 

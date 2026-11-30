@@ -21,9 +21,7 @@ extern s16 D_800834C8;
 
 extern TownPositionHistoryEntry town_position_history[8];
 /* Functions defined in this translation unit. */
-void fill_position_history(void);
-void push_position_history(void);
-void load_position_history_entry(Fixed1616 *destination, s32 entry_index);
+#include "town/person.h"
 void copy_history_entry_heading(struct TownObjectRecord *record, s32 entry_index);
 
 #endif

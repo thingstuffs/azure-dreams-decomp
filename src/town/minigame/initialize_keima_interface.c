@@ -62,14 +62,11 @@ typedef struct {
     s32 pad20[4];
 } Init10;
 
-#define AT(type, base, off) (*(type *)((u8 *)(base) + (off)))
-
 extern Word5 D_80020100[];
 extern Word8 D_80020114[];
 extern Word4 D_80020134[];
 extern DecimalText race_track_decimal_text_template[];
 extern u8 D_800218E4[];
-extern u8 keima_sprite_callback[];
 extern u8 D_80023260[];
 extern u8 D_80023A00[];
 extern u8 D_80023C80[];
@@ -248,7 +245,7 @@ s32 initialize_race_track_interface(void) {
                 sprite->scale_x = 0x1000;
                 sprite_state = &reference_tile_object;
                 sprite->animation_resource = sprite_state->render_attributes;
-                AT(s16, child_data, 0x2A) = 0x800;
+                child_data->facing.s = 0x800;
                 select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
                 sprite->color.word = 0x808080;
                 sprite->clut = (index + 1) * 4;
@@ -272,7 +269,7 @@ s32 initialize_race_track_interface(void) {
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->animation_resource = reference_tile_object.render_attributes;
-        AT(s16, child_data, 0x2A) = 0x800;
+        child_data->facing.s = 0x800;
         select_record_entry_and_value(sprite, town_directional_sprite_entries, 0);
         sprite->color.word = 0x808080;
         child_data->owner = owner;

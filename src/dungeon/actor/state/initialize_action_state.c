@@ -9,6 +9,6 @@ void initialize_action_state_29(void *state, s32 unused_context, struct SpriteFr
 
     record = state;
     record->unk_9A = 0x29;
-    record->unk_9B.as_s8 = 0;
+    record->unk_9B = 0;
     record->unk_8C = 0;
 }

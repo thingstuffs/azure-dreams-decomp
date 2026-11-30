@@ -9,8 +9,7 @@
 #include "town/event/state.h"
 struct Dst;
 struct Elem;
-extern s32 common_object_state_handlers[];
-extern u8 D_800ED15C[];
+#include "town/data.h"
 
 
 /* Initialize the object's sprite and behavior, then set its state bytes. */

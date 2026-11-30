@@ -3,10 +3,6 @@
 #include "town/data.h"
 #include "town/devkit/shop_selection_data.h"
 
-extern char D_80701FCC[];
-extern char D_80701FD8[];
-extern char D_80701FE0[];
-extern char sno_label[];
 
 /* Print kind, mode, and scene/sequence number (sno) with their labels. */
 void dev_report_kind_mode_sno(s32 kind)

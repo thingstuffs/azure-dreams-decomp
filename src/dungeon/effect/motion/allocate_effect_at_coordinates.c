@@ -12,7 +12,7 @@ s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads
 extern SpriteSourceEntry D_800DE8E8[];
 
 /* Create the positioned sprite that advances the controller's counter. */
-ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, SpellMotion *source_coords) {
+ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, ObjectPosition *source_coords) {
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
     LinkedCounterSpriteBody *body;

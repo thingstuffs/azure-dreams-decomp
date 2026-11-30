@@ -60,5 +60,6 @@ void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data,
                                     SpriteFrameState *primitive);
 
 
-void *allocate_flagged_object_node(int flags);
+#include "engine/scene.h"
+extern u8 central_effect_image[];
 #endif

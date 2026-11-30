@@ -25,7 +25,7 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
 
-extern u8 poison_applied_message[17];
+#include "shared/dungeon_floor.h"
 
 /* Handles an item action for an entity, including its effect and item cleanup. */
 s32 use_item_to_apply_poison(ActorRecord *entity, DungeonItemEntry *item, s16 action_type) {

@@ -9,7 +9,7 @@ typedef struct {
     u16 values[4];
 } TownValues;
 
-extern u8 D_80010000[];
+#include "modules/town_ovl_3fe0d0_p00.h"
 extern s32 D_80017530;
 
 extern s32 D_80017598;

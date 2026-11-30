@@ -17,7 +17,8 @@ typedef struct {
 
 
 extern void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
-extern void create_offset_half_scale_sprite();
+extern void create_offset_half_scale_sprite(ObjectPosition *position, s32 offset_x,
+                                            s32 offset_y, s32 offset_z);
 extern void create_damped_directional_projectile();
 
 
@@ -128,7 +129,7 @@ void update_dungeon_actor_behavior(EncounterBurstBody *effect) {
                 ramp_count--;
                 ramp_x = (s16)((rand() & 0x3F) - 0x20);
                 ramp_y = (s16)((rand() & 0x3F) - 0x20);
-                create_offset_half_scale_sprite(((u8 *)(&view_reference_entity)), ramp_x, ramp_y,
+                create_offset_half_scale_sprite(&view_reference_entity, ramp_x, ramp_y,
                     (s16)(-(rand() & 0x3F) - 0x10));
             } while (ramp_count > 0);
         }
@@ -157,7 +158,7 @@ void update_dungeon_actor_behavior(EncounterBurstBody *effect) {
                 early_count--;
                 early_x = (s16)((rand() & 0x3F) - 0x20);
                 early_y = (s16)((rand() & 0x3F) - 0x20);
-                create_offset_half_scale_sprite(((u8 *)(&view_reference_entity)), early_x, early_y,
+                create_offset_half_scale_sprite(&view_reference_entity, early_x, early_y,
                     (s16)(-(rand() & 0x3F) - 0x10));
             } while (early_count > 0);
         } else {

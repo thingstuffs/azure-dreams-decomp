@@ -93,7 +93,6 @@ void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
 struct Entity;
 struct EntityLinkNode;
 
-extern u8 dungeon_actor_returned_to_town_tail_message[36];
 extern M2C_UNK summoned_creature_removed_message;
 extern M2C_UNK egg_bomb_monster_removed_message;
 extern void *familiar_record_slots[];

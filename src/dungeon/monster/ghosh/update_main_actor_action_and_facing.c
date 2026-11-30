@@ -28,16 +28,9 @@ typedef struct S_8016B778_3 {
 } S_8016B778_3;   /* *D_800814A8 in update_main_actor_action_and_facing */
 
 
-typedef struct S_8016B778_5 {
-    u8 pad_00[0xC];
-    u16 unk_0C;
-} S_8016B778_5;   /* entry in update_main_actor_action_and_facing */
-
 extern u8 ghosh_action_resume_address[];
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 struct ActorRecord;
-extern u8 D_8017469C[];
-extern u8 D_801746BC[];
 
 /* Update the actor's dungeon action, animation, and facing direction. */
 void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *map_actor, ActorRecord *entity) {
@@ -54,8 +47,8 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
     u8 *idle_anim;
     void *action_actor;
     s32 flag_mask_hi;
-    u8 *tile_table;
-    u8 *tile_entry;
+    DungeonRoom *tile_table;
+    DungeonRoom *tile_entry;
     ActorRecord *active_actor;
     if (g_dungeon_status.flags & 0x1000) {
         actor->action_id = 0xEU;
@@ -214,8 +207,8 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
     }
     if (tile_index >= 0) {
         tile_table = dungeon_rooms;
-        tile_entry = (tile_index * 0x14) + tile_table;
-        if (((S_8016B778_5 *)tile_entry)->unk_0C & 2) {
+        tile_entry = &tile_table[tile_index];
+        if (tile_entry->flags & 2) {
             return;
         }
     }

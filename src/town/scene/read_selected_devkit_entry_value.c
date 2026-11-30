@@ -1,11 +1,11 @@
 /* Relinked copy of town/func_80881478 (func_80881478.c); retail differs only at relocation sites. */
+#include "town/devkit/shop_selection_data.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/devkit/flag_test_imports.h"
 
 
 extern s32 devkit_scene_list_length[];
-extern u8 D_807000C4[];
 
 /* Read the selected table value between mode-one setup and completion calls. */
 s32 read_selected_devkit_entry_value(void) {

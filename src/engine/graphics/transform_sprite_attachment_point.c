@@ -4,10 +4,7 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "engine/graphics.h"
 #include "sdk/libgte.h"
-
-#define U8_AT(p, o)  (*(u8 *)((u8 *)(p) + (o)))
-#define S8_AT(p, o)  (*(s8 *)((u8 *)(p) + (o)))
-
+#include "shared/sprite_part_command.h"
 
 /* Transforms a flipped point using local scale, rotation, and offsets, then adjusts for view angles. */
 void transform_sprite_attachment_point(SpriteFrameState *transform, void *point, SVECTOR *result)
@@ -59,16 +56,16 @@ void transform_sprite_attachment_point(SpriteFrameState *transform, void *point,
 
     scratch->sprite_flags = sprite->flags;
 
-    if ((U8_AT(point, 0) ^ scratch->sprite_flags) & 1) {
-        scratch->vertices[0].vx = -S8_AT(point, 2) - scratch->extent_x;
+    if ((((SpritePartCommand *)point)->flags ^ scratch->sprite_flags) & 1) {
+        scratch->vertices[0].vx = -((SpritePartCommand *)point)->offset_x - scratch->extent_x;
     } else {
-        scratch->vertices[0].vx = S8_AT(point, 2) - scratch->extent_x;
+        scratch->vertices[0].vx = ((SpritePartCommand *)point)->offset_x - scratch->extent_x;
     }
 
-    if ((U8_AT(point, 0) ^ scratch->sprite_flags) & 2) {
-        scratch->vertices[0].vz = -S8_AT(point, 3) - scratch->extent_y;
+    if ((((SpritePartCommand *)point)->flags ^ scratch->sprite_flags) & 2) {
+        scratch->vertices[0].vz = -((SpritePartCommand *)point)->offset_y - scratch->extent_y;
     } else {
-        scratch->vertices[0].vz = S8_AT(point, 3) - scratch->extent_y;
+        scratch->vertices[0].vz = ((SpritePartCommand *)point)->offset_y - scratch->extent_y;
     }
     scratch->vertices[0].vy = 0;
     RotTransSV(&scratch->vertices[0], result, &scratch->gte_flag);

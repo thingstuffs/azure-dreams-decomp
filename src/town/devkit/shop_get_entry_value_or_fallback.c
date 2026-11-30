@@ -5,7 +5,6 @@
 #include "town/devkit/shop_selection_data.h"
 
 extern s32 devkit_globals_page[];
-extern s32 D_807014C8[];
 
 /* Returns the current entry value or fallback address after calling shop_set_entry_step_flag. */
 s32 read_flag_row_fallback(void) {

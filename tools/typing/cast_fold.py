@@ -2,6 +2,7 @@
 """Field-access folder: raw offset accesses through a typed struct pointer become member accesses.
 
     cast_fold.py --folder src/town/map [--file F ...] --out DIR [--apply] [--workers N]
+    cast_fold.py --file F ... --function NAME ... --out DIR [--apply]
 
 A *site* is an lvalue spelled through explicit pointer casts from a struct-typed base:
 
@@ -313,7 +314,7 @@ def _has_cast(e):
 
 
 def scan_tu(args):
-    root, rel, recipe, files, store_width_only = args
+    root, rel, recipe, files, store_width_only, functions = args
     try:
         unit, error = A.clang_unit(root, rel, recipe)
     except Exception as exc:  # recorded as a refusal of the whole TU
@@ -322,6 +323,8 @@ def scan_tu(args):
         return {'tu': rel, 'error': error, 'sites': [], 'refused': {}}
     sites, refused = [], collections.defaultdict(collections.Counter)
     for file, fn in unit.functions(set(files)):
+        if functions and fn.get('name') not in functions:
+            continue
         s, r = scan_function(unit, file, fn, store_width_only)
         sites.extend(s)
         refused[file].update(r)
@@ -381,10 +384,11 @@ def physical_for(root, files):
     return out, physical
 
 
-def plan(root, files, workers=6, store_width_only=True):
+def plan(root, files, workers=6, store_width_only=True, functions=()):
     """Scan the TUs that compile `files`; returns (edits by file, refusals by file, errors)."""
     tus, _ = physical_for(root, files)
-    jobs = [(str(root), tu, recipe, sorted(files), store_width_only) for tu, recipe in sorted(tus.items())]
+    jobs = [(str(root), tu, recipe, sorted(files), store_width_only, frozenset(functions))
+            for tu, recipe in sorted(tus.items())]
     sites, refused, errors = [], collections.defaultdict(collections.Counter), []
     with ProcessPoolExecutor(max_workers=workers) if workers > 1 else _Inline() as ex:
         for res in ex.map(scan_tu, jobs, chunksize=4):
@@ -421,6 +425,7 @@ def main(argv=None):
     ap.add_argument('--root', type=Path, default=HERE.parents[1])
     ap.add_argument('--folder', default='src')
     ap.add_argument('--file', nargs='*', default=[])
+    ap.add_argument('--function', nargs='+', default=[], help='limit folds to these function names')
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--exact-stores', action='store_true', help='refuse width-only store matches')
@@ -428,7 +433,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
     root = args.root.resolve()
     files = folder_files(root, args.folder, args.file)
-    edits, refused, errors = plan(root, files, args.workers, not args.exact_stores)
+    edits, refused, errors = plan(root, files, args.workers, not args.exact_stores, args.function)
     args.out.mkdir(parents=True, exist_ok=True)
     with open(args.out / 'plan.jsonl', 'w') as fh:
         for file in sorted(edits):

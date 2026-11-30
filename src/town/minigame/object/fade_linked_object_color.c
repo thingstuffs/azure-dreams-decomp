@@ -19,12 +19,12 @@ void fade_linked_object_color(SceneTileObject *fade) {
     s32 color;
 
     linked_obj = fade->linked;
-    state = fade->state.s;
+    state = fade->state;
 
     switch (state) {
     case 0:
         if (linked_obj->unk_04 & -32768) {
-            fade->state.u++;
+            fade->state++;
         }
         break;
 

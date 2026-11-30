@@ -4,7 +4,7 @@
 #include "town/scene/hooks.h"
 
 extern M2C_UNK D_800160D0;
-extern s32 *installed_object_sets;
+#include "town/data.h"
 
 /* Stores the address of D_800160D0 in installed_object_sets. */
 void install_object_set_table(void) {

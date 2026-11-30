@@ -10,7 +10,7 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/actor/animation.h"
 #include "engine/node/allocation.h"
-typedef struct { u8 pad[6]; u16 count; } CountView;
+#include "dungeon/monster/mandara.h"
 #include "shared/object_node.h"
 #include "shared/slus_callbacks.h"
 #include "dungeon/actor.h"
@@ -21,7 +21,6 @@ typedef struct { u8 pad[6]; u16 count; } CountView;
 
 
 
-extern u8 D_8016AB40[];
 extern u8 mandara_slot_f_action_resume_address[];
 extern u8 mandara_slot_f_direction_frames[];
 extern u8 mandara_slot_f_sleep_direction_frames[];

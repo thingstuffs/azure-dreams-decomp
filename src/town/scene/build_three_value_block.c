@@ -4,8 +4,6 @@
 #include "town/data.h"
 #include "town/scene/component_values_data.h"
 
-extern s32 home_leading_component_values[];
-extern s32 D_80017CA0[];
 
 /* Apply three value tables to consecutive destinations and return their base. */
 s32 build_three_value_block(void) {

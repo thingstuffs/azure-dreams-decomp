@@ -13,8 +13,6 @@ typedef struct Pair {
 } Pair;
 
 extern u8 D_80175B1C[12];
-extern u8 kewne_linked_child_sprite_source[12];
-extern u8 kewne_linked_ellipse_parameters[12];
 
 typedef struct S_80175D7C_0 {
     u8 pad_00[0xC];

@@ -99,7 +99,7 @@ void resolve_saber_hits_on_target_tile(void *node, s32 target_x, s32 target_y, s
                         spawn_radial_particle_burst(
                             (s16)(position->x.w.i + (offset->x * 32)),
                             (s16)(position->y.w.i +
-                                  ((s32)(offset->y.u << 16) >> 11)),
+                                  ((s32)(offset->y << 16) >> 11)),
                             (s16)(position->z.w.i - 0x20),
                             owner->unk_14,
                             (s32)(s16)angle);

@@ -51,7 +51,7 @@ typedef struct S_80172610_8 {
     u8 unk_9A;
 } S_80172610_8;   /* saved_base in update_boss_actor_direction_state */
 
-extern s8 view_direction_depth_biases[];
+#include "modules/dungeon_ovl_7f43f800_p01.h"
 
 /* Update actor direction, copy linked output state, and propagate status flags. */
 void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_data, SpriteFrameState *context_data)

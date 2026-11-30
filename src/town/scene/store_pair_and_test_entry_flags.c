@@ -8,7 +8,7 @@ typedef struct SceneActionEntry {
     s16 flag_id;
 } UnkStruct;
 
-extern s16 theater_action_flag_id[5];
+#include "town/data.h"
 
 /* Processes an entry and applies updates based on its status and the global status. */
 s32 store_pair_and_test_entry_flags(UnkStruct *entry, s32 value) {

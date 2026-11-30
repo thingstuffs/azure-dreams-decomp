@@ -20,7 +20,7 @@ typedef struct S_800A553C_0 {
 } S_800A553C_0;
 
 /* arg0 in initialize_effect_record_handlers; pointer addresses record offset 0x10 */
-void unlink_node_if_registered(void *block_data);
+#include "engine/node.h"
 /* extern */
 extern u8 D_800A5638[];
 void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *table, struct SpriteFrameState *sprite);

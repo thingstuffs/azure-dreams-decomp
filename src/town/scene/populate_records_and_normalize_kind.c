@@ -18,8 +18,6 @@ typedef struct TownRecord {
 typedef s32 (*TownIndexFunc)(s32);
 
 s32 apply_stored_value_17974(void);
-extern s32 *D_80018868[];
-extern u8 *D_80018874[];
 
 /* Populate town records and conditionally change the first kind-11 record to kind 10. */
 TownRecord *populate_records_and_normalize_kind(void)

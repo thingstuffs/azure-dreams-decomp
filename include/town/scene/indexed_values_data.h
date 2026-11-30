@@ -1,5 +1,6 @@
 #ifndef TOWN_SCENE_INDEXED_VALUES_DATA_H
 #define TOWN_SCENE_INDEXED_VALUES_DATA_H
+#include "common.h"
 
 /* Eight 12-byte scene-selection entries. Bank 3E5000 uses the table at
  * 0x8001791C. Its placed selectors use 0x80016470 in banks 3F5000 and 3F9800. */
@@ -13,4 +14,6 @@ typedef struct TownIndexedValueRecord {
 extern TownIndexedValueRecord town_indexed_values[8];
 extern TownIndexedValueRecord town_selection_records[8];
 
+extern s32 D_80018054[];
+extern s32 D_80019144[];
 #endif

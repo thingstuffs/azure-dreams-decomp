@@ -86,9 +86,8 @@ void draw_transformed_sprite_with_clip_rect();
 void * create_five_point_effect(u8, u8, s16, void *, s32, s32, void *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/effect/tracked_sprite.h"
 extern s32 return_magic_begin_address(void);
-extern u8 return_effect_sprite_source[];
+#include "dungeon/data.h"
 extern void *return_magic_effect_object;
-extern u8 return_magic_sacrifice_message[55];
 
 typedef struct {
     s32 clip_origin_xy;

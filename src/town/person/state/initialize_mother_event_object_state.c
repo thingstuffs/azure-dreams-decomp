@@ -5,7 +5,6 @@
 #include "town/person/state.h"
 #include "town/person/actor_output_state_g00671.h"
 
-extern s32 D_800D6110[];
 
 // Initializes the object with D_800D6110, clears its status, and sets state 0x62.
 void initialize_mother_event_object_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {

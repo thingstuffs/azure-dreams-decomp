@@ -20,8 +20,6 @@ extern u8 D_8052DE94[];
 extern u8 D_8052DF68[];
 extern u8 D_8052E1E0[];
 extern u8 D_80530154[];
-extern u8 D_80530184[];
-extern u8 D_805305B8[];
 
 /* Build the town HUD: the frame object, its three child slots, the gauge sprite and the five icons. */
 void create_town_hud(void) {

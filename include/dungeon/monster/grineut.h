@@ -1,5 +1,6 @@
 #ifndef DUNGEON_RESOURCE07_SLOT0_H
 #define DUNGEON_RESOURCE07_SLOT0_H
+struct ActorRecord;
 #include "engine/node/registration.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/monster/grineut/path_motion.h"
@@ -95,7 +96,7 @@ typedef struct R07_80171570_S_80171570_0 {
     u8 pad_20[0xA];
     s16 unk_2A;
     u8 pad_2C[0x45];
-    union { s8 s; u8 u; } unk_71;   
+    s8 unk_71;
     u8 pad_72[0x18];
     s16 unk_8A;
 } R07_80171570_S_80171570_0;
@@ -133,12 +134,10 @@ typedef struct R07_80172478_S_80172478_0 {
     u8 unk_9B;
     u8 pad_9C[0x8];
     s32 unk_A4;
-    union { s16 s; u16 u; } unk_A8;   
+    u8 pad_A8[0x2];
 } R07_80172478_S_80172478_0;
 typedef struct R07_80172478_S_80172478_2 {
-    u8 pad_00[0x1C];
-    union { u32 s; s32 u; } unk_1C;   
-    u8 pad_20[0xA];
+    u8 pad_00[0x2A];
     s16 unk_2A;
     u8 pad_2C[0x1A];
     u16 unk_46;
@@ -157,9 +156,7 @@ typedef struct R07_80172CC0_S_80172CC0_2 {
 typedef struct R07_80173238_S_80173238_1 {
     u8 pad_00[0x8C];
     u8 * unk_8C;
-    u8 pad_90[0x6];
-    union { s16 s; u16 u; } timer;   
-    u8 pad_98[0x3];
+    u8 pad_90[0xB];
     u8 phase;
 } R07_80173238_S_80173238_1;
 typedef struct R07_80173238_S_80173238_2 {
@@ -201,10 +198,9 @@ struct S_80047738;
 s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *target_tile, ActorRecord *actor);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
-void on_actor_status_updated(void *actor);
-s32 get_cd_command_queue_depth(void);
-void create_two_row_object_group(void *payload, s16 value_scale);
-s32 update_actor_hop_and_shrink(void *animation, struct ObjectPosition *motion, SpriteFrameState *scale, void *render);
+#include "engine/cd.h"
+#include "dungeon/effect/particle.h"
+s32 update_actor_hop_and_shrink(struct ActorRecord *animation, struct ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render);
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
@@ -274,4 +270,9 @@ void update_directional_motion_and_tile_alignment(void *action, ObjectPosition *
 
 void *spawn_grineut(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
 
+extern u8 grineut_slot_b_action_callback;
+extern u8 grineut_slot_b_defeat_direction_frames[];
+extern u8 grineut_slot_e_defeat_direction_frames[];
+extern u8 grineut_slot_e_direction_frames[];
+extern u8 grineut_slot_e_sleep_direction_frames[];
 #endif

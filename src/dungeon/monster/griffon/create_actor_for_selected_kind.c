@@ -19,7 +19,6 @@
 
 
 
-extern u8 D_8014CA50[];
 extern u8 griffon_slot_a_direction_frames[];
 extern u8 griffon_slot_a_sleep_direction_frames[];
 

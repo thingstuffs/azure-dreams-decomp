@@ -19,8 +19,10 @@ typedef struct S_800BF074_2 {
 } S_800BF074_2;   /* ((S_800BF074_1 *)base)->unk_04 in identify_selected_item */
 
 
-extern u8 identify_item_exclamation_text[];
-extern u8 identify_item_middle_text[];
+#include "m2c_compat.h"
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/item/message.h"

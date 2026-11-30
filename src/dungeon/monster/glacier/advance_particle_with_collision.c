@@ -14,7 +14,7 @@ void advance_particle_with_collision(DirectionalEffectBody *motion, ObjectPositi
     ObjectPosition *position = position_arg;
     s32 height;
 
-    motion->remaining_ticks.unsigned_value = motion->remaining_ticks.unsigned_value - 1;
+    motion->remaining_ticks = motion->remaining_ticks - 1;
     advance_sprite_animation_and_textures(update_arg);
     position->x.v += motion->velocity_x;
     motion->velocity_x += motion->acceleration_x;
@@ -44,9 +44,9 @@ void advance_particle_with_collision(DirectionalEffectBody *motion, ObjectPositi
             position->y.unsigned_parts.integer,
                                                (s16)((u16)position->z.w.i - 4)) - 0x11;
         position->z.w.frac = 0;
-        motion->remaining_ticks.unsigned_value = 0;
+        motion->remaining_ticks = 0;
     }
-    if ((s16)motion->remaining_ticks.unsigned_value <= 0) {
+    if (motion->remaining_ticks <= 0) {
         (*(u16 *)((u8 *)motion + -2)) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }

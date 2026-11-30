@@ -11,11 +11,7 @@
 #include "dungeon/item.h"
 #include "dungeon/item/message.h"
 
-extern s32 brainwash_period[];
-extern s32 brainwash_protected_message[];
-extern s32 brainwash_player_side_prefix_text[];
-extern s32 brainwash_applied_message[];
-extern s32 brainwash_blocked_message[];
+#include "shared/dungeon_floor.h"
 
 /* Toggle the 0xB/0xC status pair between attacker and target: roll the attacker's 0x3 chance plus its 0x11 bonus against 0x30, apply or clear the status on the target, and report whether the attempt did not fail. */
 u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target) {

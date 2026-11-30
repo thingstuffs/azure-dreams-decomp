@@ -1,3 +1,4 @@
+#include "dungeon/monster/snowman_hop_data.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "dungeon/monster/snowman_frames.h"
@@ -17,8 +18,8 @@
 #include "sdk/libgte.h"
 
 extern s32 D_801597F4;
-extern u8 snowman_slot_c_hop_direction_frames[];
-extern u8 snowman_slot_c_landing_direction_frames[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 /* Updates an actor's hop toward its tile and completes the timed action. */
 void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)

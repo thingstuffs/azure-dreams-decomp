@@ -9,18 +9,10 @@
 #include "slus.h"
 
 
-typedef struct S_8092192C_4 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0xD];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_8092192C_4;
-
 #include "dungeon/effect/sprite/shared_entries.h"
-void update_object_and_retire_on_flags(s16 *state, s32 *position, u16 *object);
+
+void update_object_and_retire_on_flags(void *body, ObjectPosition *position,
+                                       SpriteFrameState *sprite);
 
 /* Returns the union of the supplied flag word and mask. */
 static __inline__ u32 set_flag_bits(u32 flags, u32 mask)
@@ -33,10 +25,8 @@ void create_offset_half_scale_sprite(ObjectPosition *base_pos, s32 offset_x, s32
     u16 flags;
     s32 render_value;
     SpriteFrameState *render_state;
-    S_8092192C_4 *sprite;
     ObjectNodeHeader *object;
     ObjectPosition *position;
-    u32 sprite_data_addr;
     s32 base_x;
     s32 base_y;
     s32 base_z;
@@ -57,10 +47,8 @@ void create_offset_half_scale_sprite(ObjectPosition *base_pos, s32 offset_x, s32
         render_state->flags = flags;
         position = object->position;
         base_x = (s32) base_pos->x.v;
-        sprite_data_addr = 0x800E0000;
         position->x.v = base_x;
         base_y = (s32) base_pos->y.v;
-        sprite_data_addr = (u32)shared_sprite_entries;
         position->y.v = base_y;
         base_z = (s32) base_pos->z.v;
         position->x.w.i = (u16) (((u16)(position->x.w.i)) + offset_x);
@@ -73,6 +61,6 @@ void create_offset_half_scale_sprite(ObjectPosition *base_pos, s32 offset_x, s32
         render_state->color.c.b = 0x80;
         render_state->color.c.g = 0x80;
         render_state->color.c.r = 0x80;
-        select_record_entry_and_value(render_state, (void *) sprite_data_addr, 0);
+        select_record_entry_and_value(render_state, shared_sprite_entries, 0);
     }
 }

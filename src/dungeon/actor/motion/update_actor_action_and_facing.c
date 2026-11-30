@@ -20,9 +20,9 @@ void finish_frog_status_action(Rec_func_8008ACDC_arg0 *state, EntityRec *motion,
 {
     s32 tracked_addr;
 
-    if (state->unk_9B.as_u8 == 0) {
+    if (state->unk_9B == 0) {
         apply_clamped_actor_value_delta(actor);
-        state->unk_9B.as_u8++;
+        state->unk_9B++;
     }
 
     if (sprite->flags & 0xE000) {
@@ -48,7 +48,7 @@ void finish_frog_status_action(Rec_func_8008ACDC_arg0 *state, EntityRec *motion,
             return;
         }
 
-        state->unk_96.as_s16 = 8;
+        state->unk_96 = 8;
         state->unk_8C.as_pv = update_actor_commands_and_facing;
     }
 }

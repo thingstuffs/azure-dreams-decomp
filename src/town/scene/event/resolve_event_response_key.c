@@ -1,3 +1,4 @@
+#include "town/scene/event_lookup_data.h"
 #include "shared/town_event_state.h"
 #include "common.h"
 #include "town/scene.h"
@@ -8,11 +9,6 @@
 
 typedef s32 (*Callback)(s32, void *);
 
-extern void *D_80018094[];
-extern void *D_800180B4[];
-extern u8 home_default_event_response[];
-extern u8 D_80020F85[];
-extern u8 D_80020FC7[];
 
 /* Resolve the key to its table entry, using the slot-4 special case or the paged lookup table. */
 void *resolve_event_response_key(s32 unused_a, void *unused_b, s32 key)

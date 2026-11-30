@@ -1,3 +1,4 @@
+#include "town/scene/flags/event_checks.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -5,7 +6,6 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-extern s32 D_80017D64;
 
 /* Run operation 0xFE5 and attach D_80017D64 to the state object. */
 s32 clear_ghosh_flag_and_set_data(void) {

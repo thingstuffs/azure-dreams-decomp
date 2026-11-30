@@ -64,7 +64,6 @@ extern void copy_menu_point(void *, void *);
 extern void add_entity_position_to_menu_vector(SVECTOR *components, Fixed1616 increments[3]);
 
 /* Functions defined in this translation unit. */
-void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src);
-void transform_vector(s32 transform, SVECTOR *vector, VECTOR *transformed);
+#include "town/event.h"
 
 #endif

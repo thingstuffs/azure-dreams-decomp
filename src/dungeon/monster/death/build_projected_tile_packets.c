@@ -100,9 +100,9 @@ void advance_effect_toward_target(ParentReturnEffectBody *effect, ObjectPosition
     effect->velocity_x = (s32) (effect->velocity_x + effect->acceleration_x);
     effect->velocity_y = (s32) (effect->velocity_y + effect->acceleration_y);
     effect->velocity_z = (s32) (effect->velocity_z + effect->acceleration_z);
-    x_distance = abs(effect->target_x.s - position->x.w.i);
+    x_distance = abs(effect->target_x - position->x.w.i);
     if (x_distance < 0x10) {
-        y_distance = abs(effect->target_y.s - position->y.w.i);
+        y_distance = abs(effect->target_y - position->y.w.i);
         if (y_distance < 0x10) {
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
@@ -176,8 +176,8 @@ void create_parent_return_effect(
             parent->position->z.w.i + offset_z - 100;
 
         effect_data = NODE_BODY(effect);
-        effect_data->target_x.u = parent->position->x.w.i;
-        effect_data->target_y.u = parent->position->y.w.i;
+        effect_data->target_x = parent->position->x.w.i;
+        effect_data->target_y = parent->position->y.w.i;
         effect_data->target_z = parent->position->z.w.i;
 
         step_x = -(offset_x << 16) / (duration / 8);
@@ -265,15 +265,15 @@ void update_shrinking_fading_death_effect(void *effect_arg, ObjectPosition *posi
 
     render_state->unk_0C =
         effect->unk_02 *
-        (effect->unk_1C - effect->unk_1A.s) /
+        (effect->unk_1C - effect->unk_1A) /
         effect->unk_1C;
     render_state->unk_0D =
         effect->unk_03 *
-        (effect->unk_1C - effect->unk_1A.s) /
+        (effect->unk_1C - effect->unk_1A) /
         effect->unk_1C;
     render_state->unk_0E =
         effect->unk_04 *
-        (effect->unk_1C - effect->unk_1A.s) /
+        (effect->unk_1C - effect->unk_1A) /
         effect->unk_1C;
 
     projection.position.vx = position->x.w.i;
@@ -282,8 +282,8 @@ void update_shrinking_fading_death_effect(void *effect_arg, ObjectPosition *posi
     render_state->unk_06 =
         RotTransPers(&projection.position, &projection.screen_xy, &projection.depth_cue, &projection.gte_flag) - 8;
 
-    ticks_left = effect->unk_1A.u - 1;
-    effect->unk_1A.u = ticks_left;
+    ticks_left = effect->unk_1A - 1;
+    effect->unk_1A = ticks_left;
     if ((ticks_left << 16) <= 0) {
         ((ObjectRetirementFlags *)effect)[-1].flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

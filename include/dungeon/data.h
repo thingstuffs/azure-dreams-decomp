@@ -19,6 +19,7 @@
 #include "shared/entity.h"
 #include "shared/entity_action_selectors.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 #include "shared/sprite_source.h"
 #include "shared/object_node.h"
 
@@ -50,12 +51,8 @@ extern s32 saved_random_seed[ ];
 
 extern u8 *dungeon_menu_text_entries[ ];
 extern u8 dungeon_palette_row_sources[ ];
-extern s32 menu_alternate_value_table;
-extern s32 menu_paired_values[ ];
-extern s32 menu_value_backup;
 extern u8 numeric_character_flags[ ];
 extern u8 packed_tile_heights[ ];
-extern s32 selected_menu_value;
 
 extern u16 dungeon_status_flags_alias;
 
@@ -84,7 +81,7 @@ extern u8 player_attack_frames[ ];
 extern u8 player_attack_start_frames[ ];
 
 extern s16 linked_effect_chain_updated[ 6 ];
-extern u8 screen_effect_sprite_entries[ 12 ];
+extern SpritePartCommand screen_effect_sprite_entries[];
 extern u8 screen_transition_pixels[ ];
 
 extern u8 paired_random_effect_callback[ 12 ];
@@ -205,8 +202,6 @@ extern u8 unicorn_frame_set_1[ ];
 extern u8 actor_surface_callback_address[ ];
 extern u8 linked_object_draw_address[ ];
 extern u8 player_move_frames[ ];
-extern s32 *selected_menu_value_target;
-extern s16 terrain_height_limits[ ];
 
 /* Effect-bank data with no C definition (decision 74), formerly one-symbol headers. */
 /* Sprite source table in the effect bank's data at 0x80025AF0; its allocation
@@ -355,4 +350,38 @@ extern char stack_split_named_text[];
 extern char stack_split_opening_text[];
 extern char stack_split_unnamed_text[];
 extern u8 strength_increased_ability_text[];
+extern u8 battnel_action_resume_address[];
+extern u8 player_facing_camera_direction_frames[];
+extern u8 player_item_render_update_address[];
+extern u8 ashra_action_continuation_address[];
+extern u8 return_effect_sprite_source[];
+extern s32 actor_fade_draw_address;
+extern s32 attached_fade_draw_address;
+extern s32 blind_status_label;
+extern u8 destination_motion_resume_address[];
+extern void *floor_exit_screen_rectangle;
+extern u8 fusion_period[];
+extern u8 ghosh_object_callback_2[];
+extern u8 golem_object_callback[9];
+extern s8 jitter_phase_amplitudes[];
+extern s32 kid_effect_sprite_source;
+extern u8 nyuel_frame_set_8;
+extern u8 player_facing_camera_end_direction_frames[];
+extern u8 thrown_item_barong_catch;
+extern u8 zu_action_direction_frames[];
+extern s32 beldo_active_entity_stale_bank;
+extern s16 beldo_command_ticks_stale_bank;
+extern s32 beldo_effect_scripts_stale_bank;
+extern s32 beldo_effect_stream_stale_bank;
+extern u8 killer_slot_f_item_use_effect_direction_frames[];
+extern u8 paired_move_fall_rise_direction_frames[];
+extern u8 paired_move_idle_direction_frames[];
+extern u8 paired_move_start_direction_frames[];
+extern u8 tyrant_slot_f_action_callback;
+extern u8 viewport_transition_sprite_source[];
+extern u8 zu_object_callback[];
+extern u8 zu_roar_direction_frames[];
+extern u8 zu_timed_effect_return_direction_frames[];
+extern u8 zu_timed_effect_wait_direction_frames[];
+
 #endif

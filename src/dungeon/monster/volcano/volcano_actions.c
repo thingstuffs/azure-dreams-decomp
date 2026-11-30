@@ -1,3 +1,4 @@
+#include "dungeon/player/object/experience.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/object_node.h"
 #include "engine/entity/effect_slots.h"
@@ -349,7 +350,7 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
 
                 if (!(movement_flags & 0x80000000)) {
                     status->flags14 = movement_flags | 0x80000000;
-                    ((E_80170E5C_S_80170E5C_1 *)status)->unk_2A.u += (generate_random_value() & 7) << 9;
+                    ((E_80170E5C_S_80170E5C_1 *)status)->unk_2A += (generate_random_value() & 7) << 9;
                 }
             }
             if ((s16)try_begin_action_on_tile_ahead(actor_in, context_in, sprite_in, status) != 0) {

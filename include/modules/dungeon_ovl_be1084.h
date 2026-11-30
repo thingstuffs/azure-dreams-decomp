@@ -106,7 +106,7 @@ typedef struct S_80BC1880_1 {
     u8 unk_03;
     u8 unk_04;
     u8 pad_05[0x15];
-    union { s16 s; u16 u; } unk_1A;   /* accessed as both */
+    s16 unk_1A;
     s16 unk_1C;
 } S_80BC1880_1;   /* arg0 in func_80171080 */
 

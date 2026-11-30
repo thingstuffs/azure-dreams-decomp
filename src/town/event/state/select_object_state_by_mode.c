@@ -6,7 +6,7 @@
 #include "town/scene.h"
 #include "town/event/state.h"
 
-extern s32 common_object_state_handlers[];
+#include "town/data.h"
 
 
    /* Select a state value and update the record according to its mode flag. */

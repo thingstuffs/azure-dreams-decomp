@@ -3,9 +3,7 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/menu.h"
 
-extern u8 paralyzed_message[];
-extern u8 paralysis_failed_message[];
-extern s32 paralysis_status_label;
+#include "shared/dungeon_floor.h"
 
 /* Apply the chance-based status and select its success or failure message. */
 s32 try_apply_paralysis_effect(void *actor, s32 chance, s32 action)

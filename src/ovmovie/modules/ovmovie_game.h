@@ -54,7 +54,7 @@ extern u8 movie_work_buffer[];
 extern s32 movie_start_sector, movie_volume;
 
 extern s32 Control_CD(s32, s32, s32);
-extern void func_8003F320(void);
+#include "engine/cd.h"
 #include "engine/scene.h"
 #include "sdk/libetc.h"
 #include "sdk/libgpu.h"

@@ -18,10 +18,6 @@ typedef struct {
     u8 *unk2C;
 } Context;
 
-typedef struct {
-    u8 pad00[0x2A];
-    s16 unk2A;
-} IndexSource;
 
 extern u8 D_8017387C[9];
 struct SpriteFrameState;

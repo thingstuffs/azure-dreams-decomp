@@ -15,7 +15,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/shade.h"
 
-extern u8 luck_increase_message[];
+#include "shared/dungeon_floor.h"
 
 
 /* Process an entity event, increment its counter, and finish the event with a visual effect. */

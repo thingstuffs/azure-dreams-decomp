@@ -10,7 +10,7 @@ typedef struct {
 } Unknown;
 
 
-extern int motion_interpolation_direction_frames[];
+#include "shared/object_node.h"
 
 /* Initializes an object from the supplied data and sets its handler and state. */
 void initialize_object_from_motion_data(void *object, ObjectPosition *initializationData, void *ptr2) {

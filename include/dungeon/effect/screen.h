@@ -10,10 +10,10 @@ struct SpriteFrameState;
 /* State shared by the staged effect creator and fade callback. */
 typedef struct EffectObjectGroupsBody {
     u8 pad_00[0xA];
-    union { s16 s; u16 u; } stage;
+    u16 stage;
     u8 pad_0C[0xC];
-    union { s16 s; u16 u; } spin_angle;
-    union { s16 s; u16 u; } stage_ticks;
+    s16 spin_angle;
+    s16 stage_ticks;
     u16 spin_speed;
     u8 pad_1E[0x4];
     s16 object_index;
@@ -24,8 +24,8 @@ typedef struct EffectObjectGroupsBody {
     u16 center_y;
     s16 center_z;
     u8 pad_62[0x2];
-    union { s16 s; u16 u; } max_radius;
-    union { s16 s; u16 u; } radius;
+    u16 max_radius;
+    s16 radius;
 } EffectObjectGroupsBody;
 
 typedef struct ScreenTransitionEffectBody {
@@ -34,9 +34,9 @@ typedef struct ScreenTransitionEffectBody {
     u8 pad_0C[0x18];
     u16 unk_24;
     u16 unk_26;
-    union { s16 s; u16 u; } unk_28;
+    s16 unk_28;
     u8 pad_2A[0x2];
-    union { s16 s; u16 u; } phase;
+    s16 phase;
     s16 offset_ready;
     u8 pad_30[0x98];
 } ScreenTransitionEffectBody;
@@ -75,7 +75,8 @@ void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 value_5
 
 #include "shared/object_node.h"
 struct FuncInput;
-void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x, s32 child_y, s32 child_z, struct FuncInput *input, s32 meta_value, s16 step_count, s32 range_value, s16 object_tag);
+struct SpritePartCommand;
+void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x, s32 child_y, s32 child_z, struct FuncInput *input, struct SpritePartCommand *trail_source, s16 step_count, s32 range_value, s16 object_tag);
 
 void refresh_packed_grid_nibbles(void);
 
@@ -85,4 +86,12 @@ void create_actor_linked_effect(ActorRecord *source_data);
 
 void *create_screen_ellipse_effect(ObjectPosition *source_part, s32 offset_base);
 
+extern u8 dungeon_battle_attack_possessive_tail_message[12];
+extern u8 dungeon_battle_damage_tail_message[11];
+extern u8 dungeon_battle_deflected_attack_tail_message[24];
+extern u8 dungeon_battle_in_battle_tail_message[26];
+extern u8 dungeon_battle_suffered_infix_message[13];
+extern u8 dungeon_battle_trap_discovered_tail_message[23];
+extern u8 dungeon_shield_damage_power_lead_message[];
+extern u8 dungeon_shield_damage_to_infix_message[];
 #endif

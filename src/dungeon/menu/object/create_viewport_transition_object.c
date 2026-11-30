@@ -18,7 +18,6 @@
 struct ConfigWord { s32 value; };
 
 
-extern u8 viewport_transition_sprite_source[];
 
 /* Create and initialize the type 0x12 object if it is not already active. */
 void create_viewport_transition_object(void) {

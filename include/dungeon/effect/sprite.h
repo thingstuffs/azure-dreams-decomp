@@ -2,11 +2,22 @@
 #define DUNGEON_EFFECT_SPRITE_H
 struct B22_81893474_EffectState;
 #include "common.h"
+#include "dungeon/effect/spell_effect.h"
+#include "sdk/libgpu_types.h"
 #include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_node.h"
+
+/* Flat rectangle queued to clear the region behind a clipped sprite. */
+typedef struct SpriteClipFillPacket {
+    GpuLinkTag tag;
+    u32 command;
+    u16 x;
+    s16 y;
+    s32 size;
+} SpriteClipFillPacket;
 
 /* Owner and saved angle for the sprite that follows its source node. */
 typedef struct OwnerPositionedSpriteBody {
@@ -18,7 +29,7 @@ typedef struct OwnerPositionedSpriteBody {
 
 /* Pulse state, fade countdown, and phase for the fixed-tile color effect. */
 typedef struct FixedTileEffectIfAvailableBody {
-    union { s16 s; u16 u; } phase;
+    s16 phase;
     s16 fade_ticks;
     s16 angle;
 } FixedTileEffectIfAvailableBody;
@@ -33,14 +44,31 @@ typedef struct AnchoredDirectionalObjectBody {
     void *source_position;
 } AnchoredDirectionalObjectBody;
 
+struct AttackSequenceController;
+
+/* The bolt and intermediate-point updaters each produce the five points
+ * consumed by draw_chained_trail_quads. Only the bolt follows a target. */
+typedef struct SpriteTrailBody {
+    struct AttackSequenceController *owner;
+    SVECTOR points[5];
+    s16 tex_u;
+    s16 tex_v;
+    u16 tex_width;
+    u16 tex_height;
+    ActorRecord *target;
+    u32 color;
+    s16 phase;
+    u16 anim_frame;
+    u16 tpage;
+    u16 clut;
+} SpriteTrailBody;
+
 /* Orbit and anchor fields shared by the jittered point sequence callbacks. */
 typedef struct JitteredPointSequenceBody {
-    void *owner;
+    struct AttackSequenceController *owner;
     u8 pad_04[0x8];
-    u16 origin_x;
-    u16 origin_y;
-    u16 origin_z;
-    u8 pad_12[0x36];
+    SVECTOR origin;
+    u8 pad_14[0x34];
     u16 stage_ticks;
     u8 pad_4A[0x2];
     u16 stage;
@@ -58,10 +86,10 @@ typedef struct OffsetColorEffectBody {
     u8 pad_0F[0xB9];
 } OffsetColorEffectBody;
 
-/* Shared countdown and render fields for jittered shaded point particles. */
-typedef struct RandomOffsetEffectObjectBody {
+/* Packed color and fading brightness for the jittered point tile. */
+typedef struct JitteredCountdownParticleBody {
     u8 pad_00[0x8];
-    union { void *p; u32 u; } unk_08;
+    SpriteColor color;
     u8 pad_0C[0x8];
     s16 unk_14;
     u8 pad_16[0x1C];
@@ -69,7 +97,7 @@ typedef struct RandomOffsetEffectObjectBody {
     u8 pad_34[0x1C];
     s32 unk_50;
     u8 pad_54[0x80];
-} RandomOffsetEffectObjectBody;
+} JitteredCountdownParticleBody;
 
 /* Owner, phase counters, and lifetime for the tinted sprite updater. */
 typedef struct OwnerTintedEffectBody {
@@ -203,7 +231,7 @@ typedef struct BlockSpriteBody {
     SpriteFrameState entries[3];
     u16 *owner_flags;
 } BlockSpriteBody;
-void advance_block_sprite_entries(void *block);
+void advance_block_sprite_entries(BlockSpriteBody *block);
 struct Inner;
 void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, struct Inner *fields_target, struct Inner *field_c_target);
 void add_hp_delta_and_show_popup(ActorRecord *object, s32 unused, ActorRecord *record);
@@ -260,14 +288,11 @@ void apply_timed_status_to_target(ActorRecord *target, s32 value, void *record);
 void create_falling_fading_sprite(s16 x, s16 y, s16 z);
 void create_quad_fragment_effects(void);
 void update_mesh_fade_color(void *effect, ObjectPosition *unused, SpriteFrameState *color);
-struct AttackSequenceController;
 void run_jittered_point_sequence(struct AttackSequenceController *sequence, void *out_position);
 void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
-struct JitteredBoltSegmentBody;
-void update_jittered_effect_points(struct JitteredBoltSegmentBody *effect);
+void update_jittered_effect_points(SpriteTrailBody *effect);
 void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused, SpriteFrameState *actor_data);
-struct IntermediatePointEffectBody;
-void update_randomized_intermediate_points(struct IntermediatePointEffectBody *self);
+void update_randomized_intermediate_points(SpriteTrailBody *self);
 
 /* The offset particle creator sets its angle, radius, height and paired-trail slot.
  * The installed update ramps the line blend and advances the phase and delay. */
@@ -286,7 +311,7 @@ typedef struct GradientLineParticleBody {
 s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPosition *first_vertices, SpriteFrameState *first_line);
 
 s32 draw_animated_shaded_lines(void *effect_data, void *unused_render_data);
-s32 draw_linked_shaded_tiles(RandomOffsetEffectObjectBody *first_point, void *first_position);
+s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectPosition *first_position);
 void randomize_counted_sprite_angle(void **object_ref, s32 unused, SpriteFrameState *target);
 
 struct ParticleCleanupEffectBody;
@@ -300,5 +325,67 @@ void *spawn_ring_sparks(s16 x, s16 y, s16 z);
 void create_radial_effect_controller(s32 objectPayload);
 
 void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, void *render_template, ActorRecord *orientation);
+
+typedef struct LinkedTargetEffectBody {
+    SpellEffectHeader spell;
+    s16 pad0C;
+    u16 angle;
+    s16 timer;
+    s16 pad12;
+    s16 active;
+    u8 slots[8];
+    u8 pad1E[2];
+    ObjectPosition saved;
+    Fixed1616 target[3];
+    u8 pad44[12];
+    s16 cell_x;
+    s16 cell_y;
+} LinkedTargetEffectBody;
+
+typedef struct RadiusDirectionalEffectsBody {
+    LinkedTargetEffectBody *owner;
+    u16 update_count;
+} RadiusDirectionalEffectsBody;
+
+/* Rising sprite plays a second animation before it retires. */
+typedef struct RisingReplaySpriteBody {
+    LinkedTargetEffectBody *owner;
+    u8 replayed;
+} RisingReplaySpriteBody;
+
+/* Spell state for spawned target effects and their delayed attack. */
+typedef struct TimedTargetHitSpellBody {
+    SpellEffectHeader spell;
+    u8 pad_0C[0x44];
+    s16 ticks_left;
+    s16 unk_52; /* Fragment activity flags. */
+} TimedTargetHitSpellBody;
+
+/* Moving target visual that emits fragments as its sprite grows. */
+typedef struct TargetFragmentEmitterBody {
+    TimedTargetHitSpellBody *spell;
+    u8 pad_04[0x18];
+    Fixed1616 x;
+    Fixed1616 y;
+    Fixed1616 z;
+    u8 pad_28[0x18];
+    s16 tex_u;
+    s16 tex_v;
+    s16 size_a;
+    s16 size_b;
+    s16 age;
+    s16 timer;
+    s16 phase;
+    u16 angle;
+    s16 tpage;
+    s16 clut;
+} TargetFragmentEmitterBody;
+
+/* Animated child emitted by the target visual. */
+typedef struct FragmentSpawningEffectBody {
+    TimedTargetHitSpellBody *spell;
+    u8 pad_04[0x48];
+    s16 state;
+} FragmentSpawningEffectBody;
 
 #endif

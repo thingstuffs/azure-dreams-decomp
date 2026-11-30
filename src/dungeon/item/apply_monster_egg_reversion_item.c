@@ -38,9 +38,8 @@ struct EntityLinkNode;
 #include "dungeon/effect.h"
 #include "dungeon/item.h"
 
-extern u8 egg_reversion_period[];
+#include "shared/dungeon_floor.h"
 extern u8 egg_reversion_message[0x1E];
-extern u8 egg_reversion_wrong_target_lead_text[];
 
 /* Handles entity removal, displays its message, and updates dungeon state. */
 s32 apply_monster_egg_reversion_item(void *entity, DungeonItemEntry *source, s16 reason)

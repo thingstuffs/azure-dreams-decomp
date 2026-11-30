@@ -89,4 +89,5 @@ void dispatch_entry_flags_80700c54(s32 index);
 void update_entry_value_flag_from_test_flag(s32 entry_index);
 void update_combined_flag_from_two_flags(void);
 
+
 #endif

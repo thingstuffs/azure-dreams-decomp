@@ -1,12 +1,10 @@
+#include "town/scene/event_lookup_data.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "town/player/script_flags.h"
 #include "town/scene/event.h"
 #include "town/scene/flags.h"
 
-extern u8 D_8001E6F8[];
-extern u8 D_8001F4CD[];
-extern u8 D_8001F4E2[];
 
 // Returns event-specific data, running the fallback action when the object check fails.
 void *select_sero_end_response(void *object, s32 unused, s32 eventCode) {

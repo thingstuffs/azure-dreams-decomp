@@ -19,7 +19,7 @@
 #include "engine/entity.h"
 #include "dungeon/item/effect.h"
 
-extern u8 attack_restore_message[38];
+#include "shared/dungeon_floor.h"
 
 
 /* Apply the item effect to the target and consume the item on completion. */

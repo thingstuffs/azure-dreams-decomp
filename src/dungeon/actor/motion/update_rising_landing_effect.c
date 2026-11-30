@@ -1,3 +1,4 @@
+#include "modules/dungeon_ovl_1852800.h"
 #include "shared/audio_commands.h"
 /* Actor-relative motion effects, trailing particles, and rising and landing sprite sequences. */
 #include "modules/dungeon_ovl_199c800.h"
@@ -100,7 +101,6 @@ extern void apply_attack_power_and_element_effects(void *, s32, s32, s32, s16, v
 
 void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C800_BODY_2 *output);
 extern s32 resolve_record_orientation_or_fallback(void *entry, void *table, void *scratch, s32 a3);
-extern u8 homing_particle_sprite_entries[];
 
 /* Converts the grid coordinate to units of 64 and adds random modulo 64. */
 static __inline__ s32 jitter_coordinate_64(s32 grid, s32 random)
@@ -714,7 +714,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
         sprite->flags = (u16) (sprite->flags & 0x9FFF);
     }
     advance_sprite_animation_and_textures(sprite);
-    state = effect->state.s;
+    state = effect->state;
     switch (state) {
     case 0:
         motion->z.v = (s32) (motion->z.v
@@ -738,7 +738,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
             sprite->source = sprite_frames;
             sprite->flags = (u16) (sprite_flags | 2);
             effect->timer = (u16) ((rand() & 3) + 4);
-            effect->state.u = (u16) (effect->state.u + 1);
+            effect->state = effect->state + 1;
             return;
         }
         break;
@@ -749,7 +749,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
         frames_left = effect->timer - 1;
         effect->timer = frames_left;
         if ((frames_left << 0x10) <= 0) {
-            effect->state.u = (u16) (effect->state.u + 1);
+            effect->state = effect->state + 1;
             return;
         }
         break;

@@ -7,7 +7,6 @@
 
 extern u8 D_8040086C[];
 extern u8 D_80400894[];
-extern s32 D_8008DAB0[4];
 
 /* Processes the object's two handles and sets the object and global high-bit flags. */
 void mark_card_dev_object_handles_dirty(ObjectNodeHeader *node) {

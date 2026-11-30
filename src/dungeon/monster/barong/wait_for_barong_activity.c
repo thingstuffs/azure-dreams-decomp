@@ -9,8 +9,6 @@
 
 extern void apply_scaled_entity_velocity(void *);
 
-extern u8 D_801755B4[];
-extern u8 D_80175660[];
 
 /*
  * Copies Barong's turn counts into shared state and starts a directional action when the scaled

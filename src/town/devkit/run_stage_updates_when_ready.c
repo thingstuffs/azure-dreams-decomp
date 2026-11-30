@@ -1,3 +1,4 @@
+#include "town/devkit/stage_dispatch.h"
 #include "common.h"
 #include "town/shop/state.h"
 #include "town/scene.h"
@@ -6,8 +7,6 @@
 extern void set_indexed_flag_bit_unless(s32);
 extern void clear_indexed_flag_bit_unless(s32);
 
-extern u8 D_807009BA[];
-extern u16 D_807009DC[];
 
 /* When the two queries and the entry check pass, run the stage updates and return the handler's result. */
 s32 run_stage_updates_when_ready(s32 entry) {

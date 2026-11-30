@@ -57,7 +57,6 @@ typedef struct S_func_810332A4_8 {
     u8 unk_02;
 } S_func_810332A4_8;
 
-extern s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *flags);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 extern void apply_attack_power_and_element_effects();

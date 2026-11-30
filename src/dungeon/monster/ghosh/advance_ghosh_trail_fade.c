@@ -13,11 +13,11 @@ void advance_ghosh_trail_fade(GhoshTrailFade *fade, ObjectPosition *position) {
     GhoshFadeNode view;
 
     position->z.v += 0x20000;
-    fade->scaled.rgb.r = (fade->r * fade->steps.s) / fade->divisor;
-    fade->scaled.rgb.g = (fade->g * fade->steps.s) / fade->divisor;
-    fade->scaled.rgb.b = (fade->b * fade->steps.s) / fade->divisor;
-    steps_left = fade->steps.u - 1;
-    fade->steps.s = steps_left;
+    fade->scaled.rgb.r = (fade->r * fade->steps) / fade->divisor;
+    fade->scaled.rgb.g = (fade->g * fade->steps) / fade->divisor;
+    fade->scaled.rgb.b = (fade->b * fade->steps) / fade->divisor;
+    steps_left = fade->steps - 1;
+    fade->steps = steps_left;
     fade->color = fade->scaled.word;
     if ((steps_left << 16) <= 0) {
         view.body = fade;

@@ -22,16 +22,16 @@ typedef struct LocalWork {
 
 typedef struct S_81087818_4 {
     u8 pad_00[2];
-    union { s16 s; u16 u; } unk_02;
+    s16 unk_02;
     u8 pad_04[2];
-    union { s16 s; u16 u; } unk_06;
+    s16 unk_06;
     u8 pad_08[2];
     union { s16 s; u16 u; } unk_0A;
 } S_81087818_4;
 
 typedef struct S_81087818_5 {
     u8 pad_00[0x18];
-    union { s16 s; u16 u; } unk_18;
+    s16 unk_18;
 } S_81087818_5;
 
 
@@ -49,7 +49,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
 #define delta work.delta
     u32 state;
 
-    motion->phase_ticks.u++;
+    motion->phase_ticks++;
     advance_sprite_animation_and_textures(context);
 
     base = *motion->owner_position;
@@ -58,20 +58,20 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
         SpriteFrameState *sprite = motion->unk_48;
         if ((sprite->flags & 0x9FFF) == 0 &&
             resolve_record_orientation_or_fallback(sprite->source, sprite, delta, 3) != 0) {
-            ((S_81087818_4 *)&base)->unk_02.u += delta[0];
-            ((S_81087818_4 *)&base)->unk_06.u += delta[1];
+            ((S_81087818_4 *)&base)->unk_02 += delta[0];
+            ((S_81087818_4 *)&base)->unk_06 += delta[1];
             ((S_81087818_4 *)&base)->unk_0A.u += delta[2];
             motion->attach_offset_x = delta[0];
             motion->attach_offset_y = delta[1];
-            motion->attach_offset_z.u = delta[2];
+            motion->attach_offset_z = delta[2];
         } else {
-            ((S_81087818_4 *)&base)->unk_02.u += motion->attach_offset_x;
-            ((S_81087818_4 *)&base)->unk_06.u += motion->attach_offset_y;
-            ((S_81087818_4 *)&base)->unk_0A.u += motion->attach_offset_z.u;
+            ((S_81087818_4 *)&base)->unk_02 += motion->attach_offset_x;
+            ((S_81087818_4 *)&base)->unk_06 += motion->attach_offset_y;
+            ((S_81087818_4 *)&base)->unk_0A.u += motion->attach_offset_z;
         }
     }
 
-    state = (u32)motion->phase.s;
+    state = (u32)motion->phase;
     switch (state) {
     case 0:
     {
@@ -98,20 +98,20 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
                 (motion->owner->unk_AA * 64) +
                 ((dir_step_y[direction_offset >> 1] + 1) * 32);
             distance_x = ((S_81087818_4 *)&base)->unk_0A.u;
-            motion->unk_30.half.unk_32.u = distance_x;
+            motion->unk_30.half.unk_32 = distance_x;
 
-            base_y = ((S_81087818_4 *)&base)->unk_06.s;
-            delta[0] = abs(motion->unk_28.half.unk_2A - ((S_81087818_4 *)&base)->unk_02.s);
+            base_y = ((S_81087818_4 *)&base)->unk_06;
+            delta[0] = abs(motion->unk_28.half.unk_2A - ((S_81087818_4 *)&base)->unk_02);
             tile_x = motion->unk_2C.half.unk_2E - base_y;
             tile_x = abs(tile_x);
             delta[1] = tile_x;
-            motion->travel_steps.s = delta[0];
-            if (motion->travel_steps.s < (s16)delta[1]) {
-                motion->travel_steps.u = delta[1];
+            motion->travel_steps = delta[0];
+            if (motion->travel_steps < (s16)delta[1]) {
+                motion->travel_steps = delta[1];
             }
-            motion->travel_steps.s = (s16)motion->travel_steps.u >> 5;
-            if (motion->travel_steps.s == 0) {
-                motion->travel_steps.u = 1;
+            motion->travel_steps = motion->travel_steps >> 5;
+            if (motion->travel_steps == 0) {
+                motion->travel_steps = 1;
             }
             trajectory->dx = motion->unk_28.word - base.x;
             trajectory->dy = motion->unk_2C.word - base.y;
@@ -141,30 +141,30 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
             x_distance = motion->unk_28.half.unk_2A;
             motion->unk_30.word = position_z - (height << 15);
 
-            origin_x = ((S_81087818_4 *)&base)->unk_02.s;
-            origin_y = ((S_81087818_4 *)&base)->unk_06.s;
+            origin_x = ((S_81087818_4 *)&base)->unk_02;
+            origin_y = ((S_81087818_4 *)&base)->unk_06;
             x_distance -= origin_x;
             x_distance = abs(x_distance);
             delta[0] = x_distance;
             distance_y = motion->unk_2C.half.unk_2E - origin_y;
             distance_y = abs(distance_y);
             delta[1] = distance_y;
-            distance_z = motion->unk_30.half.unk_32.s;
+            distance_z = motion->unk_30.half.unk_32;
             origin_z = ((S_81087818_4 *)&base)->unk_0A.s;
             delta_scan = (u8 *)&base + 2;
             distance_z -= origin_z;
             distance_z = abs(distance_z);
             delta[2] = distance_z;
 
-            motion->travel_steps.s = delta[0];
+            motion->travel_steps = delta[0];
             for (axis = 1; axis < 3; axis++, delta_scan += 2) {
-                if (((S_81087818_5 *)delta_scan)->unk_18.s > motion->travel_steps.s) {
-                    motion->travel_steps.u = ((S_81087818_5 *)delta_scan)->unk_18.u;
+                if (((S_81087818_5 *)delta_scan)->unk_18 > motion->travel_steps) {
+                    motion->travel_steps = ((S_81087818_5 *)delta_scan)->unk_18;
                 }
             }
-            motion->travel_steps.s = (s16)motion->travel_steps.u >> 5;
-            if (motion->travel_steps.s == 0) {
-                motion->travel_steps.u = 1;
+            motion->travel_steps = motion->travel_steps >> 5;
+            if (motion->travel_steps == 0) {
+                motion->travel_steps = 1;
             }
             trajectory->dx = motion->unk_28.word - base.x;
             trajectory->dy = motion->unk_2C.word - base.y;
@@ -179,8 +179,8 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
         trajectory->x = base.x;
         trajectory->y = base.y;
         trajectory->z = base.z;
-        motion->phase.u++;
-        motion->phase_ticks.u = 0;
+        motion->phase++;
+        motion->phase_ticks = 0;
         break;
     }
 
@@ -192,7 +192,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
         trajectory->x += trajectory->dx;
         trajectory->y += trajectory->dy;
         trajectory->z += trajectory->dz;
-        if (motion->phase_ticks.s < motion->travel_steps.s) {
+        if (motion->phase_ticks < motion->travel_steps) {
             draw_randomized_shaded_polylines(&base, trajectory);
             break;
         }
@@ -200,20 +200,20 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
         trajectory->x = motion->unk_28.word;
         trajectory->y = motion->unk_2C.word;
         trajectory->z = motion->unk_30.word;
-        motion->phase_ticks.u = 0;
+        motion->phase_ticks = 0;
         {
             ActorRecord *actor = motion->owner;
             if (actor->unk_AC.bytes[2] != 2) {
                 s32 return_dz;
 
-                trajectory->dx = (base.x - trajectory->x) >> (motion->travel_steps.s + 1);
-                trajectory->dy = (base.y - trajectory->y) >> (motion->travel_steps.s + 1);
-                return_dz = (base.z - trajectory->z) >> (motion->travel_steps.s + 1);
+                trajectory->dx = (base.x - trajectory->x) >> (motion->travel_steps + 1);
+                trajectory->dy = (base.y - trajectory->y) >> (motion->travel_steps + 1);
+                return_dz = (base.z - trajectory->z) >> (motion->travel_steps + 1);
 
                 trajectory->dz = return_dz;
-                motion->phase.u = 3;
+                motion->phase = 3;
             } else {
-                motion->phase.u++;
+                motion->phase++;
             }
         }
         draw_randomized_shaded_polylines(&base, trajectory);
@@ -227,7 +227,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
         {
             s32 random_angle = rand();
             s32 biased_angle = random_angle;
-            s32 base_angle = motion->elevation_angle.u + 0x400;
+            s32 base_angle = (u16)motion->elevation_angle + 0x400;
             s32 quotient;
             s32 remainder;
 
@@ -236,12 +236,12 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
             }
             quotient = biased_angle >> 11;
             remainder = random_angle - (quotient << 11);
-            motion->elevation_angle.u = base_angle + remainder;
+            motion->elevation_angle = base_angle + remainder;
         }
         {
             s32 random_angle = rand();
             s32 biased_angle = random_angle;
-            s32 base_angle = motion->azimuth_angle.u + 0x400;
+            s32 base_angle = (u16)motion->azimuth_angle + 0x400;
             s32 quotient;
             s32 remainder;
 
@@ -250,16 +250,16 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
             }
             quotient = biased_angle >> 11;
             remainder = random_angle - (quotient << 11);
-            motion->azimuth_angle.u = base_angle + remainder;
+            motion->azimuth_angle = base_angle + remainder;
         }
 
-        trajectory->x = motion->unk_28.word + (((rsin(motion->elevation_angle.s) >> 4) *
-            (rsin(motion->azimuth_angle.s) >> 4)) << 5);
-        trajectory->y = motion->unk_2C.word + (((rsin(motion->elevation_angle.s) >> 4) *
-            (rcos(motion->azimuth_angle.s) >> 4)) << 5);
-        trajectory->z = motion->unk_30.word + ((rcos(motion->elevation_angle.s) >> 4) << 13);
+        trajectory->x = motion->unk_28.word + (((rsin(motion->elevation_angle) >> 4) *
+            (rsin(motion->azimuth_angle) >> 4)) << 5);
+        trajectory->y = motion->unk_2C.word + (((rsin(motion->elevation_angle) >> 4) *
+            (rcos(motion->azimuth_angle) >> 4)) << 5);
+        trajectory->z = motion->unk_30.word + ((rcos(motion->elevation_angle) >> 4) << 13);
 
-        if (motion->phase_ticks.s >= 8) {
+        if (motion->phase_ticks >= 8) {
             {
                 ActorRecord *actor = motion->owner;
                 if (actor->unk_AC.bytes[2] == 2) {
@@ -268,12 +268,12 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
                                   source->facing, actor->unk_AC.halves.low.s);
                 }
             }
-            trajectory->dx = (base.x - trajectory->x) >> (motion->travel_steps.s + 1);
-            trajectory->dy = (base.y - trajectory->y) >> (motion->travel_steps.s + 1);
-            trajectory->dz = (base.z - trajectory->z) >> (motion->travel_steps.s + 1);
-            motion->phase_ticks.u = 0;
+            trajectory->dx = (base.x - trajectory->x) >> (motion->travel_steps + 1);
+            trajectory->dy = (base.y - trajectory->y) >> (motion->travel_steps + 1);
+            trajectory->dz = (base.z - trajectory->z) >> (motion->travel_steps + 1);
+            motion->phase_ticks = 0;
 
-            motion->phase.u++;
+            motion->phase++;
         }
         draw_randomized_shaded_polylines(&base, trajectory);
         break;
@@ -281,7 +281,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
 
     case 3:
     {
-        if (motion->phase_ticks.s < motion->travel_steps.s) {
+        if (motion->phase_ticks < motion->travel_steps) {
             trajectory->dx *= 2;
             trajectory->dy *= 2;
             trajectory->dz *= 2;
@@ -302,8 +302,8 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
             }
             sprite->flags = flags & 0xF7FF;
         }
-        motion->phase.u++;
-        motion->phase_ticks.u = 0;
+        motion->phase++;
+        motion->phase_ticks = 0;
     }
 
     case 4:
@@ -321,7 +321,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
     }
     }
 
-    if (motion->phase.s != 0) {
+    if (motion->phase != 0) {
         select_nearby_target_and_initialize_slot((u8 *)motion - 0x20, trajectory, 8, 0x300);
     }
 #undef delta

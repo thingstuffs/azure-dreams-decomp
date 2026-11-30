@@ -75,4 +75,11 @@ void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, struct MovingCo
 void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *setup_data);
 void update_positions_from_origin(ObjectPosition *origin);
 
+extern s32 D_800D06AC[];
+extern s32 D_800D06F8[];
+extern s32 D_800D0704[];
+extern s32 D_800F8BCC[];
+extern s32 D_800F8BD8[];
+extern s32 D_800F8C44[];
+
 #endif

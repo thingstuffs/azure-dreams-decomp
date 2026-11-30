@@ -2,10 +2,8 @@
 #include "shared/town_object.h"
 #include "town/person/object.h"
 
-extern s32 D_800D6220[];
-extern s32 *mia_animation_lists[];
+#include "town/data.h"
 extern PersonDescriptor mia_descriptor;
-extern s32 mia_state_handlers[];
 extern TownIndexedHandler mia_script_action_handlers[];
 
 /* Assign the object data pointers and link the shared data entry. */

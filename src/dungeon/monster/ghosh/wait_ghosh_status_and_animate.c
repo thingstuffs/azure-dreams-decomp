@@ -23,7 +23,7 @@ s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor/state.h"
 
 extern u8 ghosh_action_resume_address[];
-extern u8 D_801746AC[];
+#include "dungeon/monster/ghosh.h"
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/actor.h"
 extern u8 resident_globals_page[];

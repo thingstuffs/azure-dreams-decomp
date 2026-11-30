@@ -28,7 +28,8 @@ typedef struct S_80172D74_5 {
 } S_80172D74_5;   /* part20 in advance_item_action_sequence */
 
 extern u8 kid_action_resume_address[];
-extern u8 kid_child_display_direction_frames[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 /* Advances an item action through setup, animation, movement, and cleanup. */
 /* Starts a targeted spell and source effect, animates a backward step, then returns to its tile and

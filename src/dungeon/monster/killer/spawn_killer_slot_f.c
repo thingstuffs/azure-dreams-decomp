@@ -21,7 +21,6 @@
 
 
 
-extern u8 D_8016AA7C[];
 extern u8 killer_slot_f_action_address[];
 
 /* Creates a dungeon object and initializes its kind flags and part parameters. */

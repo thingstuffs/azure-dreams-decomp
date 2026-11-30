@@ -29,8 +29,7 @@ typedef struct ActorActionView {
     unsigned char pad_00[0x8C];
     union { int code; void *record; unsigned char *frames; int *word; } nextAction;
     union { int v; struct { unsigned short frac; short i; } w; } motionOffset;
-    unsigned char pad_94[2];
-    union { unsigned short unsignedTicks; short signedTicks; } timer;
+    unsigned char pad_94[0x4];
     unsigned short flags;
     unsigned char behavior;
     unsigned char phase;
@@ -38,8 +37,7 @@ typedef struct ActorActionView {
     short frameParameter;
     unsigned char pad_A2[4];
     unsigned short effectTicks;
-    union { short signedPhase; unsigned short phase; unsigned short startX; } effectState;
-    union { unsigned short facing; unsigned short startY; } saved;
+    u8 pad_A8[0x4];
     unsigned short effectX;
     unsigned short effectY;
     unsigned short effectZ;

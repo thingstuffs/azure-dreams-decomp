@@ -16,7 +16,7 @@
 
 typedef struct Ent Ent;
 Ent *prepare_directional_attack(); /* extern */
-extern u8 nyuel_frame_set_8;
+#include "dungeon/data.h"
 
 /* Check movement conditions and initialize the actor action and directional animation. */
 /* Starts Nyuel's attack against a compatible neighbor within 63 height units; returns 1, 0 if unsuitable,

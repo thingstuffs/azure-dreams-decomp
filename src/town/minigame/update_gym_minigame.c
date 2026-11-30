@@ -26,14 +26,9 @@
 #endif
 
 extern u8 D_80023994[];
-extern u8 gym_score_update_address[];
-extern u8 gym_object_callback[];
 
 extern u8 D_80024070[];
 
-extern s16 D_80026F26;
-extern s32 D_80026F2C[];
-extern s32 D_80026F34;
 
 extern s32 text_sprite_builder_address[4];
 
@@ -60,9 +55,9 @@ void update_gym_minigame(GymState *state_obj) {
     ObjectPosition *position;
     SpriteFrameState *image;
 
-    state = state_obj->state.s;
-    timer = state_obj->timer.u - 1;
-    state_obj->timer.u = timer;
+    state = state_obj->state;
+    timer = state_obj->timer - 1;
+    state_obj->timer = timer;
     switch (state) {
     case 0:
         if (test_resident_bit(0x524) != 0) {
@@ -74,7 +69,7 @@ void update_gym_minigame(GymState *state_obj) {
             main_state->player_facing = angle;
             SD_Call(0xB1);
             clear_resident_bit(0x524);
-            state_obj->timer.u = 4;
+            state_obj->timer = 4;
             state_obj->flags = 0;
             (*(u16 *)((u8 *)state_obj + 0))++;
             motion = (&view_reference_entity);
@@ -83,25 +78,25 @@ void update_gym_minigame(GymState *state_obj) {
             motion->velocity_z.v = 0xFFE00000;
             main_state->unk_00 = invoke_object_state_callback;
             main_state->unk_04 = gym_object_state_address;
-            state_obj->score.u = 0;
+            state_obj->score = 0;
         }
         break;
 
     case 1:
         main_state->player_facing =
             (main_state->player_facing + 0x200) & 0xFFF;
-        if (state_obj->timer.s <= 0) {
+        if (state_obj->timer <= 0) {
             ObjectPosition *motion = (&view_reference_entity);
             s32 value;
 
-            state_obj->timer.u = 8;
+            state_obj->timer = 8;
             motion->velocity_x.v =
-                (0x03800000 - motion->x.v) / state_obj->timer.s;
+                (0x03800000 - motion->x.v) / state_obj->timer;
             value = (0x03800000 - motion->y.v) /
-                state_obj->timer.s;
+                state_obj->timer;
             motion->velocity_z.v = 0xFFF40000;
             motion->velocity_y.v = value;
-            state_obj->state.u++;
+            state_obj->state++;
         }
         break;
 
@@ -113,13 +108,13 @@ void update_gym_minigame(GymState *state_obj) {
         raw = (u16)main_state->player_facing + 0x200;
         masked_angle = raw & 0xFFF;
         main_state->player_facing = masked_angle;
-        if (state_obj->timer.s <= 0) {
+        if (state_obj->timer <= 0) {
             ObjectPosition *motion = (&view_reference_entity);
 
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             if (masked_angle == 0) {
-                state_obj->state.u++;
+                state_obj->state++;
             }
         }
     }
@@ -162,7 +157,7 @@ void update_gym_minigame(GymState *state_obj) {
                     register_node(obj, build_menu_line_tile_packets);
                     tile = NODE_BODY(obj);
                     tile->x = 0xC8;
-                    tile->y.u = 0xA0;
+                    tile->y = 0xA0;
                     tile->width = 0x60;
                     tile->height = 0x1C;
                     tile->tpage_mode = 2;
@@ -192,7 +187,7 @@ loop_0:
                         sprite->color = 0x808080;
                         sprite->link.object = state_obj;
                         sprite->field_08 =
-                            count ? &state_obj->score.s
+                            count ? &state_obj->score
                         : &GAME_STATE->gym_high_score;
                         sprite->field_04 = *table_cursor;
                     }
@@ -226,7 +221,7 @@ loop_0:
                     score->timer = 4;
                 }
                 apply_global_scene_value(counted_action_handler_table);
-                state_obj->state.u++;
+                state_obj->state++;
             }
         }
     }
@@ -235,7 +230,7 @@ loop_0:
     case 4:
         if (reference_tile_object.sprite_flags & 0x6000) {
             apply_global_scene_value(movement_action_handler_table);
-            state_obj->state.u++;
+            state_obj->state++;
         }
         break;
 
@@ -247,17 +242,17 @@ loop_0:
         main_state->player_facing = angle;
         if (angle == 0xC00) {
             apply_global_scene_value(countdown_action_handler_table);
-            state_obj->state.u++;
+            state_obj->state++;
         }
     }
         break;
 
     case 6:
         if (reference_tile_object.sprite_flags & 0x6000) {
-            state_obj->timer.u = 1;
+            state_obj->timer = 1;
             apply_global_scene_value(counted_action_handler_table);
             main_state->unk_04 = D_80023994;
-            state_obj->state.u = 0x20;
+            state_obj->state = 0x20;
         }
         break;
 
@@ -305,8 +300,8 @@ loop_0:
             gym_lane_delay = 0;
             gym_lane = 1;
             view_reference_entity.velocity_x.v = 0;
-            state_obj->timer.u = 0x40;
-            state_obj->state.u++;
+            state_obj->timer = 0x40;
+            state_obj->state++;
         }
     }
         break;
@@ -319,7 +314,7 @@ loop_0:
         current = view_reference_entity.x.v;
         view_reference_entity.x.v =
             current + ((two - current) >> 1);
-        if (state_obj->timer.s <= 0) {
+        if (state_obj->timer <= 0) {
             obj = allocate_flagged_object_node(0x136);
 
             if (obj != NULL) {
@@ -356,7 +351,7 @@ loop_0:
                 register_node(obj, build_menu_line_tile_packets);
                 tile = NODE_BODY(obj);
                 tile->x = 0x78;
-                tile->y.u = 0x72;
+                tile->y = 0x72;
                 tile->width = 0x50;
                 tile->height = 0x10;
                 tile->tpage_mode = 2;
@@ -378,7 +373,7 @@ loop_0:
                 register_node(obj, text_sprite_builder_address);
                 first = tile->x + 4;
                 sprite->x = first;
-                second = tile->y.u + 4;
+                second = tile->y + 4;
                 sprite->blend_mode = 3;
                 base = D_80026F34;
                 sprite->clut = 0x7C80;
@@ -388,7 +383,7 @@ loop_0:
                 sprite->field_04 = base;
                 sprite->y = second;
             }
-            state_obj->state.u++;
+            state_obj->state++;
         }
     }
         break;
@@ -399,16 +394,16 @@ loop_0:
                 (main_state->player_facing + 0x200) & 0xFFF;
         }
         if (state_obj->flags & 2) {
-            state_obj->timer.u = 6;
-            state_obj->state.u++;
+            state_obj->timer = 6;
+            state_obj->state++;
         }
         break;
 
     case 0x23:
         if ((s16)timer <= 0) {
             SD_Call(0xB1);
-            state_obj->timer.u = 0x3C;
-            state_obj->state.u = 0xFF;
+            state_obj->timer = 0x3C;
+            state_obj->state = 0xFF;
         }
         break;
 
@@ -416,7 +411,7 @@ loop_0:
         if ((s16)timer <= 0) {
             SD_Call(0x200);
             initialize_scene_action_record(main_state, (&view_reference_entity), ((&reference_tile_object)));
-            state_obj->state.s = 0;
+            state_obj->state = 0;
         }
         break;
 

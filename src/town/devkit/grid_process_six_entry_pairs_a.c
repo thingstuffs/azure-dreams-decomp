@@ -1,10 +1,9 @@
+#include "town/devkit/list_methods_data.h"
 #include "common.h"
 #include "town/devkit.h"
 
 
 extern void clear_indexed_flag_bit_unless(s32 bit_index);
-extern u8 D_807009B8[];
-extern u8 D_807009BA[];
 
 /* Process six pairs of 16-bit table entries starting at byte offset four. */
 void grid_process_six_entry_pairs_a(void) {

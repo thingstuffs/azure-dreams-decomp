@@ -18,9 +18,6 @@
 
 
 extern u8 kewne_action_resume_address[];
-extern u8 kewne_trail_attack_leap_direction_frames[];
-extern u8 kewne_trail_attack_strike_direction_frames[];
-extern u8 kewne_trail_attack_recover_direction_frames[];
 
 
 /* Updates movement, height, and animation through the action states. */

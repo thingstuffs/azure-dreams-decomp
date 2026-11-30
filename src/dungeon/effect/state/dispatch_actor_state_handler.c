@@ -21,7 +21,7 @@ void dispatch_actor_state_handler(Rec_func_8008ACDC_arg0 *actor, ObjectPosition 
     if (state_value > 0) {
         apply_pending_byte_increase(actor, position, object, state);
     }
-    if ((actor->unk_9A.as_u8 != 0xD) && (state->flags1C & ACTOR_ASLEEP)) {
+    if ((actor->unk_9A != 0xD) && (state->flags1C & ACTOR_ASLEEP)) {
         object->flags = (u16) (object->flags & 0xF7FF);
         begin_player_sleep_action(actor, position, object, state);
     }

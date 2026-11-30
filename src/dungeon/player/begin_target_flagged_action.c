@@ -8,9 +8,7 @@ struct ObjectPosition;
 #include "dungeon/effect.h"
 #include "dungeon/item/message.h"
 
-extern u8 D_80081471;
-extern u8 D_800E04BA[];
-extern u8 D_800E04E6[];
+#include "shared/dungeon_floor.h"
 
 /* Start the actor action and apply its target effect unless a blocking flag is set. */
 s32 begin_target_flagged_action(void *actor, s32 action_arg, SpriteFrameState *unused, ActorRecord *target) {

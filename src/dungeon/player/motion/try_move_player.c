@@ -20,7 +20,6 @@
    /* callback_obj_f0 in try_move_player */
 
 
-extern s16 D_80083464[];
 extern u8 active_actor_command_code[];
 
 #include "engine/graphics.h"

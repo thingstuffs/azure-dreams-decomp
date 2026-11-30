@@ -5,8 +5,9 @@
 
 
 typedef void (*Callback)(void);
+typedef void (*MotionCallback)(void *timer_state, void *motion);
 
-extern void advance_three_component_motion();
+#include "town/scene/motion.h"
 
 
 typedef struct SpawnMotion {
@@ -39,7 +40,7 @@ void spawn_scattered_seed_effect(SpawnSeed *seed) {
 
     slot = func_800373DC(0x136);
     if (slot != 0) {
-        (*(Callback *)((u8 *)slot + 0x10)) = advance_three_component_motion;
+        (*(MotionCallback *)((u8 *)slot + 0x10)) = advance_three_component_motion;
         func_8003BC18(slot, score_sprite_draw_callback_address);
         motion = (*(void * *)((u8 *)slot + 8));
         sprite = (*(void * *)((u8 *)slot + 0xC));

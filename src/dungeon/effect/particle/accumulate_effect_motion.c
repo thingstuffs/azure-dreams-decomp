@@ -28,7 +28,7 @@ typedef struct {
     u16 unk14;
 } Flags;
 
-extern s16 particle_effect_active;
+#include "dungeon/effect/motion.h"
 
 /* Accumulate motion, process the update mode, and mark expired or flagged state. */
 void accumulate_effect_motion(State *state, s32 *sum, SpriteFrameState *flags) {

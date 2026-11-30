@@ -3,6 +3,14 @@
 
 #include "common.h"
 
+/* Direction and decaying speed of the backward-moving particle. */
+typedef struct ReverseDirectionParticleBody {
+    u8 reserved_00[0x14];
+    s16 direction;
+    u8 reserved_16[0x1C];
+    s16 speed;
+} ReverseDirectionParticleBody;
+
 /* Body allocated by create_slot_positioned_effect and advanced by its node callback. */
 typedef struct SlotViewMarkerBody {
     u16 state;

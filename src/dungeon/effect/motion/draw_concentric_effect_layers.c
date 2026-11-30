@@ -18,9 +18,9 @@ s32 draw_concentric_effect_layers(B22_81893474_EffectState *effect, s32 position
     height = ((rsin(effect->timer.s << 6) >> 4) * 0x140) >> 8;
     inner_radius = (rsin(effect->timer.s << 6) * 2) >> 8;
     outer_radius = ((rsin(effect->timer.s << 6) >> 4) * 0x18) >> 8;
-    draw_shaded_textured_cylinder(effect, position, render_param, (s16)(effect->field_14.u << 5), (s16)height,
+    draw_shaded_textured_cylinder(effect, position, render_param, (s16)(effect->field_14 << 5), (s16)height,
                   (s16)inner_radius, 3, 0x40);
-    draw_shaded_textured_cylinder(effect, position, render_param, (s16)((-( effect->field_14.u << 0x16)) >> 0x10),
+    draw_shaded_textured_cylinder(effect, position, render_param, (s16)((-( effect->field_14 << 0x16)) >> 0x10),
                   (s16)height, (s16)outer_radius, 1, outer_brightness & 0xFF);
     return 0;
 }

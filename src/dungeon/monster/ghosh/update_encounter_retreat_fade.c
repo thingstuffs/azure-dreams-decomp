@@ -53,7 +53,6 @@ typedef struct {
     void *callback;
 } Node;
 
-extern u8 D_80174B30[9];
 
 struct SpriteFrameState;
 extern void func_80170CE0(void);

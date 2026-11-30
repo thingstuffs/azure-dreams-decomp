@@ -14,7 +14,7 @@
 
 
 extern u8 kid_action_resume_address[];
-extern u8 kid_defeat_direction_frames[];
+#include "shared/gpu_packets.h"
 
 /* Updates directional hop motion and returns the actor to its tile on landing. */
 void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)

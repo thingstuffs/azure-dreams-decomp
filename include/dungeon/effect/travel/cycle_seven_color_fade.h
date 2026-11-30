@@ -79,7 +79,7 @@ typedef struct B28_818B7F38_S_80025738_8 {
 } B28_818B7F38_S_80025738_8;
 typedef struct B28_818B7F38_S_80025738_9 {
     u8 pad_00[0x18];
-    union { s16 s; u16 u; } unk_18;   /* accessed as both */
+    s16 unk_18;
 } B28_818B7F38_S_80025738_9;
 typedef struct B28_818B7F38_S_80025738_10 {
     u8 pad_00[0x24];
@@ -88,7 +88,7 @@ typedef struct B28_818B7F38_S_80025738_10 {
 } B28_818B7F38_S_80025738_10;
 typedef struct B28_818B7F38_S_80025738_11 {
     u8 pad_00[0x18];
-    union { s16 s; u16 u; } unk_18;   /* accessed as both */
+    s16 unk_18;
 } B28_818B7F38_S_80025738_11;
 typedef struct B28_818B7F38_S_80025738_13 {
     u8 pad_00[0x14];

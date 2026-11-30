@@ -25,7 +25,7 @@ s32 begin_familiar_summoning(ActorRecord *record, s32 input1, void *pointer_inpu
     s16 candidate_y;
     s16 checked_x;
     s16 checked_y;
-    void *pointer_data = pointer_input;
+    TileObject *pointer_data = pointer_input;
     s32 input_value = value_input;
     u16 status;
     s32 value;
@@ -46,12 +46,12 @@ s32 begin_familiar_summoning(ActorRecord *record, s32 input1, void *pointer_inpu
     }
     clear_player_linked_action_flags();
     (*(s32 **)((u8 *)pointer_data + 0x2C)) = familiar_summon_frames;
-    set_sprite_animation_frame(pointer_data, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + record->facing + 0x100) >> 9) & 7)
+    set_sprite_animation_frame(pointer_input, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + record->facing + 0x100) >> 9) & 7)
         + familiar_summon_frames), 0, 1);
     reference_tile_object.selected_item = input_value;
     direction_index = (record->facing >> 8) & 0xE;
-    record->target_tile_x = ((SpriteFrameState *)pointer_data)->tile_x + (s8)dir_step_x[direction_index >> 1];
-    next_y = ((SpriteFrameState *)pointer_data)->tile_y + (s8)dir_step_y[direction_index >> 1];
+    record->target_tile_x = pointer_data->tile_position.parts.tile_x + (s8)dir_step_x[direction_index >> 1];
+    next_y = pointer_data->tile_position.parts.tile_y + (s8)dir_step_y[direction_index >> 1];
     record->target_tile_y = next_y;
     if ((find_valid_nearby_position(0, record->target_tile_x, next_y, &candidate_x, &candidate_y) << 0x10) != 0) {
         value = status << 0x10;

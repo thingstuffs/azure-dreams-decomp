@@ -225,9 +225,9 @@ void lower_town_map_object_value_to_input(town_map_7FFEE2E4_S_8008BA44_0 *state)
     if ((s16) checked_object->unk_0A < 0) {
         checked_object->unk_0A = 0U;
         state->unk_68 = (s32 *)handle_town_map_input;
-        state->town_map_7FFEE2E4_unk_64.s = (s16) (s8) town_map_state_ids[state->unk_66];
+        state->town_map_7FFEE2E4_unk_64 = (s16) (s8) town_map_state_ids[state->unk_66];
         next_value = town_map_state_values[state->unk_66];
-        state->town_map_7FFEE2E4_unk_64.u = 0x16;
+        state->town_map_7FFEE2E4_unk_64 = 0x16;
         state->unk_6C = next_value;
     }
 }

@@ -10,7 +10,6 @@
 #include "dungeon/player/object.h"
 
 
-extern u8 hikewne_motion_frame_set;
 
 /* Slows directional motion, then recenters the entity on its tile. */
 void update_hikewne_recoil(ActorRecord *motion_state, ObjectPosition *motion, SpriteFrameState *tile_state, ActorRecord *entity)

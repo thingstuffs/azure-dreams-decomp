@@ -12,8 +12,8 @@ typedef struct DelayedTargetEffect {
     u8 variant;
     union { s16 s; u16 u; } state;
     u8 pad_0C[0x44];
-    union { s16 s; u16 u; } timer;
-    union { s16 s; u16 u; } child_activity;
+    s16 timer;
+    s16 child_activity;
 } DelayedTargetEffect;
 
 /* Position/motion prefix of delayed particle nodes, reserved by allocate_list_node.

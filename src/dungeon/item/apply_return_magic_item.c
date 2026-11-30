@@ -16,9 +16,7 @@ typedef struct Struct_80083460 {
 } Struct_80083460;
 
 
-extern u8 return_effect_sprite_source[];
-extern u8 return_magic_floor_restriction_message[];
-extern u8 return_magic_cast_message[];
+#include "dungeon/data.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/effect/screen.h"

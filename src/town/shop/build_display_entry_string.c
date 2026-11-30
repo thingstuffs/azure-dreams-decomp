@@ -7,8 +7,6 @@
 #include "dungeon/system.h"
 
 extern s32 D_800892C0[3];
-extern char D_800892C8[];
-extern char town_monster_tamer_title_label_message[];
 extern char stat_text_newline[];
 
 typedef struct {

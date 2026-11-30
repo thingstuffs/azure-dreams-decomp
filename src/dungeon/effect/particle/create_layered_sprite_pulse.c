@@ -12,12 +12,12 @@
 
 /* cfail-repair: tf7-phase1-cache-v3 */
 /* Creates sixteen effects at the given position with increasing sprite scales. */
-void create_layered_sprite_pulse(EntityRec *origin) {
+void create_layered_sprite_pulse(ObjectPosition *origin) {
     s16 scale_x;
     s16 scale_y;
     s32 effect_index;
     s16 initial_ticks;
-    void *effect_data;
+    void (*update)(LayeredSpritePulseBody *, void *, SpriteFrameState *);
     SpriteFrameState *render_params;
     ObjectPosition *position;
     SpriteFrameState *sprite;
@@ -26,7 +26,7 @@ void create_layered_sprite_pulse(EntityRec *origin) {
 
     effect_index = 0;
     initial_ticks = 0xE;
-    effect_data = &update_flickering_layer_sprite;
+    update = update_flickering_layer_sprite;
     scale_y = 0x1000;
     scale_x = 0x1400;
     do {
@@ -35,7 +35,7 @@ void create_layered_sprite_pulse(EntityRec *origin) {
             effect_state = NODE_BODY(effect);
             effect_state->ticks_remaining = initial_ticks;
             effect_state->total_ticks = initial_ticks;
-            effect->update_callback = effect_data;
+            effect->update_callback = update;
             register_node(effect, project_sprite_chain);
             render_params = effect->sprite;
             render_params->tpage_abr = 0x60;

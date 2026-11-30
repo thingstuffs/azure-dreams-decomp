@@ -27,10 +27,8 @@ typedef struct DungeonObject {
     DungeonItemEntry *payload; /* +0x110: pending item action (PlayerRecord) */
 } DungeonObject;
 
-extern u8 healing_item_period[];
-extern u8 healing_item_full_hp_bonus_lead_text[];
-extern u8 healing_item_recovery_lead_text[];
-extern u8 healing_item_fallback_message[];
+#include "m2c_compat.h"
+#include "shared/dungeon_floor.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/actor.h"

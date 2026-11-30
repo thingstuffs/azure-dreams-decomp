@@ -41,8 +41,8 @@ typedef struct Row_8189E934_S_80024134_0 {
 
 /* Allocates an object, initializes its display data, and copies the input state. */
 typedef struct Row_8189EA64_S_80024264_0 {
-    union { s16 s; u16 u; } unk_00;   /* accessed as both */
-    union { u16 u; s16 s; } unk_02;   /* accessed as both */
+    u16 unk_00;
+    s16 unk_02;
     s16 unk_04;
     u8 pad_06[0x2];
     void * unk_08;

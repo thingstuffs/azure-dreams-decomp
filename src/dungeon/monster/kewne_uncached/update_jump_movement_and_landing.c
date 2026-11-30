@@ -17,9 +17,6 @@
 #include "sdk/libgte.h"
 
 extern s32 kewne_uncached_action_resume_address;
-extern u8 kewne_uncached_trail_attack_leap_direction_frames[];
-extern u8 kewne_uncached_trail_attack_strike_direction_frames[];
-extern u8 kewne_uncached_trail_attack_recover_direction_frames[];
 
 
 /* Updates jump movement, animation, and landing across five states. */

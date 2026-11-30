@@ -24,10 +24,7 @@ struct ObjectNodeHeader;
 
 struct Owner_800A48F0;
 
-extern u8 frog_transformation_period[];
-extern u8 frog_transformation_message[];
-extern u8 frog_transformation_fallback_message[];
-extern u8 frog_transformation_blocked_lead_text[];
+#include "shared/dungeon_floor.h"
 
 
 

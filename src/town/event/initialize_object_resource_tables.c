@@ -6,9 +6,6 @@
 #include "town/event.h"
 #include "town/data.h"
 
-extern s32 D_800D06AC[];
-extern s32 D_800D0704[];
-extern s32 D_800F8C44[];
 
 /* Sets up an object's resource tables and associated state. */
 void initialize_object_resource_tables(TownObjectRecord *object, ObjectPosition *init_arg, SpriteFrameState *state) {

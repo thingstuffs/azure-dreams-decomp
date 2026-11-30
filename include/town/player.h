@@ -141,4 +141,13 @@ void accelerate_toward_angle_capped(s16 angle, s32 max_length, ObjectPosition *v
 void update_actor_movement_and_interaction(void *actor, ObjectPosition *position, s32 context);
 void update_ground_countdown_unless_busy(void *state, ObjectPosition *object, s32 context);
 
+extern s8 D_800CFCE9;
+extern s8 D_800CFCEB;
+extern s8 D_800CFCED;
+extern u8 D_800D04D8[];
+extern u8 D_800D04E0[];
+extern s32 D_80110EC0;
+
+extern u8 D_8006CADE[];
+extern s32 player_target_y_bases[3];
 #endif

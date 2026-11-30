@@ -19,43 +19,6 @@
 #include "dungeon/item/message.h"
 #include "sdk/libc.h"
 
-typedef struct S_80174668_2 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-    u8 pad_48[0x18];
-    u8 * unk_60;
-    u8 pad_64[0x9];
-    s8 unk_6D;
-    u8 pad_6E[0x4];
-    union { u8 s; s8 u; } unk_72;   /* accessed as both */
-    union { u8 s; s8 u; } unk_73;   /* accessed as both */
-} S_80174668_2;   /* arg3 in cast_mandara_spin_spell */
-
-typedef struct S_80174668_4 {
-    void * unk_00;
-    u8 unk_04;
-    u8 unk_05;
-    u8 pad_06[0x2];
-    u32 unk_08;
-    u32 unk_0C;
-    s16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0x4];
-    u8 unk_24;
-    u8 unk_25;
-} S_80174668_4;   /* tile in cast_mandara_spin_spell */
-
-typedef struct S_80174668_7 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_80174668_7;   /* state_object in cast_mandara_spin_spell */
-
 typedef struct {
     s16 x;
     s16 y;
@@ -73,7 +36,8 @@ typedef struct {
 extern void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
 
 extern u8 D_8017086C[];
-extern u8 dungeon_mandara_merry_dance_tail_message[];
+#include "shared/dungeon_floor.h"
+#include "shared/gpu_packets.h"
 
 #include "dungeon/monster/mandara.h"
 #include "shared/sprite_frame_state.h"
@@ -88,11 +52,11 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
     SpawnOffset spawn = *(SpawnOffset *)D_8017086C;
     Position2 center;
     s32 state;
-    u8 *spawned_object;
-    S_80174668_7 *rotating_object;
+    ActorRecord *spawned_object;
+    ActorRecord *rotating_object;
     ObjectPosition *particle_pos;
     ObjectNodeHeader *effect_alloc;
-    RotateAndRestoreActorStateBody *effect_data;
+    MandaraWavyStripBody *effect_data;
     u8 *direction_table;
     SpriteFrameState *tile;
     void *context;
@@ -134,7 +98,7 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
         display_text_with_fullwidth_adjustment(previous_context);
         play_sound_if_enabled(0x60A);
 
-        tile = NODE_HEADER(((S_80174668_2 *)actor)->unk_60)->sprite;
+        tile = NODE_HEADER(actor->target)->sprite;
         actor->target_tile_x = tile->tile_x;
         actor->target_tile_y = tile->tile_y;
         center.x = spawn.x + (spawn.dx >> 1);
@@ -167,8 +131,8 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
     case 1:
         rotating_object = actor->target;
         if ((rotating_object != 0) && (effect->action_timer < 0x34)) {
-            rotating_object->unk_2A =
-                (rotating_object->unk_2A + 0x200) & 0x3FFF;
+            rotating_object->facing =
+                (rotating_object->facing + 0x200) & 0x3FFF;
             effect_alloc = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (effect_alloc != 0) {
                 register_node(effect_alloc, project_sprite_chain);
@@ -241,7 +205,7 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
             actor_update_node_cursor = NODE_HEADER(actor);
         }
 
-        spawned_object = ((S_80174668_2 *)actor)->unk_60;
+        spawned_object = actor->target;
         if (spawned_object != 0) {
             try_apply_confusion_status(spawned_object, 0x28, 0x10);
         }

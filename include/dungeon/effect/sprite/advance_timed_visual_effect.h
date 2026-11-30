@@ -28,7 +28,7 @@ typedef struct Row_818FEF80_S_818FEF80_1 {
 
 typedef struct Row_818FEF80_S_818FEF80_2 {
     u8 pad_00[0x8];
-    union { s32 s; s32 u; } unk_08;   /* accessed as both */
+    s32 unk_08;
 } Row_818FEF80_S_818FEF80_2;   /* arg1 in func_80024780 */
 
 typedef struct Row_818FEF80_S_818FEF80_3 {

@@ -16,6 +16,7 @@
 #include "shared/dungeon_moving_views.h"
 #include "shared/dungeon_effect_views.h"
 #include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 #include "dungeon/effect/particle.h"
 #include "engine/scene.h"
 #include "sdk/libgte.h"
@@ -652,10 +653,6 @@ typedef struct DungeonTag {
     unsigned len : 8;
 } DungeonTag;
 
-#define PRIM_U32(p, o) (*(u32 *)((u8 *)(p) + (o)))
-#define PRIM_U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define PRIM_U8(p, o)  (*(u8 *)((u8 *)(p) + (o)))
-
 /* Project linked shapes and queue four textured quads for each visible shape. */
 s32 project_linked_shape_quads(void *shape_data)
 {
@@ -703,7 +700,7 @@ s32 project_linked_shape_quads(void *shape_data)
 
                 do {
                     GpuContext *draw_state = draw_state_p->draw_buffer;
-                    u8 *primitive = draw_state->packetCursor;
+                    POLY_FT4 *primitive = draw_state->packetCursor;
                     s32 next_index;
                     u16 *current_point;
                     register u16 *next_point;
@@ -717,48 +714,49 @@ s32 project_linked_shape_quads(void *shape_data)
                     u8 tex_coord3;
                     u8 tex_span;
 
-                    draw_state->packetCursor = primitive + 0x28;
-                    PRIM_U32(primitive, 4) = shape->color;
+                    draw_state->packetCursor = primitive + 1;
+                    /* BYTES: Copy the complete color word before setting the primitive header. */
+                    *(u32 *)&primitive->r0 = shape->color;
                     SetPolyFT4(primitive);
                     SetSemiTrans(primitive, 1);
 
                     current_point = points[point_index];
                     texture_attr = shape->tpage;
                     next_index = point_index + 1;
-                    PRIM_U16(primitive, 0x16) = texture_attr;
+                    primitive->tpage = texture_attr;
                     texture_attr = shape->clut;
-                    PRIM_U16(primitive, 0x0E) = texture_attr;
+                    primitive->clut = texture_attr;
 
                     start_x = current_point[0];
-                    width_u16 = *(u16 *)(void *)&half_width;
+                    width_u16 = (u16)half_width;
                     next_point = points[next_index];
-                    PRIM_U16(primitive, 0x08) = start_x - width_u16;
-                    PRIM_U16(primitive, 0x10) = next_point[0] - width_u16;
-                    PRIM_U16(primitive, 0x18) = current_point[0] + width_u16;
-                    PRIM_U16(primitive, 0x20) = next_point[0] + width_u16;
+                    primitive->x0 = start_x - width_u16;
+                    primitive->x1 = next_point[0] - width_u16;
+                    primitive->x2 = current_point[0] + width_u16;
+                    primitive->x3 = next_point[0] + width_u16;
 
                     start_y = current_point[1];
-                    PRIM_U16(primitive, 0x1A) = start_y;
-                    PRIM_U16(primitive, 0x0A) = start_y;
+                    primitive->y2 = start_y;
+                    primitive->y0 = start_y;
                     end_y = next_point[1];
-                    PRIM_U16(primitive, 0x22) = end_y;
-                    PRIM_U16(primitive, 0x12) = end_y;
+                    primitive->y3 = end_y;
+                    primitive->y1 = end_y;
 
                     tex_coord = shape->u0;
-                    PRIM_U8(primitive, 0x1C) = tex_coord;
-                    PRIM_U8(primitive, 0x0C) = tex_coord;
+                    primitive->u2 = tex_coord;
+                    primitive->u0 = tex_coord;
                     tex_span = shape->u_span;
                     tex_coord2 = tex_coord + tex_span;
-                    PRIM_U8(primitive, 0x24) = tex_coord2;
-                    PRIM_U8(primitive, 0x14) = tex_coord2;
+                    primitive->u3 = tex_coord2;
+                    primitive->u1 = tex_coord2;
 
                     tex_coord2 = shape->v0;
-                    PRIM_U8(primitive, 0x25) = tex_coord2;
-                    PRIM_U8(primitive, 0x1D) = tex_coord2;
+                    primitive->v3 = tex_coord2;
+                    primitive->v2 = tex_coord2;
                     tex_span = shape->v_span;
                     tex_coord3 = tex_coord2 + tex_span;
-                    PRIM_U8(primitive, 0x15) = tex_coord3;
-                    PRIM_U8(primitive, 0x0D) = tex_coord3;
+                    primitive->v1 = tex_coord3;
+                    primitive->v0 = tex_coord3;
 
                     ((DungeonTag *)primitive)->addr =
                         ((DungeonTag *)((u8 *)ordering_offset + (u32)draw_state_p->draw_buffer + 0xB0))->addr;

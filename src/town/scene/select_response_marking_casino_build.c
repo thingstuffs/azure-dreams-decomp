@@ -4,7 +4,6 @@
 #include "town/scene/motion.h"
 #include "town/scene.h"
 
-extern u8 D_8001798C[];
 extern s16 D_80017B30[];
 
 /* Call func_800176A0(0x12C7), then forward the inputs to func_80016C64 with D_8001798C and D_80017B30. */

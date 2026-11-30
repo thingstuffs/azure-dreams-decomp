@@ -15,8 +15,7 @@ typedef struct TablePage {
 } TablePage;
 
 
-extern u8 status_flag_blocked_action_message[];
-extern u8 party_stage_advanced_message[];
+#include "shared/dungeon_floor.h"
 
 /* Checks status flags, advances eligible actor state, or performs the requested action. */
 u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_1, s16 action_arg_2)

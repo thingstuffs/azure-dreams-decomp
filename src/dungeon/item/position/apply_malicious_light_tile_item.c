@@ -45,7 +45,7 @@ s32 apply_malicious_light_tile_item(void *actor, DungeonItemEntry *item, s16 act
                                     user->ground_height, 5, (s32)object_addr);
         entries = dungeon_floor_object_positions;
         placed_effect->item_position_index = entry_index;
-        entries[entry_index].field8.s = 0;
+        entries[entry_index].field8 = 0;
         message_handle = get_unused_text_buffer();
         saved_handle = message_handle;
 

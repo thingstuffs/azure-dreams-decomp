@@ -17,12 +17,12 @@ void fade_scene_tile_after_completion_flag(SceneTileObject *state, s32 unused_lo
     s32 level;
 
     trigger = state->linked;
-    phase = state->state.s;
+    phase = state->state;
 
     switch (phase) {
     case 0:
         if (trigger->unk_0C & 2) {
-            state->state.u++;
+            state->state++;
         }
         break;
 

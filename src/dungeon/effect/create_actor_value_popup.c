@@ -11,7 +11,6 @@
 
 #include "engine/text.h"
 #include "engine/util.h"
-extern u8 *value_popup_label_texts[];
 
 typedef struct S_800B4C7C_1 {
     u8 pad_00[0xE];

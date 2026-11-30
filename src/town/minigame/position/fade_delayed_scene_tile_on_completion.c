@@ -21,24 +21,24 @@ void fade_delayed_scene_tile_on_completion(SceneTileObject *effect) {
     u16 flags;
 
     linked_object = effect->linked;
-    state = effect->state.s;
+    state = effect->state;
     switch (state) {
     case 0:
         delay = effect->delay - 1;
         effect->delay = delay;
         if ((delay << 0x10) <= 0) {
             flags = effect->flags;
-            next_state = effect->state.s;
+            next_state = effect->state;
             flags &= 0xFFFD;
             next_state = (s16) (next_state + 1);
             effect->flags = flags;
-            effect->state.s = next_state;
+            effect->state = next_state;
             return;
         }
         return;
     case 1:
         if (linked_object->flags & TOWN_COLLECTION_FINISHED) {
-            effect->state.s++;
+            effect->state++;
             return;
         }
         break;

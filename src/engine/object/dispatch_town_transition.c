@@ -15,8 +15,7 @@
 #include "town/map/resource.h"
 #include "town/shop/state_entry_processing_g00562.h"
 
-extern void initialize_circular_list_head(void);
-extern void init_town_motion_list(void);
+#include "town/scene.h"
 extern void reserve_twch_load(s32 load_selector);
 extern void reserve_tw_mon_load(s32 load_selector);
 

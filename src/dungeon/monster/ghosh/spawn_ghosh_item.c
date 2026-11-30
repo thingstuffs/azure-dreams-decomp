@@ -6,7 +6,6 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 
-extern u8 D_800777B8;
 
 
 /* Spawn an object at the owner's position and initialize its motion and appearance. */

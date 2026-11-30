@@ -7,9 +7,8 @@
    /* ((TownObjectRecord *)arg0)->unk_80 in init_mia_person */
 
 extern M2C_UNK D_800D6244;
-extern s32 *mia_animation_lists[];
+#include "town/data.h"
 extern PersonDescriptor mia_descriptor;
-extern s32 mia_state_handlers[];
 extern TownIndexedHandler mia_script_action_handlers[];
 
 /* Initialize the object with configuration 0xA and set its associated data pointer. */

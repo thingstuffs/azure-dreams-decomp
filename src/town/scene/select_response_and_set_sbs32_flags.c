@@ -6,7 +6,7 @@
 #include "town/player/state.h"
 #include "town/scene.h"
 
-extern s32 bar_okami_give_cape_event;
+#include "town/data.h"
 
 
 /* Processes event conditions and returns the corresponding data pointer, or null. */

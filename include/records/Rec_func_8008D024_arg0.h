@@ -19,7 +19,7 @@ typedef struct Rec_func_8008D024_arg0 {
     s16 unk_96;
     u8 pad_98[0x2];
     s8 unk_9A;
-    union { s8 as_s8; u8 as_u8; } unk_9B;   /* read as s8 by 4, u8 by 1 */
+    u8 unk_9B;   /* read as s8 by 4, u8 by 1 */
     u8 pad_9C[0x6];
     u16 unk_A2;
     u8 pad_A4[0x8];

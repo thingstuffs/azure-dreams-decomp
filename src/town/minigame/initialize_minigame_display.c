@@ -1,3 +1,4 @@
+#include "town/minigame/object_setup.h"
 #include "shared/object_node.h"
 #include "engine/menu.h"
 #include "common.h"
@@ -29,14 +30,9 @@ typedef struct {
 
 
 extern Packed8 D_8002021C;
-extern u8 D_800223D8[8];
-extern u8 D_800223E0[8];
 extern u8 D_800223E8[8];
-extern void *D_80024468;
-extern void *D_8002446C;
 extern s32 text_sprite_builder_address[4];
 
-extern u8 D_800782EC[8];
 
 /* Initializes display resources and creates rectangle and image objects. */
 void initialize_minigame_display(void *context)

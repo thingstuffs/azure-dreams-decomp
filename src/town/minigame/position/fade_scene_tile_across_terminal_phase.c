@@ -14,7 +14,7 @@ void fade_scene_tile_across_terminal_phase(SceneTileObject *effect) {
     s32 faded_color;
     TownCollectionSequence *object;
 
-    state = effect->state.s;
+    state = effect->state;
     object = effect->linked;
 
     switch (state) {
@@ -23,7 +23,7 @@ void fade_scene_tile_across_terminal_phase(SceneTileObject *effect) {
             break;
         }
         effect->flags &= 0xFFFD;
-        effect->state.u++;
+        effect->state++;
         break;
     case 1:
         color = effect->color;
@@ -33,7 +33,7 @@ void fade_scene_tile_across_terminal_phase(SceneTileObject *effect) {
         if ((object->flags & TOWN_COLLECTION_FINISHED) == 0) {
             break;
         }
-        effect->state.u++;
+        effect->state++;
         break;
     case 2:
         faded_color = effect->color + (s32)0xFFF7F7F8;

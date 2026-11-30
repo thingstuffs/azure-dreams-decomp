@@ -1,3 +1,4 @@
+#include "town/person/effects.h"
 #include "common.h"
 #include "m2c_compat.h"
 #include "shared/town_object.h"
@@ -7,7 +8,6 @@
 #include "town/person.h"
 void * create_bouncing_effect_object(ObjectPosition *source_pos);                     /* extern */
 extern M2C_UNK D_800C84B8;
-extern s32 D_800D62AC[];
 
 
 /* Decrement the object's countdown and advance its state when it expires. */

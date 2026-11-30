@@ -1,5 +1,6 @@
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "shared/game_state.h"
+#include "shared/dungeon_item_entries.h"
 #include "engine/scene.h"
 #include "shared/actor_status_flags.h"
 #include "shared/dungeon_actor_callbacks.h"
@@ -33,11 +34,6 @@
 #include "engine/entity.h"
 #include "engine/util.h"
 #include "sdk/libc.h"
-
-typedef struct {
-    u8 pad[0x29C];
-    void *table[1];
-} D_80010000_T;
 
 typedef struct {
     s32 words[35];
@@ -103,17 +99,6 @@ typedef struct S_func_800B1364_7 {
     s32 unk_10;
 } S_func_800B1364_7;
 
-typedef struct S_func_800B1364_9 {
-    u8 unk_00;
-    s8 unk_01;
-    s8 unk_02;
-    u8 unk_03;
-} S_func_800B1364_9;
-
-typedef struct S_func_800B1364_10 {
-    u8 pad_00[0xCC];
-    s16 unk_CC;
-} S_func_800B1364_10;
 
 typedef struct S_func_800B1364_11 {
     u8 pad_00[0x1];
@@ -144,7 +129,6 @@ typedef struct S_func_800B1364_19 {
 
 /* cfail-repair: tf7-phase1-cache-v3 */
 #include "engine/graphics.h"
-struct DungeonItemEntry;
 struct EntityLinkNode;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -157,7 +141,6 @@ struct EntityLinkNode;
 #include "dungeon/level.h"
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
-#define D_80010000_PTR ((D_80010000_T *)0x80010000)
 extern s32 monster_species_table;
 
 
@@ -200,13 +183,13 @@ void advance_item_interaction_and_save_creature(
     u8 next_state;
     ObjectPosition *creature_pos;
     DungeonGlobalStatus *summon_state;
-    S_func_800B1364_9 *item_entry;
+    DungeonItemEntry *item_entry;
     S_func_800B1364_5 *stored_creature;
     struct EntityLinkNode *finished_creature;
     ActorRecord *finished_actor;
     S_func_800B1364_5 *saved_creature;
     S_func_800B1364_11 *input_command;
-    S_func_800B1364_10 *item_effect;
+    HeldItemAttachmentNode *item_effect;
     ActorRecord *creature;
     SpriteFrameState *creature_sprite;
     ActorRecord *linked_creature;
@@ -369,7 +352,7 @@ void advance_item_interaction_and_save_creature(
         if (item_effect == NULL) {
             return;
         }
-        item_effect->unk_CC = 2;
+        item_effect->attachment.expiry_mode = 2;
         action->unk_9A = 0x22;
         action->unk_9B = 6U;
         return;
@@ -493,11 +476,11 @@ void advance_item_interaction_and_save_creature(
         create_familiar_deployment_effect_with_owner_state(action, position, sprite);
         create_familiar_deployment_overlay(action, position, sprite);
         save_slot = find_free_familiar_record_slot();
-        item_entry = D_80010000_PTR->table[actor->unk_8A];
-        item_entry->unk_01 = 0x13;
+        item_entry = GAME_STATE->item_list[actor->unk_8A];
+        item_entry->kind = 0x13;
         species = (u8) *action->unk_C0;
         item_entry->unk_03 = save_slot;
-        item_entry->unk_02 = 0;
+        item_entry->amount = 0;
         item_entry->unk_00 = species;
         familiar_record_slots[save_slot] = save_data = (save_slot * 0x8C) + familiar_record_storage;
         *(CreatureSave *)save_data = *(CreatureSave *)actor->unk_60;
@@ -515,7 +498,7 @@ void advance_item_interaction_and_save_creature(
             return;
         }
         unlink_entity_node(finished_creature);
-        item_entry = D_80010000_PTR->table[actor->unk_8A];
+        item_entry = GAME_STATE->item_list[actor->unk_8A];
         saved_creature = familiar_record_slots[item_entry->unk_03 & 0x1F];
         saved_creature->unk_14 = (s32) (saved_creature->unk_14 & ~0x4000);
         release_value = actor->unk_60;

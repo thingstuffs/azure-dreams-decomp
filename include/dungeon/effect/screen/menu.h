@@ -21,26 +21,37 @@
 
 /* Allocated by create_timed_model_effect; update_arcing_effect advances its phase and arc. */
 typedef struct ArcingEffectBody {
-    void *unk_00;
-    void *unk_04;
-    ObjectPosition *unk_08;
-    s32 unk_0C;
+    struct ObjectNodeHeader *source_node;
+    struct ObjectNodeHeader *target_node;
+    u16 *launch_flags;
+    SpritePartCommand *trail_source;
     u8 pad_10[0x10];
     s16 phase;
     u8 pad_22[0x4];
     s16 arc_steps;
     u16 unk_28;
     u8 pad_2A[0x8];
-    s16 unk_32;
+    s16 target_height;
 } ArcingEffectBody;
 
+/* The segment updater uses the creator's decay rate for both scale and color. */
+typedef struct AttenuatingTrailBody {
+    u8 pad_00[2];
+    s16 decay_rate;
+} AttenuatingTrailBody;
+
+/* Countdown for the sprite whose shade alternates before it expires. */
+typedef struct BlinkingFlashBody {
+    u8 reserved_00[2];
+    u16 ticks_left;
+} BlinkingFlashBody;
+
 /* Callback-specific marker body, initialized by create_familiar_selection_marker. */
-typedef union MarkerHalf { s16 s; u16 u; } MarkerHalf;
 typedef struct FamiliarMarkerWork {
     ActorRecord **target;
     u8 pad_04[8];
-    MarkerHalf phase;
-    MarkerHalf frames_left;
+    s16 phase;
+    s16 frames_left;
 } FamiliarMarkerWork;
 
 
@@ -62,6 +73,33 @@ typedef struct WrappedTextureScrollBody {
     u16 scroll_step;
 } WrappedTextureScrollBody;
 
+/* Three channel enables packed by the tile-marker creator. */
+typedef struct PulsingTileSpriteBody {
+    u8 pad_00[0x30];
+    SpriteColor channels;
+} PulsingTileSpriteBody;
+
+/* The three parts of the active item-target marker share an update callback. */
+typedef struct ItemTargetMarkerBody {
+    ActorRecord **target;
+    s32 vertical_offset;
+    Fixed1616 height;
+    s16 state;
+    s16 timer;
+    u16 counter;
+    s16 mode;
+    Fixed1616 target_x;
+    Fixed1616 target_y;
+    s16 radius;
+    u8 pad_1E[2];
+    s16 height_bias;
+    u8 pad_22[2];
+    u16 spin_phase;
+    u8 pad_26[2];
+    ObjectNodeHeader *leader;
+    u8 *selection_data;
+} ItemTargetMarkerBody;
+
 /* Texture bounds, segment count and vertex colors for draw_textured_ellipse. */
 typedef struct DungeonParameters {
     u8 pad0[4];
@@ -78,10 +116,52 @@ typedef struct DungeonParameters {
     SpriteColor outer_color;
 } DungeonParameters;
 
+/* Growing five-point effect and the state it uses to emit orbiting particles. */
+typedef struct FivePointEffectBody {
+    u8 pad_00[0x18];
+    s32 initial_color;
+    u8 pad_1C[0xC];
+    s16 scale_x;
+    s16 scale_y;
+    u8 pad_2C[4];
+    s16 point_radii[5];
+    u8 pad_3A[2];
+    s16 point_angles[5];
+    u8 pad_46[4];
+    s16 phase;
+    s16 unk_4C;
+    u16 orbit_angle;
+    s16 particle_height;
+    u8 pad_52[0x6];
+    s16 orbit_speed;
+    u8 pad_5A[0x2];
+    SpriteColor particle_color; /* colour of the orbiting particles (the creator's argument); each channel fades
+                                 * by channel / phase_timer per update in the last phase */
+    s32 (*unk_60)();
+    u16 phase_timer;
+} FivePointEffectBody;
+
+/* Particle orbit center, color target and fade state. */
+typedef struct OrbitingColorParticleBody {
+    SpriteColor target_color;
+    u16 center_x;
+    u16 center_y;
+    s16 origin_z;
+    u8 pad0a[0x3E];
+    s16 shift;
+    s16 mode;
+    s16 count;
+    s16 angle;
+    u16 vertical_extent;
+    u8 pad52[6];
+    u16 angle_step;
+} OrbitingColorParticleBody;
+
 void update_familiar_selection_marker(FamiliarMarkerWork *state, ObjectPosition *position_arg, SpriteFrameState *marker_arg);
 void update_wrapped_texture_scroll(WrappedTextureScrollBody *scroll_state);
 s32 is_selectable_menu_target(ActorRecord *object);
-void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, void *child, void *tail);
+void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePartCommand *child, SpritePartCommand *tail);
 
 void *allocate_flagged_object_node(int flags);
+extern void *screen_effect_target[];
 #endif

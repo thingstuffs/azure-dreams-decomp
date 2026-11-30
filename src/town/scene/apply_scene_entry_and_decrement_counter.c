@@ -8,7 +8,7 @@
 
 void decrement_entry_counter_if_flag(void);                            /* extern */
 extern ScenePositionEntry D_80018B28;
-extern s32 library_lookup_context;
+#include "town/data.h"
 
 /* Runs the operation and invokes the fallback when both checks return zero. */
 s32 apply_scene_entry_and_decrement_counter(TownObjectSet *input, s32 unused, s32 aux_input) {

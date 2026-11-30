@@ -51,7 +51,7 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
     s32 visible_3;
     u8 *entry;
     SpriteQuadScratch *scratchpad;
-    void **frame_slot;
+    GpuContext **frame_slot;
     GpuContext *frame;
     u8 uv_edge;
     s32 visible_2;
@@ -60,7 +60,7 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
     s16 ex;
     s16 ey;
 
-    frame_slot = (void **)&g_game_work;
+    frame_slot = &g_game_work.draw_buffer;
     frame = *frame_slot;
     scratchpad = SPRITE_SCRATCH;
     scratchpad->ordering_table = &frame->orderTag[GPU_ORDER_DEPTH_BASE];
@@ -298,5 +298,5 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
     }
 
     PopMatrix();
-    ((GpuContext *)*frame_slot)->packetCursor = packet;
+    (*frame_slot)->packetCursor = packet;
 }

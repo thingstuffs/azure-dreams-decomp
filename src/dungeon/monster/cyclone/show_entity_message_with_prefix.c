@@ -7,7 +7,8 @@
 
 extern u8 D_800E1F7B[];
 extern u8 D_800E1F93[];
-extern u8 dungeon_cyclone_exclamation_message[];
+#include "shared/dungeon_floor.h"
+#include "shared/object_node.h"
 
 /* Processes the input, then dispatches or finalizes the result according to the mode. */
 void show_entity_message_with_prefix(s32 dispatch_mode, ActorRecord *input) {

@@ -94,7 +94,7 @@ typedef struct GhoshTrailFade {
     GhoshFadeColor scaled;
     s32 color;
     u8 pad0C[0x26];
-    union { s16 s; u16 u; } steps;
+    s16 steps;
     s16 divisor;
 } GhoshTrailFade;
 
@@ -149,4 +149,26 @@ void create_fixed_offset_effect_sprite(void *unused, ObjectPosition *origin, voi
 void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_data, SpriteFrameState *context_data);
 s32 read_or_increment_second_capped_counter(s32 read_only);
 
+extern u8 D_800F8BBC[9];
+extern u8 D_800F927E[16];
+extern u8 D_800F93AA[];
+extern u8 D_8016A87C[];
+extern u8 D_8017469C[];
+extern u8 D_801746AC[];
+extern u8 D_801746B4[];
+extern u8 D_801746BC[];
+extern u8 D_801746CC[];
+extern s32 D_801748C8[];
+extern u8 D_80174928[];
+extern u8 *D_801749BC[];
+extern u8 *D_801749E0[];
+extern u8 D_80174A64[];
+extern u8 D_80174A9C[];
+extern u8 D_80174ABC[];
+extern u8 D_80174B30[9];
+extern u8 D_80174B38[];
+extern u8 *D_80174BEC[];
+
+extern u8 D_800777B8;
+extern u8 dungeon_ghosh_fight_banner_message[];
 #endif

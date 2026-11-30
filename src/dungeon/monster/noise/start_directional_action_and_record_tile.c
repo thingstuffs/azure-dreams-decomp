@@ -89,7 +89,7 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
             if (((void *)object_or_height) == 0) {
                 continue;
             }
-            effect_body->ticks_remaining.u = 0x2D;
+            effect_body->ticks_remaining = 0x2D;
             effect_body->secondary_ticks = 0x2D;
             ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_10 = update_effect_visuals_and_lifetime;
             linked_body = actor->target;

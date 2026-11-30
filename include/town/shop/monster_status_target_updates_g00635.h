@@ -16,7 +16,7 @@
  * for the load and the store, matching this function's tail. */
 extern int D_800814A0;
 extern void release_null_terminated_entries(u16 **a0);
-void build_monster_status_display(ShopFirstCallbackObject *);
+#include "town/shop/monster_status_display_chains_g00632.h"
 struct Rec_func_800B683C_arg0;
 /* extern */
 s32 queue_monster_status_reload(struct ShopFirstCallbackObject *);

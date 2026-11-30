@@ -42,25 +42,11 @@ typedef struct S_8080C650_4 {
 
 
 s16 func_8025E01C(void *position);                          /* extern */
-extern s16 D_800133A0;
 extern s32 D_8012F130[5];
 extern s32 collection_round_work[3];
 extern s16 D_80132AF2;
-extern u8 D_802430A8[12];
-extern u8 D_80243200[12];
-extern u8 D_802434B0[12];
-extern u8 D_802892EC[12];
-extern u8 D_80289334[12];
-extern u8 D_8028937C[12];
-extern u8 D_802893C4[12];
-extern u8 D_8028940C[12];
-extern u8 D_802894AC[12];
 extern u8 D_80289454[12];
-extern u8 D_8028950C[12];
-extern u8 D_8028954C[12];
-extern s32 D_8029070C[3];
 extern u8 D_80529080[12];
-extern s16 D_80530658[];
 /* Advances the object's motion sequence, switches animations, spawns effects, and handles its exit. */
 void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, SpriteFrameState *in2) {
     s16 *count_cursor;

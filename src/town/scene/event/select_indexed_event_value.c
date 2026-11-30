@@ -1,11 +1,11 @@
+#include "town/scene/event_lookup_data.h"
 #include "shared/town_event_state.h"
 #include "common.h"
 #include "town/scene/event.h"
 #include "town/scene/attach_scene_event_data_and_run_callback.h"
 #include "town/data.h"
 
-extern u8 scene_mode_event_data[];
-extern s32 D_80017FD4[];
+#include "modules/town_ovl_3fe0d0_p00.h"
 
 /* Returns a fixed address or a state-indexed value, marking the first table lookup. */
 s32 select_indexed_event_value(s32 unused_arg0, s32 unused_arg1, s32 selector)

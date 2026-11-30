@@ -94,7 +94,7 @@ extern s32 (*quad_batch_callbacks[])(s32, void *, void *);
 struct POLY_FT4;
 
 /* Functions defined in this translation unit. */
-s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u8 *initial_params);
+#include "dungeon/actor.h"
 void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings,
                            struct DisplayCommand **texture_cursor, struct POLY_FT4 *packet);
 

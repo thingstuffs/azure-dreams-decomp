@@ -20,9 +20,9 @@ struct Container;
 
 struct Source;
 
-extern s32 find_free_pool_record(void); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+extern void *find_free_pool_record(void);
 extern void clear_word(s32 *value);
-extern void *allocate_flagged_object_node(s32);
+#include "engine/scene.h"
 extern void unlink_active_node(s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern void push_node_onto_free_list(struct ObjectNodeHeader *);
 void unlink_node_if_registered(void *block_data);

@@ -47,13 +47,12 @@ void call_object_callback(S_800C3960_0 *object, ObjectPosition *context, struct 
 extern struct CollisionBounds D_800D5028;
 extern struct CollisionBounds D_800D5040;
 extern struct CollisionBounds D_800D5058;
-extern s32 is_node_registered(void *);
+#include "engine/object.h"
 #include "town/person/state_updates.h"
 
 /* Functions defined in this translation unit. */
 void update_object_position_or_cleanup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *motion);
 void update_object_motion_and_flags(TownObjectRecord *obj, ObjectPosition *callback_arg, SpriteFrameState *motion);
-void dispatch_object_state(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *dispatch_data);
 void initialize_person_object(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *animation);
 
 #endif

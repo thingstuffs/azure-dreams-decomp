@@ -601,9 +601,9 @@ void create_random_jitter_child(ObjectNodeHeader *parent, s16 field_34, s32 fiel
     ObjectPosition *dest_z;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, (ObjectNodeHeader **)source_obj);
+    spawned = allocate_list_node(0x211, &source_obj->next);
     if (spawned != 0) {
-        spawned->update_callback = (void *)raise_entity_to_ground;
+        spawned->update_callback = raise_entity_to_ground;
         jitter_x = rand() & 0x1F;
         position_x = source_obj->position->x.w.i;
         dest_x = spawned->position;

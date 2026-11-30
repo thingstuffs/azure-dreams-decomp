@@ -9,12 +9,12 @@
 #include "script_symbols.h"
 #include "shared/town_event_buffer.h"
 
-s8 *func_80018824(s8 *, s32);
+#include "town/scene/active_object_records_g00710.h"
 void func_8001844C(s32 entry_code);
-void func_8001A418(s32 code);
+#include "modules/town_ovl_3ef1c8.h"
 
 /* Functions defined in this translation unit. */
 void clear_state_history_and_head_indices(void);
-void process_flagged_goods_entries(void);
+#include "town/scene.h"
 
 #endif

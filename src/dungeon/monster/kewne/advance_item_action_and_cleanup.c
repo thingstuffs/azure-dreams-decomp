@@ -25,7 +25,7 @@ extern u8 D_800DCF50;
 extern s32 alternate_spell_audio_cues[];
 extern u8 kewne_action_resume_address[];
 extern u8 D_80175F40[];
-extern u16 kewne_item_action_choice;
+#include "shared/dungeon_floor.h"
 
 
 /* Advance an item action through targeting, audio playback, and animation cleanup. */

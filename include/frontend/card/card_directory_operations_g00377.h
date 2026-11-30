@@ -18,6 +18,5 @@ extern void *nextfile(void *);
 extern void format(s32);
 
 /* Functions defined in this translation unit. */
-s32 card_boot_format_card_and_wait(s32 card_slot);
 
 #endif

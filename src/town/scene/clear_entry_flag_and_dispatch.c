@@ -32,7 +32,6 @@ typedef struct S_800167E4_4 {
     s8 unk_04;
 } S_800167E4_4;   /* index * 8 + ((S_800167E4_2 *)town2)->unk_40 in clear_entry_flag_and_dispatch */
 
-extern s16 D_80019676;
 
 /* Clears flagged town status and dispatches the action when its conditions are met. */
 s32 clear_entry_flag_and_dispatch(TownObjectSet *entity, s32 action_arg)

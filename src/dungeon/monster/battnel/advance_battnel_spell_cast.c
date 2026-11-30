@@ -32,7 +32,7 @@ typedef struct S_80172A04_7 {
 
 
 
-extern u8 battnel_action_resume_address[];
+#include "dungeon/data.h"
 #include "dungeon/monster/battnel.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"

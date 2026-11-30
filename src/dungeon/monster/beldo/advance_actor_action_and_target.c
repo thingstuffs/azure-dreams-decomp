@@ -29,7 +29,6 @@ typedef struct {
 
 extern void create_beldo_expanding_fade(void *unused, ObjectPosition *source_transform, void *sprite_template, ActorRecord *facing_source);
 
-extern u8 D_80173EDC[8];
 
 /* Advances an actor's action state, updating its target, animation, and completion. */
 /* Starts a targeted Beldo spell, emits a sprite effect during its casting sequence, then recenters and

@@ -7,7 +7,7 @@
 
 
 
-extern s32 carpenter_cached_row_index;
+#include "town/data.h"
 
 
 /* Copy the linked record's unk_34 value into carpenter_cached_row_index. */

@@ -11,7 +11,6 @@
 
 #include "dungeon/actor/state.h"
 
-extern u8 return_effect_sprite_source[];
 extern u8 D_8016EEBC[];
 
 /* Executes the current actor script command and advances its repeat counter. */

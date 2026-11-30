@@ -4,6 +4,7 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "sdk/libgpu_types.h"
 
 
 
@@ -44,6 +45,13 @@ typedef struct KewneMotionSprite {
     s16 speed;
 } KewneMotionSprite;
 
+/* Draw area and texture origin prepared when the ellipse starts. */
+typedef struct EllipseDrawRegion {
+    RECT area;
+    s16 texture_u;
+    s16 texture_v;
+} EllipseDrawRegion;
+
 void advance_directional_effect_motion(KewneMotionSprite *state, ObjectPosition *position);
 void spawn_randomized_motion_sprite(struct ObjectNodeHeader *parent, s16 direction, s32 value);
 void update_ellipse_ring_effect(KewneEllipseEffect *effect, ObjectPosition *position, SpriteFrameState *sprite);
@@ -80,4 +88,19 @@ void update_effect_fade_and_history(SpriteTrailHistory *effect, ObjectPosition *
 
 void update_kewne_charge_counter(ActorRecord *actor_state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
+extern u8 D_8015DEB0[];
+extern u8 D_80163EB0[];
+extern u8 D_8016FEB0[];
+
+extern u8 kewne_defeat_direction_frames[];
+extern u8 kewne_ellipse_attack_rise_direction_frames[8];
+extern u8 kewne_ellipse_attack_strike_direction_frames[8];
+extern u16 kewne_item_action_choice;
+extern u8 kewne_leap_attack_direction_frames[];
+extern u8 kewne_linked_child_sprite_source[12];
+extern u8 kewne_linked_ellipse_parameters[12];
+extern u8 kewne_trail_attack_leap_direction_frames[];
+extern u8 kewne_trail_attack_recover_direction_frames[];
+extern u8 kewne_trail_attack_start_direction_frames[];
+extern u8 kewne_trail_attack_strike_direction_frames[];
 #endif

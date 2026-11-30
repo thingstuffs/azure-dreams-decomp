@@ -115,12 +115,12 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
     register_node(&object->node, project_sprite_chain);
 
     object->work.facing = &context_arg->facing;
-    work->ticks_left.s = 8;
+    work->ticks_left = 8;
     work->target_tile_x = target_x;
     work->target_tile_y = target_y;
-    work->target_height.u = hit;
+    work->target_height = hit;
     property_flags = context_arg->flags14;
-    work->inherited_flags.u = property_flags & 0x2007;
+    work->inherited_flags = property_flags & 0x2007;
     work->source_clut = source_arg->clut;
     owner_byte = owner_data->unk_AC.byte;
     work->parent_node = NODE_HEADER(context_arg);

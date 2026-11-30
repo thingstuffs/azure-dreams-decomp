@@ -1,11 +1,11 @@
 /* Relinked copy of town/dispatch_first_rejected_entry (dispatch_first_rejected_entry.c); retail differs only at relocation sites. */
+#include "town/scene/entry_conditions.h"
 #include "town/scene.h"
 #include "town/devkit/flag_test_imports.h"
 #include "town/shop/state.h"
 
 typedef s32 (*Callback)(s32);
 
-extern u8 D_000008D8[];
 
 /* Scan the table for the first entry the query rejects and dispatch that index's callback. */
 s32 dispatch_first_rejected_entry_b(void) {

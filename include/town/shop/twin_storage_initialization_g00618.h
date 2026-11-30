@@ -23,20 +23,13 @@ s32 func_800B0718();
 /* extern */
 s32 func_800B3924();
 /* extern */
-StorageMenuNode *create_storage_item_menu();
 /* extern */
-StorageMenuNode *create_storage_owner_menu();
 /* extern */
 void handle_item_move_menu_input(ItemMenuInputObject *menu);
-extern void write_back_item_table(ItemMenuInputObject *table);
-extern void func_800B3A80(s32);
 extern void release_storage_item_menu(StorageMenuNode *object);
-extern void release_storage_owner_menu(StorageMenuNode *object);
 
-void came_bright_set(u32 brightness);
+#include "town/map.h"
 
 /* Functions defined in this translation unit. */
-void init_item_list_group(ItemMenuInputObject *record);
-void *open_twin_souko(s32 option);
 
 #endif

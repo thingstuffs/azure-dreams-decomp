@@ -10,7 +10,6 @@ typedef struct S_80047784 S_80047784;
 
 
 struct SpriteFrameState;
-extern u8 D_80174E04;
 
 /* Initialize actor state and select the sprite frame for its facing angle. */
 void initialize_actor_facing_sprite(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *orientation) {

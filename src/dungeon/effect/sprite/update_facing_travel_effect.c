@@ -30,7 +30,7 @@ typedef struct Position16 {
 
 typedef struct EffectState {
     ActorRecord *owner;
-    void *image;
+    u16 *image;
     u8 unk8;
     u8 id;
     s16 state;
@@ -42,8 +42,6 @@ typedef struct EffectState {
     s16 unk16;
     ActorRecord *target;
 } EffectState;
-
-#define U16_AT(p, n) (*(u16 *)((u8 *)(p) + (n)))
 
 extern s32 create_random_spin_effect(EffectState *, ObjectPosition *);
 extern void *create_owner_tinted_effect(EffectState *, ObjectPosition *);
@@ -116,7 +114,7 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
     } else {
         motion->z.w.i = source_z - 0x40;
     }
-    if (!(U16_AT(state->image, 0) & 0x80)) {
+    if (!(*state->image & 0x80)) {
         break;
     }
 

@@ -200,10 +200,6 @@ typedef struct {
     s16 value;
     u8 pad2[10];
 } S16Global;
-typedef struct S_8196ACE4_2 {
-    u8 pad_00[0x69B4];
-    s16 unk_69B4;
-} S_8196ACE4_2;
 typedef struct S_8196ACE4_4 {
     u8 pad_00[0x14A0];
     s32 unk_14A0;
@@ -275,7 +271,7 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, struc
 void draw_effect_and_restore_clip(StagedRectangleSpriteBody *effect, s32 unused, u8 *primitive);
 void fade_sprite_toward_blue(TimedRectangleChildBody *state, ObjectPosition *unused, SpriteFrameState *sprite);
 void spawn_jittered_point_child(ObjectNodeHeader *source, s32 state_14_value, s32 state_08_value, s32 state_32_value, s16 x_offset, s16 y_offset, s16 z_offset);
-s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first_position);
+#include "dungeon/effect/particle.h"
 void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unused_2, s16 x, s16 y, s16 z);
 
 /* Collision state, countdown, and motion for a randomized paletted sprite. */

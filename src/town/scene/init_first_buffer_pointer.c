@@ -1,11 +1,8 @@
+#include "town/scene/event_buffer_data.h"
 #include "common.h"
 #include "town/scene.h"
 
 extern u8 D_80016034[16];
-extern u8 D_80016070[];
-extern char D_80016128[];
-extern u8 D_80016A90[];
-extern u8 D_80016AF0[];
 extern u8 *D_80016D08[3];
 
 /* The PS1 link places this initialized block before the leaf in its retail text slot. */

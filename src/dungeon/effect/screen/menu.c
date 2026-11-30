@@ -1,3 +1,4 @@
+#include "dungeon/data.h"
 #include "shared/object_node.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "engine/node/allocation.h"
@@ -9,6 +10,7 @@
 #include "engine/menu.h"
 
 #include "sdk/rand.h"
+#include "sdk/libgpu_packets.h"
 struct ObjectPosition;
 /* One native TU; source order follows the complete ledger cohort. */
 #include "dungeon/effect/screen/menu.h"
@@ -267,7 +269,7 @@ typedef struct ShortVec {
     s16 z;
 } ShortVec;
 
-extern void *actor_direction_sprites;
+extern s32 *actor_direction_sprites;
 
 extern void *resolve_record_orientation_or_fallback(void *, void *, ShortVec *, s16);
 typedef struct FuncInput {
@@ -279,81 +281,20 @@ typedef struct FuncInput {
 
 
 
-typedef struct S_800B8830_1 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x5];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_800B8830_1;   /* arg2 in update_arcing_effect */
-
-typedef struct S_800B8830_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x8];
-    u16 unk_14;
-} S_800B8830_2;   /* source in update_arcing_effect */
-
-typedef struct S_800B8830_3 {
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_00;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_04;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_08;   /* overlapping accesses */
-} S_800B8830_3;   /* arg1 in update_arcing_effect */
-
-   /* position in update_arcing_effect */
-
-typedef struct S_800B8830_5 {
-    s32 unk_00;
-    s32 unk_04;
-} S_800B8830_5;   /* target_node in update_arcing_effect */
-
-typedef struct S_800B8830_8 {
-    void * unk_00;
-} S_800B8830_8;   /* (void *)index in update_arcing_effect */
-
 typedef struct S_800B8830_9 {
     u8 pad_00[0x14A0];
     s32 unk_14A0;
 } S_800B8830_9;   /* flags_page in update_arcing_effect */
 
-typedef struct S_800B8830_10 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_800B8830_10;   /* ArcingEffectBody->unk_00 in update_arcing_effect */
-
-
-typedef struct S_800B8830_12 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_800B8830_12;   /* ArcingEffectBody->unk_04 in update_arcing_effect */
-
 /* Follows the source position, then moves along an arc to the target and marks completion. */
-void update_arcing_effect(ArcingEffectBody *motion, S_800B8830_3 *coords, S_800B8830_1 *render) {
+void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, SpriteFrameState *render) {
     ObjectNodeHeader *owner_node;
     ShortVec delta;
     s32 target_pos[3];
     FuncInput current_pos;
     s16 state;
     s16 one;
-    S_800B8830_2 *source;
+    SpriteFrameState *source;
     ObjectPosition *pos_record;
     s32 curve;
     u16 render_flags;
@@ -363,38 +304,38 @@ void update_arcing_effect(ArcingEffectBody *motion, S_800B8830_3 *coords, S_800B
     state = motion->phase;
     switch (state) {
     case 0:
-        render->unk_0C = render->unk_0D = render->unk_0E = 0x80;
-        render_flags = render->unk_14;
-        render->unk_1C = render->unk_1E = 0x1000;
-        render->unk_14 = render_flags | 0xC;
+        render->color.c.r = render->color.c.g = render->color.c.b = 0x80;
+        render_flags = render->flags;
+        render->scale_x = render->scale_y = 0x1000;
+        render->flags = render_flags | 0xC;
         register_node(NODE_HEADER(motion), project_sprite_chain);
         motion->phase = (s16)((u16)motion->phase + 1);
                 /* fallthrough */
     case 1:
-        source = ((S_800B8830_10 *)(motion->unk_00))->unk_0C;
-        if ((source->unk_14 & 0x8000) ||
-            resolve_record_orientation_or_fallback(source->unk_08, source, &delta, 0) != NULL) {
+        source = motion->source_node->sprite;
+        if ((source->flags & 0x8000) ||
+            resolve_record_orientation_or_fallback(source->source, source, &delta, 0) != NULL) {
             u16 source_z;
 
-            pos_record = ((S_800B8830_10 *)(motion->unk_00))->unk_08;
-            coords->unk_00.at02.v = pos_record->x.w.i;
-            coords->unk_04.at02.v = pos_record->y.w.i;
+            pos_record = motion->source_node->position;
+            coords->x.w.i = pos_record->x.w.i;
+            coords->y.w.i = pos_record->y.w.i;
             source_z = pos_record->z.w.i;
-            coords->unk_08.at02.v = source_z;
+            coords->z.w.i = source_z;
 
-            if (!(source->unk_14 & 0x8000)) {
+            if (!(source->flags & 0x8000)) {
                 u16 offset_z;
 
-                coords->unk_00.at02.v += (u16)delta.x;
-                coords->unk_04.at02.v += (u16)delta.y;
-                offset_z = coords->unk_08.at02.v + (u16)delta.z;
-                coords->unk_08.at02.v = offset_z;
+                coords->x.w.i += (u16)delta.x;
+                coords->y.w.i += (u16)delta.y;
+                offset_z = coords->z.w.i + (u16)delta.z;
+                coords->z.w.i = offset_z;
             } else {
-                coords->unk_08.at02.v = source_z - 0x20;
+                coords->z.w.i = source_z - 0x20;
             }
         }
 
-        if (motion->unk_08->x.w.frac & 0x80) {
+        if (*motion->launch_flags & 0x80) {
             motion->arc_steps = 9;
             motion->phase = (s16)((u16)motion->phase + 1);
         }
@@ -402,41 +343,41 @@ void update_arcing_effect(ArcingEffectBody *motion, S_800B8830_3 *coords, S_800B
     case 2:
     {
         void *entry;
-        s32 entry_addr;
+        unsigned long entry_addr;
         s32 start_x;
         s32 start_y;
         s32 start_z;
 
-        pos_record = ((S_800B8830_12 *)(motion->unk_04))->unk_08;
-        start_x = coords->unk_00.at02u.v;
-        start_y = coords->unk_04.at02u.v;
-        start_z = coords->unk_08.at02u.v;
-        target_pos[0] = ((S_800B8830_5 *)pos_record)->unk_00;
-        target_pos[1] = ((S_800B8830_5 *)pos_record)->unk_04;
-        target_pos[2] = (motion->unk_32 - 0x50) << 16;
+        pos_record = motion->target_node->position;
+        start_x = coords->x.w.i;
+        start_y = coords->y.w.i;
+        start_z = coords->z.w.i;
+        target_pos[0] = pos_record->x.v;
+        target_pos[1] = pos_record->y.v;
+        target_pos[2] = (motion->target_height - 0x50) << 16;
 
         entry_addr = ((g_game_work.view.camera_rotation.parts.viewAngle +
                   primary_actor_record->facing + 0x100) >> 7) & 0x1C;
-        entry_addr += (s32)(unsigned long)actor_direction_sprites;
-        entry = ((S_800B8830_8 *)((void *)(unsigned long)entry_addr))->unk_00;
-        if (resolve_record_orientation_or_fallback(entry, ((S_800B8830_12 *)(motion->unk_04))->unk_0C, &delta, 0) != NULL) {
+        entry_addr += (unsigned long)actor_direction_sprites;
+        entry = (void *)(unsigned long)(u32)*(s32 *)entry_addr;
+        if (resolve_record_orientation_or_fallback(entry, motion->target_node->sprite, &delta, 0) != NULL) {
             target_pos[0] += (s32)delta.x << 16;
             target_pos[1] += (s32)delta.y << 16;
             target_pos[2] += (s32)delta.z << 16;
         }
 
-        coords->unk_00.at00.v += (target_pos[0] - coords->unk_00.at00.v) / motion->arc_steps;
-        coords->unk_04.at00.v += (target_pos[1] - coords->unk_04.at00.v) / motion->arc_steps;
+        coords->x.v += (target_pos[0] - coords->x.v) / motion->arc_steps;
+        coords->y.v += (target_pos[1] - coords->y.v) / motion->arc_steps;
         curve = rsin(motion->arc_steps * 170);
-        coords->unk_08.at00.v +=
-            (target_pos[2] - coords->unk_08.at00.v) / motion->arc_steps - (curve << 7);
+        coords->z.v +=
+            (target_pos[2] - coords->z.v) / motion->arc_steps - (curve << 7);
 
-        current_pos.x = coords->unk_00.at02.v;
-        current_pos.y = coords->unk_04.at02.v;
-        current_pos.z = coords->unk_08.at02.v;
+        current_pos.x = coords->x.w.i;
+        current_pos.y = coords->y.w.i;
+        current_pos.z = coords->z.w.i;
         owner_node = NODE_HEADER(motion);
         create_attenuating_moving_effect(&owner_node->next, start_x, start_y, start_z, &current_pos,
-                      motion->unk_0C, 4, 0x1000, one);
+                      motion->trail_source, 4, 0x1000, one);
 
         counter = (u16)motion->arc_steps - 1;
         motion->arc_steps = (s16)counter;
@@ -444,10 +385,10 @@ void update_arcing_effect(ArcingEffectBody *motion, S_800B8830_3 *coords, S_800B
             break;
         }
 
-        coords->unk_00.at00.v = target_pos[0];
-        coords->unk_04.at00.v = target_pos[1];
-        coords->unk_08.at00.v = target_pos[2];
-        spawn_blinking_sprite_flash(coords->unk_00.at02u.v, coords->unk_04.at02u.v, coords->unk_08.at02u.v);
+        coords->x.v = target_pos[0];
+        coords->y.v = target_pos[1];
+        coords->z.v = target_pos[2];
+        spawn_blinking_sprite_flash(coords->x.w.i, coords->y.w.i, coords->z.w.i);
         {
             S_800B8830_9 *flags_page;
             s32 final_flags;
@@ -473,41 +414,16 @@ void update_arcing_effect(ArcingEffectBody *motion, S_800B8830_3 *coords, S_800B
 }
 #include "shared/dungeon_status.h"
 
-typedef struct Child {
-    u8 pad0[8];
-    void *value8;
-    u8 padC[4];
-    s16 value10;
-} Child;
-
-typedef struct Tail {
-    void *owner;
-    void *descriptor;
-    u16 *value8;
-    void *valueC;
-    u8 pad10[0x22];
-    u16 value32;
-} Tail;
-
-typedef struct Object_800B34C0 {
-    u8 pad0[0xC];
-    Child *child;
-    void *state;
-    u8 pad14[0xC];
-    Tail tail;
-} Object_800B34C0;
-
-struct S_800B8830_1;
-extern void update_arcing_effect(ArcingEffectBody *motion, S_800B8830_3 *coords, struct S_800B8830_1 *render);
-extern u8 D_800DF2F8[];
-extern u8 D_800DF334[];
+extern SpritePartCommand D_800DF2F8[];
+extern DungeonParameters D_800DF334;
 
 /* Create an object with default child and tail data when none are supplied. */
-void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, void *child_data, void *tail_data)
+void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePartCommand *child_data, SpritePartCommand *tail_data)
 {
-    Object_800B34C0 *object;
-    Child *child;
-    void *descriptor;
+    ObjectNodeHeader *object;
+    SpriteFrameState *sprite;
+    ObjectNodeHeader *descriptor;
+    ArcingEffectBody *motion;
     ActorRecord *header;
 
     {
@@ -519,58 +435,41 @@ void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, void *chil
         object = allocate_list_node(kind, &scene_object_list_anchor.next);
     }
     if (object != 0) {
-        child = object->child;
-        object->state = update_arcing_effect;
+        sprite = object->sprite;
+        object->update_callback = update_arcing_effect;
 
         if (child_data != 0) {
-            child->value8 = child_data;
+            sprite->source = child_data;
         } else {
-            child->value8 = D_800DF2F8;
+            sprite->source = D_800DF2F8;
         }
 
-        child->value10 = 0x60;
-        object = (Object_800B34C0 *)&object->tail;
+        sprite->tpage_abr = 0x60;
+        motion = NODE_BODY(object);
 
         if (tail_data != 0) {
-            object->child = tail_data;
+            motion->trail_source = tail_data;
         } else {
             u8 *fallback;
 
-            fallback = D_800DF334 - 0x3C;
-            ((Tail *)object)->valueC = fallback;
+            fallback = (u8 *)((unsigned long)&D_800DF334 - 0x3C);
+            motion->trail_source = (SpritePartCommand *)fallback;
         }
         descriptor = &scene_object_list_anchor;
         header = primary_actor_record;
-        ((Tail *)object)->owner = owner;
-        ((Tail *)object)->descriptor = descriptor;
-        ((Tail *)object)->value32 = header->ground_height;
-        ((Tail *)object)->value8 = context;
+        motion->source_node = owner;
+        motion->target_node = descriptor;
+        motion->target_height = header->ground_height;
+        motion->launch_flags = context;
     }
 }
 
-typedef struct S_800B8CF0_0 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-} S_800B8CF0_0;   /* arg0 in update_blinking_sprite_flash */
-
-typedef struct S_800B8CF0_1 {
-    u8 pad_00[0xC];
-    union {
-        struct { s8 v; } at00;
-        struct { s32 v; } at00u;
-        struct { u8 pad[0x1]; s8 v; } at01;
-        struct { u8 pad[0x2]; s8 v; } at02;
-    } unk_0C;   /* overlapping accesses */
-} S_800B8CF0_1;   /* arg2 in update_blinking_sprite_flash */
-
 /* Count down the effect, alternating its shade until marking it finished. */
-void update_blinking_sprite_flash(void *state_arg, ObjectPosition *unused, void *primitive_arg) {
-    S_800B8CF0_0 *state = state_arg;
+void update_blinking_sprite_flash(BlinkingFlashBody *state, ObjectPosition *unused, SpriteFrameState *primitive) {
     s32 ticks_left;
-    S_800B8CF0_1 *primitive = primitive_arg;
 
-    ticks_left = state->unk_02 - 1;
-    state->unk_02 = (u16) ticks_left;
+    ticks_left = state->ticks_left - 1;
+    state->ticks_left = (u16) ticks_left;
     if (((ticks_left << 16) >> 16) <= 0) {
         NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -578,91 +477,59 @@ void update_blinking_sprite_flash(void *state_arg, ObjectPosition *unused, void 
     }
     if (ticks_left & 1) {
         s8 shade = (s8) ((((ticks_left << 16) >> 16) << 3) | 0x20);
-        primitive->unk_0C.at00.v = shade;
-        primitive->unk_0C.at02.v = shade;
-        primitive->unk_0C.at01.v = shade;
+        primitive->color.c.r = shade;
+        primitive->color.c.b = shade;
+        primitive->color.c.g = shade;
         return;
     }
-    primitive->unk_0C.at00u.v = 0x00101010;
+    primitive->color.word = 0x00101010;
 }
 #include "m2c_compat.h"
 
-extern void update_blinking_sprite_flash(void *state, ObjectPosition *unused, void *primitive);
 
-typedef struct S_800B8D64_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void (*unk_10)(void *, ObjectPosition *,  void *);
-    u8 pad_14[0xE];
-    s16 unk_22;
-} S_800B8D64_0;
-
-
-typedef struct S_800B8D64_2 {
-    u8 pad_00[0x8];
-    s32 * unk_08;
-    u8 pad_0C[0x8];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_800B8D64_2;
+extern void update_blinking_sprite_flash(BlinkingFlashBody *state, ObjectPosition *unused, SpriteFrameState *primitive);
 
 /* Create and initialize an effect at the given position. */
 void spawn_blinking_sprite_flash(s16 x, s16 y, s16 z) {
-    S_800B8D64_0 *effect;
+    ObjectNodeHeader *effect;
+    BlinkingFlashBody *flash;
     ObjectPosition *position;
-    S_800B8D64_2 *sprite;
+    SpriteFrameState *sprite;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
-        effect->unk_10 = update_blinking_sprite_flash;
+        effect->update_callback = update_blinking_sprite_flash;
         register_node(effect, project_sprite_chain);
-        position = effect->unk_08;
+        position = effect->position;
         position->x.w.i = x;
         position->y.w.i = y;
         position->z.w.i = z;
-        sprite = effect->unk_0C;
-        sprite->unk_08 = &visual_object_sprite_data;
-        sprite->unk_1E = 0x800;
-        sprite->unk_1C = 0x800;
-        sprite->unk_14 = (u16) (sprite->unk_14 | 0xC);
-        effect->unk_22 = 6;
+        sprite = effect->sprite;
+        sprite->source = &visual_object_sprite_data;
+        sprite->scale_y = 0x800;
+        sprite->scale_x = 0x800;
+        sprite->flags = (u16) (sprite->flags | 0xC);
+        flash = NODE_BODY(effect);
+        flash->ticks_left = 6;
     }
 }
 
-typedef struct Object_800B36B8 {
-    u8 pad0[2];
-    s16 field2;
-} Object_800B36B8;
-
-typedef struct Effect {
-    u8 pad0[0xC];
-    u8 color_r;
-    u8 color_g;
-    u8 color_b;
-    u8 padF[0xD];
-    u16 scale_x;
-    u16 scale_y;
-} Effect;
-
 /* Attenuates an effect and sets object and global flags when its byte level reaches zero. */
-void attenuate_effect_scale_and_brightness(Object_800B36B8 *object, ObjectPosition *unused, Effect *effect) {
+void attenuate_effect_scale_and_brightness(AttenuatingTrailBody *object, ObjectPosition *unused, SpriteFrameState *effect) {
     u16 magnitude;
     u8 level;
     ObjectFlagBlock *state_flags = &object_flag_block;
 
     magnitude = effect->scale_y;
-    magnitude = magnitude - ((magnitude * object->field2) / 24);
+    magnitude = magnitude - ((magnitude * object->decay_rate) / 24);
     effect->scale_y = magnitude;
     effect->scale_x = magnitude;
-    level = effect->color_b - (object->field2 * 8);
-    effect->color_b = level;
-    effect->color_g = level;
-    effect->color_r = level;
+    level = effect->color.c.b - (object->decay_rate * 8);
+    effect->color.c.b = level;
+    effect->color.c.g = level;
+    effect->color.c.r = level;
     if (!(level & 0xFF)) {
-        *(u16 *)((u8 *)object - 2) = (u16)(*(u16 *)((u8 *)object - 2) | 0x8000);
+        NODE_HEADER(object)->flags = (u16)(NODE_HEADER(object)->flags | NODE_REMOVE);
         state_flags->flags = state_flags->flags | 0x8000;
     }
 }
@@ -684,38 +551,12 @@ typedef struct {
     s16 end_z;
 } FuncChild;
 
-typedef struct {
-    u8 pad0[8];
-    s32 source;
-    s32 color;
-    s16 tpage_abr;
-    u8 pad12[2];
-    u16 flags;
-    u8 pad16[6];
-    s16 scale_x;
-    s16 scale_y;
-    u8 pad20[2];
-    s16 unk22;
-} FuncMeta;
-
-typedef struct {
-    u8 pad0[8];
-    FuncChild *child;
-    FuncMeta *meta;
-    void *update_callback;
-    u8 pad14[14];
-    s16 decay_rate;
-} FuncObject;
-
-struct Object_800B36B8;
-struct Effect;
-extern void attenuate_effect_scale_and_brightness(struct Object_800B36B8 *object, ObjectPosition *unused, struct Effect *effect);
-
 /* Allocate and initialize a type-0x12 object with child and metadata values. */
 void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x, s32 child_y, s32 child_z,
-                   FuncInput *input, s32 meta_value, s16 step_count, s32 range_value, s16 object_tag) {
-    FuncMeta *meta;
-    FuncObject *object;
+                   FuncInput *input, SpritePartCommand *trail_source, s16 step_count, s32 range_value, s16 object_tag) {
+    SpriteFrameState *sprite;
+    ObjectNodeHeader *object;
+    AttenuatingTrailBody *trail;
     FuncChild *child;
     u16 input_z;
     s32 signed_count;
@@ -724,7 +565,7 @@ void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x,
     if (object != NULL) {
         object->update_callback = attenuate_effect_scale_and_brightness;
         register_node(object, draw_linked_segment_aligned_quads);
-        child = object->child;
+        child = (FuncChild *)object->position;
         child->start_x = input->x;
         child->start_y = input->y;
         input_z = input->z;
@@ -732,17 +573,18 @@ void create_attenuating_moving_effect(ObjectNodeHeader **alloc_arg, s32 child_x,
         child->end_y = child_y;
         child->end_z = child_z;
         child->start_z = input_z;
-        meta = object->meta;
-        meta->source = meta_value;
-        meta->scale_y = range_value;
-        meta->scale_x = range_value;
-        meta->color = 0x808080;
+        sprite = object->sprite;
+        sprite->source = trail_source;
+        sprite->scale_y = range_value;
+        sprite->scale_x = range_value;
+        sprite->color.word = 0x808080;
         signed_count = ((s32) step_count << 16) >> 16;
         if (signed_count != 0) {
-            meta->tpage_abr = (s16) ((signed_count - 1) << 5);
-            meta->flags = (u16) (meta->flags | 0xC);
+            sprite->tpage_abr = (s16) ((signed_count - 1) << 5);
+            sprite->flags = (u16) (sprite->flags | 0xC);
         }
-        object->decay_rate = object_tag;
+        trail = NODE_BODY(object);
+        trail->decay_rate = object_tag;
     }
 }
 
@@ -1165,29 +1007,28 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
     return;
 }
 
-extern void *screen_effect_target[];
 
 /* Updates a target marker's position, scale, color, and rotation. */
 void update_familiar_selection_marker(FamiliarMarkerWork *state, ObjectPosition *position_arg, SpriteFrameState *marker_arg) {
     ActorRecord *target;
     ObjectPosition *target_pos;
 
-    if (state->phase.s == 0) {
+    if (state->phase == 0) {
         ActorRecord *tracked_target = *state->target;
         if (tracked_target != 0) {
             if (screen_effect_target[0] != tracked_target) {
                 play_sound_if_enabled(0x507);
-                state->frames_left.s = 4;
+                state->frames_left = 4;
                 screen_effect_target[0] = *state->target;
             }
         } else {
             void *fallback_target;
             u16 phase;
-            state->frames_left.s = 4;
+            state->frames_left = 4;
             fallback_target = dungeon_actor_ring_anchor;
-            phase = state->phase.u;
+            phase = state->phase;
             screen_effect_target[0] = fallback_target;
-            state->phase.u = phase + 1;
+            state->phase = phase + 1;
         }
         if (marker_arg->scale_x < 0x1000) {
             u16 next_scale = marker_arg->scale_y + 0x200;
@@ -1199,7 +1040,7 @@ void update_familiar_selection_marker(FamiliarMarkerWork *state, ObjectPosition 
             }
         }
     } else {
-        s16 frames_left = state->frames_left.s;
+        s16 frames_left = state->frames_left;
         if (frames_left != 0) {
             u16 scale = marker_arg->scale_y;
             u16 next_scale = (u16)((s32)scale - (s32)scale / frames_left);
@@ -1223,18 +1064,18 @@ void update_familiar_selection_marker(FamiliarMarkerWork *state, ObjectPosition 
     }
     target = screen_effect_target[0];
     target_pos = NODE_HEADER(target)->position;
-    if (state->frames_left.s != 0) {
+    if (state->frames_left != 0) {
         position_arg->x.v = position_arg->x.v + (target_pos->x.v
-            - position_arg->x.v) / state->frames_left.s;
+            - position_arg->x.v) / state->frames_left;
         position_arg->y.v = position_arg->y.v + (target_pos->y.v
-            - position_arg->y.v) / state->frames_left.s;
+            - position_arg->y.v) / state->frames_left;
         position_arg->z.v = position_arg->z.v + (((s32)(target->ground_height
-            - position_arg->z.w.i)) << 16) / state->frames_left.s;
+            - position_arg->z.w.i)) << 16) / state->frames_left;
         {
-            s16 frames_left = state->frames_left.u - 1;
-            state->frames_left.u = frames_left;
+            s16 frames_left = state->frames_left - 1;
+            state->frames_left = frames_left;
             if (frames_left == 0) {
-                if (state->phase.s == 0) {
+                if (state->phase == 0) {
                     position_arg->x.w.i = (u16)target_pos->x.w.i;
                     position_arg->y.w.i = (u16)target_pos->y.w.i;
                     position_arg->z.w.i = target->ground_height;
@@ -1283,7 +1124,7 @@ void *create_familiar_selection_marker(ActorRecord **entity_ref) {
             sprite->color.word = color;
             sprite->depth_bias = 4;
             sprite->flags = flags | 0xC;
-            owner_data->frames_left.s = 4;
+            owner_data->frames_left = 4;
             owner_data->target = entity_ref;
 
             g_dungeon_status.active_actor = object;
@@ -1297,138 +1138,71 @@ void *create_familiar_selection_marker(ActorRecord **entity_ref) {
 extern u8 D_800E0000[];
 extern u8 resident_globals_page[];
 
-typedef struct Entity {
-    u8 pad00[0x13];
-    u8 kind;
-    u8 pad14[8];
-    u32 flags;
-    u8 pad20[0x68];
-    s16 height;
-} Entity;
-
-typedef struct Node {
-    Entity *entity;
-} Node;
-
-typedef union WorkY {
-    s32 whole;
-    struct {
-        u16 lo;
-        s16 angle;
-    } half;
-} WorkY;
-
-typedef struct Work {
-    Node *node;
-    s32 x;
-    WorkY y;
-    s16 state;
-    s16 timer;
-    u16 counter;
-    s16 mode;
-    s32 cur_x;
-    s32 cur_y;
-    s16 amp;
-    s16 pad1e;
-    s16 bias;
-    u16 pad22;
-    u16 phase;
-    u8 pad26[6];
-    s32 handle;
-} Work;
-
-typedef struct Render {
-    void *primitive;
-    u8 pad04[8];
-    s32 flags;
-    u8 pad10[8];
-    s16 rot_x;
-    s16 rot_y;
-} Render;
-
-typedef struct Out {
-    u8 pad00[2];
-    s16 x;
-    u8 pad04[2];
-    s16 y;
-    s32 z;
-} Out;
-
-typedef struct GlobalObj {
-    u8 pad00[0xAC];
-    Entity *left;
-    Entity *right;
-} GlobalObj;
-
 extern s32 rsin(s32, ...);
 extern s32 rcos(s32, ...);
 
 /* Updates entity selection, interpolates its position, and animates the rendered output. */
-void update_item_target_marker(Work *work, Out *out, Render *render_arg)
+void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, SpriteFrameState *render_arg)
 {
-    register Render *render;
+    register SpriteFrameState *render;
     GameWork *controls;
     u8 *counter_base_2;
     s32 result;
     s32 height_step;
     s32 trig_value;
     u32 input;
-    u8 *height_addr;
-    Entity *entity;
+    ActorRecord *entity;
 
     render = render_arg;
     controls = &g_game_work;
 
     {
-        Node *node;
-        s32 *target_pos;
-        node = work->node;
-        target_pos = *(s32 **)((u8 *)node->entity - 0x18);
+        ActorRecord **node;
+        ObjectPosition *target_pos;
+        node = work->target;
+        target_pos = NODE_HEADER(*node)->position;
         if (work->timer != 0) {
-            work->cur_x += (target_pos[0] - work->cur_x) / work->timer;
-            work->cur_y += (target_pos[1] - work->cur_y) / work->timer;
+            work->target_x.v += (target_pos->x.v - work->target_x.v) / work->timer;
+            work->target_y.v += (target_pos->y.v - work->target_y.v) / work->timer;
             if ((work->mode) != 2) {
-                Node *height_base;
+                ActorRecord **height_base;
                 s32 current_height;
                 trig_value = rsin(work->timer << 8);
-                height_base = work->node;
-                current_height = work->y.whole;
-                entity = height_base->entity;
-                entity = (Entity *)(unsigned long)entity->kind;
-                entity = (Entity *)((u8 *)entity + (u32)(unsigned long)entity_height_offsets);
-                height_step = (target_pos[2] - ((s32)*(u8 *)entity << 16) - current_height) / (work->timer);
+                height_base = work->target;
+                current_height = work->height.v;
+                entity = (*height_base);
+                height_step = (target_pos->z.v - ((s32)entity_height_offsets[entity->species] << 16) - current_height) / work->timer;
                 height_step -= (trig_value * work->timer) << 6;
-                work->y.whole += height_step;
-                if (work->node->entity->flags & 0x80000) {
-                    work->y.half.angle -= 0x80;
+                work->height.v += height_step;
+                if ((*work->target)->flags1C & 0x80000) {
+                    work->height.w.i -= 0x80;
                 }
             } else {
-                work->y.whole += (((s32)work->node->entity->height << 16) - work->y.whole) / work->timer;
+                work->height.v += (((s32)(*work->target)->ground_height << 16) - work->height.v) / work->timer;
             }
         }
 
         if (--work->timer <= 0) {
-            work->cur_x = target_pos[0];
-            work->cur_y = target_pos[1];
+            work->target_x.v = target_pos->x.v;
+            work->target_y.v = target_pos->y.v;
             if (work->mode != 2) {
-                Node *height_base;
+                ActorRecord **height_base;
                 s32 target_height;
-                height_base = work->node;
-                entity = height_base->entity;
-                height_addr = (u8 *)(unsigned long)entity->kind;
-                target_height = entity->height;
-                height_addr += (u32)(unsigned long)entity_height_offsets;
-                height_base = (Node *)(unsigned long)*height_addr;
-                target_height -= (s32)(unsigned long)height_base;
-                if (entity->flags & 0x40000) {
+                u8 species;
+                height_base = work->target;
+                entity = (*height_base);
+                species = entity->species;
+                target_height = entity->ground_height;
+                target_height -= entity_height_offsets[species];
+                if (entity->flags1C & 0x40000) {
                     target_height -= 0x40;
                 }
-                work->y.half.angle = target_height;
-                if (work->node->entity->flags & 0x80000) {
-                    work->y.half.angle = target_height - 0x80;
+                work->height.w.i = target_height;
+                if ((*work->target)->flags1C & 0x80000) {
+                    work->height.w.i = target_height - 0x80;
                 }
             } else {
-                work->y.half.angle = work->node->entity->height;
+                work->height.w.i = (*work->target)->ground_height;
             }
             work->timer = 0;
         }
@@ -1439,18 +1213,18 @@ void update_item_target_marker(Work *work, Out *out, Render *render_arg)
             if ((((u32)controls->pressed_buttons) & 2) != 0) {
                 u8 *status_page;
                 s32 new_timer;
-                GlobalObj *object;
-                Entity *left;
-                left = (*((GlobalObj * *)(&dungeon_actor_ring_anchor)))->left;
+                ActorRecord *object;
+                ActorRecord *left;
+                left = (dungeon_actor_ring_anchor)->unk_AC.address;
                 if (is_selectable_menu_target(left)) {
                     status_page = resident_globals_page;
-                    if ((*(GlobalObj **)(status_page + 0x14A8))->left != work->node->entity) {
+                    if ((*(ActorRecord **)(status_page + 0x14A8))->unk_AC.address != (*work->target)) {
                         new_timer = 8;
-                        object = *((GlobalObj * *)(&dungeon_actor_ring_anchor));
+                        object = dungeon_actor_ring_anchor;
                         work->timer = new_timer;
-                        work->node = (Node *)&object->left;
+                        work->target = (ActorRecord **)&object->unk_AC.address;
                         if (work->mode == 2) {
-                            render->flags = 0x00101080;
+                            render->color.word = 0x00101080;
                         }
                     }
                 }
@@ -1458,18 +1232,18 @@ void update_item_target_marker(Work *work, Out *out, Render *render_arg)
             if ((((u32)controls->pressed_buttons) & 1) != 0) {
                 u8 *status_page;
                 s32 new_timer;
-                GlobalObj *object;
-                Entity *right;
-                right = (*((GlobalObj * *)(&dungeon_actor_ring_anchor)))->right;
+                ActorRecord *object;
+                ActorRecord *right;
+                right = (dungeon_actor_ring_anchor)->unk_B0.address;
                 if (is_selectable_menu_target(right)) {
                     status_page = resident_globals_page;
-                    if ((*(GlobalObj **)(status_page + 0x14A8))->right != work->node->entity) {
+                    if ((*(ActorRecord **)(status_page + 0x14A8))->unk_B0.address != (*work->target)) {
                         new_timer = 8;
-                        object = *((GlobalObj * *)(&dungeon_actor_ring_anchor));
+                        object = dungeon_actor_ring_anchor;
                         work->timer = new_timer;
-                        work->node = (Node *)&object->right;
+                        work->target = (ActorRecord **)&object->unk_B0.address;
                         if (work->mode == 2) {
-                            render->flags = 0x00801010;
+                            render->color.word = 0x00801010;
                         }
                     }
                 }
@@ -1484,9 +1258,11 @@ void update_item_target_marker(Work *work, Out *out, Render *render_arg)
             {
                 u8 *flags_page;
                 u16 work_flags;
-                work_flags = (*(u16 *)((u8 *)work + -2));
+                u16 *node_flags;
+                node_flags = &NODE_HEADER(work)->flags;
+                work_flags = *node_flags;
                 flags_page = (u8 *)0x80080000;
-                (*(u16 *)((u8 *)work + -2)) = work_flags | 0x8000;
+                *node_flags = work_flags | NODE_REMOVE;
                 *(u32 *)(flags_page + 0x14A0) |= 0x8000;
             }
             return;
@@ -1494,41 +1270,41 @@ void update_item_target_marker(Work *work, Out *out, Render *render_arg)
         if (input & 0x40) {
             work->state = 1;
             if (work->mode == 0) {
-                if (work->node->entity->kind == 0) {
+                if ((*work->target)->species == 0) {
                     s32 action;
                     s32 amount;
-                    GlobalObj *object;
-                    result = get_item_slot_number(work->handle);
+                    ActorRecord *object;
+                    result = get_item_slot_number((s32)(unsigned long)work->selection_data);
                     action = 0x48;
                     result = (s32)((u32)result << 16);
                     amount = result >> 16;
-                    object = *((GlobalObj * *)(&dungeon_actor_ring_anchor));
+                    object = dungeon_actor_ring_anchor;
                     append_packed_action_record(object, action, amount, 0);
                 } else {
                     s32 amount;
-                    GlobalObj *object;
-                    result = get_item_slot_number((work->handle));
+                    ActorRecord *object;
+                    result = get_item_slot_number((s32)(unsigned long)work->selection_data);
                     amount = (s16)result;
-                    object = *((GlobalObj * *)(&dungeon_actor_ring_anchor));
+                    object = dungeon_actor_ring_anchor;
                     append_packed_action_record(object, 0x50,
-                                  work->node->entity == object->right, amount);
+                                  (*work->target) == object->unk_B0.address, amount);
                 }
             }
         }
     } else {
         if (work->mode == 0) {
-            Node *state_node;
+            ActorRecord **state_node;
             s32 count;
-            Entity *target_entity;
-            s32 *target_pos;
+            ActorRecord *target_entity;
+            ObjectPosition *target_pos;
             count = 8;
-            state_node = work->node;
+            state_node = work->target;
             counter_base_2 = D_800E0000;
-            target_entity = state_node->entity;
-            target_pos = *(s32 **)((u8 *)target_entity - 0x18);
-            select_nearby_target_and_initialize_slot((u8 *)target_entity - 0x20, target_pos, count,
+            target_entity = (*state_node);
+            target_pos = NODE_HEADER(target_entity)->position;
+            select_nearby_target_and_initialize_slot(NODE_HEADER(target_entity), target_pos, count,
                           *(s16 *)(counter_base_2 - 0x319A));
-            result = dispatch_dungeon_category_action(work->node->entity, work->handle, 0x15, 0);
+            result = dispatch_dungeon_category_action((*work->target), work->selection_data, 0x15, 0);
             if ((s16)result < 0) {
                 return;
             }
@@ -1537,9 +1313,11 @@ void update_item_target_marker(Work *work, Out *out, Render *render_arg)
         {
             u8 *flags_page;
             u16 work_flags;
-            work_flags = (*(u16 *)((u8 *)work + -2));
+            u16 *node_flags;
+            node_flags = &NODE_HEADER(work)->flags;
+            work_flags = *node_flags;
             flags_page = (u8 *)0x80080000;
-            (*(u16 *)((u8 *)work + -2)) = work_flags | 0x8000;
+            *node_flags = work_flags | NODE_REMOVE;
             *(u32 *)(flags_page + 0x14A0) |= 0x8000;
         }
         return;
@@ -1547,94 +1325,33 @@ void update_item_target_marker(Work *work, Out *out, Render *render_arg)
 
     work->counter++;
     if (work->mode == 2) {
-        render->rot_y += 0x40;
+        render->angle_z += 0x40;
     } else {
         trig_value = rsin((s16)work->counter << 7);
-        work->x += trig_value << 5;
+        work->vertical_offset += trig_value << 5;
     }
     if (work->mode == 0) {
-        work->phase &= 0x1F;
-        if ((s16)work->phase < 0x10) {
-            render->rot_x += 0x80;
+        work->spin_phase &= 0x1F;
+        if ((s16)work->spin_phase < 0x10) {
+            render->angle_y += 0x80;
         }
-        render->rot_x = ((render->rot_x + 0x400) & 0x7FF) - 0x400;
-        work->phase++;
+        render->angle_y = ((render->angle_y + 0x400) & 0x7FF) - 0x400;
+        work->spin_phase++;
     }
-    if (render->primitive != 0) {
+    if (render->frame_entry != 0) {
         advance_sprite_animation_and_textures(render);
     }
     trig_value = rcos(controls->view.camera_rotation.parts.viewAngle);
-    out->x = (trig_value * work->amp >> 11) + *(u16 *)((u8 *)&work->cur_x + 2);
+    out->x.w.i = (trig_value * work->radius >> 11) + work->target_x.w.i;
     trig_value = rsin(controls->view.camera_rotation.parts.viewAngle);
-    out->y = (trig_value * work->amp >> 11) + *(u16 *)((u8 *)&work->cur_y + 2);
-    out->z = work->x + work->y.whole + (work->bias << 15);
+    out->y.w.i = (trig_value * work->radius >> 11) + work->target_y.w.i;
+    out->z.v = work->vertical_offset + work->height.v + (work->height_bias << 15);
     return;
 }
 
-typedef struct SubA_800B4914 {
-    u8 pad0[2];
-    u16 f2;
-    u8 pad4[2];
-    u16 f6;
-} SubA_800B4914;
-
-typedef struct SubB_800B4914 {
-    u8 pad0[6];
-    s16 f6;
-    void *f8;
-    u32 fC;
-    u8 pad10[4];
-    u16 f14;
-    u8 pad16[6];
-    s16 f1C;
-    s16 f1E;
-} SubB_800B4914;
-
-typedef struct Obj_800B4914 {
-    u8 pad0[8];
-    SubA_800B4914 *subA;
-    SubB_800B4914 *subB;
-    void *state;
-} Obj_800B4914;
-
-typedef struct Aux {
-    void *f0;
-    u8 pad4[6];
-    s16 fA;
-    u8 padC[2];
-    s16 fE;
-    u8 pad10[2];
-    s16 f12;
-    u8 pad14[2];
-    u16 f16;
-    u8 pad18[2];
-    u16 f1A;
-    u8 pad1C[0xC];
-    void *f28;
-    void *f2C;
-} Aux;
-
-typedef struct D_80083780_t {
-    u8 pad0[2];
-    u16 f2;
-    u8 pad4[2];
-    u16 f6;
-    u8 pad8[2];
-    u16 fA;
-} D_80083780_t;
-
 extern s32 has_enough_available_nodes(s32 limit);
 
-struct Work;
-struct Out;
-struct Render;
-extern void update_item_target_marker(struct Work *work, struct Out *out, struct Render *render_arg);
 extern u8 D_800DF368[];
-
-typedef struct S_800BA074_0 {
-    u8 pad_00[0x20];
-    void * unk_20;
-} S_800BA074_0;   /* current in create_item_target_selector */
 
 typedef struct S_800BA074_1 {
     u8 pad_00[0x3D7C];
@@ -1644,9 +1361,9 @@ typedef struct S_800BA074_1 {
 
 /* Creates three linked display objects for the selection and initializes their appearance. */
 void *create_item_target_selector(u8 *selection_data) {
-    Obj_800B4914 *objects[3];
+    ObjectNodeHeader *objects[3];
     ObjectPosition *layout;
-    Obj_800B4914 **object_slot;
+    ObjectNodeHeader **object_slot;
     s32 part_index;
     S_800BA074_1 *global_page;
     s32 last_part;
@@ -1663,64 +1380,64 @@ void *create_item_target_selector(u8 *selection_data) {
     do {
         *object_slot = allocate_flagged_object_node(0x12);
         if (*object_slot != 0) {
-            SubA_800B4914 *transform;
-            SubB_800B4914 *sprite;
+            ObjectPosition *transform;
+            SpriteFrameState *sprite;
 
-            (*object_slot)->state = update_item_target_marker;
+            (*object_slot)->update_callback = update_item_target_marker;
             if (part_index == last_part) {
                 register_node(objects[2], draw_linked_sprites_clipped);
             } else {
-                Obj_800B4914 *object;
+                ObjectNodeHeader *object;
                 void *state_def;
                 object = *object_slot;
                 state_def = project_sprite_chain;
                 register_node(object, state_def);
             }
-            transform = (*object_slot)->subA;
-            transform->f2 = ((u16)layout->x.w.i);
-            transform->f6 = ((u16)layout->y.w.i);
-            sprite = (*object_slot)->subB;
-            sprite->f1E = 0x1000;
-            sprite->f1C = 0x1000;
-            sprite->fC = 0x2C808080;
-            sprite->f6 = 4;
+            transform = (*object_slot)->position;
+            transform->x.w.i = ((u16)layout->x.w.i);
+            transform->y.w.i = ((u16)layout->y.w.i);
+            sprite = (*object_slot)->sprite;
+            sprite->scale_y = 0x1000;
+            sprite->scale_x = 0x1000;
+            sprite->color.word = 0x2C808080;
+            sprite->depth_bias = 4;
 
             if (part_index == 0) {
                 select_nearby_target_and_initialize_slot(objects[0], transform, 8, camera_depth_target[0]);
-                sprite->f8 = (void *)(unsigned long)lookup_item_category_mapped_value(selection_data[1], selection_data[0]);
+                sprite->source = (void *)(unsigned long)lookup_item_category_mapped_value(selection_data[1], selection_data[0]);
             } else if (part_index == 1) {
-                sprite->f8 = D_800DF368;
+                sprite->source = D_800DF368;
             } else {
                 select_record_entry_and_value(sprite, menu_effect_sprite_entries, 0);
-                sprite->f14 |= 0xC;
+                sprite->flags |= 0xC;
             }
             {
-                Obj_800B4914 *object;
-                Aux *part_state;
+                ObjectNodeHeader *object;
+                ItemTargetMarkerBody *part_state;
 
                 object = *object_slot;
-                part_state = (Aux *)((u8 *)object + 0x20);
-                part_state->fA = ((u16)layout->z.w.i) - entity_height_offsets[0];
-                ((S_800BA074_0 *)object)->unk_20 = &primary_actor_record;
-                part_state->f12 = part_index;
-                part_state->f16 = transform->f2;
-                part_state->f1A = transform->f6;
+                part_state = NODE_BODY(object);
+                part_state->height.w.i = ((u16)layout->z.w.i) - entity_height_offsets[0];
+                part_state->target = &primary_actor_record;
+                part_state->mode = part_index;
+                part_state->target_x.w.i = transform->x.w.i;
+                part_state->target_y.w.i = transform->y.w.i;
                 if (part_index != 0) {
-                    part_state->f28 = objects[0];
+                    part_state->leader = objects[0];
                 } else {
-                    part_state->f2C = selection_data;
+                    part_state->selection_data = selection_data;
                 }
                 if (is_selectable_menu_target(((ActorRecord *)(global_page->unk_3D7C))->unk_AC.address) != 0) {
-                    part_state->fE = 8;
-                    part_state->f0 = global_page->unk_3D7C + 0xAC;
-                    if (part_state->f12 == last_part) {
-                        sprite->fC = 0x101080;
+                    part_state->timer = 8;
+                    part_state->target = (ActorRecord **)&((ActorRecord *)global_page->unk_3D7C)->unk_AC.address;
+                    if (part_state->mode == last_part) {
+                        sprite->color.word = 0x101080;
                     }
                 } else if (is_selectable_menu_target(((ActorRecord *)(global_page->unk_3D7C))->unk_B0.address) != 0) {
-                    part_state->fE = 8;
-                    part_state->f0 = global_page->unk_3D7C + 0xB0;
-                    if (part_state->f12 == last_part) {
-                        sprite->fC = 0x801010;
+                    part_state->timer = 8;
+                    part_state->target = (ActorRecord **)&((ActorRecord *)global_page->unk_3D7C)->unk_B0.address;
+                    if (part_state->mode == last_part) {
+                        sprite->color.word = 0x801010;
                     }
                 }
             }
@@ -1758,7 +1475,7 @@ s32 is_selectable_menu_target(ActorRecord *object) {
 extern void draw_projected_quad_with_depth_bias(void *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 
 /* Initialize scratchpad quad coordinates and process each linked node. */
-s32 draw_linked_quad_chain(void *node_payload, ObjectPosition *position, SpriteFrameState *sprite) {
+s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite) {
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     ObjectNodeHeader *next;
     s32 result;
@@ -1960,85 +1677,53 @@ void draw_projected_quad_with_depth_bias(void *unused, ObjectPosition *position,
     PopMatrix();
 }
 
-typedef struct S_800BA6B8_0 {
-    u8 pad_00[0x30];
-    u8 unk_30;
-    u8 unk_31;
-    u8 unk_32;
-} S_800BA6B8_0;   /* arg0 in update_pulsing_sprite_color */
-
-typedef struct S_800BA6B8_1 {
-    u8 pad_00[0xC];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-} S_800BA6B8_1;   /* arg2 in update_pulsing_sprite_color */
-
 extern s32 rsin(s32, ...);
 extern u16 D_800DF37C;
 
 /* Updates enabled output channels with a shared value and sets flags when active. */
-void update_pulsing_sprite_color(void *channel_config_arg, void *unused, void *output_arg) {
-    S_800BA6B8_0 *channel_config = channel_config_arg;
+void update_pulsing_sprite_color(PulsingTileSpriteBody *channel_config, ObjectPosition *unused, SpriteFrameState *output) {
     s8 channel_value;
-    S_800BA6B8_1 *output = output_arg;
 
     if (D_800DF37C != 0) {
         NODE_HEADER(channel_config)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     channel_value = (rsin(g_game_work.frame_counter << 8) >> 7) - 0x80;
-    if (channel_config->unk_30 != 0) {
-        output->unk_0C = channel_value;
+    if (channel_config->channels.c.r != 0) {
+        output->color.c.r = channel_value;
     }
-    if (channel_config->unk_31 != 0) {
-        output->unk_0D = channel_value;
+    if (channel_config->channels.c.g != 0) {
+        output->color.c.g = channel_value;
     }
-    if (channel_config->unk_32 != 0) {
-        output->unk_0E = channel_value;
+    if (channel_config->channels.c.b != 0) {
+        output->color.c.b = channel_value;
     }
 }
 
 /* Externals (never defined here -- the overlay gate's linker resolves them). */
-extern s32 draw_linked_quad_chain(void *node_payload, ObjectPosition *position, SpriteFrameState *sprite);
-extern void update_pulsing_sprite_color(void *channel_config, void *unused, void *output);
-
-typedef struct S_func_800BA764_0 {
-    u8 pad_00[0x8];
-    void *unk_08;
-    u8 pad_0C[0x4];
-    void (*unk_10)(void *, void *, void *);
-    u8 pad_14[0x3C];
-    s32 unk_50;
-} S_func_800BA764_0;
-
-typedef struct S_func_800BA764_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} S_func_800BA764_1;
+extern s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Creates an object at the tile center with the supplied Z coordinate and user data. */
 void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_data) {
-    S_func_800BA764_0 *object;
-    S_func_800BA764_1 *position;
+    ObjectNodeHeader *object;
+    ObjectPosition *position;
     u32 tile_x_u32;
     u32 tile_y_u32;
 
     object = allocate_flagged_object_node(0x202);
     if (object != 0) {
-        object->unk_10 = update_pulsing_sprite_color;
+        PulsingTileSpriteBody *body;
+
+        object->update_callback = update_pulsing_sprite_color;
         register_node(object, draw_linked_quad_chain);
-        position = object->unk_08;
+        position = object->position;
         tile_x_u32 = (u32)tile_x & 0xFFFFU;
-        position->unk_02 = (tile_x_u32 * 64) + 0x20;
+        position->x.w.i = (tile_x_u32 * 64) + 0x20;
         tile_y_u32 = (u32)tile_y & 0xFFFFU;
-        position->unk_06 = (tile_y_u32 * 64) + 0x20;
-        position->unk_0A = coord_z;
-        object->unk_50 = user_data;
+        position->y.w.i = (tile_y_u32 * 64) + 0x20;
+        position->z.w.i = coord_z;
+        body = NODE_BODY(object);
+        body->channels.word = user_data;
     }
     return object;
 }
@@ -2046,7 +1731,6 @@ void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_d
 #include "shared/dir_step.h"
 
 /* cfail-repair: tf7-phase1-cache-v3 */
-extern void update_pulsing_sprite_color(void *channel_config, void *unused, void *output);
 void flag_nodes_with_callback_for_removal(s32 *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */                  /* extern */
 typedef struct S_8006DE24_Entry {
     u8 pad[0x12];
@@ -2540,7 +2224,7 @@ void update_pulsing_color_fade(void *effect_data, register S_800BB14C *effect, S
 
 typedef struct S_800BB2E4_1 {
     u16 unk_00;
-    union { u16 u; s16 s; } unk_02;   /* accessed as both */
+    s16 unk_02;
     u16 unk_04;
     u16 unk_06;
 } S_800BB2E4_1;   /* arg2_r in draw_sprite_or_fill_rect */
@@ -2598,7 +2282,7 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, u8 *rect, s16 fill
         AddPrim(ordering_table, primitive);
 
         bottom_center.x = ((S_800BB2E4_1 *)rect)->unk_00 + (s16)((S_800BB2E4_1 *)rect)->unk_04 / 2;
-        bottom_center.y = ((S_800BB2E4_1 *)rect)->unk_02.u + ((S_800BB2E4_1 *)rect)->unk_06;
+        bottom_center.y = ((S_800BB2E4_1 *)rect)->unk_02 + ((S_800BB2E4_1 *)rect)->unk_06;
         draw_transformed_sprite_with_clip_rect(content_id, rect, &bottom_center, 0, 0);
         buf = g_game_work.draw_buffer;
         primitive = buf->packetCursor;
@@ -2633,7 +2317,7 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, u8 *rect, s16 fill
         packet->unk_04.at00.v = 0x60000000;
         packet->unk_03 = 3;
         packet->unk_08.at00u.v = ((S_800BB2E4_1 *)rect)->unk_00;
-        y = ((S_800BB2E4_1 *)rect)->unk_02.s;
+        y = ((S_800BB2E4_1 *)rect)->unk_02;
         if (odd) {
             y -= 0xE0;
         }
@@ -2659,29 +2343,6 @@ void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, u8 *rect, s16 fill
 extern s32 rsin(s32, ...);
 extern s32 rcos(s32, ...);
 
-typedef struct FivePointEffectBody {
-    u8 pad_00[0x18];
-    s32 initial_color;
-    u8 pad_1C[0xC];
-    s16 scale_x;
-    s16 scale_y;
-    u8 pad_2C[4];
-    s16 point_radii[5];
-    u8 pad_3A[2];
-    s16 point_angles[5];
-    u8 pad_46[4];
-    s16 phase;
-    s16 unk_4C;
-    u16 orbit_angle;
-    s16 particle_height;
-    u8 pad_52[0x6];
-    s16 orbit_speed;
-    u8 pad_5A[0x2];
-    SpriteColor particle_color; /* colour of the orbiting particles (the creator's argument); each channel fades
-                                 * by channel / phase_timer per update in the last phase */
-    s32 (*unk_60)();
-    u16 phase_timer;
-} FivePointEffectBody;   /* arg0 in update_five_point_effect */
 
    /* arg1 in update_five_point_effect */
 
@@ -2841,7 +2502,7 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
     SpriteFrameState *render_data;
     s16 held_pos_z = pos_z;
     void *held_transform = transform_data;
-    void *setup_base;
+    FivePointEffectBody *setup_base;
 
     call_data[0] = 0x01000340;
     call_data[1] = 0x01000080;
@@ -2884,45 +2545,17 @@ void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transfor
     return effect;
 }
 
-typedef struct OrbitingColorParticleBody {
-    SpriteColor target_color;
-    u16 value4;
-    u16 value6;
-    s16 origin_z;
-    u8 pad0a[0x3E];
-    s16 shift;
-    s16 mode;
-    s16 count;
-    s16 angle;
-    u16 vertical_extent;
-    u8 pad52[6];
-    u16 delta;
-} OrbitingColorParticleBody;
 
-typedef struct Output {
-    u8 pad00[2];
-    s16 value2;
-    u8 pad06[2];
-    s16 value6;
-} Output;
 
-typedef struct Interp {
-    u8 pad00[0x0c];
-    u8 value0c;
-    u8 value0d;
-    u8 value0e;
-    u8 pad0f[0x0b];
-    s16 value1a;
-} Interp;
 
 extern s32 rsin(s32, ...);
 extern s32 rcos(s32, ...);
 
 /* Updates angular motion and fades three channels in, holds them, then fades them out. */
 void update_orbiting_color_particle(OrbitingColorParticleBody *state, ObjectPosition *output, SpriteFrameState *interp) {
-    output->x.w.i = state->value4 + (rcos(state->angle) >> state->shift);
-    output->y.w.i = state->value6 + (rsin(state->angle) >> state->shift);
-    state->angle = state->angle + state->delta;
+    output->x.w.i = state->center_x + (rcos(state->angle) >> state->shift);
+    output->y.w.i = state->center_y + (rsin(state->angle) >> state->shift);
+    state->angle = state->angle + state->angle_step;
     interp->angle_z = state->angle + 0x400;
 
     if (state->mode == 0) {
@@ -2946,7 +2579,7 @@ void update_orbiting_color_particle(OrbitingColorParticleBody *state, ObjectPosi
         interp->color.c.b = interp->color.c.b - interp->color.c.b / state->count;
         state->count = state->count - 1;
         if (state->count <= 0) {
-            *((u16 *)state - 1) |= 0x8000;
+            NODE_HEADER(state)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
@@ -2961,24 +2594,6 @@ void update_orbiting_color_particle(OrbitingColorParticleBody *state, ObjectPosi
 
    /* arg2 in draw_shaded_vertical_quad */
 
-typedef struct S_800BBDEC_5 {
-    u8 pad_00[0x4];
-    union {
-        struct { s32 v; } at00;
-        struct { u8 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-        struct { u8 pad[0x2]; u8 v; } at02;
-        struct { u8 pad[0x3]; u8 v; } at03;
-    } unk_04;   /* overlapping accesses */
-    u8 pad_08[0x4];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x5];
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-} S_800BBDEC_5;   /* prim in draw_shaded_vertical_quad */
 
 extern struct MATRIX *CompMatrix(void *, void *, void *);
 void PushMatrix(void);
@@ -2997,7 +2612,7 @@ void draw_shaded_vertical_quad(OrbitingColorParticleBody *object, ObjectPosition
 {
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     GpuContext **render_ctx = &g_game_work.draw_buffer;
-    u8 *prim;
+    POLY_G4 *prim;
     u32 depth_index;
     s32 color_word;
     s16 end_z;
@@ -3033,33 +2648,39 @@ void draw_shaded_vertical_quad(OrbitingColorParticleBody *object, ObjectPosition
     scratch->vertices[3].vz = end_z;
     scratch->vertices[2].vz = end_z;
 
+    /* The GTE writes each adjacent coordinate pair as a word. */
     depth_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                           &scratch->vertices[2], &scratch->vertices[3],
-                          prim + 8, prim + 0x10, prim + 0x18, prim + 0x20,
+                          (s32 *)&prim->x0, (s32 *)&prim->x1,
+                          (s32 *)&prim->x2, (s32 *)&prim->x3,
                           &scratch->depth_cue, &scratch->gte_flag);
     scratch->sort_depth = depth_index;
 
     if (depth_index < 0x1E0U) {
         color_word = appearance->color.word;
-        ((S_800BBDEC_5 *)prim)->unk_14 = 0;
-        ((S_800BBDEC_5 *)prim)->unk_1C = 0;
-        ((S_800BBDEC_5 *)prim)->unk_04.at00.v = color_word;
-        ((S_800BBDEC_5 *)prim)->unk_0C = ((S_800BBDEC_5 *)prim)->unk_04.at00u.v >> 2;
-        ((S_800BBDEC_5 *)prim)->unk_0D = ((S_800BBDEC_5 *)prim)->unk_04.at01.v >> 2;
-        ((S_800BBDEC_5 *)prim)->unk_0E = ((S_800BBDEC_5 *)prim)->unk_04.at02.v >> 2;
+        /* BYTES: Separate channel stores change the packed color write. */
+        *(s32 *)&prim->red2 = 0;
+        /* BYTES: Separate channel stores change the packed color write. */
+        *(s32 *)&prim->red3 = 0;
+        /* BYTES: Separate channel stores change the packed color write. */
+        *(s32 *)&prim->red0 = color_word;
+        prim->red1 = prim->red0 >> 2;
+        prim->green1 = prim->green0 >> 2;
+        prim->blue1 = prim->blue0 >> 2;
         SetPolyG4(prim);
 
         if (appearance->flags & 4) {
-            ((S_800BBDEC_5 *)prim)->unk_04.at03.v |= 2;
+            prim->code |= 2;
         }
 
         AddPrim(scratch->ordering_table + scratch->sort_depth, prim);
-        prim += 0x24;
+        prim++;
 
         if (appearance->flags & 4) {
-            SetDrawMode(prim, 0, 0, 0x20, 0);
-            AddPrim(scratch->ordering_table + scratch->sort_depth, prim);
-            prim += 0xC;
+            DR_MODE *mode = (DR_MODE *)prim;
+            SetDrawMode(mode, 0, 0, 0x20, 0);
+            AddPrim(scratch->ordering_table + scratch->sort_depth, mode);
+            prim = (POLY_G4 *)(mode + 1);
         }
     }
 
@@ -3067,12 +2688,11 @@ void draw_shaded_vertical_quad(OrbitingColorParticleBody *object, ObjectPosition
     (*render_ctx)->packetCursor = prim;
 }
 
-struct OrbitingColorParticleBody;
 extern void draw_shaded_vertical_quad(struct OrbitingColorParticleBody *object, ObjectPosition *position, SpriteFrameState *appearance, s32 unused_draw_value);
 
 /* Process each linked state using the signed halfword at data offset 6. */
-s32 draw_shaded_quad_chain(void *initial_state, ObjectPosition *context, SpriteFrameState *data) {
-    void *state = initial_state;
+s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosition *context, SpriteFrameState *data) {
+    OrbitingColorParticleBody *state = initial_state;
     ObjectNodeHeader *next_node;
 
     for (;;) {
@@ -3087,11 +2707,8 @@ s32 draw_shaded_quad_chain(void *initial_state, ObjectPosition *context, SpriteF
     }
 }
 
-struct OrbitingColorParticleBody;
-struct Output;
-struct Interp;
 extern void update_orbiting_color_particle(struct OrbitingColorParticleBody *state, ObjectPosition *output, SpriteFrameState *interp);
-extern s32 draw_shaded_quad_chain(void *initial_state, ObjectPosition *context, SpriteFrameState *data);
+extern s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosition *context, SpriteFrameState *data);
 
 /* Creates an object and initializes its position, angle, and state. */
 void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertical_extent, s16 angle_delta, s32 state_word, s16 shift) {
@@ -3110,9 +2727,9 @@ void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertica
         position = object->position;
         state = NODE_BODY(object);
         position->x.w.i = x;
-        state->value4 = x;
+        state->center_x = x;
         position->y.w.i = y;
-        state->value6 = y;
+        state->center_y = y;
         position->z.w.i = z;
         state->origin_z = z;
         transform = object->sprite;
@@ -3122,7 +2739,7 @@ void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertica
         state->count = 4;
         state->vertical_extent = (u16) saved_vertical_extent;
         state->target_color.word = state_word;
-        state->delta = (s16) saved_angle_delta;
+        state->angle_step = (s16) saved_angle_delta;
         state->shift = (s16) saved_shift;
     }
     return object;
@@ -3160,21 +2777,16 @@ void update_wrapped_texture_scroll(WrappedTextureScrollBody *scroll_state) {
     MoveImage(sourceRect, 0x270, 0x120);
 }
 
-typedef struct S_800BC228_0 {
-    u8 pad_00[0x10];
-    void (*unk_10)(WrappedTextureScrollBody *);
-    u8 pad_14[0xC];
-    WrappedTextureScrollBody body;
-} S_800BC228_0;
-
 /* Create an object with update_wrapped_texture_scroll as its data pointer and store the supplied value. */
 void create_wrapped_texture_scroll(s16 value) {
-    S_800BC228_0 *object;
+    ObjectNodeHeader *object;
+    WrappedTextureScrollBody *scroll;
 
     object = allocate_flagged_object_node(0);
     if (object != 0) {
-        object->unk_10 = update_wrapped_texture_scroll;
-        object->body.scroll_step = value;
+        object->update_callback = update_wrapped_texture_scroll;
+        scroll = NODE_BODY(object);
+        scroll->scroll_step = value;
     }
 }
 

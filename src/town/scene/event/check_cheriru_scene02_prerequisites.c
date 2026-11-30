@@ -1,3 +1,4 @@
+#include "town/scene/flags/event_checks.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
@@ -8,7 +9,6 @@
 
 
 
-extern s8 D_8001ABF9;
 
 /* Selects event data when flag conditions match, otherwise clears two event flags. */
 s32 check_cherrl_scene02_prerequisites(void) {

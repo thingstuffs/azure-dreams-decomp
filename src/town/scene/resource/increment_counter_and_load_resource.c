@@ -2,7 +2,6 @@
 #include "town/scene/resource.h"
 #include "town/devkit/old_minigame_imports.h"
 
-extern u8 gym_timer_format[];
 
 /* Increment the record counter and pass it to the resource handler. */
 void increment_counter_and_load_resource(void *record) {

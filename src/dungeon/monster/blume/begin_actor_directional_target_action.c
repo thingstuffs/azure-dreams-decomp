@@ -24,7 +24,7 @@ typedef struct {
 
 struct SpriteFrameState;
 void *find_eligible_actor_at_tile_and_height();
-extern u8 blume_target_action_direction_frames;
+#include "shared/gpu_packets.h"
 
 /* Starts an actor action and selects its directional sprite and adjacent target. */
 void begin_actor_directional_target_action(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor) {

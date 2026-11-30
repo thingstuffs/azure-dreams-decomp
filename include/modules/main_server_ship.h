@@ -53,23 +53,8 @@ extern void strcat(void *dest, void *source);
 #include "sdk/libapi.h"
 
 /* Complete member contracts, one prototype per line. */
-void card_boot_reset_operation_and_drain_events(void);
-s32 card_boot_latch_hw_done(void);
-s32 card_boot_latch_hw_error(void);
-s32 card_boot_latch_hw_timeout(void);
-s32 card_boot_latch_hw_new_card(void);
-void card_boot_open_events(void);
+#include "main.h"
 s32 card_boot_timeout_operation(void);
-s32 card_boot_request_info(s32 card_channel);
-s32 card_boot_poll_software_events(void);
-void card_boot_drain_software_events(void);
-s32 card_boot_take_hardware_status(void);
-void card_boot_drain_hardware_events(void);
-s32 card_boot_dispatch_event_callbacks(void);
-void no_op_card_stub(void);
-s32 card_boot_read_file_units_128(void *path, void *buffer, s32 read_size, s32 block_offset);
-s32 card_boot_write_file_units_128(void *path, void *buffer, s32 unit_count, s32 unit_offset, s32 skip_create);
-s32 card_boot_get_slot_marker(s32 entry_index);
 void card_boot_cache_save_header(s32 entry_index, struct CardSaveImage *source);
 void card_boot_store_save_xor_checksum(struct CardSaveImage *save);
 s32 card_boot_verify_save_xor_checksum(struct CardSaveImage *save);

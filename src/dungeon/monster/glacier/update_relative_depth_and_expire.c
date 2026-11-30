@@ -10,7 +10,7 @@
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
 
-extern s8 view_direction_depth_biases[];
+#include "modules/dungeon_ovl_7f43f800_p01.h"
 
 /* Updates relative depth with a direction offset and flags expiration when the countdown ends. */
 void update_relative_depth_and_expire(SelectedItemActionEffectBody *state, ObjectPosition *position, SpriteFrameState *entity) {

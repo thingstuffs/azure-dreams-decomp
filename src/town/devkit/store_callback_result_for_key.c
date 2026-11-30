@@ -1,3 +1,4 @@
+#include "town/devkit/runtime_callback_owner_data.h"
 #include "common.h"
 #include "town/devkit.h"
 
@@ -12,7 +13,6 @@ typedef struct {
 
 extern CallbackOwner *devkit_callback_owner[4];
 extern WordBytes D_80700C04;
-extern s32 D_807003B0;
 
 /* Store the callback owner's result for a copy of the stored four-byte key. */
 void store_callback_result_for_key(void) {
