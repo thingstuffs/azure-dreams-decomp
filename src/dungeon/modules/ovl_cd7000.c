@@ -1184,7 +1184,7 @@ void update_block_spell_slot_a(ActorRecord *work, ObjectPosition *position, Spri
                 work->action_phase++;
             }
         } else {
-            CL_CD7000_80172BCC_S_func_80C953CC_5 *active_actor;
+            ActorRecord *active_actor;
 
             position->velocity_z.v = 0;
             position->velocity_y.v = 0;
@@ -1193,7 +1193,7 @@ void update_block_spell_slot_a(ActorRecord *work, ObjectPosition *position, Spri
                           entity->tile_y);
             active_actor = primary_actor_record;
             g_dungeon_status.active_actor = 0;
-            (active_actor->unk_A6)--;
+            (active_actor->unk_A4.halves.high.u)--;
             advance_status_timers(actor);
             actor->unk_6D--;
             work->unk_8C.handler = dispatch_block_turn_actions_slot_a;
@@ -1214,7 +1214,7 @@ void update_block_spell_slot_a(ActorRecord *work, ObjectPosition *position, Spri
         actor = allocate_flagged_object_node(0x212);
         if (actor != 0) {
             CL_CD7000_80172BCC_S_func_80C953CC_6 *transform;
-            CL_CD7000_80172BCC_S_func_80C953CC_7 *node;
+            ObjectPosition *node;
             CL_CD7000_80172BCC_S_func_80C953CC_8 *model;
 
             initialize_gray_sprite_copy_slot_a(actor, work, position);
@@ -1223,7 +1223,7 @@ void update_block_spell_slot_a(ActorRecord *work, ObjectPosition *position, Spri
             transform->unk_26 = 10;
             node = actor->unk_08;
             actor->unk_10 = update_growing_rotating_fade_slot_a;
-            node->unk_0A -= 0x1E;
+            node->z.w.i -= 0x1E;
             model = actor->unk_0C;
             model->unk_10 = 0x60;
             model->unk_06 = 6;
@@ -1410,7 +1410,7 @@ void update_block_status_animation_slot_a(void *action, ObjectPosition *context,
 
             counter_base = &g_dungeon_status;
             counter_base->activity_counts.parts.pending_action_count =
-                ((u16)counter_base->activity_counts.parts.pending_action_count) - 1;
+                counter_base->activity_counts.parts.pending_action_count - 1;
         }
         ((CL_CD7000_8017339C_S_80173D4C_0 *)action)->unk_9B++;
         return;
@@ -1459,7 +1459,7 @@ void update_block_status_animation_slot_a(void *action, ObjectPosition *context,
             on_actor_status_updated(actor_in);
             do {
             if ((get_entity_effect_value(actor_in, STATUS_SLEEP) << 16) != 0) {
-                s8 coordinate = ((CL_CD7000_8017339C_S_80173D4C_1 *)sprite_in)->unk_26;
+                s8 coordinate = sprite_in->room_index;
                 TileObject *origin = &reference_tile_object;
                 s32 probe_result;
 
@@ -2219,7 +2219,7 @@ void begin_block_action_23_slot_a(ActorRecord *state, ObjectPosition *unused_pos
         state->action_id = 0x17;
         state->action_phase = 0;
         actor_action_reset_value = 0;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((CL_CD7000_80174B3C_S_80174B3C_2 *)(&g_dungeon_status))->unk_0A + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     }
 }
 
@@ -2402,7 +2402,7 @@ void update_block_replacement_slot_a(CL_CD7000_80174D14_S_80C97514_0 *state, Obj
         ((CL_CD7000_80174D14_S_80C97514_15 *)(actor->target))->unk_2A = (u16) actor->unk_8A;
         ((CL_CD7000_80174D14_S_80C97514_0_pre *)state)[-1].unk_00 = (u16) (((CL_CD7000_80174D14_S_80C97514_0_pre *)state)[-1].unk_00 | 0x8000);
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         actor->pending_turn_updates = 0;
         return;
     }

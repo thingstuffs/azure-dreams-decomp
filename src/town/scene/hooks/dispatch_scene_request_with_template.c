@@ -6,7 +6,6 @@ typedef struct {
 } Data40;
 
 extern Data40 D_800170FC;
-extern u8 D_8001632C[];
 extern void apply_entry_position(Data40 *, u8 *, s32, s32);
 
 /* Pass a local copy of the global data and the shared byte table to func_80018FC8. */

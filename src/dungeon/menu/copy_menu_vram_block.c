@@ -2,7 +2,6 @@
 #include "dungeon/menu.h"
 #include "sdk/libgpu.h"
 
-extern RECT menu_vram_copy_source_rect;
 
 /* Copy a fixed block of menu graphics within video memory. */
 void copy_menu_vram_block(void) {

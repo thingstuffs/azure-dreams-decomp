@@ -3,7 +3,6 @@
 #include "town/player/state.h"
 #include "town/player/record.h"
 
-extern u8 D_80098544[8];
 
 /* Ease the object's value toward -0x800000 until the timer expires, then advance the state. */
 void ease_object_value_and_advance_state(TownPlayerRecord *state_arg, ObjectPosition *object) {

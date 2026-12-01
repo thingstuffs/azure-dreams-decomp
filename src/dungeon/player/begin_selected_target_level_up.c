@@ -21,7 +21,7 @@ s32 begin_selected_target_level_up(ActorRecord *actor_state, void *action_arg, v
     if (!(dungeon_floor_flags & 0x100000) || g_dungeon_status.active_actor == 0) {
         return 0;
     }
-    if (g_dungeon_status.active_actor == target && g_dungeon_status.activity_counts.parts.pending_action_count == 0 && !(g_dungeon_status.flags & 8)) {
+    if (g_dungeon_status.active_actor == target && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0 && !(g_dungeon_status.flags & 8)) {
         actor_state->action_id = 9;
         actor_state->action_phase = 0;
         actor_state->unk_8C.word = 0;

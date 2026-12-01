@@ -10,7 +10,6 @@ extern s16 transition_runtime_slot_index;
 extern u8 D_80082E6E[];
 #include "engine/scene.h"
 #include "engine/resource.h"
-extern void scene_save_previous_mode_and_reset_callbacks(void);
-extern void set_scene_phase_callback(s32);
+#include "slus.h"
 #include "engine/camera.h"
 #endif

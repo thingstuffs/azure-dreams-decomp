@@ -8,8 +8,6 @@
 #include "dungeon/actor/motion.h"
 #include "sdk/libgte.h"
 
-typedef void (*Func4)(void *, void *, void *, void *);
-extern Func4 actor_brightness_callbacks[];
 
 /* Updates entity callbacks, motion, ground contact, and sprite brightness. */
 void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -45,7 +43,7 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
     }
     body->unk_90.value += motion->velocity_z.v;
     if (!(body->action_state_flags & 4) &&
-        (ground_height = (s16)(ground_height_raw = sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,
+        (ground_height = (s16)(ground_height_raw = sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,
                         (s16)((entity_ref->ground_height) - 0x20)))) < 0x200) {
         if (body->unk_90.parts.high + entity_ref->ground_height < ground_height) {
             body->action_state_flags &= 0xF7FFFFFF;

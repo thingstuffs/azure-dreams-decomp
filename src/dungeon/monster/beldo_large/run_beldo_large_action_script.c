@@ -17,8 +17,8 @@
  * before the script advances it to 2. Both bytes belong to this actor. */
 typedef struct BeldoScriptTail {
     u8 pad_AC[3];
-    s8 script_active;
-    s8 transition_phase;
+    u8 script_active;
+    u8 transition_phase;
 } BeldoScriptTail;
 
 extern void advance_multi_form_ring_phase(void);

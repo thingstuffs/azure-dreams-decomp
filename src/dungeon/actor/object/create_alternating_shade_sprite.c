@@ -13,7 +13,6 @@
 #define NULL 0
 #endif
 
-extern s32 D_80026E3C;
 
 /* Creates a visual object with the given position and size. */
 void *create_alternating_shade_sprite(s16 x, s16 y, s16 z, s32 size) {

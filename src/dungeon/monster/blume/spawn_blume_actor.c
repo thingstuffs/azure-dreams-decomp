@@ -16,8 +16,6 @@
 
 
 
-extern u8 D_80171A18[];
-extern u8 blume_action_resume_address[];
 #include "dungeon/monster/blume.h"
 
 

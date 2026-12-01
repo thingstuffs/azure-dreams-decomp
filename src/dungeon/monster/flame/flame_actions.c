@@ -41,7 +41,7 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
     ObjectNodeHeader *obj;
     ObjectPosition *part_a;
     R06_8017087C_S_8017087C_5 *slot_base;
-    R06_8017087C_S_8017087C_8 *child_slot;
+    ActorRecord *child_slot;
     s32 entry_id_fixed;
     SpriteFrameState *part_b;
     ActorRecord *work;
@@ -145,7 +145,7 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
                         entry_id = child_id_fixed >> 16;
                         entry->animation_resource = field_value;
                         entry_mode = 0;
-                        callback_obj = child_slot->unk_A4;
+                        callback_obj = child_slot->unk_A4.address;
                         callback_obj->update_callback = advance_block_sprite_entries;
                         setup_value = entry->flags;
                         setup_value |= 0xC;
@@ -855,8 +855,8 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                               &move_data->action_state_flags);
             }
         }
-    } else if ((s8)position_data->room_index >= 0 &&
-               dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
+    } else if (position_data->room_index >= 0 &&
+               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
         select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
@@ -1248,14 +1248,14 @@ void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, Sp
                 target = (ObjectNodeHeader *)primary_actor_record;
                 actor->target = target;
                 phase = (target - 1)->sprite;
-                actor->target_tile_x = ((R06_80172970_S_80172970_3 *)phase)->unk_24;
-                actor->target_tile_y = ((R06_80172970_S_80172970_3 *)phase)->unk_25;
+                actor->target_tile_x = ((SpriteFrameState *)phase)->tile_x;
+                actor->target_tile_y = ((SpriteFrameState *)phase)->tile_y;
             } else if (item_action_definitions[*move_data].kind == 2) {
                 target = actor->target;
                 if (target != 0) {
                     phase = (target - 1)->sprite;
-                    actor->target_tile_x = ((R06_80172970_S_80172970_3 *)phase)->unk_24;
-                    actor->target_tile_y = ((R06_80172970_S_80172970_3 *)phase)->unk_25;
+                    actor->target_tile_x = ((SpriteFrameState *)phase)->tile_x;
+                    actor->target_tile_y = ((SpriteFrameState *)phase)->tile_y;
                 }
             } else {
                 actor->target =
@@ -1470,7 +1470,7 @@ void fade_sprites_and_remove_entity(ActorRecord *actor, ObjectPosition *unused, 
     sprite_group = 0;
     switch (state) {
     case 0:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             break;
         }
         actor->action_phase = 1;
@@ -1630,7 +1630,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
         {
             u16 counter_value;
 
-            counter_value = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+            counter_value = g_dungeon_status.activity_counts.parts.pending_action_count;
             counter_value--;
             g_dungeon_status.activity_counts.parts.pending_action_count = counter_value;
         }
@@ -1645,7 +1645,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
             in_entity->flags1C = (in_entity->flags1C | (0x40000));
             if (!(in_sprite->flags & 0x8000)) {
 
-                state = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+                state = g_dungeon_status.activity_counts.parts.pending_action_count;
                 state++;
                 g_dungeon_status.activity_counts.parts.pending_action_count = state;
                 in_actor->action_phase++;
@@ -1708,7 +1708,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
             on_actor_status_updated(in_entity);
             if ((get_entity_effect_value(in_entity, STATUS_SLEEP) << 16) != 0) {
                 TileObject *origin = &reference_tile_object;
-                s8 tile = ((s8)(in_sprite->room_index));
+                s8 tile = ((in_sprite->room_index));
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
                     ((s16)get_tile_chebyshev_distance(origin, in_sprite) < 2)) {
@@ -1739,7 +1739,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
 
         {
 
-            state = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+            state = g_dungeon_status.activity_counts.parts.pending_action_count;
             state++;
             g_dungeon_status.activity_counts.parts.pending_action_count = state;
         }
@@ -1780,7 +1780,7 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *context, SpriteFrame
         }
 
         scene_state = &g_dungeon_status.turn_scale;
-        ((R06_801738E0_S_801738E0_2 *)scene_state)->unk_0A--;
+        ((DungeonGlobalStatus *)scene_state)->activity_counts.parts.pending_action_count--;
         direction_anims = flame_alt_direction_frames;
         (anim->frameTable) = direction_anims;
         select_sprite_entry(anim,
@@ -1791,7 +1791,7 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *context, SpriteFrame
     }
     case 1:
     {
-        R06_801738E0_S_801738E0_4 *scene_state;
+        DungeonGlobalStatus *scene_state;
         u32 actor_flags;
 
         if (actor->mp != 0) {
@@ -1803,13 +1803,13 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *context, SpriteFrame
                 0);
             actor->flags1C = (actor->flags1C | (0x40000));
             status_page = &g_dungeon_status.turn_scale;
-            ((R06_801738E0_S_801738E0_2 *)status_page)->unk_0A++;
+            ((DungeonGlobalStatus *)status_page)->activity_counts.parts.pending_action_count++;
             entity->action_phase++;
             return;
         }
 
-        scene_state = (R06_801738E0_S_801738E0_4 *)&g_dungeon_status.turn_scale;
-        if (scene_state->unk_02 & 0x1000) {
+        scene_state = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+        if (scene_state->flags & 0x1000) {
             return;
         }
 
@@ -1865,7 +1865,7 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *context, SpriteFrame
             flame_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         actor->flags1C = (actor->flags1C | (0x40000));
-        scene_state->unk_0A++;
+        scene_state->activity_counts.parts.pending_action_count++;
     }
         entity->action_phase++;
         return;
@@ -1874,7 +1874,7 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *context, SpriteFrame
             s32 *scene_state;
 
             scene_state = &g_dungeon_status.turn_scale;
-            ((R06_801738E0_S_801738E0_2 *)scene_state)->unk_0A--;
+            ((DungeonGlobalStatus *)scene_state)->activity_counts.parts.pending_action_count--;
             actor->flags1C &= ~0x208;
             entity->unk_8C.address = ((void *)dispatch_flame_actions);
         }
@@ -1970,7 +1970,7 @@ s32 append_linked_shaded_point_packets(u8 *node, void *vertex_arg)
     PointPacket *next_packet;
     register PointPacket *packet;
     PointPacket *mode_packet;
-    R06_80173E94_S_80173E94_2 *vertex;
+    ObjectPosition *vertex;
     R06_80173E94_S_80173E94_5 *previous;
     u32 depth_index;
     u16 vertex_x;
@@ -1984,12 +1984,12 @@ s32 append_linked_shaded_point_packets(u8 *node, void *vertex_arg)
     scratch->ot = &state->orderTag[GPU_ORDER_DEPTH_BASE];
 
     do {
-        vertex_x = vertex->unk_02;
+        vertex_x = vertex->x.w.i;
         next_packet = scratch->cursor;
         packet = next_packet;
         scratch->x = vertex_x;
-        scratch->y = vertex->unk_06;
-        scratch->z = vertex->unk_0A;
+        scratch->y = vertex->y.w.i;
+        scratch->z = vertex->z.w.i;
         scratch->cursor = next_packet + 1;
 
         depth_index = RotTransPers(scratch, &packet->data, &scratch->xy,
@@ -2064,7 +2064,7 @@ s32 append_linked_shaded_point_packets(u8 *node, void *vertex_arg)
         if (previous == 0) {
             break;
         }
-        vertex = (R06_80173E94_S_80173E94_2 *)previous->unk_08;
+        vertex = (ObjectPosition *)previous->unk_08;
     } while (1);
 
     final_state = state_page->draw_buffer;
@@ -2129,7 +2129,7 @@ void spawn_jittered_shaded_point(
     if (object_fields != NULL) {
         object_fields->update_callback = (u8 *)advance_randomized_motion_and_complete;
         x_jitter = rand() & 0x1F;
-        x_pos = source_obj->position->x.unsigned_parts.integer;
+        x_pos = source_obj->position->x.w.i;
         x_dest = object_fields->position;
         x_pos += x_jitter;
         x_bias = x_offset - 0x10;
@@ -2137,7 +2137,7 @@ void spawn_jittered_shaded_point(
         x_dest->x.w.i = (s16)x_pos;
 
         y_jitter = rand() & 0x1F;
-        y_pos = source_obj->position->y.unsigned_parts.integer;
+        y_pos = source_obj->position->y.w.i;
         y_dest = object_fields->position;
         y_pos += y_jitter;
         y_bias = y_offset - 0x10;
@@ -2146,7 +2146,7 @@ void spawn_jittered_shaded_point(
 
         z_jitter = rand();
         init_data = ((void *)append_linked_shaded_point_packets);
-        z_pos = source_obj->position->z.unsigned_parts.integer;
+        z_pos = source_obj->position->z.w.i;
         z_jitter &= 0x1F;
         fields = NODE_BODY(object_fields);
         z_dest = object_fields->position;

@@ -16,7 +16,6 @@
 #include "shared/sprite_source.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/effect.h"
-extern SpriteSourceEntry source_linked_fading_effect_sprite_sources[];
 
 /* Creates an object with shared or copied source coordinates and initializes its display state. */
 void *create_source_linked_fading_effect(ObjectNodeHeader *source, s16 copy_position) {
@@ -41,9 +40,9 @@ void *create_source_linked_fading_effect(ObjectNodeHeader *source, s16 copy_posi
             object->position = source->position;
         } else {
             position = object->position;
-            position->x.w.i = (u16) source->position->x.unsigned_parts.integer;
-            position->y.w.i = (u16) source->position->y.unsigned_parts.integer;
-            position->z.w.i = (u16) source->position->z.unsigned_parts.integer;
+            position->x.w.i = (u16) source->position->x.w.i;
+            position->y.w.i = (u16) source->position->y.w.i;
+            position->z.w.i = (u16) source->position->z.w.i;
             source_display = source->sprite;
             display_value = source_display->color.word;
             display->tpage_abr = 0x60;

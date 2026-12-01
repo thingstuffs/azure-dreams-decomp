@@ -33,7 +33,7 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
     TablePage *table_page;
 
     slot = 1;
-    if (((u32)actor->flags14) & ACTOR_PARTY_MEMBER) {
+    if (actor->flags14 & ACTOR_PARTY_MEMBER) {
         u8 *object_page;
 
         object_page = (u8 *)0x800E0000;
@@ -57,7 +57,7 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
         return 0;
     }
 
-    if (((u32)actor->flags14) & ACTOR_PARTY_MEMBER) {
+    if (actor->flags14 & ACTOR_PARTY_MEMBER) {
         state_index = actor->ai_mode;
         if ((state_index != 4) && (actor->species != 0)) {
             actor->ai_mode = state_index + 1;

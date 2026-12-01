@@ -7,18 +7,9 @@
 #include "sdk/libgte.h"
 #include "slus.h"
 
-typedef struct S_800D81D4_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    s32 unk_08;
-    u8 pad_0C[0x8];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_14;   /* overlapping accesses */
-} S_800D81D4_1;   /* p1 in update_orbiting_effect_particle */
 
 /* Updates a rotating effect's motion, color, and lifetime. */
-void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, S_800D81D4_1 *motion, SpriteFrameState *primitive_data) {
+void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectPosition *motion, SpriteFrameState *primitive_data) {
     s32 phase_index;
     s32 height_offset;
     SpriteFrameState *primitive= primitive_data;
@@ -28,15 +19,15 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, S_800D8
     phase_index = effect->phase;
     switch (phase_index) {
     default:
-        motion->unk_02 = (s16) (effect->origin.x + ((s32) (rsin(effect->angle) * effect->radius.w.i)
+        motion->x.w.i = (s16) (effect->origin.x + ((s32) (rsin(effect->angle) * effect->radius.w.i)
             >> 0xC));
-        motion->unk_06 = (s16) (effect->origin.y + ((s32) (rcos(effect->angle) * effect->radius.w.i)
+        motion->y.w.i = (s16) (effect->origin.y + ((s32) (rcos(effect->angle) * effect->radius.w.i)
             >> 0xC));
         return;
     case 0:
         effect->ticks = 0x10U;
         height_offset = (rand() % 96) - 0x30;
-        motion->unk_14.at00.v = (s32) ((s32) (height_offset << 0x10) / effect->ticks);
+        motion->velocity_z.v = (s32) ((s32) (height_offset << 0x10) / effect->ticks);
         effect->radius_step = (s32) ((s32) (SquareRoot0(0x900 - (height_offset * height_offset))
             << 0x10) / effect->ticks);
         effect->angle = rand();
@@ -49,7 +40,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, S_800D8
         s32 motion_step_2;
         s32 color_step;
 
-        motion->unk_08 = (s32) (motion->unk_08 + motion->unk_14.at00.v);
+        motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
         motion_value_2 = effect->radius.v;
         motion_step_2 = effect->radius_step;
         color_step = 0x40000;
@@ -77,7 +68,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, S_800D8
         effect->phase++;
         break;
     case 3:
-        motion->unk_08 = (s32) (motion->unk_08 - ((s32) motion->unk_14.at00.v >> 1));
+        motion->z.v = (s32) (motion->z.v - ((s32) motion->velocity_z.v >> 1));
         effect->radius.v = (s32) (effect->radius.v - ((s32) effect->radius_step >> 1));
         primitive->color.word = (s32) (primitive->color.word + 0x30303);
         effect->angle = (s16) (effect->angle + ((((0x1C - effect->ticks) * 8) + 0x140) * effect->turn_direction));
@@ -94,12 +85,12 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, S_800D8
             break;
         }
         primitive->tpage_abr = 0x60;
-        motion->unk_14.at02.v = (s16) (0 - (rand() & 3));
+        motion->velocity_z.w.i = (s16) (0 - (rand() & 3));
         effect->phase++;
         break;
     case 5:
-        motion->unk_08 = (s32) (motion->unk_08 + motion->unk_14.at00.v);
-        motion->unk_14.at00.v = (s32) (motion->unk_14.at00.v - ((rand() & 0xFFF) << 6));
+        motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
+        motion->velocity_z.v = (s32) (motion->velocity_z.v - ((rand() & 0xFFF) << 6));
         effect->radius.v = (s32) (effect->radius.v - 0x8000);
         effect->angle = (s16) (effect->angle + ((((0 - effect->ticks) * 0x10) + 0x1E0) * effect->turn_direction));
         primitive->color.word = (s32) (primitive->color.word + 0xFFE7E7E8);
@@ -112,9 +103,9 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, S_800D8
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
-    motion->unk_02 = (s16) (effect->origin.x + ((s32) (rsin(effect->angle) * effect->radius.w.i)
+    motion->x.w.i = (s16) (effect->origin.x + ((s32) (rsin(effect->angle) * effect->radius.w.i)
         >> 0xC));
-    motion->unk_06 = (s16) (effect->origin.y + ((s32) (rcos(effect->angle) * effect->radius.w.i)
+    motion->y.w.i = (s16) (effect->origin.y + ((s32) (rcos(effect->angle) * effect->radius.w.i)
         >> 0xC));
     return;
 }

@@ -381,7 +381,7 @@ void advance_item_interaction_and_save_creature(
             DungeonGlobalStatus *summon_control;
             dungeon_event_pending_flag = 1;
             summon_control = &g_dungeon_status;
-            summon_count = ((u16)summon_control->activity_counts.parts.pending_action_count);
+            summon_count = summon_control->activity_counts.parts.pending_action_count;
             summon_control->activity_counts.parts.pending_action_count = (u16) (summon_count + 1);
         }
         message_start = get_unused_text_buffer();
@@ -397,20 +397,20 @@ void advance_item_interaction_and_save_creature(
         action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         if (!(GAME_STATE->log.head.flags & 1)) {
             summon_state = &g_dungeon_status;
-            if ((s16) ((u16)summon_state->activity_counts.parts.pending_action_count) < 2) {
+            if ((s16) summon_state->activity_counts.parts.pending_action_count < 2) {
                 return;
             }
-            summon_state->activity_counts.parts.pending_action_count = (u16) (((u16)summon_state->activity_counts.parts.pending_action_count) - 1);
+            summon_state->activity_counts.parts.pending_action_count = (u16) (summon_state->activity_counts.parts.pending_action_count - 1);
             return;
         }
         summon_state = &g_dungeon_status;
-        if (summon_state->activity_counts.parts.pending_action_count <= 0) {
+        if ((s16)summon_state->activity_counts.parts.pending_action_count <= 0) {
             return;
         }
-        summon_state->activity_counts.parts.pending_action_count = (s16) ((u16) summon_state->activity_counts.parts.pending_action_count - 1);
+        summon_state->activity_counts.parts.pending_action_count = (s16) (summon_state->activity_counts.parts.pending_action_count - 1);
         return;
     case 8:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         wait_timer = action->actor.action_timer - 1;

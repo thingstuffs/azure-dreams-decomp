@@ -4,7 +4,6 @@
 #include "town/map/variant_data.h"
 #include "town/menu.h"
 
-extern TownRectangle D_800D43F0;
 
 typedef struct S_800B8248_0 {
     u8 pad_00[0x33A4];

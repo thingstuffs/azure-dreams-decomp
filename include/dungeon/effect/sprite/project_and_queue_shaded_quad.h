@@ -164,22 +164,6 @@ typedef struct Row_819232EC_S_80024AEC_1 {
 
 
 /* Create an effect at the supplied position and initialize its rendering state. */
-typedef struct {
-    s16 value;
-    s16 pad_02[4];
-} Row_8192340C_DungeonActive;
-
-typedef struct {
-    u8 pad_00[0xC];
-    s8 unk_C;
-    s8 unk_D;
-    s8 unk_E;
-    u8 pad_0F[5];
-    u16 flags_14;
-    u8 pad_16[6];
-    u16 unk_1C;
-    u16 unk_1E;
-} Row_8192340C_DungeonEffect;
 
 /* Advance the effect, fade it as its timer runs down, and flag it for removal when finished. */
 typedef struct Row_81923534_S_80024D34_0 {
@@ -224,11 +208,6 @@ typedef struct Row_8192365C_S_80024E5C_2 {
     s32 unk_14;
 } Row_8192365C_S_80024E5C_2;   /* arg1 in func_80024E5C */
 
-typedef struct Row_8192365C_S_80024E5C_3 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    s32 unk_08;
-} Row_8192365C_S_80024E5C_3;   /* temp_a1 in func_80024E5C */
 
 typedef struct Row_8192365C_S_80024E5C_4 {
     u8 pad_00[0x13];
@@ -254,6 +233,7 @@ extern M2C_UNK D_80025B48;
 
 extern u8 D_80024C0C[16];
 #include "dungeon/data.h"
+#include "shared/entity.h"
 void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, void *position, void *render_state, s16 depth_bias);
 s32 draw_linked_shaded_quads(void *state, void *position, void *appearance);
 void fade_four_colors_to_black(Row_81922EC4_DungeonColorWork *work);

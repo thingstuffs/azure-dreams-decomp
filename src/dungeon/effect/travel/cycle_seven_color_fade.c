@@ -37,10 +37,10 @@ void interpolate_view_parameters(EntityRec *target, s32 gain_param, void *record
 
    /* Increment counters, reduce the stored value, and propagate status flags. */
 void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *value_state, SpriteFrameState *status) {
-    B28_818B68B8_S_818B68B8_1 *linked_counter;
+    B28_818B6AFC_FxOwner *linked_counter;
 
-    linked_counter = counter_state->owner_context.owner;
-    linked_counter->unk_14 = (u16) (linked_counter->unk_14 + 1);
+    linked_counter = counter_state->owner_context;
+    linked_counter->count = (u16) (linked_counter->count + 1);
     counter_state->update_count = (u16) (counter_state->update_count + 1);
     value_state->z.v = (s32) (value_state->z.v + 0xFFF60000);
     advance_sprite_animation_and_textures(status);
@@ -60,7 +60,7 @@ void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPositio
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /* Create an object with randomized rotation and a radial position offset. */
-void * create_colored_offset_sprite(s32 context_value, ObjectPosition *source_state, s32 render_param, B28_818B6AFC_FxEffect *ignored_context) {
+void * create_colored_offset_sprite(B28_818B6AFC_FxOwner *owner, ObjectPosition *source_state, s32 render_param, B28_818B6AFC_FxEffect *ignored_context) {
     s16 offset_angle;
     SpriteFrameState *render_state;
     s32 *object_state;
@@ -71,7 +71,7 @@ void * create_colored_offset_sprite(s32 context_value, ObjectPosition *source_st
     if (object != NULL) {
         object->update_callback = lower_animated_sprite;
         object_data = NODE_BODY(object);
-        object_data->owner_context.context_value = context_value;
+        object_data->owner_context = owner;
         object_data->update_count = 0;
         object_data->state = 0;
         render_state = object->sprite;
@@ -717,7 +717,7 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
     SpriteFrameState *render;
     B28_818B7BD0_S_818B7BD0_1 *part;
     ObjectNodeHeader *obj;
-    B28_818B7BD0_S_818B7BD0_4 *dst;
+    ObjectPosition *dst;
 
     obj = allocate_flagged_object_node(0x212);
     if (obj != NULL) {
@@ -750,7 +750,7 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
         register_node(obj, draw_linked_sprites_clipped);
         dst = obj->position;
         result = (s32) obj;
-        *dst = *(B28_818B7BD0_S_818B7BD0_4 *)transform;
+        *dst = *transform;
         return result;
     }
     return 0;
@@ -863,39 +863,39 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
     case 0:
         state->phase_ticks = 0U;
         state->spell.phase++;
-        state->direction = (u16) (((u16) ((B28_818B7F38_S_80025738_1 *)owner)->unk_2A >> 9) & 7);
+        state->direction = (u16) (((u16) owner->facing >> 9) & 7);
         render->color.word = 0x808080;
     case 1:
         source_header = NODE_HEADER(owner);
         source_data = source_header->sprite;
         if (resolve_record_orientation_or_fallback(source_data->source, source_data, &frame.offset.orientation, 0) != 0) {
             source_position = source_header->position;
-            motion_in->x.unsigned_parts.integer = (u16) source_position->x.w.i;
-            motion_in->y.unsigned_parts.integer = (u16) source_position->y.w.i;
+            motion_in->x.w.i = (u16) source_position->x.w.i;
+            motion_in->y.w.i = (u16) source_position->y.w.i;
         } else {
             if (!(source_header->sprite->flags & 0x8000)) {
                 break;
             }
             source_position = source_header->position;
-            motion_in->x.unsigned_parts.integer = (u16) source_position->x.w.i;
-            motion_in->y.unsigned_parts.integer = (u16) source_position->y.w.i;
+            motion_in->x.w.i = (u16) source_position->x.w.i;
+            motion_in->y.w.i = (u16) source_position->y.w.i;
         }
         source_z = source_position->z.w.i;
-        motion_in->z.unsigned_parts.integer = source_z;
+        motion_in->z.w.i = source_z;
         if (!(source_header->sprite->flags & 0x8000)) {
-            motion_in->x.unsigned_parts.integer = (u16) (motion_in->x.unsigned_parts.integer
+            motion_in->x.w.i = (u16) (motion_in->x.w.i
                 + frame.offset.distance[0]);
-            motion_in->y.unsigned_parts.integer = (u16) (motion_in->y.unsigned_parts.integer
+            motion_in->y.w.i = (u16) (motion_in->y.w.i
                 + frame.offset.distance[1]);
-            base_z = motion_in->z.unsigned_parts.integer;
-            motion_in->z.unsigned_parts.integer = base_z + frame.offset.distance[2];
+            base_z = motion_in->z.w.i;
+            motion_in->z.w.i = base_z + frame.offset.distance[2];
             if (!(*state->spell.context & 0x80)) {
                 break;
             }
             target = owner->target;
             index = 1;
         } else {
-            motion_in->z.unsigned_parts.integer = source_z - 0x40;
+            motion_in->z.w.i = source_z - 0x40;
             if (!(*state->spell.context & 0x80)) {
                 break;
             }

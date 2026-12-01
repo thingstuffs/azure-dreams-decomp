@@ -46,9 +46,9 @@ void spawn_ghosh_item_sometimes(void) {
             sprite->flags = (u16) (sprite->flags & 0xFFF3);
             effect_state->owner = source_state;
             effect_pos = effect->header.position;
-            effect_pos->x.w.i = (u16) source_pos->x.unsigned_parts.integer;
-            effect_pos->y.w.i = (u16) source_pos->y.unsigned_parts.integer;
-            effect_pos->z.w.i = (s16) (source_pos->z.unsigned_parts.integer - 0x80);
+            effect_pos->x.w.i = (u16) source_pos->x.w.i;
+            effect_pos->y.w.i = (u16) source_pos->y.w.i;
+            effect_pos->z.w.i = (s16) (source_pos->z.w.i - 0x80);
             effect_state->velocity_y = 0;
             effect_state->velocity_x = 0;
             effect_state->velocity_z = 0;

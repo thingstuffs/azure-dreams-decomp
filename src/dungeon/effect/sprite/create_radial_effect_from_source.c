@@ -121,9 +121,6 @@ typedef struct S_func_81886800_17 {
 extern s32 rsin(s32);
 extern void ratan2(s32, s32);
 
-extern u8 D_8002632C[];
-extern u8 D_80026344[];
-extern u8 D_80026878[];
 
 /* The module entry occupies the
  * first read-only word. The aligned switch
@@ -819,22 +816,6 @@ typedef struct S_80025160_3 {
 
 #define COUNTER D_80026326
 
-typedef struct Global26326 {
-    u16 counter;
-    s16 flag;
-    u16 unused[3];
-} Global26326;
-
-typedef struct Global26328 {
-    s16 flag;
-    u16 unused[4];
-} Global26328;
-
-typedef struct Global814A0 {
-    s32 flags;
-    s32 unused[2];
-} Global814A0;
-
 /*
  * Steps the blue effect through growth, a shared-flag wait, a 16-tick delay, and a final sweep to
  * removal. May spawn a damped angular child during growth and signals D_80026328 for effect code
@@ -1038,7 +1019,6 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
 
 s32 rsin(s32);                             /* extern */
 s32 rcos(s32);                             /* extern */
-extern u8 D_80026878[];
 
 /* Create an object offset from an origin and record its starting position. */
 void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, ObjectNodeHeader *parent) {
@@ -1155,7 +1135,6 @@ struct Dst;
 struct Elem;
 
 #include "shared/sprite_source.h"
-extern SpriteSourceEntry D_800263F8[];
 
 /* Create a sprite effect at the given position with a randomized rotation. */
 void create_falling_fading_sprite(s16 x, s16 y, s16 z) {

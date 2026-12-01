@@ -49,27 +49,9 @@ typedef struct S_func_818DA800_2 {
             u16 unk_0A;
         } half;
     } unk_08;
-    union {
-        s32 as_s32;
-        struct {
-            u8 pad_0C[2];
-            s16 unk_0E;
-        } half;
-    } unk_0C;
-    union {
-        s32 as_s32;
-        struct {
-            u8 pad_10[2];
-            s16 unk_12;
-        } half;
-    } unk_10;
-    union {
-        s32 as_s32;
-        struct {
-            u8 pad_14[2];
-            s16 unk_16;
-        } half;
-    } unk_14;
+    Fixed1616 unk_0C;
+    Fixed1616 unk_10;
+    Fixed1616 unk_14;
 } S_func_818DA800_2;
 
 typedef struct S_func_818DA800_3 {
@@ -179,29 +161,29 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
         ((S_func_818DA800_2 *)((S_func_818DA800_5 *)(void *)actor_header)->unk_08)->unk_08.half.unk_0A;
     effect_state->unk_50 = 8;
     tile_coord = actor->target_tile_x;
-    motion->unk_0C.half.unk_0E =
+    motion->unk_0C.w.i =
         (tile_coord << 6) - (motion->unk_00.half.unk_02 - 0x20);
-    motion->unk_0C.as_s32 = motion->unk_0C.as_s32 /
+    motion->unk_0C.v = motion->unk_0C.v /
         effect_state->unk_50;
     tile_coord = actor->target_tile_y;
-    motion->unk_10.half.unk_12 =
+    motion->unk_10.w.i =
         (tile_coord << 6) - (motion->unk_04.half.unk_06 - 0x20);
-    motion->unk_10.as_s32 = motion->unk_10.as_s32 /
+    motion->unk_10.v = motion->unk_10.v /
         effect_state->unk_50;
-    motion->unk_14.half.unk_16 = sample_terrain_surface_height(
+    motion->unk_14.w.i = sample_terrain_surface_height(
         motion->unk_00.half.unk_02, motion->unk_04.half.unk_06,
         (s16)(((S_func_818DA800_2 *)((S_func_818DA800_5 *)(void *)actor_header)->unk_08)->unk_08.half.unk_0A -
               0x30)) - (s16)motion->unk_08.half.unk_0A;
-    motion->unk_14.as_s32 = motion->unk_14.as_s32 /
+    motion->unk_14.v = motion->unk_14.v /
         effect_state->unk_50;
     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
     effect_state->unk_0A++;
     break;
 
     case 1:
-    motion->unk_00.as_s32 += motion->unk_0C.as_s32;
-    motion->unk_04.as_s32 += motion->unk_10.as_s32;
-    motion->unk_08.as_s32 += motion->unk_14.as_s32;
+    motion->unk_00.as_s32 += motion->unk_0C.v;
+    motion->unk_04.as_s32 += motion->unk_10.v;
+    motion->unk_08.as_s32 += motion->unk_14.v;
     if (effect_state->unk_50 > 0) {
         break;
     }

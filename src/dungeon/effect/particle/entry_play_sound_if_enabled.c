@@ -21,7 +21,7 @@ typedef struct S_818154FC_3_pre {
 
 typedef struct S_818154FC_3 {
     u8 pad_00[0x2A];
-    u16 unk_2A;
+    s16 unk_2A;
     u8 pad_2C[0x34];
     union { s32 s; void * u; u8 * p; } unk_60;   /* accessed as both */
     u8 pad_64[0xE];
@@ -111,20 +111,20 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
             parent_sprite = (S_818154FC_4 *)parent_node->sprite;
             if ((get_sprite_attachment_vector(parent_sprite->unk_08, parent_sprite, &offset, 0) != 0)
                 || (parent_node->sprite->flags & 0x8000)) {
-                position->x.unsigned_parts.integer = (u16) parent_position->x;
-                position->y.unsigned_parts.integer = (u16) parent_position->y;
+                position->x.w.i = (u16) parent_position->x;
+                position->y.w.i = (u16) parent_position->y;
                 position_z = parent_position->z;
-                position->z.unsigned_parts.integer = position_z;
+                position->z.w.i = position_z;
                 if (!(parent_node->sprite->flags & 0x8000)) {
-                    position->x.unsigned_parts.integer = (u16) (position->x.unsigned_parts.integer + offset.x);
-                    position->y.unsigned_parts.integer = (u16) (position->y.unsigned_parts.integer + offset.y);
-                    final_z = position->z.unsigned_parts.integer;
+                    position->x.w.i = (u16) (position->x.w.i + offset.x);
+                    position->y.w.i = (u16) (position->y.w.i + offset.y);
+                    final_z = position->z.w.i;
                     delta_z = offset.z;
                     final_z += delta_z;
-                    position->z.unsigned_parts.integer = final_z;
+                    position->z.w.i = final_z;
                 } else {
                     final_z = position_z - 0x40;
-                    position->z.unsigned_parts.integer = final_z;
+                    position->z.w.i = final_z;
                 }
                 {
                     s32 coord;
@@ -171,8 +171,8 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                     entry = (u16 *)((u8 *)point_base + index * 4);
                     work->velocity_y = (s32)entry[1] << 16;
                 }
-                work->unk_2C.p = parent;
-                work->unk_30.s = ((S_818154FC_3 *)parent)->unk_60.s;
+                work->unk_2C = parent;
+                work->unk_30 = ((S_818154FC_3 *)parent)->unk_60.u;
                 work->chain_index =
                     (effect->phase_timer - 1) / 2;
                 work->spell_variant = effect->spell.variant;

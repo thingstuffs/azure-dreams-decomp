@@ -30,11 +30,9 @@ s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 /* The ellipse parameter block is local to the selector 37 bank. */
 extern DungeonParameters D_80026410;
 /* The absolute operand at DUNGEON +0x190e704 selects the fading child texture. */
-extern SpritePartTexture D_800263E0;
+#include "dungeon/effect.h"
 /* The absolute operand at DUNGEON +0x190e590 selects the ramp child textures. */
-extern SpritePartTexture D_800263EC[];
 /* The bank-local texture operand at DUNGEON +0x190deb4 supplies the spell sprite. */
-extern SpritePartTexture pulsing_orb_sprite_part;
 
 void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, SpriteFrameState *sprite) {
     ActorRecord *caster = spell->effect.caster;

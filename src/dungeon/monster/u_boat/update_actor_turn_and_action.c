@@ -25,7 +25,6 @@
 
 
 
-extern u8 D_800E2418[];
 
 
 #include "dungeon/item.h"

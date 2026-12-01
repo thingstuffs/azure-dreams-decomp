@@ -26,16 +26,7 @@
 #include "sdk/libgpu.h"
 #include "slus/node_update_data.h"
 
-typedef struct {
-    u8 before_flags[0x1C];
-    u32 flags;
-} DungeonControl;
 
-
-typedef struct S_80089588_4 {
-    u8 pad_00[0x8D0];
-    void * unk_8D0;
-} S_80089588_4;
 
 typedef struct S_80089588_2 {
     s32 unk_00;
@@ -188,7 +179,7 @@ void queue_framebuffer_strip_quads(void) {
     SetDrawArea(packet, (s32) draw_area);
     AddPrim(context_slot->unk_00 + 0x830, packet);
     packet += 0xC;
-    ((S_80089588_4 *)(context_slot->unk_00))->unk_8D0 = packet;
+    ((GpuContext *)(context_slot->unk_00))->packetCursor = packet;
 }
 
 /* Dispatch eligible entry_m callbacks according to the current mode. */

@@ -8,6 +8,7 @@ struct ObjectNodeHeader;
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "records/Rec_func_801237A4_arg0.h"
+#include "sdk/libgpu_types.h"
 /* Body of the type 0x12 viewport transition node: create_viewport_transition_object allocates it, installs
  * update_viewport_transition as its update callback and build_transformed_sprite_quads as its draw callback.
  * The creator copies each x/y and width/height pair from the viewport configuration words at
@@ -130,4 +131,7 @@ s32 create_map_position_object(s32 world_x, s32 world_z);
 
 extern u8 menu_entry_link_order;
 extern u8 menu_entry_link_order_alt[];
+extern RECT hud_vram_copy_source_rect;
+extern RECT menu_vram_copy_source_rect;
+
 #endif

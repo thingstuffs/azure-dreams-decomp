@@ -17,9 +17,7 @@
 
 
 
-extern u8 dreamin_object_callback[];
-extern s32 dreamin_slot_f_action_callback;
-extern s32 D_8016D86C;
+#include "dungeon/monster/dreamin.h"
 
 void *spawn_dreamin_in_slot_f(s16 init_flags, s16 x, s16 y, s16 initial_value) ;
 /* Allocates an object and initializes its state, placement, and mode. */

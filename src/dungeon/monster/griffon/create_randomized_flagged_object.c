@@ -20,7 +20,6 @@
 
 
 
-extern u8 D_8015EA50[];
 
 /* Creates a Griffon actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */

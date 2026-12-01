@@ -294,16 +294,8 @@ void drain_ready_sound_voice_flags(void);
 s16 allocate_sequence_bank_slot(void *header, s32 sequence_id);
 
 /* Data declarations. */
-extern u8 cd_verify_read_tail;
-extern u8 cd_command_mode_byte;
-extern u16 cd_command_poll_ticks;
-extern u8 cd_command_read_index;
-extern void *cd_event_payload;
-extern s32 cd_queue_buffered_argument_word_0;
-extern s32 cd_read_sync_result;
-extern u32 cd_read_tail_word_address;
-extern u16 cd_retry_counters_pending;
-extern u8 *current_sort_rank_table;
+#include "engine/scene/cd_state.h"
+#include "slus/sort_rank_81540.h"
 extern u8 indexed_byte_table_count_plus_five;
 extern u8 indexed_byte_table_double_count_plus_five;
 extern s32 message_command_start_index;
@@ -311,8 +303,7 @@ extern s32 message_command_write_index;
 extern s32 message_handler_mode;
 extern s32 message_output_control_word;
 extern s32 runtime_directory_entry_count;
-extern s32 saved_value_output_enabled;
-extern s32 selection_menu_saved_value;
+#include "slus/saved_value_b98.h"
 extern int sound_payload_buffer;
 
 #endif

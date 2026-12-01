@@ -19,8 +19,8 @@ void update_damped_height_effect(DirectionalParticlesAndResetActorBody *state, O
 
     position->x.v += state->velocity_x;
     state->velocity_x = (state->velocity_x * 2) / 3;
-    if ((s16)check_left_tile_and_center_height(position->x.unsigned_parts.integer,
-                           position->y.unsigned_parts.integer,
+    if ((s16)check_left_tile_and_center_height((u16)position->x.w.i,
+                           (u16)position->y.w.i,
                            position->z.w.i) != 0) {
         position->x.v -= state->velocity_x;
         state->velocity_x = 0;
@@ -28,8 +28,8 @@ void update_damped_height_effect(DirectionalParticlesAndResetActorBody *state, O
 
     position->y.v += state->velocity_y;
     state->velocity_y = (state->velocity_y * 2) / 3;
-    if ((s16)check_left_tile_and_center_height(position->x.unsigned_parts.integer,
-                           position->y.unsigned_parts.integer,
+    if ((s16)check_left_tile_and_center_height((u16)position->x.w.i,
+                           (u16)position->y.w.i,
                            position->z.w.i) != 0) {
         position->y.v -= state->velocity_y;
         state->velocity_y = 0;
@@ -39,13 +39,13 @@ void update_damped_height_effect(DirectionalParticlesAndResetActorBody *state, O
     state->velocity_z += state->acceleration_z;
 
     height = position->z.w.i;
-    if ((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer,
-                      position->y.unsigned_parts.integer,
-                      (s16)(position->z.unsigned_parts.integer - 4)) - 0x10 < height) {
+    if ((s16)sample_terrain_surface_height((u16)position->x.w.i,
+                      (u16)position->y.w.i,
+                      (s16)(position->z.w.i - 4)) - 0x10 < height) {
         state->velocity_z = 0;
         position->z.w.i = (s16)sample_terrain_surface_height(
-            position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
-            (s16)(position->z.unsigned_parts.integer - 4)) - 0x11;
+            (u16)position->x.w.i, (u16)position->y.w.i,
+            (s16)(position->z.w.i - 4)) - 0x11;
         position->z.w.frac = 0;
         if (state->hit_state == 0) {
             state->hit_state = 1;

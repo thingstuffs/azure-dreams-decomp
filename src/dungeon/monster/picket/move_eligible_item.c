@@ -12,7 +12,6 @@
 
 extern void clear_item_slot(void *, void *); /* Unprototyped: retail call passes more arguments than the callee reads */
 
-extern s32 D_80162FE4[];
 
 
 /* Moves an eligible item from a nearby slot or target into the shared item slot. */

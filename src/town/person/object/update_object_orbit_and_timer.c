@@ -23,9 +23,9 @@ void update_object_orbit_and_timer(TownObjectRecord *object, ObjectPosition *pos
     object->origin_y = angle + 0x40;
     object->heading = angle + 0x440;
 
-    position->x.unsigned_parts.integer = ((u16)object->origin_x) +
+    position->x.w.i = ((u16)object->origin_x) +
         rsin((object->origin_y)) / (0x1000 / object->origin_x);
-    position->y.unsigned_parts.integer = (u16)object->origin_y +
+    position->y.w.i = (u16)object->origin_y +
         rcos((object->origin_y)) / (0x1000 / object->origin_x) -
         ((u16)object->origin_x);
 

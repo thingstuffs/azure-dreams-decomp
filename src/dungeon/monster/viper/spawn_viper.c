@@ -19,7 +19,7 @@
 
 
 
-extern u8 D_80170A68[];
+#include "dungeon/monster/viper.h"
 
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */

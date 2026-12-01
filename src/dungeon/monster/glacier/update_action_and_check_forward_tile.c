@@ -25,9 +25,8 @@ void select_record_entry_and_value(void *state_data, void *entry_data, short ind
 extern void * find_species_actor_on_tile(ActorRecord *node, u16 key_a, u16 key_b, s16 range_center);
 extern void create_facing_offset_object(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 
-extern u8 D_80170B48[];
-
 #include "dungeon/monster/glacier.h"
+
 #include "dungeon/monster/glacier_frames.h"
 
 

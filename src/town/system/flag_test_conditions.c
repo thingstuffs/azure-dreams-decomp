@@ -1,9 +1,9 @@
 /* Check development flag test records and require all listed flags. */
 
+#include "town/system.h"
 #include "common.h"
 #include "town/scene/flags/event_checks.h"
 #include "town/scene/flags.h"
-#include "town/system.h"
 
 typedef struct S_800165E4_0 {
     u8 pad_00[0x10];

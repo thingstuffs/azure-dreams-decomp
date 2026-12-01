@@ -39,7 +39,7 @@ s32 update_actor_fade_in(ActorRecord *object_arg, ObjectPosition *unused, Sprite
         effect->clut += 0x80;
         effect->flags &= 0xFFF3;
         register_node(owner, project_sprite_chain);
-        effect_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+        effect_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         effect_count--;
         g_dungeon_status.activity_counts.parts.pending_action_count = effect_count;
         return 1;

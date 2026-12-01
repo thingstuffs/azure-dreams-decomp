@@ -5,8 +5,6 @@
 #include "dungeon/monster/cyclone.h"
 #include "dungeon/system.h"
 
-extern u8 D_800E1F65[9];
-extern u8 D_800E1FB9[9];
 
 /* Format an entity message or dispatch its alternate message. */
 void show_entity_message(s32 alternate_message, ActorRecord *entity)

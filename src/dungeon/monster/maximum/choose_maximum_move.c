@@ -163,8 +163,8 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
         }
     } else {
         turn_index = find_nearest_floor_item_in_room(position_arg, 0x12, &target_x, &target_y);
-        if ((s8)position_arg->room_index >= 0) {
-            s32 room = (s8)position_arg->room_index;
+        if (position_arg->room_index >= 0) {
+            s32 room = position_arg->room_index;
 
             if (dungeon_rooms[room].flags & ROOM_HOLY_BEAM) {
                 goto call_obstacle;

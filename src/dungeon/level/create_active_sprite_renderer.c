@@ -5,16 +5,6 @@
 #include "dungeon/level.h"
 
 /* The registered constructor initializes only this observed render prefix. */
-typedef struct MapRenderPrefix {
-    u8 unknown00[0x0C];
-    u8 red;
-    u8 green;
-    u8 blue;
-    u8 unknown0F;
-    u8 unknown10[0x0C];
-    s16 scale_x;
-    s16 scale_y;
-} MapRenderPrefix;
 
 /* SLUS entry17's initialization list calls this constructor with no arguments
  * and ignores v0. No return-value promise is inferred from the final stores. */

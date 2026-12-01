@@ -11,7 +11,6 @@ typedef struct {
     s16 pad;
 } Vec3s;
 
-extern u8 D_8002241C[];
 
 extern void create_paired_vector_color_effect(void *, void *, void *, TownCollectionSequence *);
 

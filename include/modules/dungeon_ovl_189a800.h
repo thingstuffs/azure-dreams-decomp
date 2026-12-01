@@ -38,7 +38,7 @@ struct StarEdgeEffectBody;
 void advance_fading_effect_animation(struct StarEdgeEffectBody *effect_data, struct ObjectPosition *unused_arg, SpriteFrameState *color_data);
 struct ProjectileTrailFlashBody;
 void update_projectile_trail_flash(struct ProjectileTrailFlashBody *effect, s32 unused, SpriteFrameState *primitive);
-s32 draw_chained_mesh_records(void *record, void *context, void *data);
+s32 draw_chained_mesh_records(void *record, ObjectPosition *context, SpriteFrameState *data);
 struct RandomRadialVectorEffectBody;
 struct SignedPositionView;
 s32 project_shaded_points_to_ordering_table(struct RandomRadialVectorEffectBody *points, ObjectPosition *position, struct SpriteFrameState *sprite);

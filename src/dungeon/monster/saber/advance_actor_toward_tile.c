@@ -16,9 +16,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern s32 D_80159728;
-extern u8 D_8015CE0C[];
-extern u8 D_8015CE14[];
 
 /* Updates movement toward a tile, its animation phases, and action completion. */
 void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {

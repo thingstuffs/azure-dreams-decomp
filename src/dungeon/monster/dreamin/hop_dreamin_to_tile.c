@@ -14,8 +14,6 @@
 #include "dungeon/monster/dreamin.h"
 
 extern u8 dreamin_action_continuation_address[];
-extern u8 D_80173884[];
-extern u8 D_8017388C[];
 
 /* Updates airborne movement, landing animation, and actor recovery when the timer expires. */
 void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)

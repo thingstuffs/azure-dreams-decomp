@@ -40,5 +40,5 @@ void begin_pushed_actor_move(void *state_in, ObjectPosition *unused, void *posit
     actor->flags1C = (actor->flags1C & ~ACTOR_PUSH_PENDING);
     state->action_timer = 0x21;
     state->action_state_flags = (u16) (state->action_state_flags | 8);
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16)((u16) g_dungeon_status.activity_counts.parts.pending_action_count + 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
 }

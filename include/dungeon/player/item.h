@@ -76,4 +76,6 @@ extern u8 dungeon_item_held_taken_off_tail_message[];
 extern u8 dungeon_item_hold_conflict_lead_message[];
 extern u8 D_800DD704[];
 
+extern char D_80088A80[];
+
 #endif

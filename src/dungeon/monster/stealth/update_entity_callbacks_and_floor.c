@@ -16,7 +16,6 @@ typedef void (*EntityCallback)(void *, void *, void *, void *);
 #include "engine/texture.h"
 #include "dungeon/actor.h"
 
-extern EntityCallback stealth_callbacks[];
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -24,20 +23,6 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
 /* Local views retain the signed and packed accesses used by this actor update. */
-typedef struct {
-    u8 pad_00[4];
-    s8 frame;
-    u8 pad_05[7];
-    s32 color;
-    u8 pad_10[2];
-    u16 color_offset;
-    u16 flags;
-    u8 pad_16[0xE];
-    u8 tile_x;
-    u8 tile_y;
-    u8 pad_26[6];
-    u8 *direction_frames;
-} CallbackActorSprite;
 
 /* Update entity callbacks, appearance, movement, and floor contact. */
 void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -163,7 +148,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
 
         body->unk_90.value += motion->velocity_z.v;
         if (!(body->action_state_flags & 4)) {
-            sample_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,
+            sample_height = sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,
                                           (s16)(state_alias->ground_height - 0x20));
             if ((s16)sample_height < 0x200) {
                 base_height = state_alias->ground_height;

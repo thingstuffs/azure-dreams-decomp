@@ -32,14 +32,6 @@ typedef struct ReachableTileTravelBody {
     u8 pad_16[0x2];
     void * target;
 } ReachableTileTravelBody;
-typedef struct B28_818B7F38_S_80025738_1 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x34];
-    void * unk_60;
-    u8 pad_64[0x24];
-    s16 unk_88;
-} B28_818B7F38_S_80025738_1;
 typedef struct B28_818B7F38_S_80025738_7 {
     Fixed1616 unk_00;
     Fixed1616 unk_04;
@@ -72,19 +64,6 @@ typedef struct B28_818B7F38_LocalFrame {
     u8 pad_C[12];
     GteOffset offset;
 } B28_818B7F38_LocalFrame;
-typedef struct B28_818B7E14_DungeonRenderData {
-    u8 pad00[0xC];
-    u8 color_r;
-    u8 color_g;
-    u8 color_b;
-    u8 pad0F[3];
-    s16 f12;
-    u16 f14;
-    u8 pad16[4];
-    s16 f1A;
-    s16 f1C;
-    s16 f1E;
-} B28_818B7E14_DungeonRenderData;
 typedef struct B28_818B7E14_DungeonObject {
     u8 pad00[8];
     s32 *data;
@@ -108,10 +87,6 @@ typedef struct {
     u8 pad12[2];
     s16 limit;
 } B28_818B7D3C_OwnerState;
-typedef struct {
-    u8 pad00[0x1A];
-    u16 angle;
-} B28_818B7D3C_EntityState;
 typedef struct B28_818B7BD0_S_818B7BD0_0 {
     u8 pad_00[0x8];
     void * unk_08;
@@ -133,14 +108,6 @@ typedef struct B28_818B7BD0_S_818B7BD0_1 {
     s16 unk_1C;
     s16 unk_1E;
 } B28_818B7BD0_S_818B7BD0_1;
-typedef struct B28_818B7BD0_S_818B7BD0_4 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} B28_818B7BD0_S_818B7BD0_4;
 typedef struct {
     u8 pad[0x14];
     u16 field14;
@@ -153,19 +120,6 @@ typedef struct {
     u16 field12;
     s16 field14;
 } B28_818B78E8_S818B78E8_Obj;
-typedef struct {
-    u8 pad[0xC];
-    s8 fieldC;
-    s8 fieldD;
-    s8 fieldE;
-    u8 pad0F[3];
-    s16 field12;
-    u16 flags;
-    u8 pad16[4];
-    u16 field1A;
-    s16 field1C;
-    s16 field1E;
-} B28_818B78E8_S818B78E8_State;
 typedef struct {
     s32 unk0;
     s16 unk4;
@@ -253,20 +207,16 @@ typedef struct {
     s32 w[6];
 } B28_818B6954_Copy24;
 typedef struct ColoredOffsetSpriteBody {
-    union { void *owner; s32 context_value; } owner_context;
+    B28_818B6AFC_FxOwner *owner_context;
     u16 update_count;
     u16 state;
 } ColoredOffsetSpriteBody;
 typedef struct B28_818B68B8_S_818B68B8_0_pre {
     u16 unk_00;
 } B28_818B68B8_S_818B68B8_0_pre;
-typedef struct B28_818B68B8_S_818B68B8_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} B28_818B68B8_S_818B68B8_1;
 void interpolate_view_parameters(EntityRec *target, s32 gain_param, void *record);
 void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *value_state, SpriteFrameState *status);
-void * create_colored_offset_sprite(s32 context_value, ObjectPosition *source_state, s32 render_param, struct B28_818B6AFC_FxEffect *ignored_context);
+void * create_colored_offset_sprite(B28_818B6AFC_FxOwner *owner, ObjectPosition *source_state, s32 render_param, struct B28_818B6AFC_FxEffect *ignored_context);
 void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *render_arg, B28_818B6AFC_FxColorOut *color_out);
 s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source);
 s32 draw_two_radial_effect_bands(B28_818B7264_S_80024A64_0 *effect, ObjectPosition *center, SpriteFrameState *draw_arg);

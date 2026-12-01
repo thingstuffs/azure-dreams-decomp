@@ -36,9 +36,9 @@ void spawn_ghosh_item(void)
         render_part->flags &= 0xFFF3;
         object_state->owner = owner_state;
         spawn_pos = spawned_object->header.position;
-        spawn_pos->x.w.i = source_pos->x.unsigned_parts.integer;
-        spawn_pos->y.w.i = source_pos->y.unsigned_parts.integer;
-        spawn_pos->z.w.i = source_pos->z.unsigned_parts.integer - 0x20;
+        spawn_pos->x.w.i = source_pos->x.w.i;
+        spawn_pos->y.w.i = source_pos->y.w.i;
+        spawn_pos->z.w.i = source_pos->z.w.i - 0x20;
         direction_table = (u8 *)&ghosh_effect_direction_offsets;
         x = *(s16 *)(u8 *)(((owner_state->facing >> 7) & 0x1C) +
                            (u32)direction_table);

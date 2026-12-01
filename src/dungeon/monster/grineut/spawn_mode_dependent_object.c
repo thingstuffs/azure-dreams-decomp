@@ -139,7 +139,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
             update_callback(entity, motion, part, entity);
         }
     }
-    ((R07_80170A28_EntityCallback *)D_80174198)[entity->action_id](entity, motion, part, entity);
+    D_80174198[entity->action_id](entity, motion, part, entity);
 
     if (old_state != entity->pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, part, entity);
@@ -195,8 +195,8 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
-        ground_height = ((s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer,
-                               motion->y.unsigned_parts.integer,
+        ground_height = ((s16)sample_terrain_surface_height((u16)motion->x.w.i,
+                               (u16)motion->y.w.i,
                                (s16)(entity_base->ground_height - 0x20)));
         if (ground_height < 0x200) {
             base_height = entity_base->ground_height;
@@ -661,8 +661,8 @@ void choose_grineut_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                               &move_data->action_state_flags);
             }
         }
-    } else if ((s8)position_data->room_index >= 0 &&
-               dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
+    } else if (position_data->room_index >= 0 &&
+               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
         select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
@@ -1679,7 +1679,7 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
                     TileObject *room_base;
                     s32 room_id;
                     room_base = &reference_tile_object;
-                    room_id = (s8)sprite->room_index;
+                    room_id = sprite->room_index;
                     if (((room_id == room_base->room_index)
                          && (room_id >= 0))
                         || (((s16)get_tile_chebyshev_distance(room_base, sprite)) < 2)) {

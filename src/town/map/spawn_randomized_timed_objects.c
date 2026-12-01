@@ -49,7 +49,7 @@ void spawn_randomized_timed_objects(TownMapSpawnState *source)
                 object->update_callback = update;
                 register_node(object, draw_depth_sorted_gradient_lines);
                 random_value = rand();
-                coord_term = town->view.camera_position.parts.camera_position_x;
+                coord_term = town->view.camera_position.camera_position_x;
                 random_coord = coord_term + random_value % 1024 - 512;
                 coords->tail_x.s = random_coord;
                 coords->motion.fixed.x.w.i = random_coord;

@@ -63,6 +63,6 @@ s32 use_item_to_cure_poison(ActorRecord *entity, DungeonItemEntry *item, s16 act
     clear_slots_of_type(entity, STATUS_POISON);
     clear_item_slot(item);
     item_counts = &g_dungeon_status;
-    item_counts->activity_counts.parts.pending_action_count = (u16) ((u16) item_counts->activity_counts.parts.pending_action_count - 1);
+    item_counts->activity_counts.parts.pending_action_count = (u16) (item_counts->activity_counts.parts.pending_action_count - 1);
     return 1;
 }

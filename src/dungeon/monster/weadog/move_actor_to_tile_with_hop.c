@@ -14,9 +14,7 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern s32 D_8015FCE8;
-extern u8 D_80162EB8[];
-extern u8 D_80162ED0[];
+#include "dungeon/monster/weadog.h"
 
 /* Moves an actor to its tile with a timed hop, updates animation, and completes the action. */
 void move_actor_to_tile_with_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)

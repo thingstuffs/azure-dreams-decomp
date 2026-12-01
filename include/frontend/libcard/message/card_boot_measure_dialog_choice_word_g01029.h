@@ -18,7 +18,7 @@ typedef struct {
     /* 0x0B */ s8 unkB;
 } Struct_8000F300;
 
-void set_glyph_style_index(void *record, int index);
+#include "slus.h"
 #include "engine/text.h"
 
 /* Functions defined in this translation unit. */

@@ -31,7 +31,7 @@ void finish_multi_form_actor_sequence(void)
     S_8016ED98_1 *object;
 
     object = NODE_BODY(beldo_actor_nodes);
-    g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     object->unk_46 &= 0x7FFF;
     GAME_STATE->log.head.flags &= 0xFFF6;
     reset_timed_sequence_data();

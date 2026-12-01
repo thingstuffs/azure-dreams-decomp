@@ -66,9 +66,9 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRec
         object->update_callback = &update_owner_linked_pulsing_effect;
         register_node(object, project_sprite_chain);
         position = object->position;
-        position->x.w.i = (u16) spawn_pos->x.unsigned_parts.integer;
-        position->y.w.i = (u16) spawn_pos->y.unsigned_parts.integer;
-        position->z.w.i = (u16) spawn_pos->z.unsigned_parts.integer;
+        position->x.w.i = (u16) spawn_pos->x.w.i;
+        position->y.w.i = (u16) spawn_pos->y.w.i;
+        position->z.w.i = (u16) spawn_pos->z.w.i;
         map_data = object->sprite;
         map_data->source = &pulsing_effect_sprite_source;
         map_data->flags = (u16) (map_data->flags | 0xC);
@@ -84,7 +84,7 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRec
         object_state->unk_73 = (u8) owner_map->tile_y;
         object_state->unk_88 = source_state->ground_height;
         object_state->unk_13 = 0xFF;
-        object_state->unk_14 = (s32) source_state->flags14;
+        object_state->unk_14 = source_state->flags14;
         object_state->unk_1C = source_state->flags1C;
         object_state->unk_2A = (s16) (((Rec_D_800287A4 *)owner)->unk_2A - 0x800);
         object_state->unk_90 = (s32) spawn_pos->z.v;
@@ -96,7 +96,7 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos_arg, ActorRec
             return NULL;
         }
         insert_node_before_primary_actor(object);
-        object_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+        object_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         object_count = (u16) (object_count + 1);
         g_dungeon_status.activity_counts.parts.pending_action_count = object_count;
     }

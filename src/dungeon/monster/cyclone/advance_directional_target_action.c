@@ -9,28 +9,6 @@
 #include "dungeon/monster/cyclone_frames.h"
 
 typedef struct {
-    u8 pad_00[0x8C];
-    void *field_8C;
-    u8 pad_90[6];
-    u16 field_96;
-    u16 field_98;
-    u8 pad_9A;
-    u8 state;
-} D0;
-
-typedef struct {
-    u8 pad_00[4];
-    s8 kind;
-    u8 pad_05[0x0F];
-    u16 flags;
-    u8 pad_16[0x0E];
-    u8 value_24;
-    u8 value_25;
-    u8 pad_26[6];
-    void *field_2C;
-} D2;
-
-typedef struct {
     u8 pad_00[0x14];
     u32 flags;
     u8 pad_18[0x12];

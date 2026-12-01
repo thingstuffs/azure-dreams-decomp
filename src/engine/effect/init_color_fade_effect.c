@@ -7,7 +7,6 @@
 #include "engine/graphics.h"
 #include "engine/effect.h"
 
-extern u8 color_fade_visual_data[0x10];
 struct ObjectPosition;
 struct SpriteFrameState;
 

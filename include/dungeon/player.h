@@ -61,6 +61,7 @@ void begin_player_menu_action(void *actor, ObjectPosition *unused_1, SpriteFrame
 
 void begin_player_trap_trigger(void *object, void *unused_1, void *unused_2, void *shared_value);
 
+void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, void *display, s32 mode, s16 variant);
 void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source_pos, SpriteFrameState *owner);
 void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, SpriteFrameState *entity, ActorRecord *context);
 void update_familiar_deployment_overlay(void *object_data, ObjectPosition *unused, SpriteFrameState *sprite_data);
@@ -131,5 +132,8 @@ extern u16 D_800DD258;
 extern u16 D_800DD25A;
 extern u8 D_800E04BA[];
 extern u8 D_800E04E6[];
+
+extern u8 D_800DCFF8[];
+extern u8 D_800DD048[8];
 
 #endif

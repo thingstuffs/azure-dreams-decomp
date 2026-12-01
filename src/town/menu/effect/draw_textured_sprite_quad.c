@@ -43,7 +43,7 @@ typedef struct TownQuadWork {
 
 struct MovingPosition; struct S_800A130C_0; void copy_moving_position_to_menu_point(struct S_800A130C_0 *, struct MovingPosition *);
 struct S_800A1330_0; struct S_800A1330_1; void copy_menu_point(struct S_800A1330_0 *, struct S_800A1330_1 *);
-extern RECT D_800D0A40;
+#include "town/menu/effect.h"
 
 /* Project and enqueue a textured sprite quad with a translucent overlay. */
 void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position) {

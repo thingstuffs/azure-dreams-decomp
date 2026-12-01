@@ -5,6 +5,7 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
+#include "dungeon/actor/callback.h"
 s32 check_movement_and_initialize_action(ActorRecord *action_state, ObjectPosition *action_ctx, SpriteFrameState *sprite, ActorRecord *actor);
 void start_directional_animation_if_allowed(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition *entry_context, SpriteFrameState *tile, ActorRecord *actor);
@@ -34,5 +35,10 @@ extern u8 nyuel_frame_set[];
 extern u8 func_80174ED8[];
 extern u8 func_80174F00[];
 extern u8 nyuel_action_resume_address[];
+
+extern u8 D_801740B4[];
+extern u8 D_80174108[];
+
+extern ActorCallback nyuel_callbacks[];
 
 #endif

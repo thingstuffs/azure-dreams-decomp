@@ -131,7 +131,7 @@ void *prepare_encounter_resource_descriptor(s32 input_value);
 void register_encounter_cd_callbacks(s32 input_value);
 
 /* Callback entry points. */
-void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, void *unused, SpriteFrameState *color_data);
+void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data, ObjectPosition *unused, SpriteFrameState *color_data);
 void darken_encounter_view_color(u16 *entry);
 void update_dungeon_actor_behavior(EncounterBurstBody *effect);
 void create_timed_offset_motion_effect(u8 *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z);
@@ -183,5 +183,12 @@ extern u8 D_04816000;
 extern SpritePartTexture D_80173B28;
 extern u8 beldo_large_frame_set_12;
 extern u8 beldo_large_frame_set_9;
+
+extern u8 D_8016F99C[];
+extern u8 D_8016FC4C[];
+extern u8 D_80170BB0[];
+extern s32 D_801717A8;
+
+extern ActorActionHandler beldo_large_callbacks[];
 
 #endif

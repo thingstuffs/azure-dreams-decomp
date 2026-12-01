@@ -4,7 +4,6 @@
 #include "town/scene.h"
 
 #include "town/scene/active_object_overlap_g00529.h"
-extern s32 D_800C283C[];
 
 /* Initialize the object with its indexed resource and set its flag and data pointer. */
 void initialize_person_transform(void *object, ObjectPosition *position, SpriteFrameState *unused) {

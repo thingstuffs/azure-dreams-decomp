@@ -1,10 +1,10 @@
+#include "modules/dungeon_ovl_19ba800.h"
 #include "dungeon/data.h"
 #include "dungeon/effect/mesh.h"
 #include "shared/audio_commands.h"
 /* Timed target tinting, source-relative arcing motion, and linked effect setup. */
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
-#include "modules/dungeon_ovl_19ba800.h"
 #include "common.h"
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
@@ -17,7 +17,6 @@
 #include "slus.h"
 #include "dungeon/system.h"
 
-extern SpritePartCommand D_80024A64[];
 extern u16 child_effects_alive_count[];
 
 extern u8 resident_globals_page[];

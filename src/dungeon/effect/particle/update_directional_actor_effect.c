@@ -54,7 +54,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
     s32 frames;
     s32 velocity_y;
     u8 *spawn_callback = D_800249DC;
-    u8 *template_data = fading_sprite_entries;
+    SpriteSourceEntry *template_data = fading_sprite_entries;
 
     {
         actor = effect->owner;

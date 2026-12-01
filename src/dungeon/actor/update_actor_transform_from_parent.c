@@ -86,8 +86,8 @@ s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *posit
             state->unk_90.parts.high = 0;
             actor->ground_height = ground_height;
         }
-        /* The position helper takes the actor through its byte-pointer declaration. */
-        if ((find_valid_nearby_position((u8 *)actor, tile->unk_24, tile->unk_25, &dest_x, &dest_y) << 0x10) != 0) {
+
+        if ((find_valid_nearby_position(actor, tile->unk_24, tile->unk_25, &dest_x, &dest_y) << 0x10) != 0) {
             tile->unk_24 = dest_x;
             tile->unk_25 = dest_y;
             set_record_integer_tile_center(position, tile->unk_24, tile->unk_25);
@@ -108,11 +108,11 @@ s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *posit
         return 0;
     }
     if (resolve_record_orientation_or_fallback(parent_data->source, parent_data, &offset, 0) != 0) {
-        position->x.w.i = (u16) ((u16) *lift_jitter_offsets + (parent_position->x.unsigned_parts.integer + ((u16)offset.vx)));
-        position->y.w.i = (u16) ((u16) lift_jitter_offsets[1] + (parent_position->y.unsigned_parts.integer + ((u16)offset.vy)));
+        position->x.w.i = (u16) ((u16) *lift_jitter_offsets + (parent_position->x.w.i + ((u16)offset.vx)));
+        position->y.w.i = (u16) ((u16) lift_jitter_offsets[1] + (parent_position->y.w.i + ((u16)offset.vy)));
         parent_height = ((ActorRecord *)actor->target)->ground_height;
         actor->ground_height = parent_height;
-        state->unk_90.parts.high = (s16) (((parent_position->z.unsigned_parts.integer + ((u16)offset.vz)) - parent_height) + 8);
+        state->unk_90.parts.high = (s16) (((parent_position->z.w.i + ((u16)offset.vz)) - parent_height) + 8);
         tile->unk_06 = 0x10;
         actor->flags1C = (actor->flags1C | ACTOR_REFRESH_GROUND);
         parent_rotation = actor->target;

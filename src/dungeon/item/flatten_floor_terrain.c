@@ -108,7 +108,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
     } else {
         display_formatted_context_message(&floor_flatten_fallback_message);
     }
-    g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     clear_item_slot(effect_arg);
     return 1;
 }

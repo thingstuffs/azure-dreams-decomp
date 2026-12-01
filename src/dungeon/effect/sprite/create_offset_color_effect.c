@@ -18,8 +18,6 @@ typedef struct {
     s32 word[6];
 } Copy24;
 
-extern u8 D_80024088[];
-extern u8 D_800241CC[];
 
 /* Create an object, initialize its state, and copy data with a scaled component offset. */
 s32 create_offset_color_effect(s32 *initial_word, void *source_data, s16 offset)

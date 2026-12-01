@@ -22,8 +22,6 @@ typedef struct S_80024578_0 {
    /* arg0 in create_screen_ellipse_effect */
 
 #include "dungeon/effect/screen.h"
-extern u8 D_800243C4[9];
-extern u8 D_80028208[9];
 extern struct DungeonParameters D_800DF334;
 
 /* Allocate and initialize an effect object from the supplied part data. */

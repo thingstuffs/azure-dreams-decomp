@@ -85,12 +85,12 @@ void *create_source_adjusted_motion_object(S_80175D04_0 *actor, Copy24 *start_po
         source_offset.y = 0;
         source_offset.x = 0;
         if (resolve_record_orientation_or_fallback(source->source, source, &source_offset, 1) != 0) {
-            motion->path.x.unsigned_parts.integer += source_offset.x;
-            child_pos->x.w.i = motion->path.x.unsigned_parts.integer;
-            motion->path.y.unsigned_parts.integer += source_offset.y;
-            child_pos->y.w.i = motion->path.y.unsigned_parts.integer;
-            motion->path.z.unsigned_parts.integer += source_offset.z;
-            child_pos->z.w.i = motion->path.z.unsigned_parts.integer;
+            motion->path.x.w.i += source_offset.x;
+            child_pos->x.w.i = motion->path.x.w.i;
+            motion->path.y.w.i += source_offset.y;
+            child_pos->y.w.i = motion->path.y.w.i;
+            motion->path.z.w.i += source_offset.z;
+            child_pos->z.w.i = motion->path.z.w.i;
         }
 
         motion->path.velocity_x.v =

@@ -10,20 +10,6 @@
 struct ObjectNodeHeader;
 typedef void (*DispatchFunc)(struct ObjectNodeHeader *node);
 
-typedef struct S_800B1F80_1 {
-    s32 unk_00;
-    u8 pad_04[0x4];
-    s32 unk_08;
-    s32 unk_0C;
-} S_800B1F80_1;
-
-typedef struct S_800B2068_1 {
-    s32 unk_00;
-    u8 pad_04[0x4];
-    s32 unk_08;
-    s32 unk_0C;
-} S_800B2068_1;
-
 extern DispatchFunc D_800D1638[];
 extern DispatchFunc D_800D1640[];
 #include "engine/menu.h"

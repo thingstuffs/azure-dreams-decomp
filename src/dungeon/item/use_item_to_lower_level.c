@@ -13,11 +13,6 @@
 #include "dungeon/player/state.h"
 
 
-typedef struct {
-    u8 pad_0[0xA];
-    u16 field_A;
-} D_80083460_Type;
-
 
 #include "dungeon/player/item.h"
 #include "dungeon/item.h"
@@ -47,7 +42,7 @@ s32 use_item_to_lower_level(ActorRecord *entity, DungeonItemEntry *item, s16 act
     }
     clear_item_slot(item);
     {
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
     }
     return 1;
 }

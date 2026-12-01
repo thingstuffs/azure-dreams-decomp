@@ -153,4 +153,6 @@ extern u8 status_flag_blocked_action_message[];
 void draw_paired_clipped_sprites(void *left_object, void *right_object);
 s32 roll_sleep_effect(ActorRecord *record, s16 chance, s8 action);
 
+extern u8 D_800260DC[];
+
 #endif

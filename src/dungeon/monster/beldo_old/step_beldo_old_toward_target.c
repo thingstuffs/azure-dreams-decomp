@@ -139,8 +139,8 @@ void step_beldo_old_toward_target(Rec_func_800A9E70_arg0 *move_state_arg, void *
                               &move_state_arg->unk_98);
             }
         }
-    } else if ((s8)position_arg->room_index >= 0 &&
-               D_800E1D50[(s8)position_arg->room_index].flags & ROOM_HOLY_BEAM) {
+    } else if (position_arg->room_index >= 0 &&
+               D_800E1D50[position_arg->room_index].flags & ROOM_HOLY_BEAM) {
         find_active_rect_containing_point(position_arg, move_state_arg->unk_9C, actor_arg,
                       &move_state_arg->unk_98);
     } else if (!(actor_arg->action_flags & ACTOR_ACTION_PENDING)) {

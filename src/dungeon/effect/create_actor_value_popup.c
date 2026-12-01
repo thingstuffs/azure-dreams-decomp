@@ -26,12 +26,6 @@ typedef struct S_800B4C7C_1 {
 } S_800B4C7C_1;
 
 
-typedef struct S_800B4C7C_4 {
-    u8 pad_00[0x6];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} S_800B4C7C_4;
 
 typedef struct S_800B4C7C_6 {
     u8 pad_00[0x2];
@@ -66,7 +60,7 @@ void *create_actor_value_popup(s32 flags, void *source_data, s16 value, u16 call
     void *new_object;
     ObjectNodeHeader *source_object;
     ObjectPosition *source_position;
-    S_800B4C7C_4 *anchor;
+    ObjectPosition *anchor;
 
     new_object = allocate_list_node(0x212, &scene_object_list_anchor.next);
     saved_flags = flags;
@@ -80,16 +74,16 @@ void *create_actor_value_popup(s32 flags, void *source_data, s16 value, u16 call
         source_position = source_object->position;
         state = NODE_BODY(object);
         ((S_800B4C7C_1 *)state)->unk_14 = source_position;
-        anchor_x = source_position->x.unsigned_parts.integer;
+        anchor_x = source_position->x.w.i;
         position->x.w.i = anchor_x;
         anchor = ((S_800B4C7C_1 *)state)->unk_14;
         ((S_800B4C7C_1 *)state)->unk_18 = anchor_x;
-        anchor_y = anchor->unk_06;
+        anchor_y = anchor->y.w.i;
         space = 0x20;
         position->y.w.i = anchor_y;
         text_style = flags & 0xF;
         ((S_800B4C7C_1 *)state)->unk_1A = anchor_y;
-        anchor_z = ((S_800B4C7C_4 *)((S_800B4C7C_1 *)state)->unk_14)->unk_0A;
+        anchor_z = ((ObjectPosition *)((S_800B4C7C_1 *)state)->unk_14)->z.w.i;
         number_style = text_style;
         position->z.w.i = anchor_z;
         ((S_800B4C7C_1 *)state)->unk_1C = anchor_z;

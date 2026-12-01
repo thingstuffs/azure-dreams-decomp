@@ -60,20 +60,20 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             u16 source_z;
 
             position = ((Row_8194C8F0_S_800240F0_6 *)(effect->unk_00))->unk_08;
-            motion->unk_00.unsigned_parts.integer = position->unk_00.unsigned_parts.integer;
-            motion->unk_04.unsigned_parts.integer = position->unk_04.unsigned_parts.integer;
+            motion->unk_00.w.i = position->unk_00.w.i;
+            motion->unk_04.w.i = position->unk_04.w.i;
             source_z = position->unk_0A;
-            motion->unk_08.unsigned_parts.integer = source_z;
+            motion->unk_08.w.i = source_z;
 
             if (!(source->unk_14 & 0x8000)) {
                 u16 offset_z;
 
-                motion->unk_00.unsigned_parts.integer += offset[0];
-                motion->unk_04.unsigned_parts.integer += offset[1];
-                offset_z = motion->unk_08.unsigned_parts.integer + offset[2];
-                motion->unk_08.unsigned_parts.integer = offset_z;
+                motion->unk_00.w.i += offset[0];
+                motion->unk_04.w.i += offset[1];
+                offset_z = motion->unk_08.w.i + offset[2];
+                motion->unk_08.w.i = offset_z;
             } else {
-                motion->unk_08.unsigned_parts.integer = source_z - 0x20;
+                motion->unk_08.w.i = source_z - 0x20;
             }
         }
     }
@@ -208,10 +208,10 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *posit
     s32 y_product;
     u16 scale;
     u8 brightness;
-    Row_8194CD5C_S_8002455C_1 *counter_state;
+    ThreeWayTargetSpellBody *counter_state;
 
-    counter_state = effect->unk_00.ptr;
-    counter_state->unk_1A = (u16) (counter_state->unk_1A + 1);
+    counter_state = effect->unk_00;
+    counter_state->active_children = (u16) (counter_state->active_children + 1);
     effect->unk_2E = effect->unk_2E + 0x100;
     position->unk_00.v = (s32) position->unk_0C;
     position->unk_04.v = (s32) position->unk_10;
@@ -224,9 +224,9 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *posit
     PushMatrix();
     ApplyMatrixSV(&effect->transform, &local_offset, &rotated_offset);
     PopMatrix();
-    position->unk_00.unsigned_parts.integer = (u16) (position->unk_00.unsigned_parts.integer + rotated_offset.x);
-    position->unk_04.unsigned_parts.integer = (u16) (position->unk_04.unsigned_parts.integer + rotated_offset.y);
-    position->unk_08.unsigned_parts.integer = (u16) (position->unk_08.unsigned_parts.integer + rotated_offset.z);
+    position->unk_00.w.i = (u16) (position->unk_00.w.i + rotated_offset.x);
+    position->unk_04.w.i = (u16) (position->unk_04.w.i + rotated_offset.y);
+    position->unk_08.w.i = (u16) (position->unk_08.w.i + rotated_offset.z);
     if (effect->unk_30 != 0) {
         effect->unk_30 = 0U;
     }
@@ -267,9 +267,8 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
     if (object != NULL) {
         link = D_8002455C;
         (object->update_callback) = link;
-        value = source->unk_00.object_value;
         data = NODE_BODY(object);
-        data->unk_00.s = value;
+        data->unk_00 = source->unk_00;
         data->transform = source->transform;
         data->source_offset = source->source_offset;
 
@@ -332,10 +331,10 @@ void update_textured_offset_effect(EffectWithEndpointsBody *object) {
     s32 velocity_y;
     s32 velocity_z;
     s32 position_y;
-    Row_8194D118_S_80024918_1 *state;
+    ThreeWayTargetSpellBody *state;
 
-    state = object->unk_00.state;
-    state->unk_1A = state->unk_1A + 1;
+    state = object->unk_00;
+    state->active_children = state->active_children + 1;
     object->angle = ((u32)rsin(object->ticks << 8)) >> 6;
     velocity_y = object->step_y;
     object->pos_x += object->step_x;
@@ -354,7 +353,7 @@ void update_textured_offset_effect(EffectWithEndpointsBody *object) {
 
 /* Creates an effect with saved endpoints, one-eighth travel steps, a phase setting, and copied
    transform data. */
-void allocate_effect_with_endpoints(s32 object_value, ObjectPosition *start_pos, void *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
+void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, void *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
     Row_8194D1E4_FourWords params_b, Row_8194D1E4_Packed8 packed_params) {
     s32 start_x;
     s32 start_y;
@@ -370,7 +369,7 @@ void allocate_effect_with_endpoints(s32 object_value, ObjectPosition *start_pos,
     if (object != 0) {
         state = NODE_BODY(object);
         (object->update_callback) = &D_80024918;
-        state->unk_00.object_value = object_value;
+        state->unk_00 = object_value;
         state->ticks = 0;
         state->phase = setting;
         start_x = start_pos->x.v;
@@ -444,7 +443,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     s32 backtrack_dx;
     s32 backtrack_dy;
     u8 tile_y;
-    Row_8194D354_S_80024B54_5 *actor_or_frame;
+    ActorRecord *actor_or_frame;
     ObjectNodeHeader *effect_data;
     s32 offset_mode;
     void *target;
@@ -511,9 +510,9 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             position->y.v = (s32)(position->y.v + (offset[1] << 0x10));
             position->z.v = (s32)(position->z.v + (offset[2] << 0x10));
         }
-        actor_or_frame = (Row_8194D354_S_80024B54_5 *)primary_actor_record;
+        actor_or_frame = primary_actor_record;
         target = scan_actor_along_heading(primary_actor_record, tile_or_y_steps->tile_position.parts.tile_x,
-            tile_or_y_steps->tile_position.parts.tile_y, (s16)actor_or_frame->unk_2A, 8);
+            tile_or_y_steps->tile_position.parts.tile_y, (s16)actor_or_frame->facing, 8);
         effect_arg->target = target;
         if (target != NULL) {
             target_pos = (Row_8194D354_S_80024B54_7 *)*(M2C_UNK * *)&NODE_HEADER(target)->position;
@@ -524,12 +523,12 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             tile_y = tile_or_y_steps->tile_position.parts.tile_y;
             target_pos->unk_06 = (tile_y << 6) + 0x20;
             do {
-                actor_or_frame = (Row_8194D354_S_80024B54_5 *)primary_actor_record;
-                forward_dx = dir_step_x[(actor_or_frame->unk_2A >> 9) & 7];
+                actor_or_frame = primary_actor_record;
+                forward_dx = dir_step_x[(actor_or_frame->facing >> 9) & 7];
                 target_pos->unk_02 = target_pos->unk_02 + (forward_dx << 6);
-                forward_dy = dir_step_y[(actor_or_frame->unk_2A >> 9) & 7];
+                forward_dy = dir_step_y[(actor_or_frame->facing >> 9) & 7];
                 target_pos->unk_06 = target_pos->unk_06 + (forward_dy << 6);
-                target_pos->unk_0A = (u16)actor_or_frame->unk_88;
+                target_pos->unk_0A = (u16)actor_or_frame->ground_height;
                 ground_height = get_surface_height_at_record(target_pos);
                 target_pos->unk_0A = ground_height;
                 if ((s16)ground_height > 0x200) {
@@ -539,14 +538,14 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                 position_valid = check_left_tile_and_center_height(target_pos->unk_02,
                     target_pos->unk_06, (s16)target_pos->unk_0A);
                 if ((position_valid << 0x10) != 0) {
-                    actor_or_frame = (Row_8194D354_S_80024B54_5 *)primary_actor_record;
-                    backtrack_dx = dir_step_x[(actor_or_frame->unk_2A >> 9) & 7];
+                    actor_or_frame = primary_actor_record;
+                    backtrack_dx = dir_step_x[(actor_or_frame->facing >> 9) & 7];
                     target_pos->unk_02 = (target_pos->unk_02 - (backtrack_dx
                         << 5));
-                    backtrack_dy = dir_step_y[(actor_or_frame->unk_2A >> 9) & 7];
+                    backtrack_dy = dir_step_y[(actor_or_frame->facing >> 9) & 7];
                     target_pos->unk_06 = (target_pos->unk_06 - (backtrack_dy
                         << 5));
-                    target_pos->unk_0A = (u16)actor_or_frame->unk_88;
+                    target_pos->unk_0A = (u16)actor_or_frame->ground_height;
                     near_height = get_surface_height_at_record(target_pos);
                     target_pos->unk_0A = near_height;
                     if ((s16)near_height > 0x200) {
@@ -562,9 +561,9 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
             position->z.w.i, target_pos->unk_02,
             (s32)target_pos->unk_06, (s32)target_pos->unk_0A, &direction);
         RotMatrix(&direction, transform);
-        allocate_effect_with_endpoints((s32)effect_arg, position, target_pos, phase, transform[0], transform[1], direction);
-        allocate_effect_with_endpoints((s32)effect_arg, position, target_pos, (s16)(phase + 0x555), transform[0], transform[1], direction);
-        allocate_effect_with_endpoints((s32)effect_arg, position, target_pos, (s16)(phase + 0xAAA), transform[0], transform[1], direction);
+        allocate_effect_with_endpoints(effect_arg, position, target_pos, phase, transform[0], transform[1], direction);
+        allocate_effect_with_endpoints(effect_arg, position, target_pos, (s16)(phase + 0x555), transform[0], transform[1], direction);
+        allocate_effect_with_endpoints(effect_arg, position, target_pos, (s16)(phase + 0xAAA), transform[0], transform[1], direction);
         next_state_c2 = effect_arg->spell.phase;
         effect_arg->ticks_left = 0x18U;
         effect_arg->spell.phase = next_state_c2 + 1;

@@ -76,7 +76,7 @@ void advance_direction_gated_actor_action(S_8003E2D8 *controller, ObjectPosition
         }
         break;
     case 2:
-        if ((actor->flags & 0x8000) || (g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
+        if ((actor->flags & 0x8000) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
             if (controller->field110 != 0) {
                 begin_deferred_player_item_effect(controller, context, actor, facing);
                 return;

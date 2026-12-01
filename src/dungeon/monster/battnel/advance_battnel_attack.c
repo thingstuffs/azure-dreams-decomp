@@ -57,7 +57,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         if (actor->target != 0) {
             ObjectNodeHeader *linked = actor->target;
             ObjectPosition *height_entry = (linked - 1)->position;
-            action->unk_A4.halves.high.s = height_entry->z.unsigned_parts.integer - 0x34;
+            action->unk_A4.halves.high.s = height_entry->z.w.i - 0x34;
         } else {
             action->unk_A4.halves.high.s =
                 sample_terrain_surface_height(

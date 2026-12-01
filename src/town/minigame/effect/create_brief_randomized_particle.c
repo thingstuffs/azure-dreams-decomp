@@ -26,7 +26,6 @@ typedef struct S_80026978_1 {
     s32 unk_0C;
 } S_80026978_1;   /* arg0 in create_brief_randomized_particle */
 
-extern u8 D_80026B00[];
 
 /* Spawns a gray sprite effect at a randomized offset from the origin. */
 void create_brief_randomized_particle(S_80026978_1 *origin)

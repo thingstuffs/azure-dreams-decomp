@@ -47,7 +47,6 @@ extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *
 
 extern u8 blume_slot_g_direction_steps[];
 
-extern u8 blume_action_resume_address[];
 #include "dungeon/monster/blume.h"
 
 /* Spawns directional particles, advances the actor animation, and resets its state after a delay. */
@@ -136,22 +135,22 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
 
                         map = NODE_HEADER(state)->sprite;
                         if (get_sprite_attachment_vector(map->source, map, &map_offset, 1)) {
-                            position->x.unsigned_parts.integer += map_offset.x;
-                            position->y.unsigned_parts.integer += map_offset.y;
-                            position->z.unsigned_parts.integer += map_offset.z;
+                            position->x.w.i += map_offset.x;
+                            position->y.w.i += map_offset.y;
+                            position->z.w.i += map_offset.z;
                         }
 
                         offset_x = (rand() & 0x1F) - 0x10;
                         offset_y = (rand() & 0x1F) - 0x10;
-                        coord = position->x.unsigned_parts.integer;
+                        coord = (u16)position->x.w.i;
                         coord += offset_x;
-                        position_y = position->y.unsigned_parts.integer + offset_y;
+                        position_y = (u16)position->y.w.i + offset_y;
                         position->x.w.i = coord;
                         position->y.w.i = position_y;
                         offset_z = rand() & 0x1F;
                         velocity_x = (s32)(offset_x << 16) >> 4;
                         velocity_y = (s32)(offset_y << 16) >> 4;
-                        coord = position->z.unsigned_parts.integer;
+                        coord = (u16)position->z.w.i;
                         coord -= 0x14;
                         coord += offset_z;
                         position->z.w.i = coord;
@@ -218,22 +217,22 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
 
                         map = NODE_HEADER(state)->sprite;
                         if (resolve_record_orientation_or_fallback(map->source, map, &map_offset, 1)) {
-                            position->x.unsigned_parts.integer += map_offset.x;
-                            position->y.unsigned_parts.integer += map_offset.y;
-                            position->z.unsigned_parts.integer += map_offset.z;
+                            position->x.w.i += map_offset.x;
+                            position->y.w.i += map_offset.y;
+                            position->z.w.i += map_offset.z;
                         }
 
                         offset_x = (rand() & 0x1F) - 0x10;
                         offset_y = (rand() & 0x1F) - 0x10;
-                        coord = position->x.unsigned_parts.integer;
+                        coord = (u16)position->x.w.i;
                         coord += offset_x;
-                        position_y = position->y.unsigned_parts.integer + offset_y;
+                        position_y = (u16)position->y.w.i + offset_y;
                         position->x.w.i = coord;
                         position->y.w.i = position_y;
                         offset_z = rand() & 0x1F;
                         velocity_x = (s32)(offset_x << 16) >> 4;
                         velocity_y = (s32)(offset_y << 16) >> 4;
-                        position_z = position->z.unsigned_parts.integer;
+                        position_z = (u16)position->z.w.i;
                         position_z -= 0x14;
                         position_z += offset_z;
                         position->z.w.i = position_z;

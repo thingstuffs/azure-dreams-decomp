@@ -17,7 +17,6 @@
 
 
 
-extern u8 D_8016AA50[];
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
 /* Creates Griffon with default frames at griffon_slot_f_direction_frames, applies spawn flags, and attempts valid tile

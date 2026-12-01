@@ -11,11 +11,6 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "dungeon/data.h"
 
-typedef struct {
-    u8 pad[0xA];
-    u16 counter;      /* 0x0A */
-} DungeonCounters;
-
 extern void func_80164BA4(void *);
 
 extern u8 D_80173C8C[];

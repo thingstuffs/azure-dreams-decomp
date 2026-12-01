@@ -45,7 +45,6 @@ typedef s32 R12_8017087C_M2C_UNK;
 
 
 
-typedef ActorActionHandler R12_80170A44_EntityCallback;
 
 
 
@@ -60,11 +59,6 @@ typedef struct R12_80172AF8_S_80172AF8_2_pre {
     void * unk_00;
     u8 pad_04[0x10];
 } R12_80172AF8_S_80172AF8_2_pre;
-typedef struct R12_80172AF8_S_80172AF8_3 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} R12_80172AF8_S_80172AF8_3;
 
 typedef struct R12_80172AF8_S_80172AF8_7 {
     u8 pad_00[0xA];
@@ -79,14 +73,6 @@ typedef struct R12_80172FE8_S_801730B8_1 {
     u8 pad_98[0x3];
     u8 phase;
 } R12_80172FE8_S_801730B8_1;
-typedef struct {
-    u8 pad0[0x96];
-    u16 countdown;
-    u8 pad98[3];
-    u8 state;
-    u8 pad9C[8];
-    u16 timer;
-} R12_801732EC_EffectState;
 typedef struct {
     u8 pad0[4];
     s8 type;
@@ -109,12 +95,6 @@ typedef struct {
     u8 pad20[0xA];
     s16 angle;
 } R12_801732EC_Object;
-typedef struct R12_8017368C_S_80173358_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0x10];
-    s8 unk_26;
-} R12_8017368C_S_80173358_1;
 
 
 
@@ -373,7 +353,7 @@ s32 lookup_masked_byte_table(ActorRecord *actor);
 void *create_status_linked_render_effect();
 extern u8 arachne_direction_frames[];
 extern u8 arachne_alt_direction_frames[];
-extern u8 D_80175AAC[];
+extern ActorActionHandler D_80175AAC[];
 extern u8 D_80175A5C[];
 extern u8 arachne_frame_set[];
 extern u8 arachne_reset_frames[];
@@ -417,7 +397,7 @@ void finish_arachne_terrain_move(ActorRecord *state, ObjectPosition *motion, Spr
 void finish_arachne_spinning_fall(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_arachne_fade_in(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void dim_effect_after_delay(ArachneActionEffectBody *effect);
-s32 build_linked_curved_wireframe_grid(u8 *node, ObjectPosition *position, SpriteFrameState *unused_sprite);
+s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosition *position, SpriteFrameState *unused_sprite);
 s32 project_arachne_sprite_chain(void *initial_payload, ObjectPosition *entry_data, SpriteFrameState *entry, s32 unused);
 void transform_and_queue_line_packets(R12_80174618_S_80174618_4 *endpoints, R12_80174618_S_80174618_1 *position, SpriteFrameState *render_params, s16 depth_bias);
 s32 queue_line_packets_for_node_chain(void *initial_state, void *context, SpriteFrameState *data);
@@ -430,5 +410,10 @@ void advance_effect_sequence_and_restore_actor(ActorRecord *sequence, ObjectPosi
 void finish_arachne_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_arachne_action_flag(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
+
+extern u8 D_80164A44[];
+extern u8 D_80164E70[];
+extern u8 D_80169A54[];
+extern u8 D_80169A9C[];
 
 #endif

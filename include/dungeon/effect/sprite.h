@@ -9,6 +9,8 @@ struct B22_81893474_EffectState;
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/object_node.h"
+#include "shared/sprite_source.h"
+#include "dungeon/effect/sprite/linked_object_chain.h"
 
 /* Flat rectangle queued to clear the region behind a clipped sprite. */
 typedef struct SpriteClipFillPacket {
@@ -398,5 +400,24 @@ extern u8 D_800F6000[];
 
 s32 has_active_dungeon_cell_key(s32 key_high, s32 key_low);
 s32 has_saved_entry_key(s32 key, s32 key_low);
+
+extern u8 D_800250B4[];
+extern u8 D_80025AC4[12];
+extern u8 D_8002822C[12];
+extern u8 D_80028238[12];
+extern u8 D_80028250[12];
+extern u8 D_800F6000[];
+
+extern u8 D_80024088[];
+extern u8 D_800241CC[];
+extern u8 D_80024BB0[];
+extern u8 D_80024F4C[];
+extern u8 D_8002632C[];
+extern u8 D_80026344[];
+extern u8 D_80026878[];
+extern u8 D_800D7A78[];
+
+extern SpriteSourceEntry D_800263F8[];
+extern LinkedSpriteSource D_80028268[];
 
 #endif

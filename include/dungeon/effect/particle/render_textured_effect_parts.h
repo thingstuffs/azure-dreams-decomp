@@ -40,12 +40,6 @@ typedef struct {
     s16 f1c;
     s16 f1e;
 } D8181A8C0Asset;
-typedef struct {
-    u8 pad0[8];
-    D8181A8C0Vector *field8;
-    D8181A8C0Asset *fieldc;
-    void *field10;
-} D8181A8C0Object;
 typedef struct MotionState {
     unsigned char pad_00[2];
     u16 frames_left;
@@ -80,13 +74,6 @@ typedef struct ProjectileBurstImpactBody {
     s8 unk_A3;
 } ProjectileBurstImpactBody;
 
-typedef struct S_80024BE8_13 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
-} S_80024BE8_13;
 typedef struct Pair16 {
     s16 x;
     u16 y;

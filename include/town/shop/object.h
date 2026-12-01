@@ -97,4 +97,6 @@ void set_shop_object_ready(struct S_800B1730_0 *object);
 
 extern u8 D_800D1630[];
 
+extern u8 D_800891F8[0x29];
+
 #endif

@@ -14,8 +14,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 
-extern u8 D_80175DDC[8];
-extern u8 D_80175DE4[8];
 
 /* Advance a timed action sequence with directional animation and sound effects. */
 void advance_timed_directional_action(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {

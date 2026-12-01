@@ -48,7 +48,6 @@ typedef struct Object {
 
 extern u8 menu_entry_draw_callback_address[16];
 extern u8 menu_cursor_object_template[16];
-extern u8 D_8052BC34[16];
 
 
 /* Updates timed object spawning, result displays, and the stored best value. */

@@ -50,7 +50,7 @@ struct DungeonItemEntry;
 
 extern s16 town_query_group_ids[];
 extern s16 D_800D1064[];
-extern s32 get_item_sell_money(struct DungeonItemEntry *entry);
+#include "slus.h"
 extern s8 town_query_item_types[];
 extern s32 town_query_sell_price_limits[];
 extern u8 D_8006BC7A;

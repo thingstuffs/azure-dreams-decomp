@@ -56,7 +56,6 @@ typedef struct {
     u16 action_flags;
 } Entity;
 
-extern u8 blume_action_resume_address[];
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 

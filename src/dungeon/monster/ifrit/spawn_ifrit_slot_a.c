@@ -20,9 +20,7 @@ typedef s32 M2C_UNK;
 
 
 
-extern u8 ifrit_object_callback[];
-extern u8 ifrit_slot_a_direction_frames[];
-extern u8 ifrit_slot_a_sleep_direction_frames[];
+#include "dungeon/monster/ifrit.h"
 extern M2C_UNK ifrit_slot_a_action_resume_address;
 
 /* The carved row starts with this 33-word text-local pointer/literal bank. */

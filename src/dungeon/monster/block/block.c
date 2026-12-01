@@ -621,8 +621,8 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
                               &move_data->action_state_flags);
             }
         }
-    } else if ((s8)position_data->room_index >= 0 &&
-               dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
+    } else if (position_data->room_index >= 0 &&
+               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
         select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
@@ -1172,19 +1172,19 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
 
         if (part->unk_00 != 0) {
             void *target_actor;
-            CB_80172BCC_S_func_80C953CC_3 *target_entity;
+            SpriteFrameState *target_entity;
 
             (work->action_state_flags) &= 0xFF7F;
             if ((s8)alternate) {
                 actor->unk_60 = target_actor = primary_actor_record;
-                target_entity = *(CB_80172BCC_S_func_80C953CC_3 **)((u8 *)target_actor - 0x14);
-                actor->unk_72 = target_entity->unk_24;
-                actor->unk_73 = target_entity->unk_25;
+                target_entity = *(SpriteFrameState **)((u8 *)target_actor - 0x14);
+                actor->unk_72 = target_entity->tile_x;
+                actor->unk_73 = target_entity->tile_y;
             } else if (item_action_definitions[part->unk_00].kind == 2) {
                 if ((target_actor = actor->unk_60) != 0) {
-                    target_entity = *(CB_80172BCC_S_func_80C953CC_3 **)((u8 *)target_actor - 0x14);
-                    actor->unk_72 = target_entity->unk_24;
-                    actor->unk_73 = target_entity->unk_25;
+                    target_entity = *(SpriteFrameState **)((u8 *)target_actor - 0x14);
+                    actor->unk_72 = target_entity->tile_x;
+                    actor->unk_73 = target_entity->tile_y;
                 }
             } else {
                 s32 target_x;
@@ -1204,7 +1204,7 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
                 work->action_phase++;
             }
         } else {
-            CB_80172BCC_S_func_80C953CC_5 *active_actor;
+            ActorRecord *active_actor;
 
             position->velocity_z.v = 0;
             position->velocity_y.v = 0;
@@ -1213,7 +1213,7 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
                           entity->tile_y);
             active_actor = primary_actor_record;
             g_dungeon_status.active_actor = 0;
-            (active_actor->unk_A6)--;
+            (active_actor->unk_A4.halves.high.u)--;
             advance_status_timers(actor);
             actor->unk_6D--;
             work->unk_8C.address = dispatch_actor_turn_and_motion;
@@ -1428,7 +1428,7 @@ void wait_actor_status_and_animate(ActorRecord *action, ObjectPosition *context,
 
             counter_base = &g_dungeon_status;
             counter_base->activity_counts.parts.pending_action_count =
-                ((u16)counter_base->activity_counts.parts.pending_action_count) - 1;
+                counter_base->activity_counts.parts.pending_action_count - 1;
         }
         action->action_phase++;
         return;
@@ -1486,7 +1486,7 @@ void wait_actor_status_and_animate(ActorRecord *action, ObjectPosition *context,
             on_actor_status_updated(actor_in);
             do {
             if ((get_entity_effect_value(actor_in, STATUS_SLEEP) << 16) != 0) {
-                s8 coordinate = ((CB_8017339C_S_80173D4C_1 *)sprite_in)->unk_26;
+                s8 coordinate = sprite_in->room_index;
                 TileObject *origin = &reference_tile_object;
                 s32 probe_result;
 
@@ -2081,7 +2081,7 @@ void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition 
             if (effect != 0) {
                 CB_80174724_S_80C96F24_4 *render_state;
                 RadialBandSegment *body;
-                CB_80174724_S_80C96F24_5 *position;
+                ObjectPosition *position;
                 s16 init_value;
                 s16 angle_index;
                 s32 start_angle;
@@ -2106,11 +2106,11 @@ void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition 
                 {
 
                     position = effect->unk_08;
-                    position->unk_00 =
+                    position->x.v =
                         origin->x.v;
-                    position->unk_04 =
+                    position->y.v =
                         origin->y.v;
-                    position->unk_08 =
+                    position->z.v =
                         origin->z.v + 0x200000;
                 }
 
@@ -2263,12 +2263,12 @@ void wait_actor_activity_then_complete(ActorRecord *state, ObjectPosition *unuse
         state->action_id = 0x17;
         state->action_phase = 0;
         actor_action_reset_value = 0;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((CB_80174B3C_S_80174B3C_2 *)(&g_dungeon_status))->unk_0A + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     }
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void finish_sprite_and_restore_tint(MonsterTintTransition *task, void *context, SpriteFrameState *input)
+void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input)
 {
     s16 frames_left;
     GameWork *fade_state = &g_game_work;
@@ -2386,9 +2386,9 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         effect->update_callback = finish_sprite_and_restore_tint;
         register_node(effect, project_sprite_chain);
         state->unk_AC = effect;
-        ((CB_80174D14_S_80C97514_14 *)(((CB_80174D14_S_80C97514_12 *)effect)->unk_08))->unk_00 = (s32) position->x.v;
-        ((CB_80174D14_S_80C97514_14 *)(((CB_80174D14_S_80C97514_12 *)effect)->unk_08))->unk_04 = (s32) position->y.v;
-        ((CB_80174D14_S_80C97514_14 *)(((CB_80174D14_S_80C97514_12 *)effect)->unk_08))->unk_08 = (s32) position->z.v;
+        effect->position->x.v = (s32) position->x.v;
+        effect->position->y.v = (s32) position->y.v;
+        effect->position->z.v = (s32) position->z.v;
         render_storage = effect->sprite;
         render_obj = render_storage;
         render_obj->unk_1E = 0x1000;
@@ -2460,7 +2460,7 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         ((CB_80174D14_S_80C97514_15 *)actor_view->unk_60.as_pv)->unk_2A = (u16) actor_view->unk_8A;
         ((CB_80174D14_S_80C97514_0_pre *)state)[-1].unk_00 = (u16) (((CB_80174D14_S_80C97514_0_pre *)state)[-1].unk_00 | 0x8000);
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         actor_view->unk_6D = 0;
         return;
     }

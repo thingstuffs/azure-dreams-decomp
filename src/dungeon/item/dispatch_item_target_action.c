@@ -69,6 +69,6 @@ s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16
     } else {
         display_formatted_context_message(&item_target_action_fallback_message);
     }
-    g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     return 1;
 }

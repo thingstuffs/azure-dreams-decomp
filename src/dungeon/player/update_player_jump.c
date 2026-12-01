@@ -20,7 +20,6 @@
 extern s32 measure_directional_stopping_distance(s16 a0, ObjectPosition *a1, void *a2, s32 a3);
 
 
-extern u8 D_800DD048[8];
 extern u8 player_throw_frame_set[8];
 
 
@@ -108,7 +107,7 @@ void update_player_jump(u8 *action, ObjectPosition *motion, u8 *sprite, u8 *enti
     case 2:
         anim_sprite = sprite;
         if ((*(u16 *)(anim_sprite + 0x14) & 0x6000) &&
-            (g_dungeon_status.activity_counts.parts.pending_action_count == 0)) {
+            ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0)) {
             entity_flags = *(s32 *)(entity + 0x1C);
             if (entity_flags & 0x200000) {
                 *(s32 *)(entity + 0x1C) = entity_flags & 0xFFDFFFFF;

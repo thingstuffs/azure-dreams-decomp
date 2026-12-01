@@ -25,9 +25,7 @@
 #define NULL 0
 #endif
 
-extern u8 D_80023994[];
 
-extern u8 D_80024070[];
 
 
 extern s32 text_sprite_builder_address[4];
@@ -36,10 +34,6 @@ extern u8 scene_object_payload_alias[];
 typedef struct {
     u8 raw[0x18];
 } MotionState;
-typedef struct {
-    u8 pad[0x34B8];
-    u8 state[0x20];
-} TownPage;
 
 /* Run the ending cutscene's state machine: swing the camera, spawn the credits sprites and hand over to the next scene. */
 void update_gym_minigame(GymState *state_obj) {

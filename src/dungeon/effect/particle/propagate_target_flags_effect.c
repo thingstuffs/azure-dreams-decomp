@@ -174,19 +174,19 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 col
         /* Retail uses unsigned high-half arithmetic; the u16 store also
          * preserves CDK combine/scheduling before the next rand call. */
         jitter = rand();
-        (spawned->position->x).unsigned_parts.integer =
-            (parent->position->x).unsigned_parts.integer +
-            (jitter & 0xF) + (x_offset - 8);
+        (spawned->position->x).w.i =
+            (u16)((parent->position->x).w.i +
+            (jitter & 0xF) + (x_offset - 8));
         jitter = rand();
-        (spawned->position->y).unsigned_parts.integer =
-            (parent->position->y).unsigned_parts.integer +
-            (jitter & 0xF) + (y_offset - 8);
+        (spawned->position->y).w.i =
+            (u16)((parent->position->y).w.i +
+            (jitter & 0xF) + (y_offset - 8));
         state = NODE_BODY(spawned);
         jitter = rand();
         position = spawned->position;
-        (position->z).unsigned_parts.integer =
-            (parent->position->z).unsigned_parts.integer +
-            (jitter & 0x1F) + (z_offset - 0x10);
+        (position->z).w.i =
+            (u16)((parent->position->z).w.i +
+            (jitter & 0x1F) + (z_offset - 0x10));
         state->direction = direction;
         state->brightness = brightness;
         register_node(spawned, draw_flagged_particle_points);
@@ -208,20 +208,20 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
 
     position->x.v = (s32) (position->x.v + effect->velocity_x);
     effect->velocity_x = (s32) (effect->velocity_x + effect->accel_x);
-    collide_x = position->x.unsigned_parts.integer;
-    collide_y = position->y.unsigned_parts.integer;
+    collide_x = position->x.w.i;
+    collide_y = position->y.w.i;
     collide_z = position->z.w.i;
     particle_activity = 1;
-    if (((s16)sample_terrain_surface_height(collide_x, collide_y, collide_z) < 0x200) && ((check_left_tile_and_center_height(position->x.unsigned_parts.integer,
-        position->y.unsigned_parts.integer, position->z.w.i) << 0x10) != 0)) {
+    if (((s16)sample_terrain_surface_height(collide_x, collide_y, collide_z) < 0x200) && ((check_left_tile_and_center_height((u16)position->x.w.i,
+        (u16)position->y.w.i, position->z.w.i) << 0x10) != 0)) {
         position->x.v = (s32) (position->x.v - effect->velocity_x);
         effect->velocity_x = 0;
         effect->accel_x = 0;
     }
     position->y.v = (s32) (position->y.v + effect->velocity_y);
     effect->velocity_y = (s32) (effect->velocity_y + effect->accel_y);
-    if (((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer, position->z.w.i) < 0x200)
-        && ((check_left_tile_and_center_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer, position->z.w.i) << 0x10) != 0)) {
+    if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i, position->z.w.i) < 0x200)
+        && ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i, position->z.w.i) << 0x10) != 0)) {
         position->y.v = (s32) (position->y.v - effect->velocity_y);
         effect->velocity_y = 0;
         effect->accel_y = 0;
@@ -234,10 +234,10 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
     effect->velocity_x = (s32) ((effect->velocity_x * 0x60) / 100);
     effect->velocity_y = (s32) ((effect->velocity_y * 0x60) / 100);
     height = position->z.w.i;
-    if (((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer, (s16) (position->z.unsigned_parts.integer - 4)) - 0x10)
+    if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i, (s16) (position->z.w.i - 4)) - 0x10)
         < height) {
         effect->velocity_z = 0;
-        position->z.w.i = (s16) ((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+        position->z.w.i = (s16) ((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
             (s16) ((u16) position->z.w.i - 4)) - 0x11);
         position->z.w.frac = 0;
         if (effect->bounced == 0) {
@@ -384,18 +384,18 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
         position->x.w.i = x;
         position->y.w.i = y;
         position->z.w.i = z;
-        (position->x).unsigned_parts.integer += (((u16)view_reference_entity.x.w.i));
-        (position->y).unsigned_parts.integer += (((u16)view_reference_entity.y.w.i));
-        (position->z).unsigned_parts.integer += (((u16)view_reference_entity.z.w.i));
+        (position->x).w.i += (((u16)view_reference_entity.x.w.i));
+        (position->y).w.i += (((u16)view_reference_entity.y.w.i));
+        (position->z).w.i += (((u16)view_reference_entity.z.w.i));
         jitter = rand() & 0x1F;
-        (position->x).unsigned_parts.integer -= (0x10);
-        (position->x).unsigned_parts.integer += (jitter);
+        (position->x).w.i -= (0x10);
+        (position->x).w.i += (jitter);
         jitter = rand() & 0x1F;
-        (position->y).unsigned_parts.integer -= (0x10);
-        (position->y).unsigned_parts.integer += (jitter);
+        (position->y).w.i -= (0x10);
+        (position->y).w.i += (jitter);
         jitter = rand() & 0x1F;
-        (position->z).unsigned_parts.integer -= (0x10);
-        (position->z).unsigned_parts.integer += (jitter);
+        (position->z).w.i -= (0x10);
+        (position->z).w.i += (jitter);
         state->velocity_z = rand();
         state->accel_z = 0x1000;
         render = node->sprite;
@@ -729,8 +729,8 @@ void expand_and_animate_sprite_effect(void *effect_data, s32 unused, void *sprit
     u8 texture_u;
 
     effect->unk_2C = (u16)(effect->unk_2C - 1);
-    ((S_8196BE48_1 *)sprite)->unk_1C = (u16)(((S_8196BE48_1 *)sprite)->unk_1C + 0x7C);
-    ((S_8196BE48_1 *)sprite)->unk_1E = (u16)(((S_8196BE48_1 *)sprite)->unk_1E + 0x54);
+    ((SpriteFrameState *)sprite)->scale_x = (u16)(((SpriteFrameState *)sprite)->scale_x + 0x7C);
+    ((SpriteFrameState *)sprite)->scale_y = (u16)(((SpriteFrameState *)sprite)->scale_y + 0x54);
     frame_ticks = effect->unk_34 + 1;
     *(s16 *)(global_page + 0x69B4) = 1;
     effect->unk_34 = frame_ticks;
@@ -754,13 +754,13 @@ void expand_and_animate_sprite_effect(void *effect_data, s32 unused, void *sprit
 }
 
    /* Advance the effect animation and flag completion when its countdown expires. */
-void shrink_effect_and_step_texture(void *effect_arg, s32 unused, S_8196BF24_1 *transform) {
+void shrink_effect_and_step_texture(void *effect_arg, s32 unused, SpriteFrameState *transform) {
     S_8196BF24_0 *effect = effect_arg;
     u8 next_u;
 
     effect->unk_2C = effect->unk_2C - 1;
-    transform->unk_1C = (u16)(transform->unk_1C - 0x300);
-    transform->unk_1E = (u16)(transform->unk_1E - 0x200);
+    transform->scale_x = (u16)(transform->scale_x - 0x300);
+    transform->scale_y = (u16)(transform->scale_y - 0x200);
     next_u = effect->unk_40 - 0x18;
     effect->unk_40 = next_u;
     if ((next_u & 0xFF) == 0xE8) {
@@ -776,7 +776,7 @@ void shrink_effect_and_step_texture(void *effect_arg, s32 unused, S_8196BF24_1 *
    /* Updates and renders a shrinking object with collision and lifetime checks. */
 void advance_particle_emitting_projectile(StagedParticleEffectBody *object, ObjectPosition *position, void *render_state_arg)
 {
-    S_8196BFB0_2 *render_state = render_state_arg;
+    SpriteFrameState *render_state = render_state_arg;
     s32 height;
     s16 scale_x;
     s16 scale_y;
@@ -786,8 +786,8 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *object, Obje
 
     position->x.v += object->unk_8C;
     object->unk_8C += object->unk_98;
-    collide_x = position->x.unsigned_parts.integer;
-    collide_y = position->y.unsigned_parts.integer;
+    collide_x = (u16)position->x.w.i;
+    collide_y = (u16)position->y.w.i;
     collide_z = position->z.w.i;
     particle_activity = 1;
     if ((s16)check_left_tile_and_center_height(collide_x, collide_y, collide_z) != 0) {
@@ -798,8 +798,8 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *object, Obje
 
     position->y.v += object->unk_90;
     object->unk_90 += object->unk_9C;
-    if ((s16)check_left_tile_and_center_height(position->x.unsigned_parts.integer,
-                           position->y.unsigned_parts.integer,
+    if ((s16)check_left_tile_and_center_height((u16)position->x.w.i,
+                           (u16)position->y.w.i,
                            position->z.w.i) != 0) {
         position->y.v -= object->unk_90;
         object->unk_90 = 0;
@@ -810,23 +810,23 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *object, Obje
     object->unk_94 += object->unk_A0;
 
     height = position->z.w.i;
-    if ((s16)(s16)sample_terrain_surface_height(position->x.unsigned_parts.integer,
-                           position->y.unsigned_parts.integer,
-                           (s16)(position->z.unsigned_parts.integer - 4)) - 0x10 < height) {
+    if ((s16)(s16)sample_terrain_surface_height((u16)position->x.w.i,
+                           (u16)position->y.w.i,
+                           (s16)(position->z.w.i - 4)) - 0x10 < height) {
         object->unk_94 = 0;
         object->unk_90 = 0;
         object->unk_8C = 0;
         position->z.w.i =
-            (s16)sample_terrain_surface_height(position->x.unsigned_parts.integer,
-                          position->y.unsigned_parts.integer,
-                          (s16)(position->z.unsigned_parts.integer - 4)) - 0x11;
+            (s16)sample_terrain_surface_height((u16)position->x.w.i,
+                          (u16)position->y.w.i,
+                          (s16)(position->z.w.i - 4)) - 0x11;
         position->z.w.frac = 0;
         object->unk_2C = 0;
     }
 
     if ((s16)object->unk_50++ >= 3) {
-        scale_x = render_state->unk_1C;
-        scale_y = render_state->unk_1E;
+        scale_x = render_state->scale_x;
+        scale_y = render_state->scale_y;
         scale_x = scale_x - 0x100;
         if (scale_x < 0) {
             scale_x = 0;
@@ -835,21 +835,21 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *object, Obje
         if (scale_y < 0) {
             scale_y = 0;
         }
-        render_state->unk_1C = scale_x;
-        render_state->unk_1E = scale_y;
+        render_state->scale_x = scale_x;
+        render_state->scale_y = scale_y;
     }
 
     create_randomized_paletted_sprite(object, position, render_state,
-                  (s16)(position->x.unsigned_parts.integer - ((u16)view_reference_entity.x.w.i)),
-                  (s16)(position->y.unsigned_parts.integer - ((u16)view_reference_entity.y.w.i)),
-                  (s16)(position->z.unsigned_parts.integer - ((u16)view_reference_entity.z.w.i)));
+                  (s16)(position->x.w.i - ((u16)view_reference_entity.x.w.i)),
+                  (s16)(position->y.w.i - ((u16)view_reference_entity.y.w.i)),
+                  (s16)(position->z.w.i - ((u16)view_reference_entity.z.w.i)));
 
     if ((s16)--object->unk_2C <= 0) {
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 
-    if (render_state->unk_14 & 0x8000) {
+    if (render_state->flags & 0x8000) {
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -871,8 +871,8 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
         u16 check_y;
         s32 check_z;
 
-        check_x = position->x.unsigned_parts.integer;
-        check_y = position->y.unsigned_parts.integer;
+        check_x = position->x.w.i;
+        check_y = position->y.w.i;
         check_z = position->z.w.i;
         particle_activity = 1;
         if ((check_left_tile_and_center_height(check_x, check_y, check_z) << 0x10) != 0) {
@@ -883,7 +883,7 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
     }
     position->y.v += effect->unk_90;
     effect->unk_90 += effect->unk_9C;
-    if ((check_left_tile_and_center_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+    if ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
         position->z.w.i) << 0x10) != 0) {
         position->y.v -= effect->unk_90;
         effect->unk_90 = 0;
@@ -895,13 +895,13 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
         s32 height;
 
         height = position->z.w.i;
-        if (((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
-            (s16)(position->z.unsigned_parts.integer - 4)) - 0x10) < height) {
+        if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+            (s16)(position->z.w.i - 4)) - 0x10) < height) {
             effect->unk_94 = 0;
             effect->unk_90 = 0;
             effect->unk_8C = 0;
-            position->z.w.i = (s16)sample_terrain_surface_height(position->x.unsigned_parts.integer,
-                position->y.unsigned_parts.integer, (s16)(position->z.unsigned_parts.integer - 4))
+            position->z.w.i = (s16)sample_terrain_surface_height((u16)position->x.w.i,
+                (u16)position->y.w.i, (s16)(position->z.w.i - 4))
             - 0x11;
             position->z.w.frac = 0;
             effect->unk_2C = 0;
@@ -929,9 +929,9 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
         sprite->scale_y = next_scale_y;
     }
     create_randomized_paletted_sprite(effect, position, sprite,
-        (s16)(position->x.unsigned_parts.integer - ((u16)view_reference_entity.x.w.i)),
-        (s16)(position->y.unsigned_parts.integer - ((u16)view_reference_entity.y.w.i)),
-        (s16)(position->z.unsigned_parts.integer - ((u16)view_reference_entity.z.w.i)));
+        (s16)(position->x.w.i - ((u16)view_reference_entity.x.w.i)),
+        (s16)(position->y.w.i - ((u16)view_reference_entity.y.w.i)),
+        (s16)(position->z.w.i - ((u16)view_reference_entity.z.w.i)));
     life_left = effect->unk_2C - 1;
     effect->unk_2C = life_left;
     if ((life_left << 0x10) <= 0) {
@@ -1023,9 +1023,9 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                         local_y = work->y;
                         pos->y.w.i = local_y;
                         pos->z.w.i = work->z;
-                        (pos->x).unsigned_parts.integer += (view_reference_entity.x.unsigned_parts.integer);
-                        (pos->y).unsigned_parts.integer += (view_reference_entity.y.unsigned_parts.integer);
-                        (pos->z).unsigned_parts.integer += (view_reference_entity.z.unsigned_parts.integer);
+                        (pos->x).w.i += (view_reference_entity.x.w.i);
+                        (pos->y).w.i += (view_reference_entity.y.w.i);
+                        (pos->z).w.i += (view_reference_entity.z.w.i);
                         sprite->scale_x = 0x900;
                         sprite->scale_y = 0x604;
                         sprite->color.c.b = 0x80;
@@ -1051,9 +1051,9 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                         local_y = work->y;
                         pos->y.w.i = local_y;
                         pos->z.w.i = work->z;
-                        (pos->x).unsigned_parts.integer += (view_reference_entity.x.unsigned_parts.integer);
-                        (pos->y).unsigned_parts.integer += (view_reference_entity.y.unsigned_parts.integer);
-                        (pos->z).unsigned_parts.integer += (view_reference_entity.z.unsigned_parts.integer);
+                        (pos->x).w.i += (view_reference_entity.x.w.i);
+                        (pos->y).w.i += (view_reference_entity.y.w.i);
+                        (pos->z).w.i += (view_reference_entity.z.w.i);
                         sprite->scale_x = 0x1800;
                         sprite->scale_y = 0x1000;
                         sprite->color.c.b = 0x80;
@@ -1130,9 +1130,9 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                             local_y = work->y;
                             pos->y.w.i = local_y;
                             pos->z.w.i = work->z - 16;
-                            (pos->x).unsigned_parts.integer += (view_reference_entity.x.unsigned_parts.integer);
-                            (pos->y).unsigned_parts.integer += (view_reference_entity.y.unsigned_parts.integer);
-                            (pos->z).unsigned_parts.integer += (view_reference_entity.z.unsigned_parts.integer);
+                            (pos->x).w.i += (view_reference_entity.x.w.i);
+                            (pos->y).w.i += (view_reference_entity.y.w.i);
+                            (pos->z).w.i += (view_reference_entity.z.w.i);
                             sprite->scale_y = 0x1000;
                             sprite->scale_x = 0x1000;
                             sprite->color.c.b = 0x80;
@@ -1167,9 +1167,9 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                                 local_y = work->y;
                                 pos->y.w.i = local_y;
                                 pos->z.w.i = work->z - 16;
-                                (pos->x).unsigned_parts.integer += (view_reference_entity.x.unsigned_parts.integer);
-                                (pos->y).unsigned_parts.integer += (view_reference_entity.y.unsigned_parts.integer);
-                                (pos->z).unsigned_parts.integer += (view_reference_entity.z.unsigned_parts.integer);
+                                (pos->x).w.i += (view_reference_entity.x.w.i);
+                                (pos->y).w.i += (view_reference_entity.y.w.i);
+                                (pos->z).w.i += (view_reference_entity.z.w.i);
                                 sprite->scale_y = 0x1000;
                                 sprite->scale_x = 0x1000;
                                 sprite->color.c.b = 0x80;
@@ -1199,9 +1199,9 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                     local_y = work->y;
                     pos->y.w.i = local_y;
                     pos->z.w.i = work->z;
-                    (pos->x).unsigned_parts.integer += (view_reference_entity.x.unsigned_parts.integer);
-                    (pos->y).unsigned_parts.integer += (view_reference_entity.y.unsigned_parts.integer);
-                    (pos->z).unsigned_parts.integer += (view_reference_entity.z.unsigned_parts.integer);
+                    (pos->x).w.i += (view_reference_entity.x.w.i);
+                    (pos->y).w.i += (view_reference_entity.y.w.i);
+                    (pos->z).w.i += (view_reference_entity.z.w.i);
                     sprite->scale_x = 0x1800;
                     sprite->scale_y = 0x1000;
                     sprite->color.c.b = 0x80;

@@ -1,3 +1,4 @@
+#include "modules/dungeon_ovl_189a800.h"
 #include "dungeon/data.h"
 #include "shared/audio_commands.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
@@ -58,7 +59,6 @@ void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord 
         }
     }
 }
-#include "modules/dungeon_ovl_189a800.h"
 #include "shared/game_work.h"
 
 #include "sdk/libgte_matrix.h"
@@ -380,7 +380,7 @@ void transform_and_queue_mesh_primitives(S_func_800241A8_4 *mesh, ObjectPosition
 /* Retail 8187B1A0 (draw_chained_mesh_records).
  * Draw the record and then every record chained through the previous header's unk_18 link (node + 0x20 is the
  * next record); each node supplies the context and data pointers for its record. */
-s32 draw_chained_mesh_records(void *record, void *context, void *data) {
+s32 draw_chained_mesh_records(void *record, ObjectPosition *context, SpriteFrameState *data) {
     ObjectNodeHeader *node;
 
     for (;;) {
@@ -696,7 +696,7 @@ void create_terrain_seeking_colored_point(
         saved_pair = paired_value;
         spawned_obj->update_callback = advance_colored_point_toward_terrain;
         z_offset = rand() & 0x1F;
-        x_pos = source_obj->position->x.unsigned_parts.integer;
+        x_pos = source_obj->position->x.w.i;
         x_dest = spawned_obj->position;
         x_pos += z_offset;
         x_bias = x_offset - 0x10;
@@ -704,7 +704,7 @@ void create_terrain_seeking_colored_point(
         x_dest->x.w.i = (s16)x_pos;
 
         y_jitter = rand() & 0x1F;
-        y_pos = source_obj->position->y.unsigned_parts.integer;
+        y_pos = source_obj->position->y.w.i;
         y_dest = spawned_obj->position;
         y_pos += y_jitter;
         y_bias = y_offset - 0x10;
@@ -713,7 +713,7 @@ void create_terrain_seeking_colored_point(
 
         z_jitter = rand();
         z_jitter &= 0x1F;
-        z_pos = source_obj->position->z.unsigned_parts.integer;
+        z_pos = (u16)source_obj->position->z.w.i;
         actor_data = NODE_BODY(spawned_obj);
         z_dest = spawned_obj->position;
         z_pos += z_jitter;
@@ -774,9 +774,9 @@ void create_random_radial_vector_effect(s32 radius, s32 initial_value, s16 exten
             point_count++;
         } while (point_count < 0x17);
         position = effect->position;
-        position->x.unsigned_parts.integer = position_x;
-        position->y.unsigned_parts.integer = position_y;
-        position->z.unsigned_parts.integer = position_z;
+        position->x.w.i = position_x;
+        position->y.w.i = position_y;
+        position->z.w.i = position_z;
         scale = effect->sprite;
         scale->scale_y = 0x1000;
         scale->scale_x = 0x1000;

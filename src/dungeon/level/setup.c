@@ -799,7 +799,7 @@ void initialize_random_effect_position(ObjectPosition *source, s16 base_offset) 
     GameView *state;
     dungeon_setup_802842A0_S_800172A0_3 *effect;
     s32 random_angle;
-    dungeon_setup_802842A0_S_800172A0_2 *bounds;
+    GameWork *bounds;
     s16 rotation_step;
     s32 random_bits;
 
@@ -809,22 +809,22 @@ void initialize_random_effect_position(ObjectPosition *source, s16 base_offset) 
     random_angle = (rand() & 0x1FFF) - 0x1000;
     if (!((u16) *((s16 *)&system_update_flags) & 2)) {
         position_x = ((u16)(source->x.w.i)) + (rcos(random_angle) * 2);
-        state->camera_position.parts.camera_position_x = position_x;
+        state->camera_position.camera_position_x = position_x;
         if (position_x < 0) {
-            state->camera_position.parts.camera_position_x = 0;
-        } else if (position_x >= bounds->unk_1C) {
-            state->camera_position.parts.camera_position_x = (s16) ((u16) bounds->unk_1C - 1);
+            state->camera_position.camera_position_x = 0;
+        } else if (position_x >= bounds->view.clip_width) {
+            state->camera_position.camera_position_x = (s16) ((u16) bounds->view.clip_width - 1);
         }
         position_y = ((u16)(source->y.w.i)) + (rsin(random_angle) * 2);
-        state->camera_position.parts.camera_position_y = position_y;
+        state->camera_position.camera_position_y = position_y;
         if (position_y < 0) {
-            state->camera_position.parts.camera_position_y = 0;
-        } else if (position_y >= bounds->unk_1E) {
-            state->camera_position.parts.camera_position_y = (s16) ((u16) bounds->unk_1E - 1);
+            state->camera_position.camera_position_y = 0;
+        } else if (position_y >= bounds->view.clip_height) {
+            state->camera_position.camera_position_y = (s16) ((u16) bounds->view.clip_height - 1);
         }
         state_offset = (s16) (((u16)(source->z.w.i)) - 0x400);
         state->camera_rotation.parts.camera_rotation_x = 0;
-        state->camera_position.parts.camera_position_z = state_offset;
+        state->camera_position.camera_position_z = state_offset;
         random_bits = rand();
         rotation_step = -0x800;
         if (random_bits & 1) {
@@ -841,7 +841,7 @@ void initialize_random_effect_position(ObjectPosition *source, s16 base_offset) 
         state_offset = base_offset + ((effect->unk_24 + 1) * 0x30);
         state->view_offset.parts.view_offset_z = state_offset;
         effect->unk_10 = (s32) state_offset;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     }
 }
 /* Warning: struct S_80083178 is not defined (only forward-declared) */

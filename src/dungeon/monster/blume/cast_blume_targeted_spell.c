@@ -24,10 +24,8 @@ typedef struct {
 } __attribute__((packed)) Copy12;
 
 
-extern u8 D_80170FD8[];
-
-extern u8 blume_action_resume_address[];
 #include "dungeon/monster/blume.h"
+
 #include "dungeon/monster/blume/fading_motion.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
@@ -198,14 +196,14 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
                     sprite->tpage_abr = dim_channel;
                     sprite->flags |= 0x0C;
                     effect_pos = effect_node->position;
-                    effect_pos->x.unsigned_parts.integer = ((u16)motion->x.w.i);
-                    effect_pos->y.unsigned_parts.integer = ((u16)motion->y.w.i);
-                    effect_pos->z.unsigned_parts.integer = ((u16)motion->z.w.i);
+                    effect_pos->x.w.i = ((u16)motion->x.w.i);
+                    effect_pos->y.w.i = ((u16)motion->y.w.i);
+                    effect_pos->z.w.i = ((u16)motion->z.w.i);
 
                     dx = (rand() & 0x3F) - 0x20;
                     dy = (rand() & 0x3F) - 0x20;
-                    effect_pos->x.unsigned_parts.integer += dx;
-                    effect_pos->y.unsigned_parts.integer += dy;
+                    effect_pos->x.w.i += dx;
+                    effect_pos->y.w.i += dy;
                     sprite->scale_x = 0x1000;
                     sprite->scale_y = 0x1000;
 

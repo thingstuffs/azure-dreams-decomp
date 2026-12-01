@@ -12,7 +12,7 @@
 extern u8 player_camera_reset_frames[8];
 
 /* Advances the camera reset animation and resumes actor state handling. */
-void play_reset_pose_until_player_input(void *actor, void *context, void *animation, void *transform)
+void play_reset_pose_until_player_input(ActorRecord *actor, void *context, void *animation, ActorRecord *transform)
 {
     GameWork *camera = &g_game_work;
     ActorRecord *camera_actor = transform;
@@ -41,7 +41,7 @@ void play_reset_pose_until_player_input(void *actor, void *context, void *animat
 
             g_dungeon_status.flags &= 0xFEFF;
             if ((s16)has_action_input_without_modifier() != 0) {
-                if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+                if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
                     g_dungeon_status.flags |= 4;
                 }
                 handle_player_input(actor, context, animation, transform);
@@ -53,7 +53,7 @@ void play_reset_pose_until_player_input(void *actor, void *context, void *animat
         break;
     case 2:
         if ((s16)has_action_input_without_modifier() != 0) {
-            if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+            if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
                 g_dungeon_status.flags |= 4;
             }
             handle_player_input(actor, context, animation, transform);
@@ -64,9 +64,9 @@ void play_reset_pose_until_player_input(void *actor, void *context, void *animat
         }
 
         if (*(u16 *)((u8 *)animation + 0x14) & 0xE000) {
-            *((u8 *)actor + 0x9A) = 0xE;
-            *(s16 *)((u8 *)actor + 0xA4) = 0;
-            *(s32 *)((u8 *)actor + 0x8C) = (s32)handle_player_input;
+            actor->action_id = 0xE;
+            actor->unk_A4.halves.low.s = 0;
+            actor->unk_8C.run = handle_player_input;
         }
         break;
     }

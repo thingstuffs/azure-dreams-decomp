@@ -8,26 +8,15 @@
 #include "dungeon/actor/animation.h"
 #include "engine/node/allocation.h"
 #include "shared/entity.h"
+#include "dungeon/effect/sprite.h"
 
 typedef unsigned long uptr;
 
    /* object in func_8014C89C */
 
-typedef struct S_8014C89C_6 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u16 unk_04;
-    s16 unk_06;
-    u8 pad_08[0x90];
-    void * unk_98;
-} S_8014C89C_6;   /* entry in func_8014C89C */
 
    /* item in func_8014C89C */
 
-typedef struct S_8014C89C_8 {
-    u8 pad_00[0xA4];
-    void * unk_A4;
-} S_8014C89C_8;   /* slot_base in func_8014C89C */
 
 
 extern s32 generate_random_value(void);

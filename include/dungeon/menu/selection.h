@@ -28,13 +28,6 @@ typedef struct ovl_1831370_818113C0_S_800263C0_0 {
 } ovl_1831370_818113C0_S_800263C0_0;
 typedef struct {
     s32 unk0;
-    s32 unk4;
-    s32 field8;
-    s32 unkC;
-    s32 field10;
-} ovl_1831370_8181140C_PadState;
-typedef struct {
-    s32 unk0;
     s32 field4;
     s32 field8;
     s32 unkC;
@@ -169,7 +162,7 @@ typedef struct ovl_1831370_81811C20_S_80026C20_1 {
     u8 ovl_1831370_81811C20_unk_01;
 } ovl_1831370_81811C20_S_80026C20_1;
 #define M2C_FIELD(expr, type_ptr, offset)  (*(type_ptr)((s8 *)(expr) + (offset)))
-extern s32 advance_index_with_single_wrap(s32 target, s32 input_value, s32 count);
+#include "slus.h"
 extern u8 text_editor_pair_limits[9];
 s32 func_8004DC14();
 extern s16 SD_Call(s32);
@@ -183,7 +176,6 @@ extern s32 text_editor_window_record_lists[2];
 extern s32 func_80048EE4(void *pool, s32 record_count);
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
 #include "engine/graphics.h"
-void flag_optional_object_for_removal(void *object);
 extern int D_800814A0;
 extern u8 text_editor_empty_pair[12];
 void position_text_editor_cursor(ovl_1831370_81811370_S_80026370_0 *object, s32 index);

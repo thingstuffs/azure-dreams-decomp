@@ -16,8 +16,8 @@ void move_position_toward_target_and_finish(u8 *motion, ObjectPosition *position
             - position->y.v) / (y_steps_left = *(s16 *)(motion + 0xA));
         return;
     }
-    position->x.unsigned_parts.integer = *(u16 *)(motion + 0x30);
-    position->y.unsigned_parts.integer = *(u16 *)(motion + 0x32);
+    position->x.w.i = *(u16 *)(motion + 0x30);
+    position->y.w.i = *(u16 *)(motion + 0x32);
     clear_object_velocity(position);
     initialize_record_with_handler_table(motion, (position), sprite);
 }

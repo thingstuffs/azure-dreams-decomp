@@ -113,4 +113,6 @@ extern u8 D_800D01C8[];
 extern s16 D_800D0454[];
 
 extern s32 town_item_menu_bag_full_message;
+extern u8 D_80098544[8];
+
 #endif

@@ -93,4 +93,25 @@ extern u8 D_80174E04;
 extern s32 saber_frame_set_1;
 extern u8 saber_action_direction_frames[];
 
+extern s32 D_8014D728;
+extern u8 D_80150E0C[];
+extern u8 D_80150E14[];
+extern s32 D_80159728;
+extern u8 D_8015CE0C[];
+extern u8 D_8015CE14[];
+extern s32 D_80165728;
+extern u8 D_80168E0C[];
+extern u8 D_80168E14[];
+extern s32 D_8016B728;
+extern u8 D_8016EE0C[];
+extern u8 D_8016EE14[];
+extern u8 D_80171020[];
+extern u8 D_80171320[];
+extern u8 D_80174E0C[];
+extern u8 D_80174E14[];
+extern u8 D_80174E1C[];
+extern u8 D_80174E34[];
+
+extern ActorActionHandler saber_callbacks[];
+
 #endif

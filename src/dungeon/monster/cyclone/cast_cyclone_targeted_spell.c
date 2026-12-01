@@ -236,12 +236,12 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
                             sprite->source, sprite, &offset.orientation, 0) != 0) {
                         u16 height_offset;
 
-                        transform_arg->x.unsigned_parts.integer += offset.distance[0];
-                        transform_arg->y.unsigned_parts.integer += offset.distance[1];
+                        transform_arg->x.w.i += offset.distance[0];
+                        transform_arg->y.w.i += offset.distance[1];
                         height_offset = offset.distance[2];
                         anim->unk_B0.halves.high.u = height_offset;
                         anim->unk_90.parts.high =
-                            transform_arg->z.unsigned_parts.integer - actor->ground_height +
+                            transform_arg->z.w.i - actor->ground_height +
                             (s16)height_offset / 2;
                     }
                 }

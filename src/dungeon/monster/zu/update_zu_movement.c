@@ -243,7 +243,7 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
 
             if (!(entity->action_state_flags & 8)) {
                 ground_height = (s16)(sample_terrain_surface_height(
-                    motion_arg->x.unsigned_parts.integer, motion_arg->y.unsigned_parts.integer,
+                    (u16)motion_arg->x.w.i, (u16)motion_arg->y.w.i,
                     (s16)(object->ground_height - 0x20)) -
                     object->ground_height);
                 if (entity->unk_90.parts.high > ground_height - 0x30) {
@@ -260,7 +260,7 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
             if (!(entity->action_state_flags & 8)) {
 
                 ground_delta = (s16)sample_terrain_surface_height(
-                    motion_arg->x.unsigned_parts.integer, motion_arg->y.unsigned_parts.integer,
+                    (u16)motion_arg->x.w.i, (u16)motion_arg->y.w.i,
                     (s16)(object->ground_height - 0x20)) - object->ground_height;
                 if (entity->unk_90.parts.high > ground_delta) {
                     entity->unk_90.parts.high = ground_delta;
@@ -285,7 +285,7 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
             if (!(entity->action_state_flags & 8)) {
 
                 ground_delta = (s16)sample_terrain_surface_height(
-                    motion_arg->x.unsigned_parts.integer, motion_arg->y.unsigned_parts.integer,
+                    (u16)motion_arg->x.w.i, (u16)motion_arg->y.w.i,
                     (s16)(object->ground_height - 0x20)) - object->ground_height;
                 if (entity->unk_90.parts.high > ground_delta) {
                     entity->unk_90.parts.high = ground_delta;
@@ -310,7 +310,7 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
 
             if (!(entity->action_state_flags & 8)) {
                 ground_height = (s16)(sample_terrain_surface_height(
-                    motion_arg->x.unsigned_parts.integer, motion_arg->y.unsigned_parts.integer,
+                    (u16)motion_arg->x.w.i, (u16)motion_arg->y.w.i,
                     (s16)(object->ground_height - 0x20)) -
                     object->ground_height);
                 if (entity->unk_90.parts.high > ground_height - 0x30) {
@@ -751,8 +751,8 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                               &move_data->action_state_flags);
             }
         }
-    } else if ((s8)position_data->room_index >= 0 &&
-               dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
+    } else if (position_data->room_index >= 0 &&
+               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
         select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
@@ -862,7 +862,7 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
 
     {
         actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        move_data->route_room = (s8)position_data->room_index;
+        move_data->route_room = position_data->room_index;
         actor_data->pending_turn_updates--;
         g_dungeon_status.activity_counts.parts.pending_movement_count++;
     }
@@ -1335,7 +1335,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
     special = 0;
     switch (state) {
     case 0:
-        if ((object->flags1C) & ACTOR_PLAYER_SIDE) {
+        if (object->flags1C & ACTOR_PLAYER_SIDE) {
             slot_index = (object->action_flags & ACTOR_ACTION_CODE_MASK) - 1;
             switch (slot_index) {
             case 6:
@@ -1422,7 +1422,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
             owner_input->action_phase++;
             owner_input->action_state_flags |= 8;
             (*(u32 *)&object->flags1C) &= ACTOR_GROUNDED_CLEAR_MASK;
-            object->flags1C = ((object->flags1C) & (0xFFFBFFFF));
+            object->flags1C = (object->flags1C & (0xFFFBFFFF));
             return;
         }
 
@@ -1468,8 +1468,8 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
         motion_input->velocity_x.v = 0;
         set_record_integer_tile_center(motion_input, actor_input->tile_x, actor_input->tile_y);
         owner_input->action_state_flags &= 0xFFF7;
-        object->flags1C = ((object->flags1C) | (ACTOR_GROUNDED));
-        object->flags1C = ((object->flags1C) | (0x00040000));
+        object->flags1C = (object->flags1C | (ACTOR_GROUNDED));
+        object->flags1C = (object->flags1C | (0x00040000));
 
         if (*(u8 **)&actor_input->frameTable != zu_default_frames) {
             (actor_input->frameTable) = zu_default_frames;
@@ -1549,7 +1549,7 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
             action_flags = action->action_state_flags;
             action_flags |= 8;
             action->action_state_flags = action_flags;
-            entity_flags = (entity->flags1C);
+            entity_flags = entity->flags1C;
             entity_flags &= mask_bit_27;
             entity_flags &= mask_bit_18;
             entity->flags1C = entity_flags;
@@ -1557,7 +1557,7 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
 
         action->action_phase = action->action_phase + 1;
         timer_signed = -1;
-        if ((entity->flags1C) & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
+        if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) {
             timer_signed = 8;
         }
         action->action_timer = timer_signed;
@@ -1693,7 +1693,7 @@ void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data_arg, S
         motion_value = direction_y << 16;
         motion_data->unk_10 = motion_value;
         motion_data->unk_14 = state;
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0)
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0)
             return;
         effect_data->action_phase++;
                         /* fall through */
@@ -1914,7 +1914,7 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
         on_actor_status_updated(actor);
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
             TileObject *origin = &reference_tile_object;
-            s8 tile = (s8)sprite->room_index;
+            s8 tile = sprite->room_index;
 
             if (((tile == origin->room_index) && (tile >= 0)) ||
                 ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
@@ -2041,12 +2041,12 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
             return;
         }
 
-        if (((u32)entity->flags1C) & ACTOR_PUSH_PENDING) {
+        if (entity->flags1C & ACTOR_PUSH_PENDING) {
             begin_pushed_actor_move(controller, context, sprite, entity);
             return;
         }
 
-        if (((u32)entity->flags1C) & ACTOR_LIFTED) {
+        if (entity->flags1C & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(controller, context, sprite, entity);
             ((ActorRecord *)controller)->unk_A0.parts.low = 0;
             update_zu_sprite_state(controller, context, sprite, entity);
@@ -2302,7 +2302,7 @@ void begin_zu_action_with_message(ActorRecord *work, ObjectPosition *part_a, Spr
         select_sprite_entry(part_b, table_base[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
             >> 9) & 7], 0);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
         raw_result = get_unused_text_buffer();
         call_arg = actor;
         pass_result = raw_result;
@@ -2385,9 +2385,9 @@ void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_inp
             effect_object->update_callback = create_cylindrical_effect;
             /* This callback consumes the work body allocated by the same node. */
             spawned_data = NODE_BODY(effect_object);
-            spawned_data->origin_x = motion_input->x.unsigned_parts.integer + spawn_offset[0];
-            spawned_data->origin_y = motion_input->y.unsigned_parts.integer + spawn_offset[1];
-            spawned_data->origin_z = motion_input->z.unsigned_parts.integer + spawn_offset[2];
+            spawned_data->origin_x = motion_input->x.w.i + spawn_offset[0];
+            spawned_data->origin_y = motion_input->y.w.i + spawn_offset[1];
+            spawned_data->origin_z = motion_input->z.w.i + spawn_offset[2];
             spawned_data->shade = 0x80;
             spawned_data->timer = active_state;
         }

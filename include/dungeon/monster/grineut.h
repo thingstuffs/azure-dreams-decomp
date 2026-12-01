@@ -39,7 +39,6 @@ typedef s32 R07_80170854_M2C_UNK;
 
 
 
-typedef ActorActionHandler R07_80170A28_EntityCallback;
 typedef struct R07_80170A28_S_80170A28_0 {
     u8 pad_00[0x4];
     s8 unk_04;
@@ -138,7 +137,7 @@ s32 update_spinning_actor_fall();
 s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 extern u8 grineut_frame_set_1[];
 extern u8 grineut_alt_direction_frames[];
-extern u8 D_80174198[];
+extern ActorActionHandler D_80174198[];
 extern u8 griffon_object_callback[];
 extern u8 grineut_frame_set_3[];
 extern u8 grineut_frame_set_4[];
@@ -200,4 +199,6 @@ extern u8 grineut_slot_b_defeat_direction_frames[];
 extern u8 grineut_slot_e_defeat_direction_frames[];
 extern u8 grineut_slot_e_direction_frames[];
 extern u8 grineut_slot_e_sleep_direction_frames[];
+extern u8 D_80164A28[];
+
 #endif

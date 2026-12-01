@@ -15,7 +15,6 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 
 
-extern u8 maximum_action_continuation_address[];
 
 /* Advances a jump toward the target tile and finishes movement when the timer expires. */
 void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, SpriteFrameState *target_tile, ActorRecord *entity) {

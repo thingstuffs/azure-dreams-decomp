@@ -307,12 +307,6 @@ typedef struct S_800A5C70_0_pre {
     u8 pad_04[0x10];
 } S_800A5C70_0_pre;   /* the 0x14 bytes before cursor in check_action_available_without_nearby_actor, addressed as cursor[-1] */
 
-typedef struct S_800A5C70_0 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x3C];
-    void * unk_5C;
-} S_800A5C70_0;   /* cursor in check_action_available_without_nearby_actor */
 
    /* coords in check_action_available_without_nearby_actor */
 
@@ -342,7 +336,7 @@ s32 check_action_available_without_nearby_actor(void) {
     origin_coords = &reference_tile_object;
     first_entry = entry;
     do {
-        if (!(((S_800A5C70_0 *)entry)->unk_1C & 0x2208)) {
+        if (!(((ActorRecord *)entry)->flags1C & 0x2208)) {
             s32 axis_distance;
             s32 abs_axis_distance;
             s32 abs_axis_distance_2;
@@ -356,7 +350,7 @@ s32 check_action_available_without_nearby_actor(void) {
                 }
             }
         }
-        entry = (u8 *)((S_800A5C70_0 *)entry)->unk_5C + 0x20;
+        entry = (u8 *)((ActorRecord *)entry)->next_actor_header + 0x20;
     } while (entry != first_entry);
 
     return 1;
@@ -387,7 +381,6 @@ void advance_timed_object_and_retire(TimedStatusObjectBody *counter) {
     }
 }
 
-extern s32 D_800A5D5C;
 
 /* Set the object data pointer and increment the global state counter. */
 void create_timed_status_object(void) {
@@ -709,10 +702,6 @@ void display_fixed_item_action_message(void) {
 }
 
 
-extern s32 D_800DCF08[];
-extern s32 D_800DCF3C;
-extern s32 D_800DCF44;
-extern s32 D_800DCF48;
 
 /* Selects a value from object flags and the highest matching state index. */
 s32 select_status_text(void *object) {
@@ -880,8 +869,8 @@ s32 get_random_scaled_value(s16 input_value) {
 
 /* Save and clear bit 4 of the current record flags. */
 void save_and_clear_actor_blind_flag(void) {
-    D_800DD878 = ((u32) ((u32)dungeon_actor_ring_anchor->flags1C) >> 4) & 1;
-    dungeon_actor_ring_anchor->flags1C = (u32) (((u32)dungeon_actor_ring_anchor->flags1C) & ~ACTOR_BLIND);
+    D_800DD878 = (dungeon_actor_ring_anchor->flags1C >> 4) & 1;
+    dungeon_actor_ring_anchor->flags1C = (u32) (dungeon_actor_ring_anchor->flags1C & ~ACTOR_BLIND);
 }
 
 /* Restore bit 4 of the current record flags when it was saved as set. */
@@ -1098,7 +1087,6 @@ void stagger_record_values_by_step(Record *record, s16 step)
 
 
 s32 register_node(void *entry, void *registration_id);
-extern u8 D_80089074[];
 extern M2C_UNK D_800A6B70;
 
 typedef struct S_800A6C00_0 {

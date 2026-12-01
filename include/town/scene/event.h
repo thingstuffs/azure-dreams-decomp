@@ -34,4 +34,8 @@ s32 query_priority_event_state(void);
 s32 *advance_event_state_and_get_resource(void);
 u8 *reset_event_entry_and_get_resource(void);
 
+extern s8 D_8001ED72;
+extern s8 D_8001F092;
+extern s32 D_800CA0D4;
+
 #endif

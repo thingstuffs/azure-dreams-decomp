@@ -7,6 +7,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from declaration_homes import Sweep, projected_data_prefixes
+from refresh_layout_inline import line_map
 
 
 class DeclarationHomesTest(unittest.TestCase):
@@ -67,6 +68,44 @@ class DeclarationHomesTest(unittest.TestCase):
         changed, holds = self.sweep('data', files, relocate=plan, complete_arrays=True)
         self.assertEqual(changed, {})
         self.assertIn(('addresses', old, 'extern anchors changed since review'), holds)
+
+    def test_relocation_includes_the_reviewed_type_header_in_the_home(self):
+        home = 'include/feature.h'
+        source = 'src/feature/user.c'
+        files = {
+            home: '#ifndef FEATURE_H\n#define FEATURE_H\nextern int count;\n#endif\n',
+            'include/shared/entry.h': '#ifndef ENTRY_H\n#define ENTRY_H\ntypedef struct Entry { int v; } Entry;\n#endif\n',
+            source: '#include "shared/entry.h"\n#include "feature.h"\nextern Entry entries[0x10];\n'
+                    'int read(int i) { return entries[i].v; }\n',
+        }
+        plan = [dict(symbol='entries', file=source, home=home, declaration='extern Entry entries[0x10];',
+                     dependency='include/shared/entry.h')]
+        changed, holds = self.sweep('data', files, relocate=plan)
+        self.assertEqual(holds, [])
+        self.assertEqual(changed[home], '#ifndef FEATURE_H\n#define FEATURE_H\nextern int count;\n'
+                                        '#include "shared/entry.h"\nextern Entry entries[0x10];\n\n#endif\n')
+        self.assertNotIn('extern Entry', changed[source])
+        self.assertEqual(self.sweep('data', {**files, **changed}, relocate=plan), ({}, []))
+
+        without = [{**row, 'dependency': ''} for row in plan]
+        changed, holds = self.sweep('data', files, relocate=without)
+        self.assertEqual(changed, {})
+        self.assertIn(('entries', source, 'extern type or declaration is unavailable in the selected header'), holds)
+
+    def test_relocation_refuses_a_type_header_that_clashes_with_a_consumer(self):
+        home = 'include/feature.h'
+        files = {
+            home: '#ifndef FEATURE_H\n#define FEATURE_H\nextern int count;\n#endif\n',
+            'include/shared/entry.h': '#ifndef ENTRY_H\n#define ENTRY_H\ntypedef struct Entry { int v; } Entry;\n#endif\n',
+            'src/feature/user.c': '#include "shared/entry.h"\n#include "feature.h"\nextern Entry entries[];\n',
+            'src/feature/other.c': '#include "feature.h"\ntypedef struct Entry { short v; } Entry;\n',
+        }
+        plan = [dict(symbol='entries', file='src/feature/user.c', home=home, declaration='extern Entry entries[];',
+                     dependency='include/shared/entry.h')]
+        changed, holds = self.sweep('data', files, relocate=plan)
+        self.assertEqual(changed, {})
+        self.assertIn(('entries', 'src/feature/user.c',
+                       'reviewed type header would introduce a conflicting binding'), holds)
 
     def test_redundant_prototypes_remove_copies_without_creating_include_edges(self):
         files = {
@@ -324,6 +363,23 @@ class DeclarationHomesTest(unittest.TestCase):
         self.assertEqual(changed, {})
         self.assertIn(('read_value', 'include/legacy.h', 'home not visible at declaration'), holds)
 
+    def test_fixed_width_spelling_of_an_object_is_not_a_conflict(self):
+        files = {
+            'include/common.h': '#ifndef COMMON_H\n#define COMMON_H\ntypedef int s32;\n#endif\n',
+            'include/feature.h': '#ifndef FEATURE_H\n#define FEATURE_H\n#include "common.h"\n'
+                                 'int read_value(void);\nextern s32 counter;\n#endif\n',
+            'include/legacy.h': 'int read_value(void);\n',
+            'src/feature/read.c': '#include "feature.h"\nint read_value(void) { return 1; }\n',
+            'src/client.c': '#include "legacy.h"\nextern int counter;\n',
+        }
+        changed, holds = self.sweep('prototypes', files, connect=True)
+        self.assertEqual(holds, [])
+        self.assertEqual(changed, {'include/legacy.h': '#include "feature.h"\n'})
+        files['src/client.c'] = '#include "legacy.h"\nextern short counter;\n'
+        changed, holds = self.sweep('prototypes', files, connect=True)
+        self.assertEqual(changed, {})
+        self.assertIn(('read_value', 'include/legacy.h', 'home not visible at declaration'), holds)
+
     def test_definition_can_include_existing_prototype(self):
         files = {
             'include/feature.h': '#ifndef FEATURE_H\n#define FEATURE_H\nint read_value(int);\n#endif\n',
@@ -377,6 +433,26 @@ class DeclarationHomesTest(unittest.TestCase):
         }
         changed, holds = self.sweep('prototype-visibility', files)
         self.assertEqual(changed, {source: '#include "feature.h"\n\n' + first + second})
+        self.assertEqual(holds, [])
+
+    def test_prototype_import_remains_in_prefix_after_member_refresh(self):
+        prefix = '#include "base.h"\n'
+        first = '#include "feature.h"\nint first(void) { return 1; }\n'
+        second = 'int lookup(void) { return 2; }\n'
+        source = 'src/feature/merged.c'
+        original = prefix + first + second
+        files = {
+            'include/base.h': '',
+            'include/feature.h': '#ifndef FEATURE_H\n#define FEATURE_H\nint lookup(void);\n#endif\n',
+            source: original,
+            'ledger/layout_inline.jsonl': '\n'.join(json.dumps({
+                'tu_new': source, 'offset': offset, 'inlined_bytes': len(member),
+            }) for offset, member in ((len(prefix), first), (len(prefix + first), second))),
+        }
+        changed, holds = self.sweep('prototype-visibility', files)
+        revised = changed[source].encode()
+        first_start = line_map(original.encode(), revised)(len(prefix))
+        self.assertIn(b'#include "feature.h"\n', revised[:first_start])
         self.assertEqual(holds, [])
 
     def test_publish_data_preserves_name_and_extent(self):

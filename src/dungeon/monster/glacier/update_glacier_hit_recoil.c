@@ -8,7 +8,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 
-extern u8 D_801760D4;
 
 
 /* Updates staged movement toward a target tile and finalizes the action. */

@@ -54,4 +54,6 @@ extern s32 kid_fade_effect_image_offsets[];
 extern u8 kid_ray_sprite_source[12];
 extern u8 kid_hurt_direction_frames[];
 
+extern u8 D_801743EC[];
+
 #endif

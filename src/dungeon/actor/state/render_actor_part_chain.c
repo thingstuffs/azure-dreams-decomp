@@ -13,7 +13,7 @@ typedef struct Entry {
 extern void render_actor_sprite_parts(void *unused, void *position, Entry *sprite, s16 depth_bias);
 
 /* Processes unflagged entries while following the state chain. */
-s32 render_actor_part_chain(void *state_base, void *entry_data, Entry *entry)
+s32 render_actor_part_chain(void *state_base, ObjectPosition *entry_data, Entry *entry)
 {
     void *state = state_base;
 

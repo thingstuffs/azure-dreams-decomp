@@ -3,7 +3,6 @@
 #include "engine/texture.h"
 #include "town/shop/object.h"
 
-extern u8 D_800891F8[0x29];
 
 typedef struct CopyData {
     u32 words[10];

@@ -20,6 +20,7 @@ void *create_fading_particle_ring(void *owner_body, void *source, int unused, in
 
 /* Callback entry points. */
 struct RotatingFadeQuadBody;
+struct RadialEffectSegmentBody;
 int build_sorted_effect_quads(struct RotatingFadeQuadBody *quad_entry);
 void advance_damped_effect_and_expire(struct FadeEffect *effect, int *motion);
 
@@ -49,6 +50,7 @@ void create_attached_effect(Rec_func_800247B8_arg0 *owner, void *unused_motion, 
 void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsigned short sound_id);
 
 #include "records/Rec_func_800D4BD4_arg1.h"
+#include "sdk/libgte_matrix.h"
 
 /* Color and countdown shared by the damped and jittering particles. */
 typedef struct FadingMotionParticleBody {
@@ -69,7 +71,7 @@ s32 draw_linked_depth_sliced_quads(void *payload, struct ObjectPosition *positio
 
 void *create_effect_object_groups(s16 x, s16 y, s16 z);
 s32 draw_adjacent_row_quads(void);
-void project_depth_sliced_quads(void *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
+void project_depth_sliced_quads(struct RadialEffectSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias);
 
 void finish_actor_effect_action(ActorRecord *action_state, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *actor);
 
@@ -106,5 +108,12 @@ typedef struct DirectedMovementWork {
 } DirectedMovementWork;
 
 void emit_particle_then_wait_for_path_release(void *effect, ObjectPosition *transform, SpriteFrameState *visual);
+
+extern u8 D_800240C0[9];
+extern u8 D_80024A08[9];
+extern u8 D_800D5AC0[];
+extern u8 D_800E2450[];
+
+extern SVECTOR D_80026648[];
 
 #endif

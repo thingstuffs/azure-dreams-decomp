@@ -41,7 +41,6 @@ typedef struct S_818C32F4_5 {
     s32 unk_14;
 } S_818C32F4_5;
 
-extern u8 D_80024A08[9];
 
 /* Creates an object with the supplied identifier, data, and visual template. */
 s32 create_dimmed_copy_effect(s32 *object_id, S_818C32F4_4 *source_data, SpriteFrameState *visual_template) {

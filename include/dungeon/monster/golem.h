@@ -83,6 +83,7 @@ void * create_actor_animation_effect(ActorRecord *unused, ObjectPosition *positi
 
 #include "records/Rec_D_80082E80.h"
 #include "records/Rec_func_80172D08_arg1.h"
+#include "dungeon/actor/callback.h"
 void *create_large_animation_effect(ActorRecord *unused, ObjectPosition *position, SpriteFrameState *source);
 
 void advance_timed_directional_reset(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
@@ -95,5 +96,9 @@ extern u8 D_80175F50;
 extern u8 D_80175F60;
 
 extern u8 golem_particle_update_address[];
+
+extern u8 D_80175018;
+
+extern ActorCallback golem_behavior_handlers[];
 
 #endif

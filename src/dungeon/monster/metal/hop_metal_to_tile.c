@@ -56,7 +56,7 @@ typedef struct {
     u16 action_flags;
 } Entity;
 
-extern u8 metal_action_resume_address[];
+#include "dungeon/monster/metal.h"
 
 struct SpriteFrameState;
 extern void spend_actor_mp(Entity *, s32);

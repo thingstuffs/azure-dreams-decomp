@@ -593,4 +593,11 @@ extern s32 D_80408CDC[3];
 
 void card_dev_initialize_option_panel(CardBackgroundBody *record, ObjectNodeHeader *owner);
 
+extern s32 D_80408CDC[3];
+
+extern s32 D_80083834[];
+extern s32 D_8008DAB4_2[];
+
+extern u8 D_8040C628[0x1C];
+
 #endif

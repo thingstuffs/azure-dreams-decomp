@@ -30,14 +30,6 @@ typedef struct S_818BDD8C_2 {
 } S_818BDD8C_2;   /* arg0 in create_owner_tinted_effect */
 
 
-typedef struct S_818BDD8C_5 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_818BDD8C_5;
 
 /* Creates an object with its owner, rendering parameters, and supplied data. */
 void *create_owner_tinted_effect(S_818BDD8C_2 *owner, ObjectPosition *initial_data)
@@ -51,7 +43,7 @@ void *create_owner_tinted_effect(S_818BDD8C_2 *owner, ObjectPosition *initial_da
     SpriteFrameState *render;
     ObjectNodeHeader *object;
     OwnerTintedEffectBody *state;
-    S_818BDD8C_5 *object_data;
+    ObjectPosition *object_data;
 
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
@@ -81,7 +73,7 @@ void *create_owner_tinted_effect(S_818BDD8C_2 *owner, ObjectPosition *initial_da
             register_node(call_obj, project_sprite_chain);
         }
         object_data = object->position;
-        *object_data = *(S_818BDD8C_5 *)initial_data;
+        *object_data = *initial_data;
         return object;
     }
     return 0;

@@ -15,7 +15,6 @@
 
 
 
-extern u8 D_80171320[];
 #include "dungeon/monster/saber.h"
 
 /*

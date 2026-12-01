@@ -5,12 +5,6 @@
 #include "dungeon/monster/beldo_large.h"
 
 /* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0x2];
-    u16 field_02;
-    u8 pad_04[0x2];
-    u16 field_06;
-} RecordFieldView_8133879C;
 
 
 
@@ -38,7 +32,7 @@ void apply_script_direction_record(void *unused_0, ObjectPosition *record, Sprit
     }
     {
         register u16 *default_words = (u16 *)((u8 *)(&view_reference_entity));
-        record->x.unsigned_parts.integer = default_words[1];
-        record->y.unsigned_parts.integer = default_words[3];
+        record->x.w.i = default_words[1];
+        record->y.w.i = default_words[3];
     }
 }

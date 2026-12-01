@@ -36,28 +36,6 @@ struct SpriteFrameState;
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 
-typedef struct {
-    u8 pad0[2];
-    u16 x;
-    u8 pad4[2];
-    u16 y;
-    u8 pad8[2];
-    u16 z;
-} CL_CC5000_8017087C_CopyFields;
-
-typedef struct {
-    u8 pad0[0xC];
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 padF;
-    s16 field10;
-    u8 pad12[2];
-    u16 field14;
-    u8 pad16[6];
-    s16 field1C;
-    s16 field1E;
-} CL_CC5000_8017087C_Part;
 
 typedef struct {
     ObjectNodeHeader header;
@@ -226,10 +204,6 @@ typedef struct CL_CC5000_80172180_S_80172180_1 {
     s8 action_tick;
 } CL_CC5000_80172180_S_80172180_1;   /* state in begin_block_attack_slot_d */
 
-typedef struct CL_CC5000_80172180_S_80172180_2 {
-    u8 pad_00[0x2C];
-    u8 * unk_2C;
-} CL_CC5000_80172180_S_80172180_2;   /* render_state in begin_block_attack_slot_d */
 
 /* Finish the pending action, restore animation, and advance its entity countdown. */
 
@@ -322,10 +296,6 @@ typedef struct CL_CC5000_80172BCC_S_func_80C953CC_4 {
     s8 unk_73;
 } CL_CC5000_80172BCC_S_func_80C953CC_4;
 
-typedef struct CL_CC5000_80172BCC_S_func_80C953CC_5 {
-    u8 pad_00[0xA6];
-    u16 unk_A6;
-} CL_CC5000_80172BCC_S_func_80C953CC_5;
 
 typedef struct CL_CC5000_80172BCC_S_func_80C953CC_6 {
     u8 pad_00[0x24];
@@ -333,10 +303,6 @@ typedef struct CL_CC5000_80172BCC_S_func_80C953CC_6 {
     s16 unk_26;
 } CL_CC5000_80172BCC_S_func_80C953CC_6;
 
-typedef struct CL_CC5000_80172BCC_S_func_80C953CC_7 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} CL_CC5000_80172BCC_S_func_80C953CC_7;
 
 typedef struct CL_CC5000_80172BCC_S_func_80C953CC_8 {
     u8 pad_00[0x6];
@@ -362,12 +328,6 @@ typedef struct CL_CC5000_80172BCC_S_func_80C953CC_9 {
 typedef struct CL_CC5000_80172BCC_Copy12 {
     u8 bytes[12];
 } CL_CC5000_80172BCC_Copy12;
-
-typedef struct CL_CC5000_80172BCC_Item {
-    u8 pad[0x12];
-    u8 kind;
-    u8 pad2;
-} CL_CC5000_80172BCC_Item;
 
 /* Advance the actor's item action, spawn its effect, and restore its position when finished. */
 
@@ -496,12 +456,6 @@ typedef struct S_80174B3C_1 {
     s8 action_tick;
 } S_80174B3C_1;   /* state in begin_block_action_23_slot_d */
 
-typedef struct CL_CC5000_80174B3C_S_80174B3C_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x6];
-    u16 unk_0A;
-} CL_CC5000_80174B3C_S_80174B3C_2;   /* &g_dungeon_status in begin_block_action_23_slot_d */
 
 /* Enter action 23, then release the state CL_CC5000_80174B3C_handler when the entity action completes. */
 
@@ -527,10 +481,6 @@ typedef struct CL_CC5000_80174D14_S_80C97514_0 {
     u8 pad_A6[0x6];
     void * unk_AC;
 } CL_CC5000_80174D14_S_80C97514_0;   /* arg0 in update_block_replacement_slot_d */
-
-typedef struct CL_CC5000_80174D14_S_80C97514_2 {
-    u8 unk_00;
-} CL_CC5000_80174D14_S_80C97514_2;   /* &D_801633A9 in update_block_replacement_slot_d */
 
 
 typedef struct CL_CC5000_80174D14_S_80C97514_5 {
@@ -639,15 +589,13 @@ extern s16 check_movement_clearance_and_height(s16,void *,void *,s32);
 extern void prepare_directional_attack(void *, void *, s16, s32, s32);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern s16 get_tile_chebyshev_distance(void *, void *);
-extern s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
+#include "dungeon/item.h"
 extern s16 get_actor_height_difference(void *,void *);
 extern void apply_monster_koyaw_data(s32 flags, s8 *dst);
 extern void *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 extern void *probe_directional_neighbor(void *, s32, s32, u32);
 extern void *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
 #include "dungeon/item/position.h"
-extern s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out);
-extern void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
 extern void update_actor_proximity_flag(void *source, void *state, s32 lower_limit, s32 upper_limit, s8 *result);
 extern void set_record_integer_tile_center(ObjectPosition *, s32, s32);
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
@@ -679,7 +627,7 @@ extern s16 relink_entity_and_clear_high_flag(void *context, void *position, Acto
  * is the existing certified fa7000 contract, not a per-function flag. */
 extern s16 sample_terrain_surface_height(s32,s32,s16);
 
-void init_neutral_sprite_effect_at_position(CL_CC5000_8017087C_Object *object, s32 field60_value, CL_CC5000_8017087C_CopyFields *source_coords);
+void init_neutral_sprite_effect_at_position(CL_CC5000_8017087C_Object *object, s32 field60_value, ObjectPosition *source_coords);
 void update_growing_rotating_fade_slot_d(void *effect_arg, void *unused, SpriteFrameState *visual);
 void *spawn_block_slot_d(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
 void func_8015F02C(CL_CC5000_8017102C_S_8017102C_0 *state, void *motion, CL_CC5000_8017102C_S_8017102C_2 *sprite, CL_CC5000_8017102C_S_8017102C_1 *actor);

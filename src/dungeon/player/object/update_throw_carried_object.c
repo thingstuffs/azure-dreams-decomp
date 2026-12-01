@@ -11,12 +11,6 @@
 #include "engine/graphics.h"
 #include "dungeon/data.h"
 
-typedef struct {
-    u8 pad0[2];
-    u16 field2;
-    u8 pad4[6];
-    s16 fieldA;
-} D_80083460_t;
 
 extern s32 measure_directional_stopping_distance(s16, ObjectPosition *, void *, s32);
 
@@ -39,10 +33,6 @@ typedef struct S_8008FA7C_3 {
     union { ActorRecord *p; u32 i; } unk_124;   /* accessed as both */
 } S_8008FA7C_3;   /* arg0 in update_throw_carried_object */
 
-typedef struct S_8008FA7C_4 {
-    u8 pad_00[0x1C];
-    u32 unk_1C;
-} S_8008FA7C_4;   /* object in update_throw_carried_object */
 
    /* object2 in update_throw_carried_object */
 
@@ -73,7 +63,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
     s32 saved_value;
     s16 action_result;
     u32 mask_or_base;
-    u32 object_or_base;
+    unsigned long object_or_base;
     SpriteFrameState *init_anim;
 
     state = actor->action_phase;
@@ -112,7 +102,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         {
             u32 set_mask;
             u32 linked_flags;
-            S_8008FA7C_4 *linked_object;
+            ActorRecord *linked_object;
             ActorRecord *linked_result;
             SpriteFrameState *active_anim;
             u8 *active_table;
@@ -123,12 +113,12 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
             S_8008FA7C_3 *actor_view = (S_8008FA7C_3 *)actor;
 
             mask_or_base = 0xFFEF0000;
-            linked_object = (S_8008FA7C_4 *)actor_view->unk_124.p;
+            linked_object = actor_view->unk_124.p;
             set_mask = 0x200000;
-            linked_flags = linked_object->unk_1C;
+            linked_flags = linked_object->flags1C;
             mask_or_base |= 0xFFFF;
             linked_flags |= set_mask;
-            linked_object->unk_1C = linked_flags;
+            linked_object->flags1C = linked_flags;
             linked_result = actor_view->unk_124.p;
             active_anim = animation;
             linked_result->unk_8A = action_result;
@@ -141,7 +131,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
             entity_flags &= mask_or_base;
             mask_or_base = 0x80080000;
             saved_value = ((S_8008FA7C_7 *)((u8 *)mask_or_base))->unk_1484;
-            object_or_base = (u32)((D_80083460_t *)&g_dungeon_status);
+            object_or_base = (unsigned long)&g_dungeon_status;
             ((S_8008FA7C_7 *)((u8 *)mask_or_base))->unk_1484 = 0;
             active_table = player_jump_frame_set;
             entity->flags1C = entity_flags;
@@ -188,7 +178,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
         }
 
     case 3:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         g_dungeon_status.flags |= 0x412;

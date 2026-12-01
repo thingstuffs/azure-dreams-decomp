@@ -5,7 +5,6 @@
 #include "town/data.h"
 
 extern s32 mother_event_object_entries[];
-extern u8 D_800C7CF0[];
 
 void initialize_actor_slot_four_countdown(TownObjectRecord *actor, ObjectPosition *unused_position, SpriteFrameState *output) {
     initialize_object_entries(actor, output, mother_event_object_entries);

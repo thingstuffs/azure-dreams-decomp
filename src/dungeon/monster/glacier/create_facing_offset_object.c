@@ -48,26 +48,6 @@ typedef struct {
 } BlockObject;
 
 typedef struct {
-    u8 pad0[8];
-    PayloadObject *payload;
-    ChildObject *child;
-    u8 *resource10;
-    u8 pad14[0x40];
-    u32 copy54[3];
-} AllocationObject;
-
-typedef struct {
-    u8 pad0[0xa];
-    u16 height;
-} Arg1Object;
-
-typedef struct {
-    u8 pad0[0x24];
-    u8 x24;
-    u8 y25;
-} Arg2Object;
-
-typedef struct {
     u8 bytes[12];
 } Copy12;
 
@@ -89,7 +69,6 @@ typedef struct {
     u32 flags1c;
 } SecondaryBlock;
 
-extern u8 D_8017612C[];
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -128,7 +107,7 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         payload = allocated->position;
         payload->x.v = (((block->tile_x << 6) + 0x20) << 0x10);
         payload->y.v = (((block->tile_y << 6) + 0x20) << 0x10);
-        payload->z.v = sample_terrain_surface_height(payload->x.unsigned_parts.integer, ((u16)(payload->y.w.i)),
+        payload->z.v = sample_terrain_surface_height((u16)payload->x.w.i, ((u16)(payload->y.w.i)),
             (s16)(position->z.w.i - 0x20)) << 0x10;
         block->angle_copy = owner->facing;
         block->angle_index = (owner->facing >> 9) & 7;

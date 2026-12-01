@@ -6,6 +6,7 @@
 #include "common.h"
 #include "m2c_compat.h"
 #include "sdk/libgte.h"
+#include "shared/entity.h"
 
 typedef struct S_8009A724_0 {
     u8 pad_00[0x4];
@@ -19,14 +20,6 @@ typedef struct S_8009A724_0 {
     u16 unk_38;
 } S_8009A724_0;
 
-/* arg0 in approach_player_angle_target */
-typedef struct S_8009A724_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-} S_8009A724_1;
-
 typedef struct S_8009A81C_0 {
     u8 pad_00[0x4];
     void (*unk_04)(void);
@@ -37,23 +30,15 @@ typedef struct S_8009A81C_0 {
     s16 unk_38;
 } S_8009A81C_0;
 
-/* arg0 in update_player_countdown_values */
-typedef struct S_8009A81C_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-} S_8009A81C_1;
-
 /* Registered code-address alias for update_player_countdown_values. */
-void D_8009A81C(S_8009A81C_0 *state, S_8009A81C_1 *values);
+void D_8009A81C(S_8009A81C_0 *state, ObjectPosition *values);
 
 /* Shared import declarations; data casts preserve each measured view. */
 
 
 /* Functions defined in this translation unit. */
-void approach_player_angle_target(S_8009A724_0 *state, S_8009A724_1 *position);
-void update_player_countdown_values(S_8009A81C_0 *state, S_8009A81C_1 *values);
+void approach_player_angle_target(S_8009A724_0 *state, ObjectPosition *position);
+void update_player_countdown_values(S_8009A81C_0 *state, ObjectPosition *values);
 void player_no_op(void);
 s16 approach_scalar_target(s32 divisor, s16 current, s16 target);
 

@@ -30,14 +30,6 @@ typedef struct TargetTravelStatusBody {
     s16 active_children;
 } TargetTravelStatusBody;
 
-typedef struct ovl_18ca83c_818AAE60_S_80024660_1 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x34];
-    void * unk_60;
-    u8 pad_64[0x24];
-    s16 unk_88;
-} ovl_18ca83c_818AAE60_S_80024660_1;
 typedef struct ovl_18ca83c_818AAE60_S_80024660_3 {
     u8 pad_00[0x8];
     void * unk_08;
@@ -55,19 +47,10 @@ typedef struct ovl_18ca83c_818AAE60_S_80024660_7_pre {
     ObjectPosition * unk_00;
     u8 pad_04[0x14];
 } ovl_18ca83c_818AAE60_S_80024660_7_pre;
-typedef struct ovl_18ca83c_818AAE60_S_80024660_9 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} ovl_18ca83c_818AAE60_S_80024660_9;
 typedef struct ovl_18ca83c_818AAE60_S_80024660_10 {
     u8 pad_00[0x18];
     s32 unk_18;
 } ovl_18ca83c_818AAE60_S_80024660_10;
-typedef struct ovl_18ca83c_818AAE60_S_80024660_12 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} ovl_18ca83c_818AAE60_S_80024660_12;
 typedef struct {
     s32 pos[3];
     u8 pad18[0xC];

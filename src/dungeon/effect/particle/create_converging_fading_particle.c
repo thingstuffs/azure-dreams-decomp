@@ -44,16 +44,16 @@ void create_converging_fading_particle(
         object->update_callback = update_converging_fading_particle;
 
         object->position->x.w.i =
-            source_obj->position->x.unsigned_parts.integer + saved_offset_x;
+            source_obj->position->x.w.i + saved_offset_x;
         object->position->y.w.i =
-            source_obj->position->y.unsigned_parts.integer + saved_offset_y;
+            source_obj->position->y.w.i + saved_offset_y;
         object->position->z.w.i =
-            source_obj->position->z.unsigned_parts.integer + saved_offset_z - 40;
+            source_obj->position->z.w.i + saved_offset_z - 40;
 
         state = NODE_BODY(object);
-        state->target_x = source_obj->position->x.unsigned_parts.integer;
-        state->target_y = source_obj->position->y.unsigned_parts.integer;
-        state->target_z = source_obj->position->z.unsigned_parts.integer;
+        state->target_x = source_obj->position->x.w.i;
+        state->target_y = source_obj->position->y.w.i;
+        state->target_z = source_obj->position->z.w.i;
 
         quotient_x = -(saved_offset_x << 16) / ((s16)duration / 8);
         calculation = quotient_x / 2;

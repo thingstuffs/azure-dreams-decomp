@@ -17,8 +17,8 @@ void spawn_flickering_triangles_from_view(State *state) {
     state->intensity_scale = (rcos(g_game_work.view.camera_rotation.parts.viewAngle) + 0x1000) / 2;
     state->base_x = -rcos(g_game_work.view.camera_rotation.parts.viewAngle) / 24;
     state->angle = ratan2(state->base_x, 160);
-    state->camera_x = ((u16)g_game_work.view.camera_position.parts.camera_position_x);
-    state->camera_y = ((u16)g_game_work.view.camera_position.parts.camera_position_y);
+    state->camera_x = ((u16)g_game_work.view.camera_position.camera_position_x);
+    state->camera_y = ((u16)g_game_work.view.camera_position.camera_position_y);
 
     if (--state->spawn_cooldown <= 0) {
         state->spawn_cooldown = 15;

@@ -17,7 +17,6 @@
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
 #include "dungeon/system.h"
-struct Row_818FE800_Target;
 
 typedef struct { u8 bytes[8]; } Packed8 __attribute__((packed));
 typedef struct { u8 bytes[12]; } Packed12 __attribute__((packed));
@@ -35,7 +34,7 @@ typedef union {
 } Local38;
 
 /* cfail-repair: tf7-phase1-cache-v3 */
-void apply_random_actor_value_adjustment(struct Row_818FE800_Target *target, s32 level, void *record);          /* extern */
+void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, void *record);          /* extern */
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/particle/particle_update_flag.h"
 #include "dungeon/actor.h"
@@ -218,16 +217,16 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             && !(parent_object->sprite->flags & 0x8000)) {
             return;
         }
-        motion->x.unsigned_parts.integer = (u16) parent_position->x.w.i;
-        motion->y.unsigned_parts.integer = (u16) parent_position->y.w.i;
+        motion->x.w.i = (u16) parent_position->x.w.i;
+        motion->y.w.i = (u16) parent_position->y.w.i;
         parent_height = parent_position->z.w.i;
-        motion->z.unsigned_parts.integer = parent_height;
+        motion->z.w.i = parent_height;
         if (!(parent_object->sprite->flags & 0x8000)) {
-            motion->x.unsigned_parts.integer = (u16) (motion->x.unsigned_parts.integer + ((u16)offset.vx));
-            motion->y.unsigned_parts.integer = (u16) (motion->y.unsigned_parts.integer + ((u16)offset.vy));
-            motion->z.unsigned_parts.integer = (u16) (motion->z.unsigned_parts.integer + ((u16)offset.vz));
+            motion->x.w.i = (u16) (motion->x.w.i + ((u16)offset.vx));
+            motion->y.w.i = (u16) (motion->y.w.i + ((u16)offset.vy));
+            motion->z.w.i = (u16) (motion->z.w.i + ((u16)offset.vz));
         } else {
-            motion->z.unsigned_parts.integer = (u16) (parent_height - 0x40);
+            motion->z.w.i = (u16) (parent_height - 0x40);
         }
         if (!(effect->flags & 4)) {
             register_node(NODE_HEADER(effect), project_sprite_chain);
@@ -246,7 +245,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         flight_target = parent->unk_60;
         if (flight_target != NULL) {
             target_pos_or_step = ((S_818FF710_7_pre *)flight_target)[-1].unk_00;
-            effect->target_height = (s16) (target_pos_or_step->z.unsigned_parts.integer
+            effect->target_height = (s16) (target_pos_or_step->z.w.i
                 - (entity_height_offsets[flight_target->species] + 0x40));
             origin = ((SpriteLinkPrefixView *)parent)[-1].sprite;
             effect->next_tile_x = (s8) (origin->tile_x + dir_step_x[effect->direction]);
@@ -311,8 +310,8 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         blue_tick = (effect->initial_ticks - effect->flight_ticks) + 1;
         sprite->color.c.b =
             (s8) (((s32) (blue_tick * blue_tick * 0x6C) / (s16) effect->ticks_squared) + 0x14);
-        if ((check_adjacent_tile_height_clearance(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,
-            (s16) motion->z.unsigned_parts.integer, parent->unk_60) << 0x10) != 0) {
+        if ((check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
+            motion->z.w.i, parent->unk_60) << 0x10) != 0) {
             effect->state = 8;
             effect->timer = 0U;
             sprite->color.c.b = 0;
@@ -335,9 +334,9 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
                     hit_target->velocity_z.v = (hit_target->velocity_z.v | 0x100000);
                 }
                 target_pos_or_step = ((S_818FF710_31_pre *)(parent->unk_60))[-1].unk_00;
-                motion->x.unsigned_parts.integer = (u16) target_pos_or_step->x.unsigned_parts.integer;
-                motion->y.unsigned_parts.integer = (u16) target_pos_or_step->y.unsigned_parts.integer;
-                motion->z.unsigned_parts.integer = (u16) effect->target_height;
+                motion->x.w.i = (u16) target_pos_or_step->x.w.i;
+                motion->y.w.i = (u16) target_pos_or_step->y.w.i;
+                motion->z.w.i = (u16) effect->target_height;
                 create_owner_linked_mirrored_sprite(effect, motion, sprite);
                 return;
             }

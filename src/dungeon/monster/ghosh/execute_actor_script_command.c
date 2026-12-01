@@ -11,7 +11,6 @@
 
 #include "dungeon/actor/state.h"
 
-extern u8 D_8016EEBC[];
 
 /* Executes the current actor script command and advances its repeat counter. */
 s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_context, SpriteFrameState *sprite_arg) {

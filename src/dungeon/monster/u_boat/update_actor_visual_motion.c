@@ -15,7 +15,6 @@ typedef void (*Callback)(void *, void *, void *, void *);
 #include "engine/texture.h"
 #include "sdk/libgte.h"
 #include "slus.h"
-extern Callback uboat_callbacks[];
 
 struct ActorRecord;
 struct ObjectPosition;

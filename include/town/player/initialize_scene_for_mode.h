@@ -70,16 +70,6 @@ typedef struct func_80092AB0_S_80090210_0 {
     s16 unk_26;
 } func_80092AB0_S_80090210_0;
 
-typedef struct func_80092AB0_S_80090210_1 {
-    u8 pad_00[0x28];
-    s32 unk_28;
-} func_80092AB0_S_80090210_1;
-
-typedef struct func_80092AB0_S_80090210_2 {
-    u8 pad_00[0x438];
-    u8 pad_438[0x4];
-} func_80092AB0_S_80090210_2;
-
 typedef void (*func_80092C9C_ObjectCallback)(void *, s32, s32);
 
 typedef void (*func_80092C9C_ActorCallback)(void *, void *, s32);
@@ -95,14 +85,12 @@ void clear_record_state_or_update(struct ObjectPosition *record);
 #include "town/player.h"
 
 #include "engine/object.h"
-extern void zero_words(void *dst, s32 count);
+#include "slus.h"
 extern void register_node(func_80092868_TownObject *object, void *data);
 extern void initialize_circular_list_head(void);
 extern void init_town_motion_list(void);
 #include "town/person/object.h"
 #include "town/map/position.h"
-s32 load_town_sprite_bundle(void);
-s32 load_alternate_town_sprite_bundle(void);
 void dispatch_selected_entry_if_nonzero();
 #include "town/player/object.h"
 extern s32 service_script_controller(void);

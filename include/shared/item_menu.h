@@ -31,10 +31,6 @@ typedef struct ItemMenuSceneState {
 typedef struct ItemMenuTransition ItemMenuDelayState;
 
 /* Signed flag word at +0x1C of the shop record. */
-typedef struct ItemMenuFlagsView {
-    unsigned char pad_00[0x1C];
-    int unk_1C;
-} ItemMenuFlagsView;
 
 /* Second 16-byte record of one item-menu display part (rebuild_pointer_pool bank B).
  * Word +0 is the part's packed colour word (update_item_menu_selection stores D_800891F4 there and

@@ -14,9 +14,9 @@
 
 typedef struct S_80172B00_0 {
     u8 pad_00[0x2A];
-    u16 unk_2A;
+    s16 unk_2A;
     u8 pad_2C[0x68];
-    u16 unk_94;
+    s16 unk_94;
     s16 unk_96;
     u8 pad_98[0x14];
     ObjectNodeHeader *unk_AC;

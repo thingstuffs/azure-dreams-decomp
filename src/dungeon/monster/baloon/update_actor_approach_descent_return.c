@@ -42,7 +42,6 @@ typedef struct WorldStatePage {
 
 extern s32 dungeon_mode_state;
 
-extern u8 D_80170940[];
 
 extern s32 get_entity_class(void *);
 #include "dungeon/actor/spend_actor_mp_api.h"
@@ -286,7 +285,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             u32 player_flags;
             u16 height;
 
-            player_flags = ((u32)player->flags14) & 0xFFEFFFFF;
+            player_flags = player->flags14 & 0xFFEFFFFF;
 
             scene_base = ((&scene_object_list_anchor));
             scene = (S_80175CD8_5 *)(NODE_BODY(scene_base));

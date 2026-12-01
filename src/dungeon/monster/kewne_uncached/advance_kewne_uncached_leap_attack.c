@@ -13,7 +13,6 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 
 extern u8 kewne_uncached_action_resume_address[];
-extern u8 D_80175CA8[];
 
 /* Updates action movement and directional animation through three states. */
 void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *object, ActorRecord *actor)

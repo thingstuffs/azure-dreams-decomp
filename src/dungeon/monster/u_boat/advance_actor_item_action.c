@@ -25,10 +25,8 @@ typedef struct Copy48 {
 } Copy48;
 
 
-extern u8 D_800D58D8[];
-#include "modules/dungeon_ovl_7f43f800_p01.h"
-extern u8 D_800E2410[];
 #include "dungeon/monster/u_boat.h"
+#include "modules/dungeon_ovl_7f43f800_p01.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"

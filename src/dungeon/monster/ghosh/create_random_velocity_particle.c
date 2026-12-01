@@ -9,18 +9,13 @@
 #include "sdk/libc.h"
 #include "slus.h"
 
-typedef struct S_80172F44_4 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} S_80172F44_4;   /* arg0 in create_random_velocity_particle */
 
 void update_accelerating_growing_particle(void *effect_arg, ObjectPosition *position, SpriteFrameState *animation);
 
 /* Creates a visual effect at an offset position with randomized state. */
 /* Creates an offset dark-gray Ghosh particle with randomized velocity, scale 0x400, and the
  * growing-particle callback. */
-void create_random_velocity_particle(S_80172F44_4 *position, s32 x_offset, s32 y_offset, s32 z_offset)
+void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32 y_offset, s32 z_offset)
 {
     ObjectNodeHeader *object;
     ObjectPosition *transform;
@@ -43,15 +38,15 @@ void create_random_velocity_particle(S_80172F44_4 *position, s32 x_offset, s32 y
         display->flags |= 0xC;
 
         transform = object->position;
-        transform->x.v = position->unk_00;
-        transform->y.v = position->unk_04;
+        transform->x.v = position->x.v;
+        transform->y.v = position->y.v;
 
         x_integer = ((u16)(transform->x.w.i));
-        z_fixed = position->unk_08;
+        z_fixed = position->z.v;
         transform->x.w.i = x_integer + x_offset;
         transform->z.v = z_fixed;
-        (transform->y).unsigned_parts.integer += (y_offset);
-        (transform->z).unsigned_parts.integer += (z_offset);
+        (transform->y).w.i += (y_offset);
+        (transform->z).w.i += (z_offset);
 
         random_value = rand();
         state->velocity_x = random_value - 0x8000;

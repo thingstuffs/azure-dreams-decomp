@@ -15,10 +15,6 @@ extern void func_8023FA58(); /* Unprototyped: this site's argument count or type
 
 extern u8 D_80526704[];
 
-extern u8 D_8052D4B8[];
-extern u8 D_8052DE94[];
-extern u8 D_8052DF68[];
-extern u8 D_8052E1E0[];
 extern u8 D_80530154[];
 
 /* Build the town HUD: the frame object, its three child slots, the gauge sprite and the five icons. */

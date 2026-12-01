@@ -43,10 +43,6 @@ typedef struct OwnerCallbackObject {
 
 /* The callback's third context has a halfword at +0x12; its other fields
  * are not established by the recovered initializer. */
-typedef struct PersonOutput {
-    u8 pad_00[0x12];
-    s16 unk_12;
-} PersonOutput;
 
 /* Install the generic person handlers, store the four per-person data tables
  * (+0x58, +0x5C, +0x7C and the descriptor at +0x80) and register the object in
@@ -107,15 +103,6 @@ void *create_owner_following_sprite(TownObjectRecord *linked_object);
 #include "town/person/state_updates.h"
 
 /* Access view of event initialization callbacks at +0x4C/+0x50/+0x6C. */
-typedef struct PersonSetupState {
-    u8 pad_00[0x4C];
-    s8 mode;
-    s8 phase;
-    u8 pad_4E[2];
-    void *callback;
-    u8 pad_54[0x18];
-    s16 timer;
-} PersonSetupState;
 
 void begin_mother_event_pause(TownObjectRecord *object, ObjectPosition *unused, SpriteFrameState *context);
 void start_reaction_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
@@ -182,6 +169,11 @@ void init_person_slot_81(TownObjectRecord *object, ObjectPosition *unused_positi
 extern s32 D_800D61F8[];
 extern s32 D_800D64F0[];
 
+extern s32 D_800C283C[];
+extern u8 D_800C7CF0[];
+extern s32 D_800C7E70;
+extern u8 D_800C9F58[];
+extern u8 D_800CA020[];
 extern TownIndexedHandler reaction_action_handlers[];
 
 #endif

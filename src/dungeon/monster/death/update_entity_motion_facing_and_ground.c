@@ -21,7 +21,6 @@ struct SpriteFrameState;
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
-extern Callback death_slot_d_callbacks[];
 
 typedef struct S_8015F3A8_2 {
     u8 pad_00[0x1C];

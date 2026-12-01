@@ -7,8 +7,8 @@
 #include "town.h"
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
-void initialize_target_and_handler_table();    /* extern */
 extern M2C_UNK D_800CFFF0;
+void initialize_target_and_handler_table();    /* extern */
 
 /* Check the record, tick its countdown, and dispatch the appropriate handler. */
 void advance_timed_script_controller(Rec_func_80097D54_arg0 *record, ObjectPosition *call_arg_1, SpriteFrameState *call_arg_2, s32 check_arg) {

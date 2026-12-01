@@ -132,7 +132,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     if (update_callback != 0) {
         update_callback(entity, motion, sprite, entity);
     }
-    ((R16_80170A58_Callback *)D_8017426C)[entity->action_id](entity, motion, sprite, entity);
+    D_8017426C[entity->action_id](entity, motion, sprite, entity);
     if (previous_state != entity->pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, sprite, entity);
     }
@@ -633,8 +633,8 @@ void choose_clown_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                               &move_data->action_state_flags);
             }
         }
-    } else if ((s8)position_data->room_index >= 0 &&
-               dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
+    } else if (position_data->room_index >= 0 &&
+               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
         select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
@@ -1350,7 +1350,7 @@ void advance_clown_status_action(ActorRecord *actor, ObjectPosition *context, Sp
             on_actor_status_updated(actor_state);
             if ((get_entity_effect_value(actor_state, STATUS_SLEEP) << 16) != 0) {
                 TileObject *origin = &reference_tile_object;
-                s8 tile = ((s8)(render_record->room_index));
+                s8 tile = ((render_record->room_index));
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
                     ((s16)get_tile_chebyshev_distance(origin, render_record) < 2)) {
@@ -1675,7 +1675,7 @@ void create_angled_source_effect(
 
         transform->x.v = state->center_x + ((state->radius * rcos(wrapped_angle)) << 4);
         transform->y.v = state->center_y + ((state->radius * rsin(wrapped_angle)) << 4);
-        transform->z.w.i = origin->z.unsigned_parts.integer + depth_offset;
+        transform->z.w.i = origin->z.w.i + depth_offset;
 
         display = object->sprite;
         display->scale_y = 0x1000;
@@ -1715,7 +1715,7 @@ void wait_for_clown_action_slot(ActorRecord *entity_data, ObjectPosition *unused
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void fade_entity_colors_to_neutral(MonsterTintTransition *entity, void *unused, SpriteFrameState *source_data)
+void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused, SpriteFrameState *source_data)
 {
     SpriteFrameState *source= source_data;
     GameWork *colors = &g_game_work;

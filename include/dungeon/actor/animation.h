@@ -13,6 +13,7 @@ void update_trailing_effect_animation(ActorTrailWork *effect, TrailMotion *trans
 /* dungeon/actor/animation/initialize_actor_sprite_and_animation.c */
 void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
 
+extern u8 D_800D8728[];
 extern u8 spawn_animation_vram_rows[];
 extern u8 trailing_effect_frame_limit[];
 

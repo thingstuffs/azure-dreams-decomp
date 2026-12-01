@@ -63,7 +63,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
     }
     case 1:
         (motion->velocity_z.v) += 0x1C000;
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         body->action_phase = body->action_phase + 1;

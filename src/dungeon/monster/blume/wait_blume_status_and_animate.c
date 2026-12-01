@@ -26,7 +26,6 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 extern void func_80174890(void *, void *, void *, void *);
 
-extern u8 blume_action_resume_address[];
 #include "dungeon/monster/blume.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
@@ -124,7 +123,7 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
         do {
             if ((s16)get_entity_effect_value(actor, STATUS_SLEEP) != 0) {
                 check_target = ((&reference_tile_object));
-                tile = ((s8)(sprite->room_index));
+                tile = ((sprite->room_index));
             if (tile != reference_tile_object.room_index || tile < 0) {
                     s16 distance;
 

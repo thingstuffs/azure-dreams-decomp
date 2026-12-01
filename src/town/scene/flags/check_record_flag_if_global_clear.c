@@ -10,7 +10,6 @@ typedef struct FlagTestRecord {
 } FlagTestRecord;
 
 extern s32 test_object_bitmap_bit(s32 flag);
-extern s16 D_80016036;
 
 /* Check the record flag only when the global flag is clear. */
 s32 check_record_flag_if_global_clear(void *object) {

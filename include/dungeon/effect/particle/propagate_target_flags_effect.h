@@ -71,19 +71,7 @@ typedef struct S_8196BF24_0 {
     u8 unk_40;
     u8 unk_41;
 } S_8196BF24_0;
-typedef struct S_8196BF24_1 {
-    u8 pad_00[0x1C];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_8196BF24_1;
 
-typedef struct S_8196BFB0_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_8196BFB0_2;
 typedef struct S_8196BE48_0 {
     u8 pad_00[0x2C];
     u16 unk_2C;
@@ -95,11 +83,6 @@ typedef struct S_8196BE48_0 {
     u8 pad_42[0xE];
     u16 unk_50;
 } S_8196BE48_0;
-typedef struct S_8196BE48_1 {
-    u8 pad_00[0x1C];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_8196BE48_1;
 typedef struct S_8196BD3C_2_pre {
     void * unk_00;
     u8 pad_04[0x14];
@@ -197,10 +180,6 @@ typedef struct {
     u8 pad0[0x60];
     void *field60;
 } DungeonState;
-typedef struct {
-    s16 value;
-    u8 pad2[10];
-} S16Global;
 typedef struct S_8196ACE4_4 {
     u8 pad_00[0x14A0];
     s32 unk_14A0;
@@ -255,7 +234,7 @@ extern PackedVec3 staged_particle_sprite_data;
 void select_record_entry_and_value(void *state, void *entries, short index);
 s32 check_left_tile_and_center_height(s32 x, s32 y, s32 z);
 void create_lingering_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16 offset_x, s16 offset_y, s16 offset_z);
-void shrink_effect_and_step_texture(void *effect, s32 unused, S_8196BF24_1 *transform);
+void shrink_effect_and_step_texture(void *effect, s32 unused, SpriteFrameState *transform);
 void advance_particle_emitting_projectile(StagedParticleEffectBody *object, struct ObjectPosition *position, void *render_state);
 void expand_and_animate_sprite_effect(void *effect_data, s32 unused, void *sprite);
 void count_down_effect_by_eight(PointRecord *point);

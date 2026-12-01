@@ -3,7 +3,6 @@
 #include "sdk/libc.h"
 
 struct B32_818CF0E8_S_818CF0E8_1;
-struct B32_818CF0E8_S_818CF0E8_3;
 struct B32_818CF0E8_S_818CF0E8_9;
 
 #include "shared/entity.h"
@@ -99,7 +98,7 @@ typedef struct B32_818CFB74_Spawned {
     u8 pad0[8];
     ObjectPosition *position8;
     B32_818CFB74_Graphic *graphicC;
-    void (*update10)(struct B32_818CF0E8_S_818CF0E8_0 *, ObjectPosition *, struct B32_818CF0E8_S_818CF0E8_3 *);
+    void (*update10)(struct B32_818CF0E8_S_818CF0E8_0 *, ObjectPosition *, SpriteFrameState *);
     u8 pad14[0xA];
     u16 flags1E;
     B32_818CFB74_SpawnData data20;
@@ -176,16 +175,6 @@ typedef struct B32_818CF0E8_S_818CF0E8_2 {
     s16 unk_06;
     Fixed1616 unk_08;
 } B32_818CF0E8_S_818CF0E8_2;
-typedef struct B32_818CF0E8_S_818CF0E8_3 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0xB];
-    s16 unk_1A;
-    u16 unk_1C;
-    u16 unk_1E;
-} B32_818CF0E8_S_818CF0E8_3;
 typedef struct B32_818CF0E8_S_818CF0E8_5 {
     u8 pad_00[0x8];
     void * unk_08;
@@ -254,53 +243,17 @@ typedef struct JitteredTerrainSeekingPointBody {
     u8 pad_34[0xA0];
 } JitteredTerrainSeekingPointBody;
 
-typedef struct B32_818CEB58_S_818CEB58_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} B32_818CEB58_S_818CEB58_1;
-typedef struct B32_818CEB58_S_818CEB58_2 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-} B32_818CEB58_S_818CEB58_2;
-typedef struct B32_818CEB58_S_818CEB58_3 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-} B32_818CEB58_S_818CEB58_3;
-typedef struct B32_818CEB58_S_818CEB58_5 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} B32_818CEB58_S_818CEB58_5;
-typedef struct B32_818CEB58_S_818CEB58_6 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} B32_818CEB58_S_818CEB58_6;
-typedef struct B32_818CE83C_S_8002403C_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} B32_818CE83C_S_8002403C_2;
 typedef struct B32_818CE83C_S_8002403C_4_pre {
     void * unk_00;
     u8 pad_04[0x4];
 } B32_818CE83C_S_8002403C_4_pre;
-typedef struct B32_818CE83C_S_8002403C_5 {
-    u8 pad_00[0x8];
-    u8 * unk_08;
-} B32_818CE83C_S_8002403C_5;
 s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, void *start_coords);
 void advance_jittered_effect_toward_terrain(JitteredTerrainSeekingPointBody *object_data, ObjectPosition *source_data);
 void create_jittered_terrain_seeking_point( void *source, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
 void move_and_grow_timed_sprite(GrowingTimedSpriteBody *state, ObjectPosition *position, SpriteFrameState *object);
 void tick_route_effect_countdown(ChasingStarEffectBody *record);
 void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);
-void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPosition *pos, B32_818CF0E8_S_818CF0E8_3 *gfx);
+void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPosition *pos, SpriteFrameState *gfx);
 void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Vec12 *position, B32_818CFB74_Graphic *graphic);
 void *allocate_list_node(s32, ObjectNodeHeader **);
 s32 register_node(void *, void *, ...);

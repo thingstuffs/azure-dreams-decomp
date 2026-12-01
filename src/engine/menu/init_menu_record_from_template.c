@@ -11,7 +11,7 @@ typedef struct {
     u32 words[4];
 } __attribute__((packed)) UnalignedCopy16;
 
-extern Template96 menu_record_default_template;
+#include "engine/menu.h"
 
 /* Copies the default template and fills five byte pairs with the value and its negated half. */
 void init_menu_record_from_template(AnimatedMenuPanelBody *panel, Template96 *dst, u32 value, u32 unused_word) {

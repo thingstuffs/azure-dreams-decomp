@@ -5,8 +5,6 @@
 #include "town/data.h"
 #include "town/player/state.h"
 
-extern ScenePositionEntry hospital_cherrl_trigger_clear_position;
-extern ScenePositionEntry hospital_cherrl_trigger_set_position;
 
 /* Selects data using query 0xFBC and forwards it with the supplied values. */
 void apply_cherrl_hospital_position(TownObjectSet *primaryValue, s32 unusedValue, s32 secondaryValue) {

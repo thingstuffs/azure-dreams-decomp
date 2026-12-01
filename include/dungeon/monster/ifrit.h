@@ -34,4 +34,18 @@ extern u8 D_8017087C[];
 extern u8 ifrit_attack_direction_frames[];
 extern u8 ifrit_defeat_direction_frames[];
 extern u8 ifrit_item_use_direction_frames[];
+extern u8 D_80170A58[];
+extern u8 D_801740FC[];
+extern u8 D_801741A4[];
+extern u8 ifrit_action_resume_address[];
+extern u8 ifrit_object_callback[];
+extern u8 ifrit_object_callback_3[];
+extern u8 ifrit_object_callback_4[];
+extern u8 ifrit_slot_a_direction_frames[];
+extern u8 ifrit_slot_a_sleep_direction_frames[];
+extern u8 ifrit_slot_d_direction_frames[];
+extern u8 ifrit_slot_d_sleep_direction_frames[];
+extern u8 ifrit_slot_f_direction_frames[];
+extern u8 ifrit_slot_f_sleep_direction_frames[];
+
 #endif

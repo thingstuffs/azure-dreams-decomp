@@ -18,7 +18,6 @@
 #include "dungeon/item/message.h"
 
 
-extern u8 D_800DCFF8[];
 #include "shared/gpu_packets.h"
 
 typedef struct S_80092E90_3 {
@@ -26,12 +25,6 @@ typedef struct S_80092E90_3 {
     s16 unk_04;
 } S_80092E90_3;   /* countBase in update_wake_nearby_monsters */
 
-typedef struct S_80092E90_5 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x30];
-    void * unk_5C;
-} S_80092E90_5;   /* savedArg3 in update_wake_nearby_monsters */
 
 
 typedef struct S_80092E90_7 {
@@ -99,10 +92,10 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
 
         found_match = 0;
         if (!((GAME_STATE->log.head.flags) & 8)) {
-            node = (u8 *)((S_80092E90_5 *)entry)->unk_5C + 0x20;
+            node = (u8 *)entry->next_actor_header + 0x20;
             do {
                 if ((reference_tile_object.room_index ==
-                     ((s8)NODE_HEADER(node)->sprite->room_index)) &&
+                     (NODE_HEADER(node)->sprite->room_index)) &&
                     ((get_entity_effect_value(node, STATUS_SLEEP) << 16) != 0)) {
                     clear_slots_of_type(node, STATUS_SLEEP);
                     found_match = 1;

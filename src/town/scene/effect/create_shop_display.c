@@ -11,36 +11,11 @@
 #include "town/devkit/old_minigame_imports.h"
 #undef AZ_FOREIGN_LOCAL_FUNC_80034A1C
 
-typedef struct S_80813AB0_0 {
-    u8 pad_00[0x8];
-    u8 pad_08[0x4];
-    u8 * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-    void * unk_24;
-    u8 pad_28[0x4];
-    u8 pad_2C[0x4];
-    u8 pad_30[0x4];
-    s16 unk_34;
-    u16 unk_36;
-    s16 unk_38;
-    s16 unk_3A;
-    u8 pad_3C[0x30];
-    void * unk_6C;
-    u8 pad_70[0x6];
-    s16 unk_76;
-} S_80813AB0_0;   /* obj in func_80813AB0 */
-
 
 extern s32 func_80034A1C(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
 extern u8 menu_entry_draw_callback_address[];
 extern u8 menu_cursor_object_template[];
-extern u8 D_8052EA14[];
-extern u8 D_8052EDB8[];
-extern u8 D_8052FD0C[];
-extern u8 D_8052FD60[];
 
 
 /* Build the shop display: the root object plus three item panels and their sprites. */

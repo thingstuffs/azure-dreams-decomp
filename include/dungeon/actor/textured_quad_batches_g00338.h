@@ -43,33 +43,8 @@ typedef struct S_800B06F0_2 {
 } S_800B06F0_2;
 
 /* arg0_r in transform_linked_quad_batches */
-typedef struct S_800B06F0_3 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-    u16 unk_1C;
-    u16 unk_1E;
-    u16 unk_20;
-    u16 unk_22;
-} S_800B06F0_3;
 
 /* current in transform_linked_quad_batches */
-typedef struct S_800B06F0_5 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-    s16 unk_0A;
-    u8 pad_0C[0x4];
-    s16 unk_10;
-    s16 unk_12;
-    u8 pad_14[0x4];
-    s16 unk_18;
-    s16 unk_1A;
-    u8 pad_1C[0x4];
-    s16 unk_20;
-    s16 unk_22;
-} S_800B06F0_5;
 
 /* object in transform_linked_quad_batches */
 typedef struct S_800B06F0_6 {
@@ -95,6 +70,7 @@ struct POLY_FT4;
 
 /* Functions defined in this translation unit. */
 #include "dungeon/actor.h"
+#include "sdk/libgpu_packets.h"
 void *submit_textured_quad(u32 *ordering_bucket, SpriteFrameState *draw_settings,
                            struct DisplayCommand **texture_cursor, struct POLY_FT4 *packet);
 

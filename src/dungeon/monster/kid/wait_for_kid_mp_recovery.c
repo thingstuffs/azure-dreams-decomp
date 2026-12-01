@@ -23,17 +23,7 @@ extern void func_80174218(void *, void *, void *, void *);
 
 extern u8 kid_action_resume_address[];
 
-typedef struct S_80173ED8_2 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} S_80173ED8_2;   /* counter in wait_for_kid_mp_recovery */
 
-typedef struct S_80173ED8_4 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x6];
-    u16 unk_0A;
-} S_80173ED8_4;   /* global in wait_for_kid_mp_recovery */
 
 
 /* Advances entity animation states and handles pending actions. */
@@ -55,14 +45,14 @@ void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
     switch (state) {
     case 0:
     {
-        S_80173ED8_2 *counter_state;
+        DungeonGlobalStatus *counter_state;
 
         if ((sprite->flags & 0xE000) == 0) {
             return;
         }
 
-        counter_state = (S_80173ED8_2 *)&g_dungeon_status.turn_scale;
-        counter_state->unk_0A--;
+        counter_state = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+        counter_state->activity_counts.parts.pending_action_count--;
         sprite->frameTable = kid_alt_spawn_direction_frames;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + saved_entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, kid_alt_spawn_direction_frames[direction & 7], 0);
@@ -72,14 +62,14 @@ void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
 
     case 1:
         if (saved_entity->mp != 0) {
-            register S_80173ED8_2 *counter_state;
+            register DungeonGlobalStatus *counter_state;
 
             sprite->frameTable = kid_frame_set_3;
             direction = (g_game_work.view.camera_rotation.parts.viewAngle + saved_entity->facing + 0x100) >> 9;
             select_sprite_entry(sprite, kid_frame_set_3[direction & 7], 0);
             saved_entity->flags1C |= 0x40000;
-            counter_state = (S_80173ED8_2 *)&g_dungeon_status.turn_scale;
-            counter_state->unk_0A++;
+            counter_state = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+            counter_state->activity_counts.parts.pending_action_count++;
             action->action_phase++;
             return;
         }
@@ -142,21 +132,21 @@ void wait_for_kid_mp_recovery(ActorRecord *action, ObjectPosition *context, Spri
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + saved_entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, kid_frame_set_3[direction & 7], 0);
         saved_entity->flags1C |= 0x40000;
-        ((S_80173ED8_4 *)dungeon_state)->unk_0A++;
+        dungeon_state->activity_counts.parts.pending_action_count++;
 
         action->action_phase++;
         return;
 
     case 2:
     {
-        S_80173ED8_2 *counter_state;
+        DungeonGlobalStatus *counter_state;
 
         if ((sprite->flags & 0xE000) == 0) {
             return;
         }
 
-        counter_state = (S_80173ED8_2 *)&g_dungeon_status.turn_scale;
-        counter_state->unk_0A--;
+        counter_state = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+        counter_state->activity_counts.parts.pending_action_count--;
         saved_entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
         action->unk_8C.address = kid_action_resume_address;
         return;

@@ -13,18 +13,7 @@
 #endif
 
 
-typedef struct {
-    u8 pad[0x24];
-    u8 coord0;
-    u8 coord1;
-} Coord;
 
-typedef struct {
-    u8 pad0[0x1C];
-    u32 flags;
-    u8 pad1[0x68];
-    u16 value;
-} ArgObj;
 
 extern s32 get_entity_class(void *);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -50,7 +39,7 @@ void *teleport_familiar_near_player(void *object, s16 action_arg) {
         object_index = get_entity_class(object);
         create_orbiting_teleport_effect(object, actor_event_values[object_index], action_arg, 3);
         tile_mask = 0x3000;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
         position = *(u8 **)((u8 *)object - 0x14);
         task_data = NODE_BODY(task);
         old_x = position[0x24];
@@ -60,9 +49,9 @@ void *teleport_familiar_near_player(void *object, s16 action_arg) {
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
         if ((find_valid_nearby_position(0, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &tile_x, &tile_y) << 16) == 0) {
-            tile_x = ((Coord *)position)->coord0;
-            source_height = ((ArgObj *)object)->value;
-            source_y = ((Coord *)position)->coord1;
+            tile_x = ((SpriteFrameState *)position)->tile_x;
+            source_height = ((ActorRecord *)object)->ground_height;
+            source_y = ((SpriteFrameState *)position)->tile_y;
             tile_y = source_y;
             task_data->height = source_height;
         } else {

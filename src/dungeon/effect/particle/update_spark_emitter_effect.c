@@ -165,7 +165,7 @@ loop_effects:
                         s32 coordinate;
 
                         debris->unk_02 = 0xD;
-                        owner_position = ((S_81814EDC_12_pre *)(effect->unk_30.p))[-1].unk_00;
+                        owner_position = ((S_81814EDC_12_pre *)(effect->unk_30))[-1].unk_00;
                         particle->update_callback = &spark_particle_update_address;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
@@ -206,7 +206,7 @@ loop_effects:
                         s32 coordinate;
 
                         ((S_81814EDC_1 *)particle)->unk_22 = random_offset;
-                        owner_position = ((S_81814EDC_7_pre *)(effect->unk_30.p))[-1].unk_00;
+                        owner_position = ((S_81814EDC_7_pre *)(effect->unk_30))[-1].unk_00;
                         particle->update_callback = &spark_particle_update_address;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
@@ -242,10 +242,10 @@ loop_effects:
                 } while (effect_index < 2);
                 effect_type = effect->chain_index;
                 if (effect_type == 4) {
-                    apply_attack_power_and_element_effects(effect->unk_30.p, 0x10, effect->spell_variant, 1,
-                        (s32) (s16) (effect->direction << 9), effect->unk_2C.s, 2);
+                    apply_attack_power_and_element_effects(effect->unk_30, 0x10, effect->spell_variant, 1,
+                        (s32) (s16) (effect->direction << 9), effect->unk_2C, 2);
                     if (effect->chain_index == effect_type) {
-                        owner = effect->unk_30.p;
+                        owner = effect->unk_30;
                         effect->state = 1;
                         owner_sprite = ((SpriteLinkPrefixView *)owner)[-1].sprite;
                         owner->flags1C = (owner->flags1C | 0x10000000);
@@ -271,7 +271,7 @@ loop_effects:
         {
 
             if ((check_adjacent_tile_height_clearance(((u16) position->x.w.i), ((u16) position->y.w.i),
-                (s16) ((u16) position->z.w.i), effect->unk_30.p) << 0x10) == 0) {
+                (s16) ((u16) position->z.w.i), effect->unk_30) << 0x10) == 0) {
                 {
                     s32 velocity = effect->velocity_x;
                     position->x.v = (s32) (position->x.v
@@ -294,9 +294,9 @@ loop_effects:
         effect->timer = fade_ticks;
         if ((s16) fade_ticks >= 0x15) {
             if ((effect->chain_index == 4) && (effect->has_target == state)) {
-                owner_flags = effect->unk_30.p;
+                owner_flags = effect->unk_30;
                 owner_flags->flags1C = (owner_flags->flags1C & 0xEFFFFFFF);
-                owner_sprite = ((S_81814EDC_12_pre *)(effect->unk_30.p))[-1].unk_04;
+                owner_sprite = ((S_81814EDC_12_pre *)(effect->unk_30))[-1].unk_04;
                 owner_sprite->color.c.b = 0x80;
                 owner_sprite->color.c.g = 0x80;
                 owner_sprite->color.c.r = 0x80;

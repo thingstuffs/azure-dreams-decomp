@@ -8,7 +8,7 @@
 struct StorageMenuObject;
 struct StorageMenuNode;
 
-void flag_optional_object_for_removal(void *object);
+#include "slus.h"
 extern void release_null_terminated_entries(void *entries);
 
 /* Functions defined in this translation unit. */

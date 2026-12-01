@@ -39,7 +39,7 @@ void dispatch_actor_behavior_state(ActorRecord *actor_state, s32 context, S_800C
         }
         if ((can_entity_gain_level(entity) << 0x10) != 0) {
             if ((g_dungeon_status.active_actor == entity) &&
-                (g_dungeon_status.activity_counts.parts.pending_action_count == 0) &&
+                ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) &&
                 !(g_dungeon_status.flags & 8)) {
                 entity->experience = 0;
                 g_dungeon_status.active_actor = 0;

@@ -285,7 +285,7 @@ void restore_bank_actor_callback(PairAction *actor, ActorMotion *motion, SpriteF
     case 2:
         motion->dz = (s32) (motion->dz + 0xFFFE0000);
         height_adjust = entity_height_offsets[partner->species];
-        partner_actor->heightOffset.parts.integer = (u16) ((motion->z.unsigned_parts.integer + height_adjust) - 0x10);
+        partner_actor->heightOffset.parts.integer = (u16) ((motion->z.w.i + height_adjust) - 0x10);
         fall_ticks = (u16) actor->ticks - 1;
         actor->ticks = fall_ticks;
         if ((fall_ticks << 0x10) > 0) {
@@ -327,13 +327,13 @@ void restore_bank_actor_callback(PairAction *actor, ActorMotion *motion, SpriteF
             sprite->tile_x = partner_sprite->tileX + dir_step_x[direction];
             sprite->tile_y = partner_sprite->tileY + dir_step_y[direction];
             landing_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20, (sprite->tile_y << 6) | 0x20,
-                (s16) (motion->z.unsigned_parts.integer - 0x80));
+                (s16) (motion->z.w.i - 0x80));
             entity->ground_height = landing_height;
             if (landing_height >= 0x201) {
                 continue;
             }
             partner_height = sample_terrain_surface_height((partner_sprite->tileX << 6) | 0x20, (partner_sprite->tileY << 6) | 0x20,
-                (s16) (motion->z.unsigned_parts.integer - 0x80));
+                (s16) (motion->z.w.i - 0x80));
             partner->ground_height = partner_height;
             if ((s16) partner_height >= 0x201) {
                 continue;
@@ -430,7 +430,7 @@ commit_tile_positions:
         spend_actor_mp(reset_entity, 0x100);
         next_handler = &garuda_slot_f_action_callback;
         actor->handler = next_handler;
-        active_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+        active_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         finish_entity = entity;
         active_count -= 1;
         g_dungeon_status.activity_counts.parts.pending_action_count = active_count;

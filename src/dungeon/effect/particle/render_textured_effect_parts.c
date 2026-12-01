@@ -72,9 +72,9 @@ void create_offset_paletted_sprite(void *unused_context, ObjectPosition *origin,
         position->x.w.i = offset_x;
         position->y.w.i = (s16) offset_y;
         position->z.w.i = (s16) offset_z;
-        position->x.w.i += origin->x.unsigned_parts.integer;
-        position->y.w.i += origin->y.unsigned_parts.integer;
-        position->z.w.i += origin->z.unsigned_parts.integer;
+        position->x.w.i += origin->x.w.i;
+        position->y.w.i += origin->y.w.i;
+        position->z.w.i += origin->z.w.i;
         asset = object->sprite;
         asset->scale_y = 0x400;
         asset->scale_x = 0x400;
@@ -379,9 +379,9 @@ void create_cycling_offset_particle(void *source_arg, s32 offset_x, s32 offset_y
         render = ((ObjectNodeHeader *)effect)->sprite;
         render->flags = (u16) (render->flags | 0xC);
         position = ((ObjectNodeHeader *)effect)->position;
-        position->x.w.i = (s16) (source->position->x.unsigned_parts.integer + offset_x);
-        position->y.w.i = (s16) (source->position->y.unsigned_parts.integer + offset_y);
-        position->z.w.i = (s16) (source->position->z.unsigned_parts.integer + offset_z);
+        position->x.w.i = (s16) (source->position->x.w.i + offset_x);
+        position->y.w.i = (s16) (source->position->y.w.i + offset_y);
+        position->z.w.i = (s16) (source->position->z.w.i + offset_z);
         render = ((ObjectNodeHeader *)effect)->sprite;
         render->scale_y = 0x1000;
         render->scale_x = 0x1000;
@@ -587,8 +587,8 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                 effect->unk_86 = 0;
                 effect->spell.phase++;
                 target_position = NODE_HEADER(source->target)->position;
-                motion->x.w.i = target_position->x.unsigned_parts.integer;
-                motion->y.w.i = target_position->y.unsigned_parts.integer;
+                motion->x.w.i = target_position->x.w.i;
+                motion->y.w.i = target_position->y.w.i;
                 motion->z.w.i = effect->unk_78;
                 impact_target = source->target;
                 impact_target->flags1C |= 0x10000000;
@@ -608,9 +608,9 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                     ((SpriteFrameState *)impact_sprite)->tpage_abr = 0;
                     ((SpriteFrameState *)impact_sprite)->flags |= 0xC;
                     impact_position = (s32)(impact->position);
-                    ((S_80024BE8_13 *)(void *)impact_position)->unk_02 = ((u16) motion->x.w.i);
-                    ((S_80024BE8_13 *)(void *)impact_position)->unk_06 = ((u16) motion->y.w.i);
-                    ((S_80024BE8_13 *)(void *)impact_position)->unk_08.at00.v = motion->z.v;
+                    ((ObjectPosition *)(void *)impact_position)->x.w.i = ((u16) motion->x.w.i);
+                    ((ObjectPosition *)(void *)impact_position)->y.w.i = ((u16) motion->y.w.i);
+                    ((ObjectPosition *)(void *)impact_position)->z.v = motion->z.v;
                     animation = projectile_impact_sprite_source;
                     impact_sprite = (s32)(impact->sprite);
                     ((SpriteFrameState *)impact_sprite)->source = animation;
@@ -621,7 +621,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                     ((SpriteFrameState *)impact_sprite)->scale_x = 1;
                     ((SpriteFrameState *)impact_sprite)->flags ^= 0xC;
                     height_target = source->target;
-                    ((S_80024BE8_13 *)(void *)impact_position)->unk_08.at02.v =
+                    ((ObjectPosition *)(void *)impact_position)->z.w.i =
                         height_target->ground_height;
                 }
                 height_target = source->target;

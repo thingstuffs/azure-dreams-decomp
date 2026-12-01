@@ -29,7 +29,6 @@ typedef struct Obj {
 
 extern s16 get_surface_height_at_record(void *);
 extern void queue_shaded_line_chain(Obj *); /* Unprototyped: retail call passes a different argument count */
-extern u8 D_80025940[];
 
 /* Creates an object with height-adjusted endpoints and movement increments for 12 steps. */
 void create_interpolated_line_effect(s32 object_arg, s32 *start_pos, s32 *end_pos)

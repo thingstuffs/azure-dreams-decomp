@@ -58,7 +58,7 @@ void advance_fading_effect(GrayscaleFadeSpriteBody *effect, ObjectPosition *posi
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
-    position->z.unsigned_parts.integer -= 8;
+    position->z.w.i -= 8;
     advance_sprite_animation_and_textures(render_data);
     if (render_data->flags & 0x6000) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -91,9 +91,9 @@ void create_randomized_grayscale_effect(LinkedPathEffectBody *owner, ObjectPosit
         render_state->flags = (u16) (render_state->flags | 0x10C);
         register_node(effect, project_sprite_chain);
         effect_pos = effect->position;
-        effect_pos->x.w.i = (u16) source_pos->x.unsigned_parts.integer;
-        effect_pos->y.w.i = (u16) source_pos->y.unsigned_parts.integer;
-        effect_pos->z.w.i = (s16) ((source_pos->z.unsigned_parts.integer + (rand() % 17)) - 8);
+        effect_pos->x.w.i = (u16) source_pos->x.w.i;
+        effect_pos->y.w.i = (u16) source_pos->y.w.i;
+        effect_pos->z.w.i = (s16) ((source_pos->z.w.i + (rand() % 17)) - 8);
     }
 }
 
@@ -254,7 +254,7 @@ void create_coordinate_sprite_object(LinkedPathEffectBody *owner, ObjectPosition
 }
 
 /* Shrinks and brightens a sprite, then signals its owner and removes it when the animation finishes. */
-void shrink_and_brighten_effect(DelayAndFadeParticleBody *state_ref, void *unused, SpriteFrameState *effect) {
+void shrink_and_brighten_effect(DelayAndFadeParticleBody *state_ref, ObjectPosition *unused, SpriteFrameState *effect) {
     u16 scale;
     u8 brightness;
     LinkedPathEffectBody *state;

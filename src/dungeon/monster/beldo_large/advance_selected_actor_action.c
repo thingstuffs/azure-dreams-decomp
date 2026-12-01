@@ -23,11 +23,6 @@
 
 
    /* the 0x14 bytes before v0 in advance_selected_actor_action, addressed as v0[-1] */
-typedef struct S_8016C190_5 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_8016C190_5;   /* control in advance_selected_actor_action */
 
 
 extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
@@ -226,7 +221,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
         if (((ObjectNodeHeader *)action_control)->sprite != 0) {
             return;
         }
-        ((S_8016C190_5 *)action_control)->unk_0A--;
+        ((DungeonGlobalStatus *)action_control)->activity_counts.parts.pending_action_count--;
         action->unk_8C.address = beldo_large_action_resume_address;
         advance_status_timers(actor);
         (*(u8 *)&actor->pending_turn_updates)--;

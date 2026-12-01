@@ -2,7 +2,6 @@
 #include "shared/game_state.h"
 #include "dungeon/monster/beldo.h"
 
-extern u8 *D_80173F90;
 
 
 /* Resets global state fields and flags and loads the configured value. */

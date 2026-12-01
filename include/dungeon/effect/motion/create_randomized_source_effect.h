@@ -76,19 +76,7 @@ typedef struct Row_8191CA88_S_8191CA88_1 {
     u16 unk_14;
 } Row_8191CA88_S_8191CA88_1;   /* inner in func_80024288 */
 
-typedef struct Row_8191CA88_S_8191CA88_2 {
-    u8 pad_00[0x1A];
-    u16 unk_1A;
-} Row_8191CA88_S_8191CA88_2;   /* arg2 in func_80024288 */
 
-typedef struct Row_8191CA88_S_8191CA88_3 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} Row_8191CA88_S_8191CA88_3;   /* motion in func_80024288 */
 
 typedef struct Row_8191CA88_S_8191CA88_4 {
     u8 pad_00[0x14A0];
@@ -116,11 +104,6 @@ typedef struct Row_8191CBCC_S_8191CBCC_2 {
 typedef struct { s32 w0, w1, w2, w3, w4, w5; } Blk24;
 
 /* Creates an effect with randomized appearance and a depth-adjusted copy of the source transform. */
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} Row_8191CD78_Coord;
 
 typedef struct Row_8191CD78_S_func_80024578_1 {
     void *caster;
@@ -261,17 +244,18 @@ typedef struct Row_8191CD78_S_func_80024578_13 {
 void select_record_entry_and_value(void *state, void *entries, short index);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 void initialize_timed_motion_step(u16, u32);
-s32 read_sound_mode_blocking_status(s32);
+#include "slus.h"
 void drain_audio_commands_and_service_channels(void);
 void apply_attack_power_and_element_effects(void *, s32, u8, s32, s32, void *, s32);
 extern u8 D_80024048[];
 #include "modules/dungeon_ovl_1852800.h"
+#include "shared/entity.h"
 extern M2C_UNK D_80024288;
 extern M2C_UNK D_80024F74;
 extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, SpriteFrameState *value_record);
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, Row_8191C848_S_8191C848_3 *position, SpriteFrameState *status);
 void *create_randomized_source_effect(Row_8191C938_S_8191C938_3 *source);
-void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, Row_8191CA88_S_8191CA88_3 *motion, Row_8191CA88_S_8191CA88_2 *effect);
+void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosition *motion, SpriteFrameState *effect);
 void * create_scaled_rotating_effect(void *params_input, void *transform_input);
 void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_8191CD78_S_func_80024578_2 *position, void *render_data);
 #endif

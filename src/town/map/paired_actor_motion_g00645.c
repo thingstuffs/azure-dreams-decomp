@@ -2,6 +2,8 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D20CC, PD:town/engine:800E9E14, PD:town/engine:800E9E34, PD:town/engine:800E9E7C. */
 #include "town/map/paired_actor_motion_g00645.h"
 #include "shared/object_flags.h"
+#include "town/map.h"
+
 
 #include "shared/entity.h"
 #include "town/map.h"

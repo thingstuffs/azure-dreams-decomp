@@ -211,10 +211,6 @@ typedef struct ovl_18d0850_818B1664_DrawInfo {
     u8 pad0[0xC];
     s32 color;
 } ovl_18d0850_818B1664_DrawInfo;
-typedef struct ovl_18d0850_818B1664_LargeScalar {
-    s32 value;
-    s32 pad[2];
-} ovl_18d0850_818B1664_LargeScalar;
 #include "dungeon/effect/screen.h"
 #include "sdk/abs.h"
 #include "sdk/libgpu.h"

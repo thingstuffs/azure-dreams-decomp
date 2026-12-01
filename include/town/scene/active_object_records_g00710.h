@@ -36,7 +36,7 @@ typedef struct TownShopHandle {
     s32 unk_24;
 } TownShopHandle;
 
-extern s32 func_8001A510(s32 flag_id);
+#include "modules/town_ovl_3ef1c8.h"
 extern u8 D_8001B1C0[];
 /* extern */
 void func_80018914(void *);

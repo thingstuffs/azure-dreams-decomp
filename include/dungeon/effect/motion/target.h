@@ -85,11 +85,6 @@ typedef struct Row_818E786C_S_8002506C_0 {
     void * unk_00;
 } Row_818E786C_S_8002506C_0;   /* arg0 in func_8002506C; pointer addresses record offset 0x14 */
 
-typedef struct Row_818E786C_S_8002506C_1 {
-    u8 pad_00[0x1C];
-    u16 unk_1C;
-    u16 unk_1E;
-} Row_818E786C_S_8002506C_1;   /* temp_a0 in func_8002506C */
 
 typedef struct Row_818E786C_S_8002506C_2 {
     u16 unk_00;

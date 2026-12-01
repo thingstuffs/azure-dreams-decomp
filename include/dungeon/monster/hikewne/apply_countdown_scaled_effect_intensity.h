@@ -46,6 +46,7 @@ extern void advance_sprite_animation_and_textures(void *render_state);
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 #include "shared/object_links.h"
+#include "shared/entity.h"
 
 typedef struct {
     s32 word0;
@@ -59,10 +60,6 @@ extern void func_80047784(void *, u8, s32);
 void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *transform, SpriteFrameState *render_state);
 extern u8 D_80174128[8];
 
-typedef struct S_80975244_3 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-} S_80975244_3;   /* arg3 in func_80170A44 */
 
    /* temp_v1_2 in func_80170A44 */
 

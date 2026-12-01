@@ -32,7 +32,6 @@ extern u16 spu_reverb_depth_right[];
 extern s32 spu_reverb_delay[];
 extern s32 spu_reverb_feedback[];
 extern S_80079958 *spu_registers;
-extern SoundReverbParameters spu_reverb_parameter_tables[];
 /* Return the reverb parameter buffer as bytes for copying. */
 inline u8 *inline_fn_8005DA88(SoundReverbParameters *params)
 {

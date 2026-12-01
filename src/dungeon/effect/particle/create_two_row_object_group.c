@@ -304,10 +304,10 @@ void create_source_positioned_object(ObjectPosition *source_pos, s16 initial_val
     object = allocate_list_node(0x312, &scene_object_list_anchor.next);
     if (object != NULL) {
         object->update_callback = spawn_scattered_timed_objects;
-        object->position->x.unsigned_parts.integer = source_pos->x.w.i;
-        object->position->y.unsigned_parts.integer = source_pos->y.w.i;
+        object->position->x.w.i = source_pos->x.w.i;
+        object->position->y.w.i = source_pos->y.w.i;
         object_data = NODE_BODY(object);
-        object->position->z.unsigned_parts.integer = source_pos->z.w.i;
+        object->position->z.w.i = source_pos->z.w.i;
         object_data->ground_height = sample_terrain_surface_height((u16)source_pos->x.w.i, (u16)source_pos->y.w.i,
             source_pos->z.w.i - 0x80);
         object_data->ticks_left = initial_value;
@@ -506,11 +506,11 @@ void create_two_effect_groups(ObjectPosition *position, SpriteFrameState *source
                 visual->clut =
                     (s16)(source_offset - 0x80);
                 effect->body.origin = position;
-                effect->header.position->x.unsigned_parts.integer =
+                effect->header.position->x.w.i =
                     position->x.w.i;
-                effect->header.position->y.unsigned_parts.integer =
+                effect->header.position->y.w.i =
                     position->y.w.i;
-                effect->header.position->z.unsigned_parts.integer =
+                effect->header.position->z.w.i =
                     position->z.w.i;
                 effect_state = &effect->body;
                 effect_state->ticks_left = saved_param;

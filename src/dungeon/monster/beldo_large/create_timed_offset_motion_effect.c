@@ -25,7 +25,6 @@ typedef struct S_80170D2C_0 {
 
 
 
-extern u8 D_80170BB0[];
 
 /* Create an offset object and initialize its motion and render data. */
 void create_timed_offset_motion_effect(u8 *unused, s16 duration, s32 offset_x, s32 offset_y, s32 offset_z) {
@@ -49,13 +48,13 @@ void create_timed_offset_motion_effect(u8 *unused, s16 duration, s32 offset_x, s
         prim->x.v = view_reference_entity.x.v;
         prim->y.v = view_reference_entity.y.v;
         prim->z.v = view_reference_entity.z.v;
-        (prim->x).unsigned_parts.integer += (offset_x);
-        (prim->y).unsigned_parts.integer += (offset_y);
-        (prim->z).unsigned_parts.integer += (offset_z);
-        work->unk_1C = view_reference_entity.x.unsigned_parts.integer;
-        fixed_value = view_reference_entity.y.unsigned_parts.integer;
+        (prim->x).w.i += (offset_x);
+        (prim->y).w.i += (offset_y);
+        (prim->z).w.i += (offset_z);
+        work->unk_1C = view_reference_entity.x.w.i;
+        fixed_value = (u16)view_reference_entity.y.w.i;
         work->unk_1E = fixed_value;
-        work->unk_20 = view_reference_entity.z.unsigned_parts.integer;
+        work->unk_20 = view_reference_entity.z.w.i;
         work->unk_5C = (-(offset_x << 16) / (duration / 8)) / 2;
         work->unk_60 = (-(offset_y << 16) / (duration / 8)) / 2;
         work->unk_64 = (-(offset_z << 16) / (duration / 8)) / 2;

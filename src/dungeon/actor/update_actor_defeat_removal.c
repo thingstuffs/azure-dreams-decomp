@@ -166,7 +166,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
         if ((spiral_ticks << 0x10) <= 0) {
             DungeonGlobalStatus *shared_state = &g_dungeon_status;
 
-            active_count = ((u16)shared_state->activity_counts.parts.pending_action_count);
+            active_count = shared_state->activity_counts.parts.pending_action_count;
             active_count--;
             shared_state->activity_counts.parts.pending_action_count = active_count;
             distribute_experience_and_report_gains((EntityRec *)entity);

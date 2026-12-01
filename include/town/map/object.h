@@ -79,4 +79,7 @@ extern u8 D_80089634[];
 extern u8 D_800D0C58[];
 extern u8 D_800D20F4[];
 
+extern s32 D_800A549C;
+extern s32 D_800A54FC;
+
 #endif

@@ -20,7 +20,6 @@
 
 extern void func_80025B5C();
 
-extern LinkedSpriteSource D_80028268[];
 extern int D_800814A0;
 
 /* Create 18 linked objects at the given position and angle, marking them for cleanup on failure. */

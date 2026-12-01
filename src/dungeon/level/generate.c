@@ -1116,7 +1116,7 @@ s32 setup_dungeon_floor_encounters(void)
                     monster_id = random_dungeon_range_16(MONSTER_DRAGON, MONSTER_MAXIMUM) & 0xFFFF;
                     level_bonus = generate_random_value() & 1;
                     i_m = 0;
-                    base = ((floor_generate_isolated_80285E80_DungeonState80285E80 *)&g_dungeon_status);
+                    base = ((&g_dungeon_status));
                     ds = base;
                     final_floor = (s32)((u8 (*)[8])floor_species_pool)[2];
                     even_ids = (u8 *)final_floor;
@@ -1873,9 +1873,9 @@ s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest
     s16 dest_offset_y;
     s16 join_x;
     s16 join_y;
-    Fixed1616 main_height[1];
+    UFixed1616 main_height[1];
     s32 height_step[1];
-    Fixed1616 side_height[1];
+    UFixed1616 side_height[1];
     s32 dest_x;
     s32 dest_y;
     s16 back_dir;
@@ -2288,7 +2288,7 @@ s32 choose_next_step_toward_destination(floor_generate_isolated_8028906C_Pos *st
 
 /* Writes stepped corridor heights along the route, returning -1 for a height mismatch over 32. */
 s16 carve_corridor_toward_destination(floor_generate_isolated_802895E4_Pos *start, floor_generate_isolated_802895E4_Pos *dest, s16 rnd, s16 *out_x, s16 *out_y,
-                  Fixed1616 *walker, s32 *cost) {
+                  UFixed1616 *walker, s32 *cost) {
     s16 count;
     s16 cx;
     s16 cy;
@@ -2371,7 +2371,7 @@ s16 carve_corridor_toward_destination(floor_generate_isolated_802895E4_Pos *star
         floor_generate_isolated_80286AF8_MapCell *cell;
         s32 d;
 
-        tile = walker->unsigned_parts.integer & 0xFFE0;
+        tile = walker->w.i & 0xFFE0;
         iy = cy;
         cell = &generation_cells[(iy << st->shiftX) + (ix = cx)];
         if (cell->value != 16384) {
@@ -2405,7 +2405,7 @@ s16 carve_corridor_toward_destination(floor_generate_isolated_802895E4_Pos *star
             floor_generate_isolated_80286AF8_MapCell *cell;
             s32 d;
 
-            tile = walker->unsigned_parts.integer & 0xFFE0;
+            tile = walker->w.i & 0xFFE0;
             iy = cy;
             cell = &generation_cells[(iy << st->shiftX) + (ix = cx)];
             if (cell->value != 16384) {
@@ -2435,7 +2435,7 @@ s16 carve_corridor_toward_destination(floor_generate_isolated_802895E4_Pos *star
             floor_generate_isolated_80286AF8_MapCell *cell;
             s32 d;
 
-            tile = walker->unsigned_parts.integer & 0xFFE0;
+            tile = walker->w.i & 0xFFE0;
             iy = cy;
             cell = &generation_cells[(iy << st->shiftX) + (ix = cx)];
             if (cell->value != 16384) {

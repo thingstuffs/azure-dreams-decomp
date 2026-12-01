@@ -32,7 +32,7 @@ void update_object_and_dispatch_actions(Obj800AD0E4 *timer_obj, ObjectPosition *
     apply_velocity_friction(object);
     next_value = query_capped_surface_height(object, &position_query_scratch);
 
-    if ((next_value - (s16)object->z.unsigned_parts.integer) >= 4) {
+    if ((next_value - object->z.w.i) >= 4) {
         if (town_actor_control.collider.pending_flags[1] == 0) {
             initialize_action_object(timer_obj, object, (s32)sprite);
             return;

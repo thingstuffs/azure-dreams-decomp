@@ -42,7 +42,7 @@ typedef struct {
 
 typedef struct S_801711A4_2 {
     u8 pad_00[0x5];
-    s8 unk_05;
+    u8 unk_05;
     u8 pad_06[0x1E];
     u16 unk_24;
     s8 unk_26;

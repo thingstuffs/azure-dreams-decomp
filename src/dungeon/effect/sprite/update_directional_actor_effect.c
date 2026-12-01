@@ -1,9 +1,9 @@
 /* Timed target effects, textured quad rendering, scattered fragments, and segment animation. */
+#include "dungeon/effect/sprite/update_directional_actor_effect.h"
 #include "shared/gpu_packets.h"
 #include "slus.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgte.h"
-#include "dungeon/effect/sprite/update_directional_actor_effect.h"
 #include "shared/object_node.h"
 #include "shared/tile_object.h"
 #include "shared/entity.h"
@@ -135,7 +135,7 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
                 work = NODE_BODY(object);
                 ((DirectionalGridEffectBody *)work)->origin.vx = (((u8 *)actor)[0x24] << 6) + 0x20;
                 ((DirectionalGridEffectBody *)work)->origin.vy = (((u8 *)actor)[0x25] << 6) + 0x20;
-                ((DirectionalGridEffectBody *)work)->origin.vz = position_data->z.unsigned_parts.integer;
+                ((DirectionalGridEffectBody *)work)->origin.vz = position_data->z.w.i;
                 for (entry_index = 7; entry_index >= 0; entry_index--) {
                     ((DirectionalGridEffectBody *)work)->entries[entry_index].unk_02 = 0;
                     ((DirectionalGridEffectBody *)work)->entries[entry_index].unk_00 = 0;
@@ -218,9 +218,9 @@ s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *first_item) {
         s32 half_width;
         u16 center_z;
 
-        world_pos[0] = item->x.unsigned_parts.integer;
-        world_pos[1] = item->y.unsigned_parts.integer;
-        center_z = item->z.unsigned_parts.integer;
+        world_pos[0] = item->x.w.i;
+        world_pos[1] = item->y.w.i;
+        center_z = item->z.w.i;
         world_pos[2] = center_z;
         world_pos[2] = center_z - ((s32)(item->angle << 16) >> 17);
 

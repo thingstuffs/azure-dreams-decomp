@@ -15,10 +15,6 @@
 #include "dungeon/level.h"
 #include "engine/entity.h"
 
-typedef struct S_80173DD4_3 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} S_80173DD4_3;   /* counter_base in wait_cyclone_status_and_animate */
 
 extern s32 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
@@ -55,9 +51,9 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             cyclone_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         {
-            S_80173DD4_3 *counter_base = (S_80173DD4_3 *)&g_dungeon_status.turn_scale;
+            DungeonGlobalStatus *counter_base = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
 
-            counter_base->unk_0A--;
+            counter_base->activity_counts.parts.pending_action_count--;
         }
         body->action_phase++;
         break;
@@ -73,10 +69,10 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             break;
         }
         {
-            S_80173DD4_3 *counter_base = (S_80173DD4_3 *)&g_dungeon_status.turn_scale;
+            DungeonGlobalStatus *counter_base = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
 
             body->action_phase++;
-            counter_base->unk_0A++;
+            counter_base->activity_counts.parts.pending_action_count++;
         }
         break;
         } else {
@@ -138,7 +134,7 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             on_actor_status_updated(actor);
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
                 TileObject *origin = &reference_tile_object;
-                s8 tile = ((s8)(sprite->room_index));
+                s8 tile = ((sprite->room_index));
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
                     ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
@@ -161,18 +157,18 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             break;
         }
         {
-            S_80173DD4_3 *counter_base = (S_80173DD4_3 *)&g_dungeon_status.turn_scale;
+            DungeonGlobalStatus *counter_base = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
 
             body->action_phase++;
-            counter_base->unk_0A++;
+            counter_base->activity_counts.parts.pending_action_count++;
         }
         break;
     case 2:
         if (sprite->flags & 0xE000) {
-            S_80173DD4_3 *counter_base;
+            DungeonGlobalStatus *counter_base;
 
-            counter_base = (S_80173DD4_3 *)&g_dungeon_status.turn_scale;
-            counter_base->unk_0A--;
+            counter_base = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+            counter_base->activity_counts.parts.pending_action_count--;
             body->unk_8C.address = dispatch_cyclone_actions;
         } else {
             create_randomized_motion_object(body, position);

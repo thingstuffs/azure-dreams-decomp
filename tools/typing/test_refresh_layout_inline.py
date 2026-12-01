@@ -93,7 +93,9 @@ class RefreshRosterTests(unittest.TestCase):
                 self.assertEqual(records[0]['offset'], len(prefix))
                 self.assertEqual(records[1], added)
                 first = ledger.read_bytes()
-                self.assertEqual(R.main(), 0)
+                with patch.object(R, 'write_text', wraps=R.write_text) as write:
+                    self.assertEqual(R.main(), 0)
+                    write.assert_not_called()
                 self.assertEqual(ledger.read_bytes(), first)
                 with patch('sys.argv', args + ['--check']):
                     self.assertEqual(R.main(), 0)

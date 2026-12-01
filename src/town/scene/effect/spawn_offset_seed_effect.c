@@ -23,7 +23,6 @@ typedef struct SpawnSeed {
 } SpawnSeed;   /* seed in spawn_offset_seed_effect */
 
 
-extern u8 D_8052FA64[];
 
 /* Spawn a 0x136 effect at the seed's offset position with a randomised vertical kick. */
 void spawn_offset_seed_effect(SpawnSeed *seed) {

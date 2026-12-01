@@ -68,7 +68,7 @@ typedef struct AnimatedSpriteBurstBody {
     s16 update_limit;
 } AnimatedSpriteBurstBody;
 typedef struct VerticalAccelerationSpriteBody {
-    union { void *owner; s32 state_value; } target;
+    struct B22_81893474_EffectState *target;
     s16 update_count;
     s16 update_limit;
 } VerticalAccelerationSpriteBody;
@@ -162,7 +162,7 @@ typedef struct B22_81892800_Entity {
 void advance_accelerating_spin_effect(B22_81892800_Entity *entity, ObjectPosition *motion, SpriteFrameState *aux);
 void *create_randomly_rotated_sprite_object(struct B22_81893474_EffectState *context, B22_818928F8_Copy24 *src_data, s16 state_value);
 void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_state, ObjectPosition *accumulator, SpriteFrameState *target);
-void *create_vertical_acceleration_sprite(s32 state_value, B22_81892AF0_Copy24 *source_transform, s16 variant);
+void *create_vertical_acceleration_sprite(struct B22_81893474_EffectState *owner, B22_81892AF0_Copy24 *source_transform, s16 variant);
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state);
 s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *center);
 void *create_timed_transform_copy_effect(s32 object_arg, ObjectPosition *source_data, s16 initial_value, s16 field_delta);

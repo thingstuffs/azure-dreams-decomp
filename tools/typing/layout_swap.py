@@ -403,6 +403,14 @@ def scan_tu(args):
         elif k in ('BinaryOperator', 'ArraySubscriptExpr', 'UnaryOperator', 'CompoundAssignOperator'):
             if k == 'BinaryOperator' and node.get('opcode') not in ('+', '-'):
                 continue
+            if k == 'UnaryOperator' and node.get('opcode') == '*':
+                # `*(V *)p` read or written as a whole object (a struct copy): its size is V's
+                t = C.qtype(node)
+                key = unit.T.record(t) if t else None
+                if key in keys and not unit.T.resolve(t).endswith('*'):
+                    uses.append({'view': keys[key], 'file': f, 'line': node.get('_l'), 'kind': 'size',
+                                 'size': unit.layouts[key].get('size')})
+                continue
             if k == 'UnaryOperator' and node.get('opcode') not in ('++', '--'):
                 continue
             for x in A.kids(node)[:2]:
@@ -573,6 +581,12 @@ def rename_tokens(text, name, new):
     return TOKEN.sub(sub, text)
 
 
+def drop_forward_declaration(text, name):
+    """A forward declaration `struct V;` goes with V in every file that has one (renaming it would leave a bare
+    `T;`, an empty declaration)."""
+    return re.sub(r'^[ \t]*(?:struct|union)\s+%s\s*;[ \t]*\n' % re.escape(name), '', text, flags=re.M)
+
+
 def add_include(text, header):
     line = '#include "%s"\n' % header
     if line in text:
@@ -607,8 +621,7 @@ def apply(root, shareds, decisions, sees, out):
                 span = typedef_span(text, d['name'])
                 if span:
                     text = text[:span[0]] + text[span[1]:]
-                text = re.sub(r'^[ \t]*(?:struct|union)\s+%s\s*;[ \t]*\n' % re.escape(d['name']), '', text,
-                              flags=re.M)
+            text = drop_forward_declaration(text, d['name'])
         for d in visible:
             text = rename_tokens(text, d['name'], d['type'])
         # A header must see T on its own; a C file when its TU did not already declare T.
@@ -852,22 +865,41 @@ def debt(rel, text):
     return {k: dict(v['counts']) for k, v in D.analyze(rel, text)['scopes'].items()}
 
 
-def guard(root, originals, out, log):
-    """Restore any edited src file where some function's debt rises; returns per-file deltas."""
+def debt_rises(before, after):
+    """Per function, every class whose count rises: {function: {class: [before, after]}} plus the falls beside."""
+    out = {}
+    for k, c in after.items():
+        up = {cls: [before.get(k, {}).get(cls, 0), n] for cls, n in c.items() if n > before.get(k, {}).get(cls, 0)}
+        if up:
+            down = {cls: [n, c.get(cls, 0)] for cls, n in before.get(k, {}).items() if c.get(cls, 0) < n}
+            out[k] = dict(rises=up, falls=down)
+    return out
+
+
+def guard(root, originals, out, log, keep=False):
+    """Restore any edited src file where some function's debt rises (or, with keep, record it); returns
+    per-file deltas.  Every rise is written to DIR/debt_rises.json with the class counts before and after."""
     import debt_check as D  # noqa: F401
     deltas = {}
+    record = {}
     for f, before in originals.items():
         after = (Path(root) / f).read_text()
         if after == before or not f.endswith('.c'):
             continue
         b, a = debt(f, before), debt(f, after)
-        rises = [k for k, c in a.items() if any(n > b.get(k, {}).get(cls, 0) for cls, n in c.items())]
+        rises = debt_rises(b, a)
         if rises:
-            log('debt rise in %s %s: restored' % (f, rises[:3]))
-            (Path(root) / f).write_text(before)
-            continue
+            record[f] = rises
+            detail = '; '.join('%s %s' % (k, ' '.join('%s %d->%d' % (cls, x, y) for cls, (x, y) in v['rises'].items()))
+                               for k, v in list(rises.items())[:3])
+            if not keep:
+                log('debt rise in %s %s: restored (%s)' % (f, list(rises)[:3], detail))
+                (Path(root) / f).write_text(before)
+                continue
+            log('debt rise in %s %s: kept (%s)' % (f, list(rises)[:3], detail))
         tot = lambda d, cls: sum(v.get(cls, 0) for v in d.values())
         deltas[f] = {cls: tot(a, cls) - tot(b, cls) for cls in ('generated_layouts', 'pointer_casts')}
+    (Path(out) / 'debt_rises.json').write_text(json.dumps(record, indent=1, sort_keys=True) + '\n')
     return deltas
 
 
@@ -884,6 +916,8 @@ def main(argv=None):
     ap.add_argument('--raw-fold', action='store_true', help='also fold raw *(T *)p sites (cast_fold)')
     ap.add_argument('--files', nargs='*', default=[])
     ap.add_argument('--keep-on-warning', action='store_true', help='keep edits even if pointer warnings rise')
+    ap.add_argument('--keep-on-debt', action='store_true',
+                    help='keep files whose per-function debt rises (each rise is listed in DIR/debt_rises.json)')
     args = ap.parse_args(argv)
     root = args.root.resolve()
     out = args.out
@@ -1010,7 +1044,7 @@ def main(argv=None):
             return 1
         raise
     if args.mode == 'apply':
-        deltas = guard(root, originals, out, log)
+        deltas = guard(root, originals, out, log, keep=args.keep_on_debt)
         summary['files'] = len(deltas)
         summary['generated_layouts_delta'] = sum(d['generated_layouts'] for d in deltas.values())
         summary['pointer_casts_delta'] = sum(d['pointer_casts'] for d in deltas.values())

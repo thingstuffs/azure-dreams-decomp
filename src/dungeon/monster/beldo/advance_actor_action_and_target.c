@@ -22,10 +22,6 @@
 struct S_80170E18_3;
 
 /* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0xA6];
-    u16 field_A6;
-} D800814A8FieldView_81252D6C;
 
 extern void create_beldo_expanding_fade(void *unused, ObjectPosition *source_transform, void *sprite_template, ActorRecord *facing_source);
 

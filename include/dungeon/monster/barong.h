@@ -4,6 +4,7 @@
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/actor/callback.h"
 
 typedef struct {
     s16 x;
@@ -101,5 +102,12 @@ extern u8 D_801755B4[];
 extern u8 D_801755BC[];
 extern u8 D_801755C4[];
 extern u8 D_80175660[];
+
+extern u8 D_8016B6F4[];
+extern u8 D_80171030[];
+extern u8 D_801712A8[];
+extern u8 barong_action_resume_address[];
+
+extern ActorCallback barong_callbacks[];
 
 #endif

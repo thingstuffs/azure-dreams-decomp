@@ -14,7 +14,6 @@
 #include "dungeon/effect/screen.h"
 
 
-extern u8 pulunpa_action_resume_address[];
 
 /* Advances the actor's directional animation and resets its action state on completion. */
 void advance_directional_action_and_reset(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *anim, ActorRecord *actor) {

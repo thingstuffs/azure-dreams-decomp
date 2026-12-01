@@ -140,4 +140,7 @@ extern u8 D_800F7DFC[];
 
 extern u8 minigame_display_callback_a[];
 extern u8 spawn_survival_label[];
+extern u8 D_80024B48[];
+extern u8 D_80026748[];
+
 #endif

@@ -82,7 +82,7 @@ void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motio
     }
 
     entity_data = entity->target;
-    motion->z.w.i = ((ObjectPosition *)(entity_data[-1].unk_00))->z.unsigned_parts.integer + height_adjustment.value;
+    motion->z.w.i = ((ObjectPosition *)(entity_data[-1].unk_00))->z.w.i + height_adjustment.value;
     tile->tile_x = source_object->unk_24;
     tile->tile_y = source_object->unk_25;
     set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);

@@ -854,11 +854,15 @@ def refresh_rows(root: Path, ledger_path: Path, updates: dict[str, dict]) -> int
         if upd is None:
             continue
         changed += 1
+        prior = row.get('evidence', '')
         if upd['status'] == 'retired':
             row['status'] = 'retired'
             row.pop('hold_reason', None)
             row['retired_to_cast'] = list(upd.get('casts', []))
         else:
+            if row['status'] == 'retired':      # reopened: the union is back in the source
+                row['retired_to_cast'] = []
+                prior = reopened_prior(prior)
             cur = current.get(row['id'])
             if cur is not None:
                 for key in ('members', 'kind', 'uses', 'line', 'example_sites', 'count_basis'):
@@ -868,9 +872,19 @@ def refresh_rows(root: Path, ledger_path: Path, updates: dict[str, dict]) -> int
                 row['hold_reason'] = upd['reason']
             else:
                 row.pop('hold_reason', None)
-        row['evidence'] = with_prior(upd['evidence'], row.get('evidence', ''))
+        row['evidence'] = with_prior(upd['evidence'], prior)
     ledger_path.write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in lines))
     return changed
+
+
+def reopened_prior(evidence: str) -> str:
+    """The evidence a reopened row keeps: a retirement's own verdict goes (the union is back), the earlier
+    reviewed evidence it carried stays."""
+    evidence = (evidence or '').strip()
+    if not evidence.startswith('Retired'):
+        return evidence
+    _, sep, tail = evidence.partition(' Earlier evidence: ')
+    return tail.strip() if sep else ''
 
 
 # Evidence the census and union_verify write themselves: replaced, not kept.
@@ -928,11 +942,15 @@ def main(argv=None) -> int:
     ap.add_argument('--skip-file', nargs='*', default=[], help='leave unions declared in these files alone')
     ap.add_argument('--prior-ledger', type=Path, help='with --mode restore: the ledger to take earlier evidence from')
     ap.add_argument('--into', help="with --mode fold: the shared type, e.g. include/shared/entity.h::Fixed1616")
-    ap.add_argument('--mode', choices=('unused', 'view', 'fold', 'ptr_int', 'hold', 'restore', 'cover', 'prove'),
+    ap.add_argument('--mode', choices=('unused', 'view', 'fold', 'ptr_int', 'hold', 'restore', 'cover', 'prove',
+                                       'amend'),
                     default='unused',
                     help='hold: record --hold-reason/--hold-detail on the rows without a trial (e.g. claimed)')
     ap.add_argument('--hold-reason', default='claimed')
     ap.add_argument('--hold-detail', default='')
+    ap.add_argument('--reopen', action='store_true',
+                    help='with --mode hold: a retired row whose union is back in the source (a reverted '
+                         'retirement) is held again; its retired_to_cast is cleared')
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--report', type=Path)
@@ -942,6 +960,9 @@ def main(argv=None) -> int:
     ap.add_argument('--notes', type=Path,
                     help='with --mode cover: TSV id, shared members the copy uses, 16.16 evidence (sites)')
     ap.add_argument('--proof', help='with --mode prove: the UNION: text written at the definition')
+    ap.add_argument('--note', help='with --mode amend: the sentence added to a retired row after "Amended:"')
+    ap.add_argument('--casts', nargs='*', default=[],
+                    help='with --mode amend: the retired_to_cast sites that remain (none: no cast left)')
     ap.add_argument('--resolve-objects', action='store_true',
                     help='also resolve record objects declared extern and #define NAME ((T *)address) bases')
     args = ap.parse_args(argv)
@@ -980,7 +1001,7 @@ def main(argv=None) -> int:
             ledger_path.write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in rows))
         print(f'SUMMARY: restored={n}', flush=True)
         return 0
-    if args.mode in ('cover', 'prove'):        # ledger text of rows already decided (no trial)
+    if args.mode in ('cover', 'prove', 'amend'):   # ledger text of rows already decided (no trial)
         return ledger_text(root, ledger_path, rows, ids, args)
     from layout_dependencies import include_parents
     parents = include_parents(root)
@@ -999,12 +1020,19 @@ def main(argv=None) -> int:
               'hold': lambda trial, row, loc: dict(status='held', reason=args.hold_reason,
                                                    detail=args.hold_detail)}[args.mode]
 
+    live_cache = []
+
+    def live_ids():
+        if not live_cache:
+            live_cache.append({r['id'] for r in UC.census(root)})
+        return live_cache[0]
+
     results, updates = [], {}
     for uid in ids:
         row = by_id.get(uid)
         if uid in args.skip or row is None or row['file'] in args.skip_file:
             res = dict(status='skipped', reason='skipped' if row else 'not_in_ledger')
-        elif row['status'] == 'retired':
+        elif row['status'] == 'retired' and not (args.reopen and args.mode == 'hold' and uid in live_ids()):
             res = dict(status='skipped', reason='already_retired')
         else:
             loc = Loc(root, row, by_id, named)
@@ -1261,7 +1289,9 @@ def ledger_text(root: Path, ledger_path: Path, rows: list, ids: list, args) -> i
     """--mode cover: a folded row's evidence says the copy is COVERED by the shared type (its leaves a subset of
     the shared members), names the shared members the copy uses and the 16.16 evidence of --notes.
     --mode prove: the row is proven with the --proof text, which must be the UNION: comment written at the
-    definition in the declaring file."""
+    definition in the declaring file.
+    --mode amend: a retired row whose casts changed after its retirement takes the --note sentence after its
+    evidence ("Amended: ...") and --casts as its retired_to_cast (none given: no cast left)."""
     want, n = set(ids), 0
     notes = {}
     if args.mode == 'cover':
@@ -1278,18 +1308,29 @@ def ledger_text(root: Path, ledger_path: Path, rows: list, ids: list, args) -> i
             m = re.match(
                 r'folded_into (\w+) \(([^)]*)\): (.*?) '
                 r"(?:has the shape of \1 \(every member at the same offset and type\)|"
-                r"is covered by \1 \(its leaves are a subset of \1's; members used: [^)]*\)); (.*)$",
+                r"is covered by \1 \(its leaves are a subset of \1's; members used: ([^)]*)\)); (.*)$",
                 row.get('evidence', ''), re.S,
             )
             if row['status'] != 'retired' or not m or row['id'] not in notes:
                 print(f'skipped\t{row["id"]}\tnot a folded row with the shape text, or no note', flush=True)
                 continue
             members, evidence = notes[row['id']]
-            rest = m[4].partition(' 16.16 value: ')[0]
-            rest = re.sub(r' The same-object proof of the shape is owed once, on the \w+ row\.$', '', rest)
+            members = members or m[4]
+            rest = m[5].partition(' 16.16 value: ')[0]
+            rest = re.sub(r' The same-object proof of the shape is owed once, on the \w+ row\.', '', rest)
             row['evidence'] = (f'folded_into {m[1]} ({m[2]}): {m[3]} is covered by {m[1]} (its leaves are a subset '
                                f'of {m[1]}\'s; members used: {members}); {rest}'
                                + (f' 16.16 value: {evidence}' if evidence else ''))
+        elif args.mode == 'amend':
+            if row['status'] != 'retired' or not getattr(args, 'note', None):
+                print(f'skipped\t{row["id"]}\tnot a retired row, or no --note', flush=True)
+                continue
+            note = ' '.join(args.note.split())
+            if f'Amended: {note}' in row.get('evidence', ''):
+                print(f'skipped\t{row["id"]}\tamended already', flush=True)
+                continue
+            row['evidence'] = f'{row.get("evidence", "").rstrip()} Amended: {note}'
+            row['retired_to_cast'] = list(getattr(args, 'casts', None) or [])
         else:
             if not args.proof or not args.proof.startswith('UNION:'):
                 raise SystemExit('--mode prove needs --proof "UNION: ..."')
@@ -1614,6 +1655,22 @@ def add_include(text: str, header: str) -> str:
     return inc + text
 
 
+def fields_inside(retired_rows, members) -> list:
+    """The retired rows that name a field of one of these union members: the owner is a member's name AND the
+    row's field is a leaf of that wrapper (a plain member: any row it owns).  Another union of the same
+    file whose wrapper happens to carry the same name (`half`) names other leaves and is not inside."""
+    out = []
+    for r in retired_rows:
+        for m in members:
+            if r['owner'] != m['name']:
+                continue
+            if not m.get('wrapper') or r['path'].split('.')[0] in {l['name'] for l in (m.get('leaves') or [])
+                                                                    if not l.get('pad')}:
+                out.append(r)
+                break
+    return out
+
+
 def run_fold(trial: Trial, row: dict, loc: Loc, shared: SharedType, visible: set, retired_inside=None) -> dict:
     """Replace the copy's definition by the shared type and respell every access onto its member names."""
     root = trial.root
@@ -1621,7 +1678,7 @@ def run_fold(trial: Trial, row: dict, loc: Loc, shared: SharedType, visible: set
         return dict(status='held', reason='member_not_parsed')
     # a field inside a member that an earlier sign trial retired with value casts cited by its name: folding
     # renames the field and the ledger's citations would no longer name it
-    inside = [r for r in (retired_inside or {}).get(loc.rel, ()) if r['owner'] in {m['name'] for m in loc.members}]
+    inside = fields_inside((retired_inside or {}).get(loc.rel, ()), loc.members)
     if inside:
         return dict(status='held', reason='retired_field_inside', detail=inside[0]['id'])
     why = shared.covers(loc.members)

@@ -278,7 +278,7 @@ void lower_town_map_value_and_resume_input(town_map_7FFEE474_MainStruct *object)
 
 /* Handles map confirm and cancel actions, zoom changes, player marker updates, and wrapped building
    selection. */
-void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, town_map_7FFEE4F8_S_8008BC58_2 *view_params, void *update_context)
+void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, ObjectPosition *view_params, void *update_context)
 {
     GameWork *input = &g_game_work;
     u8 *selection_ids = object->unk_7C;
@@ -300,10 +300,10 @@ void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, town_map_7FFE
         if ((input_delay << 16) <= 0) {
             object->unk_64 = 0;
             if ((input->pressed_buttons) & 0x10000000) {
-                view_params->unk_0A += 0x10;
+                view_params->z.w.i += 0x10;
             }
             if ((input->pressed_buttons) & 0x40000000) {
-                view_params->unk_0A -= 0x10;
+                view_params->z.w.i -= 0x10;
             }
             buttons = (input->pressed_buttons);
             if (buttons & 0x40) {

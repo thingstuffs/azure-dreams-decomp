@@ -20,7 +20,6 @@ extern void dispatch_selected_entry_if_nonzero(void *entries, void *record,void 
 
 extern Entity scene_object_payload_alias;
 
-extern s32 D_8009A724;
 
 
 /* Initialize the entity's callbacks, ID, position, and timer. */

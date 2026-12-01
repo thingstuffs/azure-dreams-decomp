@@ -46,12 +46,12 @@ typedef struct S_80090C10_11 {
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 s32 request_familiar_deployment_change(void *actor, s32 param_a, void *param_b, DungeonItemEntry *item, s32 slot); /* extern */
+extern M2C_UNK D_800E0462;
+extern M2C_UNK dungeon_menu_item_bag_full_tail_message;
 void update_selection_tile_markers(ActorRecord *entity, s32 selection);
 extern s8 spell_effect_selector_cache;
 extern u8 player_carry_frames[];
 extern u8 actor_default_frames[];
-extern M2C_UNK D_800E0462;
-extern M2C_UNK dungeon_menu_item_bag_full_tail_message;
 extern void *familiar_record_slots[];
 extern void *dungeon_menu_action_state[];
 

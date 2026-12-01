@@ -137,6 +137,12 @@ class TypeResolutionTests(Base):
         local = 'void f(void)\n{\n    Other *header_rec;\n    x = header_rec->timer;\n}\n'
         self.assertEqual(self.kind(local, 'header_rec'), 'other')
 
+    def test_header_record_object_global_resolves(self):
+        self.index.add('extern Rec placed_rec;\nextern Other placed_other;\n', 'p.h')
+        text = 'void f(void)\n{\n    x = placed_rec.timer + placed_other.timer;\n}\n'
+        self.assertEqual(self.kind(text, 'placed_rec'), 'match')
+        self.assertEqual(self.kind(text, 'placed_other'), 'other')
+
     def test_bare_local_named_like_the_field_is_not_a_member_cast(self):
         self.assertEqual(T.field_casts('x = (s16)timer; y = (s16)r->timer;', T.SPELLINGS['s16'], 'timer'),
                          [(20, 5, 'r', 'match')])

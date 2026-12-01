@@ -165,7 +165,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
     } else {
         s32 kind;
 
-        kind = (s8)position->room_index;
+        kind = position->room_index;
         if ((kind >= 0) && (dungeon_rooms[kind].flags & ROOM_HOLY_BEAM)) {
             select_actor_route_target((u8 *)position, movement_in->route_room, (u8 *)actor, &movement_in->action_state_flags);
         } else if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {

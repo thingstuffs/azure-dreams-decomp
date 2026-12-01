@@ -25,7 +25,6 @@ typedef struct { s32 w[12]; } Packet48;
 typedef struct { s16 x; u16 y; } DirectionPair;
 typedef struct { DirectionPair v[8]; } DirectionTable;
 extern DirectionTable resolved_item_direction_table;
-extern u8 D_80024E5C[];
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/sprite_source.h"
@@ -54,22 +53,6 @@ typedef struct {
     void * spawned;
     void * motion;
 } ResolvedEffect;
-typedef struct {
-    u8 reserved_00[0x8];
-    void * packet;
-    s32 color;
-    s16 mode;
-    u8 reserved_12[0x2];
-    u16 flags;
-    u8 reserved_16[0x6];
-    s16 scale_x;
-    s16 scale_y;
-    u8 reserved_20[0x4];
-    u8 tile_x;
-    u8 tile_y;
-    u8 reserved_26[0x6];
-    s32 script;
-} ResolvedSprite;
 typedef struct {
     u8 reserved_00[0x2A];
     u16 facing;
@@ -101,10 +84,6 @@ typedef struct {
     s32 velocity_x;
     s32 velocity_y;
 } ResolvedSpawn;
-typedef struct {
-    u8 reserved_00[12];
-    u8 red, green, blue;
-} ResolvedSpriteColor;
 typedef union {
     s32 fixed;
     struct { u16 fraction, whole; } half;
@@ -122,7 +101,7 @@ enum ResolvedEffectPhase {
 /* Creates and follows a directional sprite copy, sets target status slot 29, and displays its
    completion message. */
 void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion *motion, void *sprite_arg) {
-    ResolvedSprite *sprite = sprite_arg;
+    SpriteFrameState *sprite = sprite_arg;
     DirectionTable directions;
     s16 phase;
     s32 done_flag;
@@ -131,7 +110,7 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
     u16 next_frame;
     u16 frame;
     ResolvedSpawn *spawn_state;
-    ResolvedSprite *owner_sprite;
+    SpriteFrameState *owner_sprite;
     ObjectPosition *owner_motion;
     SpriteFrameState *spawn_sprite;
     ResolvedActor *owner;
@@ -151,7 +130,7 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
     source_sprite = (owner_header->sprite);
     switch (phase) {
     case RESOLVED_EFFECT_INIT:
-        (sprite->color) = 0x808080;
+        (sprite->color.word) = 0x808080;
         (sprite->scale_y) = 0x1000;
         (sprite->scale_x) = 0x1000;
         select_record_entry_and_value(sprite, ((u32)directional_sprite_entries), 0);
@@ -183,7 +162,7 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
             (spawn_state->controller) = effect_state;
             (spawn_state->kind) = (u8) (((ResolvedEffect *)effect_state)->kind);
             (spawn_state->direction) = (u16) (((ResolvedEffect *)effect_state)->direction);
-            owner_sprite = ((ResolvedSprite *)NODE_HEADER(owner)->sprite);
+            owner_sprite = ((SpriteFrameState *)NODE_HEADER(owner)->sprite);
             (((ResolvedEffect *)effect_state)->tile_x) = (s8) ((owner_sprite->tile_x) + dir_step_x[(((ResolvedEffect *)effect_state)->direction)]);
             (((ResolvedEffect *)effect_state)->tile_y) = (s8) ((owner_sprite->tile_y) + dir_step_y[(((ResolvedEffect *)effect_state)->direction)]);
             if ((owner->target) != 0) {

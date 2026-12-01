@@ -9,7 +9,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 
-extern u8 D_801748C0[];
 
 /* Applies backward motion, then returns the actor to its tile center or starts the next action. */
 void return_actor_to_tile_center(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *actor) {

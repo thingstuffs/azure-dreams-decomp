@@ -26,14 +26,6 @@ typedef struct S_818FEDEC_1 {
 } S_818FEDEC_1;   /* arg2 in update_eight_frame_animation_effect */
 
 
-typedef struct {
-    u8 pad_00[0x1E];
-    u16 field_1E;
-    u8 pad_20[8];
-    u8 field_28;
-    u8 field_29;
-} TargetState;
-
 
 /* Advances an eight-frame animation and flags expiration when its countdown ends. */
 void update_eight_frame_animation_effect(void *anim_state_arg, ObjectPosition *unused_arg, void *render_state_arg) {

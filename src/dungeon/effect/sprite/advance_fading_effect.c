@@ -38,7 +38,7 @@ void apply_status_to_nearby_actors(s32 x, s32 y, void *kind, s32 flags) {
 
 /* Expands and fades a sprite, restarts at frame 4 after its first completed animation, and removes it
    after the second. */
-void fade_sprite_and_replay_once(RisingReplaySpriteBody *state, void *unused, SpriteFrameState *effect)
+void fade_sprite_and_replay_once(RisingReplaySpriteBody *state, ObjectPosition *unused, SpriteFrameState *effect)
 {
     u16 size;
     u8 brightness;
@@ -96,10 +96,10 @@ void spawn_rising_sprite_at_source(LinkedTargetEffectBody *owner, ObjectPosition
         render = (SpriteFrameState *)obj->position;
         rand();
         position = (ObjectPosition *)render;
-        position->x.unsigned_parts.integer = source->x.unsigned_parts.integer;
-        position->y.unsigned_parts.integer = source->y.unsigned_parts.integer;
+        position->x.w.i = source->x.w.i;
+        position->y.w.i = source->y.w.i;
         roll = rand();
-        position->z.w.i = (s16) ((source->z.unsigned_parts.integer - 0x40) - (roll % 16));
+        position->z.w.i = (s16) (((u16)source->z.w.i - 0x40) - (roll % 16));
     }
 }
 
@@ -158,9 +158,9 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
             effect_data->flags |= 0x10C;
             register_node(effect, project_sprite_chain);
             position = effect->position;
-            position->x.w.i = origin_arg->x.unsigned_parts.integer;
-            position->y.w.i = origin_arg->y.unsigned_parts.integer;
-            position->z.w.i = origin_arg->z.unsigned_parts.integer;
+            position->x.w.i = origin_arg->x.w.i;
+            position->y.w.i = origin_arg->y.w.i;
+            position->z.w.i = origin_arg->z.w.i;
         }
     } else {
         for (direction = 0; direction < 8; direction++) {
@@ -196,7 +196,7 @@ void create_radius_directional_effects(LinkedTargetEffectBody *owner, ObjectPosi
                     position = effect->position;
                     position->x.w.i = target_x;
                     position->y.w.i = target_y;
-                    position->z.w.i = origin_arg->z.unsigned_parts.integer;
+                    position->z.w.i = origin_arg->z.w.i;
                     position->z.w.i = get_surface_height_at_record(position);
                 }
             }
@@ -429,7 +429,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
 {
     ActorRecord *root;
     ovl_188298c_818632E4_RootPrefix *prefix;
-    ovl_188298c_818632E4_Lookup *lookup;
+    SpriteFrameState *lookup;
     SpriteFrameState *lookup_2;
     ObjectPosition *root_motion;
 
@@ -505,9 +505,9 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             delta.vz = __builtin_abs(linked_root->ground_height - start_coord);
 
             linked_root = root->target;
-            lookup = (ovl_188298c_818632E4_Lookup *)NODE_HEADER(linked_root)->sprite;
-            ctrl->cell_x = lookup->cell_x;
-            ctrl->cell_y = lookup->cell_y;
+            lookup = (SpriteFrameState *)NODE_HEADER(linked_root)->sprite;
+            ctrl->cell_x = lookup->tile_x;
+            ctrl->cell_y = lookup->tile_y;
 
             ctrl->target[0].v = ((ObjectPosition *)prefix)->x.v;
             ctrl->target[1].v = ((ObjectPosition *)prefix)->y.v;

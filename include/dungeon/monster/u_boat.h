@@ -62,6 +62,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "records/Rec_func_800A9E70_arg0.h"
+#include "dungeon/actor/callback.h"
 s32 try_turn_actor_toward_target(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *target, ActorRecord *actor);
 
 void update_actor_action_transition(ActorRecord *state, ObjectPosition *update_mode, SpriteFrameState *sprite, ActorRecord *entity);
@@ -75,4 +76,11 @@ void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot
 void complete_actor_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *entity);
 
 extern u8 u_boat_timed_effect_update_address[];
+extern u8 D_800D58D8[];
+extern u8 D_800E2410[];
+extern u8 D_800E2418[];
+extern u8 D_80170CEC[];
+
+extern ActorCallback uboat_callbacks[];
+
 #endif

@@ -53,8 +53,8 @@ void create_scripted_encounter_object(void) {
         st->species = MONSTER_KEWNE;
         register_node(object, project_sprite_chain);
         object_attrs = object->position;
-        object_attrs->z.unsigned_parts.integer =
-            (u16) scene_object_list_anchor.position->z.unsigned_parts.integer;
+        object_attrs->z.w.i =
+            (u16) scene_object_list_anchor.position->z.w.i;
         sprite = object->sprite;
         origin_x = reference_tile_object.tile_position.parts.tile_x;
         sprite->tile_x = (u8) (origin_x - 1);

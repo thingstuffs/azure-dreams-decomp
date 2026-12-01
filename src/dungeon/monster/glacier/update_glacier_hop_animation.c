@@ -18,8 +18,6 @@
 
 
 
-extern u8 D_801760BC;
-extern u8 D_801760C4;
 
 /* Updates the actor's hop animation and finishes the timed movement at its destination tile. */
 void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

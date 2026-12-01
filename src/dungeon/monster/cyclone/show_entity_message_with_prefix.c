@@ -5,8 +5,6 @@
 #include "dungeon/monster/cyclone.h"
 #include "dungeon/system.h"
 
-extern u8 D_800E1F7B[];
-extern u8 D_800E1F93[];
 #include "shared/dungeon_floor.h"
 #include "shared/object_node.h"
 

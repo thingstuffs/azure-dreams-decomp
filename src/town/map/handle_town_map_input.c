@@ -12,7 +12,6 @@ void write_town_map_resource_command(s32);
 
 extern u8 D_80072210[];
 extern u8 D_80072214[];
-extern u8 D_8008BED8[];
 extern u8 town_map_status;
 
 /* Handle input and update the object display position for its current state. */
@@ -36,10 +35,10 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, Sprit
 
             object->timer.as_u16 = 0;
             if ((input->pressed_buttons) & 0x10000000) {
-                transform->z.unsigned_parts.integer += 0x10;
+                transform->z.w.i += 0x10;
             }
             if ((input->pressed_buttons) & 0x40000000) {
-                transform->z.unsigned_parts.integer -= 0x10;
+                transform->z.w.i -= 0x10;
             }
 
             buttons = (input->pressed_buttons);

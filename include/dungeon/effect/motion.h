@@ -14,7 +14,7 @@ void spawn_jittered_child_effect( void *source, s16 field_34, s32 field_28, s16 
 void spawn_variant_effect_with_random_motion(s32 pos_x, s32 pos_y, s32 pos_z, u32 variant);
 struct Row_81916F10_S_80024710_0;
 struct Row_81916F10_S_80024710_2;
-void update_orbit_projectile_trail(struct Row_81916F10_S_80024710_0 *object, struct Row_81916F10_S_80024710_2 *position);
+void update_orbit_projectile_trail(struct Row_81916F10_S_80024710_0 *object, ObjectPosition *position);
 
 /* Body allocated by create_item_drop_effect and advanced until the item is
  * placed at its saved grid position. */
@@ -75,7 +75,7 @@ typedef struct LinkedCounterSpriteBody {
 
 struct ObjectNodeHeader;
 struct ObjectNodeHeader *allocate_effect_at_coordinates(struct OrbitBurstSpell *owner, struct ObjectPosition *source_coords);
-void advance_delayed_sprite_animation(void *state, void *unused, SpriteFrameState *sprite);
+void advance_delayed_sprite_animation(void *state, ObjectPosition *unused, SpriteFrameState *sprite);
 void advance_linked_object_counter(LinkedCounterSpriteBody *entry, ObjectPosition *unused, SpriteFrameState *target);
 
 void select_target_sprite_scale(ActorRecord *record_field, s32 pair_index);
@@ -120,6 +120,7 @@ typedef struct SpiralingBody {
 s32 random_below_limit(s32 limit);
 
 #include "shared/dungeon_effect_views.h"
+#include "shared/sprite_source.h"
 s32 draw_ball_effect_points(PointRecord *first_point, ObjectPosition *first_position);
 
 void retire_finished_sprite_effect(void *body, ObjectPosition *position, SpriteFrameState *sprite);
@@ -134,8 +135,12 @@ extern u8 paired_sequence_ellipse_parameters[];
 extern u8 paired_sequence_link_text[];
 extern u8 paired_sequence_second_line_text[];
 extern u8 paired_sequence_target_suffix_text[];
+extern s32 D_8010CB64;
+extern s32 D_8010D648;
 extern u8 shuffled_clear_column_order[48];
 extern s32 shuffled_clear_pixel_block[4];
 extern u8 shuffled_clear_row_order[44];
+
+extern SpriteSourceEntry D_800DE8E8[];
 
 #endif

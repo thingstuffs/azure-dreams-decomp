@@ -9,6 +9,7 @@ struct ObjectNodeHeader;
 #include "engine/menu/selection_menu.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_types.h"
+#include "engine/menu/animated_panel.h"
 
 struct ObjA464;
 struct AnimatedMenuPanelBody;
@@ -185,5 +186,7 @@ extern u8 menu_element_order[ 4 ];
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct AnimatedMenuPanelBody;
 void init_menu_panel_blocks(struct AnimatedMenuPanelBody *object, s32 x, s32 y, s16 extent);
+
+extern Template96 menu_record_default_template;
 
 #endif

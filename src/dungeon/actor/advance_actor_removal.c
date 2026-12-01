@@ -272,7 +272,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         unlink_entity_node(actor);
         NODE_HEADER(actor)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-        state4_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+        state4_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         state4_owner = g_dungeon_status.active_actor;
         state4_count--;
         g_dungeon_status.activity_counts.parts.pending_action_count = state4_count;
@@ -337,7 +337,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         update_flags = &object_flag_block.flags;
         NODE_HEADER(actor)->flags |= 0x8000;
         *update_flags |= OBJECT_REMOVE_PENDING;
-        state16_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+        state16_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         state16_count--;
         g_dungeon_status.activity_counts.parts.pending_action_count = state16_count;
     }

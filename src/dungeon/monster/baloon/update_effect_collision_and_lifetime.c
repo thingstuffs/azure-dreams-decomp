@@ -25,18 +25,18 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
     position->z.v += effect->velocity_z;
     effect->velocity_z += effect->acceleration_z;
 
-    x = position->x.unsigned_parts.integer;
-    z = position->z.unsigned_parts.integer;
+    x = position->x.w.i;
+    z = position->z.w.i;
     current_z = position->z.w.i;
     terrain_z = (s16)sample_terrain_surface_height(x,
-                              position->y.unsigned_parts.integer,
+                              (u16)position->y.w.i,
                               (s16)(z - 4));
     if (terrain_z - 0x10 < current_z) {
         effect->velocity_z = 0;
         position->z.w.i =
-            (s16)sample_terrain_surface_height(position->x.unsigned_parts.integer,
-                          position->y.unsigned_parts.integer,
-                          (s16)(position->z.unsigned_parts.integer - 4)) - 0x11;
+            (s16)sample_terrain_surface_height((u16)position->x.w.i,
+                          (u16)position->y.w.i,
+                          (s16)(position->z.w.i - 4)) - 0x11;
         position->z.w.frac = 0;
         if (effect->state == 0) {
             effect->state = 1;
@@ -46,11 +46,11 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
     if (effect->state == 1) {
         position->x.v += effect->velocity_x;
         effect->velocity_x += effect->acceleration_x;
-        if ((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer,
-                          position->y.unsigned_parts.integer,
+        if ((s16)sample_terrain_surface_height((u16)position->x.w.i,
+                          (u16)position->y.w.i,
                           position->z.w.i) < 0x200 &&
-            (s16)check_left_tile_and_center_height(position->x.unsigned_parts.integer,
-                               position->y.unsigned_parts.integer,
+            (s16)check_left_tile_and_center_height((u16)position->x.w.i,
+                               (u16)position->y.w.i,
                                position->z.w.i) != 0) {
             position->x.v -= effect->velocity_x;
             effect->velocity_x = 0;
@@ -59,11 +59,11 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
 
         position->y.v += effect->velocity_y;
         effect->velocity_y += effect->acceleration_y;
-        if ((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer,
-                          position->y.unsigned_parts.integer,
+        if ((s16)sample_terrain_surface_height((u16)position->x.w.i,
+                          (u16)position->y.w.i,
                           position->z.w.i) < 0x200 &&
-            (s16)check_left_tile_and_center_height(position->x.unsigned_parts.integer,
-                               position->y.unsigned_parts.integer,
+            (s16)check_left_tile_and_center_height((u16)position->x.w.i,
+                               (u16)position->y.w.i,
                                position->z.w.i) != 0) {
             position->y.v -= effect->velocity_y;
             effect->velocity_y = 0;

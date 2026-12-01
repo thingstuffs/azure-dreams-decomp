@@ -4,7 +4,6 @@
 #include "shared/game_work.h"
 #include "dungeon/monster/glacier.h"
 
-extern u8 D_801760B4;
 
 /* Initializes display state and selects a sprite frame from the combined facing angles. */
 void set_action_sprite_frame(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

@@ -56,7 +56,6 @@ typedef struct {
 
 extern Rect D_80170874;
 
-extern u8 D_801741A4[];
 
 extern void unlink_entity_node(void *);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -147,7 +146,7 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
 
     switch (body->action_phase) {
     case 0:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             break;
         }
         if (entity->flags14 & 0x4000) {

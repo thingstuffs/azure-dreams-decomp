@@ -25,11 +25,11 @@ typedef struct {
    share a union rather than overlapping members. */
 typedef struct S_80174234_2 {
     u8 pad_00[0x14];
-    s32 unk_14;
+    u32 unk_14;
     u8 pad_18[0x4];
-    s32 unk_1C;
+    u32 unk_1C;
     u8 pad_20[0xA];
-    u16 unk_2A;
+    s16 unk_2A;
     u8 pad_2C[0x1C];
     union {
         Packed4 at48;
@@ -39,7 +39,7 @@ typedef struct S_80174234_2 {
         } bytes;
     } unk_48;
     u8 pad_4C[0x21];
-    u8 unk_6D;
+    s8 unk_6D;
     u8 pad_6E[0x3];
     u8 unk_71;
 } S_80174234_2;
@@ -97,6 +97,6 @@ void start_picket_steal_attempt(ActorRecord *owner, ObjectPosition *unused, Spri
         part->frameTable = picket_frame_set_8;   /* the struct-member form `part->unk_2C = ...` is NOT byte-exact here: reorder-only 4 (same-multiset, one addiu+sw pair drifts) */
         select_sprite_entry(part, picket_frame_set_8[((g_game_work.view.camera_rotation.parts.viewAngle + (s16) actor->unk_2A + 0x100) >> 9) & 7], 0);
         actor->unk_6D = (u8) (actor->unk_6D - 1);
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     }
 }

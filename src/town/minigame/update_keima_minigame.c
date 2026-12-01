@@ -36,7 +36,6 @@ s32 rcos();           /* extern */
 s32 rand();                      /* extern */
 #include "town/shop/display_objects.h"       /* extern */
 extern s32 town_money;
-extern u8 D_80022514[0x100];
 
 typedef struct DialogArgs {
     s16 state;

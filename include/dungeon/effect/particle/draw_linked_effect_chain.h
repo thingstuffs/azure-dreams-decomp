@@ -46,15 +46,6 @@ typedef struct Row_819A0FC0_S_func_819A0FC0_2 {
     u16 unk_00;
 } Row_819A0FC0_S_func_819A0FC0_2;
 
-typedef struct {
-    u8 pad00[0x0C];
-    s8 c0;
-    s8 c1;
-    s8 c2;
-    u8 pad0F[0x0B];
-    u16 angle;
-} Row_819A13D0_Obj;
-
 /* Decrement the count, update the object angle and components, and flag completion. */
 typedef struct Row_819A1450_S_819A1450_4 {
     u8 pad_00[0x36];
@@ -179,7 +170,7 @@ void select_record_entry_and_value(void *state, void *entries, short index);
 struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s32);
 s32 func_8003DF74(void *, void *, void *, s32);
 s32 func_80069EF8(void);
-s32 read_sound_mode_blocking_status(s32);
+#include "slus.h"
 void D_80024C50(void *, void *, void *, s32, s32, s32);
 
 extern const Row_819A1450_LocalTable D_80024034;

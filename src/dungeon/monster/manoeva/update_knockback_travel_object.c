@@ -123,7 +123,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
         target_coord = motion->target_tile_y;
         target_coord = (target_coord << 6) + 0x20;
         position->unk_04.w.i = target_coord;
-        position->unk_08.unsigned_parts.integer = motion->target_height;
+        position->unk_08.w.i = motion->target_height;
         select_sprite_entry(record, 0x43, 0);
         motion->phase++;
         break;
@@ -179,7 +179,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
 
                 source = motion->parent_actor;
                 linked_object = (S_80174CCC_8 *)created;
-                if ((u32)(source->flags14) & 0x4000) {
+                if (source->flags14 & 0x4000) {
                     created->unk_A4 = motion->parent_node;
                 } else {
                     if (source->unk_A4.address != 0) {

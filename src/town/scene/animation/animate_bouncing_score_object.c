@@ -15,7 +15,6 @@ typedef struct BouncingScoreEntity {
     u16 flags20;
 } BouncingScoreEntity;
 
-extern TownRewardValues D_80526448;
 extern u8 score_bounce_motion_data[];
 #include "town/scene/value_total_data.h"
 

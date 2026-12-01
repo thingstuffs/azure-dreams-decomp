@@ -96,4 +96,7 @@ typedef struct FlagPair {
 
 extern FlagPair D_00003F58[];
 
+extern s16 D_80016036;
+extern s32 *D_A0700F44[];
+
 #endif

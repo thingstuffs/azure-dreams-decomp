@@ -13,10 +13,7 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern s32 D_8016BCE8;
-extern u8 D_8016EEB8[];
-extern u8 D_8016EED0[];
-extern u8 D_8016EED8[];
+#include "dungeon/monster/weadog.h"
 
 /* Updates an actor's hop to its tile and finishes the timed action. */
 void update_hop_to_tile_and_complete(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)

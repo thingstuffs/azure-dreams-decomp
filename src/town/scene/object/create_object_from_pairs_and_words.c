@@ -20,7 +20,6 @@ typedef struct {
     PackedWord words[2];
 } Object;
 
-extern u8 D_805286B8[];
 
 /* Create an object with its callback, pair and word data, and owner. */
 void create_object_from_pairs_and_words(void *callback, void *pair_data, void *word_data, void *owner)

@@ -16,7 +16,6 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-extern u8 kewne_action_resume_address[];
 extern ActorCallback kewne_callbacks[16];
 /* Update actor callbacks, movement, facing, animation, and ground height. */
 void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFrameState *sprite)
@@ -151,7 +150,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
             actor->unk_A0.value = 0;
             actor->unk_90.value -= bob_offset;
             if (!(actor->action_state_flags & 8)) {
-                ground_height = sample_terrain_surface_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+                ground_height = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
                     (s16) (actor_base->ground_height - 0x20));
                 ground_offset = ground_height - (u16)actor_base->ground_height;
                 if (((s16) ground_offset) < actor->unk_90.parts.high) {

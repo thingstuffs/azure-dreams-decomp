@@ -34,7 +34,7 @@ s32 fade_actor_to_removal(ActorRecord *state, ObjectPosition *unused, SpriteFram
     phase = state->action_phase;
     switch (phase) {
     case 0:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return 0;
         }
         visual->tpage_abr = 0x20;

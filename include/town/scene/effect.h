@@ -4,6 +4,7 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
+#include "shared/movie_list.h"
 
 
 struct RisingScoreChild;
@@ -59,4 +60,12 @@ extern u8 D_805301F0[];
 
 extern u8 D_802843E8[];
 extern s32 D_802843EC[];
+extern u8 D_8052EA14[];
+extern u8 D_8052EDB8[];
+extern u8 D_8052FA64[];
+extern u8 D_8052FD0C[];
+extern u8 D_8052FD60[];
+
+extern MovieListNode D_800D42CC;
+
 #endif

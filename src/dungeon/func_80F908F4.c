@@ -52,7 +52,7 @@ void begin_actor_hit_reaction(ActorRecord *body, ObjectPosition *position, Sprit
         func_80047784(sprite, table_base[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + (s16)((u16)actor->facing) + 0x100)
             >> 9) & 7], 0);
         actor->pending_turn_updates = (u8)(((u8)actor->pending_turn_updates) - 1);
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
         raw_result = get_unused_text_buffer();
         call_arg = actor;
         pass_result = raw_result;

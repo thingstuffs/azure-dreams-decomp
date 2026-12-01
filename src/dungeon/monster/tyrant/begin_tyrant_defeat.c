@@ -16,7 +16,7 @@ void begin_tyrant_defeat(ActorRecord *work_in, ObjectPosition *part_a, SpriteFra
     u8 call_a0;
     u8 call_a1;
     s32 call_flags;
-    T_80173AD4_S_80173AD4_2 *work;
+    ActorRecord *work;
     void *work_arg;
     SpriteFrameState *part_b;
 
@@ -26,15 +26,15 @@ void begin_tyrant_defeat(ActorRecord *work_in, ObjectPosition *part_a, SpriteFra
     actor->movement_queue_state = flags71 & 0x7F;
     part_b = part_b_in;
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(actor) << 0x10) == 0)) {
-        work->unk_8C = 0;
-        work->unk_9A = 0x17;
-        work->unk_9B = 0;
-        work->unk_96 = 0;
-        if (!(work->unk_98 & 0x8000)) {
-            work->unk_A6 = (u16) part_b->clut;
+        work->unk_8C.word = 0;
+        work->action_id = 0x17;
+        work->action_phase = 0;
+        work->action_timer = 0;
+        if (!(work->action_state_flags & 0x8000)) {
+            work->unk_A4.halves.high.u = (u16) part_b->clut;
             work->unk_AA = (s16) (actor->flags14 & 7);
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
         call_flags = actor->flags1C & 0x2000;
         call_a0 = part_b->tile_x;

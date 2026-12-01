@@ -119,12 +119,12 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
             if (allocated != 0) {
                 s32 item_offset;
                 s32 item_index;
-                register S_8014C89C_8 *slot_base;
+                register ActorRecord *slot_base;
                 u8 *direction_table;
                 s32 more_items;
 
                 saved_kind = (s32)((u8 *)allocated + 0x20);
-                ((S_8014C89C_6 *)(void *)saved_kind)->unk_02 = 1;
+                ((BlockSpriteBody *)saved_kind)->entry_count = 1;
                 item_index = 0;
                 slot_base = child_slot;
                 direction_table = D_80150494 + 0x50;
@@ -137,12 +137,12 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
                     ObjectNodeHeader *child_root;
 
                     item = (u8 *)(void *)saved_kind + item_offset;
-                    ((S_8014C89C_6 *)(void *)saved_kind)->unk_04 |= 0x8000;
+                    ((BlockSpriteBody *)saved_kind)->flags |= 0x8000;
                     part_value = part->animation_resource;
                     item->tpage_abr = 0x20;
                     item->color.word = 0x00808080;
                     item->animation_resource = part_value;
-                    child_root = slot_base->unk_A4;
+                    child_root = slot_base->unk_A4.address;
                     call_zero = 0;
                     child_root->update_callback = advance_block_sprite_entries;
                     (*(void **)((u8 *)item + 0x2C)) = direction_table;
@@ -152,10 +152,10 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
                         *(u8 *)((uptr)direction_index + (uptr)direction_table), call_zero);
                     item_offset += 0x30;
                     item_index++;
-                    ((S_8014C89C_6 *)(void *)saved_kind)->unk_06 = 1;
+                    ((BlockSpriteBody *)saved_kind)->source_id = 1;
                     set_animation_child_source(part, draw_sprite_effect_quads, 1);
-                    more_items = item_index < ((S_8014C89C_6 *)(void *)saved_kind)->unk_02;
-                    ((S_8014C89C_6 *)(void *)saved_kind)->unk_98 = (u8 *)root + 0x1E;
+                    more_items = item_index < ((BlockSpriteBody *)saved_kind)->entry_count;
+                    ((BlockSpriteBody *)saved_kind)->owner_flags = &root->flags;
                 } while (more_items);
             }
             child_slot = (u8 *)child_slot + 4;

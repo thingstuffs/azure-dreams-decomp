@@ -10,7 +10,6 @@
 #include "slus.h"
 
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
-extern SpriteSourceEntry D_800DE8E8[];
 
 /* Creates an object with the given owner, position, and a randomized rotation. */
 void *create_random_rotation_effect_sprite(struct OrbitBurstSpell *owner, ObjectPosition *position)

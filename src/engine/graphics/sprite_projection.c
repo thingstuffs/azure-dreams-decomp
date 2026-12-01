@@ -101,15 +101,6 @@ struct Packet {
     u16 v3;
 };
 
-typedef struct ScratchOt {
-    u8 pad_00[0x20];
-    u32 *ot;
-    u8 pad_24[0xC0 - 0x24];
-    u32 depth;
-    u8 pad_C4[0xCC - 0xC4];
-    s32 depth_offset;
-} ScratchOt;
-
 typedef s32 (*CommandFn)(void *, ObjectPosition *, SpriteFrameState *, Command *, Packet *);
 
 typedef struct { u8 pad0[0xC0]; u32 depth; } ScratchDepth;

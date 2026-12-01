@@ -5,13 +5,6 @@
 #include "town/menu/state.h"
 #include "sdk/libgte.h"
 
-typedef struct S_800A1D1C_1 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-    u8 pad_0C[0x4];
-    u8 pad_10[0x2];
-} S_800A1D1C_1;
-
 typedef struct S_800A1D1C_2 {
     u8 pad_00[0x14A0];
     s32 unk_14A0;

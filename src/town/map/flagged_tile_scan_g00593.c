@@ -276,8 +276,8 @@ void scan_flagged_tiles_from_camera(void) {
     u32 controlAngle;
 
     clear_flagged_cells_and_reset_list();
-    firstScaledAngle = ((u16)state->camera_position.parts.camera_position_x) >> 6;
-    secondScaledAngle = ((u16)state->camera_position.parts.camera_position_y) >> 6;
+    firstScaledAngle = ((u16)state->camera_position.camera_position_x) >> 6;
+    secondScaledAngle = ((u16)state->camera_position.camera_position_y) >> 6;
     controlAngle = ((u16)state->camera_rotation.parts.viewAngle);
     if (controlAngle & 0x3FF) {
         count_flagged_tiles_along_direction(

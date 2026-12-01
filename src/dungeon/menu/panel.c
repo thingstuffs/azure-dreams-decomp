@@ -1,3 +1,4 @@
+#include "dungeon/menu.h"
 #include "dungeon/menu/panel_callbacks.h"
 #include "dungeon/data.h"
 #include "dungeon/player/held_item_kind_data.h"
@@ -13,7 +14,6 @@
 #include "shared/entity_height_offsets.h"
 #include "common.h"
 #include "shared/object_node.h"
-#include "dungeon/menu.h"
 #include "sdk/libc.h"
 #include "slus.h"
 #include "engine/text.h"
@@ -494,24 +494,6 @@ void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *un
 #define NULL 0
 #endif
 
-typedef struct AcHeader {
-    u8 pad00[2];
-    s16 field02;
-    u8 pad04[2];
-    s16 field06;
-    u8 pad08[2];
-    s16 field0A;
-} AcHeader;
-
-typedef struct AcMeta {
-    u8 pad00[0x0C];
-    u32 field0C;
-    u8 pad10[4];
-    u16 field14;
-    u8 pad16[6];
-    s16 field1C;
-} AcMeta;
-
 
 
 
@@ -932,7 +914,7 @@ void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition 
     update_state = primary_actor_record;
     motion->z.v -= motion->velocity_z.v;
     update_state->flags1C |= 0x40000000;
-    *animation->tile_height = 0x20 - motion->z.unsigned_parts.integer;
+    *animation->tile_height = 0x20 - motion->z.w.i;
 }
 #include "shared/game_work.h"
 

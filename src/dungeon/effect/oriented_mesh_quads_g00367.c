@@ -46,7 +46,7 @@ s32 draw_linked_oriented_mesh_quads(void *initial_state, struct ObjectPosition *
 
 /* Projects sprite parts between two endpoints and queues visible textured quads. */
 void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, SpriteFrameState *sprite, s16 depth_bias, s16 orient_mode) {
-    S_800CEFB8_2 *endpoints = endpoints_arg;
+    ObjectPosition *endpoints = endpoints_arg;
     s32 camera_rot_x;
     s32 camera_rot_z;
     s32 camera_rot_y;
@@ -94,19 +94,19 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
     scratch->unk_07C = 0;
     scratch->unk_074 = 0;
     scratch->ordering_table = global_base + 0xB0;
-    packet_next = ((S_800CEFB8_0 *)global_base)->unk_8D0;
+    packet_next = ((GpuContext *)global_base)->packetCursor;
     sprite->flags = (u16) (sprite->flags | 0x8000);
-    scratch->endpoint_x = (u16) endpoints->unk_02;
-    scratch->endpoint_y = (u16) endpoints->unk_06;
+    scratch->endpoint_x = (u16) endpoints->x.w.i;
+    scratch->endpoint_y = (u16) endpoints->y.w.i;
     render_state = &g_game_work;
-    scratch->endpoint_z = (u16) endpoints->unk_0A;
+    scratch->endpoint_z = (u16) endpoints->z.w.i;
     start_depth = RotTransPers((void *)0x1F800000, (void *)0x1F8000B8, (void *)0x1F800090, (void *)0x1F800094);
     scratch->sort_depth = start_depth;
-    second_coord = endpoints->unk_0E;
+    second_coord = endpoints->velocity_x.w.i;
     scratch->endpoint_x = second_coord;
-    second_coord = endpoints->unk_12;
+    second_coord = endpoints->velocity_y.w.i;
     scratch->endpoint_y = second_coord;
-    second_coord = endpoints->unk_16;
+    second_coord = endpoints->velocity_z.w.i;
     scratch->endpoint_z = second_coord;
     otz2 = RotTransPers(scratch, (void *)0x1F8000F0, (void *)0x1F800090, (void *)0x1F800094);
     end_y = scratch->end_screen_y;
@@ -119,7 +119,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
                                 (s16)end_x);
     end_depth = (u8 *)&sprite_projection_matrix;
     mean_depth = scratch->sort_depth;
-    ((S_800CEFB8_3 *)(s32 *)end_depth)->unk_1C = (s32) (mean_depth * 4);
+    ((MATRIX *)(s32 *)end_depth)->t[2] = (s32) (mean_depth * 4);
     sort_depth = mean_depth - depth_bias;
     scratch->sort_depth = sort_depth;
     draw_mode = orient_mode;

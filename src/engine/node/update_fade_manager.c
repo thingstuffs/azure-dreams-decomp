@@ -26,5 +26,5 @@ void update_fade_manager(FadeManagerBody *entry, ObjectPosition *output, SpriteF
     } else {
         field_value = 0x10;
     }
-    output->z.unsigned_parts.integer = field_value;
+    output->z.w.i = field_value;
 }

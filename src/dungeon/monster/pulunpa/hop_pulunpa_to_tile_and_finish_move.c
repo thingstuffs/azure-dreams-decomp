@@ -15,9 +15,6 @@
 #include "sdk/libgte.h"
 #include "dungeon/monster/pulunpa.h"
 
-extern u8 pulunpa_variant_action_address[];
-extern u8 D_80176338[];
-extern u8 D_80176340[];
 
 /* Updates the actor's movement animation and finishes the timed action. */
 void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *motion_arg, SpriteFrameState *sprite, ActorRecord *actor)

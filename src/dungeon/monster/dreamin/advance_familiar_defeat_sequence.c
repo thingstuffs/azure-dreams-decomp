@@ -19,7 +19,6 @@ extern void try_apply_action_by_chance(void *, s32, s32);
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 extern u8 dreamin_action_continuation_address;
-extern u8 D_801738A4[];
 
 /*
  * Runs the familiar's two-step defeat: shows its defeat message and animation, then spends its MP,

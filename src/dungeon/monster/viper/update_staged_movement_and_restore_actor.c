@@ -31,8 +31,6 @@ typedef struct {
 extern Vec3sTable D_80170838;
 extern Vec3sTable D_8017084C;
 extern u8 viper_action_continuation_address[];
-extern u8 D_80174A8C[8];
-extern u8 D_80174A94[8];
 
 /* Updates a staged movement animation, emits effects, and restores the actor at its starting position. */
 /* Animates Viper's backward leap and forward strike, draws its attack trail, then returns, spends MP, and

@@ -8,33 +8,14 @@
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/gpu_packets.h"
+#include "sdk/libgte_matrix.h"
+#include "shared/entity.h"
 
-typedef struct S_800CEFB8_0 {
-    u8 pad_00[0x8D0];
-    void * unk_8D0;
-} S_800CEFB8_0;
 
 /* arg2_hold in draw_mesh_quads_with_orientation_mode */
-typedef struct S_800CEFB8_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    u8 pad_0C[0x2];
-    u16 unk_0E;
-    u8 pad_10[0x2];
-    u16 unk_12;
-    u8 pad_14[0x2];
-    u16 unk_16;
-} S_800CEFB8_2;
 
 /* arg1 in draw_mesh_quads_with_orientation_mode */
-typedef struct S_800CEFB8_3 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-} S_800CEFB8_3;
 
 /* (s32 *)end_depth in draw_mesh_quads_with_orientation_mode */
 typedef struct S_SCRATCH {

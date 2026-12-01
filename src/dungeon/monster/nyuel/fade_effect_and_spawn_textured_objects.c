@@ -49,8 +49,6 @@ typedef struct Packed12 {
 } Packed12;
 
 extern void register_node(void *object, void *callback);
-extern u8 D_801740B4[];
-extern u8 D_80174108[];
 extern Packed12 D_80174FC0;
 
 /* Fades the effect color, spawns four textured objects, and expires the effect when its lifetime ends. */

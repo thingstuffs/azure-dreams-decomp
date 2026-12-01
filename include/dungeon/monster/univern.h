@@ -50,25 +50,8 @@ typedef struct R17_8017089C_S_8017089C_4 {
     u8 pad_A0[0x8];
     s16 unk_A8;
 } R17_8017089C_S_8017089C_4;
-typedef struct R17_8017089C_S_8017089C_5 {
-    u8 pad_00[0xA4];
-    void * unk_A4;
-} R17_8017089C_S_8017089C_5;
-typedef struct R17_8017089C_S_8017089C_6 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u16 unk_04;
-    s16 unk_06;
-    u8 pad_08[0x90];
-    void * unk_98;
-} R17_8017089C_S_8017089C_6;
 
-typedef struct R17_8017089C_S_8017089C_8 {
-    u8 pad_00[0xA4];
-    void * unk_A4;
-} R17_8017089C_S_8017089C_8;
 
-typedef ActorActionHandler R17_80170BB8_EntityCallback;
 
 
 
@@ -97,12 +80,6 @@ typedef struct {
     u8 *fA4;
     s16 fA8;
 } R17_80172C18_State;
-typedef struct {
-    u8 pad00[0xC];
-    u32 fC;
-    u32 f10;
-    u32 f14;
-} R17_80172C18_Position;
 
 typedef struct {
     u8 pad00[8];
@@ -176,12 +153,6 @@ typedef struct R17_80173F10_S_80173ED8_2 {
     u8 pad_00[0xA];
     u16 unk_0A;
 } R17_80173F10_S_80173ED8_2;
-typedef struct R17_80173F10_S_80173ED8_4 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x6];
-    u16 unk_0A;
-} R17_80173F10_S_80173ED8_4;
 typedef struct R17_80173F10_S_80173ED8_5 {
     u8 pad_00[0x58];
     void * unk_58;
@@ -215,6 +186,7 @@ s32 update_actor_movement_to_tile(ActorRecord *move_state, void *motion, void *t
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 #include "engine/cd.h"
+#include "dungeon/effect/sprite.h"
 void unlink_entity_node();
 
 s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
@@ -231,7 +203,7 @@ extern u8 child_object_update_address[];
 extern u8 univern_direction_frames[];
 extern u8 univern_alt_spawn_direction_frames[];
 extern u8 univern_alt_direction_frames[];
-extern u8 D_80174504[];
+extern ActorActionHandler D_80174504[];
 extern u8 D_801744A4[];
 extern u8 D_801744D4[];
 extern u8 univern_frame_set_1[];

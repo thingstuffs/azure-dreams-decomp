@@ -36,7 +36,7 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
     }
     if (((u32) (entity->species - 1) < 0x2EU) && ((u32) entity <= 0x9FFFFFFFU)) {
         display_item_status_message(entity, action, action_param);
-        saved_flag = ((u32)entity->flags1C >> 3) & 1;
+        saved_flag = (entity->flags1C >> 3) & 1;
         if (feed_actor_restore_mp(entity, (entity_action_selectors[entity->species] >> 6) & 3, 0) == 0) {
             place_actor_item(entity, action);
             return 1;
@@ -55,7 +55,7 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
                 counter_page = (void *)0x80080000;
             }
             counter_page = &g_dungeon_status.turn_scale;
-            counter_page->activity_counts.parts.pending_action_count = (u16) (((u16)(counter_page->activity_counts.parts.pending_action_count)) + 1);
+            counter_page->activity_counts.parts.pending_action_count = (u16) ((counter_page->activity_counts.parts.pending_action_count) + 1);
         }
         play_sound_if_enabled(0x51E);
         if (entity->flags14 & ACTOR_PARTY_MEMBER) {
@@ -70,6 +70,6 @@ s32 apply_familiar_magic_drain_item(ActorRecord *entity, DungeonItemEntry *actio
         display_formatted_context_message(&familiar_magic_drain_fallback_message);
     }
     counter_base = &g_dungeon_status;
-    counter_base->activity_counts.parts.pending_action_count = (u16) (((u16)counter_base->activity_counts.parts.pending_action_count) - 1);
+    counter_base->activity_counts.parts.pending_action_count = (u16) (counter_base->activity_counts.parts.pending_action_count - 1);
     return 1;
 }

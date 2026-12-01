@@ -33,7 +33,7 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
         {
             u16 counter_value;
 
-            counter_value = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+            counter_value = g_dungeon_status.activity_counts.parts.pending_action_count;
             counter_value--;
             g_dungeon_status.activity_counts.parts.pending_action_count = counter_value;
         }
@@ -49,7 +49,7 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
             actor->flags1C |= 0x40000;
             if (!(sprite->flags & 0x8000)) {
 
-                state = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+                state = g_dungeon_status.activity_counts.parts.pending_action_count;
                 state++;
                 g_dungeon_status.activity_counts.parts.pending_action_count = state;
                 body->action_phase++;
@@ -119,7 +119,7 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
             on_actor_status_updated(actor);
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
                 TileObject *origin = &reference_tile_object;
-                s8 tile = ((s8)(sprite->room_index));
+                s8 tile = ((sprite->room_index));
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
                     ((s16)get_tile_chebyshev_distance(origin, sprite) < 2)) {
@@ -151,7 +151,7 @@ void wait_garuda_status_and_animate(ActorRecord *body, ObjectPosition *position,
 
         {
 
-            state = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+            state = g_dungeon_status.activity_counts.parts.pending_action_count;
             state++;
             g_dungeon_status.activity_counts.parts.pending_action_count = state;
         }

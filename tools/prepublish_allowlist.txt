@@ -8,6 +8,8 @@ docs/evidence/pin_research_round52_20260917.json size
 ledger/baseline.jsonl size
 ledger/census.jsonl size
 ledger/gate.jsonl size
+# Canonical merged translation-unit extents consumed by the build and layout tools.
+ledger/layout_inline.jsonl size
 ledger/levels.jsonl size
 ledger/modules.jsonl size
 ledger/promotions.jsonl size

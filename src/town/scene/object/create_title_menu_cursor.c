@@ -46,10 +46,6 @@ extern Triple D_80526670;
 extern Triple D_80526688;
 extern u8 menu_entry_draw_callback_address[];
 extern u8 menu_cursor_object_template[];
-extern u8 D_8052B5A4[];
-extern u8 D_8052BAAC[];
-extern u8 D_8052BB00[];
-extern u8 D_8052BB98[];
 
 extern void func_80050BFC(s32, void *); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 

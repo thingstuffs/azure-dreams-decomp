@@ -71,8 +71,6 @@ extern void func_8023FA58(); /* Unprototyped: this site's argument count or type
 extern u8 D_8052643C[];
 extern Copy8 D_80526440[];
 
-extern u8 D_8052A0A4[];
-extern u8 D_8052AE20[];
 extern u8 D_805300C4[];
 
 /* Creates and initializes a group of town objects and loads their graphics. */

@@ -13,9 +13,7 @@
 
 #define NULL ((void *)0)
 
-extern s32 D_80022F60;
 
-extern s32 D_800240B0;
 
 /* Creates linked town objects at fixed positions and initializes their display data. */
 /* The dispatcher passes four explicit zero arguments. */

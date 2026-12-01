@@ -29,9 +29,8 @@
 extern void initialize_depth_sprite_object(ObjectNodeHeader *, void *, ObjectPosition *);
 extern void func_8017412C(void *, void *, void *, void *);
 
-extern u8 D_80170A0C[];
-
 #include "dungeon/monster/glacier.h"
+
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
 #include "dungeon/modules.h"
@@ -39,9 +38,6 @@ extern u8 D_80170A0C[];
 #include "dungeon/monster/glacier_frames.h"
 #include "dungeon/monster/saber.h"
 
-extern u8 D_801760AC[];
-extern u8 D_801760DC[];
-extern u8 D_801760E4[];
 
 typedef struct S_801714B8_0_pre {
     void * unk_00;
@@ -303,9 +299,9 @@ ordinary_cleanup:
                                 owner->source, owner, &spawn_offset.orientation, 0xF)) {
                             ObjectPosition *part = object->position;
 
-                            (part->x).unsigned_parts.integer += (spawn_offset.distance[0]);
-                            (part->y).unsigned_parts.integer += (spawn_offset.distance[1]);
-                            (part->z).unsigned_parts.integer += (spawn_offset.distance[2]);
+                            (part->x).w.i += (spawn_offset.distance[0]);
+                            (part->y).w.i += (spawn_offset.distance[1]);
+                            (part->z).w.i += (spawn_offset.distance[2]);
                         }
                     }
                     {

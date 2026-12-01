@@ -14,7 +14,6 @@
 
 #include "shared/gpu_packets.h"
 
-extern u8 D_80174F18[];
 
 
 
@@ -68,9 +67,9 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
                 spawned_sprite->flags &= 0xFFF3;
                 spawned_work->owner = action_work;
                 spawned_pos = spawned_actor->position;
-                spawned_pos->x.w.i = position->x.unsigned_parts.integer;
-                spawned_pos->y.w.i = position->y.unsigned_parts.integer;
-                spawned_pos->z.w.i = position->z.unsigned_parts.integer - 0x20;
+                spawned_pos->x.w.i = position->x.w.i;
+                spawned_pos->y.w.i = position->y.w.i;
+                spawned_pos->z.w.i = position->z.w.i - 0x20;
                 direction_ptr = &direction_vectors;
                 direction_index = (actor->facing >> 7) & 0x1C;
                 spawned_work->velocity_x = direction_vectors[direction_index >> 2].x << 0x13;

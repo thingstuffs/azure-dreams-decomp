@@ -18,7 +18,6 @@
 
 
 extern u8 clipped_sprite_renderer_address[];
-extern u8 D_80170CEC[];
 #include "dungeon/monster/u_boat.h"
 #include "engine/graphics.h"
 

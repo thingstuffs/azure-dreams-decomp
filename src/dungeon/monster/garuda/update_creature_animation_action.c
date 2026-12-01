@@ -28,8 +28,6 @@ typedef void (*DungeonCallback)(void *, void *, void *, void *);
 #include "dungeon/monster/garuda/actor_status_events_g00019.h"
 extern void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 garuda_walk_direction_frames[];
-extern u8 D_80174890[];
-extern u8 D_801748D8[];
 
 /* Update creature animation and dispatch its dungeon action. */
 void update_creature_animation_action(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite_arg, ActorRecord *creature) {

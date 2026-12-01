@@ -34,9 +34,9 @@ void create_owner_linked_directional_object(ActorRecord *owner_data, ObjectPosit
                 owner_data->facing + 0x100) >> 9) & 7], 0);
 
         position = object->position;
-        position->x.w.i = source_position->x.unsigned_parts.integer;
-        position->y.w.i = source_position->y.unsigned_parts.integer;
-        position->z.w.i = source_position->z.unsigned_parts.integer;
+        position->x.w.i = source_position->x.w.i;
+        position->y.w.i = source_position->y.w.i;
+        position->z.w.i = source_position->z.w.i;
         {
             u16 sprite_field_1c;
             u16 sprite_field_1e;

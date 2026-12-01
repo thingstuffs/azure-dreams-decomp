@@ -13,7 +13,6 @@
  * a size well past the -G8 small-data threshold. */
 typedef CardChooser Node8002BB08;
 
-extern Node8002BB08 D_8002BB08;
 
 /* ((u8 *)&D_80082E60): shared global state struct; only the flags byte at offset 0xF
  * is touched here. Size >8B forces %hi/%lo. */

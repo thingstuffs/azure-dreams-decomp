@@ -14,7 +14,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 
-extern u8 D_80174E1C[];
 
 
 

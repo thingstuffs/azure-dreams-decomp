@@ -45,7 +45,7 @@ s16 relink_entity_and_clear_high_flag(void *context, void *position, ActorRecord
 s32 reset_actor_action_state(void *actor, struct ObjectPosition *unused, SpriteFrameState *sprite, u8 *direction_frames);
 
 struct Entry;
-s32 render_actor_part_chain(void *state_base, void *entry_data, struct Entry *entry);
+s32 render_actor_part_chain(void *state_base, ObjectPosition *entry_data, struct Entry *entry);
 
 u32 try_toggle_brainwash_status(ActorRecord *attacker, ActorRecord *target);
 
@@ -64,5 +64,7 @@ extern u8 species_default_ability[];
 extern s8 loaded_resource_package_index;
 
 void *build_status_effect_name_list(void *obj, void *fallback);
+
+extern s8 loaded_resource_package_index;
 
 #endif

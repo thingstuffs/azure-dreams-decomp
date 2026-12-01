@@ -16,4 +16,6 @@ void *spawn_maximum(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height);
  * when it starts the monster asleep. */
 extern u8 maximum_frame_set_4[];
 
+extern u8 maximum_action_continuation_address[];
+
 #endif

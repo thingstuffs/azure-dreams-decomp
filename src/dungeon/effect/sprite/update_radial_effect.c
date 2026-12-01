@@ -78,10 +78,6 @@ typedef struct {
     s32 radius_accel;
 } DungeonObjectTail;
 
-typedef struct {
-    u8 pad0[0xA];
-    u16 count;
-} DungeonCounter;
 
 
 /* Updates the effect position, spawns eight objects per tick, and expires after a delay. */
@@ -158,7 +154,7 @@ void update_radial_effect(DungeonState *effect) {
         u16 ticks_left = effect->timer - 1;
         effect->timer = ticks_left;
         if ((s16)ticks_left <= 0) {
-            ((DungeonCounter *)((u8 *)(&g_dungeon_status)))->count -= 1;
+            g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
             *(u16 *)((u8 *)effect - 2) |= 0x8000;
             *(u32 *)((u8 *)(&object_flag_block)) |= 0x8000;
         }

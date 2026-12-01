@@ -1,4 +1,6 @@
 #include "dungeon/monster/manoeva.h"
+#include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
+
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"

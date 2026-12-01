@@ -41,21 +41,6 @@ typedef struct {
     ovl_1830850_818108B8_ItemRecord *records;
     u8 pad10[4];
 } ovl_1830850_818108B8_ItemCategory;
-typedef struct {
-    u8 pad0[8];
-    s32 value;
-    u8 padC[0x10];
-    s32 index;
-} ovl_1830850_818108B8_Subobject;
-typedef struct {
-    u8 pad0[0xC];
-    s32 category;
-    u8 pad10[4];
-    void *subobject_base;
-    u8 pad18[0x60];
-    u8 fallback_arg[0x10];
-    s32 fallback_value;
-} ovl_1830850_818108B8_Object;
 typedef struct ovl_1830850_818108B8_S_800258B8_0 {
     u8 pad_00[0xC];
     s32 unk_0C;

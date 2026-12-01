@@ -216,4 +216,6 @@ void init_gauge_blocks(struct MenuSelectionBody *owner, MenuDisplayNode *object,
 
 s32 calc_gauge_fill(ActorRecord *state);
 
+extern u8 color_fade_visual_data[0x10];
+
 #endif

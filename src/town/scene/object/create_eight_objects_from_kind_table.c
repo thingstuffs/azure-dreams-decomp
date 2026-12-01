@@ -45,7 +45,6 @@ typedef struct TableEntry {
     u16 y;
 } TableEntry;
 
-extern u8 D_80528B94[];
 extern TableEntry D_8052FF9C[][8];
 
 

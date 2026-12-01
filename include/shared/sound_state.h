@@ -15,10 +15,5 @@ extern int sound_stream_task_word[];
 
 /* Exact access views shared across registered binary consumers. */
 /* Three-word sound sequence list state rooted at D_80086CC0. */
-typedef struct SoundSequenceListState {
-    int unk0;
-    int unk4;
-    int unk8; /* Retains the original third word and twelve-byte extent. */
-} SoundSequenceListState;
 
 #endif

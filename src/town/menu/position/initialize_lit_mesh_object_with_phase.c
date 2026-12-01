@@ -22,7 +22,7 @@ void initialize_lit_mesh_object_with_phase(DoorDisplayBody *object, ObjectPositi
     object->callback = &copy_negated_menu_phase;
     value_table = &D_800D0A48;
     state->mesh_index = (s32) value_table[object->part_index];
-    position->x.unsigned_parts.integer = (u16) (position->x.unsigned_parts.integer + 0x28);
-    position->y.unsigned_parts.integer = (u16) (position->y.unsigned_parts.integer - 8);
+    position->x.w.i = (u16) (position->x.w.i + 0x28);
+    position->y.w.i = (u16) (position->y.w.i - 8);
     state->rotation[2] = 0;
 }

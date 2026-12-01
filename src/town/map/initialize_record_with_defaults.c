@@ -7,10 +7,10 @@
 #include "town/map.h"
 #include "town/player/object.h"
 #include "town/scene.h"
+extern M2C_UNK D_800D0E60;
 
    /* arg1 in initialize_record_with_defaults */
 
-extern M2C_UNK D_800D0E60;
 
 /* Initializes the record and context using the default data. */
 void initialize_record_with_defaults(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite) {

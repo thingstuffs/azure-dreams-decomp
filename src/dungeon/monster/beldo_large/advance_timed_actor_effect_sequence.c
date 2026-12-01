@@ -19,13 +19,6 @@
 
 
 
-typedef struct {
-    u8 pad_00[0xC];
-    s32 field_0C;
-    s32 field_10;
-    s32 field_14;
-} TransformFieldView_81336BB4;
-
 
 
 

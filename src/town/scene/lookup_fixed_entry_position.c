@@ -1,6 +1,5 @@
 #include "town/scene/position_entries.h"
 
-extern ScenePositionEntry D_8001770C[];
 #include "town/scene.h"
 
 /* Applies the Jacof house position table and checks its required flags. */

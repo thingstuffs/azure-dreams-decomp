@@ -136,7 +136,7 @@ void advance_actor_transition_sequence(ActorRecord *state_arg, ObjectPosition *w
             if (ctx->target == world) {
                 setup_data = encounter_transition_pool_script;
                 state->unk_8C.byte_ptr = beldo_large_action_resume_address;
-                control_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+                control_count = g_dungeon_status.activity_counts.parts.pending_action_count;
                 g_dungeon_status.active_actor = 0;
                 control_count++;
                 g_dungeon_status.activity_counts.parts.pending_action_count = control_count;

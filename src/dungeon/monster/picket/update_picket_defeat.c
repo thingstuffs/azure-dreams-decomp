@@ -20,7 +20,7 @@ void update_picket_defeat(ActorRecord *action, ObjectPosition *context, Rec_func
     one = 1;
     switch (phase) {
     case 0:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         action->action_phase = (u8)one;

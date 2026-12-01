@@ -70,7 +70,7 @@ typedef struct S_800DC1F8_9 {
 
 typedef struct S_800DC1F8_10 {
     u8 pad_00[0x14A8];
-    union { s32 i; void * p; } unk_14A8;   /* accessed as both */
+    ActorRecord *unk_14A8;
 } S_800DC1F8_10;   /* page_base in update_display_transition */
 
 typedef struct S_800DC1F8_11 {
@@ -213,11 +213,11 @@ void update_display_transition(S_800DC1F8_0 *transition, void *anim_data) {
     }
     if (transition->unk_24 == 0) {
         page_base = (S_800DC1F8_10 *)0x80080000;
-        first_counter = ((ActorRecord *)(page_base->unk_14A8.i))->hp;
+        first_counter = page_base->unk_14A8->hp;
         if (first_counter != transition->unk_10) {
             draw_hud_number_tall(first_counter, transition->unk_10, 3, 0x1CA, 0x19C, 1);
         }
-        second_counter = ((ActorRecord *)(page_base->unk_14A8.p))->max_hp;
+        second_counter = page_base->unk_14A8->max_hp;
         if (second_counter != transition->unk_14) {
             draw_hud_number_short(second_counter, transition->unk_14, 3, 0x1DA, 0x1A4, 1);
         }

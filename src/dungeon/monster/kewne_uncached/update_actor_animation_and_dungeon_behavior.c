@@ -28,7 +28,6 @@
 extern s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
 extern void func_8015D078(void *, void *, void *, void *);
 
-extern u8 D_80159FA4[];
 
 /* Updates an actor's animation and dispatches its dungeon behavior. */
 void update_actor_animation_and_dungeon_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {

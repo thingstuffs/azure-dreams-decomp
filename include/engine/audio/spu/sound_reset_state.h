@@ -19,7 +19,7 @@ extern s32 spu_register_dirty_flags;
 extern s32 spu_buffered_voice_mask;
 extern s32 spu_register_buffer_flags;
 void ResetCallback(s32 channel);
-s32 _spu_init(s32 warm);
+#include "slus.h"
 
 
 #endif

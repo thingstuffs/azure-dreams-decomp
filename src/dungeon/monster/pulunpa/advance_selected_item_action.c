@@ -22,7 +22,6 @@
 #include "dungeon/data.h"
 
 
-extern u8 pulunpa_action_resume_address[];
 
 typedef struct S_80172798_5 {
     u8 pad_00[0xA];

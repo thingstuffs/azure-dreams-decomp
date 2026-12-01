@@ -26,7 +26,7 @@ s32 get_cd_command_queue_depth(void);
 void *load_cd_resource(int resource_id);
 
 /* Data declarations. */
-extern s32 cd_read_command_second_word;
+#include "engine/scene/command_words.h"
 extern void *loaded_cd_resource_handle;
 
 #endif

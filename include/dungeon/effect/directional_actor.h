@@ -36,9 +36,9 @@ typedef struct Row_818E0800_S_818E0800_2 {
     Fixed1616 unk_00;
     Fixed1616 unk_04;
     Fixed1616 unk_08;
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_0C;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_10;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_14;   /* overlapping accesses */
+    Fixed1616 unk_0C;
+    Fixed1616 unk_10;
+    Fixed1616 unk_14;
 } Row_818E0800_S_818E0800_2;   /* arg1 in func_8002401C */
 
 typedef struct Row_818E0800_S_818E0800_3 {

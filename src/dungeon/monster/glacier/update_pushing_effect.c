@@ -314,7 +314,7 @@ void update_pushing_effect(S_func_810332A4_1 *effect, ObjectPosition *motion, Sp
                                       (display->unk_25 << 6) | 0x20,
                                       object_data->unk_88);
                 if (transform->z.w.i < floor_height) {
-                    transform->z.unsigned_parts.integer += 0x10;
+                    transform->z.w.i += 0x10;
                     object_data->unk_88 = floor_height;
                 }
             }
@@ -341,7 +341,7 @@ secondary_object:
                                       (display->unk_25 << 6) | 0x20,
                                       object_data->unk_88);
                 if (transform->z.w.i < floor_height) {
-                    transform->z.unsigned_parts.integer += 0x10;
+                    transform->z.w.i += 0x10;
                     object_data->unk_88 = floor_height;
                 }
             }
@@ -370,7 +370,7 @@ secondary_object:
             floor_y = world_coord & 0xFFE0;
             floor_height = (s16)sample_terrain_surface_height(floor_x, floor_y, motion->z.w.i);
             if (motion->z.w.i < floor_height) {
-                motion->z.unsigned_parts.integer += 0x10;
+                motion->z.w.i += 0x10;
             }
         }
         motion->x.v += motion->velocity_x.v;

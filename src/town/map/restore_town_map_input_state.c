@@ -2,7 +2,6 @@
 #include "common.h"
 #include "town/map.h"
 extern s32 D_8008BA00;
-extern u8 D_8008BC58[];
 
 extern u8 town_map_status;
 

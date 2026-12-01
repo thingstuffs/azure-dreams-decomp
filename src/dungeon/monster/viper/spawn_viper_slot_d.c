@@ -20,9 +20,8 @@ typedef s32 M2C_UNK;
 
 
 
-extern u8 D_8015EA68[];
+#include "dungeon/monster/viper.h"
 extern M2C_UNK D_8015EE94;
-extern u8 D_80162A7C[];
 
 /* Allocate an actor and initialize its parts and behavior from the spawn flags. */
 /* Creates Viper with default frames at D_80162A7C, applies spawn flags, and attempts valid tile placement. */

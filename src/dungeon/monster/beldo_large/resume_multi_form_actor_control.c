@@ -25,7 +25,7 @@ void resume_multi_form_actor_control(void *controller, void *unused_1, void *unu
     state = &g_dungeon_status;
 
     state_flags = gs->log.head.flags;
-    update_count = ((u16)state->activity_counts.parts.pending_action_count);
+    update_count = state->activity_counts.parts.pending_action_count;
     gs->log.head.flags = state_flags | 8;
     state->activity_counts.parts.pending_action_count = update_count + 1;
     if ((state->pending_display_owner) == active_object - 0x20) {

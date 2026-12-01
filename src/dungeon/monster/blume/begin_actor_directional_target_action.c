@@ -14,10 +14,6 @@
 typedef struct S_80047784 S_80047784;
 
 /* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0x8C];
-    s32 field_8C;
-} ActionStateFieldView_80DBD29C;
 
 
 

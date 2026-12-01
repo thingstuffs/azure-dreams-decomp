@@ -6,6 +6,7 @@
 #include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
 #include "shared/dungeon_delay_views.h"
+#include "shared/sprite_source.h"
 
 /* VRAM rectangle the building texture and palette uploads fill and pass to LoadImage and StoreImage. */
 extern RECT building_upload_rect;
@@ -112,4 +113,6 @@ extern u8 D_80111CC8[];
 extern u8 D_80111EE8[];
 extern u8 D_80111F08[];
 extern u8 D_80111F28[];
+extern SpriteSourceEntry D_800F9D80[];
+
 #endif

@@ -17,7 +17,6 @@ extern s16 sample_terrain_surface_height();
 
 #include "dungeon/monster/saber.h"
 #include "slus.h"
-extern Callback saber_callbacks[];
 
    /* monster in update_entity_callbacks_and_floor_motion */
 
@@ -116,8 +115,8 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
     body->unk_90.value += motion->velocity_z.v;
 
     if (!(body->action_state_flags & 4)) {
-        floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer,
-                              motion->y.unsigned_parts.integer,
+        floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
+                              (u16)motion->y.w.i,
                               (s16)(actor->ground_height - 0x20));
         if (floor_height < 0x200) {
             actor_height = actor->ground_height;
@@ -149,7 +148,7 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
         actor->flags1C &= 0xF7FFFFFF;
     }
 
-    motion->z.unsigned_parts.integer =
+    motion->z.w.i =
         actor->ground_height + body->unk_90.parts.high;
     sprite->flags |= 0x40;
 

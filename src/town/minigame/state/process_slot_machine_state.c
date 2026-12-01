@@ -35,10 +35,6 @@ extern SpriteSourceEntry D_8007947C[6];
 extern s16 D_800834C8;
 
 
-typedef struct ReelSlotCursor {
-    u8 pad_00[0x4C];
-    void *reel;
-} ReelSlotCursor;
 
 typedef struct SlotObject {
     u8 pad_00[0x8];
@@ -48,24 +44,6 @@ typedef struct SlotObject {
     u8 pad_14[0x10];
     s16 state;
 } SlotObject;
-
-typedef struct SlotPrimitive {
-    void *unk_00;
-    u8 unk_04;
-    u8 unk_05;
-    u8 pad_06[0x2];
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-} SlotPrimitive;
-
-typedef struct SlotSprite {
-    u8 pad_00[0x12];
-    u16 unk_12;
-    u8 pad_14[0x8];
-    s16 unk_1C;
-    s16 unk_1E;
-} SlotSprite;
 
 typedef struct SlotSpriteData {
     u8 pad_00[0x4];
@@ -212,7 +190,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
         reel_mode = index;
         reel_slot = (u8 *)state + 8;
         do {
-            SlotObject *reel = ((ReelSlotCursor *)reel_slot)->reel;
+            SlotObject *reel = ((State8081FF68 *)reel_slot)->slot[0];
             reel_slot -= 4;
             index--;
             reel->state = (s16)reel_mode;

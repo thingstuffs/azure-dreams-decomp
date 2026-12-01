@@ -10,17 +10,13 @@ struct ObjectNodeHeader;
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-extern u8 D_800E0F2D[];
-extern u8 D_800E0F44[];
-extern u8 D_800E0F65[];
-extern u8 D_800E0F85[];
+#include "dungeon/item/state.h"
 
 #include "dungeon/player/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/player/state.h"
 #include "engine/entity.h"
 #include "dungeon/item/message.h"
-#include "dungeon/item/state.h"
 #include "dungeon/item.h"
 #include "dungeon/effect/shade.h"
 #include "dungeon/system.h"

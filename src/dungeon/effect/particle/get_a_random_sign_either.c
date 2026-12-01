@@ -37,11 +37,11 @@ void spawn_linked_effect_particle(ObjectNodeHeader *owner, s32 age, s32 color, s
     if (node != 0) {
         node->update_callback = lift_particle_above_terrain_and_age;
         /* BYTES: The X source integer half is read by lhu. */
-        (*(ParticleVector * *)&node->position)->x = owner->position->x.unsigned_parts.integer + (rand() & 31) + (dx - 16);
+        (*(ParticleVector * *)&node->position)->x = owner->position->x.w.i + (rand() & 31) + (dx - 16);
         /* BYTES: The Y source integer half is read by lhu. */
-        (*(ParticleVector * *)&node->position)->y = owner->position->y.unsigned_parts.integer + (rand() & 31) + (dy - 16);
+        (*(ParticleVector * *)&node->position)->y = owner->position->y.w.i + (rand() & 31) + (dy - 16);
         /* BYTES: The Z source integer half is read by lhu. */
-        (*(ParticleVector * *)&node->position)->z = owner->position->z.unsigned_parts.integer + (rand() & 31) + (dz - 16);
+        (*(ParticleVector * *)&node->position)->z = owner->position->z.w.i + (rand() & 31) + (dz - 16);
         work = NODE_BODY(node);
         work->age = age;
         work->lifetime = lifetime;

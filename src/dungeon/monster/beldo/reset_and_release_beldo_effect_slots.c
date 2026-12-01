@@ -4,7 +4,6 @@
 #include "dungeon/monster/beldo/command_ticks_data.h"
 #include "shared/game_state.h"
 extern void unlink_entity_node(s32 node);
-extern u8 *D_80173F90;
 
 typedef struct FlagsPage {
     u8 pad_00[0x3714];

@@ -26,8 +26,6 @@ void (*const dungeon_18a0800_entry)(TrackingEffect *, ObjectPosition *, SpriteFr
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 
-extern u8 D_800257D0[];
-extern u8 D_800257E8[];
 
 #include "dungeon/effect/screen.h"
 extern s16 get_byte_coordinate_chebyshev_distance(s32 start_x, s32 start_y, s32 end_x, s32 end_y);
@@ -119,14 +117,14 @@ void update_accelerating_condition_projectile(TrackingEffect *self, ObjectPositi
             u8 *height_table;
             u8 tile_coord;
             target_position = NODE_HEADER(owner->target)->position;
-            self->target_x = target_position->x.unsigned_parts.integer;
-            self->target_y = target_position->y.unsigned_parts.integer;
+            self->target_x = target_position->x.w.i;
+            self->target_y = target_position->y.w.i;
             height_table = entity_height_offsets;
             target_actor = owner->target;
             target_type = target_actor->species;
             height_offset = height_table[target_type];
             height_offset += 0x20;
-            target_height = target_position->z.unsigned_parts.integer;
+            target_height = (u16)target_position->z.w.i;
             self->target_z = target_height - height_offset;
 
             {
@@ -437,11 +435,6 @@ void *create_brightening_follower(TrackingEffect *parent, ObjectPosition *source
     }
     return object;
 }
-
-typedef struct {
-    u16 value;
-    u8 pad[10];
-} Global16;
 
 /* Advances counters and conditionally processes the target, propagating its status flag. */
 void advance_sprite_every_other_tick(void *record, ObjectPosition *unused, SpriteFrameState *target)

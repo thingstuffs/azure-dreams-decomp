@@ -16,11 +16,6 @@
 
 struct Rec_func_800B683C_arg0;
 
-typedef struct S_800B6E3C_2 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-} S_800B6E3C_2;
-
 extern s32 normalize_monster_status_species_code(s32);
 #include "engine/resource.h"
 extern void bzero(void *dst, s32 size);

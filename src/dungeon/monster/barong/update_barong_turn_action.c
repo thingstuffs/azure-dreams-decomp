@@ -22,7 +22,6 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern void func_8017430C(void *, void *, void *, void *);
 
-extern u8 barong_action_resume_address[];
 #include "dungeon/monster/barong.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"

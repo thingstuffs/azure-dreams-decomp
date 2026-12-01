@@ -30,12 +30,6 @@ typedef struct S_801728E4_5 {
     s32 unk_0C;
 } S_801728E4_5;   /* global in update_actor_item_use_animation */
 
-typedef struct {
-    u8 pad00[0x12];
-    u8 field12;
-    u8 field13;
-} ItemInfo;
-
 extern u8 manoeva_action_resume_address[8];
 extern u8 manoeva_frame_set_1[8];
 extern u8 manoeva_frame_set_2[8];

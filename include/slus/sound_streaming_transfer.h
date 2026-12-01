@@ -12,7 +12,7 @@ extern s32 spu_transfer_complete;
 extern u8 spu_reverb_clear_buffer[];
 #include "engine/audio/spu/event_service_data.h"
 
-extern s32 _spu_t(s32 mode, ...);
+#include "slus/sound_dma_lifecycle.h"
 extern s32 WaitEvent(s32 event);
 
 #endif

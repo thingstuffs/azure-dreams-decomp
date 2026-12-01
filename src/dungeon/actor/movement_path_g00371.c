@@ -131,8 +131,8 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
     entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
-        floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer,
-                                     motion->y.unsigned_parts.integer,
+        floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
+                                     (u16)motion->y.w.i,
                                      (s16)(actor->ground_height - 0x20));
         if (floor_height < 0x200) {
             if (entity->unk_90.parts.high + actor->ground_height < floor_height) {
@@ -163,7 +163,7 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
     } else {
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
-    motion->z.unsigned_parts.integer =
+    motion->z.w.i =
         actor->ground_height + entity->unk_90.parts.high;
     monster->flags |= 0x40;
 }
@@ -462,7 +462,7 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *contex
                     return;
                 }
             } else {
-                room_id = (s8)position->room_index;
+                room_id = position->room_index;
                 if ((room_id < 0) || !(dungeon_rooms[room_id].flags & ROOM_HOLY_BEAM)) {
                     if (actor->action_flags & 0x8000) {
                         goto init_loop;
@@ -544,7 +544,7 @@ post_loop:
                     return;
                 }
             }
-            body->route_room = (s8) (u8) position->room_index;
+            body->route_room =   position->room_index;
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
             {
                 g_dungeon_status.activity_counts.parts.pending_movement_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_movement_count) + 1);

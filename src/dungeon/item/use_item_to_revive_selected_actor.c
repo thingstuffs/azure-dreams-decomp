@@ -53,7 +53,7 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
         clear_item_slot(action);
         {
 
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         }
         return 1;
     }
@@ -81,7 +81,7 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
     clear_item_slot(action);
     {
 
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
     }
     return 1;
 }

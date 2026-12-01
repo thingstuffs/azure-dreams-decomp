@@ -69,10 +69,6 @@ typedef struct S_FUNC_8197C800_BODY_10 {
 
 
 
-typedef struct S_FUNC_8197C800_BODY_15 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} S_FUNC_8197C800_BODY_15;   /* template in update_directional_actor_effect */
 
 
 
@@ -316,7 +312,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
                         sprite->frame_entry = sprite_template;
                         flags |= 0xC;
                         sprite->flags = flags;
-                        sprite->source = ((S_FUNC_8197C800_BODY_15 *)sprite_template)->unk_04;
+                        sprite->source = ((SpriteSourceEntry *)sprite_template)->source;
                     }
                     sprite->unk_04 = 0;
                     sprite->frame_ticks = 0;
@@ -394,7 +390,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
                         sprite->frame_entry = sprite_template;
                         flags |= 0xC;
                         sprite->flags = flags;
-                        sprite->source = ((S_FUNC_8197C800_BODY_15 *)sprite_template)->unk_04;
+                        sprite->source = ((SpriteSourceEntry *)sprite_template)->source;
                     }
                     sprite->unk_04 = 0;
                     sprite->frame_ticks = 0;
@@ -436,18 +432,11 @@ store_state:
     }
 }
 
-typedef union {
-    s32 word;
-    struct {
-        u16 low;
-        u16 coord;
-    } half;
-} CoordWord;
 
 typedef struct Vec3 {
-    CoordWord x;
-    CoordWord y;
-    CoordWord z;
+    Fixed1616 x;
+    Fixed1616 y;
+    Fixed1616 z;
 } Vec3;
 
 typedef struct {
@@ -492,11 +481,6 @@ typedef struct Actor {
     u8 pad4A[2];
     u16 state;
 } Actor;
-
-typedef struct {
-    u8 pad0[8];
-    void *entry;
-} EntryTable;
 
 /* Advance the actor animation, move toward the entry position, and spawn trailing particles. */
 void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFrameState *sprite) {
@@ -602,22 +586,22 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFr
                         coord_magnitude = 1;
                     }
                     x_offset = rand() % coord_magnitude;
-                    spawn->position->x.half.coord = (s16)((((s16)target->x.w.i + (s16)start_pos[0]) >> 1)
+                    spawn->position->x.w.i = (s16)((((s16)target->x.w.i + (s16)start_pos[0]) >> 1)
                         + x_offset - (coord_magnitude >> 1));
                     target_y = (s16)target->y.w.i;
                     start_y = (s16)start_pos[1];
                     start_y_bits = start_pos[1];
                     coord_magnitude = abs(target_y + start_y);
                     if (coord_magnitude == 0) {
-                        spawn->position->y.word = target->y.v;
+                        spawn->position->y.v = target->y.v;
                     } else {
-                        spawn->position->y.half.coord =
+                        spawn->position->y.w.i =
                             (s16)(start_y_bits + ((target_y - start_y) * x_offset) / coord_magnitude);
                     }
-                    spawn->position->x.word += (((rand() & 0x3FF) - 0x1FF) << 10);
-                    spawn->position->y.word += (((rand() & 0x3FF) - 0x1FF) << 10);
+                    spawn->position->x.v += (((rand() & 0x3FF) - 0x1FF) << 10);
+                    spawn->position->y.v += (((rand() & 0x3FF) - 0x1FF) << 10);
                     z_jitter = rand();
-                    spawn->position->z.word = target->z.v + (((z_jitter & 0x3FF) - 0x1FF) << 10);
+                    spawn->position->z.v = target->z.v + (((z_jitter & 0x3FF) - 0x1FF) << 10);
                     state->scale_y = 0x1800;
                     state->scale_x = 0x1800;
                     state->tpage_abr = 0x60;
@@ -679,10 +663,6 @@ typedef struct S_8197D468_1 {
 } S_8197D468_1;
 
 
-typedef struct S_8197D468_4 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} S_8197D468_4;   /* &D_800DE990 in update_rising_landing_effect */
 
 /* cfail-repair: tf7-phase1-cache-v3 */
 
@@ -728,7 +708,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
         }
         if (motion->velocity_z.v > 0) {
             sprite->frame_entry = &landing_sprite_entries;
-            sprite_frames = ((S_8197D468_4 *)(&landing_sprite_entries))->unk_04;
+            sprite_frames = ((SpriteSourceEntry *)(&landing_sprite_entries))->source;
             sprite_flags = sprite->flags;
             sprite->unk_04 = 0;
             sprite->frame_ticks = 0;
@@ -756,7 +736,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
     case 2:
         if (sprite->flags & 0x6000) {
             sprite->frame_entry = &landing_sprite_entries;
-            effect_data = ((S_8197D468_4 *)(&landing_sprite_entries))->unk_04;
+            effect_data = ((SpriteSourceEntry *)(&landing_sprite_entries))->source;
             sprite->unk_04 = 0;
             sprite->frame_ticks = 0;
             sprite->source = effect_data;

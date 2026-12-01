@@ -93,4 +93,11 @@ extern u8 dungeon_baloon_ascent_current_level_tail_message[];
 extern u8 dungeon_baloon_ascent_impossible_message[];
 extern u8 dungeon_baloon_ascent_top_floor_message[];
 extern u8 dungeon_baloon_ascent_with_infix_message[];
+extern u8 D_800D6FEC[];
+extern u8 D_80170940[];
+extern u8 D_80171384[];
+extern u8 D_80171964[];
+
+extern ActorActionHandler baloon_callbacks[];
+
 #endif

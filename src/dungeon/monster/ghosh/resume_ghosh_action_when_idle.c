@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/monster/ghosh.h"
+extern u8 ghosh_action_resume_address[];
 
 typedef struct DungeonState {
     u8 pad0[10];
@@ -9,7 +10,6 @@ typedef struct DungeonState {
     s32 field_10;
 } DungeonState;
 
-extern u8 ghosh_action_resume_address[];
 
 /* Advances the object's counter and switches its script when the dungeon is ready. */
 void resume_ghosh_action_when_idle(void *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor)
@@ -31,10 +31,10 @@ void resume_ghosh_action_when_idle(void *object, ObjectPosition *unused_position
     } else if (count >= 5) {
 
         *((u8 *)object + 0x9B) = previous_count;
-        if (g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
             create_scene_brighten_effect();
             *(s8 *)((u8 *)object + 0xB4) = 1;
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16)g_dungeon_status.activity_counts.parts.pending_action_count + 1;
+            g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
             *((u8 *)object + 0x9B) = 0;
             *(u8 **)((u8 *)object + 0x8C) = ghosh_action_resume_address;
         }

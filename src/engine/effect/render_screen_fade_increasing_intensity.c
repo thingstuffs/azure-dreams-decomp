@@ -26,15 +26,7 @@ typedef struct
 S_80053604_PolyF4;
 typedef struct
 {
-    char pad0[0x70];
-    u32 otHead;
-    char pad1[0x8D0 - 0x74];
-    void *nextPrim;
-}
-S_80053604_RenderState;
-typedef struct
-{
-    S_80053604_RenderState *renderState;
+    GpuContext *renderState;
     char pad0[0x1C];
 }
 S_80053604_Main;
@@ -53,12 +45,12 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     s32 elapsed;
     s16 duration;
     s32 scaled_elapsed;
-    tpage = g_game_work.renderState->nextPrim;
-    g_game_work.renderState->nextPrim =  (((u8 *) tpage) + (sizeof(S_80053604_TPage)));
+    tpage = g_game_work.renderState->packetCursor;
+    g_game_work.renderState->packetCursor =  (((u8 *) tpage) + (sizeof(S_80053604_TPage)));
     done = 0;
     main_state = &g_game_work;
-    poly = g_game_work.renderState->nextPrim;
-    g_game_work.renderState->nextPrim =  (((u8 *) poly) + (sizeof(S_80053604_PolyF4)));
+    poly = g_game_work.renderState->packetCursor;
+    g_game_work.renderState->packetCursor =  (((u8 *) poly) + (sizeof(S_80053604_PolyF4)));
     blend_mode = 1;
     if (fade->blend_mode == 0) {
         blend_mode = 2;
@@ -96,9 +88,9 @@ s16 render_screen_fade_increasing_intensity(TransitionSlot *fade)
     tag_mask = 0xFF000000;
     poly->y3 = 224;
     poly->y1 = 224;
-    poly->tag = (poly->tag & tag_mask) | (main_state->renderState->otHead & addr_mask);
-    main_state->renderState->otHead = (main_state->renderState->otHead & tag_mask) | (((u32) poly) & addr_mask);
-    tpage->tag = (tpage->tag & tag_mask) | (main_state->renderState->otHead & addr_mask);
-    main_state->renderState->otHead = (main_state->renderState->otHead & tag_mask) | (((u32) tpage) & addr_mask);
+    poly->tag = (poly->tag & tag_mask) | (main_state->renderState->orderTag[0] & addr_mask);
+    main_state->renderState->orderTag[0] = (main_state->renderState->orderTag[0] & tag_mask) | (((u32) poly) & addr_mask);
+    tpage->tag = (tpage->tag & tag_mask) | (main_state->renderState->orderTag[0] & addr_mask);
+    main_state->renderState->orderTag[0] = (main_state->renderState->orderTag[0] & tag_mask) | (((u32) tpage) & addr_mask);
     return done;
 }

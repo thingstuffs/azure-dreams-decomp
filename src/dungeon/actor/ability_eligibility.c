@@ -347,7 +347,7 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
         best_score = -score_limit;
     } else {
         best_score = 0x100;
-        if (((s8)owner_arg->room_index) < 0) {
+        if ((owner_arg->room_index) < 0) {
             best_score = score_limit;
         }
     }
@@ -360,7 +360,7 @@ ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord
             ObjectNodeHeader *entry_link;
             if ((s16)check_entity_interaction_compatibility(base, candidate) != 0 && (s16)check_entity_eligibility(candidate) != 0) {
                 candidate_owner = NODE_HEADER(candidate)->sprite;
-                if (((s8)owner_arg->room_index) == ((s8)candidate_owner->room_index)) {
+                if ((owner_arg->room_index) == (candidate_owner->room_index)) {
                     score = get_tile_chebyshev_distance(candidate_owner, owner_arg);
                     if ((s16)score < best_score) {
                         if (candidate == global_page->unk_3D7C) {
@@ -435,7 +435,7 @@ ActorRecord *find_eligible_nearby_entry(s32 x, s32 y, ActorRecord *end, ActorRec
         do {
             if ((check_entity_eligibility(current) << 16) != 0) {
                 entry_data = NODE_HEADER(current)->sprite;
-                if (lookup_id == ((s8)entry_data->room_index) && lookup_id >= 0) {
+                if (lookup_id == (entry_data->room_index) && lookup_id >= 0) {
                     return current;
                 }
                 distance = target_x - entry_data->tile_x;

@@ -54,7 +54,7 @@ s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry 
             place_actor_item(target, action_id);
             return 1;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     } else {
         target_data = *(void **)((u8 *)target - 0x14);
         if (create_five_point_effect(*((u8 *)target_data + 0x24), *((u8 *)target_data + 0x25),

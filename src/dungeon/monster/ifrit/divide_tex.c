@@ -6,6 +6,7 @@
 #include "dungeon/monster/ifrit.h"
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
+#include "sdk/libgpu_packets.h"
 
 /* Stack work for the quad transform, projection and strip heights. */
 typedef struct IfritStripWork {
@@ -45,33 +46,6 @@ typedef struct S_func_80174228_3 {
 } S_func_80174228_3;
 
 
-typedef struct S_func_80174228_5 {
-    u32 unk_00;
-    u8 unk_04;
-    u8 unk_05;
-    u8 unk_06;
-    u8 pad_07[1];
-    s16 unk_08;
-    s16 unk_0A;
-    s8 unk_0C;
-    u8 unk_0D;
-    u8 pad_0E[2];
-    s16 unk_10;
-    s16 unk_12;
-    s8 unk_14;
-    u8 unk_15;
-    s16 unk_16;
-    s16 unk_18;
-    s16 unk_1A;
-    s8 unk_1C;
-    u8 unk_1D;
-    u8 pad_1E[2];
-    s16 unk_20;
-    s16 unk_22;
-    s8 unk_24;
-    u8 unk_25;
-    u8 pad_26[2];
-} S_func_80174228_5;
 
 typedef struct S_func_80174228_6 {
     s16 unk_00;
@@ -138,7 +112,7 @@ s32 render_linked_textured_strips(u8 *item_data)
     u32 addr_mask;
     u32 tag_mask;
     SVECTOR *vertex;
-    S_func_80174228_5 *prim;
+    POLY_FT4 *prim;
     u8 shade;
     u8 tex_height;
     GpuContext *context;
@@ -285,31 +259,31 @@ s32 render_linked_textured_strips(u8 *item_data)
                     storage.scratch = 0;
                 }
                 shade = storage.scratch;
-                prim->unk_06 = shade;
-                prim->unk_05 = shade;
-                prim->unk_04 = shade;
+                prim->b0 = shade;
+                prim->g0 = shade;
+                prim->r0 = shade;
                 SetPolyFT4(prim);
                 SetSemiTrans(prim, 1);
-                prim->unk_16 = GetTPage(2, 1, 0x340, 0x100);
+                prim->tpage = GetTPage(2, 1, 0x340, 0x100);
 
                 render_term = i * storage.texture_width;
                 uv_arg = render_term / 23;
-                prim->unk_14 = uv_arg;
-                prim->unk_0C = uv_arg;
+                prim->u1 = uv_arg;
+                prim->u0 = uv_arg;
                 tex_coord = uv_arg;
                 tex_coord += divide_tex(((u16)storage.texture_width));
-                prim->unk_1D = 0;
-                prim->unk_0D = 0;
-                prim->unk_24 = tex_coord;
-                prim->unk_1C = tex_coord;
+                prim->v2 = 0;
+                prim->v0 = 0;
+                prim->u3 = tex_coord;
+                prim->u2 = tex_coord;
 
                 tex_height = storage.texture_height;
-                prim->unk_25 = tex_height;
-                tex_coord = prim->unk_0D + (tex_height >= 2 ? prim->unk_25 : 2);
+                prim->v3 = tex_height;
+                tex_coord = prim->v0 + (tex_height >= 2 ? prim->v3 : 2);
                 right_bound = (s16)max_xy.word;
                 screen_width = right_bound - (s16)min_xy.word;
-                prim->unk_25 = tex_coord;
-                prim->unk_15 = tex_coord;
+                prim->v3 = tex_coord;
+                prim->v1 = tex_coord;
 
                 strip_offset = (screen_width * i) / 23;
                 storage.scratch = strip_offset;
@@ -327,25 +301,25 @@ s32 render_linked_textured_strips(u8 *item_data)
 
                 render_arg = (u16)storage.scratch;
                 render_arg += min_xy.word;
-                prim->unk_10 = render_arg;
-                prim->unk_08 = render_arg;
+                prim->x1 = render_arg;
+                prim->x0 = render_arg;
                 render_arg += screen_width / 23;
-                prim->unk_20 = render_arg;
-                prim->unk_18 = render_arg;
+                prim->x3 = render_arg;
+                prim->x2 = render_arg;
 
                 render_arg = (s32)&storage;
                 top_y = ((IfritStripWork *)render_arg)->strip_heights[i] + (min_xy.word >> 16);
-                prim->unk_1A = top_y;
-                prim->unk_0A = top_y;
+                prim->y2 = top_y;
+                prim->y0 = top_y;
                 bottom_y = ((IfritStripWork *)render_arg)->strip_heights[i] + (max_xy.word >> 16);
-                prim->unk_22 = bottom_y;
-                prim->unk_12 = bottom_y;
+                prim->y3 = bottom_y;
+                prim->y1 = bottom_y;
 
                 ot_offset = depth * 4;
                 addr_mask = 0x00FFFFFF;
                 tag_mask = 0xFF000000;
                 context = render_state->draw_buffer;
-                prim->unk_00 = (prim->unk_00 & tag_mask) |
+                prim->tag = (prim->tag & tag_mask) |
                     (((S_func_80174228_10 *)((u8 *)context + (0xB0 + ot_offset)))->unk_00 & addr_mask);
                 context2 = render_state->draw_buffer;
                 ((S_func_80174228_10 *)((u8 *)context2 + (0xB0 + ot_offset)))->unk_00 =

@@ -120,7 +120,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 s8 room_id;
 
                 reference_pos = &reference_tile_object;
-                room_id = ((s8)(sprite->room_index));
+                room_id = ((sprite->room_index));
                 if ((((room_id == reference_pos->room_index) &&
                       (room_id >= 0)) ||
                      (get_tile_chebyshev_distance(reference_pos, sprite) < 2)) &&
@@ -147,7 +147,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 }
 
                 {
-                    counter_value = (u16)g_dungeon_status.activity_counts.parts.pending_action_count;
+                    counter_value = g_dungeon_status.activity_counts.parts.pending_action_count;
                     counter_value++;
                     g_dungeon_status.activity_counts.parts.pending_action_count = counter_value;
                 }
@@ -170,7 +170,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 }
 
                 {
-                    counter_value = (u16)g_dungeon_status.activity_counts.parts.pending_action_count;
+                    counter_value = g_dungeon_status.activity_counts.parts.pending_action_count;
                     counter_value++;
                     g_dungeon_status.activity_counts.parts.pending_action_count = counter_value;
                 }
@@ -181,7 +181,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
     }
     case 2:
         if (sprite->flags & 0xE000) {
-            counter_value = (u16)g_dungeon_status.activity_counts.parts.pending_action_count;
+            counter_value = g_dungeon_status.activity_counts.parts.pending_action_count;
             counter_value--;
             g_dungeon_status.activity_counts.parts.pending_action_count = counter_value;
         } else {
@@ -208,7 +208,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
         }
 
         dungeon_state = &g_dungeon_status.turn_scale;
-        ((S_8017409C_2 *)dungeon_state)->unk_0A--;
+        ((DungeonGlobalStatus *)dungeon_state)->activity_counts.parts.pending_action_count--;
         direction_frames = death_frame_set_2;
         (animation->frameTable) = direction_frames;
         select_sprite_entry(animation,
@@ -219,7 +219,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
     }
     case 1:
     {
-        S_8017409C_4 *dungeon_state;
+        DungeonGlobalStatus *dungeon_state;
         u32 entity_flags;
 
         if (entity->mp != 0) {
@@ -231,13 +231,13 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
                 0);
             entity->flags1C |= 0x40000;
             status_page = &g_dungeon_status.turn_scale;
-            ((S_8017409C_2 *)status_page)->unk_0A++;
+            ((DungeonGlobalStatus *)status_page)->activity_counts.parts.pending_action_count++;
             actor->action_phase++;
             return;
         }
 
-        dungeon_state = (S_8017409C_4 *)&g_dungeon_status.turn_scale;
-        if (dungeon_state->unk_02 & 0x1000) {
+        dungeon_state = (DungeonGlobalStatus *)&g_dungeon_status.turn_scale;
+        if (dungeon_state->flags & 0x1000) {
             return;
         }
 
@@ -308,7 +308,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
             death_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
             0);
         entity->flags1C = ((entity->flags1C) | (0x40000));
-        dungeon_state->unk_0A++;
+        dungeon_state->activity_counts.parts.pending_action_count++;
     }
         actor->action_phase++;
         return;
@@ -317,7 +317,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
             s32 *dungeon_state;
 
             dungeon_state = &g_dungeon_status.turn_scale;
-            ((S_8017409C_2 *)dungeon_state)->unk_0A--;
+            ((DungeonGlobalStatus *)dungeon_state)->activity_counts.parts.pending_action_count--;
             actor->unk_8C.address = &death_action_resume_address;
         }
 

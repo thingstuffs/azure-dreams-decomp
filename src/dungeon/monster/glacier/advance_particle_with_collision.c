@@ -18,7 +18,7 @@ void advance_particle_with_collision(DirectionalEffectBody *motion, ObjectPositi
     advance_sprite_animation_and_textures(update_arg);
     position->x.v += motion->velocity_x;
     motion->velocity_x += motion->acceleration_x;
-    if ((check_left_tile_and_center_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+    if ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
         position->z.w.i) << 16) != 0) {
         position->x.v -= motion->velocity_x;
         motion->velocity_x = 0;
@@ -26,7 +26,7 @@ void advance_particle_with_collision(DirectionalEffectBody *motion, ObjectPositi
     }
     position->y.v += motion->velocity_y;
     motion->velocity_y += motion->acceleration_y;
-    if ((check_left_tile_and_center_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+    if ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
         position->z.w.i) << 16) != 0) {
         position->y.v -= motion->velocity_y;
         motion->velocity_y = 0;
@@ -35,13 +35,13 @@ void advance_particle_with_collision(DirectionalEffectBody *motion, ObjectPositi
     position->z.v += motion->velocity_z;
     motion->velocity_z += motion->acceleration_z;
     height = position->z.w.i;
-    if (((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+    if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
                        (s16)((u16)position->z.w.i - 4)) - 0x10) < height) {
         motion->velocity_z = 0;
         motion->velocity_y = 0;
         motion->velocity_x = 0;
-        position->z.w.i = (s16)sample_terrain_surface_height(position->x.unsigned_parts.integer,
-            position->y.unsigned_parts.integer,
+        position->z.w.i = (s16)sample_terrain_surface_height((u16)position->x.w.i,
+            (u16)position->y.w.i,
                                                (s16)((u16)position->z.w.i - 4)) - 0x11;
         position->z.w.frac = 0;
         motion->remaining_ticks = 0;

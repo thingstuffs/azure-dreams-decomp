@@ -13,7 +13,6 @@
 
    /* origin in spawn_burst_particles_around_origin */
 
-extern SpriteSourceEntry D_800F1654[];
 
 /* Spawns particles around the origin, emits a burst, then marks the effect finished. */
 void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, ObjectPosition *origin)
@@ -58,9 +57,9 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 position = *(s32 * *)&object->position;
                 position[2] = origin->z.v + (((rand_value & 0x1FF) - 0x100) << 13);
 
-                motion->target_x = origin->x.unsigned_parts.integer;
-                motion->target_y = origin->y.unsigned_parts.integer;
-                motion->target_z = origin->z.unsigned_parts.integer;
+                motion->target_x = origin->x.w.i;
+                motion->target_y = origin->y.w.i;
+                motion->target_z = origin->z.w.i;
                 sprite->scale_y = 0x100;
                 sprite->scale_x = 0x100;
                 sprite->tpage_abr = 0x20;

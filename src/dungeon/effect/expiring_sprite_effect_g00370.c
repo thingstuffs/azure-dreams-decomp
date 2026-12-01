@@ -69,7 +69,7 @@ void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, S_800D6C18_2
         size_step = size_source->unk_14;
         size_state->unk_14.v = (s32) (size_state->unk_14.v + ((s32) (size_step + (size_step >> 0x1F)) >> 1));
     }
-    display_size = size_state->unk_14.unsigned_parts.integer + 0x10;
+    display_size = size_state->unk_14.w.i + 0x10;
     effect->unk_56 = display_size;
     effect->unk_54 = display_size;
     if ((effect->ticks_remaining < 0x13) && !((u16) effect->ticks_remaining & 1)) {

@@ -6,8 +6,6 @@
 
 extern TownObjectSet D_8001B314[];
 extern TownObjectSet *active_object_sets;
-extern s8 D_8001ED72;
-extern s8 D_8001F092;
 
 /* Initializes the active data pointer and refreshes two status flags. */
 void initialize_active_event_data(void) {

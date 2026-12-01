@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared/entity.h"
 
 #include "shared/entity.h"
 #include "town/player/state_fields.h"

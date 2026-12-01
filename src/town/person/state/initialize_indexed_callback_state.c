@@ -3,7 +3,6 @@
 
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/state.h"
-extern u8 D_800CBFAC[];
 
 // Initialize the object, clear its state fields and indexed flag, and set its data pointer.
 void initialize_indexed_callback_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {

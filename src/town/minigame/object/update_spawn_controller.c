@@ -24,7 +24,6 @@ typedef struct State8081A3D8 {
     u16 flags;
 } State8081A3D8;
 
-extern u8 D_80024B48[];
 extern s32 text_sprite_builder_address[4];
 
 

@@ -5,11 +5,11 @@
 #include "shared/town_object.h"
 #include "town/person.h"
 #include "town/person/object.h"
-
 extern M2C_UNK D_800D69DC;
 extern M2C_UNK D_800D69E4;
 extern M2C_UNK D_800D6A0C;
 extern M2C_UNK D_800D6A10;
+
 
 
 /* Initialize the object with resource 8 and apply its stored variant. */

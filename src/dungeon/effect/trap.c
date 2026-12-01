@@ -1,3 +1,4 @@
+#include "dungeon/effect.h"
 #include "dungeon/data.h"
 #include "shared/dungeon_height_query.h"
 #include "dungeon/effect_callbacks_api.h"
@@ -19,7 +20,6 @@
 #include "m2c_compat.h"
 #include "shared/slus_callbacks.h"
 #include "shared/dungeon_status.h"
-#include "dungeon/effect.h"
 #include "dungeon/item.h"
 #include "dungeon/player.h"
 #include "dungeon/system.h"
@@ -51,14 +51,6 @@ typedef struct S_800CBB98_0 {
     TrapOwnedTimedEffectBody body;
 } S_800CBB98_0;
 
-typedef struct S_800CBB98_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} S_800CBB98_1;
 
 typedef struct S_800CBB98_2 {
     u8 pad_00[0xC];
@@ -79,7 +71,7 @@ void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, void *
     u16 saved_tile_y = tile_y;
     S_800CBB98_2 *sprite;
     S_800CBB98_0 *effect;
-    S_800CBB98_1 *position;
+    ObjectPosition *position;
     u32 tile_x_low;
     u32 tile_y_low;
 
@@ -89,10 +81,10 @@ void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, void *
         register_node(effect, project_sprite_chain);
         position = effect->unk_08;
         tile_x_low = (u32)saved_tile_x & 0xFFFFU;
-        position->unk_02 = (s16) (tile_x_low * 64 + 0x20);
+        position->x.w.i = (s16) (tile_x_low * 64 + 0x20);
         tile_y_low = (u32)saved_tile_y & 0xFFFFU;
-        position->unk_06 = (s16) (tile_y_low * 64 + 0x20);
-        position->unk_0A = saved_height;
+        position->y.w.i = (s16) (tile_y_low * 64 + 0x20);
+        position->z.w.i = saved_height;
         sprite = effect->unk_0C;
         sprite->unk_0C = 0x808080;
         sprite->unk_1E = 0x1000;
@@ -101,7 +93,7 @@ void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, void *
         effect->body.owner = saved_owner;
         saved_owner->flags14 = (s32) (saved_owner->flags14 | 0x100000);
         play_sound_if_enabled(0x614);
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     }
     return effect;
 }
@@ -182,7 +174,7 @@ void advance_timed_z_transition(s16 *transition) {
                 DungeonGlobalStatus *settings = &g_dungeon_status;
                 transition[1] = (u16)transition[1] + 1;
                 state->view_rotation_offset.view_rotation_offset_z = -0x800;
-                settings->activity_counts.parts.pending_action_count = (u16)((u16)settings->activity_counts.parts.pending_action_count) - 1;
+                settings->activity_counts.parts.pending_action_count = settings->activity_counts.parts.pending_action_count - 1;
                 display_formatted_context_message(z_transition_flip_text);
             }
         }
@@ -195,7 +187,7 @@ void advance_timed_z_transition(s16 *transition) {
             ((get_entity_effect_value(dungeon_actor_ring_anchor, 0x1C) << 16) == 0)) {
             transition[2] = 0x10;
             transition[1] = (u16)transition[1] + 1;
-            settings->activity_counts.parts.pending_action_count = (u16)((u16)settings->activity_counts.parts.pending_action_count) + 1;
+            settings->activity_counts.parts.pending_action_count = settings->activity_counts.parts.pending_action_count + 1;
             initialize_timed_motion_step(0x10, 8);
             play_sound_if_enabled(0x818);
         }
@@ -210,7 +202,7 @@ void advance_timed_z_transition(s16 *transition) {
             if ((s32)(frames_left << 16) <= 0) {
                 DungeonGlobalStatus *settings = &g_dungeon_status;
                 u8 *message = z_transition_end_text;
-                settings->activity_counts.parts.pending_action_count = (u16)((u16)settings->activity_counts.parts.pending_action_count) - 1;
+                settings->activity_counts.parts.pending_action_count = settings->activity_counts.parts.pending_action_count - 1;
                 state->view_rotation_offset.view_rotation_offset_z = 0;
                 display_formatted_context_message(message);
                 ((u16 *)transition)[-1] = ((u16 *)transition)[-1] | 0x8000;
@@ -222,7 +214,6 @@ void advance_timed_z_transition(s16 *transition) {
     }
 }
 
-extern s32 D_800CBDB4;
 
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 #include "dungeon/actor/status.h"
@@ -248,7 +239,7 @@ s32 create_active_entity_effect_or_message(ActorRecord *entity)
                 *(void **)((u8 *)effect + 0x10) = &D_800CBDB4;
                 effect_id_half = effect_id;
                 *(s16 *)((u8 *)effect + 0x24) = effect_id_half;
-                g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+                g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
                 initialize_timed_motion_step(effect_id, 8);
                 play_sound_if_enabled(0x818);
                 return 1;
@@ -288,7 +279,7 @@ s32 attempt_random_status_effect(ActorRecord *entity, s32 rng_input_a, s32 rng_i
                           entity->ground_height, 0x202020, 0x40, 0);
             play_sound_if_enabled(0x615);
         }
-        if ((u32)entity->flags14 & ACTOR_PARTY_MEMBER) {
+        if (entity->flags14 & ACTOR_PARTY_MEMBER) {
             adjust_source_value_and_finalize(entity, random_status_effect_text);
         }
     } else {
@@ -488,7 +479,6 @@ typedef struct TileCenterQuadVertex
     s16 end_z;
 }
 TileCenterQuadVertex;
-extern s32 D_800CC4F0;
 
 /* Create a dungeon object at the tile center and initialize its rendering settings. */
 void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_value, s16 render_mode, u16 tail_config)
@@ -611,7 +601,6 @@ typedef struct ObjectBlock {
     void *resource;
 } ObjectBlock;
 
-extern u8 D_800CC744[];
 
 /* Create an object at grid coordinates and initialize its display and tail data. */
 ObjectBlock *create_grid_effect_object(s16 grid_x, s16 grid_y, s16 z, s16 value, s16 size_mode) {
@@ -650,7 +639,7 @@ void tick_trap_effect_timer(FivePartTargetEffectBody *effect) {
     countdown = effect->ticks_remaining - 1;
     effect->ticks_remaining = countdown;
     if (!(countdown & 0xFF)) {
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         NODE_HEADER(effect)->flags = (u16)(NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
@@ -660,8 +649,6 @@ void tick_trap_effect_timer(FivePartTargetEffectBody *effect) {
 
 s32 find_object_near_tile_height();                   /* extern */
 void apply_attack_power_and_element_effects(); /* extern */
-extern u8 D_800CC370;
-extern u8 D_800CC9BC;
 
 /* Creates a five-part effect at the given position and applies its target effect. */
 void create_five_part_target_effect(u16 x, u16 y, s16 z) {
@@ -684,7 +671,7 @@ void create_five_part_target_effect(u16 x, u16 y, s16 z) {
     effect->body.y = y;
     effect->body.z = z;
     effect->body.ticks_remaining = 8;
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     part_index = 3;
     do {
         part = initialize_scene_object_in_buffer(0, (((trap_resource_slot * 5) + part_index) * 0x28) + (dungeon_resource_buffer + 0x28), 0xA);
@@ -920,7 +907,6 @@ typedef struct S_800CD004_4 {
 
 extern s32 generate_random_value(void);
 
-extern u8 D_800CCDA0;
 
 /* Spawn a sprite effect for the source or invoke its fallback action. */
 s32 spawn_source_sprite_effect(ActorRecord *source, s32 rng_arg_1, s32 rng_arg_2, s32 rng_arg_3)
@@ -987,7 +973,7 @@ s32 spawn_source_sprite_effect(ActorRecord *source, s32 rng_arg_1, s32 rng_arg_2
             effect->unk_20 = source;
             effect_state->ticks_left = 0xC;
 
-            g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1;
+            g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
             play_sound_if_enabled(0x50D);
         }
     } else {
@@ -1192,7 +1178,6 @@ void apply_mode_selected_trap_mask(ActorRecord *target, s32 unused_mask)
 
 extern s32 generate_random_value(void);
 
-extern u8 D_800CD474[];
 
 typedef struct S_800CD6E0_2 {
     u8 pad_00[0x10];
@@ -1382,7 +1367,6 @@ s32 apply_frog_status_if_eligible(ActorRecord *entity, s8 action_arg) {
 
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 extern s32 generate_random_value(void);
-extern u8 D_800CD910[];
 
 /* Step trigger: stop when all four 0x2C slots are taken, then roll the object's 0x3 chance and either spawn the 0x613 effect object over the owning tile (returning -1) or give the fallback cue. */
 s32 trigger_step_trap_effect(ActorRecord *object) {
@@ -1980,13 +1964,6 @@ typedef struct S_800CE748_2 {
     s8 unk_02;
 } S_800CE748_2;   /* secondEntry in update_trap_effect_grid */
 
-typedef struct S_800CE748_3 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-} S_800CE748_3;   /* objectData in update_trap_effect_grid */
 
 s32 generate_random_value(void);
 
@@ -2006,7 +1983,7 @@ s32 update_trap_effect_grid(ActorRecord *record, s32 unused1, s32 unused2, s32 u
     s32 entryValue;
     S_800CE748_1 *firstEntry;
     S_800CE748_2 *secondEntry;
-    S_800CE748_3 *objectData;
+    SpriteFrameState *objectData;
 
     triggerFlags = 0;
     entryFlags = 0;
@@ -2113,8 +2090,8 @@ s32 update_trap_effect_grid(ActorRecord *record, s32 unused1, s32 unused2, s32 u
     }
     if ((triggerFlags << 0x10) != 0) {
         objectData = ((S_800CE748_0 *)((u8 *)record - 0x14))->unk_00;
-        if (!(objectData->unk_14 & 0x8000)) {
-            spawn_randomized_particle_burst((objectData->unk_24 << 6) | 0x20, (objectData->unk_25 << 6) | 0x20,
+        if (!(objectData->flags & 0x8000)) {
+            spawn_randomized_particle_burst((objectData->tile_x << 6) | 0x20, (objectData->tile_y << 6) | 0x20,
                 record->ground_height, 0xC0C040, 0x20, 0);
             play_sound_if_enabled(0x615);
         }
@@ -2284,7 +2261,6 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
 #include "engine/node.h"
 struct State;
 
-extern u8 D_800CEA44[];
 
 extern void SD_Call(s32 flags);
 
@@ -2317,7 +2293,7 @@ unsigned int clamp_entry_and_create_effect_node(ActorRecord *object, s16 entry_i
             if (node != 0) {
                 *(u8 **)((u8 *)node + 0x10) = D_800CEA44;
                 *(s16 *)((u8 *)node + 0x2C) = entry_index;
-                state->activity_counts.parts.pending_action_count = (u16)((u16)(state->activity_counts.parts.pending_action_count) + (1));
+                state->activity_counts.parts.pending_action_count = (u16)(state->activity_counts.parts.pending_action_count + (1));
                 SD_Call(0xB1);
             }
             result = node != 0;

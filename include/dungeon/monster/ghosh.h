@@ -6,6 +6,7 @@ struct ActorRecord;
 #include "shared/object_node.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/actor/callback.h"
 
 /* Twelve copied sprite-source bytes; aggregate alignment remains one byte. */
 typedef struct GhoshSpriteTemplate {
@@ -174,4 +175,10 @@ typedef struct {
 
 extern Blob12 D_80174AC8;
 
+extern u8 D_8016E300[];
+extern u8 D_8016EEBC[];
+extern u8 D_80171CC0[];
+extern u8 D_80171E60[];
+extern s32 D_801723D0;
+extern ActorCallback ghosh_action_handlers[];
 #endif

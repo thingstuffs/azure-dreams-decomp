@@ -46,12 +46,12 @@ void create_random_offset_sprite_effect(s32 effect_param, ObjectPosition *source
         effect_pos = effect->position;
         rand();
         effect_pos->x.w.i =
-            (u16)source_pos->x.unsigned_parts.integer;
+            (u16)source_pos->x.w.i;
         effect_pos->y.w.i =
-            (u16)source_pos->y.unsigned_parts.integer;
+            (u16)source_pos->y.w.i;
         random_offset = rand();
         effect_pos->z.w.i =
-            (s16)((source_pos->z.unsigned_parts.integer - 0x20) -
+            (s16)(((u16)source_pos->z.w.i - 0x20) -
                   (random_offset % 16));
     }
 }

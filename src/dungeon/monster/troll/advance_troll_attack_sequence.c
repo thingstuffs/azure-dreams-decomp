@@ -17,8 +17,6 @@
 extern void func_8015921C(void *, void *, void *, void *);
 extern void func_801594FC(void *, void *, void *, void *);
 
-extern u8 D_8015DDDC[8];
-extern u8 D_8015DDE4[8];
 
 /* Advances the actor's timed action sequence, updating animation and sound effects. */
 void advance_troll_attack_sequence(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {

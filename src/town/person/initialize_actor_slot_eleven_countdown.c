@@ -4,7 +4,6 @@
 #include "shared/town_object.h"
 
 #include "town/data.h"
-extern u8 D_800C9F58[];
 
 
 /* Initializes entries from timed_reaction_entries, clears D_800826B8, and installs D_800C9F58 with count four. */

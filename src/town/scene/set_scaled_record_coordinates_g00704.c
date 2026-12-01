@@ -68,7 +68,7 @@ void set_selected_entry_position(s32 unused, s32 x, s32 y)
 {
     u8 *root = town_scene_root;
     void *entry_ptr;
-    S_8001A704_1 *position;
+    TownPositionState *position;
     s32 index;
     s16 value;
 
@@ -81,9 +81,9 @@ void set_selected_entry_position(s32 unused, s32 x, s32 y)
     x <<= 5;
     value = ((S_8001A704_0 *)((void *)index))->unk_0C;
     x += value;
-    position->unk_04 = x;
+    position->x = x;
     {
-        TownDestinationYView *position2;
+        TownPositionState *position2;
 
         position2 = (*(void **)(root + 0x1C));
         y <<= 5;
@@ -97,8 +97,8 @@ void set_selected_entry_position(s32 unused, s32 x, s32 y)
 void set_tile_center_destination(s32 unused, s32 x_offset, s32 y_offset) {
     S_8001A760_0 *ctx;
     S_8001A760_1 *tile;
-    S_8001A760_2 *x_dest;
-    TownDestinationYView *y_dest;
+    TownPositionState *x_dest;
+    TownPositionState *y_dest;
     s32 tile_coord;
     s32 tile_coord_2;
 
@@ -108,7 +108,7 @@ void set_tile_center_destination(s32 unused, s32 x_offset, s32 y_offset) {
     x_offset = (x_offset << 6) / 10;
     tile_coord_2 = tile->unk_0C;
     tile_coord_2 += 0x20;
-    x_dest->unk_04 = x_offset + tile_coord_2;
+    x_dest->x = x_offset + tile_coord_2;
 
     y_dest = ctx->unk_1C;
     y_offset = (y_offset << 6) / 10;
@@ -124,6 +124,6 @@ void set_scaled_destination_coordinates(s32 unused, s32 x, s32 y)
 
     (void)unused;
     base = *(void **)((s8 *)(&town_scene_root));
-    ((S_8001A7F4_1 *)base->unk_1C)->unk_04 = (x << 6) / 10 + 0x220;
+    ((TownPositionState *)base->unk_1C)->x = (x << 6) / 10 + 0x220;
     ((S_8001A7F4_0 *)base->unk_1C)->unk_08 = (y << 6) / 10 + 0x220;
 }

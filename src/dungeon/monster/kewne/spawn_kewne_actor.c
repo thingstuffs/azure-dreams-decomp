@@ -61,7 +61,7 @@ void *spawn_kewne_actor(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 height)
             entity_data->flags14 |= ACTOR_CLASS_ENABLED;
             entity_data->flags1C |= ACTOR_PLAYER_SIDE;
         } else if (((spawn_flags & -4) << 16) == 0) {
-            if (!(((u32)entity_data->flags14) & ACTOR_RESIST_SLEEP)) {
+            if (!(entity_data->flags14 & ACTOR_RESIST_SLEEP)) {
                 void *call_entity = entity;
                 void *call_position = position;
 

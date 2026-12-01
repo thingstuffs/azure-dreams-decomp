@@ -1,9 +1,9 @@
 /* Positioned sprite creation, radial height cycling, randomized rotation, and actor value changes. */
+#include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite/create_coordinate_sprite_effect.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
-#include "dungeon/effect/sprite.h"
 #include "dungeon/actor.h"
 
 /* Adds a random actor value delta with an optional half bonus, clamps it, displays a popup, and
@@ -71,9 +71,9 @@ void *create_coordinate_sprite_effect(struct OrbitRingSpell *owner, ObjectPositi
         render_data->flags |= 0x100;
         register_node(&obj->header, project_sprite_chain);
         coords = obj->header.position;
-        coords->x.w.i = source_coords->x.unsigned_parts.integer;
-        coords->y.w.i = source_coords->y.unsigned_parts.integer;
-        coords->z.w.i = source_coords->z.unsigned_parts.integer;
+        coords->x.w.i = source_coords->x.w.i;
+        coords->y.w.i = source_coords->y.w.i;
+        coords->z.w.i = source_coords->z.w.i;
         return obj;
     }
     return 0;
@@ -180,9 +180,9 @@ ObjectNodeHeader *create_random_radial_effect(struct OrbitRingSpell *owner, Obje
         effect->update_callback = (void *)random_value;
         effect_data->unk_04 = effect_param;
         effect_data->unk_06 = (s16) (-6 - (rand() % 5));
-        effect_data->unk_08 = (u16) origin->x.unsigned_parts.integer;
-        effect_data->unk_0A = (u16) origin->y.unsigned_parts.integer;
-        effect_data->unk_0C = (u16) (origin->z.unsigned_parts.integer + 0x20);
+        effect_data->unk_08 = (u16) origin->x.w.i;
+        effect_data->unk_0A = (u16) origin->y.w.i;
+        effect_data->unk_0C = (u16) (origin->z.w.i + 0x20);
         sprite = effect->sprite;
         sprite->color.c.b = 0x60;
         sprite->color.c.g = 0x60;
@@ -257,10 +257,10 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
             s32 unused_rng;
             unused_rng = rand();
         }
-        position->x.w.i = (u16) spawn_position->x.unsigned_parts.integer;
-        position->y.w.i = (u16) spawn_position->y.unsigned_parts.integer;
+        position->x.w.i = (u16) spawn_position->x.w.i;
+        position->y.w.i = (u16) spawn_position->y.w.i;
         {
-            u16 final_z = spawn_position->z.unsigned_parts.integer;
+            u16 final_z = spawn_position->z.w.i;
             position->z.w.i = final_z;
             return &object->header;
         }

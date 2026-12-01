@@ -17,9 +17,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern s32 D_8014D728;
-extern u8 D_80150E0C[];
-extern u8 D_80150E14[];
 
 /* Updates the actor's hop toward its tile and completes the timed action. */
 void advance_actor_hop_and_complete(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor) {

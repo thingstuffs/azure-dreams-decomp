@@ -9,7 +9,6 @@
 #include "dungeon/monster/beldo_large/encounter_position_data.h"
 
 
-extern s32 D_801717A8;
 
 
 

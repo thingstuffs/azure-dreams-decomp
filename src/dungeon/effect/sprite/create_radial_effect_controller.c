@@ -4,7 +4,6 @@
 #include "dungeon/effect/sprite.h"
 #include "engine/node.h"
 
-extern u8 D_800D7A78[];
 
 // Creates an object, assigns its data and payload, and increments the object count.
 void create_radial_effect_controller(s32 objectPayload) {

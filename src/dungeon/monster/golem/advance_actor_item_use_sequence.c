@@ -25,11 +25,6 @@ extern u8 golem_direction_frames[8];
 
    /* entity in advance_actor_item_use_sequence */
 
-typedef struct S_801738B4_4 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} S_801738B4_4;   /* global in advance_actor_item_use_sequence */
 
 /* Advances an actor's item-use sequence and resets its state when the action ends. */
 void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
@@ -195,7 +190,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         if (((ObjectNodeHeader *)action_status)->sprite != 0) {
             break;
         }
-        ((S_801738B4_4 *)action_status)->unk_0A--;
+        ((DungeonGlobalStatus *)action_status)->activity_counts.parts.pending_action_count--;
         body->unk_8C.run = &golem_action_continuation_address;
         advance_status_timers(actor);
         actor->target_tile_y = 0;

@@ -14,7 +14,7 @@ void update_dual_variant_burst_emitter(GhoshTrailEmitterBody *record_data, Objec
     u16 remaining;
 
     base_addr = NODE_HEADER(record_data);
-    offset_record->x.unsigned_parts.integer = (u16) (offset_record->x.unsigned_parts.integer + 0x10);
+    offset_record->x.w.i = (u16) (offset_record->x.w.i + 0x10);
     value_record->angle_z = (u16) (value_record->angle_z + 0x1F4);
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 1);
     spawn_jittered_trail_particle((base_addr), 0x8080, 0x1C, 1);

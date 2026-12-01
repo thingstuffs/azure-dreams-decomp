@@ -91,10 +91,10 @@ s32 create_channel_tinted_effect(s32 *owner_id, ObjectPosition *transform, s16 c
         register_node(object, project_sprite_chain);
         transform_ptr = object->position;
         *transform_ptr = *transform;
-        pos_y = transform_ptr->z.unsigned_parts.integer;
+        pos_y = transform_ptr->z.w.i;
         object_result = (s32) object;
         pos_y -= saved_y_offset;
-        transform_ptr->z.unsigned_parts.integer = pos_y;
+        transform_ptr->z.w.i = pos_y;
         return object_result;
     }
     return 0;

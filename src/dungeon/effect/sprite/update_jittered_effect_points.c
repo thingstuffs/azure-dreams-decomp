@@ -1,3 +1,4 @@
+#include "dungeon/effect/sprite.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "sdk/libc.h"
@@ -6,7 +7,6 @@
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
 #include "shared/sprite_frame_state.h"
-#include "dungeon/effect/sprite.h"
 #include "shared/dungeon_projectile_views.h"
 #include "shared/object_node.h"
 #include "shared/tile_object.h"
@@ -371,9 +371,9 @@ void update_jittered_effect_points(SpriteTrailBody *effect) {
     owner = effect->owner;
     target = NODE_HEADER(effect->target);
     owner->child_activity = (u16) (owner->child_activity | 0x8000);
-    effect->points[4].vx = target->position->x.unsigned_parts.integer;
-    effect->points[4].vy = target->position->y.unsigned_parts.integer;
-    effect->points[4].vz = (s16) (target->position->z.unsigned_parts.integer - 0x20);
+    effect->points[4].vx = target->position->x.w.i;
+    effect->points[4].vy = target->position->y.w.i;
+    effect->points[4].vz = (s16) (target->position->z.w.i - 0x20);
     effect->points[0].vx = view_reference_entity.x.w.i;
     effect->points[0].vy = view_reference_entity.y.w.i;
     effect->points[0].vz = view_reference_entity.z.w.i;

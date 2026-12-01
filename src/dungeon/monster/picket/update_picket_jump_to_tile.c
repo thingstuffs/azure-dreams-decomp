@@ -20,7 +20,6 @@
 
 
 extern u8 picket_action_resume_address;
-extern u8 D_80174F20[];
 
 /* Updates a jump toward the target tile and restores the actor when it finishes. */
 void update_picket_jump_to_tile(ActorRecord *jump_state, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor) {

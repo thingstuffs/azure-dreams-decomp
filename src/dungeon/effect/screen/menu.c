@@ -1,3 +1,4 @@
+#include "dungeon/effect/screen.h"
 #include "dungeon/effect/screen/actor_linked_particle.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
@@ -402,7 +403,6 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
 }
 #include "shared/dungeon_status.h"
 
-extern SpritePartCommand D_800DF2F8[];
 extern DungeonParameters D_800DF334;
 
 /* Create an object with default child and tail data when none are supplied. */
@@ -1240,7 +1240,7 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
         input = ((u32)controls->pressed_buttons);
         if (input & 0x20) {
             if (work->mode == 0) {
-                (g_dungeon_status.activity_counts.parts.pending_action_count)--;
+                g_dungeon_status.activity_counts.parts.pending_action_count--;
             }
             {
                 u8 *flags_page;
@@ -1295,7 +1295,7 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
             if ((s16)result < 0) {
                 return;
             }
-            (g_dungeon_status.activity_counts.parts.pending_action_count)--;
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         {
             u8 *flags_page;
@@ -1338,7 +1338,6 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
 
 extern s32 has_enough_available_nodes(s32 limit);
 
-extern u8 D_800DF368[];
 
 typedef struct S_800BA074_1 {
     u8 pad_00[0x3D7C];
@@ -1664,7 +1663,6 @@ void draw_projected_quad_with_depth_bias(void *unused, ObjectPosition *position,
 }
 
 extern s32 rsin(s32, ...);
-extern u16 D_800DF37C;
 
 /* Updates enabled output channels with a shared value and sets flags when active. */
 void update_pulsing_sprite_color(PulsingTileSpriteBody *channel_config, ObjectPosition *unused, SpriteFrameState *output) {
@@ -1722,10 +1720,6 @@ typedef struct S_8006DE24_Entry {
     u8 type;
     u8 pad13;
 } S_8006DE24_Entry;
-extern ActorRecord *menu_effect_cached_actor;
-extern u16 D_800DF378;
-extern u16 D_800DF37A;
-extern u8 D_800DF380[];
 
 /* Updates marked dungeon tiles for the selected entity, mode, and facing. */
 void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
@@ -1766,8 +1760,8 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
         mode = selection & 0x3FFF;
         position = NODE_HEADER(entity)->position;
         height = entity->ground_height;
-        tile_x = position->x.unsigned_parts.integer >> 6;
-        tile_z = position->y.unsigned_parts.integer >> 6;
+        tile_x = (u16)position->x.w.i >> 6;
+        tile_z = (u16)position->y.w.i >> 6;
         mode_index = mode;
         if (mode_index == 8) {
             forward_steps = 1;
@@ -1841,7 +1835,7 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
             child = entity->target;
             if (child != NULL) {
                 child_position = NODE_HEADER(child)->position;
-                create_pulsing_tile_sprite(child_position->x.unsigned_parts.integer >> 6, child_position->y.unsigned_parts.integer >> 6,
+                create_pulsing_tile_sprite((u16)child_position->x.w.i >> 6, (u16)child_position->y.w.i >> 6,
                     child->ground_height, 0xFF);
             }
         }
@@ -2455,7 +2449,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
             fade_ticks = effect->phase_timer - 1;
             effect->phase_timer = fade_ticks;
             if ((fade_ticks << 0x10) <= 0) {
-                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
                 NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | OBJECT_REMOVE_PENDING);
                 object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             }

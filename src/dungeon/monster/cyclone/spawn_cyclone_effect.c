@@ -69,12 +69,12 @@ void *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position
         offset.distance[0] = 0;
         part = NODE_BODY(obj);
         if (resolve_record_orientation_or_fallback(source_obj->source, source_obj, &offset.orientation, 1) != 0) {
-            part->path.x.unsigned_parts.integer += offset.distance[0];
-            coords->x.w.i = part->path.x.unsigned_parts.integer;
-            part->path.y.unsigned_parts.integer += offset.distance[1];
-            coords->y.w.i = part->path.y.unsigned_parts.integer;
-            part->path.z.unsigned_parts.integer += offset.distance[2];
-            coords->z.w.i = part->path.z.unsigned_parts.integer;
+            part->path.x.w.i += offset.distance[0];
+            coords->x.w.i = part->path.x.w.i;
+            part->path.y.w.i += offset.distance[1];
+            coords->y.w.i = part->path.y.w.i;
+            part->path.z.w.i += offset.distance[2];
+            coords->z.w.i = part->path.z.w.i;
         }
 
         delta = reference->unk_00 - part->path.x.v;

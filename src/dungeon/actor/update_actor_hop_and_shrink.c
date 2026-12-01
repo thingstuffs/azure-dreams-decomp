@@ -49,8 +49,8 @@ s32 update_actor_hop_and_shrink(ActorRecord *animation, ObjectPosition *motion, 
 
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            motion->x.unsigned_parts.integer = ((u16)(target->x.w.i));
-            motion->y.unsigned_parts.integer = ((u16)(target->y.w.i));
+            motion->x.w.i = ((u16)(target->x.w.i));
+            motion->y.w.i = ((u16)(target->y.w.i));
         }
 
         frames_left = (animation->action_timer);
@@ -75,7 +75,7 @@ s32 update_actor_hop_and_shrink(ActorRecord *animation, ObjectPosition *motion, 
     /* MATCH: retain these views for production byte identity. */
             (*(s32 *)((u8 *)motion + 0x14)) = 0;
             render->ground_height = actor_hop_target_height;
-            motion->z.unsigned_parts.integer = (u16)actor_hop_target_height;
+            motion->z.w.i = (u16)actor_hop_target_height;
             animation->unk_90.parts.high = 0;
             next_state = animation->action_phase + 1;
             animation->action_phase = next_state;

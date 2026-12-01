@@ -1,3 +1,4 @@
+#include "modules/dungeon_ovl_197e800.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "dungeon/level.h"
 #include "shared/scratchpad.h"
@@ -5,7 +6,6 @@
 #include "shared/dungeon_height_query.h"
 #include "shared/audio_commands.h"
 /* Animated terrain grids, tile-region restoration, projected quads, and fading particle transitions. */
-#include "modules/dungeon_ovl_197e800.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
@@ -1452,7 +1452,7 @@ s32 rand();
 #include "dungeon/effect/particle/terrain_tile_quad.h"
 
 /* Rotate and move a quad, fade its color in and out, then mark it for removal. */
-void update_rotating_fading_tile_quad(void *quad, S_81960CD4_2 *motion, S_81960CD4_3 *effect) {
+void update_rotating_fading_tile_quad(void *quad, ObjectPosition *motion, SpriteFrameState *effect) {
     SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     u16 rotation[3];
     s16 remaining_count;
@@ -1471,28 +1471,28 @@ void update_rotating_fading_tile_quad(void *quad, S_81960CD4_2 *motion, S_81960C
     u16 vertex_z;
     TerrainTileQuadBody *quad_body = quad;
 
-    scratch->vertices[0].vx = quad_body->unk_10 - motion->unk_00.at02.v;
-    scratch->vertices[1].vx = quad_body->unk_18 - motion->unk_00.at02.v;
-    scratch->vertices[2].vx = quad_body->unk_20 - motion->unk_00.at02.v;
-    scratch->vertices[3].vx = quad_body->unk_28 - motion->unk_00.at02.v;
-    scratch->vertices[0].vy = quad_body->unk_12 - motion->unk_04.at02.v;
-    scratch->vertices[1].vy = quad_body->unk_1A - motion->unk_04.at02.v;
-    scratch->vertices[2].vy = quad_body->unk_22 - motion->unk_04.at02.v;
-    scratch->vertices[3].vy = quad_body->unk_2A - motion->unk_04.at02.v;
-    scratch->vertices[0].vz = quad_body->unk_14 - motion->unk_08.at02.v;
-    scratch->vertices[1].vz = quad_body->unk_1C - motion->unk_08.at02.v;
+    scratch->vertices[0].vx = quad_body->unk_10 - motion->x.w.i;
+    scratch->vertices[1].vx = quad_body->unk_18 - motion->x.w.i;
+    scratch->vertices[2].vx = quad_body->unk_20 - motion->x.w.i;
+    scratch->vertices[3].vx = quad_body->unk_28 - motion->x.w.i;
+    scratch->vertices[0].vy = quad_body->unk_12 - motion->y.w.i;
+    scratch->vertices[1].vy = quad_body->unk_1A - motion->y.w.i;
+    scratch->vertices[2].vy = quad_body->unk_22 - motion->y.w.i;
+    scratch->vertices[3].vy = quad_body->unk_2A - motion->y.w.i;
+    scratch->vertices[0].vz = quad_body->unk_14 - motion->z.w.i;
+    scratch->vertices[1].vz = quad_body->unk_1C - motion->z.w.i;
     update_count = terrain_effect_update_count;
     vertex_z = quad_body->unk_24;
-    center_z = motion->unk_08.at02.v;
+    center_z = motion->z.w.i;
     terrain_effect_update_count = (u16)(update_count + 1);
     scratch->vertices[2].vz = vertex_z - center_z;
-    scratch->vertices[3].vz = quad_body->unk_2C - motion->unk_08.at02.v;
+    scratch->vertices[3].vz = quad_body->unk_2C - motion->z.w.i;
     PushMatrix(center_z);
-    rotation[0] = effect->unk_16;
-    rotation[1] = effect->unk_18;
+    rotation[0] = effect->angle_x;
+    rotation[1] = effect->angle_y;
     rotation[2] = 0;
-    scratch->input.vx = effect->unk_1C;
-    scratch->input.vy = effect->unk_1E;
+    scratch->input.vx = effect->scale_x;
+    scratch->input.vy = effect->scale_y;
     scratch->input.vz = 0x1000;
     scratch->matrix_50.t[2] = 0;
     scratch->matrix_50.t[1] = 0;
@@ -1505,49 +1505,49 @@ void update_rotating_fading_tile_quad(void *quad, S_81960CD4_2 *motion, S_81960C
     func_80065320(&scratch->vertices[2], &scratch->rotated[2], &scratch->gte_flag);
     func_80065320(&scratch->vertices[3], &scratch->rotated[3], &scratch->gte_flag);
     PopMatrix();
-    motion->unk_00.at00.v = (s32)(motion->unk_00.at00.v + motion->unk_0C);
-    motion->unk_04.at00.v = (s32)(motion->unk_04.at00.v + motion->unk_10);
-    motion->unk_08.at00.v = (s32)(motion->unk_08.at00.v + motion->unk_14);
-    quad_body->unk_10 = (u16)(scratch->rotated[0].vx + motion->unk_00.at02.v);
-    quad_body->unk_18 = (u16)(scratch->rotated[1].vx + motion->unk_00.at02.v);
-    quad_body->unk_20 = (u16)(scratch->rotated[2].vx + motion->unk_00.at02.v);
-    quad_body->unk_28 = (u16)(scratch->rotated[3].vx + motion->unk_00.at02.v);
-    quad_body->unk_12 = (u16)(scratch->rotated[0].vy + motion->unk_04.at02.v);
-    quad_body->unk_1A = (u16)(scratch->rotated[1].vy + motion->unk_04.at02.v);
-    quad_body->unk_22 = (u16)(scratch->rotated[2].vy + motion->unk_04.at02.v);
-    quad_body->unk_2A = (u16)(scratch->rotated[3].vy + motion->unk_04.at02.v);
-    quad_body->unk_14 = (u16)(scratch->rotated[0].vz + motion->unk_08.at02.v);
-    quad_body->unk_1C = (u16)(scratch->rotated[1].vz + motion->unk_08.at02.v);
-    quad_body->unk_24 = (u16)(scratch->rotated[2].vz + motion->unk_08.at02.v);
-    quad_body->unk_2C = (u16)(scratch->rotated[3].vz + motion->unk_08.at02.v);
+    motion->x.v = (s32)(motion->x.v + motion->velocity_x.v);
+    motion->y.v = (s32)(motion->y.v + motion->velocity_y.v);
+    motion->z.v = (s32)(motion->z.v + motion->velocity_z.v);
+    quad_body->unk_10 = (u16)(scratch->rotated[0].vx + motion->x.w.i);
+    quad_body->unk_18 = (u16)(scratch->rotated[1].vx + motion->x.w.i);
+    quad_body->unk_20 = (u16)(scratch->rotated[2].vx + motion->x.w.i);
+    quad_body->unk_28 = (u16)(scratch->rotated[3].vx + motion->x.w.i);
+    quad_body->unk_12 = (u16)(scratch->rotated[0].vy + motion->y.w.i);
+    quad_body->unk_1A = (u16)(scratch->rotated[1].vy + motion->y.w.i);
+    quad_body->unk_22 = (u16)(scratch->rotated[2].vy + motion->y.w.i);
+    quad_body->unk_2A = (u16)(scratch->rotated[3].vy + motion->y.w.i);
+    quad_body->unk_14 = (u16)(scratch->rotated[0].vz + motion->z.w.i);
+    quad_body->unk_1C = (u16)(scratch->rotated[1].vz + motion->z.w.i);
+    quad_body->unk_24 = (u16)(scratch->rotated[2].vz + motion->z.w.i);
+    quad_body->unk_2C = (u16)(scratch->rotated[3].vz + motion->z.w.i);
     if (quad_body->unk_48 == 0) {
-        fade_in_red = effect->unk_0C;
-        effect->unk_0C = (u8)(fade_in_red + ((s32)(0xC0 - fade_in_red) / (s16)quad_body->unk_4C));
-        fade_in_green = effect->unk_0D;
+        fade_in_red = effect->color.c.r;
+        effect->color.c.r = (u8)(fade_in_red + ((s32)(0xC0 - fade_in_red) / (s16)quad_body->unk_4C));
+        fade_in_green = effect->color.c.g;
         remaining_count = quad_body->unk_4C;
-        fade_in_blue = effect->unk_0E;
-        effect->unk_0D = (u8)(fade_in_green + ((s32)(0xC0 - fade_in_green) / remaining_count));
+        fade_in_blue = effect->color.c.b;
+        effect->color.c.g = (u8)(fade_in_green + ((s32)(0xC0 - fade_in_green) / remaining_count));
         blue_step = (s32)(0xC0 - fade_in_blue) / (s16)quad_body->unk_4C;
-        effect->unk_0E = (u8)(fade_in_blue + blue_step);
+        effect->color.c.b = (u8)(fade_in_blue + blue_step);
         fade_in_ticks = (u16)quad_body->unk_4C - 1;
         quad_body->unk_4C = fade_in_ticks;
         if ((fade_in_ticks << 0x10) <= 0) {
-            motion->unk_0C = (s32)(((rand() & 0x1F) - 0x10) << 0x10);
-            motion->unk_10 = (s32)(((rand() & 0x1F) - 0x10) << 0x10);
-            motion->unk_14 = (s32)(((rand() & 0x3F) - 0x20) << 0x10);
-            effect->unk_16 = (u16)((rand() & 0x3FF) - 0x200);
-            effect->unk_18 = (u16)((rand() & 0x3FF) - 0x200);
+            motion->velocity_x.v = (s32)(((rand() & 0x1F) - 0x10) << 0x10);
+            motion->velocity_y.v = (s32)(((rand() & 0x1F) - 0x10) << 0x10);
+            motion->velocity_z.v = (s32)(((rand() & 0x3F) - 0x20) << 0x10);
+            effect->angle_x = (u16)((rand() & 0x3FF) - 0x200);
+            effect->angle_y = (u16)((rand() & 0x3FF) - 0x200);
             quad_body->unk_4C = 0x10;
             quad_body->unk_48 = quad_body->unk_48 + 1;
             return;
         }
     } else {
-        fade_out_red = effect->unk_0C;
-        effect->unk_0C = (u8)(fade_out_red - ((s32)fade_out_red / (s16)quad_body->unk_4C));
-        fade_out_green = effect->unk_0D;
-        effect->unk_0D = (u8)(fade_out_green - ((s32)fade_out_green / (s16)quad_body->unk_4C));
-        fade_out_blue = effect->unk_0E;
-        effect->unk_0E = (u8)(fade_out_blue - ((s32)fade_out_blue / (s16)quad_body->unk_4C));
+        fade_out_red = effect->color.c.r;
+        effect->color.c.r = (u8)(fade_out_red - ((s32)fade_out_red / (s16)quad_body->unk_4C));
+        fade_out_green = effect->color.c.g;
+        effect->color.c.g = (u8)(fade_out_green - ((s32)fade_out_green / (s16)quad_body->unk_4C));
+        fade_out_blue = effect->color.c.b;
+        effect->color.c.b = (u8)(fade_out_blue - ((s32)fade_out_blue / (s16)quad_body->unk_4C));
         fade_out_ticks = (u16)quad_body->unk_4C - 1;
         quad_body->unk_4C = fade_out_ticks;
         if ((fade_out_ticks << 0x10) <= 0) {
@@ -1570,9 +1570,9 @@ void update_rotating_fading_tile_quad(void *quad, S_81960CD4_2 *motion, S_81960C
 s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, SpriteFrameState *sprite)
 {
     PackedShadedQuadScratch *scratch;
-    Bank56_819611CC_PolyFT4 *packet;
+    POLY_FT4 *packet;
     Texture *texture;
-    Bank56_819611CC_PolyFT4 *draw_packet;
+    POLY_FT4 *draw_packet;
     ObjectNodeHeader *link;
     u32 depth;
     GpuContext **slot;

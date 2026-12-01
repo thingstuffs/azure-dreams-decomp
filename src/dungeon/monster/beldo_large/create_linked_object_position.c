@@ -56,8 +56,8 @@ void create_linked_object_position(void)
         object_pos->unk_02 = (u16)source_pos->x.w.i;
         object_pos->unk_06 = (u16)source_pos->y.w.i;
         object_pos->unk_0A =
-            source_pos->z.unsigned_parts.integer;
-        source_z = source_pos->z.unsigned_parts.integer;
+            source_pos->z.w.i;
+        source_z = source_pos->z.w.i;
         object_y = object_pos->unk_06;
         object_z = object_pos->unk_0A;
         object_pos->unk_06 = (u16)(object_y - 0x140);

@@ -70,8 +70,6 @@ typedef struct S_func_81008664_12 {
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 #include "dungeon/level/room_count_data.h"
-extern u8 D_801748F0[];
-extern u8 D_801748F8[];
 
 /* Updates paired actor movement, tile placement, animations, and restored flags. */
 /* Relocates Garuda and its partner to adjacent tiles of equal height, restores occupancy, and spends MP. */
@@ -265,7 +263,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
     case 2:
         motion->unk_14 = (s32) (motion->unk_14 + 0xFFFE0000);
         height_adjust = entity_height_offsets[partner->unk_13];
-        partner_actor->unk_90.parts.high = (motion->unk_08.unsigned_parts.integer + height_adjust) - 0x10;
+        partner_actor->unk_90.parts.high = (motion->unk_08.w.i + height_adjust) - 0x10;
         fall_ticks = actor->action_timer - 1;
         actor->action_timer = fall_ticks;
         if ((fall_ticks << 0x10) > 0) {
@@ -306,13 +304,13 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
             sprite->tile_x = partner_sprite->unk_24 + dir_step_x[direction];
             sprite->tile_y = partner_sprite->unk_25 + dir_step_y[direction];
             landing_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20, (sprite->tile_y << 6) | 0x20,
-                (s16) (motion->unk_08.unsigned_parts.integer - 0x80));
+                (s16) (motion->unk_08.w.i - 0x80));
             entity->ground_height = landing_height;
             if (landing_height >= 0x201) {
                 continue;
             }
             partner_height = sample_terrain_surface_height((partner_sprite->unk_24 << 6) | 0x20, (partner_sprite->unk_25 << 6) | 0x20,
-                (s16) (motion->unk_08.unsigned_parts.integer - 0x80));
+                (s16) (motion->unk_08.w.i - 0x80));
             partner->unk_88 = partner_height;
             if ((s16) partner_height >= 0x201) {
                 continue;
@@ -410,7 +408,7 @@ place_actors:
         spend_actor_mp(reset_entity, 0x100);
         next_handler = &update_creature_animation_action;
         actor->unk_8C.word_ptr = next_handler;
-        active_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+        active_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         finish_entity = entity;
         active_count -= 1;
         g_dungeon_status.activity_counts.parts.pending_action_count = active_count;

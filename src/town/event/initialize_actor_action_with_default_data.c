@@ -2,8 +2,8 @@
 #include "town/event/object_setup.h"
 #include "m2c_compat.h"
 #include "town/event.h"
-
 extern M2C_UNK D_800F8A58;
+
 
 /* Initialize the actor's action using D_800F8A58. */
 void initialize_actor_action_with_default_data(TownObjectRecord *actor, ObjectPosition *action_id, struct SpriteFrameState *action_state) {

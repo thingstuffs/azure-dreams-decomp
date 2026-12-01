@@ -13,9 +13,9 @@
 #include "dungeon/monster/ghosh.h"
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
-
-
 extern u8 ghosh_action_resume_address[];
+
+
 
 typedef struct S_8016CB80_0 {
     u8 pad_00[0x8C];

@@ -36,10 +36,6 @@ typedef struct ResourceCategoryPair {
 } ResourceCategoryPair;
 
 /* Signed cached object code and state selector in D_80083D78. */
-typedef struct CachedObjectCodePair {
-    short unk_00;
-    short unk_02;
-} CachedObjectCodePair;
 
 /* Twelve-byte resource-read state with one active word and two opaque signed words. */
 typedef struct ResourceReadState {

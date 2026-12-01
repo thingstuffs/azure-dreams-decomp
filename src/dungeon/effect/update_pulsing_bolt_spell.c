@@ -28,8 +28,7 @@ s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 
 /* Set by the spell and by its child callbacks while they run; the spell retires once it stays clear. */
 extern DungeonParameters D_80025988;
-extern SpritePartTexture D_80025970;
-extern SpritePartTexture D_800259A0;
+#include "dungeon/effect.h"
 
 /* BYTES: Declare the updater before its entry pointer so it heads the bank rodata. */
 void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *position, SpriteFrameState *sprite);

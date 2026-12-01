@@ -268,7 +268,6 @@ void load_secondary_optional_resource_descriptor(void)
     resource_load_current_optional_descriptor();
 }
 
-extern u8 cd_command_read_index;
 
 /* Returns the previous history entry byte, wrapping the ring index modulo 32. */
 u8 get_previous_cd_command(void) {

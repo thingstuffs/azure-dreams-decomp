@@ -110,7 +110,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, void *out
                     value = 0;
                 }
                 search_origin->unk_0C = value;
-                search_origin->unk_1C.unsigned_parts.integer = value;
+                search_origin->unk_1C.w.i = value;
 
                 rand_quotient = rand();
                 random_value = rand_quotient;
@@ -121,7 +121,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, void *out
                     value = 0;
                 }
                 search_origin->unk_0E = value;
-                search_origin->unk_20.unsigned_parts.integer = value;
+                search_origin->unk_20.w.i = value;
 
                 value = self->unk_14 - 0x100;
                 search_origin->unk_10 = value;
@@ -219,8 +219,8 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         effect->unk_0C += (effect->unk_28.w.i * 3) >> 2;
         effect->unk_10 += (effect->unk_30.w.i * 3) >> 2;
         effect->unk_24.v += effect->unk_30.v;
-        surface_height = sample_terrain_surface_height(effect->unk_1C.unsigned_parts.integer,
-            effect->unk_20.unsigned_parts.integer, -0x400);
+        surface_height = sample_terrain_surface_height(effect->unk_1C.w.i,
+            effect->unk_20.w.i, -0x400);
         if (surface_height >= 0x201) {
             if (effect->unk_24.w.i > 0) {
                 effect->unk_4C = 0xFF;

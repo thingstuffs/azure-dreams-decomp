@@ -18,4 +18,14 @@ extern u8 unicorn_sleep_direction_frames[];
 /* Action continuation installed in ActorRecord.unk_8C by the spawn and move handlers. */
 extern u8 unicorn_action_continuation_address;
 
+extern u8 D_80170A50[];
+extern u8 D_80173F68[];
+extern u8 D_801745D8[];
+extern u8 D_80174D94[];
+extern u8 D_80174DA4[];
+extern u8 D_80174E24[];
+extern s32 D_80174E2C[];
+extern s16 D_80174E38[];
+extern void *D_80174E40[];
+
 #endif

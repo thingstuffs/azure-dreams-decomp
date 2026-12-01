@@ -107,7 +107,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
             >> 9) & 7], 0, 1);
         return;
     case 4:
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         actor->facing = player->saved_facing;
         if (actor->flags1C & 0x100000) {
             next_behavior = &handle_carrying_player_input;

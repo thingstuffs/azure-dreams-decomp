@@ -30,7 +30,6 @@ typedef struct {
 } __attribute__((packed)) Packet12;
 
 
-extern u8 D_80171080[];
 extern Packet12 D_80174694;
 
 

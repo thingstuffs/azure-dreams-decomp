@@ -694,7 +694,7 @@ shared_tail:
         if ((ground_items_lack_special_pair(phase, target_state) << 0x10) != 0) {
             state_in->action_timer = 0U;
             state_in->action_id = (u8) (state_in->action_id + 1);
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
         }
         break;
     case 41:
@@ -709,7 +709,7 @@ shared_tail:
         if ((ground_items_lack_special_pair(phase, target_state) << 0x10) != 0) {
             state_in->action_timer = 0U;
             state_in->action_id = (u8) (state_in->action_id + 1);
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
         }
         apply_script_direction_record(state_in, motion_in, sprite_in);
         update_phase_driven_motion_offset(state_in, motion_in, sprite_in);

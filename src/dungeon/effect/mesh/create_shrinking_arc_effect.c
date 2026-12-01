@@ -559,7 +559,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         row_off = modulo_result;
         /* BYTES: Indexing the point arrays directly changes the color and coordinate setup. */
         point = (ovl_1930844_819112CC_S_819112CC_3 *)((u8 *)effect + row_off * 4);
-        next_start_x = point->unk_18.unsigned_parts.integer;
+        next_start_x = point->unk_18.w.i;
         scratch->vertices[2].vx = next_start_x;
         scratch->vertices[0].vx = next_start_x;
         next_delta_x = target_x - point->unk_18.v;
@@ -568,10 +568,10 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
             scratch->step_x = (next_delta_x / duration) * step;
         }
         /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        next_end_x = point->unk_18.unsigned_parts.integer + ((u16 *)&scratch->step_x)[1];
+        next_end_x = point->unk_18.w.i + ((u16 *)&scratch->step_x)[1];
         scratch->vertices[3].vx = next_end_x;
         scratch->vertices[1].vx = next_end_x;
-        next_start_y = point->unk_2C.unsigned_parts.integer;
+        next_start_y = point->unk_2C.w.i;
         scratch->vertices[2].vy = next_start_y;
         scratch->vertices[0].vy = next_start_y;
         next_delta_y = target_y - point->unk_2C.v;
@@ -579,7 +579,7 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         if (interpolate != 0) {
             scratch->step_y = (next_delta_y / duration) * step;
         }
-        next_end_y = point->unk_2C.unsigned_parts.integer;
+        next_end_y = point->unk_2C.w.i;
         /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
         y_step = ((u16 *)&scratch->step_y)[1];
         scratch->ot_index = RotAverage4(vertex_base, v1, v2, v3,
@@ -625,25 +625,25 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
 
 /* Queues a translucent full-screen overlay with countdown-dependent color and removes the effect when
    the count ends. */
-void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, void *unused, SpriteFrameState *fade_state) {
+void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unused, SpriteFrameState *fade_state) {
 
     s8 green_blue;
     s8 frames_left;
-    ovl_1930844_81911A8C_S_81911A8C_3 *overlay;
+    TILE *overlay;
 
     effect->owner->child_updates++;
     overlay = g_game_work.draw_buffer->packetCursor;
     g_game_work.draw_buffer->packetCursor = overlay + 1;
-    overlay->unk_0C = 0x140;
-    overlay->unk_0E = 0xE0;
-    overlay->unk_08 = 0;
-    overlay->unk_0A = 0;
-    overlay->unk_04 = 0xC0;
+    overlay->w = 0x140;
+    overlay->h = 0xE0;
+    overlay->x0 = 0;
+    overlay->y0 = 0;
+    overlay->r0 = 0xC0;
     green_blue = -0x40 - ((s8)fade_state->frame_ticks * 0xC);
-    overlay->unk_06 = green_blue;
-    overlay->unk_05 = green_blue;
+    overlay->b0 = green_blue;
+    overlay->g0 = green_blue;
     SetTile(overlay);
-    overlay->unk_07 = (u8) (overlay->unk_07 | 2);
+    overlay->code = (u8) (overlay->code | 2);
     AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], overlay);
     frames_left = (u8) fade_state->frame_ticks - 1;
     fade_state->frame_ticks = frames_left;
@@ -903,19 +903,19 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             break;
         }
         origin = owner_links->position;
-        motion->x.unsigned_parts.integer = origin->x.w.i;
-        motion->y.unsigned_parts.integer = origin->y.w.i;
+        motion->x.w.i = origin->x.w.i;
+        motion->y.w.i = origin->y.w.i;
         origin_z = (u16)origin->z.w.i;
-        motion->z.unsigned_parts.integer = origin_z;
+        motion->z.w.i = origin_z;
         if (!(owner_links->sprite->flags & 0x8000)) {
-            motion->x.unsigned_parts.integer = (u16) (motion->x.unsigned_parts.integer
+            motion->x.w.i = (u16) (motion->x.w.i
                 + stack.offset.distance[0]);
-            motion->y.unsigned_parts.integer = (u16) (motion->y.unsigned_parts.integer
+            motion->y.w.i = (u16) (motion->y.w.i
                 + stack.offset.distance[1]);
-            motion->z.unsigned_parts.integer = (u16) (motion->z.unsigned_parts.integer
+            motion->z.w.i = (u16) (motion->z.w.i
                 + stack.offset.distance[2]);
         } else {
-            motion->z.unsigned_parts.integer = origin_z - 0x40;
+            motion->z.w.i = origin_z - 0x40;
         }
         if (!(*state->spell.context & 0x80)) {
             break;

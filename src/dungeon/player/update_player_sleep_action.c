@@ -17,17 +17,6 @@
 #define NULL 0
 #endif
 
-typedef struct {
-    u8 pad0[0x8C];
-    void *handler;
-    u8 pad90[6];
-    u16 timer;
-    u8 pad98[3];
-    u8 state;
-    u8 pad9C[6];
-    u16 flagsa2;
-} Arg0Struct;
-
 /* Advances actor animation states, periodic events, and handler transitions. */
 void update_player_sleep_action(ActorRecord *controller, void *unused, SpriteAnimationTableView *animation, ActorRecord *actor) {
     s32 event_code;

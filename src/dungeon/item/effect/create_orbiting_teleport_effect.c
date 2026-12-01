@@ -42,10 +42,10 @@ void *create_orbiting_teleport_effect(ActorRecord *owner, s16 hue, s16 direction
 
         source = NODE_HEADER(owner)->position;
         target = object->position;
-        target->x.w.i = source->x.unsigned_parts.integer;
-        target->y.w.i = source->y.unsigned_parts.integer;
+        target->x.w.i = source->x.w.i;
+        target->y.w.i = source->y.w.i;
         record = NODE_BODY(object);
-        target->z.w.i = source->z.unsigned_parts.integer;
+        target->z.w.i = source->z.w.i;
 
         record->hue = hue;
         direction_fixed = direction << 0x10;

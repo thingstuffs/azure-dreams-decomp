@@ -107,4 +107,7 @@ void damp_velocity_toward_input_limits(ObjectPosition *object);
 
 extern s32 *D_800D05E0[];
 
+extern s32 D_8009A724;
+extern u8 D_8009ACFC[];
+
 #endif

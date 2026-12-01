@@ -39,10 +39,6 @@ typedef struct ovl_19a332c_81982864_S_80024064_2 {
     u8 pad_A9[0x4B];
     s32 unk_F4;
 } ovl_19a332c_81982864_S_80024064_2;
-typedef struct ovl_19a332c_81982864_S_80024064_6 {
-    u8 pad_00[0x96];
-    s16 unk_96;
-} ovl_19a332c_81982864_S_80024064_6;
 typedef struct ovl_19a332c_81982864_S_80024064_7 {
     u8 pad_00[0x102];
     s8 unk_102;
@@ -81,21 +77,9 @@ typedef struct HomingEffectBody {
     s16 heading;
 } HomingEffectBody;
 typedef HomingEffectBody ovl_19a332c_81982F0C_S_8002470C_2;
-typedef struct {
-    u8 pad0[8];
-    void *dst;
-    void *sprite;
-    void (*callback)(void);
-} ovl_19a332c_81982F0C_Object;
 typedef struct ovl_19a332c_81983088_S_80024888_2_pre {
     u16 unk_00;
 } ovl_19a332c_81983088_S_80024888_2_pre;
-typedef struct {
-    u8 pad[12];
-    u8 red;
-    u8 green;
-    u8 blue;
-} ovl_19a332c_819832B4_EffectColor;
 typedef struct ovl_19a332c_8198332C_Coord {
     s16 unk0;
     s16 x;

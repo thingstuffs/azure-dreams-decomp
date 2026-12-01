@@ -34,10 +34,6 @@ typedef struct S_800224E0_0 {
 
 
 extern u8 D_80020224[];
-extern u8 D_80022768[];
-extern u8 D_80023404[];
-extern u8 D_80023DE0[];
-extern u8 D_80023EB0[];
 
 extern u8 D_80024470[];
 

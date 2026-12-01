@@ -24,9 +24,9 @@ void update_turning_motion_and_timer(TownObjectRecord *actor, ObjectPosition *po
     actor->origin_y = angle - 0x40;
     actor->heading = angle - 0x440;
 
-    position->x.unsigned_parts.integer = ((u16)actor->origin_x) +
+    position->x.w.i = ((u16)actor->origin_x) +
         rsin((actor->origin_y)) / (0x1000 / actor->origin_x);
-    position->y.unsigned_parts.integer = (u16)actor->origin_y +
+    position->y.w.i = (u16)actor->origin_y +
         rcos((actor->origin_y)) / (0x1000 / actor->origin_x) -
         ((u16)actor->origin_x);
 

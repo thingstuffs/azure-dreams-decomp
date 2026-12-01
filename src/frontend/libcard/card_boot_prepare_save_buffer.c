@@ -2,8 +2,6 @@
 #include "shared/game_state.h"
 #include "common.h"
 
-extern CardSaveHeaderPrefix D_80028064;
-
 #include "frontend/libcard/interfaces.h"
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"

@@ -22,7 +22,6 @@ typedef struct S_80172F04_4 {
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 
-extern u8 D_801760CC[];
 
 /* Advances a timed actor animation sequence and resets its action on completion. */
 void advance_attack_animation(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor_ptr)

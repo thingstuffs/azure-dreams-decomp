@@ -26,19 +26,7 @@ typedef struct Row_818FEF80_S_818FEF80_1 {
     u8 unk_13;
 } Row_818FEF80_S_818FEF80_1;   /* object in func_80024780 */
 
-typedef struct Row_818FEF80_S_818FEF80_2 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} Row_818FEF80_S_818FEF80_2;   /* arg1 in func_80024780 */
 
-typedef struct Row_818FEF80_S_818FEF80_3 {
-    u8 pad_00[0xC];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-    u8 pad_0F[0x5];
-    u16 unk_14;
-} Row_818FEF80_S_818FEF80_3;   /* arg2 in func_80024780 */
 
 typedef struct Row_818FEF80_S_818FEF80_4 {
     u8 pad_00[0x14];
@@ -46,19 +34,7 @@ typedef struct Row_818FEF80_S_818FEF80_4 {
 } Row_818FEF80_S_818FEF80_4;   /* linked in func_80024780 */
 
 /* Advance a timed visual effect, updating position, shading, and linked display flags. */
-typedef struct Row_818FF19C_S_818FF19C_1 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} Row_818FF19C_S_818FF19C_1;   /* arg1 in func_8002499C */
 
-typedef struct Row_818FF19C_S_818FF19C_2 {
-    u8 pad_00[0xC];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-    u8 pad_0F[0x5];
-    u16 unk_14;
-} Row_818FF19C_S_818FF19C_2;   /* arg2 in func_8002499C */
 
 typedef struct Row_818FF19C_S_818FF19C_3 {
     u8 pad_00[0x90];
@@ -118,4 +94,6 @@ void finish_timed_visual_effect(void *object);
 void advance_timed_visual_effect(ParticleCleanupEffectBody *state, void *position, void *visual);
 void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_state, void *render_state);
 #include "dungeon/effect/particle/particle_update_flag.h"
+#include "shared/entity.h"
+#include "shared/sprite_frame_state.h"
 #endif

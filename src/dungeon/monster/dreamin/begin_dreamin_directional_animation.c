@@ -19,7 +19,6 @@ typedef struct {
 } Context;
 
 
-extern u8 D_8017387C[9];
 struct SpriteFrameState;
 
 // Initializes state and configures the context from an eight-way direction lookup.

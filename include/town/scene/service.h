@@ -35,4 +35,6 @@ typedef struct TownServiceSlot2DC {
     int (*callback_2DC)();
 } TownServiceSlot2DC;
 
+extern u8 D_80019040[];
+
 #endif

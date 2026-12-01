@@ -27,14 +27,6 @@ typedef struct S_818C3A3C_2 {
 } S_818C3A3C_2;   /* arg0 in create_scaled_rotation_effect */
 
 
-typedef struct S_818C3A3C_5 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_818C3A3C_5;
 
 /* Creates an effect with randomized rotation, owner-dependent scale, and copied instance data. */
 s32 create_scaled_rotation_effect(S_818C3A3C_2 *owner, ObjectPosition *initial_data) {
@@ -46,7 +38,7 @@ s32 create_scaled_rotation_effect(S_818C3A3C_2 *owner, ObjectPosition *initial_d
     SpriteFrameState *sprite;
     ScaledRotationEffectBody *effect_state;
     ObjectNodeHeader *effect;
-    S_818C3A3C_5 *effect_data;
+    ObjectPosition *effect_data;
     void *effect_name;
 
     effect = allocate_flagged_object_node(0x212);
@@ -83,7 +75,7 @@ s32 create_scaled_rotation_effect(S_818C3A3C_2 *owner, ObjectPosition *initial_d
         register_node(effect, draw_linked_sprites_clipped);
 
         effect_data = effect->position;
-        *effect_data = *(S_818C3A3C_5 *)initial_data;
+        *effect_data = *initial_data;
         return (s32)effect;
     }
     return 0;

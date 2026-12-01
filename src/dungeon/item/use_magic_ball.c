@@ -22,10 +22,6 @@ typedef struct S_800C0E88_2_pre {
 } S_800C0E88_2_pre;   /* the 0x14 bytes before object in use_magic_ball, addressed as object[-1] */
 
 
-typedef struct S_800C0E88_4 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} S_800C0E88_4;   /* tail_status in use_magic_ball */
 
 #include "dungeon/player/state.h"
 #include "dungeon/item/actor_target.h"
@@ -133,12 +129,12 @@ scan_next:
             tail_status = (u8 *)0x80080000;
         }
         tail_status += 0x3460;
-        ((S_800C0E88_4 *)tail_status)->unk_0A--;
+        ((DungeonGlobalStatus *)tail_status)->activity_counts.parts.pending_action_count--;
     } else if (data->amount == 0) {
         display_formatted_context_message(magic_ball_no_charge_message);
         tail_status = ((u8 *)(&g_dungeon_status));
         data->unk_03 &= 0xDF;
-        ((S_800C0E88_4 *)tail_status)->unk_0A--;
+        ((DungeonGlobalStatus *)tail_status)->activity_counts.parts.pending_action_count--;
     } else {
         current_object->action_state_flags &= 0xFF7F;
         object->abilities[0].effective_level = 0xFF;

@@ -10,10 +10,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/actor/action_control_dispatch_g00352.h"
 
-typedef struct Struct_80083460 {
-    u8 pad[10];
-    u16 count;
-} Struct_80083460;
 
 
 #include "dungeon/data.h"
@@ -46,11 +42,11 @@ s32 apply_return_magic_item(ActorRecord *entity, DungeonItemEntry *event, s16 ta
             place_actor_item(entity, event);
             return 1;
         }
-        ((Struct_80083460 *)&g_dungeon_status)->count--;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
     } else {
         if (GAME_STATE->dungeon_mode_state == 0 && current_dungeon_floor == 0x28 && test_resident_bit(0xA2) == 0) {
             display_formatted_context_message(return_magic_floor_restriction_message);
-            ((Struct_80083460 *)&g_dungeon_status)->count--;
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
             clear_item_slot(event);
             return 1;
         }
@@ -61,7 +57,7 @@ s32 apply_return_magic_item(ActorRecord *entity, DungeonItemEntry *event, s16 ta
             return 0;
         }
         display_formatted_context_message(return_magic_cast_message);
-        ((Struct_80083460 *)&g_dungeon_status)->count++;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
     }
     clear_item_slot(event);
     return 1;

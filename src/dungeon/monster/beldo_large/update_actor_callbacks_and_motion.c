@@ -31,7 +31,6 @@ typedef ActorActionHandler Callback;
 struct Owner_800A48F0; 
 void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 
-extern Callback beldo_large_callbacks[];
 
 
    /* the 0x14 bytes before entry in update_actor_callbacks_and_motion, addressed as entry[-1] */
@@ -62,7 +61,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     s32 height_offset;
 
     if (body->unk_B0.parts.step == 0 &&
-        !(GAME_STATE->log.head.flags & 1) && g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
+        !(GAME_STATE->log.head.flags & 1) && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
         body->unk_B0.parts.step = 1;
         queue_pool_service_script(D_80173DDC);
         body->pending_turn_updates = 0;

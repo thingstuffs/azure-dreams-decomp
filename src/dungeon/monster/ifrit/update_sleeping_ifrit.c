@@ -26,7 +26,6 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 extern void func_80173F28(void *, void *, void *, void *);
 
-extern u8 ifrit_action_resume_address[];
 
 /* Advance the actor action through animation setup, status handling, and completion. */
 void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
@@ -119,7 +118,7 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
                 s8 coordinate;
 
                 origin = &reference_tile_object;
-                coordinate = ((s8)(in_sprite->room_index));
+                coordinate = ((in_sprite->room_index));
                 if ((((coordinate == origin->room_index) &&
                     (coordinate >= 0)) ||
                     (get_tile_chebyshev_distance(origin, in_sprite) < 2)) &&

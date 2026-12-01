@@ -30,7 +30,6 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
 
-extern Callback beldo_callbacks[];
 extern M2C_UNK beldo_effect_pool_script[];
 
 
@@ -45,14 +44,6 @@ typedef struct S_8017112C_3 {
     u16 unk_14;
 } S_8017112C_3;   /* record in update_actor_movement_and_height */
 
-typedef struct S_8017112C_4 {
-    s32 unk_00;
-    u8 pad_04[0x4];
-    u8 pad_08[0x4];
-    s32 unk_0C;
-    s32 unk_10;
-    u8 pad_14[0x2]; s16 unk_16;
-} S_8017112C_4;   /* motion in update_actor_movement_and_height */
 
 /* Updates actor behavior, movement, facing, and height. */
 void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite)
@@ -82,7 +73,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     S_8017112C_2_pre *node;
     S_8017112C_3 *record;
 
-    if (actor->unk_BB == 0 && g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
+    if (actor->unk_BB == 0 && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
         actor->unk_BB = 1;
         queue_pool_service_script(beldo_effect_pool_script);
         actor->pending_turn_updates = 0;
@@ -161,9 +152,9 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     }
 
     if ((*(s16 *)((u8 *)body + (0xB8))) == 1) {
-        target_height = ((S_8017112C_4 *)position)->unk_16;
+        target_height = position->velocity_z.w.i;
         height = position->z.w.i;
-        height_fixed = position->z.unsigned_parts.integer;
+        height_fixed = (u16)position->z.w.i;
         if (target_height > height) {
             height_gap = target_height - height;
             height_gap = abs(height_gap);
@@ -186,7 +177,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     }
 
     if ((*(s16 *)((u8 *)body + (0xB8))) == 2 && position->z.w.i >= -0x3EF) {
-        position->z.w.i = position->z.unsigned_parts.integer - 4;
+        position->z.w.i = position->z.w.i - 4;
     }
 
     if (actor->flags1C & 0x40000000) {

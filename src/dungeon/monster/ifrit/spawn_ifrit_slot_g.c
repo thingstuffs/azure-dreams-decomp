@@ -18,10 +18,8 @@
 
 
 
-extern u8 D_80170A58[];
 #include "dungeon/monster/ifrit.h"
 #include "dungeon/monster/ifrit_frames.h"
-extern u8 ifrit_action_resume_address[];
 
 extern void *build_projected_tile_packets(s16, s16, s16, s16);
 /* Creates a Ifrit actor at the supplied tile and height, then initializes mode flags, status, and

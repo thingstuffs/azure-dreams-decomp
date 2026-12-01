@@ -17,7 +17,7 @@ void update_rising_trail_emitter(void *record_data, ObjectPosition *state) {
     GhoshTrailEmitterBody *body = record_data;
     u16 ticks_left;
 
-    state->z.unsigned_parts.integer = (u16) (state->z.unsigned_parts.integer - 4);
+    state->z.w.i = (u16) (state->z.w.i - 4);
     if (!(body->remaining_ticks & 1)) {
         spawn_jittered_trail_particle(NODE_HEADER(record_data), 0x8080, 8, 0);
     }

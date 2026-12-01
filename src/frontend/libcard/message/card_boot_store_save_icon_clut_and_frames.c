@@ -3,7 +3,6 @@
 #include "frontend/libcard/message.h"
 #include "sdk/libgpu.h"
 
-extern CardSaveIconPalette D_80027E78[];
 
 /* Copy the selected record into the destination and process three descriptor entries. */
 void card_boot_store_save_icon_clut_and_frames(CardSaveImage *save, s32 record_index)

@@ -16,18 +16,8 @@
 
 
 /* arg0 in wait_death_mp_and_animate */
-typedef struct S_8017409C_2 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} S_8017409C_2;
 
 /* base in wait_death_mp_and_animate */
-typedef struct S_8017409C_4 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x6];
-    u16 unk_0A;
-} S_8017409C_4;
 
 /* global in wait_death_status_and_animate */
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);

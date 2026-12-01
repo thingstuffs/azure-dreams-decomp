@@ -9,12 +9,12 @@
 #include "engine/node.h"
 #include "slus.h"
 #include "town/minigame.h"
+extern M2C_UNK D_8007789C;
 
 #ifndef NULL
 #define NULL 0
 #endif
 
-extern M2C_UNK D_8007789C;
 
 /* event_pool_clean_in: creates the pool cleaning object and initializes its motion and display. */
 s32 event_pool_clean_in(void)

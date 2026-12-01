@@ -9,7 +9,6 @@
 #include "sdk/libc.h"
 
 #include "dungeon/data.h"
-extern u8 D_80171384[];
 
 /* Spawns a directional sprite effect near the source with randomized velocity. */
 void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angle)

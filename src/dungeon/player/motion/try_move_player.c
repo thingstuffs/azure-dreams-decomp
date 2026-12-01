@@ -189,7 +189,7 @@ void try_move_player(ActorRecord *move_state, s32 actor_id, SpriteFrameState *sp
     if (active_actor_command_code[0] == 0xF8) {
         alt_anim = player_push_start_frames + 8;
         move_state->unk_A0.parts.high |= 0x100;
-        flags_2->activity_counts.parts.pending_action_count = (u16) flags_2->activity_counts.parts.pending_action_count + 1;
+        flags_2->activity_counts.parts.pending_action_count = flags_2->activity_counts.parts.pending_action_count + 1;
         if (sprite->frameTable == alt_anim) {
             flags_2->movement_frames_left = (s16)flags_2->movement_frames_left >> 1;
             return;

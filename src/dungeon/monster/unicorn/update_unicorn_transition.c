@@ -31,12 +31,6 @@ struct ObjectPosition;
 #define NULL 0
 #endif
 
-extern u8 D_80173F68[];
-extern u8 D_801745D8[];
-extern u8 D_80174E24[];
-extern s32 D_80174E2C[];
-extern s16 D_80174E38[];
-extern void *D_80174E40[];
 
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
 extern void unlink_entity_node();

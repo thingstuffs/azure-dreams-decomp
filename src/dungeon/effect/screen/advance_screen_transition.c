@@ -39,7 +39,6 @@ typedef struct {
     s16 timer_22;
 } State;
 
-extern u8 D_80028F68[];
 #include "dungeon/effect/sprite_effect_count_data.h"
 
 /* Advances the screen transition, updates fade timers, and releases completed state. */

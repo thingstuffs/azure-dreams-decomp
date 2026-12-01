@@ -9,8 +9,6 @@
 #include "dungeon/monster/kewne.h"
 #include "dungeon/data.h"
 
-extern u8 kewne_action_resume_address[];
-extern u8 D_80175ED0[];
 
 
 
@@ -135,7 +133,7 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
             actor->unk_8C.byte_ptr = kewne_action_resume_address;
             transform->facing = actor->unk_B0.halves.low.u;
             actor->unk_B0.halves.high.s = 0;
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         }
         return;
     default:

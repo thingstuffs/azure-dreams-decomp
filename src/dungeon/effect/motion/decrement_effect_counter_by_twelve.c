@@ -53,19 +53,19 @@ void create_jittered_countdown_effect(
         object->update_callback = decrement_effect_counter_by_twelve;
 
         x_jitter = rand() & 0x1F;
-        x_pos = source->position->x.unsigned_parts.integer;
+        x_pos = (u16)source->position->x.w.i;
         x_dest = object->position;
         x_pos += x_jitter;
         x_dest->x.w.i = (s16)x_pos + (s16)(held_x_offset - 0x10);
         y_jitter = rand() & 0x1F;
-        y_pos = source->position->y.unsigned_parts.integer;
+        y_pos = (u16)source->position->y.w.i;
         y_dest = object->position;
         y_pos += y_jitter;
         y_dest->y.w.i = (s16)y_pos + (s16)(held_y_offset - 0x10);
 
         state = NODE_BODY(object);
         z_jitter = rand() & 0x1F;
-        z_pos = source->position->z.unsigned_parts.integer;
+        z_pos = (u16)source->position->z.w.i;
         z_dest = object->position;
         z_pos += z_jitter;
         z_dest->z.w.i = (s16)z_pos + (s16)(held_z_offset - 0x10);

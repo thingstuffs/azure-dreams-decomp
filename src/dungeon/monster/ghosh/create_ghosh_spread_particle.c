@@ -40,10 +40,10 @@ void create_ghosh_spread_particle(void *source, s16 angle, s32 initial_value, s3
         effect->position->z.w.i =
             (s16) ((*((u16 *) (((s8 *) (*((void **) (((s8 *) source) + 8)))) + 0xA))) - 0x14);
         x_position = effect->position;
-        x_position->x.unsigned_parts.integer = (u16) (x_position->x.unsigned_parts.integer
+        x_position->x.w.i = (u16) (x_position->x.w.i
             + ((*((s16 *) (entry + 0))) * 0x10));
         y_position = effect->position;
-        y_position->y.unsigned_parts.integer = (u16) (y_position->y.unsigned_parts.integer
+        y_position->y.w.i = (u16) (y_position->y.w.i
             + (((s32) ((*((u16 *) (entry + 2))) << 0x10)) >> 0xC));
         effect->sprite->depth_bias = 6;
         source = NODE_BODY(effect);

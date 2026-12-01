@@ -2,7 +2,6 @@
 #include "town/scene/position_entries.h"
 #include "town/scene.h"
 
-extern ScenePositionEntry D_80018D78[];
 
 /* Look up a key in D_80018D78 and return the entry value. */
 s32 lookup_entry_value(s32 unused_first, s32 unused_second, s32 lookup_key) {

@@ -146,8 +146,8 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             input_actor->unk_90.value -= reset_correction;
             if (!(input_actor->action_state_flags & 8)) {
                 ground = (s16)(sample_terrain_surface_height(
-                    input_motion->x.unsigned_parts.integer,
-                    input_motion->y.unsigned_parts.integer,
+                    (u16)input_motion->x.w.i,
+                    (u16)input_motion->y.w.i,
                     (s16)(subject->ground_height - 0x20)) - subject->ground_height);
                 if (ground < input_actor->unk_90.parts.high) {
                     input_actor->unk_90.parts.high = ground;
@@ -169,8 +169,8 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             input_actor->unk_90.value -= correction;
             if (!(input_actor->action_state_flags & 8)) {
                 ground = (s16)(sample_terrain_surface_height(
-                    input_motion->x.unsigned_parts.integer,
-                    input_motion->y.unsigned_parts.integer,
+                    (u16)input_motion->x.w.i,
+                    (u16)input_motion->y.w.i,
                     (s16)(subject->ground_height - 0x20)) - subject->ground_height);
                 if (ground < input_actor->unk_90.parts.high) {
                     input_actor->unk_90.parts.high = ground;

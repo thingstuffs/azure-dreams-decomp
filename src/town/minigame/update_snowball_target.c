@@ -49,11 +49,6 @@ typedef struct SpriteRecord {
     u16 flags14;
 } SpriteRecord;
 
-extern u8 D_800F2A34[0x28];
-extern u8 D_800F2A5C[0x68];
-extern u8 D_800F2AC4[0x40];
-extern u8 D_800F2B04[0x28];
-extern u8 D_800F2B2C[0x28];
 
 /* Updates a sprite's launch, bounce, and fade states. */
 void update_snowball_target(StateRecord *state, MotionRecord *motion, SpriteFrameState *sprite)

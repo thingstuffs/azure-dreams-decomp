@@ -19,7 +19,6 @@
 #include "dungeon/player/object.h"
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
-extern u8 D_801740FC[];
 
 typedef struct S_801728C4_3_pre {
     void * unk_00;
@@ -61,7 +60,6 @@ typedef struct S_801728C4_4 {
 
 
 
-extern u8 ifrit_action_resume_address[];
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 

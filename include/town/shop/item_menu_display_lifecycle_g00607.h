@@ -21,10 +21,6 @@ typedef struct S_800B05DC_0 {
 } S_800B05DC_0;
 
 /* the 0x2 bytes before arg0 in release_item_menu_display, addressed as arg0[-1] */
-typedef struct S_800B06C4_0 {
-    u8 pad_00[0x4];
-    ObjectNodeHeader *child; /* 0x04 */
-} S_800B06C4_0;
 
 void bzero(void *, s32);
 /* extern */

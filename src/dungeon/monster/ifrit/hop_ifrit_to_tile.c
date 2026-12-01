@@ -25,7 +25,6 @@ typedef struct {
 } PathTable;
 
 extern u8 D_80170838[16];
-extern u8 ifrit_action_resume_address[];
 #include "dungeon/monster/ifrit.h"
 
 /* Updates an actor's jump motion, landing animation, and completion state. */

@@ -101,8 +101,8 @@ void update_familiar_summoning(ActorRecord *actor, ObjectPosition *position, Spr
             object_scale->scale_y = 0x800;
             object_scale->scale_x = 0x800;
             object_position = NODE_HEADER(object)->position;
-            object_position->x.unsigned_parts.integer = (u16) position->x.w.i;
-            object_position->y.unsigned_parts.integer = (u16) position->y.w.i;
+            object_position->x.w.i = (u16) position->x.w.i;
+            object_position->y.w.i = (u16) position->y.w.i;
             object_position->z.w.i = (s16) (position->z.w.i - 0x10);
             func_80042640(object, object->species);
             apply_actor_template_and_class(object, object->species, resource_info);

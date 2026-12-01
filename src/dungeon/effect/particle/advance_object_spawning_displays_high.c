@@ -32,7 +32,7 @@ const RectTable high_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},
 
 /* Fades a red-tinted sprite, adjusts its offset, and clears the owner's indexed slot when the
    countdown ends. */
-void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, void *unused, SpriteFrameState *primitive_arg) {
+void fade_tinted_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused, SpriteFrameState *primitive_arg) {
     SpriteFrameState *primitive = primitive_arg;
     s32 shade;
     u16 frames_left;
@@ -294,19 +294,19 @@ void spawn_lowering_effect_under_parent(ObjectNodeHeader *source, s32 state_14_v
     if (spawned != 0) {
         spawned->update_callback = lower_timed_effect_position;
         jitter = rand();
-        spawned->position->x.unsigned_parts.integer =
-            parent->position->x.unsigned_parts.integer +
-            (jitter & 0xF) + (held_x_offset - 8);
+        spawned->position->x.w.i =
+            (u16)(parent->position->x.w.i +
+            (jitter & 0xF) + (held_x_offset - 8));
         jitter = rand();
-        spawned->position->y.unsigned_parts.integer =
-            parent->position->y.unsigned_parts.integer +
-            (jitter & 0xF) + (held_y_offset - 8);
+        spawned->position->y.w.i =
+            (u16)(parent->position->y.w.i +
+            (jitter & 0xF) + (held_y_offset - 8));
         state = NODE_BODY(spawned);
         jitter = rand();
         position = spawned->position;
-        position->z.unsigned_parts.integer =
-            parent->position->z.unsigned_parts.integer +
-            (jitter & 0x1F) + (held_z_offset - 0x10);
+        position->z.w.i =
+            (u16)(parent->position->z.w.i +
+            (jitter & 0x1F) + (held_z_offset - 0x10));
         *(s16 *)(state + 0x14) = state_14;
         *(s16 *)(state + 0x32) = state_32_value;
         register_node(spawned, draw_brightness_scaled_point_chain);
@@ -852,7 +852,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                 ActorRecord *target_actor = animation_m;
                 bits = (u32)0xEFFFFFFF;
                 neutral_color = 0x00808080;
-                component = (s32)target_actor->flags1C;
+                component = target_actor->flags1C;
                 model_color = NODE_HEADER(target_actor)->sprite;
                 component &= (s32)bits;
                 target_actor->flags1C = (u32)component;
@@ -860,7 +860,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
             }
             {
                 DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
-                bits_2 = ((u16)dungeon_state->activity_counts.parts.pending_action_count);
+                bits_2 = dungeon_state->activity_counts.parts.pending_action_count;
                 dungeon_state->active_actor = 0;
                 reference_tile_object.depth_bias = 0;
                 dungeon_state->activity_counts.parts.pending_action_count = (u16)(bits_2 - 1);

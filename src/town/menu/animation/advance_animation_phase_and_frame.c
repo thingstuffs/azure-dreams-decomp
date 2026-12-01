@@ -7,7 +7,6 @@
 
 
 
-extern s32 D_800C5100;
 
 /* Advances the animation phase and frame index, applying the state-one offset transition. */
 void advance_animation_phase_and_frame(MenuAnimationPhaseObject *anim, ObjectPosition *unused) {

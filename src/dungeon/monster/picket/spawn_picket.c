@@ -20,7 +20,6 @@
 
 
 
-extern u8 D_80170CC8[];
 
 /*
  * Spawns a Picket actor on its 0x112 node: sets its default frames, applies the side flags the low

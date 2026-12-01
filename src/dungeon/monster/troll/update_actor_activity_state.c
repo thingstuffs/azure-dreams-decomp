@@ -126,7 +126,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             }
             if (flags & 0x80000) {
                 begin_actor_move_to_target_facing(task, task_id, sprite_in, actor);
-                update_directional_action_display(task, task_id, sprite_in, (T_801759A0_Obj3 *)actor);
+                update_directional_action_display(task, task_id, sprite_in, actor);
                 return;
             }
             if (actor->pending_turn_updates == 0) {
@@ -142,7 +142,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
                 TileObject *player;
                 player = &reference_tile_object;
-                floor = ((s8)(sprite_in->room_index));
+                floor = ((sprite_in->room_index));
                 if ((floor == player->room_index && floor >= 0) || get_tile_chebyshev_distance(player, sprite_in) < 2) {
                     if (!(generate_random_value() & 7)) {
                         clear_slots_of_type(actor, STATUS_SLEEP);
@@ -417,19 +417,19 @@ increment_state:
  * Selects Troll's normal or status frames for item kinds 13-15 and current MP, then updates
  * movement and floor traps.
  */
-void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *context, SpriteFrameState *display_arg, T_801759A0_Obj3 *state_arg)
+void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg)
 {
     SpriteFrameState *display = display_arg;
-    T_801759A0_Obj3 *state = state_arg;
+    ActorRecord *state = state_arg;
     u8 *selected_table;
     u8 *current_table;
     u8 kind;
     s32 direction_index;
 
-    kind = state->kind48;
+    kind = state->carried_item.unk_00;
     switch (kind) {
     case 13:
-        if ((state->flags1c & ACTOR_ASLEEP) != 0 || state->flag25 == 0) {
+        if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
             current_table = display->frameTable;
             selected_table = troll_kind13_direction_frames;
         } else {
@@ -438,13 +438,13 @@ void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *c
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->value2a + 0x100) >> 9;
+            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
             select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0);
         }
         break;
 
     case 14:
-        if ((state->flags1c & ACTOR_ASLEEP) != 0 || state->flag25 == 0) {
+        if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
             current_table = display->frameTable;
             selected_table = troll_kind14_direction_frames;
         } else {
@@ -453,13 +453,13 @@ void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *c
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->value2a + 0x100) >> 9;
+            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
             select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0);
         }
         break;
 
     case 15:
-        if ((state->flags1c & ACTOR_ASLEEP) != 0 || state->flag25 == 0) {
+        if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
             current_table = display->frameTable;
             selected_table = troll_kind15_direction_frames;
         } else {
@@ -468,7 +468,7 @@ void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *c
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
-            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->value2a + 0x100) >> 9;
+            direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
             select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)selected_table), 0);
         }
         break;
@@ -484,32 +484,32 @@ void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *c
         return;
     }
 
-    switch (state->kind48) {
+    switch (state->carried_item.unk_00) {
     case 13:
         if (display->frameTable != troll_kind13_direction_frames ||
-            (state->flags1c & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
+            (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
         display->frameTable = &troll_stored_path_frames;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->value2a + 0x100) >> 9;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&troll_stored_path_frames), 0);
         return;
     case 14:
         if (display->frameTable != troll_kind14_direction_frames ||
-            (state->flags1c & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
+            (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
         display->frameTable = &troll_frame_set;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->value2a + 0x100) >> 9;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&troll_frame_set), 0);
         return;
     case 15:
         if (display->frameTable != troll_kind15_direction_frames ||
-            (state->flags1c & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
+            (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }
         display->frameTable = &troll_frame_set_4;
-        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->value2a + 0x100) >> 9;
+        direction_index = (g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9;
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&troll_frame_set_4), 0);
         return;
     default:

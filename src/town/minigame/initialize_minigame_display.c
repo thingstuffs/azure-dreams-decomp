@@ -30,7 +30,6 @@ typedef struct {
 
 
 extern Packed8 D_8002021C;
-extern u8 D_800223E8[8];
 extern s32 text_sprite_builder_address[4];
 
 

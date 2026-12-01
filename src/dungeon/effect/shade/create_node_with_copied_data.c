@@ -25,7 +25,6 @@ typedef struct {
     s32 word[6];
 } Copy24;
 
-extern u8 D_800240C0[9];
 
 /* Allocate and initialize a node with the supplied value and 24 bytes of data. */
 void *create_motion_copy_sprite(void *node_value, ObjectPosition *initial_data)

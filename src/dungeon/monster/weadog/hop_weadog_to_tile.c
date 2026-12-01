@@ -19,7 +19,6 @@
 #include "sdk/libgte.h"
 #include "dungeon/data.h"
 
-extern u8 D_80174ED8[];
 
 /* Moves the actor to its tile with a hop and completes the timed action. */
 void advance_weadog_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

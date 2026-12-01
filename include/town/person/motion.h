@@ -77,4 +77,6 @@ extern s32 D_800D6AD0;
 extern s32 D_800D54CC[];
 extern s32 D_800D6290[];
 extern s32 D_800D6374[];
+extern ObjectPosition *D_800834A0;
+
 #endif

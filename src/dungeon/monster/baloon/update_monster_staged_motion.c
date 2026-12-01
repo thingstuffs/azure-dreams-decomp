@@ -231,8 +231,8 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
 
             random_x = 0xB;
             attempt = random_x;
-            (motion->x).unsigned_parts.integer += (x_offset);
-            (motion->y).unsigned_parts.integer += (y_offset);
+            (motion->x).w.i += (x_offset);
+            (motion->y).w.i += (y_offset);
         }
 
         if (random_x == 0xB) {

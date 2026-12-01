@@ -644,18 +644,18 @@ void create_terrain_seeking_point_effect(
     if (effect_obj != NULL) {
         effect_obj->update_callback = advance_point_effect_toward_terrain;
         jitter = rand() & 0x1F;
-        effect_pos = source_obj->position->x.unsigned_parts.integer + jitter;
+        effect_pos = source_obj->position->x.w.i + jitter;
         effect_pos += x_offset - 0x10;
         effect_obj->position->x.w.i = effect_pos;
 
         jitter = rand() & 0x1F;
-        effect_pos = source_obj->position->y.unsigned_parts.integer + jitter;
+        effect_pos = source_obj->position->y.w.i + jitter;
         effect_pos += y_offset - 0x10;
         effect_obj->position->y.w.i = effect_pos;
 
         jitter = rand() & 0x1F;
         body = NODE_BODY(effect_obj);
-        effect_pos = source_obj->position->z.unsigned_parts.integer + jitter;
+        effect_pos = source_obj->position->z.w.i + jitter;
         effect_pos += z_offset - 0x10;
         effect_obj->position->z.w.i = effect_pos;
         body->direction = property_34;
@@ -902,16 +902,6 @@ typedef struct S_800259D8_3_pre {
     u8 pad_04[0x10];
 } S_800259D8_3_pre;   /* the 0x14 bytes before obj in update_animated_effect_sprite, addressed as obj[-1] */
 
-typedef struct S_800259D8_3 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x34];
-    void * unk_60;
-    u8 pad_64[0xE];
-    s8 unk_72;
-    u8 pad_73[0x15];
-    u16 unk_88;
-} S_800259D8_3;   /* obj in update_animated_effect_sprite */
 
 
 typedef struct S_800259D8_5 {
@@ -1052,7 +1042,7 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
             s32 init_value;
             u16 init_count;
             sprite->source = (u8 *)effect + 0xA2;
-            init_value = (((S_800259D8_3 *)obj)->unk_2A >> 9) & 7;
+            init_value = (obj->facing >> 9) & 7;
             (&sphere_particle_effect_updated)[0] = 1;
             init_count = effect->spell.phase + 1;
             effect->direction = init_value;
@@ -1071,12 +1061,12 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
             u16 z_value;
             entity->x.w.i = entry->unk_00.w.i;
             entity->y.w.i = entry->unk_04.w.i;
-            z_value = entry->unk_08.unsigned_parts.integer;
-            entity->z.unsigned_parts.integer = z_value;
+            z_value = entry->unk_08.w.i;
+            entity->z.w.i = z_value;
             if (!(((S_800259D8_13 *)(base->unk_0C))->unk_14 & 0x8000U)) {
                 entity->x.w.i += delta.x;
                 entity->y.w.i += delta.y;
-                entity->z.w.i = entity->z.unsigned_parts.integer + delta.z;
+                entity->z.w.i = entity->z.w.i + delta.z;
             } else {
 L0_adjust_z:
                                            /* MATCH: retain the alternate z calculation's scheduling boundary. */
@@ -1098,13 +1088,13 @@ L0_adjust_z:
         if (obj->target != 0) {
             SpriteFrameState *resident_work;
             entry = ((S_800259D8_15_pre *)(obj->target))[-1].unk_00;
-            effect->dest_x = entry->unk_00.unsigned_parts.integer;
-            effect->dest_y = entry->unk_04.unsigned_parts.integer;
+            effect->dest_x = entry->unk_00.w.i;
+            effect->dest_y = entry->unk_04.w.i;
             {
                 s32 depth_bias;
                 s32 resident_value;
                 depth_bias = entity_height_offsets[((S_800259D8_15 *)(obj->target))->unk_13];
-                resident_value = entry->unk_08.unsigned_parts.integer - depth_bias - 0x60;
+                resident_value = (u16)entry->unk_08.w.i - depth_bias - 0x60;
                 effect->dest_z = resident_value;
             }
             resident_work = ((S_800259D8_3_pre *)obj)[-1].unk_00;
@@ -1142,12 +1132,12 @@ L0_adjust_z:
         } else {
             {
                 effect->travel_ticks = 0x80;
-                effect->dest_x = entity->x.unsigned_parts.integer +
+                effect->dest_x = entity->x.w.i +
                     (((Pair *)((u8 *)&copy + (effect->direction << 2)))->x << 7);
-                effect->dest_y = entity->y.unsigned_parts.integer +
+                effect->dest_y = entity->y.w.i +
                     (((Pair *)((u8 *)&copy + (effect->direction << 2)))->y *
                      (u16)effect->travel_ticks);
-                effect->dest_z = ((S_800259D8_3 *)obj)->unk_88 - 0x50;
+                effect->dest_z = obj->ground_height - 0x50;
             }
         }
         {
@@ -1192,7 +1182,7 @@ L0_adjust_z:
                 dst->x.v = (entry->unk_08.w.i * value) << 4;
                 value = rsin(entry->unk_0C);
                 dst->y.v = (entry->unk_08.w.i * value) << 4;
-                dst->z.w.i = entity->z.unsigned_parts.integer;
+                dst->z.w.i = entity->z.w.i;
                 work = spawn->sprite;
                 {
                     s32 scale1;
@@ -1225,7 +1215,7 @@ L0_adjust_z:
             effect->unk_AA -= 0x18;
             effect->flicker_phase = 0;
         }
-        result = check_adjacent_tile_height_clearance(entity->x.unsigned_parts.integer, entity->y.unsigned_parts.integer,
+        result = check_adjacent_tile_height_clearance(entity->x.w.i, entity->y.w.i,
                                entity->z.w.i, obj->target);
         if ((result << 16) == 0) {
             node = obj->target;
@@ -1246,9 +1236,9 @@ L0_adjust_z:
                 effect->spell.phase = 3;
                 effect->phase_timer = 0;
                 entry = ((S_800259D8_15_pre *)(obj->target))[-1].unk_00;
-                entity->x.unsigned_parts.integer = entry->unk_00.unsigned_parts.integer;
-                entity->y.unsigned_parts.integer = entry->unk_04.unsigned_parts.integer;
-                entity->z.unsigned_parts.integer = effect->dest_z;
+                entity->x.w.i = entry->unk_00.w.i;
+                entity->y.w.i = entry->unk_04.w.i;
+                entity->z.w.i = effect->dest_z;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 return;
             }

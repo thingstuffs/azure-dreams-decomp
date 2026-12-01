@@ -16,6 +16,8 @@ struct SpriteFrameState;
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "shared/slus_callbacks.h"
+#include "sdk/libgpu_packets.h"
+#include "shared/sprite_frame_state.h"
 typedef struct S_81961A04_3 {
     u8 pad_00[0x38];
     u16 unk_38;
@@ -128,22 +130,6 @@ typedef struct Quad {
     u8 pad_00[0x10];
     QuadVertex v[4];
 } Quad;
-typedef struct Bank56_819611CC_PolyFT4 {
-    u32 tag;
-    u8 r0, g0, b0, code;
-    s16 x0, y0;
-    u8 u0, v0;
-    u16 clut;
-    s16 x1, y1;
-    u8 u1, v1;
-    u16 tpage;
-    s16 x2, y2;
-    u8 u2, v2;
-    u16 pad1;
-    s16 x3, y3;
-    u8 u3, v3;
-    u16 pad2;
-} Bank56_819611CC_PolyFT4;
 typedef struct Texture {
     u8 pad_00[0x4];
     u16 tpage;
@@ -153,26 +139,6 @@ typedef struct Texture {
 typedef struct S_81960CD4_1_pre {
     u16 unk_00;
 } S_81960CD4_1_pre;
-typedef struct S_81960CD4_2 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_81960CD4_2;
-typedef struct S_81960CD4_3 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x7];
-    u16 unk_16;
-    u16 unk_18;
-    u8 pad_1A[0x2];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_81960CD4_3;
 typedef union {
     s32 w;
     u16 h[2];
@@ -461,7 +427,7 @@ void restore_saved_map_tile_region(void);
 void *select_containing_cell_surface(s32 world_x, s32 world_y, s16 min_height);
 void draw_buffered_textured_quad_pair(void *draw_data, s32 draw_mode);
 void build_shaded_textured_quad(s32 y_offset, Input *origin, Input *quad_data, s32 draw_depth);
-void update_rotating_fading_tile_quad(void *quad, S_81960CD4_2 *motion, S_81960CD4_3 *effect);
+void update_rotating_fading_tile_quad(void *quad, ObjectPosition *motion, SpriteFrameState *effect);
 s32 project_and_queue_semitransparent_quad(Quad *quad, ObjectPosition *unused, SpriteFrameState *sprite);
 void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin);
 void interpolate_target_and_finish_transition(State *state, Target *target, SpriteFrameState *color);

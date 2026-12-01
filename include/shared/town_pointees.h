@@ -66,10 +66,6 @@ typedef struct TownPanelSelectionView {
 } TownPanelSelectionView;
 
 /* Format callback's kind value, separate from coordinate Z. */
-typedef struct TownFormatKindView {
-    unsigned char pad_00[8];
-    int unk_08;
-} TownFormatKindView;
 
 /* Town resource group selector at +0xA, separate from signed motion height. */
 typedef struct TownResourceGroupView {
@@ -79,13 +75,6 @@ typedef struct TownResourceGroupView {
 
 /* Town search work reads the pointer and its signed high half in distinct paths.
  * Preserve both live alternatives; this view cannot become ObjectPayloadView. */
-typedef struct TownSearchWorkView {
-    unsigned char pad_00[8];
-    union {
-        struct { void *v; } at00;
-        struct { unsigned char pad[2]; short v; } at02;
-    } unk_08;
-} TownSearchWorkView;
 
 /* Resource holder reached through TownResourceLinks, without allocator proof. */
 typedef struct TownNestedPayloadView {
@@ -101,9 +90,5 @@ typedef struct TownNestedRecordValueView {
 
 /* Destination Y word rooted at the town context's +0x1C position state.
  * Keep this separate from the delayed effect's Z coordinate. */
-typedef struct TownDestinationYView {
-    unsigned char pad_00[8];
-    int y;
-} TownDestinationYView;
 
 #endif

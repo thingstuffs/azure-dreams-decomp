@@ -14,7 +14,6 @@
 #include "town/minigame.h"
 #include "town/minigame/tako_child_body.h"
 
-extern u8 D_80026748[];
 
 /* Updates object movement, proximity reactions, and particle effects through each phase. */
 void update_object_movement_proximity_reactions(void *state_data, void *position_data, void *sprite_data)

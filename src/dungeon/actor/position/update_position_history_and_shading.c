@@ -6,11 +6,6 @@
 #include "shared/object_flags.h"
 #include "shared/dir_step.h"
 
-typedef struct {
-    u8 pad[8];
-    s32 height;
-} HeightData;
-
 extern s32 rsin(s32, s32);
 
 /* Updates position history, motion and shading, and flags objects whose positions have settled. */

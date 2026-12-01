@@ -1,3 +1,4 @@
+#include "dungeon/effect.h"
 #include "dungeon/data.h"
 #include "shared/scratchpad.h"
 #include "shared/game_state.h"
@@ -21,7 +22,6 @@ struct ObjectPosition;
 #include "slus/data.h"
 #include "dungeon/system/random.h"
 #include "shared/game_work.h"
-#include "dungeon/effect.h"
 #include "dungeon/item.h"
 #include "dungeon/player/item.h"
 #include "engine/texture.h"
@@ -392,7 +392,7 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 sprite_data, u16 
                 particle_state->effect_index = particle_index;
                 if (particle_index == 0) {
                     first_particle = particle;
-                    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+                    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
                 }
             }
             remaining -= 1;
@@ -423,18 +423,13 @@ void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data, Obje
     if ((ticks_left << 0x10) <= 0) {
         if (effect_data->effect_index == 0) {
 
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         }
         (*(u16 *)((u8 *)effect_data - 0x2)) |= 0x8000;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
 
-
-typedef struct CounterBlock {
-    u8 pad[0xA];
-    u16 count;
-} CounterBlock;
 
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
@@ -495,7 +490,7 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_
             effect_state->remaining_ticks = size;
             effect_state->effect_index = effect_index;
             if (effect_index == 0) {
-                counter->activity_counts.parts.pending_action_count = (u16) (((u16)counter->activity_counts.parts.pending_action_count) + 1);
+                counter->activity_counts.parts.pending_action_count = (u16) (counter->activity_counts.parts.pending_action_count + 1);
             }
         }
         effect_offset += 0x8000;
@@ -783,7 +778,7 @@ L_zero:
                     }
                     update_map_cell_flags_with_item_limit(ea, eb, mode);
                     if ((*(u32 *)(o + 20) & 0x20000000) && *(u8 *)(o + 19) == 30) {
-                        g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1;
+                        g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
                     }
                     detach_record_and_update_slot_state(o);
                     unlink_entity_node(o);
@@ -865,7 +860,7 @@ L_zero:
         }
         if (w->player_in_room == 0) {
             w->phase = 0;
-            g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+            g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
             return;
         }
         ctx->view.slot[0].callback = 0;
@@ -1267,15 +1262,6 @@ void draw_sprite_parts_as_quad_grid(ActorRecord *context, ObjectPosition *positi
 }
 
 typedef struct {
-    u8 pad0[2];
-    s16 x;
-    u8 pad4[2];
-    s16 y;
-    u8 pad8[2];
-    u16 z;
-} DungeonCoord;
-
-typedef struct {
     u8 pad0[8];
     void *image;
     s32 color;
@@ -1304,7 +1290,6 @@ struct CentralChildEffectObject {
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 extern void update_timed_tile_effect();
 extern void update_pulsing_color_fade();
-extern u8 D_800D0774[];
 
 /* Creates a dungeon effect with a central object and up to eleven surrounding children. */
 CentralChildEffectObject *create_central_and_child_effects(s16 tile_x, s16 tile_y, s16 z, s16 height, s16 speed) {
@@ -1430,12 +1415,12 @@ void update_target_tracking_and_transition(void *tracker) {
     if (target_height >= 0x201) {
         *(s16 *)((char *)tracker + 8) = *(u16 *)((char *)*(void **)((char *)tracker + 0xC) + 0xA);
     }
-    state->camera_position.parts.camera_position_x = (u16)state->camera_position.parts.camera_position_x + ((s32)((s16)*(u16 *)((char *)tracker + 4) - state->camera_position.parts.camera_position_x) >> 2);
-    state->camera_position.parts.camera_position_y = (u16)state->camera_position.parts.camera_position_y + ((s32)((s16)*(u16 *)((char *)tracker + 6) - state->camera_position.parts.camera_position_y) >> 2);
+    state->camera_position.camera_position_x = (u16)state->camera_position.camera_position_x + ((s32)((s16)*(u16 *)((char *)tracker + 4) - state->camera_position.camera_position_x) >> 2);
+    state->camera_position.camera_position_y = (u16)state->camera_position.camera_position_y + ((s32)((s16)*(u16 *)((char *)tracker + 6) - state->camera_position.camera_position_y) >> 2);
     if (camera_height_tracking[0] != 0) {
-        state->camera_position.parts.camera_position_z = (u16)state->camera_position.parts.camera_position_z + ((s32)(*(s16 *)((char *)tracker + 8) - state->camera_position.parts.camera_position_z) >> 2);
+        state->camera_position.camera_position_z = (u16)state->camera_position.camera_position_z + ((s32)(*(s16 *)((char *)tracker + 8) - state->camera_position.camera_position_z) >> 2);
     }
-    camera_height_tracking[0] = (s8)(state->camera_position.parts.camera_position_z != *(s16 *)((char *)tracker + 8));
+    camera_height_tracking[0] = (s8)(state->camera_position.camera_position_z != *(s16 *)((char *)tracker + 8));
     state->view_offset.parts.view_offset_x = (s32)(((u16)state->view_offset.parts.view_offset_x) << 0x10) >> 0x12;
     state->view_offset.parts.view_offset_y = (s32)(((u16)state->view_offset.parts.view_offset_y) << 0x10) >> 0x12;
 }
@@ -1518,10 +1503,6 @@ void setup_object_within_planar_range(void *object, s32 x, s32 y, s32 height, s3
 }
 
 
-typedef struct S_800C7930_2 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_800C7930_2;   /* work in apply_camera_offset_and_select_target */
 
 typedef struct S_800C7930_3 {
     u8 pad_00[0x2];
@@ -1542,7 +1523,7 @@ s32 apply_camera_offset_and_select_target(void *object_addr, void *source_pos, s
     s32 adjusted_x;
     u16 y_offset;
     u16 source_x;
-    S_800C7930_2 *work;
+    ActorRecord *work;
     register ObjectPosition *camera;
     S_800C7930_3 *destination;
     register u8 *x_offsets;
@@ -1554,7 +1535,7 @@ s32 apply_camera_offset_and_select_target(void *object_addr, void *source_pos, s
 
     delta = camera->x.w.i;
     source_coord = source->x.w.i;
-    source_x = source->x.unsigned_parts.integer;
+    source_x = source->x.w.i;
     delta -= source_coord;
     if (delta < 0) {
         delta = -delta;
@@ -1570,14 +1551,14 @@ s32 apply_camera_offset_and_select_target(void *object_addr, void *source_pos, s
             work = (u8 *)object + 0x20;
             destination = (S_800C7930_3 *)effect_saved_position;
             x_offsets = (u8 *)direction_x_offsets;
-            x_offset_index = (work->unk_2A >> 8) & 0xE;
+            x_offset_index = (work->facing >> 8) & 0xE;
             adjusted_x = (s16)*(u16 *)(x_offsets + x_offset_index) / 2;
             destination->unk_02 = ((s32)(source_x - -adjusted_x));
             y_offsets = (u8 *)direction_y_offsets;
-            y_offset_index = (work->unk_2A >> 8) & 0xE;
+            y_offset_index = (work->facing >> 8) & 0xE;
             y_offset = *(u16 *)(y_offsets + y_offset_index);
-            destination->unk_06 = source->y.unsigned_parts.integer + (s16)y_offset / 2;
-            destination->unk_0A = source->z.unsigned_parts.integer;
+            destination->unk_06 = source->y.w.i + (s16)y_offset / 2;
+            destination->unk_0A = source->z.w.i;
             select_nearby_target_and_initialize_slot(object, destination, (s16)helper_arg, slot_value);
         }
     }
@@ -1664,11 +1645,11 @@ void blend_entity_toward_target_state(void *entity_data) {
             blend->view_offset.parts.view_offset_z = entity->target_depth + (u16)entity->depth_offset;
             blend->camera_rotation.parts.camera_rotation_x = (u16)blend->camera_rotation.parts.camera_rotation_x + (table[camera_pitch_index] - blend->camera_rotation.parts.camera_rotation_x) / entity->remaining_ticks;
             blend->camera_rotation.parts.viewAngle = (u16)blend->camera_rotation.parts.viewAngle + (0 - blend->camera_rotation.parts.viewAngle) / entity->remaining_ticks;
-            blend->camera_position.parts.camera_position_x = (u16)blend->camera_position.parts.camera_position_x + (((Sub *)entity->target_position)->f2 - blend->camera_position.parts.camera_position_x) / entity->remaining_ticks;
-            blend->camera_position.parts.camera_position_y = (u16)blend->camera_position.parts.camera_position_y + (((Sub *)entity->target_position)->f6 - blend->camera_position.parts.camera_position_y) / entity->remaining_ticks;
+            blend->camera_position.camera_position_x = (u16)blend->camera_position.camera_position_x + (((Sub *)entity->target_position)->f2 - blend->camera_position.camera_position_x) / entity->remaining_ticks;
+            blend->camera_position.camera_position_y = (u16)blend->camera_position.camera_position_y + (((Sub *)entity->target_position)->f6 - blend->camera_position.camera_position_y) / entity->remaining_ticks;
             half_ticks = (s16)(u16)entity->remaining_ticks / 2;
             if (half_ticks != 0) {
-                blend->camera_position.parts.camera_position_z = (u16)blend->camera_position.parts.camera_position_z + (((Sub *)entity->target_position)->fA - blend->camera_position.parts.camera_position_z) / half_ticks;
+                blend->camera_position.camera_position_z = (u16)blend->camera_position.camera_position_z + (((Sub *)entity->target_position)->fA - blend->camera_position.camera_position_z) / half_ticks;
             }
             {
                 s16 ticks_left = (u16)entity->remaining_ticks - 1;

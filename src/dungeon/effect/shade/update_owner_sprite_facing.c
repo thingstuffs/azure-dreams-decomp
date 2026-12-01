@@ -11,7 +11,6 @@
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 extern u8 D_800E2408[];
-extern u8 D_800E2450[];
 
 /* Updates entity appearance, position, and facing from its owner and effect state. */
 void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPosition *position_data, SpriteFrameState *entity)

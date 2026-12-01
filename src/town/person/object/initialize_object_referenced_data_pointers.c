@@ -1,13 +1,13 @@
 #include "town/person.h"
 #include "m2c_compat.h"
 #include "town/person/object.h"
-
-
-
-
-
 extern M2C_UNK D_800D685C;
 extern M2C_UNK D_800D6870;
+
+
+
+
+
 
 
 /* Initialize the object's referenced data pointers. */

@@ -48,7 +48,7 @@ void advance_image_tint_transition(void *transition_arg) {
         tint_transition_source = source_data;
         active_state->unk_A8 = (u8) transition->unk_08;
         clear_nonplayer_actor_node_flag(active_state);
-        ((ovl_19a332c_81982864_S_80024064_6 *)((*(void **)((u8 *)((int *)(&primary_actor_record)) + 0))))->unk_96 = 0x14;
+        ((ActorRecord *)((*(void **)((u8 *)((int *)(&primary_actor_record)) + 0))))->action_timer = 0x14;
         ((ovl_19a332c_81982864_S_80024064_7 *)((*(void **)&((EntityRec *)((int *)(&primary_actor_record)))->x)))->unk_102 = 1;
         transition->unk_0A = (s16) ((u16) transition->unk_0A + 1);
     case 1:
@@ -96,7 +96,7 @@ void advance_image_tint_transition(void *transition_arg) {
             break;
         }
         g_dungeon_status.active_actor = 0;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         ((ovl_19a332c_81982864_S_80024064_0_pre *)transition)[-1].unk_00 = (u16) (((ovl_19a332c_81982864_S_80024064_0_pre *)transition)[-1].unk_00 | 0x8000);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     default:
@@ -1420,7 +1420,7 @@ ActorRecord *find_eligible_nearby_entity(TileObject *source_entity)
                 entity_floor = source_entity->room_index;
                 owner = NODE_HEADER(node)->sprite;
                 if (entity_floor >= 0) {
-                    if (entity_floor == (s8)owner->room_index) {
+                    if (entity_floor == owner->room_index) {
                         return node;
                     }
                 } else {
@@ -1464,14 +1464,14 @@ void ease_launcher_camera(void *tracker) {
     target = (*(void **)((u8 *)tracker + 0xC));
     (*(u16 *)((u8 *)tracker + 6)) = (u16) target->unk_06;
     (*(u16 *)((u8 *)tracker + 8)) = (u16) target->unk_0A;
-    state->camera_position.parts.camera_position_x = (u16) ((u16)state->camera_position.parts.camera_position_x) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 4)) - state->camera_position.parts.camera_position_x) >> 2);
-    state->camera_position.parts.camera_position_y = (u16) ((u16)state->camera_position.parts.camera_position_y) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 6)) - state->camera_position.parts.camera_position_y) >> 2);
+    state->camera_position.camera_position_x = (u16) ((u16)state->camera_position.camera_position_x) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 4)) - state->camera_position.camera_position_x) >> 2);
+    state->camera_position.camera_position_y = (u16) ((u16)state->camera_position.camera_position_y) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 6)) - state->camera_position.camera_position_y) >> 2);
     z_pending = (ovl_19a332c_81984D4C_S_81984D4C_3 *)D_80026BE4;
     if (z_pending->unk_00 != 0) {
-        state->camera_position.parts.camera_position_z = (u16) ((u16)state->camera_position.parts.camera_position_z) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 8)) - state->camera_position.parts.camera_position_z)
+        state->camera_position.camera_position_z = (u16) ((u16)state->camera_position.camera_position_z) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 8)) - state->camera_position.camera_position_z)
             >> 2);
     }
-    z_pending->unk_00 = state->camera_position.parts.camera_position_z != (s16) (*(u16 *)((u8 *)tracker + 8));
+    z_pending->unk_00 = state->camera_position.camera_position_z != (s16) (*(u16 *)((u8 *)tracker + 8));
     state->view_offset.parts.view_offset_x = (u16) ((s32) (((u16)state->view_offset.parts.view_offset_x) << 0x10) >> 0x12);
     state->view_offset.parts.view_offset_y = (u16) ((s32) (((u16)state->view_offset.parts.view_offset_y) << 0x10) >> 0x12);
 }

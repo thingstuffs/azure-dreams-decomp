@@ -125,4 +125,10 @@ void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosit
 void update_actor_behavior_from_position(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 void update_creature_behavior_animation_and_facing(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 
+extern u8 D_800DCF50;
+extern u8 D_80175B1C[12];
+extern u8 D_80175EB0[];
+extern u8 D_80175ED0[];
+extern u8 D_80175F40[];
+extern u8 kewne_action_resume_address[];
 #endif

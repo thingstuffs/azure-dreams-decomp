@@ -38,7 +38,6 @@ const PackedOffsets dungeon_18f4800_offsets = { {
 } };
 
 /* Queue a shaded tile and draw mode packet, then continue the object chain. */
-extern u8 D_80025100[16];
 extern Packed12 actor_particle_images;
 
 /* The constructor initializes the source position and acceleration used by the update and draw callbacks. */
@@ -353,15 +352,15 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
             return;
         }
         {
-            motion->x.unsigned_parts.integer = owner_motion->x.unsigned_parts.integer;
-            motion->y.unsigned_parts.integer = owner_motion->y.unsigned_parts.integer;
-            motion->z.unsigned_parts.integer = owner_motion->z.unsigned_parts.integer;
+            motion->x.w.i = owner_motion->x.w.i;
+            motion->y.w.i = owner_motion->y.w.i;
+            motion->z.w.i = owner_motion->z.w.i;
             if (!(owner->aux->flags14 & 0x8000)) {
-                motion->x.unsigned_parts.integer += (u16)position_delta[0];
-                motion->y.unsigned_parts.integer += (u16)position_delta[1];
-                motion->z.unsigned_parts.integer = (motion->z.unsigned_parts.integer) + ((u16)position_delta[2]);
+                motion->x.w.i += (u16)position_delta[0];
+                motion->y.w.i += (u16)position_delta[1];
+                motion->z.w.i = (motion->z.w.i) + ((u16)position_delta[2]);
             } else {
-                motion->z.unsigned_parts.integer -= 0x40;
+                motion->z.w.i -= 0x40;
             }
         }
         if (!(*(u16 *)actor->trigger_flags & 0x80)) {
@@ -384,7 +383,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
         }
         if (entity->target != 0) {
             linked_pos = *(Motion33 **)((u8 *)entity->target - 0x18);
-            actor->target_y = linked_pos->z.unsigned_parts.integer - 0x40;
+            actor->target_y = linked_pos->z.w.i - 0x40;
         } else {
             actor->target_y = (u16)entity->unk_88 - 0x50;
         }
@@ -421,8 +420,8 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
         return;
 
     case 2:
-        if ((check_adjacent_tile_height_clearance(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,
-                           (s16)motion->z.unsigned_parts.integer, entity->target) << 16) != 0) {
+        if ((check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
+                           motion->z.w.i, entity->target) << 16) != 0) {
             goto state1_cleanup;
         }
         {
@@ -444,9 +443,9 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
                 task_render->tpage_abr = 0x40;
                 task_render->flags |= 0xC;
                 task_motion = task->header.position;
-                task_motion->x.w.i = motion->x.unsigned_parts.integer;
-                task_motion->y.w.i = motion->y.unsigned_parts.integer;
-                task_motion->z.w.i = motion->z.unsigned_parts.integer;
+                task_motion->x.w.i = motion->x.w.i;
+                task_motion->y.w.i = motion->y.w.i;
+                task_motion->z.w.i = motion->z.w.i;
                 task_render = task->header.sprite;
                 task_render->scale_y = 0x800;
                 task_render->scale_x = 0x800;
@@ -462,9 +461,9 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
                     s32 sound_id;
                     sound_id = 0x300;
                     linked_pos = *(Motion33 **)((u8 *)entity->target - 0x18);
-                    motion->x.unsigned_parts.integer = linked_pos->x.unsigned_parts.integer;
-                    motion->y.unsigned_parts.integer = linked_pos->y.unsigned_parts.integer;
-                    motion->z.unsigned_parts.integer = actor->target_y;
+                    motion->x.w.i = linked_pos->x.w.i;
+                    motion->y.w.i = linked_pos->y.w.i;
+                    motion->z.w.i = actor->target_y;
                     render->image = D_80025100;
                     render->scale_y = 0x400;
                     render->scale_x = 0x400;

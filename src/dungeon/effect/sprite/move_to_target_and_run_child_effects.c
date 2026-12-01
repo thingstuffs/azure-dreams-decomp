@@ -11,12 +11,6 @@
 #include "dungeon/level.h"
 #include "dungeon/effect/sprite.h"
 
-typedef struct LargeFlag {
-    u32 value;
-    u32 pad[2];
-} LargeFlag;
-
-
 extern void func_80024060();
 extern void advance_expanding_spiral(void);
 

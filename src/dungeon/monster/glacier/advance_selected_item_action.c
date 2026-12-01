@@ -20,19 +20,13 @@
 #include "dungeon/player/object.h"
 
 /* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0xA6];
-    u16 field_A6;
-} ActiveFieldView_810318E4;
-
-extern u8 D_801708D4;
 
 #include "dungeon/monster/glacier.h"
+
 #include "dungeon/item.h"
 #include "dungeon/monster/saber.h"
 #include "dungeon/system.h"
 
-extern u8 D_801760FC[];
 
 
 
@@ -152,7 +146,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
 
             inner_active_actor = primary_actor_record;
             g_dungeon_status.active_actor = 0;
-            (((ActiveFieldView_810318E4 *)inner_active_actor)->field_A6)--;
+            (inner_active_actor->unk_A4.halves.high.u)--;
         }
         advance_status_timers(actor);
         (actor->pending_turn_updates)--;

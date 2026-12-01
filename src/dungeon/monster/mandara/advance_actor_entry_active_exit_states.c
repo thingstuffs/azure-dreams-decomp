@@ -262,7 +262,7 @@ void advance_actor_entry_active_exit_states(ActorRecord *action, ObjectPosition 
             s8 tile;
 
             check_actor = ((&reference_tile_object));
-            tile = ((s8)(sprite->room_index));
+            tile = ((sprite->room_index));
             if ((tile != reference_tile_object.room_index) || (tile < 0)) {
                 s32 distance;
 

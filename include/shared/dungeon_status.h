@@ -20,9 +20,9 @@ typedef struct DungeonGlobalStatus {
         unsigned int word;
         struct {
             short pending_movement_count; /* outstanding movement work; incremented when a movement is queued */
-            short pending_action_count; /* outstanding action work; balanced as item/actor actions begin and complete */
+            unsigned short pending_action_count; /* outstanding action work; balanced as item/actor actions begin and complete; unsigned by opposite-sign compile trial (161 unsigned value casts drop, 40 reads keep a signed cast) */
         } parts;
-    } activity_counts; /* two signed counters sharing a word; the player turn controller tests the pair together when waiting for idle */
+    } activity_counts; /* two counters sharing a word; the player turn controller tests the pair together when waiting for idle */
     /* 0x0C */ void *active_actor; /* currently selected/active actor pointer, or null after reset */
     /* 0x10 */ void *pending_display_owner; /* actor/object pointer whose display work is pending, or null */
     /* 0x014 */ union {
@@ -47,9 +47,5 @@ extern void *dungeon_status_active_actor_alias;
 
 /* D_800814A8 remaining player-action count, also reached through the player owner.
  * This is a sparse counter view, with the original 0xA8 extent. */
-typedef struct PlayerRemainingActionsView {
-    unsigned char pad_00[0xA6];
-    unsigned short remaining;
-} PlayerRemainingActionsView;
 
 #endif

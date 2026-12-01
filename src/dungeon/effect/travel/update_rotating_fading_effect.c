@@ -250,28 +250,28 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
     case 0:
         effect->phase_ticks = 0U;
         effect->spell.phase++;
-        effect->direction = (u16) (((u16) ((ovl_18ca83c_818AAE60_S_80024660_1 *)source)->unk_2A >> 9) & 7);
+        effect->direction = (u16) (((u16) source->facing >> 9) & 7);
         appearance->color.word = 0x808080;
     case 1:
         source_record = ((ovl_18ca83c_818AAE60_S_80024660_3 *)NODE_HEADER(source));
         source_info = source_record->unk_0C;
         if (resolve_record_orientation_or_fallback(source_info->source, source_info, &scratch.offset.orientation, 0) == 0) {
-            if (!(((ovl_18ca83c_818AAE60_S_80024660_12 *)(source_record->unk_0C))->unk_14 & 0x8000)) {
+            if (!(((SpriteFrameState *)(source_record->unk_0C))->flags & 0x8000)) {
                 effect->active_children = 0;
                 return;
             }
         }
         source_pos = source_record->unk_08;
-        motion->x.unsigned_parts.integer = (u16) source_pos->unk_02;
-        motion->y.unsigned_parts.integer = (u16) source_pos->unk_06;
+        motion->x.w.i = (u16) source_pos->unk_02;
+        motion->y.w.i = (u16) source_pos->unk_06;
         source_z = source_pos->unk_0A;
-        motion->z.unsigned_parts.integer = source_z;
-        if (!(((ovl_18ca83c_818AAE60_S_80024660_12 *)(source_record->unk_0C))->unk_14 & 0x8000)) {
-            motion->x.unsigned_parts.integer = (u16) (motion->x.unsigned_parts.integer + scratch.offset.distance[0]);
-            motion->y.unsigned_parts.integer = (u16) (motion->y.unsigned_parts.integer + scratch.offset.distance[1]);
-            motion->z.unsigned_parts.integer = (u16) (motion->z.unsigned_parts.integer + scratch.offset.distance[2]);
+        motion->z.w.i = source_z;
+        if (!(((SpriteFrameState *)(source_record->unk_0C))->flags & 0x8000)) {
+            motion->x.w.i = (u16) (motion->x.w.i + scratch.offset.distance[0]);
+            motion->y.w.i = (u16) (motion->y.w.i + scratch.offset.distance[1]);
+            motion->z.w.i = (u16) (motion->z.w.i + scratch.offset.distance[2]);
         } else {
-            motion->z.unsigned_parts.integer = source_z - 0x40;
+            motion->z.w.i = source_z - 0x40;
         }
         if (!(*effect->spell.context & 0x80)) {
             effect->active_children = 0;
@@ -334,8 +334,8 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             s32 dest_y;
 
             index = 0;
-            path_y = ((ovl_18ca83c_818AAE60_S_80024660_9 *)source_record->unk_0C)->unk_25;
-            path_x = ((ovl_18ca83c_818AAE60_S_80024660_9 *)source_record->unk_0C)->unk_24;
+            path_y = ((SpriteFrameState *)source_record->unk_0C)->tile_y;
+            path_x = ((SpriteFrameState *)source_record->unk_0C)->tile_x;
             saved_y = path_y;
             last_x = path_x;
             while (index < 8) {
@@ -371,7 +371,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             destination->x.w.i = dest_x;
             dest_y = ((saved_y << 16) >> 10) + ((dir_step_y[(s16)effect->direction] + 1) << 5);
             destination->y.w.i = dest_y;
-            destination->z.w.i = motion->z.unsigned_parts.integer + 32;
+            destination->z.w.i = motion->z.w.i + 32;
             scratch.offset.distance[0] = abs(destination->x.w.i - motion->x.w.i);
             scratch.offset.distance[1] = abs(destination->y.w.i - motion->y.w.i);
             scratch.offset.distance[2] = abs(destination->z.w.i - motion->z.w.i);

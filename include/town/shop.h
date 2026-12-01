@@ -159,4 +159,6 @@ extern u8 town_money_display_gold_suffix_message[];
 extern char town_monster_tamer_title_label_message[];
 extern DungeonItemEntry *D_800D1648[];
 
+extern u8 D_800D16FC[0x30];
+
 #endif

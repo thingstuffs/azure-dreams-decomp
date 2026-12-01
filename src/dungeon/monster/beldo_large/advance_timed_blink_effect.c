@@ -14,7 +14,7 @@
 
 
 /* Advances a timed blinking effect, triggers sounds, and sets completion flags. */
-void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data_arg, void *unused, SpriteFrameState *color_data_arg) {
+void advance_timed_blink_effect(SecondaryEncounterObjectBody *state_data_arg, ObjectPosition *unused, SpriteFrameState *color_data_arg) {
     SpriteFrameState *color_data = color_data_arg;
     SecondaryEncounterObjectBody *state_data = state_data_arg;
     s32 phase;

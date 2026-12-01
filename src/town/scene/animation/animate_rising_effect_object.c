@@ -17,19 +17,6 @@ struct SpawnSeed;
 #define NULL 0
 #endif
 
-typedef struct S_8052F2C8_3 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x4];
-    void * unk_10;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-    void * unk_20;
-    s32 unk_24;
-} S_8052F2C8_3;   /* work in animate_rising_effect_object */
-
 extern void create_object_position_configures_color(s32 color, s32 x, s32 y, s32 z);
 extern u32 D_80095AAC;
 extern void D_8052F8C4();

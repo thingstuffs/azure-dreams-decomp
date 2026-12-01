@@ -65,10 +65,6 @@ typedef struct S_80089AA0_1 {
     u8 unk_AA0;
 } S_80089AA0_1;
 
-typedef struct S_80089AA0_2 {
-    u8 pad_00[0xB0];
-    u16 unk_B0;
-} S_80089AA0_2;   /* held_83178 in update_player_and_actor_turns */
 
 typedef struct S_80089AA0_4 {
     u8 pad_00[0x4];
@@ -195,7 +191,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
     void *companion_slot;
     ActorRecord *linked_actor;
     ActorRecord *actor;
-    S_80089AA0_2 *world_object;
+    GameWork *world_object;
     void *companion_counters;
     DungeonGlobalStatus *status_base;
     DungeonGlobalStatus *callback_status;
@@ -243,7 +239,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
         queue_view_slot(1);
         set_camera_targets(0, &dungeon_camera_targets.rotation, 2);
     }
-    linked_actor->unk_9E = (s16) (((u16) world_object->unk_B0 >> 9) & 7);
+    linked_actor->unk_9E = (s16) (((u16) world_object->view.view_offset.parts.view_offset_z >> 9) & 7);
     status_base = &g_dungeon_status.turn_scale;
     status_base->flags = (u16) (status_base->flags & 0xFFCF);
     previous_input = (S_80089AA0_4 *)D_800E4948;
@@ -264,7 +260,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
         input_flags = input_status->flags;
         if (!(input_flags & 8) && (input_status->activity_counts.parts.pending_movement_count == 0)
             && (input_status->trap_counts.parts.pending_trap_count == 0) && !(((S_80089AA0_6 *)(&dungeon_floor_flags))->unk_00 & 0x100000)
-            && (input_status->activity_counts.parts.pending_action_count == 0) && !(input_flags & 0x2E01)) {
+            && ((s16)input_status->activity_counts.parts.pending_action_count == 0) && !(input_flags & 0x2E01)) {
             if ((set_monster_reachability_flag() << 0x10) != 0) {
                 create_record_with_effect_callback();
             }
@@ -467,8 +463,8 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
         }
         linked_actor->unk_90.value = (s32) (linked_actor->unk_90.value
             + motion_or_count->velocity_z.v);
-        floor_height = sample_terrain_surface_height(motion_or_count->x.unsigned_parts.integer,
-            motion_or_count->y.unsigned_parts.integer, (s16) ((*(u16 *)((u8 *)actor + 0x88)) - 0x20));
+        floor_height = sample_terrain_surface_height((u16)motion_or_count->x.w.i,
+            (u16)motion_or_count->y.w.i, (s16) ((*(u16 *)((u8 *)actor + 0x88)) - 0x20));
         if (floor_height < 0x200) {
             if ((linked_actor->unk_90.parts.high + (s16) (*(u16 *)((u8 *)actor + 0x88))) >= floor_height) {
                 if ((linked_actor->action_state_flags & 4) || (motion_or_count->velocity_z.v < 0)) {
@@ -768,7 +764,7 @@ check_pass_completion:
         }
         final_flags = loop_status->flags;
         if (!(final_flags & 0x80) || (loop_status->active_actor != 0)
-            || (loop_status->pending_display_owner != 0) || (loop_status->activity_counts.parts.pending_action_count != 0)
+            || (loop_status->pending_display_owner != 0) || ((s16)loop_status->activity_counts.parts.pending_action_count != 0)
             || (loop_status->activity_counts.parts.pending_movement_count == 0)) {
             return;
         }

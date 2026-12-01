@@ -10,6 +10,7 @@ struct ObjectPosition;
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
+#include "dungeon/actor/callback.h"
 
 typedef struct RisingLandingEffectBody {
     void *owner;
@@ -83,5 +84,8 @@ void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s32 update_linked_actor_motion(void *state, ObjectPosition *transform, SpriteFrameState *config, ActorRecord *object);
+
+extern ActorCallback actor_brightness_callbacks[];
+extern ActorCallback actor_facing_callbacks[];
 
 #endif

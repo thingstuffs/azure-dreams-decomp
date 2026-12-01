@@ -10,13 +10,6 @@
 #include "m2c_compat.h"
 #include "town/person/object/initialize_object_entries_api.h"
 
-typedef struct S_800C7AC4_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-} S_800C7AC4_1;
-
 typedef struct {
     s32 value;
 } Timer;

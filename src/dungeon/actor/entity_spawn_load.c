@@ -77,7 +77,7 @@ s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out)
 s32 advance_staged_entity_load(s32 unused, ActorRecord *entity)
 {
     DungeonGlobalStatus *status = &g_dungeon_status;
-    s32 count = status->activity_counts.parts.pending_action_count;
+    s32 count = (s16)status->activity_counts.parts.pending_action_count;
     ActorRecord *base;
     s32 offset;
     s32 load_result;
@@ -308,7 +308,7 @@ case 2:
             data_flags = entity_data->flags;
             sprite_resource_base = dungeon_resource_buffer;
             entity_data->flags = data_flags & 0xFFFE;
-            remaining_count = (u16)status->activity_counts.parts.pending_action_count;
+            remaining_count = status->activity_counts.parts.pending_action_count;
             staged_spawn_count = count;
             status->activity_counts.parts.pending_action_count = (s16)(remaining_count - 1);
             (*(u16 *)((u8 *)entity + -2)) |= 0x8000;

@@ -13,6 +13,6 @@ void begin_actor_flagged_action(ActorRecord *entity, void *unused, SpriteFrameSt
     entity->unk_8C.handler = 0;
     status->flags = (u16)(status->flags | 0x800);
     entity->action_timer = 0;
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) g_dungeon_status.activity_counts.parts.pending_action_count + 1;
+    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
     event_state->flags1C = (s32)(event_state->flags1C | 0x10000000);
 }

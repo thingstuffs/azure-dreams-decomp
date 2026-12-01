@@ -1,10 +1,10 @@
 /* Clear the selection marker and refresh the card slot window. */
 
+#include "frontend/card.h"
 #include "common.h"
 #include "frontend/libcard.h"
 #include "shared/object_node.h"
 #include "m2c_compat.h"
-#include "frontend/card.h"
 #include "frontend/libcard/slot_list.h"
 
 /* Restore the slot window's frame tint and clear its selection marker text. */

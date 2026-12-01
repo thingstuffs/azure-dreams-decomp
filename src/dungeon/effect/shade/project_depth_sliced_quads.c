@@ -2,6 +2,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
+#include "dungeon/effect/radial_effect_segment.h"
 #include "shared/game_work.h"
 #include "dungeon/effect/shade.h"
 #include "sdk/libc.h"
@@ -15,7 +16,7 @@
    /* *global in project_depth_sliced_quads */
 
 /* Project depth-sliced quads and link visible packets into the ordering table. */
-void project_depth_sliced_quads(void *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
+void project_depth_sliced_quads(RadialEffectSegmentBody *geometry, ObjectPosition *position, SpriteFrameState *render_state, s16 depth_bias)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     GameWork *render_context = &g_game_work;
@@ -53,7 +54,7 @@ void project_depth_sliced_quads(void *geometry, ObjectPosition *position, Sprite
 
     scratch->render_flags = render_state->flags;
     for (coord_index = 0; coord_index < 4; coord_index++) {
-        depth_edges[coord_index] = (*(u16 *)((u8 *)geometry + 0x54 + coord_index * 2));
+        depth_edges[coord_index] = ((&geometry->unk_54)[coord_index]);
     }
 
     abs_depth_span = abs(((s16)depth_edges[0]) - ((s16)depth_edges[2]));
@@ -61,14 +62,14 @@ void project_depth_sliced_quads(void *geometry, ObjectPosition *position, Sprite
         address_mask = 0x00FFFFFF;
         length_mask = 0xFF000000;
         do {
-            scratch->vertices[0].vx = (*(u16 *)((u8 *)geometry + 0x44));
-            scratch->vertices[1].vx = (*(u16 *)((u8 *)geometry + 0x46));
-            scratch->vertices[2].vx = (*(u16 *)((u8 *)geometry + 0x48));
-            scratch->vertices[3].vx = (*(u16 *)((u8 *)geometry + 0x4A));
-            scratch->vertices[0].vy = (*(u16 *)((u8 *)geometry + 0x4C));
-            scratch->vertices[1].vy = (*(u16 *)((u8 *)geometry + 0x4E));
-            scratch->vertices[2].vy = (*(u16 *)((u8 *)geometry + 0x50));
-            scratch->vertices[3].vy = (*(u16 *)((u8 *)geometry + 0x52));
+            scratch->vertices[0].vx = (geometry->x[0]);
+            scratch->vertices[1].vx = (geometry->x[1]);
+            scratch->vertices[2].vx = (geometry->x[2]);
+            scratch->vertices[3].vx = (geometry->x[3]);
+            scratch->vertices[0].vy = (geometry->y[0]);
+            scratch->vertices[1].vy = (geometry->y[1]);
+            scratch->vertices[2].vy = (geometry->y[2]);
+            scratch->vertices[3].vy = (geometry->y[3]);
             scratch->vertices[0].vz = depth_edges[2] - 0x10;
             scratch->vertices[1].vz = depth_edges[3] - 0x10;
             scratch->vertices[2].vz = depth_edges[2];
@@ -111,14 +112,14 @@ void project_depth_sliced_quads(void *geometry, ObjectPosition *position, Sprite
     }
 
     if ((s16)depth_edges[0] != (s16)depth_edges[2]) {
-        scratch->vertices[0].vx = (*(u16 *)((u8 *)geometry + 0x44));
-        scratch->vertices[1].vx = (*(u16 *)((u8 *)geometry + 0x46));
-        scratch->vertices[2].vx = (*(u16 *)((u8 *)geometry + 0x48));
-        scratch->vertices[3].vx = (*(u16 *)((u8 *)geometry + 0x4A));
-        scratch->vertices[0].vy = (*(u16 *)((u8 *)geometry + 0x4C));
-        scratch->vertices[1].vy = (*(u16 *)((u8 *)geometry + 0x4E));
-        scratch->vertices[2].vy = (*(u16 *)((u8 *)geometry + 0x50));
-        scratch->vertices[3].vy = (*(u16 *)((u8 *)geometry + 0x52));
+        scratch->vertices[0].vx = (geometry->x[0]);
+        scratch->vertices[1].vx = (geometry->x[1]);
+        scratch->vertices[2].vx = (geometry->x[2]);
+        scratch->vertices[3].vx = (geometry->x[3]);
+        scratch->vertices[0].vy = (geometry->y[0]);
+        scratch->vertices[1].vy = (geometry->y[1]);
+        scratch->vertices[2].vy = (geometry->y[2]);
+        scratch->vertices[3].vy = (geometry->y[3]);
         scratch->vertices[0].vz = depth_edges[0];
         scratch->vertices[1].vz = depth_edges[1];
         scratch->vertices[2].vz = depth_edges[2];

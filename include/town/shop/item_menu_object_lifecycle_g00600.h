@@ -28,14 +28,12 @@ typedef struct S_800AE324_1 {
 } S_800AE324_1;
 
 extern void *allocate_list_node(s32 flags, s32 list_head);
-extern void set_message_mode(s32 value);
-extern void call_message_mode_handler(void);
+#include "slus.h"
 extern s32 func_800B0718(void);
 extern void *create_floating_number_widget(void *setup_value, s32 x, s32 y);
 extern void release_item_menu_child_object(ItemMenuObjectNode *object);
 extern void schedule_item_menu_child_release(ObjectNodeHeader *object);
 extern void set_advance_inner_value_callback(s32 object); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern void enqueue_script_message_command(void);
 #include "town/player/selection_object_action_g00534.h"
 
 /* Functions defined in this translation unit. */

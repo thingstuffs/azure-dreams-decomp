@@ -31,7 +31,7 @@ s32 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, S
     if (dungeon_floor_flags & 0x100000) {
         if ((g_dungeon_status.active_actor) != 0) {
             if (g_dungeon_status.active_actor == record) {
-                if (g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
+                if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
                     if (!(g_dungeon_status.flags & 8)) {
                         select_nearby_target_and_initialize_slot(NODE_HEADER(body), position, 8, 0x300);
                         raise_entity_level(record, 1);

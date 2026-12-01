@@ -174,8 +174,8 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     actor_arg->unk_A8++;
                 }
                 if (!(actor_arg->action_state_flags & 8)) {
-                    hover_ground_offset = (s16) (sample_terrain_surface_height(motion_arg->x.unsigned_parts.integer,
-                        motion_arg->y.unsigned_parts.integer,
+                    hover_ground_offset = (s16) (sample_terrain_surface_height((u16)motion_arg->x.w.i,
+                        (u16)motion_arg->y.w.i,
                         (s16) (actor_base->ground_height - 0x20))
                         - actor_base->ground_height);
                     if (actor_arg->unk_90.parts.high > (hover_ground_offset - 0x20)) {
@@ -191,8 +191,8 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                 actor_arg->unk_A8 = 0;
                 actor_arg->action_state_flags = (u16) (motion_flags & 0x7FFF);
                 if (!(motion_flags & 8)) {
-                    ground_offset = sample_terrain_surface_height(motion_arg->x.unsigned_parts.integer,
-                        motion_arg->y.unsigned_parts.integer,
+                    ground_offset = sample_terrain_surface_height((u16)motion_arg->x.w.i,
+                        (u16)motion_arg->y.w.i,
                         (s16) (actor_base->ground_height - 0x20));
                     ground_height = (s16) ground_offset;
                     base_height = actor_base->ground_height;
@@ -216,8 +216,8 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     - bob_offset;
                 bob_offset = 0;
                 if (!(actor_arg->action_state_flags & 8)) {
-                    ground_offset_3 = sample_terrain_surface_height(motion_arg->x.unsigned_parts.integer,
-                        motion_arg->y.unsigned_parts.integer,
+                    ground_offset_3 = sample_terrain_surface_height((u16)motion_arg->x.w.i,
+                        (u16)motion_arg->y.w.i,
                         (s16) (actor_base->ground_height - 0x20));
                     hidden_ground_height = (s16) ground_offset_3;
                     hidden_base_height = actor_base->ground_height;
@@ -271,8 +271,8 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     actor_arg->unk_A8++;
                 }
                 if (!(actor_arg->action_state_flags & 8)) {
-                    hidden_hover_offset = sample_terrain_surface_height(motion_arg->x.unsigned_parts.integer,
-                        motion_arg->y.unsigned_parts.integer,
+                    hidden_hover_offset = sample_terrain_surface_height((u16)motion_arg->x.w.i,
+                        (u16)motion_arg->y.w.i,
                         (s16) (actor_base->ground_height - 0x20)) - actor_base->ground_height;
                     height_offset = actor_arg->unk_90.parts.high;
                     if (height_offset > (hidden_hover_offset - 0x20)) {

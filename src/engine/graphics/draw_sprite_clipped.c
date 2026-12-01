@@ -6,33 +6,11 @@
 #include "shared/gpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "sdk/libgte.h"
+#include "sdk/libgpu_packets.h"
 
 #ifndef NULL
 #define NULL 0
 #endif
-
-typedef struct S_80045CC4_0 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-    u16 unk_06;
-    s16 unk_08;
-    u16 unk_0A;
-    u16 unk_0C;
-    u16 unk_0E;
-    union { s16 s16; u8 u8; } unk_10;   /* accessed as both */
-    u16 unk_12;
-    u16 unk_14;
-    u16 unk_16;
-    union { struct { s16 v; } at00; struct { u8 pad[0x1]; u8 v; } at01; } unk_18;   /* overlapping accesses */
-    u8 pad_1A[0x2];
-    u16 unk_1C;
-    u16 unk_1E;
-    union {
-        struct { s16 v; } at00;
-        struct { u8 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-    } unk_20;   /* overlapping accesses */
-} S_80045CC4_0;   /* poly in draw_sprite_clipped */
 
 /* Transform sprite quads, clip them to the screen, and link visible packets into the ordering table. */
 void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
@@ -42,7 +20,7 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
     s32 packet_addr;
     s32 matrix_yy;
     s32 matrix_xx;
-    s32 *packet;
+    POLY_FT4 *packet;
     s32 depth;
     s32 visible_0;
     s32 visible_1;
@@ -159,45 +137,45 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
         depth = RotAverage4(
             &scratchpad->vertices[0], &scratchpad->vertices[1],
             &scratchpad->vertices[2], &scratchpad->vertices[3],
-            packet + 2, packet + 4, packet + 6, packet + 8,
+            (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2, (s32 *)&packet->x3,
             &scratchpad->depth_cue, &scratchpad->gte_flag);
         depth = depth - depth_bias - 8;
         scratchpad->sort_depth = depth;
 
         if ((u32)depth < 0x1E0U) {
             visible_0 = 0;
-            if ((u32)((((S_80045CC4_0 *)(packet + 1))->unk_04 + 0x20) & 0xFFFF) < 0x181U) {
+            if ((u32)(((u16)packet->x0 + 0x20) & 0xFFFF) < 0x181U) {
                 {
-                    u32 clip_y = (((S_80045CC4_0 *)(packet + 1))->unk_06 + 0x20) & 0xFFFF;
+                    u32 clip_y = ((u16)packet->y0 + 0x20) & 0xFFFF;
                     visible_0 = clip_y < 0x121U;
                 }
             }
             visible_1 = 0;
-            if ((u32)((((S_80045CC4_0 *)(packet + 1))->unk_0C + 0x20) & 0xFFFF) < 0x181U) {
+            if ((u32)(((u16)packet->x1 + 0x20) & 0xFFFF) < 0x181U) {
                 {
-                    u32 clip_y = (((S_80045CC4_0 *)(packet + 1))->unk_0E + 0x20) & 0xFFFF;
+                    u32 clip_y = ((u16)packet->y1 + 0x20) & 0xFFFF;
                     visible_1 = clip_y < 0x121U;
                 }
             }
             visible_2 = 0;
             visible_0 |= visible_1;
-            if ((u32)((((S_80045CC4_0 *)(packet + 1))->unk_14 + 0x20) & 0xFFFF) < 0x181U) {
+            if ((u32)(((u16)packet->x2 + 0x20) & 0xFFFF) < 0x181U) {
                 {
-                    u32 clip_y = (((S_80045CC4_0 *)(packet + 1))->unk_16 + 0x20) & 0xFFFF;
+                    u32 clip_y = ((u16)packet->y2 + 0x20) & 0xFFFF;
                     visible_2 = clip_y < 0x121U;
                 }
             }
             visible_3 = 0;
             any_visible = visible_0 | visible_2;
-            if ((u32)((((S_80045CC4_0 *)(packet + 1))->unk_1C + 0x20) & 0xFFFF) < 0x181U) {
+            if ((u32)(((u16)packet->x3 + 0x20) & 0xFFFF) < 0x181U) {
                 {
-                    u32 clip_y = (((S_80045CC4_0 *)(packet + 1))->unk_1E + 0x20) & 0xFFFF;
+                    u32 clip_y = ((u16)packet->y3 + 0x20) & 0xFFFF;
                     visible_3 = clip_y < 0x121U;
                 }
             }
 
             if (any_visible | visible_3) {
-                ((u8 *)packet)[3] = 9;
+                ((GpuLinkTag *)&packet->tag)->len = 9;
                 *&sprite->flags &= 0x7FFF;
 
                 scratchpad->uv_u_extent += scratchpad->uv_u_start;
@@ -206,35 +184,35 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
                 scratchpad->uv_v_extent <<= 8;
 
                 if (scratchpad->sprite_flags & 0x100) {
-                    ((S_80045CC4_0 *)(packet + 1))->unk_0A = sprite->clut;
+                    packet->clut = sprite->clut;
                 } else {
-                    ((S_80045CC4_0 *)(packet + 1))->unk_0A = sprite->clut + *(u16 *)(entry + 6);
+                    packet->clut = sprite->clut + *(u16 *)(entry + 6);
                 }
 
-                ((S_80045CC4_0 *)(packet + 1))->unk_08 = (u16)scratchpad->uv_v_start + (u16)scratchpad->uv_u_start;
-                ((S_80045CC4_0 *)(packet + 1))->unk_10.s16 = (u16)scratchpad->uv_v_start + (u16)scratchpad->uv_u_extent;
+                *(u16 *)&packet->u0 = (u16)scratchpad->uv_v_start + (u16)scratchpad->uv_u_start;
+                *(u16 *)&packet->u1 = (u16)scratchpad->uv_v_start + (u16)scratchpad->uv_u_extent;
                 {
                     u16 tpage;
                     visible_3 = sprite->tpage_abr;
                     if (visible_3 != 0) {
                         tpage = visible_3 + (*(u16 *)(entry + 4) & 0xFF9F);
-                        ((S_80045CC4_0 *)(packet + 1))->unk_12 = tpage;
-                        ((S_80045CC4_0 *)(packet + 1))->unk_18.at00.v = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
-                        ((S_80045CC4_0 *)(packet + 1))->unk_20.at00.v = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
+                        packet->tpage = tpage;
+                        *(u16 *)&packet->u2 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
+                        *(u16 *)&packet->u3 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
                         matrix_xx = (u16)scratchpad->matrix_50.m[0][0];
                     } else {
                         tpage = *(u16 *)(entry + 4);
-                        ((S_80045CC4_0 *)(packet + 1))->unk_12 = tpage;
-                        ((S_80045CC4_0 *)(packet + 1))->unk_18.at00.v = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
-                        ((S_80045CC4_0 *)(packet + 1))->unk_20.at00.v = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
+                        packet->tpage = tpage;
+                        *(u16 *)&packet->u2 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_start;
+                        *(u16 *)&packet->u3 = (u16)scratchpad->uv_v_extent + (u16)scratchpad->uv_u_extent;
                         matrix_xx = (u16)scratchpad->matrix_50.m[0][0];
                     }
                 }
                 {
                     if (((matrix_xx << 16) >> 16) >= 0x1800) {
-                        uv_edge = ((S_80045CC4_0 *)(packet + 1))->unk_20.at00u.v;
-                        ((S_80045CC4_0 *)(packet + 1))->unk_20.at00u.v = uv_edge + 0xFF;
-                        ((S_80045CC4_0 *)(packet + 1))->unk_10.u8 = uv_edge;
+                        uv_edge = packet->u3;
+                        packet->u3 = uv_edge + 0xFF;
+                        packet->u1 = uv_edge;
                         matrix_yy = (u16)scratchpad->matrix_50.m[1][1];
                     } else {
                         matrix_yy = (u16)scratchpad->matrix_50.m[1][1];
@@ -242,18 +220,18 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
                 }
                 {
                     if (((matrix_yy << 16) >> 16) >= 0x1800) {
-                        uv_edge = ((S_80045CC4_0 *)(packet + 1))->unk_20.at01.v;
-                        ((S_80045CC4_0 *)(packet + 1))->unk_20.at01.v = uv_edge + 0xFF;
-                        ((S_80045CC4_0 *)(packet + 1))->unk_18.at01.v = uv_edge;
+                        uv_edge = packet->v3;
+                        packet->v3 = uv_edge + 0xFF;
+                        packet->v2 = uv_edge;
                     }
                 }
-                if (((s16)((S_80045CC4_0 *)(packet + 1))->unk_04) > ((s16)((S_80045CC4_0 *)(packet + 1))->unk_1C)) {
-                    ((S_80045CC4_0 *)(packet + 1))->unk_10.u8--;
-                    ((S_80045CC4_0 *)(packet + 1))->unk_20.at00u.v--;
+                if (packet->x0 > packet->x3) {
+                    packet->u1--;
+                    packet->u3--;
                 }
-                if (((s16)((S_80045CC4_0 *)(packet + 1))->unk_06) > ((s16)((S_80045CC4_0 *)(packet + 1))->unk_1E)) {
-                    ((S_80045CC4_0 *)(packet + 1))->unk_18.at01.v--;
-                    ((S_80045CC4_0 *)(packet + 1))->unk_20.at01.v--;
+                if (packet->y0 > packet->y3) {
+                    packet->v2--;
+                    packet->v3--;
                 }
 
                 visible_2 = entry[1];
@@ -269,17 +247,17 @@ void draw_sprite_clipped(void *context, ObjectPosition *position, SpriteFrameSta
                     }
                 }
                 visible_0 = 0xFF000000;
-                packet[1] = sprite->color.word;
+                *(u32 *)&packet->r0 = sprite->color.word;
                 packet_addr = (u32)packet & addr_mask;
 
                 {
                     s32 *ot_bucket;
 
-                    *packet = (*packet & (u32)visible_0) |
+                    packet->tag = (packet->tag & (u32)visible_0) |
                         (*(s32 *)(scratchpad->ordering_table + scratchpad->sort_depth) & addr_mask);
                     /* the same slot as above, spelled as integer arithmetic: the pointer spelling allocates registers differently */
                     ot_bucket = (s32 *)(scratchpad->sort_depth * 4 + (unsigned long)scratchpad->ordering_table);
-                    packet += 10;
+                    packet++;
                     *ot_bucket = (*ot_bucket & (u32)visible_0) | packet_addr;
                 }
             }

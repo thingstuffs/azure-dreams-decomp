@@ -61,4 +61,12 @@ extern u8 D_80017FA8[];
 extern u8 D_80018980[];
 extern s32 *D_80018BA4;
 extern u8 D_80018ED1[9];
+extern ScenePositionEntry D_8001770C[];
+extern ScenePositionEntry D_80017ED4[];
+extern ScenePositionEntry D_80017EDC[];
+extern ScenePositionEntry D_80017EE4[];
+extern ScenePositionEntry D_80018D78[];
+extern ScenePositionEntry hospital_cherrl_trigger_clear_position;
+extern ScenePositionEntry hospital_cherrl_trigger_set_position;
+
 #endif

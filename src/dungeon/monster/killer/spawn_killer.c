@@ -19,9 +19,8 @@
 
 
 
-extern u8 D_80170A7C[];
-extern u8 killer_action_resume_address[];
 #include "dungeon/monster/killer.h"
+extern u8 killer_action_resume_address[];
 #include "dungeon/monster/killer_frames.h"
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
@@ -73,7 +72,7 @@ void *spawn_killer(s16 flags, s32 kind_id, s32 variant, s32 spawn_value)
         } else {
             call_a0 = created;
             if (((flags & ~3) << 16) == 0) {
-                if (!(((u32)result->flags14) & ACTOR_RESIST_SLEEP)) {
+                if (!(result->flags14 & ACTOR_RESIST_SLEEP)) {
                     call_a1 = position;
                     if (generate_random_value() & 1) {
                         result->flags1C |= ACTOR_ASLEEP;

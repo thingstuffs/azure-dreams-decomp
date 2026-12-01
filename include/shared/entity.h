@@ -24,13 +24,22 @@ struct DungeonItemEntry;
  * through src/town/player/position/add_motion_deltas_to_position.c:9-11 and compares its signed
  * integer half with the ground height. src/town/minigame/initialize_snowball_minigame.c:108-112
  * allocates the actor node and installs the update. src/engine/node/allocate_list_node.c:53-55
- * sets that node's position, which src/engine/node/run_active_node_callbacks.c:27 passes to the updater. This covers v and w; unsigned_parts spells the same integer half unsigned and is not covered by it. */
+ * sets that node's position, which src/engine/node/run_active_node_callbacks.c:27 passes to the updater. This covers both members.
+ * Where a read needs the unsigned integer half, it uses a value cast. */
 typedef union Fixed1616 {
     int v; /* complete signed 16.16 value */
     struct { unsigned short frac; /* low 16 fractional bits */ short i; /* signed integer part, read by terrain and tile queries */ } w;   /* w.i: the integer half, read as a signed halfword */
-    /* Sprite-position copies also read the integer half as an unsigned halfword. */
-    struct { unsigned short fraction; unsigned short integer; } unsigned_parts;
 } Fixed1616;
+
+/* A 16.16 value with an unsigned integer half for separately stored values.
+ * UNION: FallingParticleEffectBody advances its own unk_1C value and copies both coordinates
+ * to the impact node at src/dungeon/effect/particle/update_random_particle_field.c:218,240-241.
+ * The terrain query at src/dungeon/effect/particle/update_random_particle_field.c:222-223 reads the unsigned integer halves
+ * of those same fields. */
+typedef union UFixed1616 {
+    int v; /* complete 16.16 value */
+    struct { unsigned short frac; /* low 16 fractional bits */ unsigned short i; /* integer part, read unsigned */ } w;
+} UFixed1616;
 
 /* ObjectPosition: the 0x18-byte position/motion record an object node points at through ObjectNodeHeader.unk_08
  * (decision 69(C); split of EntityRec).  The pool allocator places it at node+0xDC / +0xE8 /
@@ -179,9 +188,9 @@ typedef struct ActorRecord {
     /* 0x011 */ unsigned char level; /* experience level; indexes the level experience table */
     /* 0x012 */ unsigned char ai_mode; /* familiar's Change AI setting; movement handlers skip adjacent attacks at 2 or higher */
     /* 0x013 */ unsigned char species; /* monster species id (shared/monster_ids.h); init_monster_from_stats and the spawn factories store it */
-    /* 0x014 */ int flags14; /* template/property mask; resistance and class bits are documented in shared/actor_property_flags.h */
+    /* 0x014 */ unsigned int flags14; /* template/property mask; resistance and class bits are documented in shared/actor_property_flags.h; unsigned by opposite-sign compile trial (every function identical, 24 value casts drop) */
     /* 0x018 */ int experience; /* accumulated experience, compared with the next-level requirement */
-    /* 0x01C */ int flags1C; /* current side, attachment, movement and active-status bits; see shared/actor_status_flags.h */
+    /* 0x01C */ unsigned int flags1C; /* current side, attachment, movement and active-status bits; see shared/actor_status_flags.h; unsigned by opposite-sign compile trial (every function identical, 7 value casts drop) */
     /* 0x020 */ short attack_power; /* the attacker's power for one attack, not a base stat: prepare_directional_attack stores (current_attack + the weapon bonus) * 2 plus a random 0..2, damage resolution scales it for element and height before deriving the target HP delta, apply_spell_element_bonus takes the weapon part out again */
     /* 0x022 */ unsigned short defense_power; /* the target's defence for one hit, derived per hit: its current_defense plus the shield bonus, halved under the frog status and raised to 1 when zero; both damage functions read it signed (copy_entity_record also copies the halfword with the actor snapshot) */
     /* 0x024 */ unsigned char mp_fraction; /* low byte of the 8.8 current MP; spending, draining and feeding read and write mp_fraction..mp as one halfword, and a clamp to max_mp sets it to 0xFF */

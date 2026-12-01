@@ -41,9 +41,9 @@ void create_tinted_sprite_effect_at(void *unused, ObjectPosition *position_data,
         effect_pos = effect->position;
         effect_state->origin_x = (s32)source_pos->x.v;
         effect_state->origin_y = (s32)source_pos->y.v;
-        effect_pos->x.w.i = (u16)source_pos->x.unsigned_parts.integer;
-        effect_pos->y.w.i = (u16)source_pos->y.unsigned_parts.integer;
-        effect_pos->z.w.i = (u16)source_pos->z.unsigned_parts.integer;
+        effect_pos->x.w.i = (u16)source_pos->x.w.i;
+        effect_pos->y.w.i = (u16)source_pos->y.w.i;
+        effect_pos->z.w.i = (u16)source_pos->z.w.i;
         sprite = effect->sprite;
         sprite->scale_y = 0x800;
         sprite->scale_x = 0x800;

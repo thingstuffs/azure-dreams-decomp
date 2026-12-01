@@ -21,8 +21,6 @@ extern u16 D_801328F8[];
 extern u8 D_80526704[];
 extern u8 D_80530154[];
 extern u8 falling_object_update_address[];
-extern u8 D_8052DC78[];
-extern u8 D_8052D770[];
 
 typedef struct S_func_80811C54_2 {
     u8 pad_00[8];

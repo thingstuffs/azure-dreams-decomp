@@ -16,8 +16,6 @@
 
 
 
-extern u8 D_801712A8[];
-extern u8 barong_action_resume_address[];
 #include "dungeon/monster/barong.h"
 #include "dungeon/monster/barong_frames.h"
 

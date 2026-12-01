@@ -3,7 +3,6 @@
 #include "town/devkit/old_minigame_imports.h"
 
 
-extern u8 D_8052B2A4[];
 
 /* Initialize the resource pair and assign data to the created object. */
 s32 create_resource_pair_object(void) {

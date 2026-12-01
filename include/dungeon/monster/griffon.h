@@ -45,18 +45,12 @@ struct ObjectPosition;
 typedef s32 R08_8017087C_M2C_UNK;
 
 
-typedef ActorActionHandler R08_80170A50_EntityCallback;
 
 
 typedef struct R08_80172CE8_S_80172CE8_1_pre {
     u8 * unk_00;
     u8 pad_04[0x10];
 } R08_80172CE8_S_80172CE8_1_pre;
-typedef struct R08_80172CE8_S_80172CE8_2 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} R08_80172CE8_S_80172CE8_2;
 
 
 typedef struct {
@@ -122,7 +116,7 @@ void unlink_entity_node();
 void *create_status_linked_render_effect();
 extern u8 griffon_direction_frames[];
 extern u8 griffon_frame_set_3[];
-extern u8 griffon_behavior_handlers[];
+extern ActorActionHandler griffon_behavior_handlers[];
 extern u8 griffon_object_callback[];
 extern u8 griffon_frame_set_4[];
 extern u8 griffon_frame_set_6[];
@@ -207,5 +201,8 @@ extern u8 griffon_slot_d_sleep_direction_frames[];
 extern u8 griffon_slot_f_action_callback;
 extern u8 griffon_slot_f_direction_frames[];
 extern u8 griffon_slot_f_sleep_direction_frames[];
+
+extern u8 D_8015EA50[];
+extern u8 D_8016AA50[];
 
 #endif

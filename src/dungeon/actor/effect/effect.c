@@ -440,7 +440,6 @@ typedef struct S_800A794C_2 {
     s16 unk_AE;
 } S_800A794C_2;   /* fields in func_800A794C */
 
-extern u8 D_800A77AC[];
 
 /* Create an object at the tile center, initialize its fields, and increment the object count. */
 void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 *payload_ptr,
@@ -564,7 +563,6 @@ void create_floor_item_renderer(void) {
 
 #include "sdk/libgpu.h"
 
-typedef struct { u8 b0, b1, b2, b3; } Ent4;
 typedef struct { u8 b0, b1; u16 h2, h4; u8 *p8; } Ent12;
 
 /* Draw visible entity sprite quads and their translucent shadows. */
@@ -629,7 +627,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
     camera_angles.c = ((u16)(render_state->view.camera_rotation.parts.viewAngle));
 
     do {
-        if (((Ent4 *)((entity_index * 4) + (s32)((Ent4 *)dungeon_ground_items)))->b1 != 0) {
+        if (((DungeonItemEntry *)((entity_index * 4) + (s32)((dungeon_ground_items))))->kind != 0) {
             entities = (FloorItemPosition *)dungeon_ground_item_positions;
             entity = entities + entity_index;
             scratch->position.vx = (entity->tile_x << 6) + 0x20;
@@ -1092,14 +1090,14 @@ check_completion:
                 NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
                 object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
                 unlink_entity_node((struct EntityLinkNode *)object_data);
-                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
                 return;
             }
             if (dispatch_dungeon_category_action(hit_object, object->item, 0xD, (s32)(unsigned long)object_data) != 0) {
                 NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
                 object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
                 unlink_entity_node((struct EntityLinkNode *)object_data);
-                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
                 return;
             }
         }
@@ -1125,7 +1123,7 @@ check_completion:
         NODE_HEADER(object)->flags = (u16) (NODE_HEADER(object)->flags | 0x8000);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         unlink_entity_node((struct EntityLinkNode *)object_data);
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
     default:
         break;
     }
@@ -1163,7 +1161,6 @@ typedef struct {
 
 
 
-extern u8 D_800A871C[];
 
 
 /* Creates a dungeon object at a tile or the supplied coordinates. */

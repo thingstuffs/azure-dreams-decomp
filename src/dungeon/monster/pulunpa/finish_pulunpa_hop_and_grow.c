@@ -4,8 +4,6 @@
 #include "dungeon/actor.h"
 
 
-extern u8 pulunpa_action_resume_address[];
-extern u8 pulunpa_variant_action_address[];
 
 /* Selects object data from its variant flag when the condition is met. */
 void finish_pulunpa_hop_and_grow(ActorRecord *object, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *extra)

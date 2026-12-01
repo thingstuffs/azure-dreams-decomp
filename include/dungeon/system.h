@@ -62,4 +62,11 @@ extern u8 dungeon_item_hits_infix_message[];
 extern u8 dungeon_trap_did_not_work_message[];
 void clear_fixed_item_mark_flag(void);
 
+extern u8 D_80089074[];
+extern s32 D_800A5D5C;
+extern s32 D_800DCF08[];
+extern s32 D_800DCF3C;
+extern s32 D_800DCF44;
+extern s32 D_800DCF48;
+
 #endif

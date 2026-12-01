@@ -23,8 +23,6 @@
 
 
 extern u8 picket_action_resume_address[];
-extern u16 D_80174FC4[];
-extern u16 D_80174FD4[];
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"

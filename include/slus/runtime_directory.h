@@ -13,12 +13,12 @@ typedef struct {
     RuntimeResourceEntry entries[4];
 } GpTablePrefix;
 
-extern s32 runtime_directory_entry_count;
 extern GpTablePrefix runtime_resource_directory;
 extern GpTablePrefix runtime_directory_defaults;
 extern u8 runtime_dispatch_mode_alias[];
 extern u8 runtime_single_resource_data[];
 
 #include "engine/resource.h"
+#include "slus.h"
 
 #endif

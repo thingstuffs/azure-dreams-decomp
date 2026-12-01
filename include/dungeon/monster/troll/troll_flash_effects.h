@@ -106,10 +106,6 @@ typedef struct T_8017121C_S_8017121C_5_pre {
     u8 pad_04[0x10];
 } T_8017121C_S_8017121C_5_pre;   /* the 0x14 bytes before arg0 in func_8017121C, addressed as arg0[-1] */
 
-typedef struct T_8017121C_S_8017121C_6 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} T_8017121C_S_8017121C_6;   /* source in func_8017121C */
 
 typedef struct T_8017121C_S_8017121C_8_pre {
     void * unk_00;

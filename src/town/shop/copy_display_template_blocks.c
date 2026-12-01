@@ -10,7 +10,7 @@ typedef struct {
     ShopDisplayTemplateBlock second;
 } CopyTarget;
 
-extern u8 D_800D16FC[0x30];
+#include "town/shop.h"
 
 /* Copies the 48-byte and 12-byte global blocks into the target. */
 void copy_display_template_blocks(CopyTarget *target)

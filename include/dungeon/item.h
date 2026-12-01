@@ -85,6 +85,7 @@ s32 retain_spawn_resource(s16 entry_type, s16 entry_key);
 #include "shared/dungeon_item_entries.h"
 
 #include "dungeon/item/message/text.h"
+#include "shared/sprite_source.h"
 
 s32 use_item_to_restore_eyesight(ActorRecord *entity, DungeonItemEntry *item, s16 effect);
 
@@ -214,5 +215,15 @@ extern u8 D_8016A800[];
 
 void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 void update_all_actor_proximity_flags(s16 near_limit, s16 far_limit);
+
+extern u8 D_80024024[];
+extern u8 D_80164800[];
+extern u8 D_8016A800[];
+
+extern u8 D_80024E5C[];
+extern u8 D_800DDC42;
+
+extern u8 egg_reversion_message[0x1E];
+extern SpriteSourceEntry scattered_particle_sprite_source;
 
 #endif

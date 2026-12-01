@@ -135,34 +135,34 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             }
             {
                 s32 target_x;
-                motion->x.unsigned_parts.integer =
-                    ((S_81844800_17 *)(((ObjectNodeHeader *)owner_start)->position))->unk_02 + delta.x;
-                motion->y.unsigned_parts.integer =
-                    ((S_81844800_17 *)(((ObjectNodeHeader *)owner_start)->position))->unk_06 + delta.y;
-                motion->z.unsigned_parts.integer =
-                    ((S_81844800_17 *)(((ObjectNodeHeader *)owner_start)->position))->unk_0A + delta.z;
+                motion->x.w.i =
+                    ((ObjectNodeHeader *)owner_start)->position->x.w.i + delta.x;
+                motion->y.w.i =
+                    ((ObjectNodeHeader *)owner_start)->position->y.w.i + delta.y;
+                motion->z.w.i =
+                    ((ObjectNodeHeader *)owner_start)->position->z.w.i + delta.z;
                 effect->unk_50 = 8;
                 {
                     target_x = owner->target_tile_x;
                     {
-                        ((S_81844800_3 *)motion)->unk_0C.at02.v =
-                            delta_axis(target_x, motion->x.unsigned_parts.integer);
+                        motion->velocity_x.w.i =
+                            delta_axis(target_x, motion->x.w.i);
                     }
                 }
                 motion->velocity_x.v /= (s16)effect->unk_50;
                 {
                     target_x = owner->target_tile_y;
                     {
-                        ((S_81844800_3 *)motion)->unk_10.at02.v =
-                            delta_axis(target_x, motion->y.unsigned_parts.integer);
+                        motion->velocity_y.w.i =
+                            delta_axis(target_x, motion->y.w.i);
                     }
                 }
                 motion->velocity_y.v /= (s16)effect->unk_50;
-                ((S_81844800_3 *)motion)->unk_14.at02.v = (s16)sample_terrain_surface_height(
-                    motion->x.unsigned_parts.integer,
-                    motion->y.unsigned_parts.integer,
-                    (s16)(((S_81844800_17 *)(((ObjectNodeHeader *)owner_start)->position))->unk_0A - 48)) -
-                    (motion->z.unsigned_parts.integer + 176);
+                motion->velocity_z.w.i = (s16)sample_terrain_surface_height(
+                    (u16)motion->x.w.i,
+                    (u16)motion->y.w.i,
+                    (s16)(((ObjectNodeHeader *)owner_start)->position->z.w.i - 48)) -
+                    ((u16)motion->z.w.i + 176);
             }
             motion->velocity_z.v /= (s16)effect->unk_50;
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -216,9 +216,9 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 register_node(spawned, draw_layered_vertical_sprite_chain);
                 burst_data->unk_2A = 8;
                 ((S_81844800_2 *)spawned)->unk_20 = effect;
-                burst_data->unk_04 = motion->x.unsigned_parts.integer;
-                burst_data->unk_06 = motion->y.unsigned_parts.integer;
-                burst_data->unk_08 = motion->z.unsigned_parts.integer;
+                burst_data->unk_04 = motion->x.w.i;
+                burst_data->unk_06 = motion->y.w.i;
+                burst_data->unk_08 = motion->z.w.i;
                 effect->unk_52++;
                 burst_data->unk_2C = 0;
             }
@@ -247,7 +247,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                     motion->y.v;
                 state = (rand() & 0x3F) - 176;
                 spawned->position->z.w.i =
-                    motion->z.unsigned_parts.integer - state;
+                    motion->z.w.i - state;
                 ((S_81844800_14 *)(spawned->position))->unk_0E = (rand() & 0xF) - 8;
                 ((S_81844800_14 *)(spawned->position))->unk_12 = (rand() & 0xF) - 8;
                 ((S_81844800_14 *)(spawned->position))->unk_16 = -(rand() & 7);
@@ -259,7 +259,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                     sprite->frame_entry = fading_sprite_entries;
                     sprite->flags = flags | 0xC;
                     {
-                        void *texture_page = ((SpriteSourceEntry *)fading_sprite_entries)->source;
+                        void *texture_page = fading_sprite_entries->source;
                         sprite->unk_04 = 0;
                         sprite->frame_ticks = 0;
                         sprite->color.word = 0x00404040;

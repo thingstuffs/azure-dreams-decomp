@@ -9,7 +9,6 @@ extern void unlink_entity_node(void *);
 
 
 
-extern u8 D_8016FC4C[];
 
 /* Update the entity at its position and reset its state fields. */
 void reset_encounter_actor_state(void)

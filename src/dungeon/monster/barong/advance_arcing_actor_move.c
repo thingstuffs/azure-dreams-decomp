@@ -16,7 +16,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern u8 barong_action_resume_address[];
 
 /* Updates an actor's arcing move to its tile and finishes the action when its timer expires. */
 void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

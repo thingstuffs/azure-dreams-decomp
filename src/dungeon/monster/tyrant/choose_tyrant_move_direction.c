@@ -126,7 +126,7 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
         DungeonRoom *room;
         DungeonRoom *tile_table;
 
-        tile_kind = (s8)position->room_index;
+        tile_kind = position->room_index;
         if (tile_kind >= 0) {
             tile_table = dungeon_rooms;
             room = &tile_table[tile_kind];

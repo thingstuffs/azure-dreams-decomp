@@ -14,8 +14,8 @@
  */
 void copy_camera_rotation(void)
 {
-    game_view_state_alias.camera_position.parts.camera_position_x = view_reference_entity.x.w.i;
-    game_view_state_alias.camera_position.parts.camera_position_y = view_reference_entity.y.w.i;
-    game_view_state_alias.camera_position.parts.camera_position_z = view_reference_entity.z.w.i;
+    game_view_state_alias.camera_position.camera_position_x = view_reference_entity.x.w.i;
+    game_view_state_alias.camera_position.camera_position_y = view_reference_entity.y.w.i;
+    game_view_state_alias.camera_position.camera_position_z = view_reference_entity.z.w.i;
     compose_and_install_camera_transform();
 }

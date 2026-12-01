@@ -111,10 +111,6 @@ typedef struct floor_generate_isolated_80285E80_DungeonRecord80285E80 {
     u8 value;
     u8 level;
 } floor_generate_isolated_80285E80_DungeonRecord80285E80;
-typedef struct floor_generate_isolated_80285E80_DungeonState80285E80 {
-    u8 pad00[0x18];
-    floor_generate_isolated_80285E80_DungeonRecord80285E80 *records;
-} floor_generate_isolated_80285E80_DungeonState80285E80;
 typedef struct floor_generate_isolated_80285E80_Packed16_80285E80 {
     s32 w0;
     s32 w4;
@@ -330,7 +326,7 @@ s32 has_generation_link_within_pair(s16 value_a, s16 value_b);
 s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest_idx, u8 *room_marks);
 s32 choose_next_step_toward_destination(floor_generate_isolated_8028906C_Pos *start, floor_generate_isolated_8028906C_Pos *dest, s16 rnd, s16 *outX, s16 *outY);
 s16 carve_corridor_toward_destination(floor_generate_isolated_802895E4_Pos *start, floor_generate_isolated_802895E4_Pos *dest, s16 rnd, s16 *out_x, s16 *out_y,
-                  Fixed1616 *walker, s32 *cost);
+                  UFixed1616 *walker, s32 *cost);
 s16 choose_unblocked_cardinal_direction(s16 x, s16 y, s16 dir);
 void pick_relative_room_edge_point(s16 side, s16 *out_x, s16 *out_y, DungeonRoom *room);
 s32 is_value_within_inclusive_bounds(s16 value, s32 lower_bound, s16 upper_bound);

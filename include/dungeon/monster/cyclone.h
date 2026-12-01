@@ -74,4 +74,14 @@ extern u8 dungeon_cyclone_exclamation_message[];
 extern u8 cyclone_hurt_direction_frames[];
 extern u8 cyclone_palette_row[];
 
+extern u8 D_800E1F65[9];
+extern u8 D_800E1F7B[];
+extern u8 D_800E1F93[];
+extern u8 D_800E1FB9[9];
+extern u8 D_80170AE8[];
+extern u32 D_801751C4;
+extern u32 D_80175480;
+extern u8 D_8017573C;
+extern u8 cyclone_wait_direction_frames[];
+
 #endif

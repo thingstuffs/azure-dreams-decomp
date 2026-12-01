@@ -27,10 +27,6 @@ typedef struct S_8001A704_0 {
 } S_8001A704_0;
 
 /* (void *)index in set_selected_entry_position */
-typedef struct S_8001A704_1 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_8001A704_1;
 
 typedef struct S_8001A760_0 {
     u8 pad_00[0x8];
@@ -49,10 +45,6 @@ typedef struct S_8001A760_1 {
 } S_8001A760_1;
 
 /* tile in set_tile_center_destination */
-typedef struct S_8001A760_2 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_8001A760_2;
 
 typedef struct S_8001A7F4_0 {
     u8 pad_00[0x8];
@@ -62,10 +54,6 @@ typedef struct S_8001A7F4_0 {
 } S_8001A7F4_0;
 
 /* base in set_scaled_destination_coordinates */
-typedef struct S_8001A7F4_1 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_8001A7F4_1;
 
 /* Functions defined in this translation unit. */
 void set_scaled_record_coordinates(s32 unused, s32 x, s32 y);

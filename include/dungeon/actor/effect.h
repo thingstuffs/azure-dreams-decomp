@@ -7,6 +7,7 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
+#include "shared/sprite_source.h"
 void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord *source_state, void *owner);
 
 
@@ -90,7 +91,7 @@ s32 render_floor_items(s32 unused_value, ObjectPosition *unused_position, Sprite
 void remove_floor_items_at_tile(s16 target_x, s16 target_y);
 
 struct SourceLinkedFadeEffectBody;
-void fade_effect_primitive(struct SourceLinkedFadeEffectBody *effect, void *unused, SpriteFrameState *primitive);
+void fade_effect_primitive(struct SourceLinkedFadeEffectBody *effect, ObjectPosition *unused, SpriteFrameState *primitive);
 void *create_status_linked_render_effect(ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status);
 s32 render_actor_sprite_chain(void *initial_state, ObjectPosition *context, SpriteFrameState *entry);
 void update_owner_linked_pulsing_effect(void *effect_arg, ObjectPosition *position, SpriteFrameState *appearance);
@@ -103,5 +104,10 @@ extern s32 paralysis_status_label;
 extern u8 paralyzed_message[];
 void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 *payload_ptr, s32 field_aa, s32 field_ac, s32 field_ae);
 s32 select_random_eligible_item_entry(void *actor);
+
+extern u8 D_800A77AC[];
+extern u8 D_800A871C[];
+
+extern SpriteSourceEntry source_linked_fading_effect_sprite_sources[];
 
 #endif

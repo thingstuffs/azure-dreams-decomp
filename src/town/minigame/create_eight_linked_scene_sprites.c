@@ -25,7 +25,6 @@ typedef struct S_8002082C_1 {
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 
-extern s32 D_80022698[3];
 
 /* Create and initialize eight child objects using the owner's image table selection. */
 void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {

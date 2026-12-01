@@ -332,15 +332,15 @@ STRUCT_END = re.compile(r'\}\s*([A-Za-z_]\w*)\s*;')
 STRUCT_TAG = re.compile(r'\b(?:struct|union)\s+([A-Za-z_]\w*)\s*\{')
 MEMBER = re.compile(r'^\s*(?:/\*.*?\*/\s*)*(?:(?:struct|union|const|volatile)\s+)*([A-Za-z_]\w*)\s*(\**)\s*'
                     r'([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*(?:/\*.*)?;', re.M)
-HEADER_GLOBAL = re.compile(r'(?m)^extern\s+(?:(?:struct|union|const|volatile)\s+)*([A-Za-z_]\w*)\s*\*+\s*([A-Za-z_]\w*)\s*;')
+HEADER_GLOBAL = re.compile(r'(?m)^extern\s+(?:(?:struct|union|const|volatile)\s+)*([A-Za-z_]\w*)\s*\**\s*([A-Za-z_]\w*)\s*;')
 FUNCTION_HEAD = re.compile(r'^(?:static\s+)?[A-Za-z_][^\n;{}=]*\([^;{}]*\)\s*\{', re.M)
 
 
 class TypeIndex:
     """Record names and member types read from the headers under root/include (lexical, not a compiler):
     enough to resolve a base expression written as a declared local, parameter, global, member chain,
-    array element or `(Type *)` cast.  A pointer global declared `extern` in a header (one type across the
-    headers) resolves when the TU does not declare the name itself.  Several names of one record (tag and typedef) share an id."""
+    array element or `(Type *)` cast.  A global declared `extern` in a header (a record object or a pointer to
+    one; one type across the headers) resolves when the TU does not declare the name itself.  Several names of one record (tag and typedef) share an id."""
 
     def __init__(self, root):
         self.root = Path(root)

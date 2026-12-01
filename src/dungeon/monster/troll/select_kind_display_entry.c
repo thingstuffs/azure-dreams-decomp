@@ -6,13 +6,7 @@
 #include "shared/game_work.h"
 #include "dungeon/monster/troll.h"
 
-extern u8 D_8015DDC4[];
-extern u8 D_8015DDCC[];
 #include "shared/gpu_packets.h"
-extern u8 D_8015DE24[];
-extern u8 D_8015DE2C[];
-extern u8 D_8015DE54[];
-extern u8 D_8015DE5C[];
 
 struct SpriteFrameState;
 extern s32 update_actor_transform_from_parent(void *, void *, void *, void *);

@@ -16,7 +16,6 @@ typedef struct Position {
     s32 half_dz;
 } Position;
 
-extern IntVector3 player_halfway_target;
 
 
 /* Compute half the offset to the target, then snap to it and advance state when the timer expires. */

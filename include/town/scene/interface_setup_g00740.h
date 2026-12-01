@@ -18,10 +18,6 @@ typedef struct S_func_80016D74_0 {
     void *unk_00;
 } S_func_80016D74_0;
 
-typedef struct S_func_80016D74_1 {
-    u8 pad_00[0x20];
-    void *unk_20;
-} S_func_80016D74_1;
 
 typedef struct S_func_80016D74_2 {
     u8 pad_00[0x54];
@@ -33,6 +29,7 @@ typedef struct S_func_80016D74_2 {
 extern s32 D_80018FB4;
 extern ScenePositionEntry D_80018FB8[];
 #include "town/data.h"
+#include "shared/town_root.h"
 extern s32 func_80018BD0(s32);
 
 /* Functions defined in this translation unit. */

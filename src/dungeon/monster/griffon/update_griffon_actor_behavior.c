@@ -142,7 +142,7 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
             update_callback(entity, motion, sprite, entity);
         }
     }
-    ((R08_80170A50_EntityCallback *)griffon_behavior_handlers)[entity->action_id](entity, motion, sprite, entity);
+    griffon_behavior_handlers[entity->action_id](entity, motion, sprite, entity);
 
     if ((s16)old_state != entity->pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, sprite, entity);
@@ -199,8 +199,8 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
-        ground_height = ((s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer,
-                               motion->y.unsigned_parts.integer,
+        ground_height = ((s16)sample_terrain_surface_height((u16)motion->x.w.i,
+                               (u16)motion->y.w.i,
                                (s16)(entity_base->ground_height - 0x20)));
         if (ground_height < 0x200) {
             base_height = entity_base->ground_height;
@@ -678,8 +678,8 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                               &move_data->action_state_flags);
             }
         }
-    } else if ((s8)position_data->room_index >= 0 &&
-               dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
+    } else if (position_data->room_index >= 0 &&
+               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
         select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
@@ -1284,8 +1284,8 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
                     (object->target) = node;
                     {
                         item_def = (u32)node[-1].unk_00;
-                        object->target_tile_x = ((R08_80172CE8_S_80172CE8_2 *)item_def)->unk_24;
-                        object->target_tile_y = ((R08_80172CE8_S_80172CE8_2 *)item_def)->unk_25;
+                        object->target_tile_x = ((SpriteFrameState *)item_def)->tile_x;
+                        object->target_tile_y = ((SpriteFrameState *)item_def)->tile_y;
                     }
                 } else {
                     u8 *item_defs = item_action_definitions;
@@ -1296,8 +1296,8 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
                         if (node != 0) {
                             {
                                 item_def = (u32)node[-1].unk_00;
-                                object->target_tile_x = ((R08_80172CE8_S_80172CE8_2 *)item_def)->unk_24;
-                                object->target_tile_y = ((R08_80172CE8_S_80172CE8_2 *)item_def)->unk_25;
+                                object->target_tile_x = ((SpriteFrameState *)item_def)->tile_x;
+                                object->target_tile_y = ((SpriteFrameState *)item_def)->tile_y;
                             }
 
                         }
@@ -1690,7 +1690,7 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
                     TileObject *room_base;
                     s32 room_id;
                     room_base = &reference_tile_object;
-                    room_id = (s8)sprite->room_index;
+                    room_id = sprite->room_index;
                     if (((room_id == room_base->room_index)
                          && (room_id >= 0))
                         || (((s16)get_tile_chebyshev_distance(room_base, sprite)) < 2)) {
@@ -1956,9 +1956,9 @@ void create_tinted_rotated_sprite(PositionedSpriteEffectBody *unused_0, ObjectPo
         sprite->flags |= 0xC;
 
         position = node->position;
-        position->x.unsigned_parts.integer = source_pos->x.unsigned_parts.integer;
-        position->y.unsigned_parts.integer = source_pos->y.unsigned_parts.integer;
-        position->z.w.i = source_pos->z.unsigned_parts.integer - 0x28;
+        position->x.w.i = source_pos->x.w.i;
+        position->y.w.i = source_pos->y.w.i;
+        position->z.w.i = source_pos->z.w.i - 0x28;
 
         sprite = node->sprite;
         sprite->scale_y = 0x400;

@@ -13,7 +13,6 @@ typedef struct {
 } Object;
 
 
-extern u8 D_8016E300[];
 
 /* Creates and initializes a sprite object offset from the first source position. */
 void create_sprite_beside_actor(void) {

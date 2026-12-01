@@ -14,7 +14,6 @@
 #endif
 
 extern s16 D_80026476;
-extern SVECTOR D_80026648[];
 
 /* Spawn quad effects at cell centers with randomized motion, then clear the pending count. */
 void spawn_randomized_quad_effects(void) {

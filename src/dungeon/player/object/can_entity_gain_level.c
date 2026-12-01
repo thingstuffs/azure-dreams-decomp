@@ -1,3 +1,4 @@
+#include "dungeon/player/object.h"
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/player/object/experience.h"
 #include "dungeon/data.h"
@@ -17,7 +18,6 @@
 #include "dungeon/player/object/action_state.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
-#include "dungeon/player/object.h"
 #include "engine/town.h"
 #include "engine/item.h"
 #include "dungeon/effect.h"
@@ -767,7 +767,7 @@ s16 try_claim_dungeon_action_slot(ActorRecord *actor) {
         if (((s32)g_dungeon_status.pending_display_owner) != 0) {
             return 1;
         }
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return 1;
         }
         if (g_dungeon_status.flags & 8) {
@@ -792,7 +792,7 @@ s32 has_pending_dungeon_activity(void *unused_actor) {
 /* Returns whether any of the state fields at offsets 0x0A, 0x0C, and 0x10 is nonzero. */
 s32 has_pending_actor_or_turn_action(void *unused_actor) {
 
-    if (g_dungeon_status.active_actor != 0 || g_dungeon_status.pending_display_owner != 0 || g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+    if (g_dungeon_status.active_actor != 0 || g_dungeon_status.pending_display_owner != 0 || (s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
         return 1;
     }
     return 0;
@@ -803,7 +803,7 @@ s32 has_active_actor_or_pending_action(ActorRecord *body) {
     s32 has_value;
 
     has_value = 0;
-    if ((g_dungeon_status.active_actor != 0) || (g_dungeon_status.activity_counts.parts.pending_action_count != 0)) {
+    if ((g_dungeon_status.active_actor != 0) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0)) {
         has_value = 1;
     }
     return has_value;
@@ -831,8 +831,8 @@ u32 check_entity_interaction_compatibility(void *entity_arg, ActorRecord *other_
         (entity->action_state_flags & 0x8000)) {
         return 1;
     }
-    if (((u32)(other_entity->flags14) & 0x4000) &&
-        (((u32)entity->flags14) & ACTOR_PARTY_MEMBER)) {
+    if ((other_entity->flags14 & 0x4000) &&
+        (entity->flags14 & ACTOR_PARTY_MEMBER)) {
         return ((u16)get_entity_effect_value(entity, STATUS_BRAINWASH) << 16) != 0;
     }
     return (((entity->flags1C ^
@@ -860,16 +860,6 @@ void accumulate_experience_award(u8 *record, u16 amount)
 #endif
 
 
-typedef struct S_800A2DB8_0 {
-    u8 pad_00[0x6];
-    u16 unk_06;
-    u8 pad_08[0x9];
-    u8 unk_11;
-    u8 pad_12[0x42];
-    s32 unk_54;
-    u8 pad_58[0x8];
-    void * unk_60;
-} S_800A2DB8_0;   /* arg0 in distribute_experience_awards */
 
 typedef struct S_800A2DB8_1 {
     u8 pad_00[0x13];
@@ -888,7 +878,7 @@ typedef struct S_800A2DB8_6 {
 
 
 /* Award experience to the target or its party and display experience popups. */
-s32 distribute_experience_awards(S_800A2DB8_0 *source)
+s32 distribute_experience_awards(ActorRecord *source)
 {
     S_800A2DB8_1 *initial_target;
     EntityRec *target;
@@ -906,18 +896,18 @@ s32 distribute_experience_awards(S_800A2DB8_0 *source)
     s32 experience;
     s32 bonus_shift;
 
-    initial_target = source->unk_60;
+    initial_target = source->target;
     experience = 0;
     if (initial_target == NULL) {
         return experience;
     }
     if (initial_target->unk_13 >= 0) {
-        experience = source->unk_06;
+        experience = source->exp_reward;
         if (initial_target->unk_54 & 0x20) {
             experience *= 2;
         }
 
-        if (source->unk_54 & 0x40) {
+        if (source->status_flags & 0x40) {
             experience *= 2;
             recipient_count = 1;
         } else {
@@ -936,7 +926,7 @@ s32 distribute_experience_awards(S_800A2DB8_0 *source)
         } while (member_index >= 0);
 
         rounded_exp = experience + recipient_count;
-        target = source->unk_60;
+        target = source->target;
         experience = (rounded_exp - 1) / recipient_count;
 
         if (target->flags14 & ACTOR_PARTY_MEMBER) {
@@ -944,7 +934,7 @@ s32 distribute_experience_awards(S_800A2DB8_0 *source)
             do {
                 member = ((ActorRecord *)((u8 *)dungeon_actor_ring_anchor + member_index * 4))->unk_AC.address;
                 if ((member != NULL) && (member->hp != 0)) {
-                    level_delta = member->level - source->unk_11;
+                    level_delta = member->level - source->level;
                     award = experience;
                     if (level_delta < 0) {
                         /*
@@ -971,7 +961,7 @@ s32 distribute_experience_awards(S_800A2DB8_0 *source)
             if (global_member->hp == 0) {
                 return 0;
             }
-            level_delta = global_member->level - source->unk_11;
+            level_delta = global_member->level - source->level;
             award = experience;
             if (level_delta < 0) {
                 /*
@@ -992,14 +982,14 @@ s32 distribute_experience_awards(S_800A2DB8_0 *source)
             return award;
         }
 
-        experience = source->unk_06;
+        experience = source->exp_reward;
         accumulate_experience_award(target, experience);
-        final_target = source->unk_60;
+        final_target = source->target;
         popup_code = 0x83;
         if (final_target->flags14 & ACTOR_CLASS_ENABLED) {
             popup_code = 0x82;
         }
-        create_actor_value_popup(popup_code, final_target, ((s16)source->unk_06), 1);
+        create_actor_value_popup(popup_code, final_target, ((s16)source->exp_reward), 1);
     }
     return experience;
 }
@@ -1113,7 +1103,7 @@ void mark_owned_linked_actor_actions(Entity *owner_entity) {
                     do {
                         if ((node->kind == 0x1E) &&
                             (node->owner == (void *)((u8 *)owner_entity - 0x20))) {
-                            incremented_count = (u16)g_dungeon_status.activity_counts.parts.pending_action_count + 1;
+                            incremented_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
                             g_dungeon_status.activity_counts.parts.pending_action_count = incremented_count;
                             marked_count = pending_marked_actor_count;
                             node_status = node->status;

@@ -8,7 +8,6 @@
 #include "engine/texture.h"
 #include "dungeon/item.h"
 
-typedef void (*Callback)(void *, void *, void *, void *);
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -17,7 +16,7 @@ struct SpriteFrameState;
 extern s16 sample_terrain_surface_height();
 
 extern u8 golem_action_continuation_address;
-extern Callback golem_behavior_handlers[];
+#include "dungeon/monster/golem.h"
 
    /* monster in update_golem_motion_and_facing */
 
@@ -117,8 +116,8 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
     body->unk_90.value += motion->velocity_z.v;
 
     if (!(body->action_state_flags & 4)) {
-        floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer,
-                              motion->y.unsigned_parts.integer,
+        floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
+                              (u16)motion->y.w.i,
                               (s16)(actor->ground_height - 0x20));
         if (floor_height < 0x200) {
             actor_height = actor->ground_height;
@@ -151,7 +150,7 @@ void update_golem_motion_and_facing(ActorRecord *body, ObjectPosition *motion, S
         actor->flags1C &= 0xF7FFFFFF;
     }
 
-    motion->z.unsigned_parts.integer =
+    motion->z.w.i =
         actor->ground_height + body->unk_90.parts.high;
     sprite->flags |= 0x40;
 

@@ -1195,7 +1195,6 @@ typedef struct {
 } Aligned16;
 
 
-extern s16 D_8002992C;
 
 typedef struct {
     s32 words[4];
@@ -1981,7 +1980,7 @@ void advance_particle_fade_and_cleanup(S_func_80026418_0 *effect)
 
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count =
-                ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+                g_dungeon_status.activity_counts.parts.pending_action_count - 1;
         }
         reference_tile_object.depth_bias = 0;
         *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;

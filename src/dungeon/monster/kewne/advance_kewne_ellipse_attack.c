@@ -16,7 +16,6 @@
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 
-extern u8 kewne_action_resume_address[];
 
 
 

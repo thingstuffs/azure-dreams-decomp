@@ -34,7 +34,7 @@ void update_fading_motion_effect(BlumeFadingMotionBody *effect, ObjectPosition *
     if ((s16)effect->ticks_left < 11) {
         next_value = effect->vertical_drop_step + 2;
         effect->vertical_drop_step = next_value;
-        transform->z.unsigned_parts.integer = transform->z.unsigned_parts.integer - next_value;
+        transform->z.w.i = transform->z.w.i - next_value;
     }
 
     ticks_left = ((s16)effect->ticks_left);

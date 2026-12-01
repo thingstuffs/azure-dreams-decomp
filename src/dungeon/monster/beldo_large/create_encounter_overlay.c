@@ -10,7 +10,6 @@
 #define NULL 0
 #endif
 
-extern u8 D_8016F99C[];
 extern u8 encounter_overlay_work[];
 
 

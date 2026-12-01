@@ -37,16 +37,8 @@ typedef struct PointPacket { u32 tag; /* DMA chain address/count word; point til
 /* Signed lifetime word at +8 of the fading resident effect. */
 /* Lifetime slice borrowed from the resident fading effect work.
  * fade_effect_parts decrements it and releases the linked parts on expiry. */
-typedef struct EffectCountdownView {
-    unsigned char pad_00[0x8];
-    int unk_08; /* remaining fade updates; decrementing to -1 triggers part release and object retirement */
-} EffectCountdownView;
 
 /* Signed word at +8 containing a primitive resource or style selection. */
-typedef struct EffectPrimitiveValueView {
-    unsigned char pad_00[0x8];
-    int unk_08;
-} EffectPrimitiveValueView;
 
 /* Signed state/default word at +8 used by effect setup and callback contexts. */
 typedef struct EffectStateWordView {
@@ -55,17 +47,8 @@ typedef struct EffectStateWordView {
 } EffectStateWordView;
 
 /* Three copied initialization words in the menu/effect allocation payload. */
-typedef struct EffectInitialState {
-    int unk_00;
-    int unk_04;
-    int unk_08;
-} EffectInitialState;
 
 /* Signed +A halfword in timed-scale setup; keeps its original 0xC view. */
-typedef struct ScaleStateHalfView {
-    unsigned char pad_00[0xA];
-    short unk_0A;
-} ScaleStateHalfView;
 
 /* Effect state number and timer; these two halves are not a coordinate pair. */
 typedef struct EffectPhaseTimer16 {

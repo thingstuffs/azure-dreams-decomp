@@ -35,10 +35,6 @@ typedef struct S_801717D0_0 {
     u8 unk_71;
 } S_801717D0_0;   /* self in prepare_actor_directional_action */
 
-typedef struct S_801717D0_2 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} S_801717D0_2;   /* counter_base in prepare_actor_directional_action */
 
 typedef struct S_801717D0_3 {
     u8 pad_00[0x98];
@@ -77,7 +73,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
     if ((self->unk_1C & ACTOR_PLAYER_SIDE) && ((self->unk_46 & 0x3FFF) >= 5)) {
         special_action = 1;
         if ((*(u16 *)((u8 *)&dungeon_actor_ring_anchor->unk_A4.value + 2)) == 2) {
-            counter = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+            counter = g_dungeon_status.activity_counts.parts.pending_action_count;
             counter--;
             g_dungeon_status.activity_counts.parts.pending_action_count = counter;
         }
@@ -150,7 +146,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
         select_sprite_entry(action_sprite, frame_table[selection_index & 7], 0);
     }
 
-    ((S_801717D0_2 *)((u8 *)&g_dungeon_status.turn_scale))->unk_0A++;
+    ((DungeonGlobalStatus *)((u8 *)&g_dungeon_status.turn_scale))->activity_counts.parts.pending_action_count++;
 
     return;
 }

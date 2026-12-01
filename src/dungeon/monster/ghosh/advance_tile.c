@@ -197,7 +197,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
             return;
         }
         actor->action_flags = (u16) (actor->action_flags & 0x7FFF);
-        move_state->route_room = (s8) sprite->room_index;
+        move_state->route_room =  sprite->room_index;
         actor->pending_turn_updates = (u8) (actor->pending_turn_updates - 1);
         g_dungeon_status.activity_counts.parts.pending_movement_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_movement_count) + 1);
         if (((s8)actor->pending_turn_updates) == 0) {

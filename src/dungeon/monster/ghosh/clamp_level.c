@@ -184,10 +184,10 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         }
     }
     if (entity->unk_B4.parts.mode != 0) {
-        if (((g_dungeon_status.active_actor) != 0) || (g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
+        if (((g_dungeon_status.active_actor) != 0) || ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
             return;
         }
-        if (entity->unk_B4.parts.mode == g_dungeon_status.activity_counts.parts.pending_action_count) {
+        if (entity->unk_B4.parts.mode == (s16)g_dungeon_status.activity_counts.parts.pending_action_count) {
             message = D_800F927E;
 
 
@@ -235,7 +235,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         if (!(countdown & 0xFF)) {
             actor->flags14 = (s32) (actor->flags14 & 0xFFEFFFFF);
             entity->unk_B0.parts.state = 0U;
-            g_dungeon_status.activity_counts.parts.pending_action_count = (s16) ((u16) g_dungeon_status.activity_counts.parts.pending_action_count - 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count = (s16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
             status_record = entity->unk_A4.address;
             status_record->unk_1E = (u16) (status_record->unk_1E | 0x8000);
             object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);

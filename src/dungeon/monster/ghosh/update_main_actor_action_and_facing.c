@@ -28,8 +28,8 @@ typedef struct S_8016B778_3 {
 } S_8016B778_3;   /* *D_800814A8 in update_main_actor_action_and_facing */
 
 
-extern u8 ghosh_action_resume_address[];
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+extern u8 ghosh_action_resume_address[];
 struct ActorRecord;
 
 /* Update the actor's dungeon action, animation, and facing direction. */

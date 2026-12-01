@@ -45,4 +45,6 @@ extern u8 killer_hurt_direction_frames[];
 extern u8 killer_slot_f_action_address[];
 extern u8 killer_spell_direction_frames[];
 
+extern u8 D_80170A7C[];
+
 #endif

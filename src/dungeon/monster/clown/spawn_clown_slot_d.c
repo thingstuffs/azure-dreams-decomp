@@ -15,6 +15,9 @@
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/monster/clown.h"
+extern M2C_UNK D_8015F014;
+extern M2C_UNK clown_slot_d_direction_frames;
+extern M2C_UNK clown_slot_d_alt_direction_frames;
 
 
 
@@ -29,9 +32,6 @@ typedef struct S_80BFD000_4 {
     s8 unk_9C;
 } S_80BFD000_4;   /* actor in spawn_clown_slot_d */
 
-extern M2C_UNK D_8015F014;
-extern M2C_UNK clown_slot_d_direction_frames;
-extern M2C_UNK clown_slot_d_alt_direction_frames;
 
 /* Create a dungeon actor and initialize its placement, flags, and behavior. */
 /* Creates Clown with default frames at clown_slot_d_direction_frames, applies spawn flags, and attempts valid tile placement. */

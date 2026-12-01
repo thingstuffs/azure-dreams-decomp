@@ -105,4 +105,9 @@ extern u8 D_80176648[8];
 extern u8 D_80176660[];
 
 extern u8 dungeon_manoeva_transform_refused_period_message[];
+extern s32 D_80175C60;
+extern s32 D_80175D74;
+
+extern ActorActionHandler manoeva_callbacks[];
+
 #endif

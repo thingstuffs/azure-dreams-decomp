@@ -45,7 +45,6 @@ typedef struct {
     s16 height;
 } Object;
 
-extern u8 D_80174A74[];
 
 extern s32 find_floor_item_at_world_position(s16, s16, s16); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
 extern void *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z);

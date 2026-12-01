@@ -27,6 +27,11 @@ class RenameTests(unittest.TestCase):
         out = S.rename_tokens(text, 'S_8000_0', 'Thing')
         self.assertEqual(out, '/* S_8000_0 view */ Thing *a = (Thing *)b; S_8000_01 c; "S_8000_0";\n')
 
+    def test_forward_declaration_goes_with_the_view(self):
+        text = '#include "a.h"\nstruct S_8000_0;\nstruct S_8000_01;\nvoid f(struct S_8000_0 *p);\n'
+        out = S.rename_tokens(S.drop_forward_declaration(text, 'S_8000_0'), 'S_8000_0', 'Thing')
+        self.assertEqual(out, '#include "a.h"\nstruct S_8000_01;\nvoid f(Thing *p);\n')
+
     def test_add_include_after_last_include(self):
         text = '#include "common.h"\n#include "town/scene.h"\n\nint x;\n'
         out = S.add_include(text, 'shared/town_root.h')
@@ -57,6 +62,15 @@ class PlanSelectionTests(unittest.TestCase):
         overlap = {'file': 'f.c', 'edits': [(11, 14, 'z')]}
         other = {'file': 'g.c', 'edits': [(0, 5, 'x')]}
         self.assertEqual(S.disjoint_plans([a, nested, overlap, other]), [a, other])
+
+
+class DebtRiseTests(unittest.TestCase):
+    def test_lists_rising_classes_with_the_falls_beside(self):
+        before = {'f': {'pointer_casts': 2, 'generated_layouts': 1}, 'g': {'pointer_casts': 1}}
+        after = {'f': {'pointer_casts': 3, 'generated_layouts': 0}, 'g': {'pointer_casts': 1}, 'h': {'goto': 1}}
+        self.assertEqual(S.debt_rises(before, after), {
+            'f': {'rises': {'pointer_casts': [2, 3]}, 'falls': {'generated_layouts': [1, 0]}},
+            'h': {'rises': {'goto': [0, 1]}, 'falls': {}}})
 
 
 if __name__ == '__main__':

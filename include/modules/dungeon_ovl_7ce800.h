@@ -65,7 +65,7 @@ void finish_active_object_action(void);
 s32 move_actor_beside_player(void);
 void reset_active_object_action(void);
 void emit_scattered_animated_particles(struct S_807B09A0_0 *emitter);
-s32 render_particle_effect_object(void *object, s32 caller_a1, void *caller_a2);
+s32 render_particle_effect_object(void *object, s32 caller_a1, SpriteFrameState *caller_a2);
 void move_sprite_until_animation_finishes(u16 *object_data, ObjectPosition *motion, SpriteFrameState *update_state);
 typedef struct {
     s32 projection_flag;

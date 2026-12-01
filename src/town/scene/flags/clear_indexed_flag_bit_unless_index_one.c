@@ -2,7 +2,6 @@
 #include "common.h"
 #include "town/scene/flags.h"
 
-extern s32 *D_A0700F44[];
 
 /*
  * Clears the selected bit in D_A0700F44 using 32-bit word indexing, leaving reserved bit one

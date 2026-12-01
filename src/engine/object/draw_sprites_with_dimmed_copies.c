@@ -77,9 +77,9 @@ s32 draw_sprites_with_dimmed_copies(u8 *node_data, ObjectPosition *position, Spr
     do {
         copy_matrix_a = sprite_fixed_transform_matrix;
         copy_matrix_b = &effect_view_matrix;
-        scratch->h[0x04 / 2] = position->x.unsigned_parts.integer;
-        scratch->h[0x06 / 2] = position->y.unsigned_parts.integer;
-        scratch->h[0x08 / 2] = position->z.unsigned_parts.integer;
+        scratch->h[0x04 / 2] = position->x.w.i;
+        scratch->h[0x06 / 2] = position->y.w.i;
+        scratch->h[0x08 / 2] = position->z.w.i;
         scratch->sw[0xC4 / 4] = RotTransPers(scratch->b + 0x04, &scratch->sw[0xBC / 4], &scratch->sw[0x94 / 4], &scratch->sw[0x98 / 4]);
         render_state->flags |= 0x8000;
         sprite_scaled_depth_word[0] = (scaled_depth = (scratch->sw[0xC4 / 4]) << 2);

@@ -48,4 +48,21 @@ extern u8 troll_slot_d_ranged_form_attack_direction_frames[8];
 extern u8 troll_slot_f_ranged_form_attack_direction_frames[8];
 extern u8 troll_ranged_form_spell_direction_frames[];
 
+extern u8 D_8015DDC4[];
+extern u8 D_8015DDCC[];
+extern u8 D_8015DDDC[8];
+extern u8 D_8015DDE4[8];
+extern u8 D_8015DE24[];
+extern u8 D_8015DE2C[];
+extern u8 D_8015DE54[];
+extern u8 D_8015DE5C[];
+extern u8 D_80163DDC[8];
+extern u8 D_80163DE4[8];
+extern u8 D_8016FDDC[8];
+extern u8 D_8016FDE4[8];
+extern u8 D_80175DDC[8];
+extern u8 D_80175DE4[8];
+extern u8 D_80175DF4[];
+extern u8 D_80175DFC[];
+
 #endif

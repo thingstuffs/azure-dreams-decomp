@@ -67,7 +67,7 @@ void advance_actor_death_transition(ActorRecord *context, ObjectPosition *unused
             entity->hp = entity->max_hp;
             entity->facing = 0x400 - ((((u16)work->view.camera_rotation.parts.viewAngle) + 0x100) & 0xE00);
             context->unk_8C.handler = (ActorActionHandler)handle_player_input;
-            g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+            g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
         }
         break;
     }

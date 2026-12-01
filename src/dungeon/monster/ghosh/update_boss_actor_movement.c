@@ -12,7 +12,6 @@
 #include "dungeon/item.h"
 #include "engine/object.h"
 
-typedef void (*Callback)(void *, void *, void *, void *);
 
 #include "engine/texture/select_indirect_table_entry_api.h"
 #include "slus.h"
@@ -20,7 +19,6 @@ typedef void (*Callback)(void *, void *, void *, void *);
 
 
 extern void ghosh_motion_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
-extern Callback ghosh_action_handlers[];
 
 
 

@@ -33,8 +33,8 @@ void set_player_travel_timing(void *actor, ObjectPosition *motion, SpriteFrameSt
     if (speed_modifier == (-0x80)) {
         motion->x.v = (s32) ((*((s16 *) (((s8 *) actor) + 0x36))) << 0x10);
         motion->y.v = (s32) ((*((s16 *) (((s8 *) actor) + 0x38))) << 0x10);
-        motion->z.unsigned_parts.integer = (u16) (motion->z.unsigned_parts.integer - 0x80);
-        motion->z.unsigned_parts.integer = query_lowered_transform_position(motion);
+        motion->z.w.i = (u16) (motion->z.w.i - 0x80);
+        motion->z.w.i = query_lowered_transform_position(motion);
         initialize_record_with_handler_table(actor, (motion), sprite);
         return;
     }

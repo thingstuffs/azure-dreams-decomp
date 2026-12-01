@@ -34,14 +34,6 @@ typedef struct S_800CB9DC_1 {
     s32 unk_1C;
 } S_800CB9DC_1;
 
-typedef struct S_800CB9DC_2 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-    u8 pad_18[0x21C];
-    s32 unk_234;
-    u8 pad_238[0x34DC];
-    u16 unk_3714;
-} S_800CB9DC_2;   /* arg1 in advance_go_up_trap_sequence */
 
 typedef struct S_800CB9DC_3 {
     u8 pad_00[0x8];
@@ -62,7 +54,7 @@ typedef struct S_800CB9DC_9 {
 
 /* Updates go-up trap motion, then advances the player or removes the affected actor. */
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *motion_state_in, void *animation_in) {
-    S_800CB9DC_2 *motion_state = motion_state_in;
+    ObjectPosition *motion_state = motion_state_in;
     SpriteFrameState *animation= animation_in;
     SpriteFrameState *actor_data;
     s32 tile_mask;
@@ -75,8 +67,8 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *mot
     actor = trap_state->owner;
     actor_data = ((S_800CB9DC_1_pre *)actor)[-1].unk_04;
     position = ((S_800CB9DC_1_pre *)actor)[-1].unk_00;
-    vertical_speed = motion_state->unk_14 + 0xFFFA0000;
-    motion_state->unk_14 = vertical_speed;
+    vertical_speed = motion_state->velocity_z.v + 0xFFFA0000;
+    motion_state->velocity_z.v = vertical_speed;
     position->unk_08 = (s32) (position->unk_08 + vertical_speed);
     elapsed_frames = trap_state->ticks_remaining + 1;
     trap_state->ticks_remaining = elapsed_frames;
@@ -134,7 +126,7 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *mot
                 removal_flags = ((S_800CB9DC_1_pre *)actor)[-1].unk_16;
                 ((S_800CB9DC_1_pre *)actor)[-1].unk_16 = removal_flags | 0x8000;
                 global_flags = status_page->unk_14A0 | 0x8000;
-                actor_count = ((u16)actor_counts->activity_counts.parts.pending_action_count);
+                actor_count = actor_counts->activity_counts.parts.pending_action_count;
                 actor_count--;
                 status_page->unk_14A0 = global_flags;
                 actor_counts->activity_counts.parts.pending_action_count = actor_count;

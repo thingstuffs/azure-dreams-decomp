@@ -42,5 +42,5 @@ void begin_actor_random_warp(ActorRecord *entity, ObjectPosition *unused, Sprite
     position->room_index = find_active_rect_containing_point(position->tile_x,
         position->tile_y);
     refresh_actor_proximity_state(entity_state);
-    g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1;
+    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
 }

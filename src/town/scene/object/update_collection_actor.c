@@ -46,7 +46,6 @@ extern s32 D_8012F130[5];
 extern s32 collection_round_work[3];
 extern s16 D_80132AF2;
 extern u8 D_80289454[12];
-extern u8 D_80529080[12];
 /* Advances the object's motion sequence, switches animations, spawns effects, and handles its exit. */
 void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, SpriteFrameState *in2) {
     s16 *count_cursor;

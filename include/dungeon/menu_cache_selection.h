@@ -36,8 +36,7 @@ typedef struct CachedSelectionPanelNode {
 
 extern char *cached_selection_row_indicator_texts[2];
 
-void enqueue_script_message_command(void);
-void call_message_mode_handler(void);
+#include "slus.h"
 void complete_cached_message_transition(void *body);
 void queue_menu_message(ObjectNodeHeader *node);
 void poll_party_menu_cancel(void *body);

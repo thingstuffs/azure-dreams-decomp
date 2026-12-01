@@ -80,4 +80,9 @@ extern u8 D_8001AE04[];
 extern s32 D_800178A8;
 extern s32 D_80017AA0;
 extern s32 D_8001C378;
+extern s32 D_800170B4;
+extern ScenePositionEntry D_80018E18;
+extern ScenePositionEntry D_80018E30;
+extern ScenePositionEntry scene_operation_5be_entries[];
+
 #endif

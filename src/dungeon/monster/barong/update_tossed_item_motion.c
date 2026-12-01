@@ -179,11 +179,11 @@ fall:
             next_cell_y = motion->cell_y + direction->y;
             y = position->unk_04.w.i;
             if (next_cell_y == (y / 64)) {
-                if (((check_left_tile_and_center_height(position->unk_00.unsigned_parts.integer,
-                    position->unk_04.unsigned_parts.integer,
+                if (((check_left_tile_and_center_height((u16)position->unk_00.w.i,
+                    (u16)position->unk_04.w.i,
                                    position->unk_08.at02.v) << 16) != 0) ||
-                    (s16)sample_terrain_surface_height(position->unk_00.unsigned_parts.integer,
-                        position->unk_04.unsigned_parts.integer,
+                    (s16)sample_terrain_surface_height((u16)position->unk_00.w.i,
+                        (u16)position->unk_04.w.i,
                                   position->unk_08.at02.v) >= 0x200) {
                     position->unk_00.v -= motion->velocity_x;
                     motion->velocity_x = 0;

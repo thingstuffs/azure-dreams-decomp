@@ -9,7 +9,6 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/pulunpa.h"
 
-typedef ActorActionHandler Callback;
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -17,10 +16,6 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 extern s16 sample_terrain_surface_height();
 
-extern u8 pulunpa_action_resume_address[];
-extern u8 pulunpa_variant_action_address[];
-extern Callback D_80176380[];
-extern Callback D_801763E0[];
 
    /* monster in update_monster_facing_and_ground */
 
@@ -126,8 +121,8 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
     body->unk_90.value += motion->velocity_z.v;
 
     if (!(body->action_state_flags & 4)) {
-        floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer,
-                              motion->y.unsigned_parts.integer,
+        floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
+                              (u16)motion->y.w.i,
                               (s16)(actor->ground_height - 0x20));
         if (floor_height < 0x200) {
             actor_height = actor->ground_height;
@@ -159,7 +154,7 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
         actor->flags1C &= 0xF7FFFFFF;
     }
 
-    motion->z.unsigned_parts.integer = actor->ground_height + body->unk_90.parts.high;
+    motion->z.w.i = actor->ground_height + body->unk_90.parts.high;
     sprite->flags |= 0x40;
 
 }

@@ -64,11 +64,11 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
     }
     effect->update_callback = &move_fade_and_accelerate_effect;
     (effect->position)->x.w.i =
-        (s16) (parent->position->x.unsigned_parts.integer + x_offset);
+        (s16) (parent->position->x.w.i + x_offset);
     (effect->position)->y.w.i =
-        (s16) (parent->position->y.unsigned_parts.integer + y_offset);
+        (s16) (parent->position->y.w.i + y_offset);
     (effect->position)->z.w.i =
-        (s16) (parent->position->z.unsigned_parts.integer + z_offset);
+        (s16) (parent->position->z.w.i + z_offset);
     effect_state = NODE_BODY(effect);
     effect_state->unk_40 = (s32) (((rand() & 0x7FFF) - 0x4000) * 0x10);
     effect_state->unk_44 = (s32) (((rand() & 0x7FFF) - 0x4000) * 0x10);

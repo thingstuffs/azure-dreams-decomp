@@ -61,4 +61,20 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
 
 extern u8 glacier_action_resume_address;
 extern u8 glacier_object_callback_2[];
+extern u8 D_801708D4;
+extern u8 D_80170A0C[];
+extern u8 D_80170B48[];
+extern u8 D_801760AC[];
+extern u8 D_801760B4;
+extern u8 D_801760BC;
+extern u8 D_801760C4;
+extern u8 D_801760CC[];
+extern u8 D_801760D4;
+extern u8 D_801760DC[];
+extern u8 D_801760E4[];
+extern u8 D_801760FC[];
+extern u8 D_8017612C[];
+
+extern ActorActionHandler glacier_callbacks[];
+
 #endif

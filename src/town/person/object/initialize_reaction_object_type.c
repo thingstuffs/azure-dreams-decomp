@@ -4,8 +4,8 @@
 #include "town/person/object.h"
 
 #include "town/person/object/initialize_object_entries_api.h"          /* extern */
-extern M2C_UNK D_800C97F4;
 #include "town/data.h"
+extern M2C_UNK D_800C97F4;
 
 
 /* Initialize the object and set its handler and initial value. */

@@ -26,4 +26,6 @@ extern u8 kraken_charge_windup_direction_frames[];
 extern u8 kraken_action_resume_address[];
 extern u8 kraken_spell_direction_frames[];
 
+extern u8 D_8017406C[];
+
 #endif

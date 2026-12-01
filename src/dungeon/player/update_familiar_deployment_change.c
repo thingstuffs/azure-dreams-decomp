@@ -206,8 +206,8 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 object_scale->scale_y = 0x800;
                 object_scale->scale_x = 0x800;
                 object_position = ((S_8009345C_10_pre *)new_object)[-1].unk_00;
-                object_position->x.unsigned_parts.integer = (u16) map->x.w.i;
-                object_position->y.unsigned_parts.integer = (u16) map->y.w.i;
+                object_position->x.w.i = (u16) map->x.w.i;
+                object_position->y.w.i = (u16) map->y.w.i;
                 object_position->z.w.i = (s16) (map->z.w.i - 0x10);
                 func_80042640(new_object, new_object->species);
                 apply_actor_template_and_class(new_object, new_object->species, *message_or_list.base);

@@ -3,8 +3,8 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/actor/position.h"
 #include "dungeon/monster/ghosh.h"
-
 extern u8 ghosh_action_resume_address[];
+
 
 /* Initializes the state fields when the availability and value checks pass. */
 void advance_actor_movement_and_trap_check(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

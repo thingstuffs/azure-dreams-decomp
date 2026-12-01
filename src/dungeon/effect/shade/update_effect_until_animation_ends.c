@@ -5,7 +5,7 @@
 #include "slus.h"
 
 // Updates the object, retains its 0x6000 flags, and marks the preceding and global flags if any remain.
-void update_effect_until_animation_ends(void *dataAfterFlags, void *unused, SpriteFrameState *object) {
+void update_effect_until_animation_ends(void *dataAfterFlags, ObjectPosition *unused, SpriteFrameState *object) {
     u16 retainedFlags;
 
     advance_sprite_animation_and_textures(object);

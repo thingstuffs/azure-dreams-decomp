@@ -18,7 +18,6 @@
 
 
 
-extern u8 D_8016AA30[];
 extern M2C_UNK D_8016AE5C;
 
 /* Creates a dungeon actor and initializes its parts and state from the spawn flags. */

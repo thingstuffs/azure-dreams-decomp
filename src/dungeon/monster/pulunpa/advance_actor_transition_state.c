@@ -23,7 +23,6 @@ extern void spend_actor_mp(void *, s32);
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor.h"
 
-extern u8 pulunpa_variant_action_address[];
 
 
 typedef struct S_80176028_4 {

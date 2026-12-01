@@ -4,8 +4,6 @@
 #include "dungeon/actor/motion.h"
 #include "dungeon/monster/pulunpa.h"
 
-extern u8 pulunpa_action_resume_address[];
-extern u8 pulunpa_variant_action_address[];
 
 typedef struct S_80172538_0 {
     u8 pad_00[0x8C];

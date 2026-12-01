@@ -23,10 +23,6 @@ typedef struct SignedPositionView {
 
 /* Signed position integer half at +A; never substituted with an unsigned height view. */
 /* Signed height projection of a caller-owned position record; no separate allocation. */
-typedef struct SignedHeightView {
-    unsigned char pad_00[0xA];
-    short z; /* signed integer height component, in world units */
-} SignedHeightView;
 
 /* Three signed motion words at +C/+10/+14, preserving the sparse 0x18 extent. */
 /* Three motion increments within a caller-owned position record.

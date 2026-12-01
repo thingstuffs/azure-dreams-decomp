@@ -198,11 +198,6 @@ typedef union
     dungeon_setup_80284068_Cursor *entry;
 }
 dungeon_setup_80284068_CursorPtr;
-typedef struct dungeon_setup_802842A0_S_800172A0_2 {
-    u8 pad_00[0x1C];
-    s16 unk_1C;
-    s16 unk_1E;
-} dungeon_setup_802842A0_S_800172A0_2;
 typedef struct dungeon_setup_802842A0_S_800172A0_3 {
     void * unk_00;
     u8 pad_04[0x8];

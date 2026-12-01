@@ -105,7 +105,7 @@ void advance_actor_action_controller(ActorRecord *controller, void *action_conte
             s8 coordinate;
 
             reference_sprite = &reference_tile_object;
-            coordinate = ((s8)(sprite->room_index));
+            coordinate = ((sprite->room_index));
             if ((((coordinate == reference_sprite->room_index) &&
                         (coordinate >= 0)) ||
                  (get_tile_chebyshev_distance(reference_sprite, sprite) < 2)) &&

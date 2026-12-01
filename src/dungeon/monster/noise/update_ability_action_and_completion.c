@@ -202,7 +202,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
         if ((g_dungeon_status.active_actor) != 0) {
             return;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         body->unk_8C.handler = &noise_ability_resume_address;
         advance_status_timers(actor);
         actor->target_tile_y = 0;

@@ -929,9 +929,9 @@ void create_converging_color_particle(ObjectNodeHeader *spawn_arg, ObjectPositio
         effect->update_callback = converge_particle_position_and_color;
         register_node(effect, project_sprite_chain);
         position = effect->position;
-        position->x.w.i = (s16) ((origin->x.unsigned_parts.integer + (rand() & 0x3F)) - 0x20);
-        position->y.w.i = (s16) ((origin->y.unsigned_parts.integer + (rand() & 0x3F)) - 0x20);
-        position->z.w.i = (s16) ((origin->z.unsigned_parts.integer + (rand() & 0x3F)) - 0x20);
+        position->x.w.i = (s16) ((origin->x.w.i + (rand() & 0x3F)) - 0x20);
+        position->y.w.i = (s16) ((origin->y.w.i + (rand() & 0x3F)) - 0x20);
+        position->z.w.i = (s16) ((origin->z.w.i + (rand() & 0x3F)) - 0x20);
         sprite = effect->sprite;
         sprite->source = &view_marker_sprite_data;
         if (source->unk_14 & 1) {
@@ -963,7 +963,6 @@ typedef struct {
 } Offset3;
 
 
-extern u8 D_800DDC42;
 
 
 
@@ -987,10 +986,10 @@ void update_owner_attached_color_effect(OwnerAttachedColorBody *effect, ObjectPo
     offset.z = -D_800DDC42 - 8;
 
     source_pos = NODE_HEADER(effect->owner)->position;
-    source_x = source_pos->x.unsigned_parts.integer;
-    position->x.unsigned_parts.integer = source_x;
-    position->y.unsigned_parts.integer = source_pos->y.unsigned_parts.integer + offset.y;
-    position->z.unsigned_parts.integer = source_pos->z.unsigned_parts.integer + offset.z;
+    source_x = source_pos->x.w.i;
+    position->x.w.i = source_x;
+    position->y.w.i = source_pos->y.w.i + offset.y;
+    position->z.w.i = source_pos->z.w.i + offset.z;
 
     if ((s16)effect->phase == 0) {
         intensity = tint->color.c.b | (tint->color.c.r | tint->color.c.g);
@@ -1447,7 +1446,6 @@ void create_terrain_particle_emitter(s16 tile_x, s16 tile_y, s16 initial_value) 
 #endif
 
 #include "shared/sprite_source.h"
-extern SpriteSourceEntry scattered_particle_sprite_source;
 
    /* &scattered_particle_sprite_source in func_800F81A0 */
 
@@ -1601,7 +1599,7 @@ typedef struct S_807B0B3C_15 {
 
 
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
-s32 render_particle_effect_object(void *object, s32 caller_a1, void *caller_a2) {
+s32 render_particle_effect_object(void *object, s32 caller_a1, SpriteFrameState *caller_a2) {
     u8 *scratch;
     S_807B0B3C_12 *colors;
     S_807B0B3C_8 *verts;

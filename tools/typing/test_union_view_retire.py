@@ -390,6 +390,68 @@ class LedgerTextTest(unittest.TestCase):
         self.assertNotIn('owed once', first['evidence'])
         self.assertEqual(first, second)
 
+    def test_cover_adds_evidence_to_a_fold_that_says_covered(self):
+        ev = ("folded_into Fixed (include/fix.h): R.f is covered by Fixed (its leaves are a subset of Fixed's; "
+              'members used: v, w.i); its definition is replaced by the shared type and the accesses of at00 are '
+              "spelled with Fixed's member names; no cast added; all 1 units that include the declaration compile "
+              'identical; union retired. The same-object proof of the shape is owed once, on the Fixed row. '
+              'Earlier evidence: Held (x): y.')
+        rows = [{'id': 'a.h::R.f', 'file': 'a.h', 'status': 'retired', 'evidence': ev}]
+        notes = self.root / 'notes.tsv'
+        notes.write_text('a.h::R.f\t\tadded whole at src/a.c:3, its integer half stored at src/a.c:5\n')
+        out = self.run_text(rows, ['a.h::R.f'], mode='cover', notes=notes)['a.h::R.f']['evidence']
+        self.assertIn("R.f is covered by Fixed (its leaves are a subset of Fixed's; members used: v, w.i)", out)
+        self.assertNotIn('owed once', out)
+        self.assertIn('Earlier evidence: Held (x): y.', out)
+        self.assertTrue(out.endswith('16.16 value: added whole at src/a.c:3, its integer half stored at src/a.c:5'))
+        again = self.run_text([dict(rows[0], evidence=out)], ['a.h::R.f'], mode='cover', notes=notes)
+        self.assertEqual(again['a.h::R.f']['evidence'], out)
+
+    def test_fold_inside_check_needs_the_leaf_name(self):
+        text = 'union { s32 as_s32; struct { u8 pad_0C[2]; s16 unk_0E; } half; } unk_0C;'
+        members = UVR.union_members(text, 0, len(text))[0]
+        rows = [{'id': 'a.c::half.unk_02', 'owner': 'half', 'path': 'unk_02'},
+                {'id': 'a.c::half.unk_0E', 'owner': 'half', 'path': 'unk_0E'}]
+        self.assertEqual([r['id'] for r in UVR.fields_inside(rows, members)], ['a.c::half.unk_0E'])
+
+    def test_reopened_retirement_is_held_without_its_verdict(self):
+        retired = ('Retired (pointer alone, compile trial): casts added: 3. Earlier evidence: Held (two_objects): '
+                   'one slot holds two objects; sites a.c:4.')
+        self.assertEqual(UVR.reopened_prior(retired), 'Held (two_objects): one slot holds two objects; sites a.c:4.')
+        self.assertEqual(UVR.reopened_prior('Retired (padding): nothing reads it.'), '')
+        self.assertEqual(UVR.reopened_prior('UNION: a.c:3'), 'UNION: a.c:3')
+        led = self.root / 'ledger/unions.jsonl'
+        row = {'id': 'a.c::S.f', 'status': 'retired', 'retired_to_cast': ['a.c:4 (T *)'], 'evidence': retired}
+        led.write_text(json.dumps(row) + '\n')
+        census = UVR.UC.census
+        UVR.UC.census = lambda root: []
+        try:
+            res = dict(status='held', reason='casts_rise', detail='three view casts')
+            res['evidence'] = UVR.hold_evidence(res)
+            UVR.refresh_rows(self.root, led, {'a.c::S.f': res})
+        finally:
+            UVR.UC.census = census
+        out = json.loads(led.read_text())
+        self.assertEqual((out['status'], out['hold_reason'], out['retired_to_cast']), ('unproven', 'casts_rise', []))
+        self.assertTrue(out['evidence'].startswith('Held (casts_rise): casts rise (three view casts)'))
+        self.assertNotIn('Retired', out['evidence'])
+        self.assertNotIn('two_objects', out['evidence'])     # a hold replaces an earlier hold (with_prior)
+
+    def test_amend_a_retired_row(self):
+        rows = [{'id': 'a.h::S.f', 'file': 'a.h', 'status': 'retired', 'retired_to_cast': ['a.c:64 (u8 *)'],
+                 'evidence': 'Retired (pointer alone): casts added: 1.'},
+                {'id': 'a.h::S.g', 'file': 'a.h', 'status': 'unproven', 'evidence': 'Held (x): y.'}]
+        import argparse
+        led = self.root / 'ledger/unions.jsonl'
+        led.write_text(''.join(json.dumps(r) + '\n' for r in rows))
+        args = argparse.Namespace(apply=True, notes=None, proof=None, mode='amend', note='the store needs no cast.',
+                                  casts=[])
+        UVR.ledger_text(self.root, led, rows, ['a.h::S.f', 'a.h::S.g'], args)
+        out = {r['id']: r for r in map(json.loads, led.read_text().splitlines())}
+        self.assertEqual(out['a.h::S.f']['evidence'], 'Retired (pointer alone): casts added: 1. Amended: the store needs no cast.')
+        self.assertEqual(out['a.h::S.f']['retired_to_cast'], [])
+        self.assertEqual(out['a.h::S.g']['evidence'], 'Held (x): y.')
+
     def test_prove_needs_the_comment_in_the_file(self):
         (self.root / 'include/fix.h').write_text('/* UNION: src/a.c:3 (v) and :5 (w.i) -\n * one word. */\ntypedef union Fixed { int v; } Fixed;\n')
         rows = [{'id': 'include/fix.h::Fixed.Fixed', 'file': 'include/fix.h', 'status': 'unproven',

@@ -12,6 +12,7 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/system.h"
+extern u8 ghosh_action_resume_address[];
 
 typedef struct {
     unsigned char pad8c[0x8c];
@@ -52,7 +53,6 @@ typedef struct {
     u8 *unkac;
 } DungeonEntry;
 
-extern u8 ghosh_action_resume_address[];
 
 struct SpriteFrameState;
 extern void clear_actor_action_markers(u8 *state);
@@ -100,7 +100,7 @@ void advance_transition_animation(DungeonState *state, Arg1 *motion, SpriteFrame
                 effect = D_800F93AA;
                 state->action_handler = ghosh_action_resume_address;
                 g_dungeon_status.active_actor = 0;
-                g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1;
+                g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
                 *(u16 *)((u8 *)actor + 0x46) &= 0x7FFF;
                 *&system_update_flags = system_update_flags | 8;
                 queue_pool_service_script(effect);

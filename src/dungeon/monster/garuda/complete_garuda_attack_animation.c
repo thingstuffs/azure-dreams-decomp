@@ -11,7 +11,6 @@
 #include "dungeon/system.h"
 
 
-extern u8 D_801748B8[];
 
 #include "dungeon/actor/spend_actor_mp_api.h"
 

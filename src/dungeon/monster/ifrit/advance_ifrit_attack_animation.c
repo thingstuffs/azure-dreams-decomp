@@ -15,7 +15,6 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/object.h"
 
-extern u8 ifrit_action_resume_address[];
 
 /* Advance the actor animation action and restore actor state when it finishes. */
 void advance_ifrit_attack_animation(ActorRecord *action, ObjectPosition *actor_id, SpriteFrameState *sprite, ActorRecord *actor) {

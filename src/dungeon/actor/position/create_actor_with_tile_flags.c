@@ -22,7 +22,6 @@ struct ObjectNodeHeader;
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
-extern u8 D_800D4158;
 extern u8 actor_default_action_address;
 extern s32 D_800DEEC0;
 

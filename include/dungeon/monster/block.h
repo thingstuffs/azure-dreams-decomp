@@ -39,29 +39,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 typedef struct {
-    u8 pad0[2];
-    u16 x;
-    u8 pad4[2];
-    u16 y;
-    u8 pad8[2];
-    u16 z;
-} CB_8017087C_CopyFields;
-
-typedef struct {
-    u8 pad0[0xC];
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 padF;
-    s16 field10;
-    u8 pad12[2];
-    u16 field14;
-    u8 pad16[6];
-    s16 field1C;
-    s16 field1E;
-} CB_8017087C_Part;
-
-typedef struct {
     ObjectNodeHeader header;
     u8 pad20[0x40];
     ActorRecord *field60;
@@ -198,17 +175,6 @@ typedef struct S_80172944_0 {
 
 
 
-typedef struct CB_80172BCC_S_func_80C953CC_3 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0xF];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x6];
-    void *unk_2C;
-} CB_80172BCC_S_func_80C953CC_3;
 
 typedef struct CB_80172BCC_S_func_80C953CC_4 {
     u8 pad_00[0x8];
@@ -230,10 +196,6 @@ typedef struct CB_80172BCC_S_func_80C953CC_4 {
     s8 unk_73;
 } CB_80172BCC_S_func_80C953CC_4;
 
-typedef struct CB_80172BCC_S_func_80C953CC_5 {
-    u8 pad_00[0xA6];
-    u16 unk_A6;
-} CB_80172BCC_S_func_80C953CC_5;
 
 typedef struct CB_80172BCC_S_func_80C953CC_6 {
     u8 pad_00[0x24];
@@ -297,12 +259,6 @@ typedef struct S_80173364_0 {
 /* Run this action and restore the main state CB_80173364_handler when it completes. */
 
 
-typedef struct CB_8017339C_S_80173D4C_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0x10];
-    s8 unk_26;
-} CB_8017339C_S_80173D4C_1;   /* arg2 in func_8017339C */
 
 /* Advances the actor_in action state and updates its directional animation. */
 
@@ -401,12 +357,6 @@ typedef struct CB_80174724_S_80C96F24_4 {
     s16 unk_1E;
 } CB_80174724_S_80C96F24_4;   /* state in func_80174724 */
 
-typedef struct CB_80174724_S_80C96F24_5 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} CB_80174724_S_80C96F24_5;   /* position in func_80174724 */
-
 
 
 typedef struct {
@@ -427,27 +377,12 @@ typedef struct S_80174B3C_1 {
     s8 action_tick;
 } S_80174B3C_1;   /* state in func_80174B3C */
 
-typedef struct CB_80174B3C_S_80174B3C_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x6];
-    u16 unk_0A;
-} CB_80174B3C_S_80174B3C_2;   /* &g_dungeon_status in func_80174B3C */
 
 /* Enter action 23, then release the state CB_80174B3C_handler when the entity action completes. */
 
 /* Processes input, then blends three state channels toward 0x80 and marks completion. */
 
-typedef struct CB_80174D14_S_80C97514_12 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} CB_80174D14_S_80C97514_12;   /* temp_v0_2 in func_80174D14 */
 
-typedef struct CB_80174D14_S_80C97514_14 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} CB_80174D14_S_80C97514_14;   /* ((CB_80174D14_S_80C97514_12 *)temp_v0_2)->unk_08 in func_80174D14 */
 
 typedef struct CB_80174D14_S_80C97514_15 {
     u8 pad_00[0x2A];
@@ -468,10 +403,6 @@ typedef struct CB_80174D14_S_80C97514_0 {
     u8 pad_A6[0x6];
     void * unk_AC;
 } CB_80174D14_S_80C97514_0;   /* arg0 in func_80174D14 */
-
-typedef struct CB_80174D14_S_80C97514_2 {
-    u8 unk_00;
-} CB_80174D14_S_80C97514_2;   /* &D_801753A9 in func_80174D14 */
 
 
 
@@ -641,7 +572,7 @@ s32 project_linked_effect_quads(void *point, ObjectPosition *position, SpriteFra
 void update_radial_effect_band(struct RadialBandSegment *effect, ObjectPosition *position, s32 effect_param);
 void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, struct ObjectPosition *origin, void *entity);
 void wait_actor_activity_then_complete(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
-void finish_sprite_and_restore_tint(MonsterTintTransition *task, void *context, struct SpriteFrameState *input);
+void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition *context, struct SpriteFrameState *input);
 void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, struct ObjectPosition *position, SpriteFrameState *entity, void *actor);
 void resume_actor_after_floor_trap(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);
 void resume_actor_after_action_flag(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity);

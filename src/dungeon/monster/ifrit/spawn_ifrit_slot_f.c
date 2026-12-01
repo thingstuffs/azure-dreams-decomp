@@ -21,9 +21,7 @@
 
 
 
-extern u8 ifrit_object_callback_4[];
-extern u8 ifrit_slot_f_direction_frames[];
-extern u8 ifrit_slot_f_sleep_direction_frames[];
+#include "dungeon/monster/ifrit.h"
 void ifrit_slot_f_action_resume_address(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *entity, ActorRecord *actor_state);
 
 /* Creates an Ifrit actor at the supplied tile and height, then initializes mode flags, status, and

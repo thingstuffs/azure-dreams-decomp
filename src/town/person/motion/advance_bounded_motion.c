@@ -40,14 +40,14 @@ void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, Sp
     switch (quadrant) {
     case 0:
         if (entity->origin_x + entity->roam_range_x < motion->x.w.i) {
-            motion->x.unsigned_parts.integer = ((u16)entity->origin_x) + *(u16 *)&entity->roam_range_x;
+            motion->x.w.i = ((u16)entity->origin_x) + *(u16 *)&entity->roam_range_x;
             initialize_object_assigns_state_data(entity, motion, context);
             return;
         }
         break;
     case 1:
         if ((entity->origin_y) + entity->roam_range_y < motion->y.w.i) {
-            motion->y.unsigned_parts.integer = (u16)entity->origin_y + *(u16 *)&entity->roam_range_y;
+            motion->y.w.i = (u16)entity->origin_y + *(u16 *)&entity->roam_range_y;
             initialize_object_assigns_state_data(entity, motion, context);
             return;
         }
@@ -58,7 +58,7 @@ void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, Sp
             u16 extent;
             center = ((u16)entity->origin_x);
             extent = *(u16 *)&entity->roam_range_x;
-            motion->x.unsigned_parts.integer = center - extent;
+            motion->x.w.i = center - extent;
             initialize_object_assigns_state_data(entity, motion, context);
             return;
         }
@@ -69,7 +69,7 @@ void advance_bounded_motion(TownObjectRecord *entity, ObjectPosition *motion, Sp
             u16 extent;
             center = (u16)entity->origin_y;
             extent = *(u16 *)&entity->roam_range_y;
-            motion->y.unsigned_parts.integer = center - extent;
+            motion->y.w.i = center - extent;
             initialize_object_assigns_state_data(entity, motion, context);
             return;
         }

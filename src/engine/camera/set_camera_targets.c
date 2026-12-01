@@ -14,7 +14,7 @@ void set_camera_targets(void *target_position, void *target_rotation, u16 transi
     s32 angle_delta;
     s32 within_half_turn;
     if (target_position != 0) {
-        initialize_three_component_interpolation(&state->slot[0].unk_04, target_position, transition_param, &state->camera_position.parts.camera_position_x);
+        initialize_three_component_interpolation(&state->slot[0].unk_04, target_position, transition_param, &state->camera_position.camera_position_x);
     }
     if (target_rotation != 0) {
         s32 current_angle_wide_m;

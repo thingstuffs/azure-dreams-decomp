@@ -42,12 +42,12 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1,
     } else {
         state_or_flags = (s32)&g_dungeon_status.turn_scale;
         if ((((DungeonGlobalStatus *)state_or_flags)->flags & 0x2000) ||
-            ((DungeonGlobalStatus *)state_or_flags)->activity_counts.parts.pending_action_count != 0) {
+            (s16)((DungeonGlobalStatus *)state_or_flags)->activity_counts.parts.pending_action_count != 0) {
             saved_entity->action_id = 14;
             return;
         }
         ((DungeonGlobalStatus *)state_or_flags)->activity_counts.parts.pending_action_count =
-            (u16)((DungeonGlobalStatus *)state_or_flags)->activity_counts.parts.pending_action_count + 1;
+            ((DungeonGlobalStatus *)state_or_flags)->activity_counts.parts.pending_action_count + 1;
     }
 
     {

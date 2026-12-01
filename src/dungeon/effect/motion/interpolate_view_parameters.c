@@ -43,16 +43,16 @@ void interpolate_view_parameters(void *tracker) {
     target_values = (*(void **)((u8 *)tracker + 0xC));
     (*(u16 *)((u8 *)tracker + 6)) = (u16) target_values->unk_06;
     (*(u16 *)((u8 *)tracker + 8)) = (u16) target_values->unk_0A;
-    blend_state->camera_position.parts.camera_position_x = (u16) ((u16)blend_state->camera_position.parts.camera_position_x) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 4))
-        - blend_state->camera_position.parts.camera_position_x) >> 2);
-    blend_state->camera_position.parts.camera_position_y = (u16) ((u16)blend_state->camera_position.parts.camera_position_y) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 6))
-        - blend_state->camera_position.parts.camera_position_y) >> 2);
+    blend_state->camera_position.camera_position_x = (u16) ((u16)blend_state->camera_position.camera_position_x) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 4))
+        - blend_state->camera_position.camera_position_x) >> 2);
+    blend_state->camera_position.camera_position_y = (u16) ((u16)blend_state->camera_position.camera_position_y) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 6))
+        - blend_state->camera_position.camera_position_y) >> 2);
     third_pending = (Row_81916800_S_81916800_3 *)D_80025B1C;
     if (third_pending->unk_00 != 0) {
-        blend_state->camera_position.parts.camera_position_z = (u16) ((u16)blend_state->camera_position.parts.camera_position_z) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 8))
-            - blend_state->camera_position.parts.camera_position_z) >> 2);
+        blend_state->camera_position.camera_position_z = (u16) ((u16)blend_state->camera_position.camera_position_z) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 8))
+            - blend_state->camera_position.camera_position_z) >> 2);
     }
-    third_pending->unk_00 = blend_state->camera_position.parts.camera_position_z != (s16) (*(u16 *)((u8 *)tracker + 8));
+    third_pending->unk_00 = blend_state->camera_position.camera_position_z != (s16) (*(u16 *)((u8 *)tracker + 8));
     blend_state->view_offset.parts.view_offset_x = (u16) ((s32) (((u16)blend_state->view_offset.parts.view_offset_x) << 0x10) >> 0x12);
     blend_state->view_offset.parts.view_offset_y = (u16) ((s32) (((u16)blend_state->view_offset.parts.view_offset_y) << 0x10) >> 0x12);
 }
@@ -260,7 +260,7 @@ void *create_rotating_particle_sprite(s32 *owner_data, Row_81916E00_Copy24 *init
 
 /* Advances a point along the radial direction given by two angles and increments the owner's update
    counter. */
-void update_orbit_projectile_trail(Row_81916F10_S_80024710_0 *object, Row_81916F10_S_80024710_2 *position) {
+void update_orbit_projectile_trail(Row_81916F10_S_80024710_0 *object, ObjectPosition *position) {
     s32 angle_scale_x;
     s32 angle_scale_y;
     Row_81916F10_S_80024710_1 *state;
@@ -268,10 +268,10 @@ void update_orbit_projectile_trail(Row_81916F10_S_80024710_0 *object, Row_81916F
     state = object->unk_00;
     state->unk_14 = (u16) (state->unk_14 + 1);
     angle_scale_x = rsin(object->unk_0E);
-    position->unk_00 = (s32) (position->unk_00 + ((angle_scale_x >> 4) * (rsin(object->unk_10) >> 4) * 0x1C));
+    position->x.v = (s32) (position->x.v + ((angle_scale_x >> 4) * (rsin(object->unk_10) >> 4) * 0x1C));
     angle_scale_y = rsin(object->unk_0E);
-    position->unk_04 = (s32) (position->unk_04 + ((angle_scale_y >> 4) * (rcos(object->unk_10) >> 4) * 0x1C));
-    position->unk_08 = (s32) (position->unk_08 + ((rcos(object->unk_0E) >> 4) * 0x1C00));
+    position->y.v = (s32) (position->y.v + ((angle_scale_y >> 4) * (rcos(object->unk_10) >> 4) * 0x1C));
+    position->z.v = (s32) (position->z.v + ((rcos(object->unk_0E) >> 4) * 0x1C00));
 }
 
 /* Creates a randomly rotated sprite behind the source along its radial direction, with size and color
@@ -534,8 +534,8 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_800
         endpoints->unk_10 = owner->target_y;
         endpoints->unk_14 = owner->target_z;
 
-        dx = owner->target_x - start_pos->unk_00.at00_s32.v;
-        dy = owner->target_y - start_pos->unk_04.at00_s32.v;
+        dx = owner->target_x - start_pos->unk_00.v;
+        dy = owner->target_y - start_pos->unk_04.v;
         dz = owner->target_z - start_pos->unk_08.v;
 
         state->unk_0E = ratan2(
@@ -595,8 +595,8 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func
         scale = effect->timer << 5;
         visual->scale_y = scale;
         visual->scale_x = scale;
-        transform->unk_08.unsigned_parts.integer =
-            (u16) (transform->unk_08.unsigned_parts.integer - 2);
+        transform->unk_08.w.i =
+            (u16) (transform->unk_08.w.i - 2);
     case 1:
         if (effect->timer >= 0x20) {
             effect->timer = 0U;
@@ -616,10 +616,10 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func
         break;
     }
 
-    transform->unk_00.at02_s16.v = (s16) (transform->unk_0E
+    transform->unk_00.w.i = (s16) (transform->unk_0E
         + ((s32) ((rcos(effect->orbit_angle) >> 4) * (s16) effect->radius)
            >> 8));
-    transform->unk_04.at02_s16.v = (s16) (transform->unk_12
+    transform->unk_04.w.i = (s16) (transform->unk_12
         + ((s32) ((rsin(effect->orbit_angle) >> 4) * (s16) effect->radius)
            >> 8));
 }

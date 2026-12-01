@@ -3,6 +3,7 @@
 struct TownCollectionSequence;
 
 #include "common.h"
+#include "shared/town_state.h"
 
 struct FallingTimedSceneObject;
 
@@ -90,6 +91,9 @@ extern u8 D_805305D8[];
 extern u8 D_80530638[];
 extern u8 D_8053067C[];
 extern u8 gym_survival_label[16];
+extern u8 D_80528910[];
+extern u8 D_8052BC34[16];
+extern TownRewardValues D_80526448;
 extern u8 D_80288F60[];
 extern u8 D_80288F88[];
 extern u8 D_80288FF0[];

@@ -2,7 +2,6 @@
 #include "town/scene/dialogue.h"
 #include "town/data.h"
 
-extern u8 D_80016108[];
 
 /* Prepare and return the shared text buffer using the source and D_80016108. */
 void *prepare_shared_text_buffer(s32 source)

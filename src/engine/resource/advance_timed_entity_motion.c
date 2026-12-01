@@ -34,9 +34,9 @@ void apply_camera_shake(MATRIX *matrix)
 
     if (motion_state->field8 != 0) {
         if (direction_state->frame_counter & 2) {
-            matrix->t[1] += (s16)motion_state->u.unsigned_parts.integer >> 1;
+            matrix->t[1] += motion_state->u.w.i >> 1;
         } else {
-            matrix->t[1] -= (s16)motion_state->u.unsigned_parts.integer >> 1;
+            matrix->t[1] -= motion_state->u.w.i >> 1;
         }
 
         if (direction_state->frame_counter & 1) {

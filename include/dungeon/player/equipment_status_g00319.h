@@ -24,8 +24,7 @@ extern s32 *actor_direction_sprites;
 extern void *get_unused_text_buffer(void);
 #include "dungeon/system.h"
 #include "engine/graphics.h"
-void load_default_object_palette(short index);
-int load_wand_palette(short index);
+#include "slus.h"
 extern u8 item_suffix_strings_crystal_bell_loupe[];
 extern u8 D_800DD2B4[];
 extern u8 D_800DD2C4[];
@@ -36,7 +35,6 @@ extern u8 D_800E081C[];
 extern u8 D_800E0844[];
 extern u8 D_800E0853[];
 extern u8 D_800E0862[];
-void load_equipment_change_palette(short index);
 extern u8 D_800DD2EC[];
 extern u8 D_800E0874[];
 extern u8 D_800E089C[];

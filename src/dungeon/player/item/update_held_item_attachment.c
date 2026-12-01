@@ -59,11 +59,11 @@ void update_held_item_attachment(HeldItemAttachment *effect, ObjectPosition *pos
                     effect->approach_ticks;
             } else {
                 effect->approach_ticks = 0;
-                position->x.unsigned_parts.integer = effect->target_position->x.unsigned_parts.integer
+                position->x.w.i = effect->target_position->x.w.i
                     + (u16)offsets.vx;
-                position->y.unsigned_parts.integer = effect->target_position->y.unsigned_parts.integer
+                position->y.w.i = effect->target_position->y.w.i
                     + (u16)offsets.vy;
-                position->z.unsigned_parts.integer = effect->target_position->z.unsigned_parts.integer
+                position->z.w.i = effect->target_position->z.w.i
                     + (u16)offsets.vz;
             }
             if (effect->visibility == 0) {

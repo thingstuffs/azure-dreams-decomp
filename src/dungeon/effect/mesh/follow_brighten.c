@@ -254,19 +254,19 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
       point_component = point_base[segment];
       coord_offset = point_component * (s16) point_scale;
       coord_offset >>= 8;
-      scratch->vertices[0].vx = origin_bytes->x.unsigned_parts.integer + coord_offset;
+      scratch->vertices[0].vx = origin_bytes->x.w.i + coord_offset;
       point_component = point_base[segment + 1];
       coord_offset = point_component * (s16) point_scale;
       coord_offset >>= 8;
-      scratch->vertices[1].vx = origin_bytes->x.unsigned_parts.integer + coord_offset;
+      scratch->vertices[1].vx = origin_bytes->x.w.i + coord_offset;
       point_component = point_base[segment + 0x11];
       coord_offset = point_component * (s16) point_scale;
       coord_offset >>= 8;
-      scratch->vertices[0].vy = origin_bytes->y.unsigned_parts.integer + coord_offset;
+      scratch->vertices[0].vy = origin_bytes->y.w.i + coord_offset;
       point_component = point_base[segment + 0x12];
       coord_offset = point_component * (s16) point_scale;
       coord_offset >>= 8;
-      scratch->vertices[1].vy = origin_bytes->y.unsigned_parts.integer + coord_offset;
+      scratch->vertices[1].vy = origin_bytes->y.w.i + coord_offset;
     }
     {
       SVECTOR *start_vertex = &scratch->vertices[0];
@@ -352,7 +352,7 @@ s32 queue_height_offset_rings(ovl_18d0850_818B11B4_S_818B11B4_0 *source, ObjectP
             height = ((ovl_18d0850_818B11B4_S_818B11B4_1 *)height_cursor)->unk_1A;
             scaled_segment = segment_index << 0x11;
             queue_shaded_line_segments(segment_source, height_ref, context, angle,
-                         (u32)(s16)(height_ref->z.unsigned_parts.integer - height),
+                         (u32)(s16)(height_ref->z.w.i - height),
                          trig_buffer, 0xFF, scaled_segment >> 0x10);
             height_cursor = (u8 *)height_cursor + 2;
             segment_index++;
@@ -399,7 +399,7 @@ s32 queue_phase_shifted_rings(ovl_18d0850_818B1334_S_818B1334_1 *source, ObjectP
         source_arg = source;
         angle_offset = ((ovl_18d0850_818B1334_S_818B1334_2 *)offset_cursor)->unk_1A;
         entry_angle = entry_index << 0x11;
-        queue_shaded_line_segments(source_arg, target, context, radius, (s32) (s16) (target->z.unsigned_parts.integer - angle_offset), circle_table, 0xFF, entry_angle >> 0x10);
+        queue_shaded_line_segments(source_arg, target, context, radius, (s32) (s16) (target->z.w.i - angle_offset), circle_table, 0xFF, entry_angle >> 0x10);
         offset_cursor += 2;
         entry_index += 1;
     } while (entry_index < 8);
@@ -446,7 +446,7 @@ s32 draw_remaining_shaded_rings(ovl_18d0850_818B1484_S_818B1484_1 *effect, Objec
             entry_offset = ((ovl_18d0850_818B1484_S_818B1484_2 *)entry_ptr)->unk_1A;
             entry_arg = entry_index << 0x11;
             queue_shaded_line_segments(effect_arg, target, context, entry_scale,
-                         (s32) (s16) (target->z.unsigned_parts.integer - entry_offset),
+                         (s32) (s16) (target->z.w.i - entry_offset),
                          table_ptr, 0xFF, entry_arg >> 0x10);
             entry_ptr += 2;
             entry_index += 1;

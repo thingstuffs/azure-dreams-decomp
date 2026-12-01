@@ -10,7 +10,6 @@
 #include "sdk/libgte.h"
 #include "dungeon/monster/hikewne_frames.h"
 
-typedef void (*Callback)(void *, void *, void *, void *);
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -22,7 +21,6 @@ extern void hikewne_action_resume_address(ActorRecord *actor_arg, ObjectPosition
 #include "dungeon/item.h"
 #include "engine/texture.h"
 
-extern Callback hikewne_behavior_handlers[];
 
 
 /* Update entity behavior, movement, directional animation, and ground height. */

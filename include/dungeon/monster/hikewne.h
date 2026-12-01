@@ -5,6 +5,7 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "records/Rec_func_800A9E70_arg0.h"
+#include "dungeon/actor/callback.h"
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
 extern u8 hikewne_alt_direction_frames[];
@@ -45,4 +46,9 @@ void advance_hikewne_attack_animation(ActorRecord *action_data, ObjectPosition *
 
 extern u8 hikewne_item_use_direction_frames[];
 extern u8 hikewne_motion_frame_set;
+extern u8 D_801740F8[];
+
+extern ActorCallback hikewne_behavior_handlers[];
+extern ActorActionHandler hikewne_slot_f_behavior_handlers[];
+
 #endif

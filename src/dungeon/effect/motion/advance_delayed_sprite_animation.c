@@ -27,7 +27,7 @@ typedef struct S_8182718C_1 {
 } S_8182718C_1;
 
 /* Advance a timed two-state action and propagate target status flags. */
-void advance_delayed_sprite_animation(void *state_data_arg, void *unused, SpriteFrameState *target) {
+void advance_delayed_sprite_animation(void *state_data_arg, ObjectPosition *unused, SpriteFrameState *target) {
     S_8182718C_0 *state_data = state_data_arg;
     s16 state;
     u16 timer;

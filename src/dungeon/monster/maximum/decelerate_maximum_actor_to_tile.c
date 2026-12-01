@@ -16,25 +16,6 @@ typedef struct {
 } S810AF65C_0;
 
 typedef struct {
-    u8 pad_00_02[2];
-    s16 field_02;
-    u8 pad_04_06[2];
-    s16 field_06;
-    u8 pad_08_0c[4];
-    s32 field_0c;
-    s32 field_10;
-    s32 field_14;
-} S810AF65C_1;
-
-typedef struct {
-    u8 pad_00_14[0x14];
-    u16 flags;
-    u8 pad_16_24[0x0e];
-    u8 tile_x;
-    u8 tile_y;
-} S810AF65C_2;
-
-typedef struct {
     u8 pad_00_1c[0x1c];
     s32 state_flags;
     u8 pad_20_28[8];
@@ -43,7 +24,7 @@ typedef struct {
     u16 movement_facing;
 } S810AF65C_3;
 
-extern u8 maximum_action_continuation_address[];
+#include "dungeon/monster/maximum.h"
 
 /* Updates directional movement, then returns the actor to its tile position. */
 void decelerate_maximum_actor_to_tile(S810AF65C_0 *animation, ObjectPosition *motion,

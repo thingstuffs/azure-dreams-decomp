@@ -48,4 +48,9 @@ extern u8 D_80173EDC[8];
 extern u8 D_80173EE4[];
 
 extern void *beldo_object_callback[];
+extern s32 D_80173F84[];
+extern u8 *D_80173F90;
+
+extern ActorActionHandler beldo_callbacks[];
+
 #endif

@@ -57,11 +57,11 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     global_base = &g_game_work;
     town = g_game_work.draw_buffer;
     output = town->packetCursor;
-    scratch->unk_20.p = (u8 *)town + 0x8B0;
+    scratch->unk_20 = (u8 *)town + 0x8B0;
     origin_y = D_80100D88;
     origin_x = (u16)town_display_offset;
     context_data = sprite->source;
-    scratch->unk_118.p = context_data;
+    scratch->unk_118 = sprite->source;
     sprite->color.c.code = context_data->unk_01;
 
     angle_or_coord = (u8)object->phase;
@@ -291,7 +291,7 @@ reverse_segment:
 
 /* Projects and draws visible textured strips, returning the next free primitive. */
 void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFrameState *sprite, TownStripScratch *draw_state, void *prim_buffer, u16 texture_index) {
-    s32 buckets[2];
+    u8 *buckets[2];
     u16 texture_id;
     u16 base_shade;
     u16 screen_y;
@@ -302,7 +302,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
     register s32 uv_value;
     register s32 uv_value_2;
     s32 bucket_offset;
-    s32 bucket;
+    u8 *bucket;
     s32 uv_left;
     s32 uv_height;
     s32 coord_value;
@@ -328,12 +328,12 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
     void *packet_cursor;
     void *entry_cursor;
     s32 half_index;
-    s32 texture_entry;
+    u8 *texture_entry;
     S_800A41D8_7 *texture;
     s32 strip_index;
-    s32 *bucket_list;
-    s32 *bucket_slot;
-    s32 bucket_addr;
+    u8 **bucket_list;
+    u8 **bucket_slot;
+    u8 *bucket_addr;
     s32 visible_count;
 
     visible_count = 0;
@@ -426,7 +426,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     shade_view->unk_04 = (s8) shade;
                     shade_view->unk_2C = (s8) shade;
                 }
-                texture_entry = draw_state->unk_118.n + ((((strip_index & 1) * 2) + ((s32) (texture_id
+                texture_entry = draw_state->unk_118 + ((((strip_index & 1) * 2) + ((s32) (texture_id
                     << 0x10) >> 0xE)) * 0xC);
                 do {
                     S_800A41D8_5 *quad_view = (S_800A41D8_5 *)prim_buffer;
@@ -435,7 +435,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     quad_view->unk_07 =
                         (u8) (quad_view->unk_07
                         | (sprite->color.c.code & 2));
-                    texture = (S_800A41D8_7 *)(unsigned long)(u32)texture_entry;
+                    texture = (S_800A41D8_7 *)texture_entry;
                     draw_state->unk_08 = texture->unk_08;
                     draw_state->uv_top.n = (s32) texture->unk_09;
                     uv_left = draw_state->unk_08;
@@ -470,17 +470,17 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     quad_view->unk_1D =
                         (u8) (quad_view->unk_1D - 1);
                     quad_view->unk_25 = (u8) (quad_view->unk_25 - 1);
-                    AddPrim(draw_state->unk_20.n
-                        + (((u32) ((s32) (0 - ((texture_entry - draw_state->unk_118.n) * 0x55555555))
+                    AddPrim(draw_state->unk_20
+                        + (((u32) ((s32) (0 - ((texture_entry - draw_state->unk_118) * 0x55555555))
                         >> 2) / 12U) * 4), prim_buffer);
                     bucket_index = (u32) ((s32) (0 - ((texture_entry
-                        - draw_state->unk_118.n) * 0x55555555)) >> 2) / 12U;
+                        - draw_state->unk_118) * 0x55555555)) >> 2) / 12U;
                     prim_buffer += 0x28;
                     bucket_offset = half_index * 4;
                     half_index += 1;
-                    bucket_slot = (s32 *)(bucket_offset + (long)bucket_list);
+                    bucket_slot = (u8 **)(bucket_offset + (long)bucket_list);
                     texture_entry += 0xC;
-                    bucket_addr = draw_state->unk_20.n;
+                    bucket_addr = draw_state->unk_20;
                     bucket_addr += bucket_index * 4;
                     *bucket_slot = bucket_addr;
                 } while (half_index < 2);
@@ -491,7 +491,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     SetDrawMode(packet_cursor, 1, 0, GetTPage(0, 0, 0x140, 0) & 0xFFFF, 0);
                     draw_mode = packet_cursor;
                     packet_cursor += 0xC;
-                    bucket = *(s32 *)entry_cursor;
+                    bucket = *(u8 **)entry_cursor;
                     entry_cursor += 4;
                     half_index += 1;
                     AddPrim(bucket, draw_mode);

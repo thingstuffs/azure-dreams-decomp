@@ -13,7 +13,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 
-extern u8 barong_action_resume_address[];
 
 
 

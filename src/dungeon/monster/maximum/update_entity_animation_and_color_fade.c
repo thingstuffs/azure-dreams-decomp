@@ -13,10 +13,6 @@
 #include "shared/entity.h"
 #include "records/Rec_func_80173204_arg0.h"
 
-typedef struct S_80173204_7 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} S_80173204_7;   /* counter in update_entity_animation_and_color_fade */
 
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/player/object/action_state.h"
@@ -30,7 +26,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 extern void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *entity, ActorRecord *creature);
 
-extern u8 maximum_action_continuation_address[];
+#include "dungeon/monster/maximum.h"
 
 /* Updates entity state, directional animation, and color fading. */
 void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosition *update_mode, SpriteFrameState *sprite, ActorRecord *entity) {
@@ -62,7 +58,7 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             0);
         counter_base = &g_dungeon_status;
         counter_base->activity_counts.parts.pending_action_count =
-            ((u16)counter_base->activity_counts.parts.pending_action_count) - 1;
+            counter_base->activity_counts.parts.pending_action_count - 1;
         controller->action_phase++;
         return;
 
@@ -137,7 +133,7 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
         on_actor_status_updated(entity);
         if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
             floor_base = &reference_tile_object;
-            floor = ((s8)(sprite->room_index));
+            floor = ((sprite->room_index));
             if (((floor == floor_base->room_index) && (floor >= 0)) ||
                 get_tile_chebyshev_distance(floor_base, sprite) < 2) {
                 if ((generate_random_value() & 7) == 0) {
@@ -162,10 +158,10 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             return;
         }
         {
-            S_80173204_7 *counter;
+            DungeonGlobalStatus *counter;
 
-            counter = ((S_80173204_7 *)(&g_dungeon_status));
-            counter->unk_0A++;
+            counter = &g_dungeon_status;
+            counter->activity_counts.parts.pending_action_count++;
         }
 
         controller->action_phase++;
@@ -178,8 +174,8 @@ void update_entity_animation_and_color_fade(ActorRecord *controller, ObjectPosit
             }
         }
         {
-            S_80173204_7 *counter = ((S_80173204_7 *)(&g_dungeon_status));
-            counter->unk_0A--;
+            DungeonGlobalStatus *counter = &g_dungeon_status;
+            counter->activity_counts.parts.pending_action_count--;
         }
         entity->flags1C &= 0xEFFFFFFF;
         sprite->color.word = 0x808080;

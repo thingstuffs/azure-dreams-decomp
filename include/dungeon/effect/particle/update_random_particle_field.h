@@ -75,8 +75,8 @@ typedef struct FallingParticleEffectBody {
     s16 unk_0E; /* initialized by the falling-particle creator */
     u16 unk_10;
     u8 pad_12[0xA];
-    Fixed1616 unk_1C;
-    Fixed1616 unk_20;
+    UFixed1616 unk_1C;
+    UFixed1616 unk_20;
     Fixed1616 unk_24;
     Fixed1616 unk_28;
     u8 pad_2C[0x4];

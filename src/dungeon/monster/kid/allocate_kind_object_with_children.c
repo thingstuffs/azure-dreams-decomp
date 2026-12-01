@@ -10,6 +10,7 @@
 #include "dungeon/monster/kid.h"
 #include "dungeon/actor.h"
 #include "slus/data.h"
+#include "dungeon/effect/sprite.h"
 
 /* Creates a Kid actor and its linked directional display, then initializes status and tile placement. */
 void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
@@ -115,12 +116,12 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
             if (allocated != 0) {
                 s32 item_offset;
                 s32 item_index;
-                register S_801588DC_8 *outer_base;
+                register ActorRecord *outer_base;
                 u8 *table;
                 s32 more_items;
 
                 saved_kind = (s32)((u8 *)allocated + 0x20);
-                ((S_801588DC_6 *)(void *)saved_kind)->unk_02 = 1;
+                ((BlockSpriteBody *)saved_kind)->entry_count = 1;
                 item_index = 0;
                 outer_base = outer;
                 table = D_8015D168;
@@ -133,12 +134,12 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
                     ObjectNodeHeader *outer_child;
 
                     item = (u8 *)(void *)saved_kind + item_offset;
-                    ((S_801588DC_6 *)(void *)saved_kind)->unk_04 |= 0x8000;
+                    ((BlockSpriteBody *)saved_kind)->flags |= 0x8000;
                     part_value = part->animation_resource;
                     item->tpage_abr = 0x20;
                     item->color.word = 0x00808080;
                     item->animation_resource = part_value;
-                    outer_child = outer_base->unk_A4;
+                    outer_child = outer_base->unk_A4.address;
                     call_zero = 0;
                     outer_child->update_callback = child_object_update_address;
                     (*(void **)((u8 *)item + 0x2C)) = table;
@@ -148,10 +149,10 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
                         *(u8 *)((uptr)direction_index + (uptr)table), call_zero);
                     item_offset += 0x30;
                     item_index++;
-                    ((S_801588DC_6 *)(void *)saved_kind)->unk_06 = 1;
+                    ((BlockSpriteBody *)saved_kind)->source_id = 1;
                     set_animation_child_source(part, child_texture_entries, 1);
-                    more_items = item_index < ((S_801588DC_6 *)(void *)saved_kind)->unk_02;
-                    ((S_801588DC_6 *)(void *)saved_kind)->unk_98 = (u8 *)root + 0x1E;
+                    more_items = item_index < ((BlockSpriteBody *)saved_kind)->entry_count;
+                    ((BlockSpriteBody *)saved_kind)->owner_flags = &root->flags;
                 } while (more_items);
             }
             outer = (u8 *)outer + 4;

@@ -41,9 +41,9 @@ void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsig
         render_flags->tpage_abr = 0x20;
         render_flags->flags = (u16) (render_flags->flags | 0xC);
         position = effect->position;
-        position->x.w.i = (u16) source->position->x.unsigned_parts.integer;
-        position->y.w.i = (u16) source->position->y.unsigned_parts.integer;
-        position->z.w.i = (u16) source->position->z.unsigned_parts.integer;
+        position->x.w.i = (u16) source->position->x.w.i;
+        position->y.w.i = (u16) source->position->y.w.i;
+        position->z.w.i = (u16) source->position->z.w.i;
         render_data = effect->sprite;
         render_data->color.c.b = 0x80;
         render_data->color.c.g = 0x80;
@@ -62,6 +62,6 @@ void create_colored_effect_with_sound(ObjectNodeHeader *source, s32 color, unsig
             play_sound_if_enabled(sound);
         }
         effect_state = &g_dungeon_status;
-        effect_state->activity_counts.parts.pending_action_count = (u16) ((((u16)(effect_state->activity_counts.parts.pending_action_count))) + 1);
+        effect_state->activity_counts.parts.pending_action_count = (u16) (((effect_state->activity_counts.parts.pending_action_count)) + 1);
     }
 }

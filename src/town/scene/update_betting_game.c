@@ -109,8 +109,6 @@ void func_802441A4();                   /* extern */ /* Unprototyped: this site'
 extern u8 D_80095AA0[16];
 extern u8 D_8012F130[0x14];
 extern u8 collection_round_work[0x20];
-extern u8 D_8052B054[];
-extern u8 D_8052B1EC[];
 /* Updates the betting game, its animations, and payout or refund coins. */
 void update_betting_game(S_func_8080F4A4_1 *game) {
     BettingCoinSpawnData spawn_data;

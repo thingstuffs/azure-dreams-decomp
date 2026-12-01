@@ -33,6 +33,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from atomic_io import write_text
+
 INCLUDE = re.compile(rb'(?m)^([ \t]*#[ \t]*include[ \t]*[<"])([^">\n]+)([>"])')
 LEDGER = 'ledger/layout_inline.jsonl'
 
@@ -248,7 +251,8 @@ def main():
           + (f'; {len(healed)} TUs healed (ledger was not committed with an earlier batch)' if healed else ''))
     if args.check:
         return 1 if text != current else 0
-    (root / LEDGER).write_text(text)
+    if text != current:
+        write_text(root / LEDGER, text)
     return 0
 
 

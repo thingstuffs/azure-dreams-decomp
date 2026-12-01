@@ -8,7 +8,6 @@
 extern void dispatch_selected_entry_if_nonzero(void *entries, void *record,void *handler_param);
 
 extern u8 scene_object_payload_alias[];
-extern u8 D_8009ACFC[];
 
 /* Initializes the global object and resets its state pointers and flag. */
 void initialize_global_player_object(void)

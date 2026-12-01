@@ -152,7 +152,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
             update_callback(entity, motion, part, entity);
         }
     }
-    ((R12_80170A44_EntityCallback *)D_80175AAC)[entity->action_id](entity, motion, part, entity);
+    D_80175AAC[entity->action_id](entity, motion, part, entity);
 
     if (old_state != entity->pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, part, entity);
@@ -208,8 +208,8 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
-        ground_height = ((s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer,
-                               motion->y.unsigned_parts.integer,
+        ground_height = ((s16)sample_terrain_surface_height((u16)motion->x.w.i,
+                               (u16)motion->y.w.i,
                                (s16)(entity_base->ground_height - 0x20)));
         if (ground_height < 0x200) {
             base_height = entity_base->ground_height;
@@ -627,8 +627,8 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                               &move_data->action_state_flags);
             }
         }
-    } else if ((s8)position_data->room_index >= 0 &&
-               dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
+    } else if (position_data->room_index >= 0 &&
+               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
         select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
@@ -1226,14 +1226,14 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
                     target = (R12_80172AF8_S_80172AF8_2_pre *)primary_actor_record;
                     actor->target = target;
                     action_state = target[-1].unk_00;
-                    actor->target_tile_x = ((R12_80172AF8_S_80172AF8_3 *)action_state)->unk_24;
-                    actor->target_tile_y = ((R12_80172AF8_S_80172AF8_3 *)action_state)->unk_25;
+                    actor->target_tile_x = ((SpriteFrameState *)action_state)->tile_x;
+                    actor->target_tile_y = ((SpriteFrameState *)action_state)->tile_y;
                 } else if (item_action_definitions[*motion].kind == 2) {
                     target = actor->target;
                     if (target != 0) {
                         action_state = target[-1].unk_00;
-                        actor->target_tile_x = ((R12_80172AF8_S_80172AF8_3 *)action_state)->unk_24;
-                        actor->target_tile_y = ((R12_80172AF8_S_80172AF8_3 *)action_state)->unk_25;
+                        actor->target_tile_x = ((SpriteFrameState *)action_state)->tile_x;
+                        actor->target_tile_y = ((SpriteFrameState *)action_state)->tile_y;
                     }
                 } else {
                     actor->target =
@@ -1444,7 +1444,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12
     state = body->action_phase;
     switch (state) {
     case 0:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         body->action_phase = 1;
@@ -1627,7 +1627,7 @@ void advance_arachne_status_action(ActorRecord *in_controller, ObjectPosition *i
                 s8 coordinate;
 
                 origin = &reference_tile_object;
-                coordinate = ((R12_8017368C_S_80173358_1 *)sprite)->unk_26;
+                coordinate = sprite->room_index;
                 if ((((coordinate == origin->room_index) &&
                     (coordinate >= 0)) ||
                     (((s16)get_tile_chebyshev_distance(origin, sprite)) < 2)) &&
@@ -1872,7 +1872,7 @@ void dim_effect_after_delay(ArachneActionEffectBody *effect) {
 }
 
 /* Projects curved grids for linked effects and queues their visible line segments by depth. */
-s32 build_linked_curved_wireframe_grid(u8 *node, ObjectPosition *position, SpriteFrameState *unused_sprite)
+s32 build_linked_curved_wireframe_grid(ArachneActionEffectBody *node, ObjectPosition *position, SpriteFrameState *unused_sprite)
 {
     R12_80173FDC_Frame frame;
     /* The loop state also carries a successor header before reloading its position. */
@@ -1909,8 +1909,8 @@ s32 build_linked_curved_wireframe_grid(u8 *node, ObjectPosition *position, Sprit
         (frame.desc).points0 = &(frame.points)[0][0];
         (frame.desc).points1 = &(frame.points)[0][0];
         (frame.desc).zero = 0;
-        (frame.desc).angle = ((ArachneActionEffectBody *)node)->facing - 0x400;
-        effect = (ArachneActionEffectBody *)node;
+        (frame.desc).angle = node->facing - 0x400;
+        effect = node;
         /* BYTES: The bytes fix the test's shape (a scratchpad word, then next_node), not its meaning; the arm reconstructs a conditional update of a local nothing reads (decision 45). */
         if (screen_xy[0] && next_node) {
             /* The original compilation reads
@@ -1923,7 +1923,7 @@ s32 build_linked_curved_wireframe_grid(u8 *node, ObjectPosition *position, Sprit
              * still follows the successor. */
             row = 0;
         }
-        (frame.desc).value = ((s16)ratan2(((ArachneActionEffectBody *)node)->ground_delta, 0x40));
+        (frame.desc).value = ((s16)ratan2(node->ground_delta, 0x40));
         row = 0;
 grid_row:
         col = 7;
@@ -2084,7 +2084,7 @@ grid_loop:
             if (next_node == 0) {
                 break;
             }
-            node = (u8 *)next_node + 0x20;
+            node = (ArachneActionEffectBody *)((u8 *)next_node + 0x20);
             next_node = (s32)((R12_80173FDC_S_80173FDC_8 *)next_node)->unk_08;
         }
     }

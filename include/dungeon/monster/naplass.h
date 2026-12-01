@@ -19,4 +19,6 @@ extern u8 naplass_frame_set_4[8];
 extern u8 naplass_object_callback[];
 extern s32 naplass_slot_f_action_callback;
 
+extern u8 D_80173EC0[0x10];
+
 #endif

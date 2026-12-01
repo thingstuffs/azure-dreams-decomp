@@ -85,7 +85,7 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
     s32 total;
     s32 increment;
 
-    owner = step_state->target.owner;
+    owner = step_state->target;
     owner->field_14 += 1;
     step_state->update_count++;
 
@@ -113,7 +113,7 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
 #endif
 
 /* Creates a sprite object with initialized state and a copied, adjusted transform. */
-void *create_vertical_acceleration_sprite(s32 state_value, B22_81892AF0_Copy24 *source_transform, s16 variant) {
+void *create_vertical_acceleration_sprite(B22_81893474_EffectState *owner, B22_81892AF0_Copy24 *source_transform, s16 variant) {
     B22_81892AF0_Copy24 *transform;
     SpriteFrameState *sprite;
     ObjectNodeHeader *object;
@@ -123,7 +123,7 @@ void *create_vertical_acceleration_sprite(s32 state_value, B22_81892AF0_Copy24 *
     if (object != NULL) {
         object->update_callback = accelerate_and_expire_animated_sprite;
         state = NODE_BODY(object);
-        state->target.state_value = state_value;
+        state->target = owner;
         state->update_count = 0;
         state->update_limit = variant;
         sprite = object->sprite;

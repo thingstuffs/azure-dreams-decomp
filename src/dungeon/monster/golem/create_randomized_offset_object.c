@@ -18,7 +18,6 @@
 typedef RandomizedOffsetVector Copy24;
 
 
-extern u8 D_80175018;
 
    /* copy in create_randomized_offset_object */
 

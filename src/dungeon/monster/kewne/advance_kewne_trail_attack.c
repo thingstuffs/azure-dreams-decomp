@@ -17,7 +17,6 @@
 #include "sdk/libgte.h"
 
 
-extern u8 kewne_action_resume_address[];
 
 
 /* Updates movement, height, and animation through the action states. */

@@ -451,7 +451,7 @@ void update_effect_cycle_and_bursts(Row_8192365C_S_80024E5C_0 *effect, Row_81923
     u16 initial_state;
     u16 clamped_scale;
     u8 effect_id;
-    Row_8192365C_S_80024E5C_3 *target_position;
+    ObjectPosition *target_position;
 
     initial_state = effect->unk_58;
     shaded_effect_update_flag = 1;
@@ -484,24 +484,24 @@ void update_effect_cycle_and_bursts(Row_8192365C_S_80024E5C_0 *effect, Row_81923
             select_sprite_entry(sprite, effect_id, 0);
             effect->unk_5A = 0U;
             effect->unk_58++;
-            motion->unk_08.unsigned_parts.integer = (u16) (motion->unk_08.unsigned_parts.integer - 0x5A);
+            motion->unk_08.w.i = (u16) (motion->unk_08.w.i - 0x5A);
         }
     }
     completion_state = effect->unk_58;
     if (completion_state == 1) {
-        if ((check_adjacent_tile_height_clearance(motion->unk_00.unsigned_parts.integer, motion->unk_04.unsigned_parts.integer,
-            (s16) motion->unk_08.unsigned_parts.integer, effect->unk_88) << 0x10) == 0) {
+        if ((check_adjacent_tile_height_clearance(motion->unk_00.w.i, motion->unk_04.w.i,
+            motion->unk_08.w.i, effect->unk_88) << 0x10) == 0) {
             if (effect->unk_60 != 0) {
-                target_position = (Row_8192365C_S_80024E5C_3 *)NODE_HEADER(effect->unk_88)->position;
+                target_position = (ObjectPosition *)NODE_HEADER(effect->unk_88)->position;
                 sprite->depth_bias = 8;
                 if (effect->unk_5A == 0) {
-                    delta_x = target_position->unk_00.w.i;
+                    delta_x = target_position->x.w.i;
                     delta_x -= motion->unk_00.w.i;
                     distance_x = abs(delta_x);
                     if (distance_x < 0) {
                         distance_x += 0x3F;
                     }
-                    travel_distance = abs(target_position->unk_04.w.i -
+                    travel_distance = abs(target_position->y.w.i -
                                           motion->unk_04.w.i);
                     if (travel_distance < 0) {
                         travel_distance += 0x3F;
@@ -511,12 +511,12 @@ void update_effect_cycle_and_bursts(Row_8192365C_S_80024E5C_0 *effect, Row_81923
                 }
                 height_table = entity_height_offsets;
                 travel_frames = effect->unk_5A;
-                target_z = target_position->unk_08
+                target_z = target_position->z.v
                 - (((u8) *(((Row_8192365C_S_80024E5C_4 *)(effect->unk_88))->unk_13 + height_table) >> 1)
                     << 0x10);
                 near_target = travel_frames < 0xE;
-                target_x_or_z_step = target_position->unk_00.v;
-                target_y = target_position->unk_04.v;
+                target_x_or_z_step = target_position->x.v;
+                target_y = target_position->y.v;
                 if (near_target == 0) {
                     current_x = motion->unk_00.v;
                     motion->unk_0C = (s32) ((target_x_or_z_step - current_x) / (s32) (travel_frames

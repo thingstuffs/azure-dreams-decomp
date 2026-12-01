@@ -70,4 +70,19 @@ extern u8 D_80077C50[];
 extern u8 weadog_object_callback[];
 extern u8 weadog_action_resume_address[];
 
+extern s32 D_8015FCE8;
+extern u8 D_80162EB8[];
+extern u8 D_80162ED0[];
+extern s32 D_80165CE8;
+extern u8 D_80168EB8[];
+extern u8 D_80168ED0[];
+extern u8 D_80168ED8[];
+extern s32 D_8016BCE8;
+extern u8 D_8016EEB8[];
+extern u8 D_8016EED0[];
+extern u8 D_8016EED8[];
+extern u8 D_801718E0[];
+extern u8 D_80174ED8[];
+extern u8 D_80174F18[];
+
 #endif

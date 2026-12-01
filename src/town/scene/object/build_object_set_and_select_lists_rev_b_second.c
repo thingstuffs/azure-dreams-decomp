@@ -36,13 +36,7 @@ typedef struct TownBucket {
 extern s32 copy_records_with_control_bits(s32, s32, s32, s32); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
 extern void *get_or_init_masked_entry(void *, void *);
 
-extern u8 object_count_trace_second_format[0x10];
-extern u8 object_set_count_expression_second_label[0x10];
-extern u8 object_select_count_expression_second_label[0x10];
-extern u8 cdhd_count_second_label[0x10];
 extern u8 D_80016F88[];
-extern s32 D_80016FC8;
-extern s32 D_80016FCC;
 
 /* Build object-set records and object-select lists, then report their counts and the CD-header count. */
 void build_object_set_and_select_lists_rev_b(s32 *entries, s32 ost_w, s32 *osel_w)

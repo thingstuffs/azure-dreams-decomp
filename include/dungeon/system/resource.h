@@ -5,10 +5,6 @@
 #include "sdk/memory.h"
 #include "engine/resource.h"
 #include "m2c_compat.h"
-typedef struct ovl_d54c_7FFED588_Entry {
-    s32 a;
-    s32 b;
-} ovl_d54c_7FFED588_Entry;
 typedef struct {
     u8 b0;
     u8 b1;
@@ -36,14 +32,6 @@ typedef struct {
     u8 pad64[0x34];
     ovl_d54c_7FFED9F8_Item *item98;
 } ovl_d54c_7FFED9F8_Object;
-typedef struct {
-    s32 value0;
-    s32 value4;
-    s32 value8;
-    s32 valueC;
-    s32 value10;
-    s32 value14;
-} ovl_d54c_7FFED9F8_TownState;
 typedef struct ovl_d54c_7FFEDADC_S_8008B23C_0 {
     u32 unk_00;
     s32 unk_04;

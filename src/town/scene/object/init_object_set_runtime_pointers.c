@@ -8,10 +8,7 @@
 #include "shared/town_root.h"
 #include "town/data.h"
 
-extern TownSpawnEntry D_8001C480[];
-extern u32 D_8001DA10[];
 extern TownObjectSet *active_object_sets;
-extern u8 D_8001DCD0;
 
 /* Initializes town resources and stores their pointers in the runtime. */
 void init_object_set_runtime_pointers(void) {

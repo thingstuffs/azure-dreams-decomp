@@ -106,9 +106,7 @@ extern void select_record_entry_and_value(void *,void *, s16);
 extern s32 D_800E9E14[];
 /* Functions defined in this translation unit. */
 void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion,struct SpriteFrameState *sprite, s32 update_mode);
-void init_paired_actor_motion(TownObjectRecord *object, ObjectPosition *params, SpriteFrameState *dispatch_context);
 void update_tori_pair_motion(EventToriInBody *pair);
 void update_tori_child_sprite(EventToriChildBody *actor, ObjectPosition *motion, struct SpriteFrameState *actor_id);
-s32 event_tori_in(void *source);
 
 #endif

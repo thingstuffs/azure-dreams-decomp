@@ -81,6 +81,7 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/dungeon_moving_views.h"
+#include "shared/sprite_part_command.h"
 void update_oriented_offset_effect_position(PayloadObjectBody *state, ObjectPosition *position);
 
 struct Object;
@@ -156,4 +157,22 @@ extern u8 egg_bomb_no_room_message[];
 extern u8 egg_bomb_spawn_prefix_text[20];
 extern u8 egg_bomb_spawn_suffix_text[12];
 extern u8 *value_popup_label_texts[];
+extern SpriteFrameState D_80082E80;
+extern s32 D_800CBDB4;
+extern u8 D_800CC370;
+extern s32 D_800CC4F0;
+extern u8 D_800CC744[];
+extern u8 D_800CC9BC;
+extern u8 D_800CCDA0;
+extern u8 D_800CD474[];
+extern u8 D_800CD910[];
+extern u8 D_800CEA44[];
+extern u8 D_800D0774[];
+
+extern SpritePartTexture D_80025970;
+extern SpritePartTexture D_800259A0;
+extern SpritePartTexture D_800263E0;
+extern SpritePartTexture D_800263EC[];
+extern SpritePartTexture pulsing_orb_sprite_part;
+
 #endif

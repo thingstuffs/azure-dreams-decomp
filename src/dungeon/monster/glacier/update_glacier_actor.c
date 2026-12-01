@@ -22,7 +22,6 @@ extern s16 sample_terrain_surface_height();
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
-extern Callback glacier_callbacks[];
 
 
 
@@ -159,8 +158,8 @@ flags_done:
 
     (body->unk_90.value) += motion->velocity_z.v;
 
-    if (!((body->action_state_flags) & 4) && (floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer,
-                              motion->y.unsigned_parts.integer,
+    if (!((body->action_state_flags) & 4) && (floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
+                              (u16)motion->y.w.i,
                               (s16)(actor->ground_height - 0x20))) < 0x200) {
         actor_height = actor->ground_height;
         if ((body->unk_90.parts.high) + actor_height < floor_height) {
@@ -189,7 +188,7 @@ flags_done:
     } else {
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
-    motion->z.unsigned_parts.integer =
+    motion->z.w.i =
         actor->ground_height + (body->unk_90.parts.high);
     monster->flags |= 0x40;
 

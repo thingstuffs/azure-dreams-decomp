@@ -11,7 +11,6 @@
 #include "slus.h"
 #include "engine/entity.h"
 
-extern u8 D_800D8728[];
 
 /* Reset the entity state and animation, then update its child flags. */
 void *reset_actor_animation_state(ActorRecord *body)

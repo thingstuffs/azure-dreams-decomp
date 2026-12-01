@@ -127,16 +127,16 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
 
             saved_copy_value = (s32)allocate_list_node(0x112, &scene_object_list_anchor.next);
             allocated = (void *)saved_copy_value;
-            ((R17_8017089C_S_8017089C_5 *)outer)->unk_A4 = allocated;
+            ((ActorRecord *)outer)->unk_A4.address = allocated;
             if (allocated != 0) {
                 s32 item_offset;
                 s32 item_index;
-                register R17_8017089C_S_8017089C_8 *outer_base;
+                register ActorRecord *outer_base;
                 u8 *table;
                 s32 more_items;
 
                 saved_kind = (s32)((u8 *)allocated + 0x20);
-                ((R17_8017089C_S_8017089C_6 *)(void *)saved_kind)->unk_02 = 1;
+                ((BlockSpriteBody *)saved_kind)->entry_count = 1;
                 item_index = 0;
                 outer_base = outer;
                 table = univern_frame_set;
@@ -149,12 +149,12 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
                     ObjectNodeHeader *outer_child;
 
                     item = (u8 *)(void *)saved_kind + item_offset;
-                    ((R17_8017089C_S_8017089C_6 *)(void *)saved_kind)->unk_04 |= 0x8000;
+                    ((BlockSpriteBody *)saved_kind)->flags |= 0x8000;
                     part_value = part->animation_resource;
                     item->tpage_abr = 0x20;
                     item->color.word = 0x00808080;
                     item->animation_resource = part_value;
-                    outer_child = outer_base->unk_A4;
+                    outer_child = outer_base->unk_A4.address;
                     call_zero = 0;
                     outer_child->update_callback = child_object_update_address;
                     (*(void **)((u8 *)item + 0x2C)) = table;
@@ -164,10 +164,10 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
                         *(u8 *)((R17_8017089C_uptr)direction_index + (R17_8017089C_uptr)table), call_zero);
                     item_offset += 0x30;
                     item_index++;
-                    ((R17_8017089C_S_8017089C_6 *)(void *)saved_kind)->unk_06 = 1;
+                    ((BlockSpriteBody *)saved_kind)->source_id = 1;
                     set_animation_child_source(part, child_texture_entries, 1);
-                    more_items = item_index < ((R17_8017089C_S_8017089C_6 *)(void *)saved_kind)->unk_02;
-                    ((R17_8017089C_S_8017089C_6 *)(void *)saved_kind)->unk_98 = (u8 *)root + 0x1E;
+                    more_items = item_index < ((BlockSpriteBody *)saved_kind)->entry_count;
+                    ((BlockSpriteBody *)saved_kind)->owner_flags = &root->flags;
                 } while (more_items);
             }
             outer = (u8 *)outer + 4;
@@ -225,7 +225,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
     if (callback != 0) {
         callback(actor, motion, object, actor);
     }
-    ((R17_80170BB8_EntityCallback *)D_80174504)[actor->action_id](actor, motion, object, actor);
+    D_80174504[actor->action_id](actor, motion, object, actor);
     if ((s16)previous_index != actor->pending_turn_updates) {
         try_move_actor_to_valid_position(actor, motion, object, actor);
     }
@@ -778,8 +778,8 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                               &move_data->action_state_flags);
             }
         }
-    } else if ((s8)position_data->room_index >= 0 &&
-               dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
+    } else if (position_data->room_index >= 0 &&
+               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
         select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
@@ -1580,7 +1580,7 @@ void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, Moti
         motion->velocity_x = offset_x << 16;
         motion->velocity_y = offset_y << 16;
         motion->velocity_z = 0x8000;
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         action->unk_9B = action->unk_9B + 1;
@@ -1828,7 +1828,7 @@ void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg,
         on_actor_status_updated(entity);
         if ((get_entity_effect_value(entity, STATUS_SLEEP) << 16) != 0) {
             TileObject *origin = &reference_tile_object;
-            s8 coordinate = ((s8)(sprite->room_index));
+            s8 coordinate = ((sprite->room_index));
 
             if ((((coordinate == origin->room_index) && (coordinate >= 0)) ||
                  (((s16)get_tile_chebyshev_distance(origin, sprite)) < 2)) &&
@@ -2013,7 +2013,7 @@ void advance_univern_status_action(ActorRecord *action, ObjectPosition *context,
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite,(u8)(univern_frame_set_1[direction & 7]), 0);
         entity->flags1C |= 0x40000;
-        ((R17_80173F10_S_80173ED8_4 *)dungeon_state)->unk_0A++;
+        dungeon_state->activity_counts.parts.pending_action_count++;
 
         action->action_phase++;
         return;
@@ -2111,6 +2111,7 @@ void finish_univern_floor_trap(ActorRecord *state, ObjectPosition *motion, Sprit
 #include "shared/object_node.h"
 #include "shared/dungeon_status.h"
 #include "shared/tile_object.h"
+#include "dungeon/effect/sprite.h"
 
 /*
  * Runs propagate_actor_action_flag and installs dispatch_univern_actions when it

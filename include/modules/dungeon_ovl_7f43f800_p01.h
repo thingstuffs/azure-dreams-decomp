@@ -27,14 +27,6 @@ typedef struct T_80170AD0_S_80170AD0_4 {
 
 
 
-typedef struct {
-    u16 xyz[3];
-    u16 pad;
-    long long out18;
-    s32 out20;
-    s32 out24;
-} T_80170AD0_StackWork;
-
 extern void advance_sprite_animation_and_textures(void *entity);
 extern s8 view_direction_depth_biases[8];
 #endif

@@ -48,14 +48,14 @@ void update_attached_fading_effect(ActorValuePopupBody *effect, ObjectPosition *
     }
     parent_pos = effect->anchor_position;
     if (parent_pos != NULL) {
-        motion->x.w.i = ((u16)motion->x.w.i - (effect->anchor_x - parent_pos->x.unsigned_parts.integer));
-        effect->anchor_x = (u16) effect->anchor_position->x.unsigned_parts.integer;
+        motion->x.w.i = ((u16)motion->x.w.i - (effect->anchor_x - parent_pos->x.w.i));
+        effect->anchor_x = (u16) effect->anchor_position->x.w.i;
         motion->y.w.i = ((u16)motion->y.w.i - (effect->anchor_y
-            - effect->anchor_position->y.unsigned_parts.integer));
-        effect->anchor_y = (u16) effect->anchor_position->y.unsigned_parts.integer;
+            - effect->anchor_position->y.w.i));
+        effect->anchor_y = (u16) effect->anchor_position->y.w.i;
         motion->z.w.i = ((u16)motion->z.w.i - (effect->anchor_z
-            - effect->anchor_position->z.unsigned_parts.integer));
-        effect->anchor_z = (u16) effect->anchor_position->z.unsigned_parts.integer;
+            - effect->anchor_position->z.w.i));
+        effect->anchor_z = (u16) effect->anchor_position->z.w.i;
     }
     phase = effect->phase;
     switch (phase) {

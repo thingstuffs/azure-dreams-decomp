@@ -14,7 +14,7 @@ s32 step_y_toward_fixed_target(TownObjectRecord *record, ObjectPosition *field_p
     s32 result;
 
     current = field_ptr->y.w.i;
-    raw = field_ptr->y.unsigned_parts.integer;
+    raw = field_ptr->y.w.i;
     if (current < 0x300) {
         current = raw + 4;
         field_ptr->y.w.i = current;

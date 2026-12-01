@@ -18,10 +18,6 @@
 
 
 
-extern s32 D_80165CE8;
-extern u8 D_80168EB8[];
-extern u8 D_80168ED0[];
-extern u8 D_80168ED8[];
 
 /* Updates a timed hop toward the target tile and handles actor recovery when the timer expires. */
 void advance_timed_hop_and_recover(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)

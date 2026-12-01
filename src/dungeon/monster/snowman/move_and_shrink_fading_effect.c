@@ -154,7 +154,7 @@ s32 draw_snowman_point_chain(u8 *item_data, u16 *coords)
 
 /* Creates a timed sprite offset from its owner with motion that converges toward the source position. */
 void create_converging_fading_sprite(
-    R10_80170CF8_S_80AC55DC_1 *origin, s16 effect_id, s32 effect_value, s16 duration,
+    ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration,
     s32 offset_x, s32 offset_y, s32 offset_z)
 {
     ObjectNodeHeader *node;
@@ -171,16 +171,16 @@ void create_converging_fading_sprite(
         node->update_callback = ((u8 *)move_and_shrink_fading_effect);
 
         (node->position)->x.w.i =
-            ((R10_80170CF8_S_80AC55DC_6 *)(origin->unk_08))->unk_02 + offset_x;
+            origin->position->x.w.i + offset_x;
         (node->position)->y.w.i =
-            ((R10_80170CF8_S_80AC55DC_6 *)(origin->unk_08))->unk_06 + offset_y;
+            origin->position->y.w.i + offset_y;
         (node->position)->z.w.i =
-            ((R10_80170CF8_S_80AC55DC_6 *)(origin->unk_08))->unk_0A + offset_z - 0x14;
+            origin->position->z.w.i + offset_z - 0x14;
 
         work = NODE_BODY(node);
-        work->unk_36 = ((R10_80170CF8_S_80AC55DC_6 *)(origin->unk_08))->unk_02;
-        work->unk_38 = ((R10_80170CF8_S_80AC55DC_6 *)(origin->unk_08))->unk_06;
-        work->unk_3A = ((R10_80170CF8_S_80AC55DC_6 *)(origin->unk_08))->unk_0A;
+        work->unk_36 = origin->position->x.w.i;
+        work->unk_38 = origin->position->y.w.i;
+        work->unk_3A = origin->position->z.w.i;
         step_x = -(offset_x << 16) / (duration / 8);
         work->unk_40 = step_x / 2;
         step_y = -(offset_y << 16) / (duration / 8);
@@ -325,7 +325,7 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
     if (callback != 0) {
         callback(actor, motion, sprite, actor);
     }
-    ((R10_80171104_ActorCallback *)snowman_callbacks)[actor->action_id](actor, motion, sprite, actor);
+    snowman_callbacks[actor->action_id](actor, motion, sprite, actor);
 
     if (actor->action_id != 0xE ||
         (sprite->flags & 0x40) ||
@@ -456,7 +456,7 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
     actor->unk_90.value += motion->velocity_z.v;
 
     if (!(actor->action_state_flags & 4)) {
-        floor_height = ((s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,(s16)(actor_copy->ground_height - 0x20)));
+        floor_height = ((s16)sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,(s16)(actor_copy->ground_height - 0x20)));
         if (floor_height < 0x200) {
             actor_height = actor_copy->ground_height;
             if (actor->unk_90.parts.high + actor_height < floor_height) {
@@ -865,8 +865,8 @@ void choose_snowman_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                               &move_data->action_state_flags);
             }
         }
-    } else if ((s8)position_data->room_index >= 0 &&
-               dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
+    } else if (position_data->room_index >= 0 &&
+               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
         select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
@@ -1727,7 +1727,7 @@ void advance_snowman_status_action(ActorRecord *action, ObjectPosition *context,
 
             counter_base = &g_dungeon_status;
             counter_base->activity_counts.parts.pending_action_count =
-                ((u16)counter_base->activity_counts.parts.pending_action_count) - 1;
+                counter_base->activity_counts.parts.pending_action_count - 1;
         }
         action->action_phase++;
         return;
@@ -1775,7 +1775,7 @@ void advance_snowman_status_action(ActorRecord *action, ObjectPosition *context,
             update_actor_status_and_mp(actor_in);
             on_actor_status_updated(actor_in);
             if ((get_entity_effect_value(actor_in, STATUS_SLEEP) << 16) != 0) {
-                s8 coordinate = ((s8)(sprite_in->room_index));
+                s8 coordinate = ((sprite_in->room_index));
                 TileObject *origin = &reference_tile_object;
                 s32 probe_result;
 
@@ -2010,7 +2010,7 @@ void resolve_snowman_attack_at_tile(void *node, s32 target_x, s32 target_y, s32 
     s32 match_y;
     register void *owner_data = ((R10_8017442C_S_801745BC_0_pre *)head)[-1].unk_04;
     void *next_link = ((R10_8017442C_S_801745BC_0 *)head)->unk_5C;
-    R10_8017442C_S_801745BC_5 *position = ((R10_8017442C_S_801745BC_0_pre *)head)[-1].unk_00;
+    ObjectPosition *position = ((R10_8017442C_S_801745BC_0_pre *)head)[-1].unk_00;
     u16 height_arg = target_height;
     s32 center_height;
     s32 low_height;
@@ -2022,13 +2022,13 @@ void resolve_snowman_attack_at_tile(void *node, s32 target_x, s32 target_y, s32 
         center_height = (s32)(height_arg << 16) >> 16;
         low_height = center_height - 0x40;
         do {
-            R10_8017442C_S_801745BC_2 *node_data = ((R10_8017442C_S_801745BC_1_pre *)node)[-1].unk_04;
-            R10_8017442C_S_801745BC_3 *node_position = ((R10_8017442C_S_801745BC_1_pre *)node)[-1].unk_00;
+            SpriteFrameState *node_data = ((R10_8017442C_S_801745BC_1_pre *)node)[-1].unk_04;
+            ObjectPosition *node_position = ((R10_8017442C_S_801745BC_1_pre *)node)[-1].unk_00;
             s32 height;
 
-            if ((node_data->unk_24 == (match_x & 0xFFFF)) &&
-                (node_data->unk_25 == (match_y & 0xFFFF))) {
-                height = node_position->unk_0A;
+            if ((node_data->tile_x == (match_x & 0xFFFF)) &&
+                (node_data->tile_y == (match_y & 0xFFFF))) {
+                height = node_position->z.w.i;
                 if (((center_height + 0x40) >= height) && (low_height < height)) {
                     R10_8017442C_S_801745BC_1 *current = node;
                     if ((u32)(current->unk_13 - 0x33) < 4U) {
@@ -2047,8 +2047,8 @@ void resolve_snowman_attack_at_tile(void *node, s32 target_x, s32 target_y, s32 
                         angle = owner->unk_2A;
                         offset = (R10_8017442C_OffsetPair *)((u8 *)&offsets +
                             (((s16)angle >> 7) & 0x1C));
-                        spawn_radial_particle_burst((s16)((s16)(position->unk_02 + (offset->x * 32))),(s16)((s16)(position->unk_06 +
-                                  ((s32)(offset->y << 16) >> 11))),(s16)((s16)(position->unk_0A - 0x20)),(s16)(owner->unk_14),
+                        spawn_radial_particle_burst((s16)((s16)(position->x.w.i + (offset->x * 32))),(s16)((s16)(position->y.w.i +
+                                  ((s32)(offset->y << 16) >> 11))),(s16)((s16)(position->z.w.i - 0x20)),(s16)(owner->unk_14),
                             (s32)(s16)angle);
                     } else {
                         resolve_attack_damage_and_effects(owner, owner_data,(s16)((s16)owner->unk_2A),(s16)(1));
@@ -2073,13 +2073,13 @@ void prepare_directional_attacks_for_neighbor_entities(ActorRecord *node, s32 ti
     owner = ((R10_80174670_S_80174800_0_pre *)head)[-1].unk_00;
     node = NODE_BODY(actor->next_actor_header);
     while (node != head) {
-        R10_80174670_S_80174800_2 *tile = ((R10_80174670_S_80174800_1_pre *)node)[-1].unk_04;
-        R10_80174670_S_80174800_3 *height_data = ((R10_80174670_S_80174800_1_pre *)node)[-1].unk_00;
+        SpriteFrameState *tile = ((R10_80174670_S_80174800_1_pre *)node)[-1].unk_04;
+        ObjectPosition *height_data = ((R10_80174670_S_80174800_1_pre *)node)[-1].unk_00;
         s16 height;
 
-        if ((tile->unk_24 == (match_x & 0xFFFF)) &&
-            (tile->unk_25 == (match_y & 0xFFFF)) &&
-            (height = height_data->unk_0A, height <= target_height + 0x38) &&
+        if ((tile->tile_x == (match_x & 0xFFFF)) &&
+            (tile->tile_y == (match_y & 0xFFFF)) &&
+            (height = height_data->z.w.i, height <= target_height + 0x38) &&
             (height > target_height - 0x38) &&
             ((u32)(node->species - 0x33) >= 4U)) {
             actor->accuracy = 0x7C;
@@ -2405,15 +2405,15 @@ void spawn_randomized_oscillating_effect(ActorRecord *body, ObjectPosition *orig
 
         transform = object->position;
         jitter = rand() & 0x1F;
-        coordinate = origin->x.unsigned_parts.integer - 0x10;
+        coordinate = (u16)origin->x.w.i - 0x10;
         coordinate += jitter;
         transform->x.w.i = coordinate;
         jitter = rand() & 0x1F;
-        coordinate = origin->y.unsigned_parts.integer - 0x10;
+        coordinate = (u16)origin->y.w.i - 0x10;
         coordinate += jitter;
         transform->y.w.i = coordinate;
         jitter = (rand() & 0x1F) - 0x70;
-        coordinate = origin->z.unsigned_parts.integer;
+        coordinate = (u16)origin->z.w.i;
         coordinate += jitter;
         transform->z.w.i = coordinate;
 
@@ -2588,9 +2588,9 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
             (*(s16 *)D_80175A18) = -2;
             effect->position->z.v = position->z.v;
             object_data = effect->sprite;
-            ((R10_80175398_DungeonTail *)object_data)->value1e = 0x1000;
-            ((R10_80175398_DungeonTail *)object_data)->value1c = 0x1000;
-            ((R10_80175398_DungeonTail *)object_data)->color = 0x00808080;
+            ((SpriteFrameState *)object_data)->scale_y = 0x1000;
+            ((SpriteFrameState *)object_data)->scale_x = 0x1000;
+            ((SpriteFrameState *)object_data)->color.word = 0x00808080;
         }
         {
             s16 resource_index = lookup_masked_byte_table(actor) - 1;

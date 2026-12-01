@@ -32,7 +32,6 @@ extern u8 dreamin_action_continuation_address[];
 #include "dungeon/level.h"
 #include "dungeon/monster/dreamin_frames.h"
 
-extern u8 D_8017389C[];
 
 /* Dispatch actor behavior and update its facing animation from dungeon state. */
 void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state) {

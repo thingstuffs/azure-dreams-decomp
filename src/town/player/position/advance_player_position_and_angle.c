@@ -47,5 +47,5 @@ void advance_player_position_and_angle(void *work_data, ObjectPosition *position
         pos->y.v = y +
             ((work->target_y << 16) - y) / (s16)work->count;
     }
-    pos->z.unsigned_parts.integer = query_lowered_transform_position(pos);
+    pos->z.w.i = query_lowered_transform_position(pos);
 }

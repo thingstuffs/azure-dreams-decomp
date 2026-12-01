@@ -65,7 +65,7 @@ void spend_actor_mp(ActorRecord *entity, s32 base_reduction) {
             }
             if (initial_level != 0) {
                 g_dungeon_status.activity_counts.parts.pending_action_count =
-                    ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1;
+                    g_dungeon_status.activity_counts.parts.pending_action_count + 1;
             }
         }
     }

@@ -7,6 +7,7 @@ struct CardSaveImage;
 #include "shared/gpu_packets.h"
 #include "shared/menu_display.h"
 #include "frontend/libcard/message_dialog.h"
+#include "frontend/card/save_image.h"
 
 struct CardMessageDialogBody;
 struct CardSaveMenuBody;
@@ -137,5 +138,7 @@ struct CardContinueNodes;
 
 extern RECT D_800200B8;
 extern CardMessageDialogBody D_80028808;
+
+extern CardSaveIconPalette D_80027E78[];
 
 #endif

@@ -10,6 +10,7 @@ struct TownObjectRecord;
 #include "shared/entity.h"
 #include "shared/position_views.h"
 #include "town/player/record.h"
+#include "shared/vector.h"
 
 struct Position;
 
@@ -71,4 +72,6 @@ void initialize_player_motion_parameters(void *record, ObjectPosition *update_va
 void initialize_motion_action(TownObjectRecord *entity, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
 
 extern int motion_interpolation_direction_frames[];
+extern IntVector3 player_halfway_target;
+
 #endif

@@ -55,7 +55,7 @@ void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, Sprit
     object->unk_90.value += motion->velocity_z.v;
 
     if (!(object->action_state_flags & 4)) {
-        floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,
+        floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                               (s16)((object_base->ground_height) - 0x20));
         if (floor_height < 0x200) {
             if (object->unk_90.parts.high + object_base->ground_height < floor_height) {
@@ -87,7 +87,7 @@ void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, Sprit
         object_base->flags1C &= ~0x08000000;
     }
 
-    motion->z.unsigned_parts.integer = (object_base->ground_height)
+    motion->z.w.i = (object_base->ground_height)
         + object->unk_90.parts.high;
     entity->flags |= 0x40;
     object_base->flags1C |= 0x200;

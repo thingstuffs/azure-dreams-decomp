@@ -21,7 +21,6 @@
 
 
 
-extern u8 D_80171964[];
 
 /*
  * Spawns a Baloon actor on its 0x112 node: sets its default frames, applies the side flags the low

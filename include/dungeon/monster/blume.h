@@ -80,4 +80,8 @@ extern u8 blume_hurt_direction_frames[];
 extern u8 blume_spell_direction_frames[];
 extern u8 blume_wait_direction_frames[];
 
+extern u8 D_80170FD8[];
+extern u8 D_80171A18[];
+extern u8 blume_action_resume_address[];
+
 #endif

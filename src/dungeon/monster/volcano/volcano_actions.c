@@ -173,8 +173,8 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
-        floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer,
-                              motion->y.unsigned_parts.integer,
+        floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
+                              (u16)motion->y.w.i,
                               (s16)(actor->ground_height - 0x20));
         if (floor_height < 0x200) {
             actor_height = actor->ground_height;
@@ -206,7 +206,7 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         actor->flags1C &= 0xF7FFFFFF;
     }
 
-    motion->z.unsigned_parts.integer =
+    motion->z.w.i =
         actor->ground_height + entity->unk_90.parts.high;
     monster->flags |= 0x40;
 
@@ -541,7 +541,7 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
     }
     else {
         {
-            s8 tile_kind = (s8)tile->room_index;
+            s8 tile_kind = tile->room_index;
             if ((tile_kind >= 0) && (dungeon_rooms[tile_kind].flags & 2)) {
                 select_actor_route_target(tile, object->route_room, actor, &object->action_state_flags);
             }
@@ -847,10 +847,6 @@ void begin_actor_attack_after_status_check(ActorRecord *action_state, ObjectPosi
 #include "dungeon/monster/volcano.h"
 
 /* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0x2C];
-    u8 *field_2C;
-} SpriteFieldView_80DE48EC;
 
 
 /* Checks action availability, occupancy, and terrain ahead, then starts the directional action if allowed. */
@@ -1177,7 +1173,7 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *p
     u16 remaining_ticks;
     u8 *action_entry;
     u8 phase;
-    E_80172A58_S_80172A58_4 *target_position;
+    SpriteFrameState *target_position;
     E_80172A58_S_80172A58_3_pre *target_link;
 
     phase = state->unk_9B;
@@ -1208,14 +1204,14 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *p
                 target_link = (E_80172A58_S_80172A58_3_pre *)primary_actor_record;
                 actor->target = target_link;
                     target_position = target_link[-1].unk_00;
-                    actor->target_tile_x = target_position->unk_24;
-                    actor->target_tile_y = target_position->unk_25;
+                    actor->target_tile_x = target_position->tile_x;
+                    actor->target_tile_y = target_position->tile_y;
             } else if (item_action_definitions[*action_entry].kind == 2) {
                 target_link = actor->target;
                 if (target_link != NULL) {
                     target_position = target_link[-1].unk_00;
-                    actor->target_tile_x = target_position->unk_24;
-                    actor->target_tile_y = target_position->unk_25;
+                    actor->target_tile_x = target_position->tile_x;
+                    actor->target_tile_y = target_position->tile_y;
                 }
             } else {
                 actor->target = scan_actor_along_heading(actor, sprite->unk_24, sprite->unk_25, actor->facing, 0x10);
@@ -1545,10 +1541,6 @@ void wait_volcano_pending_action(ActorRecord *action, ObjectPosition *context, S
 #include "dungeon/monster/volcano.h"
 
 /* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0x2C];
-    void *field_2C;
-} SpriteFieldView_80DE5D7C;
 
 
 /* Waits for MP recovery while processing actor status, then restores the normal animation and movement. */
@@ -1569,7 +1561,7 @@ void wait_for_volcano_mp(ActorRecord *controller, ObjectPosition *context, Sprit
 
         initial_effect = volcano_frame_set_2;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        (((SpriteFieldView_80DE5D7C *)sprite)->field_2C) = initial_effect;
+        (((SpriteFrameState *)sprite)->frameTable) = initial_effect;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, initial_effect[direction & 7], 0);
         controller->action_phase++;
@@ -1638,7 +1630,7 @@ void wait_for_volcano_mp(ActorRecord *controller, ObjectPosition *context, Sprit
         }
 
         effect = volcano_frame_set_1;
-        (((SpriteFieldView_80DE5D7C *)sprite)->field_2C) = effect;
+        (((SpriteFrameState *)sprite)->frameTable) = effect;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, effect[direction & 7], 0);
         controller->unk_8C.address = update_volcano_turn_action;

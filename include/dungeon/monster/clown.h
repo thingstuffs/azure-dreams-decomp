@@ -57,7 +57,6 @@ typedef struct R16_80170878_S_80170878_4 {
     u8 pad_9B[0x1];
     s8 unk_9C;
 } R16_80170878_S_80170878_4;
-typedef ActorActionHandler R16_80170A58_Callback;
 
 
 
@@ -148,7 +147,7 @@ void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
 void * create_status_linked_render_effect(struct ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status);
 extern u8 clown_direction_frames[];
 extern u8 clown_alt_direction_frames[];
-extern u8 D_8017426C[];
+extern ActorActionHandler D_8017426C[];
 extern u8 D_8017421C[];
 extern u8 D_8017424C[];
 extern u8 D_80174254[];
@@ -196,7 +195,7 @@ void update_expanding_spiral_effect(AngledSourceEffectBody *effect, ObjectPositi
 void create_angled_source_effect(
     ActorRecord *source, struct ObjectPosition *origin, SpriteFrameState *unused_sprite, ActorRecord *subject, s16 angle, u16 depth_offset);
 void wait_for_clown_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, void *other_data);
-void fade_entity_colors_to_neutral(MonsterTintTransition *entity, void *unused, SpriteFrameState *source_data);
+void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition *unused, SpriteFrameState *source_data);
 void advance_clown_cd_cue_effect(ActorRecord *state, struct ObjectPosition *position, struct SpriteFrameState *actor, void *model);
 
 
@@ -206,5 +205,6 @@ void finish_actor_action_animation(ActorRecord *action, ObjectPosition *motion, 
 void *spawn_clown_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_value);
 
 extern u8 clown_object_callback_3[];
+
 
 #endif

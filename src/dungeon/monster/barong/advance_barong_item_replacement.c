@@ -13,7 +13,6 @@
 #include "dungeon/actor/spend_actor_mp_api.h"
 extern void create_randomized_item_object(ActorRecord *, ObjectPosition *, SpriteFrameState *, void *);
 
-extern u8 barong_action_resume_address[];
 
 /*
  * Runs Barong's item replacement action: turns toward the target, plays the squash and stretch
@@ -45,7 +44,7 @@ void advance_barong_item_replacement(ActorRecord *body, ObjectPosition *position
             return;
         }
 
-        actor_flags = (u32)actor->flags14;
+        actor_flags = actor->flags14;
         if (!(actor_flags & 0x00800000)) {
             return;
         }

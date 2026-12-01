@@ -11,7 +11,6 @@
 #include "dungeon/system.h"
 
 
-
 typedef struct Owner {
     u8 pad0[0x2A];
     u16 flags;

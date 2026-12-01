@@ -29,14 +29,14 @@ void spawn_directional_effects(ObjectPosition *source, s32 effect_count)
         angle_step = 0x1000 / effect_count;
         spawned = 0;
         angle = rand();
-        effect.z = source->z.unsigned_parts.integer;
+        effect.z = source->z.w.i;
         effect.field_16 = -4;
         if (effect_count > 0) {
             do {
                 spawned++;
-                effect.x = (source->x.unsigned_parts.integer +
+                effect.x = (source->x.w.i +
                             (rand() & 0x1F)) - 0x10;
-                effect.y = (source->y.unsigned_parts.integer +
+                effect.y = (source->y.w.i +
                             (rand() & 0x1F)) - 0x10;
                 effect.velocity_x = rcos(angle) << 5;
                 effect.velocity_y = rsin(angle) << 5;

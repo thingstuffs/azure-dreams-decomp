@@ -36,7 +36,7 @@ void create_scripted_ghosh_actor(void) {
         object->update_callback = &advance_scripted_actor_motion;
         register_node(object, project_sprite_chain);
         model = object->position;
-        model->z.w.i = (u16) scene_object_list_anchor.position->z.unsigned_parts.integer;
+        model->z.w.i = (u16) scene_object_list_anchor.position->z.w.i;
         sprite = object->sprite;
         sprite->tile_x = (u8) (reference_tile_object.tile_position.parts.tile_x + 9);
         sprite->tile_y = (u8) (reference_tile_object.tile_position.parts.tile_y - 9);

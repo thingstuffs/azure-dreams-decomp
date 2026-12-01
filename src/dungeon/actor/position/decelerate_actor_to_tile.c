@@ -6,43 +6,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/actor/position.h"
 
-typedef struct {
-    u8 pad_00[0x8C];
-    void *next;
-    u8 pad_90[6];
-    s16 count;
-    u8 pad_98[2];
-    s8 kind;
-    u8 status;
-} CcaState;
-
-typedef struct {
-    u8 pad_00[2];
-    s16 x;
-    u8 pad_04[2];
-    s16 y;
-    u8 pad_08[4];
-    s32 dx;
-    s32 dy;
-    s32 dz;
-} CcaMotion;
-
-typedef struct {
-    u8 pad_00[0x14];
-    u16 flags;
-    u8 pad_16[0x0E];
-    u8 x;
-    u8 y;
-} CcaInfo;
-
-typedef struct {
-    u8 pad_00[0x28];
-    u8 active;
-    u8 pad_29[0x41];
-    u16 code;
-} CcaAnim;
-
-extern u8 D_800D20D8[];
 
 /* Decelerate motion, then align to the target tile and advance the state. */
 void decelerate_actor_to_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *info, ActorRecord *anim) {

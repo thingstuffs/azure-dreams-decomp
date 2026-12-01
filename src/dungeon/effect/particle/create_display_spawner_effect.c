@@ -30,7 +30,7 @@ typedef struct S_81994800_2 {
 } S_81994800_2;   /* ((((Rec_D_800E3D7C *)arg0)->unk_32 * 2) + ((Rec_D_800E3D7C *)arg0)->unk_60.as_s32) in func_8002405C */
 
 /* Advance the effect countdown, update its parameters, and flag completion. */
-void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, void *unused_context, SpriteFrameState *effect_params_arg) {
+void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_context, SpriteFrameState *effect_params_arg) {
     SpriteFrameState *effect_params = effect_params_arg;
     s32 scale;
     u16 ticks_left;
@@ -236,7 +236,7 @@ void create_display_spawner_effect(void *parent, ObjectPosition *unused_context,
  * Clamps nonzero primitive brightness above 64, reduces it by five, and decrements the lifetime.
  * Sets parent_effect_update_flag each update and flags removal when the signed lifetime expires.
  */
-void fade_primitive_effect(void *effect, void *unused, u8 *primitive) {
+void fade_primitive_effect(void *effect, ObjectPosition *unused, u8 *primitive) {
     u16 ticks_left = *(u16 *)((u8 *)effect + 0x2A);
 
     parent_effect_update_flag = 1;
@@ -291,16 +291,6 @@ typedef union TransitionColor {
     u32 rgb;
     struct { u8 red, green, blue, reserved_03; } channel;
 } TransitionColor;
-typedef struct TransitionRenderPart {
-    u8 reserved_00[6];
-    s16 depth;
-    void *resource;
-    TransitionColor color;
-    s16 mode;
-    u16 reserved_12, flags;
-    u8 reserved_16[6];
-    s16 scale_x, scale_y;
-} TransitionRenderPart;
 typedef union TransitionResource {
     PackedResource packed;
     struct { u8 reserved_00[8], width, height, reserved_0A[2]; } extent;
@@ -339,7 +329,6 @@ enum TransitionPhase {
     PHASE_FINISH
 };
 
-extern SpritePartCommand D_80025330[];
 extern PackedResource linked_particle_resource_template, linked_particle_alt_resource_template;
 extern PaletteControl ellipse_palette_channel_limits;
 extern u16 D_80082E94;

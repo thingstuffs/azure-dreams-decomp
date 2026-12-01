@@ -17,13 +17,6 @@ typedef struct S_800D6C18_2 S_800D6C18_2;
 /* cfail-repair: tf7-phase1-cache-v3 */
 extern void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, S_800D6C18_2 *size_state);
 
-typedef struct {
-    u8 pad[8];
-    void *field8;
-    void *fieldc;
-    void *field10;
-} AllocBlock;
-
    /* arg3 in create_radial_effect_segments */
 
 /* Creates eight radial effect segments using the source position and render data. */
@@ -63,10 +56,10 @@ void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, 
             render_data->flags = (u16) (render_data->flags | 0xC);
             register_node(effect, &draw_linked_depth_sliced_quads);
             position = effect->position;
-            position->x.w.i = (u16) origin->x.unsigned_parts.integer;
+            position->x.w.i = (u16) origin->x.w.i;
             start_angle = segment << 9;
-            position->y.w.i = (u16) origin->y.unsigned_parts.integer;
-            position->z.w.i = (s16) (origin->z.unsigned_parts.integer + 0x28);
+            position->y.w.i = (u16) origin->y.w.i;
+            position->z.w.i = (s16) (origin->z.w.i + 0x28);
             render_data->scale_y = 0x1000;
             render_data->scale_x = 0x1000;
             render_data->color.c.b = 0xFA;

@@ -43,9 +43,9 @@ void update_effect_controller(RotatingEffectBody *controller) {
                 entry->update_callback = update_orbiting_effect_particle;
                 register_node(entry, project_sprite_chain);
                 sub_data = entry->sprite;
-                entry->position->x.unsigned_parts.integer = controller->center.x;
-                entry->position->y.unsigned_parts.integer = controller->center.y;
-                entry->position->z.unsigned_parts.integer = controller->center.z;
+                entry->position->x.w.i = controller->center.x;
+                entry->position->y.w.i = controller->center.y;
+                entry->position->z.w.i = controller->center.z;
                 sub_data->scale_y = 0x400;
                 sub_data->scale_x = 0x400;
                 sub_data->tpage_abr = 0x20;
@@ -58,7 +58,7 @@ void update_effect_controller(RotatingEffectBody *controller) {
                 sub_data->source = resource_word;
                 __builtin_memcpy(&entry_data->origin, &controller->center, sizeof(controller->center));
                 entry_data->turn_direction = (spawn_index & 1) ? 1 : -1;
-                entry->position->z.unsigned_parts.integer = controller->center.z;
+                entry->position->z.w.i = controller->center.z;
             }
             spawn_index -= 1;
         } while (spawn_index >= 0);
@@ -74,7 +74,7 @@ void update_effect_controller(RotatingEffectBody *controller) {
         finish_timer = (u16)(controller->ticks - 1);
         controller->ticks = finish_timer;
         if ((finish_timer << 0x10) <= 0) {
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count - 1);
             NODE_HEADER(controller)->flags |= NODE_REMOVE;
             object_flag_block.flags =
                 object_flag_block.flags | 0x8000;

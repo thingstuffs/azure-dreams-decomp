@@ -124,7 +124,7 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
             break;
         }
         g_dungeon_status.active_actor = 0;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
         object_flag_block.flags =
             (s32) (object_flag_block.flags | 0x8000);
@@ -133,17 +133,6 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
     return;
 }
 
-typedef struct S_81952B4C_1 {
-    u8 pad_00[0x4];
-    u8 pad_04[0x4];
-    u8 pad_08[0x4];
-    u8 pad_0C[0x2];
-    u16 unk_0E;
-    u8 pad_10[0x2];
-    u16 unk_12;
-    u8 pad_14[0x2];
-    u16 unk_16;
-} S_81952B4C_1;   /* arg1 in update_spiraling_effect_growth_and_fade */
 
    /* arg2 in update_spiraling_effect_growth_and_fade */
 
@@ -172,9 +161,9 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
         effect->state = 2;
     }
 
-    ((S_81952B4C_1 *)position)->unk_0E = position->x.unsigned_parts.integer;
-    ((S_81952B4C_1 *)position)->unk_12 = position->y.unsigned_parts.integer;
-    ((S_81952B4C_1 *)position)->unk_16 = position->z.unsigned_parts.integer;
+    position->velocity_x.w.i = position->x.w.i;
+    position->velocity_y.w.i = position->y.w.i;
+    position->velocity_z.w.i = position->z.w.i;
 
     state = effect->state;
     switch (state) {
@@ -250,10 +239,6 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
     position->z.v += effect->velocity_z;
 }
 
-typedef struct SpawnPosition {
-    u16 pad_00, x, pad_04, y, pad_08;
-    u16 z;
-} SpawnPosition;
 
 typedef struct SpawnSprite {
     u8 pad_00[8];
@@ -279,7 +264,7 @@ typedef struct SpiralState {
 /* The 0x20-byte object-list header that precedes an effect's record. */
 typedef struct SpawnHeader {
     u8 pad_00[8];
-    SpawnPosition *position;
+    ObjectPosition *position;
     SpawnSprite *sprite;
     void (*callback)(void *, void *, void *);
     u8 pad_14[0xC];
@@ -290,16 +275,6 @@ typedef struct SpawnNode {
     SpiralState state;
 } SpawnNode;
 
-typedef struct GridOrigin {
-    u8 pad_00[0x24];
-    u8 x, y;
-} GridOrigin;
-
-typedef struct OriginHeight {
-    u8 pad_00[0x88];
-    u16 height;
-} OriginHeight;
-
 /* Spawn the spiraling effect unless the shared bank stop flag is set.
  * The third ABI argument is unused in retail. The final argument mirrors
  * the direction and is retained in the spawned state.
@@ -308,8 +283,8 @@ void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, void *target, s32 
 {
     SpawnNode *node;
     SpiralState *state;
-    SpawnPosition *position;
-    SpawnPosition *target_position;
+    ObjectPosition *position;
+    ObjectPosition *target_position;
     SpriteFrameState *sprite;
     s32 height;
     s32 coordinate;
@@ -335,20 +310,20 @@ void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, void *target, s32 
         origin = &reference_tile_object;
         offset = ((u32)angle >> 9) & 7;
         coordinate = ((origin->tile_position.parts.tile_x + dir_step_x[offset]) << 6) + 0x20;
-        position->x = coordinate;
+        position->x.w.i = coordinate;
         state->x = coordinate;
         coordinate_y = ((origin->tile_position.parts.tile_y + dir_step_y[offset]) << 6) + 0x20;
-        position->y = coordinate_y;
+        position->y.w.i = coordinate_y;
         state->y = coordinate_y;
-        state->z = position->z = primary_actor_record->ground_height;
+        state->z = position->z.w.i = primary_actor_record->ground_height;
     } else {
         target_position = ((SpawnHeader *)target - 1)->position;
-        state->x = position->x = target_position->x;
-        state->y = position->y = target_position->y;
-        state->z = target_position->z;
-        height = sample_terrain_surface_height(position->x, position->y, target_position->z);
-        if ((s16)height > 0x200) height = target_position->z;
-        position->z = height;
+        state->x = position->x.w.i = target_position->x.w.i;
+        state->y = position->y.w.i = target_position->y.w.i;
+        state->z = target_position->z.w.i;
+        height = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i, target_position->z.w.i);
+        if ((s16)height > 0x200) height = (u16)target_position->z.w.i;
+        position->z.w.i = height;
     }
     state->target = target;
     state->lifetime = 0x40;

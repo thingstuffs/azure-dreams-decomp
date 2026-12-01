@@ -175,7 +175,7 @@ void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *
         if ((g_dungeon_status.active_actor) != 0) {
             return;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
         sprite->flags &= 0xF7FF;
         action_state->unk_8C.address = update_mandara_behavior;
         advance_status_timers(actor);

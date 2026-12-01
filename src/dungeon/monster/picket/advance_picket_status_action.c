@@ -32,7 +32,6 @@ extern void func_80174060(void *, void *, void *, void *);
 
 extern u8 picket_action_resume_address[];
 extern u8 picket_frame_set_3[];
-extern u8 D_80174F50[];
 
 /* Advances an actor's action state, updating directional animations and status transitions. */
 void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_context, SpriteFrameState *in_sprite, ActorRecord *in_actor) {
@@ -160,7 +159,7 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
                 s8 coordinate;
 
                 origin = &reference_tile_object;
-                coordinate = ((s8)(in_sprite->room_index));
+                coordinate = ((in_sprite->room_index));
                 if ((((coordinate == origin->room_index) &&
                             (coordinate >= 0)) ||
                      (get_tile_chebyshev_distance(origin, in_sprite) < 2)) &&
@@ -192,7 +191,7 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             DungeonGlobalStatus *system_state = &g_dungeon_status;
             u16 state_count;
 
-            state_count = ((u16)system_state->activity_counts.parts.pending_action_count);
+            state_count = system_state->activity_counts.parts.pending_action_count;
             state_count++;
             system_state->activity_counts.parts.pending_action_count = state_count;
         }

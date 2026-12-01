@@ -1,3 +1,4 @@
+#include "dungeon/level.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
 #include "engine/node/allocation.h"
@@ -114,7 +115,6 @@ void create_fullscreen_fade(s32 flag, s8 value) {
 
 s32 generate_random_value(void);
 
-extern u8 D_80088CAC[];
 
 /* Randomly adds a quarter of the source value to the target and reports the change. */
 void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {

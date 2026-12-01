@@ -152,7 +152,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
             update_actor_status_and_mp(actor);
             body->unk_8C.address = &update_manoeva_behavior;
             g_dungeon_status.activity_counts.parts.pending_action_count =
-                ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+                g_dungeon_status.activity_counts.parts.pending_action_count - 1;
             actor->unk_1C &= 0xEFFFFFFF;
             return;
         }
@@ -235,7 +235,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
             body->action_phase = 0;
             body->unk_8C.address = &transfer_linked_object_state;
             g_dungeon_status.activity_counts.parts.pending_action_count =
-                ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+                g_dungeon_status.activity_counts.parts.pending_action_count - 1;
             actor->unk_6D = 0;
             actor->unk_1C &= 0xEFFFFFFF;
             actor->unk_46 &= 0x7FFF;

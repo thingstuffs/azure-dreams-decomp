@@ -116,7 +116,7 @@ s32 use_random_healing_item(DungeonObject *obj, DungeonItemEntry *payload, s16 e
         DungeonGlobalStatus *counter_base;
 
         counter_base = &g_dungeon_status;
-        counter_base->activity_counts.parts.pending_action_count = ((u16)counter_base->activity_counts.parts.pending_action_count) - 1;
+        counter_base->activity_counts.parts.pending_action_count = counter_base->activity_counts.parts.pending_action_count - 1;
     }
     return 1;
 }

@@ -19,12 +19,6 @@ extern s16 get_tile_chebyshev_distance(Rec_D_80082E80 *start_record, Rec_D_80082
 
 
 
-typedef struct {
-    u8 exists;
-    u8 active;
-    u8 pad;
-    u8 flags;
-} EntryInfo;
 
 typedef struct {
     u8 pad[6];
@@ -43,7 +37,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     GameWork *system;
     DungeonItemPosition *mapEntry;
     DungeonFloorMarker *objectEntry;
-    EntryInfo *info;
+    DungeonItemEntry *info;
     LargeMapEntry *largeMapEntry;
     s32 brightness;
     u8 *firstColour;
@@ -139,11 +133,11 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     }
     playerAndIndex = 0;
     mapEntry = dungeon_ground_item_positions;
-    info = (EntryInfo *)((u8 *)dungeon_ground_items);
+    info = (DungeonItemEntry *)((u8 *)dungeon_ground_items);
     colour[2] = brightness;
     colour[0] = 0;
     do {
-        if (info[playerAndIndex].active != 0) {
+        if (info[playerAndIndex].kind != 0) {
             if ((dungeon_floor_flags & FLOOR_ITEMS_VISIBLE) ||
                 get_packed_tile_height(mapEntry[playerAndIndex].x,
                               mapEntry[playerAndIndex].y)) {
@@ -169,16 +163,16 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
 
     playerAndIndex = 0;
     largeMapEntry = (LargeMapEntry *)dungeon_floor_object_positions;
-    info = (EntryInfo *)floor_objects;
+    info = (DungeonItemEntry *)floor_objects;
     colour[1] = 0x20;
     colour[2] = brightness;
     colour[0] = brightness;
     do {
-        if (info[playerAndIndex].active != 0 &&
-            info[playerAndIndex].exists != 0 &&
-            !(info[playerAndIndex].flags & 0x40)) {
+        if (info[playerAndIndex].kind != 0 &&
+            info[playerAndIndex].unk_00 != 0 &&
+            !(info[playerAndIndex].unk_03 & 0x40)) {
             if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) ||
-                (!(info[playerAndIndex].flags & 0x80) &&
+                (!(info[playerAndIndex].unk_03 & 0x80) &&
                  get_packed_tile_height(largeMapEntry[playerAndIndex].x,
                                largeMapEntry[playerAndIndex].y))) {
                 append_map_dot_tile(largeMapEntry[playerAndIndex].x,

@@ -207,6 +207,40 @@ extern TownRewardValues D_80020090;
 extern TownRewardValues D_800200A8;
 extern TownRewardValues D_80020278;
 
+extern u8 D_8002017C[];
+extern u8 D_80020260[];
+extern u8 D_80020360[];
+extern u8 D_80020468[];
+extern u8 D_80020900[];
+extern u8 D_800218E4[];
+extern u8 D_800223E8[8];
+extern u8 D_8002241C[];
+extern u8 D_80022454[];
+extern s32 D_80022698[3];
+extern u8 D_80022768[];
+extern u8 D_80022B80[];
+extern s32 D_80022F60;
+extern u8 D_80022FD8[];
+extern u8 D_80023260[];
+extern u8 D_80023404[];
+extern u8 D_80023994[];
+extern u8 D_80023A00[];
+extern u8 D_80023C80[];
+extern u8 D_80023DE0[];
+extern u8 D_80023EB0[];
+extern u8 D_80024070[];
+extern s32 D_800240B0;
+extern u8 D_80024334[16];
+extern s32 D_800243D8;
+extern s32 D_80024954;
+extern s32 D_800249A0;
+extern s32 D_80024A30;
+extern u8 D_8002582C[];
+extern u8 D_80025BC8[];
+extern u8 D_8002614C[];
+extern u8 D_80026B78[];
+extern u8 D_80026BC4[];
+extern u8 D_80026C54[];
 extern ObjectNodeHeader *race_track_payout_widget;
 
 /* Scale tables read along the minigame movement path. */
@@ -214,6 +248,12 @@ typedef struct HalfTable {
     u16 value[6];
 } HalfTable;
 
+extern u8 D_80022514[0x100];
+extern u8 D_800F2A34[0x28];
+extern u8 D_800F2A5C[0x68];
+extern u8 D_800F2AC4[0x40];
+extern u8 D_800F2B04[0x28];
+extern u8 D_800F2B2C[0x28];
 extern HalfTable D_800200E4;
 extern HalfTable D_800200F0;
 

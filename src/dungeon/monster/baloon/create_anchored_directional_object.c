@@ -19,24 +19,14 @@
 
    /* position in create_anchored_directional_object */
 
-typedef struct S_80D653B8_5 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    u8 pad_0C[0xA];
-    u16 unk_16;
-} S_80D653B8_5;   /* arg1 in create_anchored_directional_object */
 
 
-extern u8 D_800D6FEC[];
+#include "dungeon/monster/baloon.h"
 
 /* Creates an object from a template, selects its direction, and positions it at the anchor. */
 /* Copies a sprite template into a timed Baloon effect, selects anchored directional frames, and links it
  * to the origin. */
-void create_anchored_directional_object(void *unused, S_80D653B8_5 *anchor, SpriteFrameState *object_template,
+void create_anchored_directional_object(void *unused, ObjectPosition *anchor, SpriteFrameState *object_template,
                    ActorRecord *facing_source, s32 initial_value)
 {
     ObjectNodeHeader *object;
@@ -76,9 +66,9 @@ void create_anchored_directional_object(void *unused, S_80D653B8_5 *anchor, Spri
         }
 
         position = object->position;
-        position->x.w.i = anchor->unk_02;
-        position->y.w.i = anchor->unk_06;
+        position->x.w.i = anchor->x.w.i;
+        position->y.w.i = anchor->y.w.i;
         position->z.w.i =
-            anchor->unk_0A + anchor->unk_16;
+            anchor->z.w.i + anchor->velocity_z.w.i;
     }
 }

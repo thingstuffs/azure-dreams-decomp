@@ -3,7 +3,6 @@
 #include "town/devkit.h"
 #include "town/scene/flags.h"
 
-extern s16 D_80700BAC[];
 
 /* Copy the page's first flag into its second flag, then set the first flag. */
 void propagate_devkit_page_flag_pair(s32 index)

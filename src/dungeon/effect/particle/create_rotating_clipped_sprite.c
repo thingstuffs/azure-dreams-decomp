@@ -34,7 +34,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x18];
-    s16 ticks_remaining;
+    u16 ticks_remaining;
     s16 field1A;
     u8 pad1C[0xC];
     Packed12 blob;

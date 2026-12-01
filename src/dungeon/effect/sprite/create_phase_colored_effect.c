@@ -42,7 +42,6 @@ typedef struct {
     s32 word[6];
 } Copy24;
 
-extern u8 D_80024BB0[];
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /* Creates an effect node with phase-based color, random rotation, and offset coordinates. */

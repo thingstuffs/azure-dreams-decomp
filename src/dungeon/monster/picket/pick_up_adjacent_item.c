@@ -8,7 +8,6 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/monster/picket.h"
 extern void clear_item_slot(void *, void *); /* Unprototyped: retail call passes more arguments than the callee reads */
-extern s32 D_8015CFE4[];
 
 
 /* Removes a nearby or carried item and passes it to the item handler. */

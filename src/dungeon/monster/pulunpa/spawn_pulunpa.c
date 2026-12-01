@@ -19,9 +19,6 @@
 
 
 
-extern u8 D_80170AE0[];
-extern u8 pulunpa_action_resume_address[];
-extern u8 pulunpa_variant_action_address[];
 #include "dungeon/monster/pulunpa.h"
 
 
@@ -73,7 +70,7 @@ void *spawn_pulunpa_in_slot_g(s16 flags, s16 unused_kind_id, s16 variant, s16 un
             work->flags1C |= ACTOR_PLAYER_SIDE;
             state->frameTable = pulunpa_frame_set_1;
         } else if (((flags & -4) << 16) == 0) {
-            if (!(((u32)work->flags14) & ACTOR_RESIST_SLEEP)) {
+            if (!(work->flags14 & ACTOR_RESIST_SLEEP)) {
                 random = generate_random_value();
                 if (random & 1) {
                     random = generate_random_value();

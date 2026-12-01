@@ -21,7 +21,6 @@ typedef struct S_800D5DCC_3 {
 
 #include "engine/node/allocation.h"
 
-extern u8 D_800D5AC0[];
 
 #include "dungeon/data.h"
 

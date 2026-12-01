@@ -57,11 +57,11 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
                                 (u16)sample_position->y.w.i,
                                 (s16)(sample_position->z.w.i - 4));
         } else {
-            sampled_height = effect->owner_position->z.unsigned_parts.integer;
+            sampled_height = (u16)effect->owner_position->z.w.i;
         }
 
         source_position = effect->owner_position;
-        height_scale = height_scale - ((sampled_height - source_position->z.unsigned_parts.integer) << 6);
+        height_scale = height_scale - ((sampled_height - source_position->z.w.i) << 6);
         if (height_scale < 0) {
             height_scale = 0;
         }
@@ -70,8 +70,8 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
         }
 
         if (height_scale >= 0xF81) {
-            out_position->x = source_position->x.unsigned_parts.integer;
-            out_position->y = effect->owner_position->y.unsigned_parts.integer;
+            out_position->x = source_position->x.w.i;
+            out_position->y = effect->owner_position->y.w.i;
             out_position->z = sampled_height;
 
             scale_cap = target_scale;

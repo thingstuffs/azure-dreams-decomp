@@ -123,4 +123,9 @@ typedef struct {
 
 extern PackedRect D_80526470;
 
+extern u8 D_8052B054[];
+extern u8 D_8052B1EC[];
+extern u8 D_8052D770[];
+extern u8 D_8052DC78[];
+
 #endif

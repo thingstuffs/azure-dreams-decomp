@@ -6,7 +6,7 @@
 
 
 /* Tries to halve the actor's byte at 0x26, displaying a message and value popup for the result. */
-void apply_random_actor_value_adjustment(Row_818FE800_Target *target, s32 level, void *record) {
+void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, void *record) {
     s32 random;
     void *value;
     void *aux;
@@ -18,16 +18,16 @@ void apply_random_actor_value_adjustment(Row_818FE800_Target *target, s32 level,
         return;
     }
     random = generate_random_value() & 0xFFFF;
-    if (target->field3 != 0) {
-        counter = random % target->field3;
+    if (target->luck != 0) {
+        counter = random % target->luck;
     } else {
         counter = 0;
     }
     level_low = level & 0xFF;
     if (counter < (level_low << 5) || level_low == 0xFF) {
-        if (target->field26 >= 2) {
-            half = ((s32)target->field26 + 1) >> 1;
-            target->field26 -= half;
+        if (target->current_attack >= 2) {
+            half = ((s32)target->current_attack + 1) >> 1;
+            target->current_attack -= half;
             value = get_unused_text_buffer();
             aux = value;
             value = write_text_byte_and_advance(8, aux);

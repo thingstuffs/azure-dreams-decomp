@@ -26,7 +26,6 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 extern void update_kewne_parent_motion(void *, ObjectPosition *, void *, ActorRecord *);
 
-extern u8 kewne_action_resume_address[];
 
 /* Advances the actor action state, updating its directional animation and callback. */
 void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *render_record, ActorRecord *actor_state) {
@@ -113,7 +112,7 @@ void update_sleeping_kewne(ActorRecord *actor, ObjectPosition *context, SpriteFr
             on_actor_status_updated(actor_state);
             if ((get_entity_effect_value(actor_state, STATUS_SLEEP) << 16) != 0) {
                 TileObject *origin = &reference_tile_object;
-                s8 tile = ((s8)(render_record->room_index));
+                s8 tile = ((render_record->room_index));
 
                 if (((tile == origin->room_index) && (tile >= 0)) ||
                     ((s16)get_tile_chebyshev_distance(origin, render_record) < 2)) {

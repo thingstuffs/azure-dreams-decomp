@@ -119,18 +119,6 @@ typedef struct func_800A0D8C_S_8009E4EC_0 {
     u16 unk_1E;
 } func_800A0D8C_S_8009E4EC_0;
 
-typedef struct func_800A0FB4_S_func_8009E714_1 {
-    u8 pad_00[0xC];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-} func_800A0FB4_S_func_8009E714_1;
-
-typedef struct func_800A10FC_S_8009E85C_1 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} func_800A10FC_S_8009E85C_1;
-
 
 typedef struct func_800A10FC_S_8009E85C_6 {
     u8 pad_00[0xA94];

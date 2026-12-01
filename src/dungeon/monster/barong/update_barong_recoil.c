@@ -14,7 +14,6 @@
 
 
 
-extern u8 barong_action_resume_address[];
 #include "dungeon/monster/barong.h"
 #include "dungeon/actor.h"
 #include "dungeon/data.h"

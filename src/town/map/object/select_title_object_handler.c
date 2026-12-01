@@ -31,8 +31,6 @@ typedef struct town_title_handler_object {
 
 extern TownContext scene_object_list_anchor;
 
-extern s32 D_800A549C;
-extern s32 D_800A54FC;
 extern s32 D_800A5638;
 
 extern s32 D_800A5A98;

@@ -2,7 +2,6 @@
 #include "shared/game_state.h"
 #include "dungeon/monster/beldo.h"
 
-extern s32 D_80173F84[];
 
 /* Resets global state fields and flags and loads the selected table entry. */
 void reset_beldo_effect_state_for_entry(s32 entry_index) {

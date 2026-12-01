@@ -43,14 +43,6 @@ typedef struct S_81844800_2 {
     void * unk_20;
 } S_81844800_2;   /* object in func_80024020 */
 
-typedef struct S_81844800_3 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_0C;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_10;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_14;   /* overlapping accesses */
-} S_81844800_3;   /* arg1_reg in func_80024020 */
 
 /* Owner and staged fade counters for particles spawned by a fading projectile. */
 typedef struct FadingProjectileEffectBody {
@@ -102,14 +94,6 @@ typedef struct S_81844800_16 {
     void * unk_08;
 } S_81844800_16;   /* ((S_81844800_10 *)base_before)->unk_0C in func_80024020 */
 
-typedef struct S_81844800_17 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} S_81844800_17;   /* ((S_81844800_11 *)base_after)->unk_08 in func_80024020 */
 
 typedef struct Vec3 {
     s16 x;

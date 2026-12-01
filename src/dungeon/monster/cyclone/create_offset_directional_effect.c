@@ -36,7 +36,6 @@ typedef struct {
     FuncTail tail;
 } FuncTemp;
 
-extern u32 D_80175480;
 struct SpriteFrameState;
 
 /* Creates a directional effect and applies the supplied position offsets. */

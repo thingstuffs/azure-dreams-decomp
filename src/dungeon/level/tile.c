@@ -836,10 +836,6 @@ s32 can_push_adjacent_actor(S_8009ADB8_0 *facing_state, ActorRecord *actor, s16 
 #include "m2c_compat.h"
 
 /* cfail-repair: tf7-phase1-cache-v3 */
-typedef struct {
-    u8 pad0A[0xA];
-    s16 height;
-} PositionHeightView;
 
 struct Node;
 s32 is_map_coordinate_out_of_bounds(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */                        /* extern */
@@ -1179,11 +1175,11 @@ typedef struct { CoordinateOutput first; CoordinateOutput second; } LocalBytes;
 /* cfail-repair: tf7-phase1-cache-v3 */
 
 /* Updates the object's coordinates when a target passes the checks and new coordinates are found. */
-s32 update_object_coordinates_if_valid(SpriteFrameState *object, EntityRec *context) {
+s32 update_object_coordinates_if_valid(SpriteFrameState *object, ActorRecord *context) {
     LocalBytes next_coords;
     void *target;
 
-    target = find_eligible_actor_at_tile_and_height(context, object->tile_x, object->tile_y, context->unk_88);
+    target = find_eligible_actor_at_tile_and_height(context, object->tile_x, object->tile_y, context->ground_height);
     if (target != 0) {
         if ((get_entity_effect_value(target, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
             if ((find_valid_nearby_position(context, object->tile_x, object->tile_y, &next_coords.first.coordinate, &next_coords.second.coordinate)
@@ -1208,8 +1204,7 @@ static __inline__ s16 offset_tile(u16 center, u16 offset)
 }
 
 /* Find an unoccupied valid position at the target or within two tiles. */
-s32 find_valid_nearby_position(u8 *entry_body, s16 target_x, s16 target_y, s16 *out_x, s16 *out_y) {
-    ActorRecord *entry = (ActorRecord *)entry_body;
+s32 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s16 *out_x, s16 *out_y) {
     u16 tile_flags;
     u8 *occupied;
     u16 search_seed;

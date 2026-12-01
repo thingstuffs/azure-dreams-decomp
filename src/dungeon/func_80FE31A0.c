@@ -17,19 +17,6 @@
 
 #include "sdk/abs.h"
 #include "dungeon/monster/killer_frames.h"
-typedef struct ItemSlots {
-    u8 pad_00[8];
-    u8 first;
-    u8 pad_09[2];
-    u8 second;
-    u8 pad_0C[2];
-    u8 third;
-} ItemSlots;
-
-typedef struct PlayerActionCounter {
-    u8 pad_00[0xA6];
-    u16 pendingActions;
-} PlayerActionCounter;
 
 typedef struct {
     u32 x;
@@ -114,12 +101,6 @@ typedef struct EffectObject {
 typedef struct ObjectHeaderTail {
     void *sprite;
 } ObjectHeaderTail;
-
-typedef struct DungeonActionCounters {
-    u8 pad_00[0x0A];
-    u16 active;
-    s32 pending;
-} DungeonActionCounters;
 
 
 extern void register_node(void *, void *);

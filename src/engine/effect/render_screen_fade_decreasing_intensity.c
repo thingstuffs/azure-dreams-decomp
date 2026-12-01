@@ -4,15 +4,9 @@
 #include "engine/effect/screen_fade.h"
 #include "engine/effect.h"
 
-typedef struct {
-    char pad0[0x70];
-    u32 ot_head;
-    char pad_74[0x8D0 - 0x74];
-    u8 *packet_cursor;
-} Ctx;
 
 typedef struct {
-    Ctx *ctx;
+    GpuContext *ctx;
     char pad4[0x1C0];
 } D80083160_t;
 
@@ -46,7 +40,7 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     PolyF4 *poly;
     u32 addr_mask;
     u32 length_mask;
-    Ctx *draw_ctx;
+    GpuContext *draw_ctx;
     u32 poly_addr;
     s32 blend_mode;
     u16 tpage;
@@ -56,10 +50,10 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     if (fade->elapsed_frames >= fade->param) {
         return 1;
     }
-    tpage_pkt = (TPagePkt *)g_game_work.ctx->packet_cursor;
-    g_game_work.ctx->packet_cursor = (u8 *)tpage_pkt + 0xC;
-    poly = (PolyF4 *)g_game_work.ctx->packet_cursor;
-    g_game_work.ctx->packet_cursor = (u8 *)poly + 0x18;
+    tpage_pkt = (TPagePkt *)g_game_work.ctx->packetCursor;
+    g_game_work.ctx->packetCursor = (u8 *)tpage_pkt + 0xC;
+    poly = (PolyF4 *)g_game_work.ctx->packetCursor;
+    g_game_work.ctx->packetCursor = (u8 *)poly + 0x18;
     blend_mode = (fade->blend_mode == 0) ? 2 : 1;
     tpage = GetTPage(0, blend_mode, 0, 0);
     SetDrawMode(tpage_pkt, 0, 0, tpage, 0);
@@ -85,14 +79,14 @@ s16 render_screen_fade_decreasing_intensity(TransitionSlot *fade)
     poly->y0 = 0;
     poly->y3 = 0xE0;
     poly->y1 = 0xE0;
-    poly->tag = (poly->tag & length_mask) | (render_state->ctx->ot_head & addr_mask);
+    poly->tag = (poly->tag & length_mask) | (render_state->ctx->orderTag[0] & addr_mask);
     draw_ctx = render_state->ctx;
     poly_addr = (u32)poly & addr_mask;
-    draw_ctx->ot_head = (draw_ctx->ot_head & length_mask) | poly_addr;
+    draw_ctx->orderTag[0] = (draw_ctx->orderTag[0] & length_mask) | poly_addr;
     tpage_pkt->tag =
-        (tpage_pkt->tag & length_mask) | (render_state->ctx->ot_head & addr_mask);
-    render_state->ctx->ot_head =
-        (render_state->ctx->ot_head & length_mask) | ((u32)tpage_pkt & addr_mask);
+        (tpage_pkt->tag & length_mask) | (render_state->ctx->orderTag[0] & addr_mask);
+    render_state->ctx->orderTag[0] =
+        (render_state->ctx->orderTag[0] & length_mask) | ((u32)tpage_pkt & addr_mask);
     fade->elapsed_frames++;
     return 0;
 }

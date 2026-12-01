@@ -17,8 +17,6 @@
 
 #include "dungeon/monster/saber.h"
 
-extern u8 D_80174E0C[];
-extern u8 D_80174E14[];
 
 /* Advance movement toward a tile, update animation, and resolve completion. */
 void advance_tile_movement_and_completion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor) {

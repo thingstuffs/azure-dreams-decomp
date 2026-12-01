@@ -53,6 +53,7 @@ void card_boot_destroy_card_chooser(CardChooser *entry);
 
 /* Selection fields shared by the slot-detail dispatcher and its updater. */
 #include "frontend/libcard/slot_details.h"
+#include "frontend/card/save_image.h"
 
 void card_boot_refresh_slot_details(CardSlotDetails *object);
 
@@ -483,5 +484,13 @@ void prepare_save_heading_layout(CardHeadingDrawState *work, ObjectNodeHeader *o
 void release_card_record_handles(ObjectNodeHeader *object);
 
 void card_boot_set_copy_source_marker(ObjectNodeHeader *object_addr, s32 enable_table);
+
+extern char D_800200A4[0x100];
+extern s32 D_80027FD4[0x40];
+extern CardSaveHeaderPrefix D_80028064;
+extern char D_800282E8[0x100];
+extern char card_slot_name_label_message[0x100];
+
+extern CardChooser D_8002BB08;
 
 #endif

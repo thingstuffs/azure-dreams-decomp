@@ -119,10 +119,10 @@ void draw_gouraud_textured_ribbon_quad(RibbonSegmentBody *quad, ObjectPosition *
                     packet->clut = render_state->clut;
                 } else {
                     packet->clut = render_state->clut +
-                                              ((ObjectPosition *)texture)->y.unsigned_parts.integer;
+                                              ((ObjectPosition *)texture)->y.w.i;
                 }
             } else {
-                packet->clut = ((ObjectPosition *)texture)->y.unsigned_parts.integer;
+                packet->clut = ((ObjectPosition *)texture)->y.w.i;
             }
 
             /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */

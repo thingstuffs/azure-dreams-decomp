@@ -71,23 +71,6 @@ typedef struct S_80084960
     u8 pad99[3];
 }
 S_80084960;
-typedef struct S_80085458
-{
-    s16 f00;
-    s16 f02;
-    s16 f04;
-    u16 f06;
-    u8 pad08[8];
-    u16 f10;
-    u16 f12;
-    u8 pad14[4];
-    s16 f18;
-    u16 f1a;
-    u8 f1c;
-    u8 f1d;
-    u8 pad1e[0x5A];
-}
-S_80085458;
 extern S_80084960 audio_channel_controls[16];
 extern void apply_tone_parameter_command(S_80084960 *e);
 extern void audio_reset_sequence_tracks_and_channels(void);

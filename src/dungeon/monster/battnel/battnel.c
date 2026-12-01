@@ -19,7 +19,6 @@ typedef s32 M2C_UNK;
 
 
 
-extern u8 D_80158A30[];
 extern M2C_UNK D_80158E5C;
 
 /* Allocates a dungeon object and initializes its flags, parts, and actor state. */

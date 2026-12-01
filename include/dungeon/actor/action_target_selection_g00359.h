@@ -33,11 +33,6 @@ typedef struct S_800CA444_4 {
 
 /* *D_800814A8 in step_actor_along_route */
 /* (arg3 + (((S_800CA444_1 *)arg3)->unk_71 & 0x7F)) in step_actor_along_route */
-typedef struct {
-    u8 pad_00[0xC];
-    u16 flags;
-    u8 pad_0E[6];
-} DungeonTableEntry;
 
 /* object in check_adjacent_step_clear */
 s16 get_offset_map_cell_value_and_flags(s16 x, s16 y, s16 offset_index, u16 *flags);

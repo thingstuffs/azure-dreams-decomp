@@ -49,7 +49,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, stru
     state = actor->action_phase;
     switch (state) {
     case 0:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         actor->action_phase = 1;

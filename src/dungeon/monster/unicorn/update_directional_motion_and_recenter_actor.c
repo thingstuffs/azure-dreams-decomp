@@ -128,7 +128,7 @@ void fade_and_remove_entity_sprite(ActorRecord *body, ObjectPosition *position, 
     state = body->action_phase;
     switch (state) {
     case 0:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         body->action_phase = 1;

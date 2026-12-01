@@ -19,7 +19,6 @@
 
 
 
-extern u8 D_801713A8[];
 
 /* Creates a Death actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */

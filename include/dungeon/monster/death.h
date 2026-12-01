@@ -5,6 +5,7 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
+#include "dungeon/actor/callback.h"
 /* Body of the 0x211 node created by create_parent_return_effect. */
 typedef struct ParentReturnEffectBody {
     union {
@@ -106,4 +107,15 @@ extern u8 death_slot_f_hurt_direction_frames[8];
 extern u8 death_slot_f_leap_land_direction_frames[8];
 extern u8 death_slot_f_leap_launch_direction_frames[8];
 extern u8 death_slot_f_leap_recover_direction_frames[8];
+extern u8 D_80171080[];
+extern u8 D_801713A8[];
+
+extern ActorCallback death_callbacks[];
+extern ActorCallback death_slot_a_callbacks[];
+extern ActorCallback death_slot_b_callbacks[];
+extern ActorCallback death_slot_c_callbacks[];
+extern ActorCallback death_slot_d_callbacks[];
+extern ActorCallback death_slot_e_callbacks[];
+extern ActorCallback death_slot_f_callbacks[];
+
 #endif

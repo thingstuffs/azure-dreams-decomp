@@ -42,10 +42,6 @@ typedef struct S_80024100_2 {
     s16 unk_1A;
 } S_80024100_2;   /* part in initialize_mole_minigame */
 
-extern s32 D_800243D8;
-extern s32 D_80024954;
-extern s32 D_800249A0;
-extern s32 D_80024A30;
 extern s32 text_sprite_builder_address[4];
 
 /* Initializes shared state and three columns of linked display objects. */

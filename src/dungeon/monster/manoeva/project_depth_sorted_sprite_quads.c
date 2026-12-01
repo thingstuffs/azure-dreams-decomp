@@ -55,9 +55,9 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *sprite, ObjectP
     scratch->vertices[1].vz = 0;
     scratch->vertices[0].vz = 0;
     scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->position.vx = position->x.unsigned_parts.integer;
-    scratch->position.vy = position->y.unsigned_parts.integer;
-    scratch->position.vz = position->z.unsigned_parts.integer;
+    scratch->position.vx = position->x.w.i;
+    scratch->position.vy = position->y.w.i;
+    scratch->position.vz = position->z.w.i;
     packet = state->packetCursor;
     scratch->sort_depth = RotTransPers(
         &scratch->position, (s32 *)&scratch->screen_origin, &scratch->depth_cue, &scratch->gte_flag);

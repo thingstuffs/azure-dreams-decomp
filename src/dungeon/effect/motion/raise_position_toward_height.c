@@ -287,11 +287,6 @@ s32 random_below_limit(s32 limit) {
 
 
 
-typedef struct S_8190AEB4_1 {
-    u8 pad_00[0x1C];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_8190AEB4_1;   /* arg2 in update_shuffled_rect_clear_effect */
 
 typedef struct S_8190AEB4_2 {
     u8 pad_00[0x90];
@@ -306,7 +301,7 @@ typedef struct S_8190AEB4_2 {
  */
 void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *position, void *transform_arg)
 {
-    S_8190AEB4_1 *transform = transform_arg;
+    SpriteFrameState *transform = transform_arg;
     Rect rect;
     Rect draw_rect;
     Point center;
@@ -341,8 +336,8 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *pos
         position[1] = source_position[1];
         position[2] = source_position[2];
 
-        transform->unk_1C -= 0x20;
-        transform->unk_1E += 0x80;
+        transform->scale_x -= 0x20;
+        transform->scale_y += 0x80;
         timer = effect->timer + 1;
         effect->timer = timer;
         if (timer < 0x28) {
@@ -355,9 +350,9 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *pos
         return;
 
     case 1:
-        transform->unk_1C += 0x140;
+        transform->scale_x += 0x140;
         position[2] -= 0x140000;
-        transform->unk_1E -= 0x500;
+        transform->scale_y -= 0x500;
         timer = effect->timer + 1;
         effect->timer = timer;
         if (timer < 4) {
@@ -371,10 +366,10 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *pos
 
     case 2:
         position[2] -= 0x100000;
-        next_y = transform->unk_1E - 0x200;
-        next_x = transform->unk_1C + 0x200;
-        transform->unk_1E = next_y;
-        transform->unk_1C = next_x;
+        next_y = transform->scale_y - 0x200;
+        next_x = transform->scale_x + 0x200;
+        transform->scale_y = next_y;
+        transform->scale_x = next_x;
         next_state = effect->state;
         next_state++;
         effect->state = next_state;
@@ -382,10 +377,10 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *pos
 
     case 3:
         position[2] += 0x180000;
-        next_y = transform->unk_1E + 0x300;
-        next_x = transform->unk_1C - 0x300;
-        transform->unk_1E = next_y;
-        transform->unk_1C = next_x;
+        next_y = transform->scale_y + 0x300;
+        next_x = transform->scale_x - 0x300;
+        transform->scale_y = next_y;
+        transform->scale_x = next_x;
         next_state = effect->state;
         next_state++;
         effect->state = next_state;
@@ -393,10 +388,10 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *pos
 
     case 4:
         position[2] -= 0x80000;
-        next_y = transform->unk_1E - 0x100;
-        next_x = transform->unk_1C + 0x100;
-        transform->unk_1E = next_y;
-        transform->unk_1C = next_x;
+        next_y = transform->scale_y - 0x100;
+        next_x = transform->scale_x + 0x100;
+        transform->scale_y = next_y;
+        transform->scale_x = next_x;
         next_state = effect->state;
         next_state++;
         effect->state = next_state;
@@ -654,13 +649,13 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             !(owner_base->unk_C->flags & 0x8000)) {
             return;
         }
-        motion_or_child->unk_0.unsigned_parts.integer = source_pos->unk_0.at_2_u16.unk_2;
-        motion_or_child->unk_4.unsigned_parts.integer = source_pos->unk_4.at_6_u16.unk_6;
+        motion_or_child->unk_0.w.i = source_pos->unk_0.at_2_u16.unk_2;
+        motion_or_child->unk_4.w.i = source_pos->unk_4.at_6_u16.unk_6;
         base_z = source_pos->unk_8.at_A_u16.unk_A;
         motion_or_child->unk_8.at_A_u16.unk_A = base_z;
         if (!(owner_base->unk_C->flags & 0x8000)) {
-            motion_or_child->unk_0.unsigned_parts.integer += start_offset[0];
-            motion_or_child->unk_4.unsigned_parts.integer += start_offset[1];
+            motion_or_child->unk_0.w.i += start_offset[0];
+            motion_or_child->unk_4.w.i += start_offset[1];
             motion_or_child->unk_8.at_A_u16.unk_A += start_offset[2];
         } else {
             motion_or_child->unk_8.at_A_u16.unk_A =
@@ -765,7 +760,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
         elapsed_frames_3 = effect->unk_88 - effect->unk_7B + 1;
         sprite->color.c.b = (u8)((elapsed_frames_3 * elapsed_frames_3 * 108) /
                                     effect->unk_8A + 20);
-        collision = check_adjacent_tile_height_clearance(motion_or_child->unk_0.unsigned_parts.integer, motion_or_child->unk_4.unsigned_parts.integer,
+        collision = check_adjacent_tile_height_clearance(motion_or_child->unk_0.w.i, motion_or_child->unk_4.w.i,
                                   motion_or_child->unk_8.at_A_s16.unk_A, owner->unk_60);
         if ((collision << 16) != 0) {
             effect->unk_A = 8;
@@ -786,8 +781,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 ((S_func_8190B2D0_6 *)owner->unk_60)->unk_14 |= 0x100000;
                 target_pos = ((S_func_8190B2D0_2 *)((u8 *)owner->unk_60 - 32))->unk_8;
-                motion_or_child->unk_0.unsigned_parts.integer = target_pos->unk_0.at_2_u16.unk_2;
-                motion_or_child->unk_4.unsigned_parts.integer = target_pos->unk_4.at_6_u16.unk_6;
+                motion_or_child->unk_0.w.i = target_pos->unk_0.at_2_u16.unk_2;
+                motion_or_child->unk_4.w.i = target_pos->unk_4.at_6_u16.unk_6;
                 motion_or_child->unk_8.at_A_u16.unk_A = effect->unk_78;
                 return;
             }

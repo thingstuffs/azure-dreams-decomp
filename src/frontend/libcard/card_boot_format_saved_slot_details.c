@@ -8,10 +8,6 @@
 #include "engine/text.h"
 
 
-extern char D_800200A4[0x100];
-extern s32 D_80027FD4[0x40];
-extern char card_slot_name_label_message[0x100];
-extern char D_800282E8[0x100];
 
 /* Builds and positions saved-slot text, play time and eight icons from the selected card record. */
 void card_boot_format_saved_slot_details(CardSlotDetails *record) {

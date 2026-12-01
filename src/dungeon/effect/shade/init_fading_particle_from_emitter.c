@@ -28,9 +28,9 @@ void init_fading_particle_from_emitter(ObjectNodeHeader *object, Rec_func_800D4B
     render_config->tpage_abr = 0x20;
     render_config->flags = render_config->flags | 0xC;
     object_position = object->position;
-    object_position->x.w.i = position->x.unsigned_parts.integer;
-    object_position->y.w.i = position->y.unsigned_parts.integer;
-    object_position->z.w.i = position->z.unsigned_parts.integer;
+    object_position->x.w.i = position->x.w.i;
+    object_position->y.w.i = position->y.w.i;
+    object_position->z.w.i = position->z.w.i;
     render_data = object->sprite;
     render_data->scale_y = 0x800;
     render_data->scale_x = 0x800;

@@ -31,9 +31,5 @@ typedef struct ObjectStatusPrefix16 {
 /* Byte-pointer backlink in the 0x14 bytes before the actor working record. */
 /* Byte-pointer form of the sprite-link slice 0x14 bytes before actor work.
  * allocate_list_node supplies this header word; targeted actor actions follow it to the sprite tile. */
-typedef struct ActorLinkPrefixView {
-    unsigned char *sprite; /* owning node sprite/frame part pointer, reached with [-1] from actor work */
-    unsigned char pad_04[0x10];
-} ActorLinkPrefixView;
 
 #endif

@@ -48,10 +48,6 @@ typedef struct S_800B348C_4 {
     s32 unk_1C;
 } S_800B348C_4;   /* attack_target in advance_actor_attack_sequence */
 
-typedef struct S_800B348C_7 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-} S_800B348C_7;   /* ((S_800B348C_4_pre *)attack_target)[-1].unk_00 in advance_actor_attack_sequence */
 
 /* Advances the attack and mixing sequence, resetting element flags at its start and finish. */
 void advance_actor_attack_sequence(ActorRecord *action_state, ObjectPosition *motion, void *animation, ActorRecord *actor) {
@@ -227,7 +223,7 @@ void advance_actor_attack_sequence(ActorRecord *action_state, ObjectPosition *mo
                     if (attack_target != 0) {
                         actor->target = 0;
                         ((S_800B348C_4 *)attack_target)->unk_1C = (s32) (((S_800B348C_4 *)attack_target)->unk_1C & 0xEFFFFFFF);
-                        ((S_800B348C_7 *)(NODE_HEADER(attack_target)->sprite))->unk_0C = 0x808080;
+                        ((SpriteFrameState *)(NODE_HEADER(attack_target)->sprite))->color.word = 0x808080;
                         }
                 }
             } else {

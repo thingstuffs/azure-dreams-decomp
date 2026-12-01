@@ -18,10 +18,8 @@
 
 
 
-extern u8 D_80170A8C[];
-
-extern u8 stealth_sleep_direction_frames[];
 #include "dungeon/monster/stealth.h"
+
 #include "dungeon/effect/screen.h"
 
 

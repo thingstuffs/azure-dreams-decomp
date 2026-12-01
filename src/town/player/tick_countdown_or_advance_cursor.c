@@ -8,11 +8,6 @@ typedef struct Func8009AA20Arg0 {
     u16 timer;
 } Func8009AA20Arg0;
 
-typedef struct {
-    u16 pad;
-    u16 unk2;
-} Func8009AA20Arg1;
-
 /* Decrement the countdown, invoking its handler when exhausted or advancing the cursor by four. */
 void tick_countdown_or_advance_cursor(Func8009AA20Arg0 *countdown_state, ObjectPosition *cursor_state, SpriteFrameState *context_value) {
     u16 remaining_count;

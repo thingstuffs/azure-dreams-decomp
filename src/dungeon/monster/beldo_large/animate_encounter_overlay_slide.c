@@ -28,7 +28,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
         return;
 
     case 1:
-        target->z.unsigned_parts.integer = 1;
+        target->z.w.i = 1;
         return;
 
     case 2:
@@ -39,7 +39,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
         return;
 
     case 3:
-        target->y.unsigned_parts.integer = target->y.unsigned_parts.integer - 8;
+        target->y.w.i = target->y.w.i - 8;
         timer = transition->slide_timer - 1;
         transition->slide_timer = timer;
         if ((timer << 16) > 0) {
@@ -47,11 +47,11 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
         }
         transition->slide_timer = 0x11;
         transition->unk_12 = transition->unk_12 + 1;
-        target->z.unsigned_parts.integer = 3;
+        target->z.w.i = 3;
         return;
 
     case 4:
-        target->y.unsigned_parts.integer = target->y.unsigned_parts.integer + 8;
+        target->y.w.i = target->y.w.i + 8;
         timer = transition->slide_timer - 1;
         transition->slide_timer = timer;
         if ((timer << 16) > 0) {
@@ -75,7 +75,7 @@ void animate_encounter_overlay_slide(EncounterOverlayBody *transition_arg, Objec
         return;
 
     case 11:
-        target->y.unsigned_parts.integer = target->y.unsigned_parts.integer - 8;
+        target->y.w.i = target->y.w.i - 8;
         timer = transition->slide_timer - 1;
         transition->slide_timer = timer;
         if ((timer << 16) > 0) {

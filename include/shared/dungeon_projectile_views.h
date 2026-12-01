@@ -92,10 +92,6 @@ typedef struct AnimationFlags {
 
 /* Completion-flag view of an object header initialized by allocate_list_node.
  * Projectile cleanup sets bit 0x8000 at node +0x1E. */
-typedef struct ObjectStatusPrefix {
-    u8 pad_00[0x1E];
-    u16 unk_1E; /* object flags immediately before work at +0x20; bit 0x8000 requests retirement */
-} ObjectStatusPrefix;
 
 /* Stack target-position scratch in func_80024020; filled from the selected tile and terrain height. */
 typedef struct {
@@ -116,9 +112,6 @@ typedef struct {
 
 /* Two-byte flags immediately before particle work, initialized by allocate_list_node.
  * update_timed_sprite_effect addresses this prefix with [-1] on completion. */
-typedef struct EffectStatusPrefix {
-    u16 unk_00; /* object flags; bit 0x8000 requests retirement */
-} EffectStatusPrefix;
 /* Parent-projectile activity word viewed by a spawned particle; no separate allocation.
  * func_80024020 consumes the bit written by update_timed_sprite_effect before cleanup. */
 typedef struct ProjectileOwnerFlags {

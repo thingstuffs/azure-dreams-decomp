@@ -1,10 +1,10 @@
+#include "modules/dungeon_ovl_1918800.h"
 #include "dungeon/effect.h"
 #include "shared/object_node_flags.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/audio_commands.h"
 /* Wave-displaced sprite strips, shaded particles, timed fades, and projectile impact effects. */
 #include "shared/sprite_frame_state.h"
-#include "modules/dungeon_ovl_1918800.h"
 #include "common.h"
 #include "slus/data.h"
 #include "dungeon/system/random.h"
@@ -449,7 +449,6 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
 }
 
 #include "shared/dungeon_effect_views.h"
-#include "modules/dungeon_ovl_1918800.h"
 #include "shared/gpu_packets.h"
 #include "shared/entity.h"
 #include "shared/game_work.h"
@@ -553,7 +552,6 @@ s32 choose_random_sign(void) {
 }
 
 #include "shared/dungeon_effect_views.h"
-#include "modules/dungeon_ovl_1918800.h"
 #include "modules/dungeon_native_abi.h"
 #include "shared/object_flags.h"
 
@@ -1126,16 +1124,16 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         if (step_result == 0 && !(parent_base->sprite->flags & 0x8000)) {
             return;
         }
-        position->x.unsigned_parts.integer = origin->x.unsigned_parts.integer;
-        position->y.unsigned_parts.integer = origin->y.unsigned_parts.integer;
-        origin_z = origin->z.unsigned_parts.integer;
-        position->z.unsigned_parts.integer = origin_z;
+        position->x.w.i = origin->x.w.i;
+        position->y.w.i = origin->y.w.i;
+        origin_z = (u16)origin->z.w.i;
+        position->z.w.i = origin_z;
         if (!(parent_base->sprite->flags & 0x8000)) {
-            position->x.unsigned_parts.integer += out_pair.x;
-            position->y.unsigned_parts.integer += out_pair.y;
-            position->z.unsigned_parts.integer += out_pair.z;
+            position->x.w.i += out_pair.x;
+            position->y.w.i += out_pair.y;
+            position->z.w.i += out_pair.z;
         } else {
-            position->z.unsigned_parts.integer = origin_z - 0x40;
+            position->z.w.i = origin_z - 0x40;
         }
         if (!(self->owner_data->flags & 0x80)) {
             return;
@@ -1158,7 +1156,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
         if (target != 0) {
             target_pos = NODE_HEADER(target)->position;
             target_height = entity_height_offsets[((ParentLink *)target)->species];
-            self->target_y = target_pos->z.unsigned_parts.integer - (target_height >> 1);
+            self->target_y = target_pos->z.w.i - (target_height >> 1);
             parent_data = ((ParentHead *)parent)[-1].sprite;
             self->tile_x = parent_data->tile_x
             + dir_step_x[self->direction];
@@ -1226,7 +1224,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
             create_random_jitter_child(emitter, direction, color, intensity, 0, 0, 0);
             index++;
         } while (index < 8);
-        hit_result = check_adjacent_tile_height_clearance(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+        hit_result = check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i,
             position->z.w.i, parent->target.p2);
         if (hit_result << 16) {
             (self->state) = 8;
@@ -1265,9 +1263,9 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 self->state = 3;
                 self->timer = 0;
                 target_pos = NODE_HEADER(parent->target.p)->position;
-                position->x.unsigned_parts.integer = target_pos->x.unsigned_parts.integer;
-                position->y.unsigned_parts.integer = target_pos->y.unsigned_parts.integer;
-                position->z.unsigned_parts.integer = target_pos->z.unsigned_parts.integer
+                position->x.w.i = target_pos->x.w.i;
+                position->y.w.i = target_pos->y.w.i;
+                position->z.w.i = target_pos->z.w.i
                 - entity_height_offsets[((ParentLink *)(parent->target.p))->species];
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 flash = allocate_flagged_object_node(0x212);

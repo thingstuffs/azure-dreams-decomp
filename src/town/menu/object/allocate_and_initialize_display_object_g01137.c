@@ -81,14 +81,14 @@ void initialize_directional_object_state(DoorDisplayBody *object, ObjectPosition
         s32 heading;
         heading = 1;
         state->mesh_index = heading;
-        heading = (u16) placement->x.unsigned_parts.integer;
-        placement->x.unsigned_parts.integer = (u16) (heading + 0x90);
+        heading = (u16) placement->x.w.i;
+        placement->x.w.i = (u16) (heading + 0x90);
     } else {
         s32 flags = (u16) state->flags;
         s32 enabled = 1;
         state->mesh_index = enabled;
         state->flags = (u16) (flags | 1);
-        placement->x.unsigned_parts.integer = (u16) (placement->x.unsigned_parts.integer - 0x90);
+        placement->x.w.i = (u16) (placement->x.w.i - 0x90);
     }
     state->rotation[2] = 0;
 }

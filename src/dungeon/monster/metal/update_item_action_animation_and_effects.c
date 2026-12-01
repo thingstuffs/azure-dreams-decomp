@@ -22,7 +22,6 @@
 #include "dungeon/data.h"
 
 
-extern u8 metal_action_resume_address[];
 
 /* Updates an item action, its animation, particle effects, and completion state. */
 /* Starts a targeted spell with returning particles and a 20-particle burst, then restores idle after a

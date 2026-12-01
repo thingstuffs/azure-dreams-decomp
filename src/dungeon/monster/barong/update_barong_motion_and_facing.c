@@ -10,7 +10,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/barong.h"
 
-typedef void (*Callback)(void *, void *, void *, void *);
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -18,8 +17,6 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 
-extern u8 barong_action_resume_address[];
-extern Callback barong_callbacks[];
 
 
    /* monster in update_barong_motion_and_facing */
@@ -53,9 +50,9 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
         return;
     }
 
-    if ((u32)(body->flags14) & 0x00800000) {
+    if (body->flags14 & 0x00800000) {
         if (body->action_id != 0x17) {
-            body->flags14 = (u32)((u32)body->flags14 & (0xFF7FFFFF));
+            body->flags14 = (u32)(body->flags14 & (0xFF7FFFFF));
             wait_for_barong_activity(body, motion, sprite, body);
         }
     }
@@ -96,7 +93,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
             sprite->flags &= 0xFFFE;
         }
 
-        if (!((actor->flags1C) & 0x20)) {
+        if (!(actor->flags1C & 0x20)) {
             if (!(sprite->flags & 0x40)) {
                 advance_sprite_animation_and_textures(sprite);
             }
@@ -139,7 +136,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
             actor->flags1C |= 0x08000000;
             body->fall_ticks = 0;
         }
-        if ((actor->flags1C) & 0x40000000) {
+        if (actor->flags1C & 0x40000000) {
             actor->flags1C &= 0xBFFFFFFF;
             floor_height = sample_terrain_surface_height(
                 (sprite->tile_x << 6) | 0x20,

@@ -331,4 +331,5 @@ typedef struct {
     s16 values[1];
 } InputTable;
 
+extern s16 D_80700BAC[];
 #endif

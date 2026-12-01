@@ -8,11 +8,6 @@
 #include "engine/menu.h"
 
 /* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0x48];
-    u8 field_48;
-    u8 field_49;
-} AppearanceFieldView_80E8F548;
 
 typedef struct {
     s32 value;

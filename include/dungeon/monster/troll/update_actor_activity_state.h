@@ -64,16 +64,6 @@ typedef struct {
     void *field8c;
 } T_801759A0_Obj0;
 
-typedef struct {
-    u8 pad00[0x1c];
-    u32 flags1c;
-    u8 pad20[5];
-    u8 flag25;
-    u8 pad26[4];
-    s16 value2a;
-    u8 pad2c[0x1c];
-    u8 kind48;
-} T_801759A0_Obj3;
 
 
 
@@ -106,6 +96,6 @@ extern s32 troll_frame_set_4;
 
 void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, SpriteFrameState *sprite_in, ActorRecord *actor_in);
 void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosition *context, SpriteFrameState *animation, T_80175574_Obj3 *actor);
-void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *context, SpriteFrameState *display_arg, T_801759A0_Obj3 *state_arg);
+void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *context, SpriteFrameState *display_arg, ActorRecord *state_arg);
 #include "dungeon/monster/troll.h"
 #endif

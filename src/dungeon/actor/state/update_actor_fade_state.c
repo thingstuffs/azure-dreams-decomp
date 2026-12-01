@@ -37,7 +37,7 @@ void update_actor_fade_state(ActorRecord *state, ObjectPosition *unused, SpriteF
     stateId = state->action_phase;
     switch (stateId) {
     case 0:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             break;
         }
         entity->flags1C = (entity->flags1C | 0x10000000);

@@ -6,7 +6,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/kewne.h"
 
-extern u8 kewne_action_resume_address[];
 
 /* Decays motion, then aligns the actor with its grid position. */
 void update_kewne_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

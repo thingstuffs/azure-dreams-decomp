@@ -13,7 +13,6 @@
 #include "dungeon/monster/dreamin.h"
 
 extern u8 dreamin_action_continuation_address;
-extern u8 D_80173894[];
 
 /* Advances an actor action through animation setup, a delay, and completion. */
 void complete_dreamin_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)

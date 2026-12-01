@@ -65,7 +65,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         body->unk_90.parts.high -= 8;
         body->action_phase++;
         body->unk_B4.halves.high.u =
-            position->z.unsigned_parts.integer + body->unk_90.parts.high;
+            position->z.w.i + body->unk_90.parts.high;
         return;
 
     case 1:
@@ -159,7 +159,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return;
 
     case 6:
-        position->z.unsigned_parts.integer = body->unk_B4.halves.high.u;
+        position->z.w.i = body->unk_B4.halves.high.u;
 
         body->action_timer = 0;
         body->action_phase++;
@@ -190,7 +190,7 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
         position->x.w.i = (sprite->tile_x << 6) + 0x20;
         position->y.w.i = (sprite->tile_y << 6) + 0x20;
-        ground_z = sample_terrain_surface_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+        ground_z = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
             -0x200);
         ground_z -= 0x11;
         height_offset = -0x20;

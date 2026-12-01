@@ -104,6 +104,16 @@ def normalize(text):
     return ' '.join(cscan.tokens(cscan.mask(text)))
 
 
+def object_spec(spec):
+    """An extern's type words with the fixed-width typedefs spelled as their C types (s32 and int name one type,
+    so two headers that spell them differently expose the same binding)."""
+    words = ' '.join(decl_agreement.FIXED_ALIASES.get(word, word) for word in spec).split()
+    text = ' '.join(words)
+    for long_form, short_form in (('unsigned int', 'unsigned'), ('signed int', 'int'), ('short int', 'short')):
+        text = re.sub(r'\b%s\b' % long_form, short_form, text)
+    return tuple(text.split())
+
+
 def missing_declaration_types(text, visible):
     item = cscan.scan(text).items[0]
     specs = [item.spec]
@@ -430,7 +440,7 @@ class Sweep:
                     else:
                         found[decl.name].add(('binding', path))
                 elif item.kind == 'decl' and 'extern' in item.storage:
-                    found[decl.name].add(('object', tuple(item.spec), normalize(decl.text)))
+                    found[decl.name].add(('object', object_spec(item.spec), normalize(decl.text)))
                 else:
                     found[decl.name].add(('binding', path))
             record = record_body(scan, item)
@@ -751,7 +761,12 @@ class Sweep:
             if (directive.kind == 'include' and directive.depth == 0 and directive.end <= first_item
                     and (first_member is None or
                          len(scan.text[:directive.start].encode('utf-8', 'surrogateescape')) < first_member)):
-                return directive.end
+                if first_member is None or len(scan.text[:directive.end].encode(
+                        'utf-8', 'surrogateescape')) < first_member:
+                    return directive.end
+                # Keep the insertion strictly inside the shared prefix. A line
+                # inserted at the boundary can become part of the first member.
+                return directive.start
         # All production members receive the owner's prefix, including when it was empty.
         # If the prefix has other directives, their ordering needs separate review.
         return 0 if not scan.directives or first_member == 0 else None
@@ -1052,12 +1067,32 @@ class Sweep:
         at = self.corpus.scan(target).directives[-1].start
         spec, suffix, prefix = seed.key
         allowed = cscan.BASE_TYPES | cscan.QUALIFIERS | self.visible_typedefs(target, at)
+        dependency = {row.get('dependency') or '' for row in rows}
+        if len(dependency) != 1:
+            return 'expected one reviewed type header'
+        dependency = dependency.pop()
+        connect = bool(dependency) and dependency not in self.connected_files(target)
+        if dependency:
+            # The reviewed header that defines the object's type; the home includes it.
+            if dependency not in self.corpus.h_files or self.depth(dependency) != 1:
+                return 'reviewed type header is not a guarded header'
+            if connect and not self.can_connect(name, target, dependency):
+                return 'reviewed type header would introduce a conflicting binding'
+            allowed = allowed | {type_name for path in self.connected_files(dependency)
+                                 for _, type_name in self.typedef_anchors(path)}
         if (set(spec) - allowed or has_volatile(seed.text) or not self.editable(seed)
                 or any(token != '*' for token in prefix)
-                or not re.fullmatch(r'(?:\[\s*(?:[0-9]+)?\s*\]\s*)*', suffix)):
+                or not re.fullmatch(r'(?:\[\s*(?:[0-9]+|0[xX][0-9A-Fa-f]+)?\s*\]\s*)*', suffix)):
             return 'extern type or declaration is unavailable in the selected header'
+        if connect:
+            self.added_edges[target].add(dependency)
+        mark = len(self.additions[target])
         if not self.move_to_header(name, former, target, '' if retained else seed.text):
+            if connect:
+                self.added_edges[target].discard(dependency)
             return 'cannot preserve visibility at each extern anchor'
+        if connect:
+            self.additions[target].insert(mark, (at, name, target, self.include_line(dependency)))
         return ''
 
     def one_region(self, name, address, sites):

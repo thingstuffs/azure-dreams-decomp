@@ -41,8 +41,8 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
 
     scratch->scale.x = sprite->scale_x;
     scratch->scale.y = sprite->scale_y;
-    scratch->origin_x = placement->x.unsigned_parts.integer;
-    scratch->origin_y = placement->y.unsigned_parts.integer;
+    scratch->origin_x = placement->x.w.i;
+    scratch->origin_y = placement->y.w.i;
     frame = sprite->source;
     scratch->sprite_flags = sprite->flags;
     PushMatrix();

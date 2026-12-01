@@ -154,5 +154,5 @@ void update_effect_animation_slots(TravelingSpriteEffectBody *anim_state);
 void tick_strip_effect_countdown(StripCountdownBody *record);
 void update_inverted_mask_strip_effect(TravelingSpriteEffectBody *context, void *unused, SpriteFrameState *effect_data);
 void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *motion, SpriteFrameState *render);
-void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, void *unused, SpriteFrameState *target);
+void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPosition *unused, SpriteFrameState *target);
 #endif

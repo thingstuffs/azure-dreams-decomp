@@ -60,6 +60,6 @@ s32 use_item_to_enrage_actor(ActorRecord *object, DungeonItemEntry *action, s16 
         display_text_with_fullwidth_adjustment(message);
     }
     clear_item_slot(action);
-    g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+    g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     return 1;
 }

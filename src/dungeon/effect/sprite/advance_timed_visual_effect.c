@@ -37,8 +37,8 @@ void finish_timed_visual_effect(void *object) {
 /* Bobs and pulses a substitute sprite while hiding the linked sprite, restoring the linked sprite when
    time expires. */
 void advance_timed_visual_effect(ParticleCleanupEffectBody *state, void *position_arg, void *visual_arg) {
-    Row_818FEF80_S_818FEF80_3 *visual = visual_arg;
-    Row_818FEF80_S_818FEF80_2 *position = position_arg;
+    SpriteFrameState *visual = visual_arg;
+    ObjectPosition *position = position_arg;
     void *object;
     Row_818FEF80_S_818FEF80_4 *linked_visual;
     s16 ticks_left;
@@ -54,25 +54,25 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *state, void *positio
     state->unk_02--;
     if (state->bob_phase == 0) {
         state->bob_phase = 1;
-        position->unk_08 += -0x20000;
+        position->z.v += -0x20000;
     } else {
         state->bob_phase = 0;
-        position->unk_08 += 0x20000;
+        position->z.v += 0x20000;
     }
     object = state->target;
     linked_visual = ((Row_818FEF80_S_818FEF80_1_pre *)object)[-1].unk_00;
-    visual->unk_14 &= 0xFF7F;
+    visual->flags &= 0xFF7F;
     linked_visual->unk_14 |= 0x80;
 
     ticks_left = state->unk_02;
     if (ticks_left < 0x3C) {
-        visual->unk_0E = (((0x3C - ticks_left) << 6) / 60) + 0x40;
-        visual->unk_0D = (((0x3C - state->unk_02) << 6) / 60) + 0x40;
-        visual->unk_0C = (((0x3C - state->unk_02) << 6) / 60) + 0x40;
+        visual->color.c.b = (((0x3C - ticks_left) << 6) / 60) + 0x40;
+        visual->color.c.g = (((0x3C - state->unk_02) << 6) / 60) + 0x40;
+        visual->color.c.r = (((0x3C - state->unk_02) << 6) / 60) + 0x40;
     } else {
-        visual->unk_0E = (((ticks_left - 0x3C) << 6) / 60) + 0x40;
-        visual->unk_0D = (((state->unk_02 - 0x3C) << 6) / 60) + 0x40;
-        visual->unk_0C = (((state->unk_02 - 0x3C) << 6) / 60) + 0x40;
+        visual->color.c.b = (((ticks_left - 0x3C) << 6) / 60) + 0x40;
+        visual->color.c.g = (((state->unk_02 - 0x3C) << 6) / 60) + 0x40;
+        visual->color.c.r = (((state->unk_02 - 0x3C) << 6) / 60) + 0x40;
     }
 
     if (state->unk_02 <= 0) {
@@ -87,7 +87,7 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *state, void *positio
 
 /* Inverts a tiled texture mask, draws clipped moving sprites, and fades them in and out before completion. */
 void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_state_arg, void *render_state) {
-    Row_818FF19C_S_818FF19C_1 *offset_state = offset_state_arg;
+    ObjectPosition *offset_state = offset_state_arg;
     Row_818FF19C_Rect8 moving_rect;
     Row_818FF19C_Rect8 tile_rect;
     s16 draw_pos[2];
@@ -113,10 +113,10 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
     particle_update_flag = 1;
     if (offset_applied == 0) {
         effect->bob_phase = 1;
-        offset_state->unk_08 += -0x20000;
+        offset_state->z.v += -0x20000;
     } else {
         effect->bob_phase = 0;
-        offset_state->unk_08 += 0x20000;
+        offset_state->z.v += 0x20000;
     }
     stage = effect->unk_00;
     switch (stage) {
@@ -160,7 +160,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
         } while (tile_col < 4);
 
         effect->unk_00++;
-        ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_14 &= 0xFF7F;
+        ((SpriteFrameState *)render_state)->flags &= 0xFF7F;
 
     case 1:
         tile_rect.x = 0x340;
@@ -179,14 +179,14 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
 
         frame = effect->unk_02;
         if (frame < 0x15) {
-            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0E = (frame << 7) / 20;
-            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0D = (effect->unk_02 << 7) / 20;
-            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0C = (effect->unk_02 << 7) / 20;
+            ((SpriteFrameState *)render_state)->color.c.b = (frame << 7) / 20;
+            ((SpriteFrameState *)render_state)->color.c.g = (effect->unk_02 << 7) / 20;
+            ((SpriteFrameState *)render_state)->color.c.r = (effect->unk_02 << 7) / 20;
         }
         if (effect->unk_02 >= 0x51) {
-            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0E = ((0x64 - effect->unk_02) << 7) / 20;
-            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0D = ((0x64 - effect->unk_02) << 7) / 20;
-            ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_0C = ((0x64 - effect->unk_02) << 7) / 20;
+            ((SpriteFrameState *)render_state)->color.c.b = ((0x64 - effect->unk_02) << 7) / 20;
+            ((SpriteFrameState *)render_state)->color.c.g = ((0x64 - effect->unk_02) << 7) / 20;
+            ((SpriteFrameState *)render_state)->color.c.r = ((0x64 - effect->unk_02) << 7) / 20;
         }
 
         next_frame = (u16)effect->unk_02 + 1;
@@ -202,7 +202,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
     }
 
     if ((u32)(((Row_818FF19C_S_818FF19C_4 *)effect->target)->unk_13 - 0x33) < 4U) {
-        ((Row_818FF19C_S_818FF19C_2 *)render_state)->unk_14 |= 0x80;
+        ((SpriteFrameState *)render_state)->flags |= 0x80;
     }
 }
 

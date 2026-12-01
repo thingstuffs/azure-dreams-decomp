@@ -57,7 +57,7 @@ void run_ground_trail_projectile(void *state, TrailMotion *motion, void *source_
     if (state_obj->phase == 1) {
         motion->x.v = (s32) (motion->x.v + motion->velocity_x);
         motion->y.v = (s32) (motion->y.v + motion->velocity_y);
-        coord_x = (s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,
+        coord_x = (s16)sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,
             (s16) (((TrailHeightView *) owner->position)->unk_0A - 0x30));
         if (coord_x < 0x200) {
             motion->z = coord_x;

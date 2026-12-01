@@ -38,7 +38,6 @@ typedef struct S_808138C0_2 {
 } S_808138C0_2;
 
 
-extern u8 D_8052F210[];
 #include "m2c_compat.h"
 
 /* Creates an object at the given position and configures its color and rendering. */

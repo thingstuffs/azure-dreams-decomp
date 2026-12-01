@@ -134,8 +134,8 @@ void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context,
             }
         }
     } else {
-        if ((s8)tile_in->room_index >= 0 &&
-            (dungeon_rooms[(s8)tile_in->room_index].flags & ROOM_HOLY_BEAM)) {
+        if (tile_in->room_index >= 0 &&
+            (dungeon_rooms[tile_in->room_index].flags & ROOM_HOLY_BEAM)) {
             select_actor_route_target((u8 *)tile_in, move_data_in->route_room, (u8 *)actor_in,
                           &move_data_in->action_state_flags);
         } else if (!(actor_in->action_flags & ACTOR_ACTION_PENDING)) {

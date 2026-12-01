@@ -44,24 +44,11 @@ typedef struct S_800264D4_4 {
     s16 unk_72;
 } S_800264D4_4;
 
-typedef struct {
-    u8 unk00[8];
-    void *addr;
-    u8 unk0c[4];
-    s16 unk10;
-    s16 unk12;
-    u16 flags;
-    u8 unk16[6];
-    s16 unk1c;
-    s16 unk1e;
-} NodeA;
-
-extern u8 D_800260DC[];
+#include "dungeon/actor.h"
 
 
 
 /* Creates six linked objects at the source position and initializes their position histories. */
-#include "dungeon/actor.h"
 
 void *create_linked_graphic_chain(ObjectPosition *source_pos, void *effect_value, s32 sprite_id, s16 effect_option) {
     s32 object_index;

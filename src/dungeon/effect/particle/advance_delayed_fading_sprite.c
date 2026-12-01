@@ -1,8 +1,8 @@
+#include "modules/dungeon_ovl_185e800.h"
 #include "shared/sprite_source.h"
 #include "shared/dungeon_sprite_data.h"
 #include "shared/audio_commands.h"
 /* Targeted effect movement, delayed sprite fading, and accelerating particle emission. */
-#include "modules/dungeon_ovl_185e800.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "shared/vector.h"
@@ -102,9 +102,9 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
             origin_offset.vy = 0;
             origin_offset.vx = 0;
         }
-        motion->x.w.i = owner_object->position->x.unsigned_parts.integer + origin_offset.vx;
-        motion->y.w.i = owner_object->position->y.unsigned_parts.integer + origin_offset.vy;
-        motion->z.w.i = owner_object->position->z.unsigned_parts.integer + origin_offset.vz;
+        motion->x.w.i = owner_object->position->x.w.i + origin_offset.vx;
+        motion->y.w.i = owner_object->position->y.w.i + origin_offset.vy;
+        motion->z.w.i = owner_object->position->z.w.i + origin_offset.vz;
         self->timer = 8;
         {
             s32 target_x = owner->target_tile_x * 64;
@@ -120,7 +120,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         motion->velocity_y.v /= self->timer;
         motion->velocity_z.w.i = sample_terrain_surface_height(
             (u16)motion->x.w.i, (u16)motion->y.w.i,
-            (s16)(owner_object->position->z.unsigned_parts.integer - 48)) -
+            (s16)(owner_object->position->z.w.i - 48)) -
             ((u16)motion->z.w.i + 176);
         motion->velocity_z.v /= self->timer;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -359,7 +359,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
                     particle_sprite->tpage_abr = 0x20;
                     particle_sprite->frame_entry = fading_sprite_entries;
                     particle_sprite->flags = (u16) (particle_sprite->flags | 0xC);
-                    particle_source = ((SpriteSourceEntry *)fading_sprite_entries)->source;
+                    particle_source = fading_sprite_entries->source;
                     color |= 0x8080;
                     particle_sprite->unk_04 = 0;
                     particle_sprite->frame_ticks = 0;

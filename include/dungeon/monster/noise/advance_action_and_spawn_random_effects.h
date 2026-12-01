@@ -32,19 +32,6 @@ typedef struct T_80172FFC_S_80172FFC_4 {
     s32 unk_B4;
 } T_80172FFC_S_80172FFC_4;   /* temp_s2 in func_80172FFC */
 
-typedef struct T_80172FFC_S_80172FFC_6 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    u8 pad_08[0x4];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0xD];
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0xC];
-    u8 * unk_2C;
-} T_80172FFC_S_80172FFC_6;   /* temp_s1 in func_80172FFC */
 
 typedef struct T_80172FFC_S_80172FFC_8 {
     u8 pad_00[0xC];

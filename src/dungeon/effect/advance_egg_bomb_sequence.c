@@ -19,14 +19,6 @@
 #include "dungeon/system.h"
 #include "engine/entity.h"
 
-typedef struct {
-    u8 pad0[2];
-    u16 x;
-    u8 pad4[2];
-    u16 y;
-    u8 pad8[2];
-    u16 z;
-} Coord;
 
 #include "dungeon/actor/effect.h"
 #include "dungeon/player/object.h"
@@ -36,13 +28,9 @@ typedef struct {
 
 
 
-typedef struct S_800B7774_4 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_800B7774_4;   /* arg2 in advance_egg_bomb_sequence */
 
 /* Spawns and levels the egg bomb monster, then advances its activation and cleanup. */
-void advance_egg_bomb_sequence(EggBombBody *egg_bomb, Coord *position, void *effect) {
+void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, void *effect) {
     s16 spawn_x;
     s16 spawn_y;
     s32 held_x;
@@ -58,15 +46,15 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, Coord *position, void *eff
     s16 egg_bomb_level;
     u16 remaining_frames;
     GameWork *state_base;
-    Coord *coord_arg = position;
+    ObjectPosition *coord_arg = position;
 
     state_base = &g_game_work;
     phase = (s16)egg_bomb->unk_0A;
     switch (phase) {
     case 0:
-        if ((find_valid_nearby_position(0, (u16) coord_arg->x >> 6, (u16) coord_arg->y >> 6, &spawn_x, &spawn_y) << 0x10) == 0) {
+        if ((find_valid_nearby_position(0, (u16) coord_arg->x.w.i >> 6, (u16) coord_arg->y.w.i >> 6, &spawn_x, &spawn_y) << 0x10) == 0) {
             {
-                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
             }
             display_formatted_context_message(&egg_bomb_no_room_message);
             (NODE_HEADER(egg_bomb)->flags) = (u16) (NODE_HEADER(egg_bomb)->flags | NODE_REMOVE);
@@ -76,7 +64,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, Coord *position, void *eff
         held_x = spawn_x;
         held_y = spawn_y;
         monster = load_monster_code_module(egg_bomb->unk_00,
-            find_or_retain_sprite_resource_slot(egg_bomb->unk_00, 2), 1)(2, held_x, held_y, (s16) (coord_arg->z - 0x20));
+            find_or_retain_sprite_resource_slot(egg_bomb->unk_00, 2), 1)(2, held_x, held_y, (s16) (coord_arg->z.w.i - 0x20));
         egg_bomb->unk_04 = monster;
         if (monster != NULL) {
             set_packed_2bit_flag(monster->species, 0);
@@ -141,7 +129,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, Coord *position, void *eff
     case 1:
         remaining_frames = egg_bomb->unk_0C - 1;
         egg_bomb->unk_0C = remaining_frames;
-        if (((remaining_frames << 0x10) > 0) && !(((S_800B7774_4 *)effect)->unk_14 & 0x8000)
+        if (((remaining_frames << 0x10) > 0) && !(((SpriteFrameState *)effect)->flags & 0x8000)
             && ((state_base->pressed_buttons) == 0)) {
             break;
         }
@@ -167,7 +155,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, Coord *position, void *eff
         ((PlayerRecord *)((u8 *)dungeon_actor_ring_anchor))->pending_item_action = 0;
         monster->flags1C = (monster->flags1C | 0x400000);
         {
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         }
         (NODE_HEADER(egg_bomb)->flags) = (u16) (NODE_HEADER(egg_bomb)->flags | NODE_REMOVE);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;

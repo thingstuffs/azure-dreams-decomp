@@ -155,4 +155,8 @@ extern void *D_80017FC0;
 extern s32 D_800186B4;
 extern u8 D_A0700F2C[];
 
+extern u8 D_8001632C[];
+extern u8 D_80016CDC[];
+extern u8 D_80018F50[];
+
 #endif

@@ -88,11 +88,6 @@ typedef struct Row_8194CD5C_S_8002455C_0_pre {
     u16 unk_00;
 } Row_8194CD5C_S_8002455C_0_pre;   /* the 0x2 bytes before arg0 in func_8002455C, addressed as arg0[-1] */
 
-typedef struct Row_8194CD5C_S_8002455C_1 {
-    u8 pad_00[0x1A];
-    u16 unk_1A;
-} Row_8194CD5C_S_8002455C_1;   /* temp_v1 in func_8002455C */
-
 typedef struct Row_8194CD5C_S_8002455C_2 {
     Fixed1616 unk_00;
     Fixed1616 unk_04;
@@ -129,7 +124,7 @@ typedef struct {
 } Row_8194CF00_WordQuad;
 
 typedef struct TexturedOffsetObjectBody {
-    union { void *ptr; s32 s; } unk_00;
+    struct ThreeWayTargetSpellBody *unk_00;
     Row_8194CF00_WordQuad transform;
     Row_8194CF00_WordQuad source_offset;
     u16 unk_24;
@@ -144,7 +139,7 @@ typedef TexturedOffsetObjectBody Row_8194CF00_S_80024700_0;
 
 /* Creates a textured object from the source and applies a transformed positional offset. */
 typedef struct EffectWithEndpointsBody {
-    union { void *state; s32 object_value; } unk_00;
+    struct ThreeWayTargetSpellBody *unk_00;
     u8 pad_04[0x30];
     s32 pos_x;
     s32 pos_y;
@@ -159,11 +154,6 @@ typedef struct EffectWithEndpointsBody {
     s16 phase;
     s16 angle;
 } EffectWithEndpointsBody;
-
-typedef struct Row_8194D118_S_80024918_1 {
-    u8 pad_00[0x1A];
-    u16 unk_1A;
-} Row_8194D118_S_80024918_1;   /* temp_v1 in func_80024918 */
 
 /* Advance object motion and animation, setting completion flags after nine ticks. */
 typedef s32 UnalignedS32 __attribute__((aligned(1)));
@@ -214,12 +204,6 @@ typedef struct Row_8194D354_S_80024B54_1 {
     void * unk_14A8;
 } Row_8194D354_S_80024B54_1;   /* temp_v1_2 in func_80024B54 */
 
-typedef struct Row_8194D354_S_80024B54_5 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x5C];
-    u16 unk_88;
-} Row_8194D354_S_80024B54_5;   /* temp_a0 in func_80024B54 */
 
 typedef struct Row_8194D354_S_80024B54_7 {
     u8 pad_00[0x2];
@@ -254,7 +238,7 @@ s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 void advance_sprite_animation_and_textures(void *entity);
 void select_record_entry_and_value(void *state, void *entries, short index);
 
-s32 read_sound_mode_blocking_status(s32 mode);
+#include "slus.h"
 void apply_attack_power_and_element_effects();
 #include "dungeon/item/actor_target.h"
 s32 check_left_tile_and_center_height(s32 x, s32 y, s32 z);
@@ -273,7 +257,7 @@ void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *e
 void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *position,struct SpriteFrameState *sprite);
 void create_textured_offset_object(EffectWithEndpointsBody *source_object);
 void update_textured_offset_effect(EffectWithEndpointsBody *object);
-void allocate_effect_with_endpoints(s32 object_value, ObjectPosition *start_pos, void *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
+void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, void *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
     Row_8194D1E4_FourWords params_b, Row_8194D1E4_Packed8 packed_params);
 void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position);
 extern s32 *actor_direction_sprites;

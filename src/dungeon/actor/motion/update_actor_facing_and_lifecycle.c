@@ -10,7 +10,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-typedef void (*Callback)(void *, void *, void *, void *);
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -18,7 +17,6 @@ struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
 extern u8 actor_motion_resume_address;
-extern Callback actor_facing_callbacks[];
 
 
 

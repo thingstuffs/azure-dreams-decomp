@@ -24,11 +24,6 @@
 
 
 
-extern u8 D_8002582C[];
-extern u8 D_80025BC8[];
-extern u8 D_80026B78[];
-extern u8 D_80026BC4[];
-extern u8 D_80026C54[];
 extern s32 text_sprite_builder_address[4];
 
 extern u8 tako_minigame_sprites[];

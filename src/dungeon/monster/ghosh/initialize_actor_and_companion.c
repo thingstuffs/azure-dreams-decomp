@@ -13,11 +13,11 @@
 #include "dungeon/actor.h"
 #include "engine/entity.h"
 #include "dungeon/monster/ghosh_frames.h"
+extern u8 ghosh_action_resume_address[];
 
 
 struct ObjectNodeHeader;
 
-extern u8 ghosh_action_resume_address[];
 
 /*
  * Creates Ghosh and its companion one tile to the right, stores both nodes, and retains the

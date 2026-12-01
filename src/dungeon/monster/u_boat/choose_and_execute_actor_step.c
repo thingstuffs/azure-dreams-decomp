@@ -156,7 +156,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
         DungeonRoom *tile_records;
         DungeonRoom *tile_record;
 
-        tile_type = (s8)position->room_index;
+        tile_type = position->room_index;
         if (tile_type >= 0 && (tile_records = dungeon_rooms, tile_record = tile_records + tile_type,
             tile_record->flags & 2)) {
             select_actor_route_target(position, work_data->route_room, actor, (u8 *)work_data + 0x98);

@@ -5,7 +5,6 @@
 #include "town/person/state_updates.h"
 
 extern s32 primary_reaction_entries[];
-extern u8 D_800CA020[];
 
 
 /* Initializes entries from primary_reaction_entries and installs D_800CA020 as the actor handler. */

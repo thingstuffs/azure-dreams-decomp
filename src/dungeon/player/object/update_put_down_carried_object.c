@@ -82,7 +82,7 @@ void update_put_down_carried_object(PlayerRecord *action, void *unused, S_8008F8
                 ((ActorRecord *)(((S_8008F878_2 *)(&player_put_down_target))->unk_00))->pending_turn_updates = 0;
             }
             action->actor.unk_8C.run = handle_player_input;
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         }
     }
 }

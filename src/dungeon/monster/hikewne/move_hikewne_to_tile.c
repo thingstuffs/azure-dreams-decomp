@@ -7,9 +7,9 @@
 
 
 #include "dungeon/actor/spend_actor_mp_api.h"
-
-
 extern s32 hikewne_action_resume_address[];
+
+
 
 /* Selects the state table after a successful target check and applies the flagged offset. */
 void move_hikewne_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

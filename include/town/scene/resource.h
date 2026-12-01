@@ -21,4 +21,6 @@ extern u8 D_80080F98;
 extern u8 gym_test_string_format[];
 extern u8 gym_timer_format[];
 extern u8 D_8001FD7A[];
+extern u8 D_8052B2A4[];
+
 #endif

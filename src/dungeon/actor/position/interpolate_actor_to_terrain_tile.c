@@ -43,7 +43,7 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *m
             move_state->unk_90.parts.high = (u16) (move_state->unk_90.parts.high + (height_state->ground_height - target_height));
             height_state->ground_height = (u16) target_height;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         return 1;
     }
     return 0;

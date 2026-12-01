@@ -68,9 +68,6 @@ struct TownObject {
     TownPart part;
 };
 
-extern u8 D_8002017C[];
-extern u8 D_80020260[];
-extern u8 D_80020360[];
 
 extern struct CollisionBounds D_80026DC8;
 

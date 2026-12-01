@@ -45,7 +45,6 @@ typedef struct S_80172790_3 {
 
 #include "dungeon/data.h"
 extern u8 kid_action_resume_address[];
-extern u8 D_801743EC[];
 
 /* Updates an actor's staged movement, particle effects, and return to its tile. */
 /* Animates a backward leap and forward strike with particle trails, resolves damage, then recenters and

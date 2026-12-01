@@ -72,10 +72,6 @@ typedef struct R06_8017087C_S_8017087C_5 {
     s16 unk_9E;
 } R06_8017087C_S_8017087C_5;
 
-typedef struct R06_8017087C_S_8017087C_8 {
-    u8 pad_00[0xA4];
-    void * unk_A4;
-} R06_8017087C_S_8017087C_8;
 typedef void (*R06_80170BB8_Callback)(void *, void *, void *, void *);
 typedef struct R06_80170BB8_S_80170BB8_2 {
     u8 pad_00[0xC];
@@ -103,35 +99,12 @@ typedef struct R06_8017278C_S_8017278C_0 {
     u8 unk_9B;
 } R06_8017278C_S_8017278C_0;
 
-typedef struct R06_80172970_S_80172970_3 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} R06_80172970_S_80172970_3;
 
 
 
 
-typedef struct R06_801738E0_S_801738E0_2 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} R06_801738E0_S_801738E0_2;
-typedef struct R06_801738E0_S_801738E0_4 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x6];
-    u16 unk_0A;
-} R06_801738E0_S_801738E0_4;
 
 
-typedef struct R06_80173E94_S_80173E94_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} R06_80173E94_S_80173E94_2;
 typedef struct R06_80173E94_S_80173E94_4_pre {
     void * unk_00;
     u8 pad_04[0x4];

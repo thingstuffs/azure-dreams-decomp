@@ -1,9 +1,9 @@
+#include "dungeon/monster/troll.h"
 #include "shared/entity.h"
 /* Troll path movement, move eligibility checks, and directional animation setup. */
 #include "dungeon/monster/troll/advance_actor_stored_path.h"
 #include "shared/tile_object.h"
 #include "shared/sprite_frame_state.h"
-#include "dungeon/monster/troll.h"
 #include "dungeon/item.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen.h"
@@ -111,7 +111,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
         movement->action_id = 0xF;
         movement->unk_8C.word = 0;
     }
-    (state->flags1C) |= 0x40000000;
+    state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
         movement->action_timer = 0;
         return;
@@ -253,7 +253,7 @@ void choose_troll_move(ActorRecord *move_input, ObjectPosition *action_context, 
     } else {
         s32 kind;
 
-        kind = (s8)position->room_index;
+        kind = position->room_index;
         if (kind >= 0 && (dungeon_rooms[kind].flags & ROOM_HOLY_BEAM)) {
             select_actor_route_target(position, move_input->route_room, actor, &move_input->action_state_flags);
         } else if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
@@ -494,7 +494,7 @@ s32 try_begin_troll_attack(ActorRecord *action_state, ObjectPosition *facing, Sp
                               actor->target);
             }
 
-            if ((u32)actor->flags14 & 0x04000000) {
+            if (actor->flags14 & 0x04000000) {
                 range_left = 10;
                 origin_x = origin->tile_x;
                 origin_y = origin->tile_y;
@@ -522,7 +522,7 @@ loop:
                             prepare_directional_attack(actor, origin, actor->facing, target_distance,
                                           actor->target);
                         }
-                        if ((u32)actor->flags14 & 0x04000000) {
+                        if (actor->flags14 & 0x04000000) {
                             goto loop;
                         }
                     } else {

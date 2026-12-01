@@ -6,6 +6,7 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
+#include "town/map/variant_data.h"
 
 
 /* A zero header address terminates the scene's CD header lookup table. */
@@ -107,4 +108,33 @@ extern u8 cdhd_count_label[];
 extern u8 object_count_trace_format[];
 extern u8 object_select_count_expression_label[];
 extern u8 object_set_count_expression_label[];
+extern s16 D_800160B0;
+extern s32 D_80016FC8;
+extern s32 D_80016FCC;
+extern u32 D_8001DA10[];
+extern u8 D_8001DCD0;
+extern u8 D_80527250[];
+extern u8 D_80527D5C[];
+extern u8 D_805286B8[];
+extern u8 D_80528B94[];
+extern u8 D_80529080[12];
+extern u8 D_8052A0A4[];
+extern u8 D_8052AE20[];
+extern u8 D_8052B5A4[];
+extern u8 D_8052BAAC[];
+extern u8 D_8052BB00[];
+extern u8 D_8052BB98[];
+extern u8 D_8052D4B8[];
+extern u8 D_8052DE94[];
+extern u8 D_8052DF68[];
+extern u8 D_8052E1E0[];
+extern u8 D_8052F210[];
+extern u8 D_8052FEDC[];
+
+extern TownSpawnEntry D_8001C480[];
+extern u8 cdhd_count_second_label[0x10];
+extern u8 object_count_trace_second_format[0x10];
+extern u8 object_select_count_expression_second_label[0x10];
+extern u8 object_set_count_expression_second_label[0x10];
+
 #endif

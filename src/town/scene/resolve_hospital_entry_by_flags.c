@@ -3,9 +3,6 @@
 #include "town/scene/position_entries.h"
 #include "town/scene.h"
 
-extern ScenePositionEntry D_80017ED4[];
-extern ScenePositionEntry D_80017EDC[];
-extern ScenePositionEntry D_80017EE4[];
 
 s32 resolve_hospital_entry_by_flags(TownObjectSet *context, s32 unused, s32 selection) {
     if (get_script_flag_mask(F_shospital_first)) {

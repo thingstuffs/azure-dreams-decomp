@@ -12,7 +12,6 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/death.h"
 
-typedef void (*Callback)(void *, void *, void *, void *);
 
 struct ActorRecord;
 struct ObjectPosition;
@@ -21,7 +20,6 @@ struct SpriteFrameState;
 
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
-extern Callback death_slot_b_callbacks[];
 
 
 /* Updates entity callbacks, animation, movement, and floor height. */

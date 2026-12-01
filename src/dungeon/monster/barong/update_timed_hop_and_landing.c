@@ -16,7 +16,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern u8 D_8016B6F4[];
 
 /* Updates a timed hop toward a tile and handles landing and completion. */
 void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

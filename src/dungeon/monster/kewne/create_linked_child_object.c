@@ -12,7 +12,6 @@ typedef struct Pair {
     s32 second;
 } Pair;
 
-extern u8 D_80175B1C[12];
 
 typedef struct S_80175D7C_0 {
     u8 pad_00[0xC];

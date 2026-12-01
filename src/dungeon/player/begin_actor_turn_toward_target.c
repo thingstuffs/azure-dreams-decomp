@@ -20,7 +20,7 @@ void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused
     player->actor.action_id = 0x2A;
     player->actor.action_phase = 0;
     player->actor.unk_8C.word = 0;
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     player->actor.action_timer = 0x10;
     sprite->frameTable = actor_attack_frames;
     set_sprite_animation_frame(sprite, actor_attack_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + motion->facing + 0x100)

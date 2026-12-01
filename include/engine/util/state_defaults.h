@@ -8,7 +8,7 @@
 
 
 extern void bzero(void *dst, s32 len);
-extern void bind_view_triplet_source(void *entity);
+#include "slus.h"
 
 extern s32 camera_default_rotation_xy;
 extern s32 camera_default_rotation_tail;

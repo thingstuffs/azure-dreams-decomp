@@ -25,7 +25,6 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 extern void update_directional_sprite_state_and_signals(ActorRecord *, void *, SpriteFrameState *, void *);
 
-extern u8 D_801740F8[];
 
 /* Advances the actor state sequence and selects effects for its facing direction. */
 /* Animates Hikewne's status-slot-1 entry and recovery, updates MP and turns while active, then restores
@@ -169,7 +168,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
             on_actor_status_updated(actor);
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
                 TileObject *room_base = &reference_tile_object;
-                s8 room_id = ((s8)(entity->room_index));
+                s8 room_id = ((entity->room_index));
 
                 if ((room_id == room_base->room_index && room_id >= 0) || (s16)get_tile_chebyshev_distance(room_base, entity) < 2) {
                     if ((generate_random_value() & 7) == 0) {

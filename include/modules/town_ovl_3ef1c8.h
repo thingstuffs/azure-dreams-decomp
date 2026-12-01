@@ -14,10 +14,6 @@
 struct TownObjectSet;
 
 typedef s32 (*SceneHandler3)(s32, s32, s32);
-typedef struct S_8001747C_0 {
-    u8 pad_00[0x18];
-    s16 unk_18;
-} S_8001747C_0;
 typedef struct S_80017824_2 {
     u8 pad_00[0x4];
     SceneHandler3 handler;

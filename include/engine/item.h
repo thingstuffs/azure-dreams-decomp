@@ -127,4 +127,6 @@ int resolve_item_record_slot_value(DungeonItemEntry *record);
 
 s32 format_item_name(u8 *text_target, DungeonItemEntry *item);
 
+extern char item_name_suffix_buffer[0x40];
+
 #endif

@@ -39,7 +39,6 @@ struct EntityLinkNode;
 #include "dungeon/item.h"
 
 #include "shared/dungeon_floor.h"
-extern u8 egg_reversion_message[0x1E];
 
 /* Handles entity removal, displays its message, and updates dungeon state. */
 s32 apply_monster_egg_reversion_item(void *entity, DungeonItemEntry *source, s16 reason)

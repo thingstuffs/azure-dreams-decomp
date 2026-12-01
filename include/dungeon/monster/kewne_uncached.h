@@ -58,4 +58,14 @@ extern u8 kewne_uncached_slot_f_sleep_direction_frames[];
 extern u8 kewne_uncached_slot_f_spell_direction_frames[];
 extern u8 kewne_uncached_slot_f_turn_direction_frames[];
 
+extern u8 D_8014DFA4[];
+extern u8 D_80159FA4[];
+extern u8 D_8016BFA4[];
+extern u8 D_80175CA0[];
+extern u8 D_80175CA8[];
+extern u8 kewne_uncached_hurt_direction_frames[];
+extern u8 kewne_uncached_sleep_direction_frames[];
+extern u8 kewne_uncached_spell_direction_frames[];
+extern u8 kewne_uncached_turn_direction_frames[];
+
 #endif

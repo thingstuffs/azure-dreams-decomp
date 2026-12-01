@@ -32,7 +32,6 @@ typedef struct Unit {
     s16 id;
 } Unit;
 
-extern char D_80088A80[];
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 

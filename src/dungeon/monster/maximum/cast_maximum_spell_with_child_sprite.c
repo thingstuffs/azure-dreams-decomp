@@ -25,10 +25,6 @@
 #include "dungeon/actor.h"
 
 /* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0xA6];
-    u16 field_A6;
-} D800814A8FieldView_810AF0B4;
 
 typedef struct S_801728B4_0 {
     u8 pad_00[0x8C];
@@ -42,11 +38,6 @@ typedef struct S_801728B4_0 {
     void * unk_A0;
 } S_801728B4_0;   /* arg0 in cast_maximum_spell_with_child_sprite */
 
-typedef struct S_801728B4_3 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_801728B4_3;
 
 typedef struct S_801728B4_6 {
     u8 pad_00[0x8];
@@ -136,14 +127,14 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
                 target = primary_actor_record;
                 action->target = target;
                 action_value = ((ObjectNodeHeader *)target - 1)->sprite;
-                action->target_tile_x = (s8) ((S_801728B4_3 *)action_value)->unk_24;
-                action->target_tile_y = (s8) ((S_801728B4_3 *)action_value)->unk_25;
+                action->target_tile_x = (s8) ((SpriteFrameState *)action_value)->tile_x;
+                action->target_tile_y = (s8) ((SpriteFrameState *)action_value)->tile_y;
             } else if (item_action_definitions[*slot_or_effect].kind == 2) {
                 target = action->target;
                 if (target != NULL) {
                     action_value = ((ObjectNodeHeader *)target - 1)->sprite;
-                    action->target_tile_x = (s8) ((S_801728B4_3 *)action_value)->unk_24;
-                    action->target_tile_y = (s8) ((S_801728B4_3 *)action_value)->unk_25;
+                    action->target_tile_x = (s8) ((SpriteFrameState *)action_value)->tile_x;
+                    action->target_tile_y = (s8) ((SpriteFrameState *)action_value)->tile_y;
                 }
             } else {
                 action->target = scan_actor_along_heading(action, sprite->tile_x, sprite->tile_y,
@@ -242,7 +233,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
         if ((g_dungeon_status.active_actor) != 0) {
             return;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         sprite->flags = (u16) (sprite->flags & 0xF7FF);
         actor->unk_8C.address = &dispatch_dragon_actions;
         advance_status_timers(action);

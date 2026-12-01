@@ -6,8 +6,8 @@
 
    /* ((TownObjectRecord *)arg0)->unk_80 in init_mia_person */
 
-extern M2C_UNK D_800D6244;
 #include "town/data.h"
+extern M2C_UNK D_800D6244;
 
 /* Initialize the object with configuration 0xA and set its associated data pointer. */
 void init_mia_person(TownObjectRecord *object, ObjectPosition *position_unused, struct SpriteFrameState *sprite_unused) {

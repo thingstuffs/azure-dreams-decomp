@@ -10,10 +10,6 @@
  * sleeping set).  They are the shared dragon/arachne code and data at this bank's
  * own addresses; the canonical names sit at 0x80170800-based addresses and the
  * home bank does not rebind them, so the address names stay. */
-extern u8 D_80164A44[];
-extern u8 D_80164E70[];
-extern u8 D_80169A54[];
-extern u8 D_80169A9C[];
 
 /* Allocate Arachne, set its spawn state and frames, and try a valid tile. */
 void *spawn_arachne(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)

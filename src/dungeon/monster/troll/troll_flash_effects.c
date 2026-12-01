@@ -103,8 +103,8 @@ void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, void *posit
 
     position->unk_00.v += effect->unk_40;
     effect->unk_40 += effect->unk_4C;
-    if (check_left_tile_and_center_height(position->unk_00.unsigned_parts.integer,
-                      position->unk_04.unsigned_parts.integer,
+    if (check_left_tile_and_center_height((u16)position->unk_00.w.i,
+                      (u16)position->unk_04.w.i,
                       position->unk_08.at02.v) << 16) {
         position->unk_00.v -= effect->unk_40;
         effect->unk_40 = 0;
@@ -113,8 +113,8 @@ void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, void *posit
 
     position->unk_04.v += effect->unk_44;
     effect->unk_44 += effect->unk_50;
-    if (check_left_tile_and_center_height(position->unk_00.unsigned_parts.integer,
-                      position->unk_04.unsigned_parts.integer,
+    if (check_left_tile_and_center_height((u16)position->unk_00.w.i,
+                      (u16)position->unk_04.w.i,
                       position->unk_08.at02.v) << 16) {
         position->unk_04.v -= effect->unk_44;
         effect->unk_44 = 0;
@@ -124,12 +124,12 @@ void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, void *posit
     position->unk_08.at00.v += effect->unk_48;
     effect->unk_48 += effect->unk_54;
     height = position->unk_08.at02.v;
-    if (sample_terrain_surface_height(position->unk_00.unsigned_parts.integer,
-                      position->unk_04.unsigned_parts.integer,
+    if (sample_terrain_surface_height(position->unk_00.w.i,
+                      position->unk_04.w.i,
                       (s16)(position->unk_08.at02u.v - 4)) - 0x10 < height) {
         effect->unk_48 = 0;
         position->unk_08.at02.v = sample_terrain_surface_height(
-            position->unk_00.unsigned_parts.integer, position->unk_04.unsigned_parts.integer,
+            position->unk_00.w.i, position->unk_04.w.i,
             (s16)(position->unk_08.at02u.v - 4)) - 0x11;
         position->unk_08.at00u.v = 0;
         if (effect->unk_0E == 0) {
@@ -180,7 +180,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     void *init_data;
     ObjectPosition *coords;
     T_8017121C_S_8017121C_0 *effect_state;
-    T_8017121C_S_8017121C_6 *source;
+    SpriteFrameState *source;
     SpriteFrameState *part;
     T_8017121C_S_8017121C_9 *target_coords;
     s16 *direction_table;
@@ -229,7 +229,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     coords->z.w.i = position->z.w.i;
 
     source = ((T_8017121C_S_8017121C_5_pre *)body)[-1].unk_00;
-    if (resolve_record_orientation_or_fallback(source->unk_08, source, &offset, 0) != 0) {
+    if (resolve_record_orientation_or_fallback(source->source, source, &offset, 0) != 0) {
         coords->x.w.i = (u16)coords->x.w.i + (offset.raw_y);
         coords->y.w.i = (u16)coords->y.w.i + (offset.y);
         coords->z.w.i = (u16)coords->z.w.i + (offset.z);
@@ -256,7 +256,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
         effect_state->unk_58 = 0;
         grid_axis = ((u8)target->target_tile_y);
     } else {
-        target_flags = ((u32)target->flags14);
+        target_flags = target->flags14;
         untracked_mask = 0x04000000;
         if ((target_flags & untracked_mask) == 0) {
             direction_table = ((s16 *)D_80175EBC);
@@ -402,7 +402,7 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
         ((T_801714FC_S_801714FC_3 *)effect_data)->unk_02 = (tile_x << 6) + 0x20;
         tile_y = actor->target_tile_y;
         ((T_801714FC_S_801714FC_3 *)effect_data)->unk_06 = (tile_y << 6) + 0x20;
-        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0A = source_pos->z.unsigned_parts.integer;
+        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0A = source_pos->z.w.i;
         {
             T_801714FC_S_801714FC_7 *source_data = ((T_801714FC_S_801714FC_6_pre *)source_object)[-1].unk_00;
             if (resolve_record_orientation_or_fallback(source_data->unk_08, source_data, pos_offset, 0) != 0) {
@@ -546,9 +546,9 @@ void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, Objec
 
         if (resolve_record_orientation_or_fallback(
                 record->sprite->source, record->sprite, &position_delta, 0) != 0) {
-            position->x.unsigned_parts.integer += position_delta.x;
-            position->y.unsigned_parts.integer += position_delta.y;
-            position->z.unsigned_parts.integer += position_delta.z;
+            position->x.w.i += position_delta.x;
+            position->y.w.i += position_delta.y;
+            position->z.w.i += position_delta.z;
         }
 
         if (part->frameTable == troll_kind13_direction_frames ||
@@ -591,9 +591,9 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
 
         owner = NODE_HEADER(body)->sprite;
         if (resolve_record_orientation_or_fallback(owner->source, owner, &offset, 0) != 0) {
-            (position->x).unsigned_parts.integer += (offset.x);
-            (position->y).unsigned_parts.integer += (offset.y);
-            (position->z).unsigned_parts.integer += (offset.z);
+            (position->x).w.i += (offset.x);
+            (position->y).w.i += (offset.y);
+            (position->z).w.i += (offset.z);
         }
 
         render = object->sprite;

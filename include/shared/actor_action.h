@@ -6,12 +6,6 @@
 /* Callback/action pointer and phase; preserve the sparse 0x9C extent. */
 /* Action callback/phase slice borrowed from the pooled actor work.
  * The picket action handler advances the phase and installs the next callback on completion. */
-typedef struct ActorActionStateView {
-    unsigned char pad_00[0x8C];
-    void *next_action; /* actor action callback installed when the current action finishes */
-    unsigned char pad_90[0xB];
-    unsigned char phase; /* phase selected by the current action handler; incremented as each stage completes */
-} ActorActionStateView;
 
 /* Action record used by the directional action handlers; preserve every union path. */
 typedef struct ActorActionView {

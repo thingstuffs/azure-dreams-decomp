@@ -18,7 +18,6 @@ struct SpriteFrameState;
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 
 extern u8 manoeva_action_resume_address[];
-extern Callback manoeva_callbacks[];
 
 
    /* monster in update_manoeva_actor_callbacks_and_floor_motion */

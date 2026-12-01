@@ -26,7 +26,6 @@
 #define NULL 0
 #endif
 
-extern u8 D_80022B80[];
 extern void *scene_object_payload_alias;
 extern s32 town_target_height_offset;
 extern u8 town_actor_interaction_address[];

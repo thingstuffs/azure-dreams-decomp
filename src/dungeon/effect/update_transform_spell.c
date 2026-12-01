@@ -15,7 +15,6 @@
 #include "shared/dir_step.h"
 
 extern u32 D_800814A0;
-extern SpriteFrameState D_80082E80;
 s16 get_surface_height_at_record(ObjectPosition *);
 void *create_actor_graphics_at_tile(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
 

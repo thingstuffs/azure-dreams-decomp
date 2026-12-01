@@ -66,8 +66,6 @@ typedef struct TownPos {
 } TownPos;
 
 
-extern u8 D_8002241C[];
-extern u8 D_80022454[];
 extern s32 scene_object_payload_alias;
 extern u8 town_interaction_action_address[];
 
@@ -99,8 +97,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
 
         SD_Call(0xB1);
         motion = ((&view_reference_entity));
-        scene->saved_x.u = (motion->x).unsigned_parts.integer;
-        t6 = motion->y.unsigned_parts.integer;
+        scene->saved_x.u = (motion->x).w.i;
+        t6 = motion->y.w.i;
         scene->timer_or_angle.u = 4;
         scene->state.s = 1;
         (*(u16 *)((u8 *)scene + 0x32)) = t6;
@@ -220,8 +218,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         stop_scene_player_and_defer_action_setup();
         apply_global_scene_value(movement_action_handler_table);
         motion = ((&view_reference_entity));
-        scene->saved_x.u = (motion->x).unsigned_parts.integer;
-        scene->saved_y.u = motion->y.unsigned_parts.integer;
+        scene->saved_x.u = (motion->x).w.i;
+        scene->saved_y.u = motion->y.w.i;
         scene->angle.u = 0;
         scene->flags &= 0x7FFF;
         scene->state.s = 6;

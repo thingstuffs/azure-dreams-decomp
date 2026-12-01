@@ -25,12 +25,10 @@ typedef struct {
     u32 words[12];
 } Copy48;
 
-extern u8 D_80171020[];
 #include "dungeon/monster/saber.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 
-extern u8 D_80174E34[];
 
 typedef struct S_80173230_6 {
     u8 pad_00[0x8];

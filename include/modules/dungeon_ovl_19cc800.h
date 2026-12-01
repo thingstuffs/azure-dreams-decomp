@@ -16,11 +16,6 @@ typedef struct FollowerRecord {
     u8 pad_0C[42];
     s16 angle;
 } FollowerRecord;
-typedef struct EffectSprite {
-    u8 pad_00[6]; s16 unk_06; void *unk_08;
-    u8 pad_0C[0x4];
-    u8 pad_10[10]; s16 angle; s16 size; s16 size_max;
-} EffectSprite;
 extern u16 warp_effect_counters[8];
 extern s16 warp_trail_spawn_counter;
 extern u8 warp_sprite_entries[12];

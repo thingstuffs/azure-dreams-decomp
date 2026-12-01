@@ -17,9 +17,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern s32 D_8016B728;
-extern u8 D_8016EE0C[];
-extern u8 D_8016EE14[];
 
 /* Updates movement toward a tile, its animation, and action completion. */
 void update_tile_movement_and_action_completion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor) {

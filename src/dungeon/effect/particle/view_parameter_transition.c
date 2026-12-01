@@ -51,7 +51,7 @@ const s16 transition_direction_offsets[8][2] = {{32,0},{32,32},{0,32},{-32,32},{
 /* Applies effect 0x12 to an eligible entity and handles messages for flagged entities. */
 extern s32 draw_linked_brightness_points(PointRecord *, ObjectPosition *);
 extern struct SpriteAttachmentEntry *get_sprite_attachment_vector();
-extern u8 D_800252FC[12];
+#include "dungeon/effect/particle.h"
 
 /* Attempts status slot 0x12 with a randomized value and displays the result when the target's message
    flag is set. */
@@ -423,15 +423,15 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
             break;
         }
 
-        effect_pos->x.unsigned_parts.integer = source_position->x.unsigned_parts.integer;
-        effect_pos->y.unsigned_parts.integer = source_position->y.unsigned_parts.integer;
-        state = source_position->z.unsigned_parts.integer;
-        effect_pos->z.unsigned_parts.integer = state;
+        effect_pos->x.w.i = source_position->x.w.i;
+        effect_pos->y.w.i = source_position->y.w.i;
+        state = (u16)source_position->z.w.i;
+        effect_pos->z.w.i = state;
 
         if (!(owner_hdr->sprite->flags & 0x8000)) {
-            effect_pos->x.unsigned_parts.integer += (u16)origin_offset[0];
-            effect_pos->y.unsigned_parts.integer += (u16)origin_offset[1];
-            effect_pos->z.unsigned_parts.integer += (u16)origin_offset[2];
+            effect_pos->x.w.i += (u16)origin_offset[0];
+            effect_pos->y.w.i += (u16)origin_offset[1];
+            effect_pos->z.w.i += (u16)origin_offset[2];
             {
                 u8 *task = (u8 *)effect_data - 0x20;
 
@@ -446,7 +446,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 }
             }
         } else {
-            effect_pos->z.unsigned_parts.integer = (u16)(state - 0x40);
+            effect_pos->z.w.i = (u16)(state - 0x40);
             {
                 u8 *task = (u8 *)effect_data - 0x20;
 
@@ -593,7 +593,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 effect_data->ticks_squared + 0x14;
         }
 
-        if ((check_adjacent_tile_height_clearance(effect_pos->x.unsigned_parts.integer, effect_pos->y.unsigned_parts.integer,
+        if ((check_adjacent_tile_height_clearance(effect_pos->x.w.i, effect_pos->y.w.i,
                 effect_pos->z.w.i, owner->target) << 16) != 0) {
             effect_data->state = 8;
             effect_data->timer = 0;
@@ -612,9 +612,9 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 effect_data->timer = 0;
                 copy_source = NODE_HEADER(owner->target)->position;
                 target_pos = copy_source;
-                effect_pos->x.unsigned_parts.integer = (u16)target_pos->x.w.i;
-                effect_pos->y.unsigned_parts.integer = (u16)target_pos->y.w.i;
-                effect_pos->z.unsigned_parts.integer = effect_data->target_height;
+                effect_pos->x.w.i = (u16)target_pos->x.w.i;
+                effect_pos->y.w.i = (u16)target_pos->y.w.i;
+                effect_pos->z.w.i = effect_data->target_height;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 break;
             }

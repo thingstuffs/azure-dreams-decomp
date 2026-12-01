@@ -21,8 +21,6 @@
 
 extern s32 resolve_record_orientation_or_fallback();
 
-extern s32 D_80175C60;
-extern s32 D_80175D74;
 
 /* Creates an object at a source position offset and sets its orientation from the parent. */
 void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin, SpriteFrameState *source_data, s16 position_index) {
@@ -51,9 +49,9 @@ void spawn_offset_motion_object(ActorRecord *parent_data, ObjectPosition *origin
               object_data->scale_x = 0x400,
               object_data->color.word = 0x808080,
               object_data->animation_resource = source_data->animation_resource,
-              coords->x.w.i = origin->x.unsigned_parts.integer + position_offset[0],
-              coords->y.w.i = origin->y.unsigned_parts.integer + position_offset[1],
-              coords->z.w.i = origin->z.unsigned_parts.integer + position_offset[2],
+              coords->x.w.i = origin->x.w.i + position_offset[0],
+              coords->y.w.i = origin->y.w.i + position_offset[1],
+              coords->z.w.i = origin->z.w.i + position_offset[2],
               direction_offset = (parent_data->facing >> 8) & 0xE,
               coords->velocity_x.w.i = dir_step_x[direction_offset >> 1],
               coords->velocity_y.w.i = dir_step_y[direction_offset >> 1],

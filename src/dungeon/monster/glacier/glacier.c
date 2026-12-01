@@ -19,7 +19,7 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
 
     position->x.v += effect->velocity_x;
     effect->velocity_x += effect->acceleration_x;
-    if ((check_left_tile_and_center_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+    if ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
                        position->z.w.i) << 16) != 0) {
         position->x.v -= effect->velocity_x;
         effect->velocity_x = 0;
@@ -28,7 +28,7 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
 
     position->y.v += effect->velocity_y;
     effect->velocity_y += effect->acceleration_y;
-    if ((check_left_tile_and_center_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+    if ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
                        position->z.w.i) << 16) != 0) {
         position->y.v -= effect->velocity_y;
         effect->velocity_y = 0;
@@ -38,11 +38,11 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
     position->z.v += effect->velocity_z;
     effect->velocity_z += effect->acceleration_z;
     height = position->z.w.i;
-    if (((s16)sample_terrain_surface_height(position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+    if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
                        (s16)((u16)position->z.w.i - 4)) - 0x10) < height) {
         effect->velocity_z = 0;
         position->z.w.i = (s16)sample_terrain_surface_height(
-            position->x.unsigned_parts.integer, position->y.unsigned_parts.integer,
+            (u16)position->x.w.i, (u16)position->y.w.i,
             (s16)((u16)position->z.w.i - 4)) - 0x11;
         position->z.w.frac = 0;
         if (effect->contacted_ground == 0) {

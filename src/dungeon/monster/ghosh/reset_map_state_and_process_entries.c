@@ -10,10 +10,6 @@
 #include "dungeon/data.h"
 
 /* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0xC];
-    u8 *field_0C;
-} ActiveObjectFieldView_81326794;
 
 typedef struct {
     u8 pad_00[0x2A];

@@ -6,11 +6,6 @@
 #include "shared/sprite_frame_state.h"
 #include "engine/graphics.h"
 
-typedef struct {
-    u8 pad[0x5218];
-    s16 value;
-} GlobalPage;
-
 extern s16 kid_effect_depth_offset[];
 
 /* Projects visible entries in the linked sprite chain using the current transition depth adjustment. */

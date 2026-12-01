@@ -249,7 +249,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         ((S_80174B20_16 *)actor->target)->unk_2A = actor->unk_8A;
         NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | 0x8000);
         global_flags = globals_base->unk_14A0;
-        active_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+        active_count = g_dungeon_status.activity_counts.parts.pending_action_count;
         globals_base->unk_14A0 = global_flags | 0x8000;
         g_dungeon_status.activity_counts.parts.pending_action_count = active_count - 1;
         actor->pending_turn_updates = 0;

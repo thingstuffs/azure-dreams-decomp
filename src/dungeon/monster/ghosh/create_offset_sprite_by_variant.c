@@ -12,11 +12,6 @@ typedef s32 M2C_UNK;
 struct Dst;
 struct Elem;
 
-typedef struct S_80172CC8_1 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} S_80172CC8_1;   /* arg0 in create_offset_sprite_by_variant */
 
 typedef struct {
     u8 unk00[6];
@@ -47,7 +42,7 @@ extern M2C_UNK D_80170D60[3];
 /* Creates a node at an offset from the origin and configures its display variant. */
 /* Creates an offset gray sprite at scale 0x1400, choosing effect_sprite_sources or D_800DEDB0 from the
  * variant. */
-void create_offset_sprite_by_variant(S_80172CC8_1 *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant) {
+void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant) {
     SpriteFrameState *setup_sub;
     SpriteFrameState *display_sub;
     ObjectNodeHeader *node;
@@ -66,10 +61,10 @@ void create_offset_sprite_by_variant(S_80172CC8_1 *origin, s16 x_offset, s16 y_o
         setup_sub->depth_bias = 6;
         setup_sub->flags |= 0xC;
         position = node->position;
-        position->x.v = origin->unk_00;
-        position->y.v = origin->unk_04;
+        position->x.v = origin->x.v;
+        position->y.v = origin->y.v;
         x = ((u16)(position->x.w.i));
-        origin_z = origin->unk_08;
+        origin_z = origin->z.v;
         position->x.w.i = (u16)(x + x_offset);
         y = ((u16)(position->y.w.i));
         position->z.v = origin_z;

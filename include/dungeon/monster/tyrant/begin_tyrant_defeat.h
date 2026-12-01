@@ -6,19 +6,6 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"
 
-typedef struct T_80173AD4_S_80173AD4_2 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0x6];
-    s16 unk_96;
-    u16 unk_98;
-    s8 unk_9A;
-    s8 unk_9B;
-    u8 pad_9C[0xA];
-    u16 unk_A6;
-    u8 pad_A8[0x2];
-    s16 unk_AA;
-} T_80173AD4_S_80173AD4_2;   /* work in func_80173AD4 */
 
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 extern void func_80047784(SpriteFrameState *object, s16 table_index, s16 entry_index);

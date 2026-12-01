@@ -138,7 +138,7 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
             update_callback(entity, motion, part, entity);
         }
     }
-    ((R03_80170A28_EntityCallback *)D_80173CEC)[entity->action_id](entity, motion, part, entity);
+    D_80173CEC[entity->action_id](entity, motion, part, entity);
 
     if (old_state != entity->pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, part, entity);
@@ -194,8 +194,8 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
     entity->unk_90.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
-        ground_height = ((s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer,
-                               motion->y.unsigned_parts.integer,
+        ground_height = ((s16)sample_terrain_surface_height((u16)motion->x.w.i,
+                               (u16)motion->y.w.i,
                                (s16)(entity_base->ground_height - 0x20)));
         if (ground_height < 0x200) {
             base_height = entity_base->ground_height;
@@ -604,8 +604,8 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
                               &move_data->action_state_flags);
             }
         }
-    } else if ((s8)position_data->room_index >= 0 &&
-               dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
+    } else if (position_data->room_index >= 0 &&
+               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
         select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
@@ -1558,7 +1558,7 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
                 s8 coordinate;
 
                 origin = &reference_tile_object;
-                coordinate = ((R03_80173358_S_80173358_1 *)sprite)->unk_26;
+                coordinate = sprite->room_index;
                 if ((((coordinate == origin->room_index) &&
                     (coordinate >= 0)) ||
                     (((s16)get_tile_chebyshev_distance(origin, sprite)) < 2)) &&

@@ -64,10 +64,6 @@ typedef struct R10_80170CF8_S_80AC55DC_0 {
     u8 pad_14[0xC];
     s32 unk_20;
 } R10_80170CF8_S_80AC55DC_0;
-typedef struct R10_80170CF8_S_80AC55DC_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} R10_80170CF8_S_80AC55DC_1;
 typedef struct R10_80170CF8_S_80AC55DC_2 {
     u8 pad_00[0x8];
     s32 unk_08;
@@ -88,16 +84,7 @@ typedef struct R10_80170CF8_S_80AC55DC_2 {
     s32 unk_54;
 } R10_80170CF8_S_80AC55DC_2;
 
-typedef struct R10_80170CF8_S_80AC55DC_6 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} R10_80170CF8_S_80AC55DC_6;
 
-typedef ActorActionHandler R10_80171104_ActorCallback;
 
 
 
@@ -136,29 +123,12 @@ typedef struct R10_8017442C_S_801745BC_1 {
     u8 pad_60[0x4];
     s16 unk_64;
 } R10_8017442C_S_801745BC_1;
-typedef struct R10_8017442C_S_801745BC_2 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} R10_8017442C_S_801745BC_2;
-typedef struct R10_8017442C_S_801745BC_3 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} R10_8017442C_S_801745BC_3;
 typedef struct R10_8017442C_S_801745BC_4 {
     u8 pad_00[0x14];
     s16 unk_14;
     u8 pad_16[0x14];
     u16 unk_2A;
 } R10_8017442C_S_801745BC_4;
-typedef struct R10_8017442C_S_801745BC_5 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} R10_8017442C_S_801745BC_5;
 typedef struct R10_8017442C_OffsetPair {
     s16 x;
     u16 y;
@@ -175,15 +145,6 @@ typedef struct R10_80174670_S_80174800_1_pre {
     void * unk_04;
     u8 pad_08[0x10];
 } R10_80174670_S_80174800_1_pre;
-typedef struct R10_80174670_S_80174800_2 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} R10_80174670_S_80174800_2;
-typedef struct R10_80174670_S_80174800_3 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} R10_80174670_S_80174800_3;
 
 typedef struct R10_80174898_OffsetPair {
     s16 x;
@@ -232,20 +193,6 @@ typedef struct RandomizedOscillatingEffectBody {
 } RandomizedOscillatingEffectBody;
 
 
-typedef struct R10_80175398_DungeonChild {
-    s32 x;
-    s32 y;
-    s32 z;
-} R10_80175398_DungeonChild;
-typedef struct R10_80175398_DungeonTail {
-    u8 pad0[0x0C];
-    u32 color;
-    u8 pad10[4];
-    u16 flags;
-    u8 pad16[6];
-    u16 value1c;
-    u16 value1e;
-} R10_80175398_DungeonTail;
 typedef struct R10_80175398_S_80175398_2 {
     u8 pad_00[0x4];
     s8 unk_04;
@@ -328,7 +275,7 @@ extern u8 snowman_alt_direction_frames[];
 extern u8 snowman_frame_set_2[];
 extern u8 snowman_frame_set[];
 extern u8 snowman_frame_set_3[];
-extern u8 snowman_callbacks[];
+extern ActorActionHandler snowman_callbacks[];
 extern u8 snowman_hurt_direction_frames[];
 extern u8 snowman_spell_direction_frames[];
 extern u8 snowman_inactive_direction_frames[];
@@ -350,7 +297,7 @@ extern u8 snowman_effect_load_done[];
 s32 draw_snowman_point_chain(u8 *node_data, u16 *position);
 void move_and_shrink_fading_effect(R10_80170B0C_Actor *actor, ObjectPosition *vec, struct SpriteFrameState *sprite);
 void create_converging_fading_sprite(
-    R10_80170CF8_S_80AC55DC_1 *origin, s16 effect_id, s32 effect_value, s16 duration,
+    ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration,
     s32 offset_x, s32 offset_y, s32 offset_z);
 void *spawn_snowman(s16 flags, s16 kind_id, s16 variant, s32 spawn_value);
 void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);

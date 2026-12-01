@@ -27,11 +27,6 @@
 /* Sparse views for fields not covered by the existing record types. */
 
 
-typedef struct {
-    u8 pad_00[0xA6];
-    u16 field_A6;
-} D800814A8FieldView_80EB6FC8;
-
 typedef struct S_801727C8_5 {
     u8 pad_00[0x4];
     u16 unk_04;
@@ -226,7 +221,7 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
         if ((g_dungeon_status.active_actor) != 0) {
             return;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         sprite->flags = (u16) (sprite->flags & 0xF7FF);
         action->unk_8C.handler = &update_actor_animation_and_dispatch;
         advance_status_timers(actor);

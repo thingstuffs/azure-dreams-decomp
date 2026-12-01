@@ -59,12 +59,12 @@ void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFram
     }
     case 1:
         motion->velocity_z.v += 0x1C000;
-        if ((s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer, motion->z.w.i) >= 0x200) {
+        if ((s16)sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i, motion->z.w.i) >= 0x200) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
         }
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         state->action_phase = state->action_phase + 1;

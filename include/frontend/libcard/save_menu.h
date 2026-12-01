@@ -2,6 +2,7 @@
 #define FRONTEND_LIBCARD_SAVE_MENU_H
 
 #include "common.h"
+#include "frontend/libcard/slot_menu.h"
 
 /* Observed save-menu body prefix. The callback itself belongs to the
  * ObjectNodeHeader preceding this body, not to any of these members. */
@@ -23,9 +24,5 @@ typedef struct CardSaveMenuBody {
 
 /* Common saved-callback projection for generic card-menu restoration.
  * Only this field is shared; the rest of each body keeps its own type. */
-typedef struct CardMenuCallbackPrefix {
-    u8 pad_00[0x34];
-    void *saved_callback;
-} CardMenuCallbackPrefix;
 
 #endif

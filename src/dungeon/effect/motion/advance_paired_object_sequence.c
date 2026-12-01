@@ -22,10 +22,6 @@ typedef struct S_800253C0_3 {
     void * unk_2C;
 } S_800253C0_3;   /* fa0 in advance_paired_object_sequence */
 
-typedef struct S_800253C0_4 {
-    u8 pad_00[0xAC];
-    void * unk_AC;
-} S_800253C0_4;   /* record in advance_paired_object_sequence */
 
 typedef struct S_800253C0_5_pre {
     void * unk_00;
@@ -73,19 +69,7 @@ typedef struct S_800253C0_11 {
     u32 unk_00;
 } S_800253C0_11;   /* amounts in advance_paired_object_sequence */
 
-typedef struct S_800253C0_12 {
-    u8 pad_00[0xAC];
-    void * unk_AC;
-} S_800253C0_12;   /* record2 in advance_paired_object_sequence */
 
-typedef struct S_800253C0_15 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x8];
-    u32 unk_0C;
-    u8 pad_10[0xB8];
-    s16 unk_C8;
-} S_800253C0_15;   /* tb in advance_paired_object_sequence */
 
    /* the 0x14 bytes before object2 in advance_paired_object_sequence, addressed as object2[-1] */
 
@@ -195,7 +179,7 @@ void advance_paired_object_sequence(ActorRecord *sequence, S_800253C0_10 *positi
         message_text = sequence;
 
         do {
-            object_m = ((S_800253C0_4 *)message_text)->unk_AC;
+            object_m = ((ActorRecord *)message_text)->unk_AC.address;
             if ((((S_800253C0_5 *)object_m)->unk_14 & slot_value) != 0) {
                 begin_actor_flagged_action(object_m, ((S_800253C0_5_pre *)object_m)[-1].unk_00,
                     ((S_800253C0_5_pre *)object_m)[-1].unk_04, object_m);
@@ -209,7 +193,7 @@ void advance_paired_object_sequence(ActorRecord *sequence, S_800253C0_10 *positi
         return;
 
     case 3:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         {
@@ -221,7 +205,7 @@ void advance_paired_object_sequence(ActorRecord *sequence, S_800253C0_10 *positi
             child_slot = sequence;
             do {
                 u16 angle;
-                object_m = ((S_800253C0_4 *)child_slot)->unk_AC;
+                object_m = ((ActorRecord *)child_slot)->unk_AC.address;
                 child_slot = (u8 *)child_slot + 4;
                 object_index_m++;
                 ((S_800253C0_5 *)object_m)->unk_14 |= mask;
@@ -255,7 +239,7 @@ case 4:
             s32 old_y;
 
             table_index_m = (object_index_m << 11) - move_scene->view.camera_rotation.parts.viewAngle;
-            object_m = ((S_800253C0_4 *)object_slot)->unk_AC;
+            object_m = ((ActorRecord *)object_slot)->unk_AC.address;
             table_index_m += 0x100;
             table_index_m >>= 8;
             table_index_m &= 0xE;
@@ -315,7 +299,7 @@ case 4:
                 s32 y;
                 table_index += 0x100;
                 table_index >>= 8;
-                object_m = ((S_800253C0_12 *)final_slot)->unk_AC;
+                object_m = ((ActorRecord *)final_slot)->unk_AC.address;
                 table_index &= 0xE;
                 x = (s32)((S_800253C0_8 *)actor)->unk_24 + snap_x[table_index >> 1];
                 prim_m = ((S_800253C0_5_pre *)object_m)[-1].unk_00;
@@ -366,7 +350,7 @@ case 4:
         do {
             ObjectPosition *call_position = (ObjectPosition *)position;
             SpriteFrameState *call_actor = actor;
-            object_m = ((S_800253C0_4 *)(void *)page_cursor)->unk_AC;
+            object_m = ((ActorRecord *)(void *)page_cursor)->unk_AC.address;
             create_six_trailing_effects_for_target(call_position, NODE_HEADER(object_m)->position, object_m, call_actor);
             page_cursor += 4;
             object_index_m++;
@@ -431,20 +415,20 @@ case 4:
                 owner->target = object_m;
                 if (object_m != 0) {
                     S_800253C0_17 *other;
-                    S_800253C0_4 *child_slot;
+                    ActorRecord *child_slot;
                     object_index_m = 0;
                     do {
-                        child_slot = (S_800253C0_4 *)((u8 *)sequence + object_index_m * sizeof(void *));
+                        child_slot = (ActorRecord *)((u8 *)sequence + object_index_m * sizeof(void *));
                         slot_value = (s16)object_index_m;
-                        other = child_slot->unk_AC;
+                        other = child_slot->unk_AC.address;
                         create_linked_graphic_chain(NODE_HEADER(other)->position, other,
                             slot_value, object_m == other);
-                        if (object_m == child_slot->unk_AC) {
+                        if (object_m == child_slot->unk_AC.address) {
                             s32 angle;
                             s32 index;
                             s32 x;
                             s32 y;
-                            angle = ((S_800253C0_15 *)work)->unk_C8;
+                            angle = ((GameWork *)work)->view.camera_rotation.parts.viewAngle;
                             angle = -angle;
                             index = ((angle + 0x500) >> 8) & 0xE;
                             x = ((S_800253C0_8 *)actor)->unk_24 + *(s16 *)(index + step_x);
@@ -467,7 +451,7 @@ case 4:
                         do {
 
                             u16 child_y;
-                            object_m = ((S_800253C0_12 *)final_slot)->unk_AC;
+                            object_m = ((ActorRecord *)final_slot)->unk_AC.address;
                             other = ((SpriteLinkPrefixView *)object_m)[-1].sprite;
                             child_y = other->unk_12;
                             other->unk_10 = sprite_x;
@@ -501,7 +485,7 @@ case 4:
                 u32 red;
                 u32 green;
                 u32 blue;
-                object_m = ((S_800253C0_4 *)child_slot)->unk_AC;
+                object_m = ((ActorRecord *)child_slot)->unk_AC.address;
                 child = ((S_800253C0_5_pre *)object_m)[-1].unk_04;
                 red = child->unk_0C.at00.v;
                 green = child->unk_0C.at01.v;
@@ -651,7 +635,7 @@ loop_7:
         (page_cursor)[2] = shade;
         (page_cursor)[1] = shade;
         do {
-            object_m = ((S_800253C0_4 *)child_slot)->unk_AC;
+            object_m = ((ActorRecord *)child_slot)->unk_AC.address;
             if (object_m != 0) {
                 child = ((S_800253C0_5_pre *)object_m)[-1].unk_04;
                 prim_m = ((S_800253C0_5_pre *)object_m)[-1].unk_00;
@@ -704,7 +688,7 @@ loop_7:
         clear_flags = 0xFFEFFFFF;
         final_slot = sequence;
         do {
-            object_m = ((S_800253C0_12 *)final_slot)->unk_AC;
+            object_m = ((ActorRecord *)final_slot)->unk_AC.address;
             if (object_m != 0) {
                 child = ((S_800253C0_5_pre *)object_m)[-1].unk_04;
                 x = child->unk_24;

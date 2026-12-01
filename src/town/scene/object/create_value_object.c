@@ -6,7 +6,6 @@
 #define NULL 0
 #endif
 
-extern u8 D_8052FEDC[];
 
 /* Create an object and assign its data pointer and supplied value. */
 void create_value_object(s16 object_value) {

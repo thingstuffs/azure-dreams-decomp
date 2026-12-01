@@ -29,7 +29,7 @@ void fade_remove_entity_and_update_tile(ActorRecord *fade_state, ObjectPosition 
     state = fade_state->action_phase;
     switch (state) {
     case 0:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         fade_state->action_phase = 1;

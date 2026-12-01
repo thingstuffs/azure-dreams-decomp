@@ -23,7 +23,7 @@ void remove_defeated_battnel(ActorRecord *action, ObjectPosition *unused, Sprite
     phase = action->action_phase;
     switch (phase) {
     case 0:
-        if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
+        if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
         status_flags = actor->flags14;

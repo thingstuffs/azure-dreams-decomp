@@ -7,19 +7,11 @@
 #include "dungeon/monster/saber.h"
 #include "slus.h"
 
-typedef struct S_80AC55DC_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_80AC55DC_1;   /* arg0 in create_returning_sprite_effect */
-
-
-   /* ((S_80AC55DC_1 *)arg0)->unk_08 in create_returning_sprite_effect */
-
 #include "dungeon/effect/sprite/shared_entries.h"
 
 /* Creates a sprite effect offset from its origin and initializes its return motion. */
 void create_returning_sprite_effect(
-    S_80AC55DC_1 *origin, s16 effect_id, s32 effect_value, s16 duration,
+    ObjectNodeHeader *origin, s16 effect_id, s32 effect_value, s16 duration,
     s32 offset_x, s32 offset_y, s32 offset_z)
 {
     ObjectNodeHeader *node;
@@ -36,16 +28,16 @@ void create_returning_sprite_effect(
         node->update_callback = update_shrinking_sprite_effect;
 
         node->position->x.w.i =
-            ((MovingPosition *)(origin->unk_08))->x + offset_x;
+            ((MovingPosition *)(origin->position))->x + offset_x;
         node->position->y.w.i =
-            ((MovingPosition *)(origin->unk_08))->y + offset_y;
+            ((MovingPosition *)(origin->position))->y + offset_y;
         node->position->z.w.i =
-            ((MovingPosition *)(origin->unk_08))->z + offset_z - 0x14;
+            ((MovingPosition *)(origin->position))->z + offset_z - 0x14;
 
         work = NODE_BODY(node);
-        work->origin_x = ((MovingPosition *)(origin->unk_08))->x;
-        work->origin_y = ((MovingPosition *)(origin->unk_08))->y;
-        work->origin_z = ((MovingPosition *)(origin->unk_08))->z;
+        work->origin_x = ((MovingPosition *)(origin->position))->x;
+        work->origin_y = ((MovingPosition *)(origin->position))->y;
+        work->origin_z = ((MovingPosition *)(origin->position))->z;
         step_x = -(offset_x << 16) / (duration / 8);
         work->step[0] = step_x / 2;
         step_y = -(offset_y << 16) / (duration / 8);

@@ -41,7 +41,6 @@ typedef s32 R03_80170854_M2C_UNK;
 
 
 
-typedef ActorActionHandler R03_80170A28_EntityCallback;
 
 
 
@@ -66,12 +65,6 @@ typedef struct R03_80172620_Copy24 {
     s32 word[6];
 } R03_80172620_Copy24;
 
-typedef struct R03_80173358_S_80173358_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0x10];
-    s8 unk_26;
-} R03_80173358_S_80173358_1;
 
 
 
@@ -115,7 +108,7 @@ s32 update_spinning_actor_fall();
 s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 extern u8 dragon_direction_frames[];
 extern u8 dragon_alt_direction_frames[];
-extern u8 D_80173CEC[];
+extern ActorActionHandler D_80173CEC[];
 extern u8 dragon_frame_set[];
 extern u8 D_80173CCC[];
 extern u8 dragon_reset_frames[];

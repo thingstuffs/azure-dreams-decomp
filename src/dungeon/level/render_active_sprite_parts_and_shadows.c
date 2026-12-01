@@ -41,7 +41,7 @@ typedef struct DebugEntry {
 extern u8 dungeon_floor_object_positions[1024];
 
 /* Render active dungeon sprite parts and their ground shadows into the ordering table. */
-s32 render_active_sprite_parts_and_shadows(void *unused_0, void *unused_1, SpriteFrameState *render_params)
+s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unused_1, SpriteFrameState *render_params)
 {
     u8 saved_matrix[0x20];
     s32 entry_index;

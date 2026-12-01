@@ -10,7 +10,7 @@ struct DungeonItemEntry;
 
 #define FIELD_U8(p, off) (*(u8 *)((u8 *)(p) + (off)))
 
-extern s32 get_item_sell_money(struct DungeonItemEntry *entry);
+#include "slus.h"
 extern s8 town_query_item_types[];
 extern s32 town_query_sell_price_limits[];
 #include "town/event.h"

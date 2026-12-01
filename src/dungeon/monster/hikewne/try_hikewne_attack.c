@@ -13,15 +13,6 @@
    /* p2 in try_hikewne_attack */
 
 
-typedef struct S_8017237C_3 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x41];
-    u8 unk_6D;
-    u8 pad_6E[0x16];
-    u8 unk_84;
-    u8 unk_85;
-} S_8017237C_3;   /* call0 in try_hikewne_attack */
 
 
 extern struct Ent *prepare_directional_attack(void *, void *, s32, s32, void *);
@@ -88,18 +79,18 @@ s32 try_hikewne_attack(ActorRecord *action, ObjectPosition *effect, SpriteFrameS
             action->action_phase = 0;
             action->action_timer = 0;
             if (result != 0) {
-                S_8017237C_3 *active_actor = (S_8017237C_3 *)actor;
+                ActorRecord *active_actor = actor;
                 void *action_target = target;
                 s32 facing;
                 u8 remaining_count;
 
                 action->unk_8C.run = 0;
                 action->action_id = 0x11;
-                facing = active_actor->unk_2A;
-                active_actor->unk_84 = 0x7C;
-                remaining_count = active_actor->unk_6D;
-                active_actor->unk_85 = 0;
-                active_actor->unk_6D = (u8)(remaining_count - 1);
+                facing = active_actor->facing;
+                active_actor->accuracy = 0x7C;
+                remaining_count = active_actor->pending_turn_updates;
+                active_actor->attack_bonus = 0;
+                active_actor->pending_turn_updates = (u8)(remaining_count - 1);
                 prepare_directional_attack(active_actor, action_target, facing, 1, 0);
             }
 

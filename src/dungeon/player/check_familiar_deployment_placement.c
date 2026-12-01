@@ -7,14 +7,6 @@
 #include "dungeon/level.h"
 #include "dungeon/player.h"
 
-typedef struct S_8009402C_0 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    u16 unk_2A;
-    u8 pad_2C[0xF8];
-    void * unk_124;
-} S_8009402C_0;   /* arg0 in check_familiar_deployment_placement */
 
 typedef struct S_8009402C_2 {
     u8 pad_00[0x13];
@@ -34,7 +26,7 @@ extern DungeonSlot *familiar_record_slots[];
 /* Check the forward tile and selected slot, then clear the actor action flags on success. */
 s32 check_familiar_deployment_placement(void *actor_arg, void *unused, void *position_arg, s16 *out_x, s16 *out_y, void *target) {
     SpriteFrameState *position = position_arg;
-    S_8009402C_0 *actor = actor_arg;
+    PlayerRecord *actor = actor_arg;
     s32 shifted_result;
     s16 next_y;
     s16 saved_x;
@@ -55,11 +47,11 @@ s32 check_familiar_deployment_placement(void *actor_arg, void *unused, void *pos
         if (familiar_record_slots[(*((u8 *)target + 3)) & 0x1F]->flags & 0x04000000) {
             return blocked_result;
         }
-        direction_offset = ((u16) actor->unk_2A >> 8) & 0xE;
+        direction_offset = ((u16) actor->actor.facing >> 8) & 0xE;
         next_x = position->tile_x + dir_step_x[direction_offset >> 1];
         next_y = position->tile_y + dir_step_y[direction_offset >> 1];
         if (((shifted_result = find_valid_nearby_position(0, next_x, next_y, x_coord, out_y) << 0x10) == 0) ||
-            ((actor->unk_1C & 0x100000) &&
+            ((actor->actor.flags1C & 0x100000) &&
              (status = actor->unk_124, (status != NULL)) &&
              (status->unk_13 > 0) &&
              (saved_x = *x_coord, saved_y = *out_y,

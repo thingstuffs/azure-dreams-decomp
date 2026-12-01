@@ -4,8 +4,6 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor.h"
-extern u8 pulunpa_action_resume_address[];
-extern u8 pulunpa_variant_action_address[];
 
 /* Selects object data from its variant flag when the query returns positive. */
 void finish_pulunpa_floor_trap_check(ActorRecord *object, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {

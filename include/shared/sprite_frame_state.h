@@ -46,7 +46,7 @@ typedef struct SpriteFrameState {
     /* 0x22 */ unsigned short offset_y; /* sprite height/extent consumed by sprite projection */
     /* 0x24 */ unsigned char tile_x; /* current map column, in tiles; distinct from ActorRecord MP at +0x24 */
     /* 0x25 */ unsigned char tile_y; /* current map row, in tiles; distinct from ActorRecord MP at +0x25 */
-    /* 0x26 */ unsigned char room_index; /* room lookup result for the sprite tile */
+    /* 0x26 */ signed char room_index; /* room lookup result for the sprite tile; signed by opposite-sign compile trial (every function identical, 75 signed value casts drop) */
     /* 0x27 */ unsigned char pad_27;
     /* 0x28 */ int animation_resource; /* animation/resource table handle; frame selection follows it to the frame-group tables */
     /* 0x2C */ void *frameTable; /* borrowed action/direction table; handlers index it with ((viewAngle + facing + 0x100) >> 9) & 7 */
@@ -101,11 +101,5 @@ typedef struct SpriteTableView {
 } SpriteTableView;
 
 /* Sprite status flags and signed map index; sparse 0x28 view. */
-typedef struct SpriteStatusIndexView {
-    unsigned char pad_00[0x14];
-    unsigned short flags; /* sprite status/render flag word */
-    unsigned char pad_16[0x10];
-    signed char room_index; /* signed room/map index */
-} SpriteStatusIndexView;
 
 #endif

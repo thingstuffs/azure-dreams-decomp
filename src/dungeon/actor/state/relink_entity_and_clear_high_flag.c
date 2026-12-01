@@ -5,18 +5,6 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/level.h"
 
-typedef struct DungeonGateState {
-    u16 unk0;
-    u16 flags;
-    u8 pad4[4];
-    s16 active;
-} DungeonGateState;
-
-typedef struct DungeonOwner {
-    u8 pad0[0x58];
-    void *field58;
-} DungeonOwner;
-
 extern s16 select_creature_action_and_target(ObjectPosition *, u8 *, ActorRecord *, s16, s16, s8 *); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
 
 /* Process an entity and clear its high flag when relinking it into the active list. */

@@ -444,6 +444,6 @@ state3_test:
 
     }
     object->ground_height = sample_terrain_surface_height(
-        position->x.unsigned_parts.integer, (((u16)(position->y.w.i))),
+        (u16)position->x.w.i, (((u16)(position->y.w.i))),
         (signed short)((((u16)(position->z.w.i))) - 0x20));
 }

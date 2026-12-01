@@ -50,15 +50,10 @@ typedef struct {
     s32 pad20[4];
 } Init10;
 
-extern u8 D_800218E4[];
-extern u8 D_80023260[];
-extern u8 D_80023A00[];
-extern u8 D_80023C80[];
 extern u8 lit_mesh_renderer_address[];
 
 extern void func_8002108C();
 extern void func_80021120();
-extern u8 D_80022FD8[];
 extern void func_80023DA0();
 
 /* Initializes the interface owner, widgets, and sprite objects. */

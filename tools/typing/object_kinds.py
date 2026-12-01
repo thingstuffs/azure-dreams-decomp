@@ -289,18 +289,23 @@ def header_records(layouts):
 
 
 def extract_tu(args):
+    return extract_tu_full(args)[0]
+
+
+def extract_tu_full(args):
+    """extract_tu plus the TU's layout dump text and its Types (for callers that also need member layouts)."""
     root, rel = args
     rc, out, err = C.clang_run(root, rel, ['-Xclang', '-ast-dump=json'])
     if not out.strip():
-        return {'tu': rel, 'error': (err.strip().splitlines() or ['no output'])[-1][:300], 'functions': []}
+        return {'tu': rel, 'error': (err.strip().splitlines() or ['no output'])[-1][:300], 'functions': []}, '', None
     try:
         tree = json.loads(out)
     except ValueError as exc:
-        return {'tu': rel, 'error': 'json: %s' % exc, 'functions': []}
+        return {'tu': rel, 'error': 'json: %s' % exc, 'functions': []}, '', None
     _, lay_text, _ = C.clang_run(root, rel, ['-Xclang', '-fdump-record-layouts-complete'])
     layouts = C.parse_layouts(lay_text)
     C.annotate(tree)
-    typedefs, record_files, globals_, anon = {}, {}, {}, {}
+    typedefs, record_files, globals_, anon, global_types = {}, {}, {}, {}, {}
     for d in tree.get('inner', []):
         k = d.get('kind')
         if k == 'TypedefDecl':
@@ -327,6 +332,7 @@ def extract_tu(args):
             if d.get('storageClass') == 'static':
                 name = '%s:%s' % (d.get('_f'), name)
             globals_[d['id']] = 'g:' + name
+            global_types[name] = C.qtype(d)
     for key in layouts:
         if key.startswith('@'):
             record_files.setdefault(key, key[1:].split(':')[0])
@@ -351,8 +357,9 @@ def extract_tu(args):
             ident, strong = types.type_identity(key)
             sizes[ident] = lay['size']
     hdr_ids = sorted({types.type_identity(k)[0] for k in hdr})
-    return {'tu': rel, 'error': None if rc == 0 else (err.strip().splitlines() or [''])[-1][:300],
-            'functions': funcs, 'header_types': hdr_ids, 'sizes': sizes}
+    types.global_types = global_types
+    return ({'tu': rel, 'error': None if rc == 0 else (err.strip().splitlines() or [''])[-1][:300],
+             'functions': funcs, 'header_types': hdr_ids, 'sizes': sizes}, lay_text, types)
 
 
 def cmd_extract(args):

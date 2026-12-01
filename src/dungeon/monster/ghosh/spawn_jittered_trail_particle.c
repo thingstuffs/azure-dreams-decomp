@@ -9,8 +9,6 @@
 #include "sdk/libc.h"
 
 #include "dungeon/data.h"
-extern u8 D_80171CC0[];
-extern u8 D_80171E60[];
 
 /* Creates an object at a randomized offset from its parent and initializes its mode and state. */
 /* Creates a parent-linked trail particle with mode-specific callbacks and jitter ranges, copying the

@@ -28,8 +28,6 @@ typedef struct {
 } LocalItemInfo;
 
 
-extern u8 D_80171030[];
-extern u8 barong_action_resume_address[];
 #include "dungeon/monster/barong.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
@@ -38,11 +36,6 @@ extern u8 barong_action_resume_address[];
 
 extern LocalPacket D_801755D4;
 
-typedef struct S_801731C8_2 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_801731C8_2;   /* linked in update_item_use_action */
 
 typedef struct S_801731C8_5 {
     u8 pad_00[0x8];
@@ -133,8 +126,8 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 target = (ObjectNodeHeader *)primary_actor_record;
                 actor->target = target;
                 state = (s32)((target - 1)->sprite);
-                actor->target_tile_x = ((S_801731C8_2 *)((u8 *)state))->unk_24;
-                actor->target_tile_y = ((S_801731C8_2 *)((u8 *)state))->unk_25;
+                actor->target_tile_x = ((SpriteFrameState *)((u8 *)state))->tile_x;
+                actor->target_tile_y = ((SpriteFrameState *)((u8 *)state))->tile_y;
             } else {
                 u8 item_id;
 
@@ -143,8 +136,8 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                     target = actor->target;
                     if (target != 0) {
                         state = (s32)((target - 1)->sprite);
-                        actor->target_tile_x = ((S_801731C8_2 *)((u8 *)state))->unk_24;
-                        actor->target_tile_y = ((S_801731C8_2 *)((u8 *)state))->unk_25;
+                        actor->target_tile_x = ((SpriteFrameState *)((u8 *)state))->tile_x;
+                        actor->target_tile_y = ((SpriteFrameState *)((u8 *)state))->tile_y;
                     }
                 } else {
                     s32 dx;

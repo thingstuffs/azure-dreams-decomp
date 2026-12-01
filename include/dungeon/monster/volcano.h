@@ -37,14 +37,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 
 typedef ActorActionHandler E_80170854_ActorAction;
-typedef struct {
- u8 pad00[0x13]; u8 kind; s32 flags14; u8 pad18[4]; s32 flags1C;
- u8 pad20[0x6C]; E_80170854_ActorAction handler;
-} E_80170854_SpawnActor;
-typedef struct {
- u8 pad00[0x8C]; E_80170854_ActorAction handler; u8 pad90[0xA]; u8 action_id;
- u8 pad9B; s8 direction;
-} E_80170854_SpawnState;
 typedef struct { u8 pad00[0xA]; s16 height; } E_80170854_SpawnMotion;
 
 typedef struct { ObjectNodeHeader header; } E_80170854_SpawnObject;
@@ -158,11 +150,6 @@ typedef struct E_80172A58_S_80172A58_3_pre {
     u8 pad_04[0x10];
 } E_80172A58_S_80172A58_3_pre;   /* the 0x14 bytes before var_v0 in func_80172A58, addressed as var_v0[-1] */
 
-typedef struct E_80172A58_S_80172A58_4 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} E_80172A58_S_80172A58_4;   /* temp_v1_3 in func_80172A58 */
 
 typedef struct E_80172A58_S_80172A58_5 {
     u8 pad_00[0x4];

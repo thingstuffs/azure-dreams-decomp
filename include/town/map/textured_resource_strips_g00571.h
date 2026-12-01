@@ -19,12 +19,6 @@
 #endif
 
 /* town in emit_bidirectional_angular_segments */
-typedef struct S_800A3B80_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x3];
-    u8 unk_0F;
-} S_800A3B80_1;
 
 /* arg2_temp in emit_bidirectional_angular_segments */
 typedef struct S_800A3B80_2 {
@@ -62,7 +56,7 @@ typedef struct TownStripScratch {
     s32 uv_right;
     s32 unk_14;
     u8 pad_18[0x8];
-    union { s32 n; void *p; } unk_20;
+    u8 *unk_20;
     u8 pad_24[0x4C];
     s16 data70;
     s16 data72;
@@ -103,7 +97,7 @@ typedef struct TownStripScratch {
         struct { u8 pad[0x2]; u16 v; } at02;
     } unk_FC;   /* overlapping accesses */
     u8 pad_100[0x18];
-    union { s32 n; void *p; } unk_118;
+    u8 *unk_118;
 } TownStripScratch;
 
 /* state in project_visible_textured_strips */
@@ -160,10 +154,6 @@ typedef struct S_800A41D8_5 {
 } S_800A41D8_5;
 
 /* prim_buffer bytes in project_visible_textured_strips */
-typedef struct S_800A41D8_6 {
-    u8 pad_00[0xF];
-    u8 unk_0F;
-} S_800A41D8_6;
 
 /* arg1 in project_visible_textured_strips */
 typedef struct S_800A41D8_7 {
@@ -175,23 +165,6 @@ typedef struct S_800A41D8_7 {
     u8 unk_0A;
     u8 unk_0B;
 } S_800A41D8_7;
-
-typedef struct {
-    s16 value;
-    u8 pad[10];
-} LargeS16;
-
-typedef struct S_800A47A8_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-} S_800A47A8_1;
 
 /* texture_entry in project_visible_textured_strips */
 extern s32 func_80065610();

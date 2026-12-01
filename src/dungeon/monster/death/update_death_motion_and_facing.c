@@ -15,14 +15,12 @@
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 
-typedef void (*Callback)(void *, void *, void *, void *);
 
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
-extern Callback death_callbacks[];
 
 
 /* Update entity callbacks, movement, sprite direction, and ground-relative height. */

@@ -29,7 +29,7 @@ void copy_camera_position_from_object(InStruct *object)
 {
     SrcStruct *source = object->position_source;
 
-    g_game_work.view.camera_position.parts.camera_position_x = source->x_int;
-    g_game_work.view.camera_position.parts.camera_position_y = source->y_int;
-    g_game_work.view.camera_position.parts.camera_position_z = source->z_int;
+    g_game_work.view.camera_position.camera_position_x = source->x_int;
+    g_game_work.view.camera_position.camera_position_y = source->y_int;
+    g_game_work.view.camera_position.camera_position_z = source->z_int;
 }

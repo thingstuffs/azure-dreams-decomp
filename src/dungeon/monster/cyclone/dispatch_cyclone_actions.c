@@ -22,7 +22,6 @@
 extern void func_80174520(void *, void *, void *, void *);
 
 #include "dungeon/monster/cyclone_frames.h"
-extern u8 cyclone_wait_direction_frames[];
 #include "dungeon/monster/cyclone.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"

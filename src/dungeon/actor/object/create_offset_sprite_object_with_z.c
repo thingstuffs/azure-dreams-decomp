@@ -22,7 +22,6 @@ typedef struct S_80027368_4 {
 
 
 
-extern s32 D_80027164;
 
 /* Creates a sprite object at the given position with a source-dependent Z offset. */
 void *create_offset_sprite_object_with_z(s16 pos_x, s16 pos_y, s16 pos_z, S_80027368_2 *source)

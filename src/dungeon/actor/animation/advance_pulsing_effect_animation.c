@@ -42,7 +42,7 @@ void advance_pulsing_effect_animation(State *state, ObjectPosition *position, Sp
         if ((has_active_actor_or_pending_action(object) << 16) != 0) {
             return;
         }
-        g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;
         state->value_b2 = 4;
         state->value_96 = 0;
         state->state_9b = state->state_9b + 1;
@@ -71,7 +71,7 @@ void advance_pulsing_effect_animation(State *state, ObjectPosition *position, Sp
         motion->color.c.g = shade;
         motion->color.c.r = shade;
         if ((s16)motion->scale_x <= 0) {
-            g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+            g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
             detach_record_and_update_slot_state(object);
             unlink_entity_node(object);
             ((u16 *)object)[-1] = ((u16 *)object)[-1] | NODE_REMOVE;

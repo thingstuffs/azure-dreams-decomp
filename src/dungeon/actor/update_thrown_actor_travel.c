@@ -81,7 +81,7 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
                 }
                 cycle_map_cell_flags(contact_x, contact_y, contact_tile_mask);
                 actor->flags1C = (actor->flags1C & 0xFFDFFFFF);
-                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+                g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
                 move_state->action_timer = 0;
                 actor->movement_queue_state = 0;
                 return 1;
@@ -106,7 +106,7 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
                 move_state->unk_90.parts.high = 0;
                 actor->ground_height = ground_height;
             }
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
             move_state->action_timer = 0;
             actor->flags1C = ((actor->flags1C | ACTOR_REFRESH_GROUND) & 0xFFDFFFFF);
             if ((find_valid_nearby_position(actor, tile_pos->tile_x, tile_pos->tile_y, &resolved_x, &resolved_y) << 0x10) == 0) {

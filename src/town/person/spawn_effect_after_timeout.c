@@ -6,8 +6,8 @@
 #include "town/person/object/initialize_object_entries_api.h"  /* extern */
 #include "shared/vector.h"
 #include "town/person.h"
-void * create_bouncing_effect_object(ObjectPosition *source_pos);                     /* extern */
 extern M2C_UNK D_800C84B8;
+void * create_bouncing_effect_object(ObjectPosition *source_pos);                     /* extern */
 
 
 /* Decrement the object's countdown and advance its state when it expires. */

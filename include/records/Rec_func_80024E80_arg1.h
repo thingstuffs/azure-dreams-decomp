@@ -10,8 +10,8 @@
 #include "shared/entity.h"
 
 typedef struct Rec_func_80024E80_arg1 {
-    union { struct { s32 v; } at00_s32; struct { u8 pad[0x2]; s16 v; } at02_s16; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00_s32; struct { u8 pad[0x2]; s16 v; } at02_s16; } unk_04;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
     Fixed1616 unk_08;
     u8 pad_0C[0x2];
     u16 unk_0E;

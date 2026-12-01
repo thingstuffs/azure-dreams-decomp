@@ -1,3 +1,4 @@
+#include "modules/dungeon_ovl_19cc800.h"
 #include "dungeon/effect/travel.h"
 #include "m2c_compat.h"
 #include "shared/gpu_packets.h"
@@ -10,7 +11,6 @@
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
 /* Warp sequencing, camera effects, linked sprite pieces, particle trails, and color fades. */
-#include "modules/dungeon_ovl_19cc800.h"
 #include "shared/sprite_frame_state.h"
 #include "common.h"
 #include "dungeon/effect.h"
@@ -50,7 +50,6 @@ typedef struct DungeonObject {
     u8 flag102;
 } DungeonObject;
 
-extern s16 D_800287A0;
 
 extern void upload_vram_row_and_cache(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern s32 decode_and_upload_image(void *, void *);

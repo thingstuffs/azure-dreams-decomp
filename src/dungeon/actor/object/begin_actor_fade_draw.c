@@ -21,7 +21,7 @@ void begin_actor_fade_draw(ActorRecord *object_state, ObjectPosition *unused_pos
     properties->flags = (u16)(properties->flags & 0xF7FF);
     object_state->action_timer = 0;
     object = NODE_HEADER(object_state);
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     unlink_node(object);
     register_node(object, &actor_fade_draw_address);
     properties->color.c.code = 0;

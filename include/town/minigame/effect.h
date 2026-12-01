@@ -4,6 +4,7 @@
 
 #include "common.h"
 #include "shared/entity.h"
+#include "shared/sprite_source.h"
 
 /* State carried by the casino betting effect callback. */
 typedef struct TownEffect {
@@ -50,7 +51,10 @@ void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, CopyRec
 
 extern u8 D_80024450[];
 extern u8 D_800D0080[];
-extern u8 D_800F1564[];
+extern SpriteSourceEntry D_800F1564[];
 
 extern s32 transition_mode_sources[];
+extern u8 D_800268DC[];
+extern u8 D_80026B00[];
+
 #endif

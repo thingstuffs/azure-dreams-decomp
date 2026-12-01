@@ -20,6 +20,8 @@ struct TownObjectRecord;
 #include "shared/vector.h"
 #include "town/map/animation.h"
 #include "shared/town_object.h"
+#include "town/map/variant_data.h"
+#include "shared/sprite_source.h"
 
 /* Scratchpad slots of draw_randomized_white_points: RotTransPers(position, screen, depth_cue, gte_flag)
  * returns the ordering-table index. */
@@ -460,6 +462,11 @@ typedef struct {
     s32 value[5];
 } TownFiveWords;
 
+extern u8 D_8008BC58[];
+extern u8 D_8008BED8[];
 extern TownFiveWords building_pair_indices;
+
+extern TownRectangle D_800D43F0;
+extern SpriteSourceEntry D_800F1654[];
 
 #endif

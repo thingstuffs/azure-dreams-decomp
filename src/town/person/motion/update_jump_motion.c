@@ -8,7 +8,7 @@ typedef struct S_800CC070_1 {
     u8 pad_00[0x8];
     Fixed1616 unk_08;
     u8 pad_0C[0x8];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_14;   /* overlapping accesses */
+    Fixed1616 unk_14;
 } S_800CC070_1;   /* arg1 in update_jump_motion */
 
 #include "town/person/object/initialize_object_entries_api.h"
@@ -22,23 +22,23 @@ void update_jump_motion(TownObjectRecord *actor, S_800CC070_1 *motion, struct Sp
     switch (state) {
     case 0:
         initialize_object_entries(actor, sprite, &D_800D6ABC);
-        motion->unk_14.at02.v = jump_velocity;
+        motion->unk_14.w.i = jump_velocity;
         actor->sequence_step++;
         break;
 
     case 1:
-        motion->unk_08.v += motion->unk_14.at00.v;
+        motion->unk_08.v += motion->unk_14.v;
         add_vertical_gravity(motion);
-        if (motion->unk_14.at00.v >= 0) {
+        if (motion->unk_14.v >= 0) {
             initialize_object_entries(actor, sprite, &D_800D6AD0);
             actor->sequence_step++;
         }
         break;
 
     case 2:
-        motion->unk_08.v += motion->unk_14.at00.v;
+        motion->unk_08.v += motion->unk_14.v;
         if (query_lowered_transform_position(motion) < motion->unk_08.w.i) {
-            motion->unk_14.at00.v = 0;
+            motion->unk_14.v = 0;
             motion->unk_08.w.i = query_lowered_transform_position(motion);
             actor->sequence_step = 0;
             actor->phase++;

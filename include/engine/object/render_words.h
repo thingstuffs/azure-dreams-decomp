@@ -20,11 +20,6 @@ struct ObjectPosition;
 
 
 
-typedef struct S_80035888_5 {
-    u8 pad_00[0x34];
-    s32 unk_34;
-} S_80035888_5;   /* ((S_80035888_0 *)node)->unk_20 in func_80035888 */
-
 typedef struct S_80035888_6 {
     u8 pad_00[0x2];
     u8 unk_02;

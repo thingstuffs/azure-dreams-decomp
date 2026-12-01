@@ -19,18 +19,11 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 
-typedef struct S_80172AB4_3 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_80172AB4_3;   /* record in update_unicorn_spell_hop */
 
    /* arg2 in update_unicorn_spell_hop */
 
 
 
-extern u8 D_80174D94[];
-extern u8 D_80174DA4[];
 
 /* Updates the actor's move, animation, and recovery state. */
 /* Animates Unicorn's vertical hop while casting a targeted spell with two effect rows, then restores idle
@@ -95,14 +88,14 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
                 target = (ObjectNodeHeader *)primary_actor_record;
                 actor->target = target;
                 move_kind = (s32)(target - 1)->sprite;
-                actor->target_tile_x = ((S_80172AB4_3 *)(void *)move_kind)->unk_24;
-                actor->target_tile_y = ((S_80172AB4_3 *)(void *)move_kind)->unk_25;
+                actor->target_tile_x = ((SpriteFrameState *)(void *)move_kind)->tile_x;
+                actor->target_tile_y = ((SpriteFrameState *)(void *)move_kind)->tile_y;
             } else if (item_action_definitions[*move_id].kind == 2) {
                 target = actor->target;
                 if (target != 0) {
                     move_kind = (s32)(target - 1)->sprite;
-                    actor->target_tile_x = ((S_80172AB4_3 *)(void *)move_kind)->unk_24;
-                    actor->target_tile_y = ((S_80172AB4_3 *)(void *)move_kind)->unk_25;
+                    actor->target_tile_x = ((SpriteFrameState *)(void *)move_kind)->tile_x;
+                    actor->target_tile_y = ((SpriteFrameState *)(void *)move_kind)->tile_y;
                 }
             } else {
                 actor->target =

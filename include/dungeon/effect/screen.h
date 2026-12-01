@@ -83,6 +83,7 @@ void refresh_packed_grid_nibbles(void);
 void create_actor_linked_effect(ActorRecord *source_data);
 
 #include "dungeon/effect/tracked_sprite.h"
+#include "shared/sprite_part_command.h"
 
 void *create_screen_ellipse_effect(ObjectPosition *source_part, s32 offset_base);
 
@@ -112,5 +113,19 @@ typedef struct {
 void *create_linked_effect_segments(ObjectPosition *position);
 void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_data);
 void draw_transformed_sprite_parts(void *position, void *context, unsigned long bucket_address, s16 draw_mode);
+
+extern u8 D_80028208[9];
+extern u8 D_80028F68[];
+
+extern u8 D_800243C4[9];
+extern u8 D_80088CAC[];
+extern u8 D_800DF368[];
+extern u16 D_800DF378;
+extern u16 D_800DF37A;
+extern u16 D_800DF37C;
+extern u8 D_800DF380[];
+extern ActorRecord *menu_effect_cached_actor;
+
+extern SpritePartCommand D_800DF2F8[];
 
 #endif

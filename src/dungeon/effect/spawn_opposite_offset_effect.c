@@ -14,16 +14,6 @@
 #define NULL 0
 #endif
 
-typedef struct S_800B653C_1 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    s32 unk_0C;
-    s32 unk_10;
-} S_800B653C_1;   /* held_arg0 in spawn_opposite_offset_effect */
 
 typedef struct {
     u8 pad0[8];
@@ -39,7 +29,7 @@ extern s32 register_node(); /* Unprototyped: two, three or four arguments; retai
 
 /* Spawn an offset effect with randomized motion opposite to the source. */
 void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {
-    S_800B653C_1 *source;
+    ObjectPosition *source;
     s16 *y_offset;
     s16 *x_offsets;
     u32 direction;
@@ -61,15 +51,15 @@ void spawn_opposite_offset_effect(void *source_data, u32 direction_bits) {
         x_offsets = dir_step_x;
         y_offset = &dir_step_y[direction];
         motion->x.w.i =
-            (s16)(source->unk_02 -
+            (s16)(source->x.w.i -
                   (x_offsets[direction] * 0x10));
         motion->y.w.i =
-            (s16)(source->unk_06 - (*y_offset * 0x10));
-        motion->z.w.i = source->unk_0A;
+            (s16)(source->y.w.i - (*y_offset * 0x10));
+        motion->z.w.i = source->z.w.i;
         motion->velocity_x.v =
-            0 - (source->unk_0C * ((rand() & 1) + 2));
+            0 - (source->velocity_x.v * ((rand() & 1) + 2));
         motion->velocity_y.v =
-            0 - (source->unk_10 * ((rand() & 1) + 2));
+            0 - (source->velocity_y.v * ((rand() & 1) + 2));
         motion->velocity_z.v = (~rand() & 1) << 0xF;
         select_record_entry_and_value(sprite, &secondary_sprite, 0);
         sprite->color.c.b = 0x80;

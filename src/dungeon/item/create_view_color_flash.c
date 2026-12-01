@@ -32,6 +32,6 @@ void create_view_color_flash(s32 payload, s16 trigger_event) {
             play_sound_if_enabled(0x501);
         }
         g_dungeon_status.activity_counts.parts.pending_action_count =
-            (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+            (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     }
 }

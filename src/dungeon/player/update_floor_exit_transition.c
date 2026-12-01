@@ -19,6 +19,7 @@
 #include "dungeon/player.h"
 #include "dungeon/data.h"
 #include "dungeon/menu.h"
+extern M2C_UNK D_80021268;
 
 extern u8 resident_globals_page[];
 
@@ -53,7 +54,6 @@ typedef struct {
     s32 unk8;
 } __attribute__((packed)) UnalignedCopy3;
 
-extern M2C_UNK D_80021268;
 extern s16 current_dungeon_floor;
 extern void *dungeon_menu_action_state[];
 

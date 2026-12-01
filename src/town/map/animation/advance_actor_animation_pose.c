@@ -15,7 +15,6 @@ extern const YorozuPoseSources D_80089684;
 #include "town/map/animation.h"
 #include "engine/script.h"
 
-extern SpriteSourceEntry D_800F9D80[];
 
 /* Advances the actor animation state and applies a timed pose offset. */
 void advance_actor_animation_pose(YorozuPoseProp *actor, ObjectPosition *pose, SpriteFrameState *animation) {

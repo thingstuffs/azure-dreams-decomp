@@ -7,7 +7,6 @@
 #include "town/player/state.h"
 struct S_8046C8C4_0;
 
-extern s32 D_800170B4;
 extern u8 *D_80019BBC;
 
 /* Shop slot fill: take the next entry (or the default record) into slot arg1 and redraw. */

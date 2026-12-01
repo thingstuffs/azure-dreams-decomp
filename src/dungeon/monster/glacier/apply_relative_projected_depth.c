@@ -40,9 +40,9 @@ void apply_relative_projected_depth(void *entity_arg, ObjectPosition *position, 
     coords.x2 = position->z.w.i;
     depth_delta = RotTransPers(&coords.x0, screen_xy, &depth_cue, &projection_flags);
     base_position = entity->reference_position;
-    coords.x0 = base_position->x.unsigned_parts.integer;
-    coords.x1 = base_position->y.unsigned_parts.integer;
-    coords.x2 = base_position->z.unsigned_parts.integer;
+    coords.x0 = base_position->x.w.i;
+    coords.x1 = base_position->y.w.i;
+    coords.x2 = base_position->z.w.i;
     depth_delta = depth_delta - RotTransPers(&coords.x0, screen_xy, &depth_cue, &projection_flags);
     depth_bias = view_direction_depth_biases[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16)entity->facing + 0x100) >> 9) & 7] * 2;
     depth_delta = depth_delta + depth_bias;

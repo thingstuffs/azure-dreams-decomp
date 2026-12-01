@@ -194,7 +194,7 @@ void update_directional_actor_effect(S_func_819B2800_0 *effect, S_func_819B2800_
             offset.vx = direction;
             visual->unk_0C = (s16) (reference_tile_object.tile_position.parts.tile_x + dir_step_x[direction]);
             visual->unk_0E = (s16) (reference_tile_object.tile_position.parts.tile_y + dir_step_y[offset.vx]);
-            visual->unk_10 = (u16) position->unk_08.unsigned_parts.integer;
+            visual->unk_10 = (u16) position->unk_08.w.i;
             object_data->unk_20 = effect;
         }
         next_phase = effect->unk_0A;
@@ -230,7 +230,7 @@ next_target:
             return;
         }
         g_dungeon_status.active_actor = 0;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         ((S_func_819B2800_8 *) ((u8 *) effect - 2))->unk_00 = (u16) (((S_func_819B2800_8 *) ((u8 *) effect - 2))->unk_00
             | 0x8000);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

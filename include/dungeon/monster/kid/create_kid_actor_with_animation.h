@@ -12,21 +12,9 @@ typedef unsigned long uptr;
 
    /* object in func_801708DC */
 
-typedef struct S_801708DC_6 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u16 unk_04;
-    s16 unk_06;
-    u8 pad_08[0x90];
-    void * unk_98;
-} S_801708DC_6;   /* entry in func_801708DC */
 
    /* item in func_801708DC */
 
-typedef struct S_801708DC_8 {
-    u8 pad_00[0xA4];
-    void * unk_A4;
-} S_801708DC_8;   /* outer_base in func_801708DC */
 
 extern s32 generate_random_value(void);
 extern void select_sprite_entry(void *, s32, s32);
@@ -39,6 +27,7 @@ extern u8 child_object_update_address[];
 extern u8 D_80170BF8[];
 extern u8 kid_action_resume_address[];
 #include "dungeon/monster/kid_frames.h"
+#include "dungeon/effect/sprite.h"
 
 
 /* Allocate and initialize an object and its child entries. */

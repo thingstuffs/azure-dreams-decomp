@@ -41,7 +41,6 @@ typedef struct {
     s32 words[6];
 } Copy24;
 
-extern u8 D_80024F4C[];
 
 /* Allocate and initialize a randomized object from the source and initial data. */
 s32 create_random_spin_effect(S_818BDB44_2 *source, ObjectPosition *init_data)

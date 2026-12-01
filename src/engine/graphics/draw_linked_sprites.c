@@ -22,9 +22,9 @@ s32 draw_linked_sprites(void *first_payload, ObjectPosition *first_coords, Sprit
 
     while (1) {
         if (!(record->flags & 0x80)) {
-            scratch->position.vx = (coords->x).unsigned_parts.integer;
+            scratch->position.vx = (coords->x).w.i;
             scratch->position.vy = *(u16 *)&coords->y.w.i;
-            draw_sprite_parts(payload, record, (s16)((coords->z).unsigned_parts.integer + ((u16)(record->depth_bias))));
+            draw_sprite_parts(payload, record, (s16)((coords->z).w.i + ((u16)(record->depth_bias))));
         }
 
         next_node = NODE_HEADER(payload)->chain_next;

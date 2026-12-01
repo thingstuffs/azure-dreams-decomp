@@ -14,21 +14,7 @@
 #include "dungeon/player/object.h"
 #include "dungeon/data.h"
 
-typedef struct S_80092018_3 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x4];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_0C;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_10;   /* overlapping accesses */
-    s32 unk_14;
-} S_80092018_3;   /* arg1 in update_player_push */
 
-typedef struct S_80092018_5 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-} S_80092018_5;
 
    /* ((S_80092018_0 *)arg0)->unk_124 in update_player_push */
 
@@ -73,8 +59,8 @@ void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *spri
         actor->unk_8C.run = handle_player_input;
         return;
     case 16:
-        ((S_80092018_3 *)motion)->unk_0C.at02.v = dir_step_x[(model->facing >> 9) & 7] * 8;
-        ((S_80092018_3 *)motion)->unk_10.at02.v = dir_step_y[(model->facing >> 9) & 7] * 8;
+        ((ObjectPosition *)motion)->velocity_x.w.i = dir_step_x[(model->facing >> 9) & 7] * 8;
+        ((ObjectPosition *)motion)->velocity_y.w.i = dir_step_y[(model->facing >> 9) & 7] * 8;
         start_frames_left = actor->action_timer - 1;
         actor->action_timer = start_frames_left;
         if ((start_frames_left << 0x10) > 0) {
@@ -98,8 +84,8 @@ void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *spri
         }
     case 18:
         move_state = &g_dungeon_status.turn_scale;
-        if (((S_80092018_5 *)move_state)->unk_04 != 0) {
-            heading_or_coord = ((S_80092018_3 *)motion)->unk_02;
+        if (((DungeonGlobalStatus *)move_state)->movement_frames_left != 0) {
+            heading_or_coord = ((ObjectPosition *)motion)->x.w.i;
             {
                 s32 delta;
                 s32 direction_offset;
@@ -108,10 +94,10 @@ void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *spri
                 direction_offset += 0x20;
                 delta += direction_offset;
                 delta -= heading_or_coord;
-                ((S_80092018_3 *)motion)->unk_0C.at00.v = (s32) ((delta
-                    << 0x10) / (s16) ((S_80092018_5 *)move_state)->unk_04);
+                ((ObjectPosition *)motion)->velocity_x.v = (s32) ((delta
+                    << 0x10) / (s16) ((DungeonGlobalStatus *)move_state)->movement_frames_left);
             }
-            heading_or_coord = ((S_80092018_3 *)motion)->unk_06;
+            heading_or_coord = ((ObjectPosition *)motion)->y.w.i;
             {
                 s32 delta;
                 s32 direction_offset;
@@ -120,22 +106,22 @@ void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *spri
                 direction_offset += 0x20;
                 delta += direction_offset;
                 delta -= heading_or_coord;
-                ((S_80092018_3 *)motion)->unk_10.at00.v = (s32) ((delta
+                ((ObjectPosition *)motion)->velocity_y.v = (s32) ((delta
                     << 0x10) / ((struct D83460_VIEW *) move_state)->divisor[-1]);
             }
         }
-        if (!((u16) ((S_80092018_5 *)move_state)->unk_04 & 3)) {
+        if (!((u16) ((DungeonGlobalStatus *)move_state)->movement_frames_left & 3)) {
             spawn_opposite_offset_effect(motion, model->facing);
         }
-        move_frames_left = (u16) ((S_80092018_5 *)move_state)->unk_04 - 1;
-        ((S_80092018_5 *)move_state)->unk_04 = move_frames_left;
+        move_frames_left = (u16) ((DungeonGlobalStatus *)move_state)->movement_frames_left - 1;
+        ((DungeonGlobalStatus *)move_state)->movement_frames_left = move_frames_left;
         if ((move_frames_left << 0x10) > 0) {
             return;
         }
-        ((S_80092018_5 *)move_state)->unk_04 = 0;
-        ((S_80092018_3 *)motion)->unk_14 = 0;
-        ((S_80092018_3 *)motion)->unk_10.at00.v = 0;
-        ((S_80092018_3 *)motion)->unk_0C.at00.v = 0;
+        ((DungeonGlobalStatus *)move_state)->movement_frames_left = 0;
+        ((ObjectPosition *)motion)->velocity_z.v = 0;
+        ((ObjectPosition *)motion)->velocity_y.v = 0;
+        ((ObjectPosition *)motion)->velocity_x.v = 0;
         sprite->frameTable = player_push_loop_frames;
         set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + model->facing + 0x100) >> 9) & 7)
             + player_push_loop_frames), 0, 1);
@@ -149,27 +135,27 @@ void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *spri
                 s32 delta;
                 s32 origin;
                 delta = sprite->tile_x << 6;
-                origin = ((S_80092018_3 *)motion)->unk_02;
+                origin = ((ObjectPosition *)motion)->x.w.i;
                 origin -= 0x20;
                 delta -= origin;
-                ((S_80092018_3 *)motion)->unk_0C.at00.v = (s32) ((delta << 0x10) / settle_frames);
+                ((ObjectPosition *)motion)->velocity_x.v = (s32) ((delta << 0x10) / settle_frames);
             }
             {
                 s32 delta;
                 s32 origin;
-                origin = ((S_80092018_3 *)motion)->unk_06;
+                origin = ((ObjectPosition *)motion)->y.w.i;
                 origin -= 0x20;
                 delta = sprite->tile_y << 6;
                 delta -= origin;
-                ((S_80092018_3 *)motion)->unk_10.at00.v = (s32) ((delta
+                ((ObjectPosition *)motion)->velocity_y.v = (s32) ((delta
                     << 0x10) / actor->action_timer);
             }
             if (actor->action_timer != 0) {
                 settle_frames_left = actor->action_timer - 1;
                 actor->action_timer = settle_frames_left;
                 if ((settle_frames_left << 0x10) == 0) {
-                    ((S_80092018_3 *)motion)->unk_10.at00.v = 0;
-                    ((S_80092018_3 *)motion)->unk_0C.at00.v = 0;
+                    ((ObjectPosition *)motion)->velocity_y.v = 0;
+                    ((ObjectPosition *)motion)->velocity_x.v = 0;
                 }
             }
         }
@@ -182,9 +168,9 @@ void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *spri
                 return;
             }
         }
-        ((S_80092018_3 *)motion)->unk_14 = 0;
-        ((S_80092018_3 *)motion)->unk_10.at00.v = 0;
-        ((S_80092018_3 *)motion)->unk_0C.at00.v = 0;
+        ((ObjectPosition *)motion)->velocity_z.v = 0;
+        ((ObjectPosition *)motion)->velocity_y.v = 0;
+        ((ObjectPosition *)motion)->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         process_unflagged_linked_entries_alt(model->next_actor_header);
         process_unflagged_linked_entries(model->next_actor_header);

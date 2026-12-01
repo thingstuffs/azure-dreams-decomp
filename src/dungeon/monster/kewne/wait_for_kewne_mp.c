@@ -20,7 +20,7 @@
 
 extern void update_kewne_parent_motion(void *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
-extern u8 kewne_action_resume_address[];
+#include "dungeon/monster/kewne.h"
 
 /* Advances the actor action state, updating directional animation and entity status. */
 void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *animation, ActorRecord *entity) {

@@ -15,8 +15,6 @@
 
 
 
-extern u8 D_80163DDC[8];
-extern u8 D_80163DE4[8];
 
 /* Advance the actor's timed action sequence and update its animation and effects. */
 void advance_timed_action_and_effects(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {

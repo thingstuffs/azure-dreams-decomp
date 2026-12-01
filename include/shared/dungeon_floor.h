@@ -36,9 +36,6 @@ extern DungeonRoom dungeon_rooms[];
 
 /* Exact access views shared across registered binary consumers. */
 /* Unsigned map tile identifier and flag bits read with two-byte element stride. */
-typedef struct MapTileHalfView {
-    unsigned short unk_00;
-} MapTileHalfView;
 
 /* Resident generation state at 0x80081468. The recorded floor and room
  * count also have their own link symbols at offsets four and six. */

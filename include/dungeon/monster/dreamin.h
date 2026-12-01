@@ -18,4 +18,14 @@ void *move_and_fade_effect_sprite(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 t
 void *spawn_dreamin_slot_b(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initial_value);
 
 extern u8 dungeon_dreamin_used_hypnosis_tail_message[];
+extern s32 D_8016D86C;
+extern u8 D_8017387C[9];
+extern u8 D_80173884[];
+extern u8 D_8017388C[];
+extern u8 D_80173894[];
+extern u8 D_8017389C[];
+extern u8 D_801738A4[];
+extern u8 dreamin_object_callback[];
+extern s32 dreamin_slot_f_action_callback;
+
 #endif

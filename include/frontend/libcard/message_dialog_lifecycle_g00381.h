@@ -13,11 +13,6 @@
 /* body in card_boot_create_or_reset_message_dialog */
 #define FIELD(base, type, offset) (*(type *)((u8 *)(base) + (offset)))
 
-typedef struct S_set_handler_0 {
-    u8 pad_00[0x10];
-    void * unk_10;
-} S_set_handler_0;
-
 /* out in set_handler */
 
 /* base in card_boot_create_or_reset_message_dialog */

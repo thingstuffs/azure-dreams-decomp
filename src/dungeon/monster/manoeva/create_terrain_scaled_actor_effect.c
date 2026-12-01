@@ -7,13 +7,13 @@
 #include "engine/graphics.h"
 #include "engine/node/allocation.h"
 #include "dungeon/monster/manoeva.h"
+extern M2C_UNK D_80175540;
 
    /* arg0 in create_terrain_scaled_actor_effect */
 
 
    /* ((S_80174B90_6 *)arg0)->unk_08 in create_terrain_scaled_actor_effect */
 
-extern M2C_UNK D_80175540;
 
 
 
@@ -39,12 +39,12 @@ void create_terrain_scaled_actor_effect(ObjectNodeHeader *source, s16 *facing, u
         render_data->color.word = 0x808080;
         render_data->animation_resource = (s32) effect_state->owner_sprite->animation_resource;
         render_data->clut = (u16) effect_state->owner_sprite->clut;
-        effect->position->x.unsigned_parts.integer =
-            (u16) source->position->x.unsigned_parts.integer;
-        effect->position->y.unsigned_parts.integer =
-            (u16) source->position->y.unsigned_parts.integer;
-        effect->position->z.unsigned_parts.integer =
-            (u16) source->position->z.unsigned_parts.integer;
+        effect->position->x.w.i =
+            (u16) source->position->x.w.i;
+        effect->position->y.w.i =
+            (u16) source->position->y.w.i;
+        effect->position->z.w.i =
+            (u16) source->position->z.w.i;
         select_sprite_entry(render_data, 0x46, 0);
         register_node(effect, &D_80175540);
         ((ManoevaTerrainEffectBody *)NODE_BODY(effect))->owner_facing = facing;

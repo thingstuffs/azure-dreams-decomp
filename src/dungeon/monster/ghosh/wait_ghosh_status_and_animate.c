@@ -22,10 +22,11 @@ s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/monster/ghosh_frames.h"
 #include "dungeon/actor/state.h"
 
-extern u8 ghosh_action_resume_address[];
+#include "dungeon/monster/ghosh.h"
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/monster/ghosh.h"
 #include "dungeon/actor.h"
+extern u8 ghosh_action_resume_address[];
 extern u8 resident_globals_page[];
 
 typedef struct S_8016D6F0_2 {
@@ -121,7 +122,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
             on_actor_status_updated(entity);
             if ((get_entity_effect_value(entity, STATUS_SLEEP) << 0x10) != 0) {
                 reference_pos = &reference_tile_object;
-                room_id = ((s8)(sprite->room_index));
+                room_id = ((sprite->room_index));
                 if (((room_id == reference_pos->room_index && room_id >= 0) ||
                      get_tile_chebyshev_distance(reference_pos, sprite) < 2) &&
                     (generate_random_value() & 7) == 0) {

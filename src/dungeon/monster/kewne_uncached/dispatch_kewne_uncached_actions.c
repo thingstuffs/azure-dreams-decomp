@@ -27,11 +27,7 @@ extern void update_kewne_uncached_parent_motion(void *, void *, void *, void *);
 
 extern u8 kewne_uncached_action_resume_address[];
 extern u8 kewne_uncached_frame_set_1[];
-extern u8 kewne_uncached_hurt_direction_frames[];
-extern u8 kewne_uncached_spell_direction_frames[];
-extern u8 kewne_uncached_sleep_direction_frames[];
-extern u8 D_80175CA0[];
-extern u8 kewne_uncached_turn_direction_frames[];
+#include "dungeon/monster/kewne_uncached.h"
 
 
 /* Update dungeon actor animation, behavior, and facing. */

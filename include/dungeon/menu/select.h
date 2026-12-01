@@ -92,16 +92,6 @@ typedef struct S_8002520C_0 {
     s16 unk_26;
 } S_8002520C_0;   /* arg0 in func_8002520C */
 
-typedef struct S_8002520C_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-    u8 pad_0C[0xA];
-    u16 unk_16;
-} S_8002520C_1;   /* temp_s1 in func_8002520C */
 
 
    /* state_base in func_8002520C */
@@ -127,13 +117,6 @@ typedef struct S_8002520C_7 {
     void * unk_0C;
 } S_8002520C_7;   /* *var_v0_4 in func_8002520C */
 
-typedef struct S_8002520C_8 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-    u8 pad_20[0x4];
-    u8 unk_24;
-    u8 unk_25;
-} S_8002520C_8;   /* (void *) slot_a0 in func_8002520C */
 
 typedef struct S_8002520C_9 {
     u8 pad_00[0x3D7C];
@@ -189,10 +172,6 @@ typedef struct S_8002520C_19 {
     s32 unk_14A0;
 } S_8002520C_19;   /* slot_a3 in func_8002520C */
 
-typedef struct S_8002520C_20 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} S_8002520C_20;   /* (void *) slot_a1 in func_8002520C */
 
 typedef struct S_8002520C_21 {
     u8 pad_00[0x14A0];
@@ -211,33 +190,7 @@ typedef struct S_80025A14_0 {
     s8 unk_73;
 } S_80025A14_0;   /* state in func_80025A14 */
 
-typedef struct S_80025A14_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-    u8 pad_0C[0xA];
-    s16 unk_16;
-} S_80025A14_1;   /* buffer in func_80025A14 */
 
-typedef struct S_80025A14_2 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0x7];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x5];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0x8];
-    s32 unk_28;
-    void * unk_2C;
-} S_80025A14_2;   /* obj in func_80025A14 */
 
    /* template in func_80025A14 */
 
@@ -390,7 +343,7 @@ typedef struct S_80026190_3 {
 
 typedef struct S_80026190_4 {
     u8 pad_00[0x10];
-    union { void * s; s32 u; } unk_10;   /* accessed as both */
+    void * unk_10;
     u8 pad_14[0x64];
     void * unk_78;
 } S_80026190_4;   /* (void *)role_s1 in func_80026190 */
@@ -425,10 +378,6 @@ typedef struct S_80026190_15 {
     union { volatile s32 s; s32 u; } unk_14A0;   /* accessed as both */
 } S_80026190_15;   /* flag_page in func_80026190 */
 
-typedef struct S_80026190_16 {
-    u8 pad_00[0x1E];
-    u16 unk_1E;
-} S_80026190_16;   /* spawn_fail3 in func_80026190 */
 
 typedef struct S_80026190_17 {
     u8 pad_00[0x13];

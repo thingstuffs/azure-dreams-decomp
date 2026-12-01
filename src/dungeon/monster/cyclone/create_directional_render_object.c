@@ -10,10 +10,6 @@
 #include "dungeon/globals.h"
 
 /* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0x12];
-    u16 field_12;
-} RenderDataFieldView_80E12058;
 
 #ifndef NULL
 #define NULL 0
@@ -25,7 +21,6 @@ typedef struct {
     s32 words[6];
 } Copy24;
 
-extern u8 D_8017573C;
 
 /* Allocate and initialize an object with source direction, render properties, and copied data. */
 void *create_directional_render_object(ActorRecord *direction_src, Copy24 *initial_data, SpriteFrameState *render_ref) {

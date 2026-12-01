@@ -26,15 +26,15 @@ void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 duration, s
     if (effect != NULL) {
         (effect->update_callback) = &update_landing_particle_fade;
         effect->position->x.w.i =
-            (s16) (source->position->x.unsigned_parts.integer + offset_x);
+            (s16) (source->position->x.w.i + offset_x);
         effect->position->y.w.i =
-            (s16) (source->position->y.unsigned_parts.integer + offset_y);
+            (s16) (source->position->y.w.i + offset_y);
         effect->position->z.w.i =
-            (s16) (source->position->z.unsigned_parts.integer + offset_z);
+            (s16) (source->position->z.w.i + offset_z);
         effect_state = NODE_BODY(effect);
-        effect_state->origin_x = (u16) source->position->x.unsigned_parts.integer;
-        effect_state->origin_y = (u16) source->position->y.unsigned_parts.integer;
-        effect_state->origin_z = (u16) source->position->z.unsigned_parts.integer;
+        effect_state->origin_x = (u16) source->position->x.w.i;
+        effect_state->origin_y = (u16) source->position->y.w.i;
+        effect_state->origin_z = (u16) source->position->z.w.i;
         effect->position->velocity_x.v = (((rand() & 0x7FFF) - 0x4000) * 8);
         effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) * 8);
         effect->position->velocity_z.v = (velocity_z + 0xFFFC0000);

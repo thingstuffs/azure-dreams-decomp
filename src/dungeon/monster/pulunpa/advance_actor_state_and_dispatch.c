@@ -18,8 +18,6 @@
 
 extern void update_pulunpa_parent_motion(void *, ObjectPosition *, void *, ActorRecord *);
 
-extern u8 pulunpa_action_resume_address[];
-extern u8 pulunpa_variant_action_address[];
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor.h"
 

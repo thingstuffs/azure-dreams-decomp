@@ -1163,7 +1163,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
     {
         u16 cleanup_count;
         if (fading_quad_effect_updated == 0) {
-            cleanup_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
+            cleanup_count = g_dungeon_status.activity_counts.parts.pending_action_count;
             g_dungeon_status.active_actor = 0;
             reference_tile_object.depth_bias = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count = cleanup_count - 1;

@@ -21,9 +21,7 @@ typedef s32 M2C_UNK;
 
 
 
-extern u8 ifrit_object_callback_3[];
-extern u8 ifrit_slot_d_direction_frames[];
-extern u8 ifrit_slot_d_sleep_direction_frames[];
+#include "dungeon/monster/ifrit.h"
 extern M2C_UNK ifrit_slot_d_action_resume_address;
 
 /* The row begins with a 132-byte data bank; the executable body follows it. */

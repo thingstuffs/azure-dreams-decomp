@@ -17,9 +17,6 @@
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
 
-extern s32 D_80165728;
-extern u8 D_80168E0C[];
-extern u8 D_80168E14[];
 
 /* Updates a timed hop to the entity tile and handles its completion. */
 void advance_timed_entity_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor) {

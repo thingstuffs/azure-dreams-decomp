@@ -10,19 +10,7 @@
 #include "dungeon/effect/shade.h"
 
 
-typedef struct ParticleRenderOwner {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} ParticleRenderOwner;
-
 extern s16 D_80026476;
-
-typedef struct ParticleNode {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x4];
-    s32 * unk_10;
-} ParticleNode;   
 
 
 

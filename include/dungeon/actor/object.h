@@ -30,4 +30,7 @@ extern s32 D_800D6910[];
 extern s32 D_800D6938[];
 extern s32 D_800D694C[];
 
+extern s32 D_80026E3C;
+extern s32 D_80027164;
+
 #endif

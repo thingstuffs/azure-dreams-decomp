@@ -43,6 +43,6 @@ s32 use_item_to_restore_attack(ActorRecord *target, DungeonItemEntry *item, s16 
         adjust_source_value_and_finalize(target, attack_restore_message);
     }
     clear_item_slot(item);
-    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);
+    g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
     return 1;
 }

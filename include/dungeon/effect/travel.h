@@ -101,4 +101,8 @@ extern u8 warp_phase_ellipse_parameters[9];
 extern s8 warp_piece_attachment_kinds[];
 extern u8 warp_piece_link_parents[];
 extern u8 warp_scatter_sprite_source[12];
+extern u8 D_800257D0[];
+extern u8 D_800257E8[];
+extern s16 D_800287A0;
+
 #endif

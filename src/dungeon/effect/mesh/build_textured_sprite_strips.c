@@ -784,7 +784,7 @@ void tick_strip_effect_countdown(StripCountdownBody *record)
 }
 
 /* Updates a timed brightness pulse and clears the linked object flag on completion. */
-void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, void *unused, SpriteFrameState *target)
+void update_effect_brightness_pulse(TravelingSpriteEffectBody *effect, ObjectPosition *unused, SpriteFrameState *target)
 {
     ActorRecord *object;
     SpriteFrameState *linked_sprite;

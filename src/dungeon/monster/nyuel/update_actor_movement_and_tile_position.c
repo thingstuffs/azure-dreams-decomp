@@ -128,7 +128,7 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
     }
     else {
         {
-            s8 tile_kind = (s8)tile->room_index;
+            s8 tile_kind = tile->room_index;
             if ((tile_kind >= 0) && (dungeon_rooms[tile_kind].flags & 2)) {
                 select_actor_route_target(tile, object->route_room, actor, &object->action_state_flags);
             }

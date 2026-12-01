@@ -37,12 +37,12 @@ typedef struct S_8016E4E8_4 {
     u8 unk_0D;
     u8 unk_0E;
     u8 pad_0F[0x1];
-    s16 unk_10;
+    u16 unk_10;
     u8 pad_12[0x2];
     u16 unk_14;
     u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
+    u16 unk_1C;
+    u16 unk_1E;
 } S_8016E4E8_4;   /* effect in emit_multi_form_ring_geometry */
 
 typedef struct S_8016E4E8_5 {

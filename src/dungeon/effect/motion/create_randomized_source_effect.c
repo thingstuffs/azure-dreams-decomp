@@ -77,7 +77,7 @@ void *create_randomized_source_effect(Row_8191C938_S_8191C938_3 *source)
 }
 
 /* Rotates a sprite through timed movement, a pause, and accelerating vertical motion before removal. */
-void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, Row_8191CA88_S_8191CA88_3 *motion, Row_8191CA88_S_8191CA88_2 *effect) {
+void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, ObjectPosition *motion, SpriteFrameState *effect) {
     s32 state;
     u16 state_unsigned;
     s32 timer;
@@ -99,8 +99,8 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, Row_8191CA
 
     inner = object->context;
     inner->unk_14 = inner->unk_14 + 1;
-    phase = effect->unk_1A;
-    effect->unk_1A = phase + 0x300;
+    phase = effect->angle_z;
+    effect->angle_z = phase + 0x300;
     old_timer = object->timer;
     state = (s16)object->phase;
     state_unsigned = object->phase;
@@ -109,13 +109,13 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, Row_8191CA
 
     switch (state) {
     case 0:
-        x_position = motion->unk_00;
-        x_velocity = motion->unk_0C;
-        y_velocity = motion->unk_10;
-        z_velocity = motion->unk_14;
-        motion->unk_00 = x_position + x_velocity;
-        motion->unk_04 += y_velocity;
-        motion->unk_08 += z_velocity;
+        x_position = motion->x.v;
+        x_velocity = motion->velocity_x.v;
+        y_velocity = motion->velocity_y.v;
+        z_velocity = motion->velocity_z.v;
+        motion->x.v = x_position + x_velocity;
+        motion->y.v += y_velocity;
+        motion->z.v += z_velocity;
         move_timer = (s16)object->timer;
         move_duration = object->move_frames;
         if (move_timer < move_duration)
@@ -138,7 +138,7 @@ void advance_scaled_rotating_effect(ScaledRotatingEffectBody *object, Row_8191CA
         return;
 
     case 2:
-        motion->unk_08 -= timer << 16;
+        motion->z.v -= timer << 16;
         if ((s16)object->timer < 0x18) {
             return;
         }

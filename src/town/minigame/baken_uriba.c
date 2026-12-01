@@ -47,8 +47,6 @@ typedef struct {
 } Screen;                    /* 0x80 */
 
 extern u8 D_800203D8[];
-extern u8 D_80020468[];
-extern u8 D_80020900[];
 
 extern void func_800201C8();
 extern void func_8002025C();

@@ -5,7 +5,6 @@
 #include "engine/node.h"
 
 
-extern s32 D_801723D0;
 
 /* Creates and initializes an effect offset from the current object's position. */
 void create_sprite_above_boss(void) {

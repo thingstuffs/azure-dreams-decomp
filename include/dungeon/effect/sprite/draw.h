@@ -13,7 +13,7 @@ typedef struct Row_818F2800_S_BODY_2 {
     u8 unk_00;
     u8 unk_01;
     u8 pad_02[0x1];
-    u8 unk_03;
+    s8 unk_03;
     u16 unk_04;
     u16 unk_06;
     void *unk_08;

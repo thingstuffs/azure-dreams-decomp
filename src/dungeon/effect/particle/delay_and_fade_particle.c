@@ -76,20 +76,8 @@ typedef struct S_81850800_7 {
     Fixed1616 unk_00;
     Fixed1616 unk_04;
     Fixed1616 unk_08;
-    union {
-        s32 unk_0C_s32;
-        struct {
-            u8 pad_0C[0x2];
-            u16 unk_0E_u16;
-        } unk_0E_view_u16;
-    } unk_0C;
-    union {
-        s32 unk_10_s32;
-        struct {
-            u8 pad_10[0x2];
-            u16 unk_12_u16;
-        } unk_12_view_u16;
-    } unk_10;
+    Fixed1616 unk_0C;
+    Fixed1616 unk_10;
 } S_81850800_7;
 
 typedef struct S_81850800_9 {
@@ -265,27 +253,27 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
         tile_step_x = step_y * state;
         state = pixel_step_x + 0x20;
         pix_x += state;
-        motion->unk_00.unsigned_parts.integer = pix_x;
+        motion->unk_00.w.i = pix_x;
         origin_y = caster_sprite->tile_y;
-        motion->unk_0C.unk_0E_view_u16.unk_0E_u16 = step_x << 4;
-        motion->unk_10.unk_12_view_u16.unk_12_u16 = step_y << 4;
+        motion->unk_0C.w.i = step_x << 4;
+        motion->unk_10.w.i = step_y << 4;
         pix_y = (origin_y + tile_step_y) << 6;
         state = tile_step_x + 0x20;
         pix_y += state;
-        motion->unk_04.unsigned_parts.integer = pix_y;
+        motion->unk_04.w.i = pix_y;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         owner->unk_0A++;
         return;
 
     case 1:
-        ground_height = sample_terrain_surface_height(motion->unk_00.unsigned_parts.integer,
-                            motion->unk_04.unsigned_parts.integer,
-                            (s16)(((S_81850800_7 *)work->source)->unk_08.unsigned_parts.integer -
+        ground_height = sample_terrain_surface_height((u16)motion->unk_00.w.i,
+                            (u16)motion->unk_04.w.i,
+                            (s16)(((S_81850800_7 *)work->source)->unk_08.w.i -
                                   0x30));
         motion->unk_08.w.i = ground_height;
         if (ground_height >= 0x200) {
-            motion->unk_08.unsigned_parts.integer =
-                ((S_81850800_7 *)work->source)->unk_08.unsigned_parts.integer;
+            motion->unk_08.w.i =
+                ((S_81850800_7 *)work->source)->unk_08.w.i;
         }
         spawn_cb = &scene_object_list_anchor;
         obj = allocate_list_node(0x112, spawn_cb);
@@ -325,11 +313,11 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
                 owner->unk_50 = 4;
                 owner->unk_0A++;
                 tile_x = caster_data->unk_72;
-                motion->unk_00.unsigned_parts.integer = (tile_x << 6) + 0x20;
+                motion->unk_00.w.i = (tile_x << 6) + 0x20;
                 tile_y = caster_data->unk_73;
-                motion->unk_10.unk_10_s32 = 0;
-                motion->unk_0C.unk_0C_s32 = 0;
-                motion->unk_04.unsigned_parts.integer = (tile_y << 6) + 0x20;
+                motion->unk_10.v = 0;
+                motion->unk_0C.v = 0;
+                motion->unk_04.w.i = (tile_y << 6) + 0x20;
                 obj = allocate_list_node(0x112, spawn_cb);
                 if (obj != 0) {
                     obj->unk_10 = delay_and_fade_particle;
@@ -372,11 +360,11 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
                         work = obj->unk_0C;
                         obj->unk_10 = effect_flags;
                         ((S_81850800_5 *)obj->unk_08)->unk_00.unk_02_view_s16.unk_02_s16 =
-                            motion->unk_00.unsigned_parts.integer + (rand() & 0x3F) - 0x20;
+                            motion->unk_00.w.i + (rand() & 0x3F) - 0x20;
                         ((S_81850800_5 *)obj->unk_08)->unk_04.unk_06_view_s16.unk_06_s16 =
-                            motion->unk_04.unsigned_parts.integer + (rand() & 0x3F) - 0x20;
+                            motion->unk_04.w.i + (rand() & 0x3F) - 0x20;
                         ((S_81850800_5 *)obj->unk_08)->unk_08.unk_0A_view_s16.unk_0A_s16 =
-                            motion->unk_08.unsigned_parts.integer - (rand() & 0x1F);
+                            motion->unk_08.w.i - (rand() & 0x1F);
                         color = 0x800000;
                         work->scale_y = 0x800;
                         work->scale_x = 0x800;
@@ -409,8 +397,8 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
                 owner->unk_0A = 3;
             }
         }
-        motion->unk_00.v += motion->unk_0C.unk_0C_s32;
-        motion->unk_04.v += motion->unk_10.unk_10_s32;
+        motion->unk_00.v += motion->unk_0C.v;
+        motion->unk_04.v += motion->unk_10.v;
         return;
 
     case 2:
@@ -457,19 +445,6 @@ typedef struct ParticleEffect {
     s16 lifetime;
 } ParticleEffect;
 
-typedef struct ParticleMotion {
-    s32 x, y, z;
-    s32 vx, vy, vz;
-} ParticleMotion;
-
-typedef struct ParticlePrimitive {
-    u8 pad_00[4];
-    u8 frame_x, frame_y;
-    u8 pad_06[6];
-    u8 red, green, blue;
-    u8 pad_0F[5];
-    u16 flags;
-} ParticlePrimitive;
 
 struct SpriteFrameState;
 
@@ -479,7 +454,7 @@ struct SpriteFrameState;
 void delay_and_fade_particle(void *effect, void *position, void *primitive)
 {
     ParticleEffect *p = effect;
-    ParticleMotion *motion = position;
+    ObjectPosition *motion = position;
     SpriteFrameState *sprite= primitive;
 
     p->owner->flags |= 0x8000;
@@ -496,11 +471,11 @@ void delay_and_fade_particle(void *effect, void *position, void *primitive)
             sprite->unk_04 = 0;
             sprite->frame_ticks = 0;
         }
-        motion->x += motion->vx;
-        motion->y += motion->vy;
-        if (motion->vz != 0) {
-            motion->z += motion->vz;
-            motion->vz += 0x8000 + (rand() & 0xFFF);
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        if (motion->velocity_z.v != 0) {
+            motion->z.v += motion->velocity_z.v;
+            motion->velocity_z.v += 0x8000 + (rand() & 0xFFF);
         }
         if (--p->lifetime <= 0) {
             if (sprite->color.c.r >= p->fade_step) {

@@ -2,19 +2,12 @@
 #include "shared/object_flags.h"
 #include "sdk/libc.h"
 
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 xVelocity;
-    s32 yVelocity;
-    s32 zVelocity;
-} Motion;
 
 #include "dungeon/effect/sprite_effect_count_data.h"
+#include "shared/entity.h"
 
 /* Advance and damp motion, flagging completion when the timer expires or motion slows. */
-void advance_damped_motion(void *actor, Motion *motion) {
+void advance_damped_motion(void *actor, ObjectPosition *motion) {
     s32 x_velocity;
     s32 y_velocity;
     s32 speed;
@@ -22,13 +15,13 @@ void advance_damped_motion(void *actor, Motion *motion) {
     u16 timer;
     u16 counter;
 
-    motion->x += motion->xVelocity;
-    motion->y += motion->yVelocity;
-    x_velocity = motion->xVelocity;
-    y_velocity = *&motion->yVelocity;
-    motion->z += motion->zVelocity;
-    motion->xVelocity = x_velocity - ((x_velocity >> 3) + (x_velocity >> 4));
-    motion->yVelocity = y_velocity - ((y_velocity >> 3) + (y_velocity >> 4));
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    x_velocity = motion->velocity_x.v;
+    y_velocity = *&motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_x.v = x_velocity - ((x_velocity >> 3) + (x_velocity >> 4));
+    motion->velocity_y.v = y_velocity - ((y_velocity >> 3) + (y_velocity >> 4));
 
     timer = *(u16 *)((u8 *)actor + 0x30) - 1;
     counter = sprite_effect_update_count + 1;

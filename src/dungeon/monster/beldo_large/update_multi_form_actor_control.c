@@ -70,12 +70,12 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
             return;
         }
         actor->unk_AC.parts.action_marker++;
-        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
+        g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
         return;
     }
     if (actor->unk_B0.parts.state == 1) {
         if ((u8)actor->unk_AC.parts.action_marker != 0) {
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - (u8)actor->unk_AC.parts.action_marker);
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - (u8)actor->unk_AC.parts.action_marker);
             actor->unk_AC.parts.action_marker = 0U;
         }
     }
@@ -233,7 +233,7 @@ block_37:
             if ((g_dungeon_status.pending_display_owner) != 0) {
                 return;
             }
-            if ((s16) ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) >= 2) {
+            if ((s16) g_dungeon_status.activity_counts.parts.pending_action_count >= 2) {
                 return;
             }
             if (g_dungeon_status.flags & 8) {

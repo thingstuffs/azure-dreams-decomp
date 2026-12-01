@@ -31,7 +31,7 @@ static __inline__ void decay_step(ObjectPosition *s)
 /* Advance the state with a decaying delta and fade the effect color until its timer expires. */
 #include "dungeon/effect/shade_callbacks_api.h"
 
-void advance_decaying_effect_state(void *effect_arg, void *state_data)
+void advance_decaying_effect_state(void *effect_arg, ObjectPosition *state_data)
 {
     S_800D6804_1 *effect = effect_arg;
     s16 frames_left;

@@ -41,8 +41,8 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, vo
     PointPacket *packet_end;
     PointPacket *packet;
     JitteredTerrainSeekingPointBody *node;
-    B32_818CE83C_S_8002403C_2 *coords;
-    B32_818CE83C_S_8002403C_5 *prev_entry;
+    ObjectPosition *coords;
+    ObjectNodeHeader *prev_entry;
     u32 depth_index;
     u16 coord_x;
 
@@ -56,11 +56,11 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, vo
     scratch->ot = &render_state->orderTag[GPU_ORDER_DEPTH_BASE];
 
     for (;;) {
-        coord_x = coords->unk_02;
+        coord_x = coords->x.w.i;
         packet = scratch->cursor;
         scratch->x = coord_x;
-        scratch->y = coords->unk_06;
-        scratch->z = coords->unk_0A;
+        scratch->y = coords->y.w.i;
+        scratch->z = coords->z.w.i;
         scratch->cursor = packet + 1;
 
         depth_index = RotTransPers(scratch, &packet->data, &scratch->xy,
@@ -134,7 +134,7 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, vo
         if (prev_entry == 0) {
             break;
         }
-        coords = (B32_818CE83C_S_8002403C_2 *)prev_entry->unk_08;
+        coords = prev_entry->position;
     }
 
     final_state = state_page->draw_buffer;
@@ -157,9 +157,9 @@ void advance_jittered_effect_toward_terrain(JitteredTerrainSeekingPointBody *obj
     s32 height_limit;
     s32 random_value;
 
-    z = source->z.unsigned_parts.integer;
-    x = source->x.unsigned_parts.integer;
-    y = source->y.unsigned_parts.integer;
+    z = source->z.w.i;
+    x = source->x.w.i;
+    y = source->y.w.i;
     probe_z = z + 2;
     linked_point_effect_updated[0] = 1;
     height_limit = sample_terrain_surface_height(x, y, (s16)probe_z);
@@ -202,7 +202,7 @@ void create_jittered_terrain_seeking_point(
     s16 offset_y,
     s16 offset_z)
 {
-    B32_818CEB58_S_818CEB58_1 *source_obj = source;
+    ObjectNodeHeader *source_obj = source;
     u32 saved_field_28 = field_28;
     s16 saved_field_52 = field_52;
     ObjectNodeHeader *object_cursor;
@@ -217,39 +217,39 @@ void create_jittered_terrain_seeking_point(
     s16 position_y;
     s16 position_z;
     void *init_data;
-    B32_818CEB58_S_818CEB58_2 *dest_x;
-    B32_818CEB58_S_818CEB58_3 *dest_y;
-    B32_818CEB58_S_818CEB58_5 *dest_z;
+    ObjectPosition *dest_x;
+    ObjectPosition *dest_y;
+    ObjectPosition *dest_z;
 
     object_cursor = allocate_list_node(0x211, (ObjectNodeHeader **)source_obj);
     if (object_cursor != NULL) {
         object_cursor->update_callback = advance_jittered_effect_toward_terrain;
         jitter_x = rand() & 0x1F;
-        position_x = ((B32_818CEB58_S_818CEB58_6 *)(source_obj->unk_08))->unk_02;
+        position_x = source_obj->position->x.w.i;
         dest_x = object_cursor->position;
         position_x += jitter_x;
         bias_x = offset_x - 0x10;
         position_x += bias_x;
-        dest_x->unk_02 = (s16)position_x;
+        dest_x->x.w.i = (s16)position_x;
 
         jitter_y = rand() & 0x1F;
-        position_y = ((B32_818CEB58_S_818CEB58_6 *)(source_obj->unk_08))->unk_06;
+        position_y = source_obj->position->y.w.i;
         dest_y = object_cursor->position;
         position_y += jitter_y;
         bias_y = offset_y - 0x10;
         position_y += bias_y;
-        dest_y->unk_06 = (s16)position_y;
+        dest_y->y.w.i = (s16)position_y;
 
         jitter_z = rand();
         init_data = project_linked_shaded_points;
         jitter_z &= 0x1F;
-        position_z = ((B32_818CEB58_S_818CEB58_6 *)(source_obj->unk_08))->unk_0A;
+        position_z = source_obj->position->z.w.i;
         fields = NODE_BODY(object_cursor);
         dest_z = object_cursor->position;
         position_z += jitter_z;
         bias_z = offset_z - 0x10;
         position_z += bias_z;
-        dest_z->unk_0A = (s16)position_z;
+        dest_z->z.w.i = (s16)position_z;
         fields->unk_14 = field_34;
         fields->brightness = saved_field_52;
         register_node(object_cursor, init_data);
@@ -418,7 +418,7 @@ extern B32_818CF0E8_Vec12 D_80025918;
 #include "dungeon/effect/sprite/directional_entries.h"
 
 /* Per-frame chasing-star step: drift toward the player, steer around the map and spawn the two trailing sprites. */
-void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPosition *pos, B32_818CF0E8_S_818CF0E8_3 *gfx)
+void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPosition *pos, SpriteFrameState *gfx)
 {
     B32_818CF0E8_S_818CF0E8_2 *star;
     B32_818CF0E8_S_818CF0E8_7 *env;
@@ -448,7 +448,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
             create_jittered_terrain_seeking_point(w1, entity->unk_16, (s32)src, a3v, 0, 0, 0);
             p = (B32_818CF0E8_S_818CF0E8_6 *)((u8 *)p + 1);
         } if ((s32)p < 4) goto loop_0;
-        if ((check_adjacent_tile_height_clearance(pos->x.unsigned_parts.integer, pos->y.unsigned_parts.integer,
+        if ((check_adjacent_tile_height_clearance(pos->x.w.i, pos->y.w.i,
                            pos->z.w.i, entity->unk_30) << 0x10) != 0) {
             entity->unk_34->unk_86 = 1;
             NODE_HEADER(entity)->flags |= 0x8000;
@@ -517,7 +517,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                 s32 aw;
                 s32 d;
                 s32 st;
-                a2v = pos->x.unsigned_parts.integer;
+                a2v = pos->x.w.i;
                 d = pos->x.w.i;
                 a1v = star->unk_02;
                 st = star->unk_02;
@@ -552,7 +552,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                 s32 aw;
                 s32 d;
                 s32 st;
-                a2v = pos->y.unsigned_parts.integer;
+                a2v = pos->y.w.i;
                 d = pos->y.w.i;
                 a1v = star->unk_06;
                 st = star->unk_06;
@@ -588,10 +588,10 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                 s32 d;
                 s32 st;
                 if (entity->unk_4C != 0) {
-                    a2v = pos->x.unsigned_parts.integer;
+                    a2v = pos->x.w.i;
                     a1v = star->unk_02;
                 } else {
-                    a2v = pos->y.unsigned_parts.integer;
+                    a2v = pos->y.w.i;
                     a1v = star->unk_06;
                 }
                 d = (s16)a2v;
@@ -631,8 +631,8 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
     }
     if (entity->unk_00 == 2) {
         entity->unk_02++;
-        gfx->unk_1C -= 0x32;
-        gfx->unk_1E -= 0x32;
+        gfx->scale_x -= 0x32;
+        gfx->scale_y -= 0x32;
         obj = allocate_flagged_object_node(0x212);
         {
             SlidingGroundSpriteBody *child = NODE_BODY(obj);
@@ -649,7 +649,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                 s32 r2;
                 s32 b2;
                 r2 = rand() & 0x1F;
-                b2 = pos->x.unsigned_parts.integer - 0x10;
+                b2 = (u16)pos->x.w.i - 0x10;
                 b2 += r2;
                 p->unk_02 = b2;
             }
@@ -657,11 +657,11 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                 s32 r2;
                 s32 b2;
                 r2 = rand() & 0x1F;
-                b2 = pos->y.unsigned_parts.integer - 0x10;
+                b2 = (u16)pos->y.w.i - 0x10;
                 b2 += r2;
                 p->unk_06 = b2;
             }
-            p->unk_08.at02.v = pos->z.unsigned_parts.integer;
+            p->unk_08.at02.v = pos->z.w.i;
             child->velocity_z = rand() + 0x30000;
             child->accel_z = 0x6000;
             p = (B32_818CF0E8_S_818CF0E8_6 *)obj->sprite;
@@ -710,7 +710,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                     s32 r2;
                     s32 b2;
                     r2 = (rand() & 0x3F) + 0x20;
-                    b2 = star->unk_08.unsigned_parts.integer;
+                    b2 = (u16)star->unk_08.w.i;
                     b2 -= r2;
                     p->unk_08.at02u.v = b2;
                 }
@@ -747,8 +747,8 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
     }
     if (entity->unk_00 == 3) {
         entity->unk_02++;
-        gfx->unk_1C -= 0x32;
-        gfx->unk_1E -= 0x32;
+        gfx->scale_x -= 0x32;
+        gfx->scale_y -= 0x32;
         if (entity->unk_02 >= 0x15) {
             entity->unk_34->unk_86 = 1;
             NODE_HEADER(entity)->flags |= 0x8000;
@@ -766,16 +766,16 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
         p->unk_10 = 0x60;
         p->unk_14 = flags;
         p = (B32_818CF0E8_S_818CF0E8_6 *)obj->position;
-        p->unk_02 = pos->x.unsigned_parts.integer;
-        p->unk_06 = pos->y.unsigned_parts.integer;
-        p->unk_08.at02.v = pos->z.unsigned_parts.integer;
+        p->unk_02 = pos->x.w.i;
+        p->unk_06 = pos->y.w.i;
+        p->unk_08.at02.v = pos->z.w.i;
         p = (B32_818CF0E8_S_818CF0E8_6 *)obj->sprite;
         p->unk_1E = 0x1000;
         p->unk_1C = 0x1000;
         p->unk_06 = -1;
-        p->unk_0C = gfx->unk_0C;
-        p->unk_0D = gfx->unk_0D;
-        p->unk_0E = gfx->unk_0E;
+        p->unk_0C = gfx->color.c.r;
+        p->unk_0D = gfx->color.c.g;
+        p->unk_0E = gfx->color.c.b;
         hi = rand() & 0xFFF;
         p->unk_1A = hi;
         *(B32_818CF0E8_Vec12 *)((u8 *)obj + 0x40) = D_8002590C;
@@ -791,22 +791,22 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
         p->unk_10 = 0x60;
         p->unk_14 = flags;
         p = (B32_818CF0E8_S_818CF0E8_6 *)obj->position;
-        p->unk_02 = pos->x.unsigned_parts.integer;
-        p->unk_06 = pos->y.unsigned_parts.integer;
-        p->unk_08.at02.v = pos->z.unsigned_parts.integer;
+        p->unk_02 = pos->x.w.i;
+        p->unk_06 = pos->y.w.i;
+        p->unk_08.at02.v = pos->z.w.i;
         p = (B32_818CF0E8_S_818CF0E8_6 *)obj->sprite;
         p->unk_1E = 0x1000;
         p->unk_1C = 0x1000;
         p->unk_06 = -2;
-        p->unk_0C = gfx->unk_0C;
-        p->unk_0D = gfx->unk_0D;
-        p->unk_0E = gfx->unk_0E;
+        p->unk_0C = gfx->color.c.r;
+        p->unk_0D = gfx->color.c.g;
+        p->unk_0E = gfx->color.c.b;
         hi = rand() & 0xFFF;
         p->unk_1A = hi;
         *(B32_818CF0E8_Vec12 *)((u8 *)obj + 0x40) = D_80025918;
         p->unk_08.at00.v = (u8 *)obj + 0x40;
     }
-    gfx->unk_1A = rand() & 0xFFF;
+    gfx->angle_z = rand() & 0xFFF;
 }
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"

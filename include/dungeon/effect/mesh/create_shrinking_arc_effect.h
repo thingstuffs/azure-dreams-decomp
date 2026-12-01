@@ -24,6 +24,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
+#include "sdk/libgpu_packets.h"
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define ovl_1930844_81910EC0_GFX_ROOT_SLOT (&g_game_work)
 typedef struct ovl_1930844_819112CC_S_819112CC_3 {
@@ -34,17 +35,6 @@ typedef struct ovl_1930844_819112CC_S_819112CC_3 {
 } ovl_1930844_819112CC_S_819112CC_3;
 typedef struct {} ovl_1930844_819112CC_EmptyArg;
 #define ovl_1930844_819112CC_GFX_ROOT_SLOT (&g_game_work)
-typedef struct ovl_1930844_81911A8C_S_81911A8C_3 {
-    u8 pad_00[0x4];
-    u8 unk_04;
-    s8 unk_05;
-    s8 unk_06;
-    u8 unk_07;
-    s16 unk_08;
-    s16 unk_0A;
-    s16 unk_0C;
-    s16 unk_0E;
-} ovl_1930844_81911A8C_S_81911A8C_3;
 typedef struct ovl_1930844_81912154_S_80025954_9 {
     u8 pad_00[0x13];
     u8 unk_13;
@@ -65,7 +55,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
 void build_and_enqueue_five_translucent_quads_between_interpolated_points(FivePointOrbitBody *shape, ObjectPosition *position, s16 scale_num, s16 scale_den);
 void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPosition *origin, s16 step_in, s16 duration_in);
 
-void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, void *unused, SpriteFrameState *fade_state);
+void draw_screen_overlay_fade(ScreenOverlayFadeBody *effect, ObjectPosition *unused, SpriteFrameState *fade_state);
 void create_screen_overlay_effect(FivePointOrbitBody *orbit);
 void update_five_point_orbit_effect(FivePointOrbitBody *effect, ObjectPosition *position);
 void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectPosition *motion, SpriteFrameState *appearance);

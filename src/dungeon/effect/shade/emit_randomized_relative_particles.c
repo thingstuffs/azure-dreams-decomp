@@ -28,11 +28,11 @@ void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectP
     FadingMotionParticleBody *particle_state;
 
     parent = emitter->unk_24;
-    position->x.w.i = (s16) (parent->position->x.unsigned_parts.integer
+    position->x.w.i = (s16) (parent->position->x.w.i
         + emitter->unk_3C);
-    position->y.w.i = (s16) (parent->position->y.unsigned_parts.integer
+    position->y.w.i = (s16) (parent->position->y.w.i
         + emitter->unk_3E);
-    position->z.w.i = (s16) (parent->position->z.unsigned_parts.integer
+    position->z.w.i = (s16) (parent->position->z.w.i
         + emitter->unk_40);
     tick_or_offset = emitter->unk_16 + 1;
     emitter->unk_16 = tick_or_offset;
@@ -69,6 +69,6 @@ void emit_randomized_relative_particles(Rec_func_800D4BD4_arg1 *emitter, ObjectP
     if ((life_left << 0x10) <= 0) {
         NODE_HEADER(emitter)->flags = (u16) (NODE_HEADER(emitter)->flags | 0x8000);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
-        g_dungeon_status.activity_counts.parts.pending_action_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1;
+        g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count - 1;
     }
 }
