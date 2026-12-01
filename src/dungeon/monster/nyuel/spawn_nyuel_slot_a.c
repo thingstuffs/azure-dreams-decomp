@@ -10,11 +10,11 @@
  * callbacks. */
 void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
 {
-    Func80BBB094PartC *result = 0;
+    ActorRecord *result = 0;
     unsigned long slot1;
     s16 saved_tile_y;
-    register Func80BBB094PartC *resultAlias;
-    Func80BBB094Object *obj;
+    register ActorRecord *resultAlias;
+    ObjectNodeHeader *obj;
     ObjectPosition *position;
     s16 saved_spawn_flags;
     SpriteFrameState *partB;
@@ -26,8 +26,8 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     saved_spawn_flags = spawn_flags;
     if (obj != 0) {
-        result = &obj->unk20;
-        result->unk13 = 14;
+        result = NODE_BODY(obj);
+        result->species = 14;
         register_node(obj, project_sprite_chain);
 
         position = obj->position;
@@ -39,19 +39,19 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
 
         mode = spawn_flags & 3;
         if (mode == 1) {
-            result->unk8C = nyuel_slot_a_action_callback;
-            result->unk14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            result->unk1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            result->unk_8C.address = nyuel_slot_a_action_callback;
+            result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
+            result->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             partB->frameTable = nyuel_frame_set_5;
         } else if (mode >= 2) {
-            result->unk8C = nyuel_slot_a_action_callback;
-            result->unk14 |= ACTOR_CLASS_ENABLED;
-            result->unk1C |= ACTOR_PLAYER_SIDE;
+            result->unk_8C.address = nyuel_slot_a_action_callback;
+            result->flags14 |= ACTOR_CLASS_ENABLED;
+            result->flags1C |= ACTOR_PLAYER_SIDE;
             partB->frameTable = nyuel_frame_set_5;
         } else {
             spawn_flags = (s16)(spawn_flags & -4);
             if (spawn_flags == 0) {
-                flag = result->unk14 & ACTOR_RESIST_SLEEP;
+                flag = result->flags14 & ACTOR_RESIST_SLEEP;
                 if (flag == 0) {
                     randomTest = generate_random_value() & 1;
                     if (randomTest != 0) {
@@ -62,19 +62,19 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
                     }
                 } else {
                 }
-                resultAlias->unk8C = nyuel_slot_a_action_callback;
+                resultAlias->unk_8C.address = nyuel_slot_a_action_callback;
                 partB->frameTable = nyuel_frame_set_5;
             } else {
-                result->unk8C = nyuel_slot_a_action_callback;
+                result->unk_8C.address = nyuel_slot_a_action_callback;
                 partB->frameTable = nyuel_frame_set_5;
             }
         }
 
-        obj->unk10 = D_8014CA98;
+        obj->update_callback = D_8014CA98;
         initialize_actor_sprite_and_animation(obj, position, partB, saved_spawn_flags);
 
-        resultAlias->unk9A = 0xFF;
-        resultAlias->unk9C = -1;
+        resultAlias->action_id = 0xFF;
+        resultAlias->route_room = -1;
         try_move_actor_to_valid_position(resultAlias, position, partB, result);
     }
     return result;

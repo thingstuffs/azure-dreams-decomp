@@ -25,7 +25,7 @@ s32 update_dungeon_camera_from_pad(ActorRecord *actor, ObjectPosition *unused_mo
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/dungeon_actor_callbacks.h"
 
-void handle_sleeping_player_input(Rec_func_8008ACDC_arg0 *controller, ObjectPosition *move_state,
+void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *move_state,
     SpriteFrameState *entity, ActorRecord *actor);
 
 void *refresh_actor_lists_and_select_controller(ActorRecord *body, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *actor);

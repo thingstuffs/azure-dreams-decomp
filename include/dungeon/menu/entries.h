@@ -28,13 +28,6 @@ typedef struct ovl_1831cd8_818123E4_S_800273E4_0 {
     s32 unk_04;
     s32 unk_08;
 } ovl_1831cd8_818123E4_S_800273E4_0;
-typedef struct ovl_1831cd8_818124F0_S_8003E2D8 {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-} ovl_1831cd8_818124F0_S_8003E2D8;
 typedef struct ovl_1831cd8_818124F0_S_800274F0_Nested {
     u8 pad[0x28];
     void *unk28;
@@ -97,7 +90,13 @@ typedef struct MenuPanelParts {
 typedef struct MenuProgressState {
     s32 current;
     s32 maximum;
-    u8 pad08[0x24];
+    s32 cell_index;
+    u8 pad0C[8];
+    s32 mode;
+    u8 pad18[8];
+    s32 enabled;
+    u8 pad24[4];
+    s32 resource_argument;
     FrameState cursor;
     u8 pad38[8];
     void *resource_names;
@@ -260,7 +259,6 @@ void reset_object_to_default_data();
 short SD_Call(int flags);
 extern void *get_second_work_value(void *);
 extern void set_item_state_from_object(void *);
-extern void write_text_and_advance_selection(void *, void *);
 extern u32 has_available_object(void *);
 extern void (*menu_enabled_callbacks[2])(void *);
 extern void (*menu_update_callbacks[2])(void *);
@@ -280,7 +278,7 @@ extern void initialize_scaled_entry_cursor();
 extern M2C_UNK D_80078AB4;
 extern M2C_UNK D_80078AD8;
 struct FrameNode; extern struct FrameNode name_list_cursor_template;
-extern s32 func_80049004(s32 *buffer_slot, s32 entry_count, s32 clear_words);
+#include "engine/util/field_buffer.h"
 #include "engine/sprite.h"
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
 extern void register_node(void *, void *);
@@ -291,7 +289,7 @@ extern u32 menu_line_light_color;
 extern u32 menu_line_dark_color;
 extern ovl_1831cd8_81813774_UnalignedBlock24 menu_record_template;
 void clear_menu_state_values(MenuPanelParts *parts);
-void set_entry_destination_and_value(Rec_func_80026CF0_arg0 *record, s32 value);
+void set_entry_destination_and_value(MenuPanelParts *parts, u8 *commands);
 void position_menu_grid_entries(MenuPanelParts *parts, s32 cell_index);
 char *configure_menu_resource(s32 setup_value, s32 setup_data);
 s32 count_menu_entry_matches(s32 target_value);
@@ -309,18 +307,18 @@ void dispatch_menu_state_update(s32 *state, s32 mode, s32 value, s32 extra_value
 void reset_menu_countdown_object(void *record);
 void handle_menu_grid_input(ovl_1831cd8_818124F0_S_800274F0_Arg *menu);
 void handle_menu_button_input(void *menu);
-void invoke_enabled_menu_callback(s32 *record);
-void update_enabled_menu_callback(s32 *record);
-void advance_enabled_menu_stream(void *record);
+void invoke_enabled_menu_callback(MenuProgressState *record);
+void update_enabled_menu_callback(MenuProgressState *record);
+void advance_enabled_menu_stream(MenuProgressState *record);
 void draw_menu_progress_bar(MenuProgressState *state, s32 current, s32 maximum);
 void store_scaled_menu_ratio(MenuPanelParts *parts, s32 numerator, s32 denominator);
 void position_scaled_entries(MenuPanelParts *parts, s32 scale_numerator, s32 scale_denominator);
 void refresh_menu_entry_resources(MenuPanelParts *parts, void *resource_names);
-void update_menu_object_data(void *object);
+void update_menu_object_data(MenuProgressState *object);
 void update_menu_progress_bar(MenuProgressState *state);
-void dispatch_menu_update_callback(s32 *state);
-void tick_menu_countdown(s32 *countdownState);
-void run_menu_countdown_callback(s32 *state);
+void dispatch_menu_update_callback(MenuProgressState *state);
+void tick_menu_countdown(MenuProgressState *state);
+void run_menu_countdown_callback(MenuProgressState *state);
 void advance_menu_value_fade(void *state);
 S_800491F4 *link_menu_record_nodes(S_800491F4 **nodes);
 S_800491F4 *build_menu_entry_chain(S_800491F4 **nodes);
@@ -332,7 +330,7 @@ void initialize_menu_object_from_data(void *object, s32 init_value, s32 init_val
 s32 allocate_menu_object_buffers(MenuPanelBody *object, s32 buffer_param);
 void install_menu_object_handler(s32 object_addr);
 void clear_menu_value_objects(void *state);
-void clear_menu_embedded_state(s32 object_addr);
+void clear_menu_embedded_state(ObjectNodeHeader *node);
 void mark_menu_object_ready(ovl_1831cd8_81813648_ReadyState *state);
 void *build_menu_draw_packets(void *packet, void *coords);
 ovl_1831cd8_81813774_UnalignedBlock12 *copy_menu_record_template(ovl_1831cd8_81813774_UnalignedBlock12 *dest);

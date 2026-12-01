@@ -231,7 +231,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
             sprite->frameTable = anim_table;
             direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
             select_sprite_entry(sprite, anim_table[direction_index], 3);
-            if (actor_state->unk_B0.bytes[0] == 0) {
+            if (actor_state->unk_B0.parts.state == 0) {
                 create_owner_linked_directional_object(actor_state, motion, sprite);
             }
         }

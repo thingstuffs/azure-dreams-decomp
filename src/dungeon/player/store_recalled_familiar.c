@@ -8,7 +8,7 @@
 
 typedef struct S_80093E74_7 {
     u8 pad_00[0xD0];
-    union { void * s; s32 u; } unk_D0;   /* accessed as both */
+    void *unk_D0;
 } S_80093E74_7;   /* ((arg3->unk_8A * 4) + arg0) in store_recalled_familiar */
 
 typedef struct S_80093E74_1 {
@@ -57,7 +57,7 @@ void store_recalled_familiar(s32 slot_table, void *unused_arg1, void *unused_arg
         void **source_table;
         u8 index_byte;
 
-        slot_entry = ((S_80093E74_7 *)(((owner->unk_8A * 4) + slot_table)))->unk_D0.s;
+        slot_entry = ((S_80093E74_7 *)(((owner->unk_8A * 4) + slot_table)))->unk_D0;
         flags_index = slot_entry->unk_03;
         cleared_flags = flags_index & 0xDF;
         flags_index &= 0x1F;
@@ -78,7 +78,7 @@ void store_recalled_familiar(s32 slot_table, void *unused_arg1, void *unused_arg
     record_table = familiar_record_slots;
     stored_record = record_table[saved_index];
     stored_record->flags14 = (s32) (stored_record->flags14 & ~0x4000);
-    ((S_80093E74_7 *)(((owner->unk_8A * 4) + slot_table)))->unk_D0.u = 0;
+    ((S_80093E74_7 *)(((owner->unk_8A * 4) + slot_table)))->unk_D0 = 0;
     owner_state = owner->target;
     owner_state->flags1C = (s32) (owner_state->flags1C | 0x400000);
     owner_record = owner->target;

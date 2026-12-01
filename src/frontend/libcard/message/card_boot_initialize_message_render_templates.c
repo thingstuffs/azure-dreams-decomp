@@ -1,3 +1,4 @@
+#include "frontend/libcard/message_dialog.h"
 #include "common.h"
 #include "shared/gpu_packets.h"
 #include "shared/menu_display.h"

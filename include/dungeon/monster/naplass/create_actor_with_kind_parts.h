@@ -12,21 +12,9 @@ struct R03_80170A28_S_80170A28_2;
 
 typedef s32 M2C_UNK;
 
-typedef struct S_8014C870_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-} S_8014C870_1;   /* work in func_8014C870 */
 
    /* part_a in func_8014C870 */
 
-typedef struct S_8014C870_4 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} S_8014C870_4;   /* actor in func_8014C870 */
 
 typedef struct Work {
     u8 pad14[0x14];

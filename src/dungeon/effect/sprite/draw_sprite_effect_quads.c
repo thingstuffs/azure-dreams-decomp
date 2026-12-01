@@ -4,9 +4,10 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "sdk/libgpu_packets.h"
 #include "shared/gpu_packets.h"
+#include "shared/sprite_part_command.h"
 
 /* Build visible textured quads for the matching sprite and link them into the ordering table. */
-void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, SpriteFrameState *render_state_addr, u8 *placement, POLY_FT4 *packet_buf)
+void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, SpriteFrameState *render_state_addr, SpritePartCommand *placement, POLY_FT4 *packet_buf)
 {
     SpriteQuadScratch *scratch;
     s32 index;
@@ -28,7 +29,7 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
             ObjectNodeHeader *sprite_entry = *((ObjectNodeHeader **)(sprite_list + 0xA4));
             if (sprite_entry != 0) {
                 sprite = NODE_BODY(sprite_entry);
-                if ((*((u16 *) (placement + 6))) == sprite->source_id) {
+                if (placement->clut == sprite->source_id) {
                     break;
                 }
             }
@@ -73,19 +74,19 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                     }
                     {
                         s16 x;
-                        if ((placement[0] ^ render_state_addr->flags) & 1) {
-                            x = scratch->vertices[2].vx - (s8)placement[2];
+                        if ((placement->flags ^ render_state_addr->flags) & 1) {
+                            x = scratch->vertices[2].vx - placement->offset_x;
                             scratch->vertices[2].vx = x;
                             scratch->vertices[0].vx = x;
-                            x = scratch->vertices[3].vx - (s8)placement[2];
+                            x = scratch->vertices[3].vx - placement->offset_x;
                             scratch->vertices[3].vx = x;
                             scratch->vertices[1].vx = x;
                         }
                         else {
-                            x = scratch->vertices[2].vx + (s8)placement[2];
+                            x = scratch->vertices[2].vx + placement->offset_x;
                             scratch->vertices[2].vx = x;
                             scratch->vertices[0].vx = x;
-                            x = scratch->vertices[3].vx + (s8)placement[2];
+                            x = scratch->vertices[3].vx + placement->offset_x;
                             scratch->vertices[3].vx = x;
                             scratch->vertices[1].vx = x;
                         }
@@ -117,19 +118,19 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                     }
                     {
                         s16 y;
-                        if ((placement[0] ^ render_state_addr->flags) & 2) {
-                            y = scratch->vertices[1].vy - (s8)placement[3];
+                        if ((placement->flags ^ render_state_addr->flags) & 2) {
+                            y = scratch->vertices[1].vy - placement->offset_y;
                             scratch->vertices[1].vy = y;
                             scratch->vertices[0].vy = y;
-                            y = scratch->vertices[3].vy - (s8)placement[3];
+                            y = scratch->vertices[3].vy - placement->offset_y;
                             scratch->vertices[3].vy = y;
                             scratch->vertices[2].vy = y;
                         }
                         else {
-                            y = scratch->vertices[1].vy + (s8)placement[3];
+                            y = scratch->vertices[1].vy + placement->offset_y;
                             scratch->vertices[1].vy = y;
                             scratch->vertices[0].vy = y;
-                            y = scratch->vertices[3].vy + (s8)placement[3];
+                            y = scratch->vertices[3].vy + placement->offset_y;
                             scratch->vertices[3].vy = y;
                             scratch->vertices[2].vy = y;
                         }

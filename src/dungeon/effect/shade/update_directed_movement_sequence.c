@@ -10,13 +10,6 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 
-typedef union Fixed32 {
-    s32 val;
-    struct {
-        u16 lo;
-        s16 hi;
-    } h;
-} Fixed32;
 
 
 typedef struct Owner {
@@ -62,10 +55,6 @@ typedef struct LargeInt {
     s32 pad[2];
 } LargeInt;
 
-typedef struct StackLocals {
-    ObjectPosition local;
-    s16 diffs[3];
-} StackLocals;
 
 
 extern s32 create_random_variant_effect(State *, ObjectPosition *);
@@ -82,7 +71,7 @@ void update_directed_movement_sequence(State *action, ObjectPosition *motion, Ob
     s32 dispatch_state;
     s32 index;
     s32 next_state;
-    StackLocals stack;
+    DirectedMovementWork stack;
     ObjectPosition *position;
     u16 position_z;
     dispatch_state = action->state;

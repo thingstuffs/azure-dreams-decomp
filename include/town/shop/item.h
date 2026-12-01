@@ -140,4 +140,6 @@ extern u8 D_8008910C[];
 extern char *D_800D156C[];
 extern s32 D_800D15B8;
 
+extern const RECT D_800D15B0;
+
 #endif

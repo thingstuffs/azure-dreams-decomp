@@ -985,7 +985,6 @@ typedef struct {
     u8 pad10[4];
 } DungeonGroup;
 
-extern void clear_fixed_item_mark_flag(void);
 extern DungeonGroup item_category_groups[];
 
 typedef struct {

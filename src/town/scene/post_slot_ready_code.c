@@ -1,12 +1,8 @@
 #include "common.h"
+#include "town/devkit/runtime_callback_owner_data.h"
 #include "town/scene.h"
 
-typedef struct DevSlot {
-    s32 flags;
-    s32 unk_04;
-} DevSlot;
 
-extern DevSlot D_80700734[][2];
 
 extern void func_80700BD8(s32 code);
 

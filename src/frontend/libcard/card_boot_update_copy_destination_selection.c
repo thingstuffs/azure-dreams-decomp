@@ -11,6 +11,8 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 #include "slus.h"
+#include "main.h"
+
 
 /* Handle menu input, selection repeat, and transition completion. */
 void card_boot_update_copy_destination_selection(CardSlotMenuState *menu)

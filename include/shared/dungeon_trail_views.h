@@ -2,6 +2,7 @@
 #define SHARED_DUNGEON_TRAIL_VIEWS_H
 #include "common.h"
 #include "shared/gpu_packets.h"
+#include "shared/entity.h"
 /* Partial trail-effect and GPU views; offsets and access widths bind to retail. */
 /* Spell trail controller at node +0x20, seeded by create_actor_spell_effect.
  * This overlay advances it through launch, travel/emission, hit and cleanup phases. */
@@ -19,20 +20,8 @@ typedef struct TrailEffectState {
 /* Pooled position part used by trail effects and several monster movement callbacks.
  * allocate_list_node reserves it; the trail callback initializes planar motion from the caster tile. */
 typedef struct TrailMotion {
-    union {
-        s32 unk_00; /* complete signed 16.16 X coordinate */
-        struct {
-            u8 pad_00[2];
-            u16 unk_02; /* integer X bits passed to terrain queries */
-        } unk_02;
-    } x; /* world X in 16.16 units */
-    union {
-        s32 unk_04; /* complete signed 16.16 Y coordinate */
-        struct {
-            u8 pad_04[2];
-            u16 unk_06; /* integer Y bits passed to terrain queries */
-        } unk_06;
-    } y; /* world Y in 16.16 units */
+    Fixed1616 x; /* world X in 16.16 units */
+    Fixed1616 y; /* world Y in 16.16 units */
     u8 pad_08[2];
     s16 z; /* signed integer terrain/actor height, in world units */
     s32 velocity_x; /* X increment per position update, in 16.16 world units */

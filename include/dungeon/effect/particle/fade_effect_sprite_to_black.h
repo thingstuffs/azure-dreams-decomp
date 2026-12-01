@@ -98,38 +98,6 @@ typedef struct S_8182C800_21 {
 
    /* D_800814A0 in func_8002401C */
 
-typedef struct Func80024000Frame {
-    s16 pad20;
-    s16 sp22;
-    s16 pad24;
-    s16 sp26;
-    union {
-        s32 sp28;
-        struct { s16 pad28; s16 sp2A; } half;
-    } u28;
-    u8 pad2C[12];
-    s16 sp38;
-    s16 sp3A;
-    s16 sp3C;
-    s16 pad3E;
-    s16 *sp40;
-    s16 *sp44;
-    s16 sp48;
-    s16 pad4A;
-    s16 sp4C;
-    s16 pad4E;
-    s16 sp50;
-    s16 sp52;
-    s16 sp54;
-    s16 pad56;
-    s16 sp58;
-    s16 sp5A;
-    u8 pad5C[4];
-    s16 sp60;
-    s16 sp62;
-    s16 sp64;
-    s16 pad66;
-} Func80024000Frame;
 
 typedef struct S_8182D544_0_pre {
     u16 unk_00;

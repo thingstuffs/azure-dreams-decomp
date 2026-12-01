@@ -48,8 +48,8 @@ typedef struct {
 #include "records/Rec_D_80082E80.h"
 
 typedef struct T_80170F94_S_80170F94_0 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
     union {
         struct { s32 v; } at00;
         struct { s16 v; } at00u;
@@ -62,7 +62,7 @@ typedef struct T_80170F94_S_80170F94_1 {
     u8 pad_00[0xE];
     s16 unk_0E;
     u8 pad_10[0x8];
-    u16 unk_18;
+    s16 unk_18;
     u16 unk_1A;
     u8 pad_1C[0x24];
     s32 unk_40;
@@ -254,19 +254,7 @@ typedef struct {
 
 #include "shared/sprite_frame_state.h"
 
-typedef struct T_80171D64_S_80171D64_2 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} T_80171D64_S_80171D64_2;   /* position in func_80171D64 */
 
-typedef struct T_80171D64_S_80171D64_4 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} T_80171D64_S_80171D64_4;   /* the record, addressed through its copy in func_80171D64 */
 
 extern void advance_sprite_animation_and_textures(void *entity);
 s32 check_left_tile_and_center_height(s32 x, s32 y, s32 z);

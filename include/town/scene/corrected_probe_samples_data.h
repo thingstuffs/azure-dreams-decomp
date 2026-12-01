@@ -13,4 +13,5 @@ typedef struct {
 
 extern Vec4i *town_corrected_probe_samples;
 
+extern void init_probe_sample_buffers(void);
 #endif

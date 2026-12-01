@@ -16,7 +16,7 @@ s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *action_ct
     s32 result;
     u8 delay;
 
-    delay = actor->unk_AC.bytes[2];
+    delay = actor->unk_AC.parts.effect_state;
     action_result = 0;
     if (delay == 0) {
         action_result = relink_entity_and_clear_high_flag(action_ctx, position, actor, 3, 6,
@@ -29,7 +29,7 @@ s32 resolve_actor_movement_action(ActorRecord *entity, ObjectPosition *action_ct
             return 0;
         }
     } else {
-        actor->unk_AC.bytes[2] = delay - 1;
+        actor->unk_AC.parts.effect_state = delay - 1;
     }
 
     switch (action_result) {

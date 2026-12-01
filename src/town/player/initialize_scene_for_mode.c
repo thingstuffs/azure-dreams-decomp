@@ -10,6 +10,7 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "town/player/initialize_scene_for_mode.h"
+#include "town/player/state_fields.h"
 #include "slus/map_state.h"
 #include "shared/tile_object.h"
 #include "town/shop/item_lookup.h"

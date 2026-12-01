@@ -5,7 +5,6 @@
 #include "slus.h"
 #include "slus/data.h"
 
-extern u8 menu_leaf_template_6[12];
 
 typedef struct S_800506BC_Mid {
     void *val;

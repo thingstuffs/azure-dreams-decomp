@@ -20,7 +20,6 @@
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void choose_block_move_slot_a(void *, void *, void *, void *);
 extern void func_8017430C(void *, void *, void *, void *);
 
 extern u8 barong_action_resume_address[];
@@ -28,6 +27,7 @@ extern u8 barong_action_resume_address[];
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
+#include "dungeon/modules.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/monster/barong_frames.h"
 

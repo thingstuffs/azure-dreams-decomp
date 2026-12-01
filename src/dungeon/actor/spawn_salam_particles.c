@@ -1,3 +1,4 @@
+#include "dungeon/actor/salam_particles.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -13,7 +14,6 @@
 
    /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in spawn_salam_particles */
 
-extern void advance_particle_motion_with_floor_collision(void *object, ObjectPosition *motion);
 extern M2C_UNK salam_particle_sprite_source;
 
 

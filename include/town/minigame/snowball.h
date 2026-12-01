@@ -15,4 +15,16 @@ extern u8 D_800F2EE0[];
 extern u8 D_800F2F80[];
 extern u8 D_800F2FE0[];
 
+typedef struct {
+    u16 x;
+    u16 y;
+} D_80026DE0Entry;
+
+typedef struct PtrSet {
+    void *ptr[3];
+} PtrSet;
+
+extern PtrSet D_80020048;
+extern D_80026DE0Entry D_80026DE0[3][8];
+
 #endif

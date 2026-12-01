@@ -12,8 +12,8 @@ typedef struct {
 
 extern s32 cd_read_command_second_word;
 
-/* Builds and submits a command from the source fields and packed value. */
+/* Builds and submits a command from the source fields and buffer address. */
 
-void start_cd_read(S_80053CFC *source, s32 packed_value);
+void start_cd_read(u32 *source, u8 *buffer);
 
 #endif

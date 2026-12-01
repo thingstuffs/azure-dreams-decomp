@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_list.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/audio_commands.h"
 /* Color-cycling radial bands, rotating spark effects, and movement toward reachable tiles. */
@@ -730,7 +731,7 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
         model = &seven_color_sprite_data;
         part->unk_12 = (s16)(roll % 7);
         part->unk_14 = owner->travel_ticks;
-        part->unk_18.at00.v = (s32) owner->target;
+        part->unk_18 = (s32) owner->target;
         render = obj->sprite;
         render->color.c.b = 0x80;
         render->color.c.g = 0x80;
@@ -904,13 +905,13 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
         if (target != NULL) {
             state->target = target;
             destination = ((B28_818B7F38_S_80025738_14_pre *)(owner->target))[-1].unk_00;
-            target_dx = destination->unk_00.at02.v;
+            target_dx = destination->unk_00.w.i;
             target_dx -= motion_in->x.w.i;
             if (target_dx < 0) {
                 target_dx = 0 - target_dx;
             }
             frame.offset.distance[0] = (u16) target_dx;
-            target_dy = destination->unk_04.at02.v;
+            target_dy = destination->unk_04.w.i;
             target_dy -= motion_in->y.w.i;
             target_dy = abs(target_dy);
             frame.offset.distance[1] = (u16) target_dy;
@@ -934,9 +935,9 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             if (target_ticks == 0) {
                 state->travel_ticks = 1;
             }
-            motion_in->velocity_x.v = ((s32) (destination->unk_00.at00.v
+            motion_in->velocity_x.v = ((s32) (destination->unk_00.v
                 - motion_in->x.v) / state->travel_ticks);
-            motion_in->velocity_y.v = ((s32) (destination->unk_04.at00.v
+            motion_in->velocity_y.v = ((s32) (destination->unk_04.v
                 - motion_in->y.v) / state->travel_ticks);
             motion_in->velocity_z.v =
                 ((s32) ((((B28_818B7F38_S_80025738_14 *)(owner->target))->unk_88 << 0x10)
@@ -978,13 +979,13 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             index = 1;
             path_delta_cursor = (u16 *)((u8 *)&frame.out_x + 2);
             world_x = ((last_tile_x << 16) >> 10) + ((dir_step_x[(s16) state->direction] + 1) << 5);
-            destination->unk_00.at02.v = world_x;
+            destination->unk_00.w.i = world_x;
             world_y = ((saved_y << 16) >> 10) + ((dir_step_y[(s16) state->direction] + 1) << 5);
-            destination->unk_04.at02.v = world_y;
-            destination->unk_08.at02.v = motion_in->z.w.i + 0x20;
-            frame.offset.distance[0] = abs(destination->unk_00.at02.v - motion_in->x.w.i);
-            frame.offset.distance[1] = abs(destination->unk_04.at02.v - motion_in->y.w.i);
-            frame.offset.distance[2] = abs(destination->unk_08.at02.v - motion_in->z.w.i);
+            destination->unk_04.w.i = world_y;
+            destination->unk_08.w.i = motion_in->z.w.i + 0x20;
+            frame.offset.distance[0] = abs(destination->unk_00.w.i - motion_in->x.w.i);
+            frame.offset.distance[1] = abs(destination->unk_04.w.i - motion_in->y.w.i);
+            frame.offset.distance[2] = abs(destination->unk_08.w.i - motion_in->z.w.i);
             state->travel_ticks = frame.offset.distance[0];
             do {
                 if (((B28_818B7F38_S_80025738_11 *)path_delta_cursor)->unk_18 > state->travel_ticks) {
@@ -998,11 +999,11 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             if (path_ticks == 0) {
                 state->travel_ticks = 1;
             }
-            motion_in->velocity_x.v = ((s32) (destination->unk_00.at00.v
+            motion_in->velocity_x.v = ((s32) (destination->unk_00.v
                 - motion_in->x.v) / state->travel_ticks);
-            motion_in->velocity_y.v = ((s32) (destination->unk_04.at00.v
+            motion_in->velocity_y.v = ((s32) (destination->unk_04.v
                 - motion_in->y.v) / state->travel_ticks);
-            motion_in->velocity_z.v = ((s32) (destination->unk_08.at00.v
+            motion_in->velocity_z.v = ((s32) (destination->unk_08.v
                 - motion_in->z.v) / state->travel_ticks);
             spawn_owned_random_spin_effect(state, motion_in);
             next_phase = 6;

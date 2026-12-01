@@ -559,27 +559,27 @@ void queue_perimeter_vertical_quads(FivePointOrbitBody *effect_in, ObjectPositio
         row_off = modulo_result;
         /* BYTES: Indexing the point arrays directly changes the color and coordinate setup. */
         point = (ovl_1930844_819112CC_S_819112CC_3 *)((u8 *)effect + row_off * 4);
-        next_start_x = point->unk_18.at02.v;
+        next_start_x = point->unk_18.unsigned_parts.integer;
         scratch->vertices[2].vx = next_start_x;
         scratch->vertices[0].vx = next_start_x;
-        next_delta_x = target_x - point->unk_18.at00.v;
+        next_delta_x = target_x - point->unk_18.v;
         scratch->step_x = next_delta_x;
         if (interpolate != 0) {
             scratch->step_x = (next_delta_x / duration) * step;
         }
         /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
-        next_end_x = point->unk_18.at02.v + ((u16 *)&scratch->step_x)[1];
+        next_end_x = point->unk_18.unsigned_parts.integer + ((u16 *)&scratch->step_x)[1];
         scratch->vertices[3].vx = next_end_x;
         scratch->vertices[1].vx = next_end_x;
-        next_start_y = point->unk_2C.at02.v;
+        next_start_y = point->unk_2C.unsigned_parts.integer;
         scratch->vertices[2].vy = next_start_y;
         scratch->vertices[0].vy = next_start_y;
-        next_delta_y = target_y - point->unk_2C.at00.v;
+        next_delta_y = target_y - point->unk_2C.v;
         scratch->step_y = next_delta_y;
         if (interpolate != 0) {
             scratch->step_y = (next_delta_y / duration) * step;
         }
-        next_end_y = point->unk_2C.at02.v;
+        next_end_y = point->unk_2C.unsigned_parts.integer;
         /* BYTES: The integer component is read directly as an unsigned halfword. A shift loads the full fixed-point word first. */
         y_step = ((u16 *)&scratch->step_y)[1];
         scratch->ot_index = RotAverage4(vertex_base, v1, v2, v3,

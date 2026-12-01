@@ -23,20 +23,6 @@ struct DungeonItemEntry;
 #include "shared/dungeon_floor.h"
 
 
-typedef struct S_800BE120_0 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    u32 unk_14;
-    u8 pad_18[0x30];
-    s32 unk_48;
-    u8 pad_4C[0x8];
-    u32 unk_54;
-    u8 pad_58[0xB8];
-    s32 unk_110;
-} S_800BE120_0;   /* arg0 in fix_monster_fusion_appearance */
-
-
-
 /* Applies data to an entity and handles the resulting update or fallback. */
 s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *data, s16 mode) {
     s16 stored;
@@ -48,7 +34,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *data, s
 
     stored = 0;
     if (entity == dungeon_actor_ring_anchor) {
-        ((S_800BE120_0 *)entity)->unk_110 = (s32)data;
+        ((PlayerRecord *)entity)->pending_item_action = data;
         begin_deferred_item_action(entity, &view_reference_entity.x.v, &reference_tile_object.frame_entry, entity);
         return 0;
     }
@@ -70,7 +56,8 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *data, s
                         place_actor_item(entity, data);
                         return 1;
                     }
-                    ((S_800BE120_0 *)entity)->unk_48 = *(s32 *)data;
+                    /* BYTES: Copy the complete carried item as a word before setting its fields. */
+                    *(s32 *)&entity->carried_item = *(s32 *)data;
                     entity->carried_item.unk_00 = data->unk_00;
                     entity->carried_item.kind = data->kind;
                     entity->carried_item.amount = data->amount;

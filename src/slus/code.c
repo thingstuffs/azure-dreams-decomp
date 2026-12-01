@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_list.h"
 #include "sdk/libetc.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "sdk/libapi.h"
@@ -266,7 +267,6 @@ int draw_linked_lit_meshes(void *object, ObjectPosition *position, SpriteFrameSt
 
 struct ObjectPosition;
 struct SpriteFrameState;
-extern int draw_linked_sprites(void *, struct ObjectPosition *, struct SpriteFrameState *);
 
 /* Return the query result as a signed halfword. */
 short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *record)
@@ -283,12 +283,10 @@ void advance_sprite_animation_and_textures(void *entity)
     upload_entry_textures(entity);
 }
 
-extern unsigned char sprite_resource_slots[0x30];
-
-/* Clear the global 0x30-byte buffer. */
+/* Clear all six resident sprite resource slots. */
 void clear_sprite_work_table(void)
 {
-    bzero(sprite_resource_slots, 0x30);
+    bzero(sprite_resource_slots, sizeof sprite_resource_slots);
 }
 
 typedef struct {
@@ -1230,7 +1228,6 @@ void initialize_spu_default(void)
     _SpuInit(0);
 }
 
-extern int *D_8007996C[4];
 
 /* Clear bits 0x0F000000 and set bit 0x20000000 in the global target word. */
 void _spu_FsetDelayW(void)
@@ -1240,7 +1237,6 @@ void _spu_FsetDelayW(void)
     *flags = (*flags & 0xF0FFFFFF) | 0x20000000;
 }
 
-extern int *D_8007996C[4];
 
 /* Clear bits 0x0F000000 and set bits 0x22000000 in the global target word. */
 void _spu_FsetDelayR(void)
@@ -1250,10 +1246,9 @@ void _spu_FsetDelayR(void)
     *flags = (*flags & 0xF0FFFFFF) | 0x22000000;
 }
 
-extern void DMACallback(int a0, int a1);
 
 /* Install the callback for DMA channel four. */
-void set_dma_channel_4_callback(int callback)
+void set_dma_channel_4_callback(void (*callback)(void))
 {
     DMACallback(4, callback);
 }

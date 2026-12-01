@@ -45,4 +45,5 @@ void apply_scaled_sound_slot_volume(void);
 /* upload_sample_to_sound_slot.c */
 s32 upload_sample_to_sound_slot(s32 src_addr, s32 sound_addr, s32 size, s16 requested_slot);
 
+void sound_load_pending_bank_slot(s16 entry_id);
 #endif

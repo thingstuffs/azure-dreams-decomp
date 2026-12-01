@@ -13,8 +13,7 @@ s32 find_actor_ring_slot_by_value(s32 target_value);
 void *select_object_by_flags_and_keys(struct Func8180F0F4_Obj *first, struct Func8180F0F4_Obj *second, s16 *out_mask);
 
 #include "shared/entity.h"
-#include "records/Rec_D_80082E80.h"
-void begin_actor_fade_draw(void *object_state, void *unused_context, Rec_D_80082E80 *properties, EntityRec *status);
+#include "dungeon/actor/lifecycle.h"
 
 #include "shared/town_object.h"
 void advance_object_countdown_and_invoke_handlers(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);

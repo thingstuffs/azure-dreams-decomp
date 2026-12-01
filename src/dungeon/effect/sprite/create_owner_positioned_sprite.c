@@ -23,9 +23,6 @@ typedef struct Pair {
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
-extern u8 D_80025AC4[12];
-extern u8 D_80028238[12];
-extern u8 D_80028250[12];
 
 /* Creates an object at its owner's position and initializes its sprite and angle. */
 void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {

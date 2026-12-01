@@ -233,7 +233,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
         camera_y = (u16)scratch->input.vy;
         scratch->angles.vx = sprite->angle_x;
         rotation_delta = sprite->angle_z;
-        rotation_z = ((u16)render_state->view.view_rotation_offset.parts.view_rotation_offset_z);
+        rotation_z = ((u16)render_state->view.view_rotation_offset.view_rotation_offset_z);
         rotation_delta -= camera_y;
         rotation_z += rotation_delta;
         scratch->angles.vz = rotation_z;

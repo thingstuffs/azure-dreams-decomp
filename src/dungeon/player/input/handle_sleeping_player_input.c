@@ -8,7 +8,6 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "dungeon/player.h"
 
 #include "dungeon/player/object.h"
@@ -17,7 +16,7 @@
 extern s32 menu_action_argument[];
 
 /* Reset movement and dispatch actor actions based on state and input flags. */
-void handle_sleeping_player_input(Rec_func_8008ACDC_arg0 *controller, ObjectPosition *move_state, SpriteFrameState *entity,
+void handle_sleeping_player_input(PlayerRecord *controller, ObjectPosition *move_state, SpriteFrameState *entity,
     ActorRecord *actor) {
     s16 action_state;
     GameWork *input_state = &g_game_work;
@@ -26,7 +25,7 @@ void handle_sleeping_player_input(Rec_func_8008ACDC_arg0 *controller, ObjectPosi
     move_state->velocity_x.v = 0;
     set_record_integer_tile_center(move_state, entity->tile_x, entity->tile_y);
     action_state = actor->hp_delta;
-    if ((action_state < 0) || (controller->unk_10C & 1)) {
+    if ((action_state < 0) || (controller->damage_reaction_flags & 1)) {
         entity->flags = (u16)(entity->flags & 0xF7FF);
         begin_player_damage_reaction(controller, move_state, entity, actor);
         return;
@@ -39,11 +38,11 @@ void handle_sleeping_player_input(Rec_func_8008ACDC_arg0 *controller, ObjectPosi
         menu_action_argument[0] = 2;
         begin_player_menu_action(controller, move_state, entity, &create_animated_selection_menu_owner);
         reference_tile_object.selected_item = 0;
-        controller->unk_C8 = 0;
-        controller->unk_104 = 0;
+        controller->wait_object = 0;
+        controller->selected_familiar = 0;
         return;
     }
-    if ((controller->unk_9A != 0xD) && (actor->flags1C & ACTOR_ASLEEP)) {
+    if ((controller->actor.action_id != 0xD) && (actor->flags1C & ACTOR_ASLEEP)) {
         entity->flags = (u16)(entity->flags & 0xF7FF);
         begin_player_sleep_action(controller, move_state, entity, actor);
     }

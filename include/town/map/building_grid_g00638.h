@@ -12,18 +12,12 @@ extern u16 *D_800D1868[];
 /* 128-by-128 tile IDs shared by the town map and building grid. */
 extern u16 town_tile_grid[];
 
-void initialize_building_region_resources(void);
 
 /* Functions defined in this translation unit. */
-void clear_building_grid(s16 *grid);
-void update_active_building_entries(void);
-void clear_and_initialize_building_grid(void *grid);
 
 
-void initialize_building_scene_objects(void *draw_param);
 
 struct GameWork;
-void no_op_building_callback(struct GameWork *work, s32 size, s32 limit);
 
 extern u16 D_80126494[];
 extern u16 D_8012669C[];
@@ -37,4 +31,18 @@ extern u8 D_800133A6;
 extern u8 D_800133BA;
 extern u8 D_800133C8;
 extern u8 D_800133E6;
+typedef struct {
+    u16 texture_page;
+    u16 palette;
+    u8 texture_u;
+    u8 texture_v;
+} Event6;
+
+typedef struct {
+    s32 value[4];
+} TownFourWords;
+
+extern TownFourWords D_800895F0;
+extern Event6 D_800D1910[];
+
 #endif

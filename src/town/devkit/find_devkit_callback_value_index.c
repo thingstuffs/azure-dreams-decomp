@@ -1,9 +1,7 @@
 #include "common.h"
+#include "town/devkit/runtime_callback_owner_data.h"
 #include "town/devkit.h"
 
-typedef struct {
-    u8 bytes[4];
-} ByteTable;
 
 typedef struct {
     u8 pad[0x5C];
@@ -11,7 +9,6 @@ typedef struct {
 } CallbackOwner;
 
 extern CallbackOwner *devkit_callback_owner[4];
-extern ByteTable D_80700BC4;
 
 /* Return the index of the callback value in the byte table, or its terminator. */
 s32 find_devkit_callback_value_index(void)

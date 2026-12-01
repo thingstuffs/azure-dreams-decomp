@@ -52,13 +52,6 @@ typedef struct FlameSpriteGroup {
     SpriteFrameState sprites[1];
 } FlameSpriteGroup;
 
-typedef struct R06_8017087C_S_8017087C_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-} R06_8017087C_S_8017087C_1;
 
 typedef struct R06_8017087C_S_8017087C_4 {
     u8 pad_00[0x9A];
@@ -97,54 +90,9 @@ typedef struct R06_80170BB8_S_80170BB8_3 {
     s16 unk_02;
     u16 unk_04;
 } R06_80170BB8_S_80170BB8_3;
-typedef struct R06_8017140C_S_8017140C_1 {
-    u8 pad_00[0x1C];
-    u32 unk_1C;
-    u8 pad_20[0x5];
-    u8 unk_25;
-    u8 pad_26[0x4];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-    u8 pad_48[0x1C];
-    s16 unk_64;
-    u8 pad_66[0x7];
-    s8 unk_6D;
-} R06_8017140C_S_8017140C_1;
 
-typedef struct R06_80171964_S_8017169C_0 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x60];
-} R06_80171964_S_8017169C_0;
 
-typedef struct R06_80171964_S_8017169C_2 {
-    u8 pad_00[0x96];
-    u16 unk_96;
-    u8 pad_98[0x2];
-    u8 unk_9A;
-} R06_80171964_S_8017169C_2;
-typedef struct R06_80171964_S_8017169C_3 {
-    u8 pad_00[0x74];
-    u8 unk_74;
-    u8 pad_75[0x7];
-    u8 unk_7C;
-} R06_80171964_S_8017169C_3;
-typedef struct R06_80172428_S_80172428_1 {
-    u8 pad_00[0x98];
-    u16 unk_98;
-    s8 unk_9A;
-    s8 unk_9B;
-} R06_80172428_S_80172428_1;
 
-typedef struct R06_80172550_S_80172628_0 {
-    u8 pad_00[0x46];
-    u16 unk_46;
-    u8 pad_48[0x29];
-    u8 unk_71;
-    u8 pad_72[0x28];
-    s8 unk_9A;
-} R06_80172550_S_80172628_0;
 
 typedef struct R06_8017278C_S_8017278C_0 {
     u8 pad_00[0x8C];
@@ -154,15 +102,6 @@ typedef struct R06_8017278C_S_8017278C_0 {
     u8 pad_98[0x3];
     u8 unk_9B;
 } R06_8017278C_S_8017278C_0;
-typedef struct R06_80172970_S_80172970_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-} R06_80172970_S_80172970_0;
 
 typedef struct R06_80172970_S_80172970_3 {
     u8 pad_00[0x24];
@@ -171,44 +110,12 @@ typedef struct R06_80172970_S_80172970_3 {
 } R06_80172970_S_80172970_3;
 
 
-typedef struct R06_801734B0_S_801734B0_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u8 pad_98[0x3];
-    u8 unk_9B;
-} R06_801734B0_S_801734B0_0;
 
-typedef struct R06_801734B0_S_801734B0_2 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x5];
-    u8 unk_25;
-    u8 pad_26[0x4];
-    s16 unk_2A;
-    u8 pad_2C[0x38];
-    s16 unk_64;
-    u8 pad_66[0x7];
-    s8 unk_6D;
-} R06_801734B0_S_801734B0_2;
 
 typedef struct R06_801738E0_S_801738E0_2 {
     u8 pad_00[0xA];
     u16 unk_0A;
 } R06_801738E0_S_801738E0_2;
-typedef struct R06_801738E0_S_801738E0_3 {
-    u8 pad_00[0x1C];
-    u32 unk_1C;
-    u8 pad_20[0x5];
-    u8 unk_25;
-    u8 pad_26[0x4];
-    s16 unk_2A;
-    u8 pad_2C[0x38];
-    s16 unk_64;
-    u8 pad_66[0x7];
-    s8 unk_6D;
-} R06_801738E0_S_801738E0_3;
 typedef struct R06_801738E0_S_801738E0_4 {
     u8 pad_00[0x2];
     u16 unk_02;
@@ -248,7 +155,7 @@ typedef struct R06_801740E4_S_801740E4_1 {
 } R06_801740E4_S_801740E4_1;
 typedef struct R06_80174214_S_80174214_0 {
     u8 pad_00[0x8];
-    union { void * s; s32 u; } unk_08;   
+    s32 unk_08;
     u8 pad_0C[0x4];
     s32 unk_10;
     s16 unk_14;
@@ -257,22 +164,6 @@ typedef struct R06_80174214_S_80174214_0 {
 } R06_80174214_S_80174214_0;
 
 
-typedef struct R06_80174214_S_80174214_6 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} R06_80174214_S_80174214_6;
-typedef struct R06_80174334_S_80174334_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} R06_80174334_S_80174334_1;
 typedef struct R06_80174334_S_80174334_5 {
     u32 unk_00;
     union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_04;   
@@ -334,69 +225,15 @@ typedef struct FlameRingSegment {
     u8 pad_22[0x42];
     s16 vertices[4][3];
 } FlameRingSegment;
-typedef struct R06_80175270_S_80175270_0_pre {
-    u16 unk_00;
-} R06_80175270_S_80175270_0_pre;
-typedef struct R06_80175270_S_80175270_0 {
-    u8 pad_00[0x9B];
-    u8 phase;
-    u8 pad_9C[0x1E];
-    s16 unk_BA;
-} R06_80175270_S_80175270_0;
-typedef struct R06_80175270_S_80175270_1 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    u8 pad_14[0x8];
-    u32 unk_1C;
-    u8 pad_20[0x40];
-    void * unk_60;
-    u8 pad_64[0x9];
-    u8 unk_6D;
-    u8 pad_6E[0x1C];
-    u16 unk_8A;
-} R06_80175270_S_80175270_1;
-typedef struct R06_80175270_S_80175270_2 {
-    u8 pad_00[0x8];
-    s32 * unk_08;
-    union { void * p; s32 i; } unk_0C;   
-    union { void * p; s32 i; } unk_10;   
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0x88];
-    u8 unk_A8;
-    u8 unk_A9;
-    u8 unk_AA;
-} R06_80175270_S_80175270_2;
-typedef struct R06_80175270_S_80175270_3 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-} R06_80175270_S_80175270_3;
-typedef struct R06_80175270_S_80175270_6_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} R06_80175270_S_80175270_6_pre;
-typedef struct R06_80175270_S_80175270_6 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-} R06_80175270_S_80175270_6;
 
 
-typedef struct R06_80175270_S_80175270_9 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} R06_80175270_S_80175270_9;
-typedef struct R06_80175270_S_80175270_10 {
-    u8 unk_00;
-} R06_80175270_S_80175270_10;
 extern s32 Control_CD();
 s32 generate_random_value(void);
 s32 select_sprite_entry();
 void func_80047784(void *object_data, s16 table_index, s16 entry_index);
 void advance_sprite_animation_and_textures(void *entity);
-s32 refresh_actor_facing_and_lifecycle();
+struct ActorRecord;
+#include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
@@ -424,7 +261,6 @@ s32 func_80042900(ActorRecord *entry, s32 effect_id);
 void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance();
 
-s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosition *position, Rec_D_80082E80 *tile, void *actor);
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
 s32 update_spinning_actor_fall();
 s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
@@ -432,7 +268,6 @@ void project_sprite_commands(void *context, struct ObjectPosition *position, str
 void unlink_node();
 void select_record_entry_and_value(void *state, void *entries, short index);
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
-s32 read_stream_cue_start_offset(void);
 s32 lookup_masked_byte_table(ActorRecord *actor);
 #include "dungeon/item.h"
 void *create_status_linked_render_effect();
@@ -455,7 +290,7 @@ extern u8 D_801758FC[];
 extern u8 D_80175904[];
 extern u8 D_80175920[];
 extern u8 flame_effect_load_done[];
-extern u8 flame_transition_object[];
+extern ObjectNodeHeader *flame_transition_object;
 void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id);
 void update_flame_motion_and_facing(struct ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *entity);
 void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, SpriteFrameState *sprite, ActorRecord *creature);

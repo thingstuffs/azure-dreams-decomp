@@ -21,12 +21,7 @@ typedef struct S_80024CD4_0 {
 } S_80024CD4_0;   /* arg0 in emit_particle_then_wait_for_path_release */
 
 
-typedef struct {
-    s16 value;
-    u8 pad[8];
-} Flag;
 
-extern Flag path_effect_release_flag;
 
 /* Advance the effect state, update its ramp and color, and apply its transform. */
 void emit_particle_then_wait_for_path_release(void *effect, ObjectPosition *transform, SpriteFrameState *visual) {

@@ -2,9 +2,11 @@
 #define TOWN_PLAYER_POSITION_H
 struct TownObjectRecord;
 struct SpriteFrameState;
+struct TileObject;
 /* Prototypes of the functions defined in src/town/player/position/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
+#include "town/player/interaction_updates.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
 #include "shared/position_views.h"
@@ -43,7 +45,7 @@ void follow_linked_position_until_timeout(TownObjectRecord *state, ObjectPositio
 void resolve_collision_axis_order(ObjectPosition *position);
 
 /* initialize_actor_position_interaction_action.c */
-void initialize_actor_position_interaction_action(TownObjectRecord *record, ObjectPosition *unused, s32 setup_value);
+void initialize_actor_position_interaction_action(TownObjectRecord *record, ObjectPosition *unused, struct TileObject *setup_value);
 
 /* interpolate_position_by_angle_offset.c */
 void interpolate_position_by_angle_offset(void *motion, ObjectPosition *position);
@@ -65,7 +67,6 @@ void set_player_handler_and_position_value(TownObjectRecord *object, ObjectPosit
 void store_position_and_compute_delta(s32 *newValue);
 
 /* update_actor_position_and_interaction.c */
-void update_actor_position_and_interaction(TownObjectRecord *actor, ObjectPosition *body, s32 context);
 
 void advance_player_position_and_angle(void *work_data, ObjectPosition *position_data, struct SpriteFrameState *sprite);
 

@@ -37,7 +37,6 @@ s32 rand();                      /* extern */
 #include "town/shop/display_objects.h"       /* extern */
 extern s32 town_money;
 extern u8 D_80022514[0x100];
-extern ObjectNodeHeader *race_track_payout_widget;
 
 typedef struct DialogArgs {
     s16 state;

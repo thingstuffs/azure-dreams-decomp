@@ -18,7 +18,7 @@ typedef struct S_800362A0_0 {
 /* If the flag at offset 0x50 is set, marks the linked state and selects func_80036154. */
 void advance_message_after_window_shrinks(S_800362A0_0 *state) {
     if (state->unk_50 != 0) {
-        ((S_800362A0_2 *)(((Rec_func_80036210_arg0 *)state)->unk_74.as_pv))->unk_84 = 1;
+        ((S_800362A0_2 *)(((Rec_func_80036210_arg0 *)state)->unk_74))->unk_84 = 1;
         state->unk_68 = &select_menu_initializer_from_message_handler;
     }
 }

@@ -8,8 +8,8 @@
 #include "records/Rec_D_80082E80.h"
 
 typedef struct S_80170D58_0 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
     union {
         struct { s32 v; } at00;
         struct { s16 v; } at00u;
@@ -45,24 +45,24 @@ void update_motion_and_grow_sprite(void *motion_arg, void *position_arg, SpriteF
     u16 scale_y;
     u16 life_ticks;
 
-    position->unk_00.at00.v += motion->unk_54;
+    position->unk_00.v += motion->unk_54;
     motion->unk_54 += motion->unk_60;
-    if (((s16)sample_terrain_surface_height(position->unk_00.at02.v, position->unk_04.at02.v,
+    if (((s16)sample_terrain_surface_height(position->unk_00.unsigned_parts.integer, position->unk_04.unsigned_parts.integer,
                        position->unk_08.at02.v) < 0x200) &&
-        ((s16)check_left_tile_and_center_height(position->unk_00.at02.v, position->unk_04.at02.v,
+        ((s16)check_left_tile_and_center_height(position->unk_00.unsigned_parts.integer, position->unk_04.unsigned_parts.integer,
                             position->unk_08.at02.v) != 0)) {
-        position->unk_00.at00.v -= motion->unk_54;
+        position->unk_00.v -= motion->unk_54;
         motion->unk_54 = 0;
         motion->unk_60 = 0;
     }
 
-    position->unk_04.at00.v += motion->unk_58;
+    position->unk_04.v += motion->unk_58;
     motion->unk_58 += motion->unk_64;
-    if (((s16)sample_terrain_surface_height(position->unk_00.at02.v, position->unk_04.at02.v,
+    if (((s16)sample_terrain_surface_height(position->unk_00.unsigned_parts.integer, position->unk_04.unsigned_parts.integer,
                        position->unk_08.at02.v) < 0x200) &&
-        ((s16)check_left_tile_and_center_height(position->unk_00.at02.v, position->unk_04.at02.v,
+        ((s16)check_left_tile_and_center_height(position->unk_00.unsigned_parts.integer, position->unk_04.unsigned_parts.integer,
                             position->unk_08.at02.v) != 0)) {
-        position->unk_04.at00.v -= motion->unk_58;
+        position->unk_04.v -= motion->unk_58;
         motion->unk_58 = 0;
         motion->unk_64 = 0;
     }
@@ -70,11 +70,11 @@ void update_motion_and_grow_sprite(void *motion_arg, void *position_arg, SpriteF
     position->unk_08.at00.v += motion->unk_5C;
     motion->unk_5C += motion->unk_68;
     height = position->unk_08.at02.v;
-    if ((s16)sample_terrain_surface_height(position->unk_00.at02.v, position->unk_04.at02.v,
+    if ((s16)sample_terrain_surface_height(position->unk_00.unsigned_parts.integer, position->unk_04.unsigned_parts.integer,
                       (s16)(position->unk_08.at02u.v - 4)) - 0x10 < height) {
         motion->unk_5C = 0;
         position->unk_08.at02.v =
-            (s16)sample_terrain_surface_height(position->unk_00.at02.v, position->unk_04.at02.v,
+            (s16)sample_terrain_surface_height(position->unk_00.unsigned_parts.integer, position->unk_04.unsigned_parts.integer,
                           (s16)(position->unk_08.at02u.v - 4)) - 0x11;
         position->unk_08.at00u.v = 0;
         if (motion->unk_1A == 0) {

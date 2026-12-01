@@ -24,7 +24,6 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor/motion.h"
 #include "dungeon/monster/viper.h"
 
-extern u8 saber_action_direction_frames[];
 
 /* Advances the actor_in action state and updates its directional animation. */
 void advance_actor_action_and_direction(ActorRecord *action, ObjectPosition *context, SpriteFrameState *sprite_in, ActorRecord *actor_in) {

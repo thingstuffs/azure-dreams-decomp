@@ -4,35 +4,7 @@
 #include "slus.h"
 #include "slus/audio_master_level.h"
 
-typedef struct {
-    s32 f00, f04, f08, f0c, f10, f14, f18, f1c, f20, f24, f28, f2c;
-    s32 f30, f34, f38, f3c, f40, f44;
-    s8 f48;
-    u8 f49;
-    s8 f4a, f4b, f4c, f4d[3];
-} S_80085FA8;
 
-typedef struct {
-    s16 f00, f02, f04;
-    u16 f06;
-    u8 pad08[0x10];
-    s16 f18, f1a;
-    s8 f1c, f1d;
-    u8 pad1e[8];
-    s8 f26, f27, f28;
-    u8 pad29[3];
-    s32 f2c, f30;
-    u8 pad34[8];
-    s32 f3c;
-    u8 pad40[2];
-    s8 f42, f43, f44;
-    u8 pad45[3];
-    s32 f48, f4c;
-    u8 pad50[8];
-    s32 f58;
-    u8 pad5c[0x14];
-    s32 f70, f74;
-} S_80085458;
 
 typedef struct {
     s32 f00, f04, f08, f0c, f10, f14, f18, f1c, f20, f24, f28, f2c;
@@ -59,8 +31,6 @@ typedef struct {
     u8 pad99[3];
 } S_80084960;
 extern S_80084960 audio_channel_controls[16];
-extern S_80085458 audio_voice_records[24];
-extern S_80085FA8 audio_sequence_tracks[32];
 
 /* Resets global state tables and applies per-entry and combined flags. */
 void audio_reset_sequence_tracks_and_channels(void) {
@@ -71,47 +41,47 @@ void audio_reset_sequence_tracks_and_channels(void) {
     combined_flags = 0;
     audio_master_level.f0 = 0x7F;
     for (entry_index = 0; entry_index < 0x20; entry_index++) {
-        audio_sequence_tracks[entry_index].f00 = 0;
-        audio_sequence_tracks[entry_index].f04 = 0;
-        audio_sequence_tracks[entry_index].f08 = 0;
-        audio_sequence_tracks[entry_index].f0c = 0;
-        audio_sequence_tracks[entry_index].f10 = 0;
-        audio_sequence_tracks[entry_index].f18 = 0;
-        audio_sequence_tracks[entry_index].f1c = 0;
-        audio_sequence_tracks[entry_index].f20 = 0;
-        audio_sequence_tracks[entry_index].f24 = 0;
-        audio_sequence_tracks[entry_index].f28 = 0;
-        audio_sequence_tracks[entry_index].f2c = 1;
-        audio_sequence_tracks[entry_index].f34 = 0;
-        audio_sequence_tracks[entry_index].f38 = 0;
-        audio_sequence_tracks[entry_index].f3c = 0x78;
-        audio_sequence_tracks[entry_index].f40 = 0;
-        audio_sequence_tracks[entry_index].f48 = 0;
-        audio_sequence_tracks[entry_index].f49 = 0xFF;
-        audio_sequence_tracks[entry_index].f4a = 0;
-        audio_sequence_tracks[entry_index].f4c = 0;
+        audio_sequence_tracks[entry_index].position = 0;
+        audio_sequence_tracks[entry_index].unk_04 = 0;
+        audio_sequence_tracks[entry_index].unk_08 = 0;
+        audio_sequence_tracks[entry_index].unk_0C = 0;
+        audio_sequence_tracks[entry_index].unk_10 = 0;
+        audio_sequence_tracks[entry_index].step = 0;
+        audio_sequence_tracks[entry_index].next_position = 0;
+        audio_sequence_tracks[entry_index].tempo = 0;
+        audio_sequence_tracks[entry_index].tick_step = 0;
+        audio_sequence_tracks[entry_index].unk_28 = 0;
+        audio_sequence_tracks[entry_index].track_finished = 1;
+        audio_sequence_tracks[entry_index].unk_34 = 0;
+        audio_sequence_tracks[entry_index].previous_position = 0;
+        audio_sequence_tracks[entry_index].unk_3C = 0x78;
+        audio_sequence_tracks[entry_index].unk_40 = 0;
+        audio_sequence_tracks[entry_index].unk_48 = 0;
+        audio_sequence_tracks[entry_index].unk_49 = 0xFF;
+        audio_sequence_tracks[entry_index].running_status = 0;
+        audio_sequence_tracks[entry_index].channel = 0;
     }
 
     for (entry_index = 0; entry_index < audio_voice_count[0]; entry_index++) {
-        if ((u16)audio_voice_records[entry_index].f06 < 0x10) {
-            audio_voice_records[entry_index].f00 = entry_index;
-            audio_voice_records[entry_index].f1a = 0;
-            audio_voice_records[entry_index].f18 = 0x40;
-            audio_voice_records[entry_index].f1d = 0;
-            audio_voice_records[entry_index].f27 = 0;
-            audio_voice_records[entry_index].f26 = 0;
-            audio_voice_records[entry_index].f28 = 0;
-            audio_voice_records[entry_index].f2c = 0;
-            audio_voice_records[entry_index].f30 = 0;
-            audio_voice_records[entry_index].f3c = 0;
-            audio_voice_records[entry_index].f43 = 0;
-            audio_voice_records[entry_index].f42 = 0;
-            audio_voice_records[entry_index].f44 = 0;
-            audio_voice_records[entry_index].f48 = 0;
-            audio_voice_records[entry_index].f4c = 0;
-            audio_voice_records[entry_index].f58 = 0;
-            audio_voice_records[entry_index].f70 = 0x40;
-            audio_voice_records[entry_index].f74 = 0x40;
+        if ((u16)audio_voice_records[entry_index].channel < 0x10) {
+            audio_voice_records[entry_index].index = entry_index;
+            audio_voice_records[entry_index].active = 0;
+            audio_voice_records[entry_index].unk_18 = 0x40;
+            audio_voice_records[entry_index].sustain_hold = 0;
+            audio_voice_records[entry_index].vibrato_phase = 0;
+            audio_voice_records[entry_index].vibrato_delay_ticks = 0;
+            audio_voice_records[entry_index].vibrato_ramp_ticks = 0;
+            audio_voice_records[entry_index].vibrato_depth = 0;
+            audio_voice_records[entry_index].vibrato_target_depth = 0;
+            audio_voice_records[entry_index].unk_3C = 0;
+            audio_voice_records[entry_index].unk_43 = 0;
+            audio_voice_records[entry_index].unk_42 = 0;
+            audio_voice_records[entry_index].unk_44 = 0;
+            audio_voice_records[entry_index].unk_48 = 0;
+            audio_voice_records[entry_index].unk_4C = 0;
+            audio_voice_records[entry_index].unk_58 = 0;
+            audio_voice_records[entry_index].unk_70 = 0x40;
+            audio_voice_records[entry_index].unk_74 = 0x40;
             entry_flags = audio_voice_masks[entry_index];
             sound_reset_indexed_voice_envelope(entry_index);
             combined_flags |= entry_flags;

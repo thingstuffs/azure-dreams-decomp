@@ -175,7 +175,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-        if (((Rec_D_80082E80 *)sprite)->unk_2C.as_pu8 != pulunpa_frame_set_1) {
+        if (((Rec_D_80082E80 *)sprite)->unk_2C != pulunpa_frame_set_1) {
             u8 *anim_table;
             s32 direction;
 

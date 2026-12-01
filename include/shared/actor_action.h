@@ -2,17 +2,6 @@
 #define SHARED_ACTOR_ACTION_H
 #include "common.h"
 
-/* Action pointer, signed/unsigned timer alternatives and phase; sparse 0x9C view. */
-/* Action-control slice within actor work; monster movement callbacks initialize its phase and timer.
- * advance_actor_timed_transition and directional movement handlers use this same slice. */
-typedef struct ActorActionTimerView {
-    u8 pad_00[0x8C];
-    void * next_action; /* actor action callback to resume after the timed movement finishes */
-    u8 pad_90[0x6];
-    union { s16 s; u16 u; } timer; /* action countdown in update ticks; -1 waits for animation flags, zero completes the wait */
-    u8 pad_98[0x3];
-    u8 phase; /* phase within the current actor action */
-} ActorActionTimerView;
 
 /* Callback/action pointer and phase; preserve the sparse 0x9C extent. */
 /* Action callback/phase slice borrowed from the pooled actor work.
@@ -27,8 +16,8 @@ typedef struct ActorActionStateView {
 /* Action record used by the directional action handlers; preserve every union path. */
 typedef struct ActorActionView {
     unsigned char pad_00[0x8C];
-    union { int code; void *record; unsigned char *frames; int *word; } nextAction;
-    union { int v; struct { unsigned short frac; short i; } w; } motionOffset;
+    u8 pad_8C[0x4];
+    u8 pad_90[0x4];
     unsigned char pad_94[0x4];
     unsigned short flags;
     unsigned char behavior;

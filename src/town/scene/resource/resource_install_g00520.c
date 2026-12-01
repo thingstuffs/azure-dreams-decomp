@@ -41,10 +41,10 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 sta
     s32 available;
     s32 index;
     u32 *allocation;
-    TownAllocEntry *entry;
-    TownAllocEntry *entry_base;
+    ResourceCacheEntry *entry;
+    ResourceCacheEntry *entry_base;
     s32 entry_offset;
-    TownAllocEntry *table;
+    ResourceCacheEntry *table;
 
     index = start_index;
     allocation = find_packed_resource_descriptor(kind, state, value);
@@ -59,8 +59,8 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 sta
         reset_resource_entry(index);
     } else if (available < alloc_size) {
         entry_base = resource_cache_records;
-        entry_offset = index * sizeof(TownAllocEntry);
-        entry = (TownAllocEntry *)(entry_offset + (u8 *)entry_base);
+        entry_offset = index * sizeof(ResourceCacheEntry);
+        entry = (ResourceCacheEntry *)(entry_offset + (u8 *)entry_base);
         available += entry->size;
         reset_resource_entry(index);
         while (available < alloc_size) {
@@ -75,8 +75,8 @@ s32 install_resource_descriptor_at_front(s32 kind, s32 state, s32 value, s32 sta
     reset_resource_entry(index + 1);
     table = resource_cache_records;
     table[0].kind = kind;
-    table[0].state = state;
-    table[0].value = value;
+    table[0].group = state;
+    table[0].id = value;
     table[0].size = alloc_size;
     start_cd_read(allocation, town_resource_buffer);
     return 0;

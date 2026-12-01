@@ -1,7 +1,7 @@
+#include "town/scene/image_links.h"
 #include "common.h"
 #include "shared/town_scene_image.h"
 
-#include "town/scene.h"
 
 /* Initialized data at the tail of the 2-sector scene image TOWN [0x8D0000,0x8D1000), at
  * 0x80016CC0..0x80017000 under its 0x80016000 link base.  Words [15..16] are the record named by the

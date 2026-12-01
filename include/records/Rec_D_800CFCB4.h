@@ -26,7 +26,7 @@ typedef struct Rec_D_800CFCB4 {
     u8 pad_3C[0xC];
     void * unk_48;
     s8 unk_4C;
-    union { s8 as_s8; u8 as_u8; } unk_4D;   /* read as s8 by 1, u8 by 1 */
+    s8 unk_4D;   /* read as s8 by 1, u8 by 1 */
     u8 pad_4E[0x2];
     s32 unk_50;
     u8 pad_54[0x30];

@@ -37,7 +37,6 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 extern void func_80173D10(void *, void *, void *, void *);
 
-extern u8 kraken_action_resume_address[];
 
 /* Updates the actor's animation state, timers, and action transitions. */
 void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)

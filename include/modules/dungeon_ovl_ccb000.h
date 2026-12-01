@@ -67,7 +67,7 @@ typedef struct {
 
 typedef struct CL_CCB000_80170920_S_80170920_0 {
     u8 pad_00[0x1C];
-    u16 unk_1C;
+    s16 unk_1C;
     u8 pad_1E[0x6];
     s16 unk_24;
     s16 unk_26;
@@ -76,27 +76,8 @@ typedef struct CL_CCB000_80170920_S_80170920_0 {
 
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
 
-typedef struct CL_CCB000_80170A5C_S_80170A5C_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-} CL_CCB000_80170A5C_S_80170A5C_1;   /* result in spawn_block_slot_c */
 
-typedef struct CL_CCB000_80170A5C_S_80170A5C_2 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} CL_CCB000_80170A5C_S_80170A5C_2;   /* part0 in spawn_block_slot_c */
 
-typedef struct CL_CCB000_80170A5C_S_80170A5C_4 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} CL_CCB000_80170A5C_S_80170A5C_4;   /* result_copy in spawn_block_slot_c */
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 
@@ -167,7 +148,7 @@ typedef struct CL_CCB000_8017102C_S_8017102C_2 {
     u8 pad_00[0x14];
     u16 unk_14;
     u8 pad_16[0xE];
-    union { struct { u8 x; u8 y; } bytes; u16 packed; } tile;
+    u8 pad_24[0x2];
     s8 unk_26;
     u8 pad_27[0x5];
     u8 *unk_2C;
@@ -180,11 +161,6 @@ typedef struct CL_CCB000_8017102C_S_8017102C_3 {
     u8 unk_9A;
 } CL_CCB000_8017102C_S_8017102C_3;   /* D_800814A8 in dispatch_block_turn_actions_slot_c */
 
-typedef struct CL_CCB000_8017102C_S_8017102C_4 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} CL_CCB000_8017102C_S_8017102C_4;   /* &D_80082E80 in dispatch_block_turn_actions_slot_c */
 
 
 /* Advance the action dispatcher and select the actor's next movement or animation state. */
@@ -290,14 +266,6 @@ typedef struct CL_CCB000_80172180_S_80172180_2 {
  /* extern */
  /* extern */
 
-typedef struct CL_CCB000_80172298_S_80172628_0 {
-    u8 pad_00[0x46];
-    u16 unk_46;
-    u8 pad_48[0x29];
-    u8 unk_71;
-    u8 pad_72[0x28];
-    s8 unk_9A;
-} CL_CCB000_80172298_S_80172628_0;   /* hold_arg0 in check_block_action_ready_slot_c */
 
 /* Update entity state and flags according to the state query result. */
 
@@ -356,43 +324,11 @@ typedef struct CL_CCB000_801729A8_S_801729A8_0 {
     u8 phase;
 } CL_CCB000_801729A8_S_801729A8_0;   /* arg0 in update_block_attack_slot_c */
 
-typedef struct CL_CCB000_801729A8_S_801729A8_3 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} CL_CCB000_801729A8_S_801729A8_3;   /* arg1 in update_block_attack_slot_c */
 
 /* Advances a timed actor animation and performs its completion cleanup. */
 
-typedef struct CL_CCB000_80172BCC_S_func_80C953CC_1 {
-    u8 pad_00[0x8C];
-    void *unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-} CL_CCB000_80172BCC_S_func_80C953CC_1;
 
-typedef struct CL_CCB000_80172BCC_S_func_80C953CC_2 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} CL_CCB000_80172BCC_S_func_80C953CC_2;
 
-typedef struct CL_CCB000_80172BCC_S_func_80C953CC_3 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0xF];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x6];
-    void *unk_2C;
-} CL_CCB000_80172BCC_S_func_80C953CC_3;
 
 typedef struct CL_CCB000_80172BCC_S_func_80C953CC_4 {
     u8 pad_00[0x8];
@@ -463,15 +399,6 @@ typedef struct CL_CCB000_80172BCC_Item {
 
 /* Advance the actor's item action, spawn its effect, and restore its position when finished. */
 
-typedef struct CL_CCB000_801730E0_S_801730E0_0 {
-    u8 pad_00[0x8C];
-    u8 * unk_8C;
-    u8 pad_90[0x6];
-    s16 timer;
-    u8 pad_98[0x3];
-    u8 phase;
-} CL_CCB000_801730E0_S_801730E0_0;   /* arg0 in update_block_value_reaction_slot_c */
-
 /* Advance the action wait states, then reset motion and switch scripts. */
 
 /* extern */
@@ -509,18 +436,6 @@ typedef struct CL_CCB000_8017339C_S_80173D4C_1 {
     s8 unk_26;
 } CL_CCB000_8017339C_S_80173D4C_1;   /* arg2 in update_block_status_animation_slot_c */
 
-typedef struct CL_CCB000_8017339C_S_80173D4C_2 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x5];
-    u8 unk_25;
-    u8 pad_26[0x4];
-    s16 unk_2A;
-    u8 pad_2C[0x38];
-    s16 unk_64;
-    u8 pad_66[0x7];
-    s8 unk_6D;
-} CL_CCB000_8017339C_S_80173D4C_2;   /* arg3 in update_block_status_animation_slot_c */
 
 /* Advances the actor_in action state and updates its directional animation. */
 
@@ -591,22 +506,6 @@ typedef struct {
 } __attribute__((packed)) CL_CCB000_80173CFC_Copy12;
 
 
-typedef struct CL_CCB000_80173CFC_S_80173CFC_1 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    void * unk_08;
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-    u8 pad_0F[0x1];
-    s16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    u8 pad_16[0x4];
-    s16 unk_1A;
-    s16 unk_1C;
-    s16 unk_1E;
-} CL_CCB000_80173CFC_S_80173CFC_1;   /* data in create_gray_fading_sprite_slot_c */
 
 /* Creates an effect at an offset from the source position with randomized rotation. */
 
@@ -626,36 +525,9 @@ typedef struct CL_CCB000_80174724_S_80C96F24_0 {
     u16 unk_A4;
 } CL_CCB000_80174724_S_80C96F24_0;   /* arg0 in create_segmented_effect_rings_slot_c */
 
-typedef struct CL_CCB000_80174724_S_80C96F24_2 {
-    u8 pad_00[0xA4];
-    u16 unk_A4;
-} CL_CCB000_80174724_S_80C96F24_2;   /* arg0_reload in create_segmented_effect_rings_slot_c */
 
-typedef struct CL_CCB000_80174724_S_80C96F24_4 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    s16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} CL_CCB000_80174724_S_80C96F24_4;   /* state in create_segmented_effect_rings_slot_c */
 
-typedef struct CL_CCB000_80174724_S_80C96F24_6 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} CL_CCB000_80174724_S_80C96F24_6;   /* arg1_reload in create_segmented_effect_rings_slot_c */
 
-typedef struct CL_CCB000_80174724_S_80C96F24_7 {
-    u8 pad_00[0xA4];
-    u16 unk_A4;
-} CL_CCB000_80174724_S_80C96F24_7;   /* arg0_counter in create_segmented_effect_rings_slot_c */
 
 typedef struct {
     u8 bytes[12];
@@ -667,12 +539,6 @@ extern void *memcpy(void *, const void *, u32);
 
 /* extern */
 
-typedef struct CL_CCB000_80174B3C_S_80174B3C_0 {
-    u8 pad_00[0x6D];
-    s8 unk_6D;
-    u8 pad_6E[0x3];
-    u8 unk_71;
-} CL_CCB000_80174B3C_S_80174B3C_0;   /* entity in begin_block_action_23_slot_c */
 
 typedef struct S_80174B3C_1 {
     u8 pad_00[0x8C];
@@ -693,10 +559,6 @@ typedef struct CL_CCB000_80174B3C_S_80174B3C_2 {
 
 /* Processes input, then blends three state channels toward 0x80 and marks completion. */
 
-typedef struct CL_CCB000_80174D14_S_80C97514_12 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} CL_CCB000_80174D14_S_80C97514_12;   /* temp_v0_2 in update_block_replacement_slot_c */
 
 typedef struct CL_CCB000_80174D14_S_80C97514_15 {
     u8 pad_00[0x2A];
@@ -722,11 +584,6 @@ typedef struct CL_CCB000_80174D14_S_80C97514_2 {
     u8 unk_00;
 } CL_CCB000_80174D14_S_80C97514_2;   /* &D_8015D3A9 in update_block_replacement_slot_c */
 
-typedef struct CL_CCB000_80174D14_S_80C97514_4 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-} CL_CCB000_80174D14_S_80C97514_4;   /* temp_a1 in update_block_replacement_slot_c */
 
 typedef struct CL_CCB000_80174D14_S_80C97514_5 {
     ObjectNodeHeader header;
@@ -736,7 +593,7 @@ typedef struct CL_CCB000_80174D14_S_80C97514_7 {
     u8 pad_00[0x4];
     s8 unk_04;
     u8 pad_05[0x7];
-    union { s32 s; void * u; } unk_0C;   /* accessed as both */
+    void *unk_0C;
     s32 unk_10;
     u16 unk_14;
     u8 pad_16[0x6];
@@ -819,7 +676,6 @@ extern void initialize_timed_motion_step(s32, s32);
 extern s32 get_entity_effect_value(void *, s32);
 extern void clear_slots_of_type(void *, s32);
 extern void func_80042B68(void *, s32);
-extern int read_stream_cue_start_offset(void);
 extern s32 register_node(ObjectNodeHeader *, void *);
 extern void unlink_node(void *node);
 extern void select_sprite_entry(void *, s16, s16);
@@ -853,7 +709,7 @@ extern void set_or_clear_actor_status_slot(void *, s32, s32);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites the first argument. */
 extern void update_actor_status_and_mp(void *);
 extern void initialize_actor_sprite_and_animation(void *, void *, void *, s16);
-extern s32 refresh_actor_facing_and_lifecycle();
+#include "dungeon/actor/lifecycle.h"
 extern void begin_pushed_actor_move(void *state_in, struct ObjectPosition *unused, void *position_in, void *actor_in);
 extern s32 begin_ready_actor_directional_action(void *, void *, void *, u8 *);
 extern void begin_actor_move_to_target_facing(void *, void *, void *, void *);
@@ -878,25 +734,25 @@ extern s16 sample_terrain_surface_height(s32,s32,s16);
 void initialize_block_sprite_copy_slot_c(CL_CCB000_8017087C_Object *object, s32 field60_value, CL_CCB000_8017087C_CopyFields *source_coords);
 void expand_then_shrink_effect(void *effect_arg, void *unused, SpriteFrameState *visual);
 void *spawn_block_slot_c(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
-void dispatch_block_turn_actions_slot_c(CL_CCB000_8017102C_S_8017102C_0 *state, void *motion, CL_CCB000_8017102C_S_8017102C_2 *sprite, CL_CCB000_8017102C_S_8017102C_1 *actor);
+void dispatch_block_turn_actions_slot_c(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_block_path_slot_c(void *motion, ObjectPosition *update_param, void *entity, void *state);
-void choose_block_move_slot_c(Rec_func_800A9E70_arg0 *move_data, ObjectPosition *context, TileObject *position_data, ActorRecord *actor_data);
-s32 try_begin_block_attack_slot_c(Rec_func_800A9E70_arg0 *action_state, ObjectPosition *motion_param, void *sprite_arg, ActorRecord *actor);
-void begin_block_attack_slot_c(CL_CCB000_80172180_S_80172180_1 *state, s32 position, CL_CCB000_80172180_S_80172180_2 *render_state, void *entity);
+void choose_block_move_slot_c(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
+s32 try_begin_block_attack_slot_c(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor);
+void begin_block_attack_slot_c(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);
 s32 check_block_action_ready_slot_c(void *entity_arg, ObjectPosition *primary_context_arg, void *secondary_context_arg, s32 force_state_arg);
 void finish_block_tile_move_slot_c(ActorRecord *state_arg,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_hop_slot_c(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *map_entry, ActorRecord *actor);
 void finish_block_linked_motion_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 
 void update_block_spell_slot_c(ActorRecord *work, ObjectPosition *position, SpriteFrameState *entity, CL_CCB000_80172BCC_S_func_80C953CC_4 *actor);
-void update_block_value_reaction_slot_c(CL_CCB000_801730E0_S_801730E0_0 *state, struct ObjectPosition *motion, struct SpriteFrameState *action, ActorRecord *entity);
+void update_block_value_reaction_slot_c(ActorRecord *state, struct ObjectPosition *motion, struct SpriteFrameState *action, ActorRecord *entity);
 void update_block_defeat_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_hop_shrink_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_removal_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_hop_grow_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_status_animation_slot_c(void *action, ObjectPosition *context, SpriteFrameState *sprite_in, ActorRecord *actor_in);
 void wait_block_mp_recovery_slot_c(void *actor_in, ObjectPosition *position, SpriteFrameState *target, ActorRecord *entity_in);
-void update_block_parent_motion_slot_c(S_80173A38_0 *state, ObjectPosition *position, SpriteFrameState *sprite, CL_CCB000_80173A38_S_80173A38_2 *actor);
+void update_block_parent_motion_slot_c(ActorRecord *state, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_thrown_travel_slot_c(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void finish_block_terrain_move_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void finish_block_spinning_fall_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
@@ -907,7 +763,7 @@ void draw_shaded_effect_quad_slot_c(RadialBandSegment *quad, ObjectPosition *pos
 s32 draw_linked_effect_quads_slot_c(void *point, ObjectPosition *position, SpriteFrameState *color);
 void update_flashing_effect_segment_slot_c(RadialBandSegment *effect, ObjectPosition *position, SpriteFrameState *effect_param);
 void create_segmented_effect_rings_slot_c(CL_CCB000_80174724_S_80C96F24_0 *owner, ObjectPosition *origin, SpriteFrameState *entity);
-void begin_block_action_23_slot_c(S_80174B3C_1 *state, ObjectPosition *unused_position, void *unused_render_state, ActorRecord *entity);
+void begin_block_action_23_slot_c(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
 void func_8015CBE8(u8 *task, void *context, u8 *input);
 void update_block_replacement_slot_c(CL_CCB000_80174D14_S_80C97514_0 *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void finish_block_floor_trap_slot_c(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);

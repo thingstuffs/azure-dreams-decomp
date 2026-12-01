@@ -3,19 +3,14 @@
 #include "town/map.h"
 #include "town/player/position.h"
 #include "town/scene/corrected_probe_samples_data.h"
+#include "town/scene/motion/offset_queries.h"
 
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 unused[3];
-} LocalRecord;
 typedef struct { s32 x; s32 y; s32 z; } Vec3i;
 s16 select_lowest_corrected_probe(Vec3i *origin, Vec4i *items, s32 count, s32 *best_item, s32 best_value, s32 initial_item);
 
 /* Selects the smaller position query result, capped at 64, and writes its associated value. */
 s16 query_capped_surface_height(ObjectPosition *position, s32 *out_value) {
-    LocalRecord local_pos;
+    TownPositionQueryScratch local_pos;
     s32 query_value;
     ObjectPosition *motion;
     s32 *query_value_ptr;

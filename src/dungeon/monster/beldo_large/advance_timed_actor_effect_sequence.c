@@ -96,7 +96,7 @@ void advance_timed_actor_effect_sequence(ActorRecord *sequence, ObjectPosition *
         transform->velocity_y.v = 0;
         transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
-        anim_mode = sequence->unk_AC.byte;
+        anim_mode = sequence->unk_AC.parts.mode;
         switch (anim_mode) {
         case 0:
             current_anim_table = sprite->frameTable;

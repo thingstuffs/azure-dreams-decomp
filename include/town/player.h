@@ -1,9 +1,11 @@
 #ifndef TOWN_PLAYER_H
 #define TOWN_PLAYER_H
 struct SpriteFrameState;
+struct TileObject;
 struct ObjectPosition;
 
 #include "common.h"
+#include "town/player/interaction_updates.h"
 #include "town/player/record.h"
 
 
@@ -23,7 +25,7 @@ void initialize_player_data_reference(struct S_8009A18C_0 *data_ref, struct Obje
 
 /* Phase-specific names of the existing linked-value and flag helpers. */
 
-void set_no_op_scene_handler(s32 **out_ptr, struct ObjectPosition *unused_position, s32 unused_context);
+void set_no_op_scene_handler(s32 **out_ptr, struct ObjectPosition *unused_position, void *unused_context);
 
 void initialize_threshold_interaction_action(TownPlayerRecord *record, struct ObjectPosition *unused_entity, s32 unused_context);
 
@@ -138,7 +140,6 @@ void invoke_object_state_callback(struct S_80097D2C_0 *object, struct ObjectPosi
 void initialize_record_and_select_active_data(void *record, ObjectPosition *position, SpriteFrameState *sprite);
 void initialize_shared_scene_data(s32 **out_ptr, void *unused_position, struct SpriteFrameState *unused_sprite);
 void accelerate_toward_angle_capped(s16 angle, s32 max_length, ObjectPosition *vector);
-void update_actor_movement_and_interaction(void *actor, ObjectPosition *position, s32 context);
 void update_ground_countdown_unless_busy(void *state, ObjectPosition *object, s32 context);
 
 extern s8 D_800CFCE9;
@@ -150,4 +151,5 @@ extern s32 D_80110EC0;
 
 extern u8 D_8006CADE[];
 extern s32 player_target_y_bases[3];
+
 #endif

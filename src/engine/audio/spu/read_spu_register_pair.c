@@ -1,8 +1,5 @@
 /* gcc 2.7.2 -O2 — own TU (read_spu_register_pair: caller-extern + D_80079958 multi-view conflict) */
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef int s32;
+#include "engine/audio/spu.h"
 
 typedef struct {
     u8 pad[0x1AA];

@@ -47,7 +47,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
             return;
         }
 
-        action->unk_AC.bytes[3] = 0;
+        action->unk_AC.parts.motion_flag = 0;
         if (actor->target == 0) {
             direction = (actor->facing >> 9) & 7;
             if ((s16)check_layer_offset_height(record->tile_x << 6,
@@ -61,10 +61,10 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                        dir_step_y[direction]) << 6) + 0x20) & 0xFFE0,
                     (s16)(actor->ground_height - 0x20));
                 if ((u16)(terrain_height - actor->ground_height + 0x3F) >= 0x7F) {
-                    action->unk_AC.bytes[3] = 1;
+                    action->unk_AC.parts.motion_flag = 1;
                 }
             } else {
-                action->unk_AC.bytes[3] = 1;
+                action->unk_AC.parts.motion_flag = 1;
             }
         }
 
@@ -86,7 +86,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
             return;
         }
 
-        if (action->unk_AC.bytes[3] == 0) {
+        if (action->unk_AC.parts.motion_flag == 0) {
             direction = (actor->facing >> 8) & 0xE;
             motion->velocity_x.v =
                 (dir_step_x[direction >> 1] << 22) / 8;
@@ -128,7 +128,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                 arc_sample = scaled_arc << 8;
                 next_height = height_delta - arc_sample;
                 action->unk_A0.value = next_height;
-            } else if (action->unk_AC.bytes[3] != 0) {
+            } else if (action->unk_AC.parts.motion_flag != 0) {
                 s32 arc_sample;
 
                 arc_sample = rsin(action->action_timer << 7) >> 4;
@@ -191,7 +191,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
         if (((record->unk_04 == 0x14) &&
              (record->flags & 0x1000)) ||
             (record->flags & 0xE000)) {
-            if (action->unk_AC.bytes[3] == 0) {
+            if (action->unk_AC.parts.motion_flag == 0) {
                 direction = (actor->facing >> 8) & 0xE;
                 motion->velocity_x.v =
                     -((dir_step_x[direction >> 1] << 22) / 8);
@@ -228,7 +228,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                 height_offset = height_delta * action->action_timer;
                 arc_sample = (arc_sample >> 4) << 13;
                 action->unk_A0.value = height_offset - arc_sample;
-            } else if (action->unk_AC.bytes[3] != 0) {
+            } else if (action->unk_AC.parts.motion_flag != 0) {
                 s32 arc_sample;
 
                 arc_sample = rsin(action->action_timer << 8) >> 4;

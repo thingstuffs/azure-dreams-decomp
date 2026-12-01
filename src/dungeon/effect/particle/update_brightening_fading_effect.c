@@ -1806,7 +1806,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
 
         position.x = ((u16)view_reference_entity.x.w.i);
         position.y = ((u16)view_reference_entity.y.w.i);
-        position.z = ((S_func_819615E4_2 *)((u8 *)dungeon_actor_ring_anchor))->unk_88 - 0x50;
+        position.z = dungeon_actor_ring_anchor->ground_height - 0x50;
         transform_offset = ((g_game_work.view.camera_rotation.parts.viewAngle + dungeon_actor_ring_anchor->facing + 0x100) >> 7) & 0x1C;
         resolve_record_orientation_or_fallback(((S_func_819615E4_3 *)((s32)transform_offset + (long)actor_direction_sprites))->unk_00, ((&reference_tile_object)),
                       &position_offset, 0);
@@ -1906,7 +1906,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         if ((s16)phase_value > 0) {
             return;
         }
-        direction = ((((S_func_819615E4_2 *)((u8 *)dungeon_actor_ring_anchor))->unk_2A >> 9) & 7);
+        direction = ((dungeon_actor_ring_anchor->facing >> 9) & 7);
         create_animated_tile_grid(
             (s16)(((table->tile_position.parts.tile_x +
                     (dir_step_x[direction] * 4)) << 6) + 0x20),

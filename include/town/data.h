@@ -278,18 +278,10 @@ extern s16 snowball_round_score_text[];
 extern s32 timed_reaction_entries[];
 extern u8 town_map_square_flag_override_response;
 extern u16 D_800834B6;
-extern u8 D_80288F60[];
-extern u8 D_80288F88[];
-extern u8 D_80288FF0[];
-extern u8 D_80289030[];
-extern u8 D_80289058[];
-extern u8 D_8028DFD8[16];
 extern u16 D_8040C5DE_LOAD[5];
 extern u16 D_8040C5DE_STORE[5];
 extern u8 D_FFFFFE94[];
 extern s32 casino_slot_scene_record;
 extern u8 collection_cutscene_angle_format[];
-extern s32 town_map_gift_item_response;
-extern s32 town_map_gift_unavailable_response;
 
 #endif

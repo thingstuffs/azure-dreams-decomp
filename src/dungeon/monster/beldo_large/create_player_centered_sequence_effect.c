@@ -13,47 +13,6 @@
 #define NULL 0
 #endif
 
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} Vec3i;
-
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-} __attribute__((packed)) PackedVec3i;
-
-typedef struct {
-    u8 pad0[6];
-    s16 field6;
-    void *field8;
-    u8 fieldC;
-    u8 fieldD;
-    u8 fieldE;
-    u8 padF;
-    s16 field10;
-    u8 pad12[2];
-    u16 flags;
-    u8 pad16[6];
-    s16 field1C;
-    s16 field1E;
-} SubObject;
-
-typedef struct {
-    u8 pad0[8];
-    Vec3i *field8;
-    SubObject *fieldC;
-    void *field10;
-    u8 pad14[0x24];
-    s16 field38;
-    u8 pad3A[0xE];
-    PackedVec3i field48;
-} Object;
-
-
-
 
 /* Create and initialize an object at the global position. */
 void create_player_centered_sequence_effect(void *unused_sequence, void *unused_transform, void *unused_sprite)
@@ -66,7 +25,7 @@ void create_player_centered_sequence_effect(void *unused_sequence, void *unused_
     object = allocate_flagged_object_node(0x12);
     if (object != NULL) {
         effect_state = NODE_BODY(object);
-        effect_state->ticks_remaining = 0;
+        effect_state->frame = 0;
         (object->update_callback) = update_staged_particle_emitter;
         register_node(object, project_sprite_chain);
 
@@ -88,7 +47,7 @@ void create_player_centered_sequence_effect(void *unused_sequence, void *unused_
         sub_object->color.c.r = 0x80;
         sub_object->flags |= 0x80;
 
-        (*(PackedVec3i *)((u8 *)object + 0x48)) = *(PackedVec3i *)&encounter_object_position_template;
-        sub_object->source = (u8 *)object + 0x48;
+        effect_state->initial_data = encounter_object_position_template;
+        sub_object->source = &effect_state->initial_data;
     }
 }

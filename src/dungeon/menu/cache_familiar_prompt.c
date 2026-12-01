@@ -215,7 +215,7 @@ s32 prepare_familiar_prompt(CachedFamiliarPrompt *prompt, s32 count)
 
     prompt->parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)resources, count, 9);
     if (prompt->parts != 0) {
-        prompt->packets = (void *)(unsigned long)(u32)append_allocated_node_body((s32 *)resources, 9);
+        prompt->packets = append_allocated_node_body((s32 *)resources, 9);
         if (prompt->packets != 0) {
             prompt->part_common.unk0 = display_vector_defaults.unk0;
             prompt->part_common.unk4 = display_vector_defaults.unk4;

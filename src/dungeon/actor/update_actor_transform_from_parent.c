@@ -5,7 +5,6 @@
 #include "shared/dir_step.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/level.h"
@@ -16,18 +15,15 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/actor/motion.h"
 
-
-typedef struct S_800AC82C_6 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-} S_800AC82C_6;
 
 
 
 /* Updates the actor's position and facing relative to its parent. */
-s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosition *position, Rec_D_80082E80 *tile, void *actor) {
+s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *position, Rec_D_80082E80 *tile, void *actor_body) {
 
+    ActorRecord *actor = (ActorRecord *)actor_body;
     SVECTOR offset;
     u16 dest_x;
     u16 dest_y;
@@ -46,57 +42,57 @@ s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosi
     SpriteFrameState *parent_data;
     ObjectPosition *parent_position;
     void *parent_body;
-    S_800AC82C_6 *parent_rotation;
+    ActorRecord *parent_rotation;
 
-    tile->unk_06.as_s16 = 0;
-    phase = state->unk_9B;
+    tile->unk_06 = 0;
+    phase = state->action_phase;
     if (phase != 0) {
         if (phase != 1) {
             return 0;
         }
     } else {
-        parent_data = NODE_HEADER(((ActorRecord *)actor)->target)->sprite;
+        parent_data = NODE_HEADER(actor->target)->sprite;
         if (find_flagged_record_by_id(parent_data->source, 0) == 0) {
             return 0;
         }
-        state->unk_9B = state->unk_9B + 1;
+        state->action_phase = (u8) (state->action_phase + 1);
     }
-    if (((ActorRecord *)actor)->hp_delta < 0) {
+    if (actor->hp_delta < 0) {
         clear_player_linked_action_flags();
     }
-    if (((ActorRecord *)actor)->pending_turn_updates != 0) {
+    if (actor->pending_turn_updates != 0) {
         update_actor_status_and_mp(actor);
     }
-    if (((ActorRecord *)actor)->flags1C & 0x200000) {
+    if (actor->flags1C & 0x200000) {
         begin_actor_throw_from_attachment(state, position, tile, actor);
         return 0;
     }
-    parent_body = ((ActorRecord *)actor)->target;
+    parent_body = actor->target;
     parent_data = NODE_HEADER(parent_body)->sprite;
     parent_position = NODE_HEADER(parent_body)->position;
     tile->unk_24 = (u8) parent_data->tile_x;
     tile->unk_25 = (u8) parent_data->tile_y;
-    if (!(((ActorRecord *)actor)->flags1C & ACTOR_LIFTED)) {
+    if (!(actor->flags1C & ACTOR_LIFTED)) {
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
-        state->unk_98 = (u16) (state->unk_98 & 0xFFF7);
-        facing = ((ActorRecord *)((ActorRecord *)actor)->target)->facing;
-        ((ActorRecord *)actor)->movement_facing = facing;
-        tile->unk_24 = (u8) (parent_data->tile_x + *(u8 *) &dir_step_x[(facing >> 9) & 7]);
-        tile->unk_25 = (u8) (parent_data->tile_y + *(u8 *) &dir_step_y[(((ActorRecord *)actor)->movement_facing >> 9) & 7]);
+        state->action_state_flags = (u16) (state->action_state_flags & 0xFFF7);
+        facing = ((ActorRecord *)actor->target)->facing;
+        actor->movement_facing = facing;
+        tile->unk_24 = (u8) (parent_data->tile_x + (u8)dir_step_x[(facing >> 9) & 7]);
+        tile->unk_25 = (u8) (parent_data->tile_y + (u8)dir_step_y[(actor->movement_facing >> 9) & 7]);
         set_record_integer_tile_center(position, tile->unk_24, tile->unk_25);
-        ground_height = sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i), (s16) ((*(u16 *)((u8 *)actor
-            + 0x88)) - 0x20));
+        ground_height = sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i), (s16) (actor->ground_height - 0x20));
         if (ground_height < 0x200) {
-            state->unk_90.at02_s16.v = 0;
-            ((ActorRecord *)actor)->ground_height = ground_height;
+            state->unk_90.parts.high = 0;
+            actor->ground_height = ground_height;
         }
-        if ((find_valid_nearby_position(actor, tile->unk_24, tile->unk_25, &dest_x, &dest_y) << 0x10) != 0) {
+        /* The position helper takes the actor through its byte-pointer declaration. */
+        if ((find_valid_nearby_position((u8 *)actor, tile->unk_24, tile->unk_25, &dest_x, &dest_y) << 0x10) != 0) {
             tile->unk_24 = dest_x;
             tile->unk_25 = dest_y;
             set_record_integer_tile_center(position, tile->unk_24, tile->unk_25);
-            flags = ((ActorRecord *)actor)->flags1C | ACTOR_REFRESH_GROUND;
-            ((ActorRecord *)actor)->flags1C = flags;
+            flags = actor->flags1C | ACTOR_REFRESH_GROUND;
+            actor->flags1C = flags;
             tile_x = tile->unk_24;
             tile_y = tile->unk_25;
             tile_mask = 0x3000;
@@ -104,7 +100,7 @@ s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosi
                 tile_mask = 0x300;
             }
             cycle_map_cell_flags(tile_x, tile_y, tile_mask);
-            ((ActorRecord *)actor)->movement_queue_state = 0;
+            actor->movement_queue_state = 0;
             return 1;
         }
         set_record_integer_tile_center(position, tile->unk_24, tile->unk_25);
@@ -114,18 +110,18 @@ s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosi
     if (resolve_record_orientation_or_fallback(parent_data->source, parent_data, &offset, 0) != 0) {
         position->x.w.i = (u16) ((u16) *lift_jitter_offsets + (parent_position->x.unsigned_parts.integer + ((u16)offset.vx)));
         position->y.w.i = (u16) ((u16) lift_jitter_offsets[1] + (parent_position->y.unsigned_parts.integer + ((u16)offset.vy)));
-        parent_height = ((ActorRecord *)((ActorRecord *)actor)->target)->ground_height;
-        ((ActorRecord *)actor)->ground_height = parent_height;
-        state->unk_90.at02_s16.v = (s16) (((parent_position->z.unsigned_parts.integer + ((u16)offset.vz)) - parent_height) + 8);
-        tile->unk_06.as_s16 = 0x10;
-        ((ActorRecord *)actor)->flags1C = (((ActorRecord *)actor)->flags1C | ACTOR_REFRESH_GROUND);
-        parent_rotation = ((ActorRecord *)actor)->target;
-        prev_parent_angle = (*(s16 *)((u8 *)actor + 0x6A));
-        parent_angle_raw = ((u16)parent_rotation->unk_2A);
-        parent_angle = parent_rotation->unk_2A;
-        angle = (*(u16 *)((u8 *)actor + 0x2A)) - (prev_parent_angle - parent_angle);
-        ((ActorRecord *)actor)->movement_facing = parent_angle_raw;
-        ((ActorRecord *)actor)->facing = angle;
+        parent_height = ((ActorRecord *)actor->target)->ground_height;
+        actor->ground_height = parent_height;
+        state->unk_90.parts.high = (s16) (((parent_position->z.unsigned_parts.integer + ((u16)offset.vz)) - parent_height) + 8);
+        tile->unk_06 = 0x10;
+        actor->flags1C = (actor->flags1C | ACTOR_REFRESH_GROUND);
+        parent_rotation = actor->target;
+        prev_parent_angle = actor->movement_facing;
+        parent_angle_raw = ((u16)parent_rotation->facing);
+        parent_angle = parent_rotation->facing;
+        angle = (u16)actor->facing - (prev_parent_angle - parent_angle);
+        actor->movement_facing = parent_angle_raw;
+        actor->facing = angle;
     }
     return 0;
 }

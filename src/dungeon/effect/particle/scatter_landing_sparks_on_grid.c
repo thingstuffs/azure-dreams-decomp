@@ -3,19 +3,16 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "common.h"
-#include "shared/dungeon_particle_template.h"
 #include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/particle/landing_sparks.h"
 #include "engine/node.h"
 #include "sdk/libc.h"
 
-typedef void (*LandingParticleCallback)(u8 *, u8 *, u8 *);
+typedef void (*LandingParticleCallback)(ScatterLandingSparksOnGridBody *, ObjectPosition *, SpriteFrameState *);
 
 s32 func_80167088(s32);
-
-extern void D_80165AB8(u8 *, u8 *, u8 *);
-
 
    /* ((S_8016604C_0 *)arg0)->unk_08 in scatter_landing_sparks_on_grid */
 
@@ -28,12 +25,13 @@ void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {
     s32 grid_y;
     s32 grid_x;
     SpriteFrameState *sprite;
+    ScatterLandingSparksOnGridBody *effect_state;
     LandingParticleCallback effect_data;
     ObjectNodeHeader *particle;
     ObjectPosition *motion;
 
     grid_x = -2;
-    effect_data = &D_80165AB8;
+    effect_data = &update_landing_particle_fade;
     do {
         grid_y = -5;
         do {
@@ -63,8 +61,9 @@ void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {
                     sprite->color.c.g = 0x20;
                     sprite->scale_y = (s16) jitter_or_scale;
                     sprite->scale_x = (s16) jitter_or_scale;
-                    (*(Packed12 *)((u8 *)particle + 0x56)) = particle_sprite_template;
-                    sprite->source = (((void *)particle) + 0x56);
+                    effect_state = NODE_BODY(particle);
+                    effect_state->sprite_template = particle_sprite_template;
+                    sprite->source = &effect_state->sprite_template;
                 }
             }
             grid_y += 1;

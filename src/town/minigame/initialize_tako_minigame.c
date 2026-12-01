@@ -1,3 +1,4 @@
+#include "town/minigame/image_labels.h"
 #include "town/minigame/tako.h"
 #include "common.h"
 #include "engine/menu.h"
@@ -22,11 +23,7 @@
 
 
 
-typedef struct {
-    s32 v[4];
-} Word4;
 
-extern Word4 tako_score_label[];
 extern u8 D_8002582C[];
 extern u8 D_80025BC8[];
 extern u8 D_80026B78[];

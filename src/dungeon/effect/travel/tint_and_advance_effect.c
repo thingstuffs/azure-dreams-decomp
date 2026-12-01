@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_list.h"
 #include "shared/audio_commands.h"
 #include "shared/dungeon_height_query.h"
 /* Moving target effects, tint changes, radial sprite emission, and shaded point rendering. */

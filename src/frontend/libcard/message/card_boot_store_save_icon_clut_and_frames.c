@@ -3,7 +3,6 @@
 #include "frontend/libcard/message.h"
 #include "sdk/libgpu.h"
 
-extern RECT D_800200B8;
 extern CardSaveIconPalette D_80027E78[];
 
 /* Copy the selected record into the destination and process three descriptor entries. */

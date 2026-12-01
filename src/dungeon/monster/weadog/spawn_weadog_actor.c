@@ -24,7 +24,6 @@
 
 
 extern u8 D_801718E0[];
-extern u8 weadog_action_resume_address[];
 
 
 /*

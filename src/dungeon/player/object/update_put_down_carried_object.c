@@ -16,7 +16,7 @@
 
 typedef struct S_8008F878_1 {
     u8 pad_00[0x8];
-    SpriteAttachment *unk_08;
+    SpriteAttachmentEntry *unk_08;
     u8 pad_0C[0x8];
     u16 unk_14;
     u8 pad_16[0xE];
@@ -25,7 +25,7 @@ typedef struct S_8008F878_1 {
 } S_8008F878_1;   /* arg2 in update_put_down_carried_object */
 
 typedef struct S_8008F878_2 {
-    union { void * p; s32 i; } unk_00;   /* accessed as both */
+    void *unk_00;
 } S_8008F878_2;   /* &D_800DD25C in update_put_down_carried_object */
 
 typedef struct S_8008F878_3 {
@@ -53,9 +53,9 @@ void update_put_down_carried_object(PlayerRecord *action, void *unused, S_8008F8
         if (state == 0) {
             if (find_flagged_record_by_id(action_data->unk_08, 0) == 0) {
                 target = action->unk_124;
-                ((S_8008F878_2 *)(&player_put_down_target))->unk_00.p = target;
+                ((S_8008F878_2 *)(&player_put_down_target))->unk_00 = target;
                 if (target->unk_13 <= 0) {
-                    ((S_8008F878_2 *)(&player_put_down_target))->unk_00.i = 0;
+                    ((S_8008F878_2 *)(&player_put_down_target))->unk_00 = 0;
                 }
                 target_flags = action->unk_124;
                 target_flags->flags1C = (target_flags->flags1C & 0xFFF7FFFF);
@@ -78,8 +78,8 @@ void update_put_down_carried_object(PlayerRecord *action, void *unused, S_8008F8
             g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x412);
             process_unflagged_linked_entries_alt(actor->next_actor_header);
             process_unflagged_linked_entries(actor->next_actor_header);
-            if (((S_8008F878_2 *)(&player_put_down_target))->unk_00.p != NULL) {
-                ((ActorRecord *)(((S_8008F878_2 *)(&player_put_down_target))->unk_00.p))->pending_turn_updates = 0;
+            if (((S_8008F878_2 *)(&player_put_down_target))->unk_00 != NULL) {
+                ((ActorRecord *)(((S_8008F878_2 *)(&player_put_down_target))->unk_00))->pending_turn_updates = 0;
             }
             action->actor.unk_8C.run = handle_player_input;
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);

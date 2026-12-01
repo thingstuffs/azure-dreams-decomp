@@ -28,8 +28,6 @@ extern u8 killer_action_resume_address;
 #include "dungeon/actor/state.h"
 #include "dungeon/monster/killer_frames.h"
 
-extern u8 killer_hurt_direction_frames[];
-extern u8 killer_spell_direction_frames[];
 
 /* Updates the entity action, facing direction, and animation from dungeon state. */
 /* Selects Killer's movement, two attack modes, spells, and turn processing, then restores its directional

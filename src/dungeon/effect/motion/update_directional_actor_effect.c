@@ -134,9 +134,9 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
 }
 
 typedef struct S_81952B4C_1 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
+    u8 pad_00[0x4];
+    u8 pad_04[0x4];
+    u8 pad_08[0x4];
     u8 pad_0C[0x2];
     u16 unk_0E;
     u8 pad_10[0x2];

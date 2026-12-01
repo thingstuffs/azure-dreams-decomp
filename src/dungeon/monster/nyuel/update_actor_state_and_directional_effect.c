@@ -22,7 +22,6 @@
 
 extern void func_801737C4(void *, void *, void *, void *);
 
-extern u8 nyuel_action_resume_address[];
 
 /* Updates the actor state and selects its directional effect. */
 void update_actor_state_and_directional_effect(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor) {

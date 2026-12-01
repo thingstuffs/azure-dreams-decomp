@@ -3,7 +3,6 @@
 #include "shared/game_state.h"
 
 
-extern TownFiveWords building_pair_indices;
 
 typedef struct S_800B8B00_0 {
     u8 pad_00[0x33A4];

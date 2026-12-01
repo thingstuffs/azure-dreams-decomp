@@ -28,10 +28,6 @@ typedef struct S_80175D7C_2 {
     s16 unk_0C;
 } S_80175D7C_2;
 
-typedef struct S_80175D7C_3 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_80175D7C_3;   /* arg0 in create_linked_child_object */
 
 /* Creates and initializes a child object linked to its parent state. */
 void create_linked_child_object(ActorRecord *parent_state) {
@@ -60,7 +56,7 @@ void create_linked_child_object(ActorRecord *parent_state) {
         visual->scale_y = 0x800;
         child_state = NODE_BODY(child);
         ((S_80175D7C_0 *)child)->unk_20 = parent_state;
-        child_state->unk_0A = ((S_80175D7C_3 *)parent_state)->unk_2A;
+        child_state->unk_0A = parent_state->facing;
         child_state->unk_0C = 0x30;
         pair.second = pair_second;
         pair.first = pair_first;

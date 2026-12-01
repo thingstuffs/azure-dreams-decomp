@@ -13,24 +13,6 @@
 #include "dungeon/player/object.h"
 struct EntityLinkNode;
 
-typedef struct S_800D34CC_2 {
-    u8 pad_00[0xC];
-    union {
-        struct { s32 v; } at00;
-        struct { u8 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-        struct { u8 pad[0x2]; u8 v; } at02;
-        struct { u8 pad[0x2]; u8 v; } at02u;
-    } unk_0C;   /* overlapping accesses */
-    u8 pad_10[0x4];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-    u8 pad_20[0x4];
-    u8 unk_24;
-    u8 unk_25;
-} S_800D34CC_2;   /* data in update_actor_fade_state */
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"

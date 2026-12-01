@@ -29,7 +29,6 @@ extern u8 cyclone_wait_direction_frames[];
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor/state.h"
 
-extern u8 cyclone_hurt_direction_frames[];
 
 /* Updates actor animation, status, and behavior according to dungeon state. */
 void dispatch_cyclone_actions(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg) {

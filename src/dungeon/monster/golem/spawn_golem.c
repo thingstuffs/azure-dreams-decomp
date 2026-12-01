@@ -16,7 +16,6 @@
 
 
 
-extern u8 golem_particle_update_address[];
 
 extern u8 golem_direction_frames[];
 

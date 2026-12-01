@@ -7,7 +7,6 @@
 
 
 
-extern TownObjectRecord *D_8008274C;
 extern s32 D_800C5100;
 
 /* Advances the animation phase and frame index, applying the state-one offset transition. */

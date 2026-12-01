@@ -16,4 +16,12 @@ typedef struct CardSlotDetails {
     CardDetailDisplayNode *text_nodes[7];
     CardDetailDisplayNode *icon_nodes[10];
 } CardSlotDetails;
+typedef struct CardSlotNumberText {
+    u8 pad_00[8];
+    char *prefix;
+    char *suffix;
+} CardSlotNumberText;
+
+extern CardSlotNumberText D_800283A8;
+
 #endif

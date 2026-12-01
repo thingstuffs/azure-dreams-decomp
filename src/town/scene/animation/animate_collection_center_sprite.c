@@ -6,12 +6,6 @@
 #include "shared/entity.h"
 #include "town/devkit/old_minigame_imports.h"
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 w;
-    s16 h;
-} PackedRect;
 
 typedef struct {
     s16 x;
@@ -31,7 +25,6 @@ typedef struct {
 } LocalRecord;
 
 extern s16 D_80132AF2;
-extern PackedRect D_80526470;
 #include "shared/object_node.h"
 
 

@@ -43,14 +43,6 @@ typedef struct T_80170F0C_S_func_80D1170C_1 {
 
 #include "shared/entity.h"
 
-typedef struct T_80171020_S_80171020_7 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} T_80171020_S_80171020_7;   /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in func_80171020 */
 
 
 typedef struct T_80171020_S_80171020_0 {
@@ -92,13 +84,6 @@ struct ObjectNodeHeader;
 
    /* part_a in func_80171190 */
 
-typedef struct T_80171190_S_80171190_2 {
-    u8 pad_00[0x24];
-    s8 unk_24;
-    s8 unk_25;
-    u8 pad_26[0x6];
-    void * unk_2C;
-} T_80171190_S_80171190_2;   /* part_b in func_80171190 */
 
 typedef struct T_80171190_Work {
     u8 pad0[0x13];

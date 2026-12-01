@@ -99,6 +99,40 @@ class DataHomesReviewTest(unittest.TestCase):
         repeated = record_moves(model.Corpus(self.root), [row], [new])
         self.assertFalse(dict(repeated.render()))
 
+    def test_moves_record_and_extern_while_preserving_installer_visibility(self):
+        old, new = 'include/installer.h', 'include/cache.h'
+        body = 'typedef struct Entry { int value; } Entry;'
+        export = 'extern Entry cache[];'
+        self.header('installer.h', f'{body}\n{export}\nextern int context;\n')
+        self.write('src/town/install.c', '#include "installer.h"\nEntry *first(void) { return cache; }\n')
+        row = {'symbol': 'Entry', 'file': old, 'home': new,
+               'declaration': body, 'source prefix': 'src/town/', 'extern': export}
+
+        def apply():
+            return record_moves(model.Corpus(self.root), [row], [new])
+
+        changed = dict(apply().render())
+        self.assertNotIn('src/town/install.c', changed)
+        self.assertIn('#include "cache.h"\nextern int context;', changed[old])
+        self.assertIn(f'{body}\n\n{export}', changed[new])
+        self.apply(apply())
+        self.assertEqual(dict(apply().render()), {})
+
+    def test_moves_a_record_without_changing_an_unrelated_tag_forward(self):
+        old, new = 'include/old.h', 'include/feature.h'
+        declaration = 'typedef struct View { int value; } View;'
+        self.header('old.h', declaration + '\n')
+        self.header('opaque.h', 'struct View;\n')
+        self.write('src/town/read.c', '#include "old.h"\nint read(View *view) { return view->value; }\n')
+        row = {'symbol': 'View', 'file': old, 'home': new,
+               'declaration': declaration, 'source prefix': 'src/town/'}
+        changed = dict(record_moves(model.Corpus(self.root), [row], [new]).render())
+        self.assertIn(declaration, changed[new])
+        self.assertNotIn('include/opaque.h', changed)
+        self.header('opaque.h', 'struct View;\nstruct View *record(void);\n')
+        with self.assertRaisesRegex(ValueError, 'new source or header user'):
+            record_moves(model.Corpus(self.root), [row], [new])
+
 
 if __name__ == '__main__':
     unittest.main()

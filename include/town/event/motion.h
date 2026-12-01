@@ -44,4 +44,12 @@ void update_motion_toward_shared_target(TownObjectRecord *state, struct MovingCo
 /* update_motion_toward_town_target.c */
 void update_motion_toward_town_target(TownObjectRecord *state, struct MovingCollider *context, ObjectPosition *motion, struct SpriteFrameState *sprite);
 
+typedef struct MotionDelta {
+    u16 x;
+    u16 y;
+} MotionDelta;
+
+extern MotionDelta D_800CFDF0[];
+extern MotionDelta D_800CFE08[];
+
 #endif

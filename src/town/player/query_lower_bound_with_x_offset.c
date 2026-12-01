@@ -3,21 +3,16 @@
 #include "sdk/libc.h"
 #include "shared/entity.h"
 #include "town/player.h"
+#include "town/scene/motion/offset_queries.h"
 #include "town/scene/secondary_probe_samples_data.h"
 
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 unused[3];
-} Vec3s32;
 
 s16 find_minimum_sampled_position(s32, s32, s32);
 #include "town/player/probe_offset_data.h"
 
 /* Return the lower probe result, sampling an X offset when the displacement exceeds the limit. */
 s32 query_lower_bound_with_x_offset(ObjectPosition *input_pos) {
-    Vec3s32 probe_pos;
+    TownPositionQueryScratch probe_pos;
     s16 initial_result;
     s32 result;
     s32 x_delta;

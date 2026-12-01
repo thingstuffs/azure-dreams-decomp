@@ -60,4 +60,6 @@ extern u8 dungeon_item_fed_first_infix_message[];
 extern u8 dungeon_item_fed_second_infix_message[];
 extern u8 dungeon_item_hits_infix_message[];
 extern u8 dungeon_trap_did_not_work_message[];
+void clear_fixed_item_mark_flag(void);
+
 #endif

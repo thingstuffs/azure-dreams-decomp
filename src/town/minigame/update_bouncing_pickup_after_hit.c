@@ -35,7 +35,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
     motion->z.v += motion->velocity_z.v;
     object->slot_state->flags |= 2;
 
-    state = object->state.s;
+    state = object->state;
     switch (state) {
     case 0:
         advance_sprite_animation_and_textures(sprite);
@@ -50,7 +50,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
         motion->velocity_x.v = ((rand() % 320) - 64) << 12;
         motion->velocity_y.v = (rand() % 96 + 128) << 12;
         motion->velocity_z.v = 0xFFF00000;
-        object->state.u++;
+        object->state++;
         return;
 
     case 1:
@@ -71,7 +71,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
         motion->velocity_x.v = 0;
         motion->velocity_z.v = ((rand() & 0xFF) << 11) - 0x150000;
         object->timer = (rand() & 0xF) + 30;
-        object->state.u++;
+        object->state++;
         return;
 
     case 2:
@@ -89,7 +89,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
                 sprite->source = sprite_data;
                 motion->velocity_z.v = 0;
                 object->timer = 150;
-                object->state.u++;
+                object->state++;
             } else {
                 motion->velocity_z.v = -motion->velocity_z.v >> 1;
             }
@@ -110,7 +110,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
                 GAME_STATE->town_money = reward_total + reward_amount;
                 pickup_reward_total[0] = collected_total + reward_amount;
             }
-            object->state.s = 255;
+            object->state = 255;
             return;
 
         }
@@ -119,7 +119,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
         object->timer--;
         if (object->timer < 0) {
             object->timer = 31;
-            object->state.u++;
+            object->state++;
         }
         if (offset_boxes_overlap(minigame_pickup_bounds, motion, &view_reference_bounds, &view_reference_entity) == 0) {
             return;
@@ -134,7 +134,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
             GAME_STATE->town_money = reward_total + reward_amount;
             pickup_reward_total[0] = collected_total + reward_amount;
         }
-        object->state.s = 255;
+        object->state = 255;
         return;
 
     case 4:
@@ -143,7 +143,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
             reward_amount = reward_values.values[object->denomination] * 100;
             GAME_STATE->town_money += reward_amount;
             pickup_reward_total[0] += reward_amount;
-            object->state.s = 255;
+            object->state = 255;
         }
         {
             s32 sprite_flags;
@@ -158,7 +158,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
         if (object->timer > 0) {
             return;
         }
-        object->state.s = 255;
+        object->state = 255;
         return;
 
     case 255:

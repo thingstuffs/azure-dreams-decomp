@@ -3,6 +3,7 @@
 /* Waving textured sprite strips and linked shaded particle rendering. */
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/sprite_frame_state.h"
+#include "sdk/libgpu_packets.h"
 #include "dungeon/effect/sprite/draw.h"
 #include "shared/game_work.h"
 #include "dungeon/effect/sprite.h"
@@ -10,10 +11,9 @@
 /* Projects waving sprite strips, queues visible textured quads, and invokes custom part callbacks. */
 void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position, SpriteFrameState *state, s32 depth_offset)
 {
-    SpriteQuadScratch *scratch;
     SpriteQuadScratch *layout;
     SpritePartTexture *part;
-    PolyFT4 *packet;
+    POLY_FT4 *packet;
     s32 angle;
     s32 half;
     s32 strip_x;
@@ -29,14 +29,13 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
     s32 packed_uv;
     s32 texture_value;
     s32 first_column;
-    void **globals;
+    GameWork *work;
     Row_818F2800_S_BODY_6 *cache;
     s32 position_z;
 
-    globals = ((void **)(&g_game_work));
-    graphics = globals[0];
+    work = &g_game_work;
+    graphics = work->draw_buffer;
     layout = SPRITE_SCRATCH;
-    scratch = layout;
 
     layout->ordering_table = &graphics->orderTag[GPU_ORDER_DEPTH_BASE];
     layout->matrix_D0.t[0] = position->x.w.i;
@@ -100,35 +99,35 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                     part = state->source;
                     if (half == 0) {
                         s32 texture_v;
-                        scratch->uv_u_start = texture_u;
+                        layout->uv_u_start = texture_u;
                         texture_v = part->v0;
-                        scratch->uv_u_extent = 1;
-                        scratch->uv_v_start = texture_v;
+                        layout->uv_u_extent = 1;
+                        layout->uv_v_start = texture_v;
                         {
                             s32 half_height;
                             half_height = (u32)part->height >> 1;
-                            scratch->uv_v_extent = half_height;
+                            layout->uv_v_extent = half_height;
                         }
                     } else {
                         s32 texture_v;
-                        scratch->uv_u_start = texture_u;
+                        layout->uv_u_start = texture_u;
                         texture_v = part->v0;
                         state_flags = part->height;
-                        scratch->uv_u_extent = 1;
+                        layout->uv_u_extent = 1;
                         state_flags = (u32)state_flags >> 1;
                         texture_v = texture_v + state_flags;
-                        scratch->uv_v_start = texture_v;
+                        layout->uv_v_start = texture_v;
                         {
                             s32 half_height;
                             half_height = (u32)part->height >> 1;
-                            scratch->uv_v_extent = half_height;
+                            layout->uv_v_extent = half_height;
                         }
                     }
                     {
                         s32 left_z;
                         left_z = (rsin(angle) * geometry->amplitude) >> 0x10;
-                        scratch->vertices[2].vz = (s16)left_z;
-                        scratch->vertices[0].vz = (s16)left_z;
+                        layout->vertices[2].vz = (s16)left_z;
+                        layout->vertices[0].vz = (s16)left_z;
                     }
                     {
                         s32 angle_step;
@@ -141,8 +140,8 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                     {
                         s32 right_z;
                         right_z = (rsin(angle) * geometry->amplitude) >> 0x10;
-                        scratch->vertices[3].vz = (s16)right_z;
-                        scratch->vertices[1].vz = (s16)right_z;
+                        layout->vertices[3].vz = (s16)right_z;
+                        layout->vertices[1].vz = (s16)right_z;
                     }
                     {
                         s32 angle_step;
@@ -154,140 +153,142 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                     }
                     {
                         s32 edge_x;
-                        if ((part->flags ^ scratch->sprite_flags) & 1) {
+                        if ((part->flags ^ layout->sprite_flags) & 1) {
                             s32 left_x, width;
                             left_x = -strip_x;
-                            width = (u16)scratch->uv_u_extent;
-                            scratch->vertices[2].vx = (s16)left_x;
-                            scratch->vertices[0].vx = (s16)left_x;
+                            width = (u16)layout->uv_u_extent;
+                            layout->vertices[2].vx = (s16)left_x;
+                            layout->vertices[0].vx = (s16)left_x;
 
                             edge_x = left_x - width;
                         } else {
                             s32 width;
-                            width = (u16)scratch->uv_u_extent;
-                            scratch->vertices[2].vx = (s16)strip_x;
-                            scratch->vertices[0].vx = (s16)strip_x;
+                            width = (u16)layout->uv_u_extent;
+                            layout->vertices[2].vx = (s16)strip_x;
+                            layout->vertices[0].vx = (s16)strip_x;
                             edge_x = strip_x + width;
                         }
-                        scratch->vertices[3].vx = (s16)edge_x;
-                        scratch->vertices[1].vx = (s16)edge_x;
+                        layout->vertices[3].vx = (s16)edge_x;
+                        layout->vertices[1].vx = (s16)edge_x;
                     }
                     {
                         u16 part_flags;
                         s16 edge_y;
                         part_flags = part->flags;
-                        part_flags = scratch->sprite_flags ^ part_flags;
+                        part_flags = layout->sprite_flags ^ part_flags;
                         if (part_flags & 2) {
                             if (half == 0) {
                                 edge_y = (u8)part->offset_y;
-                                packed_uv = (u16)scratch->uv_v_extent;
+                                packed_uv = (u16)layout->uv_v_extent;
                                 edge_y = -(s32)(s8)edge_y;
-                                scratch->vertices[1].vy = (s16)edge_y;
-                                scratch->vertices[0].vy = (s16)edge_y;
+                                layout->vertices[1].vy = (s16)edge_y;
+                                layout->vertices[0].vy = (s16)edge_y;
                                 edge_y = edge_y - packed_uv;
-                                scratch->vertices[3].vy = (s16)edge_y;
-                                scratch->vertices[2].vy = (s16)edge_y;
+                                layout->vertices[3].vy = (s16)edge_y;
+                                layout->vertices[2].vy = (s16)edge_y;
                             } else {
                                 s16 offset_y;
                                 edge_y = (u8)part->offset_y;
                                 edge_y = (s8)edge_y;
-                                packed_uv = (u16)scratch->uv_v_extent;
+                                packed_uv = (u16)layout->uv_v_extent;
                                 position_z = -edge_y;
                                 texture_value = packed_uv;
                                 offset_y = position_z;
                                 offset_y = offset_y - packed_uv;
-                                scratch->vertices[1].vy = (s16)offset_y;
-                                scratch->vertices[0].vy = (s16)offset_y;
+                                layout->vertices[1].vy = (s16)offset_y;
+                                layout->vertices[0].vy = (s16)offset_y;
                                 offset_y = offset_y - texture_value;
-                                scratch->vertices[3].vy = (s16)offset_y;
-                                scratch->vertices[2].vy = (s16)offset_y;
+                                layout->vertices[3].vy = (s16)offset_y;
+                                layout->vertices[2].vy = (s16)offset_y;
                             }
                         } else {
                             if (half == 0) {
                                 edge_y = (u8)part->offset_y;
-                                packed_uv = (u16)scratch->uv_v_extent;
+                                packed_uv = (u16)layout->uv_v_extent;
                                 edge_y = (s8)edge_y;
-                                scratch->vertices[1].vy = (s16)edge_y;
-                                scratch->vertices[0].vy = (s16)edge_y;
+                                layout->vertices[1].vy = (s16)edge_y;
+                                layout->vertices[0].vy = (s16)edge_y;
                                 edge_y = edge_y + packed_uv;
-                                scratch->vertices[3].vy = (s16)edge_y;
-                                scratch->vertices[2].vy = (s16)edge_y;
+                                layout->vertices[3].vy = (s16)edge_y;
+                                layout->vertices[2].vy = (s16)edge_y;
                             } else {
                                 edge_y = (u8)part->offset_y;
-                                packed_uv = (u16)scratch->uv_v_extent;
+                                packed_uv = (u16)layout->uv_v_extent;
                                 edge_y = (s8)edge_y;
                                 texture_value = packed_uv;
                                 edge_y = edge_y + packed_uv;
-                                scratch->vertices[1].vy = (s16)edge_y;
-                                scratch->vertices[0].vy = (s16)edge_y;
+                                layout->vertices[1].vy = (s16)edge_y;
+                                layout->vertices[0].vy = (s16)edge_y;
                                 edge_y = edge_y + texture_value;
-                                scratch->vertices[3].vy = (s16)edge_y;
-                                scratch->vertices[2].vy = (s16)edge_y;
+                                layout->vertices[3].vy = (s16)edge_y;
+                                layout->vertices[2].vy = (s16)edge_y;
                             }
                         }
                     }
-                    scratch->sort_depth = (RotAverage4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
-                                                  &packet->xy0, &packet->xy1, &packet->xy2, &packet->xy3,
-                                                  &scratch->depth_cue, &scratch->gte_flag)
+                    /* BYTES: Projection returns the four coordinates as packed words. */
+                    layout->sort_depth = (RotAverage4(&layout->vertices[0], &layout->vertices[1], &layout->vertices[2], &layout->vertices[3],
+                                                  (s32 *)&packet->x0, (s32 *)&packet->x1, (s32 *)&packet->x2, (s32 *)&packet->x3,
+                                                  &layout->depth_cue, &layout->gte_flag)
                                     - (s32)(s16)depth_bias) - 6;
-                    cache = (Row_818F2800_S_BODY_6 *)(half * 2 + (long)edge_cache);
+                    cache = (Row_818F2800_S_BODY_6 *)(half * 2 + (unsigned long)edge_cache);
                     if ((s16)cache->unk_20 != invalid_coord) {
-                        ((Row_818F2800_S_BODY_7 *)packet)->unk_04 = cache->unk_20;
-                        ((Row_818F2800_S_BODY_7 *)packet)->unk_06 = cache->unk_30;
-                        ((Row_818F2800_S_BODY_7 *)packet)->unk_14 = cache->unk_28;
-                        ((Row_818F2800_S_BODY_7 *)packet)->unk_16 = cache->unk_38;
+                        packet->x0 = cache->unk_20;
+                        packet->y0 = cache->unk_30;
+                        packet->x2 = cache->unk_28;
+                        packet->y2 = cache->unk_38;
                     }
-                    cache->unk_20 = ((Row_818F2800_S_BODY_7 *)packet)->unk_0C;
-                    cache->unk_28 = ((Row_818F2800_S_BODY_7 *)packet)->unk_1C;
-                    cache->unk_30 = ((Row_818F2800_S_BODY_7 *)packet)->unk_0E;
-                    cache->unk_38 = ((Row_818F2800_S_BODY_7 *)packet)->unk_1E;
-                    if ((u32)scratch->sort_depth < 0x1E0U) {
+                    cache->unk_20 = packet->x1;
+                    cache->unk_28 = packet->x3;
+                    cache->unk_30 = packet->y1;
+                    cache->unk_38 = packet->y3;
+                    if (layout->sort_depth < 0x1E0U) {
                         s32 top_visible, three_visible, visible0, visible1, visible2, visible3;
                         visible0 = 0;
-                        if ((u32)((((Row_818F2800_S_BODY_7 *)packet)->unk_04 + 0x20) & 0xFFFF) < 0x181U) {
+                        if ((u32)(((u16)packet->x0 + 0x20) & 0xFFFF) < 0x181U) {
                             s32 screen_y;
-                            screen_y = (((Row_818F2800_S_BODY_7 *)packet)->unk_06 + 0x20) & 0xFFFF;
+                            screen_y = ((u16)packet->y0 + 0x20) & 0xFFFF;
                             visible0 = (u32)screen_y < 0x121U;
                         }
                         visible1 = 0;
-                        if ((u32)((((Row_818F2800_S_BODY_7 *)packet)->unk_0C + 0x20) & 0xFFFF) < 0x181U) {
+                        if ((u32)(((u16)packet->x1 + 0x20) & 0xFFFF) < 0x181U) {
                             s32 screen_y;
-                            screen_y = (((Row_818F2800_S_BODY_7 *)packet)->unk_0E + 0x20) & 0xFFFF;
+                            screen_y = ((u16)packet->y1 + 0x20) & 0xFFFF;
                             visible1 = (u32)screen_y < 0x121U;
                         }
                         visible2 = 0;
                         top_visible = visible0 | visible1;
-                        if ((u32)((((Row_818F2800_S_BODY_7 *)packet)->unk_14 + 0x20) & 0xFFFF) < 0x181U) {
+                        if ((u32)(((u16)packet->x2 + 0x20) & 0xFFFF) < 0x181U) {
                             s32 screen_y;
-                            screen_y = (((Row_818F2800_S_BODY_7 *)packet)->unk_16 + 0x20) & 0xFFFF;
+                            screen_y = ((u16)packet->y2 + 0x20) & 0xFFFF;
                             visible2 = (u32)screen_y < 0x121U;
                         }
                         visible3 = 0;
                         three_visible = top_visible | visible2;
-                        if ((u32)((((Row_818F2800_S_BODY_7 *)packet)->unk_1C + 0x20) & 0xFFFF) < 0x181U) {
+                        if ((u32)(((u16)packet->x3 + 0x20) & 0xFFFF) < 0x181U) {
                             s32 screen_y;
-                            screen_y = (((Row_818F2800_S_BODY_7 *)packet)->unk_1E + 0x20) & 0xFFFF;
+                            screen_y = ((u16)packet->y3 + 0x20) & 0xFFFF;
                             visible3 = (u32)screen_y < 0x121U;
                         }
                         if ((three_visible | visible3) != 0) {
-                            ((Row_818F2800_S_BODY_7 *)packet)->len = 9;
+                            /* BYTES: Only the packet length byte changes here. */
+                            ((GpuLinkTag *)&packet->tag)->len = 9;
                             state->flags = (u16)(state->flags & 0x7FFF);
                             {
                                 s32 right_u, bottom_v;
-                                right_u = scratch->uv_u_extent + scratch->uv_u_start;
-                                scratch->uv_u_extent = right_u;
+                                right_u = layout->uv_u_extent + layout->uv_u_start;
+                                layout->uv_u_extent = right_u;
                                 if (right_u & 0x100) {
-                                    scratch->uv_u_extent = right_u - 1;
+                                    layout->uv_u_extent = right_u - 1;
                                 }
-                                bottom_v = scratch->uv_v_extent + scratch->uv_v_start;
-                                scratch->uv_v_extent = bottom_v;
+                                bottom_v = layout->uv_v_extent + layout->uv_v_start;
+                                layout->uv_v_extent = bottom_v;
                                 if (bottom_v & 0x100) {
-                                    scratch->uv_v_extent = bottom_v - 1;
+                                    layout->uv_v_extent = bottom_v - 1;
                                 }
                             }
-                            scratch->uv_v_start <<= 8;
-                            scratch->uv_v_extent <<= 8;
-                            if (scratch->sprite_flags & 0x100) {
+                            layout->uv_v_start <<= 8;
+                            layout->uv_v_extent <<= 8;
+                            if (layout->sprite_flags & 0x100) {
                                 s32 clut;
                                 clut = state->clut;
                                 packet->clut = (s16)clut;
@@ -296,13 +297,14 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                 packed_uv = packed_uv + part->clut;
                                 packet->clut = (s16)packed_uv;
                             }
-                                                                                    /* --- retail word 404 --- */
-                            packed_uv = (u16)scratch->uv_v_start;
-                            packed_uv = packed_uv + (u16)scratch->uv_u_start;
-                            ((Row_818F2800_S_BODY_7 *)packet)->unk_08 = (s16)packed_uv;
-                            packed_uv = (u16)scratch->uv_v_start;
-                            packed_uv = packed_uv + (u16)scratch->uv_u_extent;
-                            ((Row_818F2800_S_BODY_7 *)packet)->unk_10.s16 = (s16)packed_uv;
+                            packed_uv = (u16)layout->uv_v_start;
+                            packed_uv = packed_uv + (u16)layout->uv_u_start;
+                            /* BYTES: Store the two texture coordinates together. */
+                            *(u16 *)&packet->u0 = packed_uv;
+                            packed_uv = (u16)layout->uv_v_start;
+                            packed_uv = packed_uv + (u16)layout->uv_u_extent;
+                            /* BYTES: Store the two texture coordinates together. */
+                            *(u16 *)&packet->u1 = packed_uv;
                             {
                                 s32 page_override, texture_page;
                                 page_override = state->tpage_abr;
@@ -313,18 +315,19 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                 } else {
                                     texture_page = part->tpage;
                                 }
-                                                                                                /* --- retail word 424 --- */
                                 packet->tpage = (u16)texture_page;
                             }
-                            packed_uv = (u16)scratch->uv_v_extent;
-                            packed_uv = packed_uv + (u16)scratch->uv_u_start;
-                            ((Row_818F2800_S_BODY_7 *)packet)->unk_18.at00.v = (s16)packed_uv;
-                            packed_uv = (u16)scratch->uv_v_extent;
-                            texture_value = (u16)scratch->uv_u_extent;
-                            column_or_x = (s16)((Row_818F2800_S_BODY_7 *)packet)->unk_04;
+                            packed_uv = (u16)layout->uv_v_extent;
+                            packed_uv = packed_uv + (u16)layout->uv_u_start;
+                            /* BYTES: Store the two texture coordinates together. */
+                            *(u16 *)&packet->u2 = packed_uv;
+                            packed_uv = (u16)layout->uv_v_extent;
+                            texture_value = (u16)layout->uv_u_extent;
+                            column_or_x = packet->x0;
                             packed_uv = packed_uv + texture_value;
-                            ((Row_818F2800_S_BODY_7 *)packet)->unk_20.at00.v = (s16)packed_uv;
-                            if ((s32)(s16)((Row_818F2800_S_BODY_7 *)packet)->unk_1C < column_or_x) {
+                            /* BYTES: Store the two texture coordinates together. */
+                            *(u16 *)&packet->u3 = packed_uv;
+                            if ((s32)packet->x3 < column_or_x) {
                                 u8 edge_uv, corner_uv;
                                 edge_uv = packet->u1;
                                 corner_uv = packet->u3;
@@ -335,8 +338,8 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             }
                             {
                                 s32 top_y;
-                                top_y = (s16)((Row_818F2800_S_BODY_7 *)packet)->unk_06;
-                                if ((s32)(s16)((Row_818F2800_S_BODY_7 *)packet)->unk_1E < top_y) {
+                                top_y = packet->y0;
+                                if ((s32)packet->y3 < top_y) {
                                     u8 edge_uv, corner_uv;
                                     edge_uv = packet->v2;
                                     corner_uv = packet->v3;
@@ -350,7 +353,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                             state->color.c.code = (u8)texture_value;
                             {
                                 s32 render_flags;
-                                render_flags = scratch->sprite_flags;
+                                render_flags = layout->sprite_flags;
                                 if (render_flags & 8) {
                                     if (render_flags & 4) {
                                         s32 blend_command;
@@ -363,15 +366,16 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
                                     }
                                 }
                             }
-                            packet->colorCode = state->color.word;
+                            /* BYTES: The sprite color supplies the RGB and command bytes together. */
+                            *(s32 *)&packet->r0 = state->color.word;
                             {
-                                u32 ot_tag = scratch->ordering_table[scratch->sort_depth];
-                                u32 packet_tag = *(u32 *)packet & 0xFF000000;
+                                u32 ot_tag = layout->ordering_table[layout->sort_depth];
+                                u32 packet_tag = packet->tag & 0xFF000000;
                                 packet->tag = packet_tag | (ot_tag & 0xFFFFFF);
                             }
-                            scratch->ordering_table[scratch->sort_depth] =
-                                (scratch->ordering_table[scratch->sort_depth] & 0xFF000000)
-                            | ((s32)packet & 0xFFFFFF);
+                            layout->ordering_table[layout->sort_depth] =
+                                (layout->ordering_table[layout->sort_depth] & 0xFF000000)
+                            | ((unsigned long)packet & 0xFFFFFF);
                             packet++;
                         }
                     }
@@ -391,7 +395,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
         } else {
             void (*callback)(void *, void *, void *, void *);
 
-            callback = ((Row_818F2800_S_BODY_2 *)part)->unk_08.at00u.v;
+            callback = ((Row_818F2800_S_BODY_2 *)part)->unk_08;
             if (callback != 0) {
                 callback(geometry, position, state, part);
             }
@@ -406,7 +410,7 @@ void render_textured_effect_parts(BoltBurst *geometry, ObjectPosition *position,
         }
     } while (1);
     PopMatrix();
-    ((GpuContext *)(globals[0]))->packetCursor = packet;
+    work->draw_buffer->packetCursor = packet;
 }
 
 /* Draws textured parts for every linked effect node using each node's position, appearance, and depth
@@ -459,7 +463,7 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
                                        &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
-            ((Row_818F30EC_S_800248EC_2 *)tile)->unk_04.at00.v = point->color.word;
+            ((Row_818F30EC_S_800248EC_2 *)tile)->unk_04 = point->color.word;
 
             color_value = (s32)tile->r * point->brightness;
             if (color_value < 0) {

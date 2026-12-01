@@ -15,7 +15,10 @@
 #include "dungeon/monster/kid.h"
 #include "sdk/libgte.h"
 
-s32 refresh_actor_facing_and_lifecycle(void *, void *, void *, void *); /* extern */
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 void kid_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite_in, ActorRecord *entity);
 extern u8 kid_direction_frames[12];
 extern u8 kid_alt_direction_frames[12];

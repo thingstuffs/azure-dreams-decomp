@@ -16,15 +16,6 @@
 #include "sdk/rand.h"
 #define DUNGEON_INITIAL (g_game_work.draw_buffer)
 #define DUNGEON_FROM_PAGE (g_game_work.draw_buffer)
-typedef struct ovl_9c32d4_809A35A0_S_80174DA0_3 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    void * unk_08;
-    s32 unk_0C;
-    u8 pad_10[0xC];
-    s16 unk_1C;
-    s16 unk_1E;
-} ovl_9c32d4_809A35A0_S_80174DA0_3;
 typedef struct ovl_9c32d4_809A38E4_S_801750E4_0_pre {
     s16 unk_00;
     s16 unk_02;

@@ -1,15 +1,11 @@
 #include "common.h"
+#include "town/devkit/runtime_callback_owner_data.h"
 #include "town/shop/state.h"
 #include "town/scene.h"
 #include "town/devkit/flag_test_imports.h"
 
-typedef struct DevEntry {
-    u16 code;
-    u16 unk_02;
-} DevEntry;
 
 extern u16 D_80700716;
-extern DevEntry D_80700724[];
 extern void func_80700BD8(s32 code);
 extern void func_80700C28(s32 code);
 

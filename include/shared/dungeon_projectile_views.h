@@ -14,7 +14,7 @@ typedef struct ProjectileState {
     u8 pad_08[1];
     u8 spell_variant; /* spell variant byte passed to apply_attack_power_and_element_effects */
     s16 phase; /* projectile phase: 0 await launch, 1 delay, 2 travel, 3 impact, 4 unlink, 5 cleanup */
-    union { s32 s; u16 u; } phase_ticks; /* phase countdown in update ticks; also offsets the emitted particle trail */
+    s32 phase_ticks; /* phase countdown in update ticks; also offsets the emitted particle trail */
     s32 child_flags; /* child-activity flags; bit 0x8000 postpones cleanup for this update */
     u8 pad_14[0x3C];
     s16 travel_ticks; /* travel/cleanup countdown, decremented once per projectile update */
@@ -23,18 +23,9 @@ typedef struct ProjectileState {
 /* Position and velocity part of pooled projectile/particle nodes, reserved by allocate_list_node.
  * Projectile callbacks add the three velocity words to the 16.16 coordinates each update. */
 typedef struct ProjectileMotion {
-    union {
-        s32 s; /* complete signed 16.16 X coordinate */
-        struct { u8 pad_00[2]; s16 unk_02; /* signed integer X, divided by 64 for the tile column */ } h;
-    } x; /* world X in signed 16.16 units */
-    union {
-        s32 s; /* complete signed 16.16 Y coordinate */
-        struct { u8 pad_04[2]; s16 unk_06; /* signed integer Y, divided by 64 for the tile row */ } h;
-    } y; /* world Y in signed 16.16 units */
-    union {
-        s32 s; /* complete signed 16.16 height */
-        struct { u8 pad_08[2]; u16 unk_0A; /* integer height bits, passed to terrain queries */ } h;
-    } z; /* world height in 16.16 units */
+    u8 pad_00[0x4]; /* world X in signed 16.16 units */
+    u8 pad_04[0x4]; /* world Y in signed 16.16 units */
+    u8 pad_08[0x4]; /* world height in 16.16 units */
     s32 velocity_x; /* X increment per update, in 16.16 world units */
     s32 velocity_y; /* Y increment per update, in 16.16 world units */
     s32 velocity_z; /* height increment per update, in 16.16 world units */
@@ -48,12 +39,7 @@ typedef struct ProjectileSprite {
     u8 frame_ticks; /* animation delay/rate byte; reset alongside the source index */
     u8 pad_06[2];
     s32 unk_08; /* selected command/attachment source word read from source entry +4 */
-    union {
-        struct { u8 v; /* red modulation byte, reduced by the particle fade step */ } at00;
-        struct { s32 v; /* complete packed color/command word */ } at00u;
-        struct { u8 pad[1]; u8 v; /* green modulation byte */ } at01;
-        struct { u8 pad[2]; u8 v; /* blue modulation byte */ } at02;
-    } color; /* packed little-endian RGB modulation and primitive command byte */
+    s32 color; /* packed little-endian RGB modulation and primitive command byte */
     s16 tpage_abr; /* texture-page blend override; replaces tpage bits 5..6 when nonzero */
     u8 pad_12[2];
     u16 unk_14; /* sprite status/render flags; particle callbacks test animation bits 0x6000 */

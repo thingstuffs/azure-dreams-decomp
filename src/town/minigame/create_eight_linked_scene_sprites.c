@@ -1,4 +1,5 @@
 #include "town/minigame/object_setup.h"
+#include "town/minigame/snowball.h"
 #include "common.h"
 #include "shared/dungeon_moving_views.h"
 #include "shared/sprite_frame_state.h"
@@ -23,13 +24,8 @@ typedef struct S_8002082C_1 {
 
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
-typedef struct {
-    u16 x;
-    u16 y;
-} D_80026DE0Entry;
 
 extern s32 D_80022698[3];
-extern D_80026DE0Entry D_80026DE0[3][8];
 
 /* Create and initialize eight child objects using the owner's image table selection. */
 void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {

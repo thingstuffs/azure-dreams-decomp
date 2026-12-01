@@ -19,17 +19,18 @@ typedef struct FamiliarItemSlotView {
 } FamiliarItemSlotView;
 
 s16 get_clamped_adjusted_value(ActorRecord *actor);
-void begin_actor_turn_toward_target(ActorRecord *body, ObjectPosition *unused, void *actor, ActorRecord *motion);
-s32 begin_familiar_command_selection(Rec_func_8008D024_arg0 *actor, ObjectPosition *context, SpriteFrameState *display, s32 target_index, s32 action_mode);
+void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *motion);
+s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *context, SpriteFrameState *display, s32 target_index, s32 action_mode);
 s32 begin_familiar_summoning(ActorRecord *record, s32 input1, void *pointer_input, s32 value_input);
 void apply_pending_byte_increase(void *unused_0, void *unused_1, void *unused_2, ActorRecord *object);
 void begin_player_damage_reaction(void *action, ObjectPosition *unused, void *sprite, ActorRecord *actor);
-void begin_player_pickup_animation(ActorRecord *actor, s32 effect_arg, u8 *target, ActorRecord *source);
+void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_position, u8 *target, ActorRecord *source);
 void begin_player_sleep_action(void *record, ObjectPosition *unused, void *object, ActorRecord *entity);
 void begin_player_wait_turn(ActorRecord *state, ObjectPosition *mode, void *sprite, ActorRecord *entity);
 s32 begin_selected_target_level_up(ActorRecord *actor_state, void *action_arg, void *sprite, ActorRecord *target);
 s32 begin_target_flagged_action(void *actor, s32 action_arg, SpriteFrameState *unused, ActorRecord *target);
 void begin_wake_nearby_monsters(ActorRecord *state_ptr, void *value, u8 *target_ptr, u8 *angle_ptr);
+void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, void *display, s32 mode, s16 variant);
 void clear_player_linked_action_flags(void);
 s32 dispatch_dungeon_category_action(void *actor, void *action, s16 dispatch_mode, s32 handler_param);
 s32 reject_forbidden_familiar_recall(s32 entry_index);
@@ -45,8 +46,8 @@ struct Rec_func_8008ACDC_arg0;
 struct S_8008CD4C_2;
 void begin_player_push(struct Rec_func_8008ACDC_arg0 *action, s32 context, SpriteFrameState *sprite, struct S_8008CD4C_2 *actor,
     s16 move_state);
-void process_dungeon_menu_selection(void *state, s32 context, SpriteFrameState *sprite, ActorRecord *actor);
-void update_actor_hop_and_return(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
+void process_dungeon_menu_selection(PlayerRecord *state, s32 context, SpriteFrameState *sprite, ActorRecord *actor);
+void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *sprite, ActorRecord *model);
 
 void update_active_nodes_and_render_frame(void);
@@ -78,11 +79,12 @@ void restore_player_control_callback(void *target, void *source);
 s16 get_item_slot_number(s32 dataAddress);
 
 void resolve_familiar_deployment_request(void *context_ptr, s32 unused_one, void *unused_two, void *selection_ptr);
-s32 reveal_triggered_trap(void *actor, s32 unused_context_a, s32 unused_context_b, s32 unused_target);
+struct TileObject;
+s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct TileObject *unused_sprite, ActorRecord *unused_target);
 void store_recalled_familiar(s32 slot_table, void *unused_arg1, void *unused_arg2, ActorRecord *owner);
 
 
-void update_familiar_command_selection(ActorRecord *state, s32 context_a, SpriteFrameState *sprite, ActorRecord *actor);
+void update_familiar_command_selection(PlayerRecord *state, s32 context_a, SpriteFrameState *sprite, ActorRecord *actor);
 void update_floor_exit_transition(PlayerRecord *state, ObjectPosition *unused_position, SpriteFrameState *tile, ActorRecord *actor);
 
 void advance_actor_death_transition(ActorRecord *context, ObjectPosition *unused, SpriteFrameState *input, ActorRecord *entity);

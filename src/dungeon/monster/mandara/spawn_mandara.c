@@ -18,9 +18,6 @@
 
 
 
-extern u8 mandara_slot_c_action_resume_address[];
-extern u8 mandara_slot_c_direction_frames[];
-extern u8 mandara_slot_c_sleep_direction_frames[];
 
 /* Creates a Mandara actor, initializes status and tile placement, and prepares sprite image rectangles. */
 void *spawn_mandara_in_slot_c(s32 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)

@@ -9,7 +9,7 @@ typedef volatile u16 SoundRegister16;
 extern u16 *spu_registers;
 extern volatile s32 *spu_dma_priority_register;
 extern s32 spu_address_alignment_enabled;
-extern s32 spu_address_unit_shift;
+#include "engine/audio/spu/sound_range_records.h"
 extern s32 spu_address_alignment;
 extern s32 spu_address_alignment_mask;
 

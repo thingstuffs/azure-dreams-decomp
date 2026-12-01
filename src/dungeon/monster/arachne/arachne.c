@@ -1,3 +1,4 @@
+#include "slus/stream_cue.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "shared/object_node.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -289,7 +290,7 @@ void update_arachne_turn_action(ActorRecord *entity, ObjectPosition *context, Sp
             entity->action_id = 13;
             entity->action_phase = 1;
             entity->unk_8C.word = 0;
-            ((R12_80170E70_S_80170E70_1 *)actor)->unk_1C &= ~0x40000;
+            actor->flags1C &= ~0x40000;
             return;
         }
         if (reset_actor_action_state(entity, context, sprite, arachne_reset_frames) != 0) {
@@ -2209,7 +2210,7 @@ void transform_and_queue_line_packets(R12_80174618_S_80174618_4 *endpoints, R12_
     }
 
     color_word = render_params->color.word;
-    ((R12_80174618_S_80174618_5 *)line_packet)->unk_00.at03.v = 3;
+    ((R12_80174618_S_80174618_5 *)line_packet)->unk_03 = 3;
     ((R12_80174618_S_80174618_5 *)line_packet)->unk_04.at00.v = color_word;
     ((R12_80174618_S_80174618_5 *)line_packet)->unk_04.at03.v = 0x40;
     flags = scratch->render_flags;

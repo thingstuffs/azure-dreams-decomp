@@ -9,7 +9,7 @@
 #include "common.h"
 
 typedef struct Rec_D_80083160 {
-    union { u8 * as_pu8; void * as_pv; } unk_00;   /* read as u8 * by 1, void * by 3 */
+    u8 pad_00[0x4];
     u8 pad_04[0xC4];
     s16 unk_C8;
     u8 pad_CA[0x806];

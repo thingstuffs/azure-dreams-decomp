@@ -16,14 +16,14 @@ void tick_timed_sound(TimedSoundObject *object)
     s16 state;
     u16 timer;
 
-    state = object->state.s;
+    state = object->state;
     if (state != 0) {
         if (state != 1) {
             return;
         }
     } else {
         SD_Call(0x603);
-        object->state.u = object->state.u + 1;
+        object->state = object->state + 1;
     }
 
     timer = object->timer - 1;

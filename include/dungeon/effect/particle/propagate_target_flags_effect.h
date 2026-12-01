@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_198A800_H
 struct ObjectPosition;
 #include "common.h"
+#include "shared/object_node.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/sprite_frame_state.h"
 #include "modules/dungeon_native_abi.h"
@@ -243,11 +244,7 @@ typedef struct EffectState {
     s32 scale;
 } EffectState;
 typedef struct Effect {
- u8 pad0[8];
- struct ObjectPosition *coordinates;
- SpriteFrameState *visual;
- union { void *handler; void (*update)(); } callback;
- u8 pad14[0xC];
+ ObjectNodeHeader node;
  union { EffectState state; Motion motion; } payload;
 } Effect;
 typedef union NativeOffsets58 { s16 pairs[8][2]; LocalPoints raw; OffsetTable signed_pairs; } NativeOffsets58;
@@ -261,7 +258,7 @@ void create_lingering_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2,
 void shrink_effect_and_step_texture(void *effect, s32 unused, S_8196BF24_1 *transform);
 void advance_particle_emitting_projectile(StagedParticleEffectBody *object, struct ObjectPosition *position, void *render_state);
 void expand_and_animate_sprite_effect(void *effect_data, s32 unused, void *sprite);
-void count_down_effect_by_eight(void *object);
+void count_down_effect_by_eight(PointRecord *point);
 void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion, ObjectPosition *position, SpriteFrameState *update_id);
 void create_staged_rectangle_sprite(void *source, s32 unused_position, s32 unused_render);
 void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner);
@@ -270,7 +267,7 @@ void create_brief_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16
 void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, struct ObjectPosition *position, SpriteFrameState *sprite);
 void draw_effect_and_restore_clip(StagedRectangleSpriteBody *effect, s32 unused, u8 *primitive);
 void fade_sprite_toward_blue(TimedRectangleChildBody *state, ObjectPosition *unused, SpriteFrameState *sprite);
-void spawn_jittered_point_child(ObjectNodeHeader *source, s32 state_14_value, s32 state_08_value, s32 state_32_value, s16 x_offset, s16 y_offset, s16 z_offset);
+void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 color, s32 brightness, s16 x_offset, s16 y_offset, s16 z_offset);
 #include "dungeon/effect/particle.h"
 void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unused_2, s16 x, s16 y, s16 z);
 

@@ -6,9 +6,9 @@
 #include "dungeon/effect/particle.h"
 
 typedef struct S_81814C48_0 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
 } S_81814C48_0;   /* arg1 in update_randomized_motion_and_completion */
 
 
@@ -35,26 +35,26 @@ void update_randomized_motion_and_completion(PointRecord *state, void *position_
     s32 z_step;
 
     z = (*(u16 *)((u8 *)position + 0xA));
-    x = position->unk_00.at02.v;
-    y = position->unk_04.at02.v;
+    x = position->unk_00.unsigned_parts.integer;
+    y = position->unk_04.unsigned_parts.integer;
     particle_effect_active = 1;
-    if ((s16)position->unk_08.at02.v <
+    if ((s16)position->unk_08.unsigned_parts.integer <
         (s16)sample_terrain_surface_height(x, y, (s16)(z + 2))) {
         x_step = ((dir_step_x[state->direction] *
                    state->brightness) << 9) +
                   (rand() & 0xFFFF);
-        coord_value = position->unk_00.at00.v + x_step;
-        position->unk_00.at00.v = coord_value;
+        coord_value = position->unk_00.v + x_step;
+        position->unk_00.v = coord_value;
         z_step = ((dir_step_y[state->direction] *
                    state->brightness) << 9) +
                     (rand(x_step) & 0xFFFF);
-        coord_value = position->unk_04.at00.v + z_step;
-        position->unk_04.at00.v = coord_value;
+        coord_value = position->unk_04.v + z_step;
+        position->unk_04.v = coord_value;
         z_random = rand(z_step);
         z_step = 0xFFFE0000;
-        coord_value = position->unk_08.at00.v + z_step;
+        coord_value = position->unk_08.v + z_step;
         coord_value -= z_random & 0xFFF;
-        position->unk_08.at00.v = coord_value;
+        position->unk_08.v = coord_value;
     }
     speed = (u16)state->brightness - 8;
     state->brightness = speed;

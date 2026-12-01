@@ -10,7 +10,10 @@
 
 typedef void (*Callback)(void *, void *, void *, void *);
 
-extern s32 refresh_actor_facing_and_lifecycle();
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 extern s16 sample_terrain_surface_height();
 
 extern u8 golem_action_continuation_address;

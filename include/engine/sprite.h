@@ -22,7 +22,7 @@ s32 *allocate_entry_slots(s32 *entries, u32 size, s32 skip_limit);
 int get_item_name_with_fallback_pair(struct DungeonItemEntry *object);
 
 /* count_nonzero_word_prefix.c */
-s32 append_allocated_node_body(s32 *values, s32 lookup_key);
+void *append_allocated_node_body(s32 *values, s32 lookup_key);
 
 /* allocate_selection_menu_entry_buffers.c */
 s32 allocate_selection_menu_entry_buffers(struct S_80050AF0 *state, s32 allocation_arg);
@@ -31,8 +31,6 @@ s32 allocate_selection_menu_entry_buffers(struct S_80050AF0 *state, s32 allocati
 void assign_sprite_pack_position(struct S_80048660 *state, s32 unused_mode);
 
 /* Data declarations. */
-extern u16 sprite_pack_column_cursor;
-extern u16 sprite_pack_max_row_step;
-extern u16 sprite_pack_row_cursor;
+#include "engine/texture/gp_split_storage.h"
 
 #endif

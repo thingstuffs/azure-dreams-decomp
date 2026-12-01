@@ -79,7 +79,7 @@ extern s32 test_resident_bit(s16 value);
 extern s32 func_80033BC0(s32);
 extern s16 spawn_category_weight_totals[];
 #include "modules/town_ovl_3fe0d0_p00.h"
-extern s32 entity_level_thresholds[];
+#include "engine/entity/experience_data.h"
 extern floor_spawns_isolated_8028BF0C_SpawnPosition dungeon_floor_object_positions[];
 extern u8 *D_800735C4[];
 #include "dungeon/level/floor_object_sprite_sources.h"

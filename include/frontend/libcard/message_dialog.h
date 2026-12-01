@@ -36,4 +36,8 @@ typedef struct CardMessageDialogBody {
     CardMessageDisplayNode nodes[7];
     MenuDisplayBlock blocks[7];
 } CardMessageDialogBody;
+void *card_boot_build_message_window_packets(void *buffer, CardMessageDialogBody *layout);
+s32 card_boot_close_message_dialog(s32 flagLinkedRecord);
+void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *entity, s32 node_count);
+extern void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, MenuDisplayBlock *primary_data, DisplayPositionWords *secondary_data);
 #endif

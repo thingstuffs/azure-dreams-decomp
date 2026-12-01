@@ -20,6 +20,11 @@ struct DungeonItemEntry;
  * New code must use the split records; do not add members to EntityRec. */
 
 /* One position component stored as a 16.16 word; position initializers and motion updates write it. */
+/* UNION: src/town/minigame/update_snowball_minigame_actor.c:61-62 advances the full position word
+ * through src/town/player/position/add_motion_deltas_to_position.c:9-11 and compares its signed
+ * integer half with the ground height. src/town/minigame/initialize_snowball_minigame.c:108-112
+ * allocates the actor node and installs the update. src/engine/node/allocate_list_node.c:53-55
+ * sets that node's position, which src/engine/node/run_active_node_callbacks.c:27 passes to the updater. This covers v and w; unsigned_parts spells the same integer half unsigned and is not covered by it. */
 typedef union Fixed1616 {
     int v; /* complete signed 16.16 value */
     struct { unsigned short frac; /* low 16 fractional bits */ short i; /* signed integer part, read by terrain and tile queries */ } w;   /* w.i: the integer half, read as a signed halfword */
@@ -242,7 +247,7 @@ typedef struct ActorRecord {
         struct { unsigned short low; short high; } parts;
     } unk_90; /* callback scratch word; its high half is signed (unsigned reads take value casts) */
     /* 0x094 */ short sprite_direction; /* the sprite direction frame shown, ((view angle + facing + 0x100) >> 9) & 7; the frame is reselected when it changes */
-    /* 0x096 */ short action_timer;
+    /* 0x096 */ short action_timer; /* timed movement uses -1 to wait for animation flags and zero when the wait ends */
     /* 0x098 */ unsigned short action_state_flags;
     /* 0x09A */ unsigned char action_id; /* action-table selector */
     /* 0x09B */ unsigned char action_phase; /* phase within the selected action */
@@ -267,9 +272,45 @@ typedef struct ActorRecord {
                                * one word instead (ashra's jump keeps a vertical accumulator there, the snowman transition its
                                * tint-restore effect node, death's handlers a saved +0xA4 scratch word) through a word view */
     /* 0x0AA */ short unk_AA;
-    /* 0x0AC */ union { void *address; int value; unsigned char byte; signed char signed_byte; ActorScratchHalves halves; unsigned char bytes[4]; } unk_AC; /* familiar slot 0 or callback scratch */
-    /* 0x0B0 */ union { void *address; int value; unsigned char bytes[4]; signed char signed_bytes[4]; ActorScratchHalves halves; } unk_B0; /* familiar slot 1 or callback scratch, including byte +0xB3 */
-    /* 0x0B4 */ union { int value; ActorScratchHalves halves; unsigned char bytes[4]; signed char signed_bytes[4]; } unk_B4; /* callback scratch */
+    /* UNION: create_actor_node_at_tile installs dispatch_target_action on the actor initialized
+     * by initialize_entity_sprite_effect. The initializer sets the action marker and the installed
+     * handler clears it. Actor setup and familiar selection also use the whole slot as an address. */
+    /* 0x0AC */ union {
+        void *address;
+        int value;
+        ActorScratchHalves halves;
+        struct {
+            unsigned char mode; /* Handler scratch: damage fade red or killer action luck. */
+            signed char action_marker; /* Handler scratch: action marker or damage fade green. */
+            unsigned char effect_state; /* Handler scratch: creature effect state or damage fade blue. */
+            unsigned char motion_flag; /* Handler scratch: Beldo movement flag; the Golem height arc keeps its own flag here. */
+        } parts;
+    } unk_AC; /* familiar slot 0 or callback scratch */
+    /* UNION: update_actor_movement_history writes the movement step and phase on its ActorRecord.
+     * The installed U-Boat aura reads those same owner bytes. Familiar selection uses the whole slot. */
+    /* 0x0B0 */ union {
+        void *address;
+        int value;
+        ActorScratchHalves halves;
+        struct {
+            unsigned char state; /* Handler scratch: U-Boat movement state or Ghosh child-effect progress; the large Beldo control and recovery handlers and the Shade facing update also use it. */
+            unsigned char step; /* Handler scratch: U-Boat movement step or Beldo callback progress; Ghosh and Shade handlers also use it. */
+            unsigned char substep; /* Handler scratch: U-Boat movement substep; Ghosh and Shade handlers also use it. */
+            unsigned char phase; /* Handler scratch: U-Boat movement phase; Ghosh and Shade handlers also use it. */
+        } parts;
+    } unk_B0; /* familiar slot 1 or callback scratch */
+    /* UNION: enter_actor_aura_mode sets aura_active on its actor, and leave_actor_aura_mode clears it.
+     * The same U-Boat actor saves its X tile halfword in update_actor_timed_effect_action. */
+    /* 0x0B4 */ union {
+        int value;
+        ActorScratchHalves halves;
+        struct {
+            unsigned char mode; /* Handler scratch: U-Boat exclusive-action mode or Ghosh action counter. */
+            unsigned char aura_active; /* Handler scratch: U-Boat aura flag. */
+            signed char unk_B6; /* Handler scratch: the scripted Ghosh creator sets it and descent clears it. */
+            unsigned char pad_B7; /* Handler scratch: the last byte of the shared word. */
+        } parts;
+    } unk_B4; /* callback scratch */
     /* 0x0B8 */ unsigned char unk_B8; /* action scratch: kewne's update keeps a 0..3 state byte here (lbu/sb) and a flag byte at +0xB9; the flame, death and u_boat action handlers use +0xB8 (u_boat also +0xBA) as one halfword through a recorded width view */
     /* 0x0B9 */ unsigned char unk_B9;
     /* 0x0BA */ unsigned char unk_BA;
@@ -280,7 +321,7 @@ typedef struct ActorRecord {
  * clears 0x53 words = 0x14C and points the node's position/sprite slots at the external D_80083780 / D_80082E80).
  * The first 0xBC bytes are the player's ActorRecord; the tail is player-only and never exists in a pooled actor.
  * D_800814A8 / D_800E3D7C are typed as the ActorRecord they point at (almost every use is actor-generic); a
- * player-only field is reached as ((PlayerRecord *)actor)->field. */
+ * player-only callback can take PlayerRecord when its installer guarantees the tail. */
 /* Player body in the static scene node; initialize_dungeon_actor clears and reuses it on setup.
  * The tail after ActorRecord is player-only and must not be read from pooled monster/familiar bodies. */
 struct SpritePartCommand;
@@ -288,7 +329,8 @@ struct SpritePartCommand;
 typedef struct PlayerRecord {
     /* 0x000 */ ActorRecord actor; /* shared player statistics and action state; occupies the first 0xBC bytes */
     /* 0x0BC */ struct DungeonItemEntry *held_item; /* item the player holds for the current action: begin_holding_item and the egg and menu target paths store it; the pickup animation renders it and tests its kind, the targeted action reads its slot number */
-    /* 0x0C0 */ unsigned char pad_C0[8];
+    /* 0x0C0 */ struct DungeonItemEntry *saved_summoning_item; /* retained across the creature-save animation */
+    unsigned char pad_C4[4];
     /* 0x0C8 */ void * wait_object; /* borrowed menu/selection/transition node; waiters test its header flag 0x8000, then clear this pointer */
     /* 0x0CC */ unsigned char pad_CC[6];
     /* 0x0D2 */ unsigned char unk_D2;
@@ -305,15 +347,17 @@ typedef struct PlayerRecord {
     /* 0x100 */ short unk_100; /* signed: the destination-move handlers start the trap trigger when it is zero or more */
     /* 0x102 */ unsigned char special_attack;            /* player transition flag */
     /* 0x103 */ unsigned char pad_103[1];
-    /* 0x104 */ int selected_familiar; /* selected familiar actor address during command selection; cleared when player input starts a new selection */
+    /* 0x104 */ ActorRecord *selected_familiar; /* selected familiar actor address during command selection; cleared when player input starts a new selection */
     /* 0x108 */ unsigned char pad_108[4];
     /* 0x10C */ unsigned short damage_reaction_flags;           /* completion/status bits of the timed sequence */
     /* 0x10E */ unsigned char pad_10E[2];
     /* 0x110 */ struct DungeonItemEntry *pending_item_action; /* item whose use is deferred until the player's action runs; stored only when the owner is the player */
     /* 0x114 */ int upgrade_effect_color;                      /* word stores 0x202080 / 0x802020 before item-effect dispatch */
     /* 0x118 */ unsigned char pad_118[2];
-    /* 0x11A */ short unk_11A; /* the facing saved before the player turns toward a target; no reader found */
-    /* 0x11C */ unsigned char pad_11C[8];
+    /* 0x11A */ short saved_facing; /* restored when the player returns to its tile after the target-facing hop */
+    /* 0x11C */ unsigned char pad_11C[4];
+    /* 0x120 */ short familiar_command_from_menu;
+    unsigned char pad_122[2];
     /* 0x124 */ void *unk_124; /* borrowed carried/linked actor body, or null; lift sets its carrier backlink and release clears ACTOR_LIFTED */
     /* 0x128 */ int turn_random;
 } PlayerRecord;                                   /* 0x12C */

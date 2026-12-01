@@ -15,7 +15,7 @@ struct ActorRecord;
 void initialize_gray_sprite_copy_slot_a(CL_CD7000_8017087C_Object *object, struct ActorRecord *field60_value, struct ObjectPosition *source_coords);
 void update_block_motion_and_facing_slot_a(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);
 void begin_block_hop_slot_a(ActorRecord *state, ObjectPosition *unused_position, CL_CD7000_80171F58_S_80171F58_1 *render_state, ActorRecord *entity);
-void update_block_attack_slot_a(CL_CD7000_801729A8_S_801729A8_0 *action, void *motion, SpriteFrameState *sprite, ActorRecord *actor);
+void update_block_attack_slot_a(ActorRecord *action, void *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_block_spell_slot_a(struct ActorRecord *work, struct ObjectPosition *position, struct SpriteFrameState *entity,
     CL_CD7000_80172BCC_S_func_80C953CC_4 *actor);
 void spin_and_fade_gray_sprite_slot_a(struct GrayFadeSpriteBody *effect, s32 unused, SpriteFrameState *sprite);

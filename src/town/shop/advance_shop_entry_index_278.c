@@ -1,16 +1,12 @@
 /* Relinked copy of town/func_808781C8 (func_808781C8.c); its step flag is 0x278 (twin 0x1F9), otherwise retail differs only at relocation sites. */
+#include "town/scene/flag_list.h"
 #include "common.h"
 #include "town/shop/state.h"
 #include "town/scene.h"
 #include "town/shop.h"
 #include "town/devkit/flag_test_imports.h"
 
-typedef struct ListLink {
-    u16 first;
-    u16 next;
-} ListLink;
 
-extern ListLink D_00000F28[];
 
 
 /* Advance the shop entry at `index`: start its 0x278 step when eligible, otherwise just clear it. */

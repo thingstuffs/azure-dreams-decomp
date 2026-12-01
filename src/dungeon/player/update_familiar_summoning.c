@@ -7,7 +7,7 @@
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "shared/slus_cd_callback.h"
 #include "shared/slus_callbacks.h"
-#include "shared/tile_object.h"
+#include "dungeon/menu/state.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "shared/dungeon_moving_views.h"
@@ -23,15 +23,6 @@
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/entity_resource_read_complete.h"
-
-   /* arg3 in update_familiar_summoning */
-
-typedef struct S_80095A10_3 {
-    u8 unk_00;
-    u8 pad_01[0x2];
-    u8 unk_03;
-} S_80095A10_3;
-
 
    /* ((S_80095A10_2 *)arg3)->unk_60 in update_familiar_summoning */
 
@@ -49,7 +40,7 @@ void update_familiar_summoning(ActorRecord *actor, ObjectPosition *position, Spr
     u32 object_flags;
     u16 ticks_left;
     u16 animation_flags;
-    S_80095A10_3 *resource_info;
+    DungeonItemEntry *resource_info;
     u32 state;
     u32 previous_state;
     ActorRecord *object;
@@ -57,7 +48,7 @@ void update_familiar_summoning(ActorRecord *actor, ObjectPosition *position, Spr
     ObjectPosition *object_position;
 
     state = actor->action_phase;
-    resource_info = ((S_80095A10_3 *)reference_tile_object.selected_item);
+    resource_info = selected_item_record_alias.item;
     switch (state) {
     case 0:
         if (!(animation->flags & 0xE000)) {
@@ -99,7 +90,7 @@ void update_familiar_summoning(ActorRecord *actor, ObjectPosition *position, Spr
         if (spawn_resource == 0) {
             return;
         }
-        map_familiar_spawn_variant_code(((u8 *)reference_tile_object.selected_item));
+        map_familiar_spawn_variant_code(selected_item_record_alias.item);
         object = load_monster_code_module(resource_info->unk_00, spawn_resource, 1)(6,
             context->target_tile_x, context->target_tile_y,
             (s16) (context->ground_height - 0x20));

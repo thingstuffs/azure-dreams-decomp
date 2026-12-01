@@ -28,7 +28,6 @@ typedef struct S_80172D1C_3 {
     s16 unk_48;
 } S_80172D1C_3;   /* (u8 *)calc_other in update_actor_movement_and_emit_particles */
 
-extern u8 kraken_action_resume_address[];
 extern u8 D_8017406C[];
 
 /* Updates actor movement, emits particles, and settles the actor onto its tile. */

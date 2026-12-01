@@ -10,7 +10,4 @@ typedef struct CallbackEntry {
     void *data;
 } CallbackEntry;
 
-s32 dispatch_town_callback_or_fallback(void);
-void run_entry_callback_or_set_buffers(s32 value0, s32 value1);
-void set_shared_buffer_pointers(s32 value0, s32 value1);
 #endif

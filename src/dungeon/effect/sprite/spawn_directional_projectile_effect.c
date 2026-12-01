@@ -9,7 +9,6 @@
 #include "dungeon/effect/sprite.h"
 
 #include "dungeon/effect/sprite/shared_entries.h"
-extern u8 D_800F6000[];
 extern void advance_gravity_damped_effect_motion(void *entry, void *motion, void *object);
 
 

@@ -29,8 +29,8 @@ void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPositio
         primitive->color.c.b = shade;
         primitive->color.c.g = shade;
     }
-    ticks_left = effect->timer.remaining_ticks - 1;
-    effect->timer.remaining_ticks = ticks_left;
+    ticks_left = effect->timer - 1;
+    effect->timer = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
         ((ObjectRetirementFlags *)effect)[-1].flags = ((ObjectRetirementFlags *)effect)[-1].flags | 0x8000;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;

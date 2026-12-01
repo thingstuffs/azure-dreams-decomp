@@ -103,4 +103,26 @@ extern u8 kewne_trail_attack_leap_direction_frames[];
 extern u8 kewne_trail_attack_recover_direction_frames[];
 extern u8 kewne_trail_attack_start_direction_frames[];
 extern u8 kewne_trail_attack_strike_direction_frames[];
+extern u8 kewne_hurt_direction_frames[];
+extern u8 kewne_slot_c_hurt_direction_frames[];
+extern u8 kewne_slot_c_idle_direction_frames[];
+extern u8 kewne_slot_c_sleep_direction_frames[];
+extern u8 kewne_slot_c_spell_direction_frames[];
+extern u8 kewne_slot_c_turn_direction_frames[];
+extern u8 kewne_slot_d_hurt_direction_frames[];
+extern u8 kewne_slot_d_idle_direction_frames[];
+extern u8 kewne_slot_d_sleep_direction_frames[];
+extern u8 kewne_slot_d_spell_direction_frames[];
+extern u8 kewne_slot_d_turn_direction_frames[];
+extern u8 kewne_slot_f_hurt_direction_frames[];
+extern u8 kewne_slot_f_idle_direction_frames[];
+extern u8 kewne_slot_f_sleep_direction_frames[];
+extern u8 kewne_slot_f_spell_direction_frames[];
+extern u8 kewne_slot_f_turn_direction_frames[];
+extern u8 kewne_spell_direction_frames[];
+
+void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
+void update_actor_behavior_from_position(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
+void update_creature_behavior_animation_and_facing(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
+
 #endif

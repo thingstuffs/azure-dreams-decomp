@@ -29,7 +29,6 @@ typedef struct S_80BFD000_4 {
     s8 unk_9C;
 } S_80BFD000_4;   /* actor in spawn_clown_slot_d */
 
-extern u8 clown_object_callback_3[];
 extern M2C_UNK D_8015F014;
 extern M2C_UNK clown_slot_d_direction_frames;
 extern M2C_UNK clown_slot_d_alt_direction_frames;

@@ -436,29 +436,29 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                         (u8) (quad_view->unk_07
                         | (sprite->color.c.code & 2));
                     texture = (S_800A41D8_7 *)(unsigned long)(u32)texture_entry;
-                    draw_state->unk_08.n = (s32) texture->unk_08;
+                    draw_state->unk_08 = texture->unk_08;
                     draw_state->uv_top.n = (s32) texture->unk_09;
-                    uv_left = draw_state->unk_08.v;
+                    uv_left = draw_state->unk_08;
                     uv_top = draw_state->uv_top.v;
                     draw_state->uv_right = (s32) texture->unk_0A;
                     uv_value = uv_top;
-                    draw_state->unk_14.n = (s32) texture->unk_0B;
+                    draw_state->unk_14 = texture->unk_0B;
                     uv_top <<= 8;
                     draw_state->uv_top.n = uv_top;
-                    uv_height = draw_state->unk_14.v;
+                    uv_height = draw_state->unk_14;
                     uv_value += uv_height;
                     uv_value <<= 8;
-                    draw_state->unk_14.n = uv_value;
+                    draw_state->unk_14 = uv_value;
                     draw_state->uv_right = (s32) (draw_state->uv_right + uv_left);
-                    uv_value_2 = draw_state->unk_08.v;
+                    uv_value_2 = draw_state->unk_08;
                     uv_view->uv_0 = (s32) ((uv_top + uv_value_2)
                         | (texture->unk_06 << 0x10));
                     uv_view->uv_1 = (s32) ((draw_state->uv_top.n
                         + draw_state->uv_right) | (texture->unk_04 << 0x10));
-                    uv_view->uv_2 = (s16) ((u16) draw_state->unk_14.n
-                        + (u16) draw_state->unk_08.n);
+                    uv_view->uv_2 = (s16) ((u16) draw_state->unk_14
+                        + (u16) draw_state->unk_08);
                     right_u = (u8)(quad_view->unk_14 - 1);
-                    uv_bottom = (u16) draw_state->unk_14.n;
+                    uv_bottom = (u16) draw_state->unk_14;
                     uv_right = (u16) draw_state->uv_right;
                     bottom_right_uv = uv_bottom + uv_right;
                     uv_view->uv_3 = (s16) bottom_right_uv;

@@ -10,7 +10,7 @@ typedef struct DelayedTargetEffect {
     struct { u16 flags; } *animation;
     u8 pad_08;
     u8 variant;
-    union { s16 s; u16 u; } state;
+    s16 state;
     u8 pad_0C[0x44];
     s16 timer;
     s16 child_activity;

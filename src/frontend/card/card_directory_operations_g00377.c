@@ -131,7 +131,7 @@ s32 card_boot_format_card_and_wait(s32 card_slot) {
 }
 
 /* Builds a string from the selected prefix, a separator, and an indexed suffix. */
-void card_boot_build_slot_path(s32 dest, s32 suffix_index) {
+void card_boot_build_slot_path(char *dest, s32 suffix_index) {
     s32 *prefix_ptr;
 
     prefix_ptr = &(*(u8 *)(&boot_card_paths));

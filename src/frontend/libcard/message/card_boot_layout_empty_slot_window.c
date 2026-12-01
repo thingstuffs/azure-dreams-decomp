@@ -6,6 +6,8 @@
 #include "engine/audio/sequence.h"
 #include "frontend/libcard/message.h"
 #include "main/data.h"
+#include "main.h"
+
 
 /* Initializes resources and screen positions for three display entries. */
 void card_boot_layout_empty_slot_window(CardSlotWindow *object) {

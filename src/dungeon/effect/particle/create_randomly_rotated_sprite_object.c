@@ -39,7 +39,6 @@ void advance_accelerating_spin_effect(B22_81892800_Entity *entity, ObjectPositio
 
    /* fields in create_randomly_rotated_sprite_object */
 
-extern u8 D_80025308[];
 
 /* Create an object with a randomly rotated sprite and initialize its copied data. */
 void *create_randomly_rotated_sprite_object(B22_81893474_EffectState *context, B22_818928F8_Copy24 *src_data, s16 state_value)
@@ -214,7 +213,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
             render_context = ot_ctx->draw_buffer;
             polyline = render_context->packetCursor;
             render_context->packetCursor = polyline + 1;
-            polyline->unk_00.at03.v = 5;
+            polyline->unk_03 = 5;
             polyline->unk_07 = 0x48;
             polyline->unk_14 = 0x55555555;
             polyline->unk_07 |= 2;
@@ -455,7 +454,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
     motion = effect_motion;
     state->timer.s++;
     state_id = state->state;
-    owner = state->owner.actor;
+    owner = state->owner;
     part = color_part;
     switch (state_id) {
     case 0:
@@ -495,7 +494,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
         } else {
             motion->z.w.i = source_z - 0x40;
         }
-        if (!(*state->image.flags & 0x80)) {
+        if (!(*state->image & 0x80)) {
             break;
         }
         target_pos = &scratch.work;
@@ -532,7 +531,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
             target_pos->z.w.i = height_node->ground_height - 0x20;
         }
         target_pos->z.w.i = get_surface_height_at_record(target_pos);
-        state->z.s = target_pos->z.w.i;
+        state->z = target_pos->z.w.i;
         get_offset_map_cell_value_and_flags(state->x - 1, state->y, 0, &map_flags);
         if ((map_flags & 0x3300) != 0 ||
             (target_z = target_pos->z.w.i) > 0x200 ||
@@ -619,7 +618,7 @@ void update_launched_projectile_effect(B22_81893474_EffectState *effect_state, O
             u32 effect_id;
             s32 variation;
 
-            spawned_effect = create_actor_at_tile(state->status, state->x, state->y, state->z.s);
+            spawned_effect = create_actor_at_tile(state->status, state->x, state->y, state->z);
             func_80042640(spawned_effect, 51);
             variation = generate_random_value();
             effect_id = state->id;

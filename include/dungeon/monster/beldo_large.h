@@ -6,6 +6,7 @@
 #include "shared/object_node.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/monster/beldo_large/encounter_position_data.h"
 
 extern s8 encounter_cd_ready;
 extern u16 encounter_image_load_commands[8];
@@ -67,7 +68,7 @@ typedef struct ActionOffsetObjectBody {
 /* Motion state, source link, tile coordinates, and height accumulator for the linked encounter object. */
 typedef struct LinkedObjectPositionBody {
     u8 pad_00[0x12];
-    u16 phase;
+    s16 phase;
     u8 pad_14[0x4];
     u16 elapsed_frames;
     u8 pad_1A[0xA];
@@ -87,14 +88,16 @@ typedef struct SecondaryEncounterObjectBody {
     u16 frame;
 } SecondaryEncounterObjectBody;
 
-/* Phase, lifetime, copied initial position, and vertical progression for the player-centered emitter. */
+/* Phase, frame count and launch velocity for the installed player-centered emitter. */
 typedef struct PlayerCenteredSequenceEffectBody {
-    u8 pad_00[0x18];
-    u16 ticks_remaining;
+    u8 pad_00[0x12];
+    s16 phase;
+    u8 pad_14[4];
+    s16 frame;
     u8 pad_1A[0xE];
-    u8 initial_data[0xC];
+    EncounterPositionVector initial_data;
     u8 pad_34[0x30];
-    s32 vertical_progress;
+    s32 launch_velocity;
 } PlayerCenteredSequenceEffectBody;
 /* Body of the burst effect that create_encounter_actor_object starts (allocate_flagged_object_node(0x112), the
  * update callback update_dungeon_actor_behavior, drawn through project_sprite_chain). */
@@ -177,4 +180,8 @@ extern void *D_80175D68;
 extern u8 D_80175DBC[];
 
 extern u8 D_04816000;
+extern SpritePartTexture D_80173B28;
+extern u8 beldo_large_frame_set_12;
+extern u8 beldo_large_frame_set_9;
+
 #endif

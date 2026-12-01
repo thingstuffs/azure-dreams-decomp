@@ -313,7 +313,7 @@ s32 prepare_actor_command_parts(CachedLinkedActorPanel *panel, s32 count)
         DisplayPositionWords **vectors = (DisplayPositionWords **)allocate_entry_slots((s32 *)resources, 12, 12);
 
         if (vectors != 0) {
-            panel->panel_packets = (void *)(unsigned long)(u32)append_allocated_node_body((s32 *)resources, 12);
+            panel->panel_packets = append_allocated_node_body((s32 *)resources, 12);
             if (panel->panel_packets != 0) {
                 panel->part_vectors.unk0 = display_vector_defaults.unk0;
                 panel->part_vectors.unk4 = display_vector_defaults.unk4;

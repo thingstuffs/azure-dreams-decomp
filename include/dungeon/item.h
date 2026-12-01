@@ -16,7 +16,7 @@ typedef struct S_807B09A0_0 {
 typedef struct RadialParticleBurstBody {
     u8 pad_00[0xE];
     s16 radial_mode;
-    u16 tick_count;
+    s16 tick_count;
     s16 x;
     s16 y;
     s16 z;
@@ -69,7 +69,6 @@ struct S_800C2824_0;
 struct S_800C2824_3;
 void update_return_magic_sacrifice(struct S_800C2824_0 *effect, struct S_800C2824_3 *vertices, SpriteFrameState *sprite);
 
-void create_timed_paired_particle_emitter(ObjectPosition *source, s32 effect_param, void *actor);
 
 void *copy_fullwidth_vowel_bytes(void *dst, void *character);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
@@ -209,4 +208,11 @@ extern u8 weapon_upgrade_no_equipment_message[];
 extern u8 weapon_upgrade_period[];
 extern u8 weapon_upgrade_space_text[];
 extern u8 weapon_upgrade_wrong_item_message[];
+extern u8 D_80024024[];
+extern u8 D_80164800[];
+extern u8 D_8016A800[];
+
+void *find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
+void update_all_actor_proximity_flags(s16 near_limit, s16 far_limit);
+
 #endif

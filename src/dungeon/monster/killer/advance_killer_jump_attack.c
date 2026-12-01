@@ -116,7 +116,7 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
             } else {
                 entity_data->unk_1C &= ~ACTOR_ANGRY;
             }
-            entity_data->unk_03 = action_record->unk_AC.byte;
+            entity_data->unk_03 = action_record->unk_AC.parts.mode;
             if (entity_data->unk_6D == 0) {
                 entity_data->unk_46 &= 0x7FFF;
             } else {

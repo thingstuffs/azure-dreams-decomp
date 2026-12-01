@@ -112,10 +112,6 @@ typedef struct Row_8191CBCC_S_8191CBCC_2 {
     u16 unk_12;
 } Row_8191CBCC_S_8191CBCC_2;   /* held_arg0 in func_800243CC */
 
-typedef struct Row_8191CBCC_S_8191CBCC_4 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-} Row_8191CBCC_S_8191CBCC_4;   /* copy_dst in func_800243CC */
 
 typedef struct { s32 w0, w1, w2, w3, w4, w5; } Blk24;
 
@@ -221,15 +217,6 @@ typedef struct Row_8191CD78_S_func_80024578_5 {
     SpriteFrameState *unk_0C;
 } Row_8191CD78_S_func_80024578_5;
 
-typedef struct Row_8191CD78_S_func_80024578_6 {
-    u8 pad_00[0x8];
-    void *source;
-    u8 pad_0C[0x8];
-    u16 flags;
-    u8 pad_16[0xE];
-    u8 tile_x;
-    u8 tile_y;
-} Row_8191CD78_S_func_80024578_6;
 
 typedef struct Row_8191CD78_S_func_80024578_7 {
     u8 pad_00[0x2];

@@ -4,13 +4,12 @@
 #include "engine/audio/spu.h"
 #include "slus/data.h"
 extern s32 audio_sequence_active[4];
-extern u8 audio_voice_records[0x78 * 24];
 
 /* Dispatches type-3 requests for active channels and marks the selected slot active. */
 void activate_sequence_slot(s16 slot_index)
 {
     SpuVoiceAttr_ request;
-    u8 *channel;
+    SoundVoiceRecord *channel;
     s32 channel_index;
     s32 *channel_flags;
     SoundSequenceSlot *slots;
@@ -21,19 +20,19 @@ void activate_sequence_slot(s16 slot_index)
         channel_flags = audio_voice_masks;
         channel = audio_voice_records;
 loop:
-        if (*(u16 *)(channel + 6) < 0x10U) {
-            if (*(u16 *)(channel + 0x1A) != 0) {
+        if (channel->channel < 0x10U) {
+            if (channel->active != 0) {
                 s32 request_type;
                 request_type = 3;
                 request.mask = request_type;
                 request.voice = *channel_flags;
-                request.volume.left = *(u16 *)(channel + 0x10);
-                request.volume.right = *(u16 *)(channel + 0x12);
+                request.volume.left = channel->left_volume;
+                request.volume.right = channel->right_volume;
                 apply_spu_voice_attributes(&request);
             }
         }
         channel_flags++;
-        channel += 0x78;
+        channel++;
         {
             s32 channel_count = audio_voice_count[0];
             /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */

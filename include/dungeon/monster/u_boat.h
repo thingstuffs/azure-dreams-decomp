@@ -19,6 +19,11 @@ typedef struct ActorItemActionEffectBody {
     void *reference_position;
 } ActorItemActionEffectBody;
 
+typedef struct UBoatMoveSample {
+    s16 x;
+    s16 y;
+} UBoatMoveSample;
+
 /* Phase, fade timer, and source link for U-Boat's two rotating aura effects. */
 typedef struct UBoatAuraEffectBody {
     u8 pad_00[0x2C];
@@ -28,7 +33,9 @@ typedef struct UBoatAuraEffectBody {
     s16 duration;
     u8 pad_3A[0x6];
     ActorRecord *owner;
-    union { ObjectPosition *position; u32 *words; } source;
+    ObjectPosition *source;
+    u8 pad_48[0x1A];
+    UBoatMoveSample history[6]; /* Positions checked for repeated movement. */
 } UBoatAuraEffectBody;
 
 

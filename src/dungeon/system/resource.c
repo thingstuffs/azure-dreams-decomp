@@ -88,8 +88,8 @@ void shift_resource_entries_and_data(s32 record_count, s32 data_offset) {
 
 /* Saves a cached resource in scratch space, shifts earlier entries, and restores it at the cache front. */
 void move_resource_to_front(s32 entry_index) {
-    ovl_d54c_7FFED6EC_DungeonEntry *entries;
-    ovl_d54c_7FFED6EC_DungeonEntry *entry;
+    ResourceCacheEntry *entries;
+    ResourceCacheEntry *entry;
     DungeonCacheState *state;
     s32 saved_field_0;
     s32 saved_field_1;

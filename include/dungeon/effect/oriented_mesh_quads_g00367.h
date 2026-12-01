@@ -42,19 +42,10 @@ typedef struct S_SCRATCH {
     u16 endpoint_y;
     u16 endpoint_z;
     u8 pad_006[0x2];
-    union {
-        s32 s32;
-        u16 u16;
-    } texture_u;
+    s32 texture_u;
     s32 texture_v;
-    union {
-        s32 s32;
-        u16 u16;
-    } texture_width;
-    union {
-        s32 s32;
-        u16 u16;
-    } texture_height;
+    s32 texture_width;
+    s32 texture_height;
     u8 pad_018[0x8];
     s32 ordering_table;
     u16 sprite_flags;

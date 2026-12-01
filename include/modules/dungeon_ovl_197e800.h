@@ -64,12 +64,6 @@ typedef struct {
     u8 pad14[2];
     s16 z;
 } Target;
-typedef struct S_func_819615E4_2 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x5C];
-    s16 unk_88;
-} S_func_819615E4_2;
 typedef struct S_func_819615E4_3 {
     void *unk_00;
 } S_func_819615E4_3;

@@ -28,9 +28,6 @@ extern void func_80174890(void *, void *, void *, void *);
 #include "dungeon/actor/motion.h"
 #include "dungeon/actor/state.h"
 
-extern u8 blume_hurt_direction_frames[];
-extern u8 blume_spell_direction_frames[];
-extern u8 blume_wait_direction_frames[];
 
 
 /* Updates an actor's dungeon behavior, facing, and animation. */

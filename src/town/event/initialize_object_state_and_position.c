@@ -11,7 +11,6 @@
 
 
 
-extern IntVector3 D_80100D28;
 
 /* Initializes object state and sets its starting position. */
 void initialize_object_state_and_position(void **object, IntVector3 *start_position, void *ptr2) {

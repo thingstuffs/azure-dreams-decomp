@@ -5,30 +5,6 @@
 #include "slus.h"
 #include "slus/data.h"
 
-typedef struct S_8005C2C0_slot
-{
-    s16 field_00;
-    u8 pad02[0x06 - 0x02];
-    s16 field_06;
-    u8 pad08[0x0A - 0x08];
-    s16 field_0A;
-    u8 pad0C[0x10 - 0x0C];
-    s16 field_10;
-    u16 field_12;
-    s8 field_14;
-    s8 field_15;
-    s8 field_16;
-    s8 field_17;
-    u8 pad18[0x1A - 0x18];
-    s16 field_1A;
-    u8 pad1C[0x22 - 0x1C];
-    s8 field_22;
-    s8 field_23;
-    u8 pad24[0x5C - 0x24];
-    s16 field_5C;
-    u8 pad5E[0x78 - 0x5E];
-}
-S_8005C2C0_slot;
 typedef struct S_8005C2C0_kind
 {
     u8 pad00[0x10];
@@ -60,7 +36,6 @@ typedef struct S_8005C2C0_req
     s16 field_38;
 }
 S_8005C2C0_req;
-extern S_8005C2C0_slot audio_voice_records;
 extern S_8005C2C0_kind audio_bank_slots;
 /* Initialize a sound voice with the requested volume, pitch, and note. */
 s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigned short note_offset, u16 pitch, u16 left_volume,
@@ -68,8 +43,8 @@ s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigne
 {
     S_8005C2C0_req voice_attr;
     S_8005C2C0_kind *sounds;
-    S_8005C2C0_slot *voice_slots;
-    S_8005C2C0_slot *voice;
+    SoundVoiceRecord *voice_slots;
+    SoundVoiceRecord *voice;
     s32 *voice_mask;
     s32 *voice_masks;
     s32 key_status;
@@ -99,7 +74,7 @@ s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigne
             voice_attr.field_0C = 0;
             voice_attr.field_0E = 0;
             sounds = &audio_bank_slots;
-            voice_slots = &audio_voice_records;
+            voice_slots = audio_voice_records;
             voice_attr.field_00 = *voice_mask;
             voice_attr.field_1C = sounds[sound_id].field_10;
             full_volume = 0x7F;
@@ -107,21 +82,21 @@ s16 audio_configure_explicit_voice(s16 sound_id, s32 voice_id, s16 note, unsigne
             do {
                 voice = &voice_slots[voice_id];
             } while (0);
-            voice->field_06 = 0x11;
-            voice->field_16 = 0x40;
-            voice->field_17 = 0x40;
-            voice->field_14 = full_volume;
-            voice->field_15 = full_volume;
-            voice->field_10 = left_volume << 7;
-            voice->field_00 = voice_id;
-            voice->field_1A = 1;
-            voice->field_22 = note;
-            voice->field_23 = note_offset;
-            voice->field_0A = pitch;
-            voice->field_5C = sound_id;
-            voice->field_12 = right_volume << 7;
-            voice_attr.field_08 = voice->field_10;
-            voice_attr.field_0A = voice->field_12;
+            voice->channel = 0x11;
+            voice->unk_16 = 0x40;
+            voice->unk_17 = 0x40;
+            voice->unk_14 = full_volume;
+            voice->unk_15 = full_volume;
+            voice->left_volume = left_volume << 7;
+            voice->index = voice_id;
+            voice->active = 1;
+            voice->unk_22 = note;
+            voice->unk_23 = note_offset;
+            voice->note = pitch;
+            voice->bank_id = sound_id;
+            voice->right_volume = right_volume << 7;
+            voice_attr.field_08 = voice->left_volume;
+            voice_attr.field_0A = voice->right_volume;
             voice_attr.field_16 = pitch;
             if (note_offset & 0xFFFF) {
                 voice_attr.field_18 = ((note - 1) << 8) | (0x7F - note_offset);

@@ -61,10 +61,10 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1,
         entity->action_id = 0x19;
         entity->action_phase = 0;
         entity->action_timer = 0;
-        entity->unk_B0.signed_bytes[3] = 0;
-        entity->unk_B0.signed_bytes[1] = 0;
-        entity->unk_B0.signed_bytes[2] = 0;
-        entity->unk_B4.signed_bytes[0] = raw_mode;
+        entity->unk_B0.parts.phase = 0;
+        entity->unk_B0.parts.step = 0;
+        entity->unk_B0.parts.substep = 0;
+        entity->unk_B4.parts.mode = raw_mode;
         if (mode == 0) {
             advance_status_timers(saved_entity);
             saved_entity->pending_turn_updates = saved_entity->pending_turn_updates - 1;

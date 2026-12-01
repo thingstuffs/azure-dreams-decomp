@@ -513,7 +513,6 @@ struct EntityLinkNode;
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-void process_active_slots_at_coordinates(s16, s16);
 
 /* Room-collapse work in the static node floor_collapse_node: create_record_with_effect_callback clears its 0x10 words and
  * installs dispatch_action_callback_by_opcode as the update callback, which reads every field below as a halfword. */

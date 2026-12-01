@@ -24,55 +24,16 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
-typedef struct ovl_1930844_81910844_S_81910844_2 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} ovl_1930844_81910844_S_81910844_2;
-typedef struct ovl_1930844_81910844_S_81910844_3 {
-    u8 pad_00[0x1A];
-    u16 unk_1A;
-    u16 unk_1C;
-    u16 unk_1E;
-} ovl_1930844_81910844_S_81910844_3;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-typedef struct ovl_1930844_81910970_S_80024170_4 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} ovl_1930844_81910970_S_80024170_4;
 #define ovl_1930844_81910EC0_GFX_ROOT_SLOT (&g_game_work)
-typedef struct ovl_1930844_819112CC_S_819112CC_0 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-    u8 pad_0C[0x2];
-    s16 unk_0E;
-    u16 unk_10;
-    s16 unk_12;
-    u8 pad_14[0x2C];
-    u8 unk_40;
-    u8 unk_41;
-    u8 unk_42;
-} ovl_1930844_819112CC_S_819112CC_0;
-typedef struct ovl_1930844_819112CC_S_819112CC_1 {
-    s32 unk_00;
-    s32 unk_04;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} ovl_1930844_819112CC_S_819112CC_1;
 typedef struct ovl_1930844_819112CC_S_819112CC_3 {
     u8 pad_00[0x18];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_18;   
+    Fixed1616 unk_18;
     u8 pad_1C[0x10];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_2C;   
+    Fixed1616 unk_2C;
 } ovl_1930844_819112CC_S_819112CC_3;
 typedef struct {} ovl_1930844_819112CC_EmptyArg;
 #define ovl_1930844_819112CC_GFX_ROOT_SLOT (&g_game_work)
-typedef struct ovl_1930844_81911A8C_S_81911A8C_2 {
-    union { void * s; s32 u; } unk_00;   
-} ovl_1930844_81911A8C_S_81911A8C_2;
 typedef struct ovl_1930844_81911A8C_S_81911A8C_3 {
     u8 pad_00[0x4];
     u8 unk_04;
@@ -84,38 +45,6 @@ typedef struct ovl_1930844_81911A8C_S_81911A8C_3 {
     s16 unk_0C;
     s16 unk_0E;
 } ovl_1930844_81911A8C_S_81911A8C_3;
-typedef struct ovl_1930844_81911A8C_S_81911A8C_4 {
-    u8 pad_00[0x5];
-    s8 unk_05;
-} ovl_1930844_81911A8C_S_81911A8C_4;
-typedef struct ovl_1930844_81912154_S_80025954_2 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-} ovl_1930844_81912154_S_80025954_2;
-typedef struct ovl_1930844_81912154_S_80025954_4 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} ovl_1930844_81912154_S_80025954_4;
-typedef struct ovl_1930844_81912154_S_80025954_5 {
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_00;   
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_04;   
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_08;   
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} ovl_1930844_81912154_S_80025954_5;
 typedef struct ovl_1930844_81912154_S_80025954_9 {
     u8 pad_00[0x13];
     u8 unk_13;
@@ -123,15 +52,6 @@ typedef struct ovl_1930844_81912154_S_80025954_9 {
     u8 unk_24;
     u8 unk_25;
 } ovl_1930844_81912154_S_80025954_9;
-typedef struct ovl_1930844_81912154_S_80025954_11 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-    s32 unk_14;
-} ovl_1930844_81912154_S_80025954_11;
-typedef struct ovl_1930844_81912154_S_80025954_14 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} ovl_1930844_81912154_S_80025954_14;
 typedef struct ovl_1930844_81912154_LocalStack {
     ObjectPosition destination;
     GteOffset offset;

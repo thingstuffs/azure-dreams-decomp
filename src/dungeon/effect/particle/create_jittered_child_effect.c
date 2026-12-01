@@ -29,7 +29,6 @@ typedef struct S_80165018_4 {
 
    /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in create_jittered_child_effect */
 
-extern u8 D_80164DA4[];
 
 /* Create an effect at a randomized offset from its parent and initialize its state. */
 void create_jittered_child_effect(ObjectNodeHeader *parent, s32 effect_value, s16 effect_size, s16 offset_x, s16 offset_y,

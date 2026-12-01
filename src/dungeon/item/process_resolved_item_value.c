@@ -25,7 +25,6 @@ typedef struct { s32 w[12]; } Packet48;
 typedef struct { s16 x; u16 y; } DirectionPair;
 typedef struct { DirectionPair v[8]; } DirectionTable;
 extern DirectionTable resolved_item_direction_table;
-extern u8 D_80024024[];
 extern u8 D_80024E5C[];
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"

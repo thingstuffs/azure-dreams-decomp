@@ -2,7 +2,6 @@
 #include "frontend/card.h"
 #include "main/data.h"
 
-extern s32 D_80083834[];
 
 /* Tint the slot window's frame and show or hide its saved-slot marker at (102, 24). */
 void card_devkit_set_window_saved_marker(CardDevSlotWindow *panel, s32 flag)

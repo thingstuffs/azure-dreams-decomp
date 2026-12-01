@@ -32,7 +32,7 @@ void compose_and_install_camera_transform(void)
     neg_offset.vz = -transform->camera_position.parts.camera_position_z;
     RotTrans(&neg_offset, &rotated_pos, &gte_flags);
     TransMatrix(&offset_mat, &rotated_pos);
-    RotMatrix(&transform->view_rotation_offset.parts.view_rotation_offset_x, &base_mat);
+    RotMatrix(&transform->view_rotation_offset.view_rotation_offset_x, &base_mat);
     SetRotMatrix(&base_mat);
     SetTransMatrix(&base_mat);
     RotTrans(&transform->view_offset.parts.view_offset_x, &rotated_pos, &gte_flags);

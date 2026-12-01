@@ -37,7 +37,7 @@ typedef struct S_800D6C18_1 {
 
 typedef struct S_800D6C18_2 {
     u8 pad_00[0x14];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_14;   /* overlapping accesses */
+    Fixed1616 unk_14;
 } S_800D6C18_2;
 
 /* arg1 in update_expiring_sprite_effect */

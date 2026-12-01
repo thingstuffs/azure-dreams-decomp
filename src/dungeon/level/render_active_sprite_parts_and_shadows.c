@@ -290,7 +290,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, void *unused_1, Sprit
                     + (((s32) (pitch_bits << 0x10)) >> 0x11));
                 sprite_yaw = render_params->angle_z;
                 view_yaw = camera.yaw;
-                scr->angles.vz = (s16) ((((u16)(game_base->view.view_rotation_offset.parts.view_rotation_offset_z))) + (sprite_yaw
+                scr->angles.vz = (s16) ((((u16)(game_base->view.view_rotation_offset.view_rotation_offset_z))) + (sprite_yaw
                     - view_yaw));
 
                 scr->angles.vy = (u16) render_params->angle_y;
@@ -429,7 +429,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, void *unused_1, Sprit
                             shadow_scale[1] = scale_component;
                             {
                                 u16 shadow_pitch = (u16) (0 - camera.pitch);
-                                u16 shadow_roll = (u16) ((((u16)(game_base->view.view_rotation_offset.parts.view_rotation_offset_z))) - camera.yaw);
+                                u16 shadow_roll = (u16) ((((u16)(game_base->view.view_rotation_offset.view_rotation_offset_z))) - camera.yaw);
                                 scr->angles.vx = (s16) shadow_pitch;
                                 scr->angles.vz = (s16) shadow_roll;
                             }

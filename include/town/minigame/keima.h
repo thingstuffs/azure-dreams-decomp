@@ -98,4 +98,42 @@ extern u8 keima_sprite_callback[];
 extern u8 D_80083220[];
 extern u8 race_track_step_format[];
 extern u8 race_track_ticket_label[];
+extern u8 D_80020068[];
+extern s16 D_8002430A[];
+/* One time readout's text: copied from race_track_decimal_text_template, ended at its last byte. */
+typedef struct RaceTrackTimeText {
+    s8 chars[8];
+} RaceTrackTimeText;
+
+typedef struct {
+    s32 v[8];
+} RaceTrackSpriteFrames;
+
+extern RaceTrackSpriteFrames D_80020114[];
+extern RaceTrackTimeText D_80024310[];
+extern RaceTrackTimeText race_track_decimal_text_template[];
+
+typedef struct Palette {
+    s32 value[5];
+} Palette;
+
+typedef struct {
+    s32 v[5];
+} Word5;
+
+extern Word5 D_80020100[];
+extern Palette D_800201B4;
+
+/* Word groups copied into the betting display. */
+typedef struct {
+    s32 words[4];
+} WordBlock4;
+
+typedef struct {
+    s32 words[6];
+} WordBlock6;
+
+extern WordBlock4 D_80020010;
+extern WordBlock6 D_80020050;
+
 #endif

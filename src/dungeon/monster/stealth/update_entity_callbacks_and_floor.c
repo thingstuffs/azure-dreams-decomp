@@ -18,7 +18,10 @@ typedef void (*EntityCallback)(void *, void *, void *, void *);
 
 extern EntityCallback stealth_callbacks[];
 
-extern s32 refresh_actor_facing_and_lifecycle(void *, void *, void *, void *);
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 
 /* Local views retain the signed and packed accesses used by this actor update. */
 typedef struct {

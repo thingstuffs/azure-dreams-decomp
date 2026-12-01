@@ -12,11 +12,6 @@ typedef void (*TownCall3)(void *, void *, s32);
 
 typedef void (*TownCall1)(s32);
 
-typedef struct S_80018D14_0 {
-    u8 pad_00[0x6000];
-    u8 * unk_6000;
-} S_80018D14_0;
-
 typedef void TownFatal1(s32) __attribute__((noreturn));
 
 typedef struct Copy4 {

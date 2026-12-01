@@ -1,12 +1,7 @@
 #include "common.h"
 #include "town/scene/flags.h"
 
-typedef struct FlagPair {
-    u16 test_flag;
-    u16 value;
-} FlagPair;
 
-extern FlagPair D_00003F58[];
 extern s32 test_indexed_flag_treating_indices(s32 flag);
 extern void func_80003BCC(s32 flag);
 extern void func_80003C1C(s32 flag);

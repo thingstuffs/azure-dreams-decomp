@@ -114,7 +114,7 @@ void apply_entity_action_flags(ActorRecord *object, s32 action) {
     case STATUS_FROG - 1:
         func_8003E188(0x2E, 0);
         if (object->flags14 & 0x20000000) {
-            begin_actor_flagged_action((Rec_func_800A9E70_arg0 *)object, NODE_HEADER(object)->position, NODE_HEADER(object)->sprite,
+            begin_actor_flagged_action(object, NODE_HEADER(object)->position, NODE_HEADER(object)->sprite,
                 (EntityRec *)object);
             return;
         }

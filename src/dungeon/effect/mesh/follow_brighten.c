@@ -593,17 +593,17 @@ loop_0:
         }
 
         step_x = header->position;
-        motion_arg->x.half.hi = step_x->x.half.hi;
-        motion_arg->y.half.hi = step_x->y.half.hi;
-        source_z = step_x->z.half.hi;
-        motion_arg->z.half.hi = source_z;
+        motion_arg->x.w.i = step_x->x.w.i;
+        motion_arg->y.w.i = step_x->y.w.i;
+        source_z = step_x->z.w.i;
+        motion_arg->z.w.i = source_z;
         if (!(header->info->flags & 0x8000)) {
-            motion_arg->x.half.hi += work.distance[0];
-            motion_arg->y.half.hi += work.distance[1];
-            motion_arg->z.half.hi += work.distance[2];
+            motion_arg->x.w.i += work.distance[0];
+            motion_arg->y.w.i += work.distance[1];
+            motion_arg->z.w.i += work.distance[2];
         } else {
             lowered_z = source_z - 64;
-            motion_arg->z.half.hi = lowered_z;
+            motion_arg->z.w.i = lowered_z;
         }
 
         if (!(state_arg->flags & 1)) {
@@ -618,20 +618,20 @@ loop_0:
         if (entity->child != 0) {
             cleanup_base = (*(ovl_18d0850_818B1664_Motion **)((u8 *)entity->child - 0x18));
 
-            color = motion_arg->x.half.hi;
-            work.distance[0] = abs(cleanup_base->x.half.hi - color);
-            work.distance[1] = abs(cleanup_base->y.half.hi - motion_arg->y.half.hi);
+            color = motion_arg->x.w.i;
+            work.distance[0] = abs(cleanup_base->x.w.i - color);
+            work.distance[1] = abs(cleanup_base->y.w.i - motion_arg->y.w.i);
             if (entity->child->flags & 0x40000) {
-                color = motion_arg->z.half.hi;
+                color = motion_arg->z.w.i;
                 color -= 16;
-                work.distance[2] = abs(cleanup_base->z.half.hi - color);
+                work.distance[2] = abs(cleanup_base->z.w.i - color);
             } else {
-                work.distance[2] = abs(cleanup_base->z.half.hi - motion_arg->z.half.hi);
+                work.distance[2] = abs(cleanup_base->z.w.i - motion_arg->z.w.i);
             }
             index = 1;
 
             state_arg->duration = work.distance[0];
-            distance_cursor = &work.target.x.half.hi;
+            distance_cursor = &work.target.x.w.i;
             do {
                 if (distance_cursor[12] > state_arg->duration) {
                     state_arg->duration = (u16)distance_cursor[12];
@@ -644,18 +644,18 @@ loop_0:
                 state_arg->duration = 1;
             }
 
-            motion_arg->dx.half.hi =
-                (cleanup_base->x.half.hi - motion_arg->x.half.hi) / state_arg->duration;
-            motion_arg->dy.half.hi =
-                (cleanup_base->y.half.hi - motion_arg->y.half.hi) / state_arg->duration;
+            motion_arg->dx.w.i =
+                (cleanup_base->x.w.i - motion_arg->x.w.i) / state_arg->duration;
+            motion_arg->dy.w.i =
+                (cleanup_base->y.w.i - motion_arg->y.w.i) / state_arg->duration;
             if (entity->child->flags & 0x40000) {
                 s32 coord;
-                coord = motion_arg->z.half.hi - 16;
-                motion_arg->dz.half.hi =
-                    (cleanup_base->z.half.hi - coord) / state_arg->duration;
+                coord = motion_arg->z.w.i - 16;
+                motion_arg->dz.w.i =
+                    (cleanup_base->z.w.i - coord) / state_arg->duration;
             } else {
-                motion_arg->dz.half.hi =
-                    (cleanup_base->z.half.hi - motion_arg->z.half.hi) /
+                motion_arg->dz.w.i =
+                    (cleanup_base->z.w.i - motion_arg->z.w.i) /
                     state_arg->duration;
             }
             next_state = (u16)state_arg->state + 1;
@@ -706,15 +706,15 @@ loop_0:
 
         target = (s32)(&work.target);
         index = 1;
-        target_cursor = &work.target.x.half.hi;
+        target_cursor = &work.target.x.w.i;
         target_x = ((final_x << 16) >> 10) + ((dir_step_x[state_arg->direction] + 1) << 5);
-        ((ovl_18d0850_818B1664_Motion *)target)->x.half.hi = target_x;
+        ((ovl_18d0850_818B1664_Motion *)target)->x.w.i = target_x;
         target_y = ((saved_y << 16) >> 10) + ((dir_step_y[state_arg->direction] + 1) << 5);
-        ((ovl_18d0850_818B1664_Motion *)target)->y.half.hi = target_y;
-        ((ovl_18d0850_818B1664_Motion *)target)->z.half.hi = motion_arg->z.half.hi + 32;
-        work.distance[0] = abs(((ovl_18d0850_818B1664_Motion *)target)->x.half.hi - motion_arg->x.half.hi);
-        work.distance[1] = abs(((ovl_18d0850_818B1664_Motion *)target)->y.half.hi - motion_arg->y.half.hi);
-        work.distance[2] = abs(((ovl_18d0850_818B1664_Motion *)target)->z.half.hi - motion_arg->z.half.hi);
+        ((ovl_18d0850_818B1664_Motion *)target)->y.w.i = target_y;
+        ((ovl_18d0850_818B1664_Motion *)target)->z.w.i = motion_arg->z.w.i + 32;
+        work.distance[0] = abs(((ovl_18d0850_818B1664_Motion *)target)->x.w.i - motion_arg->x.w.i);
+        work.distance[1] = abs(((ovl_18d0850_818B1664_Motion *)target)->y.w.i - motion_arg->y.w.i);
+        work.distance[2] = abs(((ovl_18d0850_818B1664_Motion *)target)->z.w.i - motion_arg->z.w.i);
 
         state_arg->duration = work.distance[0];
         do {
@@ -728,18 +728,18 @@ loop_0:
         if (state_arg->duration == 0) {
             state_arg->duration = 1;
         }
-        motion_arg->dx.word = (((ovl_18d0850_818B1664_Motion *)target)->x.word - motion_arg->x.word) / state_arg->duration;
-        motion_arg->dy.word = (((ovl_18d0850_818B1664_Motion *)target)->y.word - motion_arg->y.word) / state_arg->duration;
-        motion_arg->dz.word = (((ovl_18d0850_818B1664_Motion *)target)->z.word - motion_arg->z.word) / state_arg->duration;
+        motion_arg->dx.v = (((ovl_18d0850_818B1664_Motion *)target)->x.v - motion_arg->x.v) / state_arg->duration;
+        motion_arg->dy.v = (((ovl_18d0850_818B1664_Motion *)target)->y.v - motion_arg->y.v) / state_arg->duration;
+        motion_arg->dz.v = (((ovl_18d0850_818B1664_Motion *)target)->z.v - motion_arg->z.v) / state_arg->duration;
         state_arg->state = 8;
         state_arg->timer = 0;
         state_arg->timer2 = 0;
         break;
 
     case 2:
-        motion_arg->x.half.hi += motion_arg->dx.half.hi;
-        motion_arg->y.half.hi += motion_arg->dy.half.hi;
-        motion_arg->z.half.hi += motion_arg->dz.half.hi;
+        motion_arg->x.w.i += motion_arg->dx.w.i;
+        motion_arg->y.w.i += motion_arg->dy.w.i;
+        motion_arg->z.w.i += motion_arg->dz.w.i;
         create_owner_counter_sprite_effect(state_arg, motion_arg);
         if (state_arg->timer < state_arg->duration) {
             break;
@@ -755,12 +755,12 @@ loop_0:
         state_arg->timer2 = 0;
         state_arg->state++;
         cleanup_base = (*(ovl_18d0850_818B1664_Motion **)((u8 *)entity->child - 0x18));
-        motion_arg->x.half.hi = cleanup_base->x.half.hi;
-        motion_arg->y.half.hi = cleanup_base->y.half.hi;
+        motion_arg->x.w.i = cleanup_base->x.w.i;
+        motion_arg->y.w.i = cleanup_base->y.w.i;
         if (entity->child->flags & 0x40000) {
-            motion_arg->z.half.hi = cleanup_base->z.half.hi + 16;
+            motion_arg->z.w.i = cleanup_base->z.w.i + 16;
         } else {
-            motion_arg->z.half.hi = cleanup_base->z.half.hi;
+            motion_arg->z.w.i = cleanup_base->z.w.i;
         }
 
         index = 7;
@@ -884,9 +884,9 @@ create_loop:
         break;
 
     case 8:
-        motion_arg->x.half.hi += motion_arg->dx.half.hi;
-        motion_arg->y.half.hi += motion_arg->dy.half.hi;
-        motion_arg->z.half.hi += motion_arg->dz.half.hi;
+        motion_arg->x.w.i += motion_arg->dx.w.i;
+        motion_arg->y.w.i += motion_arg->dy.w.i;
+        motion_arg->z.w.i += motion_arg->dz.w.i;
         create_owner_counter_sprite_effect(state_arg, motion_arg);
         if (state_arg->timer < state_arg->duration) {
             break;

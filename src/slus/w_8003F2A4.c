@@ -21,5 +21,5 @@ void update_cd_queue_head_entry(SlusCdQueueEntry *entry) {
     }
     cd_queue_buffered_argument_word_0 = ((S_8003F2A4_pair *)(*(u32 *)((u8 *)entry + 4)))->f0;
     cd_queue_buffered_argument_word_1 = ((S_8003F2A4_pair *)(*(u32 *)((u8 *)entry + 4)))->f4;
-    (*(u32 *)((u8 *)entry + 4)) = (u32)(&runtime_saved_state_byte_04_alias + 4);
+    (*(u32 *)((u8 *)entry + 4)) = (unsigned long)(&runtime_saved_state_byte_04_alias + 4);
 }

@@ -19,7 +19,6 @@ typedef s32 M2C_UNK;
 
    /* obj in create_circular_segment_object */
 
-extern s8 loaded_resource_package_index;
 extern M2C_UNK circular_segment_sprite_source;
 
 /* Update the current state and create an object with default color, scale, and mode flags. */

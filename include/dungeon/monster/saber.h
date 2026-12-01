@@ -91,4 +91,6 @@ void update_entity_callbacks_and_floor_motion(ActorRecord *body, ObjectPosition 
 extern u8 D_80174E04;
 
 extern s32 saber_frame_set_1;
+extern u8 saber_action_direction_frames[];
+
 #endif

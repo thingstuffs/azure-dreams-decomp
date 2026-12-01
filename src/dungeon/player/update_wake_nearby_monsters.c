@@ -23,7 +23,7 @@ extern u8 D_800DCFF8[];
 
 typedef struct S_80092E90_3 {
     u8 pad_00[0x4];
-    union { s16 n; u16 v; u16 n2; } unk_04;   /* accessed as both */
+    s16 unk_04;
 } S_80092E90_3;   /* countBase in update_wake_nearby_monsters */
 
 typedef struct S_80092E90_5 {
@@ -70,10 +70,10 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
         motion->velocity_y.v = 0;
     }
     count_state = (S_80092E90_3 *)&g_dungeon_status;
-    frames_left = count_state->unk_04.n;
-    frame_count = count_state->unk_04.v;
+    frames_left = count_state->unk_04;
+    frame_count = count_state->unk_04;
     if (frames_left != 0) {
-        count_state->unk_04.n2 = frame_count - 1;
+        count_state->unk_04 = frame_count - 1;
     }
 
     state = controller->action_phase;

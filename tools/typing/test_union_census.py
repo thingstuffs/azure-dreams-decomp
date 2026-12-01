@@ -7,10 +7,31 @@ import unittest
 
 from tools.typing.union_census import (census, main, add_access_loads,
                                        load_check, load_votes, retain_retired_loads,
-                                       retire_view_unions)
+                                       refresh_live_fields, retire_view_unions)
 
 
 class UnionCensusTests(unittest.TestCase):
+    def test_refresh_live_field_keeps_load_history_and_unrelated_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Path(tmp) / 'unions.jsonl'
+            field = 'effect.h::Effect.scratch'
+            first = dict(id=field, status='unproven', members=[{'name': 'bytes'}],
+                         loads={'bytes': {'unmapped': 1}}, evidence='Existing evidence.')
+            sibling = '{"id":"effect.h::Effect.step","status":"retired"}\n'
+            original = json.dumps(first) + '\n' + sibling
+            ledger.write_text(original)
+            revised = dict(id=field, status='unproven', members=[{'name': 'parts'}])
+            with self.assertRaisesRegex(ValueError, 'no live union definition'):
+                refresh_live_fields(ledger, [revised], {field, 'effect.h::Effect.step'})
+            self.assertEqual(ledger.read_text(), original)
+
+            refresh_live_fields(ledger, [revised], {field})
+            updated, untouched = ledger.read_text().splitlines(keepends=True)
+            self.assertEqual(untouched, sibling)
+            self.assertEqual(json.loads(updated), dict(first, members=revised['members']))
+            refresh_live_fields(ledger, [revised], {field})
+            self.assertEqual(ledger.read_text(), updated + sibling)
+
     def test_retire_deleted_view_preserves_unrelated_history(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -60,6 +81,60 @@ class UnionCensusTests(unittest.TestCase):
             self.assertEqual(json.loads(first), dict(row, status='retired',
                                                      evidence=decision[1], retired_to_cast=[]))
 
+    def test_deleted_view_can_clear_former_casts_and_keep_load_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'effect.c'
+            ledger = root / 'unions.jsonl'
+            view = 'effect.c::View'
+            evidence = 'The canonical member matches without value casts.'
+            row = dict(id=view + '.angle', status='retired', evidence='Earlier cast sites.',
+                       retired_to_cast=['effect.c:1 (u16)'], loads={'u': {'unmapped': 1}})
+            sibling = '{"id":"effect.c::Other.angle","status":"retired"}\n'
+            original = json.dumps(row) + '\n' + sibling
+            ledger.write_text(original)
+
+            source.write_text('typedef struct View { short angle; } View;\n')
+            with self.assertRaisesRegex(ValueError, 'view definition is still present'):
+                retire_view_unions(root, ledger, [], views_without_casts=[(view, evidence)])
+            self.assertEqual(ledger.read_text(), original)
+
+            source.write_text('typedef struct Other { short angle; } Other;\n')
+            retire_view_unions(root, ledger, [(view, evidence)])
+            self.assertEqual(ledger.read_text(), original)
+            retire_view_unions(root, ledger, [], views_without_casts=[(view, evidence)])
+            retired, untouched = ledger.read_text().splitlines(keepends=True)
+            self.assertEqual(untouched, sibling)
+            self.assertEqual(json.loads(retired), dict(row, evidence=evidence, retired_to_cast=[]))
+            retire_view_unions(root, ledger, [], views_without_casts=[(view, evidence)])
+            self.assertEqual(ledger.read_text(), retired + sibling)
+
+    def test_retired_field_can_clear_former_casts_and_keep_load_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'effect.c'
+            ledger = root / 'unions.jsonl'
+            field = 'effect.c::Effect.radius'
+            row = dict(id=field, file='effect.c', owner='Effect', path='radius',
+                       status='retired', members=[{'type': 's16'}, {'type': 'u16'}],
+                       evidence='The unsigned member needs a signed comparison.',
+                       retired_to_cast=['effect.c:5 (s16)'], loads={'u': {'unmapped': 1}})
+            original = json.dumps(row) + '\n'
+            ledger.write_text(original)
+            decision = (field, 'The signed radius and half-radius match without value casts.')
+
+            source.write_text('typedef struct Effect { s32 radius; } Effect;\n')
+            with self.assertRaisesRegex(ValueError, 'previous declared types'):
+                retire_view_unions(root, ledger, [], fields_without_casts=[decision])
+            self.assertEqual(ledger.read_text(), original)
+
+            source.write_text('typedef struct Effect { s16 radius; } Effect;\n')
+            retire_view_unions(root, ledger, [], fields_without_casts=[decision])
+            updated = ledger.read_text()
+            self.assertEqual(json.loads(updated), dict(row, evidence=decision[1], retired_to_cast=[]))
+            retire_view_unions(root, ledger, [], fields_without_casts=[decision])
+            self.assertEqual(ledger.read_text(), updated)
+
     def test_retired_cast_citations_follow_source_anchors(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -105,6 +180,24 @@ class UnionCensusTests(unittest.TestCase):
 
             self.assertEqual(json.loads(ledger.read_text()), dict(row, retired_to_cast=[
                 'effect.c:1 (unsigned long)',
+            ]))
+
+    def test_retired_cast_citations_accept_packed_member_pointer_casts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ledger = root / 'unions.jsonl'
+            field = 'packet.h::Packet.coordinates'
+            row = dict(id=field, status='retired', retired_to_cast=[])
+            ledger.write_text(json.dumps(row) + '\n')
+            anchor = '*(u16 *)&packet->u1 = uv;'
+            (root / 'packet.c').write_text(anchor + '\n')
+
+            retire_view_unions(root, ledger, [], cast_sites=[
+                (field, 'packet.c', '(u16 *)', anchor),
+            ])
+
+            self.assertEqual(json.loads(ledger.read_text()), dict(row, retired_to_cast=[
+                'packet.c:1 (u16 *)&packet->u1',
             ]))
 
     def test_loads_count_retail_opcodes_and_report_majority(self):

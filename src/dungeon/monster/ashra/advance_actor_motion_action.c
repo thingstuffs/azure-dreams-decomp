@@ -21,11 +21,6 @@
 #include "dungeon/system.h"
 
 
-typedef struct S_80172810_3 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_80172810_3;   /* rec in advance_actor_motion_action */
 
    /* arg2 in advance_actor_motion_action */
 

@@ -17,7 +17,7 @@ typedef struct Rec_func_800A9E70_arg0 {
     s16 unk_64;
     u8 pad_66[0x26];
     s32 unk_8C;
-    union { struct { s32 v; } at00_s32; struct { u8 pad[0x2]; s16 v; } at02_s16; struct { u8 pad[0x2]; u16 v; } at02_u16; } unk_90;   /* overlapping accesses */
+    u8 pad_90[0x4];
     s16 unk_94;
     s16 unk_96;   /* read as s16 by 12, u16 by 1 */
     u16 unk_98;
@@ -26,7 +26,7 @@ typedef struct Rec_func_800A9E70_arg0 {
     s8 unk_9C;   /* read as s8 by 3, u8 by 1 */
     u8 pad_9D[0x1];
     s16 unk_9E;   /* read as s16 by 5, u16 by 1 */
-    union { struct { void * v; } at00_pv; struct { s16 v; } at00_s16; struct { u8 pad[0x2]; u16 v; } at02_u16; } unk_A0;   /* overlapping accesses */
+    union { struct { void * v; } at00_pv; struct { s16 v; } at00_s16; } unk_A0;   /* overlapping accesses */
     s16 unk_A4;
     u8 unk_A6;
     u8 pad_A7[0x1];

@@ -13,14 +13,6 @@ struct SpriteFrameState;
 #define NULL 0
 #endif
 
-typedef struct Row_8189E934_Input6 {
-    s32 w0;
-    s32 w1;
-    s32 w2;
-    s32 w3;
-    s32 w4;
-    s32 w5;
-} Row_8189E934_Input6;
 
 typedef struct Row_8189E934_Tail {
     s16 pad0;
@@ -30,18 +22,10 @@ typedef struct Row_8189E934_Tail {
 } Row_8189E934_Tail;
 
 
-typedef struct Row_8189E934_S_80024134_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    s16 unk_20;
-} Row_8189E934_S_80024134_0;   /* temp_v0 in func_80024134 */
 
 /* Allocates an object, initializes its display data, and copies the input state. */
 typedef struct Row_8189EA64_S_80024264_0 {
-    u16 unk_00;
+    s16 unk_00;
     s16 unk_02;
     s16 unk_04;
     u8 pad_06[0x2];
@@ -55,14 +39,6 @@ typedef struct Row_8189EA64_S_80024264_1 {
 
 /* Advances the timed state sequence and updates the record channels and packed values. */
 
-typedef struct Row_8189EBBC_S_800243BC_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    s16 unk_20;
-} Row_8189EBBC_S_800243BC_0;   /* temp_v0 in func_800243BC */
 
 typedef struct Row_8189EBBC_S_800243BC_1 {
     s16 phase;
@@ -72,23 +48,7 @@ typedef struct Row_8189EBBC_S_800243BC_1 {
     void *unk_08;
 } Row_8189EBBC_S_800243BC_1;   /* temp_v1 in func_800243BC */
 
-typedef struct Row_8189EBBC_S_800243BC_3 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} Row_8189EBBC_S_800243BC_3;   /* arg1 in func_800243BC */
 
-typedef struct Row_8189EBBC_S_800243BC_4 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} Row_8189EBBC_S_800243BC_4;   /* temp_v1_3 in func_800243BC */
 
 /* Creates an object with a random sprite variant and copies its transform. */
 void advance_sprite_animation_and_textures(void *record);

@@ -17,36 +17,6 @@ typedef struct S_80086A40
     u8 unk1B;
 }
 S_80086A40;
-typedef struct S_80085458
-{
-    s16 unk00;
-    u8 pad02[0x04 - 0x02];
-    s16 unk04;
-    s16 unk06;
-    s16 unk08;
-    s16 unk0A;
-    u8 pad0C[0x10 - 0x0C];
-    s16 unk10;
-    s16 unk12;
-    u8 unk14;
-    u8 unk15;
-    u8 unk16;
-    u8 unk17;
-    s16 unk18;
-    u16 unk1A;
-    u8 pad1C[0x20 - 0x1C];
-    u8 unk20;
-    u8 unk21;
-    u8 unk22;
-    u8 unk23;
-    u8 pad24[0x5C - 0x24];
-    s16 unk5C;
-    u8 pad5E[0x60 - 0x5E];
-    s32 unk60;
-    s32 unk64;
-    u8 pad68[0x78 - 0x68];
-}
-S_80085458;
 typedef struct S_8005B4D0_hdr
 {
     u8 unk00;
@@ -98,7 +68,6 @@ typedef struct S_8005B4D0_req
     u8 pad3e[0x40 - 0x3E];
 }
 S_8005B4D0_req;
-extern S_80085458 audio_voice_records[24];
 extern S_80086A40 audio_bank_slots[16];
 /* Allocates and configures voices for program tones matching the requested note. */
 void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 left_gain, s16 right_gain, s32 force_effect)
@@ -178,7 +147,7 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
             if (voice_slot == (-1)) {
                 voice_slot = 0;
                 while (1) {
-                    if (audio_voice_records[voice_slot].unk1A == 0) {
+                    if (audio_voice_records[voice_slot].active == 0) {
                         break;
                     }
                     voice_slot += 1;
@@ -217,10 +186,10 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
                 voice_req.f1c = audio_bank_slots[(s16) bank_id].unk10 + sample_offset;
                 adsr1 = tone->unk10;
                 voice_req.f3a = adsr1;
-                audio_voice_records[voice_slot].unk60 = adsr1;
+                audio_voice_records[voice_slot].adsr1 = adsr1;
                 adsr2 = tone->unk12;
                 voice_req.f3c = adsr2;
-                audio_voice_records[voice_slot].unk64 = adsr2;
+                audio_voice_records[voice_slot].adsr2 = adsr2;
                 if (tone->unk10 & 0x80) {
                     voice_req.f24 = 5;
                 }
@@ -228,22 +197,22 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
                     voice_req.f24 = 1;
                 }
                 voice_req.f20 = voice_req.f1c;
-                audio_voice_records[voice_slot].unk22 = tone->unk04;
-                audio_voice_records[voice_slot].unk23 = tone->unk05;
-                audio_voice_records[voice_slot].unk21 = tone->unk0C;
-                audio_voice_records[voice_slot].unk20 = tone->unk0D;
-                audio_voice_records[voice_slot].unk00 = voice_slot;
-                audio_voice_records[voice_slot].unk04 = program_id;
-                audio_voice_records[voice_slot].unk08 = tone_id;
-                audio_voice_records[voice_slot].unk0A = note_pitch >> 8;
-                audio_voice_records[voice_slot].unk06 = 0x11;
-                audio_voice_records[voice_slot].unk1A = 1;
-                audio_voice_records[voice_slot].unk14 = program->unk01;
-                audio_voice_records[voice_slot].unk16 = program->unk04;
-                audio_voice_records[voice_slot].unk15 = tone->unk02;
-                audio_voice_records[voice_slot].unk17 = tone->unk03;
-                audio_voice_records[voice_slot].unk5C = bank_id;
-                pan = ((audio_bank_slots[(s16) bank_id].unk1B + audio_voice_records[voice_slot].unk16) + audio_voice_records[voice_slot].unk17)
+                audio_voice_records[voice_slot].unk_22 = tone->unk04;
+                audio_voice_records[voice_slot].unk_23 = tone->unk05;
+                audio_voice_records[voice_slot].unk_21 = tone->unk0C;
+                audio_voice_records[voice_slot].unk_20 = tone->unk0D;
+                audio_voice_records[voice_slot].index = voice_slot;
+                audio_voice_records[voice_slot].program_id = program_id;
+                audio_voice_records[voice_slot].unk_08 = tone_id;
+                audio_voice_records[voice_slot].note = note_pitch >> 8;
+                audio_voice_records[voice_slot].channel = 0x11;
+                audio_voice_records[voice_slot].active = 1;
+                audio_voice_records[voice_slot].unk_14 = program->unk01;
+                audio_voice_records[voice_slot].unk_16 = program->unk04;
+                audio_voice_records[voice_slot].unk_15 = tone->unk02;
+                audio_voice_records[voice_slot].unk_17 = tone->unk03;
+                audio_voice_records[voice_slot].bank_id = bank_id;
+                pan = ((audio_bank_slots[(s16) bank_id].unk1B + audio_voice_records[voice_slot].unk_16) + audio_voice_records[voice_slot].unk_17)
                 - 0x80;
                 if (pan < 0) {
                     pan = 0;
@@ -251,9 +220,9 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
                 if (pan >= 0x80) {
                     pan = 0x7F;
                 }
-                audio_voice_records[voice_slot].unk18 = pan;
+                audio_voice_records[voice_slot].unk_18 = pan;
                 volume =
-                    ((audio_bank_slots[(s16) bank_id].unk18 * audio_voice_records[voice_slot].unk14) * audio_voice_records[voice_slot].unk15)
+                    ((audio_bank_slots[(s16) bank_id].unk18 * audio_voice_records[voice_slot].unk_14) * audio_voice_records[voice_slot].unk_15)
                 >> 7;
                 if (pan >= 0x40) {
                     right_volume = volume;
@@ -267,10 +236,10 @@ void start_sound_effect_program_voices(s32 bank_program, s32 note_pitch, s16 lef
                 right_volume = (right_volume * audio_bank_slots[(s16) bank_id].unk18) >> 7;
                 scaled_left = left_volume * left_scale;
                 scaled_right = right_volume * right_scale;
-                audio_voice_records[voice_slot].unk10 = scaled_left >> 7;
-                audio_voice_records[voice_slot].unk12 = scaled_right >> 7;
-                voice_req.f08 = (u16) audio_voice_records[voice_slot].unk10;
-                voice_req.f0a = audio_voice_records[voice_slot].unk12;
+                audio_voice_records[voice_slot].left_volume = scaled_left >> 7;
+                audio_voice_records[voice_slot].right_volume = scaled_right >> 7;
+                voice_req.f08 = (u16) audio_voice_records[voice_slot].left_volume;
+                voice_req.f0a = audio_voice_records[voice_slot].right_volume;
                 voice_req.f16 = note_pitch;
                 if (tone->unk05 != 0) {
                     voice_req.f18 = ((tone->unk04 - 1) << 8) | (0x7F - tone->unk05);

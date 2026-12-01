@@ -14,4 +14,6 @@ void enter_idle_timeout_pose(ActorRecord *state, ObjectPosition *unused, void *a
 void clear_item_slot(DungeonItemEntry *slot);
 s32 resolve_item_attack(DungeonItemEntry *request, void *record_data);
 
+extern u8 D_800DD000[];
+
 #endif

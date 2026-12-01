@@ -54,7 +54,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, void *out
     ActorRecord *effect;
     Copy24 *output_data;
     FallingParticleEffectBody *search_origin;
-    void *target;
+    ActorRecord *target;
     ObjectNodeHeader *particle;
     s32 rand_quotient;
     s16 state;
@@ -110,7 +110,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, void *out
                     value = 0;
                 }
                 search_origin->unk_0C = value;
-                search_origin->unk_1C.at02.v = value;
+                search_origin->unk_1C.unsigned_parts.integer = value;
 
                 rand_quotient = rand();
                 random_value = rand_quotient;
@@ -121,11 +121,11 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, void *out
                     value = 0;
                 }
                 search_origin->unk_0E = value;
-                search_origin->unk_20.at02.v = value;
+                search_origin->unk_20.unsigned_parts.integer = value;
 
                 value = self->unk_14 - 0x100;
                 search_origin->unk_10 = value;
-                search_origin->unk_24.at02.v = value;
+                search_origin->unk_24.w.i = value;
                 search_origin->unk_00 = self;
             }
             spawn_index--;
@@ -135,14 +135,14 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, void *out
     if ((s16)self->unk_0C == 0x1E) {
         target = primary_actor_record;
         if (target != NULL) {
-            void *lookup_origin = target;
+            ActorRecord *lookup_origin = target;
             while ((target = find_eligible_nearby_entry(reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, lookup_origin, target)) != NULL) {
-                if ((((ActorRecord *)target)->flags1C & 0x2000) == 0) {
+                if ((target->flags1C & 0x2000) == 0) {
                     copy_src = (Copy24 *)(u32)self->spell.variant;
                     apply_attack_power_and_element_effects(target, 0x20, (s32)copy_src, 0xA,
                                   effect->facing, effect, 2);
                 }
-                decrement_flagged_item_parameters(target);
+                decrement_flagged_item_parameters((DungeonObject *)target);
             }
         }
     }
@@ -198,48 +198,48 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
     switch (state) {
     case 0:
         effect->unk_48 = 3U;
-        effect->unk_28.at02.v = -4;
-        effect->unk_30.at02.v = 0x10;
+        effect->unk_28.w.i = -4;
+        effect->unk_30.w.i = 0x10;
         effect->unk_4C = (s16) ((u16) effect->unk_4C + 1);
 
                         /* fallthrough */
     case 1:
-        effect->unk_1C.at00.v = (s32) (effect->unk_1C.at00.v
-            + effect->unk_28.at00.v);
+        effect->unk_1C.v = (s32) (effect->unk_1C.v
+            + effect->unk_28.v);
         ticks_left = (s16)effect->unk_48;
-        effect->unk_24.at00.v = (s32) (effect->unk_24.at00.v
-            + effect->unk_30.at00.v);
+        effect->unk_24.v = (s32) (effect->unk_24.v
+            + effect->unk_30.v);
         if (ticks_left > 0) {
             return;
         }
         effect->unk_4C = (s16) ((u16) effect->unk_4C + 1);
         return;
     case 2:
-        effect->unk_1C.at00.v += effect->unk_28.at00.v;
-        effect->unk_0C += (effect->unk_28.at02.v * 3) >> 2;
-        effect->unk_10 += (effect->unk_30.at02.v * 3) >> 2;
-        effect->unk_24.at00.v += effect->unk_30.at00.v;
-        surface_height = sample_terrain_surface_height(effect->unk_1C.at02.v,
-            effect->unk_20.at02.v, -0x400);
+        effect->unk_1C.v += effect->unk_28.v;
+        effect->unk_0C += (effect->unk_28.w.i * 3) >> 2;
+        effect->unk_10 += (effect->unk_30.w.i * 3) >> 2;
+        effect->unk_24.v += effect->unk_30.v;
+        surface_height = sample_terrain_surface_height(effect->unk_1C.unsigned_parts.integer,
+            effect->unk_20.unsigned_parts.integer, -0x400);
         if (surface_height >= 0x201) {
-            if (effect->unk_24.at02.v > 0) {
+            if (effect->unk_24.w.i > 0) {
                 effect->unk_4C = 0xFF;
                 return;
             }
         }
-        if (surface_height >= effect->unk_24.at02.v) {
+        if (surface_height >= effect->unk_24.w.i) {
             return;
         }
-        effect->unk_24.at02.v = surface_height;
+        effect->unk_24.w.i = surface_height;
         impact_effect = allocate_list_node(0x312, &scene_object_list_anchor.next);
         if (impact_effect != 0) {
             impact_effect->unk_10 = &D_80024928;
             impact_effect->unk_20 = effect->unk_00;
             register_node(impact_effect, project_sprite_chain);
             impact_sprite = impact_effect->unk_0C;
-            (((ObjectPosition *)impact_effect->unk_08))->x.v = (s32) effect->unk_1C.at00.v;
-            (((ObjectPosition *)impact_effect->unk_08))->y.v = (s32) effect->unk_20.at00.v;
-            (((ObjectPosition *)impact_effect->unk_08))->z.v = (s32) effect->unk_24.at00.v;
+            (((ObjectPosition *)impact_effect->unk_08))->x.v = (s32) effect->unk_1C.v;
+            (((ObjectPosition *)impact_effect->unk_08))->y.v = (s32) effect->unk_20.v;
+            (((ObjectPosition *)impact_effect->unk_08))->z.v = (s32) effect->unk_24.v;
             impact_sprite->scale_y = 0x500;
             impact_sprite->scale_x = 0x500;
             impact_sprite->flags = (u16) (impact_sprite->flags | 0xC);
@@ -261,11 +261,11 @@ void drop_particle_to_terrain_and_spawn_impact(FallingParticleEffectBody *effect
         return;
     case 3:
         effect->unk_0C = (u16) (effect->unk_0C
-            + ((s32) (effect->unk_28.at02.v * 3) >> 2));
-        final_display_y = effect->unk_10 + ((s32) (effect->unk_30.at02.v * 3) >> 2);
+            + ((s32) (effect->unk_28.w.i * 3) >> 2));
+        final_display_y = effect->unk_10 + ((s32) (effect->unk_30.w.i * 3) >> 2);
         effect->unk_10 = final_display_y;
-        if (effect->unk_24.at02.v < (s16) final_display_y) {
-            effect->unk_10 = (u16) effect->unk_24.at02.v;
+        if (effect->unk_24.w.i < (s16) final_display_y) {
+            effect->unk_10 = (u16) effect->unk_24.w.i;
             effect->unk_4C = 0xFF;
         }
         return;

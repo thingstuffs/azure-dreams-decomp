@@ -25,7 +25,8 @@ typedef struct S_800A895C_1 {
 /* arg1 in spawn_radial_effect_objects */
 /* object in spawn_radial_effect_objects */
 
-typedef struct StackRecord {
+/* The two radial spawners fill the same coordinate and launch velocity fields. */
+typedef struct ReverseMotionSource {
     s16 unk0;
     s16 x;
     s16 unk4;
@@ -36,7 +37,7 @@ typedef struct StackRecord {
     s32 velocity_y;
     s16 unk14;
     s16 field16;
-} StackRecord;
+} ReverseMotionSource;
 
 /* extern */
 void select_record_entry_and_value(void *state,void *entries, short index);
@@ -49,6 +50,6 @@ void select_record_entry_and_value(void *state,void *entries, short index);
 
 
 /* Functions defined in this translation unit. */
-void *create_reverse_motion_effect(StackRecord *source_motion, u32 flags);
+void *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags);
 
 #endif

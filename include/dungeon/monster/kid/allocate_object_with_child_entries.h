@@ -12,11 +12,6 @@ typedef unsigned long uptr;
 
    /* object in func_8015E8DC */
 
-typedef struct S_8015E8DC_2 {
-    u8 pad_00[0x8];
-    union { struct { void * v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_08;   /* overlapping accesses */
-    void * unk_0C;
-} S_8015E8DC_2;   /* (void *)temp_t0 in func_8015E8DC */
 
 typedef struct S_8015E8DC_5 {
     u8 pad_00[0xA4];

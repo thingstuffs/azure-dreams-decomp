@@ -2,6 +2,7 @@
 #define ENGINE_AUDIO_H
 /* Prototypes of the functions defined in src/engine/audio/ (one true prototype each; maintained by tools/headers). */
 
+#include "engine/audio/slots.h"
 #include "common.h"
 #include "shared/sound_volume.h"
 #include "engine/audio/commands.h"
@@ -46,8 +47,6 @@ void key_off_active_voices(s32 unused);
 /* entry_release_enabled_sound_channel.c */
 void release_sound_channel_and_mark_pending(s16 channel);
 
-/* entry_set_cd_audio_mix_mode.c */
-void dispatch_audio_mix_action(s32 action);
 
 /* entry_test_sound_channel_availability.c */
 void stop_flagged_sound_voices(void);
@@ -121,8 +120,6 @@ s16 sound_check_or_wait_for_spu_transfer(s16 wait_for_completion);
 /* sound_get_cd_sector_position.c */
 int sound_get_cd_sector_position(void);
 
-/* sound_load_pending_bank_slot.c */
-void sound_load_pending_bank_slot(s16 entry_id);
 
 /* sound_scale_pitch_by_fractional_note.c */
 u32 _spu_2pitch(s32 pitch, u32 note_offset);

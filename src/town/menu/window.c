@@ -11,6 +11,7 @@
 #include "town/person/object_setup.h"
 #include "shared/object_node.h"
 #include "town/menu/window.h"
+#include "town/player/state_fields.h"
 #include "town/scene/object_slots.h"
 #include "town/person/object_slots.h"
 #include "town/player/target_motion_g00547.h"
@@ -42,6 +43,8 @@
 #include "town/map.h"
 #include "slus/data.h"
 #include "town/event/object.h"
+#include "town/person/state.h"
+
 
 
 /* Initializes an object with default transform and global state values. */
@@ -260,7 +263,7 @@ s32 classify_record_by_state_and_position(Rec_D_80082D58 *record, ObjectPosition
 /* Create an object, initialize its position and render state, and invoke its callback. */
 s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 state_95, u8 state_96, u8 height_mode, s32 state_48, s16 coord_x, s16 coord_z, u8 *active_flag)
 {
-    TownObjectCallbackEntry initializer;
+    TownObjectCallback initializer;
     s32 saved_angle_index;
     ObjectNodeHeader *object;
     ObjectPosition *position;
@@ -281,8 +284,8 @@ s32 spawn_town_entry_object(s32 callback_id, s32 angle_index, s32 state_94, u8 s
         return 0;
     }
     if ((callback_id & 0xC0000000) == 0xC0000000) {
-        initializer.callback = town_object_callbacks[(u16)callback_id];
-        object->update_callback = initializer.address;
+        initializer = town_object_callbacks[(u16)callback_id];
+        object->update_callback = (void *)initializer;
     }
     if ((callback_id & 0xC0000000) != 0xC0000000) {
         object->update_callback = callback_id;
@@ -649,13 +652,14 @@ void set_window_sprite_for_mode(void *owner, SpriteFrameState *object, s32 mode,
 }
 
 /* Cleans up an object when its state check succeeds, or dispatches its callback and updates it. */
-void retire_or_run_record_callback(void *object_arg, s32 source, s32 context) {
-    Rec_D_80082D58 *object = object_arg;
-    s8 *status_ptr;
+void retire_or_run_record_callback(void *object_arg, ObjectPosition *position, SpriteFrameState *sprite) {
+    TownObjectRecord *object = object_arg;
+    u8 *status_ptr;
+    void (*update)(TownObjectRecord *, TownObjectRecord *, ObjectPosition *, SpriteFrameState *);
 
-    if (classify_record_by_state_and_position(object_arg, source) != 0) {
+    if (classify_record_by_state_and_position(object_arg, position) != 0) {
         unlink_scene_list_node(object_arg);
-        status_ptr = object->unk_98.as_ps8;
+        status_ptr = object->spawn_active;
         if (status_ptr != NULL) {
             *status_ptr = 0;
         }
@@ -664,57 +668,66 @@ void retire_or_run_record_callback(void *object_arg, s32 source, s32 context) {
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         return;
     }
-    object->unk_50.as_x151a23(object, object, source, context);
+    update = object->state_callback.as_pm;
+    update(object, object, position, sprite);
     if (!(NODE_HEADER(object)->flags & 0x8000)) {
-        set_state_bytes_from_flags(update_object_and_clear_status_fields(source), object_arg);
+        set_state_bytes_from_flags(update_object_and_clear_status_fields(position), object_arg);
         if (object->unk_4D == 0x13) {
-            advance_sprite_animation_and_textures(context);
+            advance_sprite_animation_and_textures(sprite);
         }
     }
 }
 
+typedef void TownWindowStateHandler(TownObjectRecord *, TownObjectRecord *,
+                                    ObjectPosition *, SpriteFrameState *);
+
 /* Invoke the entity callback and perform follow-up processing unless its flags suppress it. */
-void invoke_entity_callback_and_follow_up(func_800A06C8_EntityLike *entity, s32 callback_id, SpriteFrameState *callback_data)
+void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *callback_data)
 {
     u16 *flags = &NODE_HEADER(entity)->flags;
+    TownWindowStateHandler *update;
 
-    entity->unk50(entity, entity, callback_id, callback_data);
+    update = (TownWindowStateHandler *)entity->state_callback.as_pm;
+    update(entity, entity, position, callback_data);
     if (!(*flags & 0x8000)) {
-        set_state_bytes_from_flags(update_state_when_active(callback_id), entity);
-        if (entity->unk4D == 0x13) {
+        set_state_bytes_from_flags(update_state_when_active(position), entity);
+        if (entity->unk_4D == 0x13) {
             advance_sprite_animation_and_textures(callback_data);
         }
     }
 }
 
 /* Dispatches an object callback or switches the object to its alternate state. */
-void dispatch_object_or_switch_alternate_state(func_800A075C_S_func_8009DEBC_0 *object, s32 source, s32 context) {
+void dispatch_object_or_switch_alternate_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
     u8 saved_state;
+    TownWindowStateHandler *update;
 
-    if (classify_record_by_state_and_position(object, source) == 2) {
+    if (classify_record_by_state_and_position(object, position) == 2) {
         unlink_node_if_registered(object);
-        saved_state = object->unk_15;
-        object->unk_15 = 0;
+        saved_state = object->scene_active;
+        object->scene_active = 0;
         NODE_HEADER(object)->update_callback = install_state_dispatch_callback;
-        object->unk_AC = saved_state;
+        /* The alternate state saves one byte in the shared work word. */
+        *(u8 *)&object->unk_AC = saved_state;
         return;
     }
 
-    object->unk_50(object, object, source, context);
+    update = (TownWindowStateHandler *)object->state_callback.as_pm;
+    update(object, object, position, sprite);
     if (!(NODE_HEADER(object)->flags & 0x8000)) {
-        set_state_bytes_from_flags(update_state_when_active(source), object);
+        set_state_bytes_from_flags(update_state_when_active(position), object);
         if (object->unk_4D == 0x13) {
-            advance_sprite_animation_and_textures(context);
+            advance_sprite_animation_and_textures(sprite);
         }
     }
 }
 
 /* Reset the object handler and restore its saved byte unless the check returns two. */
-void install_state_dispatch_callback(func_800A075C_S_func_8009DEBC_0 *object, ObjectPosition *position) {
+void install_state_dispatch_callback(TownObjectRecord *object, ObjectPosition *position) {
     if (classify_record_by_state_and_position(object, position) != 2) {
         register_node_if_unregistered(object, project_sprite_chain);
         NODE_HEADER(object)->update_callback = &dispatch_object_or_switch_alternate_state;
-        object->unk_15 = object->unk_AC;
+        object->scene_active = object->unk_AC;
     }
 }
 

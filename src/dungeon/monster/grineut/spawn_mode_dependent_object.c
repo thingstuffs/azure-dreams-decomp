@@ -332,7 +332,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
             update_actor_status_and_mp(other_entity);
             return;
         }
-        if (((R07_80170E54_S_80170E54_2 *)object)->unk_24.at00u.v == *(u16 *)(&reference_tile_object.tile_position.parts.tile_x)) {
+        if (((R07_80170E54_S_80170E54_2 *)object)->unk_24 == *(u16 *)(&reference_tile_object.tile_position.parts.tile_x)) {
             choose_grineut_move(record, entity, object, other_entity);
             return;
         }
@@ -442,7 +442,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
             object->frameTable = grineut_frame_set_3;
         }
         select_sprite_entry(object,
-            ((R07_80170E54_S_80170E54_2 *)object)->unk_2C.p2[
+            ((R07_80170E54_S_80170E54_2 *)object)->unk_2C[
                 ((g_game_work.view.camera_rotation.parts.viewAngle + other_entity->facing + 0x100) >> 9) & 7],
             0);
     }
@@ -505,7 +505,7 @@ void advance_grineut_stored_path(ActorRecord *action, ObjectPosition *action_id,
     u8 new_x;
     u8 new_y;
 
-    if (((R07_80171570_S_80171570_0 *)state)->unk_71 <= 0) {
+    if ((s8)state->movement_queue_state <= 0) {
         return;
     }
     if (state->movement_queue_state <= state->unk_8A) {

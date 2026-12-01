@@ -1,3 +1,4 @@
+#include "town/scene/record_actions.h"
 #include "town/scene.h"
 #include "script_symbols.h"
 #include "common.h"

@@ -26,7 +26,6 @@
 #include "dungeon/actor/callback.h"
 extern void func_80174218(void *, void *, void *, void *);
 
-extern u8 kid_hurt_direction_frames[];
 extern u8 kid_frame_set_2[];
 
 /* Updates a dungeon actor's state, animation, and facing direction. */

@@ -74,10 +74,7 @@ typedef struct EventToriInBody {
 
 typedef struct LinkedMotionObject {
     u8 pad_00[0x10];
-    union {
-        void (*parent)(void *);
-        void (*child)(void *, void *, s32);
-    } update;
+    u8 pad_10[0x4];
     u8 pad_14[0x14];
     Copy16 position;
     Copy8 motion;

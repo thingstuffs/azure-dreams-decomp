@@ -1,3 +1,4 @@
+#include "slus/stream_cue.h"
 #include "shared/object_node.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "engine/entity/effect_slots.h"
@@ -979,7 +980,7 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
             D_80174C54[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->action_state_flags |= 8;
-        ((R08_8017245C_S_80172478_2 *)actor)->unk_1C &= 0xF7FFFFFF;
+        actor->flags1C &= 0xF7FFFFFF;
         action->unk_A8 = 5;
         action->unk_A4.value = 0;
         action->action_phase++;
@@ -1018,7 +1019,7 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
 
         action->unk_90.value = 0;
         action->action_state_flags &= 0xFFF7;
-        ((R08_8017245C_S_80172478_2 *)actor)->unk_1C |= 0x08000000;
+        actor->flags1C |= 0x08000000;
         action->action_phase++;
         break;
     case 2:
@@ -2090,14 +2091,14 @@ void finish_griffon_effect_and_tint(MonsterTintTransition *task, void *context, 
 /* Loads transition effects, fades the view tint, replaces the actor, and restores the new actor's facing. */
 void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
     ObjectNodeHeader *effect_node;
-    void *node_storage;
+    SpriteFrameState *effect_sprite;
     u8 state;
     s32 effect_id;
     s32 direction;
     u8 mode;
     u16 angle;
     u16 saved_angle;
-    R08_80174648_S_80174648_2 *effect_work = ((u8 *)(&g_game_work));
+    GameWork *game = &g_game_work;
     state = effect_state->action_phase;
     if (state >= 9) {
         return;
@@ -2155,12 +2156,12 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
                 return;
             }
             target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
-            effect_work->unk_A8 += (target_color->r
-                - effect_work->unk_A8) / effect_state->action_timer;
-            effect_work->unk_A9 += (target_color->g
-                - effect_work->unk_A9) / effect_state->action_timer;
-            effect_work->unk_AA += (target_color->b
-                - effect_work->unk_AA) / effect_state->action_timer;
+            game->view.tint.parts.tint_r += (target_color->r
+                - game->view.tint.parts.tint_r) / effect_state->action_timer;
+            game->view.tint.parts.tint_g += (target_color->g
+                - game->view.tint.parts.tint_g) / effect_state->action_timer;
+            game->view.tint.parts.tint_b += (target_color->b
+                - game->view.tint.parts.tint_b) / effect_state->action_timer;
             return;
         }
 
@@ -2171,28 +2172,26 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             s32 pos_z;
 
             effect_node = allocate_flagged_object_node(0x12);
-            node_storage = effect_node;
-            effect_work = node_storage;
-            if (effect_work == 0) {
+            if (effect_node == 0) {
                 return;
             }
-            effect_work->unk_10.p = ((u8 *)finish_griffon_effect_and_tint);
+            effect_node->update_callback = ((u8 *)finish_griffon_effect_and_tint);
             register_node(effect_node, ((u8 *)project_griffon_sprite_chain));
             color = 0x00808080;
-            effect_state->unk_AC.address = effect_work;
-            ((R08_80174648_S_80174648_9 *)(effect_work->unk_08))->unk_00 = position->x.v;
-            ((R08_80174648_S_80174648_9 *)(effect_work->unk_08))->unk_04 = position->y.v;
-            ((R08_80174648_S_80174648_9 *)(effect_work->unk_08))->unk_08 =
+            effect_state->unk_AC.address = effect_node;
+            effect_node->position->x.v = position->x.v;
+            effect_node->position->y.v = position->y.v;
+            effect_node->position->z.v =
                 (pos_z = position->z.v, ((s16 *)D_80174D14)[0] = 5, pos_z);
-            effect_work = effect_work->unk_0C.p;
-            effect_work->unk_1E = 0x1000;
-            effect_work->unk_1C = 0x1000;
-            effect_work->unk_0C.i = color;
+            effect_sprite = effect_node->sprite;
+            effect_sprite->scale_y = 0x1000;
+            effect_sprite->scale_x = 0x1000;
+            effect_sprite->color.word = color;
             variant = lookup_masked_byte_table(actor) - 1;
             if (variant < 0) {
                 variant = rand() % 3;
             }
-            select_record_entry_and_value(effect_work, dungeon_resource_buffer + (s32)((void * *)D_80174CFC)[variant], 0);
+            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + (s32)((void * *)D_80174CFC)[variant], 0);
             entity->flags |= 0x80;
             effect_state->action_timer = 0;
             effect_state->action_phase++;
@@ -2202,16 +2201,17 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
 
     case 5:
         {
-            effect_work = effect_state->unk_AC.address;
-            effect_work = effect_work->unk_0C.p;
-            if (effect_work->unk_14 & 0xE000) {
+            effect_node = effect_state->unk_AC.address;
+            effect_sprite = effect_node->sprite;
+            if (effect_sprite->flags & 0xE000) {
                 effect_state->action_timer = 0x10;
                 effect_state->action_phase++;
                 decrement_monster_entry_count(actor->species, 3);
                 update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
                 unlink_entity_node(actor);
-                effect_work = (u8 *)actor - 0x20;
-                effect_work->unk_10.i |= 0x80000000;
+                effect_node = NODE_HEADER(actor);
+                effect_node->update_callback = (void *)((unsigned long)effect_node->update_callback
+                    | 0x80000000UL);
             }
     case 6:
             if (effect_state->action_phase != 6) {
@@ -2228,42 +2228,43 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
             unlink_entity_node(actor);
-            effect_work = (u8 *)actor - 0x20;
-            effect_work->unk_10.i |= 0x80000000;
+            effect_node = NODE_HEADER(actor);
+            effect_node->update_callback =
+                (void *)((unsigned long)effect_node->update_callback | 0x80000000UL);
             return;
         }
 
     case 7:
         {
-            s32 child_or_angle;
-            R08_80174648_S_80174648_7 *child_sprite;
-            s32 heading;
+            ActorRecord *replacement;
+            SpriteFrameState *replacement_sprite;
 
             if ((actor->target = advance_staged_entity_load(entity, actor)) == 0) {
                 return;
             }
             effect_state->action_timer = 0x10;
             effect_state->action_phase++;
-            ((R08_80174648_S_80174648_10 *)actor->target)->unk_2A = actor->facing;
-            child_or_angle = ((R08_80174648_S_80174648_1 *)actor)->unk_60.i;
-            child_sprite = ((R08_80174648_S_80174648_6_pre *)((void *)child_or_angle))[-1].unk_00;
-            child_or_angle = ((R08_80174648_S_80174648_6 *)((void *)child_or_angle))->unk_2A;
-            heading = (g_game_work.view.camera_rotation.parts.viewAngle + child_or_angle + 0x100) >> 9;
-            heading &= 7;
-            select_indirect_table_entry(child_sprite, ((R08_80174648_S_80174648_11 *)(child_sprite->unk_2C + heading))->unk_00,
-                child_sprite->unk_04);
-            child_sprite->unk_14 &= 0xFFFE;
+            ((ActorRecord *)actor->target)->facing = actor->facing;
+            replacement = actor->target;
+            replacement_sprite = NODE_HEADER(replacement)->sprite;
+            select_indirect_table_entry(replacement_sprite,
+                ((u8 *)replacement_sprite->frameTable)[((g_game_work.view.camera_rotation.parts.viewAngle
+                    + replacement->facing + 0x100) >> 9) & 7],
+                replacement_sprite->unk_04);
+            replacement_sprite->flags &= 0xFFFE;
         }
 
     case 8:
         {
+            ActorRecord *replacement;
 
             effect_state->action_timer--;
             if (effect_state->action_timer > 0) {
                 return;
             }
-            ((R08_80174648_S_80174648_10 *)actor->target)->unk_2A = ((R08_80174648_S_80174648_1 *)actor)->unk_8A;
-            ((R08_80174648_S_80174648_0_pre *)effect_state)[-1].unk_00 |= 0x8000;
+            replacement = actor->target;
+            replacement->facing = actor->unk_8A;
+            NODE_HEADER(effect_state)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             actor->pending_turn_updates = 0;

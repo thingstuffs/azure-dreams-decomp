@@ -185,7 +185,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
         transform->velocity_x.v = 0;
         set_record_integer_tile_center(transform, sprite->tile_x, sprite->tile_y);
 
-        switch (action->unk_AC.byte) {
+        switch (action->unk_AC.parts.mode) {
         case 0:
             current_table = sprite->frameTable;
             direction_table = beldo_large_frame_set_2;

@@ -96,7 +96,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
         if ((s16) effect_timer != 1) {
             return;
         }
-        effect = allocate_list_node(0x12, ((void *)action) - 0x20);
+        effect = allocate_list_node(0x12, &NODE_HEADER(action)->next);
         if (effect == NULL) {
             return;
         }
@@ -106,7 +106,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
         effect_state = NODE_BODY(effect);
         effect_state->duration = 5;
         effect_state->owner = action;
-        effect_state->source.position = position;
+        effect_state->source = position;
         effect_sprite = effect->sprite;
         effect_sprite->tpage_abr = 0x40;
         effect_sprite->flags = (u16) (effect_sprite->flags | 0xC);
@@ -149,10 +149,10 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
         next_phase = action->action_phase;
         action->action_timer = 0x1EU;
         action->unk_A8 = 0;
-        action->unk_B0.bytes[1] = 0U;
-        action->unk_B0.bytes[2] = 0;
-        action->unk_B4.bytes[0] = 0;
-        action->unk_B0.bytes[3] = 0;
+        action->unk_B0.parts.step = 0U;
+        action->unk_B0.parts.substep = 0;
+        action->unk_B4.parts.mode = 0;
+        action->unk_B0.parts.phase = 0;
         next_phase += 1;
         action->action_phase = next_phase;
         return;
@@ -160,7 +160,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
         update_actor_movement_history(action, position, sprite, actor);
         return;
     case 4:
-        restore_phase = action->unk_B0.bytes[1];
+        restore_phase = action->unk_B0.parts.step;
         switch (restore_phase) {
         case 0:
             restore_timer = action->action_timer + 1;
@@ -181,7 +181,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
                 return;
             }
             action->action_timer = 0U;
-            action->unk_B0.bytes[1] = (u8) (action->unk_B0.bytes[1] + 1);
+            action->unk_B0.parts.step = (u8) (action->unk_B0.parts.step + 1);
             sprite->flags = (u16) (sprite->flags & 0x9F7F);
             return;
         case 1:
@@ -191,7 +191,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
                 return;
             }
             action->action_timer = 0U;
-            action->unk_B0.bytes[1] = (u8) (action->unk_B0.bytes[1] + 1);
+            action->unk_B0.parts.step = (u8) (action->unk_B0.parts.step + 1);
             sprite->frameTable = u_boat_aura_frames;
             select_sprite_entry(sprite, u_boat_aura_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
             sprite->flags = (u16) (sprite->flags & 0x9F7F);
@@ -214,7 +214,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
             select_sprite_entry(sprite, uboat_default_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
             action->action_timer = 5U;
             action->action_phase = (u8) (action->action_phase + 1);
-            if (action->unk_B0.bytes[0] != 0) {
+            if (action->unk_B0.parts.state != 0) {
                 return;
             }
             create_owner_linked_directional_object(action, position, sprite);

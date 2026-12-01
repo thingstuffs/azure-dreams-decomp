@@ -16,13 +16,13 @@
 extern void *actor_default_frames[8];
 
 /* Refresh the directional sprite and advance the actor state when sprite flags are set. */
-void finish_frog_status_action(Rec_func_8008ACDC_arg0 *state, EntityRec *motion, SpriteFrameState *sprite, EntityRec *actor)
+void finish_frog_status_action(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
 {
     s32 tracked_addr;
 
-    if (state->unk_9B == 0) {
+    if (state->action_phase == 0) {
         apply_clamped_actor_value_delta(actor);
-        state->unk_9B++;
+        state->action_phase++;
     }
 
     if (sprite->flags & 0xE000) {
@@ -38,17 +38,17 @@ void finish_frog_status_action(Rec_func_8008ACDC_arg0 *state, EntityRec *motion,
             g_dungeon_status.pending_display_owner = tracked_addr & 0x7FFFFFFF;
         }
 
-        if (actor->unk_28 == 0) {
-            actor->unk_28 = 0;
-            motion->flags14 = 0;
-            motion->unk_10 = 0;
-            motion->unk_0C = 0;
+        if (actor->hp == 0) {
+            actor->hp = 0;
+            motion->velocity_z.v = 0;
+            motion->velocity_y.v = 0;
+            motion->velocity_x.v = 0;
             clear_slots_of_type(actor, STATUS_FROG);
             reset_actor_motion_at_sprite_tile(state, motion, sprite, actor);
             return;
         }
 
-        state->unk_96 = 8;
-        state->unk_8C.as_pv = update_actor_commands_and_facing;
+        state->action_timer = 8;
+        state->unk_8C.address = update_actor_commands_and_facing;
     }
 }

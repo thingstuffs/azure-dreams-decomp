@@ -18,8 +18,7 @@ struct S_80041E28_Dst;
 struct S_80041E28_Src;
 struct S_800422DC_Other;
 struct S_800422DC_Self;
-struct SpriteAttachment;
-struct Task;
+struct DeferredResourceTransitionTask;
 
 /* Callback body for a deferred resource transition task. */
 typedef struct ScheduleDeferredResourceTransitionBody {
@@ -46,7 +45,7 @@ void change_map_by_home_rank_tertiary(void);
 void chg_map_second_house_sel(void);
 
 /* create_deferred_resource_transition_task.c */
-struct Task *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(void *), void *context);
+struct DeferredResourceTransitionTask *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(void *), void *context);
 
 /* entry_create_animated_selection_menu.c */
 void *create_gauge_with_selection_menu(s32 context);
@@ -83,8 +82,6 @@ void *initialize_scene_object_in_buffer(s32 flags_or_addr, void *buffer, s16 wor
 struct ActorRecord;
 void *load_and_open_monster_status_display(struct ActorRecord *actor, s32 second_arg, s32 third_arg, s32 fourth_arg, s32 fifth_arg);
 
-/* load_indexed_resource_package.c */
-int load_indexed_resource_package(short table_index);
 
 /* load_resource_and_mirror_palette.c */
 s32 load_resource_and_mirror_palette(s32 elem_index, s32 array_index);
@@ -132,7 +129,7 @@ void reset_game_state_preserving_session_fields(void);
 void reset_transition_state(void);
 
 /* resolve_record_orientation_or_fallback.c */
-struct SpriteAttachment *resolve_record_orientation_or_fallback(struct SpriteAttachment *records, struct SpriteFrameState *actor, SVECTOR *out_vec, s16 record_id);
+struct SpriteAttachmentEntry *resolve_record_orientation_or_fallback(struct SpriteAttachmentEntry *records, struct SpriteFrameState *actor, SVECTOR *out_vec, s16 record_id);
 
 /* restore_actor_stats_from_snapshot.c */
 void restore_actor_stats_from_snapshot(struct S_80041E28_Dst *dst, struct S_80041E28_Src *src);
@@ -198,15 +195,41 @@ void *allocate_flagged_object_node(s32 flags);
 
 /* Data declarations. */
 extern u16 scene_sprite_cached_mode;
-extern u16 scene_sprite_fade_ticks;
+#include "engine/scene/sprite_slot_state.h"
 extern u8 scene_sprite_last_field;
-extern void *scene_sprite_list_base;
-extern s16 scene_sprite_list_initialized;
-extern s16 scene_sprite_wave_tick;
 extern s16 secondary_transition_slot_index;
 extern s16 transition_runtime_slot_index;
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void transform_vector_with_saved_matrix(MATRIX *matrix, SVECTOR *input_vec, GteTranslationVector *output_vec);
+
+typedef struct TaskPayload {
+    void *(*field_0)(void *);
+    void *resource;
+    s16 slot_index;
+    s16 state;
+    s16 slot_argument;
+} TaskPayload;
+
+typedef struct DeferredResourceTransitionTask {
+    u8 pad_00[0x10];
+    void (*callback)(void *);
+    u8 pad_14[0x0C];
+    TaskPayload payload;
+} DeferredResourceTransitionTask;
+
+/* Default records copied by the scene session reset. */
+typedef struct {
+    s32 word;
+    s8 byte4;
+    s8 byte5;
+} __attribute__((packed)) SessionResetDefaultPair;
+
+typedef struct {
+    s32 word0;
+    s32 word4;
+    s8 byte8;
+    s8 byte9;
+} __attribute__((packed)) SessionResetDefaults;
 
 #endif

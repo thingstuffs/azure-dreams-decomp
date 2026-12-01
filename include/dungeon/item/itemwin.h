@@ -219,7 +219,7 @@ extern u8 D_80078C10[9];
 extern u8 item_window_row_widget_resource[9];
 extern u8 item_window_editor_command_labels[9];
 extern void *func_8004DC14(void *, s32);
-extern s32 func_80049004(s32 *buffer_slot, s32 entry_count, s32 clear_words);
+#include "engine/util/field_buffer.h"
 #include "engine/sprite.h"
 extern void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);
 extern void register_node(ovl_1830850_81811168_DungeonObj81811168 *, void *);

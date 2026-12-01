@@ -11,7 +11,10 @@
 
 typedef ActorActionHandler Callback;
 
-extern s32 refresh_actor_facing_and_lifecycle(void *, void *, void *, void *);
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 extern s16 sample_terrain_surface_height(u16, u16, s16);
 
 extern u8 manoeva_action_resume_address[];

@@ -17,7 +17,7 @@ extern s32 monster_native_trait_masks[];
  * entity_cubic_table_constant. BSS: build_cubic_cumulative_table builds it once at start-up
  * (initialize_hardware_and_game_state); the EXE bytes at this address lie past the loaded image
  * and never reach RAM, so values read from the file there are not the table. */
-extern s32 entity_level_thresholds[100];
+#include "engine/entity/experience_data.h"
 
 #include "engine/entity/effect_slots.h"
 struct S_800423C0_Obj;

@@ -133,7 +133,7 @@ void handle_carrying_player_input(void *object, void *aux_entity, SpriteFrameSta
                     begin_player_menu_action(object, aux_entity, sprite, &create_animated_selection_menu_owner);
                     reference_tile_object.selected_item = 0;
                     ((Rec_func_8008ACDC_arg0 *)object)->unk_C8 = 0;
-                    ((Rec_func_8008ACDC_arg0 *)object)->unk_104 = 0;
+                    ((PlayerRecord *)object)->selected_familiar = NULL;
                     return;
                 }
                 begin_player_wait_turn(object, aux_entity, sprite, entity);

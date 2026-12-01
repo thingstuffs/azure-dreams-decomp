@@ -1,5 +1,6 @@
 #ifndef INCLUDE_TOWN_PLAYER_ACTION_INITIALIZERS_H
 #define INCLUDE_TOWN_PLAYER_ACTION_INITIALIZERS_H
+#include "town/player/turn_actions.h"
 struct ObjectPosition;
 struct SpriteFrameState;
 
@@ -22,25 +23,20 @@ void init_negative_x_step_action(TownObjectRecord *object, void *unused, void *h
 void init_player_countdown_action(TownObjectRecord *object, void *unused, void *handler_context);
 void init_countdown_handler_action(TownObjectRecord *record, void *unused, void *handler_context);
 void init_four_tick_record_action(TownObjectRecord *object, s32 motion_context, void *handler_context);
-void init_quarter_turn_motion_action(TownObjectRecord *object, void *unused, void *handler_context);
-void init_object_countdown_action(TownObjectRecord *object, void *unused, void *handler_context);
 void init_four_tick_target_action(TownObjectRecord *object, struct ObjectPosition *motion_context, void *handler_context);
 void init_positive_x_step_action(TownObjectRecord *object, void *unused, void *handler_context);
 void init_twenty_one_tick_record_action(TownObjectRecord *object, void *unused, void *handler_context);
 void init_seven_tick_record_action(TownObjectRecord *object, struct ObjectPosition *motion_context, void *handler_context);
 void init_twenty_one_tick_target_action(TownObjectRecord *record, void *unused, void *handler_context);
-void init_half_turn_motion_action(TownObjectRecord *object, void *unused, void *handler_context);
 void init_sixty_tick_target_action(TownObjectRecord *object, struct ObjectPosition *motion_context, void *handler_context);
-void init_three_quarter_turn_motion_action(TownObjectRecord *object, void *unused, void *handler_context);
 void init_positive_y_step_action(TownObjectRecord *object, void *unused, void *handler_context);
 void init_sixteen_tick_record_action(TownObjectRecord *object, struct ObjectPosition *motion_context, void *handler_context);
 void init_twenty_one_tick_record_action_b(TownObjectRecord *record, void *unused, void *handler_context);
 void start_record_action_countdown(TownObjectRecord *object, void *unused, void *handler_context);
-void init_motion_action_callback(s32 record, s32 setup_value, s32 init_value);
+void init_motion_action_callback(void *record, struct ObjectPosition *position, void *sprite);
 
 struct EntityRec;
 void initialize_object_transform_and_handler(TownObjectRecord *object, struct ObjectPosition *transform, void *handler_context);
-void clear_shared_flag_and_initialize_object(void *state, void *context, void *mode);
 
 void init_tick_countdown_record(TownObjectRecord *record, struct ObjectPosition *setup_value, void *handler_context);
 void initialize_record_and_clear_shared_flag(TownObjectRecord *record, struct ObjectPosition *setup_value, void *handler_context);

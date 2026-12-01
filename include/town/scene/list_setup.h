@@ -4,6 +4,11 @@
 #include "common.h"
 #include "town/scene/collision.h"
 
+typedef struct TownSceneListRow {
+    u8 tag;
+    u8 pad1[0x13];
+} TownSceneListRow;
+
 struct ObjectPosition;
 struct CollisionBounds;
 extern struct CollisionBounds common_object_bounds;

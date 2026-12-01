@@ -3,31 +3,13 @@
 #include "dungeon/monster/u_boat.h"
 #include "shared/object_node.h"
 
-   /* the 0x2 bytes before arg0 in update_u_boat_aura_effect, addressed as arg0[-1] */
-
-typedef struct S_80170A84_1_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_80170A84_1_pre;   /* the 0x14 bytes before base in update_u_boat_aura_effect, addressed as base[-1] */
-
-typedef struct S_80170A84_1 {
-    u8 pad_00[0x9B];
-    u8 unk_9B;
-    u8 pad_9C[0x15];
-    u8 unk_B1;
-    u8 pad_B2[0x1];
-    u8 unk_B3;
-} S_80170A84_1;   /* base in update_u_boat_aura_effect */
-
-
-
-
 /* Updates effect rotation and fading, then copies three source words to the output. */
 void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, void *output, void *render_arg)
 {
     SpriteFrameState *render_data = render_arg;
     ActorRecord *owner_data;
-    u32 *source_words;
+    ObjectPosition *source_position;
+    ObjectPosition *position = output;
     u16 header_value;
     u16 angle;
     u16 next_phase;
@@ -35,8 +17,8 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, void *output, void *
     s32 phase_index;
 
     owner_data = effect->owner;
-    source_words = effect->source.words;
-    header_value = ((ObjectPosition *)(((S_80170A84_1_pre *)owner_data)[-1].unk_00))->y.unsigned_parts.integer;
+    source_position = effect->source;
+    header_value = NODE_HEADER(owner_data)->sprite->depth_bias;
 
     angle = render_data->angle_z + 400;
     render_data->angle_z = angle;
@@ -75,7 +57,10 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, void *output, void *
             effect->duration = 20;
             effect->phase++;
         }
-        if (((S_80170A84_1 *)owner_data)->unk_B3 != 3 || ((S_80170A84_1 *)owner_data)->unk_B1 != 2) {
+        if (owner_data->unk_B0.parts.phase != 3) {
+            break;
+        }
+        if (owner_data->unk_B0.parts.step != 2) {
             break;
         }
         effect->phase = 4;
@@ -167,7 +152,7 @@ void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, void *output, void *
     default:
         break;
     }
-    ((u32 *)output)[0] = source_words[0];
-    ((u32 *)output)[1] = source_words[1];
-    ((u32 *)output)[2] = source_words[2];
+    position->x.v = source_position->x.v;
+    position->y.v = source_position->y.v;
+    position->z.v = source_position->z.v;
 }

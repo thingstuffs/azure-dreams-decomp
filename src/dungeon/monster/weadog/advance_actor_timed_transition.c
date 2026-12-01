@@ -11,7 +11,6 @@
 
    /* arg0 in advance_actor_timed_transition */
 
-extern u8 weadog_action_resume_address[];
 
 /* Advance a timed entity state transition, clearing motion and updating its handler. */
 void advance_actor_timed_transition(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *actor, ActorRecord *entity_data) {

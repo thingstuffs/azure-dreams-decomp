@@ -46,7 +46,7 @@ void update_saber_effect_depth_and_lifetime(SelectedItemActionEffectBody *state,
     angle_bias = &view_direction_depth_biases[
         ((*(s16 *)(angle_page + 0x3228) +
           state->facing + 0x100) >> 9) & 7];
-    result->unk_06.as_s16 = position_value - reference_value - *angle_bias * 2;
+    result->unk_06 = position_value - reference_value - *angle_bias * 2;
 
     advance_sprite_animation_and_textures(result);
     ticks_left = state->ticks_remaining - 1;

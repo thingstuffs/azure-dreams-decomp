@@ -41,7 +41,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
 
     owner = self->owner;
     owner_object = NODE_HEADER(owner);
-    state = self->state.s;
+    state = self->state;
     owner_record = NODE_HEADER(owner)->sprite;
     if (state != 0 && state < 5) {
         particles_left = 16;
@@ -80,7 +80,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         } while (particles_left >= 0);
     }
 
-    state = self->state.s;
+    state = self->state;
     state_index = state;
     switch (state_index) {
     case 0:
@@ -124,8 +124,8 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
             ((u16)motion->z.w.i + 176);
         motion->velocity_z.v /= self->timer;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-        state = self->state.s + 1;
-        self->state.s = state;
+        state = self->state + 1;
+        self->state = state;
         return;
 
     case 1:
@@ -137,8 +137,8 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         if (timer > 0)
             return;
         self->timer = 12;
-        state = self->state.s + 1;
-        self->state.s = state;
+        state = self->state + 1;
+        self->state = state;
         return;
 
     case 2:
@@ -148,12 +148,12 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
             return;
         if (owner->target == 0) {
             self->timer = 8;
-            self->state.u = 5;
+            self->state = 5;
             return;
         }
-        state = self->state.s + 1;
+        state = self->state + 1;
         self->timer = 20;
-        self->state.s = state;
+        self->state = state;
         return;
 
     case 3:
@@ -207,9 +207,9 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         self->timer = timer;
         if (timer > 0)
             return;
-        state = self->state.s + 1;
+        state = self->state + 1;
         self->timer = 13;
-        self->state.s = state;
+        self->state = state;
         return;
 
     case 4:
@@ -222,8 +222,8 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
                           owner->facing, owner, 2);
         }
         self->timer = 16;
-        state = self->state.s + 1;
-        self->state.s = state;
+        state = self->state + 1;
+        self->state = state;
         return;
 
     case 5:

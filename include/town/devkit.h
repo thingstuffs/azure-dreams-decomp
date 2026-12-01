@@ -322,4 +322,13 @@ extern u8 **D_807030B4;
 extern s32 D_A0700A3C[];
 extern s16 D_A0700F34[];
 
+typedef struct {
+    u8 pad[8];
+    s32 *value;
+} ValueHolder;
+typedef struct {
+    u8 pad[0xBBC];
+    s16 values[1];
+} InputTable;
+
 #endif

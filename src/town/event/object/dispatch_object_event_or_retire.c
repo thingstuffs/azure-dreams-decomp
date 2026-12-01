@@ -9,9 +9,9 @@
 #include "town/event/object.h"
 #include "town/menu.h"
 #include "town/player/state.h"
+#include "town/player/state_fields.h"
 
 
-s32 update_object_and_clear_status_fields();
 
    /* the 0x2 bytes before arg0 in dispatch_object_event_or_retire, addressed as arg0[-1] */
 

@@ -10,7 +10,7 @@
 
 typedef struct Rec_func_80173204_arg0 {
     u8 pad_00[0x8C];
-    union { u8 * as_pu8; void * as_pv; } unk_8C;   /* read as u8 * by 1, void * by 1 */
+    u8 pad_8C[0x4];
     u8 pad_90[0xB];
     u8 unk_9B;
     u8 pad_9C[0x8];

@@ -17,7 +17,10 @@
 #include "dungeon/monster/kraken_frames.h"
 
 
-s32 refresh_actor_facing_and_lifecycle();
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 extern M2C_UNK kraken_hop_direction_frames[];
 
    /* arg1 in update_actor_callbacks_movement_and_terrain */

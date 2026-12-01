@@ -9,7 +9,7 @@
 /* Initializes the object handle and applies the default configuration on success. */
 s32 load_item_menu_display_resource(ItemMenuTransition *object, s32 resource_id) {
     s32 success = 0;
-    ItemMenuPart **parts = (ItemMenuPart **)func_80049004((s32 *)object->allocations, resource_id, 8);
+    ItemMenuPart **parts = (ItemMenuPart **)rebuild_pointer_pool((s32 *)object->allocations, resource_id, 8);
 
     object->rows.as_ptr = parts;
     if (parts != 0) {

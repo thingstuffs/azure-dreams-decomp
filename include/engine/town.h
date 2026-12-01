@@ -61,4 +61,6 @@ u8 *format_fullwidth_decimal(u32 value, u8 *out);
 /* setup_town_scene.c */
 void setup_town_scene(void);
 
+extern u32 D_800D1E7C[2];
+
 #endif

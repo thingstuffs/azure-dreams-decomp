@@ -4,20 +4,8 @@
 #include "dungeon/monster/u_boat.h"
 #include "shared/record_ptrs.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "engine/entity.h"
-
-typedef struct S_80170CEC_1 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    u8 pad_10[0xE];
-    u16 unk_1E;
-} S_80170CEC_1;   /* entity_base in update_rotating_actor_aura */
-
-
-
-
-
-
 
 extern u8 D_800E2408[];
 
@@ -26,7 +14,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
     ActorRecord *entity;
     ActorRecord *entity_saved;
     ObjectPosition *source_position;
-    S_80170CEC_1 *entity_base;
+    ObjectNodeHeader *owner_header;
     SpriteFrameState *record;
     u16 old_angle;
     u16 new_angle;
@@ -36,10 +24,10 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
     void *kind;
 
     entity = effect->owner;
-    source_position = effect->source.position;
+    source_position = effect->source;
     old_angle = visual->angle_z;
-    entity_base = (S_80170CEC_1 *)((u8 *)entity - 0x20);
-    record = entity_base->unk_0C;
+    owner_header = NODE_HEADER(entity);
+    record = owner_header->sprite;
     record_angle = (u16)record->depth_bias;
     new_angle = old_angle + 0x190;
     entity_saved = entity;
@@ -70,7 +58,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         break;
     case 1:
         if ((entity_saved->action_id == 0x19) ||
-            (entity_saved->unk_B4.bytes[1] == 0)) {
+            (entity_saved->unk_B4.parts.aura_active == 0)) {
             effect->phase = state_bits + 1;
             effect->duration = 0x14;
             effect->ticks = 0x14;
@@ -86,7 +74,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
             effect->duration = 0x14;
             effect->ticks = 0x14;
         }
-        if (entity_base->unk_1E & 0x8000) {
+        if (owner_header->flags & 0x8000) {
             effect->phase = 3;
             effect->duration = 0x14;
             effect->ticks = 0x14;
@@ -119,7 +107,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         visual->color.c.g = intensity;
         visual->color.c.b = intensity;
         if (effect->ticks <= 0) {
-            (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
@@ -131,6 +119,6 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
         return;
     }
 
-    (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+    NODE_HEADER(effect)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }

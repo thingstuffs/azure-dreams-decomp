@@ -69,7 +69,6 @@ typedef struct S_800B1390_1 {
     DungeonItemEntry *items;
 } S_800B1390_1;
 
-void build_shop_panel_records(u8 *);
 void position_shop_row_widgets(ShopWindow *menu);
 extern M2C_UNK D_800788E0;
 extern FrameNode shop_cursor_template;
@@ -80,6 +79,5 @@ extern void initialize_shop_parts(void *, void *, void *);
 /* Functions defined in this translation unit. */
 void initialize_shop_window_layout(ShopWindow *ui);
 void initialize_shop_window_state(void *record_data, ObjectNodeHeader *owner, s32 value_08, s32 value_0c, s32 value_10, s32 value_14, DungeonItemEntry *items, s32 value_18);
-void setup_shop_window(void *object, ObjectNodeHeader *owner, s32 setup_value_2, s32 setup_value_3, s32 setup_value_4, s32 setup_value_5, DungeonItemEntry *items, s32 setup_value_7);
 
 #endif

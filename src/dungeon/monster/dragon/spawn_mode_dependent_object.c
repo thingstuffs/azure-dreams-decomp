@@ -439,7 +439,7 @@ void advance_stored_entity_path(ActorRecord *body, ObjectPosition *position, Spr
         return;
     }
 
-    if (((Rec_D_80082E80 *)sprite)->unk_2C.as_pu8 != dragon_frame_set_5) {
+    if (((Rec_D_80082E80 *)sprite)->unk_2C != dragon_frame_set_5) {
         sprite->frameTable = dragon_frame_set_5;
         select_sprite_entry(
             sprite,

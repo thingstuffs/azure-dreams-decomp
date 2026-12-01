@@ -20,12 +20,7 @@ struct EntityLinkNode;
 
 typedef struct S_800AD058_1 {
     u8 pad_00[0xC];
-    union {
-        struct { s32 v; } at00;
-        struct { u8 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-        struct { u8 pad[0x2]; u8 v; } at02;
-    } unk_0C;   /* overlapping accesses */
+    u8 pad_0C[0x4];
     s16 unk_10;
     u16 unk_12;
     u16 unk_14;

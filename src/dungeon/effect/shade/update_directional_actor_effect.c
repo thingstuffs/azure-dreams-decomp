@@ -60,20 +60,20 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             u16 source_z;
 
             position = ((Row_8194C8F0_S_800240F0_6 *)(effect->unk_00))->unk_08;
-            motion->unk_00.at02.v = position->unk_00.at02.v;
-            motion->unk_04.at02.v = position->unk_04.at02.v;
+            motion->unk_00.unsigned_parts.integer = position->unk_00.unsigned_parts.integer;
+            motion->unk_04.unsigned_parts.integer = position->unk_04.unsigned_parts.integer;
             source_z = position->unk_0A;
-            motion->unk_08.at02.v = source_z;
+            motion->unk_08.unsigned_parts.integer = source_z;
 
             if (!(source->unk_14 & 0x8000)) {
                 u16 offset_z;
 
-                motion->unk_00.at02.v += offset[0];
-                motion->unk_04.at02.v += offset[1];
-                offset_z = motion->unk_08.at02.v + offset[2];
-                motion->unk_08.at02.v = offset_z;
+                motion->unk_00.unsigned_parts.integer += offset[0];
+                motion->unk_04.unsigned_parts.integer += offset[1];
+                offset_z = motion->unk_08.unsigned_parts.integer + offset[2];
+                motion->unk_08.unsigned_parts.integer = offset_z;
             } else {
-                motion->unk_08.at02.v = source_z - 0x20;
+                motion->unk_08.unsigned_parts.integer = source_z - 0x20;
             }
         }
     }
@@ -97,8 +97,8 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         {
             Row_8194C8F0_S_800240F0_3 *position;
             position = ((Row_8194C8F0_S_800240F0_8 *)(effect->unk_04))->unk_08;
-            motion->unk_0C = position->unk_00.at00.v;
-            motion->unk_10 = position->unk_04.at00.v;
+            motion->unk_0C = position->unk_00.v;
+            motion->unk_10 = position->unk_04.v;
         }
         motion->unk_14 = (primary_actor_record->ground_height - 0x50) << 16;
 
@@ -113,14 +113,14 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             }
         }
 
-        motion->unk_00.at00.v +=
-            (motion->unk_0C - motion->unk_00.at00.v) /
+        motion->unk_00.v +=
+            (motion->unk_0C - motion->unk_00.v) /
             (s16)effect->unk_10;
-        motion->unk_04.at00.v +=
-            (motion->unk_10 - motion->unk_04.at00.v) /
+        motion->unk_04.v +=
+            (motion->unk_10 - motion->unk_04.v) /
             (s16)effect->unk_10;
-        motion->unk_08.at00.v +=
-            (motion->unk_14 - motion->unk_08.at00.v) /
+        motion->unk_08.v +=
+            (motion->unk_14 - motion->unk_08.v) /
                 (s16)effect->unk_10 -
             (rsin((s16)effect->unk_10 * 0xAA) << 7);
         {
@@ -132,9 +132,9 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             }
         }
 
-        motion->unk_00.at00.v = motion->unk_0C;
-        motion->unk_04.at00.v = motion->unk_10;
-        motion->unk_08.at00.v = motion->unk_14;
+        motion->unk_00.v = motion->unk_0C;
+        motion->unk_04.v = motion->unk_10;
+        motion->unk_08.v = motion->unk_14;
         effect->unk_10 = state;
         effect->unk_0C += 1;
         break;
@@ -213,9 +213,9 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *posit
     counter_state = effect->unk_00.ptr;
     counter_state->unk_1A = (u16) (counter_state->unk_1A + 1);
     effect->unk_2E = effect->unk_2E + 0x100;
-    position->unk_00.at00.v = (s32) position->unk_0C;
-    position->unk_04.at00.v = (s32) position->unk_10;
-    position->unk_08.at00.v = (s32) position->unk_14;
+    position->unk_00.v = (s32) position->unk_0C;
+    position->unk_04.v = (s32) position->unk_10;
+    position->unk_08.v = (s32) position->unk_14;
     local_offset.x = (s16) ((s32) ((rsin(effect->unk_2E)
         >> 4) * effect->unk_2C) >> 8);
     y_product = (rcos(effect->unk_2E) >> 4) * effect->unk_2C;
@@ -224,9 +224,9 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *posit
     PushMatrix();
     ApplyMatrixSV(&effect->transform, &local_offset, &rotated_offset);
     PopMatrix();
-    position->unk_00.at02.v = (u16) (position->unk_00.at02.v + rotated_offset.x);
-    position->unk_04.at02.v = (u16) (position->unk_04.at02.v + rotated_offset.y);
-    position->unk_08.at02.v = (u16) (position->unk_08.at02.v + rotated_offset.z);
+    position->unk_00.unsigned_parts.integer = (u16) (position->unk_00.unsigned_parts.integer + rotated_offset.x);
+    position->unk_04.unsigned_parts.integer = (u16) (position->unk_04.unsigned_parts.integer + rotated_offset.y);
+    position->unk_08.unsigned_parts.integer = (u16) (position->unk_08.unsigned_parts.integer + rotated_offset.z);
     if (effect->unk_30 != 0) {
         effect->unk_30 = 0U;
     }

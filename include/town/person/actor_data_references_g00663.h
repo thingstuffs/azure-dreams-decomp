@@ -18,7 +18,6 @@ extern M2C_UNK D_800D5930;
 extern M2C_UNK D_800D58B8;
 struct SpriteFrameState;
 
-void set_object_referenced_data_pointers(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* Functions defined in this translation unit. */
 void set_linked_data_pointers_variant_1(TownObjectRecord *record, ObjectPosition *unused_context, struct SpriteFrameState *unused_sprite);

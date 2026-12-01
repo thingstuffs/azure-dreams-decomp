@@ -1,3 +1,4 @@
+#include "engine/audio/commands.h"
 #include "common.h"
 #include "engine/audio/sequence.h"
 

@@ -7,6 +7,8 @@
 #include "dungeon/effect/shade/row_quad_colors.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/data.h"
+#include "dungeon/effect/shade.h"
+
 
 typedef struct ParticleRenderOwner {
     u8 pad_00[0xC];
@@ -14,7 +16,6 @@ typedef struct ParticleRenderOwner {
 } ParticleRenderOwner;
 
 extern s16 D_80026476;
-extern void emit_particle_then_wait_for_path_release(void *effect, ObjectPosition *transform, SpriteFrameState *visual);
 
 typedef struct ParticleNode {
     u8 pad_00[0x8];

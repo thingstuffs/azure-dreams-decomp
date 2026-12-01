@@ -15,7 +15,7 @@ void move_effect_toward_target(Rec_func_800249DC_arg0 *motion, ObjectPosition *p
     u16 ticks_left;
     Row_818E71DC_S_800249DC_1 *owner;
 
-    owner = motion->unk_00.at00_pv.v;
+    owner = motion->unk_00;
     owner->unk_10 =
         (s32)(owner->unk_10 | 0x8000);
 

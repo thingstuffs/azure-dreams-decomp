@@ -36,4 +36,12 @@ typedef struct Rec_D_80016000 {
     /* 0x40 */ TownProgressState *event_data; /* town event/progress context; event entries are addressed with eight-byte stride */
 } Rec_D_80016000;
 
+/* The resident block at 0x80010000 as town code walks it from its base address: the save image, then the word at
+ * +0x6000 that town_scene_root names (the root of the loaded town scene).  Readers that already hold the block base
+ * load the root through it. */
+typedef struct TownResidentPage {
+    /* 0x0000 */ unsigned char save_image[0x6000];
+    /* 0x6000 */ Rec_D_80016000 *scene_root;
+} TownResidentPage;
+
 #endif

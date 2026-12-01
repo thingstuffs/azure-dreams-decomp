@@ -1379,22 +1379,15 @@ s32 queue_linked_shaded_quads(RadialQuadPacketSource *quad) {
 #define NULL 0
 #endif
 
-typedef struct {
-    s16 x;
-    s16 y;
-    s16 z;
-    s16 pad;
-} Cell;
 
-extern u8 D_80026474[];
-extern Cell D_800264F8[];
+extern FragmentGridVertex D_800264F8[];
 
 /* Create quad fragments from the vertex grid with randomized motion and rotation. */
 void create_quad_fragment_effects(void) {
-    Cell *vertices;
-    Cell *lower_right;
-    Cell *lower_left;
-    Cell *upper_right;
+    FragmentGridVertex *vertices;
+    FragmentGridVertex *lower_right;
+    FragmentGridVertex *lower_left;
+    FragmentGridVertex *upper_right;
     ObjectNodeHeader *fragment;
     ObjectPosition *motion;
     SpriteFrameState *angles;
@@ -1415,7 +1408,7 @@ void create_quad_fragment_effects(void) {
     u8 *count_page;
 
     for (quad_index = 0; quad_index < (s16)D_8002632A; quad_index++) {
-        vertices = (Cell *)staged_glow_data;
+        vertices = (FragmentGridVertex *)staged_glow_data;
         fragment = allocate_flagged_object_node(0x202);
         if (fragment != NULL) {
             fragment->update_callback = update_rotating_quad_effect;
@@ -1424,8 +1417,8 @@ void create_quad_fragment_effects(void) {
             row_start = quad_index & ~0xF;
             column_or_coord = (quad_index + 1) & 0xF;
             right_offset = (row_start + column_or_coord) * 8;
-            upper_right = (Cell *)((unsigned long)right_offset + (unsigned long)vertices);
-            lower_left = (Cell *)((unsigned long)((quad_index + 0x10) * 8) + (unsigned long)vertices);
+            upper_right = (FragmentGridVertex *)((unsigned long)right_offset + (unsigned long)vertices);
+            lower_left = (FragmentGridVertex *)((unsigned long)((quad_index + 0x10) * 8) + (unsigned long)vertices);
 
             motion = fragment->position;
             object_or_x = (vertices[quad_index].x + upper_right->x + lower_left->x + (lower_right = &vertices[row_start + 0x10 + column_or_coord])->x) >> 2;

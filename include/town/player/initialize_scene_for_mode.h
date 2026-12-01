@@ -1,5 +1,6 @@
 #ifndef MODULES_TOWN_PLAYER_INIT_H
 #define MODULES_TOWN_PLAYER_INIT_H
+#include "town/scene/corrected_probe_samples_data.h"
 struct SpriteFrameState;
 
 #include "town/player/record.h"
@@ -76,7 +77,7 @@ typedef struct func_80092AB0_S_80090210_1 {
 
 typedef struct func_80092AB0_S_80090210_2 {
     u8 pad_00[0x438];
-    union { s32 (*s)(); s32 u; } unk_438;                         
+    u8 pad_438[0x4];
 } func_80092AB0_S_80090210_2;
 
 typedef void (*func_80092C9C_ObjectCallback)(void *, s32, s32);
@@ -98,7 +99,6 @@ extern void zero_words(void *dst, s32 count);
 extern void register_node(func_80092868_TownObject *object, void *data);
 extern void initialize_circular_list_head(void);
 extern void init_town_motion_list(void);
-extern void init_probe_sample_buffers(void);
 #include "town/person/object.h"
 #include "town/map/position.h"
 s32 load_town_sprite_bundle(void);
@@ -110,7 +110,6 @@ extern void submit_object_resource_data(void *owner);
 extern void add_motion_deltas_to_position(ObjectPosition *motion);
 extern void store_position_and_compute_delta(void *owner);
 extern void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, struct TownVec **vec_ptr);
-extern s32 update_object_and_clear_status_fields(void *owner);
 #include "engine/resource.h"
 #include "engine/texture.h"
 #include "engine/graphics.h"

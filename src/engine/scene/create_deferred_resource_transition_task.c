@@ -5,26 +5,13 @@
 #include "engine/scene.h"
 #include "slus/node_update_data.h"
 
-typedef struct TaskPayload {
-    void *(*field_0)(void *);
-    void *resource;
-    s16 slot_index;
-    s16 state;
-    s16 slot_argument;
-} TaskPayload;
 
-typedef struct Task {
-    u8 pad_00[0x10];
-    void (*callback)(void *);
-    u8 pad_14[0x0C];
-    TaskPayload payload;
-} Task;
 
 /* Creates a task with a mode-dependent lookup result and the supplied payload values. */
-Task *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(void *), void *context)
+DeferredResourceTransitionTask *create_deferred_resource_transition_task(s16 mode, s16 lookup_id, void *(*handler)(void *), void *context)
 {
     TaskPayload *payload;
-    Task *task;
+    DeferredResourceTransitionTask *task;
 
     task = allocate_flagged_object_node(0);
     if (task != 0) {

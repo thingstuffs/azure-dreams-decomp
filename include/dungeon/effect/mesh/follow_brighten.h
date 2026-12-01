@@ -139,20 +139,13 @@ struct S_818B1334_1;
 struct S_818B1334_3;
 struct S_818B1484_1;
 struct S_818B1484_3;
-typedef union ovl_18d0850_818B1664_FixedWord {
-    s32 word;
-    struct {
-        u16 lo;
-        s16 hi;
-    } half;
-} ovl_18d0850_818B1664_FixedWord;
 typedef struct ovl_18d0850_818B1664_Motion {
-    ovl_18d0850_818B1664_FixedWord x;
-    ovl_18d0850_818B1664_FixedWord y;
-    ovl_18d0850_818B1664_FixedWord z;
-    ovl_18d0850_818B1664_FixedWord dx;
-    ovl_18d0850_818B1664_FixedWord dy;
-    ovl_18d0850_818B1664_FixedWord dz;
+    Fixed1616 x;
+    Fixed1616 y;
+    Fixed1616 z;
+    Fixed1616 dx;
+    Fixed1616 dy;
+    Fixed1616 dz;
 } ovl_18d0850_818B1664_Motion;
 typedef struct ovl_18d0850_818B1664_WorkFrame {
     ovl_18d0850_818B1664_Motion target;

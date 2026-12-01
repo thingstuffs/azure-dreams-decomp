@@ -194,10 +194,6 @@ typedef struct S_800277F4_19 {
     s32 unk_D0;
 } S_800277F4_19;   /* runtime_addr in merge_creature_abilities_and_state */
 
-typedef struct S_800277F4_20 {
-    u8 pad_00[0x3];
-    u8 unk_03;
-} S_800277F4_20;
 
 /* Merges two creatures' abilities and state, optionally copying the result and removing the donor. */
 void *merge_creature_abilities_and_state(void *first, void *second, void *destination) {

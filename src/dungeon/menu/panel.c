@@ -28,7 +28,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/data.h"
 
-extern u8 *allocate_text_record_buffer(void);
 extern M2C_UNK actor_status_panel_frame_records;
 /* Creates an entity panel with numeric labels, centered text, and a shaded background. */
 void *create_actor_status_panel(ActorRecord *owner)
@@ -516,7 +515,6 @@ typedef struct AcMeta {
 
 
 
-extern u8 *allocate_text_record_buffer(void);
 
 /* Build the floating number/icon widget: allocate it and lay out its digit sprites for the given style. */
 void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style, s16 compact, u16 unused_flags) {
@@ -705,7 +703,6 @@ typedef struct S_800B1B10_5 {
     s32 unk_14;
 } S_800B1B10_5;   /* (void *) b_held in build_owned_floating_number_widget */
 
-extern u8 *allocate_text_record_buffer(void);
 
 /* Build the floating number/icon widget for the owner: allocate it and lay out its digit sprites. */
 void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags) {
@@ -945,7 +942,6 @@ typedef struct S_800B2074_4 {
     u16 unk_04;
 } S_800B2074_4;
 
-typedef union { void *pointer; u32 word; } InitSlot;
 /* Creates an object at the given map position and updates its tile record. */
 s32 create_map_position_object(s32 world_x, s32 world_z) {
     s32 tile_addr;
@@ -967,9 +963,9 @@ s32 create_map_position_object(s32 world_x, s32 world_z) {
     if (object != 0) {
         init_object = object;
         {
-            InitSlot slot = { advance_timed_panel_motion };
+            void *slot = (void *)advance_timed_panel_motion;
             init_data = draw_linked_lit_meshes;
-            object->update_callback = slot.pointer;
+            object->update_callback = slot;
             register_node(init_object, init_data);
         }
         render_state = object->sprite;

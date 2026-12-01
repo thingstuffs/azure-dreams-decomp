@@ -38,9 +38,6 @@ const Rect rising_effect_texture_rect = {832,256,2,2};
 extern const u8 level_not_decreased_suffix[];
 
 /* Runs action 0x53 on the target after state and threshold checks. */
-extern s32 shuffled_clear_pixel_block[4];
-extern u8 shuffled_clear_column_order[48];
-extern u8 shuffled_clear_row_order[44];
 extern Packed12 rising_capture_child_source;
 extern Packed12 rising_capture_source;
 
@@ -559,20 +556,8 @@ typedef struct S_func_8190B2D0_3 {
 } S_func_8190B2D0_3;
 
 typedef struct S_func_8190B2D0_4 {
-    union {
-        s32 s32;
-        struct {
-            u8 pad_0[0x2];
-            u16 unk_2;
-        } at_2_u16;
-    } unk_0;
-    union {
-        s32 s32;
-        struct {
-            u8 pad_4[0x2];
-            u16 unk_6;
-        } at_6_u16;
-    } unk_4;
+    Fixed1616 unk_0;
+    Fixed1616 unk_4;
     union {
         s32 s32;
         void * ptr;
@@ -669,13 +654,13 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             !(owner_base->unk_C->flags & 0x8000)) {
             return;
         }
-        motion_or_child->unk_0.at_2_u16.unk_2 = source_pos->unk_0.at_2_u16.unk_2;
-        motion_or_child->unk_4.at_6_u16.unk_6 = source_pos->unk_4.at_6_u16.unk_6;
+        motion_or_child->unk_0.unsigned_parts.integer = source_pos->unk_0.at_2_u16.unk_2;
+        motion_or_child->unk_4.unsigned_parts.integer = source_pos->unk_4.at_6_u16.unk_6;
         base_z = source_pos->unk_8.at_A_u16.unk_A;
         motion_or_child->unk_8.at_A_u16.unk_A = base_z;
         if (!(owner_base->unk_C->flags & 0x8000)) {
-            motion_or_child->unk_0.at_2_u16.unk_2 += start_offset[0];
-            motion_or_child->unk_4.at_6_u16.unk_6 += start_offset[1];
+            motion_or_child->unk_0.unsigned_parts.integer += start_offset[0];
+            motion_or_child->unk_4.unsigned_parts.integer += start_offset[1];
             motion_or_child->unk_8.at_A_u16.unk_A += start_offset[2];
         } else {
             motion_or_child->unk_8.at_A_u16.unk_A =
@@ -780,7 +765,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
         elapsed_frames_3 = effect->unk_88 - effect->unk_7B + 1;
         sprite->color.c.b = (u8)((elapsed_frames_3 * elapsed_frames_3 * 108) /
                                     effect->unk_8A + 20);
-        collision = check_adjacent_tile_height_clearance(motion_or_child->unk_0.at_2_u16.unk_2, motion_or_child->unk_4.at_6_u16.unk_6,
+        collision = check_adjacent_tile_height_clearance(motion_or_child->unk_0.unsigned_parts.integer, motion_or_child->unk_4.unsigned_parts.integer,
                                   motion_or_child->unk_8.at_A_s16.unk_A, owner->unk_60);
         if ((collision << 16) != 0) {
             effect->unk_A = 8;
@@ -801,8 +786,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 ((S_func_8190B2D0_6 *)owner->unk_60)->unk_14 |= 0x100000;
                 target_pos = ((S_func_8190B2D0_2 *)((u8 *)owner->unk_60 - 32))->unk_8;
-                motion_or_child->unk_0.at_2_u16.unk_2 = target_pos->unk_0.at_2_u16.unk_2;
-                motion_or_child->unk_4.at_6_u16.unk_6 = target_pos->unk_4.at_6_u16.unk_6;
+                motion_or_child->unk_0.unsigned_parts.integer = target_pos->unk_0.at_2_u16.unk_2;
+                motion_or_child->unk_4.unsigned_parts.integer = target_pos->unk_4.at_6_u16.unk_6;
                 motion_or_child->unk_8.at_A_u16.unk_A = effect->unk_78;
                 return;
             }
@@ -815,8 +800,8 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             sprite->scale_x = 0;
             return;
         }
-        motion_or_child->unk_0.s32 += motion_or_child->unk_C.s32;
-        motion_or_child->unk_4.s32 += motion_or_child->unk_10.s32;
+        motion_or_child->unk_0.v += motion_or_child->unk_C.s32;
+        motion_or_child->unk_4.v += motion_or_child->unk_10.s32;
         motion_or_child->unk_8.s32 += motion_or_child->unk_14;
         return;
     }

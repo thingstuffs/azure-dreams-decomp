@@ -110,10 +110,8 @@ void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *st
 void *create_gray_sprite_user_object(s32 user_data);
 
 /* initialize_object_slot_and_display.c */
-void init_fur_with_follower_sprite(TownObjectRecord *object, ObjectPosition *unused_a, struct SpriteFrameState *unused_b);
 
 /* initialize_object_slot_data.c */
-void init_fur_person(TownObjectRecord *object, ObjectPosition *unused_1, struct SpriteFrameState *unused_2);
 
 /* initialize_object_sprite.c */
 void initialize_object_sprite(Rec_D_800CFCB4 *object, ObjectPosition *context, SpriteFrameState *sprite);
@@ -131,19 +129,15 @@ void init_reaction_object_with_z_velocity(TownObjectRecord *object, ObjectPositi
 void init_reaction_object_with_timer(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* initialize_reaction_object_type_a.c */
-void init_reaction_object_slot_clut(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *state);
 
 /* initialize_reaction_object_type_f.c */
-void initialize_scene_slot_79(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *stateValues);
 
 /* initialize_transform_object.c */
-void initialize_transform_object(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* initialize_transform_object_values.c */
 void initialize_transform_object_values(TownObjectRecord *object, ObjectPosition *setup_context, SpriteFrameState *unused);
 
 /* initialize_variant_object.c */
-void initialize_variant_object(TownObjectRecord *body, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 /* is_default_object_data.c */
 s32 is_default_object_data(TownObjectRecord *object);
@@ -241,4 +235,9 @@ extern s32 D_800D7284[];
 extern u8 D_800ED15C[];
 
 extern u8 person_approach_state_address[];
+extern PersonDescriptor mia_descriptor;
+extern TownIndexedHandler mia_script_action_handlers[];
+extern PersonDescriptor D_800D55F0;
+extern TownIndexedHandler D_800D561C[];
+
 #endif

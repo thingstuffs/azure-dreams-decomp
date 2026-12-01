@@ -22,9 +22,9 @@ void complete_actor_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteF
         actor->action_id = 0x17;
         actor->action_phase = 0;
         actor->action_timer = 0;
-        actor->unk_B0.bytes[3] = 0;
-        actor->unk_B0.bytes[1] = 0;
-        actor->unk_B0.bytes[2] = 0;
+        actor->unk_B0.parts.phase = 0;
+        actor->unk_B0.parts.step = 0;
+        actor->unk_B0.parts.substep = 0;
         entity->flags1C &= 0xFFFBFFFF;
         global_page = (s32 *)0x800E0000;
         global_flags = global_page[0x296C / 4];

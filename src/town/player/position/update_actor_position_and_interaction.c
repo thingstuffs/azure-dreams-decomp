@@ -12,11 +12,12 @@
 #include "town/player.h"
 #include "town/player/position_handlers.h"
 #include "town/player/position.h"
+#include "town/player/interaction_updates.h"
+#include "town/player/input.h"
 #include "town/shop.h"
 
 void submit_object_resource_data();
 void initialize_actor_movement_interaction_action(s32 **record, void *ptr, void *ptr2);
-struct ObjectPosition; void initialize_input_driven_scene_object(s32 * *, struct ObjectPosition *, s32);
 void init_radial_effects_action(void *record, ObjectPosition *unused_position, void *ptr2);
 void initialize_busy_checked_countdown_action(TownObjectRecord *record,void *unused,void *setup_value);
 #include "town/player/call_the_handler_selects_nonzero_entry_api.h"
@@ -36,7 +37,7 @@ typedef struct S_80092A84_3 {
 } S_80092A84_3;   /* entity in update_actor_position_and_interaction */
 
 /* Updates the actor's position and dispatches town actions from input and interaction state. */
-void update_actor_position_and_interaction(TownObjectRecord *actor, ObjectPosition *body, s32 context) {
+void update_actor_position_and_interaction(TownObjectRecord *actor, ObjectPosition *body, struct TileObject *context) {
     GameWork *input_state;
     s32 *position_data;
     MovingCollider *interaction_ctrl;
@@ -75,7 +76,7 @@ void update_actor_position_and_interaction(TownObjectRecord *actor, ObjectPositi
     if ((get_status_active_entry_matching_direction(interaction_ctrl) == -1) && (is_map_state_in_special_range() == 0)) {
         select_entry_by_input_direction(interaction_ctrl);
         store_input_angle(actor);
-        dispatch_selected_entry_if_nonzero(movement_action_handler_table, actor, (void *)(context));
+        dispatch_selected_entry_if_nonzero(movement_action_handler_table, actor, context);
         init_motion_action_callback(actor, body, context);
 
         entity = actor->carried_object;

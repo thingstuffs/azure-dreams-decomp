@@ -340,21 +340,21 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
 
             if ((get_sprite_attachment_vector(owner_part->source, owner_part, delta, 0) != 0) ||
                 (owner_node->unk_0C->flags & 0x8000)) {
-                output_pos->unk_00.u16.unk_02 = owner_pos->unk_00.u16.unk_02;
-                output_pos->unk_04.u16.unk_06 = owner_pos->unk_04.u16.unk_06;
-                position_z = owner_pos->unk_08.u16.unk_0A;
-                output_pos->unk_08.u16.unk_0A = position_z;
+                output_pos->unk_00.unsigned_parts.integer = owner_pos->unk_00.unsigned_parts.integer;
+                output_pos->unk_04.unsigned_parts.integer = owner_pos->unk_04.unsigned_parts.integer;
+                position_z = owner_pos->unk_08.unsigned_parts.integer;
+                output_pos->unk_08.unsigned_parts.integer = position_z;
 
                 if (!(owner_node->unk_0C->flags & 0x8000)) {
-                    output_pos->unk_00.u16.unk_02 += (u16)delta[0];
-                    output_pos->unk_04.u16.unk_06 += (u16)delta[1];
-                    final_z = output_pos->unk_08.u16.unk_0A;
+                    output_pos->unk_00.unsigned_parts.integer += (u16)delta[0];
+                    output_pos->unk_04.unsigned_parts.integer += (u16)delta[1];
+                    final_z = output_pos->unk_08.unsigned_parts.integer;
                     delta_z = (u16)delta[2];
                     final_z += delta_z;
-                    output_pos->unk_08.u16.unk_0A = final_z;
+                    output_pos->unk_08.unsigned_parts.integer = final_z;
                 } else {
                     final_z = position_z - 0x40;
-                    output_pos->unk_08.u16.unk_0A = final_z;
+                    output_pos->unk_08.unsigned_parts.integer = final_z;
                 }
 
                 if (((B31_818C8FD0_S_func_818C8FD0_10 *)state->unk_04)->unk_00 & 0x80) {
@@ -437,7 +437,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
                     duration = effect->ticks;
                     if (duration != 0) {
                         effect->step_z =
-                            (target_pos->unk_08.s32 - output_pos->unk_08.s32 - 0x200000) /
+                            (target_pos->unk_08.v - output_pos->unk_08.v - 0x200000) /
                             (duration - 1);
                     }
                     end_time = effect->ticks;
@@ -453,9 +453,9 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
                 {
                     effect_pos = effect_node->position;
 
-                    effect_pos->x.v = output_pos->unk_00.s32;
-                    effect_pos->y.v = output_pos->unk_04.s32;
-                    effect_pos->z.v = output_pos->unk_08.s32;
+                    effect_pos->x.v = output_pos->unk_00.v;
+                    effect_pos->y.v = output_pos->unk_04.v;
+                    effect_pos->z.v = output_pos->unk_08.v;
                     {
                         SpriteFrameState *effect_part = effect_node->sprite;
 
@@ -481,9 +481,9 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
             if (effect_node->flags & 0x8000) {
                 state->unk_88 = 0;
             } else {
-                output_pos->unk_00.s32 = effect_pos->x.v;
-                output_pos->unk_04.s32 = effect_pos->y.v;
-                output_pos->unk_08.s32 = effect_pos->z.v;
+                output_pos->unk_00.v = effect_pos->x.v;
+                output_pos->unk_04.v = effect_pos->y.v;
+                output_pos->unk_08.v = effect_pos->z.v;
             }
         }
         break;

@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_attachments.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 
@@ -8,13 +9,6 @@
 #define NULL 0
 #endif
 
-/* Table entry scanned by find_last_flagged_record_by_id (matched neighbor). */
-typedef struct SpriteAttachmentEntry {
-    /* 0x0 */ u8 flags;
-    /* 0x1 */ u8 pad1[5];
-    /* 0x6 */ u16 id;
-    /* 0x8 */ u8 pad2[4];
-} SpriteAttachmentEntry; /* size 0xC */
 
 /* arg1: entity/actor-like struct; only the status/flag halfword at 0x14 is
  * touched directly here (bits 0x6000); rest is opaque and forwarded to

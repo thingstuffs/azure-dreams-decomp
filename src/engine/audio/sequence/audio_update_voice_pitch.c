@@ -3,24 +3,7 @@
 #include "engine/audio/sequence.h"
 #include "engine/audio/spu.h"
 
-typedef struct S_80056654_0 {
-    u16 unk_00;
-    u8 pad_02[0x4];
-    u16 unk_06;
-    u8 pad_08[0x4];
-    u16 unk_0C;
-    u8 pad_0E[0x14];
-    u8 unk_22;
-    u8 unk_23;
-    u8 pad_24[0xC];
-    s32 unk_30;
-    u8 pad_34[0x8];
-    s32 unk_3C;
-    u8 pad_40[0xC];
-    s32 unk_4C;
-    u8 pad_50[0x20];
-    s32 unk_70;
-} S_80056654_0;   /* arg0 in audio_update_voice_pitch */
+   /* arg0 in audio_update_voice_pitch */
 
 typedef struct S_80056654_1 {
     u8 pad_00[0x8];
@@ -38,11 +21,10 @@ typedef struct S_80056654_1 {
 
 
 
-s32 audio_compute_pitch_bend_offset(void *, s32);
 extern S_80056654_1 audio_channel_controls[];
 
 /* Updates voice pitch parameters and clears a completed pitch adjustment. */
-void audio_update_voice_pitch(S_80056654_0 *state, s32 force_update) {
+void audio_update_voice_pitch(SoundVoiceRecord *state, s32 force_update) {
     s32 pitch_offset;
     s32 packed_pitch;
     s32 pitch_adjustment;
@@ -51,8 +33,8 @@ void audio_update_voice_pitch(S_80056654_0 *state, s32 force_update) {
     s32 coarse_pitch;
     s32 *voice_entry;
     s32 *voice_table;
-    channel = audio_channel_controls + state->unk_06;
-    if ((state->unk_4C != 0) || (state->unk_30 != 0) ||
+    channel = audio_channel_controls + state->channel;
+    if ((state->unk_4C != 0) || (state->vibrato_target_depth != 0) ||
         (channel->unk_08 != 0) || (channel->unk_50 != 0) ||
         (channel->unk_1C != state->unk_70) || (force_update != 0)) {
         state->unk_70 = (s32) channel->unk_1C;
@@ -61,7 +43,7 @@ void audio_update_voice_pitch(S_80056654_0 *state, s32 force_update) {
         voice_table = audio_voice_masks;
         base_pitch = (state->unk_0C << 7) + pitch_adjustment;
         audio_voice_request.mask = 0x60;
-        voice_entry = voice_table + state->unk_00;
+        voice_entry = voice_table + state->index;
         packed_pitch = pitch_offset + base_pitch;
         coarse_pitch = (s32) (packed_pitch << 0x10) >> 0x17;
         packed_pitch &= 0x7F;
@@ -76,10 +58,10 @@ void audio_update_voice_pitch(S_80056654_0 *state, s32 force_update) {
         audio_voice_request.note = (s16) packed_pitch;
         apply_spu_voice_attributes(&audio_voice_request);
     }
-    if (state->unk_30 != 0) {
+    if (state->vibrato_target_depth != 0) {
         voice_entry = audio_voice_masks;
-        if (SpuGetKeyStatus(voice_entry[state->unk_00]) != 0) return;
-        state->unk_30 = 0;
+        if (SpuGetKeyStatus(voice_entry[state->index]) != 0) return;
+        state->vibrato_target_depth = 0;
         state->unk_3C = 0;
     }
 }

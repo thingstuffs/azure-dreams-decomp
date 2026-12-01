@@ -83,7 +83,7 @@ void project_depth_sorted_sprite_quads(ManoevaTerrainEffectBody *sprite, ObjectP
 
         scratch->angles.vx = render->unk_16;
         scratch->angles.vz =
-            ((u16)(render_globals->view.view_rotation_offset.parts.view_rotation_offset_z)) +
+            ((u16)(render_globals->view.view_rotation_offset.view_rotation_offset_z)) +
             (render->unk_1A - scratch->input.vy);
         view_angle = ((u16)scratch->input.vz + 0x100) & 0x1FF;
         angle_offset = render->unk_18 - 0x100;

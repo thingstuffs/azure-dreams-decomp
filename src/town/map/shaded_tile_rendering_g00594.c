@@ -160,14 +160,14 @@ void render_shaded_map_tiles(void) {
                     }
                 }
             }
-            scratch.ptr->unk_14.s32 = 0x7FFF;
+            scratch.ptr->unk_14 = 0x7FFF;
             scratch.ptr->unk_18 = -0x7FFF;
             for (edge_index = 3; edge_index >= 0; edge_index--) {
                 if (scratch.ptr->edges[edge_index].state > 0) {
                     edge_x = scratch.ptr->edges[edge_index].x;
                     scratch.ptr->unk_08 = edge_x;
-                    if (edge_x < scratch.ptr->unk_14.s32) {
-                        scratch.ptr->unk_14.s32 = edge_x;
+                    if (edge_x < scratch.ptr->unk_14) {
+                        scratch.ptr->unk_14 = edge_x;
                     }
                     span_x = scratch.ptr->unk_08;
                     if (scratch.ptr->unk_18 < span_x) {
@@ -192,8 +192,8 @@ void render_shaded_map_tiles(void) {
                     }
                     stepped_x = scratch.ptr->edges[edge_index].x;
                     scratch.ptr->unk_08 = stepped_x;
-                    if (stepped_x < scratch.ptr->unk_14.s32) {
-                        scratch.ptr->unk_14.s32 = stepped_x;
+                    if (stepped_x < scratch.ptr->unk_14) {
+                        scratch.ptr->unk_14 = stepped_x;
                     }
                     span_end_x = scratch.ptr->unk_08;
                     if (scratch.ptr->unk_18 < span_end_x) {
@@ -201,9 +201,9 @@ void render_shaded_map_tiles(void) {
                     }
                 }
             }
-            scratch.ptr->unk_14.s32 = (scratch.ptr->unk_14.s32 - 0x20) & ~0x3F;
+            scratch.ptr->unk_14 = (scratch.ptr->unk_14 - 0x20) & ~0x3F;
             scratch.ptr->unk_18 = (scratch.ptr->unk_18 + 0x20) & ~0x3F;
-            column_rounding = scratch.ptr->unk_14.s32;
+            column_rounding = scratch.ptr->unk_14;
             if (column_rounding < 0) {
                 column_rounding += 0x3F;
             }
@@ -223,7 +223,7 @@ void render_shaded_map_tiles(void) {
                 scratch.ptr->unk_138 = work_value;
             }
 
-            work_bits = scratch.ptr->unk_14.s32;
+            work_bits = scratch.ptr->unk_14;
             work_value = scratch.ptr->unk_18;
             work_value = work_value < work_bits;
             if (!work_value) {
@@ -259,11 +259,11 @@ void render_shaded_map_tiles(void) {
                             scratch.ptr->v[2].z = 0;
                             scratch.ptr->v[1].z = 0;
                             scratch.ptr->v[0].z = 0;
-                            scratch.ptr->v[0].xy = (u16) scratch.ptr->unk_14.s32 | (scratch.ptr->unk_0C << 0x10);
-                            scratch.ptr->v[1].xy = ((u16) (scratch.ptr->unk_14.s32 + 0x40))
+                            scratch.ptr->v[0].xy = (u16) scratch.ptr->unk_14 | (scratch.ptr->unk_0C << 0x10);
+                            scratch.ptr->v[1].xy = ((u16) (scratch.ptr->unk_14 + 0x40))
                                 | (scratch.ptr->unk_0C << 0x10);
-                            scratch.ptr->v[2].xy = (u16) scratch.ptr->unk_14.s32 | ((scratch.ptr->unk_0C + 0x40) << 0x10);
-                            scratch.ptr->v[3].xy = ((u16) (scratch.ptr->unk_14.s32 + 0x40))
+                            scratch.ptr->v[2].xy = (u16) scratch.ptr->unk_14 | ((scratch.ptr->unk_0C + 0x40) << 0x10);
+                            scratch.ptr->v[3].xy = ((u16) (scratch.ptr->unk_14 + 0x40))
                                 | ((scratch.ptr->unk_0C + 0x40) << 0x10);
                             gte_ldv3(vertex_input, (u8 *)scratch.ptr + 0xE8, (u8 *)scratch.ptr + 0xF0);
                             packet->color.word = 0x2C404040;
@@ -306,7 +306,7 @@ void render_shaded_map_tiles(void) {
                         for (;;) {
                             if (polygon->unk_0C != 0) {
                                 work_value = polygon->unk_10;
-                                packed_xy = scratch.ptr->unk_14.u16;
+                                packed_xy = (u16) scratch.ptr->unk_14;
                                 /* BYTES: Copy the packed face words before their UV and flag fields are read. */
                                 *(s32 *)&scratch.ptr->face_normal = work_value;
                                 work_value = polygon->unk_00;
@@ -336,7 +336,7 @@ void render_shaded_map_tiles(void) {
                                 work_bits <<= 0x10;
                                 packed_xy |= work_bits;
                                 scratch.ptr->v[0].xy = packed_xy;
-                                packed_xy = scratch.ptr->unk_14.u16;
+                                packed_xy = (u16) scratch.ptr->unk_14;
                                 work_bits = (u16)scratch.ptr->face_height;
                                 work_value <<= 3;
                                 work_value += (s32)vertices;
@@ -360,7 +360,7 @@ void render_shaded_map_tiles(void) {
                                 work_bits <<= 0x10;
                                 packed_xy |= work_bits;
                                 scratch.ptr->v[1].xy = packed_xy;
-                                packed_xy = scratch.ptr->unk_14.u16;
+                                packed_xy = (u16) scratch.ptr->unk_14;
                                 work_value <<= 3;
                                 work_value += (s32)vertices;
                                 work_value = ((Vertex *)work_value)->value;
@@ -408,7 +408,7 @@ void render_shaded_map_tiles(void) {
                                         gte_strgb((u8 *)scratch.ptr + 4);
                                     }
                                     work_value = polygon->unk_06;
-                                    packed_xy = scratch.ptr->unk_14.u16;
+                                    packed_xy = (u16) scratch.ptr->unk_14;
                                     work_value <<= 3;
                                     work_value += (s32)vertices;
                                     work_value = ((Vertex *)work_value)->value;
@@ -580,8 +580,8 @@ void render_shaded_map_tiles(void) {
                         }
                     }
                     scratch.ptr->unk_134 += 1;
-                    next_x = scratch.ptr->unk_14.s32 + 0x40;
-                    scratch.ptr->unk_14.s32 = next_x;
+                    next_x = scratch.ptr->unk_14 + 0x40;
+                    scratch.ptr->unk_14 = next_x;
                     if (scratch.ptr->unk_18 < next_x) {
                         break;
                     }
@@ -718,7 +718,7 @@ void draw_empty_map_cell_quads(u32 packet_limit)
     edge_buffer = (u8 *)((u32)edge_buffer | 0x1C);
     edge_count_addr = (s32)scratch;
     edge_count_addr |= 0x170;
-    scratch->scan_y.value =
+    scratch->scan_y =
         (s16)init_polygon_edges(clip_vertices,
                       (s32 *)edge_buffer,
                       (u16 *)edge_count_addr);
@@ -733,21 +733,21 @@ void draw_empty_map_cell_quads(u32 packet_limit)
             edge_index = 3;
             do {
                 if ((scratch->edges[edge_index].state == 0) &&
-                    (scratch->edges[edge_index].start_y <= scratch->scan_y.value)) {
+                    (scratch->edges[edge_index].start_y <= scratch->scan_y)) {
                     scratch->edges[edge_index].state = edge_active;
                 }
                 edge_index--;
             } while (edge_index >= 0);
 
             edge_index = 3;
-            scratch->min_x.value = 0x7FFF;
+            scratch->min_x = 0x7FFF;
             scratch->max_x = -0x7FFF;
             do {
                 if (scratch->edges[edge_index].state > 0) {
                     x = scratch->edges[edge_index].x;
                     scratch->edge_x = x;
-                    if (x < scratch->min_x.value) {
-                        scratch->min_x.value = x;
+                    if (x < scratch->min_x) {
+                        scratch->min_x = x;
                     }
                     x = scratch->edge_x;
                     if (scratch->max_x < x) {
@@ -770,8 +770,8 @@ void draw_empty_map_cell_quads(u32 packet_limit)
                     }
                     x = scratch->edges[edge_index].x;
                     scratch->edge_x = x;
-                    if (x < scratch->min_x.value) {
-                        scratch->min_x.value = x;
+                    if (x < scratch->min_x) {
+                        scratch->min_x = x;
                     }
                     x = scratch->edge_x;
                     if (scratch->max_x < x) {
@@ -781,15 +781,15 @@ void draw_empty_map_cell_quads(u32 packet_limit)
                 edge_index--;
             } while (edge_index >= 0);
 
-            scratch->min_x.value =
-                (scratch->min_x.value - 0x20) & ~0x3F;
+            scratch->min_x =
+                (scratch->min_x - 0x20) & ~0x3F;
             scratch->max_x =
                 (scratch->max_x + 0x20) & ~0x3F;
-            min_x = scratch->min_x.value;
+            min_x = scratch->min_x;
             if (min_x < 0) {
                 min_x += 0x3F;
             }
-            row = scratch->scan_y.value;
+            row = scratch->scan_y;
             scratch->cell_x = min_x >> 6;
             if (row < 0) {
                 row += 0x3F;
@@ -809,7 +809,7 @@ void draw_empty_map_cell_quads(u32 packet_limit)
             }
 
             edge_index = 3;
-            if (scratch->min_x.value <= scratch->max_x) {
+            if (scratch->min_x <= scratch->max_x) {
                 do {
                     packet_fields = (S_800AD138_2 *)((u8 *)packet + 7);
                     cell_x = scratch->cell_x;
@@ -836,8 +836,8 @@ void draw_empty_map_cell_quads(u32 packet_limit)
                     cell_id = cell_table[scratch->cell_index];
                     scratch->shade = cell_id;
                     if (cell_id == 0) {
-                        vertex_x = scratch->min_x.low_half;
-                        top_y = scratch->scan_y.low_half;
+                        vertex_x = scratch->min_x;
+                        top_y = (u16) scratch->scan_y;
                         scratch->vertices[3].z = 0;
                         scratch->vertices[2].z = 0;
                         scratch->vertices[1].z = 0;
@@ -940,8 +940,8 @@ void draw_empty_map_cell_quads(u32 packet_limit)
                         }
                     }
                     scratch->cell_x += 1;
-                    next_x = scratch->min_x.value + 0x40;
-                    scratch->min_x.value = next_x;
+                    next_x = scratch->min_x + 0x40;
+                    scratch->min_x = next_x;
                     if (scratch->max_x < next_x) {
                         break;
                     }
@@ -950,7 +950,7 @@ void draw_empty_map_cell_quads(u32 packet_limit)
 
             edge_index = 3;
             edge_done = -1;
-            scratch->scan_y.value += 0x40;
+            scratch->scan_y += 0x40;
             do {
                 if (scratch->edges[edge_index].state > 0) {
                     rows_left = scratch->edges[edge_index].remaining - 0x40;

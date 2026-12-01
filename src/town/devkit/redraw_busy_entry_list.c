@@ -1,19 +1,11 @@
+#include "town/devkit/list_methods_data.h"
 #include "common.h"
 #include "town/devkit.h"
 #include "town/devkit/flag_test_imports.h"
 #include "town/devkit/runtime_callback_owner_data.h"
+#include "town/scene/list_setup.h"
 
-typedef struct Func808816D8Owner {
-    u8 pad10[0x10];
-    u8 *data;
-} Func808816D8Owner;
 
-typedef struct Func808816D8Rec {
-    u8 tag;
-    u8 pad1[0x13];
-} Func808816D8Rec;
-
-extern Func808816D8Owner *D_80701000[3];
 extern u8 D_807007D0[16];
 
 
@@ -35,12 +27,12 @@ void redraw_busy_entry_list(void) {
         s32 check;
         s32 sentinel;
         s32 i;
-        Func808816D8Rec *rec;
+        TownSceneListRow *rec;
         check = row_base[1];
         limit = 0x80;
         if (check != limit) {
             sentinel = 0x80;
-            rec = (Func808816D8Rec *)(row_base + 1);
+            rec = (TownSceneListRow *)(row_base + 1);
             i = 0;
             do {
                 *(s32 *)((u8 *)&rec[i] + 0xB) = D_80701008[0][*(s32 *)((u8 *)&rec[i] + 0xB)];

@@ -10,17 +10,15 @@
 #include "shared/dungeon_status.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 static s32 has_direct_actor_sprite_frames(ActorRecord *record);
 #include "dungeon/player/object/action_state.h"
 #include "engine/texture.h"
 #include "slus.h"
 
-extern void begin_actor_fade_draw(void *object_state, s32 unused_context, void *properties, void *status); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-/* arg2 in refresh_actor_facing_and_lifecycle */
+#include "dungeon/actor/lifecycle.h"
 
 static s32 has_direct_actor_sprite_frames(ActorRecord *record) {
-    if (*(s32 *)NODE_HEADER(record)->sprite == 0) {
+    if (NODE_HEADER(record)->sprite->frame_entry == 0) {
         return 1;
     }
 
@@ -32,7 +30,7 @@ static s32 has_direct_actor_sprite_frames(ActorRecord *record) {
 }
 
 /* Updates directional sprite frames and starts pending actor actions when dungeon activity allows. */
-s32 refresh_actor_facing_and_lifecycle(Rec_func_800A9E70_arg0 *anim, s32 action_arg, SpriteFrameState *sprite, ActorRecord *entity) {
+s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *entity) {
     void *active_entity;
     s32 entity_flags;
     s32 direction;
@@ -41,15 +39,17 @@ s32 refresh_actor_facing_and_lifecycle(Rec_func_800A9E70_arg0 *anim, s32 action_
 
     if (entity->flags14 & 0x100000) {
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-        if (anim->unk_94 != direction) {
+        if (anim->sprite_direction != direction) {
             if (has_direct_actor_sprite_frames(entity) != 0) {
-                select_record_entry_and_value(sprite, (*(s32 **)&sprite->frameTable)[direction],
+                s32 *frames = sprite->frameTable;
+                select_record_entry_and_value(sprite, frames[direction],
                               sprite->unk_04);
-                anim->unk_94 = direction;
+                anim->sprite_direction = direction;
             } else {
-                select_indirect_table_entry(sprite, (*(u8 **)&sprite->frameTable)[direction],
+                u8 *frames = sprite->frameTable;
+                select_indirect_table_entry(sprite, frames[direction],
                               sprite->unk_04);
-                anim->unk_94 = direction;
+                anim->sprite_direction = direction;
             }
         }
         if (dir_sprite_flag[direction] != 0) {
@@ -74,24 +74,26 @@ s32 refresh_actor_facing_and_lifecycle(Rec_func_800A9E70_arg0 *anim, s32 action_
     }
 
     if (!(sprite->flags & 0x8000)) {
-        if (anim->unk_98 & 0x400) {
+        if (anim->action_state_flags & 0x400) {
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
             if (has_direct_actor_sprite_frames(entity) != 0) {
-                select_record_entry_and_value(sprite, (*(s32 **)&sprite->frameTable)[direction],
+                s32 *frames = sprite->frameTable;
+                select_record_entry_and_value(sprite, frames[direction],
                               sprite->unk_04);
             } else {
-                select_indirect_table_entry(sprite, (*(u8 **)&sprite->frameTable)[direction],
+                u8 *frames = sprite->frameTable;
+                select_indirect_table_entry(sprite, frames[direction],
                               sprite->unk_04);
             }
-            anim->unk_98 &= 0xFBFF;
+            anim->action_state_flags &= 0xFBFF;
         }
     } else {
-        anim->unk_98 |= 0x400;
+        anim->action_state_flags |= 0x400;
     }
 
     if ((entity->flags1C & ACTOR_PLAYER_SIDE) ||
         (entity->flags14 & ACTOR_PARTY_MEMBER)) {
-        if ((u32)(anim->unk_9A - 0x13) >= 2U) {
+        if ((u32)(anim->action_id - 0x13) >= 2U) {
             if (entity->pending_turn_updates == 0) {
                 if (pending_marked_actor_count == 0) {
                     if ((has_pending_dungeon_activity(entity) << 0x10) != 0) {
@@ -114,12 +116,12 @@ s32 refresh_actor_facing_and_lifecycle(Rec_func_800A9E70_arg0 *anim, s32 action_
                     }
                 }
                 if (entity->flags1C & 0x400000) {
-                    anim->unk_8C = 0;
+                    anim->unk_8C.handler = 0;
                     entity_flags = entity->flags14;
                     entity->flags1C &= 0xFFBFFFFF;
                     if (entity_flags & 0x20000000) {
                         entity->flags14 = entity_flags | 0x400000;
-                        begin_actor_flagged_action(anim, action_arg, sprite, entity);
+                        begin_actor_flagged_action(anim, position, sprite, (EntityRec *)entity);
                         return 0;
                     }
                     entity->flags14 = entity_flags & 0xFFBFFFFF;
@@ -130,19 +132,19 @@ s32 refresh_actor_facing_and_lifecycle(Rec_func_800A9E70_arg0 *anim, s32 action_
                         } else {
                             next_anim = 2;
                         }
-                        anim->unk_9A = next_anim;
+                        anim->action_id = next_anim;
                     }
-                    anim->unk_9B = 0;
+                    anim->action_phase = 0;
                 } else if (entity->flags1C & 0x02000000) {
-                    anim->unk_8C = 0;
+                    anim->unk_8C.handler = 0;
                     entity->movement_queue_state = 0;
                     entity->flags1C &= 0xFDFFFFFF;
                     if (entity->flags14 & 0x20000000) {
-                        begin_actor_fade_draw(anim, action_arg, sprite, entity);
+                        begin_actor_fade_draw(anim, position, sprite, entity);
                         return 0;
                     }
-                    anim->unk_9A = 0;
-                    anim->unk_9B = 0;
+                    anim->action_id = 0;
+                    anim->action_phase = 0;
                 }
             }
         }

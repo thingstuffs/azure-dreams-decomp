@@ -21,8 +21,6 @@
 
 
 extern u8 D_8015EA50[];
-extern u8 griffon_slot_d_direction_frames[];
-extern u8 griffon_slot_d_sleep_direction_frames[];
 
 /* Creates a Griffon actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */

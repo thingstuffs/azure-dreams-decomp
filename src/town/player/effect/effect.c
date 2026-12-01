@@ -4,16 +4,7 @@
 #include "town/player/effect.h"
 #include "town/player/effect/random_spawns.h"
 
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-} UnkStackData;
 
-extern UnkStackData D_80088D60;
 
 /* Decrements an object's countdown and triggers a randomized update when it expires. */
 void tick_random_radial_spawns(TownObjectRecord *object, s32 target)

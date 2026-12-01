@@ -3,8 +3,6 @@
 #include "town/person/object.h"
 
 #include "town/data.h"
-extern PersonDescriptor mia_descriptor;
-extern TownIndexedHandler mia_script_action_handlers[];
 
 /* Assign the object data pointers and link the shared data entry. */
 void set_object_data_tables_with_link(TownObjectRecord *object) {

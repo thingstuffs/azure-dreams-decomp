@@ -6,7 +6,6 @@
 #include "town/shop/item.h"
 #include "town/shop/item_menu_cursor_transition_g00601.h"
 
-extern u8 menu_leaf_template_6[12];
 
 /* Initializes the list display entries and activates the list. */
 void initialize_item_menu_list_entries(ItemMenuTransition *list) {

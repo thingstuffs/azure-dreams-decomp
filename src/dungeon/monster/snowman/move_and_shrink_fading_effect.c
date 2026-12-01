@@ -1,3 +1,4 @@
+#include "slus/stream_cue.h"
 #include "engine/entity/effect_slots.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "sdk/libc.h"
@@ -1458,7 +1459,7 @@ use_kind:
     {
         ActorRecord *active_actor = primary_actor_record;
         g_dungeon_status.active_actor = 0;
-        ((R10_80173280_S_80173280_6 *)active_actor)->unk_A6--;
+        active_actor->unk_A4.halves.high.u--;
     }
     advance_status_timers(action);
     (*(u8 *)&action->pending_turn_updates)--;

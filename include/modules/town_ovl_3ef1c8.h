@@ -123,7 +123,6 @@ s32 func_8001A220(s32, s32, s32);
 #include "town/scene.h"
 void *lookup_variant_with_special_overrides(struct TownObjectSet *lookup_key, s32 unused, s32 entry_id);
 s32 select_response_with_count_override(s32 context, s32 check_value, s32 selector);
-void start_town_movie3(void);
 s32 select_scene_result_with_overrides(s32 context, s32 check_value, s32 selector);
 void *select_lookup_with_progress_threshold(s32 selector, s32 check_value, s32 lookup_value);
 s32 select_lookup_with_count_threshold(s32 object, s32 check_value, s32 selection);

@@ -2,8 +2,6 @@
 #include "town/scene.h"
 #include "sdk/libgpu.h"
 
-extern RECT D_800D43B0;
-extern RECT D_800D43B8;
 
 /* Upload both sb01_over_push images to VRAM, waiting for each transfer. */
 void sb01_over_push(void) {

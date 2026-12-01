@@ -5,4 +5,12 @@
 short query_position_with_first_component_offset(void *position);
 short query_position_with_second_component_offset(void *position);
 
+/* Query callers fill the leading coordinates and reserve space for the query scratch words. */
+typedef struct TownPositionQueryScratch {
+    s32 x;
+    s32 y;
+    s32 z;
+    s32 unused[3];
+} TownPositionQueryScratch;
+
 #endif

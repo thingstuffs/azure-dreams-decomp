@@ -6,6 +6,19 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 
+/* One of the six resident sprite resource slots.  register_sprite_resource and register_and_upload_sprite_resource
+ * store the loaded resource block (the get_sprite_resource_slot_buffer block that get_resource_block_index_from_address
+ * maps back to the slot index) and its type id; the purge passes set bit 0 of flags, clear_marked_slot_entries zeroes
+ * marked slots, retain_sprite_resource_in_cache clears the mark and find_free_sprite_resource_slot looks for an empty
+ * resource word. */
+typedef struct SpriteResourceSlot {
+    /* 0x00 */ void *resource; /* loaded resource block; zero when the slot is free */
+    /* 0x04 */ u16 flags;      /* bit 0: marked for purge */
+    /* 0x06 */ s16 id;         /* resource type id, matched by find_sprite_resource_slot_by_id */
+} SpriteResourceSlot;
+
+extern SpriteResourceSlot sprite_resource_slots[6];
+
 struct ItemMenuPart;
 struct DisplayPositionWords;
 void set_menu_part_vectors(struct ItemMenuPart **entries, struct DisplayPositionWords *value, s32 count);

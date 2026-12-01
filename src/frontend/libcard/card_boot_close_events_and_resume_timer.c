@@ -8,6 +8,8 @@
 #include "engine/audio/sequence.h"
 #include "frontend/libcard.h"
 #include "slus.h"
+#include "frontend/card.h"
+
 
 /* Set state 2, run setup, select sound behavior, and clear the high flag bit. */
 void card_boot_close_events_and_resume_timer(void) {

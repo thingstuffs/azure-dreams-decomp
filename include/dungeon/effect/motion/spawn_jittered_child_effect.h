@@ -11,7 +11,7 @@
 
 typedef struct Row_818FECCC_S_818FECCC_0 {
     u8 pad_00[0x8];
-    union { void * s; s32 u; } unk_08;   /* accessed as both */
+    s32 unk_08;
     u8 pad_0C[0x4];
     s32 unk_10;
     s16 unk_14;
@@ -24,20 +24,8 @@ typedef struct Row_818FECCC_S_818FECCC_1 {
     void * unk_08;
 } Row_818FECCC_S_818FECCC_1;   /* held_arg0 in func_800244CC */
 
-typedef struct Row_818FECCC_S_818FECCC_2 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-} Row_818FECCC_S_818FECCC_2;   /* dest1 in func_800244CC */
 
-typedef struct Row_818FECCC_S_818FECCC_3 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-} Row_818FECCC_S_818FECCC_3;   /* dest2 in func_800244CC */
 
-typedef struct Row_818FECCC_S_818FECCC_5 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} Row_818FECCC_S_818FECCC_5;   /* dest3 in func_800244CC */
 
 typedef struct Row_818FECCC_S_818FECCC_6 {
     u8 pad_00[0x2];

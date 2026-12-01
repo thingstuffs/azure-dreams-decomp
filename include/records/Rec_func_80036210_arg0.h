@@ -15,7 +15,7 @@ typedef struct Rec_func_80036210_arg0 {
     u8 pad_4D[0x1B];
     M2C_UNK * unk_68;
     u8 pad_6C[0x8];
-    union { M2C_UNK * as_pm; void * as_pv; } unk_74;   /* read as M2C_UNK * by 1, void * by 1 */
+    void *unk_74;
 } Rec_func_80036210_arg0;
 
 #endif

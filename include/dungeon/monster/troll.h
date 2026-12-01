@@ -46,4 +46,6 @@ extern u8 troll_slot_c_ranged_form_idle_direction_frames[];
 extern u8 troll_slot_c_ranged_form_walk_direction_frames[];
 extern u8 troll_slot_d_ranged_form_attack_direction_frames[8];
 extern u8 troll_slot_f_ranged_form_attack_direction_frames[8];
+extern u8 troll_ranged_form_spell_direction_frames[];
+
 #endif

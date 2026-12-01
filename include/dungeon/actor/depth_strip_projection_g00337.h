@@ -36,10 +36,10 @@ typedef struct S_800AFFB4_0 {
 /* arg0 in project_depth_strips_and_quads */
 typedef struct S_800AFFB4_1 {
     u8 pad_00[0x8];
-    union { s32 s32; u16 u16; } unk_08;   /* accessed as both */
+    s32 unk_08;
     s32 unk_0C;
-    union { s32 s32; u16 u16; } unk_10;   /* accessed as both */
-    union { s32 s32; u16 u16; } unk_14;   /* accessed as both */
+    s32 unk_10;
+    s32 unk_14;
     u8 pad_18[0x8];
     s32 unk_20;
     u8 pad_24[0x50];
@@ -51,7 +51,7 @@ typedef struct S_800AFFB4_1 {
     u8 pad_86[0x6];
     u16 unk_8C;
     u8 pad_8E[0x2];
-    union { s32 s32; u16 u16; } unk_90;   /* accessed as both */
+    s32 unk_90;
     u8 pad_94[0x5C];
     union {
         struct { u16 v; } at00;

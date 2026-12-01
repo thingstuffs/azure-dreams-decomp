@@ -16,7 +16,6 @@ void reserve_tw_mon_load(s32 reservation_value);
 #include "town/player/initialize_scene_for_mode.h"
 extern u32 town_scene_resource_descriptor[2];
 extern u32 D_800D1D54[2];
-extern u32 D_800D1E7C[2];
 
 /* Synchronize rendering, enable display output, and run runtime setup. */
 void setup_town_scene(void) {

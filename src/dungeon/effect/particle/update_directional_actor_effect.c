@@ -210,7 +210,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 }
                 effect->frame = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-                effect->state = (u16)(effect->state + 1);
+                effect->state++;
                 return;
             }
             break;
@@ -231,7 +231,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             }
             if (effect->ticks_left <= 0 && (s16)effect->frame == 7) {
                 effect->ticks_left = 8;
-                effect->state = (u16)(effect->state + 1);
+                effect->state++;
                 return;
             }
             break;
@@ -276,7 +276,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
             unlink_node((u8 *)effect - 32);
             effect->ticks_left = 10;
             initialize_timed_motion_step(8, 16);
-            effect->state = (u16)(effect->state + 1);
+            effect->state++;
             return;
 
         case 241:
@@ -300,7 +300,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 return;
             } else {
                 effect->ticks_left = 10;
-                effect->state = (u16)(effect->state + 1);
+                effect->state++;
                 return;
             }
         }

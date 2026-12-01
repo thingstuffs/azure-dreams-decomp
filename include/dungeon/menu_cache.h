@@ -119,11 +119,7 @@ typedef struct CachedItemDisplayNode {
     MenuPanelState state;
 } CachedItemDisplayNode;
 
-void initialize_item_menu_panel_rectangle(void *record);
-void layout_item_menu_upper_pair_columns(ItemMenuPart **parts);
-void layout_item_menu_lower_item_columns(ItemMenuPart **parts);
 void position_item_menu_side_indicators(ItemMenuPart **parts);
-void layout_item_menu_lower_pair_columns(ItemMenuPart **parts);
 CachedItemDisplayNode *create_item_display(ObjectNodeHeader *owner);
 CachedItemDisplayNode *create_open_item_display(ObjectNodeHeader *owner);
 void update_item_page_bounds(MenuPanelState *display);

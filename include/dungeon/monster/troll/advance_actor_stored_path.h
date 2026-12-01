@@ -8,34 +8,7 @@
 #include "records/Rec_D_80082E80.h"
 #include "records/Rec_func_80172CC0_arg0.h"
 
-typedef struct T_80172CC0_S_80172CC0_0 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x1C];
-    u8 unk_48;
-    u8 pad_49[0x28];
-    s8 unk_71;
-    u8 pad_72[0x18];
-    s16 unk_8A;
-} T_80172CC0_S_80172CC0_0;   /* state in func_80172CC0 */
 
-
-typedef struct T_80172CC0_S_80172CC0_2 {
-    u8 pad_00[0x74];
-    u8 unk_74;
-    u8 pad_75[0x7];
-    u8 unk_7C;
-} T_80172CC0_S_80172CC0_2;   /* entry in func_80172CC0 */
-
-
-typedef struct T_80172CC0_S_80172CC0_4 {
-    u8 pad_00[0x74];
-    u8 unk_74;
-    u8 pad_75[0x7];
-    u8 unk_7C;
-} T_80172CC0_S_80172CC0_4;   /* (u8 *)state + ((T_80172CC0_S_80172CC0_0 *)state)->unk_8A.s in func_80172CC0 */
 
 
 
@@ -95,22 +68,7 @@ typedef struct T_80173734_S_80173734_0 {
 } T_80173734_S_80173734_0;   /* arg3 in func_80173734 */
 
 
-typedef struct T_80173734_S_80173734_2 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} T_80173734_S_80173734_2;   /* arg2 in func_80173734 */
 
-typedef struct T_80173734_S_80173734_3 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 unk_9B;
-    u8 pad_9C[0xE];
-    s16 unk_AA;
-    s16 unk_AC;
-} T_80173734_S_80173734_3;   /* arg0 in func_80173734 */
 
 typedef struct T_80173734_S_80173734_4_pre {
     void * unk_00;
@@ -146,22 +104,7 @@ typedef struct T_80173B48_S_80173B48_0 {
     s16 unk_88;
 } T_80173B48_S_80173B48_0;   /* arg3 in func_80173B48 */
 
-typedef struct T_80173B48_S_80173B48_1 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 unk_9B;
-    u8 pad_9C[0xE];
-    s16 unk_AA;
-    s16 unk_AC;
-} T_80173B48_S_80173B48_1;   /* arg0 in func_80173B48 */
 
-typedef struct T_80173B48_S_80173B48_2 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} T_80173B48_S_80173B48_2;   /* arg2 in func_80173B48 */
 
 typedef struct T_80173B48_S_80173B48_3_pre {
     void * unk_00;

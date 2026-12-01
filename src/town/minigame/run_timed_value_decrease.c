@@ -14,7 +14,7 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
     u16 next_state;
     KeimaState *owner;
 
-    state = sequence->state.s;
+    state = sequence->state;
     owner = sequence->owner;
 
     switch (state) {
@@ -25,9 +25,9 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
             break;
         }
         state = 0x18;
-        next_state = sequence->state.u;
+        next_state = sequence->state;
         sequence->timer = state;
-        sequence->state.u = next_state + 1;
+        sequence->state = next_state + 1;
         break;
     }
 
@@ -41,14 +41,14 @@ void run_timed_value_decrease(TimedValueDecreaseObject *sequence, ObjectPosition
         if ((ticks_left << 16) > 0) {
             break;
         }
-        next_state = sequence->state.u;
+        next_state = sequence->state;
 
-        sequence->state.u = next_state + 1;
+        sequence->state = next_state + 1;
         break;
 
     case 2:
         if ((s16)owner->stage < 3) {
-            sequence->state.s = 0;
+            sequence->state = 0;
             target->y.v += 0x01400000;
         }
         break;

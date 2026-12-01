@@ -173,7 +173,7 @@ typedef struct RadialEffectBody {
     u8 pad_12[0x6];
     u16 angle;
     u8 pad_1A[0x2];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_1C;
+    Fixed1616 unk_1C;
     u8 pad_20[0x8];
     s32 radius_speed;
     u8 pad_2C[0x8];
@@ -221,7 +221,8 @@ void advance_target_chasing_emitter(void *object, ObjectPosition *position, Spri
 typedef struct S_func_81886800_1 RadialSequenceBody;
 void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *source, s32 unused, ActorRecord *target);
 struct POLY_FT4;
-void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, SpriteFrameState *render_state_addr, u8 *placement, struct POLY_FT4 *packet_buf);
+struct SpritePartCommand;
+void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, SpriteFrameState *render_state_addr, struct SpritePartCommand *placement, struct POLY_FT4 *packet_buf);
 /* Embedded sprite entries selected by the owning actor's animation. */
 typedef struct BlockSpriteBody {
     u8 pad_00[2];
@@ -387,5 +388,15 @@ typedef struct FragmentSpawningEffectBody {
     u8 pad_04[0x48];
     s16 state;
 } FragmentSpawningEffectBody;
+
+extern u8 D_800250B4[];
+extern u8 D_80025AC4[12];
+extern u8 D_8002822C[12];
+extern u8 D_80028238[12];
+extern u8 D_80028250[12];
+extern u8 D_800F6000[];
+
+s32 has_active_dungeon_cell_key(s32 key_high, s32 key_low);
+s32 has_saved_entry_key(s32 key, s32 key_low);
 
 #endif

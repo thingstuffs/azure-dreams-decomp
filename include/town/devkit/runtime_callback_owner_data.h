@@ -21,4 +21,27 @@ extern s32 D_80700740[3];
 extern u8 D_807007A8[16];
 extern s32 * D_80701008[];
 extern u8 D_80702C00[];
+typedef struct {
+    u8 bytes[4];
+} ByteTable;
+
+typedef struct DevEntry {
+    u16 code;
+    u16 unk_02;
+} DevEntry;
+
+typedef struct DevSlot {
+    s32 flags;
+    s32 unk_04;
+} DevSlot;
+
+typedef struct {
+    u8 bytes[4];
+} WordBytes;
+
+extern DevEntry D_80700724[];
+extern DevSlot D_80700734[][2];
+extern ByteTable D_80700BC4;
+extern WordBytes D_80700C04;
+
 #endif

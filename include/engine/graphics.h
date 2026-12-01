@@ -2,8 +2,10 @@
 #define ENGINE_GRAPHICS_H
 /* Prototypes of the functions defined in src/engine/graphics/ (one true prototype each; maintained by tools/headers). */
 
+#include "engine/graphics/sprite_list.h"
 #include "engine/graphics/image_commands.h"
 #include "common.h"
+#include "engine/graphics/sprite_attachments.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgte_matrix.h"
 
@@ -18,7 +20,6 @@ struct SpriteFrameState;
 struct WindowCursorBody;
 struct FrameState;
 struct Prim12;
-struct SpriteAttachmentEntry;
 struct SVECTOR;
 struct CardDisplayNode;
 /* Attachment offset filled by get_sprite_attachment_vector from the SVECTOR it fills. */
@@ -35,12 +36,6 @@ struct S_80047694;
 struct S_80047784;
 struct S_800482C8_Entry;
 struct S_8004C010;
-typedef struct SpriteAttachment {
-    /* 0x0 */ u8 flags;   /* bit 0x20 = enabled/active entry, bit 0x80 = last entry */
-    /* 0x1 */ u8 pad1[5];
-    /* 0x6 */ u16 id;
-    /* 0x8 */ u8 pad2[4];
-} SpriteAttachment; /* size 0xC (12) */
 struct S_8004CC38_Node;
 struct S_80050550_Outer;
 struct S_800505BC;
@@ -110,13 +105,6 @@ void clear_and_draw_paired_text_rows(s16 row, struct CdCueSequenceFrame *frame);
 /* draw_glyph_row.c */
 void draw_glyph_row(s32 x, s32 y, s32 spacing_index, u8 *glyph_codes);
 
-/* draw_linked_sprites.c */
-s32 draw_linked_sprites(void *first_payload, struct ObjectPosition *first_coords, struct SpriteFrameState *first_record);
-
-/* draw_linked_sprites_clipped.c */
-s32 draw_linked_sprites_clipped(u8 *first_data, struct ObjectPosition *position, SpriteFrameState *value_record);
-s32 draw_linked_sprites_clipped(u8 *first_data, struct ObjectPosition *position, struct SpriteFrameState *value_record);
-
 /* draw_lit_mesh.c */
 void draw_lit_mesh(void *body, struct ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 
@@ -150,7 +138,7 @@ void *fill_primitive_pair(struct PrimitivePairEntry *entry, u8 *template);
 void fill_vram_rect(s16 x, s16 y, s16 width, s16 height, u8 red, u8 green, u8 blue);
 
 /* find_flagged_record_by_id.c */
-struct SpriteAttachment *find_flagged_record_by_id(struct SpriteAttachment *entry, u32 target_id);
+struct SpriteAttachmentEntry *find_flagged_record_by_id(struct SpriteAttachmentEntry *entry, u32 target_id);
 
 /* get_glyph_vram_rectangle.c */
 void move_glyph_to_grid_position(u8 *image_code, s16 grid_x, s16 grid_y, s32 spacing, s16 base_x, s16 base_y, s32 unused_mode);
@@ -288,17 +276,10 @@ void upload_vram_row_and_cache(s32 src_addr, s32 vram_addr, s32 block_count, s32
 extern u16 cached_vsync_frame_id;
 extern s16 image_block_upload_x;
 extern s16 image_block_upload_y;
-extern u16 narrow_texture_pack_column_width;
-extern u16 narrow_texture_pack_generation;
-extern u16 narrow_texture_pack_x;
-extern u16 narrow_texture_pack_y;
+#include "engine/texture/packing_state.h"
 extern s32 primitive_pair_primary_color;
 extern s32 primitive_pair_secondary_color;
 extern s32 sprite_command_depth_scale;
-extern u16 wide_texture_pack_column_width;
-extern u16 wide_texture_pack_generation;
-extern u16 wide_texture_pack_x;
-extern u16 wide_texture_pack_y;
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void step_actor_animation(SpriteFrameState *entity, s32 slot_index);
@@ -306,5 +287,20 @@ void step_actor_animation(SpriteFrameState *entity, s32 slot_index);
 struct CdCueEffectNode;
 struct Controller;
 void init_arc_motion_sprite(struct CdCueEffectNode *object, struct Controller *sub_object);
+
+typedef struct {
+    u8 f0;
+    u8 f1;
+    u8 f2;
+    u8 f3;
+    u16 f4;
+    u16 f6;
+    u8 f8;
+    u8 f9;
+    u8 f10;
+    u8 f11;
+} ShadedLineRenderTemplate;
+
+extern ShadedLineRenderTemplate shaded_line_render_templates[16];
 
 #endif

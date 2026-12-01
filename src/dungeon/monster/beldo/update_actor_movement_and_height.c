@@ -24,7 +24,10 @@ typedef union {
 } DivProduct;
 
 extern void advance_sprite_animation_and_textures();
-extern s32 refresh_actor_facing_and_lifecycle();
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 
 
 extern Callback beldo_callbacks[];
@@ -45,14 +48,10 @@ typedef struct S_8017112C_3 {
 typedef struct S_8017112C_4 {
     s32 unk_00;
     u8 pad_04[0x4];
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_08;   /* overlapping accesses */
+    u8 pad_08[0x4];
     s32 unk_0C;
     s32 unk_10;
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_14;   /* overlapping accesses */
+    u8 pad_14[0x2]; s16 unk_16;
 } S_8017112C_4;   /* motion in update_actor_movement_and_height */
 
 /* Updates actor behavior, movement, facing, and height. */
@@ -162,7 +161,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     }
 
     if ((*(s16 *)((u8 *)body + (0xB8))) == 1) {
-        target_height = ((S_8017112C_4 *)position)->unk_14.at02.v;
+        target_height = ((S_8017112C_4 *)position)->unk_16;
         height = position->z.w.i;
         height_fixed = position->z.unsigned_parts.integer;
         if (target_height > height) {

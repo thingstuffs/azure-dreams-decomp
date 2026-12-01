@@ -21,7 +21,6 @@
 
 
 
-extern u8 killer_slot_f_action_address[];
 
 /* Creates a dungeon object and initializes its kind flags and part parameters. */
 /* Creates Killer with default frames at D_8016E038, applies spawn flags, and attempts valid tile

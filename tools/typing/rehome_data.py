@@ -290,6 +290,23 @@ def prune_bucket_includes(corpus, assignments):
 
 
 
+def record_export(corpus, origin, home, record, text, moving):
+    """Find the reviewed extern that is published with its exact record type."""
+    items = cscan.scan(text).items
+    if (len(items) != 1 or tuple(items[0].spec) != (record,) or len(items[0].decls) != 1
+            or items[0].decls[0].is_function or 'extern' not in items[0].storage):
+        raise ValueError(f'{record}: expected an extern with the reviewed record type')
+    name = items[0].decls[0].name
+    path = origin if moving else home
+    site = declaration(corpus, path, name, 'data')
+    if not site or normalize(site[2].text) != normalize(text):
+        raise ValueError(f'{path}: record extern {name} changed since review')
+    other = home if moving else origin
+    if (corpus.root / other).is_file() and declaration(corpus, other, name, 'data'):
+        raise ValueError(f'{name}: expected a single extern in the reviewed headers')
+    return name, site
+
+
 def record_moves(corpus, assignments, new_headers):
     changes = Changes(corpus, 'record-review')
     refs = references(corpus, {row['symbol'] for row in assignments})
@@ -313,22 +330,39 @@ def record_moves(corpus, assignments, new_headers):
         if len({path for path, _ in records}) != len(records) or not records:
             raise ValueError(f'{name}: expected one record body in its old or new home')
         others = set(refs[name]) - {origin, home}
+        tag = re.compile(r'^[ \t]*struct[ \t]+' + re.escape(name) + r'[ \t]*;[ \t]*$', re.M)
+        for path in sorted(others):
+            if not path.endswith('.h'):
+                continue
+            masked = corpus.scan(path).masked
+            forwards = [match.span() for match in tag.finditer(masked)]
+            if all(any(start <= offset < end for start, end in forwards) for offset in refs[name][path]):
+                others.remove(path)
         if not others or any(not path.startswith(row['source prefix']) for path in others):
             raise ValueError(f'{name}: record has a new source or header user')
         old = next((item for path, item in records if path == origin), None)
+        export = row.get('extern')
+        if export:
+            symbol, site = record_export(corpus, origin, home, name, export, old is not None)
         if old:
             text = corpus.text(origin)
             start = text.rfind('\n', 0, old.start) + 1
             end = text.find('\n', old.end) + 1
             if start != old.start or not end or text[old.end:end].strip():
                 raise ValueError(f'{name}: record is no longer a standalone declaration')
-            changes.replace(origin, start, end, '', name, home)
+            replacement = f'#include "{home.removeprefix("include/")}"\n' if export else ''
+            changes.replace(origin, start, end, replacement, name, home)
         if not exists:
             changes.insert(home, 0, new_header(home).removesuffix('#endif\n'), name, home)
+        at = scan.directives[-1].start if exists else 0
         if not any(path == home for path, _ in records):
-            at = scan.directives[-1].start if exists else 0
             changes.insert(home, at, expected + '\n', name, home)
+        if export and old:
+            changes.replace(origin, *site[:2], '', symbol, home)
+            changes.insert(home, at, '\n' + site[2].text + '\n', symbol, home)
         for path in sorted(others):
+            if export and old and all(layout.sees(path, offset, origin) for offset in refs[name][path]):
+                continue
             if not exists or not all(layout.sees(path, offset, home) for offset in refs[name][path]):
                 changes.connect(path, home, name)
     finish_headers(changes, new_headers)

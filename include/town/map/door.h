@@ -98,28 +98,7 @@ typedef struct S_800A0CC0_0 {
 s32 check_door_status_inverted(TownObjectRecord *door);
 
 void update_door_object(S_func_800A0708_0 *object, ObjectPosition *position, SpriteFrameState *sprite);
-void create_door_shared_object(TownObjectRecord *object, TownObjectRecord *unused_context, ObjectPosition *origin, SpriteFrameState *unused_data);
 void check_door_entry_and_open(TownObjectRecord *entity, TownObjectRecord *collision_body, ObjectPosition *position);
-void open_door_to_target(TownObjectRecord *object, TownObjectRecord *context);
-void door_no_op(void);
-void advance_door_open_angle(TownObjectRecord *door);
-void tick_door_open_countdown(TownObjectRecord *state);
-void advance_door_close_angle(TownObjectRecord *door);
-void *find_door_keyed_node(s32 requested_value);
-void door_open_demo_set_sub(s32 door_id, s16 demo_angle);
-void door_open_demo_set(s32 script_context);
-void door_atari_on_off(s32 door_id, s16 collision_enabled);
-void into_dn_door_demo_set(void);
-void check_door_entry_and_change_map(TownObjectRecord *actor, TownObjectRecord *target, ObjectPosition *position);
-void change_door_map(TownObjectRecord *door, s32 *map_table);
-void create_door_transition_objects(TownObjectRecord *entity, TownObjectRecord *unused_context, ObjectPosition *origin, SpriteFrameState *unused_data);
-void start_door_entry_or_wait(TownObjectRecord *script_state, TownObjectRecord *collision_body, ObjectPosition *position);
-void resume_door_entry_when_script_idle(TownObjectRecord *object, TownObjectRecord *unused_context, ObjectPosition *unused_position, SpriteFrameState *unused_sprite);
-void start_door_transition_effect(TownObjectRecord *door, TownObjectRecord *unused_context, ObjectPosition *position, SpriteFrameState *sprite);
-void update_door_transition_spin(TownObjectRecord *state, TownObjectRecord *unused_context, ObjectPosition *position, SpriteFrameState *sprite);
-void tick_door_countdown(TownObjectRecord *object, TownObjectRecord *source, ObjectPosition *position, SpriteFrameState *sprite);
-void into_dn_door_jobs(void);
-s32 check_door_input_and_angle(TownObjectRecord *object, TownObjectRecord *collision_body);
 
 #include "engine/node.h"
 extern s32 classify_object_against_bounds(void *, struct ObjectPosition *position);
@@ -134,7 +113,6 @@ void sound_set_cd_cue_parameters(s32 value0, s32 value1, s32 value2, s32 value3)
 void SD_Call(s32 value);
 extern void clear_resident_bit_patterns(void);
 #include "engine/object.h"
-extern void apply_building_pending_updates(void);
 extern void sync_resident_flag_pairs(void);
 
 extern s32 D_800D09E0;

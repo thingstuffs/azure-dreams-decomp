@@ -47,7 +47,7 @@ void reset_map_state_and_process_entries(void) {
     {
         void *body = ghosh_actor_node + 1;
         ActorRecord *actor = body;
-        actor->unk_B0.bytes[2] = 1;
+        actor->unk_B0.parts.substep = 1;
     }
     sys_work->log.head.cursor = 0;
     sys_work->log.head.repeat = 0;

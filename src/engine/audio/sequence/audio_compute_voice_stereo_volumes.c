@@ -12,36 +12,14 @@ typedef struct {
     u8 unk1B;
 } S_800561D8_D80086A40;
 
-typedef struct {
-    u8 pad00[0x10];
-    u16 unk10;
-    u16 unk12;
-    u8 unk14;
-    u8 unk15;
-    u8 unk16;
-    u8 unk17;
-    s16 unk18;
-    u8 pad1A[2];
-    u8 unk1C;
-} S_800561D8_Arg0;
 
-typedef struct {
-    u8 pad00[4];
-    s32 unk4;
-    u8 pad08[4];
-    s32 unkC;
-    u8 pad10[4];
-    s32 unk14;
-    u8 pad18[0x14];
-    s32 unk2C;
-} S_800561D8_Arg1;
 
 extern S_800561D8_D80086A40 audio_bank_slots[16];
 
 /* Compute voice pan and stereo volumes from channel gains and sound parameters. */
-void audio_compute_voice_stereo_volumes(S_800561D8_Arg0 *voice_arg, S_800561D8_Arg1 *sound_params)
+void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChannelControl *sound_params)
 {
-    S_800561D8_Arg0 *voice = voice_arg;
+    SoundVoiceRecord *voice = voice_arg;
     S_800561D8_D80086A40 *channels = audio_bank_slots;
     S_800561D8_D80086A40 *channel;
     s32 pan_value;
@@ -53,9 +31,9 @@ void audio_compute_voice_stereo_volumes(S_800561D8_Arg0 *voice_arg, S_800561D8_A
     s32 pan_sum;
 
     channel = &channels[((s32)(audio_current_bank_slot[0]))];
-    pan_sum = channel->unk1B + voice->unk16;
-    pan_sum += voice->unk17;
-    pan_value_2 = sound_params->unk4;
+    pan_sum = channel->unk1B + voice->unk_16;
+    pan_sum += voice->unk_17;
+    pan_value_2 = sound_params->unk_04;
     pan_sum += pan_value_2;
     pan_value = pan_sum - 0xC0;
     if (audio_force_center_pan[0] != 0) {
@@ -67,14 +45,14 @@ void audio_compute_voice_stereo_volumes(S_800561D8_Arg0 *voice_arg, S_800561D8_A
     if (pan_value >= 0x80) {
         pan_value = 0x7F;
     }
-    voice->unk18 = pan_value;
+    voice->unk_18 = pan_value;
 
     product = channel->unk18 * audio_master_level.f0;
-    product *= sound_params->unk14;
-    product *= sound_params->unkC;
+    product *= sound_params->unk_14;
+    product *= sound_params->unk_0C;
     product = (u32)product >> 0xE;
-    product *= voice->unk14;
-    scale = product * voice->unk15;
+    product *= voice->unk_14;
+    scale = product * voice->unk_15;
     {
         s32 volume;
         volume = scale >> 0xE;
@@ -102,12 +80,12 @@ void audio_compute_voice_stereo_volumes(S_800561D8_Arg0 *voice_arg, S_800561D8_A
         pan_value = right_volume * scale;
         left_volume = product >> 7;
         right_volume = pan_value >> 7;
-        voice->unk10 = (u16)((left_volume * (voice->unk1C & 0x7F)) >> 7);
-        voice->unk12 = (u16)((right_volume * (voice->unk1C & 0x7F)) >> 7);
+        voice->left_volume = (u16)((left_volume * (voice->velocity_flags & 0x7F)) >> 7);
+        voice->right_volume = (u16)((right_volume * (voice->velocity_flags & 0x7F)) >> 7);
     }
 
-    if (((u32)sound_params->unk2C) >= 0x40) {
-        voice->unk10 = (u16)((voice->unk10 * voice->unk10) >> 14);
-        voice->unk12 = (u16)((voice->unk12 * voice->unk12) >> 14);
+    if (((u32)sound_params->unk_2C) >= 0x40) {
+        voice->left_volume = (u16)((voice->left_volume * voice->left_volume) >> 14);
+        voice->right_volume = (u16)((voice->right_volume * voice->right_volume) >> 14);
     }
 }

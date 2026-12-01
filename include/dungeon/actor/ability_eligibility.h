@@ -33,11 +33,6 @@ typedef struct {
     u32 word8;
 } __attribute__((packed)) Copy12;
 
-typedef struct S_800A34BC_0 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} S_800A34BC_0;
-
 typedef struct {
     u8 pad0[0x11];
     u8 kind;
@@ -45,59 +40,12 @@ typedef struct {
 } DungeonEntry;
 
 
-/* arg0 in check_tile_path_clear; pointer addresses record offset 0x14 */
-typedef struct Actor {
-    u8 pad00[0x14];
-    s32 flags14;
-    u8 pad18[4];
-    s32 flags1c;
-    u8 pad20[0x0A];
-    u16 field2a;
-    u8 pad2c[0x5C];
-    s16 coord88;
-    u8 pad8a[0x0E];
-    u16 status98;
-} Actor;
 
-typedef struct Entity {
-    u8 pad00[0x24];
-    u8 x;
-    u8 y;
-} Entity;
-
-
-/* owner in choose_best_eligible_entry */
-
-/* the 0x14 bytes before cur in choose_best_eligible_entry, addressed as cur[-1] */
-typedef struct S_800A3D18_1 {
-    u8 pad_00[0x43];
-    u8 unk_43;
-    u8 pad_44[0x18];
-    void * unk_5C;
-    u8 pad_60[0x28];
-    s16 unk_88;
-} S_800A3D18_1;
-
-/* cur in choose_best_eligible_entry */
-
-/* other in choose_best_eligible_entry */
+/* Global actor-ring anchor reached by the eligibility search. */
 typedef struct S_800A3D18_3 {
     u8 pad_00[0x3D7C];
-    u8 * unk_3D7C;
+    struct ActorRecord *unk_3D7C;
 } S_800A3D18_3;
-
-/* global_page in choose_best_eligible_entry */
-typedef struct S_800A3D18_4 {
-    u8 pad_00[0x88];
-    s16 unk_88;
-} S_800A3D18_4;
-
-/* base in choose_best_eligible_entry */
-typedef struct S_800A3D18_5 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-} S_800A3D18_5;
-
 
 /* the 0x14 bytes before current in find_eligible_nearby_entry, addressed as current[-1] */
 
@@ -111,7 +59,7 @@ typedef struct DungeonSlot {
 
 typedef struct S_800A4300_2 {
     u8 pad_00[0xF0];
-    union { void * p; s32 i; } unk_F0;   /* accessed as both */
+    s32 unk_F0;
 } S_800A4300_2;
 
 

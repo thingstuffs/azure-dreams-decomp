@@ -12,7 +12,7 @@ void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 {
     u8 *work = 0;
     SpriteFrameState *part_b;
-    long work_copy;
+    u8 *work_copy;
     ObjectNodeHeader *object;
     ObjectPosition *part_a;
     s16 flags_s16;
@@ -36,7 +36,7 @@ void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         part_b = object->sprite;
         part_b->tile_x = attr_a;
         part_b->tile_y = attr_b;
-        work_copy = (long)work;
+        work_copy = work;
 
         if ((spawn_flags & 3) == 1) {
             *(ActorActionHandler *)(work + 0x8C) = func_8014CE5C;
@@ -60,7 +60,7 @@ void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
                         part_b->frameTable = D_80150538;
                     }
                 }
-                *(ActorActionHandler *)((u8 *)work_copy + 0x8C) = func_8014CE5C;
+                *(ActorActionHandler *)(work_copy + 0x8C) = func_8014CE5C;
                 part_b->frameTable = volcano_frame_set;
             } else {
                 *(ActorActionHandler *)(work + 0x8C) = func_8014CE5C;
@@ -71,9 +71,9 @@ void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         object->update_callback = func_8014CA58;
         initialize_actor_sprite_and_animation(object, part_a, part_b, (s16)flags_s16);
 
-        *((u8 *)work_copy + 0x9A) = 0xFF;
-        *(s8 *)((u8 *)work_copy + 0x9C) = -1;
-        try_move_actor_to_valid_position((u8 *)work_copy, part_a, part_b, work);
+        *(work_copy + 0x9A) = 0xFF;
+        *(s8 *)(work_copy + 0x9C) = -1;
+        try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
     }
     return work;
 }

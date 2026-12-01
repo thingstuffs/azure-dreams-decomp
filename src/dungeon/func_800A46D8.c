@@ -1,13 +1,14 @@
-#include "common.h"
+#include "dungeon.h"
+#include "shared/object_node.h"
 
-/* Checks whether the linked word is zero or the record byte is 46 or 47. */
-s32 has_direct_actor_sprite_frames(void *record) {
-    if (*(s32 *)(*(void **)((s8 *)record - 0x14)) == 0) {
+/* An actor with no current sprite frame uses the direct frame table. */
+s32 has_direct_actor_sprite_frames(ActorRecord *record) {
+    if (NODE_HEADER(record)->sprite->frame_entry == 0) {
         return 1;
     }
 
     {
-        s32 value_offset = *(u8 *)((s8 *)record + 19) - 46;
+        s32 value_offset = record->species - 46;
 
         return (u32)value_offset < 2;
     }

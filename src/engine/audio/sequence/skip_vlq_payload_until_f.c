@@ -1,11 +1,8 @@
 #include "common.h"
 #include "engine/audio/sequence.h"
 
-/* The stream is forwarded without inspecting its private state. */
-extern s32 read_sequence_byte(void *a0);
-
 /* Consumes at least one stream byte, stopping at the VLQ byte count or 0xF7. */
-void skip_sequence_vlq_payload(void *stream)
+void skip_sequence_vlq_payload(SequenceTrack *stream)
 {
     u32 bytes_read = 0;
     u32 byte_count;

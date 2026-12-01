@@ -8,7 +8,7 @@
 
 extern volatile u16 *spu_registers;
 extern s32 spu_active_voice_mask;
-extern s32 spu_address_unit_shift;
+#include "engine/audio/spu/sound_range_records.h"
 
 
 #endif

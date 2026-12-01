@@ -6,7 +6,7 @@
 
 extern u16 spu_transfer_address_units;
 extern s32 spu_transfer_uses_fifo;
-extern s32 spu_address_unit_shift;
+#include "engine/audio/spu/sound_range_records.h"
 
 s32 _spu_t(s32 command, ...);
 void _spu_FwriteByIO(u16 *src, u32 bytes_left);

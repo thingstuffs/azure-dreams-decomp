@@ -48,9 +48,9 @@ typedef struct RandomizedOffsetObjectBody {
     u16 attach_offset_y;
     s16 attach_offset_z;
     u8 pad_10[0x18];
-    union { s32 word; struct { u8 pad_00[2]; s16 unk_2A; } half; } unk_28;
-    union { s32 word; struct { u8 pad_00[2]; s16 unk_2E; } half; } unk_2C;
-    union { s32 word; struct { u8 pad_00[2]; s16 unk_32; } half; } unk_30;
+    Fixed1616 unk_28;
+    Fixed1616 unk_2C;
+    Fixed1616 unk_30;
     s32 unk_34;
     s32 unk_38;
     s32 unk_3C;
@@ -93,5 +93,7 @@ void advance_multi_stage_actor_effect(ActorRecord *body, void *incoming_entity, 
 extern u8 D_80175F30[];
 extern u8 D_80175F50;
 extern u8 D_80175F60;
+
+extern u8 golem_particle_update_address[];
 
 #endif

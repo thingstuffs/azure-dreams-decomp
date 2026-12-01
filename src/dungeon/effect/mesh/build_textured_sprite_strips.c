@@ -3,6 +3,7 @@
 #include "engine/graphics/sprite_scratch.h"
 #include "sdk/memory.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_part_command.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/object_node_flags.h"
 #include "shared/audio_commands.h"
@@ -83,20 +84,16 @@ void try_halve_actor_counter(u8 *entity, s32 chance, void *unused_context) {
 /* Build textured sprite strips and append their packets to the ordering table. */
 void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode) {
     u16 saved_draw_mode;
-    s32 callback_position;
+    ObjectPosition *callback_position;
     s32 matrix_arg;
     s32 origin_byte;
     s32 restore_mode;
     s32 angle_bias;
     Blk40 *row_quad;
     GpuContext *render_state;
-    void *callback_sprite;
-    s32 callback_param;
-    void *callback_frame;
-    void *callback_data;
     s16 strip_bottom;
     u16 base_tpage;
-    FnPtr draw_callback;
+    SpritePartCallback draw_callback;
     Blk40 *first_quad;
     u32 *mode_link;
     u32 *right_row_link;
@@ -123,7 +120,7 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
     u8 right_u;
     u8 bottom_v;
     SpriteFrameState *frame;
-    S_func_81904990_3 *frame_header;
+    SpritePartCommand *part;
     S_func_81904990_6 *setup_arg;
     MATRIX *view_matrix;
     s16 quad_words;
@@ -140,10 +137,10 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
         void **state_ptr;
         state_page = &g_game_work;
         state_ptr = (void **)state_page;
-        callback_position = *(s32 *)((u8 *)sprite - 0x18);
+        callback_position = NODE_HEADER(sprite)->position;
         render_state = *state_ptr;
     }
-    frame_header = frame->source;
+    part = frame->source;
     scratch = SPRITE_SCRATCH;
     scratch->matrix_D0.t[2] = 0;
     scratch->vertices[3].vz = 0;
@@ -218,22 +215,22 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
     SetRotMatrix(&scratch->matrix_50);
     scratch->sprite_flags = frame->flags;
     for (;;) {
-        if (!(frame_header->unk_00 & 0x20)) {
-            scratch->uv_u_start = (s32) frame_header->unk_08.as_u8_08;
-            scratch->uv_v_start = (s32) frame_header->unk_08.as_u8_09.unk_09;
-            scratch->uv_u_extent = (s32) frame_header->unk_08.as_u8_0A.unk_0A;
-            scratch->uv_v_extent = (s32) frame_header->unk_08.as_u8_0B.unk_0B;
+        if (!(part->flags & 0x20)) {
+            scratch->uv_u_start = (s32) part->data.texture.u0;
+            scratch->uv_v_start = (s32) part->data.texture.v0;
+            scratch->uv_u_extent = (s32) part->data.texture.width;
+            scratch->uv_v_extent = (s32) part->data.texture.height;
             {
                 s16 edge;
-                if ((frame_header->unk_00 ^ scratch->sprite_flags) & 1) {
-                    edge = -(s8)frame_header->unk_02 - scratch->extent_x;
+                if ((part->flags ^ scratch->sprite_flags) & 1) {
+                    edge = -part->offset_x - scratch->extent_x;
                     scratch->vertices[2].vx = edge;
                     scratch->vertices[0].vx = edge;
                     edge -= scratch->uv_u_extent;
                     scratch->vertices[3].vx = edge;
                     scratch->vertices[1].vx = edge;
                 } else {
-                    edge = (s8)frame_header->unk_02 - scratch->extent_x;
+                    edge = part->offset_x - scratch->extent_x;
                     scratch->vertices[2].vx = edge;
                     scratch->vertices[0].vx = edge;
                     edge +=  scratch->uv_u_extent;
@@ -243,15 +240,15 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
             }
             {
                 s16 edge;
-                if ((frame_header->unk_00 ^ scratch->sprite_flags) & 2) {
-                    edge = -(s8)frame_header->unk_03 - scratch->extent_y;
+                if ((part->flags ^ scratch->sprite_flags) & 2) {
+                    edge = -part->offset_y - scratch->extent_y;
                     scratch->vertices[1].vy = edge;
                     scratch->vertices[0].vy = edge;
                     edge -= scratch->uv_v_extent;
                     scratch->vertices[3].vy = edge;
                     scratch->vertices[2].vy = edge;
                 } else {
-                    edge = (s8)frame_header->unk_03 - scratch->extent_y;
+                    edge = part->offset_y - scratch->extent_y;
                     scratch->vertices[1].vy = edge;
                     scratch->vertices[0].vy = edge;
                     edge +=  scratch->uv_v_extent;
@@ -307,11 +304,11 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
                     if (scratch->sprite_flags & 0x100) {
                         packet->unk_0E = clut_override;
                     } else {
-                        clut_value = clut_override + frame_header->unk_06;
+                        clut_value = clut_override + part->clut;
                         packet->unk_0E = clut_value;
                     }
                 } else {
-                    clut_value = (u16) frame_header->unk_06;
+                    clut_value = (u16) part->clut;
                     packet->unk_0E = clut_value;
                 }
             }
@@ -322,10 +319,10 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
                 u16 tpage_value;
 
                 if (tpage_offset != 0) {
-                    base_tpage = frame_header->unk_04 & 0xFF9F;
+                    base_tpage = part->tpage & 0xFF9F;
                     tpage_value = tpage_offset + base_tpage;
                 } else {
-                    tpage_value = (u16) frame_header->unk_04;
+                    tpage_value = (u16) part->tpage;
                 }
                 packet->unk_16 = tpage_value;
             }
@@ -341,7 +338,7 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
                 packet->unk_24.as_u8_25.unk_25 = (u8) (bottom_v + 0xFF);
                 packet->unk_1C.as_u8_1D.unk_1D = bottom_v;
             }
-            prim_code = frame_header->unk_01;
+            prim_code = part->code;
             frame->color.c.code = prim_code;
             tpage_offset = scratch->sprite_flags;
             if (tpage_offset & 8) {
@@ -438,20 +435,15 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
             packet = (S_func_81904990_7 *)((u8 *)packet + 40);
             } while (row_index < 8);
         } else {
-            draw_callback = frame_header->unk_08.as_FnPtr_08;
+            draw_callback = part->data.callback;
             if (draw_callback != NULL) {
-                callback_sprite = sprite;
-                callback_frame = frame;
-                callback_param = callback_position;
-                callback_data = frame_header;
-                packet = (S_func_81904990_7 *)draw_callback(callback_sprite, callback_param, callback_frame, callback_data,
-                    (u8 *)packet);
+                packet = draw_callback(sprite, callback_position, frame, part, packet);
             }
         }
-        if ((s8) frame_header->unk_00 < 0) {
+        if ((s8) part->flags < 0) {
             break;
         }
-        frame_header++;
+        part++;
     }
     restore_mode = saved_draw_mode << 0x10;
 

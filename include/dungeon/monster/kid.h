@@ -52,4 +52,6 @@ extern u8 kid_child_display_direction_frames[];
 extern u8 kid_defeat_direction_frames[];
 extern s32 kid_fade_effect_image_offsets[];
 extern u8 kid_ray_sprite_source[12];
+extern u8 kid_hurt_direction_frames[];
+
 #endif

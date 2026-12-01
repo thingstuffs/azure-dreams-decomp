@@ -20,11 +20,6 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/viper.h"
 
-typedef struct S_80172F5C_3 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_80172F5C_3;   /* rec in advance_motion_and_reset_action */
 
    /* arg2 in advance_motion_and_reset_action */
 

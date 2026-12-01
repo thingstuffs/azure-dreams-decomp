@@ -45,7 +45,6 @@ struct ObjectPosition;
 void *create_town_prop_graphic_object(TownPropPosition *position, void (*update)(), s32 graphics_id);
 void *create_positioned_visual_object(TownPropPosition *position, void (*update)(), s32 angle, s32 mesh_index);
 #include "town/map/state.h"
-void fill_wrapped_four_by_four_grid(s32 start_x, s16 start_y, s32 unused_value);
 void cycle_prop_output_values(struct YorozuMeshProp *record, struct ObjectPosition *unused_position, struct LitMeshSprite *output, s32 unused_value2);
 #include "town/map/effect.h"
 void cycle_prop_animation(struct YorozuToggleProp *record, struct ObjectPosition *unused_position, SpriteFrameState *value);

@@ -38,7 +38,7 @@ typedef struct ManoevaTerrainEffectBody {
 s32 dispatch_actor_action_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 unused_force_state);
 typedef struct ManoevaParticleBurstBody {
     u8 pad_00[0x20];
-    u16 lifetime;
+    s16 lifetime;
 } ManoevaParticleBurstBody;
 typedef struct TimedColorTransitionState {
     u8 pad_00[4];
@@ -51,7 +51,7 @@ typedef struct TimedColorTransitionState {
 typedef struct TimedActorVisualEffectBody {
     u8 pad_00[0x94];
     s16 direction;
-    u16 ticks_remaining;
+    s16 ticks_remaining;
     u8 pad_98[0x6];
     s16 secondary_ticks;
     u8 pad_A0[0x2];

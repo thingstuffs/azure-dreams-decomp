@@ -66,6 +66,6 @@ void spawn_jittered_child_effect(
         fields->unk_14 = field_34;
         fields->unk_32 = saved_field_52;
         register_node(object_cursor, init_data);
-        fields->unk_08.u = saved_field_28;
+        fields->unk_08 = saved_field_28;
     }
 }

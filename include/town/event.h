@@ -82,4 +82,6 @@ extern s32 D_800F8BCC[];
 extern s32 D_800F8BD8[];
 extern s32 D_800F8C44[];
 
+extern IntVector3 D_80100D28;
+
 #endif

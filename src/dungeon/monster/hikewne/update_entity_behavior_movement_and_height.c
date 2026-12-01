@@ -15,7 +15,10 @@
 
 typedef ActorActionHandler Callback;
 
-extern s32 refresh_actor_facing_and_lifecycle(void *, void *, void *, void *);
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 
 extern void D_8016B4D4(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *sprite_arg, ActorRecord *stats_arg);
 extern Callback hikewne_slot_f_behavior_handlers[];

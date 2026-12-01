@@ -46,22 +46,7 @@ typedef struct S_800A94A0_0 {
 } S_800A94A0_0;
 
 /* arg0 in create_actor_spell_effect; pointer addresses record offset 0x18 */
-typedef struct S_800A94A0_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 pad_0C[0x4];
-    s32 unk_10;
-    u8 pad_14[0xA];
-    u16 unk_1E;
-    void * unk_20;
-} S_800A94A0_2;
 
-typedef struct S_800A94A0_3 {
-    u8 pad_00[0x4];
-    void * unk_04;
-    u8 unk_08;
-    u8 unk_09;
-} S_800A94A0_3;
 
 typedef struct S_800A94A0_6 {
     s32 unk_00;
@@ -86,10 +71,9 @@ extern u8 spell_period[];
 extern u8 spell_mp_costs[];
 extern u8 alternate_spell_mp_costs[];
 extern u8 spell_cast_verb_text[12];
-extern s32 Control_CD(s32, void *, void *);
+#include "modules/control_cd.h"
 extern void sound_set_cd_cue_parameters(s32, s32, s32, s32);
 extern void pack_tagged_resource_descriptor(s32, void *, void *, s32);
-extern s32 read_stream_cue_start_offset(void);
 extern s8 spell_effect_selector_cache;
 extern u8 spell_resource_load_state;
 extern s32 spell_audio_cues[];

@@ -17,18 +17,6 @@
 void create_offset_sprite_by_variant(); /* extern */
 void create_random_velocity_particle(); /* extern */
 
-/* Byte +0xB6 of the scripted actor's ActorRecord (inside its unk_B4 scratch word): a signed flag the descent clears. */
-typedef struct GhoshScriptedFlagView {
-    u8 pad_00[0xB6];
-    s8 unk_B6;
-} GhoshScriptedFlagView;
-
-typedef struct S_func_8132B8AC_3 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x5C];
-    u16 unk_88;
-} S_func_8132B8AC_3;
 
 /* Updates Beldo's scripted movement, idle animation, and particle effects. */
 /* Runs Beldo's stored flight path, timed turns and particle bursts, then releases the secondary overlay
@@ -74,13 +62,13 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     u8 *path_step;
     u8 *path_start;
     u8 *path_table;
-    S_func_8132B8AC_3 *beldo;
+    ActorRecord *scripted_actor;
     s32 tail_test;
     void *particle_a0;
     s32 particle_color;
 
     direction_vectors = ghosh_effect_direction_vectors;
-    beldo = NODE_BODY(ghosh_scripted_actor);
+    scripted_actor = NODE_BODY(ghosh_scripted_actor);
     advance_sprite_animation_and_textures(sprite);
     state = actor->action_id;
     switch (state) {
@@ -119,7 +107,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         break;
     case 5:
         sprite->frameTable = ghosh_frame_set_5;
-        select_sprite_entry(sprite, ghosh_frame_set_5[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + beldo->unk_2A + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_5[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
         play_sound_if_enabled(0x801);
         actor->action_timer = 0U;
         actor->action_id = (u8) (actor->action_id + 1);
@@ -128,13 +116,13 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        ((GhoshScriptedFlagView *)actor)->unk_B6 = 0;
-        beldo->unk_88 = (u16) motion->z.w.i;
+        actor->unk_B4.parts.unk_B6 = 0;
+        scripted_actor->ground_height = motion->z.w.i;
         if (sprite->frameTable == ghosh_frame_set_6) {
             break;
         }
         sprite->frameTable = ghosh_frame_set_6;
-        select_sprite_entry(sprite, ghosh_frame_set_6[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + beldo->unk_2A + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_6[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
         actor->action_timer = 0U;
         actor->action_id = (u8) (actor->action_id + 1);
         create_directional_child_effect(actor, motion, sprite);
@@ -161,7 +149,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         }
         actor->action_id = (u8) (actor->action_id + 1);
         sprite->frameTable = ghosh_frame_set_2;
-        select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + beldo->unk_2A + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
         motion->velocity_x.v = 0xFFF80000;
         actor->unk_B4.halves.low.s = 5;
         actor->action_timer = 0x10U;
@@ -171,7 +159,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         start_vector = &direction_vectors.pair[start_direction];
         motion->velocity_x.w.i = (s16) (start_vector->x * 0x10);
         motion->velocity_y.w.i = (s16) (start_vector->y * 0x10);
-        beldo->unk_2A = (s16) (start_direction << 9);
+        scripted_actor->facing = (s16) (start_direction << 9);
         break;
     case 10:
         if (actor->action_timer <= 0) {
@@ -182,12 +170,12 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             motion->velocity_x.w.i = (s16) (path_vector->x * 0x10);
             motion->velocity_y.w.i = (s16) (path_vector->y * 0x10);
             path_angle = path_direction << 9;
-            if (path_angle == beldo->unk_2A) {
+            if (path_angle == scripted_actor->facing) {
                 motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
                 motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
                 actor->action_timer = actor->action_timer - 1;
             }
-            beldo->unk_2A = path_angle;
+            scripted_actor->facing = path_angle;
             if ((path_table[actor->unk_B4.halves.low.s * 2 + 1] & 0xF8) == 0xF8) {
                 actor->action_timer = 0x13U;
                 actor->action_id = (u8) (actor->action_id + 1);
@@ -202,12 +190,12 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         if (sprite->unk_04 == 5) {
             particle_a0 = sprite;
             sprite->frameTable = ghosh_frame_set_2;
-            select_sprite_entry(particle_a0, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + beldo->unk_2A + 0x100)
+            select_sprite_entry(particle_a0, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100)
                 >> 9) & 7], 0);
             path_particle_count = 0;
             play_sound_if_enabled(0x706);
             do {
-                create_ghosh_spread_particle(NODE_HEADER(actor), beldo->unk_2A, 0x8080FF, (rand() & 0xFF) | 0x80, 0);
+                create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->facing, 0x8080FF, (rand() & 0xFF) | 0x80, 0);
                 path_particle_count += 1;
             } while (path_particle_count < 0x14);
             actor->action_timer = actor->action_timer - 1;
@@ -220,11 +208,11 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
         if (sprite->unk_04 == 5) {
             sprite->frameTable = ghosh_frame_set_2;
-            select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + beldo->unk_2A + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
             end_particle_count = 0;
             play_sound_if_enabled(0x706);
             do {
-                create_ghosh_spread_particle(NODE_HEADER(actor), beldo->unk_2A, 0x8080FF, (rand() & 0xFF) | 0x80, 0);
+                create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->facing, 0x8080FF, (rand() & 0xFF) | 0x80, 0);
                 end_particle_count += 1;
             } while (end_particle_count < 0x14);
         }
@@ -239,37 +227,37 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             break;
         }
         sprite->frameTable = ghosh_frame_set_6;
-        select_sprite_entry(sprite, ghosh_frame_set_6[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + beldo->unk_2A + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_6[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
         break;
     case 12:
         turn_timer = actor->action_timer - 1;
         actor->action_timer = turn_timer;
         if ((turn_timer << 0x10) <= 0) {
             actor->action_timer = 6U;
-            if (beldo->unk_2A < 0x800) {
-                beldo->unk_2A = (s16) (((u16)beldo->unk_2A) + 0x200);
+            if (scripted_actor->facing < 0x800) {
+                scripted_actor->facing = (s16) (scripted_actor->facing + 0x200);
             } else {
                 actor->action_timer = 0U;
                 actor->action_id = (u8) (actor->action_id + 1);
             }
         }
         if (actor->action_timer == 0x28) {
-            beldo->unk_2A = 0xE00;
+            scripted_actor->facing = 0xE00;
         }
         if (actor->action_timer == 0x1E) {
-            beldo->unk_2A = 0;
+            scripted_actor->facing = 0;
         }
         if (actor->action_timer == 0x1D) {
-            beldo->unk_2A = 0x200;
+            scripted_actor->facing = 0x200;
         }
         if (actor->action_timer == 0x12) {
-            beldo->unk_2A = 0;
+            scripted_actor->facing = 0;
         }
         if (actor->action_timer == 0x11) {
-            beldo->unk_2A = 0xE00;
+            scripted_actor->facing = 0xE00;
         }
         if (actor->action_timer == 0xA) {
-            beldo->unk_2A = 0;
+            scripted_actor->facing = 0;
         }
         break;
     case 8:
@@ -277,7 +265,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         bob_phase = actor->unk_9E;
         actor->unk_9E = bob_phase + 1;
         actor->unk_A0.value = (s32) (actor->unk_A0.value + (rsin((s16) bob_phase * 0x55) * 0x10));
-        motion->z.w.i = (u16) (beldo->unk_88
+        motion->z.w.i = (u16) (scripted_actor->ground_height
             + actor->unk_90.parts.high - actor->unk_A0.parts.high);
         break;
     case 14:
@@ -289,7 +277,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         actor->action_timer = 0U;
         actor->action_id++;
         sprite->frameTable = ghosh_frame_set_2;
-        select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + beldo->unk_2A + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
         break;
     case 15:
         if (sprite->unk_04 == 5) {
@@ -297,14 +285,14 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             particle_color = 0;
             sprite->frameTable = ghosh_frame_set_2;
             sprite_angle_base = g_game_work.view.camera_rotation.parts.viewAngle;
-            sprite_angle_delta = beldo->unk_2A;
+            sprite_angle_delta = scripted_actor->facing;
             select_sprite_entry(particle_a0, ghosh_frame_set_2[((s32) (sprite_angle_base + sprite_angle_delta + 0x100) >> 9) & 7],
                 particle_color);
             wait_particle_count = particle_color;
             play_sound_if_enabled(0x706);
             wait_particle_mode = 1;
             do {
-                create_ghosh_spread_particle(NODE_HEADER(actor), beldo->unk_2A, 0x8080FF, (rand() & 0xFF) | 0x80, wait_particle_mode);
+                create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->facing, 0x8080FF, (rand() & 0xFF) | 0x80, wait_particle_mode);
                 wait_particle_count += 1;
             } while (wait_particle_count < 0x14);
         }
@@ -346,14 +334,14 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             particle_color = 0;
             sprite->frameTable = ghosh_frame_set_2;
             sprite_angle_base = g_game_work.view.camera_rotation.parts.viewAngle;
-            sprite_angle_delta = beldo->unk_2A;
+            sprite_angle_delta = scripted_actor->facing;
             select_sprite_entry(particle_a0, ghosh_frame_set_2[((s32) (sprite_angle_base + sprite_angle_delta + 0x100) >> 9) & 7],
                 particle_color);
             move_particle_count = particle_color;
             play_sound_if_enabled(0x706);
             move_particle_mode = 1;
             do {
-                create_ghosh_spread_particle(NODE_HEADER(actor), beldo->unk_2A, 0x8080FF, (rand() & 0xFF) | 0x80, move_particle_mode);
+                create_ghosh_spread_particle(NODE_HEADER(actor), scripted_actor->facing, 0x8080FF, (rand() & 0xFF) | 0x80, move_particle_mode);
                 move_particle_count += 1;
             } while (move_particle_count < 0x14);
         }
@@ -363,11 +351,11 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         actor->action_timer = spin_timer;
         if (spin_timer < 0xE) {
             if (!(spin_timer & 1)) {
-                previous_angle = (u16) beldo->unk_2A;
+                previous_angle = scripted_actor->facing;
                 next_angle = previous_angle + 0x200;
-                beldo->unk_2A = next_angle;
+                scripted_actor->facing = next_angle;
                 if (next_angle >= 0x1000) {
-                    beldo->unk_2A = (s16) (previous_angle - 0xE00);
+                    scripted_actor->facing = (s16) (previous_angle - 0xE00);
                 }
             }
         }
@@ -377,7 +365,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         velocity_y = motion->velocity_y.v;
         motion->x.v = position_x + velocity_x;
         motion->y.v = position_y + velocity_y;
-        if (motion->z.w.i < (s16) beldo->unk_88) {
+        if (motion->z.w.i < scripted_actor->ground_height) {
             motion->z.w.i = (u16) (motion->z.w.i + 6);
         }
         if (actor->action_timer >= 0x13) {
@@ -399,7 +387,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             actor->action_id = (u8) (actor->action_id + 1);
             create_tracked_fade_sprite(actor, motion, sprite);
             sprite->frameTable = ghosh_frame_set_11;
-            select_sprite_entry(sprite, ghosh_frame_set_11[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + beldo->unk_2A + 0x100) >> 9) & 7], 0);
+            select_sprite_entry(sprite, ghosh_frame_set_11[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
             play_sound_if_enabled(0x800);
         }
         if ((actor->action_timer & 3) == 1) {
@@ -415,7 +403,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         }
         actor->action_id++;
         sprite->frameTable = ghosh_frame_set_1;
-        select_sprite_entry(sprite, ghosh_frame_set_1[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + beldo->unk_2A + 0x100) >> 9) & 7], 0);
+        select_sprite_entry(sprite, ghosh_frame_set_1[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
         break;
     case 20:
         release_scripted_ghosh_actor();
@@ -426,7 +414,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     if (ghosh_scripted_actor == 0) {
         return;
     }
-    final_direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + beldo->unk_2A + 0x100) >> 9) & 7;
+    final_direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7;
     sprite_direction = final_direction;
     if (actor->sprite_direction != sprite_direction) {
         select_indirect_table_entry(sprite, ((u8 *)sprite->frameTable)[sprite_direction], sprite->unk_04);

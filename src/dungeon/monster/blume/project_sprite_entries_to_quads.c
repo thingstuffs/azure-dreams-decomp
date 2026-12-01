@@ -93,7 +93,7 @@ void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, T_801
         view_y_angle = (u16)scratch_page->scale.vy;
         scratch_page->angles.vx = field_value;
         coord_offset = sprite->unk_1A;
-        coord_value = ((u16)render_state->view.view_rotation_offset.parts.view_rotation_offset_z);
+        coord_value = ((u16)render_state->view.view_rotation_offset.view_rotation_offset_z);
         coord_offset -= view_y_angle;
         coord_value += coord_offset;
         scratch_page->angles.vz = coord_value;
@@ -197,7 +197,7 @@ void project_sprite_entries_to_quads(T_80170874_S_80DB9000_1 *sprite_size, T_801
                 corner3_visible = y_bound < 0x121U;
             }
             if ((first_three_visible | corner3_visible) != 0) {
-                packet->unk_00.s8.unk_03 = 9;
+                packet->unk_03 = 9;
                 sprite->unk_14 = (u16)(sprite->unk_14 & 0x7FFF);
                 {
                     u32 texel_count = scratch_page->uv_u_extent;

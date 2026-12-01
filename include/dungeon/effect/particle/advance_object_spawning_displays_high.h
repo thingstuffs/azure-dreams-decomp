@@ -10,14 +10,6 @@ struct ObjectNodeHeader;
 #include "shared/entity.h"
 #include "dungeon/effect/particle.h"
 #include "sdk/libgte.h"
-typedef struct S_81940800_1 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    u8 pad_08[0x4];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-} S_81940800_1;
 typedef struct S_81940800_2 {
     u8 pad_00[0x46];
     s16 unk_46;

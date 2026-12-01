@@ -10,7 +10,7 @@
 #include "town/data.h"
 
 /* Creates an effect behind the source with randomized reverse motion and launch speed. */
-void *create_reverse_motion_effect(StackRecord *source_motion, u32 flags) {
+void *create_reverse_motion_effect(ReverseMotionSource *source_motion, u32 flags) {
     s16 *direction_y;
     s16 launch_speed;
     s16 stored_speed;
@@ -52,9 +52,9 @@ void *create_reverse_motion_effect(StackRecord *source_motion, u32 flags) {
         sprite->flags = (u16) (sprite->flags | 0xC);
         speed_roll = scale_random_by_limit(7);
         launch_speed = speed_roll + scale_random_by_limit(7);
-        launch->timer.launch_speed = launch_speed;
+        launch->timer = launch_speed;
         motion->velocity_z.v = (0 - (launch_speed << 0x10));
-        stored_speed = launch->timer.launch_speed;
+        stored_speed = launch->timer;
         launch->velocity_z_acceleration = (s32) ((s32) (stored_speed * stored_speed) / 2);
     }
     return effect;
@@ -63,7 +63,7 @@ void *create_reverse_motion_effect(StackRecord *source_motion, u32 flags) {
 /* Spawns objects at randomized positions around a center with evenly spaced angles. */
 void spawn_radial_effect_objects(ObjectPosition *center, S_800A895C_1 *spread, s32 count) {
 
-    StackRecord record;
+    ReverseMotionSource record;
     s32 angle;
     s32 angle_step;
     s32 first_trig_value;
@@ -93,7 +93,7 @@ void spawn_radial_effect_objects(ObjectPosition *center, S_800A895C_1 *spread, s
             record.velocity_x = rcos(angle) << 5;
             first_trig_value = rsin(angle);
             {
-                StackRecord *record_ptr = &record;
+                ReverseMotionSource *record_ptr = &record;
                 first_trig_value <<= 5;
                 record.velocity_y = first_trig_value;
                 object = create_reverse_motion_effect(record_ptr, (s16)angle);

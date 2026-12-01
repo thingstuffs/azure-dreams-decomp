@@ -3,7 +3,6 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/player/item.h"
 
-extern u8 D_800DD704[];
 
 /* Copy the current entry attribute and set damage from the item category damage table. */
 void copy_item_category_damage(u8 *entry, DungeonItemEntry *item) {

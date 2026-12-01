@@ -17,6 +17,21 @@ typedef struct TownSceneChargeEntry {
 /* Current row in the 0x18-byte scene table, assigned by both lookup and charge selection. */
 extern s32 selected_scene_row_index;
 
+/* One 0x18-byte row of the town scene table; selected_scene_row_index picks the current row and the scene
+ * readers return its words, its halfword or index the lookup values by its byte. */
+typedef struct SceneRow {
+    /* 0x00 */ s32 cue; /* returned by get_cue_table_entry the first time the row's cue flag is set */
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08;
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ s32 unk_10;
+    /* 0x14 */ s16 unk_14; /* compared with 0x5C; copied into the player position destination */
+    /* 0x16 */ u8 lookup_index; /* index into the scene lookup values; tested against 2 */
+    /* 0x17 */ u8 pad_17;
+} SceneRow;
+
+extern SceneRow scene_rows[];
+
 /* Current scene update state at 0x80019BB0. */
 extern s32 scene_update_state;
 

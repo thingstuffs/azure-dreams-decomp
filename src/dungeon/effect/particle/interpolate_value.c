@@ -19,7 +19,6 @@ typedef struct S_80168C88_3 {
     s16 unk_00;
 } S_80168C88_3;
 
-extern u8 D_80166914[];
 #include "m2c_compat.h"
 extern u8 ribbon_texture_command[];
 extern u8 ribbon_vertices[];

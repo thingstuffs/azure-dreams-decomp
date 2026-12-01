@@ -40,7 +40,6 @@ void *return_zero_event_value(s32 unused);
 extern void *D_800166F8[];
 extern void *D_80016718[];
 
-s32 match_request_input_to_state(void *request_value);
 s32 process_entry_and_clear_cell_code(struct TownObjectSet *context, s32 entry_index);
 
 s32 apply_scene_override_flag(s32 unused_first, s32 unused_second);
@@ -227,8 +226,6 @@ typedef struct {
 } TownTerminalChoice;
 
 /* Street-event opcode 0x4C callbacks. */
-void set_script_flag_db3(void);
-void clear_script_flag_db3(void);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "records/Rec_D_800FE490.h"
@@ -384,18 +381,7 @@ extern char D_000034B0[];
 extern char D_000034BC[];
 extern char D_000034C4[];
 extern char D_000034CC[];
-extern const u8 D_8001606C[];
-extern const u8 D_800160C0[];
-extern const u8 D_800160F8[];
-extern const u8 D_80016124[];
-extern const u8 D_800173AC[];
-extern const u8 D_800173BC[];
-extern const u8 D_80017434[];
-extern const u8 D_8001746C[];
 extern s32 D_800174DC;
-extern const u8 D_800176AC[];
-extern const u8 D_800176B0[];
-extern const u8 D_80017724[];
 extern s32 D_80017768;
 extern s32 D_80017788;
 extern s32 D_80017868;
@@ -413,12 +399,22 @@ extern s32 D_80019544;
 extern s32 D_8001A3B5;
 extern s8 D_8001C921[];
 extern s32 D_8001C9F4;
-extern u8 D_8001D6B0[];
-extern u8 D_8001D7A0[];
 extern u8 D_8001F2DC[];
 extern u8 D_8001F2F4[];
 extern u8 D_800D3C00[];
-extern s32 D_80526430[3];
 extern u32 D_80530100[];
+
+extern RECT D_800D43B0;
+extern RECT D_800D43B8;
+
+typedef struct {
+    u8 pad[0x16];
+    u8 lookup_index;
+    u8 pad2;
+} Rec;
+typedef struct SceneActionEntry {
+    u8 pad_00[0x18];
+    s16 flag_id;
+} SceneActionEntry;
 
 #endif

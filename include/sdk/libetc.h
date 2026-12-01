@@ -9,4 +9,6 @@ s32 ResetCallback(void);
 s32 SetVideoMode(s32);
 s32 VSync(s32);
 
+void *DMACallback(s32, void (*)(void));
+
 #endif

@@ -4,10 +4,6 @@
 #include "town/player/script_flags.h"
 #include "town/scene.h"
 
-typedef struct SceneActionEntry {
-    u8 pad_00[0x18];
-    s16 flag_id;
-} SceneActionEntry;
 
 #include "town/data.h"
 

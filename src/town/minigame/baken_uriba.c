@@ -1,3 +1,4 @@
+#include "town/minigame/keima.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "engine/text.h"
@@ -36,13 +37,7 @@ typedef struct {
     u8 pad18[0x10]; /* 0x18 */
 } BoxParams;        /* 0x28 */
 
-typedef struct {
-    s32 words[4];
-} WordBlock4;
 
-typedef struct {
-    s32 words[6];
-} WordBlock6;
 
 typedef struct {
     TextParams text;         /* 0x00 */
@@ -51,8 +46,6 @@ typedef struct {
     WordBlock6 number_words; /* 0x68 */
 } Screen;                    /* 0x80 */
 
-extern WordBlock4 D_80020010;
-extern WordBlock6 D_80020050;
 extern u8 D_800203D8[];
 extern u8 D_80020468[];
 extern u8 D_80020900[];

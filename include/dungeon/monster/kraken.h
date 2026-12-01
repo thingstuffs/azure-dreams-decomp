@@ -23,4 +23,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
 extern u8 D_801741B4;
 
 extern u8 kraken_charge_windup_direction_frames[];
+extern u8 kraken_action_resume_address[];
+extern u8 kraken_spell_direction_frames[];
+
 #endif

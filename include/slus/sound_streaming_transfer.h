@@ -3,14 +3,14 @@
 
 #include "common.h"
 
-extern s32 spu_reverb_start_addresses[10];
+#include "engine/audio/spu/reverb_start_address.h"
 extern s32 spu_transfer_uses_fifo;
-extern s32 spu_address_unit_shift;
+#include "engine/audio/spu/sound_range_records.h"
 extern void (* volatile spu_transfer_callback)(u32);
 extern s32 spu_address_alignment_mask;
 extern s32 spu_transfer_complete;
 extern u8 spu_reverb_clear_buffer[];
-extern s32 spu_transfer_event_handle;
+#include "engine/audio/spu/event_service_data.h"
 
 extern s32 _spu_t(s32 mode, ...);
 extern s32 WaitEvent(s32 event);

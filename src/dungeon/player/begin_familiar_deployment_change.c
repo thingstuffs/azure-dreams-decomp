@@ -2,14 +2,13 @@
 #include "shared/entity.h"
 #include "shared/tile_object.h"
 #include "shared/game_work.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "dungeon/item.h"
 #include "engine/graphics.h"
 #include "dungeon/player.h"
 #include "dungeon/player/familiar_frames.h"
 
 /* Initializes object state and its directional display, then dispatches an action. */
-void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, void *display, s32 mode, u16 variant) {
+void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, void *display, s32 mode, s16 variant) {
     u8 *direction_table = familiar_summon_frames;
     s32 lookup_result;
     u16 saved_mode;

@@ -9,18 +9,18 @@ s32 cd_read_command_second_word = 0;
 #include "engine/cd.h"
 #include "slus.h"
 
-/* Copies a CD descriptor, packs its size with the low 23 argument bits, and waits for the read command. */
-void start_cd_read(S_80053CFC *source, s32 packed_value)
+/* Copies a CD descriptor, packs its size with the low 23 address bits, and waits for the read command. */
+void start_cd_read(u32 *source, u8 *buffer)
 {
-    s32 saved_value;
+    u8 *saved_buffer;
     s32 low_bits;
     s32 *command;
 
-    saved_value = packed_value;
-    *(S_80053CFC *)&cd_read_command_words = *source;
-    low_bits = saved_value & 0x7FFFFF;
+    saved_buffer = buffer;
+    *(S_80053CFC *)&cd_read_command_words = *(const S_80053CFC *)source;
+    low_bits = (unsigned long)saved_buffer & 0x7FFFFF;
     command = &cd_read_command_words;
     *command = ((((u32)*command + 0x7FF) >> 11) << 23) | low_bits;
-    Control_CD(6, command, saved_value);
+    Control_CD(6, command, saved_buffer);
     drain_cd_command_queue();
 }

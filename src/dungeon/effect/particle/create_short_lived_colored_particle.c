@@ -1,40 +1,12 @@
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
 #include "common.h"
-#include "shared/dungeon_particle_template.h"
 #include "shared/slus_callbacks.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/particle/landing_sparks.h"
 #include "engine/node.h"
 #include "sdk/libc.h"
-
-/* Sparse views for fields not covered by the existing record types. */
-typedef struct {
-    u8 pad_00[0x20];
-    s32 field_20;
-} EffectFieldView_8132E83C;
-
-typedef struct Copy12 {
-    s32 word[3];
-} __attribute__((packed)) Copy12;
-
-extern u8 D_801654F0[];
-
-
-typedef struct S_8016583C_1 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    s32 unk_08;
-    u8 pad_0C[0x8];
-    s16 unk_14;
-    u8 pad_16[0x1C];
-    s16 unk_32;
-    s16 unk_34;
-    u8 pad_36[0xC];
-    u16 unk_42;
-    u16 unk_44;
-    u16 unk_46;
-} S_8016583C_1;
 
    /* ((S_8016583C_0 *)arg0)->unk_08 in create_short_lived_colored_particle */
 
@@ -42,14 +14,14 @@ typedef struct S_8016583C_1 {
 void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration, s32 scale, s16 offset_x, s16 offset_y, s16 offset_z,
     s32 velocity_z) {
     SpriteFrameState *sprite;
-    S_8016583C_1 *effect_state;
+    ColoredLinearParticleBody *effect_state;
     ObjectNodeHeader *effect;
     s32 held_scale ;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         held_scale = scale;
-        (effect->update_callback) = &D_801654F0;
+        effect->update_callback = (void *)&tick_colored_linear_effect;
         effect->position->x.w.i =
             (s16) (source->position->x.unsigned_parts.integer + offset_x);
         effect->position->y.w.i =
@@ -57,26 +29,25 @@ void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration,
         effect->position->z.w.i =
             (s16) (source->position->z.unsigned_parts.integer + offset_z);
         effect_state = NODE_BODY(effect);
-        effect_state->unk_42 = (u16) source->position->x.unsigned_parts.integer;
-        effect_state->unk_44 = (u16) source->position->y.unsigned_parts.integer;
-        effect_state->unk_46 = (u16) source->position->z.unsigned_parts.integer;
+        effect_state->origin_x = (u16) source->position->x.unsigned_parts.integer;
+        effect_state->origin_y = (u16) source->position->y.unsigned_parts.integer;
+        effect_state->origin_z = (u16) source->position->z.unsigned_parts.integer;
         effect->position->velocity_x.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_y.v = (((rand() & 0x7FFF) - 0x4000) * 0x10);
         effect->position->velocity_z.v = velocity_z;
         effect_state->unk_14 = duration;
-        effect_state->unk_32 = 8;
-        effect_state->unk_34 = 8;
+        effect_state->ticks_remaining = 8;
+        effect_state->total_ticks = 8;
         register_node(effect, project_sprite_chain);
         sprite = effect->sprite;
         sprite->scale_y = 0x200;
         sprite->scale_x = 0x200;
         sprite->color.word = held_scale;
         sprite->flags = (u16) (sprite->flags & 0xFFF3);
-        (((EffectFieldView_8132E83C *)effect)->field_20) = held_scale;
-        effect_state->unk_04 = held_scale;
-        effect_state->unk_08 = held_scale;
-        (*(Copy12 *)((u8 *)effect + 0x56)) =
-            (*(Copy12 *)((u8 *)&particle_sprite_template + 0));
-        sprite->source = (((void *)effect) + 0x56);
+        effect_state->launch_color.word = held_scale;
+        effect_state->current_color.word = held_scale;
+        effect_state->display_color = held_scale;
+        effect_state->sprite_template = particle_sprite_template;
+        sprite->source = &effect_state->sprite_template;
     }
 }

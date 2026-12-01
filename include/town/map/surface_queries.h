@@ -16,4 +16,8 @@ int find_greatest_cell_intersection_at(const SurfaceQueryPosition *components);
 int find_lowest_surface_height_at(const SurfaceQueryPosition *components);
 int find_highest_valid_cell_height_at(const SurfaceQueryPosition *components);
 
+int find_highest_surface_within_range(int world_x, int world_y, short height);
+int find_highest_valid_cell_height(int world_x, int world_z, int world_y);
+int find_min_qualifying_plane_height(unsigned int query_x, unsigned int query_y, short query_height, void **plane_out);
+short find_smallest_surface_x_across_tiles(int query_x, int query_y, int query_z);
 #endif

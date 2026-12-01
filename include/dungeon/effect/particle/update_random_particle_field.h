@@ -75,12 +75,12 @@ typedef struct FallingParticleEffectBody {
     s16 unk_0E; /* initialized by the falling-particle creator */
     u16 unk_10;
     u8 pad_12[0xA];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_1C;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_20;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_24;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_28;   /* overlapping accesses */
+    Fixed1616 unk_1C;
+    Fixed1616 unk_20;
+    Fixed1616 unk_24;
+    Fixed1616 unk_28;
     u8 pad_2C[0x4];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_30;   /* overlapping accesses */
+    Fixed1616 unk_30;
     u8 pad_34[0x14];
     u16 unk_48;
     u8 pad_4A[0x2];
@@ -101,10 +101,6 @@ typedef struct S_81934C5C_2 {
     void * unk_20;
 } S_81934C5C_2;   /* temp_v0_3 in func_8002445C */
 
-typedef struct S_81934C5C_4 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_81934C5C_4;   /* temp_spawn_base in func_8002445C */
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 

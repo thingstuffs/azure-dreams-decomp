@@ -6,8 +6,6 @@
 #include "dungeon/data.h"
 #include "dungeon/item.h"
 
-extern u8 D_80164800[];
-extern u8 D_8016A800[];
 extern u8 D_80170800[];
 
 /* Load a monster's code module from disc (or reuse the cached one), optionally waiting for the read. */

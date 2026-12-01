@@ -36,14 +36,8 @@ typedef struct TownState {
     TownCallback current;
 } TownState;
 
-typedef struct MotionDelta {
-    u16 x;
-    u16 y;
-} MotionDelta;
 
 extern TownState scene_object_list_anchor;
-extern MotionDelta D_800CFDF0[];
-extern MotionDelta D_800CFE08[];
 
 /* Update town movement and height, then copy the actor value into the context. */
 void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion,

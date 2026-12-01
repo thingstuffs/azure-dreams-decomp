@@ -117,7 +117,7 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *s
 void create_settings_controller(void);
 
 /* create_settings_sprite_object.c */
-void *create_settings_sprite_object(struct SettingsPositionPair *position, s32 object_value, s32 render_value, SettingsScreenBody *extra_value);
+void *create_settings_sprite_object(struct SettingsPositionPair *position, s32 object_value, void *render_source, SettingsScreenBody *extra_value);
 
 /* handle_settings_menu_input.c */
 void handle_settings_menu_input(SettingsScreenBody *menu);

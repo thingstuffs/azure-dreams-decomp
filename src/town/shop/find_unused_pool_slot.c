@@ -2,7 +2,6 @@
 #include "sdk/libc.h"
 #include "town/shop.h"
 
-extern DungeonItemEntry *D_800D1648[];
 
 /* Returns the first unused four-byte slot address in the selected pool. */
 DungeonItemEntry *find_unused_pool_slot(DungeonItemEntry **used_addrs, s32 pool_index, s32 slot_count) {

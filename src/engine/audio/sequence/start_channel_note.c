@@ -8,68 +8,6 @@
 
 /* D_80084960: per-request channel record, stride 0x9C */
 
-/* D_80085458: voice record, stride 0x78 */
-typedef struct Voice {
-    /* 0x00 */ s16 f00;
-    u8 pad02[2];
-    /* 0x04 */ u16 f04;
-    /* 0x06 */ u16 f06;
-    /* 0x08 */ u16 f08;
-    /* 0x0A */ u16 f0A;
-    /* 0x0C */ u16 f0C;
-    u8 pad0E[2];
-    /* 0x10 */ u16 f10;
-    /* 0x12 */ u16 f12;
-    /* 0x14 */ u8 f14;
-    /* 0x15 */ u8 f15;
-    /* 0x16 */ u8 f16;
-    /* 0x17 */ u8 f17;
-    u8 pad18[2];
-    /* 0x1A */ u16 f1A;
-    /* 0x1C */ u8 f1C;
-    /* 0x1D */ u8 f1D;
-    u8 pad1E[2];
-    /* 0x20 */ u8 f20;
-    /* 0x21 */ u8 f21;
-    /* 0x22 */ u8 f22;
-    /* 0x23 */ u8 f23;
-    /* 0x24 */ u8 f24;
-    u8 pad25;
-    /* 0x26 */ u8 f26;
-    /* 0x27 */ u8 f27;
-    /* 0x28 */ u8 f28;
-    u8 pad29[3];
-    /* 0x2C */ s32 f2C;
-    /* 0x30 */ s32 f30;
-    /* 0x34 */ u8 f34;
-    /* 0x35 */ u8 f35;
-    /* 0x36 */ u8 f36;
-    u8 pad37;
-    /* 0x38 */ s32 f38;
-    /* 0x3C */ u16 f3C;
-    u8 pad3E[2];
-    /* 0x40 */ u8 f40;
-    u8 pad41;
-    /* 0x42 */ u8 f42;
-    /* 0x43 */ u8 f43;
-    /* 0x44 */ u8 f44;
-    u8 pad45[3];
-    /* 0x48 */ s32 f48;
-    /* 0x4C */ s32 f4C;
-    /* 0x50 */ u8 f50;
-    /* 0x51 */ u8 f51;
-    /* 0x52 */ u8 f52;
-    u8 pad53;
-    /* 0x54 */ s32 f54;
-    /* 0x58 */ s32 f58;
-    u8 pad5C[4];
-    /* 0x60 */ s32 f60;
-    /* 0x64 */ s32 f64;
-    /* 0x68 */ s32 f68;
-    u8 pad6C[4];
-    /* 0x70 */ s32 f70;
-    /* 0x74 */ s32 f74;
-} Voice;
 
 /* D_80086A40: stride 0x1C */
 typedef struct Slot {
@@ -114,12 +52,9 @@ typedef struct Song {
 } Song;
 
 extern AudioChannelControl audio_channel_controls[16];
-extern Voice audio_voice_records[24];
 extern Slot audio_bank_slots[16];
 extern s32 D_80073734_late[4] __asm__("D_80073734");  /* second view: retail hoists the base per voice loop */
 
-extern void audio_compute_voice_stereo_volumes(Voice *a0, AudioChannelControl *a1);
-extern s32 audio_compute_pitch_bend_offset(Voice *a0, s32 a1);
 
 /* Allocates or reuses voices for matching tones and applies channel note settings. */
 void start_channel_note(u8 channel_id, s16 note, u8 velocity)
@@ -139,7 +74,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
     u16 channel_key;
     AudioChannelControl *channel;
     Ev *tone;
-    Voice *voice;
+    SoundVoiceRecord *voice;
     u8 *program_data;
     u16 *sample_sizes;
     s16 start_note;
@@ -188,7 +123,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
             if (channel->f98 != 0) {
                 voice_idx = 0;
                 while (1) {
-                    if (channel_key == audio_voice_records[voice_idx].f06) {
+                    if (channel_key == audio_voice_records[voice_idx].channel) {
                         break;
                     }
                     if (++voice_idx >= audio_voice_count[0]) {
@@ -197,7 +132,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                     }
                 }
                 if (voice_idx != -1) {
-                    if (audio_voice_records[voice_idx].f1A == 0) {
+                    if (audio_voice_records[voice_idx].active == 0) {
                         sound_reset_indexed_voice_envelope(voice_idx);
                         SpuSetKey(0, audio_voice_masks[voice_idx]);
                     } else {
@@ -305,8 +240,8 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                         match_channel = channel_key;
                         match_note = note & 0xFF;
                         while (1) {
-                            if ((match_channel == audio_voice_records[voice_idx].f06)
-                                && (audio_voice_records[voice_idx].f0A == match_note)) {
+                            if ((match_channel == audio_voice_records[voice_idx].channel)
+                                && (audio_voice_records[voice_idx].note == match_note)) {
                                 break;
                             }
                             if (++voice_idx >= D_80073734_late[0]) {
@@ -317,7 +252,7 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                         if (voice_idx == -1) {
                             voice_idx = 0;
                             while (1) {
-                                if (audio_voice_records[voice_idx].f1A == 0) {
+                                if (audio_voice_records[voice_idx].active == 0) {
                                     break;
                                 }
                                 if (++voice_idx >= D_80073734_late[0]) {
@@ -352,70 +287,70 @@ void start_channel_note(u8 channel_id, s16 note, u8 velocity)
                 audio_voice_request.addr = audio_bank_slots[audio_current_bank_slot[0]].f10 + sample_offset;
                 adsr1 = tone->f10;
                 audio_voice_request.adsr1 = adsr1;
-                voice->f60 = adsr1;
+                voice->adsr1 = adsr1;
                 adsr2 = tone->f12;
                 audio_voice_request.adsr2 = adsr2;
-                voice->f64 = adsr2;
+                voice->adsr2 = adsr2;
                 if (tone->f10 & 0x80) {
                     audio_voice_request.a_mode = 5;
                 } else {
                     audio_voice_request.a_mode = 1;
                 }
-                voice->f68 = audio_voice_request.a_mode;
+                voice->attack_mode = audio_voice_request.a_mode;
                 channel->f5C = note;
                 channel->f10 = velocity;
-                voice->f22 = tone->f04;
-                voice->f23 = tone->f05;
-                voice->f21 = tone->f0C;
-                voice->f20 = tone->f0D;
-                voice->f00 = voice_idx;
-                voice->f04 = program_id;
-                voice->f08 = tone_idx;
-                voice->f0A = start_note & 0x7F;
-                voice->f0C = start_note & 0x7F;
-                voice->f06 = channel_key;
-                voice->f1A = 1;
+                voice->unk_22 = tone->f04;
+                voice->unk_23 = tone->f05;
+                voice->unk_21 = tone->f0C;
+                voice->unk_20 = tone->f0D;
+                voice->index = voice_idx;
+                voice->program_id = program_id;
+                voice->unk_08 = tone_idx;
+                voice->note = start_note & 0x7F;
+                voice->unk_0C = start_note & 0x7F;
+                voice->channel = channel_key;
+                voice->active = 1;
                 channel->vibrato_offset = 0;
-                voice->f14 = program->f01;
-                voice->f16 = program->f04;
-                voice->f15 = tone->f02;
+                voice->unk_14 = program->f01;
+                voice->unk_16 = program->f04;
+                voice->unk_15 = tone->f02;
                 tone_pan = tone->f03;
-                voice->f1C = velocity;
-                voice->f27 = 0;
-                voice->f26 = 0;
-                voice->f28 = 0;
-                voice->f17 = tone_pan;
-                voice->f34 = channel->f6C;
-                voice->f36 = channel->f6E;
-                voice->f38 = channel->f70;
-                voice->f30 = channel->f68;
-                voice->f35 = channel->f6D;
+                voice->velocity_flags = velocity;
+                voice->vibrato_phase = 0;
+                voice->vibrato_delay_ticks = 0;
+                voice->vibrato_ramp_ticks = 0;
+                voice->unk_17 = tone_pan;
+                voice->vibrato_delay = channel->f6C;
+                voice->vibrato_rate = channel->f6E;
+                voice->vibrato_depth_step = channel->f70;
+                voice->vibrato_target_depth = channel->f68;
+                voice->vibrato_ramp_length = channel->f6D;
                 channel_param_5d = channel->f5D;
-                voice->f2C = 0;
-                *((s32 *) &voice->f3C) = 0;
-                voice->f43 = 0;
-                voice->f42 = 0;
-                voice->f44 = 0;
-                voice->f24 = channel_param_5d;
-                voice->f50 = channel->f88;
-                voice->f52 = channel->f8A;
-                voice->f54 = channel->f8C;
-                voice->f4C = channel->f84;
-                voice->f51 = channel->f89;
-                voice->f40 = channel->f78;
-                voice->f48 = 0;
-                voice->f58 = 0;
+                voice->vibrato_depth = 0;
+                voice->unk_3C = 0;
+                voice->unk_43 = 0;
+                voice->unk_42 = 0;
+                voice->unk_44 = 0;
+                voice->unk_24 = channel_param_5d;
+                voice->unk_50 = channel->f88;
+                voice->unk_52 = channel->f8A;
+                voice->unk_54 = channel->f8C;
+                voice->unk_4C = channel->f84;
+                voice->unk_51 = channel->f89;
+                voice->unk_40 = channel->f78;
+                voice->unk_48 = 0;
+                voice->unk_58 = 0;
                 audio_compute_voice_stereo_volumes(&audio_voice_records[voice_idx], &audio_channel_controls[channel_id]);
-                audio_voice_request.volume.left = voice->f10;
-                audio_voice_request.volume.right = voice->f12;
-                voice->f1D = channel->f18;
-                voice->f0A = note & 0x7F;
-                voice->f74 = channel->f1C;
-                voice->f70 = -1;
+                audio_voice_request.volume.left = voice->left_volume;
+                audio_voice_request.volume.right = voice->right_volume;
+                voice->sustain_hold = channel->f18;
+                voice->note = note & 0x7F;
+                voice->unk_74 = channel->f1C;
+                voice->unk_70 = -1;
                 if (channel->f28 < 0x40) {
                     s32 semitone;
-                    s16 pitch = voice->f3C + ((u16)channel->vibrato_offset + channel->portamento_offset);
-                    pitch = pitch + ((voice->f0C << 7) + audio_compute_pitch_bend_offset(voice, channel->f1C));
+                    s16 pitch = voice->unk_3C + ((u16)channel->vibrato_offset + channel->portamento_offset);
+                    pitch = pitch + ((voice->unk_0C << 7) + audio_compute_pitch_bend_offset(voice, channel->f1C));
                     semitone = ((s32)(pitch << 16)) >> 23;
                     pitch = (pitch & 0x7F) + (semitone << 8);
                     audio_voice_request.note = pitch;

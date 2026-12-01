@@ -69,7 +69,7 @@ typedef struct {
 
 typedef struct CB_80170920_S_80170920_0 {
     u8 pad_00[0x1C];
-    u16 unk_1C;
+    s16 unk_1C;
     u8 pad_1E[0x6];
     s16 unk_24;
     s16 unk_26;
@@ -78,13 +78,6 @@ typedef struct CB_80170920_S_80170920_0 {
 
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
 
-typedef struct CB_80170A5C_S_80170A5C_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-} CB_80170A5C_S_80170A5C_1;   /* result in func_80170A5C */
 
 typedef struct CB_80170A5C_S_80170A5C_4 {
     u8 pad_00[0x8C];
@@ -138,16 +131,6 @@ typedef struct CB_80171590_S_80171590_1 {
     u8 * unk_2C;
 } CB_80171590_S_80171590_1;   /* arg2 in func_80171590 */
 
-typedef struct CB_80171590_S_80171590_2 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0x6];
-    s16 unk_96;
-    u8 pad_98[0x2];
-    s8 unk_9A;
-    u8 pad_9B[0x9];
-    s16 unk_A4;
-} CB_80171590_S_80171590_2;   /* arg0 in func_80171590 */
 
 
 /* Advances the entity along its stored path and updates movement state. */
@@ -174,14 +157,6 @@ typedef struct CB_80171590_S_80171590_2 {
  /* extern */
  /* extern */
 
-typedef struct CB_80172298_S_80172628_0 {
-    u8 pad_00[0x46];
-    u16 unk_46;
-    u8 pad_48[0x29];
-    u8 unk_71;
-    u8 pad_72[0x28];
-    s8 unk_9A;
-} CB_80172298_S_80172628_0;   /* hold_arg0 in func_80172298 */
 
 /* Update entity state and flags according to the state query result. */
 
@@ -192,22 +167,6 @@ typedef struct CB_80172298_S_80172628_0 {
 
    /* state in func_801723DC */
 
-typedef struct CB_80172458_S_80172458_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    s32 unk_90;
-    u8 pad_94[0x2];
-    u16 unk_96;
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-    u8 pad_9C[0x2];
-    s16 unk_9E;
-    s32 unk_A0;
-    s16 unk_A4;
-    s16 unk_A6;
-    u16 unk_A8;
-} CB_80172458_S_80172458_0;   /* arg0 in func_80172458 */
 
             /* extern */
          /* extern */
@@ -233,38 +192,11 @@ typedef struct S_80172944_0 {
 
 /* Run this action and restore the main state CB_80172944_handler after completion. */
 
-typedef struct CB_801729A8_S_801729A8_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    u8 pad_90[0xB];
-    u8 phase;
-} CB_801729A8_S_801729A8_0;   /* arg0 in func_801729A8 */
 
-typedef struct CB_801729A8_S_801729A8_3 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} CB_801729A8_S_801729A8_3;   /* arg1 in func_801729A8 */
 
 /* Advances a timed actor animation and performs its completion cleanup. */
 
-typedef struct CB_80172BCC_S_func_80C953CC_1 {
-    u8 pad_00[0x8C];
-    void *unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-} CB_80172BCC_S_func_80C953CC_1;
 
-typedef struct CB_80172BCC_S_func_80C953CC_2 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} CB_80172BCC_S_func_80C953CC_2;
 
 typedef struct CB_80172BCC_S_func_80C953CC_3 {
     u8 pad_00[0x4];
@@ -364,12 +296,6 @@ typedef struct S_80173364_0 {
 
 /* Run this action and restore the main state CB_80173364_handler when it completes. */
 
-typedef struct CB_8017339C_S_80173D4C_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xB];
-    u8 unk_9B;
-} CB_8017339C_S_80173D4C_0;   /* arg0 in func_8017339C */
 
 typedef struct CB_8017339C_S_80173D4C_1 {
     u8 pad_00[0x14];
@@ -380,12 +306,6 @@ typedef struct CB_8017339C_S_80173D4C_1 {
 
 /* Advances the actor_in action state and updates its directional animation. */
 
-typedef struct CB_8017372C_S_801740DC_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xB];
-    u8 unk_9B;
-} CB_8017372C_S_801740DC_0;   /* arg0 in func_8017372C */
 
 /* Updates actor state, directional animation, and the shared transition counter. */
 
@@ -448,24 +368,7 @@ typedef struct TimedPrimitiveFade {
 
 /* Creates an effect at an offset from the source position with randomized rotation. */
 
-typedef struct CB_80173E40_S_80173E40_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} CB_80173E40_S_80173E40_1;   /* arg1 in func_80173E40 */
 
-typedef struct CB_80173E40_S_80173E40_2 {
-    u8 pad_00[0xF];
-    u8 unk_0F;
-    u8 pad_10[0x4];
-    u16 unk_14;
-    u16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-} CB_80173E40_S_80173E40_2;   /* arg2 in func_80173E40 */
 
 /* Projects a quad and adds it to the ordering table when visible. */
 
@@ -504,16 +407,7 @@ typedef struct CB_80174724_S_80C96F24_5 {
     s32 unk_08;
 } CB_80174724_S_80C96F24_5;   /* position in func_80174724 */
 
-typedef struct CB_80174724_S_80C96F24_6 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} CB_80174724_S_80C96F24_6;   /* arg1_reload in func_80174724 */
 
-typedef struct CB_80174724_S_80C96F24_7 {
-    u8 pad_00[0xA4];
-    u16 unk_A4;
-} CB_80174724_S_80C96F24_7;   /* arg0_counter in func_80174724 */
 
 typedef struct {
     u8 bytes[12];
@@ -579,17 +473,7 @@ typedef struct CB_80174D14_S_80C97514_2 {
     u8 unk_00;
 } CB_80174D14_S_80C97514_2;   /* &D_801753A9 in func_80174D14 */
 
-typedef struct CB_80174D14_S_80C97514_4 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-} CB_80174D14_S_80C97514_4;   /* temp_a1 in func_80174D14 */
 
-typedef struct CB_80174D14_S_80C97514_5 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-    void (*unk_10)(u8 *, void *, u8 *);
-} CB_80174D14_S_80C97514_5;   /* temp_v0_2 in func_80174D14 */
 
 typedef struct CB_80174D14_S_80C97514_7 {
     u8 pad_00[0x4];
@@ -675,7 +559,6 @@ void initialize_timed_motion_step(unsigned short countdown, unsigned int amount)
 extern s32 get_entity_effect_value(ActorRecord *entry, s32 effect_id);
 extern s32 func_80042900(ActorRecord *entry, s32 effect_id);
 extern void func_80042B68(ActorRecord *owner, s8 match_type);
-extern int read_stream_cue_start_offset(void);
 extern void unlink_node(void *node);
 extern void select_sprite_entry(void *, s16, s16);
 extern void func_80047784(void *, s16, s16);
@@ -701,7 +584,7 @@ extern u32 check_entity_interaction_compatibility(void *, ActorRecord *);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites the first argument. */
 extern void update_actor_status_and_mp(ActorRecord *entity);
 extern void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
-extern s32 refresh_actor_facing_and_lifecycle();
+#include "dungeon/actor/lifecycle.h"
 extern void begin_pushed_actor_move(void *state_in, struct ObjectPosition *unused, void *position_in, void *actor_in);
 extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

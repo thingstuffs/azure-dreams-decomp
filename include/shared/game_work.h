@@ -77,14 +77,11 @@ typedef struct GameView {
             unsigned char pad_09A[0x2];
         } parts;
     } view_offset;
-    /* 0x09C */ union {
-        unsigned int words[2];
-        struct {
-            short view_rotation_offset_x; /* X rotation offset composed with the camera rotation */
-            short view_rotation_offset_y; /* Y rotation offset composed with the camera rotation */
-            short view_rotation_offset_z; /* Z rotation offset composed with the camera rotation */
-            unsigned char pad_0A2[0x2];
-        } parts;
+    /* 0x09C */ struct {
+        short view_rotation_offset_x; /* X rotation offset composed with the camera rotation */
+        short view_rotation_offset_y; /* Y rotation offset composed with the camera rotation */
+        short view_rotation_offset_z; /* Z rotation offset composed with the camera rotation */
+        unsigned char pad_0A2[0x2];
     } view_rotation_offset;
     /* 0x0A4 */ union {
         unsigned int words[2];

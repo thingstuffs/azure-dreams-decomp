@@ -96,4 +96,6 @@ void render_shaded_object_primitive(struct DoorProjectionChild *object, ObjectPo
 #include "shared/sprite_frame_state.h"
 #include "shared/town_object.h"
 
+void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_value);
+
 #endif

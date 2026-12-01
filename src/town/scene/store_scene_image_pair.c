@@ -2,8 +2,6 @@
 #include "sdk/libgpu.h"
 #include "town/scene.h"
 
-extern RECT D_800D43B0;
-extern RECT D_800D43B8;
 
 /* Save both scene image rectangles, waiting for each VRAM transfer. */
 void sb01_over_pull(void) {

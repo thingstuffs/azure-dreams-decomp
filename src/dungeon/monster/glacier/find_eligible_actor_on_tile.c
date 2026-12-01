@@ -45,7 +45,7 @@ void *find_eligible_actor_on_tile(u8 *current, s32 wanted_24, s32 wanted_25, s32
                  height <= target_height + 0x20) &&
                 (height >= min_height) &&
                 ((u32)(actor->species - MONSTER_WALL_OF_FIRE) >= 4U)) {
-                scratch = check_entity_eligibility(current);
+                scratch = check_entity_eligibility(actor);
                 scratch <<= 0x10;
                 if (scratch != 0) {
                     return entry;

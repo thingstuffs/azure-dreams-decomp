@@ -2,10 +2,9 @@
 #include "engine/audio/sequence.h"
 #include "slus.h"
 
-extern int read_sequence_byte(void *a0);
 
 /* Combines the low bytes of two successive calls with the same input and returns the low 16 bits. */
-int read_sequence_halfword(void *input)
+int read_sequence_halfword(SequenceTrack *input)
 {
     int first_result;
     int second_result;

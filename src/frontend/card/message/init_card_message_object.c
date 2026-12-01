@@ -7,7 +7,6 @@
 #include "frontend/libcard.h"
 
 s32 forward_target(MenuDisplayNode **entries);
-void card_dev_initialize_message_dialog_layout(CardDevDialogDisplay *, struct ObjectNodeHeader *, s32, s32, s32 *);
 /* The initializer branch loads the dialog root into a1 before this call. */
 s32 process_global();
 

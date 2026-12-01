@@ -46,7 +46,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            if (body->unk_B4.bytes[0] != 0) {
+            if (body->unk_B4.parts.mode != 0) {
                 body->action_phase = 0;
                 body->unk_8C.address = ghosh_action_resume_address;
                 return;
@@ -138,7 +138,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            if (body->unk_B4.bytes[0] == 0) {
+            if (body->unk_B4.parts.mode == 0) {
                 body->action_phase = 0;
                 begin_actor_display_action(body, motion, sprite, D_801746CC);
                 return;
@@ -151,7 +151,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
         anim_addr = *(s32 *)&sprite->frameTable;
         if (anim_addr == (s32)ghosh_ready_action_frames) {
-            if (body->unk_B0.bytes[3] == 0) {
+            if (body->unk_B0.parts.phase == 0) {
                 anim_table = ghosh_frame_set_3;
             } else {
                 anim_table = ghosh_frame_set_4;

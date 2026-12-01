@@ -68,41 +68,13 @@ typedef struct E_80170A58_S_80170A58_0 {
 
 /* Updates monster facing, runs actor callbacks, and applies motion and floor contact. */
 
-typedef struct E_80170E5C_S_80170E5C_0 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0x8];
-    u16 unk_98;
-    u8 unk_9A;
-    u8 unk_9B;
-} E_80170E5C_S_80170E5C_0;   /* arg0 in func_80170E5C */
 
-typedef struct E_80170E5C_S_80170E5C_1 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-    u8 pad_18[0x4];
-    u32 unk_1C;
-    u8 pad_20[0x5];
-    u8 unk_25;
-    u8 pad_26[0x4];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-    u8 pad_48[0x1C];
-    s16 unk_64;
-    u8 pad_66[0x7];
-    s8 unk_6D;
-} E_80170E5C_S_80170E5C_1;   /* arg3 in func_80170E5C */
 
 typedef struct E_80170E5C_S_80170E5C_2 {
     u8 pad_00[0x14];
     u16 unk_14;
     u8 pad_16[0xE];
-    union {
-        struct { u8 v; } at00;
-        struct { u16 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-    } unk_24;   /* overlapping accesses */
+    u16 unk_24;
     u8 unk_26;
     u8 pad_27[0x5];
     void * unk_2C;
@@ -113,27 +85,12 @@ typedef struct E_80170E5C_S_80170E5C_2 {
 /* Updates actor movement, recording the path and refreshing the tile position and height. */
 
 
-typedef struct E_80171B68_S_80171570_2 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0x6];
-    s16 unk_96;
-    u8 pad_98[0x2];
-    u8 unk_9A;
-} E_80171B68_S_80171570_2;   /* arg0 in func_80171B68 */
 
 
 /* Advances the entity along its stored path and updates movement timing. */
 
 // Initialize object state and apply the table entry for its eight-way orientation.
 
-typedef struct E_80171E10_S_80171E00_3 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0xA];
-    s8 unk_9A;
-    s8 unk_9B;
-} E_80171E10_S_80171E00_3;   /* arg0 in func_80171E10 */
 
          /* extern */
 typedef struct E_80171E10_Ent E_80171E10_Ent;
@@ -146,11 +103,6 @@ typedef struct E_80171E10_Ent E_80171E10_Ent;
 
 /* Check movement conditions and initialize the actor action and directional animation. */
 
-typedef struct E_80171FD4_S_80171FC4_1 {
-    u8 pad_00[0x9A];
-    s8 unk_9A;
-    s8 unk_9B;
-} E_80171FD4_S_80171FC4_1;   /* arg0 in func_80171FD4 */
 
          /* extern */
 
@@ -160,79 +112,21 @@ typedef struct E_80171FD4_S_80171FC4_1 {
 
 /* Update action state and start a directional animation if the actor passes the checks. */
 
-typedef struct E_801720EC_S_801720EC_0 {
-    u8 pad_00[0x46];
-    u16 unk_46;
-    u8 pad_48[0x25];
-    u8 unk_6D;
-    u8 pad_6E[0x3];
-    u8 unk_71;
-    u8 pad_72[0x18];
-} E_801720EC_S_801720EC_0;   /* entity in func_801720EC */
 
-typedef struct E_801720EC_S_801720EC_1 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} E_801720EC_S_801720EC_1;   /* arg2 in func_801720EC */
 
-typedef struct E_801720EC_S_801720EC_2 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0xA];
-    s8 unk_9A;
-    s8 unk_9B;
-} E_801720EC_S_801720EC_2;   /* output in func_801720EC */
 
 /* Checks the tile ahead and updates the entity's action when the height permits. */
 
-typedef struct E_8017236C_S_8017236C_1 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0xA];
-    s8 unk_9A;
-    s8 unk_9B;
-} E_8017236C_S_8017236C_1;   /* arg0 in func_8017236C */
 
 /* Updates actor flags and starts a directional animation when the actor is ready. */
 
 
-typedef struct E_801724E8_S_801724E8_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    s32 unk_90;
-    u8 pad_94[0x2];
-    u16 unk_96;
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-    u8 pad_9C[0x4];
-    s32 unk_A0;
-} E_801724E8_S_801724E8_0;   /* arg0 in func_801724E8 */
 
 /* Updates an actor's hop toward its tile and handles movement completion. */
 
 
-typedef struct E_801728B4_S_801728B4_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    u8 pad_90[0xB];
-    u8 unk_9B;
-} E_801728B4_S_801728B4_0;   /* obj in func_801728B4 */
 
-typedef struct E_801728B4_S_801728B4_1 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0xF];
-    u16 unk_14;
-} E_801728B4_S_801728B4_1;   /* entity in func_801728B4 */
 
-typedef struct E_801728B4_S_801728B4_2 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-} E_801728B4_S_801728B4_2;   /* actor in func_801728B4 */
 
  /* extern */
                       /* extern */
@@ -282,25 +176,9 @@ typedef struct E_80172A58_S_80172A58_5 {
     u8 * unk_2C;
 } E_80172A58_S_80172A58_5;   /* arg2 in func_80172A58 */
 
-typedef struct E_80172A58_S_80172A58_6 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} E_80172A58_S_80172A58_6;   /* arg1 in func_80172A58 */
-
-typedef struct E_80172A58_S_80172A58_7 {
-    u8 pad_00[0xA6];
-    u16 unk_A6;
-} E_80172A58_S_80172A58_7;   /* D_800814A8 in func_80172A58 */
 
 
-typedef struct E_80172ED0_S_80172ED0_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xB];
-    u8 phase;
-} E_80172ED0_S_80172ED0_0;   /* arg0 in func_80172ED0 */
+
 
 /* Damp entity movement and align it to its tile before starting an action or resetting state. */
 
@@ -309,21 +187,9 @@ typedef struct E_80172ED0_S_80172ED0_0 {
 
 /* Resume the bank action after the resident callback completes. */
 
-typedef struct E_80173254_S_80173254_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xB];
-    u8 unk_9B;
-} E_80173254_S_80173254_0;   /* arg0 in func_80173254 */
 
 /* Updates the entity action state and selects its directional animation. */
 
-typedef struct E_8017357C_S_8017357C_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xB];
-    u8 unk_9B;
-} E_8017357C_S_8017357C_0;   /* arg0 in func_8017357C */
 
 /* Advance the actor state and select its directional effect. */
 
@@ -350,15 +216,6 @@ typedef struct E_80173A20_S_80173A20_2 {
     u16 unk_1E;
 } E_80173A20_S_80173A20_2;   /* shadow in func_80173A20 */
 
-typedef struct E_80173A20_S_80173A20_3 {
-    u8 pad_00[0x11];
-    u8 unk_11;
-    u8 pad_12[0xA];
-    u32 unk_1C;
-    u8 pad_20[0xA];
-    u16 unk_2A;
-    u8 pad_2C[0x5E];
-} E_80173A20_S_80173A20_3;   /* creature in func_80173A20 */
 
 typedef struct E_80173A20_S_80173A20_4 {
     u8 pad_00[0x28];
@@ -368,22 +225,7 @@ typedef struct E_80173A20_S_80173A20_4 {
 
 /* Advance the actor state and spawn an adjacent object when entity flags allow. */
 
-typedef struct E_80173CE0_S_80173CE0_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    u8 pad_90[0xB];
-    u8 unk_9B;
-} E_80173CE0_S_80173CE0_0;   /* arg0 in func_80173CE0 */
 
-typedef struct E_80173CE0_S_80173CE0_1 {
-    u8 pad_00[0x4];
-    s8 unk_04;
-    u8 pad_05[0xF];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-} E_80173CE0_S_80173CE0_1;   /* arg2 in func_80173CE0 */
 
 /* Advance the action state and update the entity when action flags permit. */
 
@@ -392,14 +234,6 @@ typedef struct E_80173CE0_S_80173CE0_1 {
  /* extern */
  /* extern */
 
-typedef struct E_80173E48_S_80172628_0 {
-    u8 pad_00[0x46];
-    u16 unk_46;
-    u8 pad_48[0x29];
-    u8 unk_71;
-    u8 pad_72[0x28];
-    s8 unk_9A;
-} E_80173E48_S_80172628_0;   /* hold_arg0 in func_80173E48 */
 
 /* Update entity state and flags according to the state query result. */
 
@@ -408,12 +242,6 @@ typedef struct E_80173E48_S_80172628_0 {
 
 typedef s32 E_80174084_M2C_UNK;
 
-typedef struct E_80174084_S_80DE6884_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    E_80174084_M2C_UNK * unk_10;
-} E_80174084_S_80DE6884_1;   /* temp_v0 in func_80174084 */
 
 
 typedef struct E_80174084_S_80DE6884_3 {
@@ -426,9 +254,9 @@ typedef struct E_80174084_S_80DE6884_3 {
 } E_80174084_S_80DE6884_3;   /* held_arg1 in func_80174084 */
 
 typedef struct E_80174084_S_80DE6884_4 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
+    u8 pad_00[0x2]; u16 unk_02;
+    u8 pad_04[0x2]; u16 unk_06;
+    u8 pad_08[0x2]; u16 unk_0A;
     s32 unk_0C;
     s32 unk_10;
     s32 unk_14;
@@ -463,18 +291,7 @@ typedef struct E_801742AC_S_80DE6AAC_1 {
     s16 unk_02;
 } E_801742AC_S_80DE6AAC_1;   /* temp_s1 in func_801742AC */
 
-typedef struct E_801742AC_S_80DE6AAC_2 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x5C];
-    u16 unk_88;
-} E_801742AC_S_80DE6AAC_2;   /* arg0 in func_801742AC */
 
-typedef struct E_801742AC_S_80DE6AAC_4 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} E_801742AC_S_80DE6AAC_4;   /* arg2 in func_801742AC */
 
 /* Creates an effect at a directional tile offset and clamps its height. */
 
@@ -497,8 +314,6 @@ extern E_80170A58_Callback volcano_callbacks[];
 extern u8 D_801745CC[];
 extern u8 D_801745F8[];
 extern void select_record_entry_and_value(void *state, void *entries, short index);
-struct SVECTOR;
-extern SpriteAttachment *resolve_record_orientation_or_fallback(SpriteAttachment *, SpriteFrameState *, struct SVECTOR *, s16);
 #include "engine/cd.h"
 extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern void func_80042640(void *, s32);
@@ -534,7 +349,7 @@ extern u32 check_entity_interaction_compatibility(void *, ActorRecord *);
 extern s32 generate_random_value(void);
 extern void update_actor_status_and_mp(ActorRecord *entity);
 extern void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
-extern s32 refresh_actor_facing_and_lifecycle();
+#include "dungeon/actor/lifecycle.h"
 extern void begin_pushed_actor_move(void *state_in, struct ObjectPosition *unused, void *position_in, void *actor_in);
 extern s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

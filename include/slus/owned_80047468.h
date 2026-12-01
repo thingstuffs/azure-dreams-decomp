@@ -7,10 +7,7 @@
 
 #include "slus/owned_80047338.h"
 
-extern u16 narrow_texture_pack_x;
-extern u16 narrow_texture_pack_y;
-extern u16 narrow_texture_pack_column_width;
-extern u16 narrow_texture_pack_generation;
+#include "engine/texture/packing_state.h"
 
 typedef struct {
     u8 pad00[4];

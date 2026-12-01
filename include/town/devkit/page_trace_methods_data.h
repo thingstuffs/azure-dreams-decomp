@@ -23,4 +23,16 @@ extern u8 D_A0700150[];
 extern u8 D_A0700158[];
 extern u8 D_A0700168[];
 extern u8 D_A070017C[];
+typedef struct {
+    s32 value;
+    u8 pad04[8];
+} IntGlobal;
+
+typedef struct {
+    u8 v[4];
+} ValueList;
+
+extern IntGlobal D_807030A8;
+extern ValueList D_A0700100[4];
+
 #endif

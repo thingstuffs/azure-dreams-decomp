@@ -12,6 +12,21 @@ typedef struct ResidentBitmapEntry {
     short value; /* bitmap bit identifier passed to set_resident_bitmap_bit for a matching key */
 } ResidentBitmapEntry;
 
+/* Town and Dungeon each place a resource_cache_records table in a separate backing range. Both
+ * loaders use this entry layout.
+ * install_resource_descriptor_at_front writes the three-part key of the packed descriptor it loaded (kind is
+ * descriptor bit 23, group its top byte, id the next bits) and the allocated size; find_resource_index_by_key
+ * matches all three keys and stops at the group -1 terminator that reset_resource_entry writes; the movers copy
+ * entries and sum_resource_bytes adds the sizes to find an entry's data in the cache buffer. */
+typedef struct ResourceCacheEntry {
+    /* 0x00 */ signed char kind;
+    /* 0x01 */ signed char group; /* -1 ends the list */
+    /* 0x02 */ short id;
+    /* 0x04 */ int size; /* bytes of cache buffer the entry's data takes */
+} ResourceCacheEntry;
+extern ResourceCacheEntry resource_cache_records[];
+extern u8 *town_resource_buffer;
+
 /* Category/index pair in the twenty-entry table shared by resource slot operations. */
 /* One of twenty resident item-data slot keys; alloc_item_data_slot fills a free pair.
  * The category/index pair selects the item record that receives the associated 19-byte data block. */
@@ -36,5 +51,8 @@ typedef struct ResourceReadState {
 extern u8 cached_selection_row_left_template[12];
 extern u8 cached_selection_row_middle_template[12];
 extern u8 cached_item_secondary_cursor[];
+
+extern u8 menu_leaf_template_6[12];
+extern u8 shared_decode_staging_buffer[16400];
 
 #endif

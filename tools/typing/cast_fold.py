@@ -3,6 +3,7 @@
 
     cast_fold.py --folder src/town/map [--file F ...] --out DIR [--apply] [--workers N]
     cast_fold.py --file F ... --function NAME ... --out DIR [--apply]
+    cast_fold.py --file F ... --record ActorRecord --view-casts-only --out DIR [--apply]
 
 A *site* is an lvalue spelled through explicit pointer casts from a struct-typed base:
 
@@ -181,7 +182,7 @@ def member_text(unit, leaf, address_of, path, text):
     return base + ('.' if address_of else '->') + path
 
 
-def scan_function(unit, file, fn, store_width_only=True):
+def scan_function(unit, file, fn, store_width_only=True, *, records=(), view_only=False):
     """Fold candidates and refusals in one function body."""
     text = unit.text(file)
     parents = {}
@@ -190,6 +191,8 @@ def scan_function(unit, file, fn, store_width_only=True):
         parents[id(node)] = parent
     for node, parent in A.walk(fn):
         k = node.get('kind')
+        if view_only and k != 'MemberExpr':
+            continue
         if k == 'UnaryOperator' and node.get('opcode') == '*':
             operand = A.kids(node)[0]
             stripped = A.strip_parens(A.strip_implicit(operand) if operand.get('kind') == 'ImplicitCastExpr'
@@ -252,6 +255,8 @@ def scan_function(unit, file, fn, store_width_only=True):
                 continue
             off += index * esize
         key = unit.T.record(C.qtype(leaf)) if address_of else unit.record_of_pointer(C.qtype(leaf))
+        if records and key not in records:
+            continue
         if off < 0:
             refused[tag + 'negative_offset'] += 1
             continue
@@ -314,7 +319,7 @@ def _has_cast(e):
 
 
 def scan_tu(args):
-    root, rel, recipe, files, store_width_only, functions = args
+    root, rel, recipe, files, store_width_only, functions, records, view_only = args
     try:
         unit, error = A.clang_unit(root, rel, recipe)
     except Exception as exc:  # recorded as a refusal of the whole TU
@@ -325,7 +330,7 @@ def scan_tu(args):
     for file, fn in unit.functions(set(files)):
         if functions and fn.get('name') not in functions:
             continue
-        s, r = scan_function(unit, file, fn, store_width_only)
+        s, r = scan_function(unit, file, fn, store_width_only, records=records, view_only=view_only)
         sites.extend(s)
         refused[file].update(r)
     return {'tu': rel, 'error': error, 'sites': sites, 'refused': {f: dict(c) for f, c in refused.items()}}
@@ -384,10 +389,10 @@ def physical_for(root, files):
     return out, physical
 
 
-def plan(root, files, workers=6, store_width_only=True, functions=()):
+def plan(root, files, workers=6, store_width_only=True, functions=(), *, records=(), view_only=False):
     """Scan the TUs that compile `files`; returns (edits by file, refusals by file, errors)."""
     tus, _ = physical_for(root, files)
-    jobs = [(str(root), tu, recipe, sorted(files), store_width_only, frozenset(functions))
+    jobs = [(str(root), tu, recipe, sorted(files), store_width_only, frozenset(functions), frozenset(records), view_only)
             for tu, recipe in sorted(tus.items())]
     sites, refused, errors = [], collections.defaultdict(collections.Counter), []
     with ProcessPoolExecutor(max_workers=workers) if workers > 1 else _Inline() as ex:
@@ -426,6 +431,8 @@ def main(argv=None):
     ap.add_argument('--folder', default='src')
     ap.add_argument('--file', nargs='*', default=[])
     ap.add_argument('--function', nargs='+', default=[], help='limit folds to these function names')
+    ap.add_argument('--record', nargs='+', default=[], help='limit folds to these destination record names')
+    ap.add_argument('--view-casts-only', action='store_true', help='fold member accesses through record view casts')
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--apply', action='store_true')
     ap.add_argument('--exact-stores', action='store_true', help='refuse width-only store matches')
@@ -433,7 +440,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
     root = args.root.resolve()
     files = folder_files(root, args.folder, args.file)
-    edits, refused, errors = plan(root, files, args.workers, not args.exact_stores, args.function)
+    edits, refused, errors = plan(root, files, args.workers, not args.exact_stores, args.function,
+                                  records=args.record, view_only=args.view_casts_only)
     args.out.mkdir(parents=True, exist_ok=True)
     with open(args.out / 'plan.jsonl', 'w') as fh:
         for file in sorted(edits):

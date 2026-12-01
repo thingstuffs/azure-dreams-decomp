@@ -29,7 +29,6 @@
 
 extern void initialize_actor_sprite_and_animation();
 
-extern u8 kraken_action_resume_address[];
 
 /* Creates a Kraken actor with a linked display object and initializes its status and tile placement. */
 void *update_actor_action_controller(s16 mode, s16 value_24, s16 value_25, s16 value_0A)

@@ -37,10 +37,10 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
 
         motion->x.w.i = (s16)(effect->center_x +
             ((rsin((s16)effect->angle) *
-              effect->unk_1C.at02.v) >> 12));
+              effect->unk_1C.w.i) >> 12));
         motion->y.w.i = (s16)(effect->center_y +
             ((rcos((s16)effect->angle) *
-              effect->unk_1C.at02.v) >> 12));
+              effect->unk_1C.w.i) >> 12));
 
         motion->velocity_z.v += 0xFFFE0000 +
             ((rand() & 0xFF) << 9);
@@ -49,12 +49,12 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
 
         effect->radius_speed += effect->radius_accel;
         radius_step = effect->radius_speed;
-        radius = effect->unk_1C.at00.v;
+        radius = effect->unk_1C.v;
         if (radius <= 0) {
             radius_step >>= 2;
-            effect->unk_1C.at00.v = radius_step + radius;
+            effect->unk_1C.v = radius_step + radius;
         } else {
-            effect->unk_1C.at00.v = radius + radius_step;
+            effect->unk_1C.v = radius + radius_step;
         }
 
         red = sprite->color.c.r;

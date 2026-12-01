@@ -7,19 +7,11 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-typedef struct S_8059E540_2 {
-    u8 pad_00[0x6000];
-    void * unk_6000;
-} S_8059E540_2;   /* page in func_8059E540 */
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 extern M2C_UNK D_80018EE4;
 extern M2C_UNK D_80019148[3];
 
-typedef struct S_8059E540_0 {
-    u8 pad_00[0x6000];
-    void * unk_6000;
-} S_8059E540_0;   /* page in func_8059E540 */
 
 /* Close the 0x11FC dialogue if it is open, then hand the scene's queued record to the handler slot. */
 void restore_pending_town_event(void) {
@@ -28,12 +20,12 @@ void restore_pending_town_event(void) {
     Rec_D_80016000 *state;
 
     if (get_script_flag_mask(Fp_pool_open) == 0) {
-        S_8059E540_2 *page = (S_8059E540_2 *)0x80010000;
-        ((s32 (*)(s32))(((Rec_D_80016000 *)(page->unk_6000))->services)->callback_27C)(0);
-        ((s32 (*)(s32, s32))(((Rec_D_80016000 *)(page->unk_6000))->services)->callback_2F4)(-1, -5);
+        TownResidentPage *page = (TownResidentPage *)0x80010000;
+        page->scene_root->services->callback_27C(0);
+        page->scene_root->services->callback_2F4(-1, -5);
     }
     reset_town_event_state();
-    state = ((S_8059E540_0 *)D_80010000)->unk_6000;
+    state = ((TownResidentPage *)D_80010000)->scene_root;
     new_value = (s32 *)&D_80010000[0xD07C];
     state->position->default_script = new_value;
     pending = *(s32 **)((s8 *)state->event_data + (state->entry_index * 8));

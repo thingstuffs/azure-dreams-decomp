@@ -18,13 +18,9 @@ struct ObjectPosition;
 #include "dungeon/effect.h"
 #include "dungeon/system.h"
 
-extern s32 monster_species_table;
-extern s8 D_80080AA0;
+#include "engine/item.h"
 
-typedef struct S_800AAB10_2_pre {
-    u16 unk_00;
-    u8 pad_02[0x12];
-} S_800AAB10_2_pre;   /* 0x14-byte header immediately before the payload. */
+extern s8 D_80080AA0;
 
 /* Processes the selected record, checks eligibility, and clears completed state. */
 s32 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *record) {
@@ -46,7 +42,7 @@ s32 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, S
                         }
                         if (!(record->status_flags & 0x800000) && (record->flags14 & ACTOR_PARTY_MEMBER)) {
                             type_id = record->species;
-                            if ((((S_800AAB10_2_pre *)(((type_id * 0x14) + monster_species_table)))[-1].unk_00 & 0x80)
+                            if (((monster_species_table[0] + type_id)[-1].flags & 0x80)
                                 && (type_id >= 2U) && (record->level >= 0x14U)
                                 && !(record->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP)) && ((get_entity_effect_value(record, 0x18) << 0x10) == 0)) {
                                 eligible = 1;

@@ -22,36 +22,6 @@
 
 typedef void (*Callback)();
 
-typedef struct S_func_800D8728_0 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x41];
-    u8 unk_6D;
-    u8 pad_6E[3];
-    u8 unk_71;
-    u8 pad_72[0x16];
-    s16 unk_88;
-    u8 pad_8A[2];
-    Callback unk_8C;
-    union {
-        s32 s32;
-        struct {
-            u8 pad_90[2];
-            s16 unk_92;
-        } half;
-    } unk_90;
-    s16 unk_94;
-    u8 pad_96[2];
-    u16 unk_98;
-    u8 unk_9A;
-    u8 pad_9B[2];
-    u8 unk_9D;
-    u8 pad_9E[2];
-    s16 unk_A0;
-} S_func_800D8728_0;
-
 
 /* state in advance_actor_queued_path */
 
@@ -64,15 +34,6 @@ typedef struct S_800D92C0_1 {
 } S_800D92C0_1;
 
 /* *D_800814A8 in advance_actor_traversable_heading */
-typedef struct S_800D92C0_2 {
-    u8 pad_00[0x24];
-    union {
-        struct { u8 v; } at00;
-        struct { u16 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-    } unk_24;   /* overlapping accesses */
-    s8 unk_26;
-} S_800D92C0_2;
 
 /* arg2 in advance_actor_traversable_heading */
 /* (arg3 + ((u8) ((S_800D92C0_0 *)arg3)->unk_71 & 0x7F)) in advance_actor_traversable_heading */
@@ -83,7 +44,10 @@ typedef struct {
 } DungeonEntry;
 
 extern void advance_sprite_animation_and_textures(void *entity);
-extern s32 refresh_actor_facing_and_lifecycle();
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 extern u8 actor_action_resume_address;
 extern Callback actor_contact_callbacks[];
 #include "dungeon/item/find_active_rect_containing_point_api.h"
@@ -105,7 +69,7 @@ extern void update_map_cell_flags_with_item_limit(s32, s32, u16);
 extern s32 check_movement_clearance_and_height(u32, void *, void *, s16);
 
 /* Functions defined in this translation unit. */
-void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition *motion, SpriteFrameState *monster);
+void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);
 void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *context, SpriteFrameState *position, ActorRecord *actor);
 

@@ -447,7 +447,7 @@ s32 count_entries_matching_search_path(void);
 s32 card_boot_calc_remaining_8k_blocks(s32 entry_count);
 s32 card_boot_has_directory_name_prefix(s32 count, u8 *text);
 s32 card_boot_format_card_and_wait(s32 card_slot);
-void card_boot_build_slot_path(s32 dest, s32 suffix_index);
+void card_boot_build_slot_path(char *dest, s32 suffix_index);
 
 /* card_info_bind_template.c */
 s32 card_info_bind_template(struct CardDevMenuEntry **entries);
@@ -586,5 +586,11 @@ void card_boot_close_events(void);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct SettingsSyncObjectBody;
 void sync_settings_object_with_child(struct SettingsSyncObjectBody *object);
+
+extern s32 D_8008DAB4_2[];
+extern s32 D_80083834[];
+extern s32 D_80408CDC[3];
+
+void card_dev_initialize_option_panel(CardBackgroundBody *record, ObjectNodeHeader *owner);
 
 #endif

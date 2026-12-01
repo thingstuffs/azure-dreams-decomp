@@ -1,13 +1,10 @@
 /* Relinked copy of town/func_80878110 (func_80878110.c); retail differs only at relocation sites. */
+#include "town/scene/flag_list.h"
 #include "town/scene/entry_conditions.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/data.h"
 
-typedef struct ListLink {
-    u16 first;
-    u16 next;
-} ListLink;
 
 s32 func_80000BE4(s32 flag_index);                             /* extern */
 extern DevkitShopFlagLink D_00000DB4[];

@@ -10,4 +10,5 @@ typedef struct SceneLoadBody {
     s32 load_status;
 } SceneLoadBody;
 void propagate_task_flag_to_parent(SceneLoadBody *record);
+int load_indexed_resource_package(short table_index);
 #endif

@@ -43,52 +43,10 @@ typedef s32 R03_80170854_M2C_UNK;
 
 typedef ActorActionHandler R03_80170A28_EntityCallback;
 
-typedef struct R03_8017139C_S_8017139C_2 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0x6];
-    s16 unk_96;
-    u16 unk_98;
-    u8 unk_9A;
-} R03_8017139C_S_8017139C_2;
 
 
 
-typedef struct R03_8017207C_S_80172628_0 {
-    u8 pad_00[0x46];
-    u16 unk_46;
-    u8 pad_48[0x29];
-    u8 unk_71;
-    u8 pad_72[0x28];
-    s8 unk_9A;
-} R03_8017207C_S_80172628_0;
-typedef struct R03_801721C0_S_801721C0_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    u32 pad_90;
-} R03_801721C0_S_801721C0_0;
-typedef struct R03_80172258_S_80172258_0 {
-    u8 pad_00[0x8C];
-    u8 * unk_8C;
-    s32 unk_90;
-    u8 pad_94[0x4];
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-    u8 pad_9C[0x4];
-    s32 unk_A0;
-} R03_80172258_S_80172258_0;
 
-typedef struct R03_80172620_S_80172620_0 {
-    u8 pad_00[0x8C];
-    u8 * unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u8 pad_98[0x3];
-    u8 phase;
-    u8 pad_9C[0x8];
-    union { void * s; s32 u; } unk_A4;   
-} R03_80172620_S_80172620_0;
 typedef struct R03_80172620_S_80172620_3 {
     u8 pad_00[0x8];
     void * unk_08;
@@ -107,28 +65,7 @@ typedef struct R03_80172620_S_80172620_5 {
 typedef struct R03_80172620_Copy24 {
     s32 word[6];
 } R03_80172620_Copy24;
-typedef struct R03_80172A24_S_80172A24_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-} R03_80172A24_S_80172A24_0;
 
-typedef struct R03_80172F14_S_80172F14_1 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xB];
-    u8 phase;
-} R03_80172F14_S_80172F14_1;
-typedef struct R03_80173358_S_80173358_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xB];
-    u8 unk_9B;
-} R03_80173358_S_80173358_0;
 typedef struct R03_80173358_S_80173358_1 {
     u8 pad_00[0x14];
     u16 unk_14;
@@ -141,7 +78,9 @@ typedef struct R03_80173358_S_80173358_1 {
 s32 generate_random_value(void);
 
 void advance_sprite_animation_and_textures(void *entity);
-s32 refresh_actor_facing_and_lifecycle();
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
@@ -171,7 +110,6 @@ s32 func_80042900(ActorRecord *entry, s32 effect_id);
 void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance();
 
-s32 update_actor_transform_from_parent(Rec_func_800A9E70_arg0 *state, ObjectPosition *position, Rec_D_80082E80 *tile, void *actor);
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
 s32 update_spinning_actor_fall();
 s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);

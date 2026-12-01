@@ -52,6 +52,7 @@ void or_record_list_halfword_flags(void *record, s32 flag_mask);
 void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style, s16 compact, u16 unused_flags);
 void *copy_record_list(void *dest, void *src);
 void copy_string_to_object_buffer(s8 *object, s32 sourceString);
+void write_text_and_advance_selection(struct ObjectNodeHeader *node, u8 *text);
 void draw_cached_catalog_text(u8 *text, s16 start_x, s16 y);
 void draw_hud_number_tall(s32 first_number, s32 second_number, u16 width, s16 y, u16 x, s16 mode);
 void draw_vram_glyph_text(u8 *text, s16 x, s16 y);

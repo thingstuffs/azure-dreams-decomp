@@ -18,26 +18,7 @@
 #include "engine/graphics.h"
 struct ObjectNodeHeader;
 
-typedef struct T_80172FFC_S_80172FFC_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    u8 pad_90[0x6];
-    u16 timer;
-    u8 pad_98[0x3];
-    u8 phase;
-} T_80172FFC_S_80172FFC_0;   /* arg0 in func_80172FFC */
 
-typedef struct T_80172FFC_S_80172FFC_3 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} T_80172FFC_S_80172FFC_3;   /* arg1 in func_80172FFC */
 
 typedef struct T_80172FFC_S_80172FFC_4 {
     u8 pad_00[0x94];

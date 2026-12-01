@@ -9,7 +9,7 @@ typedef struct EventSource_8003E4FC {
 } EventSource_8003E4FC;
 
 /* Dispatch supported event codes and update the associated event state. */
-s32 Control_CD(s32 event_code, void *event_data, s32 payload)
+s32 Control_CD(s32 event_code, void *event_data, void *payload)
 {
     s32 result;
 

@@ -28,4 +28,6 @@ extern s32 *D_80018E50;
 extern u8 D_80020934[];
 extern char D_80021386[];
 extern char D_80021484[];
+extern s32 town_map_gift_item_response;
+extern s32 town_map_gift_unavailable_response;
 #endif

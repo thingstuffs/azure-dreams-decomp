@@ -36,11 +36,11 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
     state = animation->action_phase;
     switch (state) {
     case 0:
-        ((Rec_D_80082E80 *)object)->unk_6A = ((Rec_D_80082E80 *)object)->unk_28.at02_u16.v & 0xFFF;
+        ((Rec_D_80082E80 *)object)->unk_6A = ((Rec_D_80082E80 *)object)->unk_2A & 0xFFF;
         animation->action_phase++;
                 /* fall through */
     case 1:
-        ((Rec_D_80082E80 *)object)->unk_28.at02_u16.v += 0x200;
+        ((Rec_D_80082E80 *)object)->unk_2A += 0x200;
         position->velocity_z.v -= 0x10000;
 
         ticks_left = animation->action_timer - 1;
@@ -71,7 +71,7 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
         }
         break;
     case 2:
-        ((Rec_D_80082E80 *)object)->unk_28.at02_u16.v += 0x200;
+        ((Rec_D_80082E80 *)object)->unk_2A += 0x200;
         ticks_left = animation->action_timer - 1;
         animation->action_timer = ticks_left;
         if ((s16)ticks_left > 0) {
@@ -94,7 +94,7 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
 
             saved_angle = ((Rec_D_80082E80 *)object)->unk_6A;
             finished = 1;
-            ((Rec_D_80082E80 *)object)->unk_28.at02_u16.v = saved_angle;
+            ((Rec_D_80082E80 *)object)->unk_2A = saved_angle;
             return finished;
         }
     }

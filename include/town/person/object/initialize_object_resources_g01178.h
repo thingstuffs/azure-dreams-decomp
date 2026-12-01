@@ -56,10 +56,6 @@ extern u8 D_800F148C[];
 
 /* Functions defined in this translation unit. */
 void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display_state);
-void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *chase_data, SpriteFrameState *request_param, s32 check_param);
 void clear_slot_flag_and_update(struct TownObjectRecord *obj, struct ObjectPosition *position, struct SpriteFrameState *sprite);
-void accelerate_to_lower_limit(TownObjectRecord *context, ObjectPosition *record, SpriteFrameState *callback_arg);
-void init_actor_handler_state(struct TownObjectRecord *actor, ObjectPosition *state);
-void *create_gray_sprite_user_object(s32 user_data);
 
 #endif

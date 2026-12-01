@@ -18,7 +18,7 @@ typedef struct S_800364BC_0 {
 /* If the flag at offset 0x51 is set, marks the linked state and selects func_80036154. */
 void request_message_advance_on_second_flag(S_800364BC_0 *state) {
     if (state->unk_51 != 0) {
-        ((S_800364BC_2 *)(((Rec_func_80036210_arg0 *)state)->unk_74.as_pv))->unk_84 = 1;
+        ((S_800364BC_2 *)(((Rec_func_80036210_arg0 *)state)->unk_74))->unk_84 = 1;
         state->unk_68 = &select_menu_initializer_from_message_handler;
     }
 }

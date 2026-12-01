@@ -20,14 +20,6 @@
 #include "engine/graphics.h"
 #include "sdk/libgte.h"
 
-typedef struct T_801748D0_S_801748D0_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u8 pad_98[0x3];
-    u8 unk_9B;
-} T_801748D0_S_801748D0_0;   /* arg0 in func_801748D0 */
 
 
 typedef struct T_801748D0_S_801748D0_3 {
@@ -87,7 +79,7 @@ extern void * find_eligible_actor_at_tile_and_height();
 extern s32 resolve_record_orientation_or_fallback(s32, void *, s16 *, s16);
 
 
-u32 try_apply_magic_bind_scaled(ActorRecord *record, void *target);
+u32 try_apply_magic_bind_scaled(ActorRecord *record, ActorRecord *target);
 extern u8 D_80174EC8;
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 #include "dungeon/monster/noise_frames.h"

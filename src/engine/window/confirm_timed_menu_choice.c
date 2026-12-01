@@ -21,7 +21,7 @@ typedef struct S_8003661C_0 {
 
 /* Save the object's flags in its linked data and initialize state 0x11. */
 void confirm_timed_menu_choice(S_8003661C_0 *object) {
-    ((S_8003661C_2 *)(((Rec_func_80036210_arg0 *)object)->unk_74.as_pv))->unk_27 = (u8) object->unk_4D;
+    ((S_8003661C_2 *)(((Rec_func_80036210_arg0 *)object)->unk_74))->unk_27 = (u8) object->unk_4D;
     object->unk_64 = 0x11;
     object->unk_68 = &wait_menu_confirm_countdown;
     object->unk_4D = (u8) (object->unk_4D | 0x80);

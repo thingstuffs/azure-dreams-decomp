@@ -1,6 +1,8 @@
 #include "common.h"
 #include "town/shop/item_lookup.h"
 #include "town.h"
+#include "town/shop/item.h"
+
 
 /*
  * Returns zero when get_item_chk finds no item; otherwise updates the indexed item data and

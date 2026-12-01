@@ -5,4 +5,6 @@
 
 extern u32 spu_reverb_start_address;
 
+extern s32 spu_reverb_start_addresses[];
+
 #endif

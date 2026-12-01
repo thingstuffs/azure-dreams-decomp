@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Conservative first-pass review of the union ledger.
 
-Only a zero-access member is enough for an automated retire candidate.
+Only a zero-access member is enough for an automated retire candidate.  A row held with a reason (the
+compile trial's record) keeps its status and evidence.
 Same-object proof is deliberately manual and requires creator/callback evidence.
 """
 from __future__ import annotations
@@ -26,7 +27,7 @@ def verify(rows):
             row['hold_reason'] = 'bytes'
         if (row.get('status') == 'retired' or
                 row.get('count_basis') == 'retired_historical' or
-                row.get('hold_reason') == 'bytes' or
+                row.get('hold_reason') or
                 (row.get('status') in {'proven', 'unproven', 'retire_candidate', 'retired'} and
                  row.get('evidence', '').startswith('UNION:')) or
                 row.get('retired_to_cast') or

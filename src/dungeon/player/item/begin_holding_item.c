@@ -16,21 +16,6 @@
 
 struct S_80098614_0;
 
-
-
-
-typedef struct S_80098CF8_6 {
-    u8 pad_00[0x8C];
-    void *unk_8C;
-    u8 pad_90[0xA];
-    s8 unk_9A;
-    s8 unk_9B;
-    u8 pad_9C[0x20];
-    void * unk_BC;
-    u8 pad_C0[0x64];
-    s32 unk_124;
-} S_80098CF8_6;   /* held in a saved local of begin_holding_item */
-
 #include "dungeon/data.h"
 extern u8 player_carry_frames[8];
 
@@ -90,7 +75,7 @@ print_message:
         }
     }
 
-    result = create_item_render_object((u8 *)actor - 0x20, item, 0, 0, 0);
+    result = create_item_render_object(NODE_HEADER(actor), item, 0, 0, 0);
     if (result == 0) {
         return 0;
     }
@@ -98,7 +83,7 @@ print_message:
     {
         s32 height;
 
-        result->header.update_callback = player_item_render_update_address;
+        result->header.update_callback = update_held_item_attachment;
         primitive = result->header.position;
         primitive->x.w.i = (((SpriteFrameState *)target)->tile_x << 6) + 0x20;
         primitive->y.w.i = (((SpriteFrameState *)target)->tile_y << 6) + 0x20;
@@ -110,7 +95,7 @@ print_message:
         {
             s32 data_word;
             u8 *sound_table;
-            S_80098CF8_6 *actor_view = actor;
+            PlayerRecord *player = (PlayerRecord *)actor;
             /* BYTES: Copy the packed item in one word, as in the carried slot. */
             data_word = *(s32 *)item;
             state->expiry_mode = 1;
@@ -118,14 +103,14 @@ print_message:
             state->target_position = action;
             state->lifetime = 6;
             state->item_copy = data_word;
-            actor_view->unk_BC = item;
+            player->held_item = item;
             held_word = *(s32 *)item;
             state->item = &held_item_record;
-            actor_view->unk_8C = 0;
-            actor_view->unk_124 = 0;
+            player->actor.unk_8C.word = 0;
+            player->unk_124 = NULL;
             *(s32 *)&held_item_record = held_word;
-            actor_view->unk_9A = 0x1B;
-            actor_view->unk_9B = 0;
+            player->actor.action_id = 0x1B;
+            player->actor.action_phase = 0;
             sound_table = player_carry_frames;
             (*(void * *)((u8 *)message + 0x2C)) = sound_table;
 

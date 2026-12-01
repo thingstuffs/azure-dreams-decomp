@@ -19,7 +19,6 @@
 #include "dungeon/actor/state.h"
 
 extern void advance_grineut_stored_path(void *, void *, void *, void *);
-extern void choose_block_move_slot_a(void *, void *, void *, void *);
 
 void begin_dreamin_attack(ActorRecord *action_state, ObjectPosition *update_arg, SpriteFrameState *sprite, ActorRecord *actor);
 extern void func_80173478(void *, void *, void *, void *);
@@ -29,6 +28,7 @@ extern u8 dreamin_action_continuation_address[];
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
+#include "dungeon/modules.h"
 #include "dungeon/level.h"
 #include "dungeon/monster/dreamin_frames.h"
 

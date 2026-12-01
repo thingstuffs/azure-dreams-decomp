@@ -121,7 +121,7 @@ typedef struct S_80089AA0_19 {
     u8 pad_00[0x2A];
     u16 unk_2A;
     u8 pad_2C[0x30];
-    union { s32 i; void * p; } unk_5C;   /* accessed as both */
+    u8 pad_5C[0x4];
     u8 pad_60[0xA];
     u16 unk_6A;
     u8 pad_6C[0x1];

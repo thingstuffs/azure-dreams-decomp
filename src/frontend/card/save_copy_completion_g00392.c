@@ -3,6 +3,8 @@
 #include "frontend/card/save_copy_completion_g00392.h"
 #include "frontend/libcard_callbacks_api.h"
 #include "shared/object_node.h"
+#include "main.h"
+
 
 /* Write the title and icon for the selected slot into the same save image. */
 void initialize_save_description(struct CardSaveImage *save, s32 value)

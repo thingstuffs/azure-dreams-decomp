@@ -30,11 +30,6 @@ typedef struct TargetTravelStatusBody {
     s16 active_children;
 } TargetTravelStatusBody;
 
-typedef struct ovl_18ca83c_818AABB8_S_800243B8_4 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} ovl_18ca83c_818AABB8_S_800243B8_4;
 typedef struct ovl_18ca83c_818AAE60_S_80024660_1 {
     u8 pad_00[0x2A];
     u16 unk_2A;
@@ -43,39 +38,11 @@ typedef struct ovl_18ca83c_818AAE60_S_80024660_1 {
     u8 pad_64[0x24];
     s16 unk_88;
 } ovl_18ca83c_818AAE60_S_80024660_1;
-typedef struct ovl_18ca83c_818AAE60_S_80024660_2 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-} ovl_18ca83c_818AAE60_S_80024660_2;
 typedef struct ovl_18ca83c_818AAE60_S_80024660_3 {
     u8 pad_00[0x8];
     void * unk_08;
     void * unk_0C;
 } ovl_18ca83c_818AAE60_S_80024660_3;
-typedef struct ovl_18ca83c_818AAE60_S_80024660_4 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} ovl_18ca83c_818AAE60_S_80024660_4;
-typedef struct ovl_18ca83c_818AAE60_S_80024660_5 {
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_00;   
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_04;   
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_08;   
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} ovl_18ca83c_818AAE60_S_80024660_5;
 typedef struct ovl_18ca83c_818AAE60_S_80024660_6 {
     u8 pad_00[0x2];
     u16 unk_02;
@@ -88,11 +55,6 @@ typedef struct ovl_18ca83c_818AAE60_S_80024660_7_pre {
     ObjectPosition * unk_00;
     u8 pad_04[0x14];
 } ovl_18ca83c_818AAE60_S_80024660_7_pre;
-typedef struct ovl_18ca83c_818AAE60_S_80024660_8 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_00;   
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_04;   
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_08;   
-} ovl_18ca83c_818AAE60_S_80024660_8;
 typedef struct ovl_18ca83c_818AAE60_S_80024660_9 {
     u8 pad_00[0x24];
     u8 unk_24;

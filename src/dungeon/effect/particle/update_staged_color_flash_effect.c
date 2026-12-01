@@ -553,7 +553,7 @@ void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosit
     s16 state;
     u16 timer;
 
-    owner->unk_52.u |= 0x8000;
+    owner->unk_52 |= 0x8000;
 
     z_velocity = motion->velocity_z.v;
     if (z_velocity != 0) {

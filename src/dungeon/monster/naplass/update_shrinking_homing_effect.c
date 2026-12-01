@@ -22,9 +22,9 @@ typedef struct S_80F606C0_0 {
 } S_80F606C0_0;   /* arg0 in update_shrinking_homing_effect */
 
 typedef struct S_80F606C0_1 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_08;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
 } S_80F606C0_1;   /* arg1 in update_shrinking_homing_effect */
 
 /* Moves the effect toward its target, shrinks it, and marks completion after the countdown. */
@@ -35,12 +35,12 @@ void update_shrinking_homing_effect(void *effect_arg, S_80F606C0_1 *position, Sp
     u16 scale;
     u16 frames_left;
 
-    x_delta = effect->unk_0C - position->unk_00.at02.v;
-    position->unk_00.at00.v = (s32) (position->unk_00.at00.v + ((x_delta / 4) << 0x10));
-    position->unk_04.at00.v = (s32) (position->unk_04.at00.v + (((s32) (effect->unk_0E
-        - position->unk_04.at02.v) / 4) << 0x10));
-    position->unk_08.at00.v = (s32) (position->unk_08.at00.v + (((s32) (effect->unk_10
-        - position->unk_08.at02.v) / 4) << 0x10));
+    x_delta = effect->unk_0C - position->unk_00.w.i;
+    position->unk_00.v = (s32) (position->unk_00.v + ((x_delta / 4) << 0x10));
+    position->unk_04.v = (s32) (position->unk_04.v + (((s32) (effect->unk_0E
+        - position->unk_04.w.i) / 4) << 0x10));
+    position->unk_08.v = (s32) (position->unk_08.v + (((s32) (effect->unk_10
+        - position->unk_08.w.i) / 4) << 0x10));
     advance_sprite_animation_and_textures(transform);
     phase = effect->unk_4C;
     switch (phase) {                              /* irregular */

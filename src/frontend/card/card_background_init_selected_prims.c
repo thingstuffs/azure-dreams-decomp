@@ -2,7 +2,6 @@
 #include "frontend/card.h"
 
 /* Three template words for the selected-row packet, in the server's data. */
-extern s32 D_80408CDC[3];
 
 /* Build the selected-row packet and the boundary command after it; return the next free byte. */
 void *card_background_init_selected_prims(u8 *record)

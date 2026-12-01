@@ -114,4 +114,13 @@ extern s32 D_802BC5C8[3];
 extern u8 D_8053012C[];
 extern s16 D_805301CC[];
 extern s16 D_80530590[];
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 w;
+    s16 h;
+} PackedRect;
+
+extern PackedRect D_80526470;
+
 #endif

@@ -3,25 +3,14 @@
 #include "slus/data.h"
 #include "slus/audio_sequence_state_data.h"
 
-/* S_80058B70: view of the D_80085FA8[] element struct touched here (base passed
- * to read_big_endian_word/read_sequence_halfword/read_sequence_byte; direct fields f00,f1c,f20,f24). */
-typedef struct {
-    s32 f00, f04, f08, f0c, f10, f14, f18, f1c, f20, f24, f28, f2c;
-    s32 f30, f34, f38, f3c, f40, f44;
-    s8 f48;
-    u8 f49;
-    s8 f4a, f4b, f4c, f4d[3];
-} S_80058B70;
 
-extern S_80058B70 audio_sequence_tracks[32];
 extern s32 audio_sequence_format[4];
 
-extern s32 read_sequence_byte(S_80058B70 *);
 
 /* Configures the first playback slot and playback parameters for the current mode. */
 s32 init_sequence_playback(void)
 {
-    S_80058B70 *slot = &audio_sequence_tracks[0];
+    SequenceTrack *slot = &audio_sequence_tracks[0];
     s32 stream_offset = 0;
     s32 entry_index;
     u32 timing_divisor;
@@ -33,7 +22,7 @@ s32 init_sequence_playback(void)
     case 1:
     {
         s32 header_offset = find_sequence_magic_after_offset(0);
-        slot->f00 = header_offset;
+        slot->position = header_offset;
         if (header_offset == -1) {
             return 0;
         }
@@ -47,7 +36,7 @@ s32 init_sequence_playback(void)
             audio_sequence_stream_limit[0] = 0x10000;
             first_entry_offset = find_sequence_entry_marker(0);
             audio_sequence_stream_limit[0] = first_entry_offset;
-            slot->f1c = first_entry_offset;
+            slot->next_position = first_entry_offset;
         } else {
             entry_index = 0;
             audio_sequence_stream_limit[0] = 0x10000;
@@ -55,14 +44,14 @@ s32 init_sequence_playback(void)
                 do {
                     stream_offset = find_sequence_entry_marker(stream_offset);
                     entry_index++;
-                    slot->f1c = stream_offset;
+                    slot->next_position = stream_offset;
                 } while ((u32)entry_index < (u32)audio_sequence_track_count[0]);
             }
             audio_sequence_stream_limit[0] = stream_offset;
         }
         break;
     case 0:
-        slot->f00 = 8;
+        slot->position = 8;
         audio_sequence_timing_division[0] = read_sequence_halfword(slot) & 0xFFFF;
         audio_sequence_multitrack_mode[0] = 0;
         audio_sequence_track_count[0] = 1;
@@ -70,21 +59,21 @@ s32 init_sequence_playback(void)
         audio_sequence_stream_limit[0] = find_sequence_entry_marker(0);
         timing_divisor = read_big_endian_word(slot) >> 8;
         playback_rate = 0x3938700 / timing_divisor;
-        slot->f20 = timing_divisor;
-        slot->f24 = playback_rate;
-        slot->f20 = playback_rate;
+        slot->tempo = timing_divisor;
+        slot->tick_step = playback_rate;
+        slot->tempo = playback_rate;
         scaled_rate = (playback_rate * 100) / 115;
-        slot->f24 = scaled_rate;
+        slot->tick_step = scaled_rate;
         if (scaled_rate >= 0x100) {
-            slot->f24 = 0xFF;
+            slot->tick_step = 0xFF;
         }
         switch ((u32)audio_sequence_timing_division[0]) {
         case 0x18:
         case 0x3C:
-            slot->f24 = (u32)slot->f24 >> 1;
+            slot->tick_step = (u32)slot->tick_step >> 1;
             break;
         case 0x1E:
-            slot->f24 = (u32)slot->f24 >> 2;
+            slot->tick_step = (u32)slot->tick_step >> 2;
             break;
         }
         read_sequence_byte(slot);

@@ -162,21 +162,6 @@ typedef struct Row_819232EC_S_80024AEC_1 {
     s32 unk_88;
 } Row_819232EC_S_80024AEC_1;   /* arg0 in func_80024AEC */
 
-typedef struct Row_819232EC_S_80024AEC_3 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    void * unk_08;
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-    u8 pad_0F[0x1];
-    s16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} Row_819232EC_S_80024AEC_3;   /* temp_a3 in func_80024AEC */
 
 /* Create an effect at the supplied position and initialize its rendering state. */
 typedef struct {
@@ -229,42 +214,19 @@ typedef struct Row_8192365C_S_80024E5C_0 {
     s32 unk_A0;
 } Row_8192365C_S_80024E5C_0;   /* arg0 in func_80024E5C */
 
-typedef struct Row_8192365C_S_80024E5C_1 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    u8 pad_08[0x4];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x5];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-    u8 pad_20[0xC];
-    u8 * unk_2C;
-} Row_8192365C_S_80024E5C_1;   /* arg2 in func_80024E5C */
 
 typedef struct Row_8192365C_S_80024E5C_2 {
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_00;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
     s32 unk_0C;
     s32 unk_10;
     s32 unk_14;
 } Row_8192365C_S_80024E5C_2;   /* arg1 in func_80024E5C */
 
 typedef struct Row_8192365C_S_80024E5C_3 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_04;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
     s32 unk_08;
 } Row_8192365C_S_80024E5C_3;   /* temp_a1 in func_80024E5C */
 

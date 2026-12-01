@@ -13,7 +13,7 @@ struct SpriteFrameState;
 typedef struct TimedModelTintSpellBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x8];
-    s16 unk_14;
+    u16 unk_14;
     u16 timer;
     s16 countdown;
 } TimedModelTintSpellBody;

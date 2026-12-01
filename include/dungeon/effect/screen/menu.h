@@ -57,7 +57,7 @@ typedef struct FamiliarMarkerWork {
 
 /* POLY_FT4 packet view preserving word, halfword and seam-byte operations. */
 typedef struct SpritePartQuad {
-    union { s32 word; struct { u8 addr[3], length; } bytes; } tag;
+    struct { u8 addr[3], length; } tag;
     s32 color;
     struct {
         union { s32 word; struct { s16 x, y; } parts; } xy;
@@ -164,4 +164,9 @@ void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePart
 
 void *allocate_flagged_object_node(int flags);
 extern void *screen_effect_target[];
+s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameState *data);
+s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite);
+void draw_projected_quad_with_depth_bias(void *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
+s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosition *context, SpriteFrameState *data);
+
 #endif

@@ -6,10 +6,6 @@
 #include "town/devkit/flag_test_imports.h"
 #undef AZ_FOREIGN_LOCAL_FUNC_80700D84
 
-typedef struct {
-    u8 pad[0xBBC];
-    s16 values[1];
-} InputTable;
 
 typedef struct {
     u8 pad[0x30];

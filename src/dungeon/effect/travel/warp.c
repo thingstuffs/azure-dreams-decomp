@@ -723,7 +723,7 @@ typedef struct S_819AD81C_3 {
     u8 pad_00[0x34];
     s16 unk_34;
     u8 pad_36[0x26];
-    union { void * p; s32 i; } unk_5C;   /* accessed as both */
+    void *unk_5C;
     u8 pad_60[0x28];
     s16 unk_88;
 } S_819AD81C_3;   /* node in func_819AD81C */
@@ -850,7 +850,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
                 }
                 node = primary_actor_record;
                 head = node;
-                link = ((S_819AD81C_3 *)node)->unk_5C.p;
+                link = ((S_819AD81C_3 *)node)->unk_5C;
                 node = NODE_BODY(link);
                 if (node != head) {
                     do {

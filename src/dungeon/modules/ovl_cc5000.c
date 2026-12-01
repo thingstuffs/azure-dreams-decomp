@@ -1,3 +1,4 @@
+#include "slus/stream_cue.h"
 #include "dungeon/player/object/experience.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/audio_commands.h"
@@ -159,7 +160,7 @@ void *spawn_block_slot_d(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 spawn_heig
         initialize_actor_sprite_and_animation(object, part0, part1, spawn_flags);
         result_copy->action_id = 0xFF;
         result_copy->route_room = -1;
-        result_copy->unk_8C.address = dispatch_block_turn_actions_slot_d;
+        result_copy->unk_8C.handler = dispatch_block_turn_actions_slot_d;
         try_move_actor_to_valid_position(result_copy, part0, part1, result);
     }
     return result;
@@ -183,9 +184,9 @@ void update_block_motion_and_facing_slot_d(ActorRecord *entity, ObjectPosition *
     s16 direction_index;
 
     if (g_dungeon_status.flags & 0x2000) {
-        CL_CC5000_80170C24_Callback early_callback;
+        ActorActionHandler early_callback;
 
-        early_callback = entity->unk_8C.run;
+        early_callback = entity->unk_8C.handler;
         if (early_callback == dispatch_block_turn_actions_slot_d) {
             early_callback(entity, motion, sprite, entity);
         } else {
@@ -302,30 +303,30 @@ void update_block_motion_and_facing_slot_d(ActorRecord *entity, ObjectPosition *
 
 
 /* Dispatches actor movement, attacks, spells, and status handling from dungeon flags and queued actions. */
-void dispatch_block_turn_actions_slot_d(CL_CC5000_8017102C_S_8017102C_0 *state, void *motion, CL_CC5000_8017102C_S_8017102C_2 *sprite, ActorRecord *actor) {
+void dispatch_block_turn_actions_slot_d(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
  u16 terrain_flags;
  u8 *frames;
  s32 room;
  s32 actor_flags;
  u16 flags;
  if(g_dungeon_status.flags & 0x1000) {
-  state->unk_9A=14;
+  state->action_id=14;
   advance_block_path_slot_d(state,motion,sprite,actor);
   return;
  }
  if(actor->mp==0) {
   advance_actor_pending_action(state,motion,sprite,actor);
-  if(sprite->unk_2C==cc5000_frame_set_1) return;
-  sprite->unk_2C=block_slot_d_frame_set;
+  if(sprite->frameTable==cc5000_frame_set_1) return;
+  sprite->frameTable=block_slot_d_frame_set;
   select_sprite_entry(sprite,block_slot_d_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle+actor->facing+0x100)>>9)&7],0);
   return;
  }
  {
   if(actor->flags1C & 0x200) {
-   if(sprite->unk_2C==cc5000_frame_set_1) {
-    state->unk_9A=13;
-    state->unk_9B=1;
-    state->unk_8C=0;
+   if(sprite->frameTable==cc5000_frame_set_1) {
+    state->action_id=13;
+    state->action_phase=1;
+    state->unk_8C.handler=0;
     actor->flags1C &= 0xFFFBFFFF;
     return;
    }
@@ -336,14 +337,14 @@ void dispatch_block_turn_actions_slot_d(CL_CC5000_8017102C_S_8017102C_0 *state, 
     begin_pushed_actor_move(state,motion,sprite,actor);
     return;
    }
-   if(state->unk_9A!=14) {
-    if(sprite->unk_2C!=block_slot_d_direction_frames) {
-     sprite->unk_2C=block_slot_d_direction_frames;
+   if(state->action_id!=14) {
+    if(sprite->frameTable!=block_slot_d_direction_frames) {
+     sprite->frameTable=block_slot_d_direction_frames;
      select_sprite_entry(sprite,block_slot_d_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle+actor->facing+0x100)>>9)&7],0);
     }
-    state->unk_9A=14;
+    state->action_id=14;
    }
-   state->unk_98 &= 0xFFF3;
+   state->action_state_flags &= 0xFFF3;
    if(actor->hp_delta!=0 && begin_ready_actor_directional_action(state,motion,sprite,block_slot_d_hurt_direction_frames)!=0) return;
    if(actor->flags1C & 0x80000) {
     begin_actor_move_to_target_facing(state,motion,sprite,actor);
@@ -353,14 +354,15 @@ void dispatch_block_turn_actions_slot_d(CL_CC5000_8017102C_S_8017102C_0 *state, 
    if((can_entity_gain_level(actor)<<16)!=0 && (process_selected_actor_record(state,motion,sprite,actor)<<16)!=0)
     begin_block_action_23_slot_d(state,motion,sprite,actor);
   }
-  room=find_active_rect_containing_point(sprite->tile.bytes.x,sprite->tile.bytes.y);
-  sprite->unk_26=room;
+  room=find_active_rect_containing_point(sprite->tile_x,sprite->tile_y);
+  sprite->room_index=room;
   if(actor->pending_turn_updates>0) {
    if(actor->flags1C & 0x20) {
     update_actor_status_and_mp(actor);
     return;
    }
-   if(sprite->tile.packed==reference_tile_position_alias) {
+   /* BYTES: Compare the adjacent sprite tile coordinates as one packed value. */
+   if(*(u16 *)&sprite->tile_x==reference_tile_position_alias) {
     choose_block_move_slot_d(state,motion,sprite,actor);
     return;
    }
@@ -381,7 +383,7 @@ void dispatch_block_turn_actions_slot_d(CL_CC5000_8017102C_S_8017102C_0 *state, 
      begin_block_attack_slot_d(state,motion,sprite,actor);
     return;
    case 5: case 6: case 7:
-    actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile.bytes.x,sprite->tile.bytes.y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y,&terrain_flags);
+    actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y,&terrain_flags);
     if(primary_actor_record->action_id==17) {
      begin_actor_spell_action(state,motion,sprite,block_slot_d_spell_direction_frames,dispatch_block_turn_actions_slot_d);
      return;
@@ -400,14 +402,14 @@ void dispatch_block_turn_actions_slot_d(CL_CC5000_8017102C_S_8017102C_0 *state, 
   }
   actor_flags=actor->flags1C;
   if(!(actor_flags & 0x2000) && ((s8)room<0 || !(dungeon_rooms[(s8)room].flags & 2)) && !(actor_flags & 0x430)) {
-   if((test_neighbor_position_relation(sprite->tile.bytes.x,sprite->tile.bytes.y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y)<<16)!=0)
-    actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile.bytes.x,sprite->tile.bytes.y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y,&terrain_flags);
+   if((test_neighbor_position_relation(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y)<<16)!=0)
+    actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y,&terrain_flags);
   }
-  if((g_dungeon_status.flags & 0x2000) || (sprite->unk_14 & 0x40)) return;
+  if((g_dungeon_status.flags & 0x2000) || (sprite->flags & 0x40)) return;
   frames=block_slot_d_direction_frames;
-  if(sprite->unk_2C==frames) return;
+  if(sprite->frameTable==frames) return;
  }
- sprite->unk_2C=frames;
+ sprite->frameTable=frames;
  select_sprite_entry(sprite,*((((g_game_work.view.camera_rotation.parts.viewAngle+actor->facing+0x100)>>9)&7)+frames),0);
 }
 
@@ -509,7 +511,7 @@ void advance_block_path_slot_d(void *motion, ObjectPosition *update_param, void 
 }
 
 /* Chooses a clear movement direction, records the previous tile, and updates occupancy and turn counters. */
-void choose_block_move_slot_d(Rec_func_800A9E70_arg0 *move_data, ObjectPosition *context, TileObject *position_data, ActorRecord *actor_data)
+void choose_block_move_slot_d(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data)
 {
     u16 dungeon_flags = g_dungeon_status.flags;
     s32 limit_detour = 0;
@@ -538,18 +540,18 @@ void choose_block_move_slot_d(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
         return;
     }
 
-    update_actor_proximity_flag(position_data, actor_data, 3, 6, &move_data->unk_9C);
+    update_actor_proximity_flag(position_data, actor_data, 3, 6, &move_data->route_room);
     actor_flags = actor_data->flags1C;
     if (actor_flags & 0x410) {
         if (actor_flags & 0x400) {
-            current_angle = (long)find_adjacent_actor(actor_data, position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y);
+            current_angle = (long)find_adjacent_actor(actor_data, position_data->tile_x, position_data->tile_y);
             blocker = (EntityRec *)current_angle;
             if (blocker != 0) {
                 SpriteFrameState *blocker_owner = NODE_HEADER(blocker)->sprite;
                 s16 target_angle = (s16)get_rounded_facing_and_rounding_flag(
-                    position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y,
+                    position_data->tile_x, position_data->tile_y,
                     blocker_owner->tile_x, blocker_owner->tile_y,
-                    &move_data->unk_98);
+                    &move_data->action_state_flags);
                 actor_data->facing = target_angle;
                 actor_data->movement_queue_state &= 0x7F;
                 return;
@@ -559,7 +561,7 @@ void choose_block_move_slot_d(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
                 actor_data->facing += (generate_random_value() & 7) << 9;
             }
         } else {
-            if (probe_directional_neighbor(actor_data, position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y, actor_data->facing) != 0) {
+            if (probe_directional_neighbor(actor_data, position_data->tile_x, position_data->tile_y, actor_data->facing) != 0) {
                 actor_data->movement_queue_state &= 0x7F;
                 return;
             }
@@ -582,45 +584,45 @@ void choose_block_move_slot_d(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
                         *(u16 *)((u8 *)dir_step_y + offset_index);
                 }
 
-                if (position_data->tile_position.parts.tile_x == (u16)target_x &&
-                    position_data->tile_position.parts.tile_y == (u16)target_y) {
+                if (position_data->tile_x == (u16)target_x &&
+                    position_data->tile_y == (u16)target_y) {
                     actor_data->movement_queue_state &= 0x7F;
                     return;
                 }
 
-                turn_data = (u8 *)&move_data->unk_98;
+                turn_data = (u8 *)&move_data->action_state_flags;
                 target_angle = (s16)get_rounded_facing_and_rounding_flag(
-                    position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y,
+                    position_data->tile_x, position_data->tile_y,
                     (s16)target_x, (s16)target_y, (u16 *)turn_data);
                 actor_data->facing = target_angle;
                 if (check_movement_clearance_and_height(target_angle, position_data, actor_data, 0x20) <= 0) {
                     actor_data->facing = (s16)get_rounded_facing_and_rounding_flag(
-                        position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y,
+                        position_data->tile_x, position_data->tile_y,
                         reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, (u16 *)turn_data);
                 }
                 if ((s16)test_neighbor_position_relation(
-                        position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y,
+                        position_data->tile_x, position_data->tile_y,
                         reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y) != 0) {
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->unk_9C, (u8 *)actor_data,
-                              &move_data->unk_98);
+                select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+                              &move_data->action_state_flags);
             }
         }
-    } else if (position_data->room_index >= 0 &&
-               dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->unk_9C, (u8 *)actor_data,
-                      &move_data->unk_98);
+    } else if ((s8)position_data->room_index >= 0 &&
+               dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
+        select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+                      &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
-        current_angle = (long)probe_directional_neighbor(actor_data, position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y, actor_data->facing);
+        current_angle = (long)probe_directional_neighbor(actor_data, position_data->tile_x, position_data->tile_y, actor_data->facing);
         blocker = (EntityRec *)current_angle;
         if (blocker != 0 &&
             (blocker->flags1C & ACTOR_PLAYER_SIDE) &&
             (s16)get_actor_height_difference(blocker, actor_data) < 0x81) {
             if (check_diagonal_side_height(
                     (actor_data->facing >> 9) & 0xFFFF,
-                    position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y,
+                    position_data->tile_x, position_data->tile_y,
                     (s16)(actor_data->ground_height - 0x20)) != 0) {
                 actor_data->movement_queue_state &= 0x7F;
                 return;
@@ -630,16 +632,16 @@ void choose_block_move_slot_d(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
         if (actor_data->flags1C & ACTOR_PLAYER_AWARE) {
             TileObject *target_position = &reference_tile_object;
             actor_data->facing = (s16)get_rounded_facing_and_rounding_flag(
-                position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y,
-                target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y, &move_data->unk_98);
+                position_data->tile_x, position_data->tile_y,
+                target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y, &move_data->action_state_flags);
             if ((s16)test_neighbor_position_relation(
-                    position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y,
+                    position_data->tile_x, position_data->tile_y,
                     target_position->tile_position.parts.tile_x, target_position->tile_position.parts.tile_y) != 0) {
                 if (get_actor_height_difference(primary_actor_record, actor_data) < 0x81) {
                     if (check_diagonal_side_height(
                             (actor_data->facing >> 9) & 0xFFFF,
-                            position_data->tile_position.parts.tile_x,
-                                position_data->tile_position.parts.tile_y,
+                            position_data->tile_x,
+                                position_data->tile_y,
                             (s16)(actor_data->ground_height - 0x20)) != 0) {
                         actor_data->movement_queue_state &= 0x7F;
                         return;
@@ -647,8 +649,8 @@ void choose_block_move_slot_d(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->unk_9C, (u8 *)actor_data,
-                          &move_data->unk_98);
+            select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+                          &move_data->action_state_flags);
         }
     }
 
@@ -656,7 +658,7 @@ void choose_block_move_slot_d(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
     turn_table = actor_turn_angle_offsets;
 
     for (; turn_index < 8; turn_index++) {
-        turn_flags = move_data->unk_98;
+        turn_flags = move_data->action_state_flags;
         current_angle = actor_data->facing;
         if (turn_flags & 2) {
             trial_angle = current_angle - turn_table[turn_index];
@@ -675,12 +677,12 @@ void choose_block_move_slot_d(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
 
             actor_data->facing = trial_angle;
             /* remember the cell in the actor's trail of visited cells */
-            (((u8 *)actor_data + (actor_data->movement_queue_state & 0x7F)))[0x74] = position_data->tile_position.parts.tile_x;
-            (((u8 *)actor_data + (actor_data->movement_queue_state & 0x7F)))[0x7C] = position_data->tile_position.parts.tile_y;
+            (((u8 *)actor_data + (actor_data->movement_queue_state & 0x7F)))[0x74] = position_data->tile_x;
+            (((u8 *)actor_data + (actor_data->movement_queue_state & 0x7F)))[0x7C] = position_data->tile_y;
             actor_data->movement_queue_state++;
 
             update_map_cell_flags_with_item_limit(
-                position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y,
+                position_data->tile_x, position_data->tile_y,
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
 
             {
@@ -689,18 +691,18 @@ void choose_block_move_slot_d(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
                 x_step = (u8 *)dir_step_x;
                 step_offset = (actor_data->facing >> 8) & 0xE;
                 x_step += step_offset;
-                position_data->tile_position.parts.tile_x += *x_step;
-                position_data->tile_position.parts.tile_y += *((u8 *)dir_step_y + step_offset);
+                position_data->tile_x += *x_step;
+                position_data->tile_y += *((u8 *)dir_step_y + step_offset);
             }
 
             cycle_map_cell_flags(
-                position_data->tile_position.parts.tile_x, position_data->tile_position.parts.tile_y,
+                position_data->tile_x, position_data->tile_y,
                 (actor_data->flags1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
             break;
         }
 
         if (turn_index == 0 &&
-            *(u16 *)(&reference_tile_object.tile_position.parts.tile_x) != *(u16 *)&position_data->tile_position.parts.tile_x) {
+            *(u16 *)(&reference_tile_object.tile_position.parts.tile_x) != *(u16 *)&position_data->tile_x) {
             if ((s16)check_entity_relation(actor_data,
                     NODE_BODY(primary_actor_record->previous_actor_header)) != 0) {
                 return;
@@ -718,7 +720,7 @@ void choose_block_move_slot_d(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
 
     {
         actor_data->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
-        move_data->unk_9C = position_data->room_index;
+        move_data->route_room = position_data->room_index;
         actor_data->pending_turn_updates--;
         g_dungeon_status.activity_counts.parts.pending_movement_count++;
     }
@@ -728,8 +730,8 @@ void choose_block_move_slot_d(Rec_func_800A9E70_arg0 *move_data, ObjectPosition 
     }
 
     turn_index = sample_terrain_surface_height(
-        (position_data->tile_position.parts.tile_x << 6) | 0x20,
-        (position_data->tile_position.parts.tile_y << 6) | 0x20,
+        (position_data->tile_x << 6) | 0x20,
+        (position_data->tile_y << 6) | 0x20,
         (s16)(actor_data->ground_height - 0x20));
     if (turn_index < 0x200) {
         actor_data->ground_height = turn_index;
@@ -748,7 +750,7 @@ void begin_block_hop_slot_d(ActorRecord *state, ObjectPosition *unused_position,
 }
 
 /* Starts a directional attack on a compatible nearby actor when height and dungeon activity allow it. */
-s32 try_begin_block_attack_slot_d(Rec_func_800A9E70_arg0 *action_state, ObjectPosition *motion_param, void *sprite_arg, ActorRecord *actor)
+s32 try_begin_block_attack_slot_d(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor)
 {
     ActorRecord *neighbor;
     u16 status_flags;
@@ -762,8 +764,8 @@ s32 try_begin_block_attack_slot_d(Rec_func_800A9E70_arg0 *action_state, ObjectPo
         return -1;
     }
 
-    neighbor = probe_directional_neighbor(actor, ((CL_CC5000_80171FBC_S_80171DA0_1 *)sprite_arg)->unk_24,
-                           ((CL_CC5000_80171FBC_S_80171DA0_1 *)sprite_arg)->unk_25, actor->facing);
+    neighbor = probe_directional_neighbor(actor, sprite_arg->tile_x,
+                           sprite_arg->tile_y, actor->facing);
     if ((check_entity_interaction_compatibility(actor, neighbor) << 16) == 0) {
         return 0;
     }
@@ -784,12 +786,12 @@ s32 try_begin_block_attack_slot_d(Rec_func_800A9E70_arg0 *action_state, ObjectPo
 
     apply_camera_offset_and_select_target(NODE_HEADER(actor), motion_param, 8, 0x300);
     if ((try_claim_dungeon_action_slot(actor) << 16) == 0) {
-        action_state->unk_9A = 0x11;
-        action_state->unk_9B = 0;
-        action_state->unk_8C = 0;
+        action_state->action_id = 0x11;
+        action_state->action_phase = 0;
+        action_state->unk_8C.handler = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
-        ((CL_CC5000_80171FBC_S_80171DA0_1 *)sprite_arg)->unk_2C = block_slot_d_direction_frames;
+        sprite_arg->frameTable = block_slot_d_direction_frames;
         select_sprite_entry(sprite_arg, block_slot_d_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         actor->pending_turn_updates--;
         prepare_directional_attack(actor, sprite_arg, actor->facing, 1, 0);
@@ -799,15 +801,15 @@ s32 try_begin_block_attack_slot_d(Rec_func_800A9E70_arg0 *action_state, ObjectPo
 }
 
 /* Claims the actor action slot and starts a directional attack when dungeon activity allows it. */
-void begin_block_attack_slot_d(CL_CC5000_80172180_S_80172180_1 *state, s32 position, CL_CC5000_80172180_S_80172180_2 *render_state, ActorRecord *entity) {
+void begin_block_attack_slot_d(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity) {
     entity->movement_queue_state = entity->movement_queue_state & 0x7F;
     if (!(dungeon_status_flags_alias & 0x2000) && ((try_claim_dungeon_action_slot(entity) << 0x10) == 0)) {
         apply_camera_offset_and_select_target(NODE_HEADER(entity), position, 8, 0x300);
         if ((try_claim_dungeon_action_slot(entity) << 0x10) == 0) {
-            state->action = 0x11;
-            state->handler = 0;
-            state->action_tick = 0;
-            render_state->unk_2C = block_slot_d_direction_frames;
+            state->action_id = 0x11;
+            state->unk_8C.handler = 0;
+            state->action_phase = 0;
+            render_state->frameTable = block_slot_d_direction_frames;
             select_sprite_entry(render_state, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) + block_slot_d_direction_frames), 0);
             entity->pending_turn_updates = entity->pending_turn_updates - 1;
             prepare_directional_attack(entity, render_state, entity->facing, 1, 0);
@@ -826,7 +828,7 @@ s32 check_block_action_ready_slot_d(void *entity_arg, ObjectPosition *primary_co
     state_type = (s16)relink_entity_and_clear_high_flag(primary_context_arg, secondary_context_arg, entity, 3, 6, (void *)entity + 0x9C);
     if (state_type < 0) return 0;
     if ((force_state_arg << 0x10) != 0) {
-        choose_block_move_slot_d((Rec_func_800A9E70_arg0 *)entity, primary_context_arg, secondary_context_arg, entity);
+        choose_block_move_slot_d(entity, primary_context_arg, secondary_context_arg, entity);
         result = 0;
         return result;
     }
@@ -837,7 +839,7 @@ s32 check_block_action_ready_slot_d(void *entity_arg, ObjectPosition *primary_co
         result = 0;
         return result;
     case 2:
-        choose_block_move_slot_d((Rec_func_800A9E70_arg0 *)entity, primary_context_arg, secondary_context_arg, entity);
+        choose_block_move_slot_d(entity, primary_context_arg, secondary_context_arg, entity);
         result = 0;
         return result;
     case 1:
@@ -869,7 +871,7 @@ void finish_block_tile_move_slot_d(ActorRecord *state_arg,ObjectPosition *positi
         spend_actor_mp(entity, 4);
         advance_status_timers(entity);
         if ((check_actor_floor_trap(render_state, entity) << 0x10) > 0) {
-            state->unk_8C.run = dispatch_block_turn_actions_slot_d;
+            state->unk_8C.handler = dispatch_block_turn_actions_slot_d;
             state->unk_90.value = 0;
         }
     }
@@ -1013,7 +1015,7 @@ void update_block_hop_slot_d(ActorRecord *action, ObjectPosition *motion, Sprite
             }
         }
         if ((check_actor_floor_trap(map_entry, actor) << 0x10) > 0) {
-            ((CL_CC5000_80172458_S_80172458_0 *)action)->unk_8C = dispatch_block_turn_actions_slot_d;
+            action->unk_8C.handler = dispatch_block_turn_actions_slot_d;
             on_actor_status_updated(actor);
         }
     }
@@ -1086,7 +1088,7 @@ void update_block_attack_slot_d(ActorRecord *action, ObjectPosition *motion, Spr
     case 3:
         if (sprite->flags & 0xE000) {
             spend_actor_mp(actor, 0x100);
-            ((CL_CC5000_801729A8_S_801729A8_0 *)action)->unk_8C = dispatch_block_turn_actions_slot_d;
+            action->unk_8C.handler = dispatch_block_turn_actions_slot_d;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -1193,7 +1195,7 @@ void update_block_spell_slot_d(ActorRecord *work, ObjectPosition *position, Spri
             (active_actor->unk_A6)--;
             advance_status_timers(actor);
             actor->unk_6D--;
-            work->unk_8C.address = dispatch_block_turn_actions_slot_d;
+            work->unk_8C.handler = dispatch_block_turn_actions_slot_d;
             actor->unk_73 = 0;
             actor->unk_72 = 0;
             actor->unk_46 &= 0x7FFF;
@@ -1271,7 +1273,7 @@ void update_block_spell_slot_d(ActorRecord *work, ObjectPosition *position, Spri
         }
 
         part->unk_0A--;
-        work->unk_8C.address = dispatch_block_turn_actions_slot_d;
+        work->unk_8C.handler = dispatch_block_turn_actions_slot_d;
         advance_status_timers(actor);
         actor->unk_73 = 0;
         actor->unk_72 = 0;
@@ -1284,13 +1286,13 @@ void update_block_spell_slot_d(ActorRecord *work, ObjectPosition *position, Spri
 
 /* Applies the actor value change, emits impact visuals, and returns to normal behavior after the timed
    reaction. */
-void update_block_value_reaction_slot_d(CL_CC5000_801730E0_S_801730E0_0 *state, ObjectPosition *motion, SpriteFrameState *action, ActorRecord *entity) {
+void update_block_value_reaction_slot_d(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *action, ActorRecord *entity) {
     s16 phase;
     u16 ticks_left;
     s16 wait_ticks;
-    u8 *next_script;
+    ActorActionHandler next_script;
 
-    phase = state->phase;
+    phase = state->action_phase;
     switch (phase) {
     case 0:
         apply_clamped_actor_value_delta(entity);
@@ -1301,17 +1303,17 @@ void update_block_value_reaction_slot_d(CL_CC5000_801730E0_S_801730E0_0 *state, 
         emit_scattered_effects_unless_blocked(motion);
         emit_scattered_effects_unless_blocked(motion);
         initialize_timed_motion_step(4, 6);
-        state->phase = state->phase + 1;
+        state->action_phase = state->action_phase + 1;
         if (entity->hp != 0) {
             if (action->flags & 0x8000) {
-                state->timer = 0;
-                state->phase = 2;
+                state->action_timer = 0;
+                state->action_phase = 2;
                 return;
             }
             wait_ticks = -1U;
             if (entity->flags1C & (ACTOR_MP_EMPTY | ACTOR_PARALYZED | ACTOR_ASLEEP))
                 wait_ticks = 8;
-            state->timer = wait_ticks;
+            state->action_timer = wait_ticks;
         } else {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
@@ -1320,14 +1322,14 @@ void update_block_value_reaction_slot_d(CL_CC5000_801730E0_S_801730E0_0 *state, 
             return;
         }
     case 1:
-        if (state->timer > 0) {
-            ticks_left = state->timer - 1;
-            state->timer = ticks_left;
+        if (state->action_timer > 0) {
+            ticks_left = state->action_timer - 1;
+            state->action_timer = ticks_left;
         } else {
             if (action->flags & 0x6000)
-                state->timer = 0;
+                state->action_timer = 0;
         }
-        if (state->timer != 0)
+        if (state->action_timer != 0)
             return;
         if (entity->hp == 0) {
             motion->velocity_z.v = 0;
@@ -1337,12 +1339,12 @@ void update_block_value_reaction_slot_d(CL_CC5000_801730E0_S_801730E0_0 *state, 
             return;
         }
         initialize_timed_motion_step(1, 1);
-        state->timer = 8;
-        state->phase = state->phase + 1;
+        state->action_timer = 8;
+        state->action_phase = state->action_phase + 1;
         return;
     case 2:
-        ticks_left = state->timer - 1;
-        state->timer = ticks_left;
+        ticks_left = state->action_timer - 1;
+        state->action_timer = ticks_left;
         if ((ticks_left << 0x10) > 0)
             return;
         motion->velocity_z.v = 0;
@@ -1353,7 +1355,7 @@ void update_block_value_reaction_slot_d(CL_CC5000_801730E0_S_801730E0_0 *state, 
             g_dungeon_status.pending_display_owner = ((s32)g_dungeon_status.pending_display_owner) & 0x7FFFFFFF;
         }
         next_script = dispatch_block_turn_actions_slot_d;
-        state->unk_8C = next_script;
+        state->unk_8C.handler = next_script;
         return;
     }
 }
@@ -1379,7 +1381,7 @@ void update_block_removal_slot_d(ActorRecord *state,ObjectPosition *position,Spr
  */
 void finish_block_hop_grow_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity) {
     if (update_actor_hop_and_grow(state,position,render_state,entity) != 0) {
-        state->unk_8C.run = dispatch_block_turn_actions_slot_d;
+        state->unk_8C.handler = dispatch_block_turn_actions_slot_d;
     }
 }
 
@@ -1668,7 +1670,7 @@ void finish_block_thrown_travel_slot_d(ActorRecord *body, ObjectPosition *positi
  */
 void finish_block_terrain_move_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity) {
     if (interpolate_actor_to_terrain_tile(state,position,render_state,entity) != 0) {
-        state->unk_8C.run = dispatch_block_turn_actions_slot_d;
+        state->unk_8C.handler = dispatch_block_turn_actions_slot_d;
     }
 }
 
@@ -1678,14 +1680,14 @@ void finish_block_terrain_move_slot_d(ActorRecord *state,ObjectPosition *positio
  */
 void finish_block_spinning_fall_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity) {
     if (update_spinning_actor_fall(state,position,render_state,entity) != 0) {
-        state->unk_8C.run = dispatch_block_turn_actions_slot_d;
+        state->unk_8C.handler = dispatch_block_turn_actions_slot_d;
     }
 }
 
 /* Runs update_actor_fade_in and installs dispatch_block_turn_actions_slot_d when it returns nonzero. */
 void finish_block_fade_in_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity) {
     if (update_actor_fade_in(state,position,render_state) != 0) {
-        state->unk_8C.run = dispatch_block_turn_actions_slot_d;
+        state->unk_8C.handler = dispatch_block_turn_actions_slot_d;
     }
 }
 
@@ -2217,16 +2219,16 @@ void create_segmented_effect_rings_slot_d(CL_CC5000_80174724_S_80C96F24_0 *owner
 }
 
 /* Starts action 23 once pending dungeon activity allows it, clearing the actor movement and turn state. */
-void begin_block_action_23_slot_d(S_80174B3C_1 *state, ObjectPosition *unused_position, void *unused_render_state, ActorRecord *entity) {
+void begin_block_action_23_slot_d(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity) {
     entity->movement_queue_state = entity->movement_queue_state & 0x7F;
-    state->CL_CC5000_80174B3C_handler = begin_block_action_23_slot_d;
-    state->action = 0x17;
-    state->action_tick = 0;
+    state->unk_8C.handler = begin_block_action_23_slot_d;
+    state->action_id = 0x17;
+    state->action_phase = 0;
     entity->pending_turn_updates = 0;
     if (!(g_dungeon_status.flags & 0x2000) && ((has_pending_dungeon_activity(entity) << 0x10) == 0)) {
-        state->CL_CC5000_80174B3C_handler = NULL;
-        state->action = 0x17;
-        state->action_tick = 0;
+        state->unk_8C.handler = NULL;
+        state->action_id = 0x17;
+        state->action_phase = 0;
         actor_action_reset_value = 0;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((CL_CC5000_80174B3C_S_80174B3C_2 *)(&g_dungeon_status))->unk_0A + 1);
     }
@@ -2368,7 +2370,7 @@ void update_block_replacement_slot_d(CL_CC5000_80174D14_S_80C97514_0 *state, Obj
     }
     case 5:
         render_obj = state->unk_AC;
-        render_obj = render_obj->unk_0C.u;
+        render_obj = render_obj->unk_0C;
         if (render_obj->unk_14 & 0xE000) {
             state->phase = (u8) (state->phase + 1);
         }
@@ -2423,7 +2425,7 @@ void update_block_replacement_slot_d(CL_CC5000_80174D14_S_80C97514_0 *state, Obj
  */
 void finish_block_floor_trap_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity) {
  if(resolve_actor_floor_trap_once(state,position,sprite,entity) > 0)
-  state->unk_8C.address = dispatch_block_turn_actions_slot_d;
+  state->unk_8C.handler = dispatch_block_turn_actions_slot_d;
 }
 
 /*
@@ -2432,5 +2434,5 @@ void finish_block_floor_trap_slot_d(ActorRecord *state,ObjectPosition *position,
  */
 void finish_block_action_flag_slot_d(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity) {
  if(propagate_actor_action_flag(state,position,sprite,entity) != 0)
-  state->unk_8C.address = dispatch_block_turn_actions_slot_d;
+  state->unk_8C.handler = dispatch_block_turn_actions_slot_d;
 }

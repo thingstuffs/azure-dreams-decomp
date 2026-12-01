@@ -23,14 +23,6 @@ const RectTable linked_particle_texture_rects = {{
 #include "shared/entity.h"
 
 
-typedef struct S_81994800_1 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    u8 pad_08[0x4];
-    s8 unk_0C;
-    u8 unk_0D;
-    s8 unk_0E;
-} S_81994800_1;   /* arg2 in func_8002405C */
 
 typedef struct S_81994800_2 {
     u8 pad_00[0x46];

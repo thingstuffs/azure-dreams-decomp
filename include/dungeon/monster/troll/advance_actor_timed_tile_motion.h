@@ -8,12 +8,6 @@
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/player/object.h"
 
-typedef struct T_80174C44_S_80174C44_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xB];
-    u8 phase;
-} T_80174C44_S_80174C44_0;   /* arg0 in func_80174C44 */
 
 #include "dungeon/monster/troll_frames.h"
 

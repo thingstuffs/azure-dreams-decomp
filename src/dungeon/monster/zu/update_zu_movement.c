@@ -132,7 +132,9 @@ void *spawn_zu_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
 
 typedef ActorActionHandler Callback;
 
-extern s32 refresh_actor_facing_and_lifecycle(void *, void *, void *, void *);
+struct ActorRecord;
+struct ObjectPosition;
+#include "dungeon/actor/lifecycle.h"
 extern Callback zu_callbacks[];
 
    /* arg1 in update_zu_movement */
@@ -2347,7 +2349,7 @@ void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_inp
     s16 timer;
     CylindricalEffectWork *spawned_data;
     ObjectNodeHeader *effect_object;
-    s32 effect_data;
+    ActorRecord *effect_data;
     s32 next_state;
 
     state_input->unk_A0.parts.low--;
@@ -2357,9 +2359,9 @@ void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_inp
     case 0:
         animation_flags = animation_input->flags;
         if (animation_flags & 0x8000) {
-            effect_data = (s32)actor_input->target;
+            effect_data = actor_input->target;
             if (effect_data != 0) {
-                advance_eligible_actor_or_perform_action((ActorRecord *)effect_data, 0x10, 0x10);
+                advance_eligible_actor_or_perform_action(effect_data, 0x10, 0x10);
                 state_input->action_phase = 2;
             } else {
                 state_input->action_phase = 2;
@@ -2399,7 +2401,7 @@ void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_inp
         state_input->action_phase = next_state + 1;
         return;
     case 1:
-        effect_data = (s32)actor_input->target;
+        effect_data = actor_input->target;
         if (effect_data != 0) {
             timer = state_input->action_timer;
             if (timer >= 0x12) {
@@ -2413,9 +2415,9 @@ void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_inp
         }
 
         if (state_input->action_timer == 0x14) {
-            effect_data = (s32)actor_input->target;
+            effect_data = actor_input->target;
             if (effect_data != 0) {
-                advance_eligible_actor_or_perform_action((ActorRecord *)effect_data, 0x10, 0x10);
+                advance_eligible_actor_or_perform_action(effect_data, 0x10, 0x10);
             }
         }
 

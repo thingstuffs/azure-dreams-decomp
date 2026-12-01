@@ -2,18 +2,9 @@
 #include "common.h"
 #include "town/devkit.h"
 #include "town/devkit/list_methods_data.h"
+#include "town/scene/list_setup.h"
 
-typedef struct Func808816D8Owner {
-    u8 pad10[0x10];
-    u8 *data;
-} Func808816D8Owner;
 
-typedef struct Func808816D8Rec {
-    u8 tag;
-    u8 pad1[0x13];
-} Func808816D8Rec;
-
-extern Func808816D8Owner *D_80700E40[3];
 extern void shift_index_and_add_offset(void);
 
 
@@ -35,12 +26,12 @@ void redraw_devkit_list_and_rekey_rows(s32 unused_list_length, s32 unused_row_va
         s32 check;
         s32 sentinel;
         s32 i;
-        Func808816D8Rec *rec;
+        TownSceneListRow *rec;
         check = row_base[1];
         limit = 0x80;
         if (check != limit) {
             sentinel = 0x80;
-            rec = (Func808816D8Rec *)(row_base + 1);
+            rec = (TownSceneListRow *)(row_base + 1);
             i = 0;
             do {
                 *(s32 *)((u8 *)&rec[i] + 0xB) = D_80700E48[0][*(s32 *)((u8 *)&rec[i] + 0xB)];

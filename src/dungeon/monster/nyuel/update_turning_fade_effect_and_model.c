@@ -219,7 +219,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
             return;
         }
         ((S_801749A8_11 *)target->target)->unk_2A =
-            (u16) ((Rec_D_80082E80 *)target)->unk_8A;
+            (u16) target->unk_8A;
         NODE_HEADER(sequence)->flags = (u16) (NODE_HEADER(sequence)->flags | 0x8000);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - 1);

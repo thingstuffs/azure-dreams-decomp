@@ -3,39 +3,15 @@
 #include "slus/data.h"
 #include "slus/audio_sequence_state_data.h"
 
-typedef struct {
-    /* 0x00 */ s32 f00;
-    /* 0x04 */ s32 f04;
-    /* 0x08 */ s8 pad08[8];
-    /* 0x10 */ s32 f10;
-    /* 0x14 */ s8 pad14[4];
-    /* 0x18 */ s32 f18;
-    /* 0x1C */ s32 f1C;
-    /* 0x20 */ s32 f20;
-    /* 0x24 */ s32 f24;
-    /* 0x28 */ s8 pad28[4];
-    /* 0x2C */ s32 f2C;
-    /* 0x30 */ s8 pad30[8];
-    /* 0x38 */ s32 f38;
-    /* 0x3C */ s8 pad3C[4];
-    /* 0x40 */ s32 f40;
-    /* 0x44 */ s8 pad44[4];
-    /* 0x48 */ u8 f48;
-    /* 0x49 */ u8 f49;
-    /* 0x4A */ u8 f4A;
-    /* 0x4B */ s8 pad4B[5];
-} Entity; /* 0x50 */
 
-extern Entity audio_sequence_tracks[];
 extern s32 audio_sequence_format[4];
 
-extern void scale_value_with_remainder(Entity *);
 
 /* Initialize playback slot offsets, timing, and state for the input format. */
 s32 initialize_audio_sequence_tracks(void)
 {
     u32 entity_index;
-    Entity *entity;
+    SequenceTrack *entity;
     s32 offset;
     s32 length;
     u8 *data;
@@ -70,19 +46,19 @@ s32 initialize_audio_sequence_tracks(void)
             do {
                 entity = &audio_sequence_tracks[entity_index];
                 if (audio_sequence_format[0] == 1) {
-                    entity->f00 = offset + 1;
-                    entity->f24 = default_value;
-                    entity->f20 = default_value;
+                    entity->position = offset + 1;
+                    entity->tick_step = default_value;
+                    entity->tempo = default_value;
                     seek_sequence_tag_and_schedule_step(entity);
-                    offset = entity->f00;
+                    offset = entity->position;
                 }
-                entity->f04 = entity->f00;
-                entity->f10 = read_base_128_vlq(entity);
-                entity->f48 = 0;
-                entity->f4A = 0;
-                entity->f49 = 0;
-                entity->f2C = 0;
-                entity->f40 = 0;
+                entity->unk_04 = entity->position;
+                entity->unk_10 = read_base_128_vlq(entity);
+                entity->unk_48 = 0;
+                entity->running_status = 0;
+                entity->unk_49 = 0;
+                entity->track_finished = 0;
+                entity->unk_40 = 0;
                 if (*(s32 *)&audio_sequence_timing_word != 0) {
                     scale_value_with_remainder(entity);
                 }
@@ -99,22 +75,22 @@ s32 initialize_audio_sequence_tracks(void)
         packed_default = 0x68;
         do {
             entity = &audio_sequence_tracks[entity_index];
-            entity->f00 = offset;
+            entity->position = offset;
             length = *(u16 *)(data + 0x10 + entity_index * 2);
-            entity->f18 = length;
-            entity->f24 = packed_default;
-            entity->f20 = packed_default;
-            start = entity->f00;
-            entity->f04 = start;
-            entity->f38 = start;
+            entity->step = length;
+            entity->tick_step = packed_default;
+            entity->tempo = packed_default;
+            start = entity->position;
+            entity->unk_04 = start;
+            entity->previous_position = start;
             offset += length;
-            entity->f1C = entity->f00 + entity->f18;
-            entity->f10 = read_base_128_vlq(entity);
-            entity->f48 = 0;
-            entity->f4A = 0;
-            entity->f49 = 0;
-            entity->f2C = 0;
-            entity->f40 = 0;
+            entity->next_position = entity->position + entity->step;
+            entity->unk_10 = read_base_128_vlq(entity);
+            entity->unk_48 = 0;
+            entity->running_status = 0;
+            entity->unk_49 = 0;
+            entity->track_finished = 0;
+            entity->unk_40 = 0;
             if (*(s32 *)&audio_sequence_timing_word != 0) {
                 scale_value_with_remainder(entity);
             }

@@ -5,6 +5,7 @@
 #include "dungeon/level/floor_flags.h"
 #include "modules/dungeon_floor_switch_owners.h"
 #include "m2c_compat.h"
+#include "shared/entity.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_floor.h"
 #include "shared/dungeon_item_entries.h"
@@ -192,10 +193,6 @@ typedef struct {
     s16 value;
     s16 flags;
 } floor_generate_isolated_802895E4_DungeonCell;
-typedef struct {
-    u16 unk0;
-    u16 tile;
-} floor_generate_isolated_802895E4_Walker;
 typedef struct floor_generate_isolated_80289BD4_MapCell {
     u16 unk_00;
     u16 unk_02;
@@ -217,13 +214,6 @@ typedef struct {
     u8 f2;
     u8 f3;
 } floor_generate_isolated_8028A0F4_DungeonSlot;
-typedef struct floor_generate_isolated_8028A328_S_8001D328_1 {
-    u8 unk_00;
-    u8 unk_01;
-} floor_generate_isolated_8028A328_S_8001D328_1;
-typedef struct floor_generate_isolated_8028A4AC_S_8001D4AC_1 {
-    s32 unk_00;
-} floor_generate_isolated_8028A4AC_S_8001D4AC_1;
 typedef struct {
     s16 unused[10];
     s16 stride;
@@ -252,8 +242,7 @@ typedef struct {
 extern DungeonRoomEntry generation_region_cell_entries[][16];
 extern s32 generate_random_value(void);
 extern s32 check_diagonal_side_height(u16, s16, s16, s16);
-extern s32 Control_CD(s32,void *, s32);
-#include "engine/cd.h"
+#include "modules/control_cd.h"
 extern u8 *decompress_lz(u8 *src, u8 *dst);
 extern void func_8004068C(u8 *, u8 *);
 extern s32 get_surface_height_at_coordinates(s32, s32);
@@ -341,7 +330,7 @@ s32 has_generation_link_within_pair(s16 value_a, s16 value_b);
 s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest_idx, u8 *room_marks);
 s32 choose_next_step_toward_destination(floor_generate_isolated_8028906C_Pos *start, floor_generate_isolated_8028906C_Pos *dest, s16 rnd, s16 *outX, s16 *outY);
 s16 carve_corridor_toward_destination(floor_generate_isolated_802895E4_Pos *start, floor_generate_isolated_802895E4_Pos *dest, s16 rnd, s16 *out_x, s16 *out_y,
-                  floor_generate_isolated_802895E4_Walker *walker, s32 *cost);
+                  Fixed1616 *walker, s32 *cost);
 s16 choose_unblocked_cardinal_direction(s16 x, s16 y, s16 dir);
 void pick_relative_room_edge_point(s16 side, s16 *out_x, s16 *out_y, DungeonRoom *room);
 s32 is_value_within_inclusive_bounds(s16 value, s32 lower_bound, s16 upper_bound);

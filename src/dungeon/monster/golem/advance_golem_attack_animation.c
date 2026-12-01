@@ -29,7 +29,7 @@ void advance_golem_attack_animation(ActorRecord *body, ObjectPosition *motion, S
         play_sound_if_enabled(0x803);
     }
     if (sprite->flags & 0xE000) {
-        body->unk_AC.bytes[2] = 1;
+        body->unk_AC.parts.effect_state = 1;
         actor->flags14 = (s32) (actor->flags14 | 0x40000000);
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;

@@ -5,10 +5,6 @@
 #include "town/scene.h"
 #include "town/scene/event.h"
 
-typedef struct SceneActionEntry {
-    u8 pad_00[0x18];
-    s16 flag_id;
-} SceneActionEntry;
 
 #include "town/data.h"
 

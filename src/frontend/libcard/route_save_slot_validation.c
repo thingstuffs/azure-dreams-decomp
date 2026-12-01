@@ -6,6 +6,8 @@
 #include "modules/main_server_ship_interfaces.h"
 #include "frontend/libcard.h"
 #include "main/data.h"
+#include "main.h"
+
 void func_800264D8(void *context);
 
 /* Selects a state table or handler based on the context and current status. */

@@ -17,4 +17,8 @@ u8 *clear_byte_and_advance(u8 *byte_ptr);
 
 extern u8 dungeon_trap_stepped_on_lead_message[];
 extern u8 dungeon_trap_stepped_on_tail_message[];
+extern u8 malicious_light_after_item_name_text[];
+extern u8 malicious_light_follow_up_message[];
+extern u8 malicious_light_period[];
+
 #endif

@@ -149,4 +149,7 @@ extern s32 D_800D6A70[];
 extern u16 D_80100D62;
 
 extern s8 D_80082710;
+extern TownIndexedHandler person_flag_state_callbacks[];
+extern TownIndexedHandler person_state_callbacks[];
+
 #endif

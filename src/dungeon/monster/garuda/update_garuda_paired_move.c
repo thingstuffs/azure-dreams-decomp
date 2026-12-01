@@ -33,18 +33,6 @@ typedef struct S_func_81008664_2 {
     u8 pad_20[0x68];
     u16 unk_88;
 } S_func_81008664_2;
-typedef struct S_func_81008664_3 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    u16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-    u8 pad_48[0x25];
-    s8 unk_6D;
-    u8 pad_6E[0x1A];
-    s16 unk_88;
-} S_func_81008664_3;
 typedef struct S_func_81008664_4 {
     u8 pad_00[0x14];
     u16 unk_14;
@@ -58,13 +46,7 @@ typedef struct S_func_81008664_4 {
 typedef struct S_func_81008664_5 {
     s32 unk_00;
     s32 unk_04;
-    union {
-        s32 unk_08;
-        struct {
-            u8 pad_08[2];
-            u16 unk_0A;
-        } unk_0A;
-    } unk_08;
+    Fixed1616 unk_08;
     s32 unk_0C;
     s32 unk_10;
     s32 unk_14;
@@ -209,7 +191,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         cleared_flags &= angle;
         entity->flags1C = cleared_flags;
         actor_flags = actor->action_state_flags;
-        angle = ((S_func_81008664_3 *)entity)->unk_2A;
+        angle = (u16)entity->facing;
         actor_flags |= 0xC;
         angle >>= 9;
         actor->action_state_flags = actor_flags;
@@ -245,7 +227,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         anim_table0 = D_801748F0;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table0;
-        launch_anim = ((s32) (*angle_or_count + (s16) ((S_func_81008664_3 *)entity)->unk_2A + 0x100) >> 9) & 7;
+        launch_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
         launch_anim = launch_anim + (u32) anim_table0;
         select_sprite_entry(sprite, ((S_func_81008664_9 *) launch_anim)->unk_00, 0);
         actor->action_phase = (u8) (actor->action_phase + 1);
@@ -275,7 +257,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         }
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table1;
-        fall_anim = ((s32) (*angle_or_count + (s16) ((S_func_81008664_3 *)entity)->unk_2A + 0x100) >> 9) & 7;
+        fall_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
         fall_anim = fall_anim + (u32) anim_table1;
         select_sprite_entry(sprite, ((S_func_81008664_9 *) fall_anim)->unk_00, 0);
         actor->action_phase = actor->action_phase + 1;
@@ -283,7 +265,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
     case 2:
         motion->unk_14 = (s32) (motion->unk_14 + 0xFFFE0000);
         height_adjust = entity_height_offsets[partner->unk_13];
-        partner_actor->unk_90.parts.high = (motion->unk_08.unk_0A.unk_0A + height_adjust) - 0x10;
+        partner_actor->unk_90.parts.high = (motion->unk_08.unsigned_parts.integer + height_adjust) - 0x10;
         fall_ticks = actor->action_timer - 1;
         actor->action_timer = fall_ticks;
         if ((fall_ticks << 0x10) > 0) {
@@ -293,7 +275,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         }
         saved_x = partner_sprite->unk_24;
         attempts = 0x40;
-        reverse_angle = (s16) ((S_func_81008664_3 *)entity)->unk_2A;
+        reverse_angle = entity->facing;
         saved_y = partner_sprite->unk_25;
         reverse_angle = (reverse_angle + 0x800) & 0xFFF;
         direction = reverse_angle >> 9;
@@ -324,13 +306,13 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
             sprite->tile_x = partner_sprite->unk_24 + dir_step_x[direction];
             sprite->tile_y = partner_sprite->unk_25 + dir_step_y[direction];
             landing_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20, (sprite->tile_y << 6) | 0x20,
-                (s16) (motion->unk_08.unk_0A.unk_0A - 0x80));
+                (s16) (motion->unk_08.unsigned_parts.integer - 0x80));
             entity->ground_height = landing_height;
             if (landing_height >= 0x201) {
                 continue;
             }
             partner_height = sample_terrain_surface_height((partner_sprite->unk_24 << 6) | 0x20, (partner_sprite->unk_25 << 6) | 0x20,
-                (s16) (motion->unk_08.unk_0A.unk_0A - 0x80));
+                (s16) (motion->unk_08.unsigned_parts.integer - 0x80));
             partner->unk_88 = partner_height;
             if ((s16) partner_height >= 0x201) {
                 continue;
@@ -348,16 +330,16 @@ place_actors:
         world_coord = ((world_coord << 6) + 0x20) << 0x10;
         partner_motion->unk_04 = world_coord;
         motion->unk_04 = world_coord;
-        motion->unk_08.unk_08 = (s32) (((s16) partner->unk_88 - 0x100) << 0x10);
+        motion->unk_08.v = (s32) (((s16) partner->unk_88 - 0x100) << 0x10);
         partner_actor->unk_90.value = (s32) actor->unk_90.value;
         actor->action_timer = 8;
         motion->unk_14 = (s32) ((s32) ((entity->ground_height << 0x10)
-            - motion->unk_08.unk_08) / actor->action_timer);
+            - motion->unk_08.v) / actor->action_timer);
         anim_table2 = D_801748F8;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         direction_slot = &*(u8 **)&sprite->frameTable;
         *direction_slot = anim_table2;
-        rise_anim = ((s32) (*angle_or_count + (s16) ((S_func_81008664_3 *)entity)->unk_2A + 0x100) >> 9) & 7;
+        rise_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
         rise_anim = rise_anim + (u32) anim_table2;
         select_sprite_entry(sprite, ((S_func_81008664_9 *) rise_anim)->unk_00, 0);
         refresh_actor_proximity_state(entity);
@@ -393,7 +375,7 @@ place_actors:
             s16 angle_or_duration;
             s32 return_step_offset;
 
-            angle_or_duration = ((S_func_81008664_3 *)entity)->unk_2A;
+            angle_or_duration = entity->facing;
             motion->unk_14 = 0;
             actor->action_timer = 8;
             direction = angle_or_duration >> 8;
@@ -472,7 +454,7 @@ place_actors:
         anim_table3 = garuda_frame_set_3;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         sprite->frameTable = anim_table3;
-        idle_anim = ((s32) (*angle_or_count + (s16) ((S_func_81008664_3 *)entity)->unk_2A + 0x100) >> 9) & 7;
+        idle_anim = ((s32) (*angle_or_count + entity->facing + 0x100) >> 9) & 7;
         idle_anim = idle_anim + (u32) anim_table3;
         select_sprite_entry(sprite, ((S_func_81008664_9 *) idle_anim)->unk_00, 0);
         entity->pending_turn_updates = 0;

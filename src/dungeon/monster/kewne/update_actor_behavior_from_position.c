@@ -27,11 +27,6 @@
 s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
 extern void func_8015C574(void *, ObjectPosition *, void *, ActorRecord *);
 
-extern u8 kewne_slot_c_idle_direction_frames[];
-extern u8 kewne_slot_c_hurt_direction_frames[];
-extern u8 kewne_slot_c_spell_direction_frames[];
-extern u8 kewne_slot_c_sleep_direction_frames[];
-extern u8 kewne_slot_c_turn_direction_frames[];
 
 /* Update actor animation, behavior, and facing from its status and player position. */
 void update_actor_behavior_from_position(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {

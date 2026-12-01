@@ -4,6 +4,7 @@
 
 
 #include "common.h"
+#include "engine/audio/sequence.h"
 #include "engine/audio/channel_voice.h"
 #include "slus/utility_hooks.h"
 #include "slus/audio_master_level.h"
@@ -88,11 +89,7 @@ typedef struct S_80085458
 }
 S_80085458;
 extern S_80084960 audio_channel_controls[16];
-extern S_80085458 audio_voice_records[24];
-extern void audio_refresh_sequence_voice_volumes(void);
-extern void audio_update_voice_pitch(S_80085458 *e, s32 value);
 extern void apply_tone_parameter_command(S_80084960 *e);
-extern void audio_compute_voice_stereo_volumes(S_80085458 *e, S_80084960 *rec);
 extern void audio_reset_sequence_tracks_and_channels(void);
 /* Applies a channel control change and updates affected voices. */
 void audio_apply_channel_control(u8 channel, u8 control, u32 value);

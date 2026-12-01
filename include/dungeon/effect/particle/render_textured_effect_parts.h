@@ -1,6 +1,6 @@
 #ifndef DUNGEON_OVL_183A800_H
 #define DUNGEON_OVL_183A800_H
-struct DecrementObjectCounterBody;
+struct CyclingOffsetParticleBody;
 #include "shared/dungeon_effect_views.h"
 #include "dungeon/effect/particle.h"
 #include "shared/sprite_frame_state.h"
@@ -61,17 +61,6 @@ typedef struct MotionState {
     s32 dy;
     s32 dz;
 } MotionState;
-typedef struct S_8181B078_0_pre {
-    u16 unk_00;
-} S_8181B078_0_pre;
-typedef struct S_8181B078_1 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} S_8181B078_1;
-typedef struct S_8181B078_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_8181B078_2;
 
 /* Spell state for projectile travel, impact particles, and the delayed attack. */
 typedef struct ProjectileBurstImpactBody {
@@ -90,35 +79,7 @@ typedef struct ProjectileBurstImpactBody {
     s8 unk_A2;
     s8 unk_A3;
 } ProjectileBurstImpactBody;
-typedef struct S_80024BE8_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_80024BE8_1;
-typedef struct S_80024BE8_3_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_80024BE8_3_pre;
-typedef struct S_80024BE8_3 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-    u8 pad_2C[0x34];
-    void * unk_60;
-    u8 pad_64[0xE];
-    s8 unk_72;
-    s8 unk_73;
-    u8 pad_74[0x14];
-    u16 unk_88;
-} S_80024BE8_3;
-typedef struct S_80024BE8_4 {
-    u8 pad_00[0x8];
-    void *unk_08;
-} S_80024BE8_4;
 
-typedef struct S_80024BE8_7 {
-    u8 pad_00[0x88];
-    u16 unk_88;
-} S_80024BE8_7;
 typedef struct S_80024BE8_13 {
     u8 pad_00[0x2];
     u16 unk_02;
@@ -126,29 +87,6 @@ typedef struct S_80024BE8_13 {
     u16 unk_06;
     union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
 } S_80024BE8_13;
-typedef struct S_80024BE8_15 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xE];
-    s16 unk_22;
-} S_80024BE8_15;
-typedef struct S_80024BE8_20_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_80024BE8_20_pre;
-typedef struct S_80024BE8_23_pre {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x10];
-} S_80024BE8_23_pre;
-typedef struct S_80024BE8_23 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x68];
-    u16 unk_88;
-} S_80024BE8_23;
 typedef struct Pair16 {
     s16 x;
     u16 y;
@@ -159,14 +97,13 @@ typedef struct PathBlock {
 void select_record_entry_and_value(void *state, void *entries, short index);
 void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
 extern s16 textured_effect_update_flag;
-s32 draw_linked_sprites_clipped(u8 *first_data, struct ObjectPosition *position, SpriteFrameState *value_record);
 void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_data, void *unused, void *update_data);
 void create_offset_paletted_sprite(void *unused_context, ObjectPosition *origin, SpriteFrameState *unused_id, s16 offset_x, s16 offset_y, s16 offset_z);
 s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_position);
-void move_and_animate_sprite_until_expired(MotionState *state, s32 *sum, SpriteFrameState *flags);
-void advance_scattered_directional_particle(void *object_data, s16 *position);
+void move_and_animate_sprite_until_expired(MotionState *state, ObjectPosition *position, SpriteFrameState *flags);
+void advance_scattered_directional_particle(PointRecord *object, ObjectPosition *position);
 void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x, s16 offset_y, s16 offset_z);
-void cycle_moving_effect_phase(struct DecrementObjectCounterBody *object, ObjectPosition *position, S_8181B078_2 *source);
+void cycle_moving_effect_phase(struct CyclingOffsetParticleBody *object, ObjectPosition *position, SpriteFrameState *sprite);
 void create_cycling_offset_particle(void *source, s32 offset_x, s32 offset_y, s32 offset_z, s16 effect_value);
 /* Lifetime counter for the spawned projectile impact sprite. */
 typedef struct TimedSpriteImpactBody {
@@ -176,17 +113,16 @@ typedef struct TimedSpriteImpactBody {
 void grow_timed_sprite_effect(TimedSpriteImpactBody *state, ObjectPosition *unused, SpriteFrameState *target);
 
 /* State, animation phase, and lifetime for the counter-driven moving effect. */
-typedef struct DecrementObjectCounterBody {
+typedef struct CyclingOffsetParticleBody {
     u8 pad_00[0x2];
-    u16 unk_02;
+    u16 frames_left;
     u8 pad_04[0x18];
-    s16 unk_1C;
-    s16 unk_1E;
-    u8 pad_20[0x8];
-    u8 unk_28;
-    u8 pad_29[0x37];
-    s32 unk_60;
-} DecrementObjectCounterBody;
+    s16 phase_ticks;
+    s16 phase;
+    SpritePartTexture part;
+    u8 pad_2C[0x34];
+    s32 rise_speed;
+} CyclingOffsetParticleBody;
 
 extern s32 cycling_offset_particle_sprite_source[];
 extern u8 projectile_impact_sprite_source[];

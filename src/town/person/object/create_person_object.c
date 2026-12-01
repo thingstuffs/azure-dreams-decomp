@@ -10,7 +10,6 @@
 #endif
 
 extern void *create_town_effect_object(s32 parent, s32 position, void *object_value, s32 state_value); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern void fill_position_history(void);
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person.h"
 #include "engine/node.h"

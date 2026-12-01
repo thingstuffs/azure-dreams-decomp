@@ -39,8 +39,8 @@ void move_item_to_shop_target_and_store(void *object_arg, struct MovingCollider 
     add_motion_deltas_to_position(motion);
     apply_bound_adjustments(context, motion);
     resolve_collider_overlaps(context, motion);
-    ticks_or_flags = object->unk_6C.as_u16 - 1;
-    object->unk_6C.as_u16 = ticks_or_flags;
+    ticks_or_flags = object->unk_6C - 1;
+    object->unk_6C = ticks_or_flags;
     if ((ticks_or_flags << 0x10) <= 0) {
         itm_mon_koyaw_set(shop_target_entry_index, object_arg + 0x4C, &town_slot_snapshot, 0);
         unlink_scene_list_node(object_arg);

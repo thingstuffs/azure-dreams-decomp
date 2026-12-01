@@ -18,7 +18,7 @@ s32 traverse_nodes_and_render_unflagged(TrackedSpriteEffect *node) {
 
     scratch->angles.vx = -state->view.camera_rotation.parts.camera_rotation_x;
     scratch->angles.vy = -state->view.camera_rotation.parts.camera_rotation_y;
-    scratch->angles.vz = state->view.view_rotation_offset.parts.view_rotation_offset_z;
+    scratch->angles.vz = state->view.view_rotation_offset.view_rotation_offset_z;
 
     for (;;) {
         ObjectNodeHeader *object = node->owner;

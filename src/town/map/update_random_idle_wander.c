@@ -9,16 +9,6 @@
 #include "shared/sprite_source.h"
 #include "town/person.h"
 
-extern SpriteSourceEntry *D_800D210C[4];
-extern SpriteSourceEntry D_800E9CD4[];
-extern SpriteSourceEntry D_800E9CFC[];
-extern SpriteSourceEntry D_800E9D0C[];
-extern SpriteSourceEntry D_800E9D34[];
-extern SpriteSourceEntry D_800E9D54[];
-extern SpriteSourceEntry D_800E9D8C[];
-extern SpriteSourceEntry D_800E9DAC[];
-extern SpriteSourceEntry D_800E9DD4[];
-extern SpriteSourceEntry D_800E9DEC[];
 
 /* Updates random idle actions, bounded wandering, and sprite animation. */
 void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_context) {

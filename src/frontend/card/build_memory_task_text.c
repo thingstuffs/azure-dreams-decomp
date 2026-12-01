@@ -9,8 +9,6 @@
 typedef struct Local64 { s32 word; s8 byte; u8 pad[59]; } Local64;
 typedef struct Local16 { u8 data[16]; } Local16;
 
-typedef struct { s32 word; s8 byte; } TextConstant;
-extern TextConstant card_dev_remaining_saves_lead_message;
 
 /* Builds count-dependent text and sets its display position. */
 void build_memory_task_text(CardDevSlotDetails *panel) {

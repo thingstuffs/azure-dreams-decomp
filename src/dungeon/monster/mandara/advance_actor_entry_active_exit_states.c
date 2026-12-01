@@ -40,8 +40,6 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 extern void func_80174250(void *, void *, void *, void *);
 
-extern u8 mandara_action_resume_address[];
-extern u8 mandara_object_callback[];
 
 /* Advances the actor action through its entry, active, and exit animation states. */
 /* Animates entry and exit palette changes for status slot 1, processes turns while active, and restores

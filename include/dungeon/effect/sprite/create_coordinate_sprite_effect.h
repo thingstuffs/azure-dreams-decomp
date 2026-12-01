@@ -21,14 +21,6 @@ typedef struct {
     s16 value;
 } Row_818A48C4_Func818A48C4Object;
 
-typedef struct Row_818A4948_S_func_818A4948_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} Row_818A4948_S_func_818A4948_2;
 
 /* Creates and initializes an object with the supplied data and coordinates. */
 /* Increment the object counter and pass the low 32 bits of the value to the helper. */
@@ -81,14 +73,6 @@ typedef struct Row_818A4CA0_S_818A4CA0_1 {
     u16 unk_0C;
 } Row_818A4CA0_S_818A4CA0_1;   /* arg0 in func_800244A0 */
 
-typedef struct Row_818A4CA0_S_818A4CA0_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} Row_818A4CA0_S_818A4CA0_2;   /* arg1 in func_800244A0 */
 
 /* Create a sprite effect at a random offset from the supplied position. */
 typedef struct Row_818A4E74_S_func_818A4E74_0 {
@@ -98,14 +82,6 @@ typedef struct Row_818A4E74_S_func_818A4E74_0 {
 
 /* Increment the object counter and store a random remainder modulo 4096 in the target. */
 
-typedef struct Row_818A4ED0_S_818A4ED0_3 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} Row_818A4ED0_S_818A4ED0_3;   /* arg1 in func_800246D0 */
 
 /* Creates an object at the supplied position with a randomized rotation. */
 #include "dungeon/effect/screen.h"

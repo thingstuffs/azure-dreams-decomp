@@ -34,7 +34,7 @@ void update_person_object(void *object_arg, s32 update_ctx, SpriteFrameState *di
         return;
     }
     update_state_when_active(update_ctx);
-    object->unk_50.as_xcdccad(object, object, update_ctx, display);
+    object->unk_50(object, object, update_ctx, display);
     if (!(((ObjectRetirementFlags *)object)[-1].flags & 0x8000)) {
         frame_index = quantize_heading_to_sector(object->unk_72, object->unk_64);
         if (object->unk_74 != frame_index) {

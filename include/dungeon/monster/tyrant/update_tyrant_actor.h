@@ -17,20 +17,15 @@ typedef void (*T_80170AA4_EntityCallback)(void *, void *, void *, void *);
 
 
 
-typedef struct T_80170AA4_S_80170AA4_1 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x5C];
-    u16 unk_88;
-} T_80170AA4_S_80170AA4_1;   /* entity in func_80170AA4 */
 
    /* arg1 in func_80170AA4 */
 
 extern void func_80042984(void *entity);
 extern void advance_sprite_animation_and_textures(void *entity);
-extern s32 refresh_actor_facing_and_lifecycle();
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 extern T_80170AA4_EntityCallback tyrant_callbacks[];
 void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *map_object_arg, ActorRecord *actor_state_arg);

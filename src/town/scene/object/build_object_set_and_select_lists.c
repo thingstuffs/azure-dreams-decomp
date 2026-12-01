@@ -9,10 +9,6 @@
 
 typedef s32 (*TownCallback)(void *, void *, s32);
 
-typedef struct S_8001A044_0 {
-    u8 pad_00[0x6000];
-    void * unk_6000;
-} S_8001A044_0;   /* page in build_object_set_and_select_lists */
 
 typedef struct S_8001A044_1 {
     void * unk_00;
@@ -36,10 +32,6 @@ typedef struct S_8001A044_4 {
 } S_8001A044_4;
 
 
-typedef struct S_8001A044_6 {
-    u8 pad_00[0x6000];
-    void * unk_6000;
-} S_8001A044_6;   /* page2 in build_object_set_and_select_lists */
 
 typedef struct S_8001A044_7 {
     union { void * p; s32 i; } unk_00;   /* accessed as both */
@@ -76,8 +68,8 @@ void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)
     S_8001A044_4 *direct_record;
     register S_8001A044_8 *group_data;
     register S_8001A044_7 *lookup_entry;
-    register S_8001A044_0 *data_page;
-    register S_8001A044_6 *list_page;
+    register TownResidentPage *data_page;
+    register TownResidentPage *list_page;
     register TownServiceTable *callbacks;
     TownCallback report_count;
     S_8001A044_1 *group_bank;
@@ -90,14 +82,14 @@ void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)
         record_index = 0;
         p = ost_w;
         if (*records != 0) {
-            data_page = (S_8001A044_0 *)0x80010000;
+            data_page = (TownResidentPage *)0x80010000;
             do {
                 scaled_index = record_index * 8;
                 flag_bits = *(s32 *)(((scaled_index - record_index) * 4) + (u8 *)records);
                 group_bits = flag_bits >> 0x13;
                 flag_bits = flag_bits >> 0x17;
                 bank_bits = flag_bits & 1;
-                group_entry = ((Rec_D_80016000 *)(data_page->unk_6000))->unk_30;
+                group_entry = data_page->scene_root->unk_30;
                 group_bank = (void *)(bank_bits * 4);
                 group_bank = (void *)((u32)group_bank + (u32)group_entry);
                 group_entry = (void *)(group_bits & 0x7E0);
@@ -106,7 +98,7 @@ void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)
                 if (group_entry->unk_0A != 0 || bank_bits != 0) {
                     record = (void *)((u32)(record_index * 0x1C) + (unsigned long)records);
                     if (record->unk_08 != 0) {
-                        ((Rec_D_80016000 *)(data_page->unk_6000))->unk_14 = record_index;
+                        data_page->scene_root->unk_14 = record_index;
                         variant_index = find_eligible_entry(record, group_bits);
                         updated_flags = (record->unk_00 & ~0xFF) |
                                    (variant_index & 0xFF);
@@ -143,14 +135,14 @@ void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)
     pp = (s32 *)((u8 *)osel_w - 4);
     record_index = previous_group;
     if (*records != 0) {
-        list_page = (S_8001A044_6 *)0x80010000;
+        list_page = (TownResidentPage *)0x80010000;
         do {
             record_flags = *(s32 *)((((record_index * 8) - record_index) * 4) + (u8 *)records);
             flag_bits = record_flags >> 0x18;
             group_id = flag_bits & 0x3F;
             if (group_id != previous_group) {
                 bank_bits = record_flags >> 0x15;
-                group_data = ((Rec_D_80016000 *)(list_page->unk_6000))->unk_30;
+                group_data = list_page->scene_root->unk_30;
                 flag_bits = bank_bits & 4;
                 lookup_entry = (void *)((u32)flag_bits + (unsigned long)group_data);
                 entry_address = group_id << 5;

@@ -7,7 +7,8 @@
 #include "dungeon/item/state.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void update_all_actor_proximity_flags(s16 near_limit, s16 far_limit);
+#include "dungeon/item.h"
+
 
 /* Updates the default or linked state and dispatches action (3, 6). */
 void refresh_actor_proximity_state(ActorRecord *context) {

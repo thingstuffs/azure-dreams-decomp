@@ -54,6 +54,6 @@ void update_block_attack_slot_f(ActorRecord *action, ObjectPosition *motion, Spr
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/tile_object.h"
-void choose_block_move_slot_a(Rec_func_800A9E70_arg0 *move_data, void *context, TileObject *position_data, ActorRecord *actor_data);
+void choose_block_move_slot_a(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 
 #endif

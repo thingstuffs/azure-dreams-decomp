@@ -6,28 +6,7 @@
 #include "shared/object_flags.h"
 
 
-typedef struct T_80170AD0_S_80170AD0_0 {
-    u8 pad_00[0x94];
-    s16 unk_94;
-    u8 pad_96[0xC];
-    s16 unk_A2;
-    u8 pad_A4[0x4];
-    void * unk_A8;
-} T_80170AD0_S_80170AD0_0;   /* arg0 in func_80170AD0 */
 
-typedef struct T_80170AD0_S_80170AD0_1 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    void * unk_08;
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-    u8 pad_0F[0xD];
-    u16 unk_1C;
-    u16 unk_1E;
-    u8 pad_20[0x2];
-    s16 unk_22;
-} T_80170AD0_S_80170AD0_1;   /* effect in func_80170AD0 */
 
 typedef struct T_80170AD0_S_80170AD0_2 {
     u8 pad_00[0x3];

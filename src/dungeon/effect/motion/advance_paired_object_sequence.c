@@ -119,8 +119,6 @@ extern void *create_six_trailing_effects(s16, s16, s16, void *);
 #include "engine/scene.h"
 #include "dungeon/item.h"
 
-extern void draw_paired_clipped_sprites(void *, void *);
-extern void * build_status_effect_name_list(void *, void *);
 
 /* Advance the paired-object sequence, animating both objects and displaying the result. */
 void advance_paired_object_sequence(ActorRecord *sequence, S_800253C0_10 *position, void *actor, ActorRecord *owner)

@@ -1,3 +1,4 @@
+#include "dungeon/actor/salam_particles.h"
 #include "common.h"
 #include "shared/object_flags.h"
 #include "dungeon/level.h"

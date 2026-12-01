@@ -7,4 +7,5 @@ struct Source;
 /* Copy the template into a window parameter container. */
 void copy_window_params(struct Container *container, struct Source *source);
 
+void create_default_window_object(void *value);
 #endif

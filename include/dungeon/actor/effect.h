@@ -12,8 +12,7 @@ void *create_owner_linked_pulsing_effect(ObjectPosition *spawn_pos, ActorRecord 
 
 
 
-struct S_800CABA8_0;
-void advance_damage_effect_and_particles(struct S_800CABA8_0 *effect, ObjectPosition *context, SpriteFrameState *record, ActorRecord *actor);
+void advance_damage_effect_and_particles(ActorRecord *effect, ObjectPosition *context, SpriteFrameState *record, ActorRecord *actor);
 
 
 
@@ -102,4 +101,7 @@ extern s32 item_lost_message;
 extern u8 paralysis_failed_message[];
 extern s32 paralysis_status_label;
 extern u8 paralyzed_message[];
+void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 *payload_ptr, s32 field_aa, s32 field_ac, s32 field_ae);
+s32 select_random_eligible_item_entry(void *actor);
+
 #endif

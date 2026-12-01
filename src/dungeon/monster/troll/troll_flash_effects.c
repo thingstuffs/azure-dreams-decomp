@@ -101,22 +101,22 @@ void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, void *posit
     u16 scale_y;
     u16 ticks_left;
 
-    position->unk_00.at00.v += effect->unk_40;
+    position->unk_00.v += effect->unk_40;
     effect->unk_40 += effect->unk_4C;
-    if (check_left_tile_and_center_height(position->unk_00.at02.v,
-                      position->unk_04.at02.v,
+    if (check_left_tile_and_center_height(position->unk_00.unsigned_parts.integer,
+                      position->unk_04.unsigned_parts.integer,
                       position->unk_08.at02.v) << 16) {
-        position->unk_00.at00.v -= effect->unk_40;
+        position->unk_00.v -= effect->unk_40;
         effect->unk_40 = 0;
         effect->unk_4C = 0;
     }
 
-    position->unk_04.at00.v += effect->unk_44;
+    position->unk_04.v += effect->unk_44;
     effect->unk_44 += effect->unk_50;
-    if (check_left_tile_and_center_height(position->unk_00.at02.v,
-                      position->unk_04.at02.v,
+    if (check_left_tile_and_center_height(position->unk_00.unsigned_parts.integer,
+                      position->unk_04.unsigned_parts.integer,
                       position->unk_08.at02.v) << 16) {
-        position->unk_04.at00.v -= effect->unk_44;
+        position->unk_04.v -= effect->unk_44;
         effect->unk_44 = 0;
         effect->unk_50 = 0;
     }
@@ -124,12 +124,12 @@ void update_growing_bouncing_effect(T_80170F94_S_80170F94_1 *effect, void *posit
     position->unk_08.at00.v += effect->unk_48;
     effect->unk_48 += effect->unk_54;
     height = position->unk_08.at02.v;
-    if (sample_terrain_surface_height(position->unk_00.at02.v,
-                      position->unk_04.at02.v,
+    if (sample_terrain_surface_height(position->unk_00.unsigned_parts.integer,
+                      position->unk_04.unsigned_parts.integer,
                       (s16)(position->unk_08.at02u.v - 4)) - 0x10 < height) {
         effect->unk_48 = 0;
         position->unk_08.at02.v = sample_terrain_surface_height(
-            position->unk_00.at02.v, position->unk_04.at02.v,
+            position->unk_00.unsigned_parts.integer, position->unk_04.unsigned_parts.integer,
             (s16)(position->unk_08.at02u.v - 4)) - 0x11;
         position->unk_08.at00u.v = 0;
         if (effect->unk_0E == 0) {

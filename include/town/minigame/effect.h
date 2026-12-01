@@ -27,7 +27,7 @@ typedef struct CopyRecord {
 /* Body shared by the snowball scene effect creator and copy callback. */
 typedef struct SceneEffectCopyObject {
     /* 0x00 */ u8 pad_00[0x2];
-    /* 0x02 */ union { u16 u; s16 s; } timer;
+    /* 0x02 */ u16 timer;
     /* 0x04 */ void *source;
 } SceneEffectCopyObject;
 

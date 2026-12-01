@@ -20,4 +20,12 @@ void create_accelerating_return_particle(ObjectNodeHeader *, s32, s32, s32, s32,
 void fade_and_rotate_timed_effect(void *, ObjectPosition *, SpriteFrameState *);
 extern const PackedOffsets dungeon_18f4800_offsets;
 extern s16 D_80025118[5];
+typedef struct TimedEffectNode {
+    ObjectNodeHeader header;
+    u8 pad20[2];
+    s16 ticks_left;
+    u8 pad24[0x1C];
+    Packed12 image_data;
+} TimedEffectNode;
+
 #endif

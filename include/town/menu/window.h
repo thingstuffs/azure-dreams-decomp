@@ -95,24 +95,6 @@ typedef struct func_800A02F0_S_8009DA50_1 {
     u16 unk_1A;
 } func_800A02F0_S_8009DA50_1;
 
-typedef struct {
-               u8 pad[0x4D];
-               u8 unk4D;
-               u8 pad2[0x2];
-               void (*unk50)(void *, void *, s32, SpriteFrameState *);
-} func_800A06C8_EntityLike;
-
-typedef struct func_800A075C_S_func_8009DEBC_0 {
-    u8 pad_00[0x15];
-    u8 unk_15;
-    u8 pad_16[0x37];
-    u8 unk_4D;
-    u8 pad_4E[2];
-    void (*unk_50)(void *, void *, s32, s32);
-    u8 pad_54[0x58];
-    u8 unk_AC;
-} func_800A075C_S_func_8009DEBC_0;
-
 typedef struct func_800A0C10_TownRecord {
     u8 bytes[0x54];
 } func_800A0C10_TownRecord;
@@ -178,10 +160,10 @@ void collect_overlapping_rectangles(SignedPair16 *query_max, SignedPair16 *query
 void rectangle_to_four_corners(func_800A0284_S_8009D9E4_0 *rectangle, func_800A0284_S_8009D9E4_1 *vertices);
 void process_eligible_entries(TownSpawnEntry *entries, void *bounds, s32 origin_x, s32 origin_y);
 void set_window_sprite_for_mode(void *owner, struct SpriteFrameState *object, s32 mode, s32 flags);
-void retire_or_run_record_callback(void *object, s32 source, s32 context);
-void invoke_entity_callback_and_follow_up(func_800A06C8_EntityLike *entity, s32 callback_id, SpriteFrameState *callback_data);
-void dispatch_object_or_switch_alternate_state(func_800A075C_S_func_8009DEBC_0 *object, s32 source, s32 context);
-void install_state_dispatch_callback(func_800A075C_S_func_8009DEBC_0 *object, ObjectPosition *position);
+void retire_or_run_record_callback(void *object, ObjectPosition *position, SpriteFrameState *sprite);
+void invoke_entity_callback_and_follow_up(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *callback_data);
+void dispatch_object_or_switch_alternate_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
+void install_state_dispatch_callback(TownObjectRecord *object, ObjectPosition *position);
 s32 store_target_record_script_state(void);
 s32 open_monster_status_window(void);
 s32 close_monster_status_window(void);
@@ -208,9 +190,7 @@ void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 void func_80047784(SpriteFrameState *object, s16 table_index, s16 entry_index);
 void unlink_node_if_registered(void *block_data);
 extern void advance_sprite_animation_and_textures(void *callback_data);
-s32 update_object_and_clear_status_fields();
 #include "town/player/state.h"
-extern s32 update_state_when_active(s32 state);
 void register_node_if_unregistered(void *block_data, void *registration_id);
 struct MovingCollider;
 #include "town/event/object.h"
@@ -221,7 +201,6 @@ void *load_and_open_monster_status_display(struct ActorRecord *actor, s32 second
 struct ObjectNodeHeader;
 void destroy_monster_status_object(struct ObjectNodeHeader *object);
 #include "engine/item.h"
-void clear_action_globals(void);
 #include "town/shop/resource_entry_initialization_g01156.h"
 
 extern u8 lit_mesh_renderer_address[];
@@ -229,10 +208,6 @@ extern TownRectangle **town_script_slot_cursor;
 extern s32 D_801006D0;
 extern TownRectangle *town_overlap_slots[];
 typedef void (*TownObjectCallback)(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *sprite);
-typedef union TownObjectCallbackEntry {
-    TownObjectCallback callback;
-    u32 address;
-} TownObjectCallbackEntry;
 extern TownObjectCallback town_object_callbacks[172];
 extern u16 town_facing_angles[];
 extern u8 window_node_list_storage[];

@@ -16,7 +16,6 @@
  * into .text-referenced .rodata, which is what makes the object LINK. */
 
 extern u32 gpu_scratch_write_pointer[1];     /* retail extent 5: small data at -G8 */
-extern u16 D_80083164[];
 
 #define CDBUF (cd_command_result.bytes)
 

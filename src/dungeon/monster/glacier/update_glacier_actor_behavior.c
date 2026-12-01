@@ -27,7 +27,6 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 extern void initialize_depth_sprite_object(ObjectNodeHeader *, void *, ObjectPosition *);
-extern void choose_block_move_slot_a(void *, void *, void *, void *);
 extern void func_8017412C(void *, void *, void *, void *);
 
 extern u8 D_80170A0C[];
@@ -35,6 +34,7 @@ extern u8 D_80170A0C[];
 #include "dungeon/monster/glacier.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
+#include "dungeon/modules.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/monster/glacier_frames.h"
 #include "dungeon/monster/saber.h"

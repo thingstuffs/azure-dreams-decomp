@@ -17,7 +17,10 @@ typedef void (*Callback)(void *, void *, void *, void *);
 #include "slus.h"
 extern Callback uboat_callbacks[];
 
-extern s32 refresh_actor_facing_and_lifecycle(void *, void *, void *, void *);
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 
    /* part in update_actor_visual_motion */
 
@@ -219,7 +222,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
             }
         }
 
-        if (body->unk_B4.bytes[1] != 0) {
+        if (body->unk_B4.parts.aura_active != 0) {
             body->unk_90.parts.high = 0;
         }
     }

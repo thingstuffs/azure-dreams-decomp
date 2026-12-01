@@ -8,6 +8,7 @@
 #include "shared/object_flags.h"
 #include "engine/graphics.h"
 #include "engine/texture.h"
+#include "engine/util/field_buffer.h"
 
 
 /*
@@ -331,13 +332,13 @@ s32 allocate_item_window_buffers(ovl_1830850_818110CC_Unk818110CC *state, s32 in
 {
     s32 success = 0;
     s32 *buffer = state->unk58;
-    s32 call_result;
+    void *call_result;
 
-    call_result = func_80049004(buffer, input, 6);
-    state->unk54 = call_result;
+    call_result = rebuild_pointer_pool(buffer, input, 6);
+    state->unk54 = (unsigned long)call_result;
     if (call_result != 0) {
         call_result = append_allocated_node_body(buffer, 6);
-        state->unk74 = call_result;
+        state->unk74 = (unsigned long)call_result;
         if (call_result != 0) {
             state->unk38[0] = display_vector_defaults.unk0;
             state->unk38[1] = display_vector_defaults.unk4;

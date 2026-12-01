@@ -332,7 +332,6 @@ loop_top:
 #endif
 
 
-extern SpritePartCommand arc_trail_part_commands[7];
 
 /* Allocate a node and initialize its child with supplied values and shared source data. */
 void create_linked_effect_controller(ObjectNodeHeader *node_value, void *child_value)

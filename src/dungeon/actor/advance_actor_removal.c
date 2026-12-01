@@ -128,7 +128,7 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
     S_800AB778_9 *globals4;
     S_800AB778_15 *globals16;
     s32 *update_flags;
-    s32 state4_owner;
+    void *state4_owner;
     s32 effect_actor_flags;
     void *state4_event;
     register void *state4_result;
@@ -273,10 +273,10 @@ s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, Sp
         NODE_HEADER(actor)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         state4_count = ((u16)g_dungeon_status.activity_counts.parts.pending_action_count);
-        state4_owner = ((s32)g_dungeon_status.active_actor);
+        state4_owner = g_dungeon_status.active_actor;
         state4_count--;
         g_dungeon_status.activity_counts.parts.pending_action_count = state4_count;
-        if (state4_owner == (s32)actor) {
+        if (state4_owner == actor) {
             g_dungeon_status.active_actor = 0;
             return 0;
         }

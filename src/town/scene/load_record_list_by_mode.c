@@ -1,10 +1,10 @@
 #include "common.h"
 #include "town/devkit.h"
 #include "town/scene.h"
+#include "town/scene/list_setup.h"
 
 typedef s32 (*TownCallback3)(void *, void *, s32);
 typedef s32 (*TownCallback1)(s32);
-typedef struct { u8 tag; u8 pad[0x13]; } TownRec;
 
 typedef struct TownGlobals {
     u8 pad_0000[0x3514];
@@ -29,7 +29,7 @@ void load_record_list_by_mode(s32 table_index, s32 mode) {
     void *entry_ptr;
     s32 sentinel;
     s32 i;
-    TownRec *rec;
+    TownSceneListRow *rec;
     if (D_town_flag_load_view.flag45F0 != 0) {
         (*(TownCallback3 *)((u8 *)D_town_ptr_view.callbacks4610 + 0x64))(
             D_town_data_view.data3514, D_town_ptr_view.data353C, 0xE1);
@@ -45,7 +45,7 @@ void load_record_list_by_mode(s32 table_index, s32 mode) {
     entry_ptr = *(void **)((u8 *)D_town_ptr_view.state4604 + 0x10);
     if (*((u8 *)entry_ptr + 1) != 0x80) {
         sentinel = 0x80;
-        rec = (TownRec *)((u8 *)entry_ptr + 1);
+        rec = (TownSceneListRow *)((u8 *)entry_ptr + 1);
         i = 0;
         do {
             *(s32 *)((u8 *)&rec[i] + 0xB) =

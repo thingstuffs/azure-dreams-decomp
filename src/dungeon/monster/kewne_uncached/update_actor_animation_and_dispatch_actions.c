@@ -28,11 +28,6 @@ extern s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_pa
 extern void func_80151078(void *, void *, void *, void *);
 
 extern u8 D_8014DFA4[];
-extern u8 kewne_uncached_slot_a_idle_direction_frames[];
-extern u8 kewne_uncached_slot_a_hurt_direction_frames[];
-extern u8 kewne_uncached_slot_a_spell_direction_frames[];
-extern u8 kewne_uncached_slot_a_sleep_direction_frames[];
-extern u8 kewne_uncached_slot_a_turn_direction_frames[];
 
 /* Update actor animation and dispatch dungeon actions based on status and position. */
 void update_actor_animation_and_dispatch_actions(ActorRecord *actor, ObjectPosition *actor_aux, SpriteFrameState *sprite, ActorRecord *entity) {

@@ -143,7 +143,7 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y);
 void mark_tiles_in_view_direction(void);
 
 /* Base address view used by clear_listed_tile_flags; cells start at +0x4000. */
-extern u8 shared_decode_staging_buffer[16400];
+#include "shared/resident_resources.h"
 
 /* Callback entry points. */
 s32 queue_projected_mesh_points_and_texture_packets(u8 *node_data, u16 *position);
@@ -258,5 +258,7 @@ extern u8 D_80024050[];
 extern u8 D_80024D84[9];
 extern u8 D_800251E8[9];
 extern s32 D_8002548C;
+
+extern SpritePartCommand arc_trail_part_commands[7];
 
 #endif

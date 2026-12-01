@@ -32,4 +32,8 @@ s32 StartCARD(void);
 void _bu_init(void);
 void ChangeClearPAD(s32);
 
+s32 DisableEvent(s32 event);
+
+s32 erase(char *);
+
 #endif

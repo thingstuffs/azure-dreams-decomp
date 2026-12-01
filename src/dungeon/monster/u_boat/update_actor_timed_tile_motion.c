@@ -109,7 +109,7 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
             select_sprite_entry(sprite,
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
-            if (action->unk_B0.bytes[0] == 0) {
+            if (action->unk_B0.parts.state == 0) {
                 create_owner_linked_directional_object(action, motion, sprite);
             }
         }

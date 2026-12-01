@@ -20,8 +20,11 @@ class DeclarationHomesTest(unittest.TestCase):
                 path.write_text(text)
             sweep = Sweep(root, kind, leads or {}, connect, publish, homes=homes, complete_arrays=complete_arrays,
                           check_compat_imports=check_compat_imports, shared_data_types=shared_data_types)
-            sweep.collect({row['symbol'] for row in relocate})
-            sweep.relocate_records(relocate)
+            if kind == 'data' and relocate:
+                sweep.relocate_data(relocate)
+            else:
+                sweep.collect({row['symbol'] for row in relocate})
+                sweep.relocate_records(relocate)
             return sweep.render(), sweep.open
 
     def test_removes_only_the_declaration_after_the_include(self):
@@ -34,6 +37,139 @@ class DeclarationHomesTest(unittest.TestCase):
         changed, holds = self.sweep('prototypes', files)
         self.assertEqual(changed, {'src/a.c': '#include "feature.h"\n'})
         self.assertIn(('lookup', 'src/b.c', 'home not visible at declaration'), holds)
+
+    def test_relocates_a_reviewed_extern_family_with_a_fixed_extent(self):
+        home = 'include/audio/addresses.h'
+        old = 'include/legacy.h'
+        source = 'src/mode.c'
+        files = {
+            home: '#ifndef ADDRESSES_H\n#define ADDRESSES_H\nextern int current;\n#endif\n',
+            old: '#ifndef LEGACY_H\n#define LEGACY_H\nextern int addresses[4];\n#endif\n',
+            source: '#include "audio/addresses.h"\nextern int addresses[];\n'
+                    'int read(int i) { return addresses[i]; }\n',
+        }
+        plan = [dict(symbol='addresses', file=path, home=home, declaration=text) for path, text in
+                ((old, 'extern int addresses[4];'), (source, 'extern int addresses[];'))]
+        changed, holds = self.sweep('data', files, relocate=plan, complete_arrays=True)
+        self.assertEqual(holds, [])
+        self.assertIn('extern int addresses[4];\n', changed[home])
+        self.assertNotIn('extern int addresses', changed[source])
+        self.assertIn('#include "audio/addresses.h"', changed[old])
+        self.assertEqual(self.sweep('data', {**files, **changed}, relocate=plan, complete_arrays=True), ({}, []))
+
+        incomplete = [{**row, 'publish': 'extern int addresses[];'} for row in plan]
+        changed, holds = self.sweep('data', files, relocate=incomplete, complete_arrays=True)
+        self.assertEqual(holds, [])
+        self.assertIn('extern int addresses[];\n', changed[home])
+        self.assertEqual(self.sweep('data', {**files, **changed}, relocate=incomplete, complete_arrays=True), ({}, []))
+
+        files[old] = files[old].replace('[4]', '[5]')
+        changed, holds = self.sweep('data', files, relocate=plan, complete_arrays=True)
+        self.assertEqual(changed, {})
+        self.assertIn(('addresses', old, 'extern anchors changed since review'), holds)
+
+    def test_redundant_prototypes_remove_copies_without_creating_include_edges(self):
+        files = {
+            'include/feature.h': 'int lookup(int index);\n',
+            'include/legacy.h': 'extern int lookup(int);\n',
+            'src/feature/lookup.c': '#include "feature.h"\nint lookup(int index) { return index; }\n',
+            'src/unused.c': '#include "legacy.h"\nextern int lookup(int);\n',
+            'src/read.c': 'extern int lookup(int);\n#include "feature.h"\n'
+                          'int read(void) { return lookup(0); }\n',
+        }
+        changed, holds = self.sweep('prototype-redundant', files)
+        self.assertEqual(holds, [])
+        self.assertEqual(changed, {
+            'include/legacy.h': '',
+            'src/read.c': '#include "feature.h"\nint read(void) { return lookup(0); }\n',
+            'src/unused.c': '#include "legacy.h"\n',
+        })
+
+    def test_redundant_prototypes_keep_copies_for_uncovered_references(self):
+        files = {
+            'include/feature.h': 'int lookup(int index);\n',
+            'include/legacy.h': 'extern int lookup(int);\n',
+            'src/feature/lookup.c': '#include "feature.h"\nint lookup(int index) { return index; }\n',
+        }
+        for user in (
+            '#include "legacy.h"\nint (*callback)(int) = lookup;\n',
+            '#include "legacy.h"\n#define old_lookup lookup\n',
+            '#include "legacy.h"\nint read(void) { return lookup(0); }\n#include "feature.h"\n',
+        ):
+            with self.subTest(user=user):
+                changed, holds = self.sweep('prototype-redundant', {**files, 'src/read.c': user})
+                self.assertEqual(changed, {})
+                self.assertIn(('lookup', 'src/read.c', 'reference lacks the retained prototype'), holds)
+
+    def test_redundant_prototypes_check_each_projected_member(self):
+        first = '#include "feature.h"\nint first(void) { return lookup(0); }\n'
+        second = 'extern int lookup(int);\nint second(void) { return lookup(1); }\n'
+        merged = 'src/merged.c'
+        files = {
+            'include/feature.h': 'int lookup(int index);\n',
+            'src/feature/lookup.c': '#include "feature.h"\nint lookup(int index) { return index; }\n',
+            merged: first + second,
+            'ledger/layout_inline.jsonl': '\n'.join(json.dumps({
+                'tu_new': merged, 'offset': offset, 'inlined_bytes': len(member),
+            }) for offset, member in ((0, first), (len(first), second))),
+        }
+        changed, holds = self.sweep('prototype-redundant', files)
+        self.assertEqual(changed, {})
+        self.assertIn(('lookup', merged, 'reference lacks the retained prototype'), holds)
+
+    def test_redundant_prototypes_connect_existing_users_to_owner(self):
+        files = {
+            'include/feature.h': '#ifndef FEATURE_H\n#define FEATURE_H\nint lookup(int);\n#endif\n',
+            'include/legacy.h': 'int lookup(int);\n',
+            'src/feature/lookup.c': 'extern int lookup(int);\nint lookup(int x) { return x; }\n',
+            'src/read.c': '#include "legacy.h"\nint (*callback)(int) = lookup;\n',
+        }
+        changed, holds = self.sweep('prototype-redundant', files, connect=True)
+        self.assertEqual(holds, [])
+        self.assertEqual(changed, {
+            'include/legacy.h': '',
+            'src/feature/lookup.c': '#include "feature.h"\n\nint lookup(int x) { return x; }\n',
+            'src/read.c': '#include "legacy.h"\n#include "feature.h"\n\nint (*callback)(int) = lookup;\n',
+        })
+
+    def test_redundant_prototype_connections_keep_implicit_calls_unchanged(self):
+        files = {
+            'include/feature.h': '#ifndef FEATURE_H\n#define FEATURE_H\n'
+                                 'int lookup(int);\nint unrelated(short);\n#endif\n',
+            'include/legacy.h': 'int lookup(int);\n',
+            'src/feature/lookup.c': '#include "feature.h"\nint lookup(int x) { return x; }\n',
+            'src/read.c': '#include "legacy.h"\nint read(void) { return lookup(unrelated(0)); }\n',
+        }
+        changed, holds = self.sweep('prototype-redundant', files, connect=True)
+        self.assertEqual(changed, {})
+        self.assertIn(('lookup', 'src/read.c', 'owning header cannot be introduced safely'), holds)
+
+    def test_redundant_prototype_connections_require_a_copy_in_the_projected_member(self):
+        first = 'extern int lookup(int);\nint first(void) { return lookup(0); }\n'
+        second = 'int second(void) { return lookup(1); }\n'
+        merged = 'src/merged.c'
+        files = {
+            'include/feature.h': '#ifndef FEATURE_H\n#define FEATURE_H\nint lookup(int);\n#endif\n',
+            'src/feature/lookup.c': '#include "feature.h"\nint lookup(int x) { return x; }\n',
+            merged: first + second,
+            'ledger/layout_inline.jsonl': '\n'.join(json.dumps({
+                'tu_new': merged, 'offset': offset, 'inlined_bytes': len(member),
+            }) for offset, member in ((0, first), (len(first), second))),
+        }
+        changed, holds = self.sweep('prototype-redundant', files, connect=True)
+        self.assertEqual(changed, {})
+        self.assertIn(('lookup', merged, 'reference has no visible equivalent declaration'), holds)
+
+        second = 'extern int lookup(int);\n' + second
+        files[merged] = first + second
+        files['ledger/layout_inline.jsonl'] = '\n'.join(json.dumps({
+            'tu_new': merged, 'offset': offset, 'inlined_bytes': len(member),
+        }) for offset, member in ((0, first), (len(first), second)))
+        changed, holds = self.sweep('prototype-redundant', files, connect=True)
+        self.assertEqual(holds, [])
+        self.assertEqual(changed, {merged: '#include "feature.h"\n\n'
+                                         'int first(void) { return lookup(0); }\n'
+                                         'int second(void) { return lookup(1); }\n'})
 
     def test_promotes_empty_parameter_list_to_explicit_void(self):
         files = {
@@ -208,6 +344,39 @@ class DeclarationHomesTest(unittest.TestCase):
         self.assertEqual(changed, {
             'include/feature.h': '#ifndef FEATURE_H\n#define FEATURE_H\nint read_value(int x);\n\n#endif\n',
         })
+        self.assertEqual(holds, [])
+
+    def test_publish_prototype_in_reviewed_home_with_a_shared_type(self):
+        source = 'src/dungeon/menu/choice.c'
+        home = 'include/dungeon/menu_choices.h'
+        files = {
+            home: '#ifndef CHOICES_H\n#define CHOICES_H\n'
+                  'typedef struct Choice { int state; } Choice;\n#endif\n',
+            source: '#include "dungeon/menu_choices.h"\nvoid animate(Choice *choice) { }\n',
+        }
+        leads = {'animate': (home, {source})}
+        changed, holds = self.sweep('prototype-visibility', files, leads=leads, publish=('animate',))
+        self.assertEqual(set(changed), {home})
+        self.assertIn('void animate(Choice *choice);\n', changed[home])
+        self.assertEqual(holds, [])
+        files['src/other.c'] = 'typedef struct { short state; } Choice;\n'
+        changed, holds = self.sweep('prototype-visibility', files, leads=leads, publish=('animate',))
+        self.assertEqual(changed, {})
+        self.assertEqual(holds, [('animate', source, 'owning header or declaration types are unavailable')])
+
+    def test_definition_does_not_see_includes_from_a_projected_sibling(self):
+        first = '#include "feature.h"\nint first(void) { return 1; }\n'
+        second = 'int lookup(void) { return 2; }\n'
+        source = 'src/feature/merged.c'
+        files = {
+            'include/feature.h': '#ifndef FEATURE_H\n#define FEATURE_H\nint lookup(void);\n#endif\n',
+            source: first + second,
+            'ledger/layout_inline.jsonl': '\n'.join(json.dumps({
+                'tu_new': source, 'offset': offset, 'inlined_bytes': len(member),
+            }) for offset, member in ((0, first), (len(first), second))),
+        }
+        changed, holds = self.sweep('prototype-visibility', files)
+        self.assertEqual(changed, {source: '#include "feature.h"\n\n' + first + second})
         self.assertEqual(holds, [])
 
     def test_publish_data_preserves_name_and_extent(self):

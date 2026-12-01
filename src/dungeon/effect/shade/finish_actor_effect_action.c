@@ -22,9 +22,9 @@ void finish_actor_effect_action(ActorRecord *action_state, ObjectPosition *unuse
         action_state->action_id = 0x18;
         action_state->action_phase = 0;
         action_state->action_timer = 0;
-        action_state->unk_B0.bytes[3] = 0;
-        action_state->unk_B0.bytes[1] = 0;
-        action_state->unk_B0.bytes[2] = 0;
+        action_state->unk_B0.parts.phase = 0;
+        action_state->unk_B0.parts.step = 0;
+        action_state->unk_B0.parts.substep = 0;
         actor->flags1C &= 0xFFFBFFFF;
         action_state->action_state_flags |= 8;
         clear_slots_of_type(actor, STATUS_POISON);

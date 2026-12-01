@@ -20,7 +20,7 @@ typedef struct Rec_D_80082D58 {
     u8 pad_20[0x2D];
     u8 unk_4D;
     u8 pad_4E[0x2];
-    union { M2C_UNK * as_pm; M2C_UNK (*as_x151a23)(void *, void *, M2C_UNK, M2C_UNK); M2C_UNK (*as_xcdccad)(void *, void *, M2C_UNK, void *); } unk_50;   /* read as M2C_UNK * by 2, M2C_UNK (*)(void *, void *, M2C_UNK, M2C_UNK) by 2, M2C_UNK (*)(void *, void *, M2C_UNK, void *) by 1 */
+    M2C_UNK (*unk_50)(void *, void *, M2C_UNK, void *);
     u8 pad_54[0x4];
     void * unk_58;
     u8 pad_5C[0x4];
@@ -29,7 +29,7 @@ typedef struct Rec_D_80082D58 {
     s16 unk_66;
     s16 unk_68;
     u8 pad_6A[0x2];
-    union { s16 as_s16; u16 as_u16; } unk_6C;   /* read as s16 by 1, u16 by 2 */
+    s16 unk_6C;   /* read as s16 by 1, u16 by 2 */
     u8 pad_6E[0x4];
     s16 unk_72;
     s16 unk_74;

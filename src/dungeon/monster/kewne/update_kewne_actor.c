@@ -12,7 +12,10 @@
 #include "slus.h"
 
 typedef s32 (*ActorCallback)(void *, void *, void *, void *);
-extern s32 refresh_actor_facing_and_lifecycle(void *, void *, void *, void *);
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 extern u8 kewne_action_resume_address[];
 extern ActorCallback kewne_callbacks[16];
 /* Update actor callbacks, movement, facing, animation, and ground height. */

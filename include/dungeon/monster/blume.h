@@ -76,4 +76,8 @@ extern u8 blume_particle_frames[];
 extern u8 blume_spell_effect_commands[12];
 extern u8 blume_strike_direction_frames[];
 extern u8 blume_target_action_direction_frames;
+extern u8 blume_hurt_direction_frames[];
+extern u8 blume_spell_direction_frames[];
+extern u8 blume_wait_direction_frames[];
+
 #endif

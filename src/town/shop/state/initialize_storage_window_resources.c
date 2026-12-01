@@ -24,7 +24,7 @@ s32 initialize_storage_window_resources(void *state_arg, s32 input)
     DisplayPositionWords *defaults;
     s32 *state_data;
     s32 setup_result;
-    s32 init_result;
+    void *init_result;
     s32 success;
 
     success = 0;
@@ -39,7 +39,7 @@ s32 initialize_storage_window_resources(void *state_arg, s32 input)
         set_menu_part_vectors(state->unk_5C, state_arg + 0x40, 0x21);
         init_result = append_allocated_node_body(state_data, 0xC);
         success = init_result != 0;
-        state->unk_20 = init_result;
+        state->unk_20 = (unsigned long)init_result;
     }
     return success;
 }

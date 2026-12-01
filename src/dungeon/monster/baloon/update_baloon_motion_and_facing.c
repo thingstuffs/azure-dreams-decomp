@@ -13,7 +13,10 @@
 
 typedef ActorActionHandler Callback;
 
-extern s32 refresh_actor_facing_and_lifecycle(void *, void *, void *, void *);
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 
 
 extern void baloon_action_resume_address(void *, void *, void *, void *);

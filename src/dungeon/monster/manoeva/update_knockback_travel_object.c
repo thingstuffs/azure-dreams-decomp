@@ -15,13 +15,9 @@
 #include "sdk/libgte.h"
 
 typedef struct S_80174CCC_1 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_04;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_08;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
 } S_80174CCC_1;   /* arg1 in update_knockback_travel_object */
 
 typedef struct S_80174CCC_5 {
@@ -94,21 +90,21 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
     switch (state) {
     case 0:
         target_coord_x = motion->target_tile_x << 6;
-        current_coord_x = position->unk_00.at02.v - 0x20;
+        current_coord_x = position->unk_00.w.i - 0x20;
         delta_x = target_coord_x - current_coord_x;
-        position->unk_00.at00.v +=
+        position->unk_00.v +=
             (delta_x << 16) / motion->ticks_left;
 
         target_coord_y = motion->target_tile_y << 6;
-        current_coord_y = position->unk_04.at02.v - 0x20;
+        current_coord_y = position->unk_04.w.i - 0x20;
         delta_y = target_coord_y - current_coord_y;
-        position->unk_04.at00.v +=
+        position->unk_04.v +=
             (delta_y << 16) / motion->ticks_left;
 
         height_offset = rsin(motion->ticks_left << 6) >> 4;
-        position->unk_08.at00.v +=
+        position->unk_08.v +=
             (((motion->target_height - height_offset) -
-              position->unk_08.at02.v) << 16) /
+              position->unk_08.w.i) << 16) /
             motion->ticks_left;
 
         if (motion->ticks_left == 6) {
@@ -123,11 +119,11 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
 
         target_coord = motion->target_tile_x;
         target_coord = (target_coord << 6) + 0x20;
-        position->unk_00.at02.v = target_coord;
+        position->unk_00.w.i = target_coord;
         target_coord = motion->target_tile_y;
         target_coord = (target_coord << 6) + 0x20;
-        position->unk_04.at02.v = target_coord;
-        position->unk_08.at02u.v = motion->target_height;
+        position->unk_04.w.i = target_coord;
+        position->unk_08.unsigned_parts.integer = motion->target_height;
         select_sprite_entry(record, 0x43, 0);
         motion->phase++;
         break;

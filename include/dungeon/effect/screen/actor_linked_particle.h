@@ -16,4 +16,6 @@ typedef struct ActorLinkedParticleEffectBody {
     u8 particle_values[0x40];
 } ActorLinkedParticleEffectBody;
 
+void update_actor_linked_particle_effect(ActorLinkedParticleEffectBody *object);
+
 #endif

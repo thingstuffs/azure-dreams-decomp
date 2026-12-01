@@ -54,19 +54,6 @@ typedef struct {
     u8 padAC[0x130];
     dungeon_setup_802831D8_InitBlock unk1DC;
 } dungeon_setup_802831D8_GlobalState;
-typedef struct dungeon_setup_8028325C_S_8001625C_0 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    s16 unk_04;
-    u8 pad_06[0x2];
-    s16 unk_08;
-    s16 unk_0A;
-    s32 unk_0C;
-    s32 unk_10;
-    s16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-} dungeon_setup_8028325C_S_8001625C_0;
 typedef struct dungeon_setup_8028325C_S_8001625C_2 {
     u8 pad_00[0x4];
     s32 unk_04;
@@ -253,8 +240,7 @@ extern void clear_floor_resource_state_table(void);
 #include "engine/item.h"
 extern void request_scene_dispatch_state(s32);
 extern void pack_tagged_resource_descriptor(s32, void *, void *, s32);
-extern void Control_CD(s32, void *, s32);
-#include "engine/cd.h"
+#include "modules/control_cd.h"
 extern void invalidate_four_sprite_resource_slots(void);
 extern s32 D_8001022C;
 extern s16 current_dungeon_floor;

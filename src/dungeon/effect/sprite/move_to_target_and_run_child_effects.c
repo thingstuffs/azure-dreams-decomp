@@ -16,13 +16,6 @@ typedef struct LargeFlag {
     u32 pad[2];
 } LargeFlag;
 
-typedef union WideProduct {
-    long long value;
-    struct {
-        s32 upper;
-        s32 lower;
-    } word;
-} WideProduct;
 
 extern void func_80024060();
 extern void advance_expanding_spiral(void);

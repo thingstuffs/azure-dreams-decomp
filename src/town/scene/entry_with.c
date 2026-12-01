@@ -1,7 +1,7 @@
+#include "town/scene/image_links.h"
 #include "common.h"
 #include "shared/town_scene_image.h"
 
-#include "town/scene.h"
 extern const u8 D_80017420[];
 extern const u8 D_80017478[];
 

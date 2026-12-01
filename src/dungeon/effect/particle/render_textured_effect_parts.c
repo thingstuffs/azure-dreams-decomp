@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_list.h"
 #include "dungeon/effect.h"
 #include "slus/imports.h"
 #include "slus.h"
@@ -39,7 +40,7 @@ void animate_sprite_until_countdown_expires(OffsetPalettedSpriteBody *record_dat
     record_data->remaining = remaining;
     advance_sprite_animation_and_textures(update_data);
     if (record_data->remaining <= 0) {
-        *(u16 *)((u8 *)record_data - 2) |= 0x8000;
+        NODE_HEADER(record_data)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -176,7 +177,7 @@ s32 draw_shaded_point_chain(PointRecord *first_point, ObjectPosition *first_posi
  *
  * Effect record: the object header precedes it; velocity is added to position every frame.
  */
-void move_and_animate_sprite_until_expired(MotionState *state, s32 *sum, SpriteFrameState *flags) {
+void move_and_animate_sprite_until_expired(MotionState *state, ObjectPosition *position, SpriteFrameState *flags) {
     s32 update_count;
     s32 more_updates;
     u16 next_tick;
@@ -185,10 +186,10 @@ void move_and_animate_sprite_until_expired(MotionState *state, s32 *sum, SpriteF
     state->x = state->x + state->dx;
     state->y = state->y + state->dy;
     state->z = state->z + state->dz;
-    sum[0] = sum[0] + state->x;
-    sum[1] = sum[1] + state->y;
+    position->x.v = position->x.v + state->x;
+    position->y.v = position->y.v + state->y;
     textured_effect_update_flag = 1;
-    sum[2] = sum[2] + state->z;
+    position->z.v = position->z.v + state->z;
 
     switch (state->mode) {
     case 0:
@@ -228,29 +229,30 @@ void move_and_animate_sprite_until_expired(MotionState *state, s32 *sum, SpriteF
 
 
 /* Applies randomized movement and reduces speed, setting flags when speed runs out. */
-void advance_scattered_directional_particle(void *object_data, s16 *position)
+void advance_scattered_directional_particle(PointRecord *object, ObjectPosition *position)
 {
-    s16 *object = object_data;
     s16 speed;
     s32 delta_x;
     s32 delta_y;
 
     textured_effect_update_flag = 1;
-    if (position[5] < (s16)sample_terrain_surface_height((u16)position[1], (u16)position[3], position[5] + 2)) {
-        delta_x = ((dir_step_x[object[10]] * object[25]) << 10) +
+    if (position->z.w.i < (s16)sample_terrain_surface_height((u16)position->x.w.i,
+                                                           (u16)position->y.w.i,
+                                                           position->z.w.i + 2)) {
+        delta_x = ((dir_step_x[object->direction] * object->brightness) << 10) +
             (rand() & 0xFFFF);
-        ((s32 *)position)[0] += delta_x;
+        position->x.v += delta_x;
 
-        delta_y = ((dir_step_y[object[10]] * object[25]) << 10) +
+        delta_y = ((dir_step_y[object->direction] * object->brightness) << 10) +
             (rand() & 0xFFFF);
-        ((s32 *)position)[1] += delta_y;
-        ((s32 *)position)[2] += 0x20000 + (rand() & 0xFFF);
+        position->y.v += delta_y;
+        position->z.v += 0x20000 + (rand() & 0xFFF);
     }
 
-    speed = (u16)object[25] - 8;
-    object[25] = speed;
+    speed = (u16)object->brightness - 8;
+    object->brightness = speed;
     if ((speed << 16) <= 0) {
-        ((u16 *)object)[-1] |= NODE_REMOVE;
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -314,45 +316,45 @@ void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 field_34, s32 
 }
 
 /* Advances the object cycle and position, flagging expiry or a flagged source. */
-void cycle_moving_effect_phase(DecrementObjectCounterBody *object_arg, ObjectPosition *position, S_8181B078_2 *source)
+void cycle_moving_effect_phase(CyclingOffsetParticleBody *object_arg, ObjectPosition *position, SpriteFrameState *sprite)
 {
-    DecrementObjectCounterBody *object = object_arg;
+    CyclingOffsetParticleBody *object = object_arg;
     s32 one;
     s16 phase;
 
     textured_effect_update_flag = 1;
-    object->unk_02--;
+    object->frames_left--;
 
-    if (++object->unk_1C >= 2) {
-        object->unk_1C = 0;
-        phase = object->unk_1E;
+    if (++object->phase_ticks >= 2) {
+        object->phase_ticks = 0;
+        phase = object->phase;
         one = 1;
 
         switch (phase) {
         case 0:
-            object->unk_1E = one;
-            object->unk_28 += 8;
+            object->phase = one;
+            object->part.u0 += 8;
             break;
         case 1:
-            object->unk_1E = 2;
-            object->unk_28 += 8;
+            object->phase = 2;
+            object->part.u0 += 8;
             break;
         case 2:
-            object->unk_1E = 0;
-            object->unk_28 -= 16;
+            object->phase = 0;
+            object->part.u0 -= 16;
             break;
         }
     }
 
-    position->z.v += object->unk_60;
+    position->z.v += object->rise_speed;
 
-    if ((s16)object->unk_02 <= 0) {
-        ((S_8181B078_0_pre *)object)[-1].unk_00 |= 0x8000;
+    if ((s16)object->frames_left <= 0) {
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 
-    if (source->unk_14 & 0x8000) {
-        ((S_8181B078_0_pre *)object)[-1].unk_00 |= 0x8000;
+    if (sprite->flags & 0x8000) {
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -362,15 +364,16 @@ void cycle_moving_effect_phase(DecrementObjectCounterBody *object_arg, ObjectPos
 void create_cycling_offset_particle(void *source_arg, s32 offset_x, s32 offset_y, s32 offset_z, s16 effect_value) {
     ObjectNodeHeader *source = source_arg;
     SpriteFrameState *render;
-    DecrementObjectCounterBody *state;
+    SpritePartTexture *part;
+    CyclingOffsetParticleBody *state;
     void *effect;
     ObjectPosition *position;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
         state = effect + 0x20;
-        state->unk_02 = effect_value;
-        state->unk_60 = (s32) ((rand() & 0x1FFFF) + 0x10000);
+        state->frames_left = effect_value;
+        state->rise_speed = (s32) ((rand() & 0x1FFFF) + 0x10000);
         ((ObjectNodeHeader *)effect)->update_callback = &cycle_moving_effect_phase;
         register_node(effect, project_sprite_chain);
         render = ((ObjectNodeHeader *)effect)->sprite;
@@ -385,8 +388,9 @@ void create_cycling_offset_particle(void *source_arg, s32 offset_x, s32 offset_y
         render->color.c.b = 0x80;
         render->color.c.g = 0x80;
         render->color.c.r = 0x80;
-        memcpy((u8 *) effect + 0x40, &cycling_offset_particle_sprite_source, 12);
-        render->source = (effect + 0x40);
+        part = &state->part;
+        memcpy(part, &cycling_offset_particle_sprite_source, sizeof(*part));
+        render->source = part;
     }
 }
 
@@ -402,11 +406,11 @@ void grow_timed_sprite_effect(TimedSpriteImpactBody *state, ObjectPosition *unus
         target->scale_y = (s16)state->timer * 204;
     }
     if ((s16)state->timer >= 120) {
-        *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     if (target->flags & 0x8000) {
-        *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -427,10 +431,10 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     s32 impact_position;
     s32 impact_sprite;
     s32 particle_count_m;
-    S_80024BE8_1 *task;
+    ObjectNodeHeader *caster_node;
     ObjectPosition *origin;
-    S_80024BE8_4 *source_sprite;
-    S_80024BE8_7 *target;
+    SpriteFrameState *source_sprite;
+    ActorRecord *target;
     u8 *direction_table;
     s32 default_steps;
     s32 tile_distance;
@@ -443,8 +447,8 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
 
     source = effect->spell.caster;
     velocity_table = textured_particle_direction_offsets;
-    task = (u8 *)source - 0x20;
-    origin = task->unk_08;
+    caster_node = NODE_HEADER(source);
+    origin = caster_node->position;
     effect->unk_82++;
     state = effect->spell.phase;
 
@@ -457,21 +461,21 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         sprite->flags |= 0x100;
         effect->unk_84 = 0;
         select_record_entry_and_value(sprite, effect_sprite_sources, 2);
-        source_flags = ((S_80024BE8_3 *)source)->unk_2A;
+        source_flags = source->facing;
         textured_effect_update_flag = 1;
         effect->unk_7E = (source_flags >> 9) & 7;
         effect->spell.phase++;
 
     case 1:
-        source_sprite = task->unk_0C;
-        if ((get_sprite_attachment_vector(source_sprite->unk_08, source_sprite, offset, 0) != 0) ||
-            (((SpriteFrameState *)(task->unk_0C))->flags & 0x8000)) {
+        source_sprite = caster_node->sprite;
+        if ((get_sprite_attachment_vector(source_sprite->source, source_sprite, offset, 0) != 0) ||
+            (caster_node->sprite->flags & 0x8000)) {
             motion->x.w.i = origin->x.w.i;
             motion->y.w.i = origin->y.w.i;
             origin_height = origin->z.w.i;
             motion->z.w.i = origin_height;
 
-            if (!(((SpriteFrameState *)(task->unk_0C))->flags & 0x8000)) {
+            if (!(caster_node->sprite->flags & 0x8000)) {
                 motion->x.w.i = (u16)((u16)(motion->x.w.i) + (offset[0]));
                 motion->y.w.i = (u16)((u16)(motion->y.w.i) + (offset[1]));
                 motion->z.w.i = (u16)((u16)(motion->z.w.i) + (offset[2]));
@@ -490,14 +494,14 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                 default_steps = 8;
                 target = source->target;
                 if (target != 0) {
-                    target_height = target->unk_88;
+                    target_height = target->ground_height;
                     direction = effect->unk_7E;
                     direction_table = target_height;
                     effect->unk_78 = direction_table;
                     direction_table = (u8 *)dir_step_x;
                     direction <<= 1;
                     direction += (s32)direction_table;
-                    target_graphics = ((S_80024BE8_3_pre *)source)[-1].unk_00;
+                    target_graphics = NODE_HEADER(source)->sprite;
                     direction = *(u8 *)direction;
                     direction_table = (u8 *)(u32)target_graphics->tile_x;
                     direction_table = (direction_table + direction);
@@ -525,7 +529,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                     effect->unk_7B = tile_distance;
                 } else {
                     u16 target_z;
-                    target_z = ((S_80024BE8_3 *)source)->unk_88;
+                    target_z = source->ground_height;
                     effect->unk_7B = default_steps;
                     effect->unk_78 = target_z - 0x50;
                 }
@@ -547,8 +551,10 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
 
     case 2:
     {
+        ActorRecord *impact_target;
         ObjectPosition *target_position;
         void *animation;
+        ActorRecord *height_target;
         s32 color_mode;
         s32 random_intensity;
 
@@ -569,7 +575,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             particle_color = 0xF04040;
             intensity = (random_intensity & 0xFF) | 0x80;
             heading = effect->unk_7E;
-            spawn_scattered_point_particle((u8 *)effect - 0x20, heading, particle_color, intensity, 0, 0, 0);
+            spawn_scattered_point_particle(NODE_HEADER(effect), heading, particle_color, intensity, 0, 0, 0);
             particle_count_m++;
         } while (particle_count_m < 4);
 
@@ -580,13 +586,13 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             if (source->target != 0) {
                 effect->unk_86 = 0;
                 effect->spell.phase++;
-                target_position = ((S_80024BE8_23_pre *)(source->target))[-1].unk_00;
+                target_position = NODE_HEADER(source->target)->position;
                 motion->x.w.i = target_position->x.unsigned_parts.integer;
                 motion->y.w.i = target_position->y.unsigned_parts.integer;
                 motion->z.w.i = effect->unk_78;
-                source_sprite = source->target;
-                ((S_80024BE8_23 *)source_sprite)->unk_1C |= 0x10000000;
-                target_graphics = ((S_80024BE8_23_pre *)(source->target))[-1].unk_04;
+                impact_target = source->target;
+                impact_target->flags1C |= 0x10000000;
+                target_graphics = NODE_HEADER(source->target)->sprite;
                 random_intensity = 0x80;
                 target_graphics->color.c.r = random_intensity;
                 target_graphics->color.c.g = random_intensity;
@@ -614,10 +620,12 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
                     ((SpriteFrameState *)impact_sprite)->scale_y = 1;
                     ((SpriteFrameState *)impact_sprite)->scale_x = 1;
                     ((SpriteFrameState *)impact_sprite)->flags ^= 0xC;
+                    height_target = source->target;
                     ((S_80024BE8_13 *)(void *)impact_position)->unk_08.at02.v =
-                        ((S_80024BE8_23 *)(source->target))->unk_88;
+                        height_target->ground_height;
                 }
-                motion->z.w.i = ((S_80024BE8_23 *)(source->target))->unk_88;
+                height_target = source->target;
+                motion->z.w.i = height_target->ground_height;
             } else {
                 effect->spell.phase = 8;
                 effect->unk_82 = 0;
@@ -705,7 +713,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         color_step = (u16)effect->unk_86;
         color_step += 2;
         effect->unk_86 = color_step;
-        target_graphics = ((S_80024BE8_23_pre *)(source->target))[-1].unk_04;
+        target_graphics = NODE_HEADER(source->target)->sprite;
         target_graphics->color.c.b = (s16)color_step * 3 - 0x70;
         target_graphics->color.c.g = 0x70 - effect->unk_86 * 3;
         target_graphics->color.c.r = 0x70 - effect->unk_86 * 3;
@@ -741,7 +749,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             impact_sprite -= 0x20;
             impact_sprite <<= 16;
             impact_sprite >>= 16;
-            create_cycling_offset_particle((u8 *)effect - 0x20, impact_sprite,
+            create_cycling_offset_particle(NODE_HEADER(effect), impact_sprite,
                 (s16)((rand() & 0x3F) - 0x20),
                 (s16)(-(effect->unk_86 * 2) + 0x10), 0x1E);
         } while (particle_count_m < 2);
@@ -750,7 +758,9 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
         side = effect->unk_86 & 3;
         impact = allocate_flagged_object_node(particle_kind);
         if (impact != 0) {
-            ((S_80024BE8_15 *)impact)->unk_22 = 0x1E;
+            MotionState *particle = NODE_BODY(impact);
+
+            particle->frames_left = 0x1E;
             impact->update_callback = move_and_animate_sprite_until_expired;
             register_node(impact, project_sprite_chain);
             particle_sprite = impact->sprite;
@@ -826,7 +836,6 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
     case 5:
     {
         ActorRecord *target_actor;
-        S_80024BE8_20_pre *current_target;
         s32 target_flag;
         u16 scale_step;
 
@@ -841,7 +850,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             impact_sprite -= 0x20;
             impact_sprite <<= 16;
             impact_sprite >>= 16;
-            create_cycling_offset_particle((u8 *)effect - 0x20, impact_position, impact_sprite,
+            create_cycling_offset_particle(NODE_HEADER(effect), impact_position, impact_sprite,
                 (s16)(-0x20 - (rand() & 0x3F)), 0x1E);
         } while (particle_count_m < 2);
 
@@ -854,8 +863,7 @@ void advance_projectile_burst_and_impact(ProjectileBurstImpactBody *effect, Obje
             effect->spell.phase++;
             target_actor = source->target;
             target_actor->flags1C ^= target_flag;
-            current_target = source->target;
-            target_graphics = current_target[-1].unk_00;
+            target_graphics = NODE_HEADER(source->target)->sprite;
             target_graphics->color.c.r = 0x80;
             target_graphics->color.c.g = 0x80;
             target_graphics->color.c.b = 0x80;

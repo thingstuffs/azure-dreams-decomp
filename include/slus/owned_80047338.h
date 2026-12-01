@@ -2,6 +2,7 @@
 #define SLUS_OWNED_80047338_H
 
 /* Present C interface; historical filename and TU boundary remain inferred. */
+#include "engine/graphics/texture_decode.h"
 #include "common.h"
 #include "shared/game_work.h"
 
@@ -20,20 +21,8 @@ typedef struct {
     void *unkC;
 } S_80047338_rec;
 
-typedef struct {
-    s16 unk00;
-    s16 unk02;
-    s16 unk04;
-    s16 unk06;
-} S_80047270_hdr;
 
-extern void decode_upload_image_from_wrapping_buffer(void *a0, S_80047270_hdr *a1);
-
-
-extern u16 wide_texture_pack_x;
-extern u16 wide_texture_pack_y;
-extern u16 wide_texture_pack_column_width;
-extern u16 wide_texture_pack_generation;
+#include "engine/texture/packing_state.h"
 
 /* Packs a texture into the atlas, decodes its data, and uploads it to VRAM. */
 

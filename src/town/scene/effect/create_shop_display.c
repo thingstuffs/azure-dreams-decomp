@@ -13,23 +13,15 @@
 
 typedef struct S_80813AB0_0 {
     u8 pad_00[0x8];
-    union { u32 * p; void * p2; } unk_08;   /* accessed as both */
+    u8 pad_08[0x4];
     u8 * unk_0C;
     void * unk_10;
     u8 pad_14[0xC];
     void * unk_20;
     void * unk_24;
-    union { void * p; u32 i; } unk_28;   /* accessed as both */
-    union {
-        struct { void * v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-    } unk_2C;   /* overlapping accesses */
-    union {
-        struct { u32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-    } unk_30;   /* overlapping accesses */
+    u8 pad_28[0x4];
+    u8 pad_2C[0x4];
+    u8 pad_30[0x4];
     s16 unk_34;
     u16 unk_36;
     s16 unk_38;
@@ -40,16 +32,11 @@ typedef struct S_80813AB0_0 {
     s16 unk_76;
 } S_80813AB0_0;   /* obj in func_80813AB0 */
 
-typedef struct RootPair {
-    char *entries[2];
-} RootPair;
 
 extern s32 func_80034A1C(); /* Unprototyped: this site's argument count or types differ from the foreign program's import prototype */
 
 extern u8 menu_entry_draw_callback_address[];
 extern u8 menu_cursor_object_template[];
-extern RootPair D_80526790;
-extern RootPair D_805267A0;
 extern u8 D_8052EA14[];
 extern u8 D_8052EDB8[];
 extern u8 D_8052FD0C[];

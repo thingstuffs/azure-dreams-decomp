@@ -17,7 +17,7 @@ typedef struct S_80036154_2 {
 void select_menu_initializer_from_message_handler(Rec_func_80036210_arg0 *object) {
     s32 source_handler;
 
-    source_handler = ((S_80036154_2 *)(object->unk_74.as_pv))->unk_10;
+    source_handler = ((S_80036154_2 *)(object->unk_74))->unk_10;
     if (source_handler == &advance_message_on_flag) {
         object->unk_68 = &create_window_cursor_and_install_reset;
     } else if (source_handler == &advance_message_on_confirm_flag) {
@@ -29,6 +29,6 @@ void select_menu_initializer_from_message_handler(Rec_func_80036210_arg0 *object
     } else if (source_handler == &noop_runtime_record_idle) {
         object->unk_68 = &mark_menu_slot_used;
     }
-    copy_window_offset_rectangle((u8 *)object + 0xC, object->unk_74.as_pv);
-    ((S_80036154_2 *)(object->unk_74.as_pv))->unk_85 = 1;
+    copy_window_offset_rectangle((u8 *)object + 0xC, object->unk_74);
+    ((S_80036154_2 *)(object->unk_74))->unk_85 = 1;
 }

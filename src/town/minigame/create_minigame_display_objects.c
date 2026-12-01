@@ -24,11 +24,7 @@ typedef struct S_800224E0_0 {
     u8 * unk_0C;
     void * unk_10;
     u8 pad_14[0xC];
-    union {
-        struct { void * v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-    } unk_20;   /* overlapping accesses */
+    void *unk_20;
     u8 pad_24[0x4];
     s16 unk_28;
 } S_800224E0_0;   /* node in create_minigame_display_objects */
@@ -105,7 +101,7 @@ void create_minigame_display_objects(void)
         node->update_callback = D_80023DE0;
         prim = node->position;
         draw_state = node->sprite;
-        ((S_800224E0_0 *)node)->unk_20.at00.v = parent_state;
+        ((S_800224E0_0 *)node)->unk_20 = parent_state;
         draw_state->scale_x = 0x1000;
         draw_state->scale_y = 0x1000;
         draw_state->offset_x = 0x1000;

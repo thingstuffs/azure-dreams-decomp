@@ -4,7 +4,6 @@
 #include "dungeon/player/state.h"
 #include "engine/graphics.h"
 
-extern u8 D_800DD000[];
 
 /* Enters state 0x17, selects its directional animation, and resets state progress. */
 void enter_idle_timeout_pose(ActorRecord *state, ObjectPosition *unused, void *animation, ActorRecord *orientation) {

@@ -9,7 +9,7 @@ typedef struct
 }
 S_8003E39C_blk16;
 /* Waits for queue space, fills an entry, and advances the write index. */
-S_80083968 *enqueue_cd_command_record(s16 entry_type, s32 entry_value, s32 payload)
+S_80083968 *enqueue_cd_command_record(s16 entry_type, s32 entry_value, void *payload)
 {
     u8 write_index;
     s32 sentinel;
@@ -36,9 +36,9 @@ S_80083968 *enqueue_cd_command_record(s16 entry_type, s32 entry_value, s32 paylo
 
         value_slot = entries->unk08;
         value_slot += write_index * 24;
-        *((s32 *) value_slot) = payload;
+        *((u32 *) value_slot) = (unsigned long)payload;
     }
-    else if (payload == 1) {
+    else if ((unsigned long)payload == 1) {
         entries[write_index].unk17 = sentinel;
     }
     else if (payload != 0) {

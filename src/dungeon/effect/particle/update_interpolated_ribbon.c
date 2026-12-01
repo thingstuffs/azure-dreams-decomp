@@ -26,7 +26,6 @@ typedef struct S_func_81331914_4 {
     u8 unk_0E;
 } S_func_81331914_4;
 
-extern u8 D_80166914[];
 
 extern s16 ribbon_vertices[][8][2][3];
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/minigame/snowball.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
 #include "town/person/position.h"
@@ -7,9 +8,6 @@
 #include "town/minigame.h"
 #include "town/player/position.h"
 
-typedef struct PtrSet {
-    void *ptr[3];
-} PtrSet;
 
 typedef struct DeepRecord {
     u8 pad00[0x10];
@@ -51,7 +49,6 @@ typedef struct SpriteRecord {
     u16 flags14;
 } SpriteRecord;
 
-extern PtrSet D_80020048;
 extern u8 D_800F2A34[0x28];
 extern u8 D_800F2A5C[0x68];
 extern u8 D_800F2AC4[0x40];

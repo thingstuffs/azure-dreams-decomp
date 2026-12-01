@@ -107,16 +107,16 @@ void clear_object_buffer_and_state(void *objectAddress)
  * Writes a character pair at the current selection, rebinds the entry address, and advances the
  * selection and linked entry offset.
  */
-void write_text_and_advance_selection(s32 objectAddress, s32 updateValue) {
+void write_text_and_advance_selection(ObjectNodeHeader *node, u8 *text) {
     s32 updatedValue;
-    s32 *object;
+    ovl_1831370_8181154C_S_8002654C_0 *state;
 
-    object = (s32 *)(objectAddress + 0x20);
-    write_char_pair(object[5], updateValue, object[2]);
-    rebuild_label_glyphs(object[28], object[5]);
-    updatedValue = wrap_text_editor_selection(1, object[2], object[4]);
-    object[2] = updatedValue;
-    position_text_editor_cursor(object[28], updatedValue);
+    state = NODE_BODY(node);
+    write_char_pair(state->unk_14, (char *)text, state->unk_08);
+    rebuild_label_glyphs(state->unk_70, state->unk_14);
+    updatedValue = wrap_text_editor_selection(1, state->unk_08, state->unk_10);
+    state->unk_08 = updatedValue;
+    position_text_editor_cursor(state->unk_70, updatedValue);
 }
 
 /*

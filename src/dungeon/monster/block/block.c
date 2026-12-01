@@ -1,3 +1,4 @@
+#include "slus/stream_cue.h"
 #include "dungeon/player/object/experience.h"
 #include "shared/object_node.h"
 #include "engine/entity/effect_slots.h"
@@ -2326,18 +2327,18 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         run_cd_image_commands(&block_image_commands, &block_image_load_done, 0);
         state->unk_A4 = 0;
         state->phase = (u8) (state->phase + 1);
-        actor_view->unk_8A = (u16) actor_view->unk_28.at02_u16.v;
+        actor_view->unk_8A = (u16) actor_view->unk_2A;
     }
     case 2:
     {
         Rec_D_80082E80 *actor_view = actor;
-        direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) actor_view->unk_28.at02_u16.v + 0x100)
+        direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) actor_view->unk_2A + 0x100)
             >> 9) & 7;
         if ((*&block_image_load_done) == 0 || direction != 2) {
             if (direction == 2) {
                 return;
             }
-            actor_view->unk_28.at02_u16.v = (u16) (actor_view->unk_28.at02_u16.v + 0x200);
+            actor_view->unk_2A = (u16) (actor_view->unk_2A + 0x200);
             return;
         }
 
@@ -2441,7 +2442,7 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         state->timer = 0x10U;
         state->phase = (u8) (state->phase + 1);
         ((CB_80174D14_S_80C97514_15 *)actor_view->unk_60.as_pv)->unk_2A =
-            (u16) actor_view->unk_28.at02_u16.v;
+            (u16) actor_view->unk_2A;
         model = actor_view->unk_60.as_pv;
         render_obj = ((CB_80174D14_S_80C97514_9_pre *)model)[-1].unk_00;
         select_indirect_table_entry(render_obj, render_obj->unk_2C[((s32) (g_game_work.view.camera_rotation.parts.viewAngle

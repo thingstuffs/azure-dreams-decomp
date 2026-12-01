@@ -11,7 +11,6 @@ struct ShopFirstCallbackObject;
 
 
 /* extern */
-int read_display_spacing_word(int);
 /* extern */
 s32 read_display_spacing_byte();
 /* extern */

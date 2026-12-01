@@ -17,10 +17,7 @@ typedef struct S_func_800AED64_4 {
     s32 unk_08;
     s32 unk_0C;
     u8 pad_10[0x4];
-    union {
-        s32 s32;
-        u16 u16;
-    } unk_14;
+    s32 unk_14;
     s32 unk_18;
     ScanEdge edges[4];
     s32 unk_BC;
@@ -184,18 +181,14 @@ typedef struct MapQuadVertex {
     u16 x, y, z, pad;
 } MapQuadVertex;
 
-typedef union MapQuadCoordinate {
-    s32 value;
-    u16 low_half;
-} MapQuadCoordinate;
 
 typedef struct MapQuadScratch {
     s32 color;
     s32 unused_04;
     s32 edge_x;
-    MapQuadCoordinate scan_y;
+    s32 scan_y;
     s32 unused_10;
-    MapQuadCoordinate min_x;
+    s32 min_x;
     s32 max_x;
     ScanEdge edges[4];
     s32 chain_address;

@@ -87,7 +87,7 @@ s32 queue_monster_status_reload(ShopFirstCallbackObject *state) {
         set_monster_status_cd_read_target(state);
         state->read_handle = Control_CD(6, &state->read_descriptor, NULL);
         /* The command stores its callback context in a 32-bit payload word. */
-        state->completion_handle = Control_CD(0xFF, complete_display_transfer, (s32)(unsigned long)state);
+        state->completion_handle = Control_CD(0xFF, complete_display_transfer, state);
         return 1;
     }
     return 0;

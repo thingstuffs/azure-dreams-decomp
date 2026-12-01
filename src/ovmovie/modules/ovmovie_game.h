@@ -88,14 +88,5 @@ extern s32 register_mode_one_callback(void (*)(void));
 extern s32 func_80177E6C(s32, void *);
 
 void play_selected_movie_and_restore_display(void);
-void clear_movie_display_area(s32);
-void set_movie_strip_offsets(s16, s16);
 void initialize_movie_decoder_and_start_stream(void *, void (*)(void));
-void initialize_movie_frame_buffers(MovieBuffer *, s32, s32, s32, s32);
-void upload_movie_strip_and_advance_buffer(void);
-s32 decode_next_movie_frame(void *);
-s32 poll_movie_frame_and_update_dimensions(u8 *);
-void wait_for_movie_strip_completion(MovieEntity *, s32);
-void start_movie_cd_stream_and_wait_ready(void *);
-s32 play_movie_frames_with_skip_fade(s32, s32, s32, s32);
 #endif

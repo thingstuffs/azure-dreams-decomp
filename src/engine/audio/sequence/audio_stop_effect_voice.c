@@ -5,9 +5,7 @@
 #include "slus.h"
 #include "slus/data.h"
 
-typedef SoundVoiceRecord S_80085458;
 
-extern S_80085458 audio_voice_records[24];
 
 
 /* Services an active SPU slot until completion and clears the busy flag. */
@@ -29,7 +27,7 @@ s32 audio_stop_effect_voice(s16 slot_id)
         busy_or_slot = slot;
         *(u16 *)(busy_or_slot + 0x1A) = 0;
         *(u16 *)(busy_or_slot + 0x0A) = 0;
-        sound_apply_indexed_voice_envelope(slot_index, (S_80085458 *)busy_or_slot);
+        sound_apply_indexed_voice_envelope(slot_index, (SoundVoiceRecord *)busy_or_slot);
         sound_reset_indexed_voice_envelope(slot_index);
         SpuSetKey(0, audio_voice_masks[slot_index]);
         do {

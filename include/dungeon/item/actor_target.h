@@ -10,7 +10,8 @@ struct DungeonItemEntry;
 s32 find_linked_object_slot_index(void *target_value);
 void *find_adjacent_actor(struct ActorRecord *entity, u16 x, u16 y);
 s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out);
-u8 *select_item_record_pointer(s32 selector_id);
+/* The input command handler forwards an extra argument in one mode. */
+struct DungeonItemEntry *select_item_record_pointer();
 
 void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction);
 

@@ -9,8 +9,8 @@
 #include "common.h"
 
 typedef struct Rec_func_80173CFC_arg1 {
-    union { struct { s32 v; } at00_s32; struct { u8 pad[0x2]; u16 v; } at02_u16; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00_s32; struct { u8 pad[0x2]; u16 v; } at02_u16; } unk_04;   /* overlapping accesses */
+    u8 pad_00[0x4];
+    u8 pad_04[0x4];
     u8 pad_08[0x2];
     u16 unk_0A;
 } Rec_func_80173CFC_arg1;

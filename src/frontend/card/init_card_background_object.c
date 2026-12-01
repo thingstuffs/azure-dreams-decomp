@@ -4,7 +4,6 @@
 #include "frontend/card/server_imports.h"
 #include "frontend/libcard.h"
 
-extern void card_dev_initialize_option_panel(CardBackgroundBody *object, ObjectNodeHeader *owner);
 
 typedef struct {
     u8 pad_00[4];

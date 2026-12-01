@@ -6,6 +6,8 @@
 #include "frontend/libcard/save_menu.h"
 #include "frontend/libcard.h"
 #include "shared/object_node.h"
+#include "main.h"
+
 
 /* Save menu: create the window of the next of the five slots each frame; on a metadata failure show
  * the load failure notice, and after the fifth slot hand the menu to slot input. */

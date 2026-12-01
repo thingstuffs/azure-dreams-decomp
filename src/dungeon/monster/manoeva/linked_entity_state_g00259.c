@@ -108,8 +108,8 @@ void transfer_linked_object_state(ActorRecord *owner, ObjectPosition *object_id,
     if (g_dungeon_status.active_actor == linked_state) {
         g_dungeon_status.active_actor = 0;
     }
-    begin_actor_flagged_action(linked_state, *(s32 *)(linked_state - 0x18),
-                  *(s32 *)(linked_state - 0x14), linked_state);
+    begin_actor_flagged_action((ActorRecord *)linked_state, NODE_HEADER(linked_state)->position,
+                  NODE_HEADER(linked_state)->sprite, linked_state);
     owner->action_phase++;
 }
 

@@ -10,7 +10,7 @@
 #include "frontend/settings/owner_linked_body.h"
 
 /* Creates a type 0x136 object and initializes its position and rendering state. */
-void *create_settings_sprite_object(SettingsPositionPair *position, s32 object_value, s32 render_value, SettingsScreenBody *extra_value) {
+void *create_settings_sprite_object(SettingsPositionPair *position, s32 object_value, void *render_source, SettingsScreenBody *extra_value) {
     ObjectNodeHeader *object;
     SpriteFrameState *render_state;
 
@@ -23,7 +23,7 @@ void *create_settings_sprite_object(SettingsPositionPair *position, s32 object_v
         render_state = object->sprite;
         render_state->scale_y = 0x1000;
         render_state->scale_x = 0x1000;
-        render_state->source = render_value;
+        render_state->source = render_source;
         render_state->color.word = 0x808080;
         ((SettingsOwnerLinkedBody *)NODE_BODY(object))->owner = extra_value;
     }

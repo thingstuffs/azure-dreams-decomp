@@ -52,4 +52,11 @@ s32 queue_glow_grid_quads(void);
 
 
 extern u8 dungeon_magic_reflect_gained_tail_message[9];
+typedef struct {
+    s16 x;
+    s16 y;
+    s16 z;
+    s16 pad;
+} FragmentGridVertex;
+
 #endif

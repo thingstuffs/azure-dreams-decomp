@@ -11,7 +11,6 @@
 #endif
 
 extern u8 D_8016F99C[];
-extern SpritePartTexture D_80173B28;
 extern u8 encounter_overlay_work[];
 
 

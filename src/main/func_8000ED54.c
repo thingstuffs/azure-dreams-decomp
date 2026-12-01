@@ -8,7 +8,7 @@
 
 /* Looks up a slot's record and processes it when present. */
 s32 card_boot_load_slot_metadata(s32 slot) {
-    s32 record_data[8];
+    char record_data[32];
     s32 *source_id;
     u8 *state_base;
     s32 *slot_state;

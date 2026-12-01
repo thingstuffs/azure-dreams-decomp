@@ -10,6 +10,7 @@
 #include "engine/texture.h"
 #include "engine/util.h"
 #include "engine/audio/spu.h"
+#include "engine/audio/sequence.h"
 #include "engine/resource.h"
 #include "engine/scene/cd_cohort_types.h"
 #include "slus/display_resource_cache_keys_data.h"
@@ -123,15 +124,6 @@ int audio_enable_mono_mix(void) {
 
 extern int audio_sequence_track_count[3];
 
-typedef struct {
-    char pad_00[0x20];
-    int field_20;
-    int field_24;
-    char pad_28[0x50 - 0x28];
-} Struct80085FA8;
-
-extern Struct80085FA8 audio_sequence_tracks[];
-
 /* Sets both tempo step fields at offsets 0x20 and 0x24 in every active audio_sequence_tracks entry. */
 void audio_set_all_track_tempo_steps(int unused, int value) {
     unsigned int index;
@@ -141,8 +133,8 @@ void audio_set_all_track_tempo_steps(int unused, int value) {
     if (audio_sequence_track_count[0] != 0) {
         count = audio_sequence_track_count[0];
         do {
-            audio_sequence_tracks[index].field_24 = value;
-            audio_sequence_tracks[index].field_20 = value;
+            audio_sequence_tracks[index].tick_step = value;
+            audio_sequence_tracks[index].tempo = value;
             index++;
         } while (index < count);
     }
@@ -164,7 +156,6 @@ void set_current_and_previous_menu_selection(void *object, s32 value) {
 }
 
 /* extern data: force %hi/%lo addressing (not $gp-relative) by giving it size > 8 bytes */
-extern short D_800847F6[8];
 
 /* Sets D_800847F6 to -1 and returns -1. */
 int cancel_pending_sound_selection(void) {
@@ -203,9 +194,6 @@ void clear_vram_row_upload_cache(void) {
 }
 
 /* --- v6 (LEAD 1: maspsx un-fills jr-delay sp-restore at 2+ callee-saved) --- */
-typedef struct { short unk0, unk2, flags4, id6; } D8Elem;
-extern D8Elem sprite_resource_slots[6];
-
 struct Target_827C { char pad[0x28]; void *entry; };
 struct Source_827C { char pad[0xC]; struct Target_827C *target; };
 

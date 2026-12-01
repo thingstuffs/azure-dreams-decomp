@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_D54C_H
 #define DUNGEON_OVL_D54C_H
 #include "common.h"
+#include "shared/resident_resources.h"
 #include "sdk/memory.h"
 #include "engine/resource.h"
 #include "m2c_compat.h"
@@ -15,12 +16,6 @@ typedef struct {
     s32 w4;
 } ovl_d54c_7FFED630_Record;
 typedef struct {
-    s8 kind;
-    s8 group;
-    s16 id;
-    s32 size;
-} ovl_d54c_7FFED6EC_DungeonEntry;
-typedef struct {
     u8 pad_0[0x2C];
     s32 field_2C;
 } ovl_d54c_7FFED6EC_DungeonState;
@@ -28,12 +23,6 @@ typedef struct ovl_d54c_7FFED7CC_S_8008AF2C_0 {
     u8 pad_00[0x4];
     s32 unk_04;
 } ovl_d54c_7FFED7CC_S_8008AF2C_0;
-typedef struct ovl_d54c_7FFED850_S_8008AFB0_0 {
-    u8 pad_00[0x1];
-    s8 unk_01;
-    s16 unk_02;
-    s32 unk_04;
-} ovl_d54c_7FFED850_S_8008AFB0_0;
 typedef struct {
     u8 pad0[8];
     u32 flags0;
@@ -60,7 +49,6 @@ typedef struct ovl_d54c_7FFEDADC_S_8008B23C_0 {
     s32 unk_04;
 } ovl_d54c_7FFEDADC_S_8008B23C_0;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-extern ovl_d54c_7FFED6EC_DungeonEntry resource_cache_records[];
 typedef struct {
     s32 value0, value4, value8, valueC, value10, value14;
     u8 pad18[0x14];
@@ -68,9 +56,8 @@ typedef struct {
 } DungeonCacheState;
 extern DungeonCacheState town_resource_context;
 extern u32 *D_801131EC;
-extern void start_cd_read(u32 *, s32);
+#include "engine/scene/command_words.h"
 extern s32 func_8008AC84(s32);
-extern s32 town_resource_buffer;
 void copy_words_backward_from_offset(u8 *dest_addr, u8 *src_addr, s32 byte_count);
 s32 sum_resource_bytes(s32 entry_count);
 s32 find_resource_index_by_key(s32 first_byte, s32 second_byte, s32 halfword_value);

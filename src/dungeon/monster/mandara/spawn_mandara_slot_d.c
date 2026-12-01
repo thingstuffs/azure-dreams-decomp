@@ -15,9 +15,6 @@
 #include "sdk/libgpu.h"
 
 
-extern u8 mandara_slot_d_action_resume_address[];
-extern u8 mandara_slot_d_direction_frames[];
-extern u8 mandara_slot_d_sleep_direction_frames[];
 
 typedef void (*Callback)(void);
 #include "sdk/libgpu_types.h"

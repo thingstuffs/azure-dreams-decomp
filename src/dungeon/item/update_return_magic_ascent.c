@@ -1,3 +1,4 @@
+#include "sdk/line_primitives.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/item_callbacks_api.h"
 #include "shared/runtime_dispatch.h"
@@ -35,7 +36,6 @@ typedef struct {
 } StackData;
 
 void AddPrim(void *, void *);
-void SetLineF2(void *);
 extern void SetDrawArea();
 extern void draw_transformed_sprite_with_clip_rect();
 
@@ -121,7 +121,7 @@ void update_return_magic_ascent(ReturnMagicAscentBody *obj, ObjectPosition *moti
             if ((s16)frame_count >= 0x21) {
                 if (obj->owner->species == 0) {
                     ActorRecord *dungeon_state;
-                    begin_deferred_player_item_effect(obj->owner, ((u8 *)(&view_reference_entity)), ((&reference_tile_object)), 0);
+                    begin_deferred_player_item_effect(obj->owner, &view_reference_entity, &reference_tile_object, 0);
                     dungeon_actor_ring_anchor->action_phase = 0x11;
                     dungeon_state = dungeon_actor_ring_anchor;
                     reference_tile_object.frame_table = (s32)return_magic_frames;

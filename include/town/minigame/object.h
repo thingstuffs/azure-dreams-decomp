@@ -63,10 +63,7 @@ typedef struct BoundedMovementObject {
 typedef struct SpawnDisplayObject {
     /* 0x00 */ u8 pad_00[2];
     /* 0x02 */ s16 timer;
-    /* 0x04 */ union {
-        struct { void *v; } at00;
-        struct { u8 pad[2]; s16 v; } at02;
-    } unk_04;
+    /* 0x04 */ void *unk_04;
     /* 0x08 */ s32 tile_color;
     /* 0x0C */ union {
         struct { s32 v; } at00;
@@ -79,7 +76,7 @@ typedef struct SpawnDisplayObject {
         struct { u8 pad[2]; s16 v; } at02;
     } unk_10;
     /* 0x14 */ s16 text_x;
-    /* 0x16 */ union { s16 s; u16 u; } unk_16;
+    /* 0x16 */ s16 unk_16;
     /* 0x18 */ u8 pad_18[2];
     /* 0x1A */ s16 text_clut;
     /* 0x1C */ s16 unk_1C;

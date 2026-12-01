@@ -16,11 +16,6 @@
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
 
-typedef struct S_80172A04_3 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_80172A04_3;   /* rec in advance_battnel_spell_cast */
 
    /* arg2 in advance_battnel_spell_cast */
 

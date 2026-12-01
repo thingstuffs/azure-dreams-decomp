@@ -493,7 +493,6 @@ s32 get_item_sprite_source(void *item_data)
 extern s32 find_first_empty_floor_item_slot(void);
 struct DungeonDescriptor;
 extern struct DungeonDescriptor * create_timed_effect_at_tile(s32 tile_x, s32 tile_y, s32 z, s32 *init_data);
-extern void * create_tile_centered_item_effect(s32, s32, s32, s32 *, s32, s32, s32);
 
 /* Registers an object at a resolved dungeon position or processes its fallback placement. */
 s32 place_item_at_valid_floor_position(s32 x, s32 y, s32 z, s32 unused, s32 *object_data) {
@@ -652,7 +651,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
                 scratch->screen_origin.y = scratch->screen_origin.y - 0x78;
                 scratch->angles.vx = render_params->angle_x;
                 angle_z = render_params->angle_z - camera_angles.b;
-                scratch->angles.vz = ((u16)(render_state->view.view_rotation_offset.parts.view_rotation_offset_z)) + angle_z;
+                scratch->angles.vz = ((u16)(render_state->view.view_rotation_offset.view_rotation_offset_z)) + angle_z;
                 angle_y = (camera_angles.c + 0x100) & 0x1FF;
                 angle_y_offset = render_params->angle_y - 0x100;
                 scratch->angles.vy = angle_y + angle_y_offset;
@@ -774,7 +773,7 @@ s32 render_floor_items(s32 unused0, ObjectPosition *unused1, SpriteFrameState *r
                             shadow_scale.vx = shadow_scale.vz;
                             shadow_scale.vy = shadow_scale.vz / 2;
                             scratch->angles.vx = -camera_angles.a;
-                            scratch->angles.vz = ((u16)(render_state->view.view_rotation_offset.parts.view_rotation_offset_z)) - camera_angles.b;
+                            scratch->angles.vz = ((u16)(render_state->view.view_rotation_offset.view_rotation_offset_z)) - camera_angles.b;
                             RotMatrix(&scratch->angles, rotation_matrix);
                             CompMatrix(matrix_page - 0x32D0, rotation_matrix, transform);
                             ScaleMatrix(transform, &shadow_scale);
@@ -915,7 +914,7 @@ typedef struct DropFrameSelection {
 
 typedef struct DropFrame {
     u8 pad_00[4];
-    struct SpriteAttachment *attachments;
+    struct SpriteAttachmentEntry *attachments;
 } DropFrame;
 
 typedef struct DropSpriteFrames {

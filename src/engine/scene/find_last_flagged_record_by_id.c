@@ -1,12 +1,7 @@
+#include "engine/graphics/sprite_attachments.h"
 #include "common.h"
 #include "engine/scene.h"
 
-typedef struct SpriteAttachmentEntry {
-    /* 0x0 */ u8 flags;
-    /* 0x1 */ u8 pad1[5];
-    /* 0x6 */ u16 id;
-    /* 0x8 */ u8 pad2[4];
-} SpriteAttachmentEntry; /* size 0xC */
 
 /* Return the last ID match with flag 0x20 (or NULL) and subtract half the entry count from its index (or zero). */
 SpriteAttachmentEntry *find_last_flagged_record_by_id(SpriteAttachmentEntry *entry, s32 want, u16 *idx_out)

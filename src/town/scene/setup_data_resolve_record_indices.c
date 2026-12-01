@@ -3,11 +3,6 @@
 #include "town/scene.h"
 #include "town/devkit/flag_test_imports.h"
 
-typedef struct TownRecord {
-    u8 tag;
-    u8 pad1[0x13];
-} TownRecord;
-
 typedef void (*TownFunc3)(const u8 *, const u8 *, s32);
 typedef void (*TownFunc1)(s32);
 typedef struct {
@@ -40,12 +35,12 @@ void setup_data_and_resolve_record_indices(s32 unused_list_length, s32 unused_re
         s32 check;
         s32 sentinel;
         s32 i;
-        TownRecord *rec;
+        TownSceneListRow *rec;
         check = data[1];
         limit = 0x80;
         if (check != limit) {
             sentinel = 0x80;
-            rec = (TownRecord *)(data + 1);
+            rec = (TownSceneListRow *)(data + 1);
             i = 0;
             do {
                 *(s32 *)((u8 *)&rec[i] + 0xB) = D_0000103C[0][*(s32 *)((u8 *)&rec[i] + 0xB)];

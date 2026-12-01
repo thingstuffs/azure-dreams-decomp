@@ -1,17 +1,13 @@
 #include "script_symbols.h"
 #include "common.h"
+#include "town/scene.h"
 #include "town/scene/entry_requests.h"
 #include "town/player/script_flags.h"
-
-typedef struct SceneActionEntry {
-    u8 pad_00[0x18];
-    s16 flag_id;
-} UnkStruct;
 
 #include "town/data.h"
 
 /* Processes an entry and applies updates based on its status and the global status. */
-s32 store_pair_and_test_entry_flags(UnkStruct *entry, s32 value) {
+s32 store_pair_and_test_entry_flags(SceneActionEntry *entry, s32 value) {
     s32 status;
 
     store_scene_value_pair(entry, value);

@@ -5,8 +5,7 @@
 #include "shared/sprite_part_command.h"
 
 /* Body allocated by create_brightening_fading_effect and updated by
- * update_brightening_fading_effect. The creator stores an integer node address
- * at body offset 0x0C. */
+ * update_brightening_fading_effect. The source node supplies its position and sprite. */
 typedef struct BrighteningFadeBody {
     u8 pad_00[0x0C];
     struct ObjectNodeHeader *source_node;

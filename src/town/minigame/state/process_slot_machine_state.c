@@ -42,7 +42,7 @@ typedef struct ReelSlotCursor {
 
 typedef struct SlotObject {
     u8 pad_00[0x8];
-    union { u8 * p; void * p2; } unk_08;   /* accessed as both */
+    u8 pad_08[0x4];
     u8 * unk_0C;
     void * unk_10;
     u8 pad_14[0x10];

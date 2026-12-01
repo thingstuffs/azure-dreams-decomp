@@ -1,7 +1,7 @@
 {
   "schema": "azure-clean.monster-bank-loads.v1",
   "loader_source": "src/dungeon/item/load_monster_resource_data.c",
-  "loader_source_sha256": "ca4acd2847919645cdc94ddc82874bed7e217330e83c6af0e1d44e0dce6dfdfa",
+  "loader_source_sha256": "eaa469569d9747fb0ee1661b57a73faa273be9891dd46301c7abeb7c19bf165e",
   "retail_loader": {
     "foff": 767028,
     "size": 580,

@@ -13,7 +13,7 @@ void update_owner_linked_sprite_effect(OwnerLinkedSpriteEffectBody *object_slot,
     B22_81893474_EffectState *object;
 
     object = object_slot->owner;
-    object->z.u += 1;
+    object->z += 1;
     advance_sprite_animation_and_textures(state);
     if (state->flags & 0x6000) {
         *(u16 *)((u8 *)object_slot - 2) |= NODE_REMOVE;

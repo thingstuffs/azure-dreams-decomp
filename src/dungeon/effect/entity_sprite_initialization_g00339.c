@@ -10,13 +10,13 @@
 /* Initialize the entity sprite position, scale, color, and active state. */
 void initialize_entity_sprite_effect(void *entity, ObjectPosition *position, SpriteFrameState *sprite, s16 unused)
 {
-    S_800B22F0_1 *state = (S_800B22F0_1 *)((u8 *)entity + 0x20);
+    ActorRecord *state = NODE_BODY(entity);
 
     sprite->room_index =
         find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
     set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
 
-    state->unk_88 =
+    state->ground_height =
         sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i),
                       (s16)(((u16)position->z.w.i) - 0x20));
 
@@ -27,11 +27,11 @@ void initialize_entity_sprite_effect(void *entity, ObjectPosition *position, Spr
     insert_node_before_primary_actor(entity);
 
     cycle_map_cell_flags(sprite->tile_x, sprite->tile_y,
-                  (state->unk_1C & 0x2000) ? 0x300 : 0x3000);
+                  (state->flags1C & 0x2000) ? 0x300 : 0x3000);
 
-    state->unk_AD = 1;
-    state->unk_71 = 0;
-    state->unk_1C |= 0x40000000;
+    state->unk_AC.parts.action_marker = 1;
+    state->movement_queue_state = 0;
+    state->flags1C |= 0x40000000;
     create_tracked_effect(entity, 0, &sprite->frameTable, (u8 *)entity + 0x4A);
 }
 
@@ -42,7 +42,7 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
     s16 saved_byte_24;
     SpriteFrameState *sprite;
     s16 part_a_s16;
-    long byte_or_work;
+    ActorRecord *saved_work;
     s16 byte_25;
     s32 kind;
     s16 kind_test;
@@ -50,7 +50,7 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
     s32 flags_1c;
     ObjectPosition *position;
     ObjectNodeHeader *obj;
-    S_800B23F8_1 *work;
+    ActorRecord *work;
     s16 init_mode;
 
     work = 0;
@@ -60,9 +60,9 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     init_mode = mode;
     if (obj != 0) {
-        work = (S_800B23F8_1 *)(obj + 1);
+        work = NODE_BODY(obj);
         obj->update_callback = update_actor_motion_and_rendering;
-        work->unk_13 = 0x1E;
+        work->species = 0x1E;
         register_node(obj, project_sprite_chain);
 
         position = obj->position;
@@ -70,29 +70,29 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
         sprite = obj->sprite;
         kind_test = 1;
         sprite->tile_y = byte_25;
-        byte_or_work = (long)work;
+        saved_work = work;
         sprite->tile_x = saved_byte_24;
 
         kind = mode & 3;
         if (kind == kind_test) {
-            flags_14 = work->unk_14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            flags_1c = work->unk_1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            flags_14 = work->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
+            flags_1c = work->flags1C | (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
         } else {
             kind_test = kind < 2;
             if (kind_test) {
                 goto post_kind;
             }
-            flags_14 = work->unk_14 | ACTOR_CLASS_ENABLED;
-            flags_1c = work->unk_1C | ACTOR_PLAYER_SIDE;
+            flags_14 = work->flags14 | ACTOR_CLASS_ENABLED;
+            flags_1c = work->flags1C | ACTOR_PLAYER_SIDE;
         }
-        work->unk_14 = flags_14;
-        work->unk_1C = flags_1c;
+        work->flags14 = flags_14;
+        work->flags1C = flags_1c;
 
 post_kind:
         initialize_entity_sprite_effect(obj, position, sprite, init_mode);
-        ((ActorRecord *)((void *)byte_or_work))->action_id = 0xFF;
-        ((ActorRecord *)((void *)byte_or_work))->route_room = -1;
-        (*(s32 * *)((u8 *)((void *)byte_or_work) + 0x8C)) = dispatch_target_action;
+        saved_work->action_id = 0xFF;
+        saved_work->route_room = -1;
+        saved_work->unk_8C.handler = dispatch_target_action;
         sprite->source = part_b_value;
     }
     return work;

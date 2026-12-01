@@ -17,6 +17,6 @@ void initialize_object_sprite(Rec_D_800CFCB4 *object, ObjectPosition *context, S
     select_record_entry_and_value(sprite, &D_800ED15C, 0);
     init_scene_list_node(object, context, &common_object_bounds);
     initialize_optional_object_state(object, context, sprite, common_object_state_handlers);
-    object->unk_4D.as_s8 = 0xD;
+    object->unk_4D = 0xD;
     object->unk_4C = 7;
 }

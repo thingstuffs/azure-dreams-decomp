@@ -4,7 +4,6 @@
 #include "shared/dungeon_item_entries.h"
 #include "shared/game_state.h"
 
-int get_item_chk(void);
 struct ObjectPosition;
 struct SpriteFrameState;
 int remove_object_if_item_found(void *object, void *subject, struct ObjectPosition *motion,

@@ -8,6 +8,7 @@
 #include "town/player/effect.h"
 #include "town/player.h"
 #include "town/player/position.h"
+#include "town/player/state_fields.h"
 #include "town/map/object.h"
 #include "town/scene/motion.h"
 #include "town/player/motion.h"

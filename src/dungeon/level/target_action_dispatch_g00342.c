@@ -46,7 +46,7 @@ s32 apply_speed_status_to_target(void *target) {
 }
 
 /* Handle a nonzero type 2 query result and always return success. */
-s32 clear_confusion_status(void *object) {
+s32 clear_confusion_status(ActorRecord *object) {
     if ((get_entity_effect_value(object, STATUS_CONFUSION) << 16) != 0) {
         clear_slots_of_type(object, STATUS_CONFUSION);
         adjust_source_value_and_finalize(object, confusion_cleared_text);
@@ -56,10 +56,9 @@ s32 clear_confusion_status(void *object) {
 }
 
 /* Calls the selected handler and updates object and slot status on success. */
-s32 call_slot_handler_and_update_status(s32 handler_id, void *object_ptr, s32 slot_id, s8 update_state) {
+s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *object, s32 slot_id, s8 update_state) {
     s32 result;
     StatusEntry *status;
-    Arg1Struct *object = object_ptr;
     u8 *slot_base;
     s16 slot_index = slot_id;
 
@@ -67,8 +66,8 @@ s32 call_slot_handler_and_update_status(s32 handler_id, void *object_ptr, s32 sl
     result = floor_trap_effect_handlers[(s16) handler_id](object, slot_index, slot_id << 0x10);
     if (result != 0) {
         if (trap_request_blocked != 0) {
-            process_unflagged_linked_entries_alt(object->unk5C);
-            process_unflagged_linked_entries(object->unk5C);
+            process_unflagged_linked_entries_alt(object->next_actor_header);
+            process_unflagged_linked_entries(object->next_actor_header);
             g_dungeon_status.flags |= 0x812;
         }
         slot_base = (u8 *) dungeon_floor_object_positions;

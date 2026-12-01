@@ -12,18 +12,19 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
 #include "shared/sprite_frame_state.h"
+#include "engine/entity/experience_data.h"
 /* Complete native TU in retail file order. Review pending. */
 #include "dungeon/player/object/action_state.h"
 #include "common.h"
 #include "shared/record_ptrs.h"
 #include "dungeon/player/object.h"
 #include "engine/town.h"
+#include "engine/item.h"
 #include "dungeon/effect.h"
 #include "dungeon/system.h"
 #include "dungeon/item.h"
 #include "dungeon/data.h"
 #include "dungeon/actor/pending_marked_actor_count_data.h"
-extern s32 entity_level_thresholds[];
 extern u8 D_800E0000[];
 /* Checks whether an entity can level up with its current experience. */
 s32 can_entity_gain_level(void *entity) {
@@ -424,7 +425,6 @@ loop_0:
 
 #include "m2c_compat.h"
 
-extern s32 entity_level_thresholds[];
 
 /* Lower an entity by one level, adjust its stats and spells, and optionally show a message. */
 s32 lower_entity_level(ActorRecord *body, s32 show_message) {
@@ -1004,8 +1004,6 @@ s32 distribute_experience_awards(S_800A2DB8_0 *source)
     return experience;
 }
 
-extern void *monster_species_table;
-
 
 typedef struct S_800A2FE0_2 {
     u8 pad_00[0x13];
@@ -1018,11 +1016,6 @@ typedef struct S_800A2FE0_3 {
     s32 unk_14;
 } S_800A2FE0_3;   /* targetData in distribute_experience_and_report_gains */
 
-typedef struct S_800A2FE0_4 {
-    u8 pad_00[0x4];
-    u8 *unk_04;
-} S_800A2FE0_4;   /* globalData in distribute_experience_and_report_gains */
-
 /* Awards experience when source and target flags permit it and displays the defeat and experience
    messages. */
 void distribute_experience_and_report_gains(EntityRec *entity) {
@@ -1033,7 +1026,7 @@ void distribute_experience_and_report_gains(EntityRec *entity) {
     s32 flags14;
     s32 result;
     s32 hasFlag;
-    S_800A2FE0_4 *globalData;
+    ItemRecord *globalData;
     EntityRec *targetEntity;
     S_800A2FE0_2 *targetState;
     S_800A2FE0_3 *targetData;
@@ -1062,10 +1055,10 @@ void distribute_experience_and_report_gains(EntityRec *entity) {
             if (targetData->unk_14 & ACTOR_PARTY_MEMBER) {
                 if (!(entity->flags14 & ACTOR_PARTY_MEMBER)) {
                     selectionInputThird = get_unused_text_buffer();
-                    globalData = monster_species_table;
+                    globalData = monster_species_table[0];
                     currentValue = selectionInputThird;
                     clear_byte_and_advance(expand_text_control_codes(dungeon_defeat_reward_first_exp_tail_message, format_fullwidth_decimal(result, expand_text_control_codes(dungeon_defeat_reward_first_obtained_infix_message,
-                        expand_text_control_codes(globalData->unk_04, currentValue)))));
+                        expand_text_control_codes(globalData->text_04, currentValue)))));
                 } else {
                     return;
                 }

@@ -60,4 +60,18 @@ void fade_sprite_until_animation_ends(void *flags_end, ObjectPosition *unused, S
 
 extern const u16 D_80089660[8];
 
+typedef struct {
+    u8 pad0[8];
+    s16 unk8;
+} Func8008E3F0Inner;
+
+typedef struct {
+    Func8008E3F0Inner* inner;
+    u8 pad4[0x60];
+    s16 timer;
+    s16 index;
+    void* update;
+    void* next_update;
+} Func8008E3F0Arg;
+
 #endif

@@ -491,7 +491,7 @@ s32 prepare_familiar_behavior_parts(CachedFamiliarBehaviorPanel *panel, s32 coun
 
         if (banks != 0) {
             bind_familiar_behavior_vectors(panel->parts, banks, &panel->part_vectors);
-            panel->packets = (void *)(unsigned long)(u32)append_allocated_node_body((s32 *)resources, 12);
+            panel->packets = append_allocated_node_body((s32 *)resources, 12);
             ready = panel->packets != 0;
         }
     }

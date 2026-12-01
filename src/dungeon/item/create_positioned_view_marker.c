@@ -1,3 +1,4 @@
+#include "slus/stream_cue.h"
 #include "common.h"
 #include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
@@ -79,7 +80,6 @@ typedef struct S_807AE960_6 {
 } S_807AE960_6;   /* entry in update_view_marker_rotation */
 
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
-int read_stream_cue_start_offset(void);
 s32 read_sound_mode_blocking_status(s32 mode);
 
 /* Dispatch the CD-audio fade state machine, then step the actor's shake counter and raise the finished flag. */
@@ -298,7 +298,7 @@ typedef struct S_800F65CC_1 {
 
 typedef struct S_800F65CC_2 {
     u8 pad_00[0x4];
-    union { u16 s; s16 u; } unk_04;   /* accessed as both */
+    u16 unk_04;
 } S_800F65CC_2;
 
 struct S_8003E2D8 {
@@ -374,9 +374,9 @@ void start_view_marker_transition(void) {
     index = 0x1E;
     do {
         entry = ((index + (0x3E << ((S_800F65CC_1 *)entry_info)->unk_14)) * 6) + entries_base;
-        entry_flags = entry->unk_04.s;
+        entry_flags = entry->unk_04;
         index += 1;
-        entry->unk_04.u = (s16)(entry_flags | 0x8000);
+        entry->unk_04 = entry_flags | 0x8000;
     } while (index < 0x21);
 }
 #include "shared/record_ptrs.h"
@@ -1570,10 +1570,10 @@ typedef struct S_807B0B3C_11 {
 } S_807B0B3C_11;   /* a1p in render_particle_effect_object */
 
 typedef struct S_807B0B3C_12 {
-    union { u32 u; s32 s; } unk_00;   /* accessed as both */
-    union { u32 u; s32 s; } unk_04;   /* accessed as both */
-    union { u32 u; s32 s; } unk_08;   /* accessed as both */
-    union { u32 u; s32 s; } unk_0C;   /* accessed as both */
+    u32 unk_00;
+    u32 unk_04;
+    u32 unk_08;
+    u32 unk_0C;
 } S_807B0B3C_12;   /* colors in render_particle_effect_object */
 
 typedef struct S_807B0B3C_13 {
@@ -1598,9 +1598,6 @@ typedef struct S_807B0B3C_15 {
     u32 unk_B0;
 } S_807B0B3C_15;   /* (u8 *)offset in render_particle_effect_object */
 
-typedef struct {
-    s32 projection_flag;
-} StackLocals;
 
 
 /* Builds and queues textured and shaded quads for an effect and advances to the next object. */
@@ -1611,7 +1608,7 @@ s32 render_particle_effect_object(void *object, s32 caller_a1, void *caller_a2) 
     TerrainParticleEmitterBody *effect;
     s16 saved_a1 = caller_a1;
     void *saved_a2 = caller_a2;
-    StackLocals stack;
+    ParticleProjectionWork stack;
     u32 draw_value;
     s32 vertex_index;
     s32 frame_remainder;
@@ -1837,8 +1834,8 @@ s32 render_particle_effect_object(void *object, s32 caller_a1, void *caller_a2) 
         coord = effect->facing;
         switch (coord) {
         case 0:
-            colors->unk_08.u = 0x808080;
-            colors->unk_00.u = 0x808080;
+            colors->unk_08 = 0x808080;
+            colors->unk_00 = 0x808080;
             component = effect->origin_y;
             {
                 u8 *vertex_ptr;
@@ -1850,14 +1847,14 @@ s32 render_particle_effect_object(void *object, s32 caller_a1, void *caller_a2) 
             break;
         case 0x400:
             component_2 = effect->origin_x;
-            colors->unk_0C.u = 0x808080;
-            colors->unk_08.u = 0x808080;
+            colors->unk_0C = 0x808080;
+            colors->unk_08 = 0x808080;
             ((S_807B0B3C_14 *)scratch)->unk_18 = component_2;
             ((S_807B0B3C_14 *)scratch)->unk_10 = component_2;
             break;
         case 0x800:
-            colors->unk_0C.u = 0x808080;
-            colors->unk_04.u = 0x808080;
+            colors->unk_0C = 0x808080;
+            colors->unk_04 = 0x808080;
             component_3 = effect->origin_y;
             {
                 u8 *vertex_ptr;
@@ -1869,8 +1866,8 @@ s32 render_particle_effect_object(void *object, s32 caller_a1, void *caller_a2) 
             break;
         case 0xC00:
             component_4 = effect->origin_x;
-            colors->unk_04.u = 0x808080;
-            colors->unk_00.u = 0x808080;
+            colors->unk_04 = 0x808080;
+            colors->unk_00 = 0x808080;
             ((S_807B0B3C_14 *)scratch)->unk_08 = component_4;
             ((S_807B0B3C_14 *)scratch)->unk_00 = component_4;
             break;
@@ -1892,14 +1889,14 @@ s32 render_particle_effect_object(void *object, s32 caller_a1, void *caller_a2) 
                 {
                     s32 first_color;
 
-                    first_color = colors->unk_00.s;
+                    first_color = colors->unk_00;
                     *(u8 **)(render_state + 0x8D0) = (u8 *)shaded_prim + 0x24;
                     shaded_prim->unk_04 = first_color;
                 }
             }
-            shaded_prim->unk_0C.at00u.v = colors->unk_04.s;
-            shaded_prim->unk_14 = colors->unk_08.s;
-            shaded_prim->unk_1C = colors->unk_0C.s;
+            shaded_prim->unk_0C.at00u.v = colors->unk_04;
+            shaded_prim->unk_14 = colors->unk_08;
+            shaded_prim->unk_1C = colors->unk_0C;
             SetPolyG4(shaded_prim);
             SetSemiTrans(shaded_prim, 1);
             {

@@ -41,7 +41,7 @@ void process_unflagged_linked_entries_alt(void *firstNodeBase);
 
 
 struct Source;
-s32 call_slot_handler_and_update_status(s32 handler_id, void *object_ptr, s32 slot_id, s8 update_state);
+s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *object, s32 slot_id, s8 update_state);
 void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y);
 s32 update_object_coordinates_if_valid(SpriteFrameState *object, EntityRec *context);
 
@@ -53,5 +53,8 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, void *unused_1, Sprit
 
 #include "shared/object_node.h"
 void insert_node_before_primary_actor(ObjectNodeHeader *entry);
+
+s32 find_directional_entry_and_clear_flag(s32 origin_x, s32 origin_y, u32 direction, s16 search_param);
+void process_active_slots_at_coordinates(s16 x, s16 y);
 
 #endif

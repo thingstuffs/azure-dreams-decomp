@@ -52,7 +52,6 @@ extern void release_storage_owner_menu(StorageMenuNode *object);
 
 /* Functions defined in this translation unit. */
 void collect_enabled_entry_pointers(DungeonItemEntry **entries, s32 entry_count);
-s32 count_nonzero_entries(DungeonItemEntry **entries);
 DungeonItemEntry **allocate_item_pointer_list(ItemMenuInputObject *state);
 void write_back_item_table(ItemMenuInputObject *table);
 void init_item_list_group(ItemMenuInputObject *record);

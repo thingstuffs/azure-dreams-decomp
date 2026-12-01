@@ -16,9 +16,6 @@ void reset_sequence_track_state(void);
 /* add_byte_pair_and_copy_byte_pair.c */
 void add_byte_pair_and_copy_byte_pair(struct S_8004DA24_dst *destination, struct S_8004DA24_src *source);
 
-/* alloc_buffer_array.c */
-s32 *alloc_buffer_array(s32 *buffers, s32 buffer_count);
-
 /* alloc_object.c */
 void *create_label_glyph_entries(char *text, s32 glyph_style);
 void *func_8004DC14(char *text, s32 glyph_style);
@@ -46,9 +43,7 @@ char *func_8004E5A0(int value, unsigned short width, char *buf);
 /* flag_removal_when_value_zero.c */
 void flag_removal_when_value_zero(void *body, struct NodeRemovalCounter *counter);
 
-/* realloc_field_buffer.c */
-s32 *func_80049004(s32 *buffer_slot, s32 entry_count, s32 clear_words);
-s32 *rebuild_pointer_pool(s32 *buffer_slot, s32 entry_count, s32 clear_words);
+#include "engine/util/field_buffer.h"
 
 /* reverse_bytes.c */
 void *reverse_bytes(u8 *buf, u16 len);

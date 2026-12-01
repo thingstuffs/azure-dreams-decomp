@@ -4,10 +4,6 @@
 #include "town/devkit/flag_test_imports.h"
 
 
-typedef struct {
-    u8 pad[8];
-    s32 *value;
-} ValueHolder;
 
 typedef struct {
     u8 pad[0x34];

@@ -28,4 +28,11 @@ extern u8 D_80700B94[];
 extern u8 D_80700BBC[];
 extern s32 * D_80700E48[];
 extern s32 *D_807013B0[];
+typedef struct Func808816D8Owner {
+    u8 pad10[0x10];
+    u8 *data;
+} Func808816D8Owner;
+extern Func808816D8Owner *D_80700E40[3];
+extern Func808816D8Owner *D_80701000[3];
+
 #endif

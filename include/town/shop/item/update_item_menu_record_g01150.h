@@ -11,10 +11,7 @@ struct DungeonItemEntry;
 #include "town/shop.h"
 #include "town/shop/item_menu_actions.h"
 
-void populate_item_menu_page_entries(ItemMenuPart **parts, ItemMenuObject *object);
 /* extern */
-void populate_item_menu_lower_entries(ItemMenuObject *object);
-void populate_current_item_menu_page(ItemMenuObject *object);
 /* extern */
 #include "town/shop/position.h"
 /* extern */
@@ -25,16 +22,9 @@ extern u8 D_800AF96C[];
 extern int get_item_name(struct DungeonItemEntry *entry);
 #include "slus/sort_rank_81540.h"
 extern void SD_Call(s32);
-extern void set_item_menu_entry_coordinates(ItemMenuObject *object);
 void fade_color_to_gray(ItemMenuPart *part, s32 stop_at_gray);
 extern s32 item_menu_record_callback[];
 
 /* Functions defined in this translation unit. */
-void refresh_item_menu_page(ItemMenuObject *record);
-ObjectNodeHeader *open_selected_item_display(ItemMenuObject *entry);
-void retry_open_item_display(ItemMenuObject *record_data);
-void update_item_menu_selection(ItemMenuObject *obj);
-void update_item_menu_frame(ItemMenuObject *entity);
-void advance_item_menu_open_ramp(ItemMenuObject *object);
 
 #endif

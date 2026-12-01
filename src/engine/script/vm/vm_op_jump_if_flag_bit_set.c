@@ -6,13 +6,13 @@
 
 /* Opcode 0x18: If the 16-bit event flag is set, jump to the 32-bit address. */
 u32 script_jump_if_flag_set(MessageWindow *state) {
-    u32 key_addr = (u32)state->cursor;
-    u32 key_low_byte = *(u8 *)key_addr;
-    u32 key_high_byte = *(u8 *)(key_addr + 1);
+    u8 *key_addr = state->cursor;
+    u32 key_low_byte = *key_addr;
+    u32 key_high_byte = *(key_addr + 1);
     s16 key = (s16)(key_low_byte + (key_high_byte << 8));
     u32 target_addr;
 
-    state->cursor = (u8 *)(key_addr + 2);
+    state->cursor = key_addr + 2;
     if (test_resident_bitmap_bit(key) == 0) {
         u32 next_addr = (u32)state->cursor + 4;
         state->cursor = (u8 *)next_addr;

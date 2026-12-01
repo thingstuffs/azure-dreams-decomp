@@ -2,10 +2,9 @@
 #include "engine/audio/sequence.h"
 #include "slus.h"
 
-extern s32 read_sequence_byte(void *a0);
 
 /* Reads four bytes from the stream and packs them into a word. */
-u32 read_big_endian_word(void *stream)
+u32 read_big_endian_word(SequenceTrack *stream)
 {
     s32 first_byte, second_byte, third_byte, fourth_byte;
 

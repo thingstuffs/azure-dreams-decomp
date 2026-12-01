@@ -12,6 +12,11 @@ struct ActorRecord;
 #include "shared/object_node.h"
 
 struct ActorTrailWork;
+struct S_800A9E70_2;
+
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 
 /* advance_actor_movement_to_tile.c */
 void advance_actor_movement_to_tile(ActorRecord *entity_ptr, void *input_arg_1, void *input_arg_2, struct ActorRecord *actor_ptr);

@@ -1,6 +1,7 @@
 /* Scene slot context initialization.
  * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D5EF4, PD:town/engine:800D5EFC, PD:town/engine:800D5F24, PD:town/engine:800D5F28.
  */
+#include "town/scene/slot_initializers.h"
 #include "town/scene/scene_slot_context_initialization_g00669.h"
 #include "town/scene.h"
 

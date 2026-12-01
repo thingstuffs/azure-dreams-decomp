@@ -2,14 +2,14 @@
 #include "common.h"
 #include "engine/audio/spu.h"
 #include "slus.h"
+#include "sdk/libetc.h"
 
 /* Partition owner: the seven slus/code functions that live inside the stock-2.7.2
  * sound TU (0x8005CA90-0x8005FA34, docs/evidence/sound_tu_code_partition.md).
  * Declarations transplanted unchanged from src/slus/code.c. */
 
-extern int *D_8007996C[4];
+#include "slus/data.h"
 
-extern void DMACallback(int a0, int a1);
 
 typedef struct {
     u8 pad[0x1AA];

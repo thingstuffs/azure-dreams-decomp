@@ -5,15 +5,13 @@
 
 
 
-typedef SoundVoiceRecord S_80085458;
 
-extern S_80085458 audio_voice_records[];
 
 
 /* Process active records matching both key bytes and combine their masks. */
 /* MIDI callers also pass a release velocity; this driver ignores it. */
 void audio_sequence_note_off(s32 first_key, s32 second_key, s32 unused_velocity) {
-    S_80085458 *record;
+    SoundVoiceRecord *record;
     s32 *mask_entry;
     s32 record_mask;
     s32 record_index;

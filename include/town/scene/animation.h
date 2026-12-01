@@ -90,4 +90,10 @@ extern u8 D_805305D8[];
 extern u8 D_80530638[];
 extern u8 D_8053067C[];
 extern u8 gym_survival_label[16];
+extern u8 D_80288F60[];
+extern u8 D_80288F88[];
+extern u8 D_80288FF0[];
+extern u8 D_80289030[];
+extern u8 D_80289058[];
+extern s32 D_80526430[3];
 #endif

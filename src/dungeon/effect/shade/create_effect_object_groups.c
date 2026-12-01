@@ -24,7 +24,7 @@ void *create_effect_object_groups(s16 x, s16 y, s16 z)
     ObjectPosition *coords;
     SpriteFrameState *render;
     EffectObjectGroupsBody *state;
-    void *callback;
+    void (*callback)(EffectObjectGroupsBody *, ObjectPosition *, SpriteFrameState *);
     void *texture;
 
     if (has_enough_available_nodes(0x30) == 0) {

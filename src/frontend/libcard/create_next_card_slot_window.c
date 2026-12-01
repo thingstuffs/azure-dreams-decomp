@@ -5,6 +5,8 @@
 #include "frontend/libcard/resource.h"
 #include "frontend/libcard.h"
 #include "shared/object_node.h"
+#include "main.h"
+
 
 /* Processes the current slot and selects callbacks when unavailable or all five are done. */
 void create_next_card_slot_window(CardSlotMenuState *state) {

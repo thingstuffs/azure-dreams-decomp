@@ -18,7 +18,7 @@
 /* Update the position from a base and offset, and mark completion or timeout. */
 void update_oriented_offset_effect_position(PayloadObjectBody *state, ObjectPosition *position) {
     SVECTOR offset;
-    u16 new_position[3];
+    FuncInput new_position;
     s16 old_x;
     s16 old_y;
     s32 old_z_shifted;
@@ -38,14 +38,14 @@ void update_oriented_offset_effect_position(PayloadObjectBody *state, ObjectPosi
             old_z_shifted = (u16)position->z.w.i << 0x10;
             new_x = base_position->x.w.i + (offset.vx);
             position->x.w.i = new_x;
-            new_position[0] = new_x;
+            new_position.x = new_x;
             new_y = base_position->y.w.i + (offset.vy);
             position->y.w.i = new_y;
-            new_position[1] = new_y;
+            new_position.y = new_y;
             new_z = base_position->z.w.i + (offset.vz);
             position->z.w.i = new_z;
-            new_position[2] = new_z;
-            create_attenuating_moving_effect(&state->owner->next, old_x, old_y, old_z_shifted >> 0x10, new_position,
+            new_position.z = new_z;
+            create_attenuating_moving_effect(&state->owner->next, old_x, old_y, old_z_shifted >> 0x10, &new_position,
                 state->trail_source, 2, 0x800, 1);
         } else {
             position->x.w.i = (base_position->x.w.i + (offset.vx));

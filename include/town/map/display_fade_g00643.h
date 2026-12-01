@@ -50,6 +50,5 @@ extern u8 D_800BC390[8];
 /* Functions defined in this translation unit. */
 void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, SpriteFrameState *visual);
 void decay_timed_display_object(TimedDisplayDecayBody *object);
-void create_two_text_display_entries(void *data_id, s32 position_offset);
 
 #endif

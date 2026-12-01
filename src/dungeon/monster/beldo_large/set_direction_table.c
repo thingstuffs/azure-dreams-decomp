@@ -36,7 +36,7 @@ void advance_beldo_large_pose_sequence(ActorRecord *state, ObjectPosition *work,
     case 1:
     {
         s32 mode;
-        mode = state->unk_AC.byte;
+        mode = state->unk_AC.parts.mode;
         switch (mode) {
         case 0:
             set_direction_table(object, input, beldo_large_frame_set_6);
@@ -104,7 +104,7 @@ void advance_beldo_large_pose_sequence(ActorRecord *state, ObjectPosition *work,
         work->velocity_y.v = 0;
         work->velocity_x.v = 0;
         set_record_integer_tile_center(work, object->tile_x, object->tile_y);
-        mode = state->unk_AC.byte;
+        mode = state->unk_AC.parts.mode;
         switch (mode) {
         case 0:
             previous_table = object->frameTable;

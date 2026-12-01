@@ -103,7 +103,7 @@ typedef struct TimedTransformCopyEffectBody {
     s16 frame_limit;
 } TimedTransformCopyEffectBody;
 typedef struct B22_81892C5C_S_81892C5C_4 {
-    union { struct { u32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_00;   /* overlapping accesses */
+    u8 pad_00[0x3]; u8 unk_03;
     u8 unk_04;
     u8 unk_05;
     u8 unk_06;
@@ -124,12 +124,6 @@ typedef struct B22_81892BF8_S_81892BF8_1 {
 typedef struct B22_81892AF0_Copy24 {
     s32 words[6];
 } B22_81892AF0_Copy24;
-typedef struct B22_81892AF0_S_81892AF0_3 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x8];
-    s32 unk_14;
-} B22_81892AF0_S_81892AF0_3;
 typedef struct B22_818928F8_S_818928F8_0 {
     u8 pad_00[0xC];
     void * unk_0C;

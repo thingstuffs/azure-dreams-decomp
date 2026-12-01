@@ -14,7 +14,7 @@ extern struct Ent *prepare_directional_attack();
 /* Start the actor action and reset its state when ready, or dispatch the alternate action. */
 void begin_u_boat_attack_action(ActorRecord *state, ObjectPosition *world_pos, SpriteFrameState *sprite, ActorRecord *actor)
 {
-    if (state->unk_B4.bytes[1] == 0) {
+    if (state->unk_B4.parts.aura_active == 0) {
         actor->movement_queue_state &= 0x7F;
         if (!(g_dungeon_status.flags & 0x2000) && ((try_claim_dungeon_action_slot(actor) << 16) == 0)) {
             apply_camera_offset_and_select_target(NODE_HEADER(actor), world_pos, 8, 0x300);

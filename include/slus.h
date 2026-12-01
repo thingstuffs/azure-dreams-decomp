@@ -1,5 +1,6 @@
 #ifndef SLUS_H
 #define SLUS_H
+#include "slus/stream_cue.h"
 #include "sdk/libspu.h"
 
 struct MenuSelectionBody;
@@ -31,7 +32,6 @@ void select_record_entry_and_value(void *state, void *entries, short index);
 void swap_int_values(int *left, int *right);
 #include "shared/slus_cd_callback.h"
 int identity_int(int value);
-int *read_sound_stream_cue_pointer(void);
 int read_sound_payload_slot(void);
 void set_sound_payload_slot(int value);
 void wait_512_vertical_syncs(void);
@@ -41,8 +41,6 @@ void flag_all_active_nodes(void);
 int count_null_terminated_pointers(void **entries);
 void append_terminated_runtime_word(void (*value)(void));
 void apply_actor_template_and_class(void *entity, int value, void *source);
-void set_cd_cue_and_submit_sound_command(int first, int second, int third, int fourth);
-int read_stream_cue_start_offset(void);
 int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *record);
 void advance_sprite_animation_and_textures(void *entity);
@@ -164,7 +162,7 @@ void dispatch_audio_driver_halfword_flags(s32 value);
 void initialize_spu_default(void);
 void _spu_FsetDelayW(void);
 void _spu_FsetDelayR(void);
-void set_dma_channel_4_callback(int callback);
+void set_dma_channel_4_callback(void (*callback)(void));
 s32 is_tone_parameter_flag_set(void);
 s32 set_reverb_voice_mask(s32 first, s32 second);
 s32 get_reverb_voice_mask(void);
@@ -226,7 +224,7 @@ s32 SpuClearReverbWorkArea(s32 voice);
 void reset_cd_command_retry_state(void);
 
 /* w_8003E4FC.c */
-s32 Control_CD(s32 event_code, void *event_data, s32 payload);
+#include "modules/control_cd.h"
 s32 func_8003E4FC(s32 event_code, void *event_data, s32 payload);
 
 /* w_8003E758.c */

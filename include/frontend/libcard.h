@@ -1,5 +1,6 @@
 #ifndef FRONTEND_LIBCARD_H
 #define FRONTEND_LIBCARD_H
+#include "frontend/libcard/slot_list.h"
 struct CardSaveImage;
 #include "frontend/libcard/save_menu.h"
 #include "frontend/libcard/message_dialog.h"
@@ -413,8 +414,6 @@ void card_boot_populate_slot_window_display(struct CardSlotWindow *window);
 /* card_boot_destroy_command_panel.c */
 void card_boot_destroy_command_panel(struct ObjectNodeHeader *record);
 
-/* card_boot_create_or_reset_file_list_panel.c */
-ObjectNodeHeader *card_boot_create_or_reset_file_list_panel(ObjectNodeHeader *parent, s32 context, s32 mode);
 
 /* route_save_slot_validation.c */
 void route_save_slot_validation(CardSaveMenuBody *context);

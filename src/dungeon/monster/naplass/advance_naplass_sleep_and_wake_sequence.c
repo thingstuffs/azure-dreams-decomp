@@ -242,7 +242,7 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         effect_flags = body->action_state_flags;
         if (effect_flags & 0x8000) {
             body->action_state_flags = (u16)(effect_flags & 0x7FFF);
-            actor_state->facing = (s16)((Rec_func_801732A4_arg0 *)body)->unk_AA;
+            actor_state->facing = body->unk_AA;
             actor_state->pending_turn_updates = actor_state->pending_turn_updates + 1;
             body->action_phase = (u8)(body->action_phase + 1);
             return;

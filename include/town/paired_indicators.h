@@ -45,4 +45,5 @@ typedef struct IndicatorChildNode {
     IndicatorChild work;
 } IndicatorChildNode;
 
+extern u8 D_8028DFD8[16];
 #endif

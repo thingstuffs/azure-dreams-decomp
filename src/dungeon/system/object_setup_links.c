@@ -2,13 +2,6 @@
 #include "common.h"
 #include "dungeon/menu.h"
 #include "dungeon/menu/callback_position_updates_g00373.h"
-typedef struct Entry {
-    s32 field0;
-    s32 field4;
-    s32 field8;
-    s32 fieldC;
-} Entry;
-extern void set_object_value_and_negation(void *object, s32 value);
 #include "m2c_compat.h"
 /* extern */
 void set_attached_object_position(s32 *, s32);
@@ -22,19 +15,19 @@ static void initialize_nine_entry_links(void *entry_data, s32 enable_flag) {
     s32 record_offset;
 
     for (entry_index = 0; entry_index < 9; entry_index++) {
-        ((Entry *)*(s8 **)((s8 *)entry_data + 0))[entry_index].field4 =
-            (s32)(((Entry *)*(s8 **)((s8 *)entry_data + 4)) + entry_index);
+        ((MenuLinkEntry *)*(s8 **)((s8 *)entry_data + 0))[entry_index].field4 =
+            (s32)(((MenuLinkEntry *)*(s8 **)((s8 *)entry_data + 4)) + entry_index);
     }
 
     entry_index = 0;
     record_offset = entry_index;
     for (; entry_index < 9; entry_index++, record_offset += 0xC) {
-        ((Entry *)*(s8 **)((s8 *)entry_data + 0))[entry_index].field8 =
-            (s32)(*(s8 **)((s8 *)entry_data + 8) + record_offset);
+        ((MenuLinkEntry *)*(s8 **)((s8 *)entry_data + 0))[entry_index].field8 =
+            *(s8 **)((s8 *)entry_data + 8) + record_offset;
     }
 
     for (entry_index = 0; entry_index < 9; entry_index++) {
-        ((Entry *)*(s8 **)((s8 *)entry_data + 0))[entry_index].field0 =
+        ((MenuLinkEntry *)*(s8 **)((s8 *)entry_data + 0))[entry_index].field0 =
             ((s32 *)*(s8 **)((s8 *)entry_data + 0xC))[entry_index];
     }
 

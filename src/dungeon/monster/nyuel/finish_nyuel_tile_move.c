@@ -11,7 +11,6 @@ typedef struct TilePos TilePos;
 
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 
-extern u8 nyuel_action_resume_address[];
 
 /* Updates an eligible actor and conditionally resets the entity state. */
 void finish_nyuel_tile_move(ActorRecord *body, ObjectPosition *position, SpriteFrameState *value_arg, ActorRecord *actor_arg) {

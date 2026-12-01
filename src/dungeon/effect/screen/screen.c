@@ -9,7 +9,6 @@
 #include "engine/scene.h"
 #include "shared/sprite_frame_state.h"
 
-extern void *create_linked_effect_segments(ObjectPosition *);
 
 typedef struct FlagsView {
     s32 value;

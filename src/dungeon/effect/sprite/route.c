@@ -75,7 +75,7 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, vo
             s32 opcode;
             PointPacket *mode_packet;
 
-            *(u32 *)&packet->r = node->unk_08.word;
+            *(u32 *)&packet->r = node->unk_08;
             color_or_tpage = packet->r * node->brightness;
             if (color_or_tpage < 0) {
                 color_or_tpage += 0xFF;
@@ -253,7 +253,7 @@ void create_jittered_terrain_seeking_point(
         fields->unk_14 = field_34;
         fields->brightness = saved_field_52;
         register_node(object_cursor, init_data);
-        fields->unk_08.u = saved_field_28;
+        fields->unk_08 = saved_field_28;
     }
 }
 
@@ -459,7 +459,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
             u16 a2v;
             u16 a1v;
             star = ((B32_818CF0E8_S_818CF0E8_8_pre *)(entity->unk_30))[-1].unk_00;
-            if (pos->z.v < star->unk_08.at00.v + (s32)0xFF800000) {
+            if (pos->z.v < star->unk_08.v + (s32)0xFF800000) {
                 entity->unk_54 /= 2;
             }
             {
@@ -710,7 +710,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
                     s32 r2;
                     s32 b2;
                     r2 = (rand() & 0x3F) + 0x20;
-                    b2 = star->unk_08.at02.v;
+                    b2 = star->unk_08.unsigned_parts.integer;
                     b2 -= r2;
                     p->unk_08.at02u.v = b2;
                 }

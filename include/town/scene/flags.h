@@ -29,7 +29,6 @@ void reset_catalog_lookup_count(void);
 struct TownCollectionPanel;
 void fade_panel_after_linked_flag(struct TownCollectionPanel *panel);
 
-void update_dependent_entry_ids(s16 checked_id, s16 first_id, s16 second_id);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void set_current_entry_script_flag(void);
@@ -89,5 +88,12 @@ void dispatch_entry_flags_80700c54(s32 index);
 void update_entry_value_flag_from_test_flag(s32 entry_index);
 void update_combined_flag_from_two_flags(void);
 
+
+typedef struct FlagPair {
+    u16 test_flag;
+    u16 value;
+} FlagPair;
+
+extern FlagPair D_00003F58[];
 
 #endif

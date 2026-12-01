@@ -20,7 +20,7 @@ struct SpawnSeed;
 typedef struct S_8052F2C8_3 {
     u8 pad_00[0x8];
     void * unk_08;
-    union { u8 u8; void * p32; } unk_0C;   /* accessed as both */
+    u8 pad_0C[0x4];
     void * unk_10;
     u16 unk_14;
     u8 pad_16[0x6];

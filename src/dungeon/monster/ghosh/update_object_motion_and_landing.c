@@ -13,8 +13,8 @@
 
 
 typedef struct S_8016E528_2 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_04;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
     union {
         struct { s32 v; } at00;
         struct { s16 v; } at00u;
@@ -117,16 +117,16 @@ repeat_settling:
             s32 interp_target;
             s32 interp_current;
             interp_target = position->unk_0E << 6;
-            interp_current = position->unk_00.at02.v - 0x20;
-            position->unk_00.at02.v = (s16) ((u16) position->unk_00.at02.v
+            interp_current = position->unk_00.w.i - 0x20;
+            position->unk_00.w.i = (s16) ((u16) position->unk_00.w.i
                 + (interp_target - interp_current) / (s16) ticks_left);
         }
         {
             s32 interp_target;
             s32 interp_current;
             interp_target = position->unk_12 << 6;
-            interp_current = position->unk_04.at02.v - 0x20;
-            position->unk_04.at02.v = (s16) ((u16) position->unk_04.at02.v
+            interp_current = position->unk_04.w.i - 0x20;
+            position->unk_04.w.i = (s16) ((u16) position->unk_04.w.i
                 + (interp_target - interp_current) / (s16) motion->phase_timer);
         }
         position->unk_08.at02.v = (s16) ((u16) position->unk_08.at02.v
@@ -175,10 +175,10 @@ mark_removed:
             if (motion->phase != 0) {
                 return;
             }
-            position->unk_00.at00.v = (s32) (position->unk_00.at00.v
+            position->unk_00.v = (s32) (position->unk_00.v
                 + motion->velocity_x);
             motion->velocity_x = (s32) (motion->velocity_x + motion->acceleration_x);
-            position->unk_04.at00.v = (s32) (position->unk_04.at00.v
+            position->unk_04.v = (s32) (position->unk_04.v
                 + motion->velocity_y);
             {
                 void *table_data = ghosh_effect_direction_offsets;
@@ -187,20 +187,20 @@ mark_removed:
             motion->velocity_y = (s32) (motion->velocity_y + motion->acceleration_y);
             direction_step = (S_8016E528_3 *)((motion->direction * 4) + direction_table);
             next_tile = motion->tile_x + direction_step->unk_00;
-            world_x = position->unk_00.at02.v;
+            world_x = position->unk_00.w.i;
             if (next_tile == (world_x / 64)) {
                 next_tile = motion->tile_y + direction_step->unk_02;
-                world_y = position->unk_04.at02.v;
+                world_y = position->unk_04.w.i;
                 if (next_tile == (world_y / 64)) {
-                    if (((check_left_tile_and_center_height((u16) position->unk_00.at02.v,
-                        (u16) position->unk_04.at02.v, position->unk_08.at02.v) << 0x10) != 0) ||
-                        (s16)sample_terrain_surface_height((u16) position->unk_00.at02.v,
-                        (u16) position->unk_04.at02.v, position->unk_08.at02.v) >= 0x200) {
-                        position->unk_00.at00.v = (s32) (position->unk_00.at00.v
+                    if (((check_left_tile_and_center_height((u16) position->unk_00.w.i,
+                        (u16) position->unk_04.w.i, position->unk_08.at02.v) << 0x10) != 0) ||
+                        (s16)sample_terrain_surface_height((u16) position->unk_00.w.i,
+                        (u16) position->unk_04.w.i, position->unk_08.at02.v) >= 0x200) {
+                        position->unk_00.v = (s32) (position->unk_00.v
                             - motion->velocity_x);
                         motion->velocity_x = 0;
                         motion->acceleration_x = 0;
-                        position->unk_04.at00.v = (s32) (position->unk_04.at00.v
+                        position->unk_04.v = (s32) (position->unk_04.v
                             - motion->velocity_y);
                         motion->velocity_y = 0;
                         motion->acceleration_y = 0;

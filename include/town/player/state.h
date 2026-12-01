@@ -10,6 +10,7 @@ struct SpriteFrameState;
 #include "shared/sprite_frame_state.h"
 #include "shared/position_views.h"
 #include "town/player/record.h"
+#include "town/player/state_fields.h"
 
 struct TownRectangle;
 struct EntityRec;

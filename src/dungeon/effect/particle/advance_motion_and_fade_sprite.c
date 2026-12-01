@@ -36,27 +36,9 @@ typedef struct S_func_81856800_1 {
 } S_func_81856800_1;
 
 typedef struct S_func_81856800_2 {
-    union {
-        s32 s32_00;
-        struct {
-            u8 pad_00[0x2];
-            u16 unk_02;
-        } u16_02;
-    } unk_00;
-    union {
-        s32 s32_04;
-        struct {
-            u8 pad_04[0x2];
-            u16 unk_06;
-        } u16_06;
-    } unk_04;
-    union {
-        s32 s32_08;
-        struct {
-            u8 pad_08[0x2];
-            u16 unk_0A;
-        } u16_0A;
-    } unk_08;
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
     union {
         s32 s32_0C;
         struct {
@@ -223,13 +205,13 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, S_func_81856800_2 *
                         effect->unk_10 = effect_type;
                     }
                     (((ObjectPosition *)effect->unk_08))->x.v =
-                        motion_arg->unk_00.s32_00 +
+                        motion_arg->unk_00.v +
                         (((rand() & 0x1FF) - 255) << 13);
                     (((ObjectPosition *)effect->unk_08))->y.v =
-                        motion_arg->unk_04.s32_04 +
+                        motion_arg->unk_04.v +
                         (((rand() & 0x1FF) - 255) << 13);
                     (((ObjectPosition *)effect->unk_08))->z.v =
-                        motion_arg->unk_08.s32_08 -
+                        motion_arg->unk_08.v -
                         (((rand() & 0x1FF) - 255) << 14) +
                         (s32)0xFFE00000;
                     flags = part->unk_14;
@@ -309,11 +291,11 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, S_func_81856800_2 *
             coord_offset[1] = 0;
             coord_offset[0] = 0;
         }
-        motion_arg->unk_00.u16_02.unk_02 = ((S_func_81856800_2 *)object_base->unk_08)->unk_00.u16_02.unk_02
+        motion_arg->unk_00.unsigned_parts.integer = ((S_func_81856800_2 *)object_base->unk_08)->unk_00.unsigned_parts.integer
             + coord_offset[0];
-        motion_arg->unk_04.u16_06.unk_06 = ((S_func_81856800_2 *)object_base->unk_08)->unk_04.u16_06.unk_06
+        motion_arg->unk_04.unsigned_parts.integer = ((S_func_81856800_2 *)object_base->unk_08)->unk_04.unsigned_parts.integer
             + coord_offset[1];
-        motion_arg->unk_08.u16_0A.unk_0A = ((S_func_81856800_2 *)object_base->unk_08)->unk_08.u16_0A.unk_0A
+        motion_arg->unk_08.unsigned_parts.integer = ((S_func_81856800_2 *)object_base->unk_08)->unk_08.unsigned_parts.integer
             + coord_offset[2];
         action->unk_50 = 8;
         {
@@ -322,7 +304,7 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, S_func_81856800_2 *
 
             velocity = object->target_tile_x;
             velocity <<= 6;
-            position = motion_arg->unk_00.u16_02.unk_02;
+            position = motion_arg->unk_00.unsigned_parts.integer;
             position -= 32;
             velocity -= position;
             motion_arg->unk_0C.s16_0E.unk_0E = velocity;
@@ -339,7 +321,7 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, S_func_81856800_2 *
 
             velocity = object->target_tile_y;
             velocity <<= 6;
-            position = motion_arg->unk_04.u16_06.unk_06;
+            position = motion_arg->unk_04.unsigned_parts.integer;
             position -= 32;
             motion_arg->unk_10.s16_12.unk_12 = (s16)velocity - position;
         }
@@ -349,9 +331,9 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, S_func_81856800_2 *
             quotient = motion_arg->unk_10.s32_10 / (s16)action->unk_50;
             motion_arg->unk_10.s32_10 = quotient;
         }
-        height_limit = (s16)(((S_func_81856800_2 *)object_base->unk_08)->unk_08.u16_0A.unk_0A - 48);
-        target_height = sample_terrain_surface_height(motion_arg->unk_00.u16_02.unk_02, motion_arg->unk_04.u16_06.unk_06, height_limit);
-        motion_arg->unk_14.s16_16.unk_16 = target_height - motion_arg->unk_08.u16_0A.unk_0A;
+        height_limit = (s16)(((S_func_81856800_2 *)object_base->unk_08)->unk_08.unsigned_parts.integer - 48);
+        target_height = sample_terrain_surface_height(motion_arg->unk_00.unsigned_parts.integer, motion_arg->unk_04.unsigned_parts.integer, height_limit);
+        motion_arg->unk_14.s16_16.unk_16 = target_height - motion_arg->unk_08.unsigned_parts.integer;
         motion_arg->unk_14.s32_14 /= (s16)action->unk_50;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         next_state = action->unk_0A;
@@ -361,9 +343,9 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, S_func_81856800_2 *
 
     case 1:
     {
-        motion_arg->unk_00.s32_00 += motion_arg->unk_0C.s32_0C;
-        motion_arg->unk_04.s32_04 += motion_arg->unk_10.s32_10;
-        motion_arg->unk_08.s32_08 += motion_arg->unk_14.s32_14;
+        motion_arg->unk_00.v += motion_arg->unk_0C.s32_0C;
+        motion_arg->unk_04.v += motion_arg->unk_10.s32_10;
+        motion_arg->unk_08.v += motion_arg->unk_14.s32_14;
         timer = action->unk_50 - 1;
         action->unk_50 = timer;
         next_timer = 10;
@@ -400,9 +382,9 @@ case2_spawn_loop:
             part = (S_func_81856800_6 *)((u8 *)effect + 32);
             effect->unk_10 = spawn_type;
             part->unk_48 = index;
-            part->unk_04.u16_04 = motion_arg->unk_00.u16_02.unk_02;
-            part->unk_06 = motion_arg->unk_04.u16_06.unk_06;
-            part->unk_08.u16_08 = motion_arg->unk_08.u16_0A.unk_0A;
+            part->unk_04.u16_04 = motion_arg->unk_00.unsigned_parts.integer;
+            part->unk_06 = motion_arg->unk_04.unsigned_parts.integer;
+            part->unk_08.u16_08 = motion_arg->unk_08.unsigned_parts.integer;
             part->unk_46 = 3;
             effect->unk_20 = action;
             part->unk_4A = 0;
@@ -431,10 +413,10 @@ case2_spawn_loop:
                 effect->unk_10 = fade_packed_object_color_to_zero;
                 register_node(effect, project_linked_shape_quads);
                 part->unk_04.u16_04 =
-                    motion_arg->unk_00.u16_02.unk_02 + (rand() & 0x3F) - 32;
+                    motion_arg->unk_00.unsigned_parts.integer + (rand() & 0x3F) - 32;
                 part->unk_06 =
-                    motion_arg->unk_04.u16_06.unk_06 + (rand() & 0x3F) - 32;
-                part->unk_08.u16_08 = motion_arg->unk_08.u16_0A.unk_0A;
+                    motion_arg->unk_04.unsigned_parts.integer + (rand() & 0x3F) - 32;
+                part->unk_08.u16_08 = motion_arg->unk_08.unsigned_parts.integer;
                 part->unk_40 = GetTPage(0, 3, 0x2C0, 0x100);
                 part->unk_34 = 0x00707070;
                 if (action->unk_50 & 1) {
@@ -523,13 +505,13 @@ case2_spawn_loop:
             part = effect->unk_0C;
             effect->unk_10 = advance_motion_and_fade_sprite;
             (((ObjectPosition *)effect->unk_08))->x.v =
-                motion_arg->unk_00.s32_00 +
+                motion_arg->unk_00.v +
                 (((rand() & 0x1FF) - 255) << 13);
             (((ObjectPosition *)effect->unk_08))->y.v =
-                motion_arg->unk_04.s32_04 +
+                motion_arg->unk_04.v +
                 (((rand() & 0x1FF) - 255) << 13);
             (((ObjectPosition *)effect->unk_08))->z.v =
-                motion_arg->unk_08.s32_08 -
+                motion_arg->unk_08.v -
                 ((rand() & 0x1FF) << 12) + (s32)0xFFE00000;
             part->unk_1E = 3072;
             part->unk_1C = 3072;

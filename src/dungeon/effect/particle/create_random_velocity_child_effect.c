@@ -15,7 +15,6 @@
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"
 #include "dungeon/data.h"
-extern u8 D_80164DA4[];
 
 typedef struct S_80164ED0_0 {
     u8 pad_00[0x10];

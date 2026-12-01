@@ -8,7 +8,6 @@
 
 extern s32 spu_register_buffer_flags[];
 
-extern s32 DisableEvent(s32 event);
 
 /* Shuts down SPU event/callback state when the SPU service flag is active. */
 void SpuQuit(void)
@@ -17,7 +16,7 @@ void SpuQuit(void)
         spu_register_buffer_flags[1] = 0;
         EnterCriticalSection();
         {
-            s32 null_callback = 0;
+            void (*null_callback)(void) = 0;
 
             spu_transfer_callback = 0;
             D_80079994 = 0;

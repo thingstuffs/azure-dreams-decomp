@@ -6,6 +6,8 @@
 #include "modules/main_server_ship_interfaces.h"
 #include "frontend/libcard.h"
 #include "slus.h"
+#include "main.h"
+
 
 /* Handle menu selection, directional repeat, and closing from controller input and update status. */
 void card_boot_handle_slot_selection_input(CardSlotMenuState *object)

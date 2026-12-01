@@ -915,21 +915,9 @@ typedef struct S_800259D8_3 {
 
 
 typedef struct S_800259D8_5 {
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_00;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_04;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_08;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
     s16 unk_0C;
     s16 unk_0E;
     s16 unk_10;
@@ -1081,9 +1069,9 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
         }
         {
             u16 z_value;
-            entity->x.w.i = entry->unk_00.at02.v;
-            entity->y.w.i = entry->unk_04.at02.v;
-            z_value = entry->unk_08.at02.v;
+            entity->x.w.i = entry->unk_00.w.i;
+            entity->y.w.i = entry->unk_04.w.i;
+            z_value = entry->unk_08.unsigned_parts.integer;
             entity->z.unsigned_parts.integer = z_value;
             if (!(((S_800259D8_13 *)(base->unk_0C))->unk_14 & 0x8000U)) {
                 entity->x.w.i += delta.x;
@@ -1110,13 +1098,13 @@ L0_adjust_z:
         if (obj->target != 0) {
             SpriteFrameState *resident_work;
             entry = ((S_800259D8_15_pre *)(obj->target))[-1].unk_00;
-            effect->dest_x = entry->unk_00.at02u.v;
-            effect->dest_y = entry->unk_04.at02u.v;
+            effect->dest_x = entry->unk_00.unsigned_parts.integer;
+            effect->dest_y = entry->unk_04.unsigned_parts.integer;
             {
                 s32 depth_bias;
                 s32 resident_value;
                 depth_bias = entity_height_offsets[((S_800259D8_15 *)(obj->target))->unk_13];
-                resident_value = entry->unk_08.at02.v - depth_bias - 0x60;
+                resident_value = entry->unk_08.unsigned_parts.integer - depth_bias - 0x60;
                 effect->dest_z = resident_value;
             }
             resident_work = ((S_800259D8_3_pre *)obj)[-1].unk_00;
@@ -1130,7 +1118,7 @@ L0_adjust_z:
                     s32 resident_delta;
                     s32 resident_copy;
                     resident_delta = entity->x.w.i;
-                    resident_delta = resident_delta - entry->unk_00.at02.v;
+                    resident_delta = resident_delta - entry->unk_00.w.i;
                     resident_copy = *(s16 *)((u8 *)&copy + (effect->direction << 2));
                     resident_delta = abs(resident_delta);
                     resident_copy = abs(resident_copy);
@@ -1142,7 +1130,7 @@ L0_adjust_z:
                     s32 resident_copy;
                     resident_delta = entity->y.w.i;
                     cidx = effect->direction << 2;
-                    resident_delta = resident_delta - entry->unk_04.at02.v;
+                    resident_delta = resident_delta - entry->unk_04.w.i;
                     cp = (Pair *)&copy;
                     resident_copy = ((Pair *)((u8 *)cp + cidx))->y;
                     resident_delta = abs(resident_delta);
@@ -1195,15 +1183,15 @@ L0_adjust_z:
                 work->flags |= 0xC;
                 work->tpage_abr = 0x20;
                 dst = spawn->position;
-                entry->unk_08.at02u.v = (rand() & 7) + 12;
+                entry->unk_08.w.i = (rand() & 7) + 12;
                 entry->unk_0C = rand() & 0xFFF;
                 work->angle_x = (rand() & 0xFF) << 4;
                 work->angle_y = (rand() & 0xFF) << 4;
                 work->angle_z = (rand() & 0xFF) << 4;
                 value = rcos(entry->unk_0C);
-                dst->x.v = (entry->unk_08.at02u.v * value) << 4;
+                dst->x.v = (entry->unk_08.w.i * value) << 4;
                 value = rsin(entry->unk_0C);
-                dst->y.v = (entry->unk_08.at02u.v * value) << 4;
+                dst->y.v = (entry->unk_08.w.i * value) << 4;
                 dst->z.w.i = entity->z.unsigned_parts.integer;
                 work = spawn->sprite;
                 {
@@ -1258,8 +1246,8 @@ L0_adjust_z:
                 effect->spell.phase = 3;
                 effect->phase_timer = 0;
                 entry = ((S_800259D8_15_pre *)(obj->target))[-1].unk_00;
-                entity->x.unsigned_parts.integer = entry->unk_00.at02u.v;
-                entity->y.unsigned_parts.integer = entry->unk_04.at02u.v;
+                entity->x.unsigned_parts.integer = entry->unk_00.unsigned_parts.integer;
+                entity->y.unsigned_parts.integer = entry->unk_04.unsigned_parts.integer;
                 entity->z.unsigned_parts.integer = effect->dest_z;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 return;
@@ -1301,11 +1289,11 @@ L1_calc:
             spawn = allocate_flagged_object_node(0x12);
             if (spawn != 0) {
                 entry = NODE_BODY(spawn);
-                entry->unk_00.at02.v = 0;
+                entry->unk_00.w.i = 0;
                 entry->unk_38 = obj;
                 entry->unk_3C = obj->target;
                 entry->unk_40 = effect;
-                entry->unk_08.at02u.v = 0x0C;
+                entry->unk_08.w.i = 0x0C;
                 entry->unk_0C = 8;
                 entry->unk_0E = 0;
                 entry->unk_10 = 0;
@@ -1319,11 +1307,11 @@ L1_calc:
                 work->tpage_abr = 0x20;
                 work->flags |= 0x000C;
                 dst = spawn->position;
-                dst->x.v = entry->unk_00.at00.v;
-                dst->y.v = entry->unk_04.at00.v;
+                dst->x.v = entry->unk_00.v;
+                dst->y.v = entry->unk_04.v;
                 target_actor = obj->target;
                 index = target_actor->species;
-                dst->z.v = entry->unk_08.at00.v -
+                dst->z.v = entry->unk_08.v -
                     (entity_height_offsets[index] << 15);
                 work = spawn->sprite;
                 {

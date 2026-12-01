@@ -1,5 +1,6 @@
 #ifndef TOWN_SHOP_H
 #define TOWN_SHOP_H
+#include "town/shop/home_rank.h"
 #include "shared/dungeon_item_entries.h"
 #include "town/shop/item_menu_cursor_transition_g00601.h"
 struct ActorRecord;
@@ -11,11 +12,7 @@ struct MovingCollider;
 #include "town/shop/storage_menu.h"
 #include "shared/item_menu.h"
 
-/* get_player_homerank.c */
-s32 get_player_homerank(void);
 
-s32 dispatch_item_menu_entry_callback(ItemMenuTransition *state, s32 callback_arg);
-s32 invoke_item_menu_object_callback(ObjectNodeHeader *object, s32 callback_arg);
 
 void initialize_item_menu_request_state(ItemMenuObject *object, ItemMenuStateNode *owner);
 
@@ -24,7 +21,6 @@ void fill_ten_paged_output_slots(void *part_table, StoragePage *page_info, Dunge
 
 struct ItemMenuPart;
 struct ItemMenuObject;
-void item_menu_no_op(struct ItemMenuPart **parts, struct ItemMenuObject *object);
 
 
 typedef struct ShopEmbeddedDataObject {
@@ -68,6 +64,7 @@ void ease_rgb_to_neutral_gray(u8 *object);
 void fill_display_slots(ActorRecord *source, ItemMenuPart **output);
 s32 find_target_index_in_list(void);
 DungeonItemEntry *find_unused_pool_slot(DungeonItemEntry **used_addrs, s32 pool_index, s32 slot_count);
+DungeonItemEntry *find_unused_default_pool_slot(void);
 s32 find_free_entry_index(void *entry, s32 entry_count);
 s32 get_mode_selected_value(void);
 void handle_grid_menu_input(GridMenuObject *menu);
@@ -160,4 +157,6 @@ extern u8 D_800D1760[];
 
 extern u8 town_money_display_gold_suffix_message[];
 extern char town_monster_tamer_title_label_message[];
+extern DungeonItemEntry *D_800D1648[];
+
 #endif

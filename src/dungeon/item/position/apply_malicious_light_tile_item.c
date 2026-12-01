@@ -13,7 +13,7 @@
 #include "dungeon/item/state.h"
 #include "dungeon/player/state.h"
 #include "dungeon/system.h"
-extern u8 reference_tile_object[],malicious_light_period[],malicious_light_follow_up_message[],malicious_light_after_item_name_text[];
+extern u8 reference_tile_object[];
 #include "dungeon/player/item.h"
 #include "dungeon/item/message.h"
 

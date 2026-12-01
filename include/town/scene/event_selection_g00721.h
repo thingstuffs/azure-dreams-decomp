@@ -23,11 +23,6 @@ typedef void (*CallPair)(s32, s32);
 
 typedef s16 *(*GetHalfword)(s32, s32);
 
-typedef struct S_8001BD20_0 {
-    u8 pad_00[0x6000];
-    void * unk_6000;
-} S_8001BD20_0;
-
 #include "town/scene.h"
 #include "town/scene/event.h"
 #include "town/data.h"

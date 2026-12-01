@@ -32,34 +32,9 @@ typedef struct Source {
     u16 f4e;
 } Source;
 
-typedef struct Destination {
-    unsigned char pad00[8];
-    u16 f08;
-    u16 f0a;
-    u16 f0c;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    unsigned char pad1c[4];
-    u16 f20;
-    u16 f22;
-    u16 f24;
-    u16 f26;
-    s32 f28;
-    s32 f2c;
-    s32 f30;
-    s32 f34;
-    s32 f38;
-    u16 f3c;
-    u16 f3e;
-    u16 f40;
-    u16 f42;
-    unsigned char pad44[0x1c];
-    s32 f60;
-} Destination;
 
 typedef struct Container {
-    Destination *ptr;
+    WindowParameterTarget *ptr;
     unsigned char pad04[8];
     s32 f0c;
     s32 f10;

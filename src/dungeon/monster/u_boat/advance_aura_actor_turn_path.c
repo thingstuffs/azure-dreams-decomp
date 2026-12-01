@@ -32,13 +32,13 @@ void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot
 
     if ((((s8)state->movement_queue_state) > 0) &&
         ((s32)state->movement_queue_state > state->unk_8A)) {
-        if ((actor->unk_B4.bytes[1] == 0) &&
+        if ((actor->unk_B4.parts.aura_active == 0) &&
             (*(u8 ***)&entity->frameTable != uboat_default_frames)) {
             entity->frameTable = uboat_default_frames;
             select_sprite_entry(entity,
                 uboat_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7],
                 0);
-            if (actor->unk_B0.bytes[0] == 0) {
+            if (actor->unk_B0.parts.state == 0) {
                 create_owner_linked_directional_object(actor, actor_slot, entity);
             }
         }
@@ -82,7 +82,7 @@ void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot
             cycle_map_cell_flags(new_x, new_y, tile_flags);
         }
         state->facing = direction;
-        if (move_result == 3 && (actor->unk_B4.bytes[1] == 0) && !(g_dungeon_status.flags & 0x80) &&
+        if (move_result == 3 && (actor->unk_B4.parts.aura_active == 0) && !(g_dungeon_status.flags & 0x80) &&
             !(entity->flags & 0x8000)) {
             begin_dragon_directional_animation(actor, actor_slot, entity, state);
             actor->unk_8C.word = 0;

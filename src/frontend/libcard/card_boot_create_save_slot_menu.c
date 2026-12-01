@@ -11,6 +11,8 @@
 #include "frontend/card.h"
 #include "frontend/libcard.h"
 #include "main/data.h"
+#include "main.h"
+
 
 /* Allocate an object and initialize its state and dispatch table. */
 void *card_boot_create_save_slot_menu(ObjectNodeHeader *init_value, s32 state_value)

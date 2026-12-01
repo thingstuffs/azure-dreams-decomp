@@ -98,7 +98,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
             appearance_type == uboat_aura_start_frames) {
             NODE_HEADER(owner_data)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
-            saved_actor->unk_B0.bytes[0]--;
+            saved_actor->unk_B0.parts.state--;
             return;
         }
         if ((get_entity_effect_value(effect, STATUS_FROG) << 16) == 0) {

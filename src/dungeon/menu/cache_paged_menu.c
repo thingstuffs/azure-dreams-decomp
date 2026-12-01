@@ -560,7 +560,7 @@ s32 prepare_paged_parts(CachedPagedMenu *menu, s32 count)
 
     menu->rows = (ItemMenuRows *)rebuild_pointer_pool((s32 *)resources, count, 8);
     if (menu->rows != 0) {
-        menu->panel_packets = (void *)(unsigned long)(u32)append_allocated_node_body((s32 *)resources, 8);
+        menu->panel_packets = append_allocated_node_body((s32 *)resources, 8);
         if (menu->panel_packets != 0) {
             menu->part_vectors.unk0 = display_vector_defaults.unk0;
             menu->part_vectors.unk4 = display_vector_defaults.unk4;

@@ -6,9 +6,7 @@
 #include "engine/audio/spu/reverb_start_address.h"
 #include "engine/audio/spu/voice_sample_notes.h"
 
-extern s32 spu_reverb_start_addresses[10];
-extern s32 spu_reverb_enabled;
-extern s32 spu_reverb_range_override;
+#include "slus/jtbl_8005EDA0.h"
 extern s32 spu_reverb_mode;
 extern u16 spu_reverb_depth_left;
 extern u16 spu_reverb_depth_right;

@@ -7,16 +7,8 @@
 #include "dungeon/monster/barong.h"
 
 typedef struct S_801747F0_1 {
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_00;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } unk_04;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
     union {
         struct { s32 v; } at00;
         struct { s16 v; } at00u;
@@ -101,16 +93,16 @@ settle:
                 s32 step_x;
                 s32 offset_x;
                 step_x = position->unk_0E << 6;
-                offset_x = position->unk_00.at02.v - 0x20;
-                position->unk_00.at02.v = (u16)position->unk_00.at02.v + (step_x
+                offset_x = position->unk_00.w.i - 0x20;
+                position->unk_00.w.i = (u16)position->unk_00.w.i + (step_x
                     - offset_x) / frames_left;
             }
             {
                 s32 step_y;
                 s32 offset_y;
                 step_y = position->unk_12 << 6;
-                offset_y = position->unk_04.at02.v - 0x20;
-                position->unk_04.at02.v = (u16)position->unk_04.at02.v + (step_y
+                offset_y = position->unk_04.w.i - 0x20;
+                position->unk_04.w.i = (u16)position->unk_04.w.i + (step_y
                     - offset_y) / motion->settle_frames;
             }
             position->unk_08.at02.v = (u16)position->unk_08.at02.v +
@@ -168,9 +160,9 @@ fall:
         if (motion->phase != 0) {
             return;
         }
-        position->unk_00.at00.v += motion->velocity_x;
+        position->unk_00.v += motion->velocity_x;
         motion->velocity_x += motion->acceleration_x;
-        position->unk_04.at00.v += motion->velocity_y;
+        position->unk_04.v += motion->velocity_y;
         {
             s32 velocity_y;
             s32 accel_y;
@@ -182,21 +174,21 @@ fall:
         }
         direction = &directions[motion->direction];
         next_cell_x = motion->cell_x + direction->x;
-        x = position->unk_00.at02.v;
+        x = position->unk_00.w.i;
         if (next_cell_x == (x / 64)) {
             next_cell_y = motion->cell_y + direction->y;
-            y = position->unk_04.at02.v;
+            y = position->unk_04.w.i;
             if (next_cell_y == (y / 64)) {
-                if (((check_left_tile_and_center_height(position->unk_00.at02u.v,
-                    position->unk_04.at02u.v,
+                if (((check_left_tile_and_center_height(position->unk_00.unsigned_parts.integer,
+                    position->unk_04.unsigned_parts.integer,
                                    position->unk_08.at02.v) << 16) != 0) ||
-                    (s16)sample_terrain_surface_height(position->unk_00.at02u.v,
-                        position->unk_04.at02u.v,
+                    (s16)sample_terrain_surface_height(position->unk_00.unsigned_parts.integer,
+                        position->unk_04.unsigned_parts.integer,
                                   position->unk_08.at02.v) >= 0x200) {
-                    position->unk_00.at00.v -= motion->velocity_x;
+                    position->unk_00.v -= motion->velocity_x;
                     motion->velocity_x = 0;
                     motion->acceleration_x = 0;
-                    position->unk_04.at00.v -= motion->velocity_y;
+                    position->unk_04.v -= motion->velocity_y;
                     motion->velocity_y = 0;
                     motion->acceleration_y = 0;
                 } else {

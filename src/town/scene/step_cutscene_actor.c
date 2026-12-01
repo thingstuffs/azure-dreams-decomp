@@ -1,3 +1,4 @@
+#include "town/scene/animation.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"

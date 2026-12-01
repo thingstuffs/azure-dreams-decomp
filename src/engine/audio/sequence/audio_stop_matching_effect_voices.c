@@ -3,7 +3,6 @@
 #include "engine/audio/sequence.h"
 #include "slus.h"
 #include "slus/data.h"
-extern SoundVoiceRecord audio_voice_records[24];
 
 
 /* Clears matching active indirect-channel slots, redispatches each twice, and applies their combined flags. */

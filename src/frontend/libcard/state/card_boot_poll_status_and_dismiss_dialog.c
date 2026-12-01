@@ -8,6 +8,8 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/message.h"
 #include "frontend/libcard/state.h"
+#include "main.h"
+
 
 /* Update the record and switch its table when the status reaches four. */
 void card_boot_poll_status_and_dismiss_dialog(Object_800128C8 *record_data) {

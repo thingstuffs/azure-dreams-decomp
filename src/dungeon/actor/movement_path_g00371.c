@@ -10,9 +10,9 @@
 #include "dungeon/actor/state.h"
 #include "shared/sprite_frame_state.h"/* Update entity callbacks, facing, movement, and floor contact. */
 #include "dungeon/player/object.h"
-void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition *motion, SpriteFrameState *monster)
+void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster)
 {
-    S_func_800D8728_0 *actor;
+    ActorRecord *actor;
     s16 previous_direction;
     s32 direction_sector;
     s32 state_direction;
@@ -25,47 +25,47 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
     monster->clut = 0;
 
     if (g_dungeon_status.flags & 0x2000) {
-        Callback special_callback = entity->unk_8C;
-        if (special_callback == (Callback)&actor_action_resume_address) {
+        ActorActionHandler special_callback = entity->unk_8C.handler;
+        if (special_callback == (ActorActionHandler)&actor_action_resume_address) {
             special_callback(entity, motion, monster, entity);
             return;
         }
-        entity->unk_71 &= 0x7F;
+        entity->movement_queue_state &= 0x7F;
         return;
     }
 
-    previous_direction = (s8)entity->unk_6D;
+    previous_direction = entity->pending_turn_updates;
     if (refresh_actor_facing_and_lifecycle(entity, motion, monster, entity) != 0) {
         return;
     }
 
     {
-        Callback callback = entity->unk_8C;
+        ActorActionHandler callback = entity->unk_8C.handler;
         if (callback != 0) {
             callback(entity, motion, monster, entity);
         }
     }
-    actor_contact_callbacks[entity->unk_9A](entity, motion, monster, entity);
+    actor_contact_callbacks[entity->action_id](entity, motion, monster, entity);
 
-    if ((s16)previous_direction != (s8)entity->unk_6D) {
+    if ((s16)previous_direction != entity->pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, monster, entity);
     }
 
     model_flags = monster->flags;
     if (!(model_flags & 0x8000)) {
-        direction_sector = (g_game_work.view.camera_rotation.parts.viewAngle + entity->unk_2A + 0x100) >> 9;
+        direction_sector = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         state_direction = direction_sector & 7;
         lookup_direction = state_direction;
         compare_direction = state_direction;
-        if (entity->unk_94 != compare_direction) {
+        if (entity->sprite_direction != compare_direction) {
             void *direction_table = monster->frameTable;
             if (direction_table != 0) {
                 s32 direction_offset = (s16)compare_direction * 4;
                 select_record_entry_and_value(monster,
-                              *(void **)(direction_offset + (long)direction_table),
+                              *(void **)(direction_offset + (unsigned long)direction_table),
                               monster->unk_04);
             }
-            entity->unk_94 = state_direction;
+            entity->sprite_direction = state_direction;
         }
 
         if (dir_sprite_flag[lookup_direction] != 0) {
@@ -74,7 +74,7 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
             monster->flags &= 0xFFFE;
         }
 
-        if (!(actor->unk_1C & ACTOR_PARALYZED)) {
+        if (!(actor->flags1C & ACTOR_PARALYZED)) {
             if (!(monster->flags & 0x40)) {
                 advance_sprite_animation_and_textures(monster);
             }
@@ -82,7 +82,7 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
             monster->flags |= 0x7000;
         }
 
-        apply_monster_koyaw_data(actor->unk_1C, &monster->color.c.r);
+        apply_monster_koyaw_data(actor->flags1C, &monster->color.c.r);
     } else if (model_flags & 0x800) {
         monster->flags = model_flags & 0x8FFF;
     } else {
@@ -92,79 +92,79 @@ void update_actor_movement_and_contact(S_func_800D8728_0 *entity, ObjectPosition
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
 
-    if (entity->unk_9A == ACTOR_STATE_NO_OP) {
+    if (entity->action_id == ACTOR_STATE_NO_OP) {
         s16 hop_timer;
-        hop_timer = (s16)(--entity->unk_A0);
+        hop_timer = (--entity->unk_A0.parts.low);
         if (hop_timer == 2) {
             s32 hop_direction;
-            entity->unk_98 |= 1;
+            entity->action_state_flags |= 1;
             monster->frameTable = actor_movement_frames;
-            hop_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->unk_2A + 0x100) >> 9) & 7;
+            hop_direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
             select_record_entry_and_value(monster, actor_movement_frames[hop_direction], 0);
         }
 
-        if (entity->unk_A0 == 0) {
+        if (entity->unk_A0.parts.low == 0) {
             motion->velocity_z.v = 0xFFE00000;
         }
 
-        if ((u16)(entity->unk_A0 + 7) < 8) {
+        if ((u16)(entity->unk_A0.parts.low + 7) < 8) {
             motion->velocity_z.v += 0x40000;
         } else {
             motion->velocity_z.v = 0;
         }
 
-        if (entity->unk_A0 < -7) {
-            entity->unk_98 &= 0xFFFE;
-            entity->unk_A0 = (rand() & 0x3F) | 0x40;
+        if (entity->unk_A0.parts.low < -7) {
+            entity->action_state_flags &= 0xFFFE;
+            entity->unk_A0.parts.low = (rand() & 0x3F) | 0x40;
         }
     } else {
-        entity->unk_98 &= 0xFFFE;
+        entity->action_state_flags &= 0xFFFE;
     }
 
-    if (entity->unk_98 & 8) {
-        entity->unk_9D = 0;
+    if (entity->action_state_flags & 8) {
+        entity->fall_ticks = 0;
     } else {
         motion->velocity_z.v +=
-            ((s8)entity->unk_9D * 5) << 14;
-        entity->unk_9D++;
+            (entity->fall_ticks * 5) << 14;
+        entity->fall_ticks++;
     }
-    entity->unk_90.s32 += motion->velocity_z.v;
+    entity->unk_90.value += motion->velocity_z.v;
 
-    if (!(entity->unk_98 & 4)) {
+    if (!(entity->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height(motion->x.unsigned_parts.integer,
                                      motion->y.unsigned_parts.integer,
-                                     (s16)(actor->unk_88 - 0x20));
+                                     (s16)(actor->ground_height - 0x20));
         if (floor_height < 0x200) {
-            if (entity->unk_90.half.unk_92 + actor->unk_88 < floor_height) {
-                actor->unk_1C &= ACTOR_GROUNDED_CLEAR_MASK;
-            } else if (floor_height >= actor->unk_88) {
-                entity->unk_90.s32 = 0;
+            if (entity->unk_90.parts.high + actor->ground_height < floor_height) {
+                actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
+            } else if (floor_height >= actor->ground_height) {
+                entity->unk_90.value = 0;
                 motion->velocity_z.v = 0;
-                actor->unk_1C |= ACTOR_GROUNDED;
-                entity->unk_9D = 0;
+                actor->flags1C |= ACTOR_GROUNDED;
+                entity->fall_ticks = 0;
             } else {
                 motion->velocity_z.v = 0;
-                actor->unk_1C |= ACTOR_GROUNDED;
-                entity->unk_9D = 0;
-                entity->unk_90.half.unk_92 = floor_height - actor->unk_88;
+                actor->flags1C |= ACTOR_GROUNDED;
+                entity->fall_ticks = 0;
+                entity->unk_90.parts.high = floor_height - actor->ground_height;
             }
 
-            if (actor->unk_1C & ACTOR_REFRESH_GROUND) {
-                actor->unk_1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
+            if (actor->flags1C & ACTOR_REFRESH_GROUND) {
+                actor->flags1C &= ACTOR_REFRESH_GROUND_CLEAR_MASK;
                 floor_height = sample_terrain_surface_height((monster->tile_x << 6) | 0x20,
                                              (monster->tile_y << 6) | 0x20,
-                                             (s16)(actor->unk_88 - 0x20));
-                entity->unk_90.half.unk_92 += actor->unk_88 - floor_height;
-                actor->unk_88 = floor_height;
+                                             (s16)(actor->ground_height - 0x20));
+                entity->unk_90.parts.high += actor->ground_height - floor_height;
+                actor->ground_height = floor_height;
             }
         } else {
-            actor->unk_1C &= ACTOR_GROUNDED_CLEAR_MASK;
+            actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         }
     } else {
-        actor->unk_1C &= ACTOR_GROUNDED_CLEAR_MASK;
+        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
     motion->z.unsigned_parts.integer =
-        actor->unk_88 + entity->unk_90.half.unk_92;
+        actor->ground_height + entity->unk_90.parts.high;
     monster->flags |= 0x40;
 }
 

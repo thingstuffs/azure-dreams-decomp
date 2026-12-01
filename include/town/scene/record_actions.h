@@ -41,4 +41,6 @@ extern u8 library_first_entry_response[16];
 extern u8 D_8001E36C[];
 extern u8 D_8001E4E8[];
 extern u8 D_8001E6B4[];
+extern u8 D_8001D6B0[];
+extern u8 D_8001D7A0[];
 #endif

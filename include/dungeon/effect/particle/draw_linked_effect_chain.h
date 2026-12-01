@@ -20,10 +20,6 @@
 #include "sdk/libgte.h"
 struct ObjectNodeHeader;
 
-typedef struct Row_819A0DB8_S_func_819A0DB8_1 {
-    u8 pad_00[0x61B0];
-    s16 unk_61B0;
-} Row_819A0DB8_S_func_819A0DB8_1;
 
 typedef struct RotatingDirectionalSpriteBody {
     u8 pad_00[0x3A];
@@ -31,9 +27,6 @@ typedef struct RotatingDirectionalSpriteBody {
     s16 duration;
 } RotatingDirectionalSpriteBody;
 
-typedef struct Row_819A0EF0_S_800246F0_3 {
-    s32 unk_00;
-} Row_819A0EF0_S_800246F0_3;   /* D_800814A0 in func_800246F0 */
 
 /* Fade and move the effect, marking it finished when its countdown expires. */
 typedef struct Row_819A0FC0_S_func_819A0FC0_0 {
@@ -82,14 +75,6 @@ typedef struct {
 } Row_819A1450_LocalTable;
 
 /* Creates an effect at an offset from the source with direction-based motion. */
-typedef struct Row_819A1654_Coord {
-    u8 pad0[2];
-    s16 x;
-    u8 pad4[2];
-    s16 y;
-    u8 pad8[2];
-    s16 z;
-} Row_819A1654_Coord;
 
 typedef struct EntityEffectSequencePrefix {
     u8 pad0[0xC];
@@ -168,11 +153,6 @@ typedef struct Row_819A1654_LookupGlobal {
     u16 flags;
 } Row_819A1654_LookupGlobal;
 
-typedef struct Row_819A1654_ControlGlobal {
-    u8 pad0[0xA];
-    u16 count;
-    s32 active;
-} Row_819A1654_ControlGlobal;
 
 typedef struct Row_819A1654_Point {
     s16 x;

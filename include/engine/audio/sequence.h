@@ -10,17 +10,18 @@
  * same table for note settings. */
 typedef struct AudioChannelControl {
     /* 0x00 */ u16 f00;
-    u8 pad02[0x08 - 0x02];
+    u8 pad02[0x04 - 0x02];
+    /* 0x04 */ s32 unk_04; /* pan term read by audio_compute_voice_stereo_volumes */
     /* 0x08 */ s32 vibrato_rate;
-    u8 pad0C[0x10 - 0x0C];
+    /* 0x0C */ s32 unk_0C;
     /* 0x10 */ s32 f10;
-    u8 pad14[0x18 - 0x14];
+    /* 0x14 */ s32 unk_14;
     /* 0x18 */ u8 f18;
     u8 pad19[0x1C - 0x19];
     /* 0x1C */ s32 f1C;
     u8 pad20[0x28 - 0x20];
     /* 0x28 */ u32 f28;
-    u8 pad2C[0x30 - 0x2C];
+    /* 0x2C */ s32 unk_2C;
     /* 0x30 */ u8 f30;
     u8 pad31[0x34 - 0x31];
     /* 0x34 */ s32 vibrato_rising;
@@ -57,26 +58,113 @@ typedef struct AudioChannelControl {
     u8 pad99[0x9C - 0x99];
 } AudioChannelControl;
 
+/* One of the 24 sound voices of audio_voice_records (0x78 bytes): start_channel_voice and the envelope starter fill
+ * it when a note sounds, the volume refreshers read its channel and volumes, audio_update_voice_vibrato steps its
+ * vibrato, and the reset loops clear it.  Members keep unk_ names where no reader shows their meaning. */
 typedef struct SoundVoiceRecord {
-    u8 pad00[4];
-    u16 program_id;
-    u16 channel;
-    u8 pad08[2];
-    u16 note;
-    u8 pad0C[0x1A - 0x0C];
-    u16 active;
-    u8 velocity_flags;
-    u8 sustain_hold;
-    u8 pad1E[0x5C - 0x1E];
-    u16 bank_id;
-    u8 pad5E[2];
-    u16 adsr1;
-    u8 pad62[2];
-    u16 adsr2;
-    u8 pad66[2];
-    s32 attack_mode;
-    u8 pad6C[0x78 - 0x6C];
+    /* 0x00 */ u16 index; /* this voice's index; the reset loop stores it, the pitch update indexes the SPU voice table with it */
+    /* 0x02 */ s16 unk_02;
+    /* 0x04 */ u16 program_id;
+    /* 0x06 */ u16 channel; /* audio_channel_controls index; 0x10 and above means no sequence channel */
+    /* 0x08 */ s16 unk_08;
+    /* 0x0A */ u16 note;
+    /* 0x0C */ u16 unk_0C; /* pitch base: shifted left by seven before the channel offsets are added */
+    /* 0x0E */ u8 pad_0E[0x2];
+    /* 0x10 */ u16 left_volume; /* passed to sound_set_indexed_voice_volumes */
+    /* 0x12 */ u16 right_volume;
+    /* 0x14 */ u8 unk_14;
+    /* 0x15 */ u8 unk_15;
+    /* 0x16 */ u8 unk_16;
+    /* 0x17 */ u8 unk_17;
+    /* 0x18 */ s16 unk_18;
+    /* 0x1A */ u16 active; /* nonzero while the voice sounds; the key-off counter counts it up */
+    /* 0x1C */ u8 velocity_flags;
+    /* 0x1D */ u8 sustain_hold;
+    /* 0x1E */ u8 pad_1E[0x2];
+    /* 0x20 */ u8 unk_20;
+    /* 0x21 */ u8 unk_21;
+    /* 0x22 */ u8 unk_22;
+    /* 0x23 */ u8 unk_23;
+    /* 0x24 */ u8 unk_24;
+    /* 0x25 */ s8 vibrato_restart; /* cleared on each vibrato step */
+    /* 0x26 */ u8 vibrato_delay_ticks; /* counts up to vibrato_delay before the vibrato starts */
+    /* 0x27 */ s8 vibrato_phase; /* triangle phase, advanced by vibrato_rate */
+    /* 0x28 */ u8 vibrato_ramp_ticks; /* counts up to vibrato_ramp_length while the depth ramps */
+    /* 0x29 */ u8 pad_29[0x3];
+    /* 0x2C */ s32 vibrato_depth;
+    /* 0x30 */ s32 vibrato_target_depth; /* zero: no vibrato */
+    /* 0x34 */ u8 vibrato_delay;
+    /* 0x35 */ u8 vibrato_ramp_length;
+    /* 0x36 */ u8 vibrato_rate;
+    /* 0x37 */ u8 pad_37;
+    /* 0x38 */ s32 vibrato_depth_step;
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ u8 unk_40;
+    /* 0x41 */ u8 unk_41;
+    /* 0x42 */ u8 unk_42;
+    /* 0x43 */ s8 unk_43;
+    /* 0x44 */ u8 unk_44;
+    /* 0x45 */ u8 pad_45[0x3];
+    /* 0x48 */ s32 unk_48;
+    /* 0x4C */ s32 unk_4C;
+    /* 0x50 */ u8 unk_50;
+    /* 0x51 */ u8 unk_51;
+    /* 0x52 */ u8 unk_52;
+    /* 0x53 */ u8 pad_53;
+    /* 0x54 */ s32 unk_54;
+    /* 0x58 */ s32 unk_58;
+    /* 0x5C */ u16 bank_id;
+    /* 0x5E */ u8 pad_5E[0x2];
+    /* 0x60 */ s32 adsr1; /* SPU ADSR words kept for the envelope restart */
+    /* 0x64 */ s32 adsr2;
+    /* 0x68 */ s32 attack_mode;
+    /* 0x6C */ s16 unk_6C;
+    /* 0x6E */ u8 pad_6E[0x2];
+    /* 0x70 */ s32 unk_70;
+    /* 0x74 */ s32 unk_74;
 } SoundVoiceRecord;
+
+extern SoundVoiceRecord audio_voice_records[24];
+
+/* One of the 32 sequence tracks of audio_sequence_tracks (0x50 bytes): initialize_audio_sequence_tracks and the
+ * reset loop clear them, dispatch_sequence_event reads the next event through read_sequence_byte, the meta-event
+ * handler sets the tempo and marks the end of a track, and the tick loop steps each active track. */
+typedef struct SequenceTrack {
+    /* 0x00 */ s32 position; /* sequence read position */
+    /* 0x04 */ s32 unk_04;
+    /* 0x08 */ s32 unk_08; /* loop repeat count; 0x7F repeats without end */
+    /* 0x0C */ s32 unk_0C;
+    /* 0x10 */ u32 unk_10; /* event delay in ticks; the timing-division scaler divides it unsigned */
+    /* 0x14 */ s32 unk_14;
+    /* 0x18 */ s32 step;
+    /* 0x1C */ s32 next_position;
+    /* 0x20 */ s32 tempo; /* tempo step; the tempo meta event and the tempo override set it with tick_step */
+    /* 0x24 */ s32 tick_step;
+    /* 0x28 */ s32 unk_28;
+    /* 0x2C */ s32 track_finished; /* set by the end-of-track meta event */
+    /* 0x30 */ s32 unk_30;
+    /* 0x34 */ s32 unk_34;
+    /* 0x38 */ s32 previous_position;
+    /* 0x3C */ s32 unk_3C;
+    /* 0x40 */ s32 unk_40;
+    /* 0x44 */ s32 unk_44;
+    /* 0x48 */ u8 unk_48;
+    /* 0x49 */ u8 unk_49; /* set while a running status byte is being reused */
+    /* 0x4A */ u8 running_status; /* last MIDI status byte; compact sequences keep the last note here */
+    /* 0x4B */ u8 unk_4B;
+    /* 0x4C */ u8 channel; /* channel the track's events address */
+    /* 0x4D */ s8 unk_4D[3];
+} SequenceTrack;
+
+extern SequenceTrack audio_sequence_tracks[32];
+
+s32 audio_compute_pitch_bend_offset(SoundVoiceRecord *scales, u32 level);
+void audio_dispatch_midi_event(SequenceTrack *track, s32 status, s32 first_data, s32 second_data);
+s32 audio_read_compact_sequence_event(SequenceTrack *track);
+s32 dispatch_sequence_event(SequenceTrack *stream);
+void handle_sequence_meta_event(SequenceTrack *track, s32 event_type);
+s32 read_sequence_byte(SequenceTrack *reader);
+void scale_value_with_remainder(SequenceTrack *state);
 
 void sound_apply_indexed_voice_envelope(s32 table_index, SoundVoiceRecord *source);
 
@@ -100,9 +188,6 @@ extern SoundSequenceSlot audio_sequence_slots[16];
 /* Working sequence bytes; element zero holds the currently selected header. */
 extern u8 *audio_sequence_data_base[4];
 
-struct PlaybackState;
-struct S_80055E84;
-struct S_80056654_0;
 
 /* activate_sequence_slot.c */
 void activate_sequence_slot(s16 slot_index);
@@ -118,6 +203,9 @@ void *audio_get_current_bank_tone_record(void *row_data, s32 column);
 
 /* audio_initialize_resident_sequence.c */
 void audio_initialize_resident_sequence(void);
+
+/* audio_compute_voice_stereo_volumes.c */
+void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice, AudioChannelControl *channel);
 
 /* audio_refresh_all_voice_volumes.c */
 void audio_refresh_all_voice_volumes(void);
@@ -150,10 +238,10 @@ void audio_stop_matching_effect_voices(s32 packed_key, s32 packed_channel);
 s32 audio_tick_sequence_tracks(void);
 
 /* audio_update_voice_pitch.c */
-void audio_update_voice_pitch(struct S_80056654_0 *state, s32 force_update);
+void audio_update_voice_pitch(SoundVoiceRecord *state, s32 force_update);
 
 /* audio_update_voice_tremolo.c */
-void audio_update_voice_tremolo(struct S_80055E84 *voice);
+void audio_update_voice_tremolo(SoundVoiceRecord *voice);
 
 /* close_timer_update_event.c */
 void close_timer_2_update_event(void);
@@ -180,16 +268,16 @@ s32 init_sequence_playback(void);
 void open_timer_2_update_event(void);
 
 /* playback_set_next.c */
-s32 seek_sequence_tag_and_schedule_step(struct PlaybackState *state);
+s32 seek_sequence_tag_and_schedule_step(SequenceTrack *state);
 
 /* read_base_vlq.c */
-s32 read_base_128_vlq(void *stream);
+s32 read_base_128_vlq(SequenceTrack *stream);
 
 /* read_big_endian_word.c */
-u32 read_big_endian_word(void *stream);
+u32 read_big_endian_word(SequenceTrack *stream);
 
 /* read_sequence_halfword.c */
-int read_sequence_halfword(void *input);
+int read_sequence_halfword(SequenceTrack *input);
 
 /* reinit_audio_voices.c */
 void reinit_audio_voices(void);
@@ -207,7 +295,7 @@ void set_playback_note(s32 note);
 void set_sequence_slot_gains(s16 index, s32 value_8, s32 value_a);
 
 /* skip_vlq_payload_until_f.c */
-void skip_sequence_vlq_payload(void *stream);
+void skip_sequence_vlq_payload(SequenceTrack *stream);
 
 /* sound_activate_loaded_sequence_slot.c */
 void sound_activate_loaded_sequence_slot(s16 slot_index, u8 mode, s16 sub_id);
@@ -262,5 +350,12 @@ void suspend_sequence_slot(s16 slot_index);
 
 /* update_sequence_slot_state.c */
 s16 update_sequence_slot_state(s16 entry_index);
+
+typedef struct {
+    s32 v;
+    s32 pad[2];
+} AudioMaintenanceCounter;
+
+extern AudioMaintenanceCounter audio_maintenance_ticks;
 
 #endif

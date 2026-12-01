@@ -69,15 +69,24 @@ def declarator_prefix(decl):
     return tuple(tokens[:tokens.index(decl.name)])
 
 
-def header_depth(scan):
+def header_depth(scan, *, allow_include_prelude=False):
     """Allow only unconditional text or text inside a conventional outer include guard."""
     directives = scan.directives
+    start = 0
+    if allow_include_prelude:
+        count = 0
+        for directive in directives:
+            if directive.kind != 'include' or directive.depth or scan.masked[start:directive.start].strip():
+                break
+            start = directive.end
+            count += 1
+        directives = directives[count:]
     if len(directives) < 3:
         return 0
     begin, define, *_, end = directives
     if (begin.kind == 'ifndef' and define.kind == 'define' and define.arg == begin.arg
             and end.kind == 'endif' and end.depth == 0
-            and not scan.masked[:begin.start].strip() and not scan.masked[end.end:].strip()
+            and not scan.masked[start:begin.start].strip() and not scan.masked[end.end:].strip()
             and not any(d.kind in ('else', 'elif') and d.depth == 1 for d in directives)):
         return 1
     return 0
@@ -250,7 +259,8 @@ class Sweep:
 
     def sees(self, path, start, home):
         if path == home.path:
-            return home.start < start
+            member = self.inline_member(path, start)
+            return home.start < start and (member is None or self.inline_member(path, home.start) == member)
         return self.reaches(path, home.path, start)
 
     @cache
@@ -267,7 +277,7 @@ class Sweep:
         return members
 
     def inline_member(self, path, at):
-        if self.kind not in ('data', 'records') or path not in self.inline_members():
+        if self.kind not in ('data', 'records', 'prototype-redundant', 'prototype-visibility') or path not in self.inline_members():
             return None
         text = self.corpus.text(path)
         offset = len(text[:at].encode('utf-8', 'surrogateescape'))
@@ -495,7 +505,7 @@ class Sweep:
             for path in new:
                 for symbol, entries in self.surface(path).items():
                     exposed[symbol].update(entries)
-            if self.kind in ('data', 'records'):
+            if self.kind in ('data', 'records', 'prototype-redundant'):
                 for symbol in self.calls(consumer) & exposed.keys():
                     if any(e[0] == 'function' for e in exposed[symbol]) and not any(
                             symbol in self.surface(path) for path in present):
@@ -543,12 +553,15 @@ class Sweep:
             return
         if self.sees(definition.path, definition.start, home):
             return
+        projected = self.inline_member(definition.path, definition.start) is not None
         # Keep existing ordering if the header is already included later or conditionally.
-        if home.path in self.connected_files(definition.path):
+        if not projected and home.path in self.connected_files(definition.path):
             self.open.append((name, definition.path, 'existing include is late or conditional'))
             return
-        at = self.corpus.text(definition.path).rfind('\n', 0, definition.start) + 1
-        if definition.depth or not self.can_connect(name, definition.path, home.path):
+        at = (self.prototype_include_prefix(definition.path) if projected else
+              self.corpus.text(definition.path).rfind('\n', 0, definition.start) + 1)
+        if (definition.depth or at is None or at > definition.start or
+                not self.can_connect(name, definition.path, home.path)):
             self.open.append((name, definition.path, 'header would introduce a conflicting binding'))
             return
         self.added_edges[definition.path].add(home.path)
@@ -567,6 +580,9 @@ class Sweep:
         return pinned
 
     def collect(self, exclude):
+        if self.kind == 'prototype-redundant':
+            self.redundant_prototypes(exclude)
+            return
         names = self.declarations.keys() | self.publish
         ordered = sorted(names, key=lambda n: (-len(self.declarations[n]), n))
         pinned = self.pinned_data_imports() if self.kind == 'data' else set()
@@ -645,6 +661,101 @@ class Sweep:
         if self.kind == 'prototype-unprototyped':
             self.screen_promotions()
 
+    def redundant_prototypes(self, exclude):
+        """Remove equivalent copies while preserving explicit visibility at each use."""
+        homes = {}
+        copies = {}
+        declarations = defaultdict(lambda: defaultdict(list))
+        floors = self.blocking_prototype_sites()
+        for name, sites in sorted(self.declarations.items()):
+            if len(sites) < 2 or name in exclude:
+                continue
+            defs = self.definitions.get(name, [])
+            problem = self.prototype_problem(name, sites, defs)
+            if problem or len(defs) != 1:
+                self.open.append((name, sites[0].path, problem or 'no single linked definition'))
+                continue
+            definition = defs[0]
+            home = self.choose_home(name, sites, defs)
+            if not home or (not self.connect and not self.sees(definition.path, definition.start, home)):
+                self.open.append((name, definition.path, 'retained header is unavailable at the definition'))
+                continue
+            duplicates = [site for site in sites if site != home]
+            protected = [site for site in duplicates
+                         if not self.editable(site) or (name, site.path) in floors]
+            if protected:
+                self.open.extend((name, site.path, 'declaration has a protected anchor') for site in protected)
+                continue
+            homes[name] = home
+            copies[name] = duplicates
+            for site in sites:
+                declarations[site.path][name].append((site.start, site.end))
+        if not homes:
+            return
+
+        pattern = re.compile(r'\b(?:' + '|'.join(map(re.escape, sorted(homes))) + r')\b')
+        uncovered = defaultdict(dict)
+        for path in self.source_paths:
+            scan = self.corpus.scan(path)
+            refs = [(hit[0], hit.start()) for hit in pattern.finditer(scan.masked)
+                    if not any(start <= hit.start() < end
+                               for start, end in declarations[path].get(hit[0], ()))]
+            for directive in scan.directives:
+                if directive.kind not in ('include', 'include_next', 'import'):
+                    refs.extend((hit[0], directive.start) for hit in pattern.finditer(cscan.mask(directive.arg)))
+            for name, at in refs:
+                if not self.sees(path, at, homes[name]):
+                    member = self.inline_member(path, at)
+                    key = path, member
+                    uncovered[name][key] = min(at, uncovered[name].get(key, at))
+        for name, sites in copies.items():
+            if self.connect_prototype_users(name, homes[name], sites, uncovered[name]):
+                self.edits.extend(Edit(name, site, homes[name].path, '') for site in sites)
+
+    def connect_prototype_users(self, name, home, copies, uncovered):
+        pending = {}
+        for (path, _), at in uncovered.items():
+            if not self.connect or not path.endswith('.c'):
+                self.open.append((name, path, 'reference lacks the retained prototype'))
+                return False
+            if not any(self.sees(path, at, site) for site in copies):
+                self.open.append((name, path, 'reference has no visible equivalent declaration'))
+                return False
+            pending[path] = min(at, pending.get(path, at))
+
+        connections = []
+        for path, at in sorted(pending.items()):
+            prefix = self.prototype_include_prefix(path)
+            if prefix is None or prefix > at:
+                self.open.append((name, path, 'no safe include prefix before the reference'))
+                return False
+            if home.path in self.added_edges[path]:
+                continue
+            if (home.path in self.corpus.closure(path) or
+                    not self.can_connect(name, path, home.path)):
+                self.open.append((name, path, 'owning header cannot be introduced safely'))
+                return False
+            connections.append((path, prefix))
+        for path, at in connections:
+            self.added_edges[path].add(home.path)
+            self.additions[path].append((at, name, home.path, self.include_line(home.path)))
+        return True
+
+    @cache
+    def prototype_include_prefix(self, path):
+        scan = self.corpus.scan(path)
+        first_item = scan.items[0].start if scan.items else len(scan.text)
+        members = self.inline_members().get(path, ())
+        first_member = min((start for start, _ in members), default=None)
+        for directive in reversed(scan.directives):
+            if (directive.kind == 'include' and directive.depth == 0 and directive.end <= first_item
+                    and (first_member is None or
+                         len(scan.text[:directive.start].encode('utf-8', 'surrogateescape')) < first_member)):
+                return directive.end
+        # All production members receive the owner's prefix, including when it was empty.
+        # If the prefix has other directives, their ordering needs separate review.
+        return 0 if not scan.directives or first_member == 0 else None
+
     def screen_promotions(self):
         arities = {}
         blocked = set()
@@ -701,10 +812,14 @@ class Sweep:
         return re.sub(r'\bregister\s+', '', text) + ';'
 
     def publish_prototype(self, name, definition, sites):
-        home = plan.header_for(definition.path)
+        lead = self.leads.get(name)
+        if lead and not {definition.path, *(site.path for site in sites)} <= lead[1]:
+            return False
+        home = lead[0] if lead else plan.header_for(definition.path)
         if home not in self.corpus.h_files or self.depth(home) != 1 or definition.depth:
             return False
-        if any(not self.editable(site) for site in sites):
+        floors = self.blocking_prototype_sites()
+        if any(not self.editable(site) or (name, site.path) in floors for site in sites):
             return False
         prototype = self.prototype_text(definition)
         if has_volatile(prototype):
@@ -718,36 +833,35 @@ class Sweep:
             if complex_ or ellipsis:
                 return False
             types.append(spec)
+        tokens = {token for spec in types for token in spec}
         allowed = cscan.BASE_TYPES | cscan.QUALIFIERS | self.common_types()
-        if any(token not in allowed for spec in types for token in spec):
+        required = tokens - allowed
+        home_scan = self.corpus.scan(home)
+        at = home_scan.directives[-1].start
+        if required and (not lead or not all(
+                self.shared_typedef_visible(token, sites + [definition], home, at) for token in required)):
             return False
-        if any(token in self.common_types() for spec in types for token in spec) and \
+        if tokens & self.common_types() and \
                 'include/common.h' not in self.connected_files(home):
             return False
         if any(name in self.surface(path) for path in self.connected_files(home)):
             return False
-        edges = []
+        edges = {}
         for path, start in [(definition.path, definition.start)] + [(s.path, s.start) for s in sites]:
             if not self.reaches(path, home, start):
-                if not self.can_connect(name, path, home):
+                prefix = self.prototype_include_prefix(path)
+                if prefix is None or prefix > start or not self.can_connect(name, path, home):
                     return False
-                edges.append(path)
-        home_scan = self.corpus.scan(home)
-        self.additions[home].append((home_scan.directives[-1].start, name, home, prototype))
-        covered = set(edges)
-        for site in sorted(sites, key=lambda s: (s.path, s.start)):
-            line = self.include_line(home) if site.path in covered else ''
-            self.edits.append(Edit(name, site, home, line))
-            covered.discard(site.path)
-        if definition.path in covered:
-            at = scan.text.rfind('\n', 0, definition.start) + 1
-            self.additions[definition.path].append((at, name, home, self.include_line(home)))
-        for path in edges:
+                edges[path] = prefix
+        self.additions[home].append((at, name, home, prototype))
+        self.edits.extend(Edit(name, site, home, '') for site in sites)
+        for path, prefix in sorted(edges.items()):
+            self.additions[path].append((prefix, name, home, self.include_line(home)))
             self.added_edges[path].add(home)
         return True
 
     @cache
-    def data_type_owners(self):
+    def typedef_owners(self):
         """Find typedefs with one unconditional header definition and no macro of that name."""
         owners = defaultdict(list)
         macros = set()
@@ -767,8 +881,8 @@ class Sweep:
                 if len(entries) == 1 and name not in macros and not GENERATED.fullmatch(name)
                 for path, end, depth in entries if path.startswith('include/') and depth == self.depth(path)}
 
-    def shared_data_type_visible(self, name, sites, target, at):
-        definition = self.data_type_owners().get(name)
+    def shared_typedef_visible(self, name, sites, target, at):
+        definition = self.typedef_owners().get(name)
         if definition is None:
             return False
         header, end = definition
@@ -777,7 +891,8 @@ class Sweep:
                 return False
         elif not self.reaches(target, header, at):
             return False
-        return all(not site.block and self.reaches(site.path, header, site.start) for site in sites)
+        return all(not site.block and (end <= site.start if site.path == header else
+                                       self.reaches(site.path, header, site.start)) for site in sites)
 
     def publish_data(self, name, sites, defs):
         if any(site.header or not self.editable(site) for site in sites):
@@ -823,7 +938,7 @@ class Sweep:
         if 'include/common.h' not in self.connected_files(target):
             return False
         at = self.corpus.scan(target).directives[-1].start
-        if any(not self.shared_data_type_visible(word, sites + defs, target, at) for word in required):
+        if any(not self.shared_typedef_visible(word, sites + defs, target, at) for word in required):
             return False
         if regions is not None:
             model_ = self.region_model()
@@ -863,8 +978,10 @@ class Sweep:
             return False
         return self.move_to_header(name, sites, target)
 
-    def move_to_header(self, name, sites, target):
-        if has_volatile(sites[0].text):
+    def move_to_header(self, name, sites, target, publication=None):
+        if publication is None:
+            publication = sites[0].text
+        if has_volatile(publication):
             return False
         replacements = []
         for site in sites:
@@ -876,13 +993,72 @@ class Sweep:
                     return False
                 replacement = self.include_line(target)
             replacements.append((site, replacement))
-        scan = self.corpus.scan(target)
-        self.additions[target].append((scan.directives[-1].start, name, target, sites[0].text))
+        if publication:
+            scan = self.corpus.scan(target)
+            self.additions[target].append((scan.directives[-1].start, name, target, publication))
         for site, replacement in replacements:
             if replacement:
                 self.added_edges[site.path].add(target)
             self.edits.append(Edit(name, site, target, replacement))
         return True
+
+    def relocate_data(self, assignments):
+        """Replay reviewed whole extern families, keeping a witnessed complete declaration."""
+        families = defaultdict(list)
+        for row in assignments:
+            families[row['symbol']].append(row)
+        pinned = self.pinned_data_imports()
+        for name, rows in sorted(families.items()):
+            reason = ('extern is pinned to a checked import source or header' if name in pinned
+                      else self.relocate_data_family(name, rows))
+            if reason:
+                self.open.append((name, rows[0]['file'], reason))
+        self.prune_includes()
+
+    def relocate_data_family(self, name, rows):
+        target = rows[0]['home']
+        if (any(row['home'] != target for row in rows) or target not in self.corpus.h_files
+                or self.depth(target) != 1):
+            return 'expected one existing guarded feature header'
+        sites = self.declarations.get(name, [])
+        former = [site for site in sites if site.path != target]
+        retained = [site for site in sites if site.path == target]
+        review = [(row['file'], normalize(row['declaration'])) for row in rows]
+        expected = Counter((path, text) for path, text in review if path != target)
+        current = Counter((site.path, normalize(site.text)) for site in former)
+        witnessed = {text for _, text in review}
+        complete = {text for text in witnessed if re.search(r'\[ [1-9][0-9]* \] ;$', text)}
+        chosen = {normalize(row['publish']) for row in rows if row.get('publish')}
+        if len(chosen) > 1 or not chosen <= witnessed:
+            return 'expected one publication spelling from the reviewed declarations'
+        if (current - expected or len(retained) > 1 or not sites
+                or (not retained and current != expected)
+                or any(normalize(site.text) not in (chosen or complete or witnessed) for site in retained)):
+            return 'extern anchors changed since review'
+        defs = self.definitions.get(name, [])
+        extent = self.existing_array_extent(name, sites, defs)
+        if self.record_or_data_problem(sites, defs) and extent is None:
+            return 'declaration shape, type, extent or record body differs'
+        if chosen:
+            seed = next((site for site in sites if normalize(site.text) in chosen), None)
+            if seed is None:
+                return 'reviewed publication spelling is missing'
+        else:
+            seed = next(site for site in sites if extent is None or site.key == extent)
+        if retained and retained[0].key != seed.key:
+            return 'home already has an incomplete declaration'
+        if not former:
+            return ''
+        at = self.corpus.scan(target).directives[-1].start
+        spec, suffix, prefix = seed.key
+        allowed = cscan.BASE_TYPES | cscan.QUALIFIERS | self.visible_typedefs(target, at)
+        if (set(spec) - allowed or has_volatile(seed.text) or not self.editable(seed)
+                or any(token != '*' for token in prefix)
+                or not re.fullmatch(r'(?:\[\s*(?:[0-9]+)?\s*\]\s*)*', suffix)):
+            return 'extern type or declaration is unavailable in the selected header'
+        if not self.move_to_header(name, former, target, '' if retained else seed.text):
+            return 'cannot preserve visibility at each extern anchor'
+        return ''
 
     def one_region(self, name, address, sites):
         regions = self.region_model()
@@ -1111,7 +1287,7 @@ def write_tsv(path, header, rows):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('kind', choices=('prototypes', 'prototype-visibility',
+    parser.add_argument('kind', choices=('prototypes', 'prototype-redundant', 'prototype-visibility',
                                          'prototype-unprototyped', 'data', 'data-prefix', 'records'))
     parser.add_argument('--root', type=Path, default=Path('.'))
     parser.add_argument('--out', type=Path, required=True)
@@ -1126,18 +1302,21 @@ def main(argv=None):
     parser.add_argument('--shared-data-types', action='store_true',
                         help='move data externs using unique shared typedefs already visible at every site')
     parser.add_argument('--publish', type=Path, help='names eligible for a first prototype in their owning header')
+    parser.add_argument('--only-publish', action='store_true', help='limit visibility checks to names in --publish')
     parser.add_argument('--relocate', type=Path,
-                        help='TSV of confirmed record homes, unused records, or reviewed projected includes')
+                        help='TSV of reviewed extern families, record homes, or projected includes')
     parser.add_argument('--canonical-typedefs', action='store_true', help='compare globally consistent typedefs')
     parser.add_argument('--apply', action='store_true')
     args = parser.parse_args(argv)
     exclude = set(args.exclude.read_text().split()) if args.exclude else set()
     if args.publish and args.kind != 'prototype-visibility':
         parser.error('--publish requires prototype-visibility')
+    if args.only_publish and not args.publish:
+        parser.error('--only-publish requires --publish')
     if (args.home or args.complete_existing_arrays or args.shared_data_types) and args.kind != 'data':
         parser.error('--home, --complete-existing-arrays and --shared-data-types require data')
-    if args.relocate and args.kind not in ('data-prefix', 'records'):
-        parser.error('--relocate requires data-prefix or records')
+    if args.relocate and args.kind not in ('data', 'data-prefix', 'records'):
+        parser.error('--relocate requires data, data-prefix or records')
     if args.kind == 'data-prefix' and not args.relocate:
         parser.error('data-prefix requires --relocate')
     assignments = []
@@ -1152,9 +1331,14 @@ def main(argv=None):
         sweep = Sweep(args.root, args.kind, read_leads(args.leads), args.connect, publish,
                       args.canonical_typedefs, args.home, args.complete_existing_arrays, args.check_compat_imports,
                       args.shared_data_types)
+        if args.only_publish:
+            exclude.update(sweep.declarations.keys() - sweep.publish)
         assignments = [row for row in assignments if row['symbol'] not in exclude]
-        sweep.collect(exclude | {row['symbol'] for row in assignments})
-        sweep.relocate_records(assignments)
+        if args.kind == 'data' and args.relocate:
+            sweep.relocate_data(assignments)
+        else:
+            sweep.collect(exclude | {row['symbol'] for row in assignments})
+            sweep.relocate_records(assignments)
         changed = sweep.render()
         rows = [(args.kind, e.symbol, e.site.path, e.home, e.site.text, e.replacement) for e in sweep.edits]
         for rel, additions in sorted(sweep.additions.items()):

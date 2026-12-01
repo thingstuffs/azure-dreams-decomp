@@ -70,13 +70,7 @@ typedef struct T_80170874_S_80DB9000_7 {
 } T_80170874_S_80DB9000_7;
 
 typedef struct T_80170874_S_80DB9000_9 {
-    union {
-        s32 s32;
-        struct {
-            u8 pad_00[0x3];
-            s8 unk_03;
-        } s8;
-    } unk_00;
+    u8 pad_00[0x3]; s8 unk_03;
     s32 unk_04;
     u16 unk_08;
     u16 unk_0A;

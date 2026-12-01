@@ -192,7 +192,6 @@ void rebuild_label_glyphs(ovl_1831370_818113C0_S_800263C0_0 *object, M2C_UNK sou
 void update_menu_selection_from_input(ovl_1831370_8181140C_MenuState *menu);
 void move_text_editor_selection_back(s32 object_addr);
 void clear_object_buffer_and_state(void *objectAddress);
-void write_text_and_advance_selection(s32 objectAddress, s32 updateValue);
 void step_menu_open_animation(ovl_1831370_8181140C_MenuState *step);
 void *initialize_variant_packet(ovl_1831370_81811708_Packet *packet, s32 variant);
 void set_descriptor_fields_and_flag(void *descriptor);

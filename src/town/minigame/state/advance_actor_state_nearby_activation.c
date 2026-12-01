@@ -41,7 +41,7 @@ void advance_actor_state_nearby_activation(Rec_D_80082D58 *actor, s32 *position,
                 SD_Call(0x50B);
                 distance = (u16)actor->unk_68;
                 threshold = 0x20;
-                actor->unk_6C.as_s16 = threshold;
+                actor->unk_6C = threshold;
                 distance++;
                 next_state = distance;
             } else {

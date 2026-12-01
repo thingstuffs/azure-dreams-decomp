@@ -13,7 +13,6 @@
 
 
 
-extern u8 griffon_slot_f_action_callback;
 #include "shared/gpu_packets.h"
 
 /* Updates directional motion and animation, then settles the entity at its tile center. */

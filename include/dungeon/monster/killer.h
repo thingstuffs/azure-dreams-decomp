@@ -41,4 +41,8 @@ extern u8 killer_jump_attack_leap_direction_frames[];
 extern u8 killer_jump_attack_recover_direction_frames[];
 extern u8 killer_jump_attack_strike_direction_frames[];
 extern u8 killer_landing_direction_frames[];
+extern u8 killer_hurt_direction_frames[];
+extern u8 killer_slot_f_action_address[];
+extern u8 killer_spell_direction_frames[];
+
 #endif

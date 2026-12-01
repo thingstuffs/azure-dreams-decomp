@@ -1,3 +1,4 @@
+#include "engine/graphics/texture_decode.h"
 #include "slus/owned_80047468.h"
 
 #include "engine/graphics.h"
@@ -8,7 +9,7 @@ void pack_texture_into_vram_narrow(S_80047468_arg0 *image, S_80047468_arg1 *sour
     int vram_x;
     s32 word_width;
     u32 unsigned_width;
-    S_80047270_hdr rect;
+    RECT rect;
 
     if (g_game_work.frame_counter != narrow_texture_pack_generation) {
         narrow_texture_pack_column_width = 0;
@@ -17,9 +18,9 @@ void pack_texture_into_vram_narrow(S_80047468_arg0 *image, S_80047468_arg1 *sour
         narrow_texture_pack_generation = g_game_work.frame_counter;
     }
     word_width = (image->unk0A + 3) / 4;
-    rect.unk04 = (s16)word_width;
-    rect.unk06 = image->unk0B + 1;
-    if ((narrow_texture_pack_y + rect.unk06) >= 0x80) {
+    rect.w = (s16)word_width;
+    rect.h = image->unk0B + 1;
+    if ((narrow_texture_pack_y + rect.h) >= 0x80) {
         narrow_texture_pack_y = 0;
         narrow_texture_pack_x += narrow_texture_pack_column_width;
     }
@@ -39,11 +40,11 @@ void pack_texture_into_vram_narrow(S_80047468_arg0 *image, S_80047468_arg1 *sour
         narrow_texture_pack_column_width = (u16)word_width;
     }
     vram_x = (narrow_texture_pack_x + ((image->unk04 << 6) & 0x3C0)) + 0x20;
-    rect.unk00 = vram_x;
-    rect.unk02 = (narrow_texture_pack_y + ((image->unk04 * 0x10) & 0x100)) + 0x80;
+    rect.x = vram_x;
+    rect.y = (narrow_texture_pack_y + ((image->unk04 * 0x10) & 0x100)) + 0x80;
     image->unk08 = (s8)((((u8)narrow_texture_pack_x) * 4) - 0x80);
     image->unk09 = (s8)(((u8)narrow_texture_pack_y) + 0x80);
-    narrow_texture_pack_y += rect.unk06;
+    narrow_texture_pack_y += rect.h;
     decode_upload_image_from_wrapping_buffer((source->unk0C + data_offset), &rect);
 }
 u16 narrow_texture_pack_x = 0;

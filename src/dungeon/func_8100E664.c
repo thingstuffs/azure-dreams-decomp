@@ -53,13 +53,7 @@ typedef struct ActorSprite {
 typedef struct ActorMotion {
     s32 x;
     s32 y;
-    union {
-        s32 word;
-        struct {
-            u8 pad_08[2];
-            u16 integer;
-        } parts;
-    } z;
+    Fixed1616 z;
     s32 dx;
     s32 dy;
     s32 dz;
@@ -291,7 +285,7 @@ void restore_bank_actor_callback(PairAction *actor, ActorMotion *motion, SpriteF
     case 2:
         motion->dz = (s32) (motion->dz + 0xFFFE0000);
         height_adjust = entity_height_offsets[partner->species];
-        partner_actor->heightOffset.parts.integer = (u16) ((motion->z.parts.integer + height_adjust) - 0x10);
+        partner_actor->heightOffset.parts.integer = (u16) ((motion->z.unsigned_parts.integer + height_adjust) - 0x10);
         fall_ticks = (u16) actor->ticks - 1;
         actor->ticks = fall_ticks;
         if ((fall_ticks << 0x10) > 0) {
@@ -333,13 +327,13 @@ void restore_bank_actor_callback(PairAction *actor, ActorMotion *motion, SpriteF
             sprite->tile_x = partner_sprite->tileX + dir_step_x[direction];
             sprite->tile_y = partner_sprite->tileY + dir_step_y[direction];
             landing_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20, (sprite->tile_y << 6) | 0x20,
-                (s16) (motion->z.parts.integer - 0x80));
+                (s16) (motion->z.unsigned_parts.integer - 0x80));
             entity->ground_height = landing_height;
             if (landing_height >= 0x201) {
                 continue;
             }
             partner_height = sample_terrain_surface_height((partner_sprite->tileX << 6) | 0x20, (partner_sprite->tileY << 6) | 0x20,
-                (s16) (motion->z.parts.integer - 0x80));
+                (s16) (motion->z.unsigned_parts.integer - 0x80));
             partner->ground_height = partner_height;
             if ((s16) partner_height >= 0x201) {
                 continue;
@@ -357,11 +351,11 @@ commit_tile_positions:
         world_coord = ((world_coord << 6) + 0x20) << 0x10;
         partner_motion->y = world_coord;
         motion->y = world_coord;
-        motion->z.word = (s32) ((partner->ground_height - 0x100) << 0x10);
+        motion->z.v = (s32) ((partner->ground_height - 0x100) << 0x10);
         partner_actor->heightOffset.word = (s32) actor->heightOffset.word;
         actor->ticks = 8;
         motion->dz = (s32) ((s32) ((entity->ground_height << 0x10)
-            - motion->z.word) / (s16) actor->ticks);
+            - motion->z.v) / (s16) actor->ticks);
         anim_table2 = paired_move_fall_rise_direction_frames;
         angle_or_count = &g_game_work.view.camera_rotation.parts.viewAngle;
         *(u8 **)((u8 *)sprite + (u32)&((ActorSprite *)0)->directionFrames) = anim_table2;

@@ -12,45 +12,9 @@
 #include "dungeon/system.h"
 #include "engine/graphics.h"
 
-typedef struct T_80172664_S_80172664_0 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-    u8 pad_48[0x25];
-    s8 unk_6D;
-} T_80172664_S_80172664_0;   /* arg3 in func_80172664 */
 
-typedef struct T_80172664_S_80172664_1 {
-    u8 pad_00[0x8C];
-    u8 * unk_8C;
-    s32 unk_90;
-    u8 pad_94[0x4];
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 phase;
-} T_80172664_S_80172664_1;   /* arg0 in func_80172664 */
 
-typedef struct T_80172664_S_80172664_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-} T_80172664_S_80172664_2;   /* arg2 in func_80172664 */
 
-typedef struct T_80172664_S_80172664_3 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x4];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} T_80172664_S_80172664_3;   /* arg1 in func_80172664 */
 
 
 

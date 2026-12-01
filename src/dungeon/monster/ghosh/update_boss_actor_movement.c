@@ -8,6 +8,7 @@
 #include "shared/dungeon_status.h"
 #include "dungeon/level.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/position.h"
 #include "dungeon/item.h"
 #include "engine/object.h"
 
@@ -17,21 +18,10 @@ typedef void (*Callback)(void *, void *, void *, void *);
 #include "slus.h"
 #include "engine/texture.h"
 
-struct ActorRecord; struct Rec_func_800A9E70_arg0; struct S_800A9E70_2; s32 refresh_actor_facing_and_lifecycle(struct Rec_func_800A9E70_arg0 *, s32, struct S_800A9E70_2 *, struct ActorRecord *);
 
 extern void ghosh_motion_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 extern Callback ghosh_action_handlers[];
 
-
-typedef struct S_8016F2E0_1_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_8016F2E0_1_pre;   /* the 0x14 bytes before node in update_boss_actor_movement, addressed as node[-1] */
-
-typedef struct S_8016F2E0_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_8016F2E0_2;   /* record in update_boss_actor_movement */
 
 
 
@@ -52,8 +42,8 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     s32 direction_tiles;
     s32 slot_index;
     u8 *actor_slot;
-    S_8016F2E0_1_pre *actor_node;
-    S_8016F2E0_2 *actor_record;
+    void *linked_body;
+    SpriteFrameState *linked_sprite;
 
     if (entity->flags14 & 0x00800000) {
         entity->flags14 &= 0xFF7FFFFF;
@@ -67,10 +57,10 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
         slot_index = 1;
         actor_slot = ((u8 *)dungeon_actor_ring_anchor) + 4;
         do {
-            actor_node = ((ActorRecord *)actor_slot)->unk_AC.address;
-            if (actor_node != 0) {
-                actor_record = actor_node[-1].unk_00;
-                actor_record->unk_14 &= 0xFFBF;
+            linked_body = ((ActorRecord *)actor_slot)->unk_AC.address;
+            if (linked_body != 0) {
+                linked_sprite = NODE_HEADER(linked_body)->sprite;
+                linked_sprite->flags &= 0xFFBF;
             }
             slot_index--;
             actor_slot -= 4;
@@ -88,7 +78,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     }
 
     old_direction = actor->pending_turn_updates;
-    if (refresh_actor_facing_and_lifecycle((struct Rec_func_800A9E70_arg0 *)entity, (s32)(motion), sprite, actor) != 0) {
+    if (refresh_actor_facing_and_lifecycle(entity, motion, sprite, actor) != 0) {
         return;
     }
 

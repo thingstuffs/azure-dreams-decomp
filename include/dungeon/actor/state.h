@@ -23,7 +23,7 @@ s32 propagate_actor_action_flag(struct ActorRecord *body, struct ObjectPosition 
 
 void roll_actor_flag_once(ActorRecord *body, s32 divisor);
 
-void initialize_action_state_29(void *state, s32 unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
+void initialize_action_state_29(struct ActorRecord *state, s32 unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
 void reset_record_to_state_34(ActorRecord *state, void *unused_context, struct SpriteFrameState *unused_sprite, struct ActorRecord *unused_actor);
 
@@ -38,8 +38,7 @@ s32 try_apply_confusion_status(struct ActorRecord *ptr, s32 threshold_input, s32
 void *merge_creature_abilities_and_state(void *first, void *second, void *destination);
 s32 try_apply_status_effect(void *target, s16 chance, s16 duration);
 
-struct Actor;
-s32 check_global_or_linked_flag_20000(struct Actor *actor);
+s32 check_global_or_linked_flag_20000(ActorRecord *actor);
 
 #include "shared/sprite_frame_state.h"
 s16 relink_entity_and_clear_high_flag(void *context, void *position, ActorRecord *entity, s16 near_range, s16 far_range, s8 *state_out_addr);
@@ -62,4 +61,8 @@ extern s32 confusion_status_label[];
 extern u8 poison_failed_message[];
 extern u8 poisoned_message[];
 extern u8 species_default_ability[];
+extern s8 loaded_resource_package_index;
+
+void *build_status_effect_name_list(void *obj, void *fallback);
+
 #endif

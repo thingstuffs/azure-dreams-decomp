@@ -44,7 +44,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         body->action_phase++;
         encounter_recovery_flag = 0;
         body->action_timer = 6;
-        if (body->unk_B0.bytes[0] < 2) {
+        if (body->unk_B0.parts.state < 2) {
             return;
         }
         actor->facing = get_rounded_facing_and_rounding_flag(
@@ -95,7 +95,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
         motion->velocity_x.v = 0;
         body->action_phase++;
 
-        switch (body->unk_AC.byte) {
+        switch (body->unk_AC.parts.mode) {
         case 0:
             anim_table = beldo_large_frame_set_2;
             if (sprite->unk_2C == anim_table) {
@@ -177,7 +177,7 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            switch (body->unk_AC.byte) {
+            switch (body->unk_AC.parts.mode) {
             case 0:
                 begin_actor_display_action(body, motion, sprite, D_80173A20);
                 return;

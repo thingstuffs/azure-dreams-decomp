@@ -3,7 +3,6 @@
 #include "shared/dungeon_height_query.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dir_step.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/player/object.h"
@@ -53,7 +52,7 @@ typedef struct S_800AACA4_10 {
 
 
 /* Initialize movement from the source object, set vertical speed, and advance the tile. */
-void begin_actor_throw_from_attachment(Rec_func_800A9E70_arg0 *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {
+void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {
     LocalResult height_adjustment;
     S_800AACA4_3 *source_object;
     S_800AACA4_2_pre *entity_data;
@@ -65,13 +64,13 @@ void begin_actor_throw_from_attachment(Rec_func_800A9E70_arg0 *state, ObjectPosi
     s16 travel_duration;
     u16 initial_direction;
 
-    state->unk_9A = 12;
-    state->unk_9B = 0;
-    state->unk_8C = 0;
+    state->action_id = 12;
+    state->action_phase = 0;
+    state->unk_8C.handler = 0;
     initial_direction = ((ActorRecord *)(entity->target))->facing;
     entity->flags1C &= 0xFFF7FFFF;
     entity->movement_facing = initial_direction;
-    state->unk_96 = 2;
+    state->action_timer = 2;
 
     entity_data = entity->target;
     source_object = entity_data[-1].unk_04;

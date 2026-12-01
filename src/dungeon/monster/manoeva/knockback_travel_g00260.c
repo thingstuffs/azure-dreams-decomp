@@ -122,7 +122,7 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
     property_flags = context_arg->flags14;
     work->inherited_flags = property_flags & 0x2007;
     work->source_clut = source_arg->clut;
-    owner_byte = owner_data->unk_AC.byte;
+    owner_byte = owner_data->unk_AC.parts.mode;
     work->parent_node = NODE_HEADER(context_arg);
     work->parent_actor = context_arg;
     work->owner_byte = owner_byte;

@@ -17,4 +17,6 @@ s32 animate_spinning_shrinking_object(struct DoorTransitionEffect *object, const
 /* layout_catalog_frame.c */
 void layout_catalog_frame(void);
 
+extern TownObjectRecord *D_8008274C;
+
 #endif

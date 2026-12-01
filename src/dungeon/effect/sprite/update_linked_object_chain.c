@@ -53,7 +53,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
     s32 delta_x;
     s32 delta_y;
     s32 target_x;
-    struct SpriteAttachment *transform_result;
+    struct SpriteAttachmentEntry *transform_result;
     s32 tile_object;
     s32 found_tile;
     u16 steps_left;

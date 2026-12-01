@@ -46,7 +46,6 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
     u8 *work;
     ObjectNodeHeader *caster_node;
     ActorRecord *source;
-    void *list_head;
     S_81988800_4 *actor;
     u8 *unused_fields;
     s32 timer;
@@ -153,16 +152,16 @@ void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, Object
     case 4:
     {
         if (state_data->ticks_left == 8) {
-            object = primary_actor_record;
-            if (object != 0) {
+            ActorRecord *target = primary_actor_record;
+            if (target != 0) {
 
-                list_head = object;
+                ActorRecord *list_head = target;
                 work = ((u8 *)(&reference_tile_object));
 loop:
-                object = find_eligible_nearby_entry(work[0x24], work[0x25], list_head, object);
-                if (object != 0) {
-                    if (!(((ActorRecord *)object)->flags1C & 0x2000)) {
-                        apply_attack_power_and_element_effects(object, 0x10, state_data->spell.variant, 10,
+                target = find_eligible_nearby_entry(work[0x24], work[0x25], list_head, target);
+                if (target != 0) {
+                    if (!(target->flags1C & 0x2000)) {
+                        apply_attack_power_and_element_effects(target, 0x10, state_data->spell.variant, 10,
                                       source->facing, source, 2);
                     }
                     goto loop;
@@ -188,7 +187,7 @@ loop:
 #include "shared/vector.h"
 
 typedef struct S_81988C1C_2 {
-    union { void * s; u32 u; } unk_00;   /* accessed as both */
+    u8 pad_00[0x4];
 } S_81988C1C_2;   /* base in draw_linked_sprite_effect_quads */
 
 typedef struct S_81988C1C_5 {

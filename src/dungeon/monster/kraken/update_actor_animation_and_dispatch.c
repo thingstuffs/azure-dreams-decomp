@@ -44,11 +44,7 @@ typedef struct S_801711A4_2 {
     u8 pad_00[0x5];
     s8 unk_05;
     u8 pad_06[0x1E];
-    union {
-        struct { u8 v; } at00;
-        struct { u16 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-    } unk_24;   /* overlapping accesses */
+    u16 unk_24;
     s8 unk_26;
     u8 pad_27[0x5];
     void * unk_2C;
@@ -58,7 +54,6 @@ typedef struct S_801711A4_2 {
 extern void func_80171884(Rec_func_800A9E70_arg0 *move_data, void *context, TileObject *position_data, ActorRecord *actor_data);
 extern void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 extern void func_80173D10(Actor *actor, s32 action, Entity *entity, MapObject *map_object);
-extern u8 kraken_spell_direction_frames[];
 
 /* Updates the actor animation and dispatches dungeon actions based on status and position. */
 /* Selects Kraken's movement, attacks, spells, and turn processing, resetting its vertical animation state
@@ -153,7 +148,7 @@ void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *con
             update_actor_status_and_mp(status);
             return;
         }
-        if (((S_801711A4_2 *)sprite)->unk_24.at00u.v != reference_tile_object.tile_position.word) {
+        if (((S_801711A4_2 *)sprite)->unk_24 != reference_tile_object.tile_position.word) {
             if (!(status->action_flags & ACTOR_ACTION_PENDING)) {
                 if (g_dungeon_status.flags & 0x2000) {
                     if ((check_entity_relation(status, NODE_BODY(primary_actor_record->previous_actor_header)) << 0x10) != 0) {

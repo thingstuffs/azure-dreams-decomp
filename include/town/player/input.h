@@ -2,6 +2,7 @@
 #define TOWN_PLAYER_INPUT_H
 #include "town/player/record.h"
 struct SpriteFrameState;
+struct TileObject;
 /* Prototypes of the functions defined in src/town/player/input/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
@@ -12,7 +13,7 @@ struct S_80091260_2;
 /* dispatch_actor_input_actions.c */
 
 /* initialize_input_driven_scene_object.c */
-void initialize_input_driven_scene_object(s32 **outputData, ObjectPosition *state, s32 setupValue);
+void initialize_input_driven_scene_object(s32 **outputData, ObjectPosition *state, struct TileObject *setupValue);
 
 /* update_actor_input_actions.c */
 void update_actor_input_actions(TownPlayerRecord *context, ObjectPosition *entity, struct SpriteFrameState *sprite);

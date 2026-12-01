@@ -8,13 +8,8 @@ typedef struct {
     s32 kind;
     s32 words0C[10];
 } SceneRecord;
-typedef struct {
-    s32 value;
-    u8 pad04[8];
-} IntGlobal;
 
 extern u8 D_807030AC[];
-extern IntGlobal D_807030A8;
 
 /* Copies the scene record to overlay work, reports both kinds, and marks sn_main.c line 47. */
 void dev_copy_overlay_work_and_trace_47(s32 *p) {

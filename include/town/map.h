@@ -205,10 +205,6 @@ void scan_flagged_tiles_from_camera(void);
 /* forward_surface_query_with_argument_g01117.c */
 s16 find_min_qualifying_plane_height_at(SignedPositionView *record, void **plane_out);
 void update_map_world_extents(void);
-s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height, void **plane_out);
-s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height);
-s16 find_smallest_surface_x_across_tiles(s32 query_x, s32 query_y, s32 query_z);
-s32 find_highest_valid_cell_height(s32 world_x, s32 world_z, s32 world_y);
 
 /* grid_base.c */
 void copy_nonzero_tiles_to_grid(s16 dst_x, s16 dst_y, u16 *src);
@@ -302,7 +298,6 @@ s32 draw_linked_shaded_quad_rings(TownObjectRecord *object, ObjectPosition *posi
 void queue_adjacent_shaded_quads(struct TownRingProjection *strip);
 
 /* radial_motion_effect_g00586.c */
-void *create_reverse_motion_effect(struct StackRecord *source_motion, u32 flags);
 void spawn_radial_effect_objects(ObjectPosition *center, struct S_800A895C_1 *spread, s32 count);
 
 /* randomized_position_effect_g00585.c */
@@ -464,5 +459,7 @@ void update_view_gray_level(void);
 typedef struct {
     s32 value[5];
 } TownFiveWords;
+
+extern TownFiveWords building_pair_indices;
 
 #endif

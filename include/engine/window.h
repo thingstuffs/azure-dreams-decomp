@@ -107,8 +107,6 @@ void create_blinking_cursor_object(struct ObjectNodeHeader *node_addr, Rec_D_800
 /* create_cursor_object.c */
 void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, Rec_func_80036210_arg0 *source, s16 state_value, void *setup_arg);
 
-/* create_default_window_object.c */
-void create_default_window_object(void *value);
 
 /* create_runtime_task.c */
 void initialize_message_window_runtime_task(void);
@@ -238,5 +236,31 @@ void activate_delayed_window_resource(struct Func80035BE0State *state);
 
 /* Data declarations. */
 extern void *current_window_object;
+
+typedef struct WindowParameterTarget {
+    unsigned char pad00[8];
+    u16 f08;
+    u16 f0a;
+    u16 f0c;
+    s32 f10;
+    s32 f14;
+    s32 f18;
+    unsigned char pad1c[4];
+    u16 f20;
+    u16 f22;
+    u16 f24;
+    u16 f26;
+    s32 f28;
+    s32 f2c;
+    s32 f30;
+    s32 f34;
+    s32 f38;
+    u16 f3c;
+    u16 f3e;
+    u16 f40;
+    u16 f42;
+    unsigned char pad44[0x1c];
+    s32 f60;
+} WindowParameterTarget;
 
 #endif

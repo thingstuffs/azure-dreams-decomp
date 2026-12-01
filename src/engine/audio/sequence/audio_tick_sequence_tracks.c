@@ -5,29 +5,14 @@
 
 
 
-typedef struct {
-    s8 pad00[0x10];
-    s32 f10;
-    s8 pad14[0x10];
-    u16 f24;
-    s8 pad26[6];
-    s32 f2c;
-    s8 pad30[0xC];
-    s32 f3c;
-    s8 pad40[0x10];
-} Entity;
 
-extern Entity audio_sequence_tracks[];
 extern s32 audio_sequence_format[4];
-extern s32 dispatch_sequence_event(Entity *);
-extern s32 audio_read_compact_sequence_event(Entity *);
-extern void scale_value_with_remainder(Entity *);
 
 /* Advances active entities' tick accumulators and processes actions when their delays expire. */
 s32 audio_tick_sequence_tracks(void)
 {
     unsigned int entity_index;
-    Entity *entity;
+    SequenceTrack *entity;
     s32 tick_total;
     s32 delay_ticks;
     s32 step_or_count;
@@ -38,39 +23,39 @@ s32 audio_tick_sequence_tracks(void)
     }
     do {
         entity = &audio_sequence_tracks[entity_index];
-        if (entity->f2c == 0) {
-            step_or_count = entity->f24;
-            tick_total = entity->f3c;
+        if (entity->track_finished == 0) {
+            step_or_count = (u16)entity->tick_step;
+            tick_total = entity->unk_3C;
             tick_total = tick_total + step_or_count;
-            entity->f3c = tick_total;
+            entity->unk_3C = tick_total;
             if ((unsigned int)tick_total >= 0x100) {
-                delay_ticks = entity->f10;
-                entity->f3c = tick_total & 0xFF;
+                delay_ticks = entity->unk_10;
+                entity->unk_3C = tick_total & 0xFF;
                 if (delay_ticks == 0) {
                     do {
                         if (audio_sequence_format[0] != 2) {
                             dispatch_sequence_event(entity);
-                            if (entity->f2c != 0) {
+                            if (entity->track_finished != 0) {
                                 break;
                             }
-                            entity->f10 = read_base_128_vlq(entity);
+                            entity->unk_10 = read_base_128_vlq(entity);
                         } else if ((audio_read_compact_sequence_event(entity) & 0xFF) == 0) {
-                            if (entity->f2c != 0) {
+                            if (entity->track_finished != 0) {
                                 break;
                             }
-                            entity->f10 = read_base_128_vlq(entity);
-                        } else if (entity->f2c != 0) {
+                            entity->unk_10 = read_base_128_vlq(entity);
+                        } else if (entity->track_finished != 0) {
                             break;
                         }
-                        if (entity->f10 != 0 && audio_sequence_timing_word[0] != 0) {
+                        if (entity->unk_10 != 0 && audio_sequence_timing_word[0] != 0) {
                             scale_value_with_remainder(entity);
                         }
-                    } while (entity->f10 == 0);
-                    if (entity->f10 != 0) {
-                        entity->f10 -= 1;
+                    } while (entity->unk_10 == 0);
+                    if (entity->unk_10 != 0) {
+                        entity->unk_10 -= 1;
                     }
                 } else {
-                    entity->f10 = delay_ticks - 1;
+                    entity->unk_10 = delay_ticks - 1;
                 }
             }
         }

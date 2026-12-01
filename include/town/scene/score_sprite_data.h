@@ -91,4 +91,11 @@ extern s32 D_805305A8;
 extern s32 D_805305AC;
 extern s32 D_805305B0;
 extern s32 D_805305B4;
+typedef struct RootPair {
+    char *entries[2];
+} RootPair;
+
+extern RootPair D_80526790;
+extern RootPair D_805267A0;
+
 #endif

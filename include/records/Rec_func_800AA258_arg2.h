@@ -24,7 +24,7 @@ typedef struct Rec_func_800AA258_arg2 {
     u8 unk_25;
     u8 pad_26[0x2];
     s32 unk_28;
-    union { u8 * as_pu8; void * as_pv; s32 as_s32; } unk_2C;   /* read as u8 * by 1, void * by 5, s32 by 1 */
+    u8 pad_2C[0x4];
 } Rec_func_800AA258_arg2;
 
 #endif

@@ -57,10 +57,10 @@ typedef struct TownGlobals {
  * for packed screen coordinates. Keep the existing volatile UV read. */
 typedef struct TownStripScratch {
     u8 pad_00[0x8];
-    union { s32 n; s32 v; } unk_08;   /* accessed as both */
+    s32 unk_08;
     union { s32 n; volatile s32 v; } uv_top;   /* accessed as both */
     s32 uv_right;
-    union { s32 n; s32 v; } unk_14;   /* accessed as both */
+    s32 unk_14;
     u8 pad_18[0x8];
     union { s32 n; void *p; } unk_20;
     u8 pad_24[0x4C];

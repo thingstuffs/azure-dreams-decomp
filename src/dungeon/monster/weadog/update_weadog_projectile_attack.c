@@ -13,7 +13,6 @@
 #include "dungeon/monster/weadog.h"
 
 #include "shared/gpu_packets.h"
-extern u8 weadog_action_resume_address[];
 
 extern u8 D_80174F18[];
 

@@ -279,7 +279,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
                         part->scale_y = scale;
                         part->scale_x = scale;
                         link->source = motion;
-                        link->timer.s = 0x78;
+                        link->timer = 0x78;
                         particle->update_callback = particle_data;
                         select_record_entry_and_value(part, snowball_actor_sprites, (s16)(index * 4));
                     }

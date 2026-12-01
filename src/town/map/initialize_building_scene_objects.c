@@ -7,14 +7,7 @@
 #include "town/menu.h"
 #include "town/data.h"
 
-typedef struct {
-    u16 texture_page;
-    u16 palette;
-    u8 texture_u;
-    u8 texture_v;
-} Event6;
 
-extern Event6 D_800D1910[];
 
 /* Draws the active town entry and its state-dependent overlays. */
 void initialize_building_scene_objects(void *draw_param) {

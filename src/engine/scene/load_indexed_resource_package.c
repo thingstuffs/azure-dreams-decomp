@@ -1,3 +1,4 @@
+#include "engine/scene/scene_load.h"
 #include "common.h"
 #include "slus/data.h"
 

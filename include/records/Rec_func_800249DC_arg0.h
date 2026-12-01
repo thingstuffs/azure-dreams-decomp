@@ -9,7 +9,7 @@
 #include "common.h"
 
 typedef struct Rec_func_800249DC_arg0 {
-    union { struct { void * v; } at00_pv; struct { u8 pad[0x2]; s16 v; } at02_s16; } unk_00;   /* overlapping accesses */
+    void *unk_00;
     u8 pad_04[0x2];
     s16 unk_06;
     u8 pad_08[0x2];

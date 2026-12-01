@@ -61,7 +61,7 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
         phase_ticks = body->action_timer + 1;
         body->action_timer = phase_ticks;
         if (((s16)phase_ticks == 1) || (sprite->flags & 0x8000)) {
-            body->unk_B4.bytes[1] = 1;
+            body->unk_B4.parts.aura_active = 1;
             allocation_head_address = NODE_HEADER(body);
             allocation_head = allocation_head_address;
             effect = allocate_list_node(0x12,allocation_head);
@@ -72,7 +72,7 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
                 effect_state = NODE_BODY(effect);
                 effect_state->duration = 5;
                 effect_state->owner = body;
-                effect_state->source.position = position;
+                effect_state->source = position;
                 effect_sprite = effect->sprite;
                 effect_sprite->tpage_abr = 0x40;
                 effect_sprite->flags |= 0xC;
@@ -126,10 +126,10 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (((second_delay << 0x10) <= 0) || (sprite->flags & 0x8000)) {
             body->action_timer = 0x1E;
             body->unk_A8 = 0;
-            body->unk_B0.bytes[1] = 0;
-            body->unk_B0.bytes[2] = 0;
-            body->unk_B4.bytes[0] = 0;
-            body->unk_B0.bytes[3] = 0;
+            body->unk_B0.parts.step = 0;
+            body->unk_B0.parts.substep = 0;
+            body->unk_B4.parts.mode = 0;
+            body->unk_B0.parts.phase = 0;
             body->action_phase++;
             body->action_state_flags &= 0xFFF7;
             sprite->depth_bias = 0;

@@ -46,10 +46,6 @@ typedef struct Row_818E6F98_DungeonState {
     Row_818E6F98_Primitive *next_primitive;
 } Row_818E6F98_DungeonState;
 
-typedef union Row_818E6F98_WorkOutput {
-    u16 h[4];
-    s32 w[2];
-} Row_818E6F98_WorkOutput;
 
 /* Queues a textured quad at the supplied world position. */
 void *allocate_list_node(s32, void *);

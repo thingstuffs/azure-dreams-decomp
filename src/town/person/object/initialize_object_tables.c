@@ -4,8 +4,6 @@
 
 #include "town/person/object/initialize_object_entries_api.h"
 #include "town/person/object.h"
-extern PersonDescriptor D_800D55F0;
-extern TownIndexedHandler D_800D561C[];
 
 /* Initialize the object tables and clear its indexed status byte. */
 void initialize_object_tables(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {

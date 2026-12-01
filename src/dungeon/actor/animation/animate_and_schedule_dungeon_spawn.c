@@ -8,6 +8,8 @@
 #include "dungeon/actor/effect.h"
 #include "engine/runtime.h"
 #include "dungeon/actor/animation.h"
+#include "dungeon/effect/sprite.h"
+
 
 
 
@@ -17,9 +19,6 @@ typedef struct {
 } CoordBuf;
 
 void upload_vram_row_and_cache(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-s32 has_saved_entry_key(s32, s32);
-s32 has_active_dungeon_cell_key(s32, s32);
-extern u8 spawn_animation_vram_rows[];
 
 /* Advance the animation and handle delayed object spawning. */
 void animate_and_schedule_dungeon_spawn(EntityRec *state) {

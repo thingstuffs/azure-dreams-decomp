@@ -83,26 +83,26 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
         s16 *direction_table;
         s32 tile_x;
 
-        motion->unk_28.word = motion->unk_2C.word = motion->unk_30.word = 0;
+        motion->unk_28.v = motion->unk_2C.v = motion->unk_30.v = 0;
         motion->unk_34 = motion->unk_38 = motion->unk_3C = 0;
-        switch (actor->unk_AC.bytes[2]) {
+        switch (actor->unk_AC.parts.effect_state) {
         case 1:
             source = motion->unk_4C;
             tile_x = actor->unk_A8;
             direction_offset = (source->facing >> 8) & 0xE;
             direction_table = dir_step_x;
-            motion->unk_28.half.unk_2A =
+            motion->unk_28.w.i =
                 (tile_x * 64) +
                 ((*(s16 *)((u8 *)direction_table + direction_offset) + 1) * 32);
-            motion->unk_2C.half.unk_2E =
+            motion->unk_2C.w.i =
                 (motion->owner->unk_AA * 64) +
                 ((dir_step_y[direction_offset >> 1] + 1) * 32);
             distance_x = ((S_81087818_4 *)&base)->unk_0A.u;
-            motion->unk_30.half.unk_32 = distance_x;
+            motion->unk_30.w.i = distance_x;
 
             base_y = ((S_81087818_4 *)&base)->unk_06;
-            delta[0] = abs(motion->unk_28.half.unk_2A - ((S_81087818_4 *)&base)->unk_02);
-            tile_x = motion->unk_2C.half.unk_2E - base_y;
+            delta[0] = abs(motion->unk_28.w.i - ((S_81087818_4 *)&base)->unk_02);
+            tile_x = motion->unk_2C.w.i - base_y;
             tile_x = abs(tile_x);
             delta[1] = tile_x;
             motion->travel_steps = delta[0];
@@ -113,8 +113,8 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
             if (motion->travel_steps == 0) {
                 motion->travel_steps = 1;
             }
-            trajectory->dx = motion->unk_28.word - base.x;
-            trajectory->dy = motion->unk_2C.word - base.y;
+            trajectory->dx = motion->unk_28.v - base.x;
+            trajectory->dy = motion->unk_2C.v - base.y;
             trajectory->dz = 0;
             break;
 
@@ -134,22 +134,22 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
 
             node = motion->unk_4C->target;
             x_distance = (s32)NODE_HEADER(node)->position;
-            motion->unk_28.word = ((s32 *)x_distance)[0];
-            motion->unk_2C.word = ((s32 *)x_distance)[1];
+            motion->unk_28.v = ((s32 *)x_distance)[0];
+            motion->unk_2C.v = ((s32 *)x_distance)[1];
             height = entity_height_offsets[((ActorRecord *)motion->unk_4C->target)->species];
             position_z = ((s32 *)x_distance)[2];
-            x_distance = motion->unk_28.half.unk_2A;
-            motion->unk_30.word = position_z - (height << 15);
+            x_distance = motion->unk_28.w.i;
+            motion->unk_30.v = position_z - (height << 15);
 
             origin_x = ((S_81087818_4 *)&base)->unk_02;
             origin_y = ((S_81087818_4 *)&base)->unk_06;
             x_distance -= origin_x;
             x_distance = abs(x_distance);
             delta[0] = x_distance;
-            distance_y = motion->unk_2C.half.unk_2E - origin_y;
+            distance_y = motion->unk_2C.w.i - origin_y;
             distance_y = abs(distance_y);
             delta[1] = distance_y;
-            distance_z = motion->unk_30.half.unk_32;
+            distance_z = motion->unk_30.w.i;
             origin_z = ((S_81087818_4 *)&base)->unk_0A.s;
             delta_scan = (u8 *)&base + 2;
             distance_z -= origin_z;
@@ -166,9 +166,9 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
             if (motion->travel_steps == 0) {
                 motion->travel_steps = 1;
             }
-            trajectory->dx = motion->unk_28.word - base.x;
-            trajectory->dy = motion->unk_2C.word - base.y;
-            trajectory->dz = motion->unk_30.word - base.z;
+            trajectory->dx = motion->unk_28.v - base.x;
+            trajectory->dy = motion->unk_2C.v - base.y;
+            trajectory->dz = motion->unk_30.v - base.z;
             break;
         }
         case 0:
@@ -197,13 +197,13 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
             break;
         }
 
-        trajectory->x = motion->unk_28.word;
-        trajectory->y = motion->unk_2C.word;
-        trajectory->z = motion->unk_30.word;
+        trajectory->x = motion->unk_28.v;
+        trajectory->y = motion->unk_2C.v;
+        trajectory->z = motion->unk_30.v;
         motion->phase_ticks = 0;
         {
             ActorRecord *actor = motion->owner;
-            if (actor->unk_AC.bytes[2] != 2) {
+            if (actor->unk_AC.parts.effect_state != 2) {
                 s32 return_dz;
 
                 trajectory->dx = (base.x - trajectory->x) >> (motion->travel_steps + 1);
@@ -253,16 +253,16 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
             motion->azimuth_angle = base_angle + remainder;
         }
 
-        trajectory->x = motion->unk_28.word + (((rsin(motion->elevation_angle) >> 4) *
+        trajectory->x = motion->unk_28.v + (((rsin(motion->elevation_angle) >> 4) *
             (rsin(motion->azimuth_angle) >> 4)) << 5);
-        trajectory->y = motion->unk_2C.word + (((rsin(motion->elevation_angle) >> 4) *
+        trajectory->y = motion->unk_2C.v + (((rsin(motion->elevation_angle) >> 4) *
             (rcos(motion->azimuth_angle) >> 4)) << 5);
-        trajectory->z = motion->unk_30.word + ((rcos(motion->elevation_angle) >> 4) << 13);
+        trajectory->z = motion->unk_30.v + ((rcos(motion->elevation_angle) >> 4) << 13);
 
         if (motion->phase_ticks >= 8) {
             {
                 ActorRecord *actor = motion->owner;
-                if (actor->unk_AC.bytes[2] == 2) {
+                if (actor->unk_AC.parts.effect_state == 2) {
                     ActorRecord *source = motion->unk_4C;
                     resolve_attack_damage_and_effects(source, motion->unk_48,
                                   source->facing, actor->unk_AC.halves.low.s);

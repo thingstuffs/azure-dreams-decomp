@@ -8,7 +8,7 @@
 /* Clear a shop object and its linked state after asserting that the reference matches. */
 void clear_shop_object_and_link(u8 *object_ref)
 {
-    void **global_page;
+    TownResidentPage *global_page;
     Rec_D_80016000 *context;
     u8 *object_flags;
     TownCall3 callback_168;
@@ -23,8 +23,8 @@ void clear_shop_object_and_link(u8 *object_ref)
     s32 object_offset;
     s32 link_offset;
 
-    global_page = (void **)0x80010000;
-    context = ((S_80018D14_0 *)global_page)->unk_6000;
+    global_page = (TownResidentPage *)0x80010000;
+    context = global_page->scene_root;
     object_flags = (u8 *)context->town_state;
     object_table = object_flags + 0x2F0;
     state_base = object_flags;
@@ -34,7 +34,7 @@ void clear_shop_object_and_link(u8 *object_ref)
         object_flags = (u8 *)context->services;
         callback_168 = (*(TownCall3 *)(object_flags + 0x168));
         callback_168(lshop_assert_format, D_8001605C, 0x41);
-        updated_context = ((S_80018D14_0 *)global_page)->unk_6000;
+        updated_context = global_page->scene_root;
         updated_callbacks = updated_context->services;
         callback_174 = (*(TownCall1 *)((u8 *)updated_callbacks + 0x174));
         callback_174(1);

@@ -9,10 +9,6 @@
 /* extern */
 extern void ghosh_action_resume_address();
 
-typedef struct S_8016CED4_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-} S_8016CED4_0;   /* arg0 in finish_linked_actor_motion */
 
 /* Runs the follow-up handler and assigns the shared record data when the check succeeds. */
 void finish_linked_actor_motion(ActorRecord *record, ObjectPosition *check_context, SpriteFrameState *source, ActorRecord *target) {

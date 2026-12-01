@@ -37,8 +37,8 @@ typedef struct S_81809800_3 {
 } S_81809800_3;   /* temp_a2_base in func_80025014 */
 
 typedef struct S_81809800_4 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_04;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
 } S_81809800_4;   /* temp_a2 in func_80025014 */
 
    /* arg2 in func_80025014 */
@@ -98,7 +98,7 @@ typedef struct S_8002520C_1 {
     u8 pad_04[0x2];
     s16 unk_06;
     u8 pad_08[0x2];
-    u16 unk_0A;
+    s16 unk_0A;
     u8 pad_0C[0xA];
     u16 unk_16;
 } S_8002520C_1;   /* temp_s1 in func_8002520C */
@@ -207,7 +207,7 @@ typedef struct S_80025A14_0 {
     u8 pad_48[0x10];
     void * unk_58;
     u8 pad_5C[0x16];
-    u8 unk_72;
+    s8 unk_72;
     s8 unk_73;
 } S_80025A14_0;   /* state in func_80025A14 */
 
@@ -264,7 +264,7 @@ typedef struct S_80025C94_0 {
     u8 pad_60[0xA];
     s16 unk_6A;
     u8 pad_6C[0x6];
-    u8 unk_72;
+    s8 unk_72;
     s8 unk_73;
     u8 pad_74[0x14];
     s16 unk_88;
@@ -281,8 +281,8 @@ typedef struct S_80025C94_1 {
 
 
 typedef struct S_80025C94_3 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
     u8 pad_08[0x2];
     s16 unk_0A;
     u8 pad_0C[0xA];
@@ -415,21 +415,6 @@ typedef struct S_80026190_9 {
     u16 unk_1E;
 } S_80026190_9;   /* child_fail in func_80026190 */
 
-typedef struct S_80026190_10_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_80026190_10_pre;   /* the 0x14 bytes before source in func_80026190, addressed as source[-1] */
-
-typedef struct S_80026190_10 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x70];
-    s16 unk_88;
-    u8 pad_8A[0x1E];
-    u16 unk_A8;
-} S_80026190_10;   /* source in func_80026190 */
-
 typedef struct S_80026190_13 {
     u8 pad_00[0x1E];
     u16 unk_1E;
@@ -462,11 +447,6 @@ typedef struct S_80026190_17 {
     u8 unk_87;
     s16 unk_88;
 } S_80026190_17;   /* work in func_80026190 */
-
-typedef struct S_80026190_19 {
-    u8 pad_00[0x12];
-    u16 unk_12;
-} S_80026190_19;   /* ((S_80026190_10_pre *)source)[-1].unk_00 in func_80026190 */
 
 /* Initializes child objects and copies source entities, or requests their shutdown. */
 
@@ -539,7 +519,7 @@ typedef struct {
     u16 idx;
     u16 bias;
     u16 pad;
-} Cell;
+} MenuMeshCell;
 
 typedef struct {
     u8 pad0[4];
@@ -599,8 +579,8 @@ typedef struct MenuFadeRect {
     s16 extent_x;
     s16 extent_y;
     SpriteColor color;
-    u16 frames_left;
-    u16 state;
+    s16 frames_left;
+    s16 state;
 } MenuFadeRect;
 
 void update_selection_menu_shade(MenuFadeRect *effect, ObjectPosition *control);
@@ -635,7 +615,7 @@ void set_message_mode(int value);                     /* extern */
 void call_message_mode_handler(void);                            /* extern */
 void submit_script_with_registered_context(const void *context);                   /* extern */
 extern M2C_UNK familiar_position_prompt_text;
-extern Cell menu_mesh_cells[];
+extern MenuMeshCell menu_mesh_cells[];
 extern s16 D_8002713A[];
 extern s8 scene_geometry[];
 #include "sdk/libgte.h"

@@ -14,24 +14,8 @@ struct ObjectPosition;
 #include "dungeon/effect.h"
 #include "dungeon/player/object/action_state.h"
 
-typedef struct S_80172504_0 {
-    u8 pad_00[0x46];
-    u16 unk_46;
-    u8 pad_48[0x18];
-    s32 unk_60;
-    u8 pad_64[0x9];
-    u8 unk_6D;
-    u8 pad_6E[0x3];
-    u8 unk_71;
-    u8 pad_72[0x12];
-    u8 unk_84;
-    u8 unk_85;
-    u8 pad_86[0x4];
-} S_80172504_0;   /* entity in scan_forward_tiles_for_target */
 
-
-
-extern s32 find_eligible_entry_at_coordinates();
+extern void *find_eligible_entry_at_coordinates();
 extern struct Ent *prepare_directional_attack();
 
 /* Scan up to eight tiles ahead for a valid target and update the entity action state. */
@@ -47,6 +31,7 @@ s32 scan_forward_tiles_for_target(GolemActionWork *action_state, ObjectPosition 
     s32 signed_y;
     s32 direction_offset;
     s32 check_result;
+    ActorRecord *target;
     s32 world_x;
     s32 next_world_x;
     s32 world_y;
@@ -113,12 +98,12 @@ s32 scan_forward_tiles_for_target(GolemActionWork *action_state, ObjectPosition 
             step_y = (u16)*delta_y;
             step_x = (u16)(tile_x + step_x);
             step_y = (u16)(tile_y + step_y);
-            check_result = find_eligible_entry_at_coordinates(actor, step_x, step_y);
+            target = find_eligible_entry_at_coordinates(actor, step_x, step_y);
         }
-        if (check_result != 0) {
+        if (target != 0) {
             action_state->mode = 2;
             action_state->steps = step_count + 1;
-            ((S_80172504_0 *)actor)->unk_60 = check_result;
+            actor->target = target;
             break;
         }
         {
@@ -145,7 +130,7 @@ s32 scan_forward_tiles_for_target(GolemActionWork *action_state, ObjectPosition 
     copy_dest = NODE_HEADER(actor);
     if (action_state->mode == 2) {
         prepare_directional_attack(actor, sprite, actor->facing,
-                      (s16)(step_count + 1), ((S_80172504_0 *)actor)->unk_60);
+                      (s16)(step_count + 1), actor->target);
     } else {
         select_nearby_target_and_initialize_slot(copy_dest, position, 8, 0x300);
     }

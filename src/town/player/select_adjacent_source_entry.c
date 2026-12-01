@@ -6,7 +6,7 @@ typedef struct S_80095840_0 {
     u8 pad_00[0x10];
     s16 unk_10;
     u8 pad_12[0x1A];
-    union { void * s; s32 u; } unk_2C;   /* accessed as both */
+    void *unk_2C;
 } S_80095840_0;   /* out in select_adjacent_source_entry */
 
 /*
@@ -47,12 +47,12 @@ s32 select_adjacent_source_entry(void *destination, MovingCollider *candidates)
             entry = candidates->head.selected;
             offset = selected->mode;
             if ((offset == 1) || (offset == 3)) {
-                result->unk_2C.u = 0;
+                result->unk_2C = 0;
                 selection = 0;
                 return selection;
             }
             selection = 2;
-            result->unk_2C.s = entry;
+            result->unk_2C = entry;
             return selection;
         }
 
@@ -64,12 +64,12 @@ s32 select_adjacent_source_entry(void *destination, MovingCollider *candidates)
             offset = entry->mode;
             if ((offset != 1) && (offset != 3)) {
                 selection = 1;
-                result->unk_2C.s = entry;
+                result->unk_2C = entry;
                 return selection;
             }
         }
     }
-    result->unk_2C.u = 0;
+    result->unk_2C = 0;
     selection = 0;
     return selection;
 }

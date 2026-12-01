@@ -16,11 +16,6 @@
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
 
-typedef struct S_80172AA8_3 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_80172AA8_3;   /* rec in advance_selected_motion_and_recover */
 
    /* arg2 in advance_selected_motion_and_recover */
 

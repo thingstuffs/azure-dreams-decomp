@@ -484,25 +484,25 @@ void update_effect_cycle_and_bursts(Row_8192365C_S_80024E5C_0 *effect, Row_81923
             select_sprite_entry(sprite, effect_id, 0);
             effect->unk_5A = 0U;
             effect->unk_58++;
-            motion->unk_08.at02.v = (u16) (motion->unk_08.at02.v - 0x5A);
+            motion->unk_08.unsigned_parts.integer = (u16) (motion->unk_08.unsigned_parts.integer - 0x5A);
         }
     }
     completion_state = effect->unk_58;
     if (completion_state == 1) {
-        if ((check_adjacent_tile_height_clearance(motion->unk_00.at02.v, motion->unk_04.at02.v,
-            (s16) motion->unk_08.at02.v, effect->unk_88) << 0x10) == 0) {
+        if ((check_adjacent_tile_height_clearance(motion->unk_00.unsigned_parts.integer, motion->unk_04.unsigned_parts.integer,
+            (s16) motion->unk_08.unsigned_parts.integer, effect->unk_88) << 0x10) == 0) {
             if (effect->unk_60 != 0) {
                 target_position = (Row_8192365C_S_80024E5C_3 *)NODE_HEADER(effect->unk_88)->position;
                 sprite->depth_bias = 8;
                 if (effect->unk_5A == 0) {
-                    delta_x = target_position->unk_00.at02.v;
-                    delta_x -= motion->unk_00.at02u.v;
+                    delta_x = target_position->unk_00.w.i;
+                    delta_x -= motion->unk_00.w.i;
                     distance_x = abs(delta_x);
                     if (distance_x < 0) {
                         distance_x += 0x3F;
                     }
-                    travel_distance = abs(target_position->unk_04.at02.v -
-                                          motion->unk_04.at02u.v);
+                    travel_distance = abs(target_position->unk_04.w.i -
+                                          motion->unk_04.w.i);
                     if (travel_distance < 0) {
                         travel_distance += 0x3F;
                     }
@@ -515,57 +515,57 @@ void update_effect_cycle_and_bursts(Row_8192365C_S_80024E5C_0 *effect, Row_81923
                 - (((u8) *(((Row_8192365C_S_80024E5C_4 *)(effect->unk_88))->unk_13 + height_table) >> 1)
                     << 0x10);
                 near_target = travel_frames < 0xE;
-                target_x_or_z_step = target_position->unk_00.at00.v;
-                target_y = target_position->unk_04.at00.v;
+                target_x_or_z_step = target_position->unk_00.v;
+                target_y = target_position->unk_04.v;
                 if (near_target == 0) {
-                    current_x = motion->unk_00.at00.v;
+                    current_x = motion->unk_00.v;
                     motion->unk_0C = (s32) ((target_x_or_z_step - current_x) / (s32) (travel_frames
                         - 0xB));
                     motion->unk_10 = (s32) ((s32) (target_y
-                        - motion->unk_04.at00.v) / (s32) (effect->unk_5A
+                        - motion->unk_04.v) / (s32) (effect->unk_5A
                         - 0xB));
                     motion->unk_14 = (target_z
-                        - motion->unk_08.at00.v) / (effect->unk_5A - 0xB);
+                        - motion->unk_08.v) / (effect->unk_5A - 0xB);
                 } else {
                     if (travel_frames >= 0xB) {
-                        current_x = motion->unk_00.at00.v;
+                        current_x = motion->unk_00.v;
                         motion->unk_0C = (s32) ((target_x_or_z_step
                             - current_x) / (s32) (travel_frames - 9));
                         motion->unk_10 = (s32) ((s32) (target_y
-                            - motion->unk_04.at00.v) / (s32) (effect->unk_5A
+                            - motion->unk_04.v) / (s32) (effect->unk_5A
                             - 9));
                         motion->unk_14 = (target_z
-                            - motion->unk_08.at00.v) / (effect->unk_5A - 9);
+                            - motion->unk_08.v) / (effect->unk_5A - 9);
                     } else {
                         if (travel_frames >= 5) {
                             s32 divisor;
                             s32 z_step;
-                            current_x = motion->unk_00.at00.v;
+                            current_x = motion->unk_00.v;
                             motion->unk_0C = (s32) ((target_x_or_z_step
                                 - current_x) / (s32) (travel_frames - 4));
                             motion->unk_10 = (s32) ((s32) (target_y
-                                - motion->unk_04.at00.v) / (s32) (effect->unk_5A
+                                - motion->unk_04.v) / (s32) (effect->unk_5A
                                 - 4));
-                            z_step = target_z - motion->unk_08.at00.v;
+                            z_step = target_z - motion->unk_08.v;
                             divisor = effect->unk_5A - 4;
                             z_step /= divisor;
                             motion->unk_14 = z_step;
                         } else {
                             motion->unk_0C = (s32) ((s32) (target_x_or_z_step
-                                - motion->unk_00.at00.v) / travel_frames);
+                                - motion->unk_00.v) / travel_frames);
                             motion->unk_10 = (s32) ((s32) (target_y
-                                - motion->unk_04.at00.v) / effect->unk_5A);
+                                - motion->unk_04.v) / effect->unk_5A);
                             motion->unk_14 = (s32) ((s32) (target_z
-                                - motion->unk_08.at00.v) / effect->unk_5A);
+                                - motion->unk_08.v) / effect->unk_5A);
                         }
                     }
                 }
                 velocity_y = motion->unk_10;
                 velocity_z = motion->unk_14;
-                motion->unk_00.at00.v = (s32) (motion->unk_00.at00.v
+                motion->unk_00.v = (s32) (motion->unk_00.v
                     + motion->unk_0C);
-                motion->unk_04.at00.v = (s32) (motion->unk_04.at00.v + velocity_y);
-                motion->unk_08.at00.v = (s32) (motion->unk_08.at00.v + velocity_z);
+                motion->unk_04.v = (s32) (motion->unk_04.v + velocity_y);
+                motion->unk_08.v = (s32) (motion->unk_08.v + velocity_z);
                 frames_left = effect->unk_5A - 1;
                 effect->unk_5A = frames_left;
                 if ((frames_left << 0x10) == 0) {
@@ -580,11 +580,11 @@ void update_effect_cycle_and_bursts(Row_8192365C_S_80024E5C_0 *effect, Row_81923
             } else {
                 effect->unk_5A = 0xAU;
                 effect->unk_5C = (u16) (effect->unk_5C - 1);
-                motion->unk_00.at00.v = (s32) (motion->unk_00.at00.v
+                motion->unk_00.v = (s32) (motion->unk_00.v
                     + effect->unk_98);
-                motion->unk_04.at00.v = (s32) (motion->unk_04.at00.v
+                motion->unk_04.v = (s32) (motion->unk_04.v
                     + effect->unk_9C);
-                motion->unk_08.at00.v = (s32) (motion->unk_08.at00.v
+                motion->unk_08.v = (s32) (motion->unk_08.v
                     + effect->unk_A0);
                 if ((s16) effect->unk_5C <= 0) {
                     ((Row_8192365C_S_80024E5C_5 *)(effect->unk_8C))->unk_86 = completion_state;

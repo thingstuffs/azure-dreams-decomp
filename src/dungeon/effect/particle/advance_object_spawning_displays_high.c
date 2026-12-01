@@ -29,9 +29,6 @@ void (*const dungeon_1960800_entry)(void *, void *, void *) = (void (*)(void *, 
 const RectTable high_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
 
 /* Advance the effect fade and mark it finished when its countdown expires. */
-extern u8 tint_particle_display_a_source[16];
-extern u8 tint_particle_display_b_source[16];
-extern u8 tint_particle_sprite_source[16];
 
 /* Fades a red-tinted sprite, adjusts its offset, and clears the owner's indexed slot when the
    countdown ends. */

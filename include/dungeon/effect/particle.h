@@ -1,6 +1,7 @@
 #ifndef DUNGEON_EFFECT_PARTICLE_H
 #define DUNGEON_EFFECT_PARTICLE_H
 struct ScatterLandingSparksOnGridBody;
+struct ColoredLinearParticleBody;
 struct LayeredSpritePulseBody;
 struct ProjectileBurstImpactBody;
 struct ScatteredTimedEffectBody;
@@ -122,7 +123,8 @@ typedef struct ColorCyclingPulseBody {
 } ColorCyclingPulseBody;
 void update_color_cycling_pulse(ColorCyclingPulseBody *state_data, void *unused, SpriteFrameState *color);
 void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *rotation);
-void update_staged_particle_emitter(void *effect_data);
+struct PlayerCenteredSequenceEffectBody;
+void update_staged_particle_emitter(struct PlayerCenteredSequenceEffectBody *effect);
 
 typedef struct DirectionalActorEffectBody {
     struct DirectionalEffectWork *owner;
@@ -233,7 +235,8 @@ struct ScatteredObjectSpawnerBody;
 void spawn_scattered_timed_objects(struct ScatteredObjectSpawnerBody *owner, ObjectPosition *position);
 void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);
 void update_flickering_layer_sprite(struct LayeredSpritePulseBody *effect_data, void *unused, SpriteFrameState *effect);
-void update_landing_particle_fade(struct ScatterLandingSparksOnGridBody *object, u8 *motion, u8 *sprite);
+void tick_colored_linear_effect(struct ColoredLinearParticleBody *effect, ObjectPosition *motion);
+void update_landing_particle_fade(struct ScatterLandingSparksOnGridBody *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
 
 struct ObjectNodeHeader;
@@ -256,28 +259,6 @@ typedef struct ShortLivedRedSparkBody {
     u16 origin_y;
     u16 origin_z;
 } ShortLivedRedSparkBody;
-
-/* Phase, timer, and launch parameters shared by landing sparks. */
-typedef struct ScatterLandingSparksOnGridBody {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    s32 unk_08;
-    u8 pad_0C[0x8];
-    s16 unk_14;
-    u8 pad_16[0x1];
-    u8 phase;
-    u8 pad_18[0x1A];
-    u16 ticks;
-    s16 unk_34;
-    u8 pad_36[0xC];
-    u16 origin_x;
-    u16 origin_y;
-    u16 origin_z;
-    u8 pad_48[0xC];
-    s32 unk_54;
-    u8 pad_58[0x8];
-    s32 gravity;
-} ScatterLandingSparksOnGridBody;
 
 /* The two countdown values used by the layered sprite pulse callback. */
 typedef struct LayeredSpritePulseBody {
@@ -382,4 +363,12 @@ void create_jittered_child_effect(struct ObjectNodeHeader *parent, s32 effect_va
 extern s32 D_8004136C;
 extern u8 color_cycling_pulse_sprite_sources[48];
 extern u8 ribbon_particle_update_address[];
+extern u8 D_80164DA4[];
+extern u8 D_80166914[];
+extern u8 D_80025308[];
+extern u8 D_80165580;
+extern u8 tint_particle_display_a_source[16];
+extern u8 tint_particle_display_b_source[16];
+extern u8 tint_particle_sprite_source[16];
+
 #endif

@@ -3,6 +3,7 @@
 #ifndef SDK_LIBGPU_H
 #define SDK_LIBGPU_H
 
+#include "sdk/line_primitives.h"
 #include "common.h"
 #include "sdk/libgpu_types.h"
 
@@ -55,9 +56,6 @@ void SetShadeTex(void *, s32);
 void SetPolyF3(void *);
 void SetPolyG3(struct POLY_G3 *);
 void SetPolyGT4(void *);
-void SetLineF2(void *);
-void SetLineG2(void *);
-void SetLineG4(void *);
 void SetDrawArea(void *, struct RECT *);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */

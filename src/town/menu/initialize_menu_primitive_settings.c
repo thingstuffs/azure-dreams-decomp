@@ -1,4 +1,3 @@
-#include "town/menu/primitive_defaults.h"
 #include "frontend/card/slot_details.h"
 #include "common.h"
 #include "frontend/card/menu_defaults.h"

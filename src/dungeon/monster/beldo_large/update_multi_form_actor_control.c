@@ -33,8 +33,6 @@ struct Rec_D_80082E80; struct Rec_func_800A9E70_arg0;
 
 struct Rec_func_800A9E70_arg0;
 struct Rec_func_800A9E70_arg0;
-extern u8 beldo_large_frame_set_12;
-extern u8 beldo_large_frame_set_9;
 
 /* Updates dungeon actor actions, facing, and idle animations. */
 /* Dispatches movement, attacks, and spells for four actor forms, with separate idle frames and timed idle
@@ -68,22 +66,22 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
     if (g_dungeon_status.flags & 0x1000) {
         actor->action_id = 0xEU;
         advance_multi_form_turn_path(actor, context, sprite, entity);
-        if (actor->unk_B0.bytes[0] != 1) {
+        if (actor->unk_B0.parts.state != 1) {
             return;
         }
-        actor->unk_AC.bytes[1] = (u8) (actor->unk_AC.bytes[1] + 1);
+        actor->unk_AC.parts.action_marker++;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) + 1);
         return;
     }
-    if (actor->unk_B0.bytes[0] == 1) {
-        if (actor->unk_AC.bytes[1] != 0) {
-            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - actor->unk_AC.bytes[1]);
-            actor->unk_AC.bytes[1] = 0U;
+    if (actor->unk_B0.parts.state == 1) {
+        if ((u8)actor->unk_AC.parts.action_marker != 0) {
+            g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (((u16)g_dungeon_status.activity_counts.parts.pending_action_count) - (u8)actor->unk_AC.parts.action_marker);
+            actor->unk_AC.parts.action_marker = 0U;
         }
     }
     if (entity->mp == 0) {
         advance_actor_pending_action(actor, context, sprite, entity);
-        inactive_pose = actor->unk_AC.byte;
+        inactive_pose = actor->unk_AC.parts.mode;
         switch (inactive_pose) {
         case 0xD:
             if (*(s32 **)&sprite->frameTable == (s32 *)((u8 *)&beldo_large_frame_set_13 + 8)) {
@@ -116,7 +114,7 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
         return;
     }
     if (entity->flags1C & ACTOR_ASLEEP) {
-        flagged_pose = actor->unk_AC.byte;
+        flagged_pose = actor->unk_AC.parts.mode;
         switch (flagged_pose) {
         case 0xD:
             if (*(s32 **)&sprite->frameTable != &beldo_large_frame_set_4) {
@@ -161,7 +159,7 @@ block_37:
             s16 idle_state = 0xE;
             anim_state = actor->action_id;
             if (anim_state != idle_state) {
-                anim_state = actor->unk_AC.byte;
+                anim_state = actor->unk_AC.parts.mode;
                 switch (anim_state) {
                 case 0:
                     if (*(u8 **)&sprite->frameTable != beldo_large_frame_set_2) {
@@ -199,7 +197,7 @@ block_37:
         }
         actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
         if (entity->hp_delta != 0) {
-            active_pose = actor->unk_AC.byte;
+            active_pose = actor->unk_AC.parts.mode;
             switch (active_pose) {
             case 0:
                 if (begin_ready_actor_directional_action(actor, context, sprite, beldo_large_frame_set_19) != 0) {
@@ -312,7 +310,7 @@ block_37:
         case 1:
         case 2:
         case 3:
-            action_pose = actor->unk_AC.byte;
+            action_pose = actor->unk_AC.parts.mode;
             switch (action_pose) {
             case 0:
                 begin_actor_spell_action(actor, context, sprite, (u8 *)(&beldo_large_frame_set_6), &update_multi_form_actor_control);

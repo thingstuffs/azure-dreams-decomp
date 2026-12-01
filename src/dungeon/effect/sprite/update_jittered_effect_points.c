@@ -34,7 +34,7 @@ typedef struct AttackSequenceController {
 
 typedef struct S_func_819A6800_3 {
     u8 pad_00[0x60];
-    union { void *p; u32 u; } unk_60;
+    void *unk_60;
     u8 pad_64[0x0E];
     u8 unk_72;
     u8 unk_73;
@@ -108,7 +108,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
                                    reference_tile_object.tile_position.parts.tile_y,
                                    reloaded_object->actor.facing,
                                    7);
-        owner->unk_60.p = target_body;
+        owner->unk_60 = target_body;
         if (target_body == 0) {
             owner->unk_72 = owner_sprite->tile_x;
             owner->unk_73 = owner_sprite->tile_y;
@@ -194,14 +194,14 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
     {
         s16 timer_left = sequence->phase_timer;
         if (timer_left == 7) {
-            if (owner->unk_60.p != 0) {
+            if (owner->unk_60 != 0) {
                 record = allocate_list_node(0x302, &scene_object_list_anchor.next);
                 if (record != 0) {
                     SpriteTrailBody *child_data = NODE_BODY(record);
                     void *target_object;
                     record->update_callback = update_jittered_effect_points;
                     register_node(record, draw_chained_trail_quads);
-                    target_object = owner->unk_60.p;
+                    target_object = owner->unk_60;
                     child_data->phase = 0;
                     child_data->anim_frame = 0;
                     child_data->tex_height = 0x1F;
@@ -216,7 +216,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
         }
     }
         if (sequence->phase_timer == 4) {
-            apply_attack_power_and_element_effects(owner->unk_60.p,
+            apply_attack_power_and_element_effects(owner->unk_60,
                           10,
                           sequence->spell_variant,
                           12,

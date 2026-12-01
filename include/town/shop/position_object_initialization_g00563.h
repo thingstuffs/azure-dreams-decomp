@@ -65,6 +65,5 @@ extern s32 item_effect_descriptor;
 
 /* Functions defined in this translation unit. */
 struct SpriteFrameState;
-void start_item_object_motion(S_800A022C_2 *object, S_800A022C_0 *state, ObjectPosition *record, struct SpriteFrameState *unused_render);
 
 #endif

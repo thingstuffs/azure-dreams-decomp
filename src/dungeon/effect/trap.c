@@ -107,31 +107,18 @@ void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, void *
 }
 #include "shared/entity.h"
 
-typedef struct S_800CBCA0_0_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_800CBCA0_0_pre;   /* the 0x14 bytes before arg0 in check_trap_trigger_chance, addressed as arg0[-1] */
-
-typedef struct S_800CBCA0_1 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_800CBCA0_1;   /* parent in check_trap_trigger_chance */
-
 extern s32 generate_random_value(void);
 
 /* Checks an entity's flags and random roll before attempting its parent-based action. */
-s32 check_trap_trigger_chance(void *entity_arg, s32 input_a, s32 input_b, s32 input_c)
+s32 check_trap_trigger_chance(ActorRecord *entity, s32 input_a, s32 input_b, s32 input_c)
 {
-    EntityRec *entity = entity_arg;
-    S_800CBCA0_1 *parent;
+    SpriteFrameState *parent;
     s32 action_result;
     s32 roll;
     s32 divisor;
     s32 random_value;
-    void *rng_entity = entity;
 
-    if ((*((u8 *)&entity->unk_10 + 3)) != 0) {
+    if (entity->species != 0) {
         if (entity->flags14 & ACTOR_PARTY_MEMBER) {
             roll = 1;
             return roll;
@@ -139,8 +126,8 @@ s32 check_trap_trigger_chance(void *entity_arg, s32 input_a, s32 input_b, s32 in
     }
     if (trap_request_blocked == 0) {
         random_value = (u16)generate_random_value();
-        if ((*((u8 *)&entity->x + 3)) != 0) {
-            divisor = random_value % (*((u8 *)&entity->x + 3));
+        if (entity->luck != 0) {
+            divisor = random_value % entity->luck;
             goto value_ready2;
         }
     }
@@ -151,18 +138,18 @@ value_ready2:
 value_ready:
 
     if (roll < 0x30) {
-        parent = ((S_800CBCA0_0_pre *)entity)[-1].unk_00;
-        action_result = create_owned_tile_center_effect(parent->unk_24,
-                               parent->unk_25,
-                               entity->unk_88, entity);
+        parent = NODE_HEADER(entity)->sprite;
+        action_result = create_owned_tile_center_effect(parent->tile_x,
+                               parent->tile_y,
+                               entity->ground_height, entity);
         if (action_result != 0) {
-            if ((*((u8 *)&entity->unk_10 + 3)) == 0) {
+            if (entity->species == 0) {
                 clear_player_linked_action_flags();
                 adjust_source_value_and_finalize(entity, trap_trigger_text);
             }
         }
     } else {
-        if ((*((u8 *)&entity->unk_10 + 3)) == 0) {
+        if (entity->species == 0) {
             display_fixed_item_action_message();
         }
         return 1;
@@ -184,7 +171,7 @@ void advance_timed_z_transition(s16 *transition) {
 
     switch (phase) {
     case 0:
-        state->view_rotation_offset.parts.view_rotation_offset_z = state->view_rotation_offset.parts.view_rotation_offset_z + (0x800 - state->view_rotation_offset.parts.view_rotation_offset_z) / transition[2];
+        state->view_rotation_offset.view_rotation_offset_z = state->view_rotation_offset.view_rotation_offset_z + (0x800 - state->view_rotation_offset.view_rotation_offset_z) / transition[2];
         {
             u16 frames_left = (u16)transition[2] - 1;
             transition[2] = frames_left;
@@ -194,7 +181,7 @@ void advance_timed_z_transition(s16 *transition) {
             {
                 DungeonGlobalStatus *settings = &g_dungeon_status;
                 transition[1] = (u16)transition[1] + 1;
-                state->view_rotation_offset.parts.view_rotation_offset_z = -0x800;
+                state->view_rotation_offset.view_rotation_offset_z = -0x800;
                 settings->activity_counts.parts.pending_action_count = (u16)((u16)settings->activity_counts.parts.pending_action_count) - 1;
                 display_formatted_context_message(z_transition_flip_text);
             }
@@ -216,7 +203,7 @@ void advance_timed_z_transition(s16 *transition) {
         return;
 
     case 2:
-        state->view_rotation_offset.parts.view_rotation_offset_z = state->view_rotation_offset.parts.view_rotation_offset_z + (0 - state->view_rotation_offset.parts.view_rotation_offset_z) / transition[2];
+        state->view_rotation_offset.view_rotation_offset_z = state->view_rotation_offset.view_rotation_offset_z + (0 - state->view_rotation_offset.view_rotation_offset_z) / transition[2];
         {
             u16 frames_left = (u16)transition[2] - 1;
             transition[2] = frames_left;
@@ -224,7 +211,7 @@ void advance_timed_z_transition(s16 *transition) {
                 DungeonGlobalStatus *settings = &g_dungeon_status;
                 u8 *message = z_transition_end_text;
                 settings->activity_counts.parts.pending_action_count = (u16)((u16)settings->activity_counts.parts.pending_action_count) - 1;
-                state->view_rotation_offset.parts.view_rotation_offset_z = 0;
+                state->view_rotation_offset.view_rotation_offset_z = 0;
                 display_formatted_context_message(message);
                 ((u16 *)transition)[-1] = ((u16 *)transition)[-1] | 0x8000;
                 object_flag_block.flags = ((u32)object_flag_block.flags) | 0x8000;
@@ -371,18 +358,10 @@ s32 resolve_random_trap_outcome(ActorRecord *entity, s32 forwarded_1, s32 forwar
     return feedback_or_result;
 }
 
-typedef struct {
-    u8 pad0[0x14];
-    u16 flags;
-    u8 pad16[0xE];
-    u8 x;
-    u8 y;
-} Entry;
-
 /* Run the 0x10-slot request for the object with the budget the global mode picks; on refusal give the fallback cue, otherwise raise the tile effect and sound 0x611 unless the owning entry is flagged. */
 s32 attempt_confusion_trap(ActorRecord *object) {
     s32 amount = 0x40;
-    Entry *entry;
+    SpriteFrameState *entry;
 
     if (trap_request_blocked != 0) {
         amount = 0x400;
@@ -394,10 +373,10 @@ s32 attempt_confusion_trap(ActorRecord *object) {
         }
         return 1;
     }
-    entry = *(Entry **)((u8 *)object - 0x14);
+    entry = NODE_HEADER(object)->sprite;
     if (!(entry->flags & 0x8000)) {
-        spawn_randomized_particle_burst((entry->x << 6) | 0x20,
-                      (entry->y << 6) | 0x20,
+        spawn_randomized_particle_burst((entry->tile_x << 6) | 0x20,
+                      (entry->tile_y << 6) | 0x20,
                       object->ground_height, 0x802020, 0x20, 0);
         play_sound_if_enabled(0x611);
     }
@@ -489,7 +468,7 @@ typedef struct DungeonObject
 {
     s8 pad0[8];
     struct TileCenterQuadVertex *position;
-    struct DungeonPacket *sprite;
+    struct TileCenterQuadSprite *sprite;
     void *update_callback;
 }
 DungeonObject;
@@ -509,21 +488,6 @@ typedef struct TileCenterQuadVertex
     s16 end_z;
 }
 TileCenterQuadVertex;
-typedef struct DungeonPacket
-{
-    s8 pad0[6];
-    s16 depth_bias;
-    void *source;
-    s32 color;
-    s16 tpage_abr;
-    s16 clut;
-    u16 flags;
-    s16 angle_x;
-    s8 pad18[4];
-    u16 scale_x;
-    u16 scale_y;
-}
-DungeonPacket;
 extern s32 D_800CC4F0;
 
 /* Create a dungeon object at the tile center and initialize its rendering settings. */
@@ -532,7 +496,7 @@ void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_val
     DungeonObject *obj;
     TileCenterQuadVertex *vertex;
     TileCenterQuadVertex *tail_vertex;
-    DungeonPacket *packet;
+    TileCenterQuadSprite *packet;
     s32 packet_color;
     s16 world_x;
     s16 world_y;
@@ -922,20 +886,6 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
 #define NULL 0
 #endif
 
-typedef struct S_800CD004_0_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_800CD004_0_pre;   /* the 0x14 bytes before arg0 in spawn_source_sprite_effect, addressed as arg0[-1] */
-
-typedef struct S_800CD004_0 {
-    u8 pad_00[0x3];
-    u8 unk_03;
-    u8 pad_04[0xF];
-    u8 unk_13;
-    u8 pad_14[0x74];
-    u16 unk_88;
-} S_800CD004_0;   /* arg0 in spawn_source_sprite_effect */
-
 typedef struct S_800CD004_1 {
     u8 pad_00[0x8];
     void * unk_08;
@@ -944,12 +894,6 @@ typedef struct S_800CD004_1 {
     u8 pad_14[0xC];
     void * unk_20;
 } S_800CD004_1;   /* object in spawn_source_sprite_effect */
-
-typedef struct S_800CD004_2 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_800CD004_2;   /* map in spawn_source_sprite_effect */
 
 typedef struct S_800CD004_3 {
     u8 pad_00[0x2];
@@ -979,9 +923,8 @@ extern s32 generate_random_value(void);
 extern u8 D_800CCDA0;
 
 /* Spawn a sprite effect for the source or invoke its fallback action. */
-s32 spawn_source_sprite_effect(void *source_arg, s32 rng_arg_1, s32 rng_arg_2, s32 rng_arg_3)
+s32 spawn_source_sprite_effect(ActorRecord *source, s32 rng_arg_1, s32 rng_arg_2, s32 rng_arg_3)
 {
-    S_800CD004_0 *source = source_arg;
     s32 random;
     s16 roll;
     s32 tile_x;
@@ -989,7 +932,7 @@ s32 spawn_source_sprite_effect(void *source_arg, s32 rng_arg_1, s32 rng_arg_2, s
     S_800CD004_3 *quad;
     BouncingTrapEffectBody *effect_state;
     S_800CD004_4 *sprite;
-    S_800CD004_2 *map;
+    SpriteFrameState *map;
     void *texture;
     s32 color;
     s32 variant;
@@ -999,8 +942,8 @@ s32 spawn_source_sprite_effect(void *source_arg, s32 rng_arg_1, s32 rng_arg_2, s
 
     if (trap_request_blocked == 0) {
         random = generate_random_value() & 0xFFFF;
-        if (source->unk_03 != 0) {
-            roll = random % source->unk_03;
+        if (source->luck != 0) {
+            roll = random % source->luck;
         } else {
             roll = 0;
         }
@@ -1015,12 +958,12 @@ s32 spawn_source_sprite_effect(void *source_arg, s32 rng_arg_1, s32 rng_arg_2, s
             effect->unk_10 = &D_800CCDA0;
             register_node(init_effect, project_sprite_chain);
 
-            map = ((S_800CD004_0_pre *)source)[-1].unk_00;
-            tile_x = map->unk_24;
+            map = NODE_HEADER(source)->sprite;
+            tile_x = map->tile_x;
             quad = effect->unk_08;
             quad->unk_02 = (tile_x << 6) + 0x20;
-            quad->unk_06 = (map->unk_25 << 6) + 0x20;
-            quad->unk_0A = source->unk_88 - 0x200;
+            quad->unk_06 = (map->tile_y << 6) + 0x20;
+            quad->unk_0A = (u16)source->ground_height - 0x200;
 
             sprite = effect->unk_0C;
             sprite->unk_1E = 0x1000;
@@ -1037,9 +980,9 @@ s32 spawn_source_sprite_effect(void *source_arg, s32 rng_arg_1, s32 rng_arg_2, s
             sprite->unk_08 = texture;
             sprite->unk_10 = 0x20;
 
-            height_offset = entity_height_offsets[source->unk_13];
+            height_offset = entity_height_offsets[source->species];
             effect_state = (u8 *)effect + 0x20;
-            height_delta = source->unk_88 - height_offset;
+            height_delta = (u16)source->ground_height - height_offset;
             effect_state->floor_height = height_delta;
             effect->unk_20 = source;
             effect_state->ticks_left = 0xC;
@@ -1048,7 +991,7 @@ s32 spawn_source_sprite_effect(void *source_arg, s32 rng_arg_1, s32 rng_arg_2, s
             play_sound_if_enabled(0x50D);
         }
     } else {
-        if (source->unk_13 == 0) {
+        if (source->species == 0) {
             display_fixed_item_action_message();
         }
         return 1;
@@ -1056,7 +999,6 @@ s32 spawn_source_sprite_effect(void *source_arg, s32 rng_arg_1, s32 rng_arg_2, s
     return effect != NULL;
 }
 
-extern s32 roll_sleep_effect(ActorRecord *record, s16 chance, s8 action);
 
 /* Roll the actor's trap check; on a hit mark it, play the burst at the owner's tile and raise event 0x520. */
 s32 resolve_trap_hit(ActorRecord *actor) {
@@ -1088,51 +1030,35 @@ s32 resolve_trap_hit(ActorRecord *actor) {
     return 1;
 }
 
-typedef struct S_800CD294_0 {
-    void * unk_00;
-    u8 pad_04[0x23];
-    u8 unk_27;
-    u8 pad_28[0x74];
-    s16 unk_9C;
-} S_800CD294_0;   /* arg0 in check_trap_record_and_trigger_effects; pointer addresses record offset 0x14 */
-
-typedef struct S_800CD294_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-} S_800CD294_1;
-
 /* cfail-repair: tf7-phase1-cache-v3 */
 
 
 /* Checks the record and triggers the associated visual and sound effects on success. */
-s32 check_trap_record_and_trigger_effects(void *record_data) {
+s32 check_trap_record_and_trigger_effects(ActorRecord *record_data) {
         /* Retail forwards the current argument registers into display_fixed_item_action_message
        untouched; this row never writes the fourth argument. */
     s32 check_mask;
-    S_800CD294_1 *entity;
+    SpriteFrameState *entity;
 
     check_mask = 0x40;
     if (trap_request_blocked != 0) {
         check_mask = 0x400;
     }
-    if (roll_blind_effect(record_data, check_mask, 0x10) == 0) {
-        if (((S_800CD294_0 *)((u8 *)record_data - 0x14))->unk_27 == 0) {
+    if (roll_blind_effect((struct State *)record_data, check_mask, 0x10) == 0) {
+        if (record_data->species == 0) {
             display_fixed_item_action_message();
             return 1;
         }
         return 1;
     }
     adjust_source_value_and_finalize(record_data, trap_record_effect_text);
-    if (((S_800CD294_0 *)((u8 *)record_data - 0x14))->unk_27 == 0) {
+    if (record_data->species == 0) {
         wrap_position_and_set_state_value(blind_status_label);
     }
-    entity = ((S_800CD294_0 *)((u8 *)record_data - 0x14))->unk_00;
-    if (!(entity->unk_14 & 0x8000)) {
-        spawn_randomized_particle_burst((entity->unk_24 << 6) | 0x20, (entity->unk_25 << 6) | 0x20,
-            ((S_800CD294_0 *)((u8 *)record_data - 0x14))->unk_9C, 0xFFFFFF, 0x40, 0);
+    entity = NODE_HEADER(record_data)->sprite;
+    if (!(entity->flags & 0x8000)) {
+        spawn_randomized_particle_burst((entity->tile_x << 6) | 0x20, (entity->tile_y << 6) | 0x20,
+            record_data->ground_height, 0xFFFFFF, 0x40, 0);
         play_sound_if_enabled(0x612);
     }
     return 1;
@@ -1140,14 +1066,9 @@ s32 check_trap_record_and_trigger_effects(void *record_data) {
 
 extern s32 poison_status_label;
 
-typedef struct S_800CD384_0_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_800CD384_0_pre;   /* the 0x14 bytes before object in attempt_poison_trap, addressed as object[-1] */
-
 
 /* Run the 8-slot request for the object with the budget the global mode picks; on refusal give the fallback cue, otherwise apply the effect and raise the tile marker unless the owning entry is flagged. */
-s32 attempt_poison_trap(void *object) {
+s32 attempt_poison_trap(ActorRecord *object) {
     s32 amount;
     SpriteFrameState *entry;
 
@@ -1155,22 +1076,22 @@ s32 attempt_poison_trap(void *object) {
     if (trap_request_blocked != 0) {
         amount = 0x400;
     }
-    if (roll_poison_effect(object, amount, 8) == 0) {
-        if (((EntityRec *)object)->flags14 & ACTOR_PARTY_MEMBER) {
+    if (roll_poison_effect((struct State *)object, amount, 8) == 0) {
+        if (object->flags14 & ACTOR_PARTY_MEMBER) {
             display_fixed_item_action_message();
             return 1;
         }
         return 1;
     }
     adjust_source_value_and_finalize(object, poison_trap_text);
-    if ((*((u8 *)&((EntityRec *)object)->unk_10 + 3)) == 0) {
+    if (object->species == 0) {
         wrap_position_and_set_state_value(poison_status_label);
     }
-    entry = ((S_800CD384_0_pre *)object)[-1].unk_00;
+    entry = NODE_HEADER(object)->sprite;
     if (!(entry->flags & 0x8000)) {
         spawn_randomized_particle_burst((entry->tile_x << 6) | 0x20,
                       (entry->tile_y << 6) | 0x20,
-                      ((EntityRec *)object)->unk_88, 0x802080, 0x20, 1);
+                      object->ground_height, 0x802080, 0x20, 1);
     }
     return 1;
 }
@@ -1273,28 +1194,6 @@ extern s32 generate_random_value(void);
 
 extern u8 D_800CD474[];
 
-typedef struct S_800CD6E0_0_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_800CD6E0_0_pre;   /* the 0x14 bytes before arg0 in create_four_owner_sprite_effects, addressed as arg0[-1] */
-
-typedef struct S_800CD6E0_0 {
-    u8 pad_00[0x3];
-    u8 unk_03;
-    u8 pad_04[0xF];
-    u8 unk_13;
-    u8 pad_14[0x74];
-    u16 unk_88;
-} S_800CD6E0_0;   /* arg0 in create_four_owner_sprite_effects */
-
-typedef struct S_800CD6E0_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-} S_800CD6E0_1;   /* owner in create_four_owner_sprite_effects */
-
 typedef struct S_800CD6E0_2 {
     u8 pad_00[0x10];
     void * unk_10;
@@ -1332,9 +1231,9 @@ typedef struct S_800CD6E0_6 {
 } S_800CD6E0_6;   /* spr in create_four_owner_sprite_effects */
 
 /* Conditionally creates four sprites around the source owner. */
-s32 create_four_owner_sprite_effects(S_800CD6E0_0 *source, s16 slot_index, s32 slot_bits) {
+s32 create_four_owner_sprite_effects(ActorRecord *source, s16 slot_index, s32 slot_bits) {
     S_800CD6E0_3 *effect;
-    S_800CD6E0_1 *owner;
+    SpriteFrameState *owner;
     S_800CD6E0_4 *position;
     S_800CD6E0_6 *sprite;
     FourOwnerSpriteEffectsBody *effect_link;
@@ -1356,17 +1255,17 @@ s32 create_four_owner_sprite_effects(S_800CD6E0_0 *source, s16 slot_index, s32 s
         roll = 0;
     } else {
         random = generate_random_value() & 0xFFFF;
-        if (source->unk_03 != 0) {
-            roll = random % source->unk_03;
+        if (source->luck != 0) {
+            roll = random % source->luck;
         } else {
             roll = 0;
         }
     }
 
     if (roll < 0x30) {
-        owner = ((S_800CD6E0_0_pre *)source)[-1].unk_00;
-        if (owner->unk_14 & 0x8000) {
-            apply_mode_selected_trap_mask((ActorRecord *)source, 0x10);
+        owner = NODE_HEADER(source)->sprite;
+        if (owner->flags & 0x8000) {
+            apply_mode_selected_trap_mask(source, 0x10);
             return 1;
         }
         if (has_enough_available_nodes(4) == 0) {
@@ -1383,7 +1282,7 @@ s32 create_four_owner_sprite_effects(S_800CD6E0_0 *source, s16 slot_index, s32 s
             color = 0x808080;
             y_offset = effect_index << 2;
 
-            owner_coord_2 = owner->unk_24 << 6;
+            owner_coord_2 = owner->tile_x << 6;
             spawn_roll = *x_offsets;
             position = effect->unk_08;
             spawn_roll = (spawn_roll << 5) + 0x20;
@@ -1392,12 +1291,12 @@ s32 create_four_owner_sprite_effects(S_800CD6E0_0 *source, s16 slot_index, s32 s
             y_entry = y_offset + y_table;
             y_table = owner_coord_2;
             position->unk_02 = y_table;
-            owner_coord = owner->unk_25 << 6;
+            owner_coord = owner->tile_y << 6;
             spawn_roll = *(s16 *)y_entry;
             spawn_roll = (spawn_roll << 5) + 0x20;
             owner_coord += spawn_roll;
             position->unk_06 = owner_coord;
-            position->unk_0A = source->unk_88 - 0x200;
+            position->unk_0A = (u16)source->ground_height - 0x200;
 
             sprite = effect->unk_0C;
             spawn_roll = 0x1000;
@@ -1413,7 +1312,7 @@ s32 create_four_owner_sprite_effects(S_800CD6E0_0 *source, s16 slot_index, s32 s
             sprite->unk_14 |= 0xC;
 
             effect_link = (FourOwnerSpriteEffectsBody *)((u8 *)effect + 0x20);
-            effect_link->threshold = source->unk_88;
+            effect_link->threshold = (u16)source->ground_height;
             effect->unk_20 = source;
             effect_link->timer = 0xC;
             color = effect_index;
@@ -1427,7 +1326,7 @@ s32 create_four_owner_sprite_effects(S_800CD6E0_0 *source, s16 slot_index, s32 s
         return 1;
     }
 
-    if (source->unk_13 == 0) {
+    if (source->species == 0) {
         display_fixed_item_action_message();
     }
     return 1;
@@ -1490,7 +1389,7 @@ s32 trigger_step_trap_effect(ActorRecord *object) {
     s16 index;
     s32 seed;
     s32 result;
-    void *entry;
+    SpriteFrameState *entry;
     void *effect;
     TrapOwnedTimedEffectBody *effect_body;
 
@@ -1516,8 +1415,8 @@ s32 trigger_step_trap_effect(ActorRecord *object) {
             index = 0;
         }
         if (index < 0x40) {
-            entry = *(void **)((u8 *)object - 0x14);
-            if (*(u16 *)((u8 *)entry + 0x14) & 0x8000) {
+            entry = NODE_HEADER(object)->sprite;
+            if (entry->flags & 0x8000) {
                 apply_frog_status_if_eligible(object, 0x10);
                 return -1;
             }
@@ -1529,8 +1428,8 @@ s32 trigger_step_trap_effect(ActorRecord *object) {
                 effect_body->owner = object;
                 effect_body->ticks_remaining = 0xC;
                 spawn_vertical_particle_burst(
-                    ((*((u8 *)entry + 0x24)) << 6) | 0x20,
-                    ((*((u8 *)entry + 0x25)) << 6) | 0x20,
+                    ((entry->tile_x) << 6) | 0x20,
+                    ((entry->tile_y) << 6) | 0x20,
                     object->ground_height, step_trap_burst_parameters, 0);
                 play_sound_if_enabled(0x613);
                 {
@@ -1589,9 +1488,8 @@ s32 roll_trap_trigger_chance(ActorRecord *ptr, s32 unused1, s32 unused2, s32 unu
 extern s32 generate_random_value(void);
 
 /* Applies a chance-based effect, with visual and sound feedback for unflagged entries. */
-s32 apply_chance_based_trap_effect(void *state, s32 unused_1, s32 unused_2, s32 unused_3)
+s32 apply_chance_based_trap_effect(ActorRecord *actor, s16 unused_slot, s32 unused_slot_bits)
 {
-    ActorRecord *actor = state;
     /* BYTES: Keep the separately addressed luck byte across the random call. */
     const u8 *luck = &actor->luck;
     s16 roll;
@@ -1613,7 +1511,7 @@ s32 apply_chance_based_trap_effect(void *state, s32 unused_1, s32 unused_2, s32 
         if (trap_request_blocked != 0) {
             effect_amount = 0x400;
         }
-        attempt_action_six_if_eligible((struct S_800C8DB0_0 *)actor, effect_amount, 0x10);
+        attempt_action_six_if_eligible(actor, effect_amount, 0x10);
 
         tile = NODE_HEADER(actor)->sprite;
         if (!(tile->flags & 0x8000)) {
@@ -2031,27 +1929,27 @@ void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value
 
 /* Return success if either global high flag is set, otherwise test the record lookup. */
 s32 check_trap_record_or_global_override(ActorRecord *record) {
-    void *source_record;
+    SpriteFrameState *source_record;
 
     if (dungeon_floor_flags & 0xC0000000) {
         return 1;
     }
-    source_record = *(void **)((s8 *)record - 0x14);
-    return create_dual_grid_trap_effect(((u8 *)source_record)[0x24], ((u8 *)source_record)[0x25], record->ground_height,
+    source_record = NODE_HEADER(record)->sprite;
+    return create_dual_grid_trap_effect(source_record->tile_x, source_record->tile_y, record->ground_height,
         record, 0) != 0;
 }
 
 /* Checks the entity at its linked coordinates unless a global override is set. */
 s32 check_linked_entity_or_global_override(ActorRecord *entity) {
-    void *position_record;
+    SpriteFrameState *position_record;
 
     if (dungeon_floor_flags & 0xC0000000) {
         return 1;
     }
-    position_record = *(void **)((u8 *)entity - 0x14);
+    position_record = NODE_HEADER(entity)->sprite;
     return create_dual_grid_trap_effect(
-        *((u8 *)position_record + 0x24),
-        *((u8 *)position_record + 0x25),
+        position_record->tile_x,
+        position_record->tile_y,
         entity->ground_height,
         entity,
         1) != 0;

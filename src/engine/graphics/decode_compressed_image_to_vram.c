@@ -1,3 +1,4 @@
+#include "engine/graphics/texture_decode.h"
 #include "common.h"
 #include "engine/graphics.h"
 #include "engine/texture.h"
@@ -11,27 +12,18 @@
  * $gp. D_80080A7C is a plain int elsewhere too (see code5.c func_8004066C,
  * same -G0 TU). D_80081480/D_8008148C are really running write/base
  * pointers into a growing decode buffer, stored as plain 32-bit values. */
-/* Object header this function operates on: rect points at a struct whose
- * fields at 0x4/0x6 are s16 tile-dimension counters. */
-typedef struct {
-    s16 unk00;
-    s16 unk02;
-    s16 unk04;
-    s16 unk06;
-} S_8004878C_hdr;
-
 /*
  * Decodes and uploads an image, wrapping the decode buffer when needed.
  *
  * RLE-style byte decoder; only the argument setup (src/dst pointers) needs to match, so declare it
  * minimally.
  */
-void decode_compressed_image_to_vram(void *src, S_8004878C_hdr *rect)
+void decode_compressed_image_to_vram(void *src, RECT *rect)
 {
     s32 pixel_count;
     s32 image_bytes;
 
-    pixel_count = rect->unk04 * rect->unk06;
+    pixel_count = rect->w * rect->h;
     image_bytes = pixel_count * 2;
     if ((u32)(gpu_scratch_buffer_base + gpu_scratch_ring_size) <= (u32)(gpu_scratch_write_pointer + pixel_count * 4 + 2)) {
         gpu_scratch_write_pointer = gpu_scratch_buffer_base;

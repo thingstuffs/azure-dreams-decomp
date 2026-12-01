@@ -49,9 +49,9 @@ typedef struct B31_818C8FD0_S_func_818C8FD0_3 {
     u16 unk_1E;
 } B31_818C8FD0_S_func_818C8FD0_3;
 typedef struct B31_818C8FD0_S_func_818C8FD0_4 {
-    union { s32 s32; struct { u8 pad_00[2]; u16 unk_02; } u16; } unk_00;
-    union { s32 s32; struct { u8 pad_04[2]; u16 unk_06; } u16; } unk_04;
-    union { s32 s32; struct { u8 pad_08[2]; u16 unk_0A; } u16; } unk_08;
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
 } B31_818C8FD0_S_func_818C8FD0_4;
 typedef struct B31_818C8FD0_S_func_818C8FD0_5 {
     u8 pad_00[0xC];
@@ -60,12 +60,6 @@ typedef struct B31_818C8FD0_S_func_818C8FD0_5 {
     s16 unk_1C;
     s16 unk_1E;
 } B31_818C8FD0_S_func_818C8FD0_5;
-typedef struct B31_818C8FD0_S_func_818C8FD0_6 {
-    u8 pad_00[8];
-    void *unk_08;
-    u8 pad_0C[8];
-    u16 unk_14;
-} B31_818C8FD0_S_func_818C8FD0_6;
 typedef struct ParticleSpawningEffectBody {
     s16 phase;
     s16 ticks;
@@ -83,11 +77,6 @@ typedef struct ParticleSpawningEffectBody {
     s32 step_y;
     s32 step_z;
 } ParticleSpawningEffectBody;
-typedef struct B31_818C8FD0_S_func_818C8FD0_8 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} B31_818C8FD0_S_func_818C8FD0_8;
 typedef struct B31_818C8FD0_S_func_818C8FD0_10 {
     u16 unk_00;
 } B31_818C8FD0_S_func_818C8FD0_10;

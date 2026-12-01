@@ -56,9 +56,6 @@ typedef struct Anim {
     u16 scale1E;
 } Anim;
 
-typedef struct HalfTable {
-    u16 value[6];
-} HalfTable;
 
 typedef struct AnimData {
     u8 pad0[4];
@@ -66,8 +63,6 @@ typedef struct AnimData {
     u32 pad8;
 } AnimData;
 
-extern HalfTable D_800200E4;
-extern HalfTable D_800200F0;
 
 /* Updates actor movement, animation, and collision through its timed states. */
 void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *motion, SpriteFrameState *anim)

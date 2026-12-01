@@ -63,7 +63,7 @@ extern s32 *spu_dma_priority_register;
 extern s32 spu_transfer_uses_fifo;
 extern s32 D_80079978;
 extern s32 spu_address_alignment_enabled;
-extern s32 spu_address_unit_shift;
+#include "engine/audio/spu/sound_range_records.h"
 extern s32 spu_address_alignment;
 extern s32 spu_address_alignment_mask;
 extern s32 spu_transfer_complete;

@@ -25,7 +25,7 @@ u8 * append_item_reveal_text(s32, u8 *); /* Unprototyped: uses the value as a po
 
 
 /* Turn the actor, spawn the action object and message, and handle completion. */
-void update_player_eating_action(ActorRecord *controller, s32 action_id, SpriteFrameState *actor, ActorRecord *transform) {
+void update_player_eating_action(ActorRecord *controller, ObjectPosition *target_position, SpriteFrameState *actor, ActorRecord *transform) {
     void *text_start;
     void *text_cursor;
     s32 state;
@@ -70,7 +70,7 @@ void update_player_eating_action(ActorRecord *controller, s32 action_id, SpriteF
         spawned = create_item_render_object(
             NODE_HEADER(controller), controller_view->unk_110, 0, 0, 0);
         if (spawned != NULL) {
-            spawned->header.update_callback = player_item_render_update_address;
+            spawned->header.update_callback = update_held_item_attachment;
             position = spawned->header.position;
             position->x.w.i =
                 (actor->tile_x << 6) + 0x20;
@@ -82,7 +82,7 @@ void update_player_eating_action(ActorRecord *controller, s32 action_id, SpriteF
             spawned_state->lifetime = 0x1E;
             spawned_state->visibility = 2;
             spawned_state->source_sprite = (struct TileObject *)actor;
-            spawned_state->target_position = (ObjectPosition *)(unsigned long)(u32)action_id;
+            spawned_state->target_position = target_position;
             spawned_state->item = (DungeonItemEntry *)(((void *)controller) + 0x108);
             text_cursor = get_unused_text_buffer();
             text_start = text_cursor;
@@ -106,7 +106,7 @@ void update_player_eating_action(ActorRecord *controller, s32 action_id, SpriteF
             return;
         }
         if (controller_view->unk_110 != 0) {
-            begin_deferred_player_item_effect(controller, action_id, actor, transform);
+            begin_deferred_player_item_effect(controller, target_position, actor, transform);
             return;
         }
         controller->unk_8C.address = handle_player_input;

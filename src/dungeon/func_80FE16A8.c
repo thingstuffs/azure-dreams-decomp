@@ -15,13 +15,13 @@
 #include "dungeon/player/object.h"
 #include "dungeon/level.h"
 #include "dungeon/actor/motion.h"
+#include "dungeon/modules.h"
 #include "dungeon/monster/grineut/path_motion.h"
 
 #include "dungeon/monster/killer_frames.h"
 #include "dungeon/monster/killer.h"
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void choose_block_move_slot_a(void *, void *, void *, void *);
 extern void func_8016DA84(void *, void *, void *, void *);
 
 extern u8 dungeon_action_resume_address;

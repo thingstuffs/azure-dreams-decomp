@@ -4,7 +4,6 @@
 #include "sdk/libc.h"
 #include "sdk/libgte.h"
 
-extern u8 trailing_effect_frame_limit[];
 
 /* Update a trailing effect's position, brightness, and animation frame. */
 void update_trailing_effect_animation(ActorTrailWork *effect, TrailMotion *transform, SpriteFrameState *render_data)

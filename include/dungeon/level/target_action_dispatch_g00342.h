@@ -25,11 +25,6 @@ typedef struct {
     u8 pad2[2];
 } StatusEntry;
 
-typedef struct {
-    u8 pad[0x5C];
-    void *unk5C;
-} Arg1Struct;
-
 /* extern */
 /* extern */
 /* extern */
@@ -45,6 +40,6 @@ extern u8 floor_objects[16];
 
 /* Functions defined in this translation unit. */
 s32 apply_speed_status_to_target(void *target);
-s32 clear_confusion_status(void *object);
+s32 clear_confusion_status(ActorRecord *object);
 
 #endif

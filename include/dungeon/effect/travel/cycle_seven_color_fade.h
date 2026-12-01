@@ -40,38 +40,10 @@ typedef struct B28_818B7F38_S_80025738_1 {
     u8 pad_64[0x24];
     s16 unk_88;
 } B28_818B7F38_S_80025738_1;
-typedef struct B28_818B7F38_S_80025738_2 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-} B28_818B7F38_S_80025738_2;
-typedef struct B28_818B7F38_S_80025738_4 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} B28_818B7F38_S_80025738_4;
-typedef struct B28_818B7F38_S_80025738_5 {
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_00;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_04;   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { u8 pad[0x2]; u16 v; } at02;
-        struct { u8 pad[0x2]; s16 v; } at02u;
-    } unk_08;   /* overlapping accesses */
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} B28_818B7F38_S_80025738_5;
 typedef struct B28_818B7F38_S_80025738_7 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_08;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
 } B28_818B7F38_S_80025738_7;
 typedef struct B28_818B7F38_S_80025738_8 {
     u8 pad_00[0x88];
@@ -81,19 +53,10 @@ typedef struct B28_818B7F38_S_80025738_9 {
     u8 pad_00[0x18];
     s16 unk_18;
 } B28_818B7F38_S_80025738_9;
-typedef struct B28_818B7F38_S_80025738_10 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} B28_818B7F38_S_80025738_10;
 typedef struct B28_818B7F38_S_80025738_11 {
     u8 pad_00[0x18];
     s16 unk_18;
 } B28_818B7F38_S_80025738_11;
-typedef struct B28_818B7F38_S_80025738_13 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} B28_818B7F38_S_80025738_13;
 typedef struct B28_818B7F38_S_80025738_14_pre {
     void * unk_00;
     u8 pad_04[0x14];
@@ -166,7 +129,7 @@ typedef struct B28_818B7BD0_S_818B7BD0_1 {
     s16 unk_12;
     u16 unk_14;
     u8 pad_16[0x2];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_18;   /* overlapping accesses */
+    s32 unk_18;
     s16 unk_1C;
     s16 unk_1E;
 } B28_818B7BD0_S_818B7BD0_1;
@@ -178,10 +141,6 @@ typedef struct B28_818B7BD0_S_818B7BD0_4 {
     s32 unk_10;
     s32 unk_14;
 } B28_818B7BD0_S_818B7BD0_4;
-typedef union {
-    s64 value;
-    s32 word[2];
-} B28_818B7BD0_M2C_WIDE;
 typedef struct {
     u8 pad[0x14];
     u16 field14;
@@ -255,12 +214,6 @@ typedef struct RadialBandQuadScratch {
     /* 0x70 */ SpriteScratchScreenPoint screen[4];
 } RadialBandQuadScratch;
 #define RADIAL_BAND_SCRATCH ((RadialBandQuadScratch *)0x1F800000)
-typedef struct B28_818B6F90_S_818B6F90_3 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-} B28_818B6F90_S_818B6F90_3;
 typedef struct B28_818B6AFC_FxOwner {
     u8 pad_00[0x14];
     u16 count;
@@ -325,7 +278,6 @@ s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPositio
 void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, ObjectPosition *motion_in, SpriteFrameState *render);
 void select_record_entry_and_value(void *state, void *entries, short index);
 extern u8 seven_color_sprite_data[];
-s32 draw_linked_sprites_clipped(u8 *first_data, struct ObjectPosition *position, SpriteFrameState *value_record);
 extern s32 get_random_scaled_value(s16 input_value);
 #include "dungeon/effect/screen.h"
 #include "sdk/libgpu.h"

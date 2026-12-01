@@ -353,7 +353,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         state_in->action_id = (u8) (state_in->action_id + 1);
                     /* fallthrough */
     case 16:
-        motion_in->velocity_x.v = (((Rec_D_800E3D7C *)(((s32 *)(&view_reference_entity))))->unk_00.at00_vs32.v - motion_in->x.v) / state_in->action_timer;
+        motion_in->velocity_x.v = (((Rec_D_800E3D7C *)(((s32 *)(&view_reference_entity))))->unk_00 - motion_in->x.v) / state_in->action_timer;
         motion_in->velocity_y.v = (view_reference_entity.y.v - motion_in->y.v) / state_in->action_timer;
         motion_in->x.v += motion_in->velocity_x.v;
         motion_in->y.v += motion_in->velocity_y.v;

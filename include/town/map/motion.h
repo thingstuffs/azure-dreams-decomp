@@ -6,6 +6,7 @@
 #include "shared/entity.h"
 #include "shared/position_views.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_source.h"
 #include "shared/town_object.h"
 #include "town/scene/list_setup.h"
 
@@ -14,10 +15,7 @@ struct TownCourseActor;
 
 typedef struct FadingEffectMotionObject {
     u8 pad_00[0x2];
-    union {
-        s16 launch_speed;
-        u16 remaining_ticks;
-    } timer;
+    s16 timer;
     s32 velocity_z_acceleration;
 } FadingEffectMotionObject;
 
@@ -57,5 +55,16 @@ void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPositio
 void update_player_minigame_motion(struct TownCourseActor *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
 extern const u8 *D_800D212C;
+
+extern SpriteSourceEntry *D_800D210C[4];
+extern SpriteSourceEntry D_800E9CD4[];
+extern SpriteSourceEntry D_800E9CFC[];
+extern SpriteSourceEntry D_800E9D0C[];
+extern SpriteSourceEntry D_800E9D34[];
+extern SpriteSourceEntry D_800E9D54[];
+extern SpriteSourceEntry D_800E9D8C[];
+extern SpriteSourceEntry D_800E9DAC[];
+extern SpriteSourceEntry D_800E9DD4[];
+extern SpriteSourceEntry D_800E9DEC[];
 
 #endif

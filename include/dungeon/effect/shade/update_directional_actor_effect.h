@@ -42,17 +42,17 @@ typedef struct Row_8194C8F0_S_800240F0_1 {
 } Row_8194C8F0_S_800240F0_1;   /* source in func_800240F0 */
 
 typedef struct Row_8194C8F0_S_800240F0_2 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
     s32 unk_0C;
     s32 unk_10;
     s32 unk_14;
 } Row_8194C8F0_S_800240F0_2;   /* arg1 in func_800240F0 */
 
 typedef struct Row_8194C8F0_S_800240F0_3 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
     u8 pad_08[0x2];
     u16 unk_0A;
 } Row_8194C8F0_S_800240F0_3;   /* position in func_800240F0 */
@@ -94,9 +94,9 @@ typedef struct Row_8194CD5C_S_8002455C_1 {
 } Row_8194CD5C_S_8002455C_1;   /* temp_v1 in func_8002455C */
 
 typedef struct Row_8194CD5C_S_8002455C_2 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
     s32 unk_0C;
     s32 unk_10;
     s32 unk_14;
@@ -180,11 +180,6 @@ typedef struct {
     Row_8194D1E4_Packed4 part[2];
 } Row_8194D1E4_Packed8;
 
-typedef struct Row_8194D1E4_S_800249E4_0 {
-    u8 pad_00[0x74];
-    s16 unk_74;
-    s16 unk_76;
-} Row_8194D1E4_S_800249E4_0;   /* temp_a0 in func_800249E4 */
 
 /* Allocate an object and initialize its endpoints, one-eighth movement steps, and parameters. */
 typedef struct Row_8194D354_S_80024B54_0_pre {
@@ -235,14 +230,6 @@ typedef struct Row_8194D354_S_80024B54_7 {
     u16 unk_0A;
 } Row_8194D354_S_80024B54_7;   /* var_s1 in func_80024B54 */
 
-typedef struct Row_8194D354_S_80024B54_8 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} Row_8194D354_S_80024B54_8;   /* held_arg1 in func_80024B54 */
 
 typedef struct Row_8194D354_S_80024B54_9 {
     u8 pad_00[0xC];

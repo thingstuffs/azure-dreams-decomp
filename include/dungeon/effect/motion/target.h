@@ -18,11 +18,6 @@ typedef struct Row_818E71DC_S_800249DC_1 {
     s32 unk_10;
 } Row_818E71DC_S_800249DC_1;   /* temp_ptr in func_800249DC */
 
-typedef struct Row_818E71DC_S_800249DC_2 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} Row_818E71DC_S_800249DC_2;   /* arg1 in func_800249DC */
 
 /* Advance the target, ease the position toward it, and update visual brightness and flags. */
 
@@ -32,9 +27,6 @@ typedef struct Row_818E71DC_S_800249DC_2 {
 #endif
 
 
-typedef struct Row_818E747C_S_80024C7C_1 {
-    void * unk_00;
-} Row_818E747C_S_80024C7C_1;   /* global_base in func_80024C7C */
 
 
 typedef struct Row_818E747C_S_80024C7C_3 {

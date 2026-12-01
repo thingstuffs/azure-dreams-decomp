@@ -26,7 +26,6 @@ extern u8 D_80170AE8[];
 #include "dungeon/monster/cyclone_frames.h"
 #include "dungeon/monster/cyclone.h"
 
-extern u8 cyclone_palette_row[];
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
 /* Creates Cyclone with frames at D_80176460, loads a palette row from cyclone_palette_row, and attempts tile

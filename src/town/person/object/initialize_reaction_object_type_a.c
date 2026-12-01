@@ -1,3 +1,4 @@
+#include "town/person/slot_callbacks.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "town/person.h"

@@ -40,7 +40,6 @@ typedef struct {
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 #include "dungeon/actor/callback.h"
-extern void choose_block_move_slot_a(ActorRecord *action, ObjectPosition *action_id, SpriteFrameState *entity, ActorRecord *move_state);
 s32 validate_transition_and_update_action(ActorRecord *state, ObjectPosition *transition_id, SpriteFrameState *sprite, ActorRecord *actor);
 void reset_action_and_select_facing_animation(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor);
 extern void func_80174250(void *, void *, void *, void *);
@@ -50,12 +49,11 @@ extern void func_80174250(void *, void *, void *, void *);
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/motion.h"
+#include "dungeon/modules.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/level.h"
 #include "dungeon/monster/mandara_frames.h"
 
-extern u8 mandara_hurt_direction_frames[];
-extern u8 mandara_spell_direction_frames[];
 
 /* Selects movement, attacks, and spells from actor status, including a timed directional particle
  * sequence. */

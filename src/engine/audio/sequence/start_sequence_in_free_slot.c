@@ -6,15 +6,7 @@
 
 /* D_80073734: s32 count array (established elsewhere; index 0 = active-entry count). */
 /* D_80073740: s32 flag-value array, one entry per D_80085458 slot. */
-/* S_80085458: D_80085458 element, stride 0x78 (120) bytes; only field f1a
- * (u16, offset 0x1A) is touched by this function. */
-typedef struct S_80085458 {
-    /* 0x00 */ u8 pad00[0x1A];
-    /* 0x1A */ u16 f1a;
-    /* 0x1C */ u8 pad1c[0x78 - 0x1C];
-} S_80085458;
 
-extern S_80085458 audio_voice_records[24];
 
 /* D_80085F98: mode/busy flag, set while this function runs. */
 
@@ -40,7 +32,7 @@ s16 start_sequence_in_free_slot(s16 bank, s16 program, s16 tone, s16 note, s16 f
     if (slot == -1) {
         slot = 0;
         while (1) {
-            if (audio_voice_records[slot].f1a == 0) {
+            if (audio_voice_records[slot].active == 0) {
                 break;
             }
             slot++;

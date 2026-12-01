@@ -4,6 +4,8 @@
 #include "engine/audio/sequence.h"
 #include "engine/town.h"
 #include "frontend/libcard.h"
+#include "main.h"
+
 
 /* Builds status text and assigns it to two or three display nodes. */
 void card_boot_format_empty_slot_guidance(CardSlotDetails *context)

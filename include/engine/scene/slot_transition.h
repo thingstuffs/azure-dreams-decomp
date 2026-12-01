@@ -13,5 +13,4 @@ extern u8 D_80082E6E[];
 extern void scene_save_previous_mode_and_reset_callbacks(void);
 extern void set_scene_phase_callback(s32);
 #include "engine/camera.h"
-extern s16 secondary_transition_slot_index;
 #endif

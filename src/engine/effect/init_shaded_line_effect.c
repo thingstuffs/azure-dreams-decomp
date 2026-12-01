@@ -5,20 +5,7 @@
 #include "engine/graphics.h"
 #include "engine/effect.h"
 
-typedef struct {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-    u16 f4;
-    u16 f6;
-    u8 f8;
-    u8 f9;
-    u8 f10;
-    u8 f11;
-} S_80084478;
 
-extern S_80084478 shaded_line_render_templates[16];
 struct ObjectPosition;
 struct SpriteFrameState;
 

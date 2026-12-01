@@ -5,39 +5,10 @@
 
 
 
-typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1c;
-    s32 f20;
-    s32 f24;
-    s32 f28;
-    s32 f2c;
-    s32 f30;
-    s32 f34;
-    s32 f38;
-    s32 f3c;
-    s32 f40;
-    s32 f44;
-    s8 f48;
-    u8 f49;
-    u8 f4a;
-    s8 f4b;
-    s8 f4c;
-    s8 f4d[3];
-} S_80085FA8;
 
-extern s32 read_sequence_byte(S_80085FA8 *a0);
-extern void handle_sequence_meta_event(S_80085FA8 *a0, s32 a1);
-extern void audio_dispatch_midi_event(S_80085FA8 *a0, s32 a1, s32 a2, s32 a3);
 
 /* Read and dispatch the next event, reusing the previous status when needed. */
-s32 dispatch_sequence_event(S_80085FA8 *stream)
+s32 dispatch_sequence_event(SequenceTrack *stream)
 {
     s16 status;
     u8 first_data;
@@ -52,20 +23,20 @@ s32 dispatch_sequence_event(S_80085FA8 *stream)
     input_byte = read_sequence_byte(stream);
     event_byte = input_byte;
     if (!(input_byte & 0x80)) {
-        status = stream->f4a;
-        stream->f49 = 1;
+        status = stream->running_status;
+        stream->unk_49 = 1;
     } else {
         if (event_byte != 0xFF) {
-            stream->f4a = input_byte;
+            stream->running_status = input_byte;
         }
         status = input_byte;
-        stream->f49 = 0;
+        stream->unk_49 = 0;
     }
     status_group = (u32)status;
     status_group >>= 4;
     data_count = audio_event_data_counts[status_group & 0xF];
     if (data_count != 0) {
-        if (stream->f49 != 0) {
+        if (stream->unk_49 != 0) {
             first_data = event_byte;
         } else {
             first_data = read_sequence_byte(stream);

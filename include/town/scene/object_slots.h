@@ -1,5 +1,6 @@
 #ifndef TOWN_SCENE_OBJECT_SLOTS_H
 #define TOWN_SCENE_OBJECT_SLOTS_H
+#include "town/scene/slot_initializers.h"
 #include "shared/town_object.h"
 
 /* Scene object callbacks that register fixed scene slots. */
@@ -8,12 +9,7 @@ struct SpriteFrameState;
 void initialize_scene_slot_1_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 void init_fon_person(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 void initialize_scene_slot_3(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
-void initialize_scene_slot_52_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
-void initialize_scene_slot_54(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
-void initialize_scene_slot_56(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 void initialize_scene_slot_60_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
-void initialize_scene_slot_41_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
-void initialize_scene_slot_42_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 void initialize_scene_slot_27(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 void init_mother_person(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 void initialize_scene_slot_59_context(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
@@ -33,9 +29,7 @@ void init_cellist_person(TownObjectRecord *object, ObjectPosition *unused, struc
 
 void initialize_scene_slot_16(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 
-void initialize_scene_slot_41(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 
-void initialize_scene_slot_42(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context);
 
 extern u8 D_800D51C8[];
 extern u8 D_800D51D0[];

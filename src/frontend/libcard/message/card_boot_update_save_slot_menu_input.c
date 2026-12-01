@@ -12,6 +12,8 @@
 #include "frontend/libcard/resource.h"
 #include "slus.h"
 #include "frontend/libcard/save_menu.h"
+#include "main.h"
+
 
 /* Handles menu navigation with button repeat and dispatches the selected action. */
 void card_boot_update_save_slot_menu_input(CardSaveMenuBody *menu)

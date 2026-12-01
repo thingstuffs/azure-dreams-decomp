@@ -34,7 +34,7 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
         }
     }
 
-    behavior = actor->unk_AC.byte;
+    behavior = actor->unk_AC.parts.mode;
     switch (behavior) {
     case 0:
         if (*(u8 **)&sprite->frameTable != beldo_large_frame_set_10) {
@@ -102,7 +102,7 @@ void advance_multi_form_turn_path(ActorRecord *actor, ObjectPosition *unused, Sp
         return;
     }
 
-    if (actor->unk_B0.bytes[0] != 0) {
+    if (actor->unk_B0.parts.state != 0) {
         actor->action_timer = 0x10;
     } else {
         actor->action_timer = 8;

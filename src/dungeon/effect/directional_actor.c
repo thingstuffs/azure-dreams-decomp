@@ -44,17 +44,17 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
     if (initial_state == 2) {
         target = actor->unk_60;
         if (target == 0) {
-            motion_arg->unk_00.at00.v =
-                ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_00.at00.v;
-            motion_arg->unk_04.at00.v =
-                ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_04.at00.v;
-            motion_arg->unk_08.at00.v =
+            motion_arg->unk_00.v =
+                ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_00.v;
+            motion_arg->unk_04.v =
+                ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_04.v;
+            motion_arg->unk_08.v =
                 ((Row_818E0800_S_818E0800_13 *)(actor_base->unk_08))->unk_08;
         } else {
             entity = (u8 *)target - 0x20;
-            motion_arg->unk_00.at00.v = (entity->position)->x.v;
-            motion_arg->unk_04.at00.v = (entity->position)->y.v;
-            motion_arg->unk_08.at00.v = (entity->position)->z.v;
+            motion_arg->unk_00.v = (entity->position)->x.v;
+            motion_arg->unk_04.v = (entity->position)->y.v;
+            motion_arg->unk_08.v = (entity->position)->z.v;
         }
 
         particles_left = 5;
@@ -66,11 +66,11 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
                 render_state = entity->sprite;
                 entity->update_callback = shrink_spiraling_sprite_effect;
                 particle = NODE_BODY(entity);
-                particle->origin.x = motion_arg->unk_00.at02.v;
-                particle->origin.y = motion_arg->unk_04.at02.v;
+                particle->origin.x = motion_arg->unk_00.unsigned_parts.integer;
+                particle->origin.y = motion_arg->unk_04.unsigned_parts.integer;
                 {
                     s32 particle_z;
-                    particle_z = motion_arg->unk_08.at02.v;
+                    particle_z = motion_arg->unk_08.unsigned_parts.integer;
                     particle->ticks = 0;
                     particle->angles.y = 0;
                     particle->angles.x = 0;
@@ -118,17 +118,17 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
             actor->unk_72 = render_state->tile_x;
             actor->unk_73 = render_state->tile_y;
         }
-        motion_arg->unk_00.at02.v =
-            ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_00.at02.v;
-        motion_arg->unk_04.at02.v =
-            ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_04.at02.v;
-        motion_arg->unk_08.at02.v =
+        motion_arg->unk_00.unsigned_parts.integer =
+            ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_00.unsigned_parts.integer;
+        motion_arg->unk_04.unsigned_parts.integer =
+            ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_04.unsigned_parts.integer;
+        motion_arg->unk_08.unsigned_parts.integer =
             ((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_0A;
         effect_arg->unk_50 = 8;
 
         {
             s32 delta_x = actor->unk_72;
-            s32 origin_x = motion_arg->unk_00.at02.v;
+            s32 origin_x = motion_arg->unk_00.unsigned_parts.integer;
             delta_x <<= 6;
             origin_x -= 0x20;
             delta_x -= origin_x;
@@ -137,16 +137,16 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
         motion_arg->unk_0C.at00.v /= ((s16)effect_arg->unk_50);
         {
             s32 delta_y = actor->unk_73;
-            s32 origin_y = motion_arg->unk_04.at02.v - 0x20;
+            s32 origin_y = motion_arg->unk_04.unsigned_parts.integer - 0x20;
             delta_y <<= 6;
             delta_y -= origin_y;
             motion_arg->unk_10.at02.v = delta_y;
         }
         motion_arg->unk_10.at00.v /= ((s16)effect_arg->unk_50);
         ground_z = (s16)(((Row_818E0800_S_818E0800_12 *)(actor_base->unk_08))->unk_0A - 0x30);
-        ground_z = sample_terrain_surface_height(motion_arg->unk_00.at02.v,
-            motion_arg->unk_04.at02.v, ground_z);
-        motion_arg->unk_14.at02.v = ground_z - motion_arg->unk_08.at02.v;
+        ground_z = sample_terrain_surface_height(motion_arg->unk_00.unsigned_parts.integer,
+            motion_arg->unk_04.unsigned_parts.integer, ground_z);
+        motion_arg->unk_14.at02.v = ground_z - motion_arg->unk_08.unsigned_parts.integer;
         motion_arg->unk_14.at00.v /= ((s16)effect_arg->unk_50);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         effect_arg->z.w.i = (u16)((u16)(effect_arg->z.w.i) + (1));
@@ -154,9 +154,9 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
     case 1:
     {
         s32 next_timer;
-        motion_arg->unk_00.at00.v += motion_arg->unk_0C.at00.v;
-        motion_arg->unk_04.at00.v += motion_arg->unk_10.at00.v;
-        motion_arg->unk_08.at00.v += motion_arg->unk_14.at00.v;
+        motion_arg->unk_00.v += motion_arg->unk_0C.at00.v;
+        motion_arg->unk_04.v += motion_arg->unk_10.at00.v;
+        motion_arg->unk_08.v += motion_arg->unk_14.at00.v;
         if (((s16)effect_arg->unk_50) > 0) {
             return;
         }

@@ -36,7 +36,7 @@ void transform_sprite_attachment_point(SpriteFrameState *transform, void *point,
     scratch->input.vz = view_angle_z;
     angle_x = sprite->angle_x - 0x400;
     scratch->angles.vx = angle_x - (u16)scratch->input.vx;
-    scratch->angles.vz = ((u16)(render_state->view.view_rotation_offset.parts.view_rotation_offset_z)) + (sprite->angle_z - (u16)scratch->input.vy);
+    scratch->angles.vz = ((u16)(render_state->view.view_rotation_offset.view_rotation_offset_z)) + (sprite->angle_z - (u16)scratch->input.vy);
     scratch->angles.vy = sprite->angle_y;
     offset_x = sprite->offset_x;
     scratch->matrix_D0.t[0] = offset_x;
@@ -76,7 +76,7 @@ void transform_sprite_attachment_point(SpriteFrameState *transform, void *point,
     transformed_y = (u16)result->vy;
     scratch->input.vx = -final_angle_x;
     final_angle_z = render_state->view.camera_rotation.parts.viewAngle;
-    base_angle = render_state->view.view_rotation_offset.parts.view_rotation_offset_z;
+    base_angle = render_state->view.view_rotation_offset.view_rotation_offset_z;
     scratch->position.vy = transformed_y;
     scratch->input.vz = base_angle - final_angle_z;
     result->vz += ((s32)scratch->position.vy * rcos(scratch->input.vx)) >> 12;

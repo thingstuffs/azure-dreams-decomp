@@ -6,6 +6,13 @@
 #include "m2c_compat.h"
 #include "shared/object_node.h"
 
+typedef struct MenuLinkEntry {
+    s32 field0;
+    s32 field4;
+    s8 *field8;
+    s32 fieldC;
+} MenuLinkEntry;
+
 typedef void (*Func)(void *, s32);
 
 typedef struct {

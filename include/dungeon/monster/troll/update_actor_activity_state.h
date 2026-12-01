@@ -9,12 +9,6 @@
 #include "shared/dungeon_status.h"
 
 
-typedef struct T_80175050_S_80175050_0 {
-    u8 pad_00[0x8C];
-    ActorActionHandler unk_8C;
-    u8 pad_90[0xB];
-    u8 unk_9B;
-} T_80175050_S_80175050_0;   /* arg0 in func_80175050 */
 
 
 
@@ -24,10 +18,6 @@ typedef struct T_80175050_S_80175050_3 {
     u16 unk_0A;
 } T_80175050_S_80175050_3;   /* var_v0 in func_80175050 */
 
-typedef struct T_80175050_S_80175050_4 {
-    u8 pad_00[0x9B];
-    u8 unk_9B;
-} T_80175050_S_80175050_4;   /* state0_arg0 in func_80175050 */
 
 
 
@@ -39,12 +29,6 @@ typedef struct T_80175050_S_80175050_4 {
 #include "records/Rec_func_800AA258_arg2.h"
 #include "shared/entity.h"
 
-typedef struct T_80175574_S_80175574_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xB];
-    u8 unk_9B;
-} T_80175574_S_80175574_0;   /* arg0 in func_80175574 */
 
 
 typedef struct {

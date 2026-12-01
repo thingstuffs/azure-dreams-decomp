@@ -55,7 +55,6 @@ extern s32 D_80017870;
 /* Placed copy of clear_script_flag_bit. */
 void func_800175E0(s32 bit_index);
 s32 dispatch_town_callback_or_fallback(void);
-void run_entry_callback_or_set_buffers(s32 value0, s32 value1);
 void run_entry_callback_or_default(s32 value0, s32 value1);
 void install_entry_tables_and_next_step(s32 unused_a, s32 unused_b);
 s32 set_script_flag_sbs07_pad22(void);
@@ -71,7 +70,6 @@ void reset_camera_chase_fix(void);
 void play_town_sound_1705(void);
 void play_town_sound_1706(void);
 void play_town_sound_1700(void);
-s32 select_response_with_count_override(s32 context, s32 check_value, s32 selector);
 void start_town_movie3(void);
 s32 forward_selected_entry_values(struct TownObjectSet *row, s32 entry_index);
 void load_scene_sound_sequence(void);

@@ -6,35 +6,14 @@
 
 typedef struct
 {
-    s32 unk00;
-    s32 unk04;
-    u32 unk08;
-    u8 pad0C[0x10 - 0x0C];
-    s32 unk10;
-    s32 unk14;
-    u8 pad18[0x2C - 0x18];
-    s32 unk2C;
-    s32 unk30;
-    u8 pad34[0x40 - 0x34];
-    s32 unk40;
-    s32 unk44;
-    u8 pad48[0x4A - 0x48];
-    u8 unk4A;
-    u8 unk4B;
-    u8 pad4C[0x50 - 0x4C];
-}
-S_80085FA8;
-typedef struct
-{
     u8 pad00[0x4D];
     u8 unk4D;
     u8 pad4E[0x9C - 0x4E];
 }
 S_80084960;
-extern S_80085FA8 audio_sequence_tracks[];
 extern S_80084960 audio_channel_controls[];
 /* Dispatch a MIDI channel event and handle track state save, restore, and repeat controls. */
-void audio_dispatch_midi_event(S_80085FA8 *track_arg, s32 status, s32 first_data, s32 second_data)
+void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_data, s32 second_data)
 {
     s32 channel;
     u32 track_index;
@@ -66,35 +45,35 @@ void audio_dispatch_midi_event(S_80085FA8 *track_arg, s32 status, s32 first_data
             if ((second_data & 0xFF) == 0x14) {
                 if (audio_sequence_multitrack_mode[0] != 0) {
                     for (track_index = 0; track_index < *(u32 *)&audio_sequence_track_count; track_index++) {
-                        audio_sequence_tracks[track_index].unk04 = audio_sequence_tracks[track_index].unk00;
-                        audio_sequence_tracks[track_index].unk08 = 0x14;
-                        audio_sequence_tracks[track_index].unk14 = audio_sequence_tracks[track_index].unk10;
-                        audio_sequence_tracks[track_index].unk44 = audio_sequence_tracks[track_index].unk40;
-                        audio_sequence_tracks[track_index].unk30 = audio_sequence_tracks[track_index].unk2C;
-                        audio_sequence_tracks[track_index].unk4B = audio_sequence_tracks[track_index].unk4A;
+                        audio_sequence_tracks[track_index].unk_04 = audio_sequence_tracks[track_index].position;
+                        audio_sequence_tracks[track_index].unk_08 = 0x14;
+                        audio_sequence_tracks[track_index].unk_14 = audio_sequence_tracks[track_index].unk_10;
+                        audio_sequence_tracks[track_index].unk_44 = audio_sequence_tracks[track_index].unk_40;
+                        audio_sequence_tracks[track_index].unk_30 = audio_sequence_tracks[track_index].track_finished;
+                        audio_sequence_tracks[track_index].unk_4B = audio_sequence_tracks[track_index].running_status;
                     }
                 }
                 else {
-                    track_arg->unk08 = 0x7F;
-                    track_arg->unk04 = track_arg->unk00;
+                    track_arg->unk_08 = 0x7F;
+                    track_arg->unk_04 = track_arg->position;
                 }
             }
             else if ((second_data & 0xFF) == 0x1E) {
-                if (track_arg->unk08 != 0) {
-                    if (track_arg->unk08 < 0x7FU) {
-                        track_arg->unk08 = track_arg->unk08 - 1;
+                if (track_arg->unk_08 != 0) {
+                    if (track_arg->unk_08 < 0x7FU) {
+                        track_arg->unk_08 = track_arg->unk_08 - 1;
                     }
                     if (audio_sequence_multitrack_mode[0] != 0) {
                         for (track_index = 0; track_index < *(u32 *)&audio_sequence_track_count; track_index++) {
-                            audio_sequence_tracks[track_index].unk00 = audio_sequence_tracks[track_index].unk04;
-                            audio_sequence_tracks[track_index].unk10 = audio_sequence_tracks[track_index].unk14;
-                            audio_sequence_tracks[track_index].unk40 = audio_sequence_tracks[track_index].unk44;
-                            audio_sequence_tracks[track_index].unk2C = audio_sequence_tracks[track_index].unk30;
-                            audio_sequence_tracks[track_index].unk4A = audio_sequence_tracks[track_index].unk4B;
+                            audio_sequence_tracks[track_index].position = audio_sequence_tracks[track_index].unk_04;
+                            audio_sequence_tracks[track_index].unk_10 = audio_sequence_tracks[track_index].unk_14;
+                            audio_sequence_tracks[track_index].unk_40 = audio_sequence_tracks[track_index].unk_44;
+                            audio_sequence_tracks[track_index].track_finished = audio_sequence_tracks[track_index].unk_30;
+                            audio_sequence_tracks[track_index].running_status = audio_sequence_tracks[track_index].unk_4B;
                         }
                     }
                     else {
-                        track_arg->unk00 = track_arg->unk04;
+                        track_arg->position = track_arg->unk_04;
                     }
                 }
             }
@@ -108,14 +87,14 @@ void audio_dispatch_midi_event(S_80085FA8 *track_arg, s32 status, s32 first_data
                         repeat_count = second_data & 0xFF;
                         track_count = audio_sequence_track_count[0];
                         do {
-                            audio_sequence_tracks[track_index].unk08 = repeat_count;
+                            audio_sequence_tracks[track_index].unk_08 = repeat_count;
                             track_index++;
                         }
                         while (track_index < ((u32) track_count));
                     }
                 }
                 else {
-                    track_arg->unk08 = second_data & 0xFF;
+                    track_arg->unk_08 = second_data & 0xFF;
                     return;
                 }
             }

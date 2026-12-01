@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_list.h"
 #include "common.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "shared/object_node.h"

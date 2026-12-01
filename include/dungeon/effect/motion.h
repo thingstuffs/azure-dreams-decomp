@@ -134,4 +134,8 @@ extern u8 paired_sequence_ellipse_parameters[];
 extern u8 paired_sequence_link_text[];
 extern u8 paired_sequence_second_line_text[];
 extern u8 paired_sequence_target_suffix_text[];
+extern u8 shuffled_clear_column_order[48];
+extern s32 shuffled_clear_pixel_block[4];
+extern u8 shuffled_clear_row_order[44];
+
 #endif

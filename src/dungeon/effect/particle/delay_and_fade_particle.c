@@ -73,31 +73,9 @@ typedef struct S_81850800_5 {
 } S_81850800_5;
 
 typedef struct S_81850800_7 {
-    union {
-        s32 unk_00_s32;
-        struct {
-            u8 pad_00[0x2];
-            u16 unk_02_u16;
-        } unk_02_view_u16;
-    } unk_00;
-    union {
-        s32 unk_04_s32;
-        struct {
-            u8 pad_04[0x2];
-            u16 unk_06_u16;
-        } unk_06_view_u16;
-    } unk_04;
-    union {
-        s32 unk_08_s32;
-        struct {
-            u8 pad_08[0x2];
-            s16 unk_0A_s16;
-        } unk_0A_view_s16;
-        struct {
-            u8 pad_08[0x2];
-            u16 unk_0A_u16;
-        } unk_0A_view_u16;
-    } unk_08;
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
     union {
         s32 unk_0C_s32;
         struct {
@@ -287,27 +265,27 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
         tile_step_x = step_y * state;
         state = pixel_step_x + 0x20;
         pix_x += state;
-        motion->unk_00.unk_02_view_u16.unk_02_u16 = pix_x;
+        motion->unk_00.unsigned_parts.integer = pix_x;
         origin_y = caster_sprite->tile_y;
         motion->unk_0C.unk_0E_view_u16.unk_0E_u16 = step_x << 4;
         motion->unk_10.unk_12_view_u16.unk_12_u16 = step_y << 4;
         pix_y = (origin_y + tile_step_y) << 6;
         state = tile_step_x + 0x20;
         pix_y += state;
-        motion->unk_04.unk_06_view_u16.unk_06_u16 = pix_y;
+        motion->unk_04.unsigned_parts.integer = pix_y;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         owner->unk_0A++;
         return;
 
     case 1:
-        ground_height = sample_terrain_surface_height(motion->unk_00.unk_02_view_u16.unk_02_u16,
-                            motion->unk_04.unk_06_view_u16.unk_06_u16,
-                            (s16)(((S_81850800_7 *)work->source)->unk_08.unk_0A_view_u16.unk_0A_u16 -
+        ground_height = sample_terrain_surface_height(motion->unk_00.unsigned_parts.integer,
+                            motion->unk_04.unsigned_parts.integer,
+                            (s16)(((S_81850800_7 *)work->source)->unk_08.unsigned_parts.integer -
                                   0x30));
-        motion->unk_08.unk_0A_view_s16.unk_0A_s16 = ground_height;
+        motion->unk_08.w.i = ground_height;
         if (ground_height >= 0x200) {
-            motion->unk_08.unk_0A_view_u16.unk_0A_u16 =
-                ((S_81850800_7 *)work->source)->unk_08.unk_0A_view_u16.unk_0A_u16;
+            motion->unk_08.unsigned_parts.integer =
+                ((S_81850800_7 *)work->source)->unk_08.unsigned_parts.integer;
         }
         spawn_cb = &scene_object_list_anchor;
         obj = allocate_list_node(0x112, spawn_cb);
@@ -315,14 +293,14 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
             obj->unk_10 = delay_and_fade_particle;
             position = obj->unk_08;
             work = obj->unk_0C;
-            copy_value = motion->unk_00.unk_00_s32;
+            copy_value = motion->unk_00.v;
             position->unk_00.unk_00_s32 = copy_value;
             position = obj->unk_08;
-            copy_value = motion->unk_04.unk_04_s32;
+            copy_value = motion->unk_04.v;
             effect_data.pointer = (S_81850800_11 *)((u8 *)obj + 0x20);
             position->unk_04.unk_04_s32 = copy_value;
             position = obj->unk_08;
-            copy_value = motion->unk_08.unk_08_s32;
+            copy_value = motion->unk_08.v;
             spawn_color = 0xC00000;
             position->unk_08.unk_08_s32 = copy_value;
             work->scale_y = 0x1000;
@@ -347,24 +325,24 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
                 owner->unk_50 = 4;
                 owner->unk_0A++;
                 tile_x = caster_data->unk_72;
-                motion->unk_00.unk_02_view_u16.unk_02_u16 = (tile_x << 6) + 0x20;
+                motion->unk_00.unsigned_parts.integer = (tile_x << 6) + 0x20;
                 tile_y = caster_data->unk_73;
                 motion->unk_10.unk_10_s32 = 0;
                 motion->unk_0C.unk_0C_s32 = 0;
-                motion->unk_04.unk_06_view_u16.unk_06_u16 = (tile_y << 6) + 0x20;
+                motion->unk_04.unsigned_parts.integer = (tile_y << 6) + 0x20;
                 obj = allocate_list_node(0x112, spawn_cb);
                 if (obj != 0) {
                     obj->unk_10 = delay_and_fade_particle;
                     position = obj->unk_08;
                     work = obj->unk_0C;
-                    copy_value = motion->unk_00.unk_00_s32;
+                    copy_value = motion->unk_00.v;
                     position->unk_00.unk_00_s32 = copy_value;
                     position = obj->unk_08;
-                    copy_value = motion->unk_04.unk_04_s32;
+                    copy_value = motion->unk_04.v;
                     effect_data.pointer = (S_81850800_11 *)((u8 *)obj + 0x20);
                     position->unk_04.unk_04_s32 = copy_value;
                     position = obj->unk_08;
-                    copy_value = motion->unk_08.unk_08_s32;
+                    copy_value = motion->unk_08.v;
                     spawn_color = 0x600000;
                     position->unk_08.unk_08_s32 = copy_value;
                     work->scale_x = 0x2000;
@@ -394,11 +372,11 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
                         work = obj->unk_0C;
                         obj->unk_10 = effect_flags;
                         ((S_81850800_5 *)obj->unk_08)->unk_00.unk_02_view_s16.unk_02_s16 =
-                            motion->unk_00.unk_02_view_u16.unk_02_u16 + (rand() & 0x3F) - 0x20;
+                            motion->unk_00.unsigned_parts.integer + (rand() & 0x3F) - 0x20;
                         ((S_81850800_5 *)obj->unk_08)->unk_04.unk_06_view_s16.unk_06_s16 =
-                            motion->unk_04.unk_06_view_u16.unk_06_u16 + (rand() & 0x3F) - 0x20;
+                            motion->unk_04.unsigned_parts.integer + (rand() & 0x3F) - 0x20;
                         ((S_81850800_5 *)obj->unk_08)->unk_08.unk_0A_view_s16.unk_0A_s16 =
-                            motion->unk_08.unk_0A_view_u16.unk_0A_u16 - (rand() & 0x1F);
+                            motion->unk_08.unsigned_parts.integer - (rand() & 0x1F);
                         color = 0x800000;
                         work->scale_y = 0x800;
                         work->scale_x = 0x800;
@@ -431,8 +409,8 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
                 owner->unk_0A = 3;
             }
         }
-        motion->unk_00.unk_00_s32 += motion->unk_0C.unk_0C_s32;
-        motion->unk_04.unk_04_s32 += motion->unk_10.unk_10_s32;
+        motion->unk_00.v += motion->unk_0C.unk_0C_s32;
+        motion->unk_04.v += motion->unk_10.unk_10_s32;
         return;
 
     case 2:

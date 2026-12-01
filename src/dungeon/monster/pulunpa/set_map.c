@@ -31,11 +31,7 @@ typedef struct S_80173B98_2 {
     u8 pad_00[0x14];
     u16 unk_14;
     u8 pad_16[0xE];
-    union {
-        struct { u8 v; } at00;
-        struct { u16 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-    } unk_24;   /* overlapping accesses */
+    u16 unk_24;
     s8 unk_26;
     u8 pad_27[0x5];
     void * unk_2C;
@@ -125,7 +121,7 @@ void update_pulunpa_behavior(ActorRecord *actor, ObjectPosition *context, Sprite
             update_actor_status_and_mp(creature);
             return;
         }
-        if (((S_80173B98_2 *)sprite)->unk_24.at00u.v == reference_tile_object.tile_position.word) {
+        if (((S_80173B98_2 *)sprite)->unk_24 == reference_tile_object.tile_position.word) {
             choose_heading_and_advance_actor(actor, context, sprite, creature);
             return;
         }

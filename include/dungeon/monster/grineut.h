@@ -58,30 +58,13 @@ typedef struct R07_80170E54_S_80170E54_2 {
     void * unk_10;
     u16 unk_14;
     u8 pad_16[0xE];
-    union {
-        struct { u8 v; } at00;
-        struct { u16 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-    } unk_24;   
+    u16 unk_24;
     u8 unk_26;
     u8 pad_27[0x5];
-    union { void * p; u8 * p2; } unk_2C;   
+    u8 *unk_2C;
     u8 pad_30[0x8B];
     u8 unk_BB;
 } R07_80170E54_S_80170E54_2;
-typedef struct R07_80170E54_S_80170E54_7 {
-    void * unk_00;
-    u8 unk_04;
-    u8 unk_05;
-    u8 pad_06[0x2];
-    s32 unk_08;
-    void * unk_0C;
-    u8 pad_10[0x4];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} R07_80170E54_S_80170E54_7;
 typedef struct R07_80170E54_S_80170E54_9 {
     u8 pad_00[0x2];
     u16 unk_02;
@@ -90,24 +73,6 @@ typedef struct R07_80170E54_S_80170E54_9 {
     u8 pad_08[0x2];
     u16 unk_0A;
 } R07_80170E54_S_80170E54_9;
-typedef struct R07_80171570_S_80171570_0 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    s16 unk_2A;
-    u8 pad_2C[0x45];
-    s8 unk_71;
-    u8 pad_72[0x18];
-    s16 unk_8A;
-} R07_80171570_S_80171570_0;
-typedef struct R07_80171570_S_80171570_2 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0x6];
-    s16 unk_96;
-    u8 pad_98[0x2];
-    u8 unk_9A;
-} R07_80171570_S_80171570_2;
 typedef struct R07_80171570_S_80171570_3 {
     u8 pad_00[0x74];
     u8 unk_74;
@@ -115,33 +80,6 @@ typedef struct R07_80171570_S_80171570_3 {
     u8 unk_7C;
 } R07_80171570_S_80171570_3;
 
-typedef struct R07_8017229C_S_80172628_0 {
-    u8 pad_00[0x46];
-    u16 unk_46;
-    u8 pad_48[0x29];
-    u8 unk_71;
-    u8 pad_72[0x28];
-    s8 unk_9A;
-} R07_8017229C_S_80172628_0;
-typedef struct R07_80172478_S_80172478_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    s32 unk_90;
-    u8 pad_94[0x2];
-    u16 unk_96;
-    u16 unk_98;
-    u8 pad_9A[0x1];
-    u8 unk_9B;
-    u8 pad_9C[0x8];
-    s32 unk_A4;
-    u8 pad_A8[0x2];
-} R07_80172478_S_80172478_0;
-typedef struct R07_80172478_S_80172478_2 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-} R07_80172478_S_80172478_2;
 
 
 typedef struct R07_80172CC0_S_80172CC0_1_pre {
@@ -153,20 +91,6 @@ typedef struct R07_80172CC0_S_80172CC0_2 {
     u8 unk_24;
     u8 unk_25;
 } R07_80172CC0_S_80172CC0_2;
-typedef struct R07_80173238_S_80173238_1 {
-    u8 pad_00[0x8C];
-    u8 * unk_8C;
-    u8 pad_90[0xB];
-    u8 phase;
-} R07_80173238_S_80173238_1;
-typedef struct R07_80173238_S_80173238_2 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_00;   
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_04;   
-    u8 pad_08[0x4];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} R07_80173238_S_80173238_2;
 
 
 
@@ -175,7 +99,8 @@ s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
 void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
 
 void advance_sprite_animation_and_textures(void *entity);
-s32 refresh_actor_facing_and_lifecycle();
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 s32 resolve_record_orientation_or_fallback();
 void func_80047784(void *object_data, s16 table_index, s16 entry_index);

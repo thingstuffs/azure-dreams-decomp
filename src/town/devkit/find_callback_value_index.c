@@ -1,9 +1,7 @@
 #include "common.h"
+#include "town/devkit/page_trace_methods_data.h"
 #include "town/devkit.h"
 
-typedef struct {
-    u8 v[4];
-} ValueList;
 
 typedef struct {
     u8 pad[0x5C];
@@ -11,7 +9,6 @@ typedef struct {
 } CallbackOwner;
 
 extern CallbackOwner *devkit_kind_callback_owner[4];
-extern ValueList D_A0700100[4];
 
 /* Returns the index of the callback value or the table's zero terminator. */
 s32 find_callback_value_index(void)

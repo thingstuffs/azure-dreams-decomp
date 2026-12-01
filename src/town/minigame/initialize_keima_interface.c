@@ -1,3 +1,4 @@
+#include "town/minigame/image_labels.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "town/minigame/keima.h"
@@ -15,22 +16,9 @@
 #include "slus.h"
 #include "town/minigame.h"
 
-typedef struct {
-    s32 v[5];
-} Word5;
 
-typedef struct {
-    s32 v[8];
-} Word8;
 
-typedef struct {
-    s32 v[4];
-} Word4;
 
-/* One time readout's text: copied from race_track_decimal_text_template, ended at its last byte. */
-typedef struct DecimalText {
-    s8 chars[8];
-} DecimalText;
 
 typedef struct {
     s16 h0;
@@ -62,15 +50,10 @@ typedef struct {
     s32 pad20[4];
 } Init10;
 
-extern Word5 D_80020100[];
-extern Word8 D_80020114[];
-extern Word4 D_80020134[];
-extern DecimalText race_track_decimal_text_template[];
 extern u8 D_800218E4[];
 extern u8 D_80023260[];
 extern u8 D_80023A00[];
 extern u8 D_80023C80[];
-extern DecimalText D_80024310[];
 extern u8 lit_mesh_renderer_address[];
 
 extern void func_8002108C();
@@ -85,7 +68,7 @@ s32 initialize_race_track_interface(void) {
     Init10 widget_init;
     Init40 panel_init;
     Word5 widget_data = D_80020100[0];
-    Word8 sprite_frames = D_80020114[0];
+    RaceTrackSpriteFrames sprite_frames = D_80020114[0];
     Word4 sprite_images = D_80020134[0];
     ObjectNodeHeader *obj;
     SpriteFrameState *sprite;
@@ -166,7 +149,7 @@ s32 initialize_race_track_interface(void) {
     owner->times[4] = *timer;
     index = 4;
     do {
-        DecimalText *text_buffer = &D_80024310[index];
+        RaceTrackTimeText *text_buffer = &D_80024310[index];
         *text_buffer = race_track_decimal_text_template[0];
         text_buffer->chars[7] = 0;
         widget_init.h16 = index * 0xC + 0x14;

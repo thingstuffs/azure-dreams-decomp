@@ -21,11 +21,13 @@
 
 extern u8 resident_globals_page[];
 
-s32 refresh_actor_facing_and_lifecycle(void *, void *, void *, void *);  /* extern */
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height(u16, u16, s16);                   /* extern */
 void clear_actor_action_markers(u8 *state);                         /* extern */
 extern void ghosh_action_resume_address(void);
-extern ActorActionHandler ghosh_callbacks[256];
 
 typedef struct S_8016B0E8_0 {
     u8 pad_00[0x11];
@@ -181,11 +183,11 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             } while (!((u32) level_limits[actor->level] > (u32) actor->experience));
         }
     }
-    if (entity->unk_B4.bytes[0] != 0) {
+    if (entity->unk_B4.parts.mode != 0) {
         if (((g_dungeon_status.active_actor) != 0) || (g_dungeon_status.activity_counts.parts.pending_action_count != 1)) {
             return;
         }
-        if (entity->unk_B4.bytes[0] == g_dungeon_status.activity_counts.parts.pending_action_count) {
+        if (entity->unk_B4.parts.mode == g_dungeon_status.activity_counts.parts.pending_action_count) {
             message = D_800F927E;
 
 
@@ -198,7 +200,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             inactive_mask = 0x80000000;
             actor->pending_turn_updates = 0U;
             entity->action_phase = 0;
-            entity->unk_B4.bytes[0] = 0U;
+            entity->unk_B4.parts.mode = 0U;
             do {
                 lookup_offset = actor_index * 4;
                 linked_actor = ((S_8016B0E8_16 *)((lookup_offset + actors_page->unk_3D7C)))->unk_AC;
@@ -227,12 +229,12 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             slot_cursor -= 4;
         } while (actor_index >= 0);
     }
-    if (entity->unk_B0.bytes[0] != 0) {
-        countdown = entity->unk_B0.bytes[1] - 1;
-        entity->unk_B0.bytes[1] = countdown;
+    if (entity->unk_B0.parts.state != 0) {
+        countdown = entity->unk_B0.parts.step - 1;
+        entity->unk_B0.parts.step = countdown;
         if (!(countdown & 0xFF)) {
             actor->flags14 = (s32) (actor->flags14 & 0xFFEFFFFF);
-            entity->unk_B0.bytes[0] = 0U;
+            entity->unk_B0.parts.state = 0U;
             g_dungeon_status.activity_counts.parts.pending_action_count = (s16) ((u16) g_dungeon_status.activity_counts.parts.pending_action_count - 1);
             status_record = entity->unk_A4.address;
             status_record->unk_1E = (u16) (status_record->unk_1E | 0x8000);

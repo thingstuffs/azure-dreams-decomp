@@ -18,7 +18,6 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/viper.h"
 
-extern u8 saber_action_direction_frames[];
 
 
 /* Updates actor state, directional animation, and the shared transition counter. */

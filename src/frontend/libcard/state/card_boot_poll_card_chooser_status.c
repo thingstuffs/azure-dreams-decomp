@@ -6,6 +6,8 @@
 #include "frontend/libcard.h"
 #include "frontend/libcard/state.h"
 #include "main/data.h"
+#include "main.h"
+
 
 /* Updates the selected callback or triggers a one-time action when no callback is selected. */
 void card_boot_poll_card_chooser_status(CardChooserBody *state) {

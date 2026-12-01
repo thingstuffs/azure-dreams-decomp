@@ -124,11 +124,6 @@ s32 draw_actor_effect_points(ReturningParticleBody *object, ObjectPosition *posi
     return 0;
 }
 
-typedef struct S_818D4A94_0 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_00;   /* overlapping accesses */
-    s32 unk_04;
-    s32 unk_08;
-} S_818D4A94_0;   /* arg1 in func_80024294 */
 
 /* Advance position and velocity, and flag completion near the target or when the countdown expires. */
 void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosition *position)
@@ -243,18 +238,11 @@ void fade_and_rotate_timed_effect(void *record_data, ObjectPosition *unused, Spr
     }
 }
 
-typedef union FixedWord {
-    s32 word;
-    struct {
-        u16 lo;
-        u16 hi;
-    } half;
-} FixedWord;
 
 typedef struct Motion33 {
-    FixedWord x;
-    FixedWord y;
-    FixedWord z;
+    Fixed1616 x;
+    Fixed1616 y;
+    Fixed1616 z;
     s32 dx;
     s32 dy;
     s32 dz;
@@ -323,13 +311,6 @@ typedef struct Actor33 {
     s8 target_z;
 } Actor33;
 
-typedef struct Task {
-    ObjectNodeHeader header;
-    u8 pad20[2];
-    s16 ticks_left;
-    u8 pad24[0x1C];
-    Packed12 image_data;
-} Task;
 
 /* Updates the actor effect through movement, particle emission, fading, and cleanup. */
 void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion, Render33 *render)
@@ -372,15 +353,15 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
             return;
         }
         {
-            motion->x.half.hi = owner_motion->x.half.hi;
-            motion->y.half.hi = owner_motion->y.half.hi;
-            motion->z.half.hi = owner_motion->z.half.hi;
+            motion->x.unsigned_parts.integer = owner_motion->x.unsigned_parts.integer;
+            motion->y.unsigned_parts.integer = owner_motion->y.unsigned_parts.integer;
+            motion->z.unsigned_parts.integer = owner_motion->z.unsigned_parts.integer;
             if (!(owner->aux->flags14 & 0x8000)) {
-                motion->x.half.hi += (u16)position_delta[0];
-                motion->y.half.hi += (u16)position_delta[1];
-                motion->z.half.hi = (motion->z.half.hi) + ((u16)position_delta[2]);
+                motion->x.unsigned_parts.integer += (u16)position_delta[0];
+                motion->y.unsigned_parts.integer += (u16)position_delta[1];
+                motion->z.unsigned_parts.integer = (motion->z.unsigned_parts.integer) + ((u16)position_delta[2]);
             } else {
-                motion->z.half.hi -= 0x40;
+                motion->z.unsigned_parts.integer -= 0x40;
             }
         }
         if (!(*(u16 *)actor->trigger_flags & 0x80)) {
@@ -403,7 +384,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
         }
         if (entity->target != 0) {
             linked_pos = *(Motion33 **)((u8 *)entity->target - 0x18);
-            actor->target_y = linked_pos->z.half.hi - 0x40;
+            actor->target_y = linked_pos->z.unsigned_parts.integer - 0x40;
         } else {
             actor->target_y = (u16)entity->unk_88 - 0x50;
         }
@@ -434,19 +415,19 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
             motion->dx = ((AlignedOffsetPair *)((u8 *)offset_base + (actor->direction << 2)))->x << 16;
             motion->dy = ((AlignedOffsetPair *)((u8 *)offset_base + (actor->direction << 2)))->y << 16;
         }
-        motion->dz = ((actor->target_y << 16) - motion->z.word) / actor->countdown;
+        motion->dz = ((actor->target_y << 16) - motion->z.v) / actor->countdown;
         actor->timer82 = 0;
         actor->state++;
         return;
 
     case 2:
-        if ((check_adjacent_tile_height_clearance(motion->x.half.hi, motion->y.half.hi,
-                           (s16)motion->z.half.hi, entity->target) << 16) != 0) {
+        if ((check_adjacent_tile_height_clearance(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,
+                           (s16)motion->z.unsigned_parts.integer, entity->target) << 16) != 0) {
             goto state1_cleanup;
         }
         {
             u16 angle;
-            Task *task;
+            TimedEffectNode *task;
             angle = render->angle;
             render->angle = angle + 0x300;
             if ((u16)(angle + 0x300) >= 0x1001) {
@@ -463,9 +444,9 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
                 task_render->tpage_abr = 0x40;
                 task_render->flags |= 0xC;
                 task_motion = task->header.position;
-                task_motion->x.w.i = motion->x.half.hi;
-                task_motion->y.w.i = motion->y.half.hi;
-                task_motion->z.w.i = motion->z.half.hi;
+                task_motion->x.w.i = motion->x.unsigned_parts.integer;
+                task_motion->y.w.i = motion->y.unsigned_parts.integer;
+                task_motion->z.w.i = motion->z.unsigned_parts.integer;
                 task_render = task->header.sprite;
                 task_render->scale_y = 0x800;
                 task_render->scale_x = 0x800;
@@ -481,14 +462,14 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
                     s32 sound_id;
                     sound_id = 0x300;
                     linked_pos = *(Motion33 **)((u8 *)entity->target - 0x18);
-                    motion->x.half.hi = linked_pos->x.half.hi;
-                    motion->y.half.hi = linked_pos->y.half.hi;
-                    motion->z.half.hi = actor->target_y;
+                    motion->x.unsigned_parts.integer = linked_pos->x.unsigned_parts.integer;
+                    motion->y.unsigned_parts.integer = linked_pos->y.unsigned_parts.integer;
+                    motion->z.unsigned_parts.integer = actor->target_y;
                     render->image = D_80025100;
                     render->scale_y = 0x400;
                     render->scale_x = 0x400;
                     render->tpage_abr = 0x40;
-                    motion->z.word += 0x80000;
+                    motion->z.v += 0x80000;
                     render->color0 = 0x20;
                     render->color1 = 0x20;
                     render->color2 = 0x20;
@@ -508,9 +489,9 @@ state1_cleanup:
                 actor->timer82 = 0;
                 return;
             }
-            motion->x.word += motion->dx;
-            motion->y.word += motion->dy;
-            motion->z.word += motion->dz;
+            motion->x.v += motion->dx;
+            motion->y.v += motion->dy;
+            motion->z.v += motion->dz;
             return;
         }
 

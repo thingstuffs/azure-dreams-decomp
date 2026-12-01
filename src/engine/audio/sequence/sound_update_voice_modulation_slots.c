@@ -7,31 +7,9 @@
 
 /* Element of D_80085458 table, stride 0x78 (120) bytes.
    Layout reconciled with src/w_80056A08.c (same TU family). */
-typedef struct {
-    s16 f00, f02, f04;
-    u16 f06;
-    u8 pad08[0x10];
-    s16 f18, f1a;
-    s8 f1c, f1d;
-    u8 pad1e[8];
-    s8 f26, f27, f28;
-    u8 pad29[3];
-    s32 f2c, f30;
-    u8 pad34[8];
-    s32 f3c;
-    u8 pad40[2];
-    s8 f42, f43, f44;
-    u8 pad45[3];
-    s32 f48, f4c;
-    u8 pad50[8];
-    s32 f58;
-    u8 pad5c[0x14];
-    s32 f70, f74;
-} S_80085458;
 extern AudioChannelControl audio_channel_controls[16];
-extern S_80085458 audio_voice_records[24];
 
-extern void audio_update_voice_vibrato(S_80085458 *envelope);
+extern void audio_update_voice_vibrato(SoundVoiceRecord *envelope);
 
 /*
  * Steps oscillation and ramps for all 16 audio channels, then updates vibrato, tremolo, and pitch
@@ -47,7 +25,7 @@ void sound_update_voice_modulation_slots(void) {
     }
 
     for (slot = 0; slot < audio_voice_count[0]; slot++) {
-        if ((u16)audio_voice_records[slot].f06 < 0x10) {
+        if ((u16)audio_voice_records[slot].channel < 0x10) {
             audio_update_voice_vibrato(&audio_voice_records[slot]);
             audio_update_voice_tremolo(&audio_voice_records[slot]);
             audio_update_voice_pitch(&audio_voice_records[slot], 0);

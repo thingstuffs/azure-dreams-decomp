@@ -10,7 +10,7 @@ struct SpriteFrameState;
 /* State shared by the staged effect creator and fade callback. */
 typedef struct EffectObjectGroupsBody {
     u8 pad_00[0xA];
-    u16 stage;
+    s16 stage;
     u8 pad_0C[0xC];
     s16 spin_angle;
     s16 stage_ticks;
@@ -24,7 +24,7 @@ typedef struct EffectObjectGroupsBody {
     u16 center_y;
     s16 center_z;
     u8 pad_62[0x2];
-    u16 max_radius;
+    s16 max_radius;
     s16 radius;
 } EffectObjectGroupsBody;
 
@@ -94,4 +94,23 @@ extern u8 dungeon_battle_suffered_infix_message[13];
 extern u8 dungeon_battle_trap_discovered_tail_message[23];
 extern u8 dungeon_shield_damage_power_lead_message[];
 extern u8 dungeon_shield_damage_to_infix_message[];
+typedef struct FuncInput {
+    u16 x;
+    u16 y;
+    u16 z;
+} FuncInput;
+
+typedef struct {
+    u8 next_addr[3];
+    u8 type;
+    u32 command;
+    u16 x;
+    s16 y;
+    u32 wordC;
+} EllipseFillPacket;
+
+void *create_linked_effect_segments(ObjectPosition *position);
+void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_data);
+void draw_transformed_sprite_parts(void *position, void *context, unsigned long bucket_address, s16 draw_mode);
+
 #endif

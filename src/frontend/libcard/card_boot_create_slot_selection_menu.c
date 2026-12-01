@@ -8,6 +8,8 @@
 #include "frontend/card.h"
 #include "main/data.h"
 #include "engine/scene.h"
+#include "main.h"
+
 
 struct S_8003FE78;    /* extern */
 

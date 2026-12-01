@@ -30,7 +30,7 @@ extern u8 player_throw_frame_set[8];
 
 typedef struct S_8008FA7C_3 {
     u8 pad_00[0x8C];
-    union { u8 * p; s32 * p2; } unk_8C;   /* accessed as both */
+    u8 pad_8C[0x4];
     u8 pad_90[0x6];
     u16 unk_96;
     u8 pad_98[0xA];

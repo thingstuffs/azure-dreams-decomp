@@ -8,6 +8,7 @@
 #include "engine/graphics.h"
 #include "engine/resource.h"
 #include "engine/texture.h"
+#include "engine/util/field_buffer.h"
 #include "slus/data.h"
 #include "shared/game_state.h"
 #include "shared/item_menu.h"
@@ -19,13 +20,10 @@ void clear_menu_state_values(MenuPanelParts *parts) {
     parts->top_row->handler = 0;
 }
 
-/*
- * Stores D_800789B8 through the entry destination pointer and writes the supplied value through
- * its paired pointer.
- */
-void set_entry_destination_and_value(Rec_func_80026CF0_arg0 *record, s32 value) {
-    *record->unk_0C = &D_800789B8;
-    *record->unk_10 = value;
+/* Restore the cursor marker and the row's gradient commands. */
+void set_entry_destination_and_value(MenuPanelParts *parts, u8 *commands) {
+    parts->auxiliary_label->handler = &D_800789B8;
+    parts->top_row->handler = commands;
 }
 
 /* Positions the menu cursor and its decoration at the selected cell in a nine-column page. */
@@ -344,7 +342,7 @@ void reset_menu_countdown_object(void *record) {
     ((ovl_1831cd8_81813320_S_80028320_0 *)((u8 *)record - 0x10))->unk_00 = (void *)tick_menu_countdown;
     ((ovl_1831cd8_81813320_S_80028320_0 *)((u8 *)record - 0x10))->unk_10 = (s32) ((ovl_1831cd8_81813320_S_80028320_0 *)((u8 *)record - 0x10))->unk_14;
     reset_object_to_default_data(((ovl_1831cd8_81813320_S_80028320_0 *)((u8 *)record - 0x10))->unk_54);
-    clear_menu_embedded_state(record - 0x20);
+    clear_menu_embedded_state(NODE_HEADER(record));
 }
 
 /* Handles grid movement with button repeat, selection and cancel actions, and page changes. */
@@ -467,7 +465,7 @@ void handle_menu_button_input(void *menu_arg) {
         SD_Call(AUDIO_CANCEL);
         ((ovl_1831cd8_818127A8_S_800277A8_1_pre *)menu)[-1].unk_00 = (void *)tick_menu_countdown;
         menu->unk_00 = menu->unk_04;
-        clear_menu_embedded_state((u8 *)menu - 0x20);
+        clear_menu_embedded_state(NODE_HEADER(menu));
         reset_object_to_default_data(menu->unk_44);
         return;
     }
@@ -539,24 +537,24 @@ void handle_menu_button_input(void *menu_arg) {
     position_menu_grid_entries(menu->entries, new_offset);
 }
 
-/* Calls the indexed menu_enabled_callbacks entry only when record word 8 is nonzero. */
-void invoke_enabled_menu_callback(s32 *record) {
-    if (record[8] != 0) {
-        menu_enabled_callbacks[record[5]](record);
+/* Dispatches the enabled menu callback for this mode. */
+void invoke_enabled_menu_callback(MenuProgressState *record) {
+    if (record->enabled != 0) {
+        menu_enabled_callbacks[record->mode](record);
     }
 }
 
 /* Calls invoke_enabled_menu_callback with record. */
-void update_enabled_menu_callback(s32 *record) { invoke_enabled_menu_callback(record); }
+void update_enabled_menu_callback(MenuProgressState *record) { invoke_enabled_menu_callback(record); }
 
 /*
  * Advances the tagged stream and switches to the enabled callback updater with count zero on
  * completion, then invokes the enabled menu callback.
  */
-void advance_enabled_menu_stream(void *record) {
-    if (advance_timed_tagged_stream(record + 0x2C) != 0) {
-        ((ovl_1831cd8_81813320_S_80028320_0 *)((u8 *)record - 0x10))->unk_00 = (void *)update_enabled_menu_callback;
-        ((ovl_1831cd8_81813320_S_80028320_0 *)((u8 *)record - 0x10))->unk_10 = 0;
+void advance_enabled_menu_stream(MenuProgressState *record) {
+    if (advance_timed_tagged_stream(&record->cursor) != 0) {
+        NODE_HEADER(record)->update_callback = (void *)update_enabled_menu_callback;
+        record->current = 0;
     }
     invoke_enabled_menu_callback(record);
 }
@@ -645,9 +643,7 @@ void refresh_menu_entry_resources(MenuPanelParts *parts, void *resource_names)
  * Updates the scaled ratio, progress bar, entry positions, and named resources from the object
  * values, then advances its tagged stream.
  */
-void update_menu_object_data(void *object_arg) {
-    MenuProgressState *object = (MenuProgressState *)object_arg;
-
+void update_menu_object_data(MenuProgressState *object) {
     store_scaled_menu_ratio(object->entries, object->current, object->maximum);
     draw_menu_progress_bar(object, object->current, object->maximum);
     position_scaled_entries(object->entries, object->current, object->maximum);
@@ -672,13 +668,13 @@ void update_menu_progress_bar(MenuProgressState *state) {
  * destination and grid positions and installs the record checker. Invokes the enabled callback
  * each update.
  */
-void dispatch_menu_update_callback(s32 *state) {
-    menu_update_callbacks[state[5]](state);
-    state[0]++;
-    if (state[1] < state[0]) {
-        set_entry_destination_and_value(state[34], state[19]);
-        position_menu_grid_entries((MenuPanelParts *)(unsigned long)(u32)state[34], state[2]);
-        state[-4] = (u32)(void *)advance_enabled_menu_stream;
+void dispatch_menu_update_callback(MenuProgressState *state) {
+    menu_update_callbacks[state->mode](state);
+    state->current++;
+    if (state->maximum < state->current) {
+        set_entry_destination_and_value(state->entries, state->gradient_commands);
+        position_menu_grid_entries(state->entries, state->cell_index);
+        NODE_HEADER(state)->update_callback = (void *)advance_enabled_menu_stream;
     }
     invoke_enabled_menu_callback(state);
 }
@@ -687,14 +683,14 @@ void dispatch_menu_update_callback(s32 *state) {
  * Runs the indexed countdown callback and decrements the counter; once negative, clamps it to zero
  * and installs the record checker. Invokes the enabled callback each update.
  */
-void tick_menu_countdown(s32 *countdownState) {
-    menu_countdown_callbacks[countdownState[5]](countdownState);
-    countdownState[0]--;
-    if (countdownState[0] < 0) {
-        countdownState[0] = 0;
-        countdownState[-4] = (s32)(void *)advance_enabled_menu_stream;
+void tick_menu_countdown(MenuProgressState *state) {
+    menu_countdown_callbacks[state->mode](state);
+    state->current--;
+    if (state->current < 0) {
+        state->current = 0;
+        NODE_HEADER(state)->update_callback = (void *)advance_enabled_menu_stream;
     }
-    invoke_enabled_menu_callback(countdownState);
+    invoke_enabled_menu_callback(state);
 }
 
 /*
@@ -702,13 +698,13 @@ void tick_menu_countdown(s32 *countdownState) {
  * rounded to a multiple of 72 and installs the update callback. Invokes the enabled callback each
  * update.
  */
-void run_menu_countdown_callback(s32 *state) {
-    menu_page_countdown_callbacks[state[5]](state);
-    state[0]--;
-    if (state[0] < 0) {
-        state[0] = 0;
-        dispatch_menu_state_update((u8 *)state + 0x38, state[5], (state[2] / 72) * 72, state[10]);
-        state[-4] = (u32)(void *)dispatch_menu_update_callback;
+void run_menu_countdown_callback(MenuProgressState *state) {
+    menu_page_countdown_callbacks[state->mode](state);
+    state->current--;
+    if (state->current < 0) {
+        state->current = 0;
+        dispatch_menu_state_update((u8 *)state + 0x38, state->mode, (state->cell_index / 72) * 72, state->resource_argument);
+        NODE_HEADER(state)->update_callback = (void *)dispatch_menu_update_callback;
     }
     invoke_enabled_menu_callback(state);
 }
@@ -850,14 +846,15 @@ s32 allocate_menu_object_buffers(MenuPanelBody *object, s32 buffer_param)
     s32 success = 0;
     MenuProgressState *progress = &object->progress;
     s32 *buffers = object->buffers;
-    s32 allocated_buffer;
+    s32 *allocated_parts;
 
-    allocated_buffer = func_80049004(buffers, buffer_param, 8);
-    progress->entries = (MenuPanelParts *)(unsigned long)(u32)allocated_buffer;
-    if (allocated_buffer != 0) {
-        allocated_buffer = append_allocated_node_body(buffers, 8);
-        progress->gradient_commands = (u8 *)(unsigned long)(u32)allocated_buffer;
-        if (allocated_buffer != 0) {
+    allocated_parts = rebuild_pointer_pool(buffers, buffer_param, 8);
+    progress->entries = (MenuPanelParts *)allocated_parts;
+    if (allocated_parts != 0) {
+        u8 *gradient_commands = append_allocated_node_body(buffers, 8);
+
+        progress->gradient_commands = gradient_commands;
+        if (gradient_commands != 0) {
             progress->display_position.unk0 = display_vector_defaults.unk0;
             progress->display_position.unk4 = display_vector_defaults.unk4;
             progress->display_position.unk8 = display_vector_defaults.unk8;
@@ -920,7 +917,7 @@ void *create_menu_child_object(s32 parent_obj, s32 descriptor_value)
             sub->progress.linked_parts = build_menu_entry_chain((S_800491F4 **)sub->progress.entries);
             initialize_menu_object_from_data(&sub->progress, parent_obj, descriptor_value);
             register_node(obj, (void *)draw_tinted_node_sprites_scratch);
-            clear_menu_embedded_state(obj);
+            clear_menu_embedded_state(&obj->header);
         } else {
             release_null_terminated_entries(sub->buffers);
             obj->header.flags |= NODE_REMOVE;
@@ -967,11 +964,11 @@ void retire_menu_object(void *object)
     }
 }
 
-/* Clears the embedded state word at offset 0x20 and both referenced menu values. */
-void clear_menu_embedded_state(s32 object_addr) {
+/* Clear the panel state and hide its cursor and decoration. */
+void clear_menu_embedded_state(ObjectNodeHeader *node) {
     ovl_1831cd8_81813620_S_80028620_0 *state;
 
-    state = object_addr + 0x20;
+    state = NODE_BODY(node);
     state->unk_20 = 0;
     clear_menu_state_values(state->unk_88);
 }

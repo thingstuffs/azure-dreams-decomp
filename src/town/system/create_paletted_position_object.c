@@ -11,12 +11,8 @@
 
    /* arg2 in create_paletted_position_object */
 
-typedef struct Palette {
-    s32 value[5];
-} Palette;
 
 
-extern Palette D_800201B4;
 
 /* Create an object with a signed position, selected palette, and supplied settings. */
 void create_paletted_position_object(s32 signed_position, s32 palette_index, KeimaState *settings, s32 field_28_value)

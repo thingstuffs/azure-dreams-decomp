@@ -15,11 +15,6 @@
 #include "dungeon/player/object.h"
 #include "sdk/libc.h"
 
-typedef struct S_80172870_3 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_80172870_3;   /* rec in cast_dreamin_targeted_spell */
 
    /* arg2 in cast_dreamin_targeted_spell */
 

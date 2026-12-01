@@ -4,7 +4,6 @@
 #include "dungeon/actor/motion.h"
 #include "shared/dir_step.h"
 #include "m2c_compat.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 #include "dungeon/level.h"
 
@@ -15,7 +14,7 @@ void update_map_cell_flags_with_item_limit();                 /* extern */
 
 /* Move the position one step in the actor's direction and update movement state. */
 void begin_pushed_actor_move(void *state_in, ObjectPosition *unused, void *position_in, void *actor_in) {
-    Rec_func_800A9E70_arg0 *state = state_in;
+    ActorRecord *state = state_in;
     SpriteFrameState *position = position_in;
     ActorRecord *actor = actor_in;
     s32 next_x;
@@ -23,9 +22,9 @@ void begin_pushed_actor_move(void *state_in, ObjectPosition *unused, void *posit
     s32 tile_mask;
     s32 move_mask;
 
-    state->unk_9A = 0xA;
-    state->unk_9B = 0;
-    state->unk_8C = 0;
+    state->action_id = 0xA;
+    state->action_phase = 0;
+    state->unk_8C.handler = 0;
     move_mask = 0x3000;
     if (actor->flags1C & ACTOR_PLAYER_SIDE) {
         move_mask = 0x300;
@@ -39,7 +38,7 @@ void begin_pushed_actor_move(void *state_in, ObjectPosition *unused, void *posit
     position->tile_y = (u8) (position->tile_y + dir_step_y[direction_index >> 1]);
     cycle_map_cell_flags(position->tile_x, position->tile_y, tile_mask);
     actor->flags1C = (actor->flags1C & ~ACTOR_PUSH_PENDING);
-    state->unk_96 = 0x21;
-    state->unk_98 = (u16) (state->unk_98 | 8);
+    state->action_timer = 0x21;
+    state->action_state_flags = (u16) (state->action_state_flags | 8);
     g_dungeon_status.activity_counts.parts.pending_action_count = (u16)((u16) g_dungeon_status.activity_counts.parts.pending_action_count + 1);
 }

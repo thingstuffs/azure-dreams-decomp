@@ -3,11 +3,11 @@
 
 /* Clear one cache entry and mark its key as the end of the resource list. */
 void reset_resource_entry(s32 index) {
-    TownAllocEntry *entry;
+    ResourceCacheEntry *entry;
 
     entry = &resource_cache_records[index];
     entry->kind = 0;
-    entry->state = -1;
-    entry->value = 0;
+    entry->group = -1;
+    entry->id = 0;
     entry->size = 0;
 }

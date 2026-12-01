@@ -143,25 +143,24 @@ s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first
     return 0;
 }
 
-/* Subtracts 8 from the object counter and sets flags when it reaches zero. */
-void count_down_effect_by_eight(void *object)
+/* Dims the point and schedules removal when its brightness reaches zero. */
+void count_down_effect_by_eight(PointRecord *point)
 {
-    u8 *object_bytes = object;
-    u16 counter;
+    s16 counter;
 
-    counter = *(u16 *)(object_bytes + 50);
+    counter = point->brightness;
     particle_activity = 1;
     counter -= 8;
-    *(u16 *)(object_bytes + 50) = counter;
-    if ((counter << 16) <= 0) {
-        NODE_HEADER(object)->flags |= NODE_REMOVE;
+    point->brightness = counter;
+    if (counter <= 0) {
+        NODE_HEADER(point)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Retail 8196ABC4 (func_800243C4): spawn an effect object under the parent node, placed at the parent's
  * position plus a random jitter (0..15 in x/y, 0..31 in z) and the given offsets (minus half the jitter range). */
-void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 state_14_value, s32 state_08_value, s32 state_32_value,
+void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 color, s32 brightness,
                    s16 x_offset, s16 y_offset, s16 z_offset) {
     ObjectNodeHeader *spawned;
     ObjectPosition *position;
@@ -169,7 +168,7 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 state_14_value, s3
     s32 jitter;
 
     /* the parent's next slot is the list head the new node links behind */
-    spawned = allocate_list_node(0x211, (ObjectNodeHeader **)parent);
+    spawned = allocate_list_node(0x211, &parent->next);
     if (spawned != 0) {
         spawned->update_callback = (void *)count_down_effect_by_eight;
         /* Retail uses unsigned high-half arithmetic; the u16 store also
@@ -188,10 +187,10 @@ void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 state_14_value, s3
         (position->z).unsigned_parts.integer =
             (parent->position->z).unsigned_parts.integer +
             (jitter & 0x1F) + (z_offset - 0x10);
-        state->direction = state_14_value;
-        state->brightness = state_32_value;
+        state->direction = direction;
+        state->brightness = brightness;
         register_node(spawned, draw_flagged_particle_points);
-        state->color = state_08_value;
+        state->color = color;
     }
 }
 
@@ -1013,13 +1012,13 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                     effect = allocate_flagged_object_node(0x212);
                     if (effect != 0) {
                         *(s16 *)&effect->payload.motion.pad0[0x2C] = 33;
-                        effect->callback.update = expand_and_animate_sprite_effect;
-                        register_node(effect, project_sprite_chain);
-                        sprite = effect->visual;
+                        effect->node.update_callback = (void *)expand_and_animate_sprite_effect;
+                        register_node(&effect->node, project_sprite_chain);
+                        sprite = effect->node.sprite;
                         sprite->tpage_abr = 32;
                         sprite->flags |= 0xC;
                         sprite->depth_bias = -4;
-                        pos = effect->coordinates;
+                        pos = effect->node.position;
                         pos->x.w.i = work->x;
                         local_y = work->y;
                         pos->y.w.i = local_y;
@@ -1041,13 +1040,13 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                     effect = allocate_flagged_object_node(0x212);
                     if (effect != 0) {
                         *(s16 *)&effect->payload.motion.pad0[0x2C] = 1;
-                        effect->callback.update = draw_effect_and_restore_clip;
-                        register_node(effect, project_sprite_chain);
-                        sprite = effect->visual;
+                        effect->node.update_callback = (void *)draw_effect_and_restore_clip;
+                        register_node(&effect->node, project_sprite_chain);
+                        sprite = effect->node.sprite;
                         sprite->tpage_abr = 32;
                         sprite->flags |= 0xC;
                         sprite->depth_bias = -4;
-                        pos = effect->coordinates;
+                        pos = effect->node.position;
                         pos->x.w.i = work->x;
                         local_y = work->y;
                         pos->y.w.i = local_y;
@@ -1111,9 +1110,9 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                             motion = &effect->payload.motion;
                             *(s16 *)&motion->pad0[0x2C] = 30;
                             *(s16 *)&motion->pad0[0x2E] = 30;
-                            effect->callback.update = advance_particle_emitting_projectile;
-                            register_node(effect, project_sprite_chain);
-                            sprite = effect->visual;
+                            effect->node.update_callback = (void *)advance_particle_emitting_projectile;
+                            register_node(&effect->node, project_sprite_chain);
+                            sprite = effect->node.sprite;
                             sprite->tpage_abr = 32;
                             sprite->flags |= 0xC;
                             motion->vel_z = (s32)0xFFF20000;
@@ -1126,7 +1125,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                             motion->vel_y += (s32)0xFFFC0000 + ((random & 0x1FFF) << 6);
                             random = func_80069EF8();
                             motion->vel_z += (s32)0xFFFC0000 + ((random & 0x1FFF) << 6);
-                            pos = effect->coordinates;
+                            pos = effect->node.position;
                             pos->x.w.i = work->x;
                             local_y = work->y;
                             pos->y.w.i = local_y;
@@ -1148,9 +1147,9 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                                 motion = &effect->payload.motion;
                                 *(s16 *)&motion->pad0[0x2C] = 30;
                                 *(s16 *)&motion->pad0[0x2E] = 30;
-                                effect->callback.update = shrink_particle_emitting_projectile;
-                                register_node(effect, project_sprite_chain);
-                                sprite = effect->visual;
+                                effect->node.update_callback = (void *)shrink_particle_emitting_projectile;
+                                register_node(&effect->node, project_sprite_chain);
+                                sprite = effect->node.sprite;
                                 sprite->tpage_abr = 32;
                                 sprite->flags |= 0xC;
                                 motion->vel_z = (s32)0xFFF20000;
@@ -1163,7 +1162,7 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                                 motion->vel_y += (s32)0xFFF80000 + ((random & 0x3FFF) << 6);
                                 random = func_80069EF8();
                                 motion->vel_z += (s32)0xFFF80000 + ((random & 0x3FFF) << 6);
-                                pos = effect->coordinates;
+                                pos = effect->node.position;
                                 pos->x.w.i = work->x;
                                 local_y = work->y;
                                 pos->y.w.i = local_y;
@@ -1190,12 +1189,12 @@ void update_staged_particle_effect(Work *work, s32 position_arg, s32 sprite_arg)
                     motion = &effect->payload.motion;
                     *(s16 *)&motion->pad0[0x2C] = 7;
                     *(s16 *)&motion->pad0[0x2E] = 7;
-                    effect->callback.update = shrink_effect_and_step_texture;
-                    register_node(effect, project_sprite_chain);
-                    sprite = effect->visual;
+                    effect->node.update_callback = (void *)shrink_effect_and_step_texture;
+                    register_node(&effect->node, project_sprite_chain);
+                    sprite = effect->node.sprite;
                     sprite->tpage_abr = 32;
                     sprite->flags |= 0xC;
-                    pos = effect->coordinates;
+                    pos = effect->node.position;
                     pos->x.w.i = work->x;
                     local_y = work->y;
                     pos->y.w.i = local_y;

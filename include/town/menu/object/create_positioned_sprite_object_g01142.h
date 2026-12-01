@@ -48,7 +48,6 @@ extern void unlink_node_if_registered(void *);
 /* Shared import declarations; data casts preserve each measured view. */
 
 /* Functions defined in this translation unit. */
-ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCallback on_ground, SpriteSourceEntry *graphic_id);
 ObjectNodeHeader *create_preset_sprite_object(IntVector3 *position);
 void load_emote_launch_velocity(struct EmoteCallbackObject *object, ObjectPosition *output, struct SpriteFrameState *unused);
 void invoke_emote_object_callback(EmoteCallbackObject *object, ObjectPosition *motion, struct SpriteFrameState *sprite);

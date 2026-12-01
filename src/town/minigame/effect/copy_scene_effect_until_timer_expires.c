@@ -13,8 +13,8 @@ void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, CopyRec
     source_record = entry->source;
     *out_record = *source_record;
 
-    remaining = entry->timer.u - 1;
-    entry->timer.u = remaining;
+    remaining = entry->timer - 1;
+    entry->timer = remaining;
     if ((remaining << 16) <= 0) {
         ((u16 *)entry)[-1] |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

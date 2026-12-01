@@ -37,10 +37,7 @@ typedef struct S_func_819B2800_0 {
 typedef struct S_func_819B2800_1 {
     s32 unk_00;
     s32 unk_04;
-    union {
-        s32 unk_08;
-        struct { u8 pad_08[2]; u16 unk_0A; } unk_0A;
-    } unk_08;
+    Fixed1616 unk_08;
 } S_func_819B2800_1;
 
 typedef struct S_func_819B2800_2 {
@@ -108,7 +105,7 @@ void update_directional_actor_effect(S_func_819B2800_0 *effect, S_func_819B2800_
     s32 pos_x;
     s32 pos_y;
     s32 pos_z;
-    s32 target;
+    ActorRecord *target;
     S_func_819B2800_4 *visual;
     u8 *data_bytes;
     SpriteFrameState *model;
@@ -127,7 +124,7 @@ void update_directional_actor_effect(S_func_819B2800_0 *effect, S_func_819B2800_
         ((S_func_819B2800_5 *) (((int *)(&primary_actor_record)))[0])->unk_F4 = 0;
         position->unk_00 = (s32) ((S_func_819B2800_1 *) location->unk_08)->unk_00;
         position->unk_04 = (s32) ((S_func_819B2800_1 *) location->unk_08)->unk_04;
-        position->unk_08.unk_08 = (s32) ((S_func_819B2800_1 *) location->unk_08)->unk_08.unk_08;
+        position->unk_08.v = (s32) ((S_func_819B2800_1 *) location->unk_08)->unk_08.v;
         effect->unk_0A = effect->unk_0A + 1;
     case 1:
         if (!(*effect->unk_04 & 0x80)) {
@@ -154,8 +151,8 @@ void update_directional_actor_effect(S_func_819B2800_0 *effect, S_func_819B2800_
             pos_y = ((S_func_819B2800_1 *) location->unk_08)->unk_04 + (offset.vy << 0x10);
             position->unk_04 = pos_y;
             visual->unk_20 = pos_y;
-            pos_z = ((S_func_819B2800_1 *) location->unk_08)->unk_08.unk_08 + (offset.vz << 0x10);
-            position->unk_08.unk_08 = pos_z;
+            pos_z = ((S_func_819B2800_1 *) location->unk_08)->unk_08.v + (offset.vz << 0x10);
+            position->unk_08.v = pos_z;
             visual->unk_24 = pos_z;
             object_data->unk_20 = effect;
         }
@@ -197,7 +194,7 @@ void update_directional_actor_effect(S_func_819B2800_0 *effect, S_func_819B2800_
             offset.vx = direction;
             visual->unk_0C = (s16) (reference_tile_object.tile_position.parts.tile_x + dir_step_x[direction]);
             visual->unk_0E = (s16) (reference_tile_object.tile_position.parts.tile_y + dir_step_y[offset.vx]);
-            visual->unk_10 = (u16) position->unk_08.unk_0A.unk_0A;
+            visual->unk_10 = (u16) position->unk_08.unsigned_parts.integer;
             object_data->unk_20 = effect;
         }
         next_phase = effect->unk_0A;
@@ -208,15 +205,15 @@ void update_directional_actor_effect(S_func_819B2800_0 *effect, S_func_819B2800_
         return;
     case 4:
         if ((s16) effect->unk_50 == 8) {
-            target = (((int *)(&primary_actor_record)))[0];
-            position = (void *) target;
+            ActorRecord *ring_origin = primary_actor_record;
+            target = ring_origin;
             if (target != 0) {
                 location = (S_func_819B2800_3 *) ((u8 *)(&reference_tile_object));
 next_target:
-                target = find_eligible_nearby_entry(location->unk_24, location->unk_25, position, (void *) target);
+                target = find_eligible_nearby_entry(location->unk_24, location->unk_25, ring_origin, target);
                 if (target != 0) {
-                    if (!(((S_func_819B2800_5 *) target)->unk_1C & 0x2000)) {
-                        apply_attack_power_and_element_effects((void *) target, 0x10, effect->unk_09, 0xC, (s32) object_data->unk_2A,
+                    if (!(target->flags1C & 0x2000)) {
+                        apply_attack_power_and_element_effects(target, 0x10, effect->unk_09, 0xC, (s32) object_data->unk_2A,
                             object_data, 2);
                     }
                     goto next_target;
@@ -413,9 +410,9 @@ s32 draw_linked_sprite_effect_quads(SpriteEffect *first_item) {
 typedef struct S_8002466C_0 {
     void * unk_00;
     u8 pad_04[0x18];
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_1C;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_20;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_24;   /* overlapping accesses */
+    Fixed1616 unk_1C;
+    Fixed1616 unk_20;
+    Fixed1616 unk_24;
     u8 pad_28[0x18];
     s16 unk_40;
     s16 unk_42;
@@ -489,16 +486,16 @@ void update_animated_target_effect(void *effect_arg)
         approach_data = &reference_tile_object;
         approach_target = approach_data;
         if (resolve_record_orientation_or_fallback(approach_target->source, approach_target, &target_pos, 0) != 0) {
-            effect->unk_1C.at00.v +=
+            effect->unk_1C.v +=
                 ((target_pos.vx + view_reference_entity.x.w.i) -
-                 effect->unk_1C.at02.v) << 14;
-            effect->unk_20.at00.v +=
+                 effect->unk_1C.w.i) << 14;
+            effect->unk_20.v +=
                 ((target_pos.vy + view_reference_entity.y.w.i) -
-                 effect->unk_20.at02.v) << 14;
-            effect->unk_24.at00.v +=
+                 effect->unk_20.w.i) << 14;
+            effect->unk_24.v +=
                 ((target_pos.vz + view_reference_entity.z.w.i) -
-                 effect->unk_24.at02.v) << 14;
-            effect->unk_24.at00.v -=
+                 effect->unk_24.w.i) << 14;
+            effect->unk_24.v -=
                 rsin((effect->unk_48 << 11) / 10) << 9;
         }
         if (effect->unk_48 >= 0xA) {
@@ -516,15 +513,15 @@ void update_animated_target_effect(void *effect_arg)
         follow_data = &reference_tile_object;
         follow_target = follow_data;
         if (resolve_record_orientation_or_fallback(follow_target->source, follow_target, &target_pos, 0) != 0) {
-            effect->unk_1C.at00.v +=
+            effect->unk_1C.v +=
                 ((target_pos.vx + view_reference_entity.x.w.i) -
-                 effect->unk_1C.at02.v) << 15;
-            effect->unk_20.at00.v +=
+                 effect->unk_1C.w.i) << 15;
+            effect->unk_20.v +=
                 ((target_pos.vy + view_reference_entity.y.w.i) -
-                 effect->unk_20.at02.v) << 15;
-            effect->unk_24.at00.v +=
+                 effect->unk_20.w.i) << 15;
+            effect->unk_24.v +=
                 ((target_pos.vz + view_reference_entity.z.w.i) -
-                 effect->unk_24.at02.v) << 15;
+                 effect->unk_24.w.i) << 15;
         }
         if (effect->unk_48 >= 0xD) {
             effect->unk_48 = 8;
@@ -561,13 +558,13 @@ void update_animated_target_effect(void *effect_arg)
                 sprite = particle->sprite;
                 particle_state = NODE_BODY(particle);
                 (particle->position)->x.v =
-                    effect->unk_1C.at00.v +
+                    effect->unk_1C.v +
                     (((rand() & 0x3FF) - 0x1FF) << 12);
                 (particle->position)->y.v =
-                    effect->unk_20.at00.v +
+                    effect->unk_20.v +
                     (((rand() & 0x3FF) - 0x1FF) << 12);
                 (particle->position)->z.v =
-                    effect->unk_24.at00.v +
+                    effect->unk_24.v +
                     (((rand() & 0x3FF) - 0x1FF) << 11);
                 sprite->scale_y = 0x1000;
                 sprite->scale_x = 0x1000;

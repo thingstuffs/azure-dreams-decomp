@@ -118,10 +118,10 @@ void update_spawn_controller(State8081A3D8 *controller)
             object->update_callback = minigame_display_callback_a;
             register_node(object, text_sprite_builder_address);
             object_data->text_x = 0x7C;
-            object_data->unk_16.s = 0x78;
+            object_data->unk_16 = 0x78;
             object_data->text_clut = 0x7C80;
             object_data->unk_10.at00.v = 0x00808080;
-            object_data->unk_04.at00.v = callback;
+            object_data->unk_04 = callback;
             object_data->timer = 0x96;
         }
 
@@ -136,7 +136,7 @@ void update_spawn_controller(State8081A3D8 *controller)
             object_data->unk_10.at02.v = 0x10;
             object_data->tile_color = 0x00101010;
             object_data->timer = 0x96;
-            object_data->unk_16.u |= 1;
+            object_data->unk_16 |= 1;
         }
         controller->timer = 0x96;
         controller->state = 3;
@@ -149,9 +149,9 @@ void update_spawn_controller(State8081A3D8 *controller)
             object->update_callback = minigame_display_callback_a;
             register_node(object, text_sprite_builder_address);
             object_data->text_x = 0x80;
-            object_data->unk_16.s = 0x78;
+            object_data->unk_16 = 0x78;
             object_data->text_clut = 0x7C80;
-            object_data->unk_04.at00.v = spawn_survival_label;
+            object_data->unk_04 = spawn_survival_label;
             object_data->unk_10.at00.v = 0x00808080;
             object_data->timer = 0x96;
         }
@@ -167,7 +167,7 @@ void update_spawn_controller(State8081A3D8 *controller)
             object_data->unk_10.at02.v = 0x10;
             object_data->tile_color = 0x00101010;
             object_data->timer = 0x96;
-            object_data->unk_16.u |= 1;
+            object_data->unk_16 |= 1;
         }
         controller->state = 4;
         controller->timer = 0x64;

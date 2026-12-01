@@ -30,11 +30,6 @@ extern void func_80160358(void *, void *, void *, void *);
 extern s32 func_8016066C(void *, void *, void *, s32);
 extern void func_80162574(void *, ObjectPosition *, void *, ActorRecord *);
 
-extern u8 kewne_slot_d_idle_direction_frames[];
-extern u8 kewne_slot_d_hurt_direction_frames[];
-extern u8 kewne_slot_d_spell_direction_frames[];
-extern u8 kewne_slot_d_sleep_direction_frames[];
-extern u8 kewne_slot_d_turn_direction_frames[];
 
 /* Update a dungeon actor's animation and dispatch its current behavior. */
 void update_actor_animation_and_dispatch_current(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {

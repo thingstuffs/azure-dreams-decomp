@@ -7,25 +7,13 @@
 #include "town/person.h"
 
 
-typedef struct {
-    s16 unk0;
-    s16 x;
-    s16 unk4;
-    s16 y;
-    s16 unk8;
-    u16 z;
-    s32 a;
-    s32 b;
-    s16 unk14;
-    s16 c;
-} StackRecord;
 
    /* base in spawn_person_radial_effects */
 
 /* Spawns effects near the source position in evenly spaced directions. */
 void spawn_person_radial_effects(void *source) {
     ObjectPosition *origin;
-    StackRecord effect;
+    PersonRadialEffectSource effect;
     s32 angle;
     s32 effect_count;
     s32 angle_step;

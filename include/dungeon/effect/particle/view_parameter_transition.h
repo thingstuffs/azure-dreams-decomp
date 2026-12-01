@@ -14,10 +14,6 @@ typedef struct {
     s16 x;
     s16 y;
 } OffsetPair;
-typedef struct S_8186EDA8_0 {
-    s32 unk_00;
-    s32 unk_04;
-} S_8186EDA8_0;
 typedef struct {
     s16 state;
     u16 timer;

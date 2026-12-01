@@ -2,10 +2,6 @@
 #include "town/devkit.h"
 #include "town/devkit/flag_test_imports.h"
 
-typedef struct {
-    u8 pad[0xBBC];
-    s16 values[1];
-} InputTable;
 
 typedef struct {
     s32 words[12];

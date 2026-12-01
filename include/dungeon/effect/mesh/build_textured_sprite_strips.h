@@ -19,38 +19,11 @@
 #include "dungeon/effect/spell_effect.h"
 #include "sdk/libgte_matrix.h"
 
-typedef u8 *(*FnPtr)(void *, s32, void *, void *, u8 *);
-
 typedef struct { s32 w0, w1, w2, w3; } Blk16;
 
 typedef struct { s32 w0, w1; } Blk8;
 
 typedef struct { s32 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9; } Blk40;
-
-typedef struct S_func_81904990_3 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-    u16 unk_04;
-    u16 unk_06;
-    union {
-        FnPtr as_FnPtr_08;
-        u8 as_u8_08;
-        struct {
-            u8 pad_08[0x1];
-            u8 unk_09;
-        } as_u8_09;
-        struct {
-            u8 pad_08[0x2];
-            u8 unk_0A;
-        } as_u8_0A;
-        struct {
-            u8 pad_08[0x3];
-            u8 unk_0B;
-        } as_u8_0B;
-    } unk_08;
-} S_func_81904990_3;
 
 typedef struct S_func_81904990_6 {
     u16 unk_00;

@@ -1,26 +1,9 @@
 #include "common.h"
+#include "engine/audio/sequence.h"
 
-
-/* D_80085458 element (stride 0x78). Envelope channel A. */
-typedef struct {
-    /* 0x00 */ u8 pad00[0x25];
-    /* 0x25 */ s8 f25;
-    /* 0x26 */ u8 f26;
-    /* 0x27 */ s8 f27;
-    /* 0x28 */ u8 f28;
-    /* 0x29 */ u8 pad29[3];
-    /* 0x2C */ s32 f2c;
-    /* 0x30 */ s32 f30;
-    /* 0x34 */ u8 f34;
-    /* 0x35 */ u8 f35;
-    /* 0x36 */ u8 f36;
-    /* 0x37 */ u8 pad37;
-    /* 0x38 */ s32 f38;
-    /* 0x3C */ s32 f3c;
-} S_80085458;
 
 /* Advance the envelope delay, level ramp, and triangular modulation output. */
-void audio_update_voice_vibrato(S_80085458 *envelope) {
+void audio_update_voice_vibrato(SoundVoiceRecord *envelope) {
     s32 target_level;
     s32 scaled_wave;
     s32 phase;
@@ -31,32 +14,32 @@ void audio_update_voice_vibrato(S_80085458 *envelope) {
     u8 *phase_unsigned;
     s8 *phase_signed;
 
-    target_level = envelope->f30;
+    target_level = envelope->vibrato_target_depth;
     if (target_level != 0) {
-        delay_ticks = envelope->f26;
-        if (delay_ticks != envelope->f34) {
-            envelope->f26 = delay_ticks + 1;
+        delay_ticks = envelope->vibrato_delay_ticks;
+        if (delay_ticks != envelope->vibrato_delay) {
+            envelope->vibrato_delay_ticks = delay_ticks + 1;
             return;
         }
-        ramp_ticks = envelope->f28;
-        if (ramp_ticks >= envelope->f35) {
-            envelope->f2c = target_level;
+        ramp_ticks = envelope->vibrato_ramp_ticks;
+        if (ramp_ticks >= envelope->vibrato_ramp_length) {
+            envelope->vibrato_depth = target_level;
         } else {
             if (ramp_ticks != 0) {
                                                 /* split so f2c loads into $v0 first, then f38 into $v1 */
-                envelope->f2c = envelope->f2c + envelope->f38;
+                envelope->vibrato_depth = envelope->vibrato_depth + envelope->vibrato_depth_step;
             } else {
-                envelope->f2c = envelope->f38;
+                envelope->vibrato_depth = envelope->vibrato_depth_step;
             }
-            envelope->f28 = envelope->f28 + 1;
+            envelope->vibrato_ramp_ticks = envelope->vibrato_ramp_ticks + 1;
         }
                         /* Dual-typed pointers defeat store-load CSE → sb then lb.
            f25=0 early is scheduled into bgez delay under -fno-schedule-insns
            with schedule-insns2 still active. */
-        phase_unsigned = (u8 *)&envelope->f27;
-        phase_signed = &envelope->f27;
-        *phase_unsigned = *phase_unsigned + envelope->f36;
-        envelope->f25 = 0;
+        phase_unsigned = (u8 *)&envelope->vibrato_phase;
+        phase_signed = &envelope->vibrato_phase;
+        *phase_unsigned = *phase_unsigned + envelope->vibrato_rate;
+        envelope->vibrato_restart = 0;
         phase = *phase_signed;
         if (phase < 0) {
             phase = -phase;
@@ -65,7 +48,7 @@ void audio_update_voice_vibrato(S_80085458 *envelope) {
             if ((phase << 25) < 0) {
                 wave = -doubled_phase;
             }
-            scaled_wave = envelope->f2c * (s8)wave;
+            scaled_wave = envelope->vibrato_depth * (s8)wave;
             if (scaled_wave > 0) {
                 scaled_wave = -scaled_wave;
             }
@@ -75,15 +58,15 @@ void audio_update_voice_vibrato(S_80085458 *envelope) {
             if ((phase << 25) < 0) {
                 wave = -doubled_phase;
             }
-            scaled_wave = envelope->f2c * (s8)wave;
+            scaled_wave = envelope->vibrato_depth * (s8)wave;
             if (scaled_wave < 0) {
                 scaled_wave = -scaled_wave;
             }
         }
         if (scaled_wave != 0) {
-            envelope->f3c = (scaled_wave / 1024);
+            envelope->unk_3C = (scaled_wave / 1024);
             return;
         }
-        envelope->f3c = 0;
+        envelope->unk_3C = 0;
     }
 }

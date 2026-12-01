@@ -31,7 +31,6 @@ void forward_context_value_to_handler_a(struct TownObjectSet *input_a, s32 input
 void forward_context_value_to_handler_b(struct TownObjectSet *first_value, s32 second_value);
 void forward_context_value_to_handler_c(struct TownObjectSet *context, s32 value);
 void forward_context_value_to_handler_e(struct TownObjectSet *first_input, s32 second_input);
-u8 *build_town_event_records(void *unused);
 s32 record_checked_entry_result(struct TownObjectSet *check_input_1, s32 check_input_2);
 struct S_8046C8C4_0;
 void set_flag_from_indexed_entry(struct S_8046C8C4_0 *table, s32 entry_index);

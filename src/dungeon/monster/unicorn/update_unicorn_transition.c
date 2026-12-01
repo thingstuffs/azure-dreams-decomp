@@ -135,7 +135,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         run_cd_image_commands(D_80174E24, unicorn_image_load_done, 0);
         action->unk_B0.halves.low.s = 0;
         action->action_phase++;
-        actor->unk_8A = ((S_80174704_1 *)actor)->unk_2A;
+        actor->unk_8A = actor->facing;
         actor->flags1C = (actor->flags1C & (0xFFFBFFFF));
 
     case 2:
@@ -144,7 +144,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         u16 angle;
 
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
-        angle = ((S_80174704_1 *)actor)->unk_2A;
+        angle = actor->facing;
         if (((S_80174704_2 *)unicorn_image_load_done)->unk_00 == 0 || direction != 2) {
             if (direction == 2) {
                 return;
@@ -279,7 +279,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         }
         action->action_timer = 0x10;
         action->action_phase++;
-        ((S_80174704_11 *)(((S_80174704_1 *)actor)->unk_60))->unk_2A = ((S_80174704_1 *)actor)->unk_2A;
+        ((S_80174704_11 *)(((S_80174704_1 *)actor)->unk_60))->unk_2A = actor->facing;
         {
             u8 *replacement_actor = ((S_80174704_1 *)actor)->unk_60;
             s32 direction;
@@ -303,7 +303,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
     }
         {
 
-            ((S_80174704_11 *)(((S_80174704_1 *)actor)->unk_60))->unk_2A = ((S_80174704_1 *)actor)->unk_8A;
+            ((S_80174704_11 *)(((S_80174704_1 *)actor)->unk_60))->unk_2A = actor->unk_8A;
             NODE_HEADER(action)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             g_dungeon_status.activity_counts.parts.pending_action_count--;

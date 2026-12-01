@@ -13,6 +13,7 @@
 #include "m2c_compat.h"
 #include "records/Rec_func_8008ACDC_arg0.h"
 #include "dungeon/item.h"
+#include "dungeon/item/actor_target.h"
 #include "dungeon/player.h"
 #include "dungeon/player/item.h"
 #include "dungeon/player/motion.h"
@@ -47,7 +48,6 @@ s32 request_familiar_deployment_change(); /* extern */
 #include "slus.h"
 #include "dungeon/player/object.h"
 
-void *select_item_record_pointer(); /* Unprototyped: one or two arguments; the second register argument is ignored. */                      /* extern */
 #include "dungeon/player/object/action_state.h"
 #include "engine/graphics.h"
 #include "engine/resource.h"
@@ -79,7 +79,7 @@ void handle_player_input(void *actor, void *motion, register void *sprite, void 
     s32 next_angle;
     s32 input_flags;
     s32 slot_addr;
-    void *selected_target;
+    DungeonItemEntry *selected_target;
     u8 mode_cmd;
     u8 spell_cmd;
     u8 order_cmd;
@@ -152,7 +152,7 @@ void handle_player_input(void *actor, void *motion, register void *sprite, void 
                     begin_player_menu_action(actor, motion, sprite, &D_8004F5F4);
                     reference_tile_object.selected_item = 0;
                     ((Rec_func_8008ACDC_arg0 *)actor)->unk_C8 = 0;
-                    ((Rec_func_8008ACDC_arg0 *)actor)->unk_104 = 0;
+                    ((PlayerRecord *)actor)->selected_familiar = NULL;
                     return;
                 }
                 begin_player_wait_turn(actor, motion, sprite, stats);

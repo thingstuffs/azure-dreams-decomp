@@ -29,7 +29,6 @@ typedef void (*DungeonCallback)(void *, void *, void *, void *);
 extern void begin_flame_attack(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 extern u8 garuda_walk_direction_frames[];
 extern u8 D_80174890[];
-extern u8 garuda_frame_set;
 extern u8 D_801748D8[];
 
 /* Update creature animation and dispatch its dungeon action. */
@@ -161,7 +160,7 @@ void update_creature_animation_action(ActorRecord *actor, ObjectPosition *contex
         switch (action - 1) {
         case 8:
         {
-            void *target = probe_directional_neighbor(creature, sprite->tile_x, sprite->tile_y, creature->facing);
+            ActorRecord *target = probe_directional_neighbor(creature, sprite->tile_x, sprite->tile_y, creature->facing);
             *((void **) (((u8 *) actor) + 0xA8)) = target;
             if (target == 0) {
                 choose_block_move_slot_a(actor, context, sprite, creature);

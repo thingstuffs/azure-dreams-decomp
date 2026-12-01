@@ -106,7 +106,7 @@ s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPo
         } else {
             action_state->action_state_flags &= 0xBFFF;
         }
-        action_state->unk_AC.byte = actor->luck;
+        action_state->unk_AC.parts.mode = actor->luck;
         actor->luck = 0xFF;
         actor->accuracy = 0x7E;
         actor->attack_bonus = 8;

@@ -87,10 +87,6 @@ typedef struct town_map_7FFEE4F8_S_8008BC58_0 {
     s32 unk_78;
     u8 * unk_7C;
 } town_map_7FFEE4F8_S_8008BC58_0;
-typedef struct town_map_7FFEE4F8_S_8008BC58_1 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-} town_map_7FFEE4F8_S_8008BC58_1;
 typedef struct town_map_7FFEE4F8_S_8008BC58_2 {
     u8 pad_00[0xA];
     u16 unk_0A;

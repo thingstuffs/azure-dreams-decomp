@@ -4,6 +4,8 @@
 #include "shared/object_flags.h"
 #include "town/shop/item_lookup.h"
 #include "town/scene/object.h"
+#include "town/shop/item.h"
+
 /* Sibling of w_800510DC.c / code9.c / code10.c: sets the "used"/flag bit
  * (0x8000) on a 16-bit flags field 2 bytes before a0, and on the global
  * 32-bit flags word D_800814A0. Here the target reuses a SINGLE lui-computed

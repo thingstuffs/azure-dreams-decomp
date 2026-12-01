@@ -17,7 +17,10 @@
 
 typedef void (*Callback)(void *, void *, void *, void *);
 
-extern s32 refresh_actor_facing_and_lifecycle();
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 
 extern Callback death_callbacks[];
 

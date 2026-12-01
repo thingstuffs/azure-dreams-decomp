@@ -68,4 +68,6 @@ typedef struct FlagBlock {
 
 extern u8 D_80077C50[];
 extern u8 weadog_object_callback[];
+extern u8 weadog_action_resume_address[];
+
 #endif

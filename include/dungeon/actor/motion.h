@@ -39,9 +39,8 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *state, ObjectPosition *motion
 void run_terrain_tile_interpolation(void *owner, ObjectPosition *motion, SpriteFrameState *tile, void *height);
 
 struct CallbackOwner;
-struct Rec_func_800A9E70_arg0;
 struct Rec_D_80082E80;
-s32 update_actor_transform_from_parent(struct Rec_func_800A9E70_arg0 *state, ObjectPosition *position, struct Rec_D_80082E80 *tile, void *actor);
+s32 update_actor_transform_from_parent(struct ActorRecord *state, ObjectPosition *position, struct Rec_D_80082E80 *tile, void *actor);
 
 void install_actor_action_handler_after_thrown_travel(struct CallbackOwner *owner, ObjectPosition *position, void *tile, ActorRecord *actor);
 

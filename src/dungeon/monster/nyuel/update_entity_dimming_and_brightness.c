@@ -25,7 +25,6 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 extern void func_801737C4(void *, void *, void *, void *);
 
-extern u8 nyuel_action_resume_address[];
 
 /* Updates entity dimming, status behavior, and brightness recovery. */
 void update_entity_dimming_and_brightness(ActorRecord *controller, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {

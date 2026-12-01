@@ -5,6 +5,7 @@
 #include "m2c_compat.h"
 #include "records/Rec_D_80082EB0.h"
 #include "records/Rec_func_8008ACDC_arg0.h"
+#include "dungeon/item/actor_target.h"
 #include "dungeon/player.h"
 #include "dungeon/player/item.h"
 struct S_80098614_0;
@@ -15,57 +16,46 @@ typedef struct S_80095538_4 {
     u8 unk_01;
 } S_80095538_4;   /* ((Rec_D_80082EB0 *)(&D_80082EB0))->unk_00.as_pv in dispatch_selected_item_use */
 
-typedef struct S_80095538_0 {
-    s32 unk_00;
-    SpriteFrameState *unk_04;
-    u8 pad_08[0x5C];
-    s32 unk_64;
-    s32 unk_68;
-} S_80095538_0;   /* Pointer addresses record offset 0x18. */
-
 typedef struct S_80095538_1 {
     union { s32 s; void * u; } unk_00;   /* accessed as both */
     s32 unk_04;
 } S_80095538_1;   /* &D_80082EB0 in dispatch_selected_item_use */
 
-s32 select_item_record_pointer(); /* Unprototyped: one or two arguments; the second register argument is ignored. */                             /* extern */
-
 /* Dispatches an item effect or equipment update according to the item type. */
-s16 dispatch_selected_item_use(Rec_func_8008ACDC_arg0 *actor, s16 item_id, s16 other_item_id) {
-    s32 saved_x;
+s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item_id) {
+    ObjectPosition *position;
     SpriteFrameState *saved_sprite;
     s16 result;
     u8 item_type;
-    void *actor_base;
+    ActorRecord *actor = &player->actor;
     void *equipment_item;
     void *accessory_item;
 
-    actor_base = actor;
-    saved_x = ((S_80095538_0 *)((u8 *)actor_base - 0x18))->unk_00;
-    saved_sprite = NODE_HEADER(actor_base)->sprite;
+    position = NODE_HEADER(player)->position;
+    saved_sprite = NODE_HEADER(player)->sprite;
     result = 1;
-    ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.s = select_item_record_pointer(item_id);
+    ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.s = (s32)(unsigned long)select_item_record_pointer(item_id);
     if (other_item_id != 0) {
-        reference_tile_object.secondary_item = select_item_record_pointer(other_item_id);
+        reference_tile_object.secondary_item = (s32)(unsigned long)select_item_record_pointer(other_item_id);
     } else {
         reference_tile_object.secondary_item = 0;
     }
-    item_type = ((S_80095538_4 *)(((Rec_D_80082EB0 *)(&reference_tile_object.selected_item))->unk_00.as_pv))->unk_01;
+    item_type = ((S_80095538_4 *)(((Rec_D_80082EB0 *)(&reference_tile_object.selected_item))->unk_00))->unk_01;
     switch (item_type) {
     case ITEM_KIND_SWORD:
     case ITEM_KIND_WAND:
         equipment_item = NULL;
-        if (((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u != ((S_80095538_0 *)((u8 *)actor_base - 0x18))->unk_64) {
+        if (((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u != actor->weapon) {
             equipment_item = ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u;
         }
-        equip_item_and_update_status(actor_base, equipment_item);
+        equip_item_and_update_status(actor, equipment_item);
         break;
     case ITEM_KIND_SHIELD:
         accessory_item = NULL;
-        if (((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u != ((S_80095538_0 *)((u8 *)actor_base - 0x18))->unk_68) {
+        if (((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u != actor->shield.address) {
             accessory_item = ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u;
         }
-        change_equipped_item_and_notify(actor_base, accessory_item);
+        change_equipped_item_and_notify(actor, accessory_item);
         break;
     case ITEM_KIND_HERB:
     case ITEM_KIND_FRUIT:
@@ -81,11 +71,11 @@ s16 dispatch_selected_item_use(Rec_func_8008ACDC_arg0 *actor, s16 item_id, s16 o
     case 12:
     case 13:
     case ITEM_KIND_COIN:
-        result = dispatch_dungeon_category_action(actor_base, ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u, 3, 0);
+        result = dispatch_dungeon_category_action(actor, ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u, 3, 0);
         break;
     case ITEM_KIND_EGG:
-        actor->unk_BC = ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u;
-        begin_target_flagged_action(actor, saved_x, saved_sprite, actor_base);
+        player->held_item = ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.u;
+        begin_target_flagged_action(player, (s32)(unsigned long)position, saved_sprite, actor);
         break;
     case ITEM_KIND_FAMILIAR:
     case ITEM_KIND_ELEVATOR:

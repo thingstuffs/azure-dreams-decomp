@@ -54,15 +54,7 @@ struct Entry {
     u8 pad00[6];
     s16 depth_bias;
     Command *commands;
-    union {
-        u32 word;
-        struct {
-            u8 b0;
-            u8 b1;
-            u8 b2;
-            u8 mode;
-        } bytes;
-    } packet;
+    u8 pad_0C[0x4];
     u16 texture_bias;
     u16 texture_base;
     u16 flags;
@@ -186,7 +178,7 @@ void project_sprite_commands(void *context, ObjectPosition *position, SpriteFram
             scratch->input.vz = render_state->view.camera_rotation.parts.viewAngle;
 
             scratch->angles.vx = entry->angle_x;
-            rotation_z = (u16)render_state->view.view_rotation_offset.parts.view_rotation_offset_z +
+            rotation_z = (u16)render_state->view.view_rotation_offset.view_rotation_offset_z +
                 (entry->angle_z - (u16)scratch->input.vy);
             scratch->angles.vz = rotation_z;
             rotation_y = entry->angle_y - 0x100;

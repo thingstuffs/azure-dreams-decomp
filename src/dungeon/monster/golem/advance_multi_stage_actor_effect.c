@@ -52,7 +52,7 @@ void advance_multi_stage_actor_effect(ActorRecord *body, void *incoming_entity, 
         if (flags & 0x8000) {
             state_work->action_phase = 4;
             object->flags |= 0x6000;
-            if (state_work->unk_AC.bytes[2] != 2) {
+            if (state_work->unk_AC.parts.effect_state != 2) {
                 return;
             }
             resolve_attack_damage_and_effects(actor, object, actor->facing, 1);
@@ -98,7 +98,7 @@ void advance_multi_stage_actor_effect(ActorRecord *body, void *incoming_entity, 
         select_sprite_entry(object,
             golem_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        state_work->unk_AC.bytes[2] = 0;
+        state_work->unk_AC.parts.effect_state = 0;
         actor->flags14 &= ~0x40000000;
         entity->flags14 = 0;
         entity->unk_10 = 0;
@@ -118,7 +118,7 @@ void advance_multi_stage_actor_effect(ActorRecord *body, void *incoming_entity, 
         select_sprite_entry(object,
             golem_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
-        state_work->unk_AC.bytes[2] = 0;
+        state_work->unk_AC.parts.effect_state = 0;
         actor->flags14 &= ~0x40000000;
         entity->flags14 = 0;
         entity->unk_10 = 0;

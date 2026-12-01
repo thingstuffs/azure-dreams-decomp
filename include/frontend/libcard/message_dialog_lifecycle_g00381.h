@@ -22,14 +22,10 @@ typedef struct S_set_handler_0 {
 
 /* base in card_boot_create_or_reset_message_dialog */
 
-extern void card_boot_initialize_message_render_templates(MenuDisplayNode *entity, MenuDisplayBlock *primary_data, DisplayPositionWords *secondary_data);
 /* arg0 in card_boot_activate_message_dialog */
-extern void *card_boot_build_message_window_packets(void *buffer, CardMessageDialogBody *layout);
 
 
 extern struct S_800491F4 *card_boot_link_message_display_entries(void *ptr);
-extern void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *context, s32 value);
-extern s32 card_boot_close_message_dialog(s32 flagLinkedRecord);
 extern void register_node(void *base, void *handler);
 extern void bzero(void *ptr, s32 size);
 extern u8 D_80022CD8[];

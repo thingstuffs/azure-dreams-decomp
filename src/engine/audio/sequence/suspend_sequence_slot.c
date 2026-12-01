@@ -4,13 +4,12 @@
 #include "engine/audio/spu.h"
 #include "slus/data.h"
 extern s32 audio_sequence_active[4];
-extern u8 audio_voice_records[0x78 * 24];
 
 /* Process eligible entries and set the selected slot state to 4. */
 void suspend_sequence_slot(s16 slot_index)
 {
     SpuVoiceAttr_ request;
-    u8 *entry;
+    SoundVoiceRecord *entry;
     s32 entry_index;
     s32 *entry_id;
     SoundSequenceSlot *slots;
@@ -21,8 +20,8 @@ void suspend_sequence_slot(s16 slot_index)
         entry_id = audio_voice_masks;
         entry = audio_voice_records;
 loop:
-        if (*(u16 *)(entry + 6) < 0x10U) {
-            if (*(u16 *)(entry + 0x1A) != 0) {
+        if (entry->channel < 0x10U) {
+            if (entry->active != 0) {
                 s32 request_type;
                 request_type = 3;
                 request.mask = request_type;
@@ -33,7 +32,7 @@ loop:
             }
         }
         entry_id++;
-        entry += 0x78;
+        entry++;
         {
             s32 entry_count = audio_voice_count[0];
             /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers. */

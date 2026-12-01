@@ -11,36 +11,13 @@
 #include "engine/node/allocation.h"
 struct ObjectNodeHeader;
 
-typedef struct S_8015886C_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-} S_8015886C_1;   /* work in func_8015886C */
 
    /* part_a in func_8015886C */
 
-typedef struct S_8015886C_5 {
-    u8 pad_00[0xA4];
-    void * unk_A4;
-} S_8015886C_5;   /* current in func_8015886C */
 
-typedef struct S_8015886C_6 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u16 unk_04;
-    u16 unk_06;
-    u8 pad_08[0x90];
-    u32 unk_98;
-} S_8015886C_6;   /* child in func_8015886C */
 
    /* elem in func_8015886C */
 
-typedef struct S_8015886C_8 {
-    u8 pad_00[0xA4];
-    void * unk_A4;
-} S_8015886C_8;   /* base in func_8015886C */
 
 extern s32 generate_random_value(void);
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);

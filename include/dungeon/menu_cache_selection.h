@@ -34,7 +34,6 @@ typedef struct CachedSelectionPanelNode {
     CachedSelectionPanel panel;
 } CachedSelectionPanelNode;
 
-extern u8 menu_leaf_template_6[12];
 extern char *cached_selection_row_indicator_texts[2];
 
 void enqueue_script_message_command(void);

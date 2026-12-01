@@ -10,7 +10,6 @@
 #include "sdk/libc.h"
 #include "dungeon/data.h"
 
-extern u8 D_8002822C[12];
 
 /* Spawn two pairs of effects at random offsets around the source. */
 void spawn_paired_random_effects(ObjectNodeHeader *source, s16 effect_param, s32 render_param)

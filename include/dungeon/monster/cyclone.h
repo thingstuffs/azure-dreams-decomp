@@ -20,7 +20,7 @@ typedef struct RandomizedMotionObjectBody {
 
 /* Direction, delay, and scale phase for the delayed directional render object. */
 typedef struct DirectionalRenderObjectBody {
-    u16 phase;
+    s16 phase;
     s16 ticks;
     s16 facing_angle;
 } DirectionalRenderObjectBody;
@@ -57,7 +57,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
 void update_action_state_direction_specific(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *sprite, ActorRecord *actor);
 
 struct Actor;
-void update_cyclone_actor(struct Actor *input_actor, ObjectPosition *input_motion, SpriteFrameState *input_entity);
+void update_cyclone_actor(struct ActorRecord *input_actor, ObjectPosition *input_motion, SpriteFrameState *input_entity);
 
 s32 clear_anorexia_if_present(void *object);
 void show_entity_message_with_prefix(s32 dispatch_mode, ActorRecord *input);
@@ -71,4 +71,7 @@ typedef struct {
 extern u8 cyclone_attack_start_direction_frames;
 extern u8 cyclone_defeat_direction_frames;
 extern u8 dungeon_cyclone_exclamation_message[];
+extern u8 cyclone_hurt_direction_frames[];
+extern u8 cyclone_palette_row[];
+
 #endif

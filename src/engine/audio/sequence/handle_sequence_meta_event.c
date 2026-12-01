@@ -3,41 +3,13 @@
 #include "slus.h"
 #include "slus/audio_sequence_state_data.h"
 
-typedef struct {
-    s32 f00;
-    s32 f04;
-    s32 f08;
-    s32 f0c;
-    s32 f10;
-    s32 f14;
-    s32 f18;
-    s32 f1c;
-    s32 f20;
-    s32 f24;
-    s32 f28;
-    s32 f2c;
-    s32 f30;
-    s32 f34;
-    s32 f38;
-    s32 f3c;
-    s32 f40;
-    s32 f44;
-    s8 f48;
-    u8 f49;
-    u8 f4a;
-    s8 f4b;
-    s8 f4c;
-    s8 f4d[3];
-} S_80085FA8;
 
-extern s32 read_sequence_byte(S_80085FA8 *a0);
 extern s32 audio_sequence_format[];
-extern S_80085FA8 audio_sequence_tracks[];
 
 /* Handles sequence metadata events, updating tempo and marking track endings. */
-void handle_sequence_meta_event(S_80085FA8 *track, s32 event_type)
+void handle_sequence_meta_event(SequenceTrack *track, s32 event_type)
 {
-    S_80085FA8 *tempo_track;
+    SequenceTrack *tempo_track;
     s32 event_or_bpm;
     u32 track_tempo;
     u32 track_limit;
@@ -53,46 +25,46 @@ void handle_sequence_meta_event(S_80085FA8 *track, s32 event_type)
         add_to_sequence_counter(track, read_base_128_vlq(track));
         return;
     case 0x2F:
-        track->f2c = 1;
+        track->track_finished = 1;
         read_sequence_byte(track);
         return;
     case 0x51:
         if (audio_sequence_format[0] == 1) {
-            track->f20 = read_big_endian_word(track) & 0xFFFFFF;
+            track->tempo = read_big_endian_word(track) & 0xFFFFFF;
         } else {
-            track->f20 = read_sequence_byte(track) << 0x10;
-            track->f20 = track->f20 | (read_sequence_byte(track) << 8);
-            track->f20 = track->f20 | read_sequence_byte(track);
+            track->tempo = read_sequence_byte(track) << 0x10;
+            track->tempo = track->tempo | (read_sequence_byte(track) << 8);
+            track->tempo = track->tempo | read_sequence_byte(track);
         }
-        bpm = 0x03938700U / (u32) track->f20;
-        track->f24 = bpm;
-        track->f20 = bpm;
-        event_or_bpm = track->f24;
+        bpm = 0x03938700U / (u32) track->tempo;
+        track->tick_step = bpm;
+        track->tempo = bpm;
+        event_or_bpm = track->tick_step;
         timing_value = ((u32) event_or_bpm * 100U) / 115U;
-        track->f24 = timing_value;
+        track->tick_step = timing_value;
         timing_value = timing_value < 0x100U;
         if (timing_value == 0) {
-            track->f24 = 0xFF;
+            track->tick_step = 0xFF;
         }
         timing_value = audio_sequence_timing_division[0];
         if (timing_value != 0x1E) {
             if (timing_value < 0x1FU ? timing_value == 0x18 : timing_value == 0x3C) {
-                scaled_tempo = (u32) track->f24 >> 1;
-                track->f24 = scaled_tempo;
+                scaled_tempo = (u32) track->tick_step >> 1;
+                track->tick_step = scaled_tempo;
             }
         } else {
-            scaled_tempo = (u32) track->f24 >> 2;
-            track->f24 = scaled_tempo;
+            scaled_tempo = (u32) track->tick_step >> 2;
+            track->tick_step = scaled_tempo;
         }
         track_index = 0;
-        track_tempo = track->f24;
+        track_tempo = track->tick_step;
         track_count = audio_sequence_track_count[0];
         if (track_count != 0) {
             track_limit = track_count;
             do {
                 tempo_track = &audio_sequence_tracks[track_index];
-                tempo_track->f24 = track_tempo;
-                tempo_track->f20 = track_tempo;
+                tempo_track->tick_step = track_tempo;
+                tempo_track->tempo = track_tempo;
             } while (++track_index < track_limit);
             return;
         }
@@ -107,7 +79,7 @@ void handle_sequence_meta_event(S_80085FA8 *track, s32 event_type)
         return;
     case 0x58:
         read_sequence_byte(track);
-        track->f34 = read_big_endian_word(track);
+        track->unk_34 = read_big_endian_word(track);
         return;
     case 0x59:
         read_sequence_byte(track);

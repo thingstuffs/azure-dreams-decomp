@@ -84,14 +84,9 @@ void update_boss_actor_action(ActorRecord *actor, ObjectPosition *context, Sprit
 void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite);
 
-typedef union GhoshFadeColor {
-    s32 word;
-    struct { s8 r, g, b, pad; } rgb;
-} GhoshFadeColor;
-
 typedef struct GhoshTrailFade {
-    u8 r, g, b, pad03;
-    GhoshFadeColor scaled;
+    SpriteColor initial_color;
+    SpriteColor scaled;
     s32 color;
     u8 pad0C[0x26];
     s16 steps;
@@ -113,7 +108,7 @@ s32 get_actor_height_difference(ActorRecord *left_record, ActorRecord *right_rec
 struct Ent *prepare_directional_attack(ActorRecord *actor, SpriteFrameState *sprite, s16 facing, s32 mode, void *extra);
 void install_boss_action_handler(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *flag_owner);
 
-void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, SpriteFrameState *sprite, void *actor_in);
+void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, SpriteFrameState *sprite, ActorRecord *actor);
 void create_scene_brighten_effect(void);
 void spawn_rising_trail_emitter(void);
 void update_rising_trail_emitter(void *record_data, ObjectPosition *state);
@@ -171,4 +166,12 @@ extern u8 *D_80174BEC[];
 
 extern u8 D_800777B8;
 extern u8 dungeon_ghosh_fight_banner_message[];
+extern ActorActionHandler ghosh_callbacks[256];
+
+typedef struct {
+    u8 bytes[12];
+} Blob12;
+
+extern Blob12 D_80174AC8;
+
 #endif

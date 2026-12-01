@@ -28,7 +28,7 @@ void update_actor_action_transition(ActorRecord *state, ObjectPosition *update_m
             sprite,
             direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
             0);
-        if (state->unk_B0.bytes[0] == 0) {
+        if (state->unk_B0.parts.state == 0) {
             create_owner_linked_directional_object(state, update_mode, sprite);
         }
     }

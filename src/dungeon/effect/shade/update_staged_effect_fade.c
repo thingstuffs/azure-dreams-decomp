@@ -8,23 +8,8 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
 
-typedef struct S_80025E48_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-    u8 pad_0C[0x2];
-    s16 unk_0E;
-    u8 pad_10[0x2];
-    s16 unk_12;
-    u8 pad_14[0x2];
-    s16 unk_16;
-} S_80025E48_1;   /* arg1 in update_staged_effect_fade */
-
 /* Update the effect position, staged motion, and color fades, then mark completion. */
-void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *points, SpriteFrameState *tint)
+void update_staged_effect_fade(EffectObjectGroupsBody *effect, ObjectPosition *position, SpriteFrameState *tint)
 {
     GpuRectBuffer draw_params;
     s16 state;
@@ -40,13 +25,13 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *poi
     } else {
         angle = held_angle - effect->spin_angle * 0x10;
     }
-    points->unk_02 = effect->center_x +
+    position->x.w.i = effect->center_x +
         ((effect->radius * rcos(angle)) >> 10);
-    points->unk_06 = effect->center_y +
+    position->y.w.i = effect->center_y +
         ((effect->radius * rsin(angle)) >> 10);
-    points->unk_0E = effect->center_x +
+    position->velocity_x.w.i = effect->center_x +
         ((effect->radius * rcos(angle)) >> 10);
-    points->unk_12 = effect->center_y +
+    position->velocity_y.w.i = effect->center_y +
         ((effect->radius * rsin(angle)) >> 10);
 
     state = effect->stage;
@@ -60,7 +45,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *poi
             u16 phase;
             u16 frames_left;
 
-            if ((s16)effect->max_radius > effect->radius) {
+            if (effect->max_radius > effect->radius) {
                 effect->radius++;
                 color = tint->color.c.g;
             } else {
@@ -90,7 +75,7 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *poi
         {
             u16 frames_left;
 
-            points->unk_16 += (s16)effect->rise_step >> 1;
+            position->velocity_z.w.i += (s16)effect->rise_step >> 1;
             effect->rise_step++;
             frames_left = effect->stage_ticks - 1;
             effect->stage_ticks = frames_left;
@@ -142,14 +127,14 @@ void update_staged_effect_fade(EffectObjectGroupsBody *effect, S_80025E48_1 *poi
             u16 angle_step;
             u16 frames_left;
 
-            points->unk_0A +=
-                (points->unk_16 - points->unk_0A) /
+            position->z.w.i +=
+                (position->velocity_z.w.i - position->z.w.i) /
                 effect->stage_ticks;
             angle_step = effect->spin_speed;
             effect->spin_speed = angle_step + 1;
             effect->spin_angle += angle_step;
             effect->radius +=
-                (((s32)(effect->max_radius << 16) >> 17) -
+                ((effect->max_radius >> 1) -
                  effect->radius) / effect->stage_ticks;
 
             if ((effect->group_index == 0) &&

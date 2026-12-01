@@ -3,12 +3,8 @@
 #include "town/map/surface_queries.h"
 #include "town/map.h"
 
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 pad;
-} S_8008ECC0;
+#include "shared/vector.h"
+#include "town/scene/secondary_probe_samples_data.h"
 
 typedef struct {
     SurfaceQueryPosition position;
@@ -16,14 +12,14 @@ typedef struct {
 } S_8008ECC0_Vec;
 
 /* Queries a surface X bound at an indexed offset, subtracting that offset's X unless the result is 0x7FFF. */
-s16 evaluate_summed_vector_minus_base(S_8008ECC0 *position, S_8008ECC0 *offsets, s32 offset_index)
+s16 evaluate_summed_vector_minus_base(IntVector3 *position, TownProbeSample *offsets, s32 offset_index)
 {
     S_8008ECC0_Vec query_position;
-    S_8008ECC0 *offset;
+    TownProbeSample *offset;
     s16 result;
 
-    offset_index *= sizeof(S_8008ECC0);
-    offset = (S_8008ECC0 *)(offset_index + (unsigned long)offsets);
+    offset_index *= sizeof(TownProbeSample);
+    offset = (TownProbeSample *)(offset_index + (unsigned long)offsets);
     query_position.position.x.v = position->x + offset->x;
     query_position.position.y.v = position->y + offset->y;
     query_position.position.z.v = position->z + offset->z;

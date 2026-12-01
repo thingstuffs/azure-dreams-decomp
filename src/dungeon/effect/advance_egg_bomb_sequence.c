@@ -1,4 +1,5 @@
 #include "dungeon/effect.h"
+#include "dungeon/actor.h"
 #include "dungeon/actor/status.h"
 #include "shared/actor_status_ids.h"
 #include "common.h"
@@ -27,32 +28,12 @@ typedef struct {
     u16 z;
 } Coord;
 
-s32 choose_usable_ability_or_attack(ActorRecord *actor, struct Actor *target, u16 *out_angle, s32 prefer_ability);
-s32 choose_best_eligible_entry(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/actor/effect.h"
 #include "dungeon/player/object.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 
-
-typedef struct S_800B7774_2 {
-    u8 pad_00[0x11];
-    u8 unk_11;
-    u8 pad_12[0x1];
-    u8 unk_13;
-    u8 pad_14[0x4];
-    s32 unk_18;
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    u16 unk_2A;
-    u8 pad_2C[0x17];
-    u8 unk_43;
-    u8 pad_44[0x2];
-    u8 pad_46[2];
-    u8 pad_48[0x18];
-    s32 unk_60;
-} S_800B7774_2;
 
 
 typedef struct S_800B7774_4 {
@@ -70,7 +51,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, Coord *position, void *eff
     s16 phase;
     ActorRecord *monster;
     ActorRecord *tracked_monster;
-    s32 action_data;
+    ActorRecord *action_data;
     void *message_id;
     s32 action_id;
     s32 target_experience;
@@ -169,11 +150,11 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, Coord *position, void *eff
     case 2:
         monster = egg_bomb->unk_04;
         if (egg_bomb->unk_0E == 0) {
-            ((S_800B7774_2 *)monster)->unk_60 = choose_best_eligible_entry(NODE_HEADER(monster)->sprite, monster, 2);
+            monster->target = choose_best_eligible_entry(NODE_HEADER(monster)->sprite, monster, 2);
             {
                 g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 2);
             }
-            action_data = ((S_800B7774_2 *)monster)->unk_60;
+            action_data = monster->target;
             monster->action_flags = 0x800C;
             if (action_data != 0) {
                 action_id = choose_usable_ability_or_attack(monster, action_data, &action_parameter, 1);

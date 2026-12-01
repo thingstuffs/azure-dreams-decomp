@@ -10,7 +10,6 @@
 /* single s32 "mode" flag, forced hi/lo access via size > 8 (shared with
  * sibling functions in this family, e.g. sound_tick_guarded_periodic_update/sound_run_guarded_sequence_update). */
 
-extern s32 DisableEvent(s32 event);
 
 /* Stops the periodic-update counter, closes its event, and clears the mode and critical-section flags. */
 void close_timer_2_update_event(void)

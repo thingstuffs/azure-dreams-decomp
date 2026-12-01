@@ -41,7 +41,7 @@ typedef struct {
 extern s32 resolve_record_orientation_or_fallback(s32, void *, void *, s32);
 
 /* Advance the actor's directional animation state and delayed transition. */
-void advance_direction_gated_actor_action(S_8003E2D8 *controller, void *context, S_arg2 *actor, ActorRecord *facing) {
+void advance_direction_gated_actor_action(S_8003E2D8 *controller, ObjectPosition *context, S_arg2 *actor, ActorRecord *facing) {
     s32 state;
     s32 query_result;
     s32 direction;
@@ -78,7 +78,7 @@ void advance_direction_gated_actor_action(S_8003E2D8 *controller, void *context,
     case 2:
         if ((actor->flags & 0x8000) || (g_dungeon_status.activity_counts.parts.pending_action_count < 2)) {
             if (controller->field110 != 0) {
-                begin_deferred_player_item_effect(controller, (unsigned long)context, actor, facing);
+                begin_deferred_player_item_effect(controller, context, actor, facing);
                 return;
             }
             actor->frame_table = player_facing_camera_end_direction_frames;

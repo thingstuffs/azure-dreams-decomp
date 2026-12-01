@@ -8,6 +8,8 @@
 #include "frontend/libcard/interfaces.h"
 #include "engine/menu.h"
 #include "frontend/libcard.h"
+#include "main.h"
+
 
 /* Initializes record values and installs its callback pointer. */
 void card_boot_create_menu_child_panels(CardChooserBody *chooser) {

@@ -32,4 +32,6 @@ extern u8 dungeon_picket_exclamation_message[];
 extern u8 dungeon_picket_steal_failed_tail_message[];
 extern u8 dungeon_picket_steal_item_lead_message[];
 extern u8 picket_frame_set_7;
+extern u8 picket_frame_set_9;
+
 #endif

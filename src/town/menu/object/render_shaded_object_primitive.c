@@ -9,7 +9,7 @@ typedef struct S_800A1D1C_1 {
     u8 pad_00[0xA];
     s16 unk_0A;
     u8 pad_0C[0x4];
-    union { u8 u8; s16 s16; } unk_10;   /* accessed as both */
+    u8 pad_10[0x2];
 } S_800A1D1C_1;
 
 typedef struct S_800A1D1C_2 {

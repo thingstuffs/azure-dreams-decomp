@@ -13,6 +13,7 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/level.h"
 #include "dungeon/actor.h"
+#include "dungeon/actor/position.h"
 #include "dungeon/item.h"
 #include "engine/entity.h"
 #include "engine/object.h"
@@ -28,7 +29,6 @@ typedef ActorActionHandler Callback;
 #include "engine/texture.h"
 
 struct Owner_800A48F0; 
-struct ActorRecord; struct Rec_func_800A9E70_arg0; struct S_800A9E70_2; s32 refresh_actor_facing_and_lifecycle(struct Rec_func_800A9E70_arg0 *, s32, struct S_800A9E70_2 *, struct ActorRecord *);
 void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern Callback beldo_large_callbacks[];
@@ -61,9 +61,9 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     s32 signed_height;
     s32 height_offset;
 
-    if (body->unk_B0.bytes[1] == 0 &&
+    if (body->unk_B0.parts.step == 0 &&
         !(GAME_STATE->log.head.flags & 1) && g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
-        body->unk_B0.bytes[1] = 1;
+        body->unk_B0.parts.step = 1;
         queue_pool_service_script(D_80173DDC);
         body->pending_turn_updates = 0;
         body->action_phase = 0;
@@ -83,7 +83,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         } while (slot_index >= 0);
     }
 
-    if (body->unk_B0.bytes[0] == 1) {
+    if (body->unk_B0.parts.state == 1) {
         set_or_clear_actor_status_slot(actor, STATUS_SPEED, 1);
     } else {
         clear_slots_of_type(actor, STATUS_SPEED);
@@ -105,7 +105,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         void *call_data = sprite;
 
         initial_state = actor->pending_turn_updates;
-        if (refresh_actor_facing_and_lifecycle(call_owner, (s32)(call_motion), call_data, actor) != 0) {
+        if (refresh_actor_facing_and_lifecycle(call_owner, call_motion, call_data, actor) != 0) {
             return;
         }
     }

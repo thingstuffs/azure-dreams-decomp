@@ -1,29 +1,22 @@
 #include "common.h"
 #include "town/player.h"
 #include "town/player/position.h"
+#include "town/player/state_fields.h"
 
-typedef struct {
-    u8 unk0[0xC];
-    s32 velocity_x;
-    s32 velocity_y;
-} TownObject;
-
-extern void update_state_limits(TownObject *);
+extern void update_state_limits(ObjectPosition *position);
 
 /* Update the object and clear fields selected by the combined status flags. */
-s32 update_object_and_clear_status_fields(TownObject *object) {
-    void *object_data;
+s32 update_object_and_clear_status_fields(ObjectPosition *position) {
     s32 status_flags;
 
-    update_state_limits(object);
-    object_data = (u8 *)object + 4;
-    status_flags = clamp_coordinates_to_bounds(object, object_data);
-    status_flags |= push_point_to_containing_edges(object, object_data);
+    update_state_limits(position);
+    status_flags = clamp_coordinates_to_bounds(&position->x.v, &position->y.v);
+    status_flags |= push_point_to_containing_edges(&position->x.v, &position->y.v);
     if (status_flags & 0x11) {
-        object->velocity_x = 0;
+        position->velocity_x.v = 0;
     }
     if (status_flags & 0x1100) {
-        object->velocity_y = 0;
+        position->velocity_y.v = 0;
     }
     return status_flags;
 }

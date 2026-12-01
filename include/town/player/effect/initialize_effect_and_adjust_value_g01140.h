@@ -93,7 +93,6 @@ extern s32 D_800D0CC0[];
 /* extern */
 /* extern */
 /* extern */
-s32 update_object_and_clear_status_fields();
 extern s32 D_800A5A98;
 extern s16 town_scene_effect_flips[];
 extern u8 town_position_reference_state[];
@@ -117,8 +116,6 @@ extern u8 D_800903FC[];
 extern s32 town_movement_speed;
 
 /* Functions defined in this translation unit. */
-void initialize_effect_and_adjust_value(void *object, ObjectPosition *record, struct SpriteFrameState *sprite);
-s32 compute_height_based_offset(ObjectPosition *state);
 void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *object);
 void update_actor_movement_and_actions(State *state, ObjectPosition *actor);
 void update_actor_effect_transition(S_800A5DF8_4 *state, ObjectPosition *actor, struct SpriteFrameState *sprite);

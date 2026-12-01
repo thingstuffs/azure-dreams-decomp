@@ -1,3 +1,4 @@
+#include "slus/stream_cue.h"
 #include "shared/audio_commands.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "engine/entity/effect_slots.h"
@@ -1063,7 +1064,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
         advance_status_timers(object);
-        ((R16_801725A4_S_801725A4_1 *)object)->unk_6D--;
+        object->pending_turn_updates--;
         body->unk_8C.address = ((u8 *)dispatch_clown_actions);
         object->target_tile_y = 0;
         object->target_tile_x = 0;
@@ -1114,7 +1115,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
         advance_status_timers(object);
         object->target_tile_y = 0;
         object->target_tile_x = 0;
-        ((R16_801725A4_S_801725A4_1 *)object)->unk_6D--;
+        object->pending_turn_updates--;
         object->action_flags &= 0x7FFF;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
@@ -1787,20 +1788,20 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         run_cd_image_commands(((s32 *)D_801742CC), &clown_image_load_done, 0);
         state->unk_A4.halves.high.s = 0;
         state->action_phase = (u8) (state->action_phase + 1);
-        model_view->unk_8A = (u16) model_view->unk_28.at02_u16.v;
+        model_view->unk_8A = (u16) model_view->unk_2A;
         model_view->unk_1C.at00_s32.v =
             (s32) (model_view->unk_1C.at00_s32.v & 0xFFFBFFFF);
     }
     case 2:
     {
         Rec_D_80082E80 *model_view = model;
-        direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) model_view->unk_28.at02_u16.v + 0x100)
+        direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) model_view->unk_2A + 0x100)
             >> 9) & 7;
         if (clown_image_load_done == 0 || direction != 2) {
             if (direction == 2) {
                 return;
             }
-            model_view->unk_28.at02_u16.v = (u16) (model_view->unk_28.at02_u16.v + 0x200);
+            model_view->unk_2A = (u16) (model_view->unk_2A + 0x200);
             return;
         }
         run_cd_image_commands(((s32 *)D_801742CC), &clown_image_load_done, 1);

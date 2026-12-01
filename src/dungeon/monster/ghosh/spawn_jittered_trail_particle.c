@@ -8,15 +8,6 @@
 #include "engine/node/allocation.h"
 #include "sdk/libc.h"
 
-typedef struct S_80171F30_4 {
-    s32 unk_00;
-    u8 pad_04[0x4];
-    s32 unk_08;
-    u8 pad_0C[0x26];
-    s16 unk_32;
-    s16 unk_34;
-} S_80171F30_4;   /* tail in spawn_jittered_trail_particle */
-
 #include "dungeon/data.h"
 extern u8 D_80171CC0[];
 extern u8 D_80171E60[];
@@ -30,7 +21,7 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
     SpriteFrameState *header;
     void *call_object;
     void *init_data;
-    S_80171F30_4 *tail;
+    GhoshTrailFade *fade;
     register s32 resource_addr;
     s32 mode_index;
     register s16 tail_value;
@@ -105,11 +96,11 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *parent, s32 state_value, s1
     call_object = object;
     init_data = ghosh_object_callback_2;
     header = object->sprite;
-    tail = NODE_BODY(object);
+    fade = NODE_BODY(object);
     header->depth_bias = 0;
-    tail->unk_32 = tail_value;
-    tail->unk_34 = tail_value;
+    fade->steps = tail_value;
+    fade->divisor = tail_value;
     register_node(call_object, init_data);
-    tail->unk_00 = state_value;
-    tail->unk_08 = state_value;
+    fade->initial_color.word = state_value;
+    fade->color = state_value;
 }

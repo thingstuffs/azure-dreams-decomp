@@ -88,7 +88,10 @@ void advance_sprite_animation_and_textures(void *entity);                      /
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 void update_actor_status_and_mp(ActorRecord *entity);                      /* extern */
-s32 refresh_actor_facing_and_lifecycle();  /* extern */
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 
 extern u8 D_8006EE9C[16];
 extern u8 kewne_spawn_pool_script[16];

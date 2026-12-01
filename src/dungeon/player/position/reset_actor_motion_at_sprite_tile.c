@@ -8,11 +8,7 @@
 
 
 /* Set the facing animation, reset actor state, and update the map entry. */
-void reset_actor_motion_at_sprite_tile(void *actor_state, void *map_entry, SpriteFrameState *sprite, void *entity) {
-    ActorRecord *state = actor_state;
-    ObjectPosition *motion = map_entry;
-    ActorRecord *actor = entity;
-
+void reset_actor_motion_at_sprite_tile(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     sprite->frameTable = D_800DD120;
     set_sprite_animation_frame(sprite, D_800DD120[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
         1);

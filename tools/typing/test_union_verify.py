@@ -22,6 +22,19 @@ class UnionVerifyTests(unittest.TestCase):
         self.assertEqual(reviewed[0][0]['evidence'], 'Byte diff at +0x12')
 
 
+    def test_keeps_a_held_trial_record(self):
+        row = {
+            'kind': 'packed', 'members': [{'name': 'at00'}, {'name': 'at02'}],
+            'uses': {'at00': {'src': 3, 'include': 0}, 'at02': {'src': 0, 'include': 0}},
+            'status': 'unproven', 'hold_reason': 'bytes_need_both_views',
+            'evidence': 'Held (bytes_need_both_views): at00 tried, src/a.c differs',
+        }
+        (reviewed, _, verdict), = list(verify([row]))
+        self.assertEqual(reviewed['status'], 'unproven')
+        self.assertEqual(reviewed['evidence'], 'Held (bytes_need_both_views): at00 tried, src/a.c differs')
+        self.assertEqual(verdict, 'unproven')
+
+
     def test_keeps_manual_retirement_of_a_historical_row(self):
         row = {
             'kind': 'sign_pun', 'count_basis': 'retired_historical',

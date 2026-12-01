@@ -42,7 +42,7 @@ void begin_deferred_item_action(void *record_data, void *unused_position, void *
 void *begin_holding_item(void *actor, void *action, void *target, void *item);
 void copy_item_category_damage(u8 *entry, struct DungeonItemEntry *item);
 void snapshot_inventory_familiar_records(void);
-void begin_deferred_player_item_effect(void *object, unsigned long unused_1, void *unused_2, ActorRecord *actor);
+void begin_deferred_player_item_effect(void *object, ObjectPosition *unused_position, void *unused_2, ActorRecord *actor);
 
 
 /* The final context is null for state 0x2D; a non-null context selects 0x2C. */
@@ -54,7 +54,7 @@ struct Unit;
 s32 collect_ground_item(struct Ctx *ctx, char *text, struct SpriteFrameState *sprite, struct Unit *unit);
 
 #include "records/Rec_func_8008ACDC_arg0.h"
-s16 dispatch_selected_item_use(Rec_func_8008ACDC_arg0 *actor, s16 item_id, s16 other_item_id);
+s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item_id);
 
 
 void update_item_target_selection(PlayerRecord *state, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite, ActorRecord *context);
@@ -74,4 +74,6 @@ extern u8 dungeon_item_held_cursed_cannot_remove_tail_message[];
 extern u8 dungeon_item_held_tail_message[];
 extern u8 dungeon_item_held_taken_off_tail_message[];
 extern u8 dungeon_item_hold_conflict_lead_message[];
+extern u8 D_800DD704[];
+
 #endif

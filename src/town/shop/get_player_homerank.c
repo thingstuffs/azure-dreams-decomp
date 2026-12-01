@@ -1,12 +1,9 @@
+#include "town/shop/home_rank.h"
 #include "common.h"
 #include "shared/game_state.h"
 #include "town/shop.h"
 
-typedef struct {
-    u8 bytes[4];
-} FourBytes;
 
-extern FourBytes D_8008925C;
 
 /* get_player_homerank: Return the index of the player home value or the first zero in the four-byte table. */
 s32 get_player_homerank(void) {

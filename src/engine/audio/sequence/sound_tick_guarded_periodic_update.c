@@ -3,12 +3,7 @@
 #include "slus.h"
 #include "slus/data.h"
 
-typedef struct {
-    s32 v;
-    s32 pad[2];
-} PaddedS32;
 
-extern PaddedS32 audio_maintenance_ticks;
 
 /* Runs an enabled update with a reentry guard and periodic maintenance. */
 long long sound_tick_guarded_periodic_update(void)

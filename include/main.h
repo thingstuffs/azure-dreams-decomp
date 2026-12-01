@@ -33,13 +33,11 @@ s32 card_boot_latch_hw_timeout(void);
 s32 card_boot_latch_hw_new_card(void);
 
 /* func_8000DA80.c */
-void card_boot_open_events(void);
 
 /* func_8000DEA0.c */
 void card_boot_init_server(void);
 
 /* func_8000DF18.c */
-void card_boot_close_events(void);
 
 /* func_8000E0E0.c */
 s32 card_boot_get_operation_state(void);

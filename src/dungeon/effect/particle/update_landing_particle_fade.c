@@ -3,46 +3,14 @@
 #include "shared/dungeon_height_query.h"
 #include "common.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/particle/landing_sparks.h"
 
-
-
-
-
-typedef struct S_80165AB8_1 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } x; /* 0x00 */   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } y; /* 0x04 */   /* overlapping accesses */
-    union {
-        struct { s32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-        struct { u8 pad[0x2]; u16 v; } at02u;
-    } z; /* 0x08 */   /* overlapping accesses */
-    s32 velocity_x; /* 0x0C */
-    s32 velocity_y; /* 0x10 */
-    s32 velocity_z; /* 0x14 */
-} S_80165AB8_1;   /* arg1 in update_landing_particle_fade */
-
-typedef struct S_80165AB8_2 {
-    u8 pad_00[0xC];
-    s8 red; /* 0x0C */
-    s8 green; /* 0x0D */
-    s8 blue; /* 0x0E */
-    u8 pad_0F[0x1];
-    u16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 scale_x; /* 0x1C */
-    u16 scale_y; /* 0x1E */
-} S_80165AB8_2;   /* arg2 in update_landing_particle_fade */
 
 /* Updates object motion, landing, and fading before marking it finished. */
-void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object_arg, u8 *motion_arg, u8 *sprite_arg)
+void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object, ObjectPosition *motion, SpriteFrameState *sprite)
 {
-    S_80165AB8_2 *sprite = sprite_arg;
-    S_80165AB8_1 *motion = motion_arg;
-    ScatterLandingSparksOnGridBody *object = object_arg;
     s32 height;
     u32 state;
     s32 counter_check;
@@ -51,21 +19,19 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object_arg, u8
     state = object->phase;
     switch (state) {
     case 0:
-        motion->x.at00.v += motion->velocity_x;
-        motion->y.at00.v += motion->velocity_y;
-        motion->z.at00.v += motion->velocity_z;
+        motion->x.v += motion->velocity_x.v;
+        motion->y.v += motion->velocity_y.v;
+        motion->z.v += motion->velocity_z.v;
 
-        height = motion->z.at02.v;
-        motion->velocity_z += object->gravity;
-        if (((s16)sample_terrain_surface_height(motion->x.at02.v,
-                           motion->y.at02.v,
-                           (s16)(motion->z.at02u.v - 4)) - 15) < height) {
+        height = motion->z.w.i;
+        motion->velocity_z.v += object->gravity;
+        if (((s16)sample_terrain_surface_height((u16)motion->x.w.i,
+                           (u16)motion->y.w.i, (s16)(motion->z.w.i - 4)) - 15) < height) {
             object->unk_54 = 0;
-            motion->z.at02.v =
-                (s16)sample_terrain_surface_height(motion->x.at02.v,
-                              motion->y.at02.v,
-                              (s16)(motion->z.at02u.v - 4)) - 2;
-            motion->z.at00u.v = 0;
+            motion->z.w.i =
+                (s16)sample_terrain_surface_height((u16)motion->x.w.i,
+                              (u16)motion->y.w.i, (s16)(motion->z.w.i - 4)) - 2;
+            motion->z.w.frac = 0;
             object->ticks = 0;
             object->phase++;
         }
@@ -77,7 +43,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object_arg, u8
             return;
         }
 
-        (*(u16 *)((u8 *)object + (-2))) |= NODE_REMOVE;
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
 
@@ -105,17 +71,17 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object_arg, u8
         if ((s16)object->ticks++ < 20) {
             return;
         }
-        sprite->unk_10 = 0;
-        sprite->unk_14 |= 0xC;
+        sprite->tpage_abr = 0;
+        sprite->flags |= 0xC;
 
         object->ticks = 0;
         object->phase++;
         return;
 
     case 4:
-        sprite->red =
+        sprite->color.c.r =
             ((10 - (s16)object->ticks) * 255) / 10;
-        sprite->green = sprite->blue =
+        sprite->color.c.g = sprite->color.c.b =
             ((10 - (s16)object->ticks) * 32) / 10;
         counter_check = object->ticks;
         next_tick = counter_check + 1;
@@ -125,7 +91,7 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object_arg, u8
             return;
         }
 
-        (*(u16 *)((u8 *)object + (-2))) |= NODE_REMOVE;
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 
         return;

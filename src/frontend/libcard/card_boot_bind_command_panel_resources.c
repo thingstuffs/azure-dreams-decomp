@@ -5,7 +5,6 @@
 #include "frontend/libcard.h"
 #include "slus.h"
 
-extern u8 menu_leaf_template_6[];
 
 /* Initialize the object's shared references and three data block references. */
 void card_boot_bind_command_panel_resources(CardCommandPanelBody *object)

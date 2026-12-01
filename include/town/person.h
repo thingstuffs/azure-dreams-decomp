@@ -182,4 +182,6 @@ void init_person_slot_81(TownObjectRecord *object, ObjectPosition *unused_positi
 extern s32 D_800D61F8[];
 extern s32 D_800D64F0[];
 
+extern TownIndexedHandler reaction_action_handlers[];
+
 #endif

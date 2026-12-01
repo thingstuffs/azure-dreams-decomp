@@ -39,30 +39,6 @@ typedef struct {
     s32 words[35];
 } CreatureSave;
 
-typedef struct S_func_800B1364_1 {
-    u8 pad_00[0x8C];
-    void *unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u8 pad_98[0x2];
-    s8 unk_9A;
-    u8 unk_9B;
-    u8 pad_9C[0x20];
-    u8 *unk_BC;
-    u8 *unk_C0;
-} S_func_800B1364_1;
-
-
-typedef struct S_func_800B1364_4 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x30];
-    void *unk_5C;
-    void *unk_60;
-    u8 pad_64[0x24];
-    u16 unk_88;
-    s16 unk_8A;
-} S_func_800B1364_4;
 
 typedef struct S_func_800B1364_5 {
     u8 pad_00[0x11];
@@ -105,23 +81,9 @@ typedef struct S_func_800B1364_11 {
     u8 unk_01;
 } S_func_800B1364_11;
 
-typedef struct S_func_800B1364_12 {
-    u8 pad_00[0x2];
-    u8 unk_02;
-} S_func_800B1364_12;
-
-typedef struct S_func_800B1364_13 {
-    s32 unk_00;
-} S_func_800B1364_13;
-
 typedef struct S_func_800B1364_15 {
     s32 unk_00;
 } S_func_800B1364_15;
-
-typedef struct S_func_800B1364_17 {
-    u8 pad_00[0x4];
-    void *unk_04;
-} S_func_800B1364_17;
 
 typedef struct S_func_800B1364_19 {
     u16 unk_00;
@@ -134,6 +96,7 @@ struct EntityLinkNode;
 
 #include "dungeon/item.h"
 #include "engine/resource.h"
+#include "engine/item.h"
 #include "slus.h"
 
 #include "dungeon/actor/effect.h"
@@ -141,7 +104,6 @@ struct EntityLinkNode;
 #include "dungeon/level.h"
 #include "dungeon/data.h"
 #include "dungeon/player/familiar_frames.h"
-extern s32 monster_species_table;
 
 
 extern s32 D_800814A0;
@@ -151,10 +113,10 @@ extern u8 familiar_record_storage[];
 
 /* Advances the item interaction, spawning, initializing, and saving a linked creature. */
 void advance_item_interaction_and_save_creature(
-    S_func_800B1364_1 *action,
+    PlayerRecord *action,
     ObjectPosition *position,
     SpriteFrameState *sprite,
-    S_func_800B1364_4 *actor)
+    ActorRecord *actor)
 {
     SVECTOR spawn_offset;
     s16 spawn_height;
@@ -173,9 +135,9 @@ void advance_item_interaction_and_save_creature(
     u16 sprite_flags;
     u16 final_flags;
     u32 experience;
-    S_func_800B1364_12 *used_item;
-    u8 *spawn_item;
-    S_func_800B1364_12 *worn_item;
+    DungeonItemEntry *used_item;
+    DungeonItemEntry *spawn_item;
+    DungeonItemEntry *worn_item;
     u8 *direction_anim;
     GameWork *view_base;
     u8 state;
@@ -200,26 +162,26 @@ void advance_item_interaction_and_save_creature(
     S_func_800B1364_19 *release_value;
     S_func_800B1364_7 *global_state = (S_func_800B1364_7 *)((s32 *)&g_game_work.draw_buffer);
 
-    state = action->unk_9B;
+    state = action->actor.action_phase;
     switch ((u32)(state)) {
     case 0:
     {
         view_base = &g_game_work;
-        if ((((s32) (view_base->view.camera_rotation.parts.viewAngle + actor->unk_2A + 0x100) >> 9) & 7) == 2) {
+        if ((((s32) (view_base->view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7) == 2) {
             sprite->frameTable = item_interaction_start_direction_frames;
-            set_sprite_animation_frame(sprite, item_interaction_start_direction_frames[((s32) (view_base->view.camera_rotation.parts.viewAngle + actor->unk_2A
+            set_sprite_animation_frame(sprite, item_interaction_start_direction_frames[((s32) (view_base->view.camera_rotation.parts.viewAngle + actor->facing
                 + 0x100) >> 9) & 7], 0, 1);
-            next_state = action->unk_9B;
-            action->unk_96 = 0x12U;
-            action->unk_9B = (u8) (next_state + 1);
+            next_state = action->actor.action_phase;
+            action->actor.action_timer = 0x12U;
+            action->actor.action_phase = (u8) (next_state + 1);
             return;
         }
     }
-        actor->unk_2A = (s16) ((u16) actor->unk_2A + 0x200);
+        actor->facing = (s16) ((u16) actor->facing + 0x200);
         return;
     case 1:
-        sound_timer = action->unk_96 - 1;
-        action->unk_96 = sound_timer;
+        sound_timer = action->actor.action_timer - 1;
+        action->actor.action_timer = sound_timer;
         if ((sound_timer << 0x10) == 0) {
             play_sound_if_enabled(0x701);
         }
@@ -227,22 +189,21 @@ void advance_item_interaction_and_save_creature(
             return;
         }
         sprite->frameTable = item_interaction_followup_direction_frames;
-        set_sprite_animation_frame(sprite, item_interaction_followup_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->unk_2A + 0x100) >> 9) & 7], 0, 1);
-        action->unk_9B = (u8) (action->unk_9B + 1);
+        set_sprite_animation_frame(sprite, item_interaction_followup_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0, 1);
+        action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         if (!(GAME_STATE->log.head.flags & 1)) {
             build_floating_number_widget(0x22, 0xF2, 0xBA, 0x105, 0, 8);
             build_floating_number_widget(0x23, 0xE0, 0xCE, 0x104, 1, 8);
         }
         {
-            u8 *item;
-            S_func_800B1364_13 *saved_item;
+            DungeonItemEntry *item;
             void *callback;
-            item = action->unk_BC;
-            action->unk_C0 = item;
-            saved_item = (S_func_800B1364_13 *)action->unk_BC;
-            item_word = saved_item->unk_00;
+            item = action->held_item;
+            action->saved_summoning_item = item;
+            /* BYTES: The held item is read with an aligned word load. */
+            item_word = *(s32 *)action->held_item;
             callback = &dispatch_actor_state_handler;
-            action->unk_8C = callback;
+            action->actor.unk_8C.address = callback;
             /* BYTES: this slot is copied with an aligned word store. */
             *(s32 *)&held_item_record = item_word;
             return;
@@ -271,11 +232,11 @@ void advance_item_interaction_and_save_creature(
             if (command != 0x60) {
                 read_monster_script_entry();
                 sprite->frameTable = familiar_save_alt_frames;
-                set_sprite_animation_frame(sprite, familiar_save_alt_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->unk_2A + 0x100) >> 9) & 7],
+                set_sprite_animation_frame(sprite, familiar_save_alt_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                     0, 1);
                 sprite->flags = sprite->flags & 0xF7FF;
-                action->unk_8C = NULL;
-                action->unk_9B = 4U;
+                action->actor.unk_8C.address = NULL;
+                action->actor.action_phase = 4U;
                 return;
             }
             use_item = 1;
@@ -287,21 +248,21 @@ void advance_item_interaction_and_save_creature(
             append_packed_action_record(actor, 0x60, 0, 0);
             play_sound_if_enabled(0x500);
             sprite->flags = sprite->flags & 0x97FF;
-            action->unk_9B = 3U;
+            action->actor.action_phase = 3U;
             wear = (generate_random_value() & 3) + 1;
-            used_item = (S_func_800B1364_12 *)action->unk_BC;
-            used_item->unk_02 = (s8) (used_item->unk_02 - wear);
-            worn_item = (S_func_800B1364_12 *)action->unk_BC;
-            if ((s8) worn_item->unk_02 <= 0) {
-                worn_item->unk_02 = 0U;
+            used_item = action->held_item;
+            used_item->amount = (s8) (used_item->amount - wear);
+            worn_item = action->held_item;
+            if (worn_item->amount <= 0) {
+                worn_item->amount = 0U;
                 sprite->frameTable = familiar_save_alt_frames;
-                set_sprite_animation_frame(sprite, familiar_save_alt_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->unk_2A + 0x100) >> 9) & 7],
+                set_sprite_animation_frame(sprite, familiar_save_alt_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                     0, 1);
                 sprite->flags = sprite->flags & 0xF7FF;
-                action->unk_9B = 5U;
-                actor->unk_8A = find_table_value_index(action->unk_BC);
+                action->actor.action_phase = 5U;
+                actor->unk_8A = find_table_value_index(action->held_item);
             }
-            create_actor_value_popup(0xA4, actor, (s16) (0x64 - (s8) ((S_func_800B1364_12 *)action->unk_BC)->unk_02), 0);
+            create_actor_value_popup(0xA4, actor, (s16) (0x64 - action->held_item->amount), 0);
             return;
         }
         {
@@ -317,11 +278,11 @@ void advance_item_interaction_and_save_creature(
         }
         append_packed_action_record(actor, 0xA8, 0, 0);
         sprite->frameTable = familiar_save_alt_frames;
-        set_sprite_animation_frame(sprite, familiar_save_alt_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->unk_2A + 0x100) >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(sprite, familiar_save_alt_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0, 1);
         sprite->flags = sprite->flags & 0xF7FF;
         play_sound_if_enabled(0x515);
-        action->unk_8C = NULL;
-        action->unk_9B = 4U;
+        action->actor.unk_8C.address = NULL;
+        action->actor.action_phase = 4U;
         return;
     case 3:
         if (!(sprite->flags & 0xE000)) {
@@ -329,11 +290,11 @@ void advance_item_interaction_and_save_creature(
         }
         global_state = (S_func_800B1364_7 *)&g_dungeon_status.turn_scale;
         if (!(global_state->unk_02 & 2)) {
-            process_unflagged_linked_entries_alt(actor->unk_5C);
-            process_unflagged_linked_entries(actor->unk_5C);
+            process_unflagged_linked_entries_alt(actor->next_actor_header);
+            process_unflagged_linked_entries(actor->next_actor_header);
             global_state->unk_02 = (u16) (global_state->unk_02 | 0x812);
         }
-        action->unk_9B = 2U;
+        action->actor.action_phase = 2U;
         return;
     case 4:
         if (!(sprite->flags & 0xE000)) {
@@ -343,7 +304,7 @@ void advance_item_interaction_and_save_creature(
         {
             void *callback = handle_player_input;
             event_flags = ((S_func_800B1364_15 *)&dungeon_floor_flags)->unk_00 & 0xFFDFFFFF;
-            action->unk_8C = callback;
+            action->actor.unk_8C.address = callback;
             (*&dungeon_floor_flags) = event_flags;
         }
         return;
@@ -353,8 +314,8 @@ void advance_item_interaction_and_save_creature(
             return;
         }
         item_effect->attachment.expiry_mode = 2;
-        action->unk_9A = 0x22;
-        action->unk_9B = 6U;
+        action->actor.action_id = 0x22;
+        action->actor.action_phase = 6U;
         return;
     case 6:
         if (!(sprite->flags & 0xE000)) {
@@ -367,19 +328,19 @@ void advance_item_interaction_and_save_creature(
         }
         spawn_directed_and_scattered_particles(position->x.w.i + spawn_offset.vx, position->y.w.i + spawn_offset.vy,
             position->z.w.i + spawn_offset.vz);
-        action->unk_9B = (u8) (action->unk_9B + 1);
+        action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         return;
     case 7:
-        spawn_item = action->unk_C0;
+        spawn_item = action->saved_summoning_item;
         entity_spawn_variant_code = 1;
-        creature_variant = find_or_retain_sprite_resource_slot(*spawn_item, 2);
-        creature = load_monster_code_module(*action->unk_C0, creature_variant, 1)(2, sprite->tile_x, sprite->tile_y,
-            (s16) (actor->unk_88 - 0x20));
+        creature_variant = find_or_retain_sprite_resource_slot(spawn_item->unk_00, 2);
+        creature = load_monster_code_module(action->saved_summoning_item->unk_00, creature_variant, 1)(2, sprite->tile_x, sprite->tile_y,
+            (s16) (actor->ground_height - 0x20));
         if (creature == NULL) {
             return;
         }
         set_packed_2bit_flag(creature->species, 0);
-        unmark_selected_item(action->unk_C0);
+        unmark_selected_item(action->saved_summoning_item);
         creature_sprite = NODE_HEADER(creature)->sprite;
         update_map_cell_flags_with_item_limit(creature_sprite->tile_x, creature_sprite->tile_y, 0x300);
         if (resolve_record_orientation_or_fallback(sprite->source, sprite, &spawn_offset, 0) == 0) {
@@ -393,14 +354,14 @@ void advance_item_interaction_and_save_creature(
         spawn_height = (u16) position->z.w.i + (u16) spawn_offset.vz;
         creature_pos->z.w.i = spawn_height;
         creature->ground_height = spawn_height;
-        actor->unk_60 = creature;
+        actor->target = creature;
         init_monster_from_stats(creature, creature->species);
         apply_actor_template_and_class(creature, creature->species, 0);
         creature->town_monster_slot = 0xFF;
         creature->target = actor;
         creature->flags1C = (s32) (creature->flags1C | ACTOR_LIFTED);
         creature->flags14 = (s32) (creature->flags14 | 0x104000);
-        linked_creature = actor->unk_60;
+        linked_creature = actor->target;
         linked_creature->action_state_flags = (u16) (linked_creature->action_state_flags | 0xC);
         strcpy((char *)creature->name, get_mode_table_entry(creature->species));
         experience = level_experience_table[dungeon_actor_ring_anchor->level];
@@ -425,15 +386,15 @@ void advance_item_interaction_and_save_creature(
         }
         message_start = get_unused_text_buffer();
         message_end = expand_text_control_codes(creature_summon_suffix_text, append_entity_display_text(creature, expand_text_control_codes(creature_summon_infix_text,
-            expand_text_control_codes(((S_func_800B1364_17 *)((creature->species * 0x14) + monster_species_table))->unk_04,
+            expand_text_control_codes(monster_species_table[0][creature->species].text_04,
             write_text_byte_and_advance(8, message_start)))));
         if (!(GAME_STATE->log.head.flags & 1)) {
             message_end = copy_four_text_bytes(familiar_defeat_text, write_text_byte_and_advance(0x4C, write_text_byte_and_advance(0x11, message_end)));
         }
         clear_byte_and_advance(message_end);
         display_text_with_fullwidth_adjustment(message_start);
-        action->unk_96 = 0x20U;
-        action->unk_9B = (u8) (action->unk_9B + 1);
+        action->actor.action_timer = 0x20U;
+        action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         if (!(GAME_STATE->log.head.flags & 1)) {
             summon_state = &g_dungeon_status;
             if ((s16) ((u16)summon_state->activity_counts.parts.pending_action_count) < 2) {
@@ -452,8 +413,8 @@ void advance_item_interaction_and_save_creature(
         if (g_dungeon_status.activity_counts.parts.pending_action_count != 0) {
             return;
         }
-        wait_timer = action->unk_96 - 1;
-        action->unk_96 = wait_timer;
+        wait_timer = action->actor.action_timer - 1;
+        action->actor.action_timer = wait_timer;
         if ((wait_timer << 0x10) > 0) {
             if (!(sprite->flags & 0x8000)) {
                 if (global_state->unk_10 == 0) {
@@ -462,38 +423,38 @@ void advance_item_interaction_and_save_creature(
             }
         }
         sprite->frameTable = familiar_summon_frames;
-        direction_anim = familiar_summon_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->unk_2A + 0x100) >> 9) & 7);
+        direction_anim = familiar_summon_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);
         set_sprite_animation_frame(sprite, *direction_anim, 0, 1);
-        action->unk_9B = (u8) (action->unk_9B + 1);
+        action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         return;
     case 9:
         if (!(sprite->flags & 0xE000)) {
             return;
         }
         sprite->frameTable = familiar_save_restore_frames;
-        set_sprite_animation_frame(sprite, familiar_save_restore_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->unk_2A + 0x100) >> 9) & 7], 0, 1);
+        set_sprite_animation_frame(sprite, familiar_save_restore_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0, 1);
         sprite->flags = sprite->flags | 0x200;
         create_familiar_deployment_effect_with_owner_state(action, position, sprite);
         create_familiar_deployment_overlay(action, position, sprite);
         save_slot = find_free_familiar_record_slot();
         item_entry = GAME_STATE->item_list[actor->unk_8A];
         item_entry->kind = 0x13;
-        species = (u8) *action->unk_C0;
+        species = (u8) action->saved_summoning_item->unk_00;
         item_entry->unk_03 = save_slot;
         item_entry->amount = 0;
         item_entry->unk_00 = species;
         familiar_record_slots[save_slot] = save_data = (save_slot * 0x8C) + familiar_record_storage;
-        *(CreatureSave *)save_data = *(CreatureSave *)actor->unk_60;
-        stored_creature = actor->unk_60;
+        *(CreatureSave *)save_data = *(CreatureSave *)actor->target;
+        stored_creature = actor->target;
         stored_creature->unk_1C = (s32) (stored_creature->unk_1C | 0x400000);
-        hidden_creature = actor->unk_60;
+        hidden_creature = actor->target;
         hidden_creature->unk_14 = (s32) (hidden_creature->unk_14 & 0xFFEFFFFF);
         play_sound_if_enabled(0x704);
-        action->unk_9B = (u8) (action->unk_9B + 1);
+        action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         return;
     case 10:
-        finished_creature = actor->unk_60;
-        finished_actor = actor->unk_60;
+        finished_creature = actor->target;
+        finished_actor = actor->target;
         if (!(finished_actor->flags1C & 0x800000)) {
             return;
         }
@@ -501,15 +462,15 @@ void advance_item_interaction_and_save_creature(
         item_entry = GAME_STATE->item_list[actor->unk_8A];
         saved_creature = familiar_record_slots[item_entry->unk_03 & 0x1F];
         saved_creature->unk_14 = (s32) (saved_creature->unk_14 & ~0x4000);
-        release_value = actor->unk_60;
+        release_value = actor->target;
         release_value[-1].unk_00 =
             (u16) (release_value[-1].unk_00 | 0x8000);
         D_800814A0 |= OBJECT_REMOVE_PENDING;
         sprite->frameTable = familiar_save_frames;
-        direction_anim = familiar_save_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->unk_2A + 0x100) >> 9) & 7);
+        direction_anim = familiar_save_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);
         set_sprite_animation_frame(sprite, *direction_anim, 0, 1);
 read_next_state:
-        action->unk_9B = (u8) (action->unk_9B + 1);
+        action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         return;
     case 11:
         final_flags = sprite->flags;
@@ -517,7 +478,7 @@ read_next_state:
             return;
         }
         sprite->flags = final_flags & 0xFDFF;
-        action->unk_8C = handle_player_input;
+        action->actor.unk_8C.address = handle_player_input;
         return;
     default:
         return;

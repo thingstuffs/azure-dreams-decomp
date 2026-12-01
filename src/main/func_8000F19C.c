@@ -3,28 +3,21 @@
 #include "main.h"
 #include "sdk/libetc.h"
 
-extern void erase(void *);
 
 typedef struct {
     s32 unk0[32];
 } func_8000F19C_Unk80083E98Elem;
 
-typedef struct {
-    s32 unk0[8];
-} func_8000F19C_Sp10Buf;
-
-
-
 /* Erase a memory card file, wait for completion, and clear its cached entry. */
 s32 card_boot_erase_slot_file(s32 file_index) {
-    func_8000F19C_Sp10Buf file_path;
+    char file_path[32];
     s32 erase_status;
 
-    card_boot_build_slot_path(&file_path, file_index);
+    card_boot_build_slot_path(file_path, file_index);
     _card_wait(0);
     _card_wait(1);
     card_boot_drain_hardware_events();
-    erase(&file_path);
+    erase(file_path);
     do {
         erase_status = card_boot_take_hardware_status();
         if (erase_status == 0) {

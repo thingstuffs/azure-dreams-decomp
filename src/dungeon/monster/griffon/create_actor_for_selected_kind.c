@@ -19,8 +19,6 @@
 
 
 
-extern u8 griffon_slot_a_direction_frames[];
-extern u8 griffon_slot_a_sleep_direction_frames[];
 
 /* Creates an actor and initializes its parts and flags for the selected kind. */
 /* Creates Griffon with default frames at griffon_slot_a_direction_frames, applies spawn flags, and attempts valid tile

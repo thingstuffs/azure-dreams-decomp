@@ -84,10 +84,10 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
                         motion->velocity_y.v >> 2;
                     child->position->x.v +=
                         (step_x << 21) -
-                        (((step_x * effect->phase_ticks.s) << 20) / 12);
+                        (((step_x * effect->phase_ticks) << 20) / 12);
                     child->position->y.v +=
                         (step_y << 21) -
-                        (((step_y * effect->phase_ticks.s) << 20) / 12);
+                        (((step_y * effect->phase_ticks) << 20) / 12);
                     particle_data = NODE_BODY(child);
                 } else {
                     particle_data = NODE_BODY(child);
@@ -104,7 +104,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
                 ((SpriteFrameState *)sprite_or_x)->source = secondary_sprite.source;
                 ((ProjectileSprite *)sprite_or_x)->frame_index = 0;
                 ((ProjectileSprite *)sprite_or_x)->frame_ticks = 0;
-                ((ProjectileSprite *)sprite_or_x)->color.at00u.v = 0x3030C0;
+                ((ProjectileSprite *)sprite_or_x)->color = 0x3030C0;
                 particle_data->parent = effect;
                 particle_data->phase = 0;
                 particle_data->timer = rand() & 3;
@@ -204,24 +204,24 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         motion->velocity_y.v = (offset_y << 16) / effect->travel_ticks;
         motion->velocity_z.v = (target_pos.z.v - motion->z.v) /
                                  effect->travel_ticks;
-        effect->phase_ticks.s = 8;
-        effect->travel_ticks = effect->travel_ticks + effect->phase_ticks.u;
+        effect->phase_ticks = 8;
+        effect->travel_ticks = effect->travel_ticks + effect->phase_ticks;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         effect->phase = effect->phase + 1;
         return;
 
     case 1:
-        effect->phase_ticks.s = effect->phase_ticks.s - 1;
-        if (effect->phase_ticks.s > 0) {
+        effect->phase_ticks = effect->phase_ticks - 1;
+        if (effect->phase_ticks > 0) {
             return;
         }
-        effect->phase_ticks.s = 12;
+        effect->phase_ticks = 12;
         effect->phase = effect->phase + 1;
         return;
 
     case 2:
-        effect->phase_ticks.s = effect->phase_ticks.s - 1;
-        if (effect->phase_ticks.s > 0) {
+        effect->phase_ticks = effect->phase_ticks - 1;
+        if (effect->phase_ticks > 0) {
             motion->velocity_x.v += step_x << 16;
             motion->velocity_y.v += step_y << 16;
         }

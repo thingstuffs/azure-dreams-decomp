@@ -15,10 +15,6 @@ typedef struct {
     u8 unk0[0x10];
     u8 *ptr_10;
 } TownData;
-typedef struct TownRecord {
-    u8 tag;
-    u8 pad1[0x13];
-} TownRecord;
 extern void func_80000C8C(void);
 extern TownState *D_00000E68[];
 extern TownData *D_00000E5C[];
@@ -40,12 +36,12 @@ void load_fixed_record_list(s32 unused_list_length, s32 unused_record_value) {
         s32 check;
         s32 sentinel;
         s32 i;
-        TownRecord *rec;
+        TownSceneListRow *rec;
         check = data[1];
         limit = 0x80;
         if (check != limit) {
             sentinel = 0x80;
-            rec = (TownRecord *)(data + 1);
+            rec = (TownSceneListRow *)(data + 1);
             i = 0;
             do {
                 *(s32 *)((u8 *)&rec[i] + 0xB) = D_00000E64[0][*(s32 *)((u8 *)&rec[i] + 0xB)];

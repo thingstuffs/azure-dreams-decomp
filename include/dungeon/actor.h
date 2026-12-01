@@ -1,5 +1,6 @@
 #ifndef DUNGEON_ACTOR_H
 #define DUNGEON_ACTOR_H
+#include "dungeon/actor/salam_particles.h"
 struct ActorRecord;
 #include "common.h"
 #include "shared/object_node.h"
@@ -18,22 +19,21 @@ void begin_action_33_and_dispatch(ActorRecord *object, void *unused_1, void *unu
 s32 begin_actor_attack(ActorRecord *body, ObjectPosition *unused, void *action_param, ActorRecord *actor);
 s32 check_active_object_state_567(void);
 s32 check_enabled_neighbor_height(s32 world_x, s32 world_y, s16 world_z, u32 direction, s32 disabled);
-s32 check_entity_eligibility(void *entity);
+s32 check_entity_eligibility(ActorRecord *actor);
 s32 check_row_column_or_diagonal_alignment(SpriteFrameState *source, SpriteFrameState *target);
 s32 check_tile_path_clear(ActorRecord *source, void *target);
 s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg, SpriteFrameState *origin);
 void copy_species_name_to_actor(void *entity);
-void *find_eligible_nearby_entry(s32 x, s32 y, void *end, void *owner);
+ActorRecord *find_eligible_nearby_entry(s32 x, s32 y, ActorRecord *end, ActorRecord *owner);
 void rotate_actor_movement_queue(SpriteFrameState *position, ActorRecord *state);
 void run_saved_actor_action(ActorRecord *object, void *unused, SpriteFrameState *animation, ActorRecord *actor);
-void spawn_salam_particles(ObjectNodeHeader *source, s16 effect_param, s32 render_param);
 void update_actor_facing_animation(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *status);
 extern void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_mode,struct SpriteFrameState *actor, ActorRecord *map);
 
 s32 advance_actor_removal(ActorRecord *state, ObjectPosition *unused_context, SpriteFrameState *visual, void *actor);
 s32 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target);
 void advance_actor_action_controller(ActorRecord *controller, void *action_context, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_actor_flagged_action(Rec_func_800A9E70_arg0 *entity, void *unused, SpriteFrameState *status, EntityRec *event_state);
+void begin_actor_flagged_action(ActorRecord *entity, void *unused, SpriteFrameState *status, EntityRec *event_state);
 void initialize_actor_direction_table(void *object, void *unusedContext, SpriteFrameState *tableTarget, ActorRecord *headingSource);
 void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord *search_state);
 void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, SpriteFrameState *map_entity, ActorRecord *actor);
@@ -63,8 +63,7 @@ s32 process_selected_actor_record(ActorRecord *body, ObjectPosition *position, S
 s32 check_scaled_value_threshold(ActorRecord *state);
 
 
-struct S_800C8DB0_0;
-s32 attempt_action_six_if_eligible(struct S_800C8DB0_0 *entity, s16 threshold, s8 action_arg);
+s32 attempt_action_six_if_eligible(ActorRecord *entity, s16 threshold, s8 action_arg);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out);
@@ -80,7 +79,7 @@ void begin_actor_spell_action(void *actor, void *effect_param, SpriteFrameState 
 s32 cap_pending_actor_value_delta(void *entry);
 s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, void *skip_check);
 s32 check_entity_flag_20000000(u8 *entity);
-void *choose_best_eligible_entry(void *owner_arg, ActorRecord *start, s32 score_limit);
+ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord *start, s32 score_limit);
 void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *context);
 s32 find_matching_initial_stat_slot(u8 *record);
 s32 find_slot_by_definition_kind(u8 *slots, u8 kind);
@@ -92,7 +91,7 @@ s32 has_item_theft_protection(ActorRecord *entity, ActorRecord *unused_context);
 void on_actor_status_updated(void *actor);
 s32 resolve_actor_floor_trap_once(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 s16 resolve_alternate_spell_id(s32 tile_index);
-s32 select_creature_action_and_target(ObjectPosition *unused, u8 *position, ActorRecord *creature, s32 lower_limit, u16 upper_limit, s8 *status_out_addr);
+s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *position, ActorRecord *creature, s32 lower_limit, u16 upper_limit, s8 *status_out_addr);
 s16 select_highest_value_item(s32 records_addr, s32 item_kind);
 s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite, ActorRecord *entity_data);
 s32 update_actor_hop_and_grow(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *params, ActorRecord *extra);
@@ -101,7 +100,7 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
 #include "shared/dungeon_item_entries.h"
 struct Actor;
 struct Ctx;
-s32 choose_usable_ability_or_attack(ActorRecord *actor, struct Actor *target, u16 *out_angle, s32 prefer_ability);
+s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16 *out_angle, s32 prefer_ability);
 s32 feed_actor_restore_mp(ActorRecord *state, s32 mode, DungeonItemEntry *item);
 s32 has_brainwash_protection(ActorRecord *entity);
 s32 trigger_actor_floor_trap(SpriteFrameState *actor, ActorRecord *ctx);
@@ -110,7 +109,7 @@ s32 trigger_actor_floor_trap(SpriteFrameState *actor, ActorRecord *ctx);
 void advance_actor_status_turn(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *state);
 void apply_setup_on_timeout_variant_3(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 void begin_actor_floor_trap_action(struct SpriteFrameState *unused, ActorRecord *object);
-void begin_actor_throw_from_attachment(Rec_func_800A9E70_arg0 *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity);
+void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity);
 s32 check_entity_flag_4000(ActorRecord *entity);
 void store_cached_value_at_pointer(void);
 void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, SpriteFrameState *sprite);
@@ -151,4 +150,7 @@ extern u8 magic_bind_failed_message[27];
 extern s32 magic_bind_status_label;
 extern u8 party_stage_advanced_message[];
 extern u8 status_flag_blocked_action_message[];
+void draw_paired_clipped_sprites(void *left_object, void *right_object);
+s32 roll_sleep_effect(ActorRecord *record, s16 chance, s8 action);
+
 #endif

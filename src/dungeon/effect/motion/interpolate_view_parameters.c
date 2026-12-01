@@ -536,7 +536,7 @@ void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_800
 
         dx = owner->target_x - start_pos->unk_00.at00_s32.v;
         dy = owner->target_y - start_pos->unk_04.at00_s32.v;
-        dz = owner->target_z - start_pos->unk_08.at00_s32.v;
+        dz = owner->target_z - start_pos->unk_08.v;
 
         state->unk_0E = ratan2(
             SquareRoot12((((dx >> 12) * (dx >> 12)) +
@@ -595,8 +595,8 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func
         scale = effect->timer << 5;
         visual->scale_y = scale;
         visual->scale_x = scale;
-        transform->unk_08.at02_u16.v =
-            (u16) (transform->unk_08.at02_u16.v - 2);
+        transform->unk_08.unsigned_parts.integer =
+            (u16) (transform->unk_08.unsigned_parts.integer - 2);
     case 1:
         if (effect->timer >= 0x20) {
             effect->timer = 0U;
@@ -657,7 +657,7 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         ((Rec_D_80082E80 *)object)->unk_0C.at00_s8.v = 0x20;
         ((Rec_D_80082E80 *)object)->unk_12.at00_s16.v = 0x7DCF;
         ((Rec_D_80082E80 *)object)->unk_14.at00_u16.v = (u16) (((Rec_D_80082E80 *)object)->unk_14.at00_u16.v | 0xC);
-        ((Rec_D_80082E80 *)object)->unk_10.as_u16 = (u16) (((Rec_D_80082E80 *)object)->unk_10.as_u16 | 0x20);
+        ((Rec_D_80082E80 *)object)->unk_10 = ((Rec_D_80082E80 *)object)->unk_10 | 0x20;
         ((Rec_D_80082E80 *)object)->unk_14.at00_u16.v = (u16) (((Rec_D_80082E80 *)object)->unk_14.at00_u16.v | 0x100);
         select_record_entry_and_value(object, &D_800DEB70, 0);
         adjusted_random = rand();
@@ -665,7 +665,7 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         if (random_value < 0) {
             adjusted_random = random_value + 0xFFF;
         }
-        ((Rec_D_80082E80 *)object)->unk_1A.as_s16 = (s16) (random_value % 4096);
+        ((Rec_D_80082E80 *)object)->unk_1A = (s16) (random_value % 4096);
         ((Rec_D_80082E80 *)object)->unk_1C.at02_s16.v = 0x400;
         ((Rec_D_80082E80 *)object)->unk_1C.at00_s16.v = 0x400;
         register_node(effect, project_sprite_chain);

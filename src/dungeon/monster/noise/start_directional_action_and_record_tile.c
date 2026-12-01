@@ -183,9 +183,10 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
         effect_state->action_phase++;
         return;
     case 3:
-        owner_link = actor->target;
-        if (owner_link != 0) {
-            try_apply_magic_bind_scaled(actor, owner_link);
+    {
+        ActorRecord *target = actor->target;
+        if (target != 0) {
+            try_apply_magic_bind_scaled(actor, target);
         }
         spend_actor_mp(actor, 0x400);
         effect_state->unk_8C.address = update_noise_behavior;
@@ -193,5 +194,6 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
 
         return;
+    }
     }
 }

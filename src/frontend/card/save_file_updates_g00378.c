@@ -24,8 +24,8 @@ s32 card_boot_verify_save_xor_checksum(CardSaveImage *save) {
 
 /* Updates slot data using a temporary filename before restoring the slot filename. */
 s32 card_boot_write_save_via_temporary_path(s32 slot, CardSaveImage *save) {
-    s32 slot_name[8];
-    s32 temporary_name[8];
+    char slot_name[32];
+    char temporary_name[32];
     CardSaveSlot *slot_table;
     CardSaveSlot *slot_entry;
     s32 result;
@@ -51,7 +51,7 @@ s32 card_boot_write_save_via_temporary_path(s32 slot, CardSaveImage *save) {
 /* Marks quest data as loaded, optionally refreshing its indexed entry while preserving its state. Returns zero when
  * the save cannot be read or fails its checksum, else the final write's result (refreshing) or the checksum result. */
 s32 card_boot_load_save_and_clear_marker(s32 entry_index, CardSaveImage *save, s32 update_entry) {
-    s32 context[8];
+    char context[32];
     CardSaveSlot *entry_table;
     CardSaveSlot *entry;
     s32 saved_state;

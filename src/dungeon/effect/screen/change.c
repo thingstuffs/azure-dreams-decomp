@@ -9,6 +9,8 @@
 #include "shared/actor_status_ids.h"
 /* Complete native TU in retail file order. Review pending. */
 #include "dungeon/effect/screen/change.h"
+#include "dungeon/level.h"
+
 #include "sdk/libgpu_packets.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
@@ -162,8 +164,6 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
 #include "modules/trap_effects_candidate.h"
 extern u8 D_800E0000[];
 
-s32 find_directional_entry_and_clear_flag(s32 origin_x, s32 origin_y, u32 direction, s16 search_param);
-extern ActiveEntry floor_objects[32];
 
 typedef struct S_8009C12C_0 {
     u8 pad_00[0x13];

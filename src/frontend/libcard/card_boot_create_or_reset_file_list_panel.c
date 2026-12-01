@@ -1,3 +1,4 @@
+#include "frontend/libcard/slot_list.h"
 #include "common.h"
 #include "shared/object_node.h"
 #include "engine/node.h"

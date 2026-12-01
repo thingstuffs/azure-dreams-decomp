@@ -33,7 +33,7 @@ s32 execute_actor_script_command(ActorRecord *actor_arg, ObjectPosition *action_
     command = command_stream[1];
     command_wide = command;
     if (command_wide == 0) {
-        actor->unk_B0.bytes[2] = 0;
+        actor->unk_B0.parts.substep = 0;
         update_actor_status_and_mp(actor);
         return 0;
     }

@@ -4,12 +4,7 @@
 #include "modules/town_ovl_3fe0d0_p00.h"
 
 
-typedef struct {
-    s32 value[4];
-} TownFourWords;
 
-extern TownFiveWords building_pair_indices;
-extern TownFourWords D_800895F0;
 #include "shared/object_node.h"
 
 /* Checks fixed value pairs and requires all four table values among five indexed pairs. */

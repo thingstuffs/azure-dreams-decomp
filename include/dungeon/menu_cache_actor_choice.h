@@ -214,4 +214,10 @@ extern const char *const cached_familiar_behavior_descriptions[5];
 
 extern const s16 cached_party_focus_targets[2][2];
 
+void advance_actor_choice_transition(CachedActorChoice *choice);
+void advance_party_choice_focus(CachedPartyChoice *choice);
+void advance_party_choice_transition(CachedPartyChoice *choice);
+void spread_actor_choices(CachedActorChoice *choice);
+void spread_party_choices(CachedPartyChoice *choice);
+
 #endif

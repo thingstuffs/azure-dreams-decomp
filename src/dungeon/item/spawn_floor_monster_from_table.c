@@ -14,6 +14,8 @@
 #include "dungeon/player/object.h"
 
 #include "sdk/abs.h"
+#include "dungeon/actor/effect.h"
+
 typedef MonsterFactory SpawnFunc;
 
 
@@ -23,7 +25,6 @@ struct EntityLinkNode;
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 /* Retail 0x800A6D30 (+0xC15D0 in DUNGEON.BIN), 48 bytes: RNG reads no argument registers, including a3. */
-extern s32 select_random_eligible_item_entry(void *);
 
 /* Places a monster from the spawn table and raises it to the selected level. */
 void spawn_floor_monster_from_table(s32 spawn_mode) {

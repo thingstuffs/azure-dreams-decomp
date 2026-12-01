@@ -7,17 +7,11 @@
 #include "sdk/libc.h"
 #include "engine/text.h"
 
-typedef struct CardSlotNumberText {
-    u8 pad_00[8];
-    char *prefix;
-    char *suffix;
-} CardSlotNumberText;
 
 extern char D_800200A4[0x100];
 extern s32 D_80027FD4[0x40];
 extern char card_slot_name_label_message[0x100];
 extern char D_800282E8[0x100];
-extern CardSlotNumberText D_800283A8;
 
 /* Builds and positions saved-slot text, play time and eight icons from the selected card record. */
 void card_boot_format_saved_slot_details(CardSlotDetails *record) {

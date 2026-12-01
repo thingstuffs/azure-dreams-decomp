@@ -995,7 +995,7 @@ void *find_eligible_actor_at_tile_and_height(Node *node, s32 x, s32 y_in, s16 va
             if (value_gap < 0) {
                 value_gap = -value_gap;
             }
-            if (value_gap < 0x40 && (check_entity_eligibility(node) << 16) != 0) {
+            if (value_gap < 0x40 && (check_entity_eligibility((ActorRecord *)node) << 16) != 0) {
                 return node;
             }
         }
@@ -1208,13 +1208,14 @@ static __inline__ s16 offset_tile(u16 center, u16 offset)
 }
 
 /* Find an unoccupied valid position at the target or within two tiles. */
-s32 find_valid_nearby_position(u8 *entry, s16 target_x, s16 target_y, s16 *out_x, s16 *out_y) {
+s32 find_valid_nearby_position(u8 *entry_body, s16 target_x, s16 target_y, s16 *out_x, s16 *out_y) {
+    ActorRecord *entry = (ActorRecord *)entry_body;
     u16 tile_flags;
     u8 *occupied;
     u16 search_seed;
-    u8 *actor;
+    ActorRecord *actor;
     s32 near_x;
-    u8 *object;
+    SpriteFrameState *object;
     s32 object_x;
     s32 object_y;
     u16 *near_dx;
@@ -1250,16 +1251,16 @@ s32 find_valid_nearby_position(u8 *entry, s16 target_x, s16 target_y, s16 *out_x
         actor = entry;
         wrap_pending = 0;
     } else {
-        actor = ((u8 *)dungeon_actor_ring_anchor);
+        actor = dungeon_actor_ring_anchor;
         wrap_pending = 1;
-        entry = *(u8 **)(actor + 88) + 32;
+        entry = NODE_BODY(actor->previous_actor_header);
     }
     zero_words(occupied, 7);
-    entry = *(u8 **)(entry + 92) + 32;
+    entry = NODE_BODY(entry->next_actor_header);
     while (entry != actor || (wrap_check = wrap_pending) != 0) {
-        object = *(u8 * *)&((ObjectNodeHeader *)(entry - 0x20))->sprite;
-        object_x = *(object + 36);
-        object_y = *(object + 37);
+        object = NODE_HEADER(entry)->sprite;
+        object_x = object->tile_x;
+        object_y = object->tile_y;
         delta_x = (s16)target_x - object_x;
         tile_distance = __builtin_abs(delta_x);
         delta_y = (s16)target_y - object_y;
@@ -1285,7 +1286,7 @@ s32 find_valid_nearby_position(u8 *entry, s16 target_x, s16 target_y, s16 *out_x
             }
         }
 
-        entry = *(u8 **)(entry + 92) + 32;
+        entry = NODE_BODY(entry->next_actor_header);
     }
 
     if (occupied[0] == 0) {
@@ -1294,9 +1295,9 @@ s32 find_valid_nearby_position(u8 *entry, s16 target_x, s16 target_y, s16 *out_x
         if ((is_map_coordinate_out_of_bounds(center_x, center_y) == 0) &&
             ((get_offset_map_cell_value_and_flags((s16)(target_x - 1), center_y, 0, &tile_flags) << 16) != 0) &&
             ((tile_flags & 0x8000) == 0) &&
-            ((tile_flags & 0x400) == 0 || (*(u32 *)(entry + 28) & 0x40000) != 0) &&
+            ((tile_flags & 0x400) == 0 || (entry->flags1C & 0x40000) != 0) &&
             ((s16)sample_terrain_surface_height((((center_x << 6) + 32) & 0xffe0), (((center_y << 6) + 32) & 0xffe0),
-                           (s16)(*(u16 *)(actor + 136) - 32)) < 512)) {
+                           (s16)(actor->ground_height - 32)) < 512)) {
             *out_x = target_x;
             *out_y = target_y;
             return 1;
@@ -1317,10 +1318,10 @@ s32 find_valid_nearby_position(u8 *entry, s16 target_x, s16 target_y, s16 *out_x
                  is_map_coordinate_out_of_bounds((s16)(target_x + near_offset_x), (s16)(target_y + near_offset_y))) == 0 &&
                 (get_offset_map_cell_value_and_flags(near_x, far_x, near_dir, &tile_flags) << 16) != 0 &&
                 (tile_flags & 0x8000) == 0 &&
-                ((tile_flags & 0x400) == 0 || (*(u32 *)(entry + 28) & 0x40000) != 0) &&
+                ((tile_flags & 0x400) == 0 || (entry->flags1C & 0x40000) != 0) &&
                 (s16)sample_terrain_surface_height((((near_x + (s16)near_dx[0]) << 6) + 32) & 0xffe0,
                                    (((far_x + (s16)near_dy[0]) << 6) + 32) & 0xffe0,
-                                   (s16)(*(u16 *)(actor + 136) - 32)) < 512) {
+                                   (s16)(actor->ground_height - 32)) < 512) {
                 s16 near_result_x, near_result_y;
                 near_result_x = near_dx[0];
                 *out_x = target_x + near_result_x;
@@ -1351,10 +1352,10 @@ s32 find_valid_nearby_position(u8 *entry, s16 target_x, s16 target_y, s16 *out_x
                   get_offset_map_cell_value_and_flags((s16)(target_x + tile_offset_x - 1), (s16)(target_y + tile_offset_y), 0, &tile_flags))
                       << 16) != 0 &&
                 (tile_flags & 0x8000) == 0 &&
-                ((tile_flags & 0x400) == 0 || (*(u32 *)(entry + 28) & 0x40000) != 0) &&
+                ((tile_flags & 0x400) == 0 || (entry->flags1C & 0x40000) != 0) &&
                 (s16)sample_terrain_surface_height((((far_x + (s16)far_dx[0]) << 6) + 32) & 0xffe0,
                                    (((far_y + (s16)far_dy[0]) << 6) + 32) & 0xffe0,
-                                   (s16)(*(u16 *)(actor + 136) - 32)) < 512) {
+                                   (s16)(actor->ground_height - 32)) < 512) {
                 result_dx = far_dx[0];
                 *out_x = target_x + result_dx;
                 result_dy = far_dy[0];

@@ -25,7 +25,7 @@ typedef struct CachedFusionResult {
     s32 tick;
 } CachedFusionResult;
 
-extern s32 card_selection_display_data[];
+#include "slus/card_selection_display_data.h"
 
 void shade_fusion_result(CachedFusionResult *result);
 void update_fusion_result(CachedFusionResult *result);

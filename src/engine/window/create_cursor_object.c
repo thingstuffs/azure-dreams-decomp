@@ -44,7 +44,7 @@ void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, Rec_func_80
     record->unk_60 = 6;
     state->render.model->unk_10 = 0x10C;
     variant_table = (s16 *)&cursor_variant_values;
-    message = source->unk_74.as_pv;
+    message = source->unk_74;
     state->render.model->unk_14 =
         variant_table[((S_80036B10_8 *)(message->list_head))->unk_02];
     state->render.field_04 = 0;

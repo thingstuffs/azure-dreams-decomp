@@ -16,11 +16,13 @@
 
 /* Copy the indexed entry data into the entity and clear its final byte. */
 void copy_species_name_to_actor(void *entity) {
-    void *entry_data;
+    ActorRecord *actor = (ActorRecord *)entity;
+    const char *entry_data;
 
-    entry_data = ((S_800A34BC_0 *)(((*((u8 *)entity + 0x13)) * 0x14) + (s8 *)monster_species_table[0]))->unk_04;
-    (*(Copy12 *)((u8 *)entity + 0x34)) = (*(Copy12 *)((u8 *)entry_data + 0));
-    (*(s8 *)((u8 *)entity + 0x3C)) = 0;
+    entry_data = monster_species_table[0][actor->species].text_04;
+    /* BYTES: Copy the packed name before writing its terminator. */
+    *(Copy12 *)actor->name = (*(const Copy12 *)entry_data);
+    actor->name[8] = 0;
 }
 
 /* Checks whether the scaled value reaches the stored threshold. */
@@ -181,16 +183,16 @@ s32 get_spell_range(s16 entry_index) {
 }
 
 /* Selects a usable ability or adjacent attack and sets the angle toward the target. */
-s32 choose_usable_ability_or_attack(ActorRecord *actor, Actor *target, u16 *out_angle, s32 prefer_ability)
+s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16 *out_angle, s32 prefer_ability)
 {
     u16 tile_flags;
     s32 slots_checked;
     s16 selected_action;
     s16 best_score;
     s16 line_valid;
-    Entity *actor_entity;
+    SpriteFrameState *actor_entity;
     ActorRecord *self;
-    Entity *target_entity;
+    SpriteFrameState *target_entity;
     DefEntry *ability;
     u8 ability_id;
     s32 effect_id;
@@ -214,17 +216,17 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, Actor *target, u16 *out_
     best_score = -0x100;
     *out_angle = actor->facing;
     self = actor;
-    target_entity = *(Entity **)((u8 *)target - 0x14);
-    actor_entity = *(Entity **)((u8 *)self - 0x14);
-    if (abs(actor->ground_height - target->coord88) >= 0x40) {
+    target_entity = NODE_HEADER(target)->sprite;
+    actor_entity = NODE_HEADER(self)->sprite;
+    if (abs(actor->ground_height - target->ground_height) >= 0x40) {
         return -1;
     }
     line_valid = check_row_column_or_diagonal_alignment(actor_entity, target_entity);
     distance = (s16)get_tile_chebyshev_distance(target_entity, actor_entity);
-    angle = get_rounded_facing_and_rounding_flag(actor_entity->x, actor_entity->y, target_entity->x, target_entity->y, &tile_flags);
+    angle = get_rounded_facing_and_rounding_flag(actor_entity->tile_x, actor_entity->tile_y, target_entity->tile_x, target_entity->tile_y, &tile_flags);
     *out_angle = angle;
     if (prefer_ability == 0 && distance == 1) {
-        if ((s16)check_diagonal_side_height((u16)((s16)angle >> 9), actor_entity->x, actor_entity->y,
+        if ((s16)check_diagonal_side_height((u16)((s16)angle >> 9), actor_entity->tile_x, actor_entity->tile_y,
                 actor->ground_height - 0x20) != 0) {
             return 8;
         }
@@ -280,8 +282,8 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, Actor *target, u16 *out_
                 if (line_valid == 0) {
                     continue;
                 }
-                x = actor_entity->x;
-                y = actor_entity->y;
+                x = actor_entity->tile_x;
+                y = actor_entity->tile_y;
                 dir = (*out_angle >> 9) & 7;
                 for (steps = 0; steps < distance; steps++) {
                     get_offset_map_cell_value_and_flags(x, y, dir, &tile_flags);
@@ -309,7 +311,7 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, Actor *target, u16 *out_
         }
     }
     if (prefer_ability != 0 && distance == 1) {
-        if ((s16)check_diagonal_side_height((u16)((s16)*out_angle >> 9), actor_entity->x, actor_entity->y,
+        if ((s16)check_diagonal_side_height((u16)((s16)*out_angle >> 9), actor_entity->tile_x, actor_entity->tile_y,
                 actor->ground_height - 0x20) != 0) {
             if (selected_action < 0) {
                 selected_action = 8;
@@ -320,17 +322,17 @@ s32 choose_usable_ability_or_attack(ActorRecord *actor, Actor *target, u16 *out_
 }
 
 /* Selects the best eligible list candidate, resolving ties with the global candidate. */
-void *choose_best_eligible_entry(void *owner_arg, ActorRecord *start, s32 score_limit)
+ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord *start, s32 score_limit)
 {
-    void *candidate;
-    S_800A3D18_4 *base;
-    S_800A3D18_5 *best;
-    void *special;
+    ActorRecord *candidate;
+    ActorRecord *base;
+    ActorRecord *best;
+    ActorRecord *special;
     s16 special_score;
     s16 best_score;
     S_800A3D18_3 *global_page;
     SpriteFrameState *candidate_owner;
-    void *next_link;
+    ObjectNodeHeader *next_link;
     s32 score;
     s32 special_cmp;
     s32 best_cmp;
@@ -345,20 +347,20 @@ void *choose_best_eligible_entry(void *owner_arg, ActorRecord *start, s32 score_
         best_score = -score_limit;
     } else {
         best_score = 0x100;
-        if (((s8)((SpriteFrameState *)owner_arg)->room_index) < 0) {
+        if (((s8)owner_arg->room_index) < 0) {
             best_score = score_limit;
         }
     }
 
-    next_link = ((S_800A3D18_1 *)candidate)->unk_5C;
+    next_link = candidate->next_actor_header;
     candidate = NODE_BODY(next_link);
     if (candidate != base) {
         global_page = (S_800A3D18_3 *)0x800e0000;
         while (candidate != base) {
-            void *entry_link;
+            ObjectNodeHeader *entry_link;
             if ((s16)check_entity_interaction_compatibility(base, candidate) != 0 && (s16)check_entity_eligibility(candidate) != 0) {
                 candidate_owner = NODE_HEADER(candidate)->sprite;
-                if (((s8)((SpriteFrameState *)owner_arg)->room_index) == ((s8)candidate_owner->room_index)) {
+                if (((s8)owner_arg->room_index) == ((s8)candidate_owner->room_index)) {
                     score = get_tile_chebyshev_distance(candidate_owner, owner_arg);
                     if ((s16)score < best_score) {
                         if (candidate == global_page->unk_3D7C) {
@@ -369,12 +371,12 @@ void *choose_best_eligible_entry(void *owner_arg, ActorRecord *start, s32 score_
                             best_score = score;
                         }
                     }
-                } else if ((s16)can_reach_adjacent_tile_at_height(((SpriteFrameState *)owner_arg)->tile_x,
-                                              ((SpriteFrameState *)owner_arg)->tile_y,
-                                              base->unk_88,
+                } else if ((s16)can_reach_adjacent_tile_at_height(owner_arg->tile_x,
+                                              owner_arg->tile_y,
+                                              base->ground_height,
                                               candidate_owner->tile_x,
                                               candidate_owner->tile_y,
-                                              ((S_800A3D18_1 *)candidate)->unk_88) != 0) {
+                                              candidate->ground_height) != 0) {
                     if (candidate == global_page->unk_3D7C) {
                         special = candidate;
                         special_score = 1;
@@ -385,7 +387,7 @@ void *choose_best_eligible_entry(void *owner_arg, ActorRecord *start, s32 score_
                     break;
                 }
             }
-            entry_link = ((S_800A3D18_1 *)candidate)->unk_5C;
+            entry_link = candidate->next_actor_header;
             candidate = NODE_BODY(entry_link);
         }
     }
@@ -399,9 +401,9 @@ void *choose_best_eligible_entry(void *owner_arg, ActorRecord *start, s32 score_
         special_cmp = (s16)special_score;
         best_cmp = (s16)best_score;
         if (special_cmp == best_cmp) {
-            if (best->unk_1C & 8) {
+            if (best->flags1C & 8) {
                 best = special;
-            } else if (!((((PlayerRecord *)((u8 *)dungeon_actor_ring_anchor))->turn_random + ((S_800A3D18_1 *)candidate)->unk_43) & 3)) {
+            } else if (!((((PlayerRecord *)((u8 *)dungeon_actor_ring_anchor))->turn_random + (u8)candidate->town_monster_slot) & 3)) {
                 best = special;
             }
         } else if (special_cmp < best_cmp) {
@@ -412,7 +414,7 @@ void *choose_best_eligible_entry(void *owner_arg, ActorRecord *start, s32 score_
 }
 
 /* Finds the first eligible entry with a matching nonnegative lookup ID or within one tile of (x, y). */
-void *find_eligible_nearby_entry(s32 x, s32 y, void *end, void *owner)
+ActorRecord *find_eligible_nearby_entry(s32 x, s32 y, ActorRecord *end, ActorRecord *owner)
 {
     s32 lookup_id;
     s32 found_id;
@@ -424,7 +426,7 @@ void *find_eligible_nearby_entry(s32 x, s32 y, void *end, void *owner)
     s32 target_y;
 
     found_id = find_active_rect_containing_point((u16)x, (u16)y);
-    current = NODE_BODY(((ActorRecord *)owner)->next_actor_header);
+    current = NODE_BODY(owner->next_actor_header);
     if (current != end) {
         lookup_id = (s16)found_id;
         target_x = (s16)x;
@@ -554,23 +556,22 @@ s16 select_highest_value_item(s32 records_addr, s32 item_kind)
 }
 
 /* Checks entity eligibility using status flags and the linked entity's position. */
-s32 check_entity_eligibility(void *entity) {
+s32 check_entity_eligibility(ActorRecord *actor) {
     u16 tile_flags;
-    void *linked_entity;
+    SpriteFrameState *sprite;
     s32 check_result;
-    ActorRecord *actor = entity;
 
     if ((actor->hp + actor->hp_delta) > 0) {
-        if (*(s32 *)((u8 *)entity + 0x1C) & ACTOR_PLAYER_SIDE) {
-            linked_entity = *(void **)((u8 *)entity - 0x14);
-            get_offset_map_cell_value_and_flags(*((u8 *)linked_entity + 0x24) - 1,
-                          *((u8 *)linked_entity + 0x25), 0, &tile_flags);
+        if (actor->flags1C & ACTOR_PLAYER_SIDE) {
+            sprite = NODE_HEADER(actor)->sprite;
+            get_offset_map_cell_value_and_flags(sprite->tile_x - 1,
+                          sprite->tile_y, 0, &tile_flags);
             if (tile_flags & 2) {
                 return 0;
             }
         }
-        if (!(*(s32 *)((u8 *)entity + 0x1C) & 0x290000)) {
-            check_result = get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) << 16;
+        if (!(actor->flags1C & 0x290000)) {
+            check_result = get_entity_effect_value(actor, STATUS_NO_TILE_OCCUPANCY) << 16;
             return check_result == 0;
         }
         return 0;
@@ -649,7 +650,7 @@ void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord
         owner = primary_actor_record;
         *(u32 *)&temporary_item_record = 0;
     }
-    ((S_800A4300_2 *)owner)->unk_F0.i = 0;
+    ((S_800A4300_2 *)owner)->unk_F0 = 0;
 }
 
 /* Return the stored pointer when available, otherwise the fallback data buffer. */

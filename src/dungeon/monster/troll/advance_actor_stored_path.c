@@ -22,9 +22,9 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     unsigned long direction_addr;
     u8 *direction_table;
     u8 *current_table;
-    u8 *path_entry;
+    s32 path_index;
 
-    if (((T_80172CC0_S_80172CC0_0 *)state)->unk_71 <= 0) {
+    if ((s8)state->movement_queue_state <= 0) {
         return;
     }
     path_length = state->movement_queue_state;
@@ -80,20 +80,19 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     update_map_cell_flags_with_item_limit(x, y, cell_flags);
 
     heading = get_rounded_facing_and_rounding_flag(x, y,
-        ((T_80172CC0_S_80172CC0_4 *)((u8 *)state + state->unk_8A))->unk_74,
-        ((T_80172CC0_S_80172CC0_4 *)((u8 *)state + state->unk_8A))->unk_7C,
+        state->path_x[state->unk_8A],
+        state->path_y[state->unk_8A],
         &movement->action_state_flags);
     move_result = (s16)check_movement_clearance_and_height(heading, actor, state, 0x20);
 
-    path_entry = (u8 *)state + state->unk_8A;
-    actor->tile_x = ((T_80172CC0_S_80172CC0_2 *)path_entry)->unk_74;
+    actor->tile_x = state->path_x[state->unk_8A];
     cell_flags = 0x3000;
-    path_entry = (u8 *)state + state->unk_8A;
+    path_index = state->unk_8A;
     /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_80CE94C0). */
     do {
     } while (0);
-    actor->tile_y = ((T_80172CC0_S_80172CC0_2 *)path_entry)->unk_7C;
-    ((T_80172CC0_S_80172CC0_0 *)state)->unk_8A++;
+    actor->tile_y = state->path_y[path_index];
+    state->unk_8A++;
     {
         s32 next_x = actor->tile_x;
         s32 next_y = actor->tile_y;

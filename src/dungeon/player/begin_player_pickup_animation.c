@@ -16,7 +16,7 @@ extern u8 player_carry_frames[8];
 #include "dungeon/data.h"
 
 /* Create an effect at the target and initialize its state and sound. */
-void begin_player_pickup_animation(ActorRecord *actor, s32 effect_arg, u8 *target, ActorRecord *source) {
+void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_position, u8 *target, ActorRecord *source) {
     PlayerRecord *player = (PlayerRecord *)actor;
     u16 flags;
     s32 direction;
@@ -40,7 +40,7 @@ void begin_player_pickup_animation(ActorRecord *actor, s32 effect_arg, u8 *targe
     effect = create_item_render_object(NODE_HEADER(actor), player->held_item, 0, 0, 0);
     *(void **)(((u8 *)actor) + 0x124) = effect;
     if (effect != NULL) {
-        effect->header.update_callback = player_item_render_update_address;
+        effect->header.update_callback = update_held_item_attachment;
         transform = effect->header.position;
         transform->x.w.i = (s16)((target[0x24] << 6) + 0x20);
         transform->y.w.i = (s16)((target[0x25] << 6) + 0x20);
@@ -49,7 +49,7 @@ void begin_player_pickup_animation(ActorRecord *actor, s32 effect_arg, u8 *targe
         effect_state->visibility = 1;
         effect_state->lifetime = 0x1E;
         effect_state->source_sprite = (struct TileObject *)target;
-        effect_state->target_position = (ObjectPosition *)(unsigned long)(u32)effect_arg;
+        effect_state->target_position = target_position;
         effect_state->item = (DungeonItemEntry *)&effect_state->item_copy;
 
         sound_id = 0x505;

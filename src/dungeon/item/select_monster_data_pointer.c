@@ -6,7 +6,7 @@
 #include "dungeon/item.h"
 
 /* Selects an item record from the item table, the selected floor entry, or the held item. */
-u8 *select_item_record_pointer(s32 selector_id) {
+struct DungeonItemEntry *select_item_record_pointer(s32 selector_id) {
     s16 selector_index = selector_id - 1;
     DungeonItemEntry *result;
     if (selector_index < 0x14) {
@@ -16,5 +16,5 @@ u8 *select_item_record_pointer(s32 selector_id) {
     } else {
         result = &held_item_record;
     }
-    return (u8 *)result;
+    return result;
 }

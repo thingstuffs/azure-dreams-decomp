@@ -46,7 +46,7 @@ void *create_actor_node_at_tile(s16 mode, s32 part_b_byte_24, s32 part_b_byte_25
 void create_record_with_effect_callback(void);
 void *create_actor_value_popup(s32 flags, void *source_data, s16 value, u16 callback_mode);
 void advance_actor_hop_and_dispatch(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *render, ActorRecord *context);
-void dispatch_target_action(ActorRecord *actor, s32 action_context, SpriteFrameState *destination, ActorRecord *target);
+void dispatch_target_action(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *destination, ActorRecord *target);
 void emit_scattered_effects_unless_blocked(ObjectPosition *source);
 void process_nearby_object_midpoint(u8 *start_obj, u8 *end_obj, s16 start_height, s16 end_height, s16 call_param, s32 call_arg);
 void run_indexed_callback_list(s16 list_index);

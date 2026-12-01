@@ -28,12 +28,6 @@ extern void func_801550A8(ActorRecord *controller, ObjectPosition *action_contex
 extern s32 func_801551CC(void *, void *, void *, void *);
 extern void func_80157078(void *, void *, void *, void *);
 
-extern u8 kewne_uncached_slot_b_action_resume_address[];
-extern u8 kewne_uncached_slot_b_hurt_direction_frames[];
-extern u8 kewne_uncached_slot_b_spell_direction_frames[];
-extern u8 kewne_uncached_slot_b_sleep_direction_frames[];
-extern u8 kewne_uncached_slot_b_reset_direction_frames[];
-extern u8 kewne_uncached_slot_b_turn_direction_frames[];
 
 /* Updates the actor animation and dispatches dungeon actions based on its state. */
 void update_actor_animation_dungeon_actions(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {

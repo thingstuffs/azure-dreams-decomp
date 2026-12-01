@@ -39,16 +39,6 @@ typedef struct ovl_19a332c_81982864_S_80024064_2 {
     u8 pad_A9[0x4B];
     s32 unk_F4;
 } ovl_19a332c_81982864_S_80024064_2;
-typedef struct ovl_19a332c_81982864_S_80024064_4 {
-    u8 pad_00[0xA8];
-    u8 unk_A8;
-    u8 unk_A9;
-} ovl_19a332c_81982864_S_80024064_4;
-typedef struct ovl_19a332c_81982864_S_80024064_5 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} ovl_19a332c_81982864_S_80024064_5;
 typedef struct ovl_19a332c_81982864_S_80024064_6 {
     u8 pad_00[0x96];
     s16 unk_96;
@@ -97,20 +87,6 @@ typedef struct {
     void *sprite;
     void (*callback)(void);
 } ovl_19a332c_81982F0C_Object;
-typedef struct ovl_19a332c_81983088_S_80024888_0 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} ovl_19a332c_81983088_S_80024888_0;
-typedef struct ovl_19a332c_81983088_S_80024888_1 {
-    u8 pad_00[0xC];
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-} ovl_19a332c_81983088_S_80024888_1;
 typedef struct ovl_19a332c_81983088_S_80024888_2_pre {
     u16 unk_00;
 } ovl_19a332c_81983088_S_80024888_2_pre;
@@ -207,10 +183,6 @@ typedef struct ovl_19a332c_81984BF0_S_81984BF0_0 {
     u8 pad_00[0x5C];
     s32 unk_5C;
 } ovl_19a332c_81984BF0_S_81984BF0_0;
-typedef struct ovl_19a332c_81984C44_S_81984C44_4 {
-    u8 pad_00[0x26];
-    s8 unk_26;
-} ovl_19a332c_81984C44_S_81984C44_4;
 typedef struct ovl_19a332c_81984D4C_S_81984D4C_2 {
     u8 pad_00[0x6];
     u16 unk_06;

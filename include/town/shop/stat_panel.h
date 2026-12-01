@@ -22,7 +22,6 @@ extern s32 D_800D1790[2];
 extern s32 D_800892C0[3];
 extern u8 D_8008933C[];
 extern char *func_8004E5A0(s32 value, u16 width, char *dst);
-extern s32 monster_get_species_name_text(s32);
 void set_storage_entry_text(ItemMenuPart *entry, char *text, s32 style, s16 x, s32 y);
 extern void *format_gauge_text(void *, void *);
 extern void *format_compared_stat_pairs(void *text, ActorRecord *stats);

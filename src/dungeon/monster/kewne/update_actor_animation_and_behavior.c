@@ -29,8 +29,6 @@
 s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
 extern void update_kewne_parent_motion(void *, ObjectPosition *, void *, ActorRecord *);
 
-extern u8 kewne_hurt_direction_frames[];
-extern u8 kewne_spell_direction_frames[];
 extern u8 D_80175EB0[];
 extern u8 kewne_turn_frames[];
 

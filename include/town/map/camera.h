@@ -38,15 +38,8 @@ void follow_camera_target(TownCameraState *state);
 void interpolate_camera_to_target(TownCameraState *state);
 void track_camera_midpoint(TownCameraState *state);
 void blend_camera_toward_midpoint(TownCameraState *state);
-void tcame_chase_set(void);
-void tcame_chase2_set(void);
 void tcame_chase_fix_reset(void);
-void tcame_chase_tgt_reset(void);
-void tcame_lock(void);
-void tcame_return(void);
-void tcame_return_plus(void);
 
 extern IntVector3 *town_view_triplet_source;
-void set_view_triplet_source(IntVector3 *setting);
 
 #endif

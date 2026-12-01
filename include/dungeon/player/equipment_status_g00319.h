@@ -12,7 +12,7 @@ typedef struct S_80098614_0 {
     u8 pad_00[0x1C];
     s32 unk_1C;
     u8 pad_20[0x30];
-    union { DungeonItemEntry * p; void * p2; } unk_50;   /* accessed as both */
+    u8 pad_50[0x4];
     u8 pad_54[0x32];
     u8 unk_86;
 } S_80098614_0;

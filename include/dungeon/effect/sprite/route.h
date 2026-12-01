@@ -165,16 +165,16 @@ typedef struct B32_818CF0E8_S_818CF0E8_0 {
     s32 unk_54;
 } B32_818CF0E8_S_818CF0E8_0;
 typedef struct B32_818CF0E8_S_818CF0E8_1 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; struct { u8 pad[0x2]; s16 v; } at02u; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; struct { u8 pad[0x2]; s16 v; } at02u; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; struct { u8 pad[0x2]; u16 v; } at02u; } unk_08;   /* overlapping accesses */
+    u8 pad_00[0x4];
+    u8 pad_04[0x4];
+    u8 pad_08[0x4];
 } B32_818CF0E8_S_818CF0E8_1;
 typedef struct B32_818CF0E8_S_818CF0E8_2 {
     u8 pad_00[0x2];
     s16 unk_02;
     u8 pad_04[0x2];
     s16 unk_06;
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
+    Fixed1616 unk_08;
 } B32_818CF0E8_S_818CF0E8_2;
 typedef struct B32_818CF0E8_S_818CF0E8_3 {
     u8 pad_00[0xC];
@@ -245,7 +245,7 @@ typedef struct SlidingGroundSpriteBody {
 /* Body for the jittered point and its linked shaded-point renderer. */
 typedef struct JitteredTerrainSeekingPointBody {
     u8 pad_00[0x8];
-    union { void *s; s32 u; u32 word; } unk_08;
+    s32 unk_08;
     u8 pad_0C[0x4];
     s32 unk_10;
     s16 unk_14;

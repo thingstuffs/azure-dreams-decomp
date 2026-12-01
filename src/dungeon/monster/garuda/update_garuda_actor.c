@@ -16,7 +16,10 @@ typedef ActorActionHandler Callback;
 extern u8 garuda_walk_direction_frames[9];
 extern Callback garuda_callbacks[];
 
-extern s32 refresh_actor_facing_and_lifecycle(void *, void *, void *, void *);
+struct ActorRecord;
+struct ObjectPosition;
+struct SpriteFrameState;
+#include "dungeon/actor/lifecycle.h"
 
 /* Updates object callbacks, movement, facing, and terrain-relative height. */
 void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite)

@@ -4,7 +4,6 @@
 #include "engine/window.h"
 #include "town/person.h"
 
-extern TownIndexedHandler reaction_action_handlers[];
 
 /* Choose a random action and an in-bounds heading, then dispatch the action. */
 void choose_reaction_action_and_heading(TownObjectRecord *actor, ObjectPosition *motion, SpriteFrameState *context) {

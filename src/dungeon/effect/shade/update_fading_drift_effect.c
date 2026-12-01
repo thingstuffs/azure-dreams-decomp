@@ -15,7 +15,7 @@ void update_fading_drift_effect(State *state, ObjectPosition *position, SpriteFr
     u8 color;
 
     owner = state->owner;
-    owner->unkC.u += 1;
+    owner->unkC += 1;
     state->elapsed_ticks += 1;
     visual->angle_z += 0x480;
     position->z.v += 0xFFF60000;

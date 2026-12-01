@@ -76,4 +76,20 @@ extern u8 mandara_attack_direction_frames[];
 extern u8 mandara_defeat_direction_frames[];
 extern u8 mandara_hop_direction_frames[];
 extern u8 mandara_landing_direction_frames[];
+extern u8 func_80175258[];
+extern u8 func_80175298[];
+extern u8 mandara_action_resume_address[];
+extern u8 mandara_hurt_direction_frames[];
+extern u8 mandara_object_callback[];
+extern u8 mandara_slot_c_action_resume_address[];
+extern u8 mandara_slot_c_direction_frames[];
+extern u8 mandara_slot_c_sleep_direction_frames[];
+extern u8 mandara_slot_d_action_resume_address[];
+extern u8 mandara_slot_d_direction_frames[];
+extern u8 mandara_slot_d_sleep_direction_frames[];
+extern u8 mandara_slot_f_action_resume_address[];
+extern u8 mandara_slot_f_direction_frames[];
+extern u8 mandara_slot_f_sleep_direction_frames[];
+extern u8 mandara_spell_direction_frames[];
+
 #endif

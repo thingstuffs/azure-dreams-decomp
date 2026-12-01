@@ -33,4 +33,15 @@ void turn_entity_toward_target(struct TownPlayerRecord *entity, struct ObjectPos
 
 void update_effect_record_and_dispatch(TownPlayerRecord *handler, ObjectPosition *record, struct SpriteFrameState *sprite);
 
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+    s32 unk10;
+    s32 unk14;
+} UnkStackData;
+
+extern UnkStackData D_80088D60;
+
 #endif

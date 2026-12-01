@@ -27,11 +27,6 @@
 s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
 extern void func_8016E574(void *, ObjectPosition *, void *, ActorRecord *);
 
-extern u8 kewne_slot_f_idle_direction_frames[];
-extern u8 kewne_slot_f_hurt_direction_frames[];
-extern u8 kewne_slot_f_spell_direction_frames[];
-extern u8 kewne_slot_f_sleep_direction_frames[];
-extern u8 kewne_slot_f_turn_direction_frames[];
 
 /* Updates creature behavior, animation, and facing according to its current state. */
 void update_creature_behavior_animation_and_facing(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {

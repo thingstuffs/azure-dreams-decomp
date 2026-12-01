@@ -56,25 +56,25 @@ void follow_selection_and_blink_sprite(void *motion_state, ObjectPosition *posit
     target_node = ((S_81809800_1 *)(((node_index * 4) + owner)))->unk_0C;
     current_y = position->x.w.i;
     target_pos = target_node->unk_08;
-    target_y = target_pos->unk_00.at02.v;
+    target_y = target_pos->unk_00.w.i;
     update_counts[0] = (s16) ((u16) update_counts[0] + 1);
-    if ((target_y != current_y) || (target_pos->unk_04.at02.v
+    if ((target_y != current_y) || (target_pos->unk_04.w.i
         != position->y.w.i)) {
         ((EntityRec *)motion_state)->z.w.i = 2;
     }
     move_ticks = ((EntityRec *)motion_state)->z.w.i;
     if (move_ticks != 0) {
         position->x.v = (s32) (position->x.v
-            + ((s32) (target_pos->unk_00.at00.v
+            + ((s32) (target_pos->unk_00.v
             - position->x.v) / move_ticks));
         position->y.v = (s32) (position->y.v
-            + ((s32) (target_pos->unk_04.at00.v
+            + ((s32) (target_pos->unk_04.v
             - position->y.v) / (s16) ((EntityRec *)motion_state)->z.w.i));
         ticks_left = (u16) ((EntityRec *)motion_state)->z.w.i - 1;
         ((EntityRec *)motion_state)->z.w.i = ticks_left;
         if ((ticks_left << 0x10) <= 0) {
-            position->x.w.i = (s16) (u16) target_pos->unk_00.at02.v;
-            position->y.w.i = (s16) (u16) target_pos->unk_04.at02.v;
+            position->x.w.i = (s16) (u16) target_pos->unk_00.w.i;
+            position->y.w.i = (s16) (u16) target_pos->unk_04.w.i;
             ((EntityRec *)motion_state)->z.w.i = 0;
         }
     }
@@ -632,10 +632,10 @@ void update_preview_monster_fade(void *object_arg, void *position_arg, SpriteFra
         object->unk_2A = 0x400;
         direction_table = (u16 *)0x80010000;
         direction = (((S_80025C94_6 *)((s8 *)direction_table + (object->unk_6A * 2)))->unk_2094 + 2) & 7;
-        position->unk_00.at02.v = direction_x_offsets[direction];
+        position->unk_00.unsigned_parts.integer = direction_x_offsets[direction];
         start_y = direction_y_offsets[direction];
         position->unk_0A = 0;
-        position->unk_04.at02.v = start_y;
+        position->unk_04.unsigned_parts.integer = start_y;
         sprite->tile_x = (u8) (dir_step_x[direction] + 1);
         sprite->tile_y = (u8) (dir_step_y[direction] + 1);
         object->unk_72 = object->unk_72 + 1;
@@ -685,10 +685,10 @@ void update_preview_monster_fade(void *object_arg, void *position_arg, SpriteFra
     }
     move_ticks = motion->unk_96;
     if (move_ticks != 0) {
-        position->unk_00.at00.v = (s32) (position->unk_00.at00.v + ((s32) ((((sprite->tile_x - 1) << 6)
-            - (s16) position->unk_00.at02.v) << 0x10) / move_ticks));
-        position->unk_04.at00.v = (s32) (position->unk_04.at00.v + ((s32) ((((sprite->tile_y - 1) << 6)
-            - (s16) position->unk_04.at02.v) << 0x10) / (s16) motion->unk_96));
+        position->unk_00.v = (s32) (position->unk_00.v + ((s32) ((((sprite->tile_x - 1) << 6)
+            - (s16) position->unk_00.unsigned_parts.integer) << 0x10) / move_ticks));
+        position->unk_04.v = (s32) (position->unk_04.v + ((s32) ((((sprite->tile_y - 1) << 6)
+            - (s16) position->unk_04.unsigned_parts.integer) << 0x10) / (s16) motion->unk_96));
         move_ticks_left = (u16) motion->unk_96 - 1;
         motion->unk_96 = move_ticks_left;
         if ((move_ticks_left << 0x10) <= 0) {
@@ -705,8 +705,8 @@ void update_preview_monster_fade(void *object_arg, void *position_arg, SpriteFra
     saved_render_value = ((u16)render_context->view.camera_rotation.parts.viewAngle);
     render_context->view.camera_rotation.parts.viewAngle = (u16) appearance->unk_1A;
     sprite->flags = (u16) (sprite->flags & 0xFFBF);
-    position->unk_00.at02.v = (u16) (position->unk_00.at02.v + 0x100);
-    position->unk_04.at02.v = (u16) (position->unk_04.at02.v + 0x100);
+    position->unk_00.unsigned_parts.integer = (u16) (position->unk_00.unsigned_parts.integer + 0x100);
+    position->unk_04.unsigned_parts.integer = (u16) (position->unk_04.unsigned_parts.integer + 0x100);
     if ((*(s16 *)selection_blink_target) == object->unk_6A) {
         draw_scale = ((*selection_blink_timer) << 9) + 0x400;
         object->unk_2A = draw_scale;
@@ -714,8 +714,8 @@ void update_preview_monster_fade(void *object_arg, void *position_arg, SpriteFra
         object->unk_2A = 0x400;
     }
     object->unk_5C(motion, position, sprite, motion);
-    position->unk_00.at02.v = (u16) (position->unk_00.at02.v - 0x100);
-    position->unk_04.at02.v = (u16) (position->unk_04.at02.v - 0x100);
+    position->unk_00.unsigned_parts.integer = (u16) (position->unk_00.unsigned_parts.integer - 0x100);
+    position->unk_04.unsigned_parts.integer = (u16) (position->unk_04.unsigned_parts.integer - 0x100);
     render_context->view.camera_rotation.parts.viewAngle = saved_render_value;
     object->unk_88 = 0;
     red = appearance->unk_0C;
@@ -797,7 +797,7 @@ void update_selection_menu_controller(S_80026190_0 *owner)
     S_80026190_15 *flag_page;
     S_80026190_8 *cleanup_page;
     GameWork *status;
-    S_80026190_10 *source;
+    ActorRecord *source;
     SpriteFrameState *parent;
     S_80026190_2 *main_child;
     S_80026190_3 *aux_child;
@@ -887,14 +887,16 @@ void update_selection_menu_controller(S_80026190_0 *owner)
 
     for (source_slot = 0; source_slot < 2; source_slot++) {
     flag_page = (S_80026190_15 *)0x80080000;
-    source = *(void **)(((u8 *)dungeon_actor_ring_anchor) + (source_slot * 4) + 0xAC);
+    /* BYTES: The preview walks the two adjacent familiar slots in one indexed load. */
+    source = *(ActorRecord **)((unsigned long)&dungeon_actor_ring_anchor->unk_AC.address +
+                             source_slot * sizeof(dungeon_actor_ring_anchor->unk_AC));
     if (source != NULL) {
         object_or_kind = 0x1E;
-        if (!(source->unk_14 & 0x20000000)) {
-            object_or_kind = source->unk_13;
+        if (!(source->flags14 & 0x20000000)) {
+            object_or_kind = source->species;
         }
-        if (source->unk_13 == 0x2E) {
-            object_or_kind = source->unk_A8;
+        if (source->species == 0x2E) {
+            object_or_kind = (u16)source->unk_A8;
             set_troll_spawn_variant_code(source);
         } else {
             set_troll_spawn_variant_code(source);
@@ -911,7 +913,7 @@ void update_selection_menu_controller(S_80026190_0 *owner)
 
         factory = load_monster_code_module(signed_kind, find_or_retain_sprite_resource_slot(signed_kind, 3), 1);
         drain_cd_command_queue();
-        entity = factory(1, 0, 0, source->unk_88);
+        entity = factory(1, 0, 0, source->ground_height);
 
         mode = GAME_STATE->dungeon_mode_state;
         if ((mode == 1) && (signed_kind == 0x39)) {
@@ -965,14 +967,14 @@ void update_selection_menu_controller(S_80026190_0 *owner)
         entity->unk_1C |= 0x40000;
         unlink_entity_node(entity_arg);
 
-        flags_mask = source->unk_14;
+        flags_mask = source->flags14;
         parent = NODE_HEADER(entity)->sprite;
         flags_mask &= 0x20000000;
         if (flags_mask) {
             parent_value = get_entity_class(source) << 2;
             parent->clut = parent_value;
         } else {
-            parent_value = ((S_80026190_19 *)(((S_80026190_10_pre *)source)[-1].unk_00))->unk_12;
+            parent_value = NODE_HEADER(source)->sprite->clut;
             parent->clut = parent_value;
         }
 
@@ -1097,7 +1099,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
     Geometry *geometry;
     Vert *vertices;
     RenderState *render_state;
-    Cell *cells;
+    MenuMeshCell *cells;
     Scratch *scratch;
     DrawBuffer *draw_buffer;
     DrawBuffer *active_buffer;

@@ -10,13 +10,14 @@
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "shared/entity.h"
-extern void * find_compatible_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
+#include "dungeon/item.h"
+
 #include "dungeon/player/object/action_state.h"
 
-extern void update_actor_transform_from_parent_callback(void *, s32, void *, void *);
+extern void update_actor_transform_from_parent_callback(void *, ObjectPosition *, SpriteFrameState *, ActorRecord *);
 
 /* Dispatch an target action and update the actor and destination state. */
-void dispatch_target_action(ActorRecord *actor, s32 action_context, SpriteFrameState *destination, ActorRecord *target)
+void dispatch_target_action(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *destination, ActorRecord *target)
 {
     DungeonGlobalStatus *flags = &g_dungeon_status;
     ActorRecord *idle_actor = actor;
@@ -24,7 +25,7 @@ void dispatch_target_action(ActorRecord *actor, s32 action_context, SpriteFrameS
 
     if (!(flags->flags & 0x1000)) {
         if (target->mp == 0) {
-            actor->unk_AC.bytes[1] = 0;
+            actor->unk_AC.parts.action_marker = 0;
             begin_actor_flagged_action(idle_actor, action_context, destination, target);
             return;
         }
@@ -53,7 +54,7 @@ void dispatch_target_action(ActorRecord *actor, s32 action_context, SpriteFrameS
                 }
 
                 if ((can_entity_gain_level(target) << 16) != 0) {
-                    actor->unk_AC.bytes[1] = 0;
+                    actor->unk_AC.parts.action_marker = 0;
                     begin_actor_flagged_action(actor, action_context, destination, target);
                     return;
                 }
@@ -72,12 +73,12 @@ void dispatch_target_action(ActorRecord *actor, s32 action_context, SpriteFrameS
             }
             if (find_compatible_adjacent_actor(target, destination->tile_x,
                               destination->tile_y) != 0) {
-                actor->unk_AC.bytes[1] = 0;
+                actor->unk_AC.parts.action_marker = 0;
                 begin_actor_flagged_action(actor, action_context, destination, target);
                 return;
             }
         } else {
-            actor->unk_AC.bytes[1] = 0;
+            actor->unk_AC.parts.action_marker = 0;
             begin_actor_flagged_action(actor, action_context, destination, target);
             return;
         }

@@ -22,15 +22,6 @@
 
    /* &D_800D0504 in draw_entry_overlays */
 
-/* Texture rectangle used for the page selector and overlay UV limits.
- * Coordinates retain both signed and unsigned halfword reads; extents are
- * read as bytes for UVs and as halfwords for the projected rectangle. */
-typedef struct PlayerOverlayTextureRect {
-    s16 x;
-    s16 y;
-    u16 width;
-    u16 height;
-} PlayerOverlayTextureRect;
 
    /* D_800D04D8 in draw_entry_overlays */
 
@@ -44,7 +35,6 @@ typedef struct S_800970FC_8 {
    /* late_entry in draw_entry_overlays */
 
 extern u8 scene_object_payload_alias[];
-extern PlayerOverlayTextureRect player_overlay_texture_rect;
 
 #define CUR_CTX (*page_state)
 #define CUR_PAGE (g_game_work.draw_buffer)

@@ -27,4 +27,8 @@ void initialize_menu_primitive_settings(MenuDisplayNode *node, MenuDisplayBlock 
 void select_memory_task_exit(CardDevSlotDetails *panel);
 s32 register_owner_handler_table(CardDevMenuEntry **entries);
 
+typedef struct { s32 word; s8 byte; } CardSaveCountPrompt;
+
+extern CardSaveCountPrompt card_dev_remaining_saves_lead_message;
+
 #endif

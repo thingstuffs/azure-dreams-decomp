@@ -10,6 +10,7 @@
 /* Volcano actor spawning, movement, attacks, spell sequences, and sprite effects. */
 #include "dungeon/system.h"
 #include "engine/cd.h"
+#include "engine/scene.h"
 #include "dungeon/monster/volcano.h"
 #include "shared/actor_action_flags.h"
 #include "shared/object_flags.h"
@@ -241,12 +242,12 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
         return;
     }
 
-    if (((E_80170E5C_S_80170E5C_1 *)status)->unk_1C & 0x200) {
+    if (status->flags1C & 0x200) {
         if (sprite_in->frameTable == volcano_frame_set_2) {
             actor_in->action_id = 0xD;
             actor_in->action_phase = 1;
             actor_in->unk_8C.word = 0;
-            ((E_80170E5C_S_80170E5C_1 *)status)->unk_1C &= ~0x40000;
+            status->flags1C &= ~0x40000;
             return;
         }
         if (reset_actor_action_state(actor_in, context_in, sprite_in, volcano_frame_set_7)) {
@@ -255,7 +256,7 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
     }
 
     if (!(g_dungeon_status.flags & 0x2000)) {
-        if (((E_80170E5C_S_80170E5C_1 *)status)->unk_1C & 0x100) {
+        if (status->flags1C & 0x100) {
             begin_pushed_actor_move(actor_in, context_in, sprite_in, status);
             return;
         }
@@ -286,7 +287,7 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
             }
         }
 
-        if (((E_80170E5C_S_80170E5C_1 *)status)->unk_1C & 0x80000) {
+        if (status->flags1C & 0x80000) {
             begin_actor_move_to_target_facing(actor_in, context_in, sprite_in, status);
             update_actor_landing_and_trap(actor_in, context_in, sprite_in, status);
             return;
@@ -301,11 +302,11 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
     sprite_in->room_index = tile_record;
 
     if (status->pending_turn_updates > 0) {
-        if (((E_80170E5C_S_80170E5C_1 *)status)->unk_1C & 0x20) {
+        if (status->flags1C & 0x20) {
             update_actor_status_and_mp(status);
             return;
         }
-        if (((E_80170E5C_S_80170E5C_2 *)sprite_in)->unk_24.at00u.v == *(u16 *)(&reference_tile_object.tile_position.parts.tile_x)) {
+        if (((E_80170E5C_S_80170E5C_2 *)sprite_in)->unk_24 == *(u16 *)(&reference_tile_object.tile_position.parts.tile_x)) {
             update_actor_targeting_and_movement(actor_in, context_in, sprite_in, status);
             return;
         }
@@ -343,14 +344,14 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
             return;
 
         case 9:
-            if (((E_80170E5C_S_80170E5C_1 *)status)->unk_1C & 0x400) {
+            if (status->flags1C & 0x400) {
                 s32 movement_flags;
 
                 movement_flags = status->flags14;
 
                 if (!(movement_flags & 0x80000000)) {
                     status->flags14 = movement_flags | 0x80000000;
-                    ((E_80170E5C_S_80170E5C_1 *)status)->unk_2A += (generate_random_value() & 7) << 9;
+                    status->facing += (generate_random_value() & 7) << 9;
                 }
             }
             if ((s16)try_begin_action_on_tile_ahead(actor_in, context_in, sprite_in, status) != 0) {
@@ -394,11 +395,11 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
             update_actor_targeting_and_movement(actor_in, context_in, sprite_in, status);
             return;
         }
-    } else if (!(((E_80170E5C_S_80170E5C_1 *)status)->unk_1C & 0x2000)) {
+    } else if (!(status->flags1C & 0x2000)) {
         s32 record_index = (s8)tile_record;
 
         if ((record_index < 0) || !(dungeon_rooms[record_index].flags & 2)) {
-            if (!(((E_80170E5C_S_80170E5C_1 *)status)->unk_1C & 0x430)) {
+            if (!(status->flags1C & 0x430)) {
 
                 if ((s16)test_neighbor_position_relation(sprite_in->tile_x,
                         sprite_in->tile_y, reference_tile_object.tile_position.parts.tile_x,
@@ -1514,7 +1515,7 @@ void wait_volcano_pending_action(ActorRecord *action, ObjectPosition *context, S
                 s8 coordinate;
 
                 origin = &reference_tile_object;
-                coordinate = ((Rec_D_80082E80 *)sprite)->unk_26.as_s8;
+                coordinate = ((Rec_D_80082E80 *)sprite)->unk_26;
                 if ((((coordinate == origin->room_index) &&
                             (coordinate >= 0)) ||
                      (get_tile_chebyshev_distance(origin, sprite) < 2)) &&
@@ -1966,9 +1967,9 @@ void create_four_gray_sprite_effects(ActorRecord *owner_arg, ObjectPosition *mot
             motion_storage = effect->position;
             motion = motion_storage;
             *(E_80174084_S_80DE6884_3 *)motion = *(E_80174084_S_80DE6884_3 *)motion_arg;
-            motion->unk_00.at02.v = offset_coord(motion->unk_00.at02.v, offsets[0]);
-            motion->unk_04.at02.v = offset_coord(motion->unk_04.at02.v, offsets[1]);
-            motion->unk_08.at02.v = offset_coord(motion->unk_08.at02.v, offsets[2]);
+            motion->unk_02 = offset_coord(motion->unk_02, offsets[0]);
+            motion->unk_06 = offset_coord(motion->unk_06, offsets[1]);
+            motion->unk_0A = offset_coord(motion->unk_0A, offsets[2]);
             motion->unk_0C = (s32)((rcos(owner->facing) >> 4) << 0xB);
             motion->unk_10 = (s32)((rsin(owner->facing) >> 4) << 0xB);
             motion->unk_14 = 0x9C40;

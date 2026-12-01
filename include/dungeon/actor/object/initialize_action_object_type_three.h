@@ -8,6 +8,7 @@
 #include "shared/entity.h"
 #include "records/Rec_func_8009431C_arg0.h"
 struct TownPlayerRecord;
+struct TileObject;
 struct S_80090F00_0;
 typedef struct { void *callback; u8 pad4[6]; s16 count; } ovl_16b08_local_7FFF6D14_InitState;
 typedef struct { void *callback; u8 pad4[6]; s16 count; } ovl_16b08_local_7FFF6DBC_InitState;
@@ -34,8 +35,7 @@ extern u8 D_800D0118[];
 extern void dispatch_actor_interaction_with_fallback(void);
 extern void update_actor_with_interaction_state(TownObjectRecord *controller, ObjectPosition *entity, SpriteFrameState *context);
 extern s32 counted_action_handler_table[];
-extern void update_actor_movement_and_interaction(void *actor, ObjectPosition *position, s32 context);
-extern void update_actor_position_and_interaction(TownObjectRecord *actor, ObjectPosition *body, s32 context);
+#include "town/player/interaction_updates.h"
 extern s32 position_interaction_direction_frames[];
 extern void update_town_object_from_input(void *context, ObjectPosition *object, void *action_data);
 extern s32 input_object_direction_frames[];

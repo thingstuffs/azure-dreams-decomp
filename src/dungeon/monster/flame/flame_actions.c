@@ -1,3 +1,4 @@
+#include "slus/stream_cue.h"
 #include "engine/graphics/image_commands.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/audio_commands.h"
@@ -534,7 +535,7 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
             actor->action_id = 0xD;
             actor->action_phase = 1;
             actor->unk_8C.word = 0;
-            ((R06_8017140C_S_8017140C_1 *)creature)->unk_1C &= ~0x40000;
+            creature->flags1C &= ~0x40000;
             return;
         }
         if (reset_actor_action_state(actor, actor_context, sprite, flame_frame_set_1) != 0) {
@@ -1650,7 +1651,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
                 in_actor->action_phase++;
                 return;
             }
-            ((R06_801734B0_S_801734B0_2 *)in_entity)->unk_1C &= ~0x200;
+            in_entity->flags1C &= ~0x200;
             in_actor->unk_8C.address = ((u8 *)dispatch_flame_actions);
             return;
         }
@@ -1874,7 +1875,7 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *context, SpriteFrame
 
             scene_state = &g_dungeon_status.turn_scale;
             ((R06_801738E0_S_801738E0_2 *)scene_state)->unk_0A--;
-            ((R06_801738E0_S_801738E0_3 *)actor)->unk_1C &= ~0x208;
+            actor->flags1C &= ~0x208;
             entity->unk_8C.address = ((void *)dispatch_flame_actions);
         }
 
@@ -2156,7 +2157,7 @@ void spawn_jittered_shaded_point(
         fields->unk_14 = saved_value_34;
         fields->unk_32 = saved_value_52;
         register_node(object_fields, init_data);
-        fields->unk_08.u = saved_value_28;
+        fields->unk_08 = saved_value_28;
     }
 }
 
@@ -2677,7 +2678,7 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
 void advance_flame_transition(ActorRecord *action, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
     ObjectNodeHeader *effect_node;
     SpriteFrameState *effect_sprite;
-    R06_80175270_S_80175270_2 *work = ((u8 *)(&g_game_work));
+    GameWork *game = &g_game_work;
     u8 state;
     s32 effect_id;
     s32 direction;
@@ -2695,7 +2696,8 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
 
     case 1:
         run_cd_image_commands(D_801758FC, D_80175920, 0);
-        ((R06_80175270_S_80175270_0 *)action)->unk_BA = 0;
+        /* BYTES: Clear both adjacent action scratch bytes with one halfword store. */
+        *(s16 *)&action->unk_BA = 0;
         action->action_phase++;
         actor->unk_8A = actor->facing;
         actor->flags1C = (actor->flags1C & (0xFFFBFFFF));
@@ -2705,14 +2707,14 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
         angle = actor->facing;
         raw_direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         direction = raw_direction & 7;
-        if ((((u8 *)((void **)flame_transition_object))[-4] == 0) || (direction != 2)) {
+        if ((((u8 *)&flame_transition_object)[-4] == 0) || (direction != 2)) {
             if (direction == 2) {
                 return;
             }
             actor->facing = angle + 0x200;
             return;
         }
-        run_cd_image_commands((u8 *)((s32 *)D_80175904) - 8, (u8 *)((void **)flame_transition_object) - 4, 1);
+        run_cd_image_commands((u8 *)((s32 *)D_80175904) - 8, (u8 *)&flame_transition_object - 4, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         effect_id = read_stream_cue_start_offset();
         Control_CD(0x15, effect_id, 0);
@@ -2742,9 +2744,9 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
                 return;
             }
             target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
-            work->unk_A8 += (target_color->r - work->unk_A8) / action->action_timer;
-            work->unk_A9 += (target_color->g - work->unk_A9) / action->action_timer;
-            work->unk_AA += (target_color->b - work->unk_AA) / action->action_timer;
+            game->view.tint.parts.tint_r += (target_color->r - game->view.tint.parts.tint_r) / action->action_timer;
+            game->view.tint.parts.tint_g += (target_color->g - game->view.tint.parts.tint_g) / action->action_timer;
+            game->view.tint.parts.tint_b += (target_color->b - game->view.tint.parts.tint_b) / action->action_timer;
             return;
         }
 
@@ -2767,7 +2769,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             effect_node->position->x.v = position->x.v;
             position_y_dst = &effect_node->position->x.v;
             position_y = position->y.v;
-            ((void **)flame_transition_object)[0] = effect_node;
+            flame_transition_object = effect_node;
             position_y_dst[1] = position_y;
             position_z_dst = &effect_node->position->x.v;
             position_z = position->z.v;
@@ -2791,16 +2793,17 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
 
     case 5:
         {
-            work = ((void **)flame_transition_object)[0];
-            work = work->unk_0C.p;
-            if (work->unk_14 & 0xE000) {
+            effect_node = flame_transition_object;
+            effect_sprite = effect_node->sprite;
+            if (effect_sprite->flags & 0xE000) {
                 action->action_timer = 0x10;
                 action->action_phase++;
                 decrement_monster_entry_count(actor->species, 3);
                 update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
                 unlink_entity_node(actor);
-                work = (u8 *)actor - 0x20;
-                work->unk_10.i |= 0x80000000;
+                effect_node = NODE_HEADER(actor);
+                effect_node->update_callback = (void *)((unsigned long)effect_node->update_callback
+                    | 0x80000000UL);
             }
         }
 
@@ -2817,15 +2820,16 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             decrement_monster_entry_count(actor->species, 3);
             update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
             unlink_entity_node(actor);
-            work = (u8 *)actor - 0x20;
-            work->unk_10.i |= 0x80000000;
+            effect_node = NODE_HEADER(actor);
+            effect_node->update_callback =
+                (void *)((unsigned long)effect_node->update_callback | 0x80000000UL);
             return;
         }
 
     case 7:
         {
-            void *child;
-            SpriteFrameState *child_obj;
+            ActorRecord *replacement;
+            SpriteFrameState *replacement_sprite;
             s16 heading;
 
             if ((actor->target = advance_staged_entity_load(entity, actor)) == 0) {
@@ -2833,13 +2837,13 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             }
             action->action_timer = 0x10;
             action->action_phase++;
-            ((R06_80175270_S_80175270_9 *)actor->target)->unk_2A = actor->facing;
-            child = actor->target;
-            child_obj = ((R06_80175270_S_80175270_6_pre *)child)[-1].unk_00;
-            heading = (g_game_work.view.camera_rotation.parts.viewAngle + ((R06_80175270_S_80175270_6 *)child)->unk_2A + 0x100) >> 9;
+            ((ActorRecord *)actor->target)->facing = actor->facing;
+            replacement = actor->target;
+            replacement_sprite = NODE_HEADER(replacement)->sprite;
+            heading = (g_game_work.view.camera_rotation.parts.viewAngle + replacement->facing + 0x100) >> 9;
             heading &= 7;
-            select_indirect_table_entry(child_obj, ((R06_80175270_S_80175270_10 *)(*(u8 **)&child_obj->frameTable + heading))->unk_00, child_obj->unk_04);
-            child_obj->flags &= 0xFFFE;
+            select_indirect_table_entry(replacement_sprite, ((u8 *)replacement_sprite->frameTable)[heading], replacement_sprite->unk_04);
+            replacement_sprite->flags &= 0xFFFE;
         }
 
     case 8:
@@ -2849,8 +2853,8 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             if (action->action_timer > 0) {
                 return;
             }
-            ((R06_80175270_S_80175270_9 *)actor->target)->unk_2A = actor->unk_8A;
-            ((R06_80175270_S_80175270_0_pre *)action)[-1].unk_00 |= 0x8000;
+            ((ActorRecord *)actor->target)->facing = actor->unk_8A;
+            NODE_HEADER(action)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             actor->pending_turn_updates = 0;

@@ -27,4 +27,6 @@ extern u8 D_80173D34[];
 extern u8 D_80173D3C[];
 extern u8 D_80173D4C[];
 
+void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *status);
+
 #endif

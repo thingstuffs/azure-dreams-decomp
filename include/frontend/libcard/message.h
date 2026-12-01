@@ -19,23 +19,14 @@ struct S_800491F4;
 extern u8 card_message_chain_indices[];
 extern u8 card_slot_chain_indices[];
 
-/* card_boot_build_message_window_packets.c */
-void *card_boot_build_message_window_packets(void *buffer, CardMessageDialogBody *layout);
-
 /* card_boot_center_message_dialog_display.c */
 void card_boot_center_message_dialog_display(CardMessageDialogBody *object);
 
 /* card_boot_close_dialog_when_response_clears.c */
 void card_boot_close_dialog_when_response_clears(struct CardMessageDialogBody *record);
 
-/* card_boot_close_message_dialog.c */
-s32 card_boot_close_message_dialog(s32 flagLinkedRecord);
-
 /* card_boot_create_slot_window.c */
 struct ObjectNodeHeader *card_boot_create_slot_window(struct ObjectNodeHeader *parent_object, s32 object_index);
-
-/* card_boot_initialize_dialog_draw_nodes.c */
-void card_boot_initialize_dialog_draw_nodes(CardMessageDialogBody *entity, s32 node_count);
 
 /* card_boot_layout_empty_slot_window.c */
 void card_boot_layout_empty_slot_window(struct CardSlotWindow *object);
@@ -143,5 +134,8 @@ void init_card_continue_templates(CardDisplayNode *entry, CardDisplayBlock *bloc
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct CardContinueNodes;
+
+extern RECT D_800200B8;
+extern CardMessageDialogBody D_80028808;
 
 #endif

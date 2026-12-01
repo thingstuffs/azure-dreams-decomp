@@ -2,6 +2,7 @@
 #include "shared/game_work.h"
 #include "shared/vector.h"
 #include "slus/data.h"
+#include "shared/entity.h"
 
 /* D_80083160: shared state table (own view). Only the flags halfword at
  * offset 0x4 is touched here (bit0/bit1 select add-vs-subtract direction
@@ -13,13 +14,7 @@
  * as the offset-6 short -- modeled with a union so both views are legal. */
 typedef struct {
     s32 field0;   /* offset 0x0 -- rate/quotient */
-    union {
-        s32 accum;      /* offset 0x4 -- full 32-bit accumulator */
-        struct {
-            u16 pad4;     /* offset 0x4 */
-            u16 field6;   /* offset 0x6 */
-        } h;
-    } u;
+    Fixed1616 u;
     u16 field8;   /* offset 0x8 -- countdown timer */
 } S_80041900_D80083CA8;
 
@@ -39,9 +34,9 @@ void apply_camera_shake(MATRIX *matrix)
 
     if (motion_state->field8 != 0) {
         if (direction_state->frame_counter & 2) {
-            matrix->t[1] += (s16)motion_state->u.h.field6 >> 1;
+            matrix->t[1] += (s16)motion_state->u.unsigned_parts.integer >> 1;
         } else {
-            matrix->t[1] -= (s16)motion_state->u.h.field6 >> 1;
+            matrix->t[1] -= (s16)motion_state->u.unsigned_parts.integer >> 1;
         }
 
         if (direction_state->frame_counter & 1) {
@@ -52,8 +47,8 @@ void apply_camera_shake(MATRIX *matrix)
 
         timed_entity_motion_state.field8 -= 1;
         if (timed_entity_motion_state.field8 == 0 ||
-            (timed_entity_motion_state.u.accum -= timed_entity_motion_state.field0, timed_entity_motion_state.u.accum < 0)) {
-            timed_entity_motion_state.u.accum = 0;
+            (timed_entity_motion_state.u.v -= timed_entity_motion_state.field0, timed_entity_motion_state.u.v < 0)) {
+            timed_entity_motion_state.u.v = 0;
         }
     }
 }

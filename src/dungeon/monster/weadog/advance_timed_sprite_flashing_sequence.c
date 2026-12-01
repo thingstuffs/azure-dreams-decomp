@@ -15,7 +15,6 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/weadog.h"
 
-extern u8 weadog_action_resume_address[];
 
    /* arg1 in advance_timed_sprite_flashing_sequence */
 

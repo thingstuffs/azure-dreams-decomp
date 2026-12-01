@@ -13,6 +13,7 @@
 #include "engine/node.h"
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
+#include "town/map/radial_motion_effect_g00586.h"
 
 #ifndef NULL
 #define NULL 0
@@ -24,35 +25,20 @@ struct Elem;
 
 /* arg0 in spawn_radial_objects */
 typedef struct S_80097AD0_1 {
-    union { u16 u16; s32 s32; } unk_00;   /* accessed as both */
-    union { u16 u16; s32 s32; } unk_04;   /* accessed as both */
-    union { u16 u16; s32 s32; } unk_08;   /* accessed as both */
+    s32 unk_00;
+    s32 unk_04;
+    s32 unk_08;
 } S_80097AD0_1;
 
 /* arg1 in spawn_radial_objects */
 /* object in spawn_radial_objects */
-
-typedef struct {
-    s16 unk0;
-    s16 x;
-    s16 unk4;
-    s16 z;
-    s16 unk8;
-    u16 y;
-    s32 velocity_x;
-    s32 velocity_y;
-    s16 unk14;
-    s16 field16;
-} StackRecord;
-
-void select_record_entry_and_value(void *state,void *entries, short index);
 
 extern s32 town_radial_offset_callback;
 #include "town/data.h"
 
 
 /* Functions defined in this translation unit. */
-void *create_randomized_offset_effect(StackRecord *source, u32 angle);
+void *create_randomized_offset_effect(ReverseMotionSource *source, u32 angle);
 void spawn_radial_objects(struct ObjectPosition *origin, S_80097AD0_1 *spread, s32 count);
 
 #endif

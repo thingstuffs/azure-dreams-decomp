@@ -16,7 +16,7 @@ struct S_800C9F34_3;
 s16 get_byte_coordinate_chebyshev_distance(s32 start_x, s32 start_y, s32 end_x, s32 end_y);
 
 /* func_800A46D8.c */
-s32 has_direct_actor_sprite_frames(void *record);
+s32 has_direct_actor_sprite_frames(ActorRecord *record);
 
 /* func_800A4F54.c */
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);

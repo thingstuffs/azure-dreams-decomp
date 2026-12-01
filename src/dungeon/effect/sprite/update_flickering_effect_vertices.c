@@ -55,9 +55,9 @@ void run_ground_trail_projectile(void *state, TrailMotion *motion, void *source_
     step_x = dir_step_x[dir_offset >> 1];
     step_y = dir_step_y[dir_offset / 2];
     if (state_obj->phase == 1) {
-        motion->x.unk_00 = (s32) (motion->x.unk_00 + motion->velocity_x);
-        motion->y.unk_04 = (s32) (motion->y.unk_04 + motion->velocity_y);
-        coord_x = (s16)sample_terrain_surface_height(motion->x.unk_02.unk_02, motion->y.unk_06.unk_06,
+        motion->x.v = (s32) (motion->x.v + motion->velocity_x);
+        motion->y.v = (s32) (motion->y.v + motion->velocity_y);
+        coord_x = (s16)sample_terrain_surface_height(motion->x.unsigned_parts.integer, motion->y.unsigned_parts.integer,
             (s16) (((TrailHeightView *) owner->position)->unk_0A - 0x30));
         if (coord_x < 0x200) {
             motion->z = coord_x;
@@ -137,8 +137,8 @@ void run_ground_trail_projectile(void *state, TrailMotion *motion, void *source_
         distance_or_script = abs_y;
     }
     state_obj->phase_ticks = (u16) (distance_or_script * 0xC);
-    motion->x.unk_00 = (s32) (((actor_data->tile_x << 6) + 0x20) << 0x10);
-    motion->y.unk_04 = (s32) (((actor_data->tile_y << 6) + 0x20) << 0x10);
+    motion->x.v = (s32) (((actor_data->tile_x << 6) + 0x20) << 0x10);
+    motion->y.v = (s32) (((actor_data->tile_y << 6) + 0x20) << 0x10);
     motion->velocity_x = (s32) ((step_x << 0x16) / 12);
     motion->velocity_y = (s32) ((step_y << 0x16) / 12);
     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -165,8 +165,8 @@ next_effect:
         effect_data->timer = duration;
         effect_data->angle = (s16) (rand() & 0xFFF);
         effect_data->orbit_angle = (u16) motion->velocity_z;
-        effect_data->x = (s32) motion->x.unk_00;
-        effect_data->y = (s32) motion->y.unk_04;
+        effect_data->x = (s32) motion->x.v;
+        effect_data->y = (s32) motion->y.v;
         effect_data->z = 0;
         velocity_x = motion->velocity_x;
         effect_data->initial_velocity_x = velocity_x;

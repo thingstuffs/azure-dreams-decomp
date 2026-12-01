@@ -29,13 +29,13 @@ void leave_actor_aura_mode(ActorRecord *state, ObjectPosition *motion, SpriteFra
             return;
         }
     } else {
-        step = state->unk_B0.bytes[1];
+        step = state->unk_B0.parts.step;
         active_step = 1;
         if (step == 0 || step == active_step) {
             if (step == 0) {
                 /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_80D40884). */
                 do {
-                    state->unk_B0.bytes[1] = active_step;
+                    state->unk_B0.parts.step = active_step;
                 } while (0);
                 state->action_timer = 4U;
                 sprite->frameTable = u_boat_aura_frames;
@@ -54,15 +54,15 @@ void leave_actor_aura_mode(ActorRecord *state, ObjectPosition *motion, SpriteFra
                 motion->velocity_x.v = 0;
                 set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
                 entity->flags1C |= 0x40000;
-                state->unk_B4.bytes[1] = 0;
+                state->unk_B4.parts.aura_active = 0;
                 state->action_state_flags |= 8;
                 sprite->frameTable = uboat_default_frames;
                 select_sprite_entry(sprite, uboat_default_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
                     0);
                 state->action_timer = 5U;
                 state->action_phase++;
-                state->unk_B0.bytes[1]++;
-                if (state->unk_B0.bytes[0] == 0) {
+                state->unk_B0.parts.step++;
+                if (state->unk_B0.parts.state == 0) {
                     create_owner_linked_directional_object(state, motion, sprite);
                 }
             }
@@ -77,7 +77,7 @@ void leave_actor_aura_mode(ActorRecord *state, ObjectPosition *motion, SpriteFra
         sprite->depth_bias = 0;
         state->unk_8C.address = uboat_behavior_entry;
         clear_slots_of_type(entity, STATUS_NO_TILE_OCCUPANCY);
-        if (state->unk_B4.bytes[0] == 0) {
+        if (state->unk_B4.parts.mode == 0) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

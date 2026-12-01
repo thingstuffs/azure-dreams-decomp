@@ -59,4 +59,7 @@ typedef struct FloatingNumberWidget {
     void *slots[6]; /* Up to five linked entries and the cleared terminating slot. */
 } FloatingNumberWidget;
 
+u8 *allocate_text_record_buffer(void);
+void cycle_dungeon_palette_row(EntityPanelObjectBody *state);
+
 #endif

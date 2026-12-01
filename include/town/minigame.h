@@ -18,7 +18,7 @@ struct SpinPhaseWork;
 /* Slot-payout pickup body received by update_bouncing_pickup_after_hit. */
 typedef struct BouncingPickupAfterHitObject {
     /* 0x00 */ State8081FF68 *slot_state;
-    /* 0x04 */ union { s16 s; u16 u; } state;
+    /* 0x04 */ s16 state;
     /* 0x06 */ s16 timer;
     /* 0x08 */ SceneCollider scene;
     /* 0x20 */ u8 pad_20[0x30];
@@ -29,7 +29,7 @@ typedef struct BouncingPickupAfterHitObject {
 /* Body of a timed-sound node. The creator's node view is TimedSoundNode below. */
 typedef struct TimedSoundObject {
     /* 0x00 */ u8 pad_00[0x50];
-    /* 0x50 */ union { s16 s; u16 u; } state;
+    /* 0x50 */ s16 state;
     /* 0x52 */ u16 timer;
 } TimedSoundObject;
 
@@ -104,7 +104,7 @@ struct KeimaState;
 typedef struct TimedValueDecreaseObject {
     /* 0x00 */ struct KeimaState *owner;
     /* 0x04 */ u8 pad_04[0x14];
-    /* 0x18 */ union { s16 s; u16 u; } state;
+    /* 0x18 */ s16 state;
     /* 0x1A */ u16 timer;
 } TimedValueDecreaseObject;
 
@@ -197,10 +197,8 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
 extern u8 D_800F2F28[];
-extern u8 D_80020068[];
 extern u8 D_800200FC[];
 extern u8 D_80022C2C[];
-extern s16 D_8002430A[];
 extern u8 D_800F7D64[];
 extern u8 D_800F7DD4[];
 
@@ -208,5 +206,15 @@ extern TownRewardValues D_80020020;
 extern TownRewardValues D_80020090;
 extern TownRewardValues D_800200A8;
 extern TownRewardValues D_80020278;
+
+extern ObjectNodeHeader *race_track_payout_widget;
+
+/* Scale tables read along the minigame movement path. */
+typedef struct HalfTable {
+    u16 value[6];
+} HalfTable;
+
+extern HalfTable D_800200E4;
+extern HalfTable D_800200F0;
 
 #endif

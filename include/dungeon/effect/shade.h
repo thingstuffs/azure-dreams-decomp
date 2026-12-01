@@ -100,4 +100,11 @@ extern u8 D_800241D4[9];
 extern u8 D_80025098[9];
 extern u8 D_800E1D28[9];
 
+typedef struct DirectedMovementWork {
+    ObjectPosition local;
+    s16 diffs[3];
+} DirectedMovementWork;
+
+void emit_particle_then_wait_for_path_release(void *effect, ObjectPosition *transform, SpriteFrameState *visual);
+
 #endif

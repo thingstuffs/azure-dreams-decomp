@@ -1,5 +1,7 @@
+#include "town/shop/item_slot_copy.h"
 #include "common.h"
 #include "town/shop/item_lookup.h"
+#include "town/shop.h"
 #include "engine/entity.h"
 #include "engine/scene.h"
 #include "sdk/libc.h"
@@ -12,49 +14,28 @@ typedef struct S_800423C0_Obj S_800423C0_Obj;
 typedef struct S_800423C0_Src S_800423C0_Src;
 
 void *get_mode_table_entry(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */        /* extern */
-void *find_unused_default_pool_slot();                              /* extern */
 
-typedef struct Copy10 {
-    s8 bytes[10];
-} __attribute__((packed)) Copy10;
 
-typedef struct S_8009FB2C_0 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-} S_8009FB2C_0;
 
-typedef struct S_8009FB2C_1 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-} S_8009FB2C_1;   /* arg1 in copy_item_entry_to_slot */
 
-typedef struct S_8009FB2C_2 {
-    u8 pad_00[0x29C];
-    void * unk_29C;
-    s32 unk_2A0;
-} S_8009FB2C_2;
 
 /* Copies an entry into a slot, creating an associated record for type 0x13. */
-void *copy_item_entry_to_slot(s32 slot_index, S_8009FB2C_1 *source_entry) {
+void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entry) {
     u8 *copy_dst;
     TownSlotSnapshot *copy_src;
     s32 record_index;
     void *detail_dst;
-    S_8009FB2C_0 *entry;
+    DungeonItemEntry *entry;
     void *detail_src;
-    S_8009FB2C_2 *slot;
+    TownItemSlotWork *slot;
     void *slot_base;
 
     entry = find_unused_default_pool_slot();
-    entry->unk_00 = (u8) source_entry->unk_00;
-    entry->unk_01 = (u8) source_entry->unk_01;
-    entry->unk_02 = (u8) source_entry->unk_02;
-    entry->unk_03 = (u8) source_entry->unk_03;
-    if (entry->unk_01 == 0x13) {
+    entry->unk_00 = source_entry->unk_00;
+    entry->kind = source_entry->unk_01;
+    entry->amount = source_entry->unk_02;
+    entry->unk_03 = source_entry->unk_03;
+    if (entry->kind == 0x13) {
         memset(&town_actor_scratch, 0, 0x54);
         func_80042640(&town_actor_scratch, entry->unk_00);
         apply_actor_template_and_direction(&town_actor_scratch, entry->unk_00, 0);
@@ -69,7 +50,7 @@ void *copy_item_entry_to_slot(s32 slot_index, S_8009FB2C_1 *source_entry) {
         *(TownSlotSnapshot *)copy_dst = *copy_src;
         detail_dst = (record_index * 0x54) + (u8 *)0x80010324;
         detail_src = get_mode_table_entry(entry->unk_00);
-        *(Copy10 *)detail_dst = *(Copy10 *)detail_src;
+        *(TownSlotModeDetails *)detail_dst = *(TownSlotModeDetails *)detail_src;
         entry->unk_03 = (u8) ((entry->unk_03 & 0xC0) | record_index);
     }
     slot_base = (void *)0x80010000;

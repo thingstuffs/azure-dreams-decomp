@@ -9,7 +9,7 @@ extern unsigned char resource_queue_input_buffer[0x10];
 extern unsigned char resource_queue_image_buffer[0x10];
 
 /* <=8B global -> $gp small-data STORE, but its address-of must stay %hi/%lo. */
-extern void *runtime_texture_resource_handle;
+#include "engine/texture.h"
 
 extern void queue_entity_resource_descriptor_pair(void *a0, void *a1, unsigned short a2); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern void *func_80047AB0(void *a0, unsigned short a1, int a2, int a3, void *a4);
@@ -22,7 +22,6 @@ extern unsigned char resource_queue_input_buffer[0x10];
 
 /* <=8B global -> $gp small-data store (as -G8 sees size<=8 for this symbol
    in this TU, so the store to it is gp-relative). */
-extern void *runtime_texture_resource_handle;
 
 extern void *upload_image_tiles(void *a0, unsigned short a1, int a2, int a3, void *a4); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
@@ -36,7 +35,6 @@ extern u8 resource_queue_input_buffer[0x10];
 
 /* S_8008152C: <=8B global (gp-relative store in THIS TU) that simply holds
    a pointer value published by the sibling wrappers. */
-extern void *runtime_texture_resource_handle;
 
 
 /* Advances the effect state, applies a fixed effect, and publishes the state pointer. */

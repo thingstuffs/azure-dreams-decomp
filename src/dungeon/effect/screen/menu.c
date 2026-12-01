@@ -1,3 +1,5 @@
+#include "dungeon/effect/screen/actor_linked_particle.h"
+#include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
 #include "shared/object_node.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -18,7 +20,6 @@ struct ObjectPosition;
 #include "common.h"
 #include "dungeon/item/familiar_restore_sprite_data.h"
 #include "shared/game_work.h"
-#include "dungeon/effect/screen.h"
 #include "dungeon/menu.h"
 #include "slus/menu_effect_sprite_entries.h"
 #include "dungeon/player.h"
@@ -30,14 +31,6 @@ struct ObjectPosition;
 
 extern s32 register_node(); /* K&R: argument 1 includes allocator results held in generated body views; the typed node-header prototype warns at those calls. */
 
-typedef struct {
-    u8 next_addr[3];
-    u8 type;
-    u32 command;
-    u16 x;
-    s16 y;
-    u32 wordC;
-} DungeonPacket;
 
 extern void SetDrawArea(void *, void *);
 extern void AddPrim(void *, void *, ...);
@@ -51,7 +44,7 @@ void draw_textured_ellipse(void *draw_value, GpuRect *rect, u16 fill_rect, u16 d
     GpuContext **state_slot = &g_game_work.draw_buffer;
     u32 *draw_list;
     u8 *command_cursor;
-    DungeonPacket *fill_packet;
+    EllipseFillPacket *fill_packet;
     s16 center[2];
     s32 center_y;
     s32 packet_y;
@@ -272,11 +265,6 @@ typedef struct ShortVec {
 extern s32 *actor_direction_sprites;
 
 extern void *resolve_record_orientation_or_fallback(void *, void *, ShortVec *, s16);
-typedef struct FuncInput {
-    u16 x;
-    u16 y;
-    u16 z;
-} FuncInput;
 
 
 
@@ -604,7 +592,6 @@ typedef struct {
 
 extern void AddPrim(void *, void *, ...);
 extern void SetDrawArea(void *, void *);
-extern void draw_transformed_sprite_parts(void *position, void *context, unsigned long bucket_address, s16 draw_mode);
 /* Queue a clipped sprite with an optional black background, adjusting Y for the active buffer. */
 void draw_transformed_sprite_with_clip_rect(void *sprite, Position *clip_rect, Position *screen_pos, s32 clear_bg, s16 draw_flags)
 {
@@ -838,12 +825,12 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
                 /* BYTES: Reuse the incoming address value for the last packed XY word. */
                 bucket_address = *(s32 *)&scratch->rotated[3].vx;
                 vertex_xy = 9;
-                packet->tag.bytes.length = vertex_xy;
+                packet->tag.length = vertex_xy;
                 packet->vertex[3].xy.word = bucket_address;
 #else
                 {
                     s32 last_vertex_xy = *(s32 *)&scratch->rotated[3].vx;
-                    packet->tag.bytes.length = 9;
+                    packet->tag.length = 9;
                     packet->vertex[3].xy.word = last_vertex_xy;
                 }
 #endif
@@ -1463,7 +1450,7 @@ void *create_item_target_selector(u8 *selection_data) {
 /* Test flag 0x20000 for a valid object outside the excluded state. */
 s32 is_selectable_menu_target(ActorRecord *object) {
     s32 code;
-    if ((object == NULL) || ((object->species == 0x18) && (object->unk_B4.bytes[1] == 1))) {
+    if ((object == NULL) || ((object->species == 0x18) && (object->unk_B4.parts.aura_active == 1))) {
         return 0;
     }
     if ((object->flags1C & 0x20000)) {
@@ -1472,7 +1459,6 @@ s32 is_selectable_menu_target(ActorRecord *object) {
     return 0;
 }
 
-extern void draw_projected_quad_with_depth_bias(void *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias);
 
 /* Initialize scratchpad quad coordinates and process each linked node. */
 s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite) {
@@ -1701,7 +1687,6 @@ void update_pulsing_sprite_color(PulsingTileSpriteBody *channel_config, ObjectPo
 }
 
 /* Externals (never defined here -- the overlay gate's linker resolves them). */
-extern s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* Creates an object at the tile center with the supplied Z coordinate and user data. */
 void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_data) {
@@ -1737,7 +1722,6 @@ typedef struct S_8006DE24_Entry {
     u8 type;
     u8 pad13;
 } S_8006DE24_Entry;
-extern void * create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_data);
 extern ActorRecord *menu_effect_cached_actor;
 extern u16 D_800DF378;
 extern u16 D_800DF37A;
@@ -2014,7 +1998,6 @@ s32 draw_particle_effect_primitives(DungeonObject *object, u16 *position) {
         return result;
     }
 }
-#include "dungeon/effect/screen/actor_linked_particle.h"
 
 struct DungeonObject;
 extern s32 draw_particle_effect_primitives(struct DungeonObject *object, u16 *position);
@@ -2081,7 +2064,6 @@ typedef struct S_800BB044_1 {
     u16 unk_42;
 } S_800BB044_1;   /* arg0 in create_actor_linked_effect; pointer addresses record offset 0x18 */
 
-extern void update_actor_linked_particle_effect(ActorLinkedParticleEffectBody *object);
 
 /* Creates an object linked to the source data and copies its record fields. */
 void create_actor_linked_effect(ActorRecord *source_data) {
@@ -2490,7 +2472,6 @@ s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameSt
 }
 
 extern void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
-extern s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameState *data);
 
 /* Creates an effect at the tile center and initializes its rendering and five angles. */
 void *create_five_point_effect(s16 tile_x, s16 tile_y, s16 pos_z, void *transform_data, s16 scale, s32 setup_word_5c,
@@ -2708,7 +2689,6 @@ s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosit
 }
 
 extern void update_orbiting_color_particle(struct OrbitingColorParticleBody *state, ObjectPosition *output, SpriteFrameState *interp);
-extern s32 draw_shaded_quad_chain(OrbitingColorParticleBody *initial_state, ObjectPosition *context, SpriteFrameState *data);
 
 /* Creates an object and initializes its position, angle, and state. */
 void *create_orbiting_color_particle(s16 x, s16 y, s16 z, s16 angle, s16 vertical_extent, s16 angle_delta, s32 state_word, s16 shift) {

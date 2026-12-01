@@ -137,7 +137,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
         scratch->scale_y = camera_rot_z;
         scratch->scale_z = camera_rot_y;
         scratch->rotation_x = (u16) sprite->angle_x;
-        rotation_z = (sprite->angle_z - camera_rot_z) + render_state->view.view_rotation_offset.parts.view_rotation_offset_z;
+        rotation_z = (sprite->angle_z - camera_rot_z) + render_state->view.view_rotation_offset.view_rotation_offset_z;
         if (orient_mode == 0) {
             segment_angle = scratch->segment_angle;
             rotation_z += (s16)segment_angle;
@@ -174,10 +174,10 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
         scratch->sprite_flags = (u16) sprite->flags;
         for (;;) {
         if (!(part->unk_00 & 0x20)) {
-            scratch->texture_u.s32 = (s32) part->unk_08;
+            scratch->texture_u = (s32) part->unk_08;
             scratch->texture_v = (s32) part->unk_09;
-            scratch->texture_width.s32 = (s32) part->unk_0A;
-            scratch->texture_height.s32 = (s32) part->unk_0B;
+            scratch->texture_width = (s32) part->unk_0A;
+            scratch->texture_height = (s32) part->unk_0B;
             {
                 s16 edge_coord;
                 s8 part_coord;
@@ -186,7 +186,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
                 if ((part->unk_00 ^ scratch->sprite_flags) & 1) {
                     part_coord = part->unk_02;
                     axis_adjust = scratch->sprite_offset_x;
-                    axis_extent = (u16) scratch->texture_width.s32;
+                    axis_extent = (u16) scratch->texture_width;
                     edge_coord = -part_coord - axis_adjust;
                     scratch->unk_080 = edge_coord;
                     scratch->unk_070 = edge_coord;
@@ -196,7 +196,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
                 } else {
                     part_coord = part->unk_02;
                     axis_adjust = scratch->sprite_offset_x;
-                    axis_extent = (u16) scratch->texture_width.s32;
+                    axis_extent = (u16) scratch->texture_width;
                     edge_coord = part_coord - axis_adjust;
                     scratch->unk_080 = edge_coord;
                     scratch->unk_070 = edge_coord;
@@ -213,7 +213,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
                 if ((part->unk_00 ^ scratch->sprite_flags) & 2) {
                     part_coord = part->unk_03;
                     axis_adjust = scratch->sprite_offset_y;
-                    axis_extent = (u16) scratch->texture_height.s32;
+                    axis_extent = (u16) scratch->texture_height;
                     edge_coord = -part_coord - axis_adjust;
                     scratch->unk_07A = edge_coord;
                     scratch->unk_072 = edge_coord;
@@ -223,7 +223,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
                 } else {
                     part_coord = part->unk_03;
                     axis_adjust = scratch->sprite_offset_y;
-                    axis_extent = (u16) scratch->texture_height.s32;
+                    axis_extent = (u16) scratch->texture_height;
                     edge_coord = part_coord - axis_adjust;
                     scratch->unk_07A = edge_coord;
                     scratch->unk_072 = edge_coord;
@@ -291,31 +291,31 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
             if (coord_work != 0) {
                 packet_next->unk_03 = 9;
                 sprite->flags = (u16) (sprite->flags & 0x7FFF);
-                coord_work = scratch->texture_width.s32;
-                coord_end = scratch->texture_u.s32;
+                coord_work = scratch->texture_width;
+                coord_end = scratch->texture_u;
                 coord_work -= 1;
                 {
                     s32 total_coord = coord_work + coord_end;
                     coord_end = total_coord;
                 }
-                scratch->texture_width.s32 = coord_end;
+                scratch->texture_width = coord_end;
                 if (coord_end & 0x100) {
                     coord_work = coord_end - 1;
-                    scratch->texture_width.s32 = coord_work;
+                    scratch->texture_width = coord_work;
                 }
-                coord_work = scratch->texture_height.s32;
+                coord_work = scratch->texture_height;
                 coord_end = scratch->texture_v;
                 coord_work -= 1;
                 {
                     s32 total_coord = coord_work + coord_end;
                     coord_end = total_coord;
                 }
-                scratch->texture_height.s32 = coord_end;
+                scratch->texture_height = coord_end;
                 if (coord_end & 0x100) {
                     coord_work = coord_end - 1;
-                    scratch->texture_height.s32 = coord_work;
+                    scratch->texture_height = coord_work;
                 }
-                scratch->texture_height.s32 <<= 8;
+                scratch->texture_height <<= 8;
                 scratch->texture_v <<= 8;
                 texture_override = sprite->clut;
                 if (texture_override != 0) {
@@ -333,8 +333,8 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
                     coord_work = (u16) part->unk_06;
                     packet_next->unk_0E = coord_work;
                 }
-                packet_next->unk_0C = (s16) ((u16) scratch->texture_v + (u16) scratch->texture_u.s32);
-                packet_next->unk_14.s16 = (s16) ((u16) scratch->texture_v + (u16) scratch->texture_width.s32);
+                packet_next->unk_0C = (s16) ((u16) scratch->texture_v + (u16) scratch->texture_u);
+                packet_next->unk_14.s16 = (s16) ((u16) scratch->texture_v + (u16) scratch->texture_width);
                 texture_override = sprite->tpage_abr;
                 if (texture_override != 0) {
                     coord_work = part->unk_04;
@@ -351,10 +351,10 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
                     s32 left_x;
                     s32 packed_uv;
                     s32 right_uv;
-                    packet_next->unk_1C.at00.v = (s16) (scratch->texture_height.u16 | scratch->texture_u.u16);
+                    packet_next->unk_1C.at00.v = (s16) (scratch->texture_height | scratch->texture_u);
                     left_x = packet_next->unk_08;
-                    packed_uv = scratch->texture_height.u16;
-                    right_uv = scratch->texture_width.u16;
+                    packed_uv = (u16) scratch->texture_height;
+                    right_uv = (u16) scratch->texture_width;
                     packed_uv |= right_uv;
                     packet_next->unk_24.at00.v = (s16) packed_uv;
                     if (packet_next->unk_20 < left_x) {

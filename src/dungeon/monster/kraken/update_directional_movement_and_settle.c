@@ -18,7 +18,6 @@
 #include "dungeon/monster/kraken_frames.h"
 
 
-extern u8 kraken_action_resume_address[];
 
 /* Updates directional movement and animation, then settles the actor on its destination tile. */
 void update_directional_movement_and_settle(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {

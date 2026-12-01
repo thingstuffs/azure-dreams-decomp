@@ -1,4 +1,7 @@
 #include "town/player/position_handlers.h"
+#include "town/player/position.h"
+#include "town/player/interaction_updates.h"
+#include "town/player/input.h"
 #include "shared/position_query.h"
 #include "town/scene/collision.h"
 #include "common.h"
@@ -14,9 +17,8 @@
 #include "town/shop.h"
 #include "town/player/object.h"
 
+struct TileObject;
 void submit_object_resource_data();                         /* extern */
-struct TownObjectRecord; void initialize_actor_position_interaction_action(struct TownObjectRecord *, ObjectPosition *, s32);     /* extern */
-struct ObjectPosition; void initialize_input_driven_scene_object(s32 * *, struct ObjectPosition *, s32);     /* extern */
 void init_radial_effects_action(void *record, ObjectPosition *unused_position, void *ptr2);
 void initialize_busy_checked_countdown_action(TownObjectRecord *record,void *unused,void *setup_value);
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"                      /* extern */
@@ -38,7 +40,7 @@ typedef struct S_800927EC_5 {
 } S_800927EC_5;   /* ((TownObjectRecord *)arg0)->unk_2C in update_actor_movement_and_interaction */
 
 /* Update the actor and dispatch town movement and interaction input. */
-void update_actor_movement_and_interaction(void *actor, ObjectPosition *position, s32 context) {
+void update_actor_movement_and_interaction(void *actor, ObjectPosition *position, struct TileObject *context) {
     GameWork *input = &g_game_work;
     s16 ground_height;
     u8 *response_script;

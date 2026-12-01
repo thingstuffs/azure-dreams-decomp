@@ -5,18 +5,7 @@
 #include "sdk/libc.h"
 #include "slus/data.h"
 
-typedef struct {
-    s32 word;
-    s8 byte4;
-    s8 byte5;
-} __attribute__((packed)) Copy6;
 
-typedef struct {
-    s32 word0;
-    s32 word4;
-    s8 byte8;
-    s8 byte9;
-} __attribute__((packed)) Copy10;
 
 /* Clear the memory region and copy defaults while preserving six saved fields. */
 void reset_game_state_preserving_session_fields(void)
@@ -40,8 +29,8 @@ void reset_game_state_preserving_session_fields(void)
     /* The resident block ends before the unused card image tail. */
     bzero(page, sizeof(*page));
 
-    *(Copy6 *)0x8001020C = *(Copy6 *)session_reset_default_pair;
-    *(Copy10 *)0x80010238 = *(Copy10 *)session_reset_default_block;
+    *(SessionResetDefaultPair *)0x8001020C = *(SessionResetDefaultPair *)session_reset_default_pair;
+    *(SessionResetDefaults *)0x80010238 = *(SessionResetDefaults *)session_reset_default_block;
 
     GAME_STATE->options.unk_3186 = saved_3186;
     GAME_STATE->options.option_color = saved_3180;

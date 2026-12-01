@@ -33,9 +33,9 @@ typedef struct Row_818E0800_S_818E0800_1 {
 } Row_818E0800_S_818E0800_1;   /* object in func_8002401C */
 
 typedef struct Row_818E0800_S_818E0800_2 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_08;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
+    Fixed1616 unk_08;
     union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_0C;   /* overlapping accesses */
     union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_10;   /* overlapping accesses */
     union { struct { s32 v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_14;   /* overlapping accesses */
@@ -68,8 +68,8 @@ typedef struct Row_818E0800_S_818E0800_10 {
 } Row_818E0800_S_818E0800_10;   /* arg2 in func_8002401C */
 
 typedef struct Row_818E0800_S_818E0800_12 {
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_00;   /* overlapping accesses */
-    union { struct { s32 v; } at00; struct { u8 pad[0x2]; u16 v; } at02; } unk_04;   /* overlapping accesses */
+    Fixed1616 unk_00;
+    Fixed1616 unk_04;
     u8 pad_08[0x2];
     u16 unk_0A;
 } Row_818E0800_S_818E0800_12;   /* ((Row_818E0800_S_818E0800_3 *)base)->unk_08 in func_8002401C */

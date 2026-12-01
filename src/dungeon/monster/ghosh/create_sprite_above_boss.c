@@ -4,12 +4,8 @@
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 
-typedef struct {
-    u8 bytes[12];
-} Blob12;
 
 extern s32 D_801723D0;
-extern Blob12 D_80174AC8;
 
 /* Creates and initializes an effect offset from the current object's position. */
 void create_sprite_above_boss(void) {

@@ -16,17 +16,17 @@ s32 allocate_selection_menu_entry_buffers(S_80050AF0 *state, s32 allocation_arg)
 {
     s32 *sub_buffers = state->unk6C;
     s32 success = 0;
-    s32 buffer_address;
+    void *buffer_address;
 
-    buffer_address = func_80049004(sub_buffers, allocation_arg, 0xC);
-    state->unk68 = buffer_address;
+    buffer_address = rebuild_pointer_pool(sub_buffers, allocation_arg, 0xC);
+    state->unk68 = (unsigned long)buffer_address;
     if (buffer_address != 0) {
-        buffer_address = (s32)allocate_entry_slots(sub_buffers, 9, 0xC);
+        buffer_address = allocate_entry_slots(sub_buffers, 9, 0xC);
         if (buffer_address != 0) {
             assign_menu_object_data_pointers((s32 *)state->unk68, buffer_address);
             buffer_address = append_allocated_node_body(sub_buffers, 0xC);
             success = (buffer_address != 0);
-            state->unk2C = buffer_address;
+            state->unk2C = (unsigned long)buffer_address;
         }
     }
     return success;

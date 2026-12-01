@@ -31,7 +31,6 @@
 extern void func_80174060(void *, void *, void *, void *);
 extern void start_picket_steal_attempt(ActorRecord *, ObjectPosition *, void *, void *);
 
-extern u8 picket_frame_set_9;
 extern u8 picket_frame_set_3;
 
 /* Updates dungeon actor behavior, facing, and animation from its current state. */

@@ -2,13 +2,6 @@
 #include "town/scene/state_data.h"
 #include "town/scene.h"
 
-typedef struct {
-    u8 pad[0x16];
-    u8 lookup_index;
-    u8 pad2;
-} Rec;
-extern Rec scene_rows[];
-
 
 /* Return the lookup value indexed by the selected entry's byte at 0x16. */
 s32 get_row_lookup_value(void) {
