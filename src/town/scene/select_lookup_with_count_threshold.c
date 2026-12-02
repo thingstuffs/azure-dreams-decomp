@@ -11,12 +11,12 @@ s32 select_lookup_with_count_threshold(s32 object, s32 check_value, s32 selectio
     if (check_table_result_below_minus_47() != 0) {
         return (s32)&scene_result_fallback;
     }
-    response = apply_entry_position(&D_8001A954, &scene_override_context, object, selection);
+    response = apply_entry_position(&fur_shop_count_threshold_response_entries, &scene_override_context, object, selection);
     if (get_town_state_count() >= 10) {
         func_80019880();
-        response = (s32)&D_800211DC;
+        response = (s32)&fur_shop_count_threshold_response;
     }
-    if (resolve_entry_flag(&D_8001A954, object, selection) != 0) {
+    if (resolve_entry_flag(&fur_shop_count_threshold_response_entries, object, selection) != 0) {
         response = select_response_by_town_state_count(object, check_value, selection);
     }
     return response;

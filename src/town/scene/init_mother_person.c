@@ -8,5 +8,5 @@
 
 void init_mother_person(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 4, D_800D603C, D_800D6048, D_800D600C, D_800D6014);
+    register_object_slot_with_tables(object, 4, mother_state_handlers, mother_script_action_handlers, mother_animation_lists, mother_descriptor);
 }

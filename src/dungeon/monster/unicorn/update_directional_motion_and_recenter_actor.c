@@ -29,7 +29,7 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(body, motion, sprite, &D_80174D5C);
+            begin_actor_display_action(body, motion, sprite, &unicorn_defeat_direction_frames);
             return;
         }
         if (sprite->flags & 0x8000) {
@@ -64,7 +64,7 @@ void update_directional_motion_and_recenter_actor(ActorRecord *body, ObjectPosit
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(body, motion, sprite, &D_80174D5C);
+            begin_actor_display_action(body, motion, sprite, &unicorn_defeat_direction_frames);
             return;
         }
         body->action_timer = 8;

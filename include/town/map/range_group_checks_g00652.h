@@ -6,8 +6,8 @@
 #include "common.h"
 #include "m2c_compat.h"
 
-extern s32 D_800D456C;
-extern s16 *D_800D4640[];
+extern s32 town_map_cell_range_groups;
+extern s16 *default_terrain_height_range_groups[];
 extern s16 *D_800D4658[];
 extern s16 *D_800D4660[];
 

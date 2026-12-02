@@ -102,9 +102,9 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
     display->clut = source_arg->clut;
 
     offset_x_index = ((g_game_work.view.camera_rotation.parts.viewAngle + context_arg->facing + 0x100) >> 8) & 0xE;
-    local_offset.x = D_801766F0[offset_x_index];
+    local_offset.x = manoeva_knockback_spawn_xy_offsets[offset_x_index];
     offset_y_index = ((g_game_work.view.camera_rotation.parts.viewAngle + context_arg->facing + 0x100) >> 8) & 0xE;
-    local_offset.y = D_801766F0[offset_y_index + 1];
+    local_offset.y = manoeva_knockback_spawn_xy_offsets[offset_y_index + 1];
     local_offset.z = 0;
     project_vector_by_view_angle(&local_offset, &world_offset);
 

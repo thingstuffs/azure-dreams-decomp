@@ -31,7 +31,7 @@ void card_boot_update_object_state_and_callback(CardChooserBody *object)
     if (state_index != 0) {
         object->wait_notice_state = 0;
         object->slot_status = state_index;
-        next_callback = D_804090E0[state_index];
+        next_callback = card_dev_chooser_status_callbacks[state_index];
         object->unk_34 = state_index;
         NODE_HEADER(object)->update_callback = next_callback;
         return;

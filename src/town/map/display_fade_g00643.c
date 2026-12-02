@@ -94,7 +94,7 @@ void create_two_text_display_entries(void *data_id, s32 position_offset)
 {
     Copy8 layout;
     ObjectNodeHeader *display_obj;
-    u8 *display_data;
+    TimedDisplayDecayBody *display_data;
 
     layout = text_banner_entry_positions;
     noop_display_setup_hook();
@@ -105,15 +105,15 @@ void create_two_text_display_entries(void *data_id, s32 position_offset)
 
     display_obj = allocate_flagged_object_node(1);
     if (display_obj != 0) {
-        display_obj->update_callback = D_800BC390;
+        display_obj->update_callback = decay_timed_display_object;
         display_data = NODE_BODY(display_obj);
         register_node(display_obj, &display_registration_tag);
-        *(s16 *)(display_data + 0xC) = 0x64;
-        *(s16 *)(display_data + 0xE) = 0x34;
-        *(s16 *)(display_data + 0x10) = 0x7C;
-        *(s16 *)(display_data + 0x12) = 0x18;
-        *(s16 *)(display_data + 0x16) = 1;
-        *(s32 *)(display_data + 8) = 0x402020;
-        *(s16 *)(display_data + 2) = 0x1E;
+        display_data->position_y = 0x64;
+        display_data->position_delta = 0x34;
+        display_data->width = 0x7C;
+        display_data->height = 0x18;
+        display_data->flags = 1;
+        display_data->decay_value = 0x402020;
+        display_data->timer.u = 0x1E;
     }
 }

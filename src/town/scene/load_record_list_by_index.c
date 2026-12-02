@@ -9,26 +9,26 @@ typedef struct {
     void *record_list;
 } GlobalState;
 
-extern GlobalState *D_A0700B44[];
+extern GlobalState *devkit_indexed_list_owner_pointer[];
 
 /* Selects a record list and resolves its indices through the global lookup table. */
 void load_record_list_by_index(s32 list_index) {
     void *records;
 
-    if (D_A0700B30 != 0) {
-        devkit_page_trace_methods->print(D_A0700184, D_A07001AC, 0x59);
+    if (devkit_indexed_list_entered_flag != 0) {
+        devkit_page_trace_methods->print(devkit_indexed_list_assert_format, devkit_indexed_list_assert_filename, 0x59);
         devkit_page_trace_methods->callback70(1);
     }
-    D_A0700B30 = 1;
+    devkit_indexed_list_entered_flag = 1;
     shift_index_and_add_offset_c();
-    D_A0700B44[0]->record_list = (void *)D_A0700B28[list_index];
-    records = D_A0700B44[0]->record_list;
+    devkit_indexed_list_owner_pointer[0]->record_list = (void *)devkit_indexed_scene_row_tables[list_index];
+    records = devkit_indexed_list_owner_pointer[0]->record_list;
     if (((u8 *)records)[1] != 0x80) {
         s32 end_tag = 0x80;
         s32 i = 0;
         u8 *tags = (u8 *)records + 1;
         do {
-            *(s32 *)(tags + i * 0x14 + 0xB) = D_A0700B4C[0][*(s32 *)(tags + i * 0x14 + 0xB)];
+            *(s32 *)(tags + i * 0x14 + 0xB) = devkit_indexed_row_index_lookup_pointer[0][*(s32 *)(tags + i * 0x14 + 0xB)];
             i++;
         } while (tags[i * 0x14] != end_tag);
     }

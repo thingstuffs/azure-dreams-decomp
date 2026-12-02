@@ -6,10 +6,10 @@
 
 /* Propagate the first table's flag to the second table's flag, then set the first. */
 void propagate_devkit_flag_pair(s32 index) {
-    if (test_linked_flag_80700dc0(D_A0700F1C[index]) != 0) {
-        set_linked_flag_80700d1c(D_A0700F24[index]);
+    if (test_linked_flag_80700dc0(devkit_propagation_source_flag_ids[index]) != 0) {
+        set_linked_flag_80700d1c(devkit_propagation_target_flag_ids[index]);
     } else {
-        clear_indexed_flag_bit_unless_index_one(D_A0700F24[index]);
+        clear_indexed_flag_bit_unless_index_one(devkit_propagation_target_flag_ids[index]);
     }
-    set_linked_flag_80700d1c(D_A0700F1C[index]);
+    set_linked_flag_80700d1c(devkit_propagation_source_flag_ids[index]);
 }

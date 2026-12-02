@@ -3,7 +3,7 @@
 
     proto_trial.py NAME --header include/x.h --proto 'RET NAME(T1 a, T2 b, ...);' [--root DIR] [--jobs 4]
                    [--keep-definition] [--no-strip] [--fallback] [--apply] [--json OUT] [--tsv OUT]
-                   [--cache build/proto_trial_cache.json]
+                   [--cache build/proto_trial_cache.json] [--strip-only]
 
 Every unit of src/ that names NAME (its callers, the units declaring it locally and the unit defining it) is
 compiled as it stands (cached by the unit's preprocessed text), then the tree is rewritten so that NAME has ONE
@@ -453,6 +453,54 @@ class Trial:
                                  view=self.base_proto[u]['effective'], sources=self.base_proto[u]['sources'])
         self.kept_declarations = keep
 
+    def strip_only(self, apply=False):
+        """No declaration changes: in every unit whose effective prototype is --proto, remove the value casts
+        on call arguments and results that the prototype makes redundant; a unit keeps a removal only when it
+        compiles identical (all removals at once, else one at a time, greedy).  Returns the result dict."""
+        self.keep_definition = True
+        units = self.units()
+        base_keys = self.keys(units)
+        base = self.compile(units, base_keys)
+        seen = self.base_prototypes(units)
+        want = f'{canon(self.ret)} ({",".join(canon(p) for p in self.params)})'
+        result = dict(function=self.name, proto=self.proto, mode='strip_only', units=len(units), per_unit={})
+        with Edits(self.root) as ed:
+            for u in units:
+                eff = seen[u]['effective']
+                ret, _, params = eff.partition(' (')
+                got = f'{canon(ret)} ({",".join(canon(p) for p in params.rstrip(")").split(",") if p)})'
+                if '__error__' in base[u] or got != want:
+                    result['per_unit'][u] = dict(status='skipped', view=eff)
+                    continue
+                text = (self.root / u).read_text(errors='replace')
+                tg = [t for t in self.toggles(text, seen[u]['params'], seen[u]['ret']) if t['kind'] == 'strip']
+                if not tg:
+                    result['per_unit'][u] = dict(status='no_cast')
+                    continue
+                on = [True] * len(tg)
+                ed.write(u, self.render(text, tg, on))
+                if self.check(u, base[u])['status'] not in GOOD:
+                    on = [False] * len(tg)
+                    for k in range(len(tg)):
+                        trial = list(on)
+                        trial[k] = True
+                        ed.write(u, self.render(text, tg, trial))
+                        if self.check(u, base[u])['status'] in GOOD:
+                            on = trial
+                ed.write(u, self.render(text, tg, on))
+                result['per_unit'][u] = dict(
+                    status='stripped' if any(on) else 'kept',
+                    casts_removed=[(t['line'], t['function'], t['arg'], t['cast']) for t, f in zip(tg, on) if f],
+                    casts_kept=[(t['line'], t['function'], t['arg'], t['cast']) for t, f in zip(tg, on) if not f])
+                if not any(on):
+                    ed.write(u, text)
+            result['casts_removed'] = sum(len(s.get('casts_removed', ())) for s in result['per_unit'].values())
+            result['casts_kept'] = sum(len(s.get('casts_kept', ())) for s in result['per_unit'].values())
+            if apply:
+                ed.saved.clear()
+                result['applied'] = True
+        return result
+
     def check(self, unit, base):
         key = self.key(unit)
         out = self.compile([unit], {unit: key})[unit]
@@ -498,9 +546,18 @@ def main(argv=None):
     ap.add_argument('--keep-needed', action='store_true',
                     help='with --fallback: units needing their own view keep it where it was (see keep_needed)')
     ap.add_argument('--final-patch', help='write the rewrite after fallback here (apply it with git apply)')
+    ap.add_argument('--strip-only', action='store_true',
+                    help='no declaration change: remove the argument/result casts --proto makes redundant in the '
+                         'units that already see it, kept per unit only when identical (see Trial.strip_only)')
     args = ap.parse_args(argv)
     trial = Trial(args.root, args.name, args.header, args.proto, args.jobs, args.cache,
                   log=lambda m: print(m, file=sys.stderr))
+    if args.strip_only:
+        result = trial.strip_only(args.apply)
+        if args.json:
+            Path(args.json).write_text(json.dumps(result, indent=1))
+        print(json.dumps({k: result.get(k) for k in ('proto', 'units', 'casts_removed', 'casts_kept', 'applied')}))
+        return 0
     result = trial.run(args.keep_definition, not args.no_strip, args.fallback, args.apply, args.patch,
                        args.final_patch, args.keep_needed)
     if args.json:

@@ -28,7 +28,7 @@ void move_boss_to_tile_offset(s32 offset_index) {
     ActorRecord *entity_state;
 
 
-    offset_table = (const Config24 *)D_8016A87C;
+    offset_table = (const Config24 *)ghosh_boss_tile_offsets;
     offsets = *offset_table;
     offset_pair = (s16 *)offsets.data;
     old_cell_mask = 0x3000;

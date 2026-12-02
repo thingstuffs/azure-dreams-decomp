@@ -8,7 +8,6 @@ struct TownPlayerRecord;
 
 extern void dispatch_selected_entry_if_nonzero(void *entries, struct TownPlayerRecord *record,void *handler_param);
 
-extern u8 scene_object_payload_alias[];
 
 /* Clears the player's entity fields, selects its scene handlers, and initializes its action record. */
 void initialize_player_object_data(void) {
@@ -17,7 +16,7 @@ void initialize_player_object_data(void) {
     SpriteFrameState *headerValue0C;
     ObjectPosition *headerValue08;
 
-    dataBuffer = (TownPlayerRecord *)scene_object_payload_alias;
+    dataBuffer = &scene_object_payload_alias;
     bufferHeader = NODE_HEADER(dataBuffer);
     headerValue08 = bufferHeader->position;
     headerValue0C = bufferHeader->sprite;

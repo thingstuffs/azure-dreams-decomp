@@ -30,7 +30,7 @@ typedef struct {
 
 #include "town/scene/value_total_data.h"
 extern u8 score_bounce_motion_data[16];
-extern Copy12 D_80526760;
+extern Copy12 falling_object_kind_values;
 extern u8 falling_object_update_address[16];
 
 /* Per-frame step for the falling town object: integrate its motion and bounce it when it reaches the ground. */
@@ -44,7 +44,7 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
     s32 timer4;
     s32 call_result;
 
-    values = D_80526760;
+    values = falling_object_kind_values;
     valuep = values.v;
 
     motion->x.v += motion->velocity_x.v;
@@ -96,7 +96,7 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
         if (motion->z.v >= 0) {
             motion->z.v = 0;
             if (((s16)obj->timer) < 0) {
-                object_value = D_805301C0[obj->kind];
+                object_value = falling_object_settled_sprite_sources[obj->kind];
                 part->clut = 0;
                 part->unk_04 = 0;
                 part->frame_ticks = 0;

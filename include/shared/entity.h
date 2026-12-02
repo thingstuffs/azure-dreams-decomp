@@ -368,7 +368,7 @@ typedef struct PlayerRecord {
     /* 0x11C */ struct ActorRecord *message_actor; /* actor a pending player message names: the lift path stores an actor it cannot lift and update_lift_object prints its name; begin_actor_spell_action stores the casting actor */
     /* 0x120 */ short familiar_command_from_menu;
     unsigned char pad_122[2];
-    /* 0x124 */ void *unk_124; /* borrowed carried/linked actor body, or null; lift sets its carrier backlink and release clears ACTOR_LIFTED */
+    /* 0x124 */ void *unk_124; /* Lift lookup result, which can also be a dropped-item body or a failure sentinel. */
     /* 0x128 */ int turn_random;
 } PlayerRecord;                                   /* 0x12C */
 

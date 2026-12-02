@@ -2,7 +2,6 @@
 #include "m2c_compat.h"
 #include "dungeon/menu.h"
 
-s32 link_indexed_entry_chain();                    /* extern */
 void set_attached_object_position(s32 *, s32);                            /* extern */
 void initialize_nine_entry_links();              /* extern */
 

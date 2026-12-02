@@ -19,10 +19,10 @@ extern u8 devkit_trace_source_kind_label[];
 extern u8 devkit_trace_copied_kind_label[];
 extern u8 devkit_trace_location_format[];
 extern u8 devkit_trace_source_filename[];
-extern u8 D_A0700150[];
-extern u8 D_A0700158[];
-extern u8 D_A0700168[];
-extern u8 D_A070017C[];
+extern u8 devkit_page_ov_work_source_kind_label[];
+extern u8 devkit_page_ov_work_target_kind_label[];
+extern u8 devkit_page_ov_work_location_format[];
+extern u8 devkit_page_ov_work_source_filename[];
 typedef struct {
     s32 value;
     u8 pad04[8];
@@ -33,6 +33,6 @@ typedef struct {
 } ValueList;
 
 extern IntGlobal devkit_copied_overlay_work_kind;
-extern ValueList D_A0700100[4];
+extern ValueList devkit_kseg1_callback_lookup_bytes[4];
 
 #endif

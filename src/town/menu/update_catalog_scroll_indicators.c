@@ -6,18 +6,18 @@
 
 extern void **D_80129758[];
 extern void **D_8012975C[];
-extern u8 D_801285FC[];
-extern u8 D_80128608[];
+extern u8 catalog_scroll_up_indicator_commands[];
+extern u8 catalog_scroll_down_indicator_commands[];
 
 /* Set town slots from an active object's flags, or clear them when inactive. */
 void update_catalog_scroll_indicators(CatalogDisplay *object)
 {
     if (object->scroll_indicator_visible != 0) {
         if (object->scroll_direction_mask & 1) {
-            *D_80129758[0] = D_801285FC;
+            *D_80129758[0] = catalog_scroll_up_indicator_commands;
         }
         if (object->scroll_direction_mask & 2) {
-            *D_8012975C[0] = D_80128608;
+            *D_8012975C[0] = catalog_scroll_down_indicator_commands;
             return;
         }
     } else {

@@ -10,5 +10,5 @@ void forward_indexed_table_value(s32 index) {
 }
 
 /* MECHANISM: Preserve the seed's 0x18 RA-only frame and direct call shape.
-   Naming the literal table base D_A0700F2C selects the symbol+index lh macro,
+   Naming the literal table base devkit_clearable_flag_bits selects the symbol+index lh macro,
    whose $at-first address add matches retail's commutative operand order. */

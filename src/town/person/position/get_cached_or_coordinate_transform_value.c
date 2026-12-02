@@ -20,7 +20,7 @@ s16 get_cached_or_coordinate_transform_value(TownObjectRecord *object, ObjectPos
 
     if (object == (void *)state->head.selected &&
         object == object_index_slots[object->slot].object + 0x20) {
-        return D_800D5078[state->selected_face];
+        return selected_face_facing_angles[state->selected_face];
     }
 
     return clamp_transform_coordinate_deltas(view_reference_entity.x.w.i, view_reference_entity.y.w.i, position);

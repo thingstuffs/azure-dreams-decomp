@@ -9,8 +9,8 @@ typedef struct Entry {
     void *value;
 } Entry;
 
-extern char D_80016080[];
-extern char D_800160A8[];
+extern char scene_entry_lookup_assert_format[];
+extern char scene_entry_lookup_assert_filename[];
 
 /* Return the index of the matching key, or assert and terminate if absent. */
 s32 find_entry_index_or_assert(Entry *entries, s32 key)
@@ -34,7 +34,7 @@ s32 find_entry_index_or_assert(Entry *entries, s32 key)
         }
     }
 
-    town_scene_root->services->callback_168(D_80016080, D_800160A8, 39);
+    town_scene_root->services->callback_168(scene_entry_lookup_assert_format, scene_entry_lookup_assert_filename, 39);
     town_scene_root->services->callback_174(1);
     return index;
 }

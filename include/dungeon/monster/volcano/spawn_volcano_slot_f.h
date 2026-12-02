@@ -22,7 +22,7 @@ extern s32 generate_random_value(void);
 extern void func_8016AA58(void *entity, struct S_80170A98_2 *motion, SpriteFrameState *monster);
 extern void func_8016AE5C(ActorRecord *actor_in, ObjectPosition *context_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
 extern u8 volcano_frame_set_5[];
-extern u8 D_8016E538[];
+extern u8 volcano_slot_f_sleep_direction_frames[];
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);

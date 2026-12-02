@@ -63,9 +63,9 @@ extern char status_end_action_20_text[];
 typedef S_80042BDC *(*Ctor_80042BDC)(int a0, int a1, int a2, int a3);
 
 extern void          *get_unused_text_buffer(void);
-extern u8 * append_entity_display_text(void *ent, void *ctx);
+extern u8 *append_entity_display_text(void *record_arg, u8 *out);
 extern u8 * expand_text_control_codes(char *str,u8 *arg);
-extern u8 *clear_byte_and_advance(s8 *arg);
+extern u8 *clear_byte_and_advance(u8 *byte_ptr);
 extern void           refresh_actor_proximity_state(S_80042BDC *ent);
 extern void           create_colored_effect_with_event(struct ObjectNodeHeader *p, int a1, int a2);
 extern u8 *find_or_retain_sprite_resource_slot(int a0, s16 a1);

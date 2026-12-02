@@ -29,7 +29,6 @@ void initialize_busy_checked_countdown_action(struct TownPlayerRecord *record,vo
 #include "records/Rec_func_8009B828_arg0.h"
 #include "town/player/action_initializers.h"
 
-extern void *town_player_action_callback;
 
 
 typedef struct S_80092A84_3 {
@@ -94,7 +93,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
         } else {
             submit_object_resource_data(town_actor_control.collider.head.selected);
         }
-        town_player_action_callback = (s32 *)&begin_town_actor_interaction;
+        town_player_action_callback = begin_town_actor_interaction;
         return;
     }
 

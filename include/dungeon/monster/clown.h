@@ -134,7 +134,6 @@ s32 get_tile_chebyshev_distance();
 
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
-s32 update_spinning_actor_fall();
 s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 void select_record_entry_and_value(void *state, void *entries, short index);
@@ -147,21 +146,21 @@ void decrement_monster_entry_count(s16 requested_id, s16 requested_type);
 void * create_status_linked_render_effect(struct ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status);
 extern u8 clown_direction_frames[];
 extern u8 clown_alt_direction_frames[];
-extern ActorActionHandler D_8017426C[];
-extern u8 D_8017421C[];
-extern u8 D_8017424C[];
+extern ActorActionHandler clown_callbacks[];
+extern u8 clown_hurt_direction_frames[];
+extern u8 clown_spell_direction_frames[];
 extern u8 D_80174254[];
-extern u8 D_80174214[];
+extern u8 clown_attack_direction_frames[];
 extern u8 clown_frame_set[];
-extern u8 D_80174244[];
+extern u8 clown_defeat_direction_frames[];
 extern u8 clown_frame_set_1[];
 extern s16 clown_fade_count;
 #include "dungeon/effect/sprite/shared_entries.h"
-extern u8 D_801742E8[];
+extern u8 clown_transition_sprite_source[];
 extern u8 resource_completion_callback_address[];
 extern u8 dungeon_resource_buffer[];
-extern u8 D_801742CC[];
-extern u8 D_801742D4[];
+extern u8 clown_image_commands[];
+extern u8 clown_cd_effect_resource_offsets[];
 extern u8 clown_image_load_done;
 extern u8 clown_effect_load_done;
 void *spawn_clown_actor(s16 spawn_flags, s32 attr_a, s32 attr_b, s32 attr_c);

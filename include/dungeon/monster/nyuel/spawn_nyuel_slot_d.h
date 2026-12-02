@@ -17,7 +17,7 @@ typedef struct Object {
 
 extern u8 nyuel_slot_d_action_callback[9];
 extern u8 nyuel_frame_set_7[9];
-extern u8 D_80162F00[9];
+extern u8 nyuel_slot_d_sleep_direction_frames[9];
 extern u8 D_8015EA98[9];
 
 extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);

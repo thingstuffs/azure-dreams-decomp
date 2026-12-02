@@ -69,7 +69,7 @@ void initialize_minigame_display(void *context)
         image_data->x = 0xF0;
         image_data->y = 0x20;
         image_data->scale_y = 3;
-        image_resource = minigame_reward_total_text_address;
+        image_resource = minigame_reward_total_text;
         image_data->scale_x = 0x7C80;
         image_data->color = 0x808080;
         image_data->text = image_resource;

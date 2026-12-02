@@ -34,8 +34,8 @@ void place_at_owner_sprite_offset(S_800C52D0_0 *object, ObjectPosition *out_pos,
     base_pos = owner->position;
     offsets = owner->sprite;
     out_pos->y.v = base_pos->y.v;
-    out_pos->x.v = base_pos->x.v + (offsets->scale_x * D_800D5138);
+    out_pos->x.v = base_pos->x.v + (offsets->scale_x * owner_sprite_offset_x_scale);
     z_product = ((S_800C52D0_7 *)offsets->source)->unk_03 * offsets->scale_y;
-    out_pos->z.v = base_pos->z.v + ((z_product / 4096) * D_800D513C);
+    out_pos->z.v = base_pos->z.v + ((z_product / 4096) * owner_sprite_offset_z_scale);
     state->angle_z = (u16) (state->angle_z - 0x20);
 }

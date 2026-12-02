@@ -8,6 +8,7 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 #include "slus.h"
+#include "dungeon/monster/ghosh.h"
 
 
 void update_accelerating_growing_particle(void *effect_arg, ObjectPosition *position, SpriteFrameState *animation);

@@ -45,10 +45,10 @@ void update_troll_kind_frames(ActorRecord *owner, ObjectPosition *context, Sprit
     case 15:
         if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
             current_table = display->frameTable;
-            selected_table = D_8016FE64;
+            selected_table = troll_slot_f_ranged_form_dormant_direction_frames;
         } else {
             current_table = display->frameTable;
-            selected_table = D_8016FE34;
+            selected_table = troll_slot_f_ranged_form_idle_direction_frames;
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
@@ -87,7 +87,7 @@ void update_troll_kind_frames(ActorRecord *owner, ObjectPosition *context, Sprit
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&D_8016FDCC), 0);
         return;
     case 15:
-        if (display->frameTable != D_8016FE64 ||
+        if (display->frameTable != troll_slot_f_ranged_form_dormant_direction_frames ||
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }

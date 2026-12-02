@@ -4,7 +4,7 @@
 #include "frontend/libcard/save_heading.h"
 #include "main/data.h"
 
-/* Decodes the save heading from D_800282CC into the text buffer at offset 0x7C in mode 1. */
+/* Decodes the save heading from card_boot_save_heading_message into the text buffer at offset 0x7C in mode 1. */
 void format_save_heading_text(CardSaveHeadingDisplayPrefix *heading) {
-    decode_fullwidth_text(heading->heading_text, &D_800282CC[0], 1);
+    decode_fullwidth_text(heading->heading_text, &card_boot_save_heading_message[0], 1);
 }

@@ -64,7 +64,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
             entity->flags1C &= flag_mask_hi | 0xFFFF;
             return;
         }
-        if (reset_actor_action_state(actor, context, map_actor, (u8 *)(&D_8017469C)) != 0) {
+        if (reset_actor_action_state(actor, context, map_actor, (u8 *)(&ghosh_sleep_enter_direction_frames)) != 0) {
             return;
         }
     }
@@ -190,7 +190,7 @@ void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *con
         case 2:
         case 3:
             action_data = ghosh_action_resume_address;
-            begin_actor_spell_action(actor, context, map_actor, (u8 *)(&D_801746BC), (action_data));
+            begin_actor_spell_action(actor, context, map_actor, (u8 *)(&ghosh_spell_direction_frames), (action_data));
             return;
         case 11:
         default:

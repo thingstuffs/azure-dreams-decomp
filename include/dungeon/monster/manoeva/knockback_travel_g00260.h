@@ -71,7 +71,7 @@ typedef struct {
 } Object;
 
 extern s32 *manoeva_knockback_callback_address;
-extern s8 D_801766F0[];
+extern s8 manoeva_knockback_spawn_xy_offsets[];
 
 extern void project_vector_by_view_angle(Vec3s *, Vec3s *);
 

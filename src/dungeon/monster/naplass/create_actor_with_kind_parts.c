@@ -10,7 +10,7 @@
 #include "dungeon/actor.h"
 
 /* Creates an actor and initializes its parts and flags for the requested kind. */
-/* Creates Naplass with default frames at D_80150194, applies spawn flags, and attempts valid tile
+/* Creates Naplass with default frames at naplass_slot_a_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_naplass(s16 spawn_flags, s16 part_b_value_24, s16 part_b_value_25, s16 part_a_value)
 {
@@ -43,7 +43,7 @@ void *spawn_naplass(s16 spawn_flags, s16 part_b_value_24, s16 part_b_value_25, s
         kind = spawn_flags & 3;
         part_b->tile_y = saved_value_25;
         actor = work;
-        part_b->frameTable = D_80150194;
+        part_b->frameTable = naplass_slot_a_direction_frames;
         part_b->tile_x = saved_value_24;
 
         if (kind == 1) {
@@ -61,7 +61,7 @@ void *spawn_naplass(s16 spawn_flags, s16 part_b_value_24, s16 part_b_value_25, s
                 work->flags1C |= ACTOR_ASLEEP;
                 set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                               (generate_random_value() & 0x3F) | 0x20);
-                part_b->frameTable = D_801501DC;
+                part_b->frameTable = naplass_slot_a_sleep_direction_frames;
             }
         }
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);

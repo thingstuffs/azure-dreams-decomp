@@ -2,7 +2,7 @@
 #include "common.h"
 #include "shared/game_state.h"
 #include "town/minigame/keima.h"
-#include "town/map/course.h"
+#include "town/player/record.h"
 #include "town/map/directional_sprite_effect_g00644.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_node.h"
@@ -59,12 +59,12 @@ extern void func_80023DA0();
 /* Initializes the interface owner, widgets, and sprite objects. */
 s32 initialize_race_track_interface(void) {
     KeimaState *owner = 0;
-    TownCourseActor *player;
+    TownPlayerRecord *player;
     Init10 widget_init;
     Init40 panel_init;
-    Word5 widget_data = D_80020100[0];
-    RaceTrackSpriteFrames sprite_frames = D_80020114[0];
-    Word4 sprite_images = D_80020134[0];
+    Word5 widget_data = race_track_time_row_labels[0];
+    RaceTrackSpriteFrames sprite_frames = race_track_grid_mesh_indices[0];
+    Word4 sprite_images = race_track_projected_sprite_source_pointers[0];
     ObjectNodeHeader *obj;
     SpriteFrameState *sprite;
     KeimaPathActor *child_data;
@@ -144,7 +144,7 @@ s32 initialize_race_track_interface(void) {
     owner->times[4] = *timer;
     index = 4;
     do {
-        RaceTrackTimeText *text_buffer = &D_80024310[index];
+        RaceTrackTimeText *text_buffer = &race_track_time_text_buffers[index];
         *text_buffer = race_track_decimal_text_template[0];
         text_buffer->chars[7] = 0;
         widget_init.h16 = index * 0xC + 0x14;

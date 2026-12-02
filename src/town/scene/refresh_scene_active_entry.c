@@ -24,7 +24,7 @@ typedef struct TownState {
 
 extern void decrement_entry_counter_if_flag(void);
 
-extern ScenePositionEntry D_80018B40[];
+extern ScenePositionEntry library_active_entry_response_entries[];
 #include "town/data.h"
 
 /* Refresh the active entry value and apply its corresponding table record. */
@@ -36,7 +36,7 @@ void refresh_scene_active_entry(TownObjectSet *update_arg, s32 unused, s32 entry
     u8 *entries;
     s32 entry_index;
     s8 value_index;
-    ScenePositionEntry *value_table = D_80018B40;
+    ScenePositionEntry *value_table = library_active_entry_response_entries;
 
     apply_entry_keyed_values(value_table, update_arg, entry_arg);
     if (get_script_flag_mask(scene_request_flag_id) == 0) {
@@ -55,7 +55,7 @@ void refresh_scene_active_entry(TownObjectSet *update_arg, s32 unused, s32 entry
     }
     final_state = (TownState *)town_scene_root;
     apply_entry_position(
-        &D_80018B40[final_state->entries[(final_state->index * 8) + 1]],
+        &library_active_entry_response_entries[final_state->entries[(final_state->index * 8) + 1]],
         &library_lookup_context,
         update_arg,
         entry_arg);

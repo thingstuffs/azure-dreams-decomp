@@ -26,8 +26,8 @@ typedef struct S_func_80016D74_2 {
     void (*unk_2F8)(s32, s32);
 } S_func_80016D74_2;
 
-extern s32 D_80018FB4;
-extern ScenePositionEntry D_80018FB8[];
+extern s32 hospital_random_entry_index;
+extern ScenePositionEntry hospital_random_response_entries[];
 #include "town/data.h"
 #include "shared/town_root.h"
 extern s32 func_80018BD0(s32);

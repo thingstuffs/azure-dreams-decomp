@@ -88,8 +88,8 @@ extern void spawn_queued_item_object(s32 check_value);
 extern void *allocate_list_node();
 extern u8 D_8009C4E8[];
 extern u8 D_8009C5D8[];
-extern u8 D_80088D78[8];
-extern M2C_UNK D_800D06C8[3];
+extern u8 randomized_effect_part_source_indices[8];
+extern M2C_UNK randomized_effect_part_callbacks[3];
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern void unlink_node_if_registered(void *block_data);

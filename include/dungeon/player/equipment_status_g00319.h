@@ -17,8 +17,8 @@ typedef struct S_80098614_0 {
     u8 unk_86;
 } S_80098614_0;
 
-extern u8 D_800E07C0[];
-extern u8 D_800E07D3[];
+extern u8 equip_bag_full_lead_text[];
+extern u8 equip_bag_full_suffix_text[];
 extern s32 *actor_direction_sprites;
 /* Retail sets a3 to 10 at 0x80099114 before reading it; no incoming argument. */
 extern void *get_unused_text_buffer(void);
@@ -26,20 +26,20 @@ extern void *get_unused_text_buffer(void);
 #include "engine/graphics.h"
 #include "slus.h"
 extern u8 item_suffix_strings_crystal_bell_loupe[];
-extern u8 D_800DD2B4[];
-extern u8 D_800DD2C4[];
-extern u8 D_800DD2D4[];
-extern u8 D_800DD2E0[];
-extern u8 D_800E080A[];
-extern u8 D_800E081C[];
-extern u8 D_800E0844[];
-extern u8 D_800E0853[];
-extern u8 D_800E0862[];
-extern u8 D_800DD2EC[];
-extern u8 D_800E0874[];
-extern u8 D_800E089C[];
-extern u8 D_800E08AB[];
-extern u8 D_800E08BA[];
+extern u8 weapon_attack_bonus_table[];
+extern u8 weapon_accuracy_table[];
+extern u8 wand_attack_bonus_table[];
+extern u8 wand_accuracy_table[];
+extern u8 weapon_cannot_equip_mid_text[];
+extern u8 weapon_cursed_remove_blocked_suffix_text[];
+extern u8 weapon_equipped_suffix_text[];
+extern u8 weapon_cursed_equip_suffix_text[];
+extern u8 weapon_unequipped_suffix_text[];
+extern u8 shield_defense_bonus_table[];
+extern u8 shield_cursed_remove_blocked_suffix_text[];
+extern u8 shield_equipped_suffix_text[];
+extern u8 shield_cursed_equip_suffix_text[];
+extern u8 shield_unequipped_suffix_text[];
 
 struct DungeonItemEntry;
 #include "dungeon/item/message/text.h"

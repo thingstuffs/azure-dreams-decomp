@@ -192,16 +192,16 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
     case 2:
         if (!(sprite->flags & 0xE000))
             return;
-        sprite->frameTable = D_801741EC;
-        select_sprite_entry(sprite, D_801741EC[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100)
+        sprite->frameTable = naplass_wake_mid_direction_frames;
+        select_sprite_entry(sprite, naplass_wake_mid_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100)
             >> 9) & 7], 0);
         body->action_phase = (u8)(body->action_phase + 1);
         return;
     case 3:
         if (!(sprite->flags & 0xE000))
             return;
-        sprite->frameTable = D_801741F4;
-        select_sprite_entry(sprite, D_801741F4[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100)
+        sprite->frameTable = naplass_wake_finish_direction_frames;
+        select_sprite_entry(sprite, naplass_wake_finish_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing + 0x100)
             >> 9) & 7], 0);
         body->action_phase = (u8)(body->action_phase + 1);
         new_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -225,8 +225,8 @@ void advance_naplass_sleep_and_wake_sequence(ActorRecord *body, ObjectPosition *
         effect_sprite->flags = (u16)sprite->flags;
         effect_sprite->clut = (u16)sprite->clut;
         effect_sprite->color.word = (s32)sprite->color.word;
-        effect_sprite->frameTable = D_801741FC;
-        select_sprite_entry(effect_sprite, D_801741FC[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing
+        effect_sprite->frameTable = naplass_wake_effect_direction_frames;
+        select_sprite_entry(effect_sprite, naplass_wake_effect_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state->facing
             + 0x100) >> 9) & 7], 0);
         return;
     case 4:

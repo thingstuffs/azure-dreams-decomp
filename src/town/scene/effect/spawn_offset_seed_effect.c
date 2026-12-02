@@ -32,7 +32,7 @@ void spawn_offset_seed_effect(ObjectPosition *seed) {
         sprite->scale_x = 0x800;
         sprite->tpage_abr = 0x60;
         flags = sprite->flags;
-        sprite->frame_entry = D_802843E8;
+        sprite->frame_entry = offset_seed_effect_frames;
         sprite->flags = flags | 0xD;
         global_word = D_802843EC[0];
         page |= 0x80F0;

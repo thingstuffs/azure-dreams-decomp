@@ -22,7 +22,7 @@ void begin_wake_nearby_monsters(ActorRecord *state_ptr, void *value, SpriteFrame
     clear_player_linked_action_flags();
 
     g_dungeon_status.movement_frames_left = g_dungeon_status.movement_frames_left * 2;
-    table = &D_800DCFF0[0];
+    table = &player_wake_monsters_start_direction_frames[0];
     target_ptr->frameTable = table;
 
     index = ((g_game_work.view.camera_rotation.parts.viewAngle + angle_ptr->facing + 0x100) >> 9) & 7;

@@ -29,8 +29,8 @@ typedef struct S_8107D000_4 {
 
 extern M2C_UNK D_8014CAA4;
 extern M2C_UNK D_8014CF68;
-extern M2C_UNK D_8014FFB8;
-extern M2C_UNK D_80150000;
+extern M2C_UNK tyrant_slot_a_direction_frames;
+extern M2C_UNK tyrant_slot_a_sleep_direction_frames;
 
 /* Creates a Tyrant actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
@@ -66,7 +66,7 @@ void *spawn_tyrant_in_slot_a(s16 input0, s16 input1, s16 input2, s16 input3) {
         value = input0 & 3;
         child_0C->tile_y = saved_input2;
         record_alias = body;
-        child_0C->frameTable = &D_8014FFB8;
+        child_0C->frameTable = &tyrant_slot_a_direction_frames;
         child_0C->tile_x = saved_input1;
         if (value == 1) {
             flags98 = record->action_state_flags;
@@ -84,7 +84,7 @@ void *spawn_tyrant_in_slot_a(s16 input0, s16 input1, s16 input2, s16 input3) {
                 if (value & 1) {
                     record->flags1C = (record->flags1C | 0x200);
                     set_or_clear_actor_status_slot(record, 1, (generate_random_value() & 0x3F) | 0x20);
-                    child_0C->frameTable = &D_80150000;
+                    child_0C->frameTable = &tyrant_slot_a_sleep_direction_frames;
                 }
             }
         }

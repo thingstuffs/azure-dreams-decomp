@@ -6,11 +6,10 @@
 #include "shared/sprite_frame_state.h"
 
 
-extern s32 *town_player_action_callback;
 
 /*
  * Copies motion parameters and initializes the handler table, then selects
- * town_motion_action_address as the player action callback.
+ * initialize_scene_action_record as the deferred player action.
  */
 void initialize_record_and_select_active_data(TownPlayerRecord *record, ObjectPosition *position, SpriteFrameState *sprite) {
     copy_motion_parameters_and_reset_flag(record, position);

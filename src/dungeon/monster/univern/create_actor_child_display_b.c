@@ -56,7 +56,7 @@ void *spawn_univern_actor(s32 kind, s32 part_x, s32 part_y, s32 initial_value)
         {
             void *part_callback;
 
-            part_callback = D_80162494;
+            part_callback = univern_slot_d_direction_frames;
             copy = root->position;
             copy->z.w.i = saved_value;
             stable_object = object;
@@ -88,7 +88,7 @@ void *spawn_univern_actor(s32 kind, s32 part_x, s32 part_y, s32 initial_value)
                             object->flags1C |= ACTOR_ASLEEP;
                             set_or_clear_actor_status_slot(object, STATUS_SLEEP,
                                 (generate_random_value() & 0x3F) | 0x20);
-                            part->frameTable = D_801624FC;
+                            part->frameTable = univern_slot_d_sleep_direction_frames;
                         }
                     }
                 }
@@ -124,7 +124,7 @@ void *spawn_univern_actor(s32 kind, s32 part_x, s32 part_y, s32 initial_value)
                 ((BlockSpriteBody *)saved_kind)->entry_count = 1;
                 item_index = 0;
                 outer_base = outer;
-                direction_table = D_80162494 + 0x50;
+                direction_table = univern_slot_d_direction_frames + 0x50;
                 item_offset = 8;
                 do {
                     SpriteFrameState *item;

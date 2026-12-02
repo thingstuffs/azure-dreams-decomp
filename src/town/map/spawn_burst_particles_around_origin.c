@@ -38,7 +38,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
         u8 *object_type;
         SpriteSourceEntry *sprite_type;
         object_type = update_effect_motion_size_and_brightness;
-        sprite_type = D_800F1654;
+        sprite_type = town_burst_particle_sprite_sources;
         do {
             object = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (object != 0) {
@@ -87,7 +87,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
         SpriteSourceEntry *sprite_type;
         spawn_count = 0x64;
         object_type = update_effect_motion_size_and_brightness;
-        sprite_type = D_800F1654;
+        sprite_type = town_burst_particle_sprite_sources;
         do {
             object = allocate_list_node(0x312, &scene_object_list_anchor.next);
             motion = NODE_BODY(object);

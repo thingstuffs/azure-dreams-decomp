@@ -58,7 +58,7 @@ s32 clear_entry_flag_and_dispatch(TownObjectSet *entity, s32 action_arg)
     }
 
     if (are_all_checks_set() != 0 && get_script_flag_mask(F_sbs14_pad19) != 0) {
-        if (get_script_flag_mask(D_80019676) == 0 && scene_cell_dispatch_code == 0) {
+        if (get_script_flag_mask(restaurant_entry_dispatch_guard_flag_id) == 0 && scene_cell_dispatch_code == 0) {
             clear_script_flag_bit(F_sbs14_pad19);
             set_indexed_entry_flag(entity, action_arg);
             return 1;

@@ -23,10 +23,10 @@
       "symbol": "D_800834B8",
       "kind": "runtime_data",
       "vma": 2148021432,
-      "view_bytes": 8,
+      "view_bytes": 104,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_indexed_effect_vectors_g00583.imports.json",
-      "declaration": "include/town/menu/indexed_effect_vectors_g00583.h"
+      "declaration": "include/town/player/record.h"
     },
     "D_80083780": {
       "symbol": "D_80083780",
@@ -49,8 +49,6 @@
     "D_800814A0": "word_default",
     "D_800834B8": "sizeof",
     "D_80083780": "sizeof",
-    "D_80097D2C": "sizeof",
-    "D_80097EA0": "sizeof",
     "D_800A8248": "sizeof",
     "D_800D0428": "sizeof"
   },

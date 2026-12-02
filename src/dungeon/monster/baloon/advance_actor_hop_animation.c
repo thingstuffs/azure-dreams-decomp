@@ -75,9 +75,9 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
             position->velocity_y.v = 0;
             position->velocity_x.v = 0;
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-            sprite->frameTable = D_800E2370;
+            sprite->frameTable = baloon_landing_direction_frames;
             select_sprite_entry(sprite,
-                D_800E2370[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                baloon_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             body->action_phase++;
         }

@@ -13,7 +13,7 @@ s32 select_mapped_object_status_code(void *object) {
     u8 query_id;
 
     query_index = 0xB;
-    query_table_addr = (s32) D_800712E4;
+    query_table_addr = (s32) status_code_query_effect_ids;
     query_base = query_table_addr;
     do {
         if ((func_80042900(object, *(s8 *) (query_index + query_base)) << 0x10) != 0) {
@@ -27,7 +27,7 @@ s32 select_mapped_object_status_code(void *object) {
         query_index--;
     }
 
-    result_entry = D_800712F0;
+    result_entry = mapped_object_status_codes;
     result_entry += query_index;
     return *result_entry;
 }

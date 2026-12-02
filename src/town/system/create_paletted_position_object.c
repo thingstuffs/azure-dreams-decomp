@@ -28,7 +28,7 @@ void create_paletted_position_object(s32 signed_position, s32 palette_index, Kei
     u32 aux_value;
     SpriteFrameState *primitive;
 
-    palette = D_800201B4;
+    palette = race_track_result_sprite_sources;
     object = allocate_flagged_object_node(0x15);
     if (object != 0) {
         palette_entries = palette.value;

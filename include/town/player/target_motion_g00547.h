@@ -11,8 +11,6 @@ struct TownObjectRecord;
 #include "shared/position_views.h"
 
 extern s32 player_target_position[];
-extern s32 D_8009AAB8;
-extern u32 D_8009AB74;
 
 /* Functions defined in this translation unit. */
 void move_player_toward_target(TownPlayerRecord *state, struct ObjectPosition *object);

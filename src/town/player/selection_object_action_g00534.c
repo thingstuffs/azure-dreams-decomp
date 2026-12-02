@@ -83,7 +83,7 @@ void create_selected_town_object(void) {
                 break;
             }
             set_deferred_dispatch_handler(object, position, callback_data);
-            town_player_action_callback = (void (*)(void *, void *, void *))&town_motion_action_address;
+            town_player_action_callback = initialize_scene_action_record;
             town_interaction_pending = 0;
             return;
         }
@@ -94,14 +94,14 @@ void create_selected_town_object(void) {
                     if (find_free_entry_index(GAME_STATE->town_monster_entries, town_record_capacities[mode]) == -1) {
                         write_resource_command(town_monster_entries_full_message, 0x11);
                         set_deferred_dispatch_handler(object, position, callback_data);
-                        town_player_action_callback = (void (*)(void *, void *, void *))&town_motion_action_address;
+                        town_player_action_callback = initialize_scene_action_record;
                         town_interaction_pending = 0;
                         return;
                     }
                 } else {
                     write_resource_command(town_special_range_item_rejected_message, 0x11);
                     set_deferred_dispatch_handler(object, position, callback_data);
-                    town_player_action_callback = (void (*)(void *, void *, void *))&town_motion_action_address;
+                    town_player_action_callback = initialize_scene_action_record;
                     town_interaction_pending = 0;
                     return;
                 }

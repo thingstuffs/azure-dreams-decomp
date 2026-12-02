@@ -20,8 +20,8 @@ typedef s32 M2C_UNK;
 extern s32 generate_random_value(void);
 extern void func_8015EA3C(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);
 extern void func_8015EE68(ActorRecord *actor_in, ObjectPosition *actor_data_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
-extern u8 D_80162194[];
-extern u8 D_801621DC[];
+extern u8 naplass_slot_d_direction_frames[];
+extern u8 naplass_slot_d_sleep_direction_frames[];
 
 void * spawn_naplass(s16 spawn_flags, s16 value_24, s16 value_25, s16 value_0a);
 #endif

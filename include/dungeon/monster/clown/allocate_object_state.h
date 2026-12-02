@@ -12,8 +12,8 @@ struct ObjectNodeHeader;
 
 extern s32 clown_object_callback;
 extern s32 D_8014D014;
-extern s32 D_8015020C;
-extern s32 D_8015025C;
+extern s32 clown_slot_a_direction_frames;
+extern s32 clown_slot_a_sleep_direction_frames;
 
 extern s32 generate_random_value(void);
 

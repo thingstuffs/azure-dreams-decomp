@@ -213,7 +213,7 @@ void delete_carry_item_and_retry_sound(void) {
     TownPlayerRecord *state_base;
     ObjectNodeHeader *node;
 
-    state_base = (TownPlayerRecord *)scene_object_payload_alias;
+    state_base = &scene_object_payload_alias;
     node = NODE_HEADER(state_base);
     if ((get_linked_carry_item_data(state_base, node->position,
                        node->sprite) != 0) &&

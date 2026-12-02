@@ -4,12 +4,12 @@
 #include "town/scene.h"
 #include "town/scene/event.h"
 
-extern TownObjectSet D_8001B314[];
+extern TownObjectSet town_map_object_sets[];
 extern TownObjectSet *active_object_sets;
 
 /* Initializes the active data pointer and refreshes two status flags. */
 void initialize_active_event_data(void) {
-    active_object_sets = D_8001B314;
+    active_object_sets = town_map_object_sets;
     clear_script_flag_bit(Ftt_pad33);
     clear_script_flag_bit(Ftt_pad69);
     clear_script_flag_bit(Ftt_pad70);

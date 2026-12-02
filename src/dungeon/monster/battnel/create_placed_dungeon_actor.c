@@ -20,7 +20,7 @@
 extern M2C_UNK D_8015EE5C;
 
 /* Creates a dungeon actor with the supplied placement and spawn flags. */
-/* Creates Battnel with default frames at D_80161D0C, applies spawn flags, and attempts valid tile
+/* Creates Battnel with default frames at battnel_slot_d_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *create_placed_dungeon_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 rotation)
 {
@@ -54,7 +54,7 @@ void *create_placed_dungeon_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 r
         kind = spawn_flags & 3;
         part_b->tile_y = saved_y;
         actor = work;
-        part_b->frameTable = D_80161D0C;
+        part_b->frameTable = battnel_slot_d_direction_frames;
         part_b->tile_x = saved_x;
         do {
 
@@ -80,7 +80,7 @@ void *create_placed_dungeon_actor(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 r
                     work->flags1C |= 0x200;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                   (generate_random_value() & 0x3F) | 0x20);
-                    part_b->frameTable = D_80161D4C;
+                    part_b->frameTable = battnel_slot_d_sleep_direction_frames;
                 }
             }
             saved_part_a = obj;

@@ -19,7 +19,7 @@ typedef struct {
 extern void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
 extern void create_offset_half_scale_sprite(ObjectPosition *position, s32 offset_x,
                                             s32 offset_y, s32 offset_z);
-extern void create_damped_directional_projectile();
+extern void create_damped_directional_projectile(); /* Unprototyped: the call passes x and y at full width; the definition's s16 parameters would narrow them here */
 
 
 extern Copy8 beldo_burst_sprite_clip_rect;

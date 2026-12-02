@@ -38,7 +38,7 @@ void advance_player_state_table(TownPlayerRecord *state, ObjectPosition *update_
     state->timer = countdown;
     if (countdown <= 0) {
         dispatch_selected_entry_if_nonzero(town_scene_record_handlers, state, shared_arg);
-        state->sub_callback = D_8009AFF4;
+        state->sub_callback = forward_player_state_update;
     }
     update_player_global_state(state, update_arg, shared_arg);
 }

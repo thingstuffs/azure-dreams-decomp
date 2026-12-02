@@ -11,5 +11,5 @@ void reset_beldo_effect_state_for_entry(s32 entry_index) {
     state->log.head.repeat = 0;
     state->log.head.length = 0;
     state->log.head.flags = (state->log.head.flags | 9) & 0xFFEF;
-    state->log.data = (u8 *)(unsigned long)(u32)D_80173F84[entry_index];
+    state->log.data = (u8 *)(unsigned long)(u32)beldo_entry_log_script_pointers[entry_index];
 }

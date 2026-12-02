@@ -77,8 +77,8 @@ void complete_actor_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteF
 
 extern u8 u_boat_timed_effect_update_address[];
 extern u8 D_800D58D8[];
-extern u8 D_800E2410[];
-extern u8 D_800E2418[];
+extern u8 u_boat_item_action_effect_direction_frames[];
+extern u8 u_boat_spell_direction_frames[];
 extern u8 D_80170CEC[];
 
 extern ActorCallback uboat_callbacks[];

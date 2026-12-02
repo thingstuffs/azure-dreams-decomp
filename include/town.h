@@ -127,4 +127,6 @@ extern s32 short_record_action_direction_frames;
 extern s32 extended_record_action_direction_frames;
 extern s16 devkit_slot_reset_flag_id[];
 
+void create_shrinking_white_fade_effect(s32 object_id);
+
 #endif

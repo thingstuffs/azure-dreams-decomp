@@ -23,13 +23,13 @@ extern TownData *D_00000E5C[];
 void load_fixed_record_list(s32 unused_list_length, s32 unused_record_value) {
     u8 *data;
 
-    if (D_00000E48 != 0) {
-        D_00000E68[0]->func_64(D_00000730, D_00000758, 0x4B);
+    if (fixed_record_list_load_guard != 0) {
+        D_00000E68[0]->func_64(fixed_record_list_assert_format, fixed_record_list_assert_filename, 0x4B);
         D_00000E68[0]->func_70(1);
     }
-    D_00000E48 = 1;
+    fixed_record_list_load_guard = 1;
     func_80000C8C();
-    D_00000E5C[0]->ptr_10 = D_00000E0C;
+    D_00000E5C[0]->ptr_10 = fixed_record_list_rows;
     data = D_00000E5C[0]->ptr_10;
     {
         s32 limit;
@@ -44,7 +44,7 @@ void load_fixed_record_list(s32 unused_list_length, s32 unused_record_value) {
             rec = (TownSceneListRow *)(data + 1);
             i = 0;
             do {
-                *(s32 *)((u8 *)&rec[i] + 0xB) = D_00000E64[0][*(s32 *)((u8 *)&rec[i] + 0xB)];
+                *(s32 *)((u8 *)&rec[i] + 0xB) = fixed_record_list_index_lookup_pointer[0][*(s32 *)((u8 *)&rec[i] + 0xB)];
                 i++;
             } while (rec[i].tag != sentinel);
         }

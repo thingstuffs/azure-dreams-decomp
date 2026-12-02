@@ -13,7 +13,7 @@ s32 select_table_for_selector(s32 unused_a, s32 unused_b, s32 selector) {
 
     if (selector == 8) {
         set_script_flag_bit(Ft_paty_love);
-        result = select_fallback_when_below_threshold(D_80019770[scene_dispatch_mode_index]);
+        result = select_fallback_when_below_threshold(restaurant_patty_love_selector_response_pointers[scene_dispatch_mode_index]);
     } else if (selector == 1) {
         if (scene_dispatch_mode_index != 3) {
             result = (s32)scene_selector_one_default_data;

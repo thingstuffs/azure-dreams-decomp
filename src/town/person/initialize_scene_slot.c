@@ -8,5 +8,5 @@
 
 void initialize_scene_slot_18(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 18, D_800D67A0, D_800D67A4, okami_animation_lists, D_800D6778);
+    register_object_slot_with_tables(object, 18, okami_state_handlers, okami_script_action_handlers, okami_animation_lists, okami_descriptor);
 }

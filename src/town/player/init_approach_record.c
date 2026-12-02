@@ -13,6 +13,7 @@
 void init_approach_record(TownPlayerRecord *record, ObjectPosition *position, SpriteFrameState *init_context) {
     clear_object_velocity((position));
     dispatch_selected_entry_if_nonzero(approach_action_handler_table, record, init_context);
-    record->sub_callback = &step_y_toward_fixed_target;
+    /* step_y_toward_fixed_target returns a value, which the action slot ignores */
+    record->sub_callback = (void (*)())step_y_toward_fixed_target;
     record->facing = 0x800;
 }

@@ -33,8 +33,8 @@ void copy_view_position_with_height(TownObjectRecord *unused_object, ObjectPosit
 
 void update_sprite_offset_and_position(struct TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 
-extern s16 D_800D5078[];
-extern const s32 D_800D5138;
-extern s32 D_800D513C;
+extern s16 selected_face_facing_angles[];
+extern const s32 owner_sprite_offset_x_scale;
+extern s32 owner_sprite_offset_z_scale;
 
 #endif

@@ -17,7 +17,7 @@ typedef struct {
 
 extern void clear_actor_pending_update_markers(void *state);
 
-extern Unaligned32 D_80174C58;
+extern Unaligned32 ghosh_boss_script_log_data;
 
 /* Initialize shared state and update the two active entries and their header flags. */
 void initialize_ghosh_boss_script(void)
@@ -26,7 +26,7 @@ void initialize_ghosh_boss_script(void)
     StateData *state_data;
     u8 *entry_header;
 
-    ghosh_command_stream = D_80174B38;
+    ghosh_command_stream = ghosh_boss_default_command_stream;
     state_data = NODE_BODY(ghosh_boss_node);
     ghosh_command_ticks = 0;
     {
@@ -37,7 +37,7 @@ void initialize_ghosh_boss_script(void)
         state_data->boss_active = 1;
 
         destination = (Unaligned32 *)GAME_STATE->log_data;
-        source = &D_80174C58;
+        source = &ghosh_boss_script_log_data;
         *destination = *source;
 
         {
@@ -50,7 +50,7 @@ void initialize_ghosh_boss_script(void)
             state_page->log.head.cursor = 0;
             state_page->log.head.repeat = 0;
             state_page->log.head.length = 0;
-            state_page->log.data = (u8 *)&D_80174C58;
+            state_page->log.data = (u8 *)&ghosh_boss_script_log_data;
             state_page->log.head.flags = (state_flags | 9) & 0xFFEF;
         }
     }

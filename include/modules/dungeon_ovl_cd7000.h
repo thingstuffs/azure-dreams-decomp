@@ -555,7 +555,6 @@ extern s32 update_linked_actor_motion(void *state, ObjectPosition *transform, Sp
 extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
 
 extern s32 interpolate_actor_to_terrain_tile(void *,void *,void *,void *);
-extern s32 update_spinning_actor_fall(void *,void *,SpriteFrameState *,void *);
 extern s32 propagate_actor_action_flag(void *,void *,void *,void *);
 extern s32 update_actor_transform_from_parent(void *, void *, void *, void *);
 extern s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);

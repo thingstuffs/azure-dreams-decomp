@@ -27,8 +27,8 @@ extern u8 child_texture_entries[];
 extern u8 child_object_update_address[];
 extern u8 D_8016ABF8[];
 extern u8 D_8016B400[];
-extern u8 D_8016F140[];
-extern u8 D_8016F188[];
+extern u8 kid_slot_f_direction_frames[];
+extern u8 kid_slot_f_sleep_direction_frames[];
 
 /* Allocate and initialize an object and its child rendering data. */
 

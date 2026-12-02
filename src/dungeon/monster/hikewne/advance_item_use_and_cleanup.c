@@ -22,11 +22,6 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/hikewne_frames.h"
 
-extern void create_tracking_fade_sprite(void *, ObjectPosition *, void *, void *);
-
-
-
-
    /* the 0x14 bytes before active in advance_item_use_and_cleanup, addressed as active[-1] */
 
    /* linked in advance_item_use_and_cleanup */

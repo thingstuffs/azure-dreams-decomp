@@ -13,7 +13,7 @@ s32 reset_hospital_flags_for_cherrl_scene03(void) {
     clear_script_flag_bit(F_hos_first_hush);
     if (get_script_flag_mask(Fr_cheriru_scene03) != 0) {
         town_scene_root->position->default_script =
-            &D_8001A3B5;
+            &hospital_cherrl_scene_default_script;
     }
     town_scene_root->services->callback_2F8(0x10,
         0x200);

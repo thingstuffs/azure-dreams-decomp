@@ -42,10 +42,10 @@ void advance_timed_hop_and_recover(ActorRecord *action, ObjectPosition *motion, 
             break;
         }
 
-        sprite->frameTable = D_80168ED0;
+        sprite->frameTable = weadog_timed_hop_direction_frames;
         select_sprite_entry(
             sprite,
-            D_80168ED0[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            weadog_timed_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->action_state_flags |= 8;
         actor->flags1C &= 0xF7FFFFFF;
@@ -90,17 +90,17 @@ void advance_timed_hop_and_recover(ActorRecord *action, ObjectPosition *motion, 
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
 
-            sprite->frameTable = D_80168ED8;
+            sprite->frameTable = weadog_timed_landing_direction_frames;
             select_sprite_entry(
                 sprite,
-                D_80168ED8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                weadog_timed_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             action->action_phase++;
         }
         break;
 
     case 3:
-        anim_table = D_80168EB8;
+        anim_table = weadog_timed_idle_direction_frames;
         if (*(u8 * *)&sprite->frameTable != anim_table) {
             sprite->frameTable = anim_table;
             select_sprite_entry(

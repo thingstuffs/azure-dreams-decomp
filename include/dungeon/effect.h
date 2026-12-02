@@ -175,4 +175,7 @@ extern SpritePartTexture D_800263E0;
 extern SpritePartTexture D_800263EC[];
 extern SpritePartTexture pulsing_orb_sprite_part;
 
+struct EggBombBody;
+void advance_egg_bomb_sequence(struct EggBombBody *egg_bomb, ObjectPosition *position, void *effect);
+
 #endif

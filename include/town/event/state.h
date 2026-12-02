@@ -17,7 +17,6 @@ struct S_8009C4E8_2;
 struct SpriteFrameState;
 
 /* Callback entry in the preserved town transfer image. */
-extern u8 tracked_actor_callback_address[];
 
 /* initialize_object_state_from_selector.c */
 void initialize_object_state_from_selector(TownObjectRecord *context, ObjectPosition *selector, SpriteFrameState *state);
@@ -46,6 +45,6 @@ void update_timed_object_to_height_limit(void *object, ObjectPosition *motion, S
 void fade_object_primitive(void *object, ObjectPosition *unusedContext, u8 *primitive);
 void spawn_randomized_effect_parts(u8 *source_data, s32 spawn_arg);
 
-extern s32 D_800F8CEC[];
+extern s32 selector_object_sprite_source[];
 
 #endif

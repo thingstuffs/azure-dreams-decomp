@@ -1,5 +1,6 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/monster/kid.h"
+#include "dungeon/actor.h"
 
 void resume_kid_behavior_after_spinning_fall(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, void *context)
 {

@@ -5,8 +5,8 @@
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
 #include "town.h"
+#include "town/player/position_handlers.h"
 
-extern s32 D_80091F64;
 
 /* Selects type_three_action_handler_table and installs D_80091F64 with action count 3. */
 void initialize_action_object_type_three(TownPlayerRecord *record, void *ptr, void *ptr2) {

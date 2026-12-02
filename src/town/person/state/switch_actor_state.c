@@ -14,7 +14,7 @@ void switch_actor_state(TownObjectRecord *actor, ObjectPosition *unused_position
     ticks_left = actor->timer - 1;
     actor->timer = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        initialize_object_entries(actor, sprite, D_800D5944);
+        initialize_object_entries(actor, sprite, actor_state_switch_heading_entries);
         actor->handler = &apply_setup_on_timeout_variant_2;
         actor->timer = 5U;
     }

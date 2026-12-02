@@ -55,7 +55,7 @@ void initialize_building_scene_assets(void) {
     upload_rect->w = 8;
     upload_rect->h = 0x80;
     (shared_state->flags16) |= 1;
-    asset_data = D_8014F004;
+    asset_data = building_map_grid_cells;
     StoreImage(upload_rect, image_data);
 
     single_row = 1;

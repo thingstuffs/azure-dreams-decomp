@@ -5,5 +5,5 @@
 /* Passes the value and line to the handler with its fixed data tables. */
 s32 apply_selected_scene_entry(TownObjectSet *value, s32 unused, s32 line)
 {
-    return apply_entry_position(D_8001775C, D_80017890, value, line);
+    return apply_entry_position(aunt_house_response_entries, aunt_house_flag_conditions, value, line);
 }

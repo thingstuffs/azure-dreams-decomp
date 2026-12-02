@@ -22,7 +22,7 @@ extern void initialize_object_entries(Work * , SpriteFrameState *, void *);
 extern struct ObjectNodeHeader scene_object_list_anchor;
 
 
-extern s32 D_800D620C[];
+extern s32 mia_storker_heading_entries[];
 /* mia_storker_set: Creates a node and initializes its header and work data. */
 void mia_storker_set(ARG0_TYPE work_value, ARG1_TYPE work_byte, ARG2_TYPE header_value_02, ARG3_TYPE header_value_06)
 {
@@ -43,6 +43,6 @@ void mia_storker_set(ARG0_TYPE work_value, ARG1_TYPE work_byte, ARG2_TYPE header
     header->x.w.i = header_value_02;
     header->y.w.i = header_value_06;
     header->z.w.i = query_lowered_transform_position(header);
-    initialize_object_entries(work, node_aux, D_800D620C);
+    initialize_object_entries(work, node_aux, mia_storker_heading_entries);
     register_node_if_unregistered(work, project_sprite_chain);
 }

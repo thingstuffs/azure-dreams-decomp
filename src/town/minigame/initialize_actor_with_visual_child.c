@@ -39,8 +39,8 @@ void initialize_actor_with_visual_child(void *object_arg, ObjectPosition *placem
     position->x.v = 0x0F200000;
     position->y.v = 0x02600000;
     position->z.v = 0;
-    init_scene_node_mode_1(object, position, &D_800D2364[0]);
-    select_record_entry_and_value(resource_context, &D_800F9F78[0], 0);
+    init_scene_node_mode_1(object, position, &nearby_activation_actor_bounds[0]);
+    select_record_entry_and_value(resource_context, &nearby_activation_actor_sprite_sources[0], 0);
     object->unk_48 = D_800D237C[0];
     child = allocate_flagged_object_node(0x136);
     if (child != 0) {

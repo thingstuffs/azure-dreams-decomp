@@ -37,8 +37,8 @@ void *dispatch_event_request(s32 request, void *data, s32 mode);
 
 void *select_first_or_later_use_value(s32 unused_0, s32 unused_1, s32 selector);
 void *return_zero_event_value(s32 unused);
-extern void *D_800166F8[];
-extern void *D_80016718[];
+extern void *scene_choice_first_use_pointers[];
+extern void *scene_choice_repeat_use_pointers[];
 
 s32 process_entry_and_clear_cell_code(struct TownObjectSet *context, s32 entry_index);
 
@@ -377,10 +377,10 @@ extern u8 D_8001A730[9];
 extern char D_8001B9E8[];
 extern u8 D_8001C354[];
 extern u8 D_8001EEA7[];
-extern char D_000034B0[];
-extern char D_000034BC[];
-extern char D_000034C4[];
-extern char D_000034CC[];
+extern char scene_sno_trace_format[];
+extern char scene_sno_trace_kind_label[];
+extern char scene_sno_trace_flags_label[];
+extern char scene_sno_trace_value_label[];
 extern s32 D_800174DC;
 extern s32 D_80017768;
 extern s32 D_80017788;
@@ -396,9 +396,9 @@ extern u8 D_80018FD0[];
 extern u8 D_800190B8[];
 extern s32 D_800190D4;
 extern s32 D_80019544;
-extern s32 D_8001A3B5;
+extern s32 hospital_cherrl_scene_default_script;
 extern s8 D_8001C921[];
-extern s32 D_8001C9F4;
+extern s32 hospital_cherrl_first_visit_default_script;
 extern u8 D_8001F2DC[];
 extern u8 D_8001F2F4[];
 extern u8 D_800D3C00[];

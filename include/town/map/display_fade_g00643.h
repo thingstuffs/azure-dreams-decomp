@@ -22,9 +22,13 @@ typedef struct TimedDisplayDecayBody {
     /* 0x00 */ s16 state;
     /* 0x02 */ union { u16 u; s16 s; } timer;
     /* 0x04 */ u8 pad_04[4];
-    /* 0x08 */ s32 decay_value;
-    /* 0x0C */ u8 pad_0C[8];
+    /* 0x08 */ s32 decay_value; /* the panel colour, dimmed each tick */
+    /* 0x0C */ s16 position_y; /* 0x0C..0x12, 0x16: the panel the registered drawer reads (the frontend's SettingsSyncObjectBody fills the same fields) */
+    /* 0x0E */ s16 position_delta;
+    /* 0x10 */ s16 width;
+    /* 0x12 */ s16 height;
     /* 0x14 */ s16 completion_state;
+    /* 0x16 */ u16 flags;
 } TimedDisplayDecayBody;
 
 /* arg0 in fade_timed_color_object */
@@ -45,7 +49,6 @@ extern s32 display_registration_tag;
 extern u8 banner_sprite_commands[8];
 extern Copy8 text_banner_entry_positions;
 extern u8 D_800BC290[8];
-extern u8 D_800BC390[8];
 
 /* Functions defined in this translation unit. */
 void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, SpriteFrameState *visual);

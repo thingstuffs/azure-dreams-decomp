@@ -17,7 +17,7 @@ s32 find_devkit_callback_value_index(void)
     s32 callback_value;
     s32 index;
 
-    byte_table = D_80700BC4;
+    byte_table = devkit_callback_lookup_bytes;
     callback_value = devkit_callback_owner[0]->callback(11);
     index = 0;
     while (byte_table.bytes[index] != 0) {

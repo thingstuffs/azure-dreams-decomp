@@ -15,7 +15,7 @@ void initialize_randomized_object_action(TownPlayerRecord *object, ObjectPositio
     object->step_sound_timer = 6;
     store_input_angle(object);
     accelerate_toward_input_angle(motion);
-    dispatch_selected_entry_if_nonzero(D_800D0098, object, sprite);
+    dispatch_selected_entry_if_nonzero(randomized_action_direction_frames, object, sprite);
     object->action_callback = update_actor_input_and_interaction;
     object->timer = (s16) (scale_random_by_limit(2) + 0xC);
 }

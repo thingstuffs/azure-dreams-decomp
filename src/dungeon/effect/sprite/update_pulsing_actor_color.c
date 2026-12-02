@@ -5,7 +5,7 @@
 #include "sdk/libgte.h"
 #include "dungeon/effect/sprite.h"
 
-extern u8 D_80173AF8;
+extern u8 beldo_pulse_fade_trigger;
 
 /* Pulses the actor color, then fades it out and marks completion. */
 void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, ObjectPosition *unused, SpriteFrameState *actor_data) {
@@ -24,7 +24,7 @@ void update_pulsing_actor_color(FixedTileEffectIfAvailableBody *state_data, Obje
         actor->color.c.g = pulse_color;
         actor->color.c.b = pulse_color;
         actor->color.c.r = pulse_color;
-        if (D_80173AF8 != 0) {
+        if (beldo_pulse_fade_trigger != 0) {
             state->fade_ticks = 0x20;
             state->phase = state->phase + 1;
         }

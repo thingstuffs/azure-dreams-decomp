@@ -39,10 +39,10 @@ void move_actor_to_tile_with_hop(ActorRecord *action, ObjectPosition *motion, Sp
             break;
         }
 
-        sprite->frameTable = D_80162ED0;
+        sprite->frameTable = weadog_tile_move_hop_direction_frames;
         select_sprite_entry(
             sprite,
-            D_80162ED0[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            weadog_tile_move_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->action_state_flags |= 8;
         actor->flags1C &= 0xF7FFFFFF;
@@ -97,7 +97,7 @@ void move_actor_to_tile_with_hop(ActorRecord *action, ObjectPosition *motion, Sp
         break;
 
     case 3:
-        anim_table = D_80162EB8;
+        anim_table = weadog_tile_move_idle_direction_frames;
         if (*(u8 * *)&sprite->frameTable != anim_table) {
             sprite->frameTable = anim_table;
             select_sprite_entry(

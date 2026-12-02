@@ -67,8 +67,6 @@ typedef struct TownPos {
 } TownPos;
 
 
-extern s32 scene_object_payload_alias;
-extern u8 town_interaction_action_address[];
 
 extern void create_paired_vector_color_effect(void *, TownPos *, s32 *, TownCollectionSequence *);
 extern void return_zero_variadic(void *, s32);
@@ -79,7 +77,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     TownDraw32 draw;
     TownPos pos;
     s32 color[2];
-    TownPlayerRecord *global = (TownPlayerRecord *)&scene_object_payload_alias;
+    TownPlayerRecord *global = &scene_object_payload_alias;
     u8 *work;
     ObjectNodeHeader *root = scene->owner;
     ObjectPosition *compare = ((ObjectPayloadView *)root)->unk_08;
@@ -106,7 +104,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         motion->velocity_z.v = 0xFFE00000;
         (*(s32 *)((u8 *)motion + 0x10)) = 0;
         (*(s32 *)((u8 *)motion + 0x0C)) = 0;
-        scene_object_payload_alias = (s32)invoke_object_state_callback;
+        scene_object_payload_alias.action_callback = invoke_object_state_callback;
         global->sub_callback = D_80022C2C;
         t10 = global->facing;
         global->facing = (t10 + 0x1000) & 0xFE00;
@@ -309,7 +307,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             break;
         }
         initialize_town_context_action();
-        global->action_callback = town_interaction_action_address;
+        global->action_callback = update_actor_interaction_actions;
         draw.h14 = scene->round_index.s * 0x10 + 0x64;
         draw.h16 = 0xB6;
         draw.h18 = 3;

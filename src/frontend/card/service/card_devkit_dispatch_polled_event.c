@@ -22,7 +22,7 @@ s32 card_devkit_dispatch_polled_event(void)
     s32 state;
     s32 result;
 
-    callbacks.first = D_80400054;
+    callbacks.first = card_devkit_software_event_callbacks;
     callbacks.second = D_80400068;
     result = 0;
     state = card_ui_event_mode;

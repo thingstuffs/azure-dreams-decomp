@@ -78,7 +78,7 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
 
         init_scene_node_mode_3(&object_data->scene_node,
                       node->position,
-                      &D_80026F0C);
+                      &gym_phase_sprite_collision_bounds);
 
         node->position->x.v = 0x03800000;
         node->position->y.v = 0x03C00000;

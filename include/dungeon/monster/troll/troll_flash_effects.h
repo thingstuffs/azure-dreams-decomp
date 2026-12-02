@@ -220,13 +220,13 @@ extern s32 resolve_record_orientation_or_fallback(void *, void *, T_8017121C_Vec
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 extern void func_80047784(SpriteFrameState *object, s16 table_index, s16 entry_index);
 extern s32 generate_random_value(void);
-extern u8 D_80175EBC[];
-extern u8 D_80175EB4[];
-extern T_80171928_Blob12 D_80175EDC;
+extern u8 troll_facing_effect_xy_offsets[];
+extern u8 troll_ranged_effect_direction_frames[];
+extern T_80171928_Blob12 troll_rotating_flash_sprite_source;
 #include "dungeon/monster/troll_frames.h"
 
 
-extern T_80171BEC_Packed3 D_80175EE8;
+extern T_80171BEC_Packed3 troll_tracked_attachment_sprite_source;
 extern u8 D_801720B4[];
 
 

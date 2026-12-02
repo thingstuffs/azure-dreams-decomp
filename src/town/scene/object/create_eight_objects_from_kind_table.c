@@ -45,7 +45,7 @@ typedef struct TableEntry {
     u16 y;
 } TableEntry;
 
-extern TableEntry D_8052FF9C[][8];
+extern TableEntry kind_table_object_positions[][8];
 
 
 /* Create and initialize the owner's eight objects using its kind-specific table. */
@@ -66,8 +66,8 @@ void create_eight_objects_from_kind_table(void *owner_data)
             object->owner = owner;
             data = object->data;
             primitive = object->primitive;
-            data->x = D_8052FF9C[owner->kind][slot].x;
-            data->y = D_8052FF9C[owner->kind][slot].y;
+            data->x = kind_table_object_positions[owner->kind][slot].x;
+            data->y = kind_table_object_positions[owner->kind][slot].y;
             primitive->tpage_abr = 0x60;
             primitive->color = 0;
             primitive->scale_y = 0x1000;

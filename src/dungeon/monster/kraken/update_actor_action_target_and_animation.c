@@ -141,7 +141,7 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
                     actor->target_tile_y = abs_y;
                 }
             }
-            anim_table = &D_801741B4;
+            anim_table = &kraken_item_use_direction_frames;
             visual_flags->unk_04 = (u16) (visual_flags->unk_04 & 0x7FFF);
             (effect_sprite->frameTable) = anim_table;
             select_sprite_entry(effect_sprite, *((u8 *) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)

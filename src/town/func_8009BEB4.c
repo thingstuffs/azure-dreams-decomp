@@ -12,14 +12,14 @@
 
 
 /*
- * Selects D_800D01D8, clears both bytes of object slot one and the entity motion fields, and
+ * Selects stopped_target_action_direction_frames, clears both bytes of object slot one and the entity motion fields, and
  * installs target_action_update_address with count 0x15.
  */
 void init_stopped_target_action(TownPlayerRecord *object, void *position, void *handler_context) {
     dispatch_selected_entry_if_nonzero((s32 *) stopped_target_action_direction_frames, object, handler_context);
     object_index_slots[1].motion_id = 0;
     object_index_slots[1].active = 0;
-    object->sub_callback = target_action_update_address;
+    object->sub_callback = tick_countdown_and_initialize_target;
     object->timer = 0x15;
     clear_object_velocity(position);
 }

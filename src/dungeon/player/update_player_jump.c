@@ -41,7 +41,7 @@ void update_player_jump(u8 *action, ObjectPosition *motion, u8 *sprite, u8 *enti
             if (*(s32 *)(entity + 0x1C) & 0x100000) {
                 *(u8 **)(sprite + 0x2C) = player_throw_frame_set;
             } else {
-                *(u8 **)(sprite + 0x2C) = D_800DD048;
+                *(u8 **)(sprite + 0x2C) = player_jump_direction_frames;
             }
             anim_sprite = sprite;
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + *(s16 *)(entity + 0x2A) + 0x100) >> 9) & 7;

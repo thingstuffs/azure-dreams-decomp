@@ -12,5 +12,5 @@ u32 get_mode_table_entry(s32 index)
         return runtime_mode_two_values[index];
     }
 
-    return D_800D0858[index];
+    return creature_default_name_pointers[index];
 }

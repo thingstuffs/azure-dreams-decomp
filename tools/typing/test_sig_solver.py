@@ -317,6 +317,67 @@ class SdkEvidenceTests(unittest.TestCase):
         self.assertEqual(ev['rsin']['params'], ['int'])
 
 
+class SdkOwnerTests(unittest.TestCase):
+    """--sdk-owners: an SDK library name's one stand-in header declaration is its owning prototype."""
+
+    def test_sdk_row_takes_the_header_text(self):
+        import sig_census as C
+        from types import SimpleNamespace as NS
+        site = NS(text='struct MATRIX * RotMatrix(struct SVECTOR *, struct MATRIX *);', line=21,
+                  path='include/sdk/libgte.h', params=[['struct', 'SVECTOR', '*'], ['struct', 'MATRIX', '*']],
+                  ret_spec=('struct', 'MATRIX'), ret_ptr=1)
+        orig = C.site_key
+        C.site_key = lambda *a: ('key',)
+        try:
+            row, key = C.sdk_row('RotMatrix', site, None)
+        finally:
+            C.site_key = orig
+        self.assertEqual(row.header, 'include/sdk/libgte.h')
+        self.assertEqual(row.status, 'header')
+        self.assertEqual(row.proto, 'struct MATRIX * RotMatrix(struct SVECTOR *, struct MATRIX *)')
+        self.assertEqual(row.tags, ('struct MATRIX', 'struct SVECTOR'))
+        self.assertEqual(row.kind, 'sdk')
+        self.assertEqual(row.definition.path, 'include/sdk/libgte.h')
+        self.assertFalse(row.definition.static)
+        self.assertEqual(key, ('key',))
+
+    def test_owner_text_kept_when_it_spells_the_canonical_types(self):
+        text = 'struct MATRIX * RotMatrix(struct SVECTOR *, struct MATRIX *);'
+        self.assertTrue(T.same_spelling(text, 'RotMatrix', 'struct MATRIX *', 'struct SVECTOR *, struct MATRIX *'))
+        self.assertTrue(T.same_spelling('extern s32 rsin(s32);', 'rsin', 's32', 's32'))
+        self.assertFalse(T.same_spelling('s32 rsin(s32);', 'rsin', 's16', 's32'))
+        self.assertFalse(T.same_spelling('s32 rsin();', 'rsin', 's32', 's32'))
+
+
+class SlusCompareTests(unittest.TestCase):
+    """A name declared in a header the SLUS partition recipes read is held unless --slus-compare, which solves it
+    and lists those headers for the batch object compare."""
+
+    def solver(self, slus_compare):
+        from types import SimpleNamespace as NS
+        site = NS(path='include/modules/m.h', in_header=True)
+        info = NS(name='f', owner='include/a.h', definitions=[NS(path='src/a.c', static=False)],
+                  header_users=[], sites=[site], row=NS(kind=''))
+        v = V.Solver.__new__(V.Solver)
+        v.census = NS(info=lambda n: info)
+        v.slus_headers = {'include/modules/m.h'}
+        v.slus_compare = slus_compare
+        v.workers, v.log, v.sdk = 1, (lambda m: None), {}
+        v.facts = NS(summary=lambda n: {})
+        v.plan_name = lambda i: (dict(path='src/a.c', proto='s32 f(s32 x)', ret='s32', params='s32 x', arity=1), [])
+        return v
+
+    def test_held_without_the_flag(self):
+        d, = self.solver(False).solve(['f'])
+        self.assertEqual(d['status'], 'refused')
+        self.assertEqual(d['reason'], 'slus_consumer_unprobed:include/modules/m.h')
+
+    def test_solved_and_listed_with_the_flag(self):
+        d, = self.solver(True).solve(['f'])
+        self.assertEqual(d['status'], 'unified')
+        self.assertEqual(d['slus_compare'], ['include/modules/m.h'])
+
+
 class WriterTests(unittest.TestCase):
     def test_apply_spans_removes_whole_lines(self):
         a, b, _, _ = S.local_decls(TU, 'find_rect')[0]

@@ -17,7 +17,7 @@ void card_dev_init_row_tables(CardDevCommandPanel *panel) {
     panel->resource_entry->payload.data = &card_dev_command_panel_sprite_commands;
     slot_index = 0;
     shared_data_a = &card_dev_row_left_sprite_commands;
-    shared_data_b = &card_dev_row_right_sprite_cmd;
+    shared_data_b = &card_dev_row_right_sprite_commands;
     object_data = panel->highlight_packets;
     for (; slot_index < 4; slot_index++) {
         panel->left[slot_index]->payload.data = shared_data_a;

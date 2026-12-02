@@ -7,7 +7,7 @@ typedef struct {
     s32 v[4];
 } Word4;
 
-extern Word4 D_80020134[];
+extern Word4 race_track_projected_sprite_source_pointers[];
 extern Word4 tako_score_label[];
 
 #endif

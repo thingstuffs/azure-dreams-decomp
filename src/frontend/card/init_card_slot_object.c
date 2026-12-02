@@ -17,8 +17,8 @@ ObjectNodeHeader *init_card_slot_object(ObjectNodeHeader *owner)
     ObjectNodeHeader *base;
     CardDevSlotMenu *slot_state;
 
-    base = (ObjectNodeHeader *)D_8040C318;
-    slot_state = NODE_BODY(D_8040C318);
+    base = (ObjectNodeHeader *)card_dev_slot_object;
+    slot_state = NODE_BODY(card_dev_slot_object);
     if (func_80047FD8(base) == 0) {
         base = func_8003C714(0, base, 0x42);
         if (base == 0) {

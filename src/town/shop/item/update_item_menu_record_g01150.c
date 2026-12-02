@@ -141,9 +141,9 @@ void update_item_menu_selection(ItemMenuObject *obj)
         return;
     }
     if (next_band < obj->menu->page) {
-        obj->parts[38]->position->color.word = D_800891F4;
+        obj->parts[38]->position->color.word = item_menu_page_indicator_flash_color;
     } else {
-        obj->parts[39]->position->color.word = D_800891F4;
+        obj->parts[39]->position->color.word = item_menu_page_indicator_flash_color;
     }
     obj->menu->page = next_band;
     refresh_item_menu_page(obj);

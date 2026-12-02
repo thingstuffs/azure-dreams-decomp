@@ -16,7 +16,7 @@ CardDevSlotWindow *init_card_window_slot_object(ObjectNodeHeader *owner, s32 slo
     s32 record_offset;
 
     record_offset = slot_index * 0x360;
-    record = (CardDevSlotWindow *)(D_8040A0F0 + record_offset);
+    record = (CardDevSlotWindow *)(card_dev_window_slot_objects + record_offset);
     body = &record->body;
 
     if (slot_index >= 5) {

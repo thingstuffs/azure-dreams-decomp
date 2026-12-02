@@ -2,7 +2,7 @@
 #define FRONTEND_LIBCARD_SLOT_LIST_H
 #include "shared/menu_display.h"
 /* Body of one save-slot window node (card_boot_create_slot_window: node
- * D_80029618 + index * 0x3E4, body cleared as 0x3C4 bytes). The glyph and
+ * card_boot_slot_window_nodes + index * 0x3E4, body cleared as 0x3C4 bytes). The glyph and
  * panel buffers are bounded by the next field; their own extents are not
  * established. */
 typedef struct CardSlotWindow {

@@ -24,7 +24,7 @@ void advance_player_toward_target(TownPlayerRecord *state_arg, ObjectPosition *m
     target_bases = player_target_y_bases;
     target_base = target_bases + target_index;
     motion->velocity_y.v = (s32) ((u32) (state->move_target_y * 0x10000) + (u32) *target_base
-        - (u32) motion->y.v) / (s16)state->timer;
+        - (u32) motion->y.v) / state->timer;
     ticks_left = (u16) state->timer - 1;
     state->timer = ticks_left;
     if (((s16) ticks_left * 0x10000) <= 0) {

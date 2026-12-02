@@ -47,7 +47,7 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
 
     if (status->mp == 0) {
         advance_actor_pending_action(actor, context, sprite, status);
-        if (sprite->frameTable == D_80173D4C) {
+        if (sprite->frameTable == battnel_sleep_direction_frames) {
             return;
         }
         (sprite->frameTable) = battnel_frame_set;
@@ -58,7 +58,7 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
     }
 
     if (status->flags1C & 0x200) {
-        if (sprite->frameTable == D_80173D4C) {
+        if (sprite->frameTable == battnel_sleep_direction_frames) {
             actor->action_id = 0xD;
             actor->action_phase = 1;
             actor->unk_8C.word = 0;
@@ -83,9 +83,9 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
                 s32 anim_delay = 10;
 
                 actor->unk_A4.halves.low.s = anim_delay;
-                (sprite->frameTable) = D_80173D14;
+                (sprite->frameTable) = battnel_idle_transition_direction_frames;
                 select_sprite_entry(sprite,
-                    D_80173D14[((g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100) >> 9) & 7],
+                    battnel_idle_transition_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + status->facing + 0x100) >> 9) & 7],
                     0);
             }
             actor->action_id = next_state;
@@ -93,7 +93,7 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
 
         actor->action_state_flags &= 0xFFF3;
         if (status->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, context, sprite, D_80173D1C)) {
+            if (begin_ready_actor_directional_action(actor, context, sprite, battnel_hurt_direction_frames)) {
                 return;
             }
         }
@@ -169,7 +169,7 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
                 global_actor = primary_actor_record;
                 status->facing = direction;
                 if (global_actor->action_id == 0x11) {
-                    begin_actor_spell_action(actor, context, sprite, D_80173D3C, update_battnel_turn_action);
+                    begin_actor_spell_action(actor, context, sprite, battnel_spell_direction_frames, update_battnel_turn_action);
                     return;
                 }
             }
@@ -181,7 +181,7 @@ void update_battnel_turn_action(ActorRecord *actor, ObjectPosition *context, Spr
         case 0:
         case 1:
         case 2:
-            begin_actor_spell_action(actor, context, sprite, D_80173D3C, update_battnel_turn_action);
+            begin_actor_spell_action(actor, context, sprite, battnel_spell_direction_frames, update_battnel_turn_action);
             return;
 
         case 3:

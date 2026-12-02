@@ -24,16 +24,16 @@ void build_memory_task_text(CardDevSlotDetails *panel) {
 
     count = get_table_entry_by_flag();
     if (count < 3) {
-        func_80051B50(panel->text_buffers[0], D_804006C4, 1);
+        func_80051B50(panel->text_buffers[0], card_dev_low_blocks_top_message, 1);
         join_dst = panel->text_buffers[1];
-        join_src = D_804006EC;
+        join_src = card_dev_low_blocks_bottom_message;
     } else {
         memcpy(&count_text, &card_dev_remaining_saves_lead_message, 5);
         number_text_ptr = &number_text;
         func_8003830C(count / 3, number_text_ptr);
         count_text_ptr = &count_text;
         func_8007BF50(count_text_ptr, number_text_ptr);
-        func_8007BF50(count_text_ptr, D_8040071C);
+        func_8007BF50(count_text_ptr, card_dev_remaining_saves_suffix_text);
         join_dst = panel->text_buffers[0];
         join_src = count_text_ptr;
     }

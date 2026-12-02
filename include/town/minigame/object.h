@@ -134,9 +134,9 @@ void update_gym_score_object(struct GymScoreObject *obj, ObjectPosition *motion)
 void update_object_movement_proximity_reactions(void *state_data, void *position_data, void *sprite_data);
 
 extern u8 D_800200B4[];
-extern u8 D_800F7950[];
-extern u8 D_800F795C[];
-extern u8 D_800F7DFC[];
+extern u8 proximity_reaction_negative_y_sprite_source[];
+extern u8 proximity_reaction_positive_y_sprite_source[];
+extern u8 spawn_controller_actor_frames[];
 
 extern u8 minigame_display_callback_a[];
 extern u8 spawn_survival_label[];

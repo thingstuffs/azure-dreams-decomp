@@ -13,6 +13,6 @@
 void initialize_input_driven_scene_object(TownPlayerRecord *outputData, ObjectPosition *state, struct TileObject *setupValue) {
     play_sound_by_height_range();
     state->velocity_z.v = 0xFFEF0000;
-    dispatch_selected_entry_if_nonzero(D_800D0140, outputData, setupValue);
+    dispatch_selected_entry_if_nonzero(input_object_direction_frames, outputData, setupValue);
     outputData->action_callback = update_town_object_from_input;
 }

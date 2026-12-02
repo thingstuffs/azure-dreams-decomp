@@ -1,5 +1,6 @@
 #include "modules/dungeon_ovl_18a0800/endpoint_creation.h"
 #include "shared/audio_commands.h"
+#include "dungeon/effect/shade.h"
 #include "dungeon/effect/travel_callbacks_api.h"
 
 /* Staged effect travel and impact with timed fading and owner completion tracking. */

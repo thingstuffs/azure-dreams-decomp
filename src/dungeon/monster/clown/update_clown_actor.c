@@ -132,7 +132,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     if (update_callback != 0) {
         update_callback(entity, motion, sprite, entity);
     }
-    D_8017426C[entity->action_id](entity, motion, sprite, entity);
+    clown_callbacks[entity->action_id](entity, motion, sprite, entity);
     if (previous_state != entity->pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, sprite, entity);
     }
@@ -346,7 +346,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
         actor->action_state_flags &= 0xFFF7;
 
         if (creature->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, actor_context, map_object, D_8017421C) != 0) {
+            if (begin_ready_actor_directional_action(actor, actor_context, map_object, clown_hurt_direction_frames) != 0) {
                 return;
             }
         }
@@ -418,7 +418,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
                         player = primary_actor_record;
                         creature->facing = facing_angle;
                         if (player->action_id == 0x11) {
-                            begin_actor_spell_action(actor, actor_context, map_object, D_8017424C, ((u8 *)dispatch_clown_actions));
+                            begin_actor_spell_action(actor, actor_context, map_object, clown_spell_direction_frames, ((u8 *)dispatch_clown_actions));
                             return;
                         }
                     }
@@ -430,7 +430,7 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
                 case 0:
                 case 1:
                 case 2:
-                    begin_actor_spell_action(actor, actor_context, map_object, D_8017424C, ((u8 *)dispatch_clown_actions));
+                    begin_actor_spell_action(actor, actor_context, map_object, clown_spell_direction_frames, ((u8 *)dispatch_clown_actions));
                     return;
 
                 case 3:
@@ -791,10 +791,10 @@ s32 try_clown_attack(ActorRecord *action_state, ObjectPosition *action_id, Sprit
         action_state->unk_8C.word = 0;
         actor->accuracy = 0x7C;
         actor->attack_bonus = 0;
-        source_obj->frameTable = D_80174214;
+        source_obj->frameTable = clown_attack_direction_frames;
         select_sprite_entry(
             source_obj,
-            D_80174214[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            clown_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         prepare_directional_attack(actor, source_obj, actor->facing, 1, 0);
         actor->pending_turn_updates--;
@@ -1147,7 +1147,7 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile_state, D_80174244);
+            begin_actor_display_action(motion_state, motion, tile_state, clown_defeat_direction_frames);
             return;
         }
         if (tile_state->flags & 0x8000) {
@@ -1187,7 +1187,7 @@ void damp_actor_motion_and_recenter(R16_801729D8_S_80173294_0 *motion_state, Obj
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(motion_state, motion, tile_state, D_80174244);
+            begin_actor_display_action(motion_state, motion, tile_state, clown_defeat_direction_frames);
             return;
         }
         motion_state->timer = 8;
@@ -1723,7 +1723,7 @@ void fade_entity_colors_to_neutral(MonsterTintTransition *entity, ObjectPosition
     u16 fade_left;
 
     if (entity->phase == 0) {
-        (*(s32 *)D_801742E8) = *(s32 *)&source->source;
+        (*(s32 *)clown_transition_sprite_source) = *(s32 *)&source->source;
         advance_sprite_animation_and_textures(source);
 
         if (source->flags & 0xE000) {
@@ -1785,7 +1785,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
     case 1:
     {
         Rec_D_80082E80 *model_view = model;
-        run_cd_image_commands(((s32 *)D_801742CC), &clown_image_load_done, 0);
+        run_cd_image_commands(((s32 *)clown_image_commands), &clown_image_load_done, 0);
         state->unk_A4.halves.high.s = 0;
         state->action_phase = (u8) (state->action_phase + 1);
         model_view->unk_8A = (u16) model_view->unk_2A;
@@ -1804,7 +1804,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
             model_view->unk_2A = (u16) (model_view->unk_2A + 0x200);
             return;
         }
-        run_cd_image_commands(((s32 *)D_801742CC), &clown_image_load_done, 1);
+        run_cd_image_commands(((s32 *)clown_image_commands), &clown_image_load_done, 1);
         sound_set_cd_cue_parameters(0, (cd_cue_base), 0x04000AD4, 0x05000CC4);
         Control_CD(0x15, read_stream_cue_start_offset(), NULL);
         clown_effect_load_done = 0;
@@ -1860,7 +1860,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         if ((variant_index << 0x10) < 0) {
             effect_value = rand() % 3;
         }
-        select_record_entry_and_value(effect_sprite, ((s32 *)D_801742D4)[(s16) effect_value] + (s8 *) ((s32 *)dungeon_resource_buffer), 0);
+        select_record_entry_and_value(effect_sprite, ((s32 *)clown_cd_effect_resource_offsets)[(s16) effect_value] + (s8 *) ((s32 *)dungeon_resource_buffer), 0);
         actor->flags = (u16) (actor->flags | 0x80);
         spawn_count = 0;
         state->action_timer = 0U;
@@ -1895,7 +1895,7 @@ void advance_clown_cd_cue_effect(ActorRecord *state, ObjectPosition *position, S
         if (state->action_phase != 6) {
             return;
         }
-        if (create_status_linked_render_effect(position, (*(s32 *)D_801742E8), clown_fade_count, &staged_spawn_count) == 0) {
+        if (create_status_linked_render_effect(position, (*(s32 *)clown_transition_sprite_source), clown_fade_count, &staged_spawn_count) == 0) {
             return;
         }
         state->action_timer = 0x10U;

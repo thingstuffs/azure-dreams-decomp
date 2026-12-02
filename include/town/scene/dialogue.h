@@ -82,7 +82,7 @@ extern char D_8001D6B5[];
 extern char D_8001D7A5[];
 extern char D_800213D4[];
 
-extern u8 D_80016108[];
+extern u8 shared_text_buffer_suffix_text[];
 extern s32 D_8001954C;
 
 #endif

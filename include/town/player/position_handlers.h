@@ -13,6 +13,9 @@ struct TownObjectRecord;
 void update_actor_and_select_ground_handler(struct TownPlayerRecord *context, struct ObjectPosition *record, struct SpriteFrameState *action_data);
 void update_actor_movement_actions(struct TownPlayerRecord *action, struct ObjectPosition *actor, struct SpriteFrameState *sprite);
 void update_ground_countdown_action(struct TownPlayerRecord *state, struct ObjectPosition *object, struct SpriteFrameState *context);
+/* Placed copies of update_ground_countdown_action, installed by address. */
+void D_80091AF0(struct TownPlayerRecord *state, struct ObjectPosition *object, struct SpriteFrameState *context);
+void D_80091F64(struct TownPlayerRecord *state, struct ObjectPosition *object, struct SpriteFrameState *context);
 void invoke_handler_when_countdown_expires(struct TownPlayerRecord *state, struct ObjectPosition *update_ctx, struct SpriteFrameState *handler_ctx);
 void accelerate_toward_input_keep_speed(struct ObjectPosition *object);
 void set_player_y_and_sync_collision(struct ObjectPosition *record, int initial_value);

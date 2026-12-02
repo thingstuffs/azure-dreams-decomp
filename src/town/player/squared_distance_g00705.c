@@ -3,6 +3,7 @@
  */
 #include "town/player/squared_distance_g00705.h"
 #include "town/player.h"
+#include "shared/town_root.h"
 
 /* Compute the squared distance between two 3D points. */
 s32 squared_distance_3s(SVECTOR *point_a, SVECTOR *point_b) {
@@ -26,11 +27,6 @@ SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *eval_context, s32 entr
     s32 best_value;
     s32 index;
     s32 value;
-    void *object;
-    void *dispatch;
-    TownCopyFn report_assert;
-    TownSetFn set_fn;
-
     best_value = 0x7FFFFFFF;
     best_entry = 0;
     for (index = 0; index < entry_count; index++) {
@@ -41,17 +37,9 @@ SVECTOR *find_nearest_point_3s(SVECTOR *entries, SVECTOR *eval_context, s32 entr
         }
         entries += 1;
     }
-
     if (best_entry == 0) {
-        object = *(void **)((s8 *)(&town_scene_root));
-        dispatch = *(void **)((s8 *)object + 0x20);
-        report_assert = *(TownCopyFn *)((s8 *)dispatch + 0x168);
-        report_assert(D_80016130, D_80016158, 0x40);
-
-        object = *(void **)((s8 *)(&town_scene_root));
-        dispatch = *(void **)((s8 *)object + 0x20);
-        set_fn = *(TownSetFn *)((s8 *)dispatch + 0x174);
-        set_fn(1);
+        town_scene_root->services->callback_168(D_80016130, D_80016158, 0x40);
+        town_scene_root->services->callback_174(1);
     }
     return best_entry;
 }

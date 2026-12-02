@@ -52,7 +52,7 @@ void reset_map_state_and_process_entries(void) {
     active_object = ghosh_actor_node;
     sys_work->log.head.flags = (sys_work->log.head.flags | 9) & 0xFFEF;
     lookup_key = actor_direction_dispatch_key;
-    sys_work->log.data = (u8 *)(unsigned long)(u32)D_801748C8[(lookup_key >> 9) & 7];
+    sys_work->log.data = (u8 *)(unsigned long)(u32)ghosh_direction_log_scripts[(lookup_key >> 9) & 7];
     map_object = active_object->sprite;
     spell_effect_selector_cache = -1;
     map_data = NODE_BODY(active_object);
@@ -60,7 +60,7 @@ void reset_map_state_and_process_entries(void) {
                            reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &coord_aux);
     map_data->field_2A = coord_result;
     ghosh_script_repeat_count = 0;
-    ghosh_script_cursor = D_801749E0[(coord_result >> 9) & 7];
+    ghosh_script_cursor = ghosh_direction_action_scripts[(coord_result >> 9) & 7];
 
     for (entry_slot = 0; entry_slot < 2; entry_slot++) {
         entry = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot];

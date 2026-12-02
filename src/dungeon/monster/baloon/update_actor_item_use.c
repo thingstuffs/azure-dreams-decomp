@@ -188,8 +188,8 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
         stage = body->action_phase;
         stage++;
         body->action_phase = stage;
-        sprite->frameTable = D_800E2398;
-        select_sprite_entry(sprite, D_800E2398[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        sprite->frameTable = baloon_spell_direction_frames;
+        select_sprite_entry(sprite, baloon_spell_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         return;
 
     case 4:

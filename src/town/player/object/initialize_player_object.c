@@ -11,7 +11,7 @@ void initialize_player_object(TownPlayerRecord *object_arg) {
 
     ObjectIndexSlot *slots;
 
-    object->handler_entries = D_800D05E0;
+    object->handler_entries = town_player_handler_entries;
     object->slot = 1;
     slots = object_index_slots;
     slots[1].object = NODE_HEADER(object);

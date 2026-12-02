@@ -5,10 +5,10 @@
       "symbol": "D_800834B8",
       "kind": "runtime_data",
       "vma": 2148021432,
-      "view_bytes": 4,
+      "view_bytes": 104,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_actor_script_motion_g00549.imports.json",
-      "declaration": "include/town/event/actor_script_motion_g00549.h"
+      "declaration": "include/town/player/record.h"
     }
   },
   "views": {},
@@ -20,11 +20,7 @@
   "view_bytes_method": {
     "D_800834B8": "sizeof",
     "D_80091F64": "retail_string",
-    "D_8009204C": "retail_string",
-    "D_800920F4": "retail_string",
     "D_800924EC": "retail_string",
-    "D_80092698": "retail_string",
-    "D_800927EC": "retail_string",
     "D_8009B454": "retail_string",
     "D_8009B594": "retail_string",
     "D_8009BDC0": "retail_string",

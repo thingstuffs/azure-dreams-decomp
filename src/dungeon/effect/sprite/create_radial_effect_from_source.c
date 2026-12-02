@@ -818,7 +818,7 @@ typedef struct S_80025160_3 {
 
 /*
  * Steps the blue effect through growth, a shared-flag wait, a 16-tick delay, and a final sweep to
- * removal. May spawn a damped angular child during growth and signals D_80026328 for effect code
+ * removal. May spawn a damped angular child during growth and signals radial_emitter_ring_ready_flag for effect code
  * 0x6F.
  */
 void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosition *context, SpriteFrameState *visual) {

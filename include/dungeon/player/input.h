@@ -7,7 +7,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Four words copied from the previous dungeon turn status. */
-extern s32 D_800E4948[4];
+extern s32 previous_dungeon_activity_snapshot[4];
 
 
 

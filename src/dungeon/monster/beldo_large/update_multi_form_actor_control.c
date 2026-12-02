@@ -210,12 +210,12 @@ block_37:
                 }
                 break;
             case 2:
-                if (begin_ready_actor_directional_action(actor, context, sprite, D_80173A10) != 0) {
+                if (begin_ready_actor_directional_action(actor, context, sprite, beldo_mid_form_hurt_direction_frames) != 0) {
                     return;
                 }
                 break;
             case 3:
-                if (begin_ready_actor_directional_action(actor, context, sprite, D_80173A18) != 0) {
+                if (begin_ready_actor_directional_action(actor, context, sprite, beldo_final_form_hurt_direction_frames) != 0) {
                     return;
                 }
                 break;
@@ -322,7 +322,7 @@ block_37:
                 begin_actor_spell_action(actor, context, sprite, (u8 *)(&beldo_large_frame_set_18), &update_multi_form_actor_control);
                 return;
             case 3:
-                begin_actor_spell_action(actor, context, sprite, (u8 *)(&D_801739F8), &update_multi_form_actor_control);
+                begin_actor_spell_action(actor, context, sprite, (u8 *)(&beldo_final_form_spell_direction_frames), &update_multi_form_actor_control);
                 return;
             }
             return;

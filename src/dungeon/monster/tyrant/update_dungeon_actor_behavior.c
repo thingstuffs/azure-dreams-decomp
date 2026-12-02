@@ -30,10 +30,10 @@ extern void begin_tyrant_defeat(ActorRecord *, ObjectPosition *, SpriteFrameStat
 
 extern s32 tyrant_action_resume_address;
 extern u8 tyrant_direction_frames[];
-extern u8 D_80173FC0[];
-extern u8 D_80173FF0[];
-extern u8 D_80173FF8[];
-extern u8 D_80174000[];
+extern u8 tyrant_hurt_direction_frames[];
+extern u8 tyrant_spell_direction_frames[];
+extern u8 tyrant_dormant_direction_frames[];
+extern u8 tyrant_sleep_direction_frames[];
 
 
 /* Updates a dungeon actor's behavior, facing, and animation from its current state. */
@@ -53,8 +53,8 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         u8 *inactive_anims;
 
         advance_actor_pending_action(actor_arg, context_arg, map_object_arg, actor_state_arg);
-        if (map_object_arg->frameTable != D_80174000) {
-            inactive_anims = D_80173FF8;
+        if (map_object_arg->frameTable != tyrant_sleep_direction_frames) {
+            inactive_anims = tyrant_dormant_direction_frames;
             (map_object_arg->frameTable) = inactive_anims;
             select_sprite_entry(map_object_arg,
                 inactive_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor_state_arg->facing + 0x100)
@@ -67,14 +67,14 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
     }
 
     if ((actor_state_arg->flags1C) & ACTOR_ASLEEP) {
-        if (map_object_arg->frameTable == D_80174000) {
+        if (map_object_arg->frameTable == tyrant_sleep_direction_frames) {
             actor_arg->action_id = 0xD;
             actor_arg->action_phase = 1;
             actor_arg->unk_8C.word = 0;
             actor_state_arg->flags1C &= ~0x40000;
             return;
         }
-        if (reset_actor_action_state(actor_arg, context_arg, map_object_arg, D_80173FF8)) {
+        if (reset_actor_action_state(actor_arg, context_arg, map_object_arg, tyrant_dormant_direction_frames)) {
             return;
         }
     }
@@ -101,7 +101,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
 
         actor_arg->action_state_flags &= 0xFFF3;
         if (actor_state_arg->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor_arg, context_arg, map_object_arg, D_80173FC0)) {
+            if (begin_ready_actor_directional_action(actor_arg, context_arg, map_object_arg, tyrant_hurt_direction_frames)) {
                 return;
             }
         }
@@ -180,7 +180,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
                 player = primary_actor_record;
                 actor_state_arg->facing = direction;
                 if (player->action_id == 0x11) {
-                    begin_actor_spell_action(actor_arg, context_arg, map_object_arg, D_80173FF0, &tyrant_action_resume_address);
+                    begin_actor_spell_action(actor_arg, context_arg, map_object_arg, tyrant_spell_direction_frames, &tyrant_action_resume_address);
                     return;
                 }
             }
@@ -191,7 +191,7 @@ void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
         case 1:
         case 2:
         case 3:
-            begin_actor_spell_action(actor_arg, context_arg, map_object_arg, D_80173FF0, &tyrant_action_resume_address);
+            begin_actor_spell_action(actor_arg, context_arg, map_object_arg, tyrant_spell_direction_frames, &tyrant_action_resume_address);
             return;
         default:
             choose_tyrant_move_direction(actor_arg, context_arg, map_object_arg, actor_state_arg);

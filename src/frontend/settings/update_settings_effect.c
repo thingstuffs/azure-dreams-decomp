@@ -60,22 +60,22 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
     void *callback;
 
     copy_dst = (Words4 *)&effect_tables.source_words[0];
-    style_src = D_80088790.blocks;
+    style_src = settings_effect_element_sprite_sources.blocks;
     owner = effect->owner;
     do {
         *copy_dst = *style_src;
         style_src++;
         copy_dst++;
-    } while (style_src != ((Words4 *)&D_80088790 + 2));
+    } while (style_src != ((Words4 *)&settings_effect_element_sprite_sources + 2));
     *(Words2 *)copy_dst = *(Words2 *)style_src;
-    *(Packed20 *)(&effect_tables.radii[0]) = *(Packed20 *)&D_800887B8;
+    *(Packed20 *)(&effect_tables.radii[0]) = *(Packed20 *)&settings_effect_element_radii;
     copy_dst = (Words4 *)&effect_tables.masks[0];
-    mask_src = D_800887CC.blocks;
+    mask_src = settings_effect_color_masks.blocks;
     do {
         *copy_dst = *mask_src;
         mask_src++;
         copy_dst++;
-    } while (mask_src != ((Words4 *)&D_800887CC + 2));
+    } while (mask_src != ((Words4 *)&settings_effect_color_masks + 2));
     *(Words2 *)copy_dst = *(Words2 *)mask_src;
     if (owner->flags & 1) {
         effect->phase = 0xFF;

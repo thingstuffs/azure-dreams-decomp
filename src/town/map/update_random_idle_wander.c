@@ -90,7 +90,7 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
             if ((actor->previous_state != 0xA0) ||
                 ((choice >> 1) != actor->direction)) {
                 actor->direction = choice >> 1;
-                anim_script = D_800D210C[choice >> 1];
+                anim_script = town_wander_walk_sprite_sources[choice >> 1];
             }
         }
         actor->previous_state = actor->state;

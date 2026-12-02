@@ -95,7 +95,7 @@ typedef struct RootPair {
     char *entries[2];
 } RootPair;
 
-extern RootPair D_80526790;
-extern RootPair D_805267A0;
+extern RootPair shop_display_label_text_pair;
+extern RootPair shop_display_counter_buffer_pair;
 
 #endif

@@ -23,9 +23,6 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 #include "dungeon/actor/state.h"
 
-extern void update_directional_sprite_state_and_signals(ActorRecord *, void *, SpriteFrameState *, void *);
-
-
 /* Advances the actor state sequence and selects effects for its facing direction. */
 /* Animates Hikewne's status-slot-1 entry and recovery, updates MP and turns while active, then restores
  * its normal callback. */
@@ -45,7 +42,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
                 return;
             }
 
-            local_table_0 = D_801740F8;
+            local_table_0 = hikewne_sleep_transition_direction_frames;
 
             entity->frameTable = local_table_0;
             effect_entry = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
@@ -210,7 +207,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
             return;
         }
 
-        local_table_4 = D_801740F8;
+        local_table_4 = hikewne_sleep_transition_direction_frames;
         phase_flags = (actor->flags1C);
 
         phase_flags |= phase_flag;

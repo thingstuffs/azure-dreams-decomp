@@ -63,7 +63,6 @@ extern s32 devkit_cursor_state;
 extern u8 devkit_flag_ids[ ];
 extern s32 devkit_flag_test_result;
 extern SpriteSourceEntry emote_sprite_entries[ ];
-extern u8 gym_object_state_address[ ];
 extern s32 gym_sprite_source;
 extern u8 item_display_chain_indices[ ];
 extern u8 item_menu_slot_handler_address[ ];
@@ -93,7 +92,6 @@ extern s32 player_motion_bounds[ 4 ];
 extern u8 pool_palette_rect[ ];
 extern u8 pool_palette_rect_2[ ];
 extern s32 radial_sprite_entries;
-extern s32 record_action_update_address;
 extern s32 ring_segment_count;
 extern s32 ring_segment_counts[ ];
 extern s32 scene_handler_ready;
@@ -127,7 +125,6 @@ extern s32 *town_probe_adjustment_samples;
 extern s32 town_record_capacities[ ];
 extern s32 town_scene_init_callback;
 extern MapSecondaryCallbackState town_secondary_callback_state;
-extern s32 town_threshold_interaction_address;
 extern s32 town_x_acceleration[ 4 ];
 extern s32 town_x_speed_limits[ 4 ];
 extern s32 town_y_acceleration[ 4 ];
@@ -184,8 +181,8 @@ extern s32 town_stored_amount;
 extern u8 town_wrapped_entry_order[ ];
 
 /* Signed flag-ID tables of the 0x832800 diagnostic devkit build. */
-extern s16 D_A0700F1C[];
-extern s16 D_A0700F24[];
+extern s16 devkit_propagation_source_flag_ids[];
+extern s16 devkit_propagation_target_flag_ids[];
 
 extern s32 scene_request_context;
 

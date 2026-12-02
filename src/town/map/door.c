@@ -1,5 +1,6 @@
 /* Handles door collision, opening and closing, entrance interactions, and map changes. */
 #include "script_symbols.h"
+#include "town/player/record.h"
 #include "shared/object_flags.h"
 #include "town/map/door.h"
 #include "town/menu/animation.h"
@@ -215,7 +216,7 @@ void into_dn_door_demo_set(void) {
     void *door_object;
     TownObjectRecord *door;
 
-    door_object = find_door_keyed_node(&D_800D4404);
+    door_object = find_door_keyed_node(&dungeon_entrance_door_key);
     door = NODE_BODY(door_object);
     if (door_object != 0) {
         door->unk_90 = 6;
@@ -348,12 +349,12 @@ void into_dn_door_jobs(void) {
 /* Tests the input and object angle against either supported global state. */
 s32 check_door_input_and_angle(TownObjectRecord *object, TownObjectRecord *collision_body) {
     if (get_box_overlap_axis(collision_body, &town_actor_control.collider) != 0) {
-        s32 *global_base = &scene_object_payload_alias;
-        s32 global_angle = ((u16)((TownObjectRecord *)global_base)->player_facing) & 0xFFF;
+        TownPlayerRecord *player = &scene_object_payload_alias;
+        s32 global_angle = ((u16)player->facing) & 0xFFF;
         s32 object_angle = object->heading & 0xFFF;
 
         if ((u32) ((object_angle - global_angle) + 0x3FF) < 0x7FFU) {
-            if ((scene_object_payload_alias == (s32)dispatch_actor_input_actions) || (scene_object_payload_alias == (s32)update_actor_input_and_interaction)) {
+            if ((scene_object_payload_alias.action_callback == dispatch_actor_input_actions) || (scene_object_payload_alias.action_callback == update_actor_input_and_interaction)) {
                 return 1;
             }
             return 0;

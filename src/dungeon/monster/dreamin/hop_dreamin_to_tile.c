@@ -38,10 +38,10 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        sprite->frameTable = D_80173884;
+        sprite->frameTable = dreamin_hop_direction_frames;
         select_sprite_entry(
             sprite,
-            D_80173884[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            dreamin_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         body->action_state_flags |= 8;
         actor->flags1C &= 0xF7FFFFFF;
@@ -85,10 +85,10 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->frameTable = D_8017388C;
+            sprite->frameTable = dreamin_landing_direction_frames;
             select_sprite_entry(
                 sprite,
-                D_8017388C[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                dreamin_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             body->action_phase++;
         }

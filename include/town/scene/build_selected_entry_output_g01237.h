@@ -15,7 +15,7 @@ typedef struct S_8001A86C_0 {
 
 extern void fill_records_from_selection_kinds(void *, void *);
 extern s32 func_8001E670(s32);
-extern u8 D_80017ADC;
+extern u8 home_entry_list_kind_entries;
 extern u8 D_80017AE8;
 extern u8 D_80017AF4;
 extern u8 D_80017B00;
@@ -23,11 +23,11 @@ extern u8 D_80017B0C;
 extern u8 D_80017B18;
 extern u8 town_selected_entry_output;
 extern u8 home_selected_record_kind_entries;
-extern u8 D_80017E54[];
+extern u8 home_selected_record_output[];
 extern M2C_UNK D_80017B24;
-extern u8 D_80017EA4;
+extern u8 home_four_record_output;
 extern u8 town_callback_output;
-extern u8 D_80017F44;
+extern u8 home_three_record_output;
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern void copy_callback_value_to_destination(void *, void *);

@@ -17,7 +17,7 @@ typedef struct {
 extern void func_800C7C3C(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg);
 #include "town/person/object_setup.h"
 extern u8 D_800C7604[];
-extern u8 D_800D5FC4[];
+extern u8 mother_event_idle_heading_entries[];
 
 extern s32 mother_event_object_entries;
 extern void D_800C78A8(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *update_arg);

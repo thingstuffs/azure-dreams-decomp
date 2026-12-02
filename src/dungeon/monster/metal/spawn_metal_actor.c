@@ -75,7 +75,7 @@ void *spawn_metal_actor(s16 flags, s16 kind_id, s16 variant, s32 spawn_value)
                    (result->flags14 & ACTOR_RESIST_SLEEP) == 0 &&
                    (generate_random_value() & 1) != 0) {
             set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-            part1->frameTable = D_80174310;
+            part1->frameTable = metal_sleep_direction_frames;
         }
 
         initialize_actor_sprite_and_animation(object, part0, part1, flags);

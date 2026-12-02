@@ -11,20 +11,20 @@ void initialize_actor_with_visual_child(void *object, ObjectPosition *position, 
 
 extern u8 D_800223D8[8];
 extern u8 D_800223E0[8];
-extern void *minigame_reward_total_text_address;
+extern void *minigame_reward_total_text;
 extern void *minigame_display_banner_message_address;
 extern u8 slot_machine_lit_mesh_bounds[];
 extern u8 slot_machine_banner_glyph_buffer[];
-extern u8 D_800D232C[];
+extern u8 cursor_animation_object_bounds[];
 extern s32 D_800D2344[3];
-extern u8 D_800D2348[];
+extern u8 proximity_triggered_object_bounds[];
 extern s32 D_800D2360;
-extern u8 D_800D2364[];
+extern u8 nearby_activation_actor_bounds[];
 extern s32 D_800D237C[];
-extern s32 D_800F29B4[3];
-extern u8 D_800F9F78[];
+extern s32 snowball_target_sprite_sources[3];
+extern u8 nearby_activation_actor_sprite_sources[];
 extern u32 D_80024660[];
 extern u32 D_800246C0[];
-extern u8 D_800F8E9C[16];
+extern u8 minigame_paired_indicator_sprite_source[16];
 extern u16 indicator_blink_flag_masks[8];
 #endif

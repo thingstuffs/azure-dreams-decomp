@@ -16,10 +16,10 @@ s32 begin_target_flagged_action(void *actor, s32 action_arg, SpriteFrameState *u
 
     if ((held_item_kind_alias != 0) || (D_80081471 != 0)) {
         if (D_80081471 != 0) {
-            display_formatted_context_message(D_800E04BA);
+            display_formatted_context_message(dungeon_carry_blocked_temporary_item_message);
             return 0;
         }
-        adjust_source_value_and_finalize(dungeon_actor_ring_anchor, D_800E04E6);
+        adjust_source_value_and_finalize(dungeon_actor_ring_anchor, dungeon_already_carrying_item_suffix_text);
         return 0;
     }
     target->flags1C |= 0x100000;

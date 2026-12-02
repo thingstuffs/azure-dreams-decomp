@@ -4,12 +4,13 @@
 #include "town/scene/event/start_dispatch_event_g01230.h"
 #include "town/scene/event.h"
 #include "town/player/state.h"
+#include "shared/town_root.h"
 
 /* Initializes the town event once, invokes its callback, and reports whether it ran. */
 s32 start_dispatch_event(void *init_arg) {
     s16 *event;
-    void *town;
-    TownCallback callback;
+    TownServiceTable *town;
+    int (*callback)();
     s32 started;
 
     if (town_event_state->dispatchState == 0) {
@@ -17,8 +18,8 @@ s32 start_dispatch_event(void *init_arg) {
         town_event_state->dispatchState++;
         started = 1;
         event = select_event_data_table(town_event_state->dispatchState, town_event_state->selection_mode);
-        town = ((S_8001975C_0 *)(*(void **)((s8 *)(&town_scene_root))))->unk_20;
-        callback = (*(TownCallback *)((u8 *)town + 0x2F8));
+        town = town_scene_root->services;
+        callback = town->callback_2F8;
         callback(event[0], event[1]);
     } else {
         started = 0;

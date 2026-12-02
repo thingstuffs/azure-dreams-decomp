@@ -246,7 +246,6 @@ void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance();
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
-s32 update_spinning_actor_fall();
 s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 void initialize_timed_motion_step(unsigned short countdown, unsigned int amount);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
@@ -273,7 +272,7 @@ extern u8 snowman_attack_frames[];
 extern u8 snowman_defeat_direction_frames[];
 extern u8 snowman_frame_set_1[];
 extern u8 snowman_attack_direction_frames[];
-extern u8 D_80175A18[];
+extern u8 snowman_sprite_vertex_y_offset[];
 extern u8 snowman_particle_sprite_source[];
 extern u8 snowman_transition_sprite_source[];
 extern u8 resource_completion_callback_address[];

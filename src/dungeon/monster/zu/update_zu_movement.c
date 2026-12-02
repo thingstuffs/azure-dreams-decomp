@@ -1830,7 +1830,7 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 extern void update_actor_status_and_mp(ActorRecord *entity);
 extern void begin_actor_move_to_target_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-extern u8 D_80174B04[];
+extern u8 zu_wake_direction_frames[];
 
 /* Updates actor state, animation, and transition counters. */
 void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -1853,9 +1853,9 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
         return;
     case 1:
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
-            sprite->frameTable = D_80174B04;
+            sprite->frameTable = zu_wake_direction_frames;
             select_sprite_entry(sprite,
-                D_80174B04[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                zu_wake_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             actor_flags = actor->flags1C | 0x40000;
             actor->flags1C = actor_flags;
@@ -1927,9 +1927,9 @@ void update_sleeping_zu(ActorRecord *controller, ObjectPosition *motion, SpriteF
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
             return;
         }
-        sprite->frameTable = D_80174B04;
+        sprite->frameTable = zu_wake_direction_frames;
         select_sprite_entry(sprite,
-            D_80174B04[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            zu_wake_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         actor_flags = actor->flags1C | 0x40000;
         actor->flags1C = actor_flags;
@@ -2158,7 +2158,6 @@ void finish_zu_terrain_move(ActorRecord *state, ObjectPosition *action, SpriteFr
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-extern s32 update_spinning_actor_fall();
 /* Run the spinning fall; once it finishes, return control to update_zu_behavior. */
 void restore_after_spinning_fall(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target) {
     if (update_spinning_actor_fall(state, action, source, target) != 0) {

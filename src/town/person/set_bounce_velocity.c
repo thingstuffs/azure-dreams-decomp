@@ -9,6 +9,6 @@
 
 /* Load the indexed state value and install the object callback. */
 void set_bounce_velocity(OwnerCallbackObject *object, ObjectPosition *position, SpriteFrameState *unused_output) {
-    position->velocity_z.v = D_800D6374[object->contacts_left];
+    position->velocity_z.v = bounce_launch_z_velocities[object->contacts_left];
     object->callback = &move_object_velocity;
 }

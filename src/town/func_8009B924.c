@@ -11,7 +11,7 @@
 #include "town/data.h"
 
 /*
- * Selects D_800D01F0, clears town_action_reset_byte and entity motion fields, and installs
+ * Selects extended_record_action_direction_frames, clears town_action_reset_byte and entity motion fields, and installs
  * record_action_update_address with count 16.
  */
 void init_sixteen_tick_record_action(TownPlayerRecord *object, ObjectPosition *motion_context, void *handler_context) {

@@ -3,12 +3,12 @@
 
 #include "common.h"
 
-extern u8 D_8002012C[];
-extern u8 D_8002013C[];
-extern u8 D_80020140[];
-extern u8 D_80020144[];
+extern u8 tako_shot_count_label[];
+extern u8 tako_shot_count_text_buffer[];
+extern u8 tako_score_text_buffer[];
+extern u8 tako_counter_text_template[];
 extern u8 D_80020148[];
-extern u8 D_80026F50[];
+extern u8 tako_target_collision_bounds[];
 extern u8 tako_target_alternate_sprite_frames[16];
 
 #endif

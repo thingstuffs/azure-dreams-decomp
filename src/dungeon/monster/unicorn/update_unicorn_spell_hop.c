@@ -162,10 +162,10 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if ((s32)(ticks_left << 16) > 0) {
             return;
         }
-        (sprite->frameTable) = D_80174DA4;
+        (sprite->frameTable) = unicorn_spell_cast_direction_frames;
         select_sprite_entry(
             sprite,
-            D_80174DA4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            unicorn_spell_cast_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         motion->velocity_z.v = 0;
         body->action_phase++;
@@ -205,10 +205,10 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        (sprite->frameTable) = D_80174D94;
+        (sprite->frameTable) = unicorn_spell_recovery_direction_frames;
         select_sprite_entry(
             sprite,
-            D_80174D94[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            unicorn_spell_recovery_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         body->action_phase = 0xFF;
         return;

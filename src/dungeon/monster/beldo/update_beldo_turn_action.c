@@ -49,7 +49,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
     }
 
     if (state->flags1C & 0x200) {
-        if (*(u8 **)&part->frameTable == D_80173EC4) {
+        if (*(u8 **)&part->frameTable == beldo_sleep_direction_frames) {
             obj->action_id = 13;
             obj->action_phase = 1;
             obj->unk_8C.word = 0;
@@ -85,7 +85,7 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
         obj->action_state_flags &= 0xFFF7;
 
         if (state->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(obj, motion, part, D_80173EE4) != 0) {
+            if (begin_ready_actor_directional_action(obj, motion, part, beldo_hurt_direction_frames) != 0) {
                 return;
             }
         }

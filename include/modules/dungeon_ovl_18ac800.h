@@ -19,6 +19,5 @@ extern s32 func_8003DF74(void *, void *, void *, s32);
 extern void register_node(void *, void *);
 extern void func_8002495C(void *, void *);
 extern void *create_effect_object_groups(s16, s16, s16);
-extern void apply_conditional_target_effect(struct ActorRecord *, u8, void *);
 #include "dungeon/effect/travel_callbacks_api.h"
 #endif

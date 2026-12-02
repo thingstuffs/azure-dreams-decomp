@@ -2,18 +2,24 @@
 #define TOWN_PLAYER_RECORD_H
 
 #include "common.h"
+#include "shared/minigame_body.h"
+
+struct KeimaState;
 
 /* initialize_scene_for_mode clears a 0x88-byte node buffer: its 0x20-byte
  * ObjectNodeHeader precedes this 0x68-byte body. Position and sprite storage
  * are supplied separately through the header. The same body sits in the scene
  * object anchor (scene_object_payload_alias) and, in the course minigame, in the
- * node init_view_reference_entity makes (TownCourseActor views its tail there).
+ * node init_view_reference_entity makes, where the course minigame keeps its
+ * speed, impulse and lap progress in the tail (update_player_minigame_motion).
  * action_callback runs once per frame from rebuild_menu_node_list; the
- * invoke_object_state_callback action runs sub_callback. */
+ * invoke_object_state_callback action runs sub_callback. Both are called with
+ * (body, position, sprite); the installed routines take two to four parameters,
+ * so the slots are declared without a parameter list. */
 typedef struct TownPlayerRecord {
-    /* 0x00 */ void *action_callback;
-    /* 0x04 */ void *sub_callback;
-    /* 0x08 */ s16 unk_08;
+    /* 0x00 */ void (*action_callback)();
+    /* 0x04 */ void (*sub_callback)();
+    /* 0x08 */ s16 state; /* course minigame phase (0-4); tested by the scene actions */
     /* 0x0A */ s16 timer;
     /* 0x0C */ u8 pad_0C[2];
     /* 0x0E */ u16 saved_facing;
@@ -35,12 +41,17 @@ typedef struct TownPlayerRecord {
     /* 0x3E */ u16 step_sound_timer; /* counts down to the next footstep sound while walking */
     /* 0x40 */ s32 slot;
     /* 0x44 */ s32 **handler_entries;
-    /* 0x48 */ u8 pad_48[0x20];
+    /* 0x48 */ s32 speed;
+    /* 0x4C */ s32 flags;
+    /* 0x50 */ MinigameProgressPair16 progress; /* completed laps and current course rectangle */
+    /* 0x54 */ struct KeimaState *course; /* the race-track owner (initialize_race_track_interface stores it) */
+    /* 0x58 */ s32 impulse_x;
+    /* 0x5C */ s32 impulse_y;
+    /* 0x60 */ u8 pad_60[8];
 } TownPlayerRecord;
 
-/* The action and sub-action routines stored in action_callback / sub_callback. */
-struct ObjectPosition;
-struct SpriteFrameState;
-typedef void (*TownPlayerAction)(TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);
+/* The scene object anchor's own body: the town player. */
+extern TownPlayerRecord scene_object_payload_alias;
+
 
 #endif

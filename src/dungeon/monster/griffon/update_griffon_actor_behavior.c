@@ -806,7 +806,7 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
 
 /*
  * Sets action state 0x10, clears its tick, and selects a camera-relative eight-way sprite entry
- * from D_80174C4C.
+ * from griffon_step_direction_frames.
  */
 void begin_griffon_step_animation(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *display, ActorRecord *orientation) {
     s32 directionIndex;
@@ -814,7 +814,7 @@ void begin_griffon_step_animation(ActorRecord *object, ObjectPosition *unused_po
 
     object->action_id = 0x10;
     object->action_phase = 0;
-    directionTable = D_80174C4C;
+    directionTable = griffon_step_direction_frames;
     display->frameTable = directionTable;
     directionIndex = ((g_game_work.view.camera_rotation.parts.viewAngle + orientation->facing + 0x100) >> 9) & 7;
     select_sprite_entry(display, directionTable[directionIndex], 0);
@@ -975,10 +975,10 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        sprite->frameTable = D_80174C54;
+        sprite->frameTable = griffon_hop_direction_frames;
         select_sprite_entry(
             sprite,
-            D_80174C54[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            griffon_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->action_state_flags |= 8;
         actor->flags1C &= 0xF7FFFFFF;
@@ -1907,7 +1907,7 @@ s32 project_griffon_sprite_chain(void *initial_payload, ObjectPosition *entry_da
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        scratch->vertex_y_offset = ((s16 *)D_80174D14)[0];
+        scratch->vertex_y_offset = ((s16 *)griffon_sprite_vertex_y_offset)[0];
 
         if (!(entry->flags & 0x80)) {
             project_sprite_commands(payload, entry_data, entry, entry->depth_bias);
@@ -1974,7 +1974,7 @@ void create_tinted_rotated_sprite(PositionedSpriteEffectBody *unused_0, ObjectPo
         sprite->color.c.b = red_blue;
         sprite->angle_z = rand() & 0xFFF;
 
-        memcpy(NODE_BODY(node) + 0x28, D_80174D08, 12);
+        memcpy(NODE_BODY(node) + 0x28, griffon_tinted_sprite_commands, 12);
         sprite->source = NODE_BODY(node) + 0x28;
     }
 }
@@ -2110,7 +2110,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
         return;
 
     case 1:
-        run_cd_image_commands(D_80174CF4, D_80174D18, 0);
+        run_cd_image_commands(griffon_image_commands, griffon_image_load_done, 0);
         effect_state->unk_B0.halves.low.s = 0;
         effect_state->action_phase++;
         saved_angle = actor->facing;
@@ -2128,7 +2128,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             actor->facing = angle + 0x200;
             return;
         }
-        run_cd_image_commands((u8 *)((void * *)D_80174CFC) - 8, (u8 *)((void * *)griffon_transition_sprite_source) - 4, 1);
+        run_cd_image_commands((u8 *)((void * *)griffon_cd_effect_resource_offsets) - 8, (u8 *)((void * *)griffon_transition_sprite_source) - 4, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         effect_id = read_stream_cue_start_offset();
         Control_CD(0x15, effect_id, 0);
@@ -2183,7 +2183,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             effect_node->position->x.v = position->x.v;
             effect_node->position->y.v = position->y.v;
             effect_node->position->z.v =
-                (pos_z = position->z.v, ((s16 *)D_80174D14)[0] = 5, pos_z);
+                (pos_z = position->z.v, ((s16 *)griffon_sprite_vertex_y_offset)[0] = 5, pos_z);
             effect_sprite = effect_node->sprite;
             effect_sprite->scale_y = 0x1000;
             effect_sprite->scale_x = 0x1000;
@@ -2192,7 +2192,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             if (variant < 0) {
                 variant = rand() % 3;
             }
-            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + (s32)((void * *)D_80174CFC)[variant], 0);
+            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + (s32)((void * *)griffon_cd_effect_resource_offsets)[variant], 0);
             entity->flags |= 0x80;
             effect_state->action_timer = 0;
             effect_state->action_phase++;
@@ -2221,7 +2221,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
         }
 
         {
-            if (create_status_linked_render_effect(position, ((void * *)griffon_transition_sprite_source)[0], ((s16 *)D_80174D14)[0], ((s32 *)&staged_spawn_count)) == 0) {
+            if (create_status_linked_render_effect(position, ((void * *)griffon_transition_sprite_source)[0], ((s16 *)griffon_sprite_vertex_y_offset)[0], ((s32 *)&staged_spawn_count)) == 0) {
                 return;
             }
             effect_state->action_timer = 0x10;

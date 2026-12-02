@@ -36,7 +36,7 @@ struct SpriteFrameState;
 extern void select_sprite_entry(void *, s16, s16);
 extern void func_80047784(void *, u8, s32);
 extern void spend_actor_mp(T_801727CC_Obj3 *, s32);
-extern u8 D_80173FE8[];
+extern u8 tyrant_attack_direction_frames[];
 extern u8 D_80174010[];
 void advance_tyrant_attack_animation(T_801727CC_Obj0 *action, ObjectPosition *context, SpriteFrameState *sprite, T_801727CC_Obj3 *actor);
 void update_dungeon_actor_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *map_object_arg, ActorRecord *actor_state_arg);

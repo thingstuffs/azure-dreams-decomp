@@ -46,7 +46,7 @@ extern void _card_wait(s32 channel);
 extern s32 func_8006A024(s32 event);
 extern s32 func_8006A084(void);
 extern s32 func_8006A094(void);
-extern void printf(void *format, ...);
+extern s32 printf(const char *, ...);
 extern void exit(s32 status) __attribute__((noreturn));
 extern void strcpy(void *dest, s32 source);
 extern void strcat(void *dest, void *source);

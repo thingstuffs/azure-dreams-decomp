@@ -25,7 +25,7 @@ s32 dev_dispatch_flag_test_and_get_result_alt(void) {
     func_80700488();
     *(s32 *)(devkit_overlay_page + 0x9D4) = func_8070042C();
     ((S_808B94E0_1 *)(*(void **)(devkit_overlay_page + 0xB50)))->unk_64(
-        (s32)D_A0700120, (s32)D_A0700134, 0xC9);
+        (s32)devkit_flag_test_trace_location_format, (s32)devkit_flag_test_trace_source_filename, 0xC9);
     ((S_808B94E0_0 *)(*(s32 *)(devkit_overlay_page + 0xB50)))->unk_6C(0);
     func_807001B4(*setup_context);
     func_807008D0(*(s32 *)(devkit_overlay_page + 0x9D4), *(s32 *)(devkit_overlay_page + 0x9D8));

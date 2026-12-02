@@ -45,10 +45,10 @@ void update_kind_directional_tables(ActorRecord *owner, ObjectPosition *context,
     case 15:
         if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
             current_table = display->frameTable;
-            selected_table = D_80157E64;
+            selected_table = troll_slot_b_ranged_form_dormant_direction_frames;
         } else {
             current_table = display->frameTable;
-            selected_table = D_80157E34;
+            selected_table = troll_slot_b_ranged_form_idle_direction_frames;
         }
         if (current_table != selected_table) {
             display->frameTable = selected_table;
@@ -87,7 +87,7 @@ void update_kind_directional_tables(ActorRecord *owner, ObjectPosition *context,
         select_sprite_entry(display, *(u8 *)((direction_index & 7) + (unsigned long)&D_80157DCC), 0);
         return;
     case 15:
-        if (display->frameTable != D_80157E64 ||
+        if (display->frameTable != troll_slot_b_ranged_form_dormant_direction_frames ||
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {
             return;
         }

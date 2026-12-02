@@ -20,7 +20,7 @@
 
 
 extern u8 zu_frame_set_3[];
-extern u8 D_80150AFC[];
+extern u8 zu_slot_a_sleep_direction_frames[];
 
 /* Creates a Zu actor at the supplied tile and height, then initializes mode flags, status, and callbacks. */
 void *create_actor_kind_object(s16 flags, s16 field24_input, s16 field25_input, s16 field0A_input)
@@ -76,7 +76,7 @@ void *create_actor_kind_object(s16 flags, s16 field24_input, s16 field25_input, 
                         work->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                       (generate_random_value() & 0x3F) | 0x20);
-                        part_b->frameTable = D_80150AFC;
+                        part_b->frameTable = zu_slot_a_sleep_direction_frames;
                     }
                 }
             }

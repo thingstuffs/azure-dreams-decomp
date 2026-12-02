@@ -201,7 +201,7 @@ void update_betting_game(S_func_8080F4A4_1 *game) {
         } while ((s16) next_kind >= 0);
         sprite_index = 2;
         sprite_scale = 0x1000;
-        sprite_entry = (s32 *)betting_game_sprite_sources_tail;
+        sprite_entry = (s32 *)betting_game_score_sprite_sources_end;
         do {
             sprite = func_800374FC(0x112, &scene_object_factory_data);
             if (sprite != NULL) {

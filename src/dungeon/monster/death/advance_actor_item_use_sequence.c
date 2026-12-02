@@ -30,7 +30,7 @@ typedef struct {
 } __attribute__((packed)) Packet12;
 
 
-extern Packet12 D_80174694;
+extern Packet12 death_spell_effect_sprite_source;
 
 
 
@@ -252,7 +252,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             transform->y.w.i = ((u16)motion->y.w.i);
             transform->z.w.i = ((u16)motion->z.w.i) - 0x60;
             display = object->sprite;
-            (*(Packet12 *)((u8 *)object + 0x48)) = D_80174694;
+            (*(Packet12 *)((u8 *)object + 0x48)) = death_spell_effect_sprite_source;
             display->source = (u8 *)object + 0x48;
             display->tpage_abr = 0x40;
             display->scale_y = 0x32C8;

@@ -10,10 +10,10 @@ extern u8 D_80163DCC[8];
 extern u8 D_80163DD4[8];
 extern u8 D_80163E24[8];
 extern u8 D_80163E2C[8];
-extern u8 D_80163E34[8];
+extern u8 troll_slot_d_ranged_form_idle_direction_frames[8];
 extern u8 D_80163E54[8];
 extern u8 D_80163E5C[8];
-extern u8 D_80163E64[8];
+extern u8 troll_slot_d_ranged_form_dormant_direction_frames[8];
 
 extern void select_sprite_entry(void *, u8, s32);
 extern void func_80047784(void *, u8, s32);

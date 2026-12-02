@@ -66,21 +66,21 @@ typedef struct FlagBlock {
     s32 pad[2];
 } FlagBlock;
 
-extern u8 D_80077C50[];
+extern u8 weadog_projectile_sprite_source[];
 extern u8 weadog_object_callback[];
 extern u8 weadog_action_resume_address[];
 
 extern s32 D_8015FCE8;
-extern u8 D_80162EB8[];
-extern u8 D_80162ED0[];
+extern u8 weadog_tile_move_idle_direction_frames[];
+extern u8 weadog_tile_move_hop_direction_frames[];
 extern s32 D_80165CE8;
-extern u8 D_80168EB8[];
-extern u8 D_80168ED0[];
-extern u8 D_80168ED8[];
+extern u8 weadog_timed_idle_direction_frames[];
+extern u8 weadog_timed_hop_direction_frames[];
+extern u8 weadog_timed_landing_direction_frames[];
 extern s32 D_8016BCE8;
-extern u8 D_8016EEB8[];
-extern u8 D_8016EED0[];
-extern u8 D_8016EED8[];
+extern u8 weadog_slot_f_idle_direction_frames[];
+extern u8 weadog_slot_f_hop_direction_frames[];
+extern u8 weadog_slot_f_landing_direction_frames[];
 extern u8 D_801718E0[];
 extern u8 D_80174ED8[];
 extern u8 D_80174F18[];

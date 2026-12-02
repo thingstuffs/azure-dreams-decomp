@@ -33,8 +33,8 @@ typedef struct S_8015E854_4 {
 } S_8015E854_4;   /* objectState in func_8015E854 */
 
 extern void func_8015EA8C(void *entity_state, void *entity_motion, SpriteFrameState *entity_part);
-extern u8 D_80161D30[];
-extern u8 D_80161D78[];
+extern u8 stealth_slot_d_direction_frames[];
+extern u8 stealth_slot_d_sleep_direction_frames[];
 extern void func_8015EF74(ActorRecord *actor_in, ObjectPosition *actor_data_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
 
 extern s32 generate_random_value(void);

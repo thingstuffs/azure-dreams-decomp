@@ -48,9 +48,9 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
         return;
 
     case 1:
-        sprite->frameTable = D_800E2380;
+        sprite->frameTable = baloon_attack_strike_direction_frames;
         select_sprite_entry(sprite,
-            D_800E2380[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            baloon_attack_strike_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->action_timer = 0;
         action->action_phase++;

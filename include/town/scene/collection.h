@@ -111,7 +111,7 @@ extern u8 D_80290290[];
 extern u8 D_80290298[];
 extern u8 D_802902A8[];
 extern s32 D_802BC5C8[3];
-extern u8 betting_game_sprite_sources_tail[];
+extern u8 betting_game_score_sprite_sources_end[];
 extern s16 slot_machine_payout_multipliers[];
 extern s16 slot_machine_payout_digits[];
 typedef struct {

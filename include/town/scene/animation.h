@@ -74,26 +74,26 @@ typedef struct BouncingScoreBody {
 void animate_bouncing_score_object(BouncingScoreBody *st, struct ObjectPosition *mot, struct SpriteFrameState *act);
 
 extern u16 D_80132AEA[];
-extern u8 D_80526694[16];
-extern u8 D_805266C0[];
-extern u8 D_805266CC[];
+extern u8 timed_round_finish_label[16];
+extern u8 falling_timed_object_hit_scale_x_table[];
+extern u8 falling_timed_object_hit_scale_y_table[];
 extern u8 D_805266D8[];
 extern u8 D_8052BC80[16];
 extern u8 D_8053013C[];
 
 extern u8 rising_effect_split_negative_velocity_y_sprite_source[];
 extern u8 rising_effect_split_positive_velocity_y_sprite_source[];
-extern u8 D_8028E568[];
-extern u8 D_8028E590[];
-extern u8 D_8028E600[];
-extern u8 D_8028E628[16];
+extern u8 falling_timed_object_frames[];
+extern u8 falling_timed_object_horizontal_frames[];
+extern u8 falling_timed_object_vertical_frames[];
+extern u8 falling_timed_object_spawn_frames[16];
 extern u8 D_805305D8[];
 extern u8 D_80530638[];
 extern u8 D_8053067C[];
 extern u8 gym_survival_label[16];
 extern u8 D_80528910[];
 extern u8 D_8052BC34[16];
-extern TownRewardValues D_80526448;
+extern TownRewardValues bouncing_score_pickup_reward_units;
 extern u8 D_80288F60[];
 extern u8 D_80288F88[];
 extern u8 D_80288FF0[];

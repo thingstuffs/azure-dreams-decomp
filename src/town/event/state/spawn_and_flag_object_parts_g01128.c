@@ -150,10 +150,10 @@ void spawn_randomized_effect_parts(u8 *source_data, s32 spawn_arg) {
     s32 random_z;
     ObjectPosition *motion;
 
-    memcpy(part_indices, D_80088D78, 6);
+    memcpy(part_indices, randomized_effect_part_source_indices, 6);
     part_index = 0;
     velocity_bias = 0xFFFC0000;
-    part_params = D_800D06C8;
+    part_params = randomized_effect_part_callbacks;
     do {
         source_node = NODE_HEADER(source_data);
         part_object = create_town_effect_object(source_node, spawn_arg, ((S_8009C648_0 *)part_params)->unk_00,

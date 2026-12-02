@@ -18,7 +18,7 @@ void card_dev_update_slot_pair_rows(CardDevSlotMenu *panel) {
     s32 map_index;
 
     slot = 0;
-    slot_map = D_80408D40;
+    slot_map = card_dev_slot_pair_row_mapping;
     values = card_dev_paired_choice_data.values;
     do {
         mapped_slot = slot_map[panel->selection][slot];

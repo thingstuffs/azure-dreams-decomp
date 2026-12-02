@@ -33,7 +33,7 @@ typedef struct S_80158854_4 {
 extern void func_80158A58(void *entity, struct S_80170A98_2 *motion, SpriteFrameState *monster);
 extern void func_80158E5C(void *actor_in, void *context_in, void *sprite_in, void *status_in);
 extern u8 volcano_slot_c_frame_set[];
-extern u8 D_8015C538[];
+extern u8 volcano_slot_c_sleep_direction_frames[];
 
 extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern void *func_8003FD64(s32 flags, ObjectNodeHeader **list_head);

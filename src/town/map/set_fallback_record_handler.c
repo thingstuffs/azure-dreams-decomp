@@ -13,7 +13,7 @@ void set_fallback_record_handler(void *record) {
 
     if ((*(s32 * *)&base->update_callback != &D_800A5638) ||
         ((*(s32 **) (((u8 *)base) + 0x20) != &D_800A5A98) &&
-         (*(s32 **) (((u8 *)base) + 0x20) != &map_view_transition_address))) {
+         (*(void **) (((u8 *)base) + 0x20) != &update_object_view_transition))) {
         *(s16 *) ((u8 *) record + 2) = 0x20;
         *(s16 *) ((u8 *) record + 4) = 0x400;
         *(void **) ((u8 *) record + 0x1C) = select_title_object_handler;

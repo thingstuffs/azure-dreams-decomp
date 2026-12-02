@@ -10,7 +10,7 @@ void begin_town_rain_step(void) {
     TownServiceTable *dispatch_table;
 
     call_code = 0x3B0;
-    state_data = &D_8001802A;
+    state_data = &birth_rain_step_default_script;
     town_scene_root->position->default_script = state_data;
     dispatch_table = *(void **)((u8 *)town_scene_root + 0x20);
     *&birth_step_data_slot.pointers[0] = &D_800177C8;

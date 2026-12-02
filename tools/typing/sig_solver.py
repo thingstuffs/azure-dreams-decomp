@@ -75,11 +75,16 @@ def normalise_decl(text, name):
 
 
 class Solver:
-    def __init__(self, root, workers=8, log=print, census=None, facts=None, abi_cache=None):
+    def __init__(self, root, workers=8, log=print, census=None, facts=None, abi_cache=None, sdk_owners=False,
+                 slus_compare=False):
         self.root = Path(root).resolve()
         self.log = log
         self.workers = workers
-        self.census = census or C.Census(self.root, log=log)
+        # slus_compare: a name declared in a header the SLUS partition recipes read is solved instead of held;
+        # its decision lists those headers (`slus_compare`) and the object compare of the applied batch
+        # (tools/build/affected.py prove, which compiles the SLUS recipes) accepts or drops it
+        self.slus_compare = slus_compare
+        self.census = census or C.Census(self.root, log=log, sdk_owners=sdk_owners)
         if facts is None:
             scan = A.scan(self.root, abi_cache or self.root / 'build/abi_facts.json.gz', workers, log=log)
             facts = A.Facts(self.root, scan)
@@ -109,7 +114,8 @@ class Solver:
         d_ret, d_params = normalise_decl(dproto, name)
         d_arity = len([p for p in d_params.split(',') if p.strip() and p.strip() != 'void'])
         definition = dict(path=row.definition.path, proto=dproto, ret=d_ret, params=d_params, arity=d_arity)
-        w_ret = K.wide_return(d_ret)
+        # an SDK name's prototype is its stand-in header's: no width-rule variant (there is no body to narrow)
+        w_ret = None if getattr(row, 'kind', '') == 'sdk' else K.wide_return(d_ret)
         cands = {'D': S.proto(d_ret, name, d_params)}
         if w_ret:
             cands['W'] = S.proto(w_ret, name, d_params)
@@ -125,8 +131,10 @@ class Solver:
             rids = self.by_source.get(path, [])
             if not rids:
                 base = Path(path).name
+                # (a recipe whose source is a placement copy not written in this checkout includes nothing here)
                 includers = [r for r in self.by_dep.get(path, ())
-                             if base in self.text(self.recipe_source(r))]
+                             if (self.root / self.recipe_source(r)).is_file()
+                             and base in self.text(self.recipe_source(r))]
                 if includers:
                     site['blocked'] = 'unprobeable:included_fragment'
                 else:
@@ -200,7 +208,7 @@ class Solver:
                 hold = 'multiple_definitions'
             elif info.header_users:
                 hold = 'header_reference:' + info.header_users[0]
-            elif info.owner not in self.slus_headers and any(
+            elif not self.slus_compare and info.owner not in self.slus_headers and any(
                     s.in_header and s.path in self.slus_headers for s in info.sites):
                 hold = 'slus_consumer_unprobed:' + next(s.path for s in info.sites
                                                          if s.in_header and s.path in self.slus_headers)
@@ -260,7 +268,13 @@ class Solver:
                 site = {k: v for k, v in s.items() if k != 'tasks'}
                 site.update(calibrated=calibrated, results=res, detail=detail)
                 sites.append(site)
-            dec = K.decide(info.name, info.owner, definition, sites, self.facts.summary(info.name))
+            sdk = getattr(info.row, 'kind', '') == 'sdk'
+            dec = K.decide(info.name, info.owner, definition, sites, self.facts.summary(info.name),
+                           candidates=('D',) if sdk else ('D', 'W'))
+            slus = sorted({s.path for s in info.sites if s.in_header and s.path in self.slus_headers
+                           and s.path != info.owner})
+            if self.slus_compare and slus:
+                dec['slus_compare'] = slus
             if self.sdk and info.name in self.sdk and (info.owner or '').startswith('include/sdk/'):
                 dec['sdk_prototype'] = self.sdk[info.name]       # ranking evidence only; bytes decide
             dec['site_results'] = [dict(path=s['path'], is_def=s.get('is_def'), spelling=s.get('spelling'),
@@ -362,7 +376,8 @@ def slug(header):
 def owning_headers(census, prefix='include/'):
     """[(header, conflicting names, declaration sites)] for owning headers under a prefix, most names first."""
     rows = defaultdict(lambda: [0, 0])
-    for n, r in census.plan.functions.items():
+    owned = list(census.plan.functions.items()) + [(n, r) for n, (r, _) in census.sdk_rows().items()]
+    for n, r in owned:
         if '@' in n or r.status != 'header' or not r.header.startswith(prefix):
             continue
         info = census.info(n)
@@ -382,6 +397,12 @@ def main(argv=None):
     sp.add_argument('--names', nargs='*')
     sp.add_argument('--all-names', action='store_true', help='every owned name, not only conflicting ones')
     sp.add_argument('--retry-floors', action='store_true')
+    sp.add_argument('--sdk-owners', action='store_true',
+                    help='library names the tree declares once under include/sdk/ and never defines in C are owned '
+                         'by that stand-in header; its declaration is candidate D (no W)')
+    sp.add_argument('--slus-compare', action='store_true',
+                    help='solve names declared in SLUS-consumed headers instead of holding them; the decision lists '
+                         'those headers (slus_compare) for the batch object compare to accept or drop')
     sp.add_argument('--only-floors', action='store_true',
                     help='solve only the names recorded in the floors ledger (implies --retry-floors; '
                          'with --header ALL every owning header that has a recorded floor)')
@@ -396,6 +417,7 @@ def main(argv=None):
     hp = sub.add_parser('headers', help='owning headers with conflicting names under a prefix (batch planning)')
     hp.add_argument('--root', type=Path, default=HERE.parents[2])
     hp.add_argument('--prefix', default='include/')
+    hp.add_argument('--sdk-owners', action='store_true')
     fp = sub.add_parser('floors', help='record refusals / applied per-site floors in the floors ledger')
     fp.add_argument('--root', type=Path, default=HERE.parents[2])
     fp.add_argument('--decisions', type=Path, required=True)
@@ -411,7 +433,7 @@ def main(argv=None):
     if args.mode == 'floors':
         return record_floors(args.root.resolve(), args.decisions, args.txn, args.drop_unified)
     if args.mode == 'headers':
-        census = C.Census(args.root.resolve(), log=lambda m: print(m, file=sys.stderr))
+        census = C.Census(args.root.resolve(), log=lambda m: print(m, file=sys.stderr), sdk_owners=args.sdk_owners)
         for h, n, sites in owning_headers(census, args.prefix):
             print('%s\t%d\t%d\t%s' % (h, n, sites, slug(h)))
         return 0
@@ -428,7 +450,8 @@ def main(argv=None):
         logf.flush()
 
     started = time.monotonic()
-    solver = Solver(root, args.workers, log, abi_cache=args.abi_cache)
+    solver = Solver(root, args.workers, log, abi_cache=args.abi_cache, sdk_owners=args.sdk_owners,
+                    slus_compare=args.slus_compare)
     solver.sdk = C.sdk_evidence(args.sdk_evidence)
     floors = K.load_floors(root / FLOORS)
     sha = tree_sha(root, args.public_base)

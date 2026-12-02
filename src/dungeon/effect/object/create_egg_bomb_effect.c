@@ -25,9 +25,6 @@ typedef struct S_800B7B60_1_pre {
 #define NULL 0
 #endif
 
-
-extern void advance_egg_bomb_sequence();
-
 /* Allocates an object, copies the source coordinates, and increments the object counter. */
 void *create_egg_bomb_effect(void *source, s32 *init_value, s16 unused_dispatch_mode) {
     u16 coord_z;

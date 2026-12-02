@@ -26,12 +26,12 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
         if (selected_item->kind == 0xF && selected_item->unk_00 >= 0xD) {
             play_sound_if_enabled(0x506);
             result_value = get_unused_text_buffer();
-            text_end = append_item_name_with_value(selected_item, expand_text_control_codes(D_800E080A, append_entity_display_text(context, write_text_byte_and_advance(8, result_value))));
+            text_end = append_item_name_with_value(selected_item, expand_text_control_codes(weapon_cannot_equip_mid_text, append_entity_display_text(context, write_text_byte_and_advance(8, result_value))));
             clear_byte_and_advance(expand_text_control_codes(item_suffix_strings_crystal_bell_loupe, text_end));
             display_text_with_fullwidth_adjustment(result_value);
             return;
         }
-        selected_item = register_item_object_in_free_slot(selected_item, D_800E07C0, D_800E07D3, 0);
+        selected_item = register_item_object_in_free_slot(selected_item, equip_bag_full_lead_text, equip_bag_full_suffix_text, 0);
         if (selected_item == NULL) {
             return;
         }
@@ -44,7 +44,7 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
             play_sound_if_enabled(0x70A);
             result_value = get_unused_text_buffer();
             text_end = append_item_name_with_value(current_item, write_text_byte_and_advance(8, result_value));
-            clear_byte_and_advance(expand_text_control_codes(D_800E081C, text_end));
+            clear_byte_and_advance(expand_text_control_codes(weapon_cursed_remove_blocked_suffix_text, text_end));
             display_text_with_fullwidth_adjustment(result_value);
             return;
         }
@@ -61,7 +61,7 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
         item_index = selected_item->unk_00;
         selected_item->unk_03 = item_b3 & 0x7F;
         result_value = get_unused_text_buffer();
-        clear_byte_and_advance(expand_text_control_codes(D_800E0844, append_item_name_with_value(selected_item, write_text_byte_and_advance(8, result_value))));
+        clear_byte_and_advance(expand_text_control_codes(weapon_equipped_suffix_text, append_item_name_with_value(selected_item, write_text_byte_and_advance(8, result_value))));
         display_text_with_fullwidth_adjustment(result_value);
         actor_direction_sprites = equipped_actor_sprite_sources;
         tail_index = 0x70A;
@@ -69,7 +69,7 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
             context->flags1C |= 0x800;
             play_sound_if_enabled(tail_index);
             result_value = get_unused_text_buffer();
-            clear_byte_and_advance(expand_text_control_codes(D_800E0853, append_item_name_with_value(selected_item, result_value)));
+            clear_byte_and_advance(expand_text_control_codes(weapon_cursed_equip_suffix_text, append_item_name_with_value(selected_item, result_value)));
             display_text_with_fullwidth_adjustment(result_value);
         }
         selected_item->unk_03 |= 0x20;
@@ -78,13 +78,13 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
             result_value = get_unused_text_buffer();
             text_end = write_text_byte_and_advance(8, result_value);
             text_end = append_item_name_with_value(context->weapon, text_end);
-            text_end = expand_text_control_codes(D_800E0862, text_end);
+            text_end = expand_text_control_codes(weapon_unequipped_suffix_text, text_end);
             clear_byte_and_advance(text_end);
             display_text_with_fullwidth_adjustment(result_value);
         }
-        head_c = D_800DD2C4;
+        head_c = weapon_accuracy_table;
         context->accuracy = head_c[0];
-        head_b = D_800DD2B4;
+        head_b = weapon_attack_bonus_table;
         head_b_value = head_b[0];
         item_index = 0;
         context->attack_bonus = head_b_value;
@@ -93,16 +93,16 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
     play_sound_if_enabled(0x508);
     tail_index = item_index;
     if (selected_item->kind == 0x10) {
-        context->accuracy = D_800DD2E0[tail_index];
-        context->attack_bonus = D_800DD2D4[tail_index];
+        context->accuracy = wand_accuracy_table[tail_index];
+        context->attack_bonus = wand_attack_bonus_table[tail_index];
         if (tail_index == 0) {
             clear_alternate_texture_regions(1);
             return;
         }
         load_wand_palette(tail_index);
     } else {
-        context->accuracy = D_800DD2C4[tail_index];
-        context->attack_bonus = D_800DD2B4[tail_index];
+        context->accuracy = weapon_accuracy_table[tail_index];
+        context->attack_bonus = weapon_attack_bonus_table[tail_index];
         if (tail_index == 0) {
             clear_alternate_texture_regions(1);
             return;
@@ -130,7 +130,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
     equipped = 0;
 
     if (item != 0) {
-        item = register_item_object_in_free_slot(item, D_800E07C0, D_800E07D3, 0);
+        item = register_item_object_in_free_slot(item, equip_bag_full_lead_text, equip_bag_full_suffix_text, 0);
         if (item == 0) {
             return;
         }
@@ -144,7 +144,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
             state = get_unused_text_buffer();
             text_end = write_text_byte_and_advance(8, state);
             text_end = append_item_name_with_value(equipped_item, text_end);
-            text_end = expand_text_control_codes(D_800E0874, text_end);
+            text_end = expand_text_control_codes(shield_cursed_remove_blocked_suffix_text, text_end);
             clear_byte_and_advance(text_end);
             display_text_with_fullwidth_adjustment(state);
             return;
@@ -163,7 +163,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
         state = get_unused_text_buffer();
         text_end = write_text_byte_and_advance(8, state);
         text_end = append_item_name_with_value(item, text_end);
-        text_end = expand_text_control_codes(D_800E089C, text_end);
+        text_end = expand_text_control_codes(shield_equipped_suffix_text, text_end);
         clear_byte_and_advance(text_end);
         display_text_with_fullwidth_adjustment(state);
 
@@ -172,7 +172,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
             play_sound_if_enabled(0x70A);
             state = get_unused_text_buffer();
             text_end = append_item_name_with_value(item, state);
-            text_end = expand_text_control_codes(D_800E08AB, text_end);
+            text_end = expand_text_control_codes(shield_cursed_equip_suffix_text, text_end);
             clear_byte_and_advance(text_end);
             display_text_with_fullwidth_adjustment(state);
         }
@@ -184,7 +184,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
             state = get_unused_text_buffer();
             text_end = write_text_byte_and_advance(8, state);
             text_end = append_item_name_with_value(actor->shield.address, text_end);
-            text_end = expand_text_control_codes(D_800E08BA, text_end);
+            text_end = expand_text_control_codes(shield_unequipped_suffix_text, text_end);
             clear_byte_and_advance(text_end);
             display_text_with_fullwidth_adjustment(state);
         }
@@ -194,7 +194,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
     actor->shield.item = item;
     play_sound_if_enabled(0x508);
     text_end = item_id;
-    actor->defense_bonus = D_800DD2EC[text_end];
+    actor->defense_bonus = shield_defense_bonus_table[text_end];
     if (text_end != 0) {
         load_equipment_change_palette(text_end);
         return;

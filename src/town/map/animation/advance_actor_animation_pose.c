@@ -11,7 +11,7 @@ typedef struct YorozuPoseSources {
     SpriteSourceEntry *entries[9];
 } YorozuPoseSources;
 
-extern const YorozuPoseSources D_80089684;
+extern const YorozuPoseSources yorozu_pose_sprite_sources;
 #include "town/map/animation.h"
 #include "engine/script.h"
 
@@ -23,7 +23,7 @@ void advance_actor_animation_pose(YorozuPoseProp *actor, ObjectPosition *pose, S
     s32 state;
     s16 elapsed_frames;
 
-    animations = D_80089684;
+    animations = yorozu_pose_sprite_sources;
     advance_sprite_animation_and_textures(animation);
     state = actor->state;
     switch (state) {
@@ -56,7 +56,7 @@ void advance_actor_animation_pose(YorozuPoseProp *actor, ObjectPosition *pose, S
     case 0x24:
         if (!(animation->flags & 0x6000))
             return;
-        select_record_entry_and_value(animation, D_800F9D80, 0);
+        select_record_entry_and_value(animation, yorozu_pose_return_sprite_source, 0);
         {
             s16 next_state = 0x20;
             actor->state = next_state;
@@ -65,7 +65,7 @@ void advance_actor_animation_pose(YorozuPoseProp *actor, ObjectPosition *pose, S
     case 0x25:
         if (!(animation->flags & 0x6000))
             return;
-        select_record_entry_and_value(animation, D_800F9D80, 0);
+        select_record_entry_and_value(animation, yorozu_pose_return_sprite_source, 0);
         actor->state = 0x20;
         break;
     case 0x21:

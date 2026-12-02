@@ -29,10 +29,10 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             return;
         }
 
-        (sprite->frameTable) = &D_80174D7C;
+        (sprite->frameTable) = &unicorn_attack_launch_direction_frames;
         select_sprite_entry(
             sprite,
-            *(&D_80174D7C +
+            *(&unicorn_attack_launch_direction_frames +
               (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
             0);
         {
@@ -57,10 +57,10 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
             return;
         }
 
-        (sprite->frameTable) = &D_80174D84;
+        (sprite->frameTable) = &unicorn_attack_strike_direction_frames;
         select_sprite_entry(
             sprite,
-            *(&D_80174D84 +
+            *(&unicorn_attack_strike_direction_frames +
               (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
             0);
         next_state = body->action_phase;
@@ -109,10 +109,10 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        (sprite->frameTable) = &D_80174D8C;
+        (sprite->frameTable) = &unicorn_attack_landing_direction_frames;
         select_sprite_entry(
             sprite,
-            *(&D_80174D8C +
+            *(&unicorn_attack_landing_direction_frames +
               (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
             0);
         motion->velocity_z.v = 0;

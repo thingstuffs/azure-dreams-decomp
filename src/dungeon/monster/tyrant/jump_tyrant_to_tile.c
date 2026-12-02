@@ -19,8 +19,8 @@
 
 
 #include "dungeon/data.h"
-extern u8 D_8016DFD8[];
-extern u8 D_8016DFE0[];
+extern u8 tyrant_slot_f_hop_start_direction_frames[];
+extern u8 tyrant_slot_f_landing_direction_frames[];
 
 /* Updates a jump toward the destination tile and completes movement when its timer expires. */
 void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -36,10 +36,10 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
         if (!(sprite->flags & 0x6000)) {
             break;
         }
-        sprite->frameTable = D_8016DFD8;
+        sprite->frameTable = tyrant_slot_f_hop_start_direction_frames;
         select_sprite_entry(
             sprite,
-            D_8016DFD8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            tyrant_slot_f_hop_start_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         jump->action_state_flags |= 8;
         motion->velocity_z.v = 0xFFE80000;
@@ -82,10 +82,10 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
-            sprite->frameTable = D_8016DFE0;
+            sprite->frameTable = tyrant_slot_f_landing_direction_frames;
             select_sprite_entry(
                 sprite,
-                D_8016DFE0[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                tyrant_slot_f_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             jump->action_phase++;
         }

@@ -17,7 +17,7 @@ s32 find_callback_value_index(void)
     s32 callback_value;
     s32 index;
 
-    values = D_A0700100[0];
+    values = devkit_kseg1_callback_lookup_bytes[0];
     callback_value = devkit_kind_callback_owner[0]->callback(11);
     for (index = 0; values.v[index] != 0; index++) {
         if (values.v[index] == callback_value) {

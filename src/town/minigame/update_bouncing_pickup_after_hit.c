@@ -28,7 +28,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
     s32 reward_units;
     u32 collision_addr;
 
-    reward_values = D_80020278;
+    reward_values = bouncing_pickup_after_hit_reward_units;
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;

@@ -6,10 +6,10 @@
 #include "town/person/actor_output_state_g00671.h"
 
 
-// Initializes the object with D_800D6110, clears its status, and sets state 0x62.
+// Initializes the object with mother_event_object_state_heading_entries, clears its status, and sets state 0x62.
 void initialize_mother_event_object_state(TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *sprite) {
     object->unk_A0 = 0;
-    initialize_object_entries(object, sprite, D_800D6110);
+    initialize_object_entries(object, sprite, mother_event_object_state_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = raise_object_while_counter_runs;
     object->timer = 0x62;

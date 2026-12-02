@@ -2,8 +2,8 @@
 #include "common.h"
 #include "town/scene.h"
 
-extern s32 resolve_entry_flag(void *entry_table, s32 entry_id, s32 entry_type);
-extern void *apply_entry_position(void *entry_table, void *aux_table, s32 entry_id, s32 entry_type);
+extern s32 resolve_entry_flag(void *entry_table, s32 entry_id, s32 entry_type); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+extern void *apply_entry_position(void *entry_table, void *aux_table, s32 entry_id, s32 entry_type); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
 extern u8 nico_house_low_id_required_flags[16];
 

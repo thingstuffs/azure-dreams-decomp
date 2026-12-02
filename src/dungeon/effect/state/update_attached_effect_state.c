@@ -47,7 +47,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
                     saved = get_unused_text_buffer();
                     text = expand_text_control_codes(dungeon_attached_effect_magic_blind_lead_message, saved);
                     text = append_entity_display_text(target, text);
-                    text = expand_text_control_codes(D_800892C4, text);
+                    text = expand_text_control_codes(attached_effect_status_suffix_text, text);
                     text = clear_byte_and_advance(text);
                     display_text_with_fullwidth_adjustment(saved);
                 }
@@ -108,7 +108,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
         saved = get_unused_text_buffer();
         text = expand_text_control_codes(dungeon_attached_effect_wand_paralyze_lead_message, saved);
         text = append_entity_display_text(target, text);
-        text = expand_text_control_codes(D_800892C4, text);
+        text = expand_text_control_codes(attached_effect_status_suffix_text, text);
         text = clear_byte_and_advance(text);
         display_text_with_fullwidth_adjustment(saved);
         return 0;

@@ -1,9 +1,10 @@
 #include "common.h"
 #include "town/player/state_callback_g00544.h"
 #include "town/player/item.h"
+#include "town/player.h"
 
-/* Stores D_800947CC through town_player_action_callback and returns zero. */
+/* Installs initialize_returned_item_action as the deferred player action and returns zero. */
 s32 set_return_item_callback(void) {
-    *town_player_action_callback = initialize_returned_item_action;
+    town_player_action_callback = initialize_returned_item_action;
     return 0;
 }

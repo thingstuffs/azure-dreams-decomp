@@ -9,7 +9,6 @@ struct ObjectPosition;
 struct EntityRec;
 
 /* Registered code-address alias for update_actor_and_dispatch_state. */
-void D_8009204C(void *actor, struct EntityRec *record, s32 context);
 
 void initialize_flagged_actor_action_a(void *actor, void *action_id, void *action_state);
 void initialize_flagged_actor_action_b(void *actor, void *action_id, void *action_state);

@@ -12,7 +12,7 @@
 #include "dungeon/player/object/action_state.h"
 
 #include "shared/dungeon_floor.h"
-extern u8 D_80088B14[];
+extern u8 dungeon_trap_stepped_on_mid_text[];
 
 /* Advance the actor's entry action and clear pending state when it finishes. */
 void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, struct TileObject *context_b, ActorRecord *target) {
@@ -51,7 +51,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, 
             buffer_start = cursor;
             cursor = append_value_seven_suffix(expand_text_control_codes(dungeon_trap_stepped_on_lead_message, write_text_byte_and_advance(8, cursor)));
             patch_pos = cursor - 2;
-            cursor = expand_text_control_codes(D_80088B14, cursor);
+            cursor = expand_text_control_codes(dungeon_trap_stepped_on_mid_text, cursor);
             entry_pos = cursor;
             cursor = append_item_name_with_value(&floor_objects[actor->unk_100], entry_pos);
             copy_fullwidth_vowel_bytes(patch_pos, entry_pos);

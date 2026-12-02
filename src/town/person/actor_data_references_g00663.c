@@ -3,7 +3,7 @@
 #include "town/person/actor_data_references_g00663.h"
 #include "town/person.h"
 
-/* Set both linked pointers to D_800D58B8. */
+/* Set both linked pointers to owner_followed_heading_entries. */
 void set_linked_data_pointers_variant_1(TownObjectRecord *record, ObjectPosition *unused_context, struct SpriteFrameState *unused_sprite) {
     /* BYTES: retain the slot callback operands without a variadic prologue. */
     *record->animation_tables.as_pps32 = &owner_followed_heading_entries;
@@ -21,7 +21,7 @@ void set_linked_data_field_pointer(TownObjectRecord *object) {
     object->descriptor->entries[1] = &D_800D5930;
 }
 
-/* Check whether both actor data references match D_800D58B8. */
+/* Check whether both actor data references match owner_followed_heading_entries. */
 s32 check_actor_data_references_match(TownObjectRecord *actor) {
     s32 *data_addr;
 

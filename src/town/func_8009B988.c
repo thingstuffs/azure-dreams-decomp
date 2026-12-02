@@ -11,13 +11,13 @@
 #include "town.h"
 
 /*
- * Selects D_800D01A8, clears town_action_reset_byte and entity motion fields, and installs
+ * Selects sixty_tick_target_action_direction_frames, clears town_action_reset_byte and entity motion fields, and installs
  * target_action_update_address with count 60.
  */
 void init_sixty_tick_target_action(TownPlayerRecord *object, ObjectPosition *motion_context, void *handler_context) {
     dispatch_selected_entry_if_nonzero(&sixty_tick_target_action_direction_frames, object, handler_context);
     town_action_reset_byte[0] = 0;
-    object->sub_callback = &target_action_update_address;
+    object->sub_callback = &tick_countdown_and_initialize_target;
     object->timer = 0x3C;
     clear_object_velocity((motion_context));
 }

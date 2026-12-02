@@ -8,5 +8,5 @@
 
 void init_fon_person(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 15, D_800D5A80, D_800D5A84, D_800D5A50, D_800D5A58);
+    register_object_slot_with_tables(object, 15, fon_state_handlers, fon_script_action_handlers, fon_animation_lists, fon_descriptor);
 }

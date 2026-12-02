@@ -58,7 +58,7 @@ void spin_object_until_outside_bounds(void *object, ObjectPosition *position);
 /* fade_sprite_until_animation_ends.c */
 void fade_sprite_until_animation_ends(void *flags_end, ObjectPosition *unused, SpriteFrameState *state);
 
-extern const u16 D_80089660[8];
+extern const u16 wrapped_map_tile_pairs[8];
 
 typedef struct {
     u8 pad0[8];

@@ -76,8 +76,8 @@ void advance_transition_animation(DungeonState *state, Arg1 *motion, SpriteFrame
     case 1:
         state->action_timer = 0;
         state->action_phase = state->action_phase + 1;
-        animation->frameTable = D_801746B4;
-        select_sprite_entry(animation, D_801746B4[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        animation->frameTable = ghosh_attack_direction_frames;
+        select_sprite_entry(animation, ghosh_attack_direction_frames[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
     case 2:
         state->action_timer = state->action_timer + 1;
         if ((s16)state->action_timer == 10 || (animation->flags & 0x8000)) {
@@ -97,7 +97,7 @@ void advance_transition_animation(DungeonState *state, Arg1 *motion, SpriteFrame
                 void *effect;
 
                 create_scene_brighten_effect();
-                effect = D_800F93AA;
+                effect = ghosh_player_low_hp_script;
                 state->action_handler = ghosh_action_resume_address;
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count = g_dungeon_status.activity_counts.parts.pending_action_count + 1;

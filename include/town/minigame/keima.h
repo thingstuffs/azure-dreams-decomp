@@ -7,9 +7,10 @@
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
 
+
 /* Race-track owner: the body of the node initialize_race_track_interface allocates and gives
  * update_race_track_minigame. Each path actor keeps a backlink to it, and the player's node body
- * (TownCourseActor.course, the scene object anchor's own body) points at it. */
+ * (TownPlayerRecord.course, the scene object anchor's own body) points at it. */
 typedef struct KeimaState {
     ObjectPosition *rec[4];              /* 0x00 */
     s16 *angle[4];                  /* 0x10: angle[0] = base record + 0x10, angle[i] = the node record's facing */
@@ -109,8 +110,8 @@ typedef struct {
     s32 v[8];
 } RaceTrackSpriteFrames;
 
-extern RaceTrackSpriteFrames D_80020114[];
-extern RaceTrackTimeText D_80024310[];
+extern RaceTrackSpriteFrames race_track_grid_mesh_indices[];
+extern RaceTrackTimeText race_track_time_text_buffers[];
 extern RaceTrackTimeText race_track_decimal_text_template[];
 
 typedef struct Palette {
@@ -121,8 +122,8 @@ typedef struct {
     s32 v[5];
 } Word5;
 
-extern Word5 D_80020100[];
-extern Palette D_800201B4;
+extern Word5 race_track_time_row_labels[];
+extern Palette race_track_result_sprite_sources;
 
 /* Word groups copied into the betting display. */
 typedef struct {

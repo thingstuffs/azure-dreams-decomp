@@ -2,6 +2,7 @@
 /* inferred-strong actor_script_motion_g00549; joins CL:town/func_8009DB64; no crossing cuts. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8009DB64. */
 #include "town/event/actor_script_motion_g00549.h"
+#include "town/player/record.h"
 #include "shared/entity_height_offsets.h"
 #include "town/scene/flags.h"
 #include "town/scene.h"
@@ -11,6 +12,9 @@
 #include "town/event/state.h"
 #include "town/event/motion.h"
 #include "town/player/state.h"
+#include "town/player/position_handlers.h"
+#include "town/player/interaction_updates.h"
+#include "town/player.h"
 
 /* Dispatches town object actions for the active script and owner state. */
 s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider *owner, ObjectPosition *context, struct SpriteFrameState *extra_ptr) {
@@ -18,7 +22,7 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
     MovingCollider *control;
     MovingCollider *control_page;
     MovingCollider *owner_control;
-    s32 active_script;
+    void (*active_script)();
 
     control = &town_actor_control.collider;
 
@@ -26,17 +30,17 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
         s32 index = control->selected_face;
         if (owner->pending_flags[selected_face_owner_flag_indices[index]] != 0) {
             if (control->pending_flags[index] == 1) {
-                if (scene_object_payload_alias == (s32)&D_800924EC) {
+                if (scene_object_payload_alias.action_callback == D_800924EC) {
                     vtable = object->state_handlers;
                     vtable->func0(object, owner, context, extra_ptr);
                     return 1;
                 }
             }
-            if (scene_object_payload_alias == (s32)&D_80092698) {
+            if (scene_object_payload_alias.action_callback == update_actor_with_interaction_state) {
                 initialize_target_motion_state(object, owner, context, extra_ptr);
                 return 1;
             }
-            if (scene_object_payload_alias == (s32)&tracked_actor_callback_address) {
+            if (scene_object_payload_alias.action_callback == update_actor_movement_and_interaction) {
                 if (D_800CFCCC == 0) {
                     initialize_target_motion(object, owner, context, extra_ptr);
                     return 1;
@@ -52,10 +56,10 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
     if (((owner_control->pending_flags[0] != 0) && (owner_control->slots[0] == &owner->head)) ||
         ((owner->pending_flags[1] != 0) &&
          (owner->slots[1] == &owner_control->head))) {
-        active_script = scene_object_payload_alias;
-        if ((active_script == (s32)&D_80091F64) ||
-            (active_script == (s32)&D_800920F4) ||
-            (active_script == (s32)&D_8009204C)) {
+        active_script = scene_object_payload_alias.action_callback;
+        if ((active_script == D_80091F64) ||
+            (active_script == update_airborne_object_with_land_timer) ||
+            (active_script == update_actor_and_dispatch_state)) {
             vtable = object->state_handlers;
             vtable->func18(object, owner, context, extra_ptr);
         }

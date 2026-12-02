@@ -3,7 +3,6 @@
 #include "town/player.h"
 #include "shared/town_object.h"
 #include "shared/sprite_frame_state.h"
-extern s32 *town_player_action_callback;
 
 /* Initializes the output pointer and the shared data pointer. */
 void initialize_shared_scene_data(TownPlayerRecord *out_ptr, void *unused_position, struct SpriteFrameState *unused_sprite) {

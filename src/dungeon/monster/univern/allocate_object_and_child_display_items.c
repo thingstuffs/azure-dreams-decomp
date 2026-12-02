@@ -56,7 +56,7 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
         {
             void *part_callback;
 
-            part_callback = D_8016E494;
+            part_callback = univern_slot_f_direction_frames;
             copy = root->position;
             copy->z.w.i = saved_copy_value;
             stable_object = object;
@@ -88,7 +88,7 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
                             object->flags1C |= ACTOR_ASLEEP;
                             set_or_clear_actor_status_slot(object, STATUS_SLEEP,
                                 (generate_random_value() & 0x3F) | 0x20);
-                            part->frameTable = D_8016E4FC;
+                            part->frameTable = univern_slot_f_sleep_direction_frames;
                         }
                     }
                 }
@@ -124,7 +124,7 @@ void *allocate_object_and_child_display_items(s32 kind, s32 part_x, s32 part_y, 
                 ((BlockSpriteBody *)saved_kind)->entry_count = 1;
                 item_index = 0;
                 outer_base = outer;
-                table = D_8016E494 + 0x50;
+                table = univern_slot_f_direction_frames + 0x50;
                 item_offset = 8;
                 do {
                     SpriteFrameState *item;

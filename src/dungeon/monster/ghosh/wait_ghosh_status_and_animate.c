@@ -134,7 +134,7 @@ void wait_ghosh_status_and_animate(ActorRecord *actor, ObjectPosition *actor_id,
             }
         }
         {
-            u8 *dir_table = D_801746AC;
+            u8 *dir_table = ghosh_wake_direction_frames;
             sprite->frameTable = dir_table;
             select_sprite_entry(
                 sprite,

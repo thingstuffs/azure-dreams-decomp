@@ -46,9 +46,12 @@ void advance_hikewne_attack_animation(ActorRecord *action_data, ObjectPosition *
 
 extern u8 hikewne_item_use_direction_frames[];
 extern u8 hikewne_motion_frame_set;
-extern u8 D_801740F8[];
+extern u8 hikewne_sleep_transition_direction_frames[];
 
 extern ActorCallback hikewne_behavior_handlers[];
 extern ActorActionHandler hikewne_slot_f_behavior_handlers[];
+
+void create_tracking_fade_sprite(void *unused, ObjectPosition *source_pos, void *sprite_template, ActorRecord *facing_source);
+void update_directional_sprite_state_and_signals(ActorRecord *controller, void *update_arg, SpriteFrameState *sprite, ActorRecord *actor);
 
 #endif

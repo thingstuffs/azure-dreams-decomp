@@ -1,4 +1,5 @@
 #include "engine/graphics/sprite_scratch.h"
+#include "town/player/record.h"
 #include "common.h"
 #include "shared/gpu_packets.h"
 #include "shared/entity.h"
@@ -34,7 +35,6 @@ typedef struct S_800970FC_8 {
 
    /* late_entry in draw_entry_overlays */
 
-extern u8 scene_object_payload_alias[];
 
 #define CUR_CTX (*page_state)
 #define CUR_PAGE (g_game_work.draw_buffer)
@@ -105,7 +105,7 @@ s32 draw_entry_overlays(void) {
                 scratch_control = (void *)0;
                 scratch_control = SPRITE_SCRATCH;
                 scratch_control->vertex_y_offset = 0;
-                project_sprite_commands(scene_object_payload_alias, coord, entry, (s16) (rotation + ((AngleHalfView *)(&town_overlay_rotation_offset))->depth_bias));
+                project_sprite_commands(&scene_object_payload_alias, coord, entry, (s16) (rotation + ((AngleHalfView *)(&town_overlay_rotation_offset))->depth_bias));
                 primitive = CUR_PAGE->packetCursor;
                 CUR_PAGE->packetCursor = (primitive + 0xC);
                 SetDrawArea(primitive, &CUR_PAGE->draw.clip);
@@ -289,7 +289,7 @@ s32 draw_entry_overlays(void) {
         scratch_control = (void *)0;
         scratch_control = SPRITE_SCRATCH;
         scratch_control->vertex_y_offset = 0;
-        project_sprite_commands(scene_object_payload_alias, coord, entry, (s16) (rotation + ((AngleHalfView *)(&town_overlay_rotation_offset))->depth_bias));
+        project_sprite_commands(&scene_object_payload_alias, coord, entry, (s16) (rotation + ((AngleHalfView *)(&town_overlay_rotation_offset))->depth_bias));
         return 0;
     }
     return 0;

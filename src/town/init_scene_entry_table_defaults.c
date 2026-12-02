@@ -5,11 +5,11 @@ typedef struct {
     s32 value;
 } __attribute__((packed)) PackedWord;
 
-extern PackedWord D_80018A98[3];
+extern PackedWord weapon_shop_registered_scene_entries_default_header[3];
 
 /* Initialize a record with the default header and field values. */
 void *init_scene_entry_table_defaults(void *record) {
-    *(PackedWord *)record = D_80018A98[0];
+    *(PackedWord *)record = weapon_shop_registered_scene_entries_default_header[0];
     ((u8 *)record)[5] = 15;
     ((u8 *)record)[4] = 2;
     ((u8 *)record)[7] = 0;

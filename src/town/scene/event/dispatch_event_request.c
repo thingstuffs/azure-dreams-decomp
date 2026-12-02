@@ -3,14 +3,6 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 
-typedef s32 Callback(s32);
-
-typedef struct S_8001B828_0 {
-    u8 pad_00[0x4];
-    u8 unk_04;
-    u8 pad_05[0x1B];
-    void * unk_20;
-} S_8001B828_0;   /* obj in dispatch_event_request */
 
 #include "town/scene.h"
 #include "town/scene/attach_scene_event_data_and_run_callback.h"
@@ -19,23 +11,24 @@ typedef struct S_8001B828_0 {
 
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "town/data.h"
+#include "shared/town_root.h"
 
 
 /* Dispatches requests by mode, refreshing the state code before selecting a response. */
 void *dispatch_event_request(s32 request, void *data, s32 mode) {
     u8 new_code;
     s32 status;
-    void *context;
+    TownEventState *event;
+    TownServiceTable *services;
     TownEventState *state;
 
     if (mode == 0) {
         clear_script_flag_bit(F_sbs01_pad13);
-        context = town_event_state;
-        status = check_event_value_in_list(((S_8001B828_0 *)context)->unk_04);
+        event = town_event_state;
+        status = check_event_value_in_list(event->selected_entry);
         if (status == 0) {
-            context = town_scene_root;
-            context = ((S_8001B828_0 *)context)->unk_20;
-            status = (*(Callback **)((u8 *)context + 0x2D4))(0);
+            services = town_scene_root->services;
+            status = services->callback_2D4(0);
             if (status != 2) {
                 return home_default_event_response;
             }

@@ -12,7 +12,7 @@ void tick_random_radial_spawns(TownObjectRecord *object, s32 target)
     UnkStackData update_data;
     u16 ticks_left;
 
-    update_data = D_80088D60;
+    update_data = radial_spawn_spread_extents;
     ticks_left = object->timer - 1;
     object->timer = ticks_left;
     if ((ticks_left << 0x10) <= 0) {

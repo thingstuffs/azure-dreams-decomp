@@ -73,7 +73,7 @@ void build_object_set_and_select_lists_rev_b(s32 *entries, s32 ost_w, s32 *osel_
                         ((s32 *)entry->choices)[(choice_index << 2) + 2],
                         choice_flags, entry_index);
                     if ((next_record - 0x14) != p) {
-                        get_or_init_masked_entry(&rev_b_cd_header_table, entry);
+                        get_or_init_masked_entry(&rev_b_keyed_entry_table, entry);
                         entry->link = p;
                         p = next_record;
                     }

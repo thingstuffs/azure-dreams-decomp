@@ -284,16 +284,16 @@ typedef struct E_801742AC_S_80DE6AAC_1 {
 extern s32 wall_of_ice_sprite_sources;
 extern u8 volcano_frame_set_3[];
 extern u8 volcano_frame_set_1[];
-extern u8 D_80174528[8];
+extern u8 volcano_hop_start_direction_frames[8];
 extern u8 volcano_frame_set_7[];
 extern u8 volcano_frame_set_2[];
 extern u8 volcano_frame_set_10;
-extern u8 D_80174548[];
+extern u8 volcano_hurt_direction_frames[];
 extern s32 volcano_frame_set_8;
 extern u8 volcano_frame_set_9[];
-extern u8 D_80174560[];
+extern u8 volcano_spell_direction_frames[];
 extern E_80170A58_Callback volcano_callbacks[];
-extern u8 D_801745CC[];
+extern u8 volcano_rock_spawn_suffix_text[];
 extern u8 D_801745F8[];
 extern void select_record_entry_and_value(void *state, void *entries, short index);
 #include "engine/cd.h"
@@ -340,7 +340,6 @@ extern s32 update_linked_actor_motion(void *state, ObjectPosition *transform, Sp
 extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPosition *,struct SpriteFrameState *,struct ActorRecord *);
 
 extern s32 interpolate_actor_to_terrain_tile(void *,void *,void *,void *);
-extern s32 update_spinning_actor_fall(void *,void *,SpriteFrameState *,void *);
 extern s32 update_actor_transform_from_parent(void *, void *, void *, void *);
 extern s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);

@@ -20,7 +20,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
 
 void update_actor_animation_and_dispatch(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *status);
 
-extern u8 D_801741B4;
+extern u8 kraken_item_use_direction_frames;
 
 extern u8 kraken_charge_windup_direction_frames[];
 extern u8 kraken_action_resume_address[];

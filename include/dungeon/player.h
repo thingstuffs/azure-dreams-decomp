@@ -123,17 +123,17 @@ extern u8 dungeon_player_eating_ate_infix_message[];
 extern u8 dungeon_player_eating_period_message[];
 extern u8 dungeon_wake_nearby_monsters_message;
 extern u8 dungeon_wake_nearby_monsters_no_effect_message;
-extern u8 D_800DCFF0[8];
-extern u8 D_800DD010[8];
-extern u8 D_800DD020[];
-extern u8 D_800DD0E8;
-extern u8 D_800DD100[];
-extern u16 D_800DD258;
-extern u16 D_800DD25A;
-extern u8 D_800E04BA[];
-extern u8 D_800E04E6[];
+extern u8 player_wake_monsters_start_direction_frames[8];
+extern u8 player_camera_reset_exit_direction_frames[8];
+extern u8 player_push_move_direction_frames[];
+extern u8 player_sleep_direction_frames;
+extern u8 player_eating_direction_frames[];
+extern u16 player_last_tile_x;
+extern u16 player_last_tile_y;
+extern u8 dungeon_carry_blocked_temporary_item_message[];
+extern u8 dungeon_already_carrying_item_suffix_text[];
 
-extern u8 D_800DCFF8[];
-extern u8 D_800DD048[8];
+extern u8 player_wake_monsters_action_direction_frames[];
+extern u8 player_jump_direction_frames[8];
 
 #endif

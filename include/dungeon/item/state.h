@@ -33,9 +33,9 @@ s32 update_actor_proximity_flag(void *source, struct ActorRecord *state, s32 low
 /* write_status_prefix_bytes.c */
 void *write_status_prefix_bytes(void *dst);
 
-extern u8 D_800E0F2D[];
-extern u8 D_800E0F44[];
-extern u8 D_800E0F65[];
-extern u8 D_800E0F85[];
+extern u8 familiar_feed_partial_mp_suffix_text[];
+extern u8 familiar_feed_max_mp_growth_suffix_text[];
+extern u8 familiar_feed_full_mp_suffix_text[];
+extern u8 item_invalid_target_message[];
 
 #endif

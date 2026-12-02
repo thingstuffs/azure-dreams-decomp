@@ -97,7 +97,7 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
                 spawned_sprite->color.c.b = 0x80;
                 spawned_sprite->color.c.g = 0x80;
                 spawned_sprite->color.c.r = 0x80;
-                spawned_sprite->source = D_80077C50;
+                spawned_sprite->source = weadog_projectile_sprite_source;
             }
         }
         if ((action_work->action_timer == 0x12) || (sprite->flags & 0x8000)) {

@@ -35,7 +35,7 @@ void create_settings_controller(void) {
     SettingsControllerChildNode **child_slot;
 
     parent_state = NULL;
-    *(Desc3 *)sprite_ids = *(Desc3 *)&D_80088760;
+    *(Desc3 *)sprite_ids = *(Desc3 *)&settings_controller_child_sprite_sources;
     animation_tick_scale = 1;
     object = allocate_flagged_object_node(0x11);
     if (object != NULL) {
@@ -108,11 +108,11 @@ void create_settings_controller(void) {
             if (child_index != 0) {
                 object->position->x.w.i = -0x15;
                 object->position->velocity_x.v = 0x160000;
-                select_record_entry_and_value(sprite, &D_8008B270, 0);
+                select_record_entry_and_value(sprite, &settings_phase_left_child_frames, 0);
             } else {
                 object->position->x.w.i = 0x155;
                 object->position->velocity_x.v = 0xFFEA0000;
-                select_record_entry_and_value(sprite, &D_8008B230, 0);
+                select_record_entry_and_value(sprite, &settings_phase_right_child_frames, 0);
             }
             object->position->velocity_y.v = 0xFFF80000;
             sprite->scale_y = 0x1000;

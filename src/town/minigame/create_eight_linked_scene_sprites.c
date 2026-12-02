@@ -45,19 +45,19 @@ void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {
             object->unk_20 = owner;
             image = object->unk_08;
             object_data = object->unk_0C;
-            image->x.w.i = D_80026DE0[owner->round_index.s][slot_index].x;
-            image->y.w.i = D_80026DE0[owner->round_index.s][slot_index].y;
+            image->x.w.i = snowball_target_spawn_positions[owner->round_index.s][slot_index].x;
+            image->y.w.i = snowball_target_spawn_positions[owner->round_index.s][slot_index].y;
             object_data->tpage_abr = 0x60;
             object_data->color.word = 0;
             object_data->scale_y = 0x1000;
             object_data->scale_x = 0x1000;
             object_data->flags |= 0xC;
-            select_record_entry_and_value(object_data, D_800F29B4, 0);
+            select_record_entry_and_value(object_data, snowball_target_sprite_sources, 0);
         }
         slot_index--;
     } while (slot_index >= 0);
 }
 
-/* MECHANISM: Two-u16 table records force one D_80026DE0 base and lhu offsets 0/2.
+/* MECHANISM: Two-u16 table records force one snowball_target_spawn_positions base and lhu offsets 0/2.
    Array decay holds D_80022698 in s6; count-indexed slot access lets strength reduction
    place s3 after both held bases, reproducing the -0x30 frame, save order, and loop CFG. */

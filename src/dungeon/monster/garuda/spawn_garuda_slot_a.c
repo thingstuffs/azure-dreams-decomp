@@ -36,11 +36,11 @@ typedef struct S_81029000_4 {
 
 void func_8014CA78(void *obj, void *input_motion, SpriteFrameState *input_part);
 void update_creature_animation_and_action(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite_arg, ActorRecord *creature);
-extern M2C_UNK D_80150880;
-extern M2C_UNK D_801508E0;
+extern M2C_UNK garuda_slot_a_direction_frames;
+extern M2C_UNK garuda_slot_a_sleep_direction_frames;
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
-/* Creates Garuda with default frames at D_80150880, applies spawn flags, and attempts valid tile
+/* Creates Garuda with default frames at garuda_slot_a_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
     s32 kind;
@@ -73,7 +73,7 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
         kind = spawn_flags & 3;
         part_b->tile_y = held_b;
         actor = body;
-        part_b->frameTable = &D_80150880;
+        part_b->frameTable = &garuda_slot_a_direction_frames;
         part_b->tile_x = held_a;
         if (kind == 1) {
             work->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -89,7 +89,7 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
                         work->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                       (generate_random_value() & 0x3F) | 0x20);
-                        part_b->frameTable = &D_801508E0;
+                        part_b->frameTable = &garuda_slot_a_sleep_direction_frames;
                     }
                 }
             }

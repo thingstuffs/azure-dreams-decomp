@@ -33,7 +33,7 @@ u8 *build_selected_entry_output(s32 selected_index) {
 
     }
 
-    fill_records_from_selection_kinds(output_base, &D_80017ADC);
+    fill_records_from_selection_kinds(output_base, &home_entry_list_kind_entries);
     copy_callback_value_to_destination(output_base, &D_80017AE8);
     if (first_marked != 0) {
         *(s16 *)(output_base + 0xA2) = 0x400;
@@ -55,7 +55,7 @@ void *build_entry_list(s32 entry_index) {
         *(s16 *)(entries + (entry_index * 0x14) + 2) = 0x400;
     }
 
-    fill_records_from_selection_kinds(entries, &D_80017ADC);
+    fill_records_from_selection_kinds(entries, &home_entry_list_kind_entries);
     copy_callback_value_to_destination(entries, &D_80017AE8);
 
     if (entry_index == 1) {
@@ -73,7 +73,7 @@ void *build_entry_list(s32 entry_index) {
 
 /* Initialize the shared buffer using the selected table entry and return it. */
 void *build_selected_record_buffer(s32 entry_index) {
-    u8 *buffer = D_80017E54;
+    u8 *buffer = home_selected_record_output;
 
     *(s32 *)(buffer + 0xC) = town_selection_records[entry_index].value;
     fill_records_from_selection_kinds(buffer, &home_selected_record_kind_entries);
@@ -82,13 +82,13 @@ void *build_selected_record_buffer(s32 entry_index) {
     return buffer;
 }
 
-/* Initializes four consecutive entries in D_80017EA4 and returns their base address. */
+/* Initializes four consecutive entries in home_four_record_output and returns their base address. */
 s32 *build_four_record_value_block(void) {
-    copy_callback_value_to_destination(&D_80017EA4, &D_80017AF4);
-    copy_callback_value_to_destination(&D_80017EA4 + 0x14, &D_80017B24);
-    copy_callback_value_to_destination(&D_80017EA4 + 0x28, &D_80017B0C);
-    copy_callback_value_to_destination(&D_80017EA4 + 0x3C, &D_80017B18);
-    return &D_80017EA4;
+    copy_callback_value_to_destination(&home_four_record_output, &D_80017AF4);
+    copy_callback_value_to_destination(&home_four_record_output + 0x14, &D_80017B24);
+    copy_callback_value_to_destination(&home_four_record_output + 0x28, &D_80017B0C);
+    copy_callback_value_to_destination(&home_four_record_output + 0x3C, &D_80017B18);
+    return &home_four_record_output;
 }
 
 /* Process two locations in the data block and return its base address. */
@@ -100,8 +100,8 @@ s32 *build_two_record_value_block(void) {
 
 /* Apply three value tables to consecutive global destinations and return their base. */
 s32 *build_three_record_value_block(void) {
-    copy_callback_value_to_destination(&D_80017F44, &D_80017AF4);
-    copy_callback_value_to_destination(&D_80017F44 + 0x14, &D_80017B0C);
-    copy_callback_value_to_destination(&D_80017F44 + 0x28, &D_80017B18);
-    return &D_80017F44;
+    copy_callback_value_to_destination(&home_three_record_output, &D_80017AF4);
+    copy_callback_value_to_destination(&home_three_record_output + 0x14, &D_80017B0C);
+    copy_callback_value_to_destination(&home_three_record_output + 0x28, &D_80017B18);
+    return &home_three_record_output;
 }

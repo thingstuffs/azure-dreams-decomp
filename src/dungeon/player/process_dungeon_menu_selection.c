@@ -46,7 +46,7 @@ typedef struct S_80090C10_11 {
 #include "dungeon/system.h"
 #include "dungeon/data.h"
 s32 request_familiar_deployment_change(void *actor, s32 param_a, void *param_b, DungeonItemEntry *item, s32 slot); /* extern */
-extern M2C_UNK D_800E0462;
+extern M2C_UNK dungeon_menu_item_bag_full_lead_text;
 extern M2C_UNK dungeon_menu_item_bag_full_tail_message;
 void update_selection_tile_markers(ActorRecord *entity, s32 selection);
 extern s8 spell_effect_selector_cache;
@@ -285,7 +285,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, s32 context, SpriteFram
     }
     case 17:
     case 18:
-        register_item_object_in_free_slot(selected_item_record_alias.item, &D_800E0462, &dungeon_menu_item_bag_full_tail_message, 1);
+        register_item_object_in_free_slot(selected_item_record_alias.item, &dungeon_menu_item_bag_full_lead_text, &dungeon_menu_item_bag_full_tail_message, 1);
         goto block_64;
     case 19:
         begin_special_tile_transition(&state->actor, context, sprite, actor);

@@ -19,7 +19,7 @@
 typedef MonsterFactory SpawnFunc;
 
 
-extern void init_monster_from_stats(void *, s32);
+extern void init_monster_from_stats(void *, s32); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
 struct EntityLinkNode;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 

@@ -20,7 +20,7 @@ s32 dev_dispatch_flag_test_and_get_result(void) {
         DevkitTraceMethods *callback_table = devkit_trace_methods;
 
         devkit_flag_test_result = test_result;
-        callback_table->print(D_80700B30, D_80700B44, 0xC9);
+        callback_table->print(devkit_flag_test_location_format, devkit_flag_test_source_filename, 0xC9);
     }
     func_80700BC4(test_data[0]);
     func_80701298(devkit_flag_test_result, D_807009B4);

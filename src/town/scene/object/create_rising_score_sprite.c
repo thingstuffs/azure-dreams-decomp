@@ -35,7 +35,7 @@ void create_rising_score_sprite(const RisingScoreSpawn *init_data, s32 y_positio
         position->z.v = 0xFFE00000;
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
-        sprite->source = (s32)D_8028E170;
+        sprite->source = (s32)rising_score_sprite_source;
         sprite->unk_04 = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = 0x808080;

@@ -145,27 +145,27 @@ void create_fixed_offset_effect_sprite(void *unused, ObjectPosition *origin, voi
 void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_data, SpriteFrameState *context_data);
 s32 read_or_increment_second_capped_counter(s32 read_only);
 
-extern u8 D_800F8BBC[9];
-extern u8 D_800F927E[16];
-extern u8 D_800F93AA[];
-extern u8 D_8016A87C[];
-extern u8 D_8017469C[];
-extern u8 D_801746AC[];
-extern u8 D_801746B4[];
-extern u8 D_801746BC[];
-extern u8 D_801746CC[];
-extern s32 D_801748C8[];
-extern u8 D_80174928[];
-extern u8 *D_801749BC[];
-extern u8 *D_801749E0[];
-extern u8 D_80174A64[];
+extern u8 ghosh_boss_flag_event_script[9];
+extern u8 ghosh_encounter_end_script[16];
+extern u8 ghosh_player_low_hp_script[];
+extern u8 ghosh_boss_tile_offsets[];
+extern u8 ghosh_sleep_enter_direction_frames[];
+extern u8 ghosh_wake_direction_frames[];
+extern u8 ghosh_attack_direction_frames[];
+extern u8 ghosh_spell_direction_frames[];
+extern u8 ghosh_defeat_direction_frames[];
+extern s32 ghosh_direction_log_scripts[];
+extern u8 ghosh_default_action_script[];
+extern u8 *ghosh_encounter_action_scripts[];
+extern u8 *ghosh_direction_action_scripts[];
+extern u8 ghosh_boss_hurt_direction_frames[];
 extern u8 D_80174A9C[];
-extern u8 D_80174ABC[];
-extern u8 D_80174B30[9];
-extern u8 D_80174B38[];
-extern u8 *D_80174BEC[];
+extern u8 ghosh_tracked_fade_sprite_source[];
+extern u8 ghosh_retreat_fade_direction_frames[9];
+extern u8 ghosh_boss_default_command_stream[];
+extern u8 *ghosh_boss_command_scripts[];
 
-extern u8 D_800777B8;
+extern u8 ghosh_dropped_item_sprite_source;
 extern u8 dungeon_ghosh_fight_banner_message[];
 extern ActorActionHandler ghosh_callbacks[256];
 
@@ -173,7 +173,7 @@ typedef struct {
     u8 bytes[12];
 } Blob12;
 
-extern Blob12 D_80174AC8;
+extern Blob12 ghosh_boss_overhead_sprite_source_template;
 
 extern u8 D_8016E300[];
 extern u8 D_8016EEBC[];
@@ -181,4 +181,9 @@ extern u8 D_80171CC0[];
 extern u8 D_80171E60[];
 extern s32 D_801723D0;
 extern ActorCallback ghosh_action_handlers[];
+
+/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant);
+void create_random_velocity_particle(ObjectPosition *position, s32 x_offset, s32 y_offset, s32 z_offset);
+
 #endif

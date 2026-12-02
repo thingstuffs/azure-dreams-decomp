@@ -2,6 +2,7 @@
 /* inferred-strong indexed_effect_vectors_g00583; joins CL:town/func_800AAAE8; no crossing cuts. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AAAE8. */
 #include "town/menu/indexed_effect_vectors_g00583.h"
+#include "town/player/record.h"
 #include "shared/object_flags.h"
 #include "town/event/state.h"
 #include "engine/menu.h"
@@ -9,6 +10,7 @@
 #include "town/menu.h"
 
 #include "shared/object_node.h"/* Creates an object, selects its data, and initializes its state. */
+#include "town/player.h"
 /*
  * Creates a town effect storing the byte-sized category/index, using item_effect_descriptor for
  * category 0x12 or the category lookup otherwise. Registers sprite projection and initializes its
@@ -46,10 +48,10 @@ void create_item_category_effect(s32 index, s32 kind) {
 /* Copy the adjusted vector when state references match; otherwise process and flag the object. */
 void follow_view_reference_or_retire(IndexedEffectObject *object, ObjectPosition *position, SpriteFrameState *unused)
 {
-    s32 *state_refs = scene_object_payload_alias;
+    TownPlayerRecord *player = &scene_object_payload_alias;
 
-    if ((state_refs[0] != (s32)&town_position_callback_address) ||
-        (state_refs[1] != (s32)&D_80097EA0)) {
+    if ((player->action_callback != invoke_object_state_callback) ||
+        (player->sub_callback != forward_state_callback_dispatch)) {
         unlink_node_if_registered(object);
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

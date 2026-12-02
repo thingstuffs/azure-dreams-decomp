@@ -39,8 +39,8 @@ extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argumen
 extern void set_or_clear_actor_status_slot();
 extern u8 D_80158A28[];
 extern u8 dragon_slot_c_action_callback;
-extern u8 D_8015BC7C[];
-extern u8 D_8015BCDC[];
+extern u8 dragon_slot_c_direction_frames[];
+extern u8 dragon_slot_c_sleep_direction_frames[];
 
 /* Create an object, configure its parts and mode flags, and return its work area. */
 

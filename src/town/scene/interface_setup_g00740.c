@@ -12,13 +12,13 @@ void apply_selected_entry_position(TownObjectSet *firstValue, s32 unusedValue, s
     s32 entryIndex;
     s32 twiceEntryIndex;
     s32 thriceEntryIndex;
-    thriceEntryIndex = D_80018FB4;
+    thriceEntryIndex = hospital_random_entry_index;
     entryIndex = thriceEntryIndex - (thriceEntryIndex / 3) * 3;
     twiceEntryIndex = entryIndex << 1;
     thriceEntryIndex = entryIndex + twiceEntryIndex;
 
     apply_entry_position(
-        D_80018FB8 + thriceEntryIndex,
+        hospital_random_response_entries + thriceEntryIndex,
         &scene_request_context,
         firstValue,
         secondValue);
@@ -26,7 +26,7 @@ void apply_selected_entry_position(TownObjectSet *firstValue, s32 unusedValue, s
 
 /* Runs the global interface setup sequence and saves its initial result. */
 s32 reset_hospital_flags_and_pick_entry(void) {
-    D_80018FB4 = ((S_func_80016D74_2 *)
+    hospital_random_entry_index = ((S_func_80016D74_2 *)
         ((Rec_D_80016000 *)
          ((S_func_80016D74_0 *)((s8 *)(&town_scene_root)))->unk_00)->services)->unk_54(3);
     clear_script_flag_bit(F_hos_first_cheriru);

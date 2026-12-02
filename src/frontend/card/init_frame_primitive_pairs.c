@@ -13,7 +13,7 @@ typedef struct {
     u8 y;
 } Fields;
 
-/* Initializes four pairs of records from D_80400544 and marks the final pair. */
+/* Initializes four pairs of records from card_frame_pair_record_values and marks the final pair. */
 void *init_frame_primitive_pairs(void *buffer, struct CardDevDialogDisplay *dialog)
 {
     Bytes4 values;

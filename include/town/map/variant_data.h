@@ -87,5 +87,5 @@ extern u8 D_800D1DD4[];
 extern u8 D_800D1DDC[];
 extern u8 D_800D1DE4[];
 extern u8 D_800D1DEC[];
-extern u8 D_8014F004[];
+extern u8 building_map_grid_cells[];
 #endif

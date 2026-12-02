@@ -8,7 +8,7 @@
 #include "engine/node/allocation.h"
 #include "shared/entity.h"
 #include "dungeon/effect/sprite.h"
-extern u8 D_80151168[];
+extern u8 kid_slot_a_child_display_direction_frames[];
 
 typedef unsigned long uptr;
 
@@ -28,8 +28,8 @@ extern u8 child_texture_entries[];
 extern u8 child_object_update_address[];
 extern u8 D_8014CBF8[];
 extern u8 D_8014D400[];
-extern u8 D_80151140[];
-extern u8 D_80151188[];
+extern u8 kid_slot_a_direction_frames[];
+extern u8 kid_slot_a_sleep_direction_frames[];
 
 /* Allocate and initialize an object and its child render entries. */
 

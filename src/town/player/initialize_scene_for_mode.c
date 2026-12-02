@@ -130,7 +130,7 @@ void synchronize_mode_and_pending_callback(void) {
     s32 mode_result; /* MATCH: Keep the merged call result in v0 for the shared stores. */
     ObjectPosition *work_state = (void *)&view_reference_entity.x.v;
     SpriteFrameState *update_state = (void *)&reference_tile_object;
-    TownPlayerRecord *handler_state = (TownPlayerRecord *)&scene_object_payload_alias;
+    TownPlayerRecord *handler_state = &scene_object_payload_alias;
     void (*callback)();
 
     if ((s32)NODE_HEADER(handler_state)->update_callback != (s32)noop_at_8008_ffc_0) {
@@ -173,7 +173,7 @@ void synchronize_mode_and_pending_callback(void) {
 
 /* Initialize the global record using its preceding value and player_reset_direction_frames. */
 void initialize_global_scene_record(void) {
-    TownPlayerRecord *record = (TownPlayerRecord *)&scene_object_payload_alias;
+    TownPlayerRecord *record = &scene_object_payload_alias;
     dispatch_selected_entry_if_nonzero(&player_reset_direction_frames, record, NODE_HEADER(record)->sprite);
 }
 
@@ -202,13 +202,13 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
     s16 value;
 
     handler = owner->action_callback;
-    if (handler != town_position_callback_address || handler != noop_player_scene_action) {
+    if (handler != invoke_object_state_callback || handler != noop_player_scene_action) {
         apply_actor_control_offsets(node_in);
     }
     add_motion_deltas_to_position(node_in);
 
     handler = owner->action_callback;
-    if (handler != town_position_callback_address || handler != noop_player_scene_action) {
+    if (handler != invoke_object_state_callback || handler != noop_player_scene_action) {
         update_object_and_clear_status_fields(node_in);
     }
 
@@ -245,14 +245,14 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
                 }
             }
             sync_collision_motion_xyz(node_in);
-            if (owner->action_callback != town_position_callback_address) {
+            if (owner->action_callback != invoke_object_state_callback) {
                 initialize_record_and_select_active_data(owner, (node_in), sprite);
             }
         }
     }
 
     resolve_collider_overlaps(&town_actor_control.collider, node_in);
-    ((TownPlayerAction)owner->action_callback)(owner, node_in, sprite);
+    owner->action_callback(owner, node_in, sprite);
 
     if (NODE_HEADER(owner)->update_callback == D_800A5638) {
         turn_entity_toward_target(owner, node_in, sprite);
@@ -283,7 +283,7 @@ void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *inpu
 
         callback = context->action_callback;
                 /* garbage-passthru: a1/a2/a3 are caller-saved residue after clear_blocked_motion. */
-        if (callback == (void *)town_position_callback_address || callback == (void *)&noop_player_scene_action ||
+        if (callback == invoke_object_state_callback || callback == &noop_player_scene_action ||
             service_script_controller() != 0) {
             if (map_runtime_state.scene_selector == 12) {
                 to_camera_zero_00();

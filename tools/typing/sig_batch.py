@@ -769,7 +769,9 @@ def main(argv=None):
 
     started = time.monotonic()
     timings = {}
-    census = C.Census(root, log=log)
+    # decisions owned by an SDK stand-in header (sig_solver.py --sdk-owners) need the same census rows
+    sdk = any(str(d.get('owner') or '').startswith(C.SDK_DIR) for data in datas for d in data.get('decisions', ()))
+    census = C.Census(root, log=log, sdk_owners=sdk)
     timings['census'] = round(time.monotonic() - started, 1)
     batch = Batch(root, datas, census, log=log, partial=not args.no_partial, repair=not args.no_repair,
                   scope=args.scope, names=args.names, scope_src=args.scope_src)

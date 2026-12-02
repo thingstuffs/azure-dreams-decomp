@@ -68,10 +68,10 @@
       "symbol": "D_800834B8",
       "kind": "runtime_data",
       "vma": 2148021432,
-      "view_bytes": 4,
+      "view_bytes": 104,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-      "declaration": "include/town/event/item_query_checks_g01145.h"
+      "declaration": "include/town/player/record.h"
     }
   },
   "views": {},
@@ -88,7 +88,7 @@
     "D_8006C982": "word_default",
     "D_8006C9E4": "word_default",
     "D_80081498": "word_default",
-    "D_800834B8": "word_default",
+    "D_800834B8": "sizeof",
     "D_800C25C0": "retail_string",
     "D_800C3174": "retail_string",
     "D_800C321C": "retail_string",

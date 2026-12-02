@@ -55,7 +55,7 @@ void reset_mother_event_callback_on_expiry(TownObjectRecord *object, ObjectPosit
 void initialize_mother_event_actor(TownObjectRecord *actor, ObjectPosition *state, SpriteFrameState *init_param) {
     state->velocity_y.v = 0;
     state->velocity_x.v = 0;
-    initialize_object_entries(actor, init_param, (s32 *)D_800D5FC4);
+    initialize_object_entries(actor, init_param, (s32 *)mother_event_idle_heading_entries);
     actor->state_callback.as_pv = D_800C7604;
     actor->timer = (s16) (scale_random_by_limit(0x3F) + 0x15);
 }

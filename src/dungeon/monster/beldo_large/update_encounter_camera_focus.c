@@ -6,6 +6,7 @@
 #include "shared/game_work.h"
 #include "engine/camera.h"
 #include "dungeon/data.h"
+#include "dungeon/monster/beldo_large.h"
 
 typedef struct {
     u8 pad_00[0x12];
@@ -22,8 +23,6 @@ typedef struct {
 } __attribute__((packed)) PhaseHeights;
 
 extern PhaseHeights beldo_camera_octant_yaw_steps;
-
-extern s32 get_player_relative_point_octant(void *);
 
 /*
  * Moves the encounter camera between Beldo and the player, selecting view angles by relative

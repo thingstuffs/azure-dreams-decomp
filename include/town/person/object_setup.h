@@ -33,7 +33,7 @@ void initialize_object_sprite(struct Rec_D_800CFCB4 *object, ObjectPosition *pos
 void initialize_person_resources(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *state);
 
 extern u8 D_800C9AD4[];
-extern s32 D_800D11D0[];
+extern s32 person_resource_state_handlers[];
 extern s32 D_800D5388[];
 extern s32 person_resource_heading_entries[];
 extern s32 reaction_movement_heading_entries[];

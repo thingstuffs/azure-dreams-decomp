@@ -9,7 +9,7 @@
 
 
 /*
- * Sets D_800259AC, subtracts twelve from the signed 16-bit counter at offset 0x32, and flags
+ * Sets pulsing_bolt_effect_updated, subtracts twelve from the signed 16-bit counter at offset 0x32, and flags
  * removal at zero or below.
  */
 void decrement_effect_counter_by_twelve(JitteredCountdownParticleBody *object)

@@ -32,7 +32,6 @@ void initialize_busy_checked_countdown_action(struct TownPlayerRecord *record,vo
 #include "town/player/action_initializers.h"
 
 extern s32 town_interaction_pending[];
-extern void *town_player_action_callback;
 
 
 typedef struct S_800927EC_5 {

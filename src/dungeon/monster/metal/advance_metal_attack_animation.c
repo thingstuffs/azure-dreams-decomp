@@ -39,9 +39,9 @@ void advance_metal_attack_animation(ActorRecord *action, ObjectPosition *motion,
     case 1:
         if (++action->action_timer == 4 ||
             (sprite->flags & 0x8000)) {
-            sprite->frameTable = D_801742F0;
+            sprite->frameTable = metal_attack_direction_frames;
             select_sprite_entry(sprite,
-                D_801742F0[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                metal_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             sprite->flags |= 0x0800;
         }

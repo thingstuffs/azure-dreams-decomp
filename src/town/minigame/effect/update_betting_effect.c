@@ -1,4 +1,5 @@
 #include "town/player.h"
+#include "town/player/record.h"
 #include "shared/game_state.h"
 #include "shared/audio_commands.h"
 #include "common.h"
@@ -31,7 +32,6 @@ typedef struct {
     s16 digits[3];
 } EffectFrame;
 
-extern u8 scene_object_payload_alias[];
 extern s32 camera_height_mode[3];
 
 #include "town/shop/display_objects.h"
@@ -43,12 +43,6 @@ extern s32 camera_height_mode[3];
    /* object in update_betting_effect */
 
 
-typedef struct S_800211A4_5 {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x8];
-    u16 unk_10;
-} S_800211A4_5;   /* primitive in update_betting_effect */
 
 typedef struct S_800211A4_10 {
     u8 pad_00[0x14];
@@ -65,7 +59,7 @@ typedef struct S_800211A4_12 {
 void update_betting_effect(TownEffect *input)
 {
     GameWork *controls;
-    S_800211A4_5 *primitive;
+    TownPlayerRecord *primitive;
     SpinPhaseWork *child;
     TownEffect *effect = input;
     EffectFrame frame;
@@ -77,7 +71,7 @@ void update_betting_effect(TownEffect *input)
     controls = &g_game_work;
     child = NODE_BODY(effect->child);
     state = effect->state;
-    primitive = (S_800211A4_5 *)scene_object_payload_alias;
+    primitive = &scene_object_payload_alias;
     switch (state) {
 
     case 0:
@@ -142,7 +136,7 @@ void update_betting_effect(TownEffect *input)
                 object_child->scale_x =
                     object_child->scale_y = 0x1000;
                 object_child->flags |= 0x000C;
-                object_child->source = *(u32 *)(D_80024450 + (column << 2));
+                object_child->source = *(u32 *)(betting_column_sprite_sources + (column << 2));
                 object_child->unk_04 = 0;
                 object_child->frame_ticks = 0;
                 object_child->color.word = 0x00808080;
@@ -170,10 +164,10 @@ void update_betting_effect(TownEffect *input)
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            primitive->unk_10 = 0;
+            primitive->facing = 0;
             apply_global_scene_value(town_scene_record_handlers);
-            primitive->unk_00 = invoke_object_state_callback;
-            primitive->unk_04 = draw_translucent_gradient_line_list;
+            primitive->action_callback = invoke_object_state_callback;
+            primitive->sub_callback = (void (*)())draw_translucent_gradient_line_list;
         }
         child->phase = 1;
         child->phase_value = 16;
@@ -235,15 +229,13 @@ void update_betting_effect(TownEffect *input)
     case 3:
     {
         ObjectPosition *motion;
-        u16 *prim_angle;
         s16 *timer_ptr;
         ObjectPosition *motion_words;
         s32 x_speed;
         s32 current_y;
         s32 target_y;
-        prim_angle = (u16 *)primitive;
         timer_ptr = &effect->timer;
-        prim_angle[8] = (prim_angle[8] + 0x200) & 0xFFF;
+        primitive->facing = (primitive->facing + 0x200) & 0xFFF;
         if (--*timer_ptr <= 0) {
             *timer_ptr = 10;
             motion = &view_reference_entity;
@@ -260,12 +252,10 @@ void update_betting_effect(TownEffect *input)
 
     case 11:
     {
-        u16 *prim_angle;
         u16 *timer_ptr;
         s32 timer_left;
-        prim_angle = (u16 *)primitive;
         timer_ptr = (u16 *)&effect->timer;
-        prim_angle[8] = (prim_angle[8] + 0x200) & 0xFFF;
+        primitive->facing = (primitive->facing + 0x200) & 0xFFF;
         timer_left = *timer_ptr - 1;
         *timer_ptr = (s16)timer_left;
         if ((s16)timer_left <= 0) {
@@ -284,8 +274,8 @@ void update_betting_effect(TownEffect *input)
         ObjectPosition *motion;
         s32 angle;
         motion = &view_reference_entity;
-        angle = (primitive->unk_10 + 0x200) & 0xFFF;
-        primitive->unk_10 = angle;
+        angle = ((u16)primitive->facing + 0x200) & 0xFFF;
+        primitive->facing = angle;
         if (motion->z.v < (s32)0xFF000000 || angle != 0) {
             break;
         }
@@ -435,7 +425,7 @@ void update_betting_effect(TownEffect *input)
             SD_Call(0x508);
             {
                 s32 z_speed;
-                count_or_addr = (s32)(scene_object_payload_alias + 0x2C8);
+                count_or_addr = (s32)&view_reference_entity;
                 z_speed = (s32)0xFFFD0000;
                 ((S_800211A4_10 *)((u8 *)count_or_addr))->unk_14 = z_speed;
             }

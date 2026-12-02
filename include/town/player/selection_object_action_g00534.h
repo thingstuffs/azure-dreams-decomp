@@ -33,11 +33,9 @@ extern u8 item_suffix_strings_herb[];
 extern u8 town_drop_monster_rejected_message[];
 extern u8 town_monster_entries_full_message[];
 extern u8 town_special_range_item_rejected_message[];
-extern s32 town_motion_action_address;
 extern s32 town_target_height_offset;
 extern s32 town_record_capacities[];
 extern s32 town_interaction_pending;
-extern void (*town_player_action_callback)(void *object, void *position, void *callback_data);
 
 
 /* Functions defined in this translation unit. */

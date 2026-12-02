@@ -67,7 +67,7 @@ void show_delayed_scene_tile_until_complete(SceneTileObject *object);
 /* update_effect_position_spin_phases.c */
 void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition *target_arg, SpriteFrameState *effect_arg);
 
-extern u8 D_8002004C[];
-extern u8 D_800245DC[];
+extern u8 spin_phase_icon_upload_rect[];
+extern u8 spin_phase_icon_pixel_frames[];
 
 #endif

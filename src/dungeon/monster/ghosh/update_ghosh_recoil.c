@@ -52,7 +52,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 return;
             }
             body->action_phase = 0;
-            begin_actor_display_action(body, motion, sprite, D_801746CC);
+            begin_actor_display_action(body, motion, sprite, ghosh_defeat_direction_frames);
             return;
         }
         final_state = 3;
@@ -140,7 +140,7 @@ void update_ghosh_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_x.v = 0;
             if (body->unk_B4.parts.mode == 0) {
                 body->action_phase = 0;
-                begin_actor_display_action(body, motion, sprite, D_801746CC);
+                begin_actor_display_action(body, motion, sprite, ghosh_defeat_direction_frames);
                 return;
             } else {
                 u8 *result_bits = ghosh_action_resume_address;

@@ -199,7 +199,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
                 effect_sprite->color.c.r = 0x80;
                 register_node(effect, project_sprite_chain);
 
-                anim_table = D_800E2410;
+                anim_table = u_boat_item_action_effect_direction_frames;
                 effect_sprite->frameTable = anim_table;
                 anim_entry = (u8 *)((u32)(((g_game_work.view.camera_rotation.parts.viewAngle +
                           actor->facing + 0x100) >> 9) & 7) + (u32)anim_table);

@@ -33,9 +33,9 @@ void play_reset_pose_until_player_input(ActorRecord *actor, void *context, void 
         break;
     case 1:
         if (*(u16 *)(&camera->buttons) != 0) {
-            *(u8 **)((u8 *)animation + 0x2C) = D_800DD010;
+            *(u8 **)((u8 *)animation + 0x2C) = player_camera_reset_exit_direction_frames;
             set_sprite_animation_frame(animation,
-                D_800DD010[((camera->view.camera_rotation.parts.viewAngle +
+                player_camera_reset_exit_direction_frames[((camera->view.camera_rotation.parts.viewAngle +
                     camera_actor->facing + 0x100) >> 9) & 7], 0, 1);
             actor_state->action_phase += 1;
 

@@ -5,7 +5,6 @@
 #include "town/player/object.h"
 
 #include "town/player/object/entity_record_fields.h"                     /* extern */
-extern void D_80098104();
 
 
 /* Assign the state table, clear the global flag, set the counter to 12, and initialize the target. */

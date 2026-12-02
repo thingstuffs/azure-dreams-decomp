@@ -81,4 +81,6 @@ void update_owner_class_bits(void *entity);
 #include "shared/entity.h"
 s32 func_80042900(ActorRecord *entry, s32 effect_id);
 
+void map_familiar_spawn_variant_code(DungeonItemEntry *input);
+
 #endif

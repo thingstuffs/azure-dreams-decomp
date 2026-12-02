@@ -15,6 +15,6 @@ extern s16 D_80017968;
 extern s32 *D_80017A98;
 extern s32 D_80017D64;
 extern u8 D_80019950[];
-extern s8 D_8001ABF9;
-extern s8 D_8001BD48[];
+extern s8 cherrl_house_scene02_default_script;
+extern s8 hospital_first_nurse_event_default_script[];
 #endif

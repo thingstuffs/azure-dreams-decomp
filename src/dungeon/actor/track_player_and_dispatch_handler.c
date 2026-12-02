@@ -1,4 +1,5 @@
 #include "town/scene/collision.h"
+#include "town/player/record.h"
 #include "town/scene/active_object_overlap_g00529.h"
 #include "shared/position_query.h"
 #include "common.h"
@@ -12,13 +13,13 @@
 #include "town/event/state.h"
 #include "dungeon/data.h"
 #include "town/player/state.h"
+#include "town/player.h"
+#include "town/player/position_handlers.h"
+#include "town/player/interaction_updates.h"
+#include "town/player/input.h"
+#include "town/event/motion.h"
+#include "town.h"
 
-
-typedef struct {
-    s32 current;
-    u8 pad04[0x28];
-    s32 previous_owner;
-} TownState;
 
 typedef void (*DispatchFn)(void *, void *, void *, s32);
 
@@ -33,15 +34,9 @@ typedef struct S_7FFFE25C_4 {
 } S_7FFFE25C_4;   /* ((Rec_D_80082D58 *)arg0)->unk_58 in track_player_and_dispatch_handler */
 
 
-extern TownState scene_object_payload_alias;
 extern CollisionBounds view_reference_bounds;
 
-extern u8 town_actor_interaction_address[];
 #include "town/data.h"
-extern u8 town_interaction_action_address[];
-extern s32 town_timed_state_address;
-extern s32 scene_fallback_request_address;
-extern u8 town_input_motion_address[];
 
 extern s32 check_object_type_and_data_tag(void *);
 #include "town/map.h"
@@ -49,10 +44,10 @@ extern s32 check_object_type_and_data_tag(void *);
 /* Adjusts the position and dispatches the current state handler for the owner. */
 void track_player_and_dispatch_handler(Rec_D_80082D58 *context, MovingCollider *owner, ObjectPosition *adjusted_pos, s32 dispatch_param)
 {
-    TownState *state = &scene_object_payload_alias;
+    TownPlayerRecord *state = &scene_object_payload_alias;
     CollisionBounds *offset = &view_reference_bounds;
-    s32 previous_owner = state->previous_owner;
-    s32 current;
+    void *previous_owner = state->carried_object;
+    void (*current)();
     s32 target_z;
     s32 dispatched;
 
@@ -70,7 +65,7 @@ void track_player_and_dispatch_handler(Rec_D_80082D58 *context, MovingCollider *
             target_z + owner->head.bounds->size_z;
     }
 
-    current = scene_object_payload_alias.current;
+    current = scene_object_payload_alias.action_callback;
     dispatched = 1;
 
     {
@@ -79,31 +74,31 @@ void track_player_and_dispatch_handler(Rec_D_80082D58 *context, MovingCollider *
         void *dispatch_pos;
         void *handler;
 
-        if (current == (s32)town_interaction_action_address || current == (s32)&town_threshold_update_address) {
+        if (current == update_actor_interaction_actions || current == update_airborne_object_until_ground) {
             dispatch_context = context;
             dispatch_owner = owner;
             handler = ((S_7FFFE25C_4 *)(context->unk_58))->unk_08;
             dispatch_pos = adjusted_pos;
             ((DispatchFn)handler)(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
-        } else if (current == (s32)town_input_motion_address) {
+        } else if (current == update_input_motion_and_action) {
             dispatch_context = context;
             dispatch_owner = owner;
             handler = ((S_7FFFE25C_4 *)(context->unk_58))->unk_14;
             dispatch_pos = adjusted_pos;
             ((DispatchFn)handler)(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
-        } else if (current == (s32)&town_timed_state_address) {
+        } else if (current == update_entity_and_dispatch_timed_state) {
             dispatch_context = context;
             dispatch_owner = owner;
             handler = ((S_7FFFE25C_4 *)(context->unk_58))->unk_0C;
             dispatch_pos = adjusted_pos;
             ((DispatchFn)handler)(dispatch_context, dispatch_owner, dispatch_pos, dispatch_param);
-        } else if (current == (s32)&scene_fallback_request_address) {
+        } else if (current == dispatch_fallback_request) {
             unlink_and_remove_scene_object(context, owner, adjusted_pos, dispatch_param);
-        } else if (!(current == (s32)&update_actor_with_interaction_state || current == (s32)tracked_actor_callback_address ||
-            current == (s32)town_actor_interaction_address || current == (s32)&town_busy_countdown_address ||
-            current == (s32)&town_input_object_address || current == (s32)&town_threshold_interaction_address ||
-            current == (s32)&town_radial_motion_address || current == (s32)&scene_deferred_dispatch_address ||
-            current == (s32)&scene_idle_callback_address || service_script_controller() != 0) || previous_owner != (s32)owner) {
+        } else if (!(current == update_actor_with_interaction_state || current == update_actor_movement_and_interaction ||
+            current == update_actor_position_and_interaction || current == update_ground_countdown_unless_busy ||
+            current == update_town_object_from_input || current == update_threshold_object_with_interaction ||
+            current == update_actor_movement_with_radial_effects || current == dispatch_deferred_callback ||
+            current == no_op_scene_callback_b || service_script_controller() != 0) || previous_owner != owner) {
             dispatch_context = context;
             dispatch_owner = owner;
             handler = ((S_7FFFE25C_4 *)(context->unk_58))->unk_10;

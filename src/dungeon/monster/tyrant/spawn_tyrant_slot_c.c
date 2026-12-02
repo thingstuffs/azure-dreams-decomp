@@ -34,11 +34,11 @@ typedef struct S_func_80158898_4 {
 
 void func_80158AA4(void *actor, T_80170AA4_S_80170AA4_2 *motion, void *part);
 void update_a_dungeon_actor_s_behavior_facing_animation_state(ActorRecord *actor_arg, ObjectPosition *context_arg, SpriteFrameState *map_object_arg, ActorRecord *actor_state_arg);
-extern M2C_UNK D_8015BFB8;
-extern M2C_UNK D_8015C000;
+extern M2C_UNK tyrant_slot_c_direction_frames;
+extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
 
 /* Allocate a dungeon object and initialize its placement, flags, and behavior. */
-/* Creates Tyrant with default frames at D_8015BFB8, applies spawn flags, and attempts valid tile
+/* Creates Tyrant with default frames at tyrant_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
  void *update_variant_part_brightness(s16 spawn_flags, s16 x, s16 y, s16 config_value) {
     ActorRecord *object_state;
@@ -71,7 +71,7 @@ extern M2C_UNK D_8015C000;
         mode_or_roll = spawn_flags & 3;
         placement->tile_y = saved_y;
         behavior = body;
-        placement->frameTable = &D_8015BFB8;
+        placement->frameTable = &tyrant_slot_c_direction_frames;
         placement->tile_x = saved_x;
         if (mode_or_roll == 1) {
             state_flags = object_state->action_state_flags;
@@ -90,7 +90,7 @@ extern M2C_UNK D_8015C000;
                 if (mode_or_roll & 1) {
                     object_state->flags1C = (object_state->flags1C | 0x200);
                     set_or_clear_actor_status_slot(object_state, 1, (generate_random_value() & 0x3F) | 0x20);
-                    placement->frameTable = &D_8015C000;
+                    placement->frameTable = &tyrant_slot_c_sleep_direction_frames;
                 }
             }
         }

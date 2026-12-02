@@ -60,7 +60,7 @@ s32 is_default_object_data(TownObjectRecord *);
 /* extern */
 extern void D_800CBAAC(S_800CBAAC_0 *, ObjectPosition *, SpriteFrameState *);
 
-extern void *D_800D68B0[];
+extern void *variant_object_sprite_sources[];
 
 /* Functions defined in this translation unit. */
 void update_entity_relative_position(TownVariantSpriteBody *entity, struct ObjectPosition *out_pos);

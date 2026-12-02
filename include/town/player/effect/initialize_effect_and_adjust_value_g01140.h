@@ -68,7 +68,7 @@ typedef struct {
 
 void initialize_actor_action_state(struct TownPlayerRecord *object, ObjectPosition *state, struct SpriteFrameState *sprite);
 
-extern s32 D_800D0CC0[];
+extern s32 effect_init_height_offset[];
 /* extern */
 /* extern */
 /* extern */
@@ -87,9 +87,7 @@ extern u8 D_800A5DF8;
 extern short SD_Call(int flags);
 void spawn_directional_effects(ObjectPosition *, s32);
 /* extern */
-extern u8 D_800A5FDC[];
 extern s32 input_angle_with_offset(s32 unused, s32 angle_offset);
-extern s32 map_view_transition_address;
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern u8 D_800903FC[];

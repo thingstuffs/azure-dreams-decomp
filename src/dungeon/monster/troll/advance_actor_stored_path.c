@@ -407,7 +407,7 @@ void reset_troll_facing_animation(ActorRecord *state, ObjectPosition *unused, Sp
                       0);
         return;
     case 0xF:
-        direction_table = D_80175EAC;
+        direction_table = troll_ranged_form_reset_direction_frames;
         previous_table = display->frameTable;
         if (previous_table == direction_table) {
             return;

@@ -19,7 +19,7 @@ typedef struct {
 } Box;
 
 extern Zone race_track_collision_zones[];
-extern Box D_800240E0[];
+extern Box race_track_linked_boxes[];
 
 #define CURRENT_ZONE(F) (race_track_collision_zones[*zone_id].F)
 #define OLD_ZONE(F) (race_track_collision_zones[old_zone].F)
@@ -85,7 +85,7 @@ check_zone:
         if (box_id >= 0 && actor->z.w.i >= -32) {
             {
                 Box *linked_box;
-                velocity = (s32)((u8 *)D_800240E0);
+                velocity = (s32)((u8 *)race_track_linked_boxes);
                 zone_kind = box_id << 3;
                 linked_box = (Box *)(((u8 *)velocity) + zone_kind);
                 candidate = (s32)linked_box;

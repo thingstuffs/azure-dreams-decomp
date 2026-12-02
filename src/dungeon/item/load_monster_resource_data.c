@@ -6,7 +6,7 @@
 #include "dungeon/data.h"
 #include "dungeon/item.h"
 
-extern u8 D_80170800[];
+extern u8 monster_slot_g_module_base[];
 
 /* Load a monster's code module from disc (or reuse the cached one), optionally waiting for the read. */
 MonsterFactory load_monster_code_module(s32 resource_id, void *resource_entry, s32 wait_for_read) {
@@ -55,7 +55,7 @@ MonsterFactory load_monster_code_module(s32 resource_id, void *resource_entry, s
             read_size = 0xC;
             slot_base = slot * 3;
             /* Select a PS1 bank address in the 32-bit address domain. */
-            data = (u8 *)((u32)D_80170800 - (slot_base << 13));
+            data = (u8 *)((u32)monster_slot_g_module_base - (slot_base << 13));
             asset_index = requested_id - 1;
             asset_offset = asset_index * 0x54;
             slot_part = slot * 12 + 0x4340;
@@ -87,7 +87,7 @@ MonsterFactory load_monster_code_module(s32 resource_id, void *resource_entry, s
         } else if (loaded_id == 0x31) {
             data = D_8016A800;
         } else {
-            data = (u8 *)((u32)D_80170800 - (entry->cache_index * 0x6000));
+            data = (u8 *)((u32)monster_slot_g_module_base - (entry->cache_index * 0x6000));
         }
         result = *(MonsterFactory *)data;
     }

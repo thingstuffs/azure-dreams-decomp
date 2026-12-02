@@ -63,7 +63,7 @@ s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_
     u16 element_flags;
 
     parent_state = NULL;
-    primary_values = D_80020090;
+    primary_values = mogura_counter_label_texts;
     secondary_values = D_800200A8;
 
     tw_sd_sq_ld_call(0x24, 0x200);

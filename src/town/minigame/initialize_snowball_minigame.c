@@ -69,7 +69,7 @@ struct TownObject {
 };
 
 
-extern struct CollisionBounds D_80026DC8;
+extern struct CollisionBounds snowball_actor_collision_bounds;
 
 #include "slus.h"
 
@@ -118,7 +118,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
         object_data->scale_x = 0x1000;
         select_record_entry_and_value(object_data, snowball_actor_jump_animation, 0);
         object_data->color.word = 0x00808080;
-        init_scene_node_mode_2(object_part, object->transform, &D_80026DC8);
+        init_scene_node_mode_2(object_part, object->transform, &snowball_actor_collision_bounds);
     }
 
     index = 7;
@@ -190,11 +190,11 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     tile.state = 0;
     tile.delay = 0x10;
     tile.owner = root_part;
-    tile.text = D_80026F04[0];
+    tile.text = snowball_scoreboard_row_label_pointer[0];
     create_text_sprite_object(retire_delayed_scene_text_on_completion, &tile);
 
     {
-        void **image_base = D_80026EE0;
+        void **image_base = snowball_scoreboard_column_labels;
 
         images = image_base;
     }
@@ -214,7 +214,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 
     tile.x = 0x7E;
     tile.y = 0x44;
-    tile.text = D_80026F08[0];
+    tile.text = snowball_banner_text_pointer[0];
     create_text_sprite_object(retire_scene_text_after_terminal_phase, &tile);
     return 0;
 }

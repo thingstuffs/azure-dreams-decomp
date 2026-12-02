@@ -6,7 +6,6 @@
 #include "town/player/item.h"
 #include "town/event/state.h"
 
-extern s32 scene_object_payload_alias;
 
 
 
@@ -28,7 +27,7 @@ void plt_carry_item_del_ext(void) {
     u8 *saved_object;
     void *context;
 
-    base = (TownPlayerRecord *)&scene_object_payload_alias;
+    base = &scene_object_payload_alias;
     context = base;
     input_values = NODE_HEADER(base);
     position = input_values->position;

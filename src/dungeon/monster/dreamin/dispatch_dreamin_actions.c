@@ -163,7 +163,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
                 player = primary_actor_record;
                 state->facing = result;
                 if (player->action_id == 0x11) {
-                    begin_actor_spell_action(actor, context, sprite, D_8017389C, dreamin_action_continuation_address);
+                    begin_actor_spell_action(actor, context, sprite, dreamin_spell_direction_frames, dreamin_action_continuation_address);
                     return;
                 }
                                         /* fallthrough */
@@ -174,7 +174,7 @@ void dispatch_dreamin_actions(ActorRecord *actor, ObjectPosition *context, Sprit
             case 1:
             case 2:
             case 3:
-                begin_actor_spell_action(actor, context, sprite, D_8017389C, dreamin_action_continuation_address);
+                begin_actor_spell_action(actor, context, sprite, dreamin_spell_direction_frames, dreamin_action_continuation_address);
                 return;
 
             case 4:

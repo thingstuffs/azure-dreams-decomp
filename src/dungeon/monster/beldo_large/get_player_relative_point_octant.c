@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared/entity_objects.h"
+#include "dungeon/monster/beldo_large.h"
 
 
 

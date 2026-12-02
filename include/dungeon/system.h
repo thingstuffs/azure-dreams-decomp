@@ -69,4 +69,6 @@ extern s32 D_800DCF3C;
 extern s32 D_800DCF44;
 extern s32 D_800DCF48;
 
+void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_value);
+
 #endif

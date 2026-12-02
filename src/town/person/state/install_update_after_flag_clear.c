@@ -14,6 +14,6 @@ void install_update_after_flag_clear(TownObjectRecord *object, ObjectPosition *p
     start_person_target_move(object, position, output);
     updateObject = object;
     stagedUpdateValue = output;
-    initialize_object_entries(updateObject, stagedUpdateValue, D_800D5590);
+    initialize_object_entries(updateObject, stagedUpdateValue, update_after_flag_clear_heading_entries);
     object->handler = reset_menu_state;
 }

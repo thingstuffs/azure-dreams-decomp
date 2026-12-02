@@ -39,6 +39,11 @@ void dispatch_state_callback_by_mode(struct TownPlayerRecord *object, struct Obj
 void forward_player_state_update(TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 void forward_state_callback_dispatch(struct TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 mode);
 void no_op_scene_callback_b(void);
+/* The deferred player action: installed by the item and interaction states, run with the player body,
+ * its position and sprite (dispatch_state_callback_by_mode) or three words (dispatch_deferred_callback). */
+extern void (*town_player_action_callback)();
+/* An action routine installed in the player body; no C definition yet. */
+void update_threshold_object_with_interaction();
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/entity.h"
@@ -120,6 +125,8 @@ void set_player_travel_timing(struct TownPlayerRecord *actor, ObjectPosition *mo
 void tick_countdown_and_reset_value(TownPlayerRecord *state, ObjectPosition *value, struct SpriteFrameState *sprite);
 
 void update_falling_actor_and_handle_ground(TownPlayerRecord *context, ObjectPosition *actor, struct SpriteFrameState *sprite);
+/* A placed copy of update_falling_actor_and_handle_ground, installed by address. */
+void D_8009AB74(TownPlayerRecord *context, ObjectPosition *actor, struct SpriteFrameState *sprite);
 
 void initialize_record_with_update_parameters(struct TownPlayerRecord *record, ObjectPosition *update_value, struct SpriteFrameState *sprite);
 

@@ -39,4 +39,6 @@ extern u8 dungeon_item_registered_into_bag_tail_message[];
 extern u8 dungeon_lift_floor_forbidden_tail_message[];
 extern u8 dungeon_lift_object_dislike_tail_message[];
 extern u8 dungeon_lift_object_too_heavy_tail_message[];
+s32 distribute_experience_awards(ActorRecord *source);
+
 #endif

@@ -39,7 +39,7 @@ void advance_player_position_and_angle(TownPlayerRecord *work_data, ObjectPositi
             ((work->target_x << 16) - x) / remaining;
         y = pos->y.v;
         pos->y.v = y +
-            ((work->target_y << 16) - y) / (s16)work->timer;
+            ((work->target_y << 16) - y) / work->timer;
     }
     pos->z.w.i = query_lowered_transform_position(pos);
 }

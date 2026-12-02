@@ -13,7 +13,7 @@
 
 extern u8 nyuel_slot_a_action_callback[];
 extern u8 nyuel_frame_set_5[];
-extern u8 D_80150F00[];
+extern u8 nyuel_slot_a_sleep_direction_frames[];
 extern u8 D_8014CA98[];
 
 #endif

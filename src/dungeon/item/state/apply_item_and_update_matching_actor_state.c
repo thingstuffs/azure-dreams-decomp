@@ -65,13 +65,13 @@ s32 apply_item_and_update_matching_actor_state(void *entity, DungeonItemEntry *a
 
             message_id = get_unused_text_buffer();
             if (match_state < 0) {
-                clear_byte_and_advance(expand_text_control_codes(D_800E0F2D,
+                clear_byte_and_advance(expand_text_control_codes(familiar_feed_partial_mp_suffix_text,
                                             append_entity_display_text(entity, message_id)));
             } else if (match_state != 0) {
-                clear_byte_and_advance(expand_text_control_codes(D_800E0F44,
+                clear_byte_and_advance(expand_text_control_codes(familiar_feed_max_mp_growth_suffix_text,
                                             append_entity_display_text(entity, message_id)));
             } else {
-                clear_byte_and_advance(expand_text_control_codes(D_800E0F65,
+                clear_byte_and_advance(expand_text_control_codes(familiar_feed_full_mp_suffix_text,
                                             append_entity_display_text(entity, message_id)));
             }
             display_text_with_fullwidth_adjustment(message_id);
@@ -80,7 +80,7 @@ s32 apply_item_and_update_matching_actor_state(void *entity, DungeonItemEntry *a
         create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, 0x702);
         clear_item_slot(action_id);
     } else {
-        display_formatted_context_message(D_800E0F85);
+        display_formatted_context_message(item_invalid_target_message);
         play_sound_if_enabled(0x506);
     }
     g_dungeon_status.activity_counts.parts.pending_action_count--;

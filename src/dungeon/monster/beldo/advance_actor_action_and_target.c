@@ -182,10 +182,10 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
         action->action_timer = 0;
         action->action_phase++;
         play_sound_if_enabled(0x703);
-        (sprite->frameTable) = D_80173EDC;
+        (sprite->frameTable) = beldo_spell_direction_frames;
         select_sprite_entry(
             sprite,
-            D_80173EDC[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            beldo_spell_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         return;
 

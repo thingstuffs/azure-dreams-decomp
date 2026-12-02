@@ -16,7 +16,7 @@ struct DungeonItemEntry;
 #include "town/shop/position.h"
 /* extern */
 ObjectNodeHeader *create_item_menu_display_controller(ItemMenuStateNode *owner, s32 position, s32 x, s32 y, void *entry);
-extern s32 D_800891F4;
+extern s32 item_menu_page_indicator_flash_color;
 extern u8 D_800AF96C[];
 #include "engine/menu.h"
 extern int get_item_name(struct DungeonItemEntry *entry);

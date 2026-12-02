@@ -44,9 +44,9 @@ void advance_familiar_defeat_sequence(ActorRecord *work, ObjectPosition *part_a,
         object = scan_actor_along_heading(actor, part_b->tile_x, part_b->tile_y,
                                actor->facing, 0x10);
         actor->target = object;
-        part_b->frameTable = D_801738A4;
+        part_b->frameTable = dreamin_hypnosis_direction_frames;
         select_sprite_entry(part_b,
-            D_801738A4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            dreamin_hypnosis_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         play_sound_if_enabled(0x812);
         work->action_phase = work->action_phase + 1;

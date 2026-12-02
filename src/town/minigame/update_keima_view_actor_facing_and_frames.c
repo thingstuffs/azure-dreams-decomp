@@ -1,4 +1,5 @@
 #include "shared/sprite_frame_state.h"
+#include "town/player/record.h"
 #include "town/scene/resource_request_data.h"
 #include "shared/minigame_body.h"
 #include "common.h"
@@ -25,7 +26,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, void *out
 {
     KeimaPathActor *caller_obj = object;
     Copy24 *output_bytes = output;
-    MinigameBody *state_base = &scene_object_payload_alias;
+    TownPlayerRecord *state_base = &scene_object_payload_alias;
     s32 state;
     s32 initial_magnitude;
     s32 magnitude;
@@ -34,7 +35,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, void *out
     advance_sprite_animation_and_textures(entity_data);
     *output_bytes = *(Copy24 *)((u8 *)(&view_reference_entity));
     object->facing.u =
-        (0x1400 - (*(u16 *)&state_base->unk_10)) & 0xFFF;
+        (0x1400 - state_base->facing) & 0xFFF;
 
     state = object->state.s;
     switch (state) {
@@ -53,7 +54,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, void *out
         object->state.u++;
         /* fallthrough */
     case 2:
-        if (state_base->player_state == 2) {
+        if (state_base->state == 2) {
             (*(void * *)((u8 *)entity_data + 0x2C)) = minigame_motion_frames;
             select_sprite_entry(entity_data,
                 minigame_motion_frames[((*(s16 *)(D_80083220 + 8) +
@@ -64,7 +65,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, void *out
         break;
 
     case 3:
-        magnitude = state_base->player_speed;
+        magnitude = state_base->speed;
         magnitude = abs(magnitude);
         if (0xFFFF >= magnitude) {
             (*(void * *)((u8 *)entity_data + 0x2C)) = town_minigame_directional_frames;
@@ -76,7 +77,7 @@ void update_keima_view_actor_facing_and_frames(KeimaPathActor *object, void *out
         break;
 
     case 4:
-        magnitude = state_base->player_speed;
+        magnitude = state_base->speed;
         magnitude = abs(magnitude);
         if (0xFFFF < magnitude) {
             direction_table = minigame_motion_frames;

@@ -6,6 +6,7 @@
 #include "shared/record_ptrs.h"
 #include "town/scene/event.h"
 #include "town/player/state.h"
+#include "shared/town_root.h"
 
 extern char D_8001C8AF[];
 extern char D_8001C8DC[];
@@ -44,9 +45,9 @@ char *select_message_text_by_pad14(void *unused_0, s32 unused_1, s32 dialogue_id
             clear_script_flag_bit(F_sbs32_pad35);
             set_script_flag_bit(F_sbs32_pad34);
             {
-                u8 *globals_base = (u8 *)0x80010000;
-                (*(void (**)(s32))((u8 *)*(void **)((u8 *)*(void **)(globals_base + 0x6000) + 0x20) + 0x258))(1);
-                if (*(s32 *)((u8 *)*(void **)((u8 *)*(void **)(globals_base + 0x6000) + 0x1C) + 8) < 0x460) {
+                TownResidentPage *globals_base = (TownResidentPage *)0x80010000;
+                globals_base->scene_root->services->callback_258(1);
+                if (globals_base->scene_root->position->y < 0x460) {
                     return D_800224EE;
                 }
                 return D_8002242C;

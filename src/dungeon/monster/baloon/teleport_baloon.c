@@ -24,7 +24,6 @@
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern void create_anchored_directional_object(void *, void *, void *, ActorRecord *, s32);
 extern void create_timed_collision_effect(ActorRecord *, ObjectPosition *, SpriteFrameState *, s32, s32, s32);
 
 /* Advances the entity animation sequence and relocates it to a distant tile. */
@@ -69,9 +68,9 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         return;
 
     case 1:
-        (sprite->frameTable) = D_800E23B8;
+        (sprite->frameTable) = baloon_teleport_start_direction_frames;
         select_sprite_entry(sprite,
-            D_800E23B8[((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7],
+            baloon_teleport_start_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7],
             0);
         body->action_timer = 0;
         body->action_phase++;
@@ -81,9 +80,9 @@ void teleport_baloon(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
         if ((++body->action_timer) < 9) {
             return;
         }
-        (sprite->frameTable) = D_800E23C0;
+        (sprite->frameTable) = baloon_teleport_burst_direction_frames;
         select_sprite_entry(sprite,
-            D_800E23C0[((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7],
+            baloon_teleport_burst_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7],
             0);
         body->action_timer = 0;
         body->action_phase++;

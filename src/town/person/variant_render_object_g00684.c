@@ -28,7 +28,7 @@ void *create_and_invoke_render_object(TownObjectRecord *owner, s32 resource_inde
     render_data->scale_x = 0x1000;
     render_data->color.word = 0x808080;
     state->slot = resource_index;
-    render_data->source = D_800D68B0[resource_index];
+    render_data->source = variant_object_sprite_sources[resource_index];
     register_node(object, project_sprite_chain);
     ((void (*)(TownVariantSpriteBody *, ObjectPosition *, SpriteFrameState *))object->update_callback)(state, position, render_data);
     return object;
@@ -66,7 +66,7 @@ void initialize_record_from_table_index(TownObjectRecord *record_data, ObjectPos
 
     table_index = record_data->variant;
     record_data->slot = (s32) table_index;
-    state->source = D_800D68B0[table_index];
+    state->source = variant_object_sprite_sources[table_index];
     init_scene_node_mode_3(record_data, context, &flat_object_bounds);
     initialize_optional_object_state(record_data, context, state, 0);
     NODE_HEADER(record_data)->update_callback = &D_800CBAAC;

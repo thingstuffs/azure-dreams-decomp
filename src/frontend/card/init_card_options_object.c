@@ -15,7 +15,7 @@ typedef void (*Callback)(CardDevCommandPanel *panel);
 /* Initializes or retrieves the memory card options object. */
 void * init_card_options_object(ObjectNodeHeader *owner) {
     s32 object_status;
-    u8 *object = D_80409C90;
+    u8 *object = card_dev_options_object;
     CardDevCommandPanel *subobject;
     u8 *object_arg;
 

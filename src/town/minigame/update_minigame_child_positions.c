@@ -63,7 +63,7 @@ void update_minigame_child_positions(PairedIndicators *state)
                 color = 0x00808080;
                 ((SpriteFrameState *)kind)->scale_y = 0x800;
                 ((SpriteFrameState *)kind)->scale_x = 0x800;
-                ((SpriteFrameState *)kind)->source = D_800F8E9C;
+                ((SpriteFrameState *)kind)->source = minigame_paired_indicator_sprite_source;
                 ((SpriteFrameState *)kind)->unk_04 = 0;
                 ((SpriteFrameState *)kind)->frame_ticks = 0;
                 ((SpriteFrameState *)kind)->color.word = color;

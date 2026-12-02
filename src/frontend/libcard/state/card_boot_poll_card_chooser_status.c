@@ -26,7 +26,7 @@ void card_boot_poll_card_chooser_status(CardChooserBody *state) {
     if (callback_index != 0) {
         state->wait_notice_state = 0;
         state->slot_status = callback_index;
-        callback = D_8002809C[callback_index];
+        callback = card_chooser_status_callbacks[callback_index];
         state->unk_34 = callback_index;
         (NODE_HEADER(state))->update_callback = callback;
         return;

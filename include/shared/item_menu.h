@@ -33,7 +33,7 @@ typedef struct ItemMenuTransition ItemMenuDelayState;
 /* Signed flag word at +0x1C of the shop record. */
 
 /* Second 16-byte record of one item-menu display part (rebuild_pointer_pool bank B).
- * Word +0 is the part's packed colour word (update_item_menu_selection stores D_800891F4 there and
+ * Word +0 is the part's packed colour word (update_item_menu_selection stores item_menu_page_indicator_flash_color there and
  * fade_color_to_gray eases it toward grey); x/y are the part's screen offsets. */
 typedef struct ItemMenuPartPosition {
     SpriteColor color; /* packed red/green/blue/code word */

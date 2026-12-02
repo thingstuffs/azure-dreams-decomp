@@ -56,7 +56,6 @@ extern struct {
     int pad[2];
 } active_node_list_head;
 #include "town/map.h"
-extern s8 scene_object_payload_alias[0x30];
 extern u8 carried_object_response_script[];
 extern u8 D_8006C8F7[];
 extern u8 D_8006C982[];

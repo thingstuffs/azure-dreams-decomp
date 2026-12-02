@@ -3,14 +3,9 @@
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
-typedef unsigned char u8;
-typedef signed char s8;
-typedef short s16;
-typedef int s32;
+#include "common.h"
+#include "engine/entity.h"
 
-
-
-extern void init_monster_from_stats();
 extern void *create_player_tile_actor_at_coordinates();
 
 

@@ -154,4 +154,7 @@ s32 roll_sleep_effect(ActorRecord *record, s16 chance, s8 action);
 
 extern u8 D_800260DC[];
 
+s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, SpriteFrameState *target_ptr, ActorRecord *actor_ptr);
+s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position, SpriteFrameState *tile, void *object);
+
 #endif

@@ -42,6 +42,6 @@ extern u8 dungeon_attached_effect_magic_blocked_tail_message[];
 extern u8 dungeon_attached_effect_magic_paralyze_lead_message[];
 extern u8 dungeon_attached_effect_wand_block_lead_message[];
 extern u8 dungeon_attached_effect_wand_paralyze_lead_message[];
-extern u8 D_800892C4[];
+extern u8 attached_effect_status_suffix_text[];
 
 #endif

@@ -3,15 +3,16 @@
 #include "town/scene.h"
 #include "town/scene/progress_data.h"
 #include "shared/town_pointees.h"
+#include "shared/town_root.h"
 
 /* Store the step count and advance the state counter by twice that count plus one. */
 void store_step_count_and_advance_state(s32 step_count) {
-    void *root;
+    Rec_D_80016000 *root;
     TownProgressState *state;
     s32 counter;
 
     root = town_scene_root;
-    state = *(void **)((s8 *)root + 0x40);
+    state = root->event_data;
     counter = state->unk_110;
     scene_progress_step = step_count;
     counter = counter + 1;

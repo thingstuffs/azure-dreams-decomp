@@ -26,10 +26,10 @@ typedef struct ActorSpriteView ActorSpriteView;
 
 void func_80152A3C(void *entity, R03_80170A28_S_80170A28_2 *motion, void *part);
 void func_80152E68(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *state);
-extern M2C_UNK D_8015586C;
+extern M2C_UNK dreamin_slot_b_direction_frames;
 
 /* Allocates and initializes a dungeon object with the requested flags and placement. */
-/* Creates Dreamin with default frames at D_8015586C, applies spawn flags, and attempts valid tile
+/* Creates Dreamin with default frames at dreamin_slot_b_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_dreamin_slot_b(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initial_value) {
     s32 unused_slot;
@@ -64,7 +64,7 @@ void *spawn_dreamin_slot_b(s16 spawn_flags, s16 spawn_x, s16 spawn_y, s16 initia
         spawn_mode = spawn_flags & 3;
         placement->tile_y = saved_y;
         extended_state = body;
-        placement->frameTable = &D_8015586C;
+        placement->frameTable = &dreamin_slot_b_direction_frames;
         placement->tile_x = saved_x;
         if (spawn_mode == 1) {
             flags_14 = state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);

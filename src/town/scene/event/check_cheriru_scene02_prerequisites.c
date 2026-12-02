@@ -17,7 +17,7 @@ s32 check_cherrl_scene02_prerequisites(void) {
         (get_script_flag_mask(F_cheriru_scene02_0) != 0)) {
         set_script_flag_bit(F_sbs24_pad07);
         town_scene_root->position->default_script =
-            &D_8001ABF9;
+            &cherrl_house_scene02_default_script;
         return 1;
     }
     clear_script_flag_bit(F_cheriru_first_cheriru);

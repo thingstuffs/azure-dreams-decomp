@@ -36,13 +36,13 @@ s32 create_shop_display(void)
     u8 value;
 
     base = 0;
-    roots[0] = D_80526790;
-    roots[1] = D_805267A0;
+    roots[0] = shop_display_label_text_pair;
+    roots[1] = shop_display_counter_buffer_pair;
     create_value_object(0x5A);
     func_800351A8(0x3B, 0);
 
     obj = func_800373DC(2);
-    copy_src = D_805267A8;
+    copy_src = shop_display_counter_text_template;
     i = 2;
     if (obj != 0) {
         base = NODE_BODY(obj);

@@ -27,9 +27,9 @@ extern u8 child_texture_entries[];
 extern u8 child_object_update_address[];
 extern u8 D_80158BF8[];
 extern u8 D_80159400[];
-extern u8 D_8015D140[];
-extern u8 D_8015D168[];
-extern u8 D_8015D188[];
+extern u8 kid_slot_c_direction_frames[];
+extern u8 kid_slot_c_child_display_direction_frames[];
+extern u8 kid_slot_c_sleep_direction_frames[];
 
 /* Allocate and initialize an object and its child items for the given kind. */
 

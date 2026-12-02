@@ -34,7 +34,7 @@ s32 has_listed_resource_in_slots(void) {
     return 0;
 }
 
-/* Return the slot whose mapped pointer matches D_80080EA8, or -1. */
+/* Return the slot whose mapped pointer matches town_character_reusable_resource, or -1. */
 s32 find_slot_for_resource_entry(void) {
 
 

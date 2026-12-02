@@ -99,12 +99,10 @@ extern s32 loaded_sprite_bundle_attributes;
 extern u8 town_position_reference_state[];
 extern s32 camera_turn_lock[];
 extern s32 camera_height_mode[];
-extern s32 scene_object_payload_alias;
 
 #include "town/data.h"
 extern s32 player_reset_direction_frames;
 extern u8 window_node_list_storage[];
-extern s32 town_position_callback_address[3];
 extern u8 D_800A5638[];
 
 

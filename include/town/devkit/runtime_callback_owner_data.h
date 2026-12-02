@@ -20,7 +20,7 @@ extern u8 devkit_scene_list_rows[16];
 extern s32 devkit_entry_list_busy_flag[3];
 extern u8 devkit_redraw_assert_format[16];
 extern s32 * devkit_row_key_remap_table_ptr[];
-extern u8 D_80702C00[];
+extern u8 devkit_runtime_scene_entry_indices[];
 typedef struct {
     u8 bytes[4];
 } ByteTable;
@@ -41,7 +41,7 @@ typedef struct {
 
 extern DevEntry D_80700724[];
 extern DevSlot D_80700734[][2];
-extern ByteTable D_80700BC4;
+extern ByteTable devkit_callback_lookup_bytes;
 extern WordBytes D_80700C04;
 
 #endif

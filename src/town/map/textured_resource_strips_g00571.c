@@ -5,6 +5,7 @@
 #include "shared/object_node.h"
 #include "town/map.h"
 #include "shared/gpu_packets.h"
+#include "sdk/libgpu.h"
 #include "town/menu/motion.h"
 
 /* Process linked states until a nonzero signed 16-bit result or the end of the chain. */

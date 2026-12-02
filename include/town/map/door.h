@@ -117,10 +117,9 @@ extern void sync_resident_flag_pairs(void);
 
 extern s32 town_door_collision_bounds;
 extern ListHead active_node_list_head;
-extern s32 D_800D4404;
+extern s32 dungeon_entrance_door_key;
 extern DoorTransitionEffect door_transition_state;
 extern s16 current_dungeon_floor;
-extern s32 scene_object_payload_alias;
 
 
 

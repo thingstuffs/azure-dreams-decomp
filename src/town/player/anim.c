@@ -7,5 +7,5 @@
 
 /* Invoke the object's callback. */
 void invoke_object_state_callback(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {
-    ((TownPlayerAction)object->sub_callback)(object, position, sprite);
+    object->sub_callback(object, position, sprite);
 }

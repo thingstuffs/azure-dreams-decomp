@@ -282,7 +282,7 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
 
         actor_in->action_state_flags &= 0xFFF3;
         if (status->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor_in, context_in, sprite_in, D_80174548)) {
+            if (begin_ready_actor_directional_action(actor_in, context_in, sprite_in, volcano_hurt_direction_frames)) {
                 return;
             }
         }
@@ -374,7 +374,7 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
             active_actor = primary_actor_record;
             status->facing = direction;
             if (active_actor->action_id == 0x11) {
-                begin_actor_spell_action(actor_in, context_in, sprite_in, D_80174560, update_volcano_turn_action);
+                begin_actor_spell_action(actor_in, context_in, sprite_in, volcano_spell_direction_frames, update_volcano_turn_action);
                 return;
             }
         }
@@ -386,7 +386,7 @@ void update_volcano_turn_action(ActorRecord *actor_in, ObjectPosition *context_i
         case 1:
         case 2:
         case 3:
-            begin_actor_spell_action(actor_in, context_in, sprite_in, D_80174560, update_volcano_turn_action);
+            begin_actor_spell_action(actor_in, context_in, sprite_in, volcano_spell_direction_frames, update_volcano_turn_action);
             return;
 
         case 11:
@@ -759,7 +759,7 @@ void advance_actor_path_step(ActorRecord *action, ObjectPosition *action_id, Spr
 
 /*
  * Sets action state 0x10, clears its tick, and selects a camera-relative eight-way sprite entry
- * from D_80174528.
+ * from volcano_hop_start_direction_frames.
  */
 void set_actor_directional_animation(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *display, ActorRecord *orientation) {
     s32 directionIndex;
@@ -767,7 +767,7 @@ void set_actor_directional_animation(ActorRecord *object, ObjectPosition *unused
 
     object->action_id = 0x10;
     object->action_phase = 0;
-    directionTable = D_80174528;
+    directionTable = volcano_hop_start_direction_frames;
     display->frameTable = directionTable;
     directionIndex = ((g_game_work.view.camera_rotation.parts.viewAngle + orientation->facing + 0x100) >> 9) & 7;
     select_sprite_entry(display, directionTable[directionIndex], 0);
@@ -2046,7 +2046,7 @@ void * create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_pos
 #include "dungeon/monster/volcano.h"
 
 /*
- * Appends the entity text and expanded D_801745CC message to an unused text buffer, terminates it,
+ * Appends the entity text and expanded volcano_rock_spawn_suffix_text message to an unused text buffer, terminates it,
  * and displays it with fullwidth adjustment.
  */
 void display_formatted_actor_message(ActorRecord *record) {
@@ -2056,7 +2056,7 @@ void display_formatted_actor_message(ActorRecord *record) {
  cursor=append_entity_display_text(record,current=get_unused_text_buffer());
  original=current;
  current=cursor;
- clear_byte_and_advance(expand_text_control_codes(D_801745CC,current));
+ clear_byte_and_advance(expand_text_control_codes(volcano_rock_spawn_suffix_text,current));
  display_text_with_fullwidth_adjustment((s8 *)original);
 }
 #include "dungeon/monster/volcano.h"

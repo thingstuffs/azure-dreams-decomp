@@ -188,7 +188,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             return;
         }
         if (entity->unk_B4.parts.mode == (s16)g_dungeon_status.activity_counts.parts.pending_action_count) {
-            message = D_800F927E;
+            message = ghosh_encounter_end_script;
 
 
 

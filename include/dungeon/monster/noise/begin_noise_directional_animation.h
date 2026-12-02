@@ -16,6 +16,6 @@
 struct SpriteFrameState;
 extern void select_sprite_entry(void *, s16, s16);
 extern void func_80047784(void *, s16, s16);
-extern u8 D_80174EA0[9];
+extern u8 noise_hop_start_direction_frames[9];
 void begin_noise_directional_animation(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *context, ActorRecord *source);
 #endif

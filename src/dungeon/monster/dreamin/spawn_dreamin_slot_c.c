@@ -21,10 +21,10 @@
 
 extern M2C_UNK D_80158A3C;
 extern M2C_UNK D_80158E68;
-extern M2C_UNK D_8015B86C;
+extern M2C_UNK dreamin_slot_c_direction_frames;
 
 /* Allocates an object and initializes its state and attached data from the supplied flags and values. */
-/* Creates Dreamin with default frames at D_8015B86C, applies spawn flags, and attempts valid tile
+/* Creates Dreamin with default frames at dreamin_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value_25, s16 value_0a) {
     s32 unused_stack;
@@ -57,7 +57,7 @@ void *damp_effect_motion_and_fade_sprite(s16 init_flags, s16 value_24, s16 value
         init_mode = init_flags & 3;
         data_0c->tile_y = saved_value_25;
         extended_state = body;
-        data_0c->frameTable = &D_8015B86C;
+        data_0c->frameTable = &dreamin_slot_c_direction_frames;
         data_0c->tile_x = saved_value_24;
         if (init_mode == 1) {
             state->flags14 = (s32) (state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER));

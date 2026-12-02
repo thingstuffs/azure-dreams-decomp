@@ -49,7 +49,7 @@ typedef struct Packed12 {
 } Packed12;
 
 extern void register_node(void *object, void *callback);
-extern Packed12 D_80174FC0;
+extern Packed12 nyuel_fade_object_sprite_source_template;
 
 /* Fades the effect color, spawns four textured objects, and expires the effect when its lifetime ends. */
 void fade_effect_and_spawn_textured_objects(EffectState *state, s32 *position, SpriteFrameState *color)
@@ -131,7 +131,7 @@ void fade_effect_and_spawn_textured_objects(EffectState *state, s32 *position, S
             }
 
             render->depth_bias = 0;
-            *(Packed12 *)(effect_data + 0x28) = D_80174FC0;
+            *(Packed12 *)(effect_data + 0x28) = nyuel_fade_object_sprite_source_template;
             row = 0;
             render->texture = effect_data + 0x28;
             texture = render->texture;

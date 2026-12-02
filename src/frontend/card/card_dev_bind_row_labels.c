@@ -11,7 +11,7 @@ void card_dev_bind_row_labels(CardDevCommandPanel *panel) {
     s32 entryIndex;
 
     entryIndex = 0;
-    tableValue = &D_80408C8C;
+    tableValue = &card_dev_command_panel_row_label_pointers;
     do {
         func_80051B50(panel->labels[entryIndex], *tableValue, 1);
         tableValue++;

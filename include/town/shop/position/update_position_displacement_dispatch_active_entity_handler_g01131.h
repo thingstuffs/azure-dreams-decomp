@@ -85,8 +85,6 @@ typedef struct S_8009F4C0_2 {
     u8 unk_983;
 } S_8009F4C0_2;
 
-extern s32 town_timed_state_address;
-extern M2C_UNK D_80093524[3];
 extern s32 pulsing_item_sync_timer_flag[];
 extern u8 D_8009EE9C[];
 /* arg1 in start_slot_entity_move_toward_view */
@@ -113,7 +111,6 @@ void set_window_sprite_for_mode(void *,struct SpriteFrameState *, s32, s32);
 #include "town/data.h"
 
 /* Shared import declarations; data casts preserve each measured view. */
-extern s32 scene_object_payload_alias[3];
 
 /* Functions defined in this translation unit. */
 void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *motion, struct SpriteFrameState *sprite);

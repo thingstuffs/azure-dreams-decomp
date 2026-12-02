@@ -41,6 +41,6 @@ typedef struct {
     s32 unk14;
 } UnkStackData;
 
-extern UnkStackData D_80088D60;
+extern UnkStackData radial_spawn_spread_extents;
 
 #endif

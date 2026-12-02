@@ -9,8 +9,8 @@
 #include "town/scene/flags.h"
 #include "town/scene/position_entries.h"
 
-extern ScenePositionEntry D_8001BE2C[];
-extern ScenePositionEntry D_8001BE44[];
+extern ScenePositionEntry town_map_isaku_scene01_ok_response_entries[];
+extern ScenePositionEntry town_map_isaku_scene01_not_ok_response_entries[];
 
 
 /* Handles the conditional callback and selects data according to flag 0x1460. */
@@ -24,9 +24,9 @@ void select_isaku_scene01_response(TownObjectSet *context, s32 unused, s32 event
     }
 
     if (get_script_flag_mask(Ftt_fkoya_isaku_scene01_ok) != 0) {
-        selected_data = &D_8001BE2C;
+        selected_data = &town_map_isaku_scene01_ok_response_entries;
     } else {
-        selected_data = &D_8001BE44;
+        selected_data = &town_map_isaku_scene01_not_ok_response_entries;
     }
     apply_entry_position(selected_data, scene_dispatch_context, context, event_code);
 }

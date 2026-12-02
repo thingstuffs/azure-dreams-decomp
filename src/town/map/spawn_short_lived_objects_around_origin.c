@@ -49,7 +49,7 @@ typedef struct {
 #include "town/map/motion.h"
 
 
-extern Resource D_800F162C[];
+extern Resource short_lived_particle_sprite_sources[];
 
 /* Spawn short-lived objects around the origin and set expiry flags when the timer ends. */
 void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Copy24 *origin) {
@@ -81,7 +81,7 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Copy
                 if (origin->word[3] < 0) {
                     primitive->flags |= 1;
                 }
-                resource = D_800F162C;
+                resource = short_lived_particle_sprite_sources;
                 primitive->frame_entry = resource;
                 primitive->source = resource->word;
                 primitive->unk_04 = 0;

@@ -19,7 +19,7 @@ void begin_target_action_update(TownPlayerRecord *object, ObjectPosition *setupC
     dispatch_selected_entry_if_nonzero(target_action_direction_frames, object, ptr2);
     town_action_reset_byte[0] = 0;
     object->facing = 0x800;
-    object->sub_callback = &target_action_update_address;
+    object->sub_callback = &tick_countdown_and_initialize_target;
     object->timer = 4;
     clear_object_velocity((setupContext));
 }

@@ -9,7 +9,7 @@
 #include "dungeon/effect/screen.h"
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
-/* Creates Stealth with frames at D_8016DD30; a random display variant changes sprite flags and unlinks the
+/* Creates Stealth with frames at stealth_slot_f_direction_frames; a random display variant changes sprite flags and unlinks the
  * node. */
 void *spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 {
@@ -37,7 +37,7 @@ void *spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         part_b = object->sprite;
         part_b->tile_y = attr_b;
         work_copy = body;
-        part_b->frameTable = D_8016DD30;
+        part_b->frameTable = stealth_slot_f_direction_frames;
         kind = spawn_flags & 3;
         part_b->tile_x = attr_a;
         if (kind == 1) {
@@ -51,7 +51,7 @@ void *spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
                 if (generate_random_value() & 1) {
                     work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                    part_b->frameTable = D_8016DD78;
+                    part_b->frameTable = stealth_slot_f_sleep_direction_frames;
                 }
             }
             variant = generate_random_value() & 3;

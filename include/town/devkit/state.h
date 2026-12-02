@@ -20,9 +20,9 @@ void set_entry_bit_flag(s32 row_index, s32 entry_index);
 void update_combined_flag(void);
 
 extern s32 D_807009B4;
-extern u8 D_80700B30[];
-extern u8 D_80700B44[];
+extern u8 devkit_flag_test_location_format[];
+extern u8 devkit_flag_test_source_filename[];
 extern s32 D_807013A4[];
-extern u8 D_80701E2C[];
+extern u8 devkit_shop_entry_step_flags[];
 
 #endif

@@ -1,5 +1,6 @@
 #include "town/minigame/snowball.h"
 #include "common.h"
+#include "town/player/record.h"
 #include "shared/game_state.h"
 #include "town/event/state.h"
 #include "town/scene/collection.h"
@@ -26,9 +27,7 @@
 #define NULL 0
 #endif
 
-extern void *scene_object_payload_alias;
 extern s32 town_target_height_offset;
-extern u8 town_actor_interaction_address[];
 
 /* Updates actor movement, animation, scoring, and departure through its state sequence. */
 void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -39,13 +38,13 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
     s16 state;
     u16 state_bits;
     GameWork *world;
-    void **music;
+    TownPlayerRecord *player;
     s32 index;
 
     effect = NULL;
     actor = NULL;
     world = &g_game_work;
-    music = &scene_object_payload_alias;
+    player = &scene_object_payload_alias;
 
     ground_height = (s16)query_lowered_transform_position(motion);
     if (object->state.s < 0xFF) {
@@ -136,9 +135,9 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         break;
 
     case 5:
-        if (*music == update_actor_with_interaction_state) {
+        if (player->action_callback == update_actor_with_interaction_state) {
             object->timer.u = 7;
-            *music = tracked_actor_callback_address;
+            player->action_callback = update_actor_movement_and_interaction;
             object->scene_active = 0;
             object->state.s = 6;
         }
@@ -159,10 +158,10 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
         base_height = motion->z.v + 0x80000;
         motion->velocity_z.v = (target_height - base_height) >> 1;
         add_motion_deltas_to_position(motion);
-        *music = tracked_actor_callback_address;
+        player->action_callback = update_actor_movement_and_interaction;
         (*(u16 *)((u8 *)object + 0x6C))--;
         if ((s16)object->timer.u <= 0) {
-            *music = tracked_actor_callback_address;
+            player->action_callback = update_actor_movement_and_interaction;
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
@@ -188,13 +187,13 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
                     actor->speed = 0x100000;
                     effect = snowball_actor_throw_frames;
                 } else {
-                    *music = town_actor_interaction_address;
+                    player->action_callback = update_actor_position_and_interaction;
                     motion->velocity_z.v = 0x100000;
                 }
                 actor->flags &= 0xFFFB;
                 object->state.u++;
             } else {
-                *music = tracked_actor_callback_address;
+                player->action_callback = update_actor_movement_and_interaction;
             }
             if (object->state.s == 0xA) {
                 SD_Call(0x700);

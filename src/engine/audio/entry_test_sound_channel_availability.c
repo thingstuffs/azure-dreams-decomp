@@ -6,7 +6,7 @@ typedef struct {
     s16 v[4];
 } S_80032E0C;
 
-extern S_80032E0C D_80032E0C[];
+extern S_80032E0C effect_voice_stop_bank_ids[];
 
 /* Sends packed codes and region offsets for available lookup entries across 48 slots. */
 void stop_flagged_sound_voices(void) {
@@ -16,7 +16,7 @@ void stop_flagged_sound_voices(void) {
     s16 entry;
     s32 code;
 
-    lookup = D_80032E0C[0];
+    lookup = effect_voice_stop_bank_ids[0];
     slot = 0;
     do {
         entry_index = 0;

@@ -40,6 +40,7 @@ void push_node_onto_free_list(struct ObjectNodeHeader *node);
 void flag_all_active_nodes(void);
 int count_null_terminated_pointers(void **entries);
 void append_terminated_runtime_word(void (*value)(void));
+#include "shared/timed_stream.h"
 void apply_actor_template_and_class(void *entity, int value, void *source);
 int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *record);
@@ -80,7 +81,7 @@ struct ObjectNodeHeader *find_active_list_node(struct ObjectNodeHeader *target);
 void submit_global_cd_command_six(void);
 void load_bin_nametwin(void);
 void *create_item_view_without_event(int object, int value);
-void initialize_scaled_entry_cursor(struct FrameState *state, struct FrameNode *entry, int *cursor);
+void initialize_scaled_entry_cursor(FrameState *state, FrameNode *entry, int *cursor);
 void *advance_packed_record_by_type(void *object);
 void glyph_id_to_rect(u32 value, u8 *record);
 void set_descriptor_grid_byte_coordinates(signed char *record, int width, int height, int column, int row);

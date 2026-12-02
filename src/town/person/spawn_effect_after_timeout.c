@@ -18,7 +18,7 @@ void spawn_effect_after_timeout(TownObjectRecord *object, ObjectPosition *update
     object->timer = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
         create_bouncing_effect_object(update_context);
-        initialize_object_entries((object), state_context, D_800D62AC);
+        initialize_object_entries((object), state_context, timeout_effect_heading_entries);
         object->handler = &D_800C84B8;
         object->timer = 0x15U;
     }

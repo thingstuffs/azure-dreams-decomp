@@ -147,9 +147,8 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             } else {
                 anim_id = *anim;
                 if (item_action_definitions[anim_id].kind == 2) {
-                    target_sprite = (SpriteFrameState *)actor->target;
-                    if (target_sprite != 0) {
-                        target_sprite = NODE_HEADER(target_sprite)->sprite;
+                    if (actor->target != 0) {
+                        target_sprite = NODE_HEADER(actor->target)->sprite;
                         actor->target_tile_x = target_sprite->tile_x;
                         actor->target_tile_y = target_sprite->tile_y;
                     }

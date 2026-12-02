@@ -24,7 +24,6 @@
 #include "dungeon/actor/entity_resource_read_complete.h"
 
 /* cfail-repair: tf7-phase1-cache-v3 */
-void map_familiar_spawn_variant_code();                      /* extern */
 s32 begin_sprite_resource_load(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */                   /* extern */
 void set_sprite_animation_frame(SpriteFrameState *obj, s16 frame_group, s16 frame_index, s32 slot_index); /* extern */
 #include "dungeon/player/object/action_state.h"

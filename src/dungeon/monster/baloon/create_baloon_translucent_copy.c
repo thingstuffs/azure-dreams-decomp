@@ -41,7 +41,7 @@ void create_baloon_translucent_copy(void *unused, BaloonTemplateAnchor *anchor,
         sprite->flags |= 0xC;
         register_node(&object->header, project_sprite_chain);
         {
-            u8 *frames = D_800E23C8;
+            u8 *frames = baloon_translucent_effect_direction_frames;
             sprite->frameTable = frames;
             select_sprite_entry(sprite,
                 frames[((g_game_work.view.camera_rotation.parts.viewAngle + facing_source->facing + 0x100) >> 9) & 7], 0);

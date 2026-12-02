@@ -58,7 +58,7 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
                         s32 random = generate_random_value();
 
                         set_or_clear_actor_status_slot(result, STATUS_SLEEP, (random & 0x3F) | 0x20);
-                        partB->frameTable = D_80150F00;
+                        partB->frameTable = nyuel_slot_a_sleep_direction_frames;
                     }
                 } else {
                 }

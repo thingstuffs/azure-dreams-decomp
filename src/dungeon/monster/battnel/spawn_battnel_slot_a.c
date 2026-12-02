@@ -42,7 +42,7 @@ void *spawn_battnel_slot_a(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
         part_b = obj->sprite;
         kind = flags & 3;
         part_b->tile_y = saved_arg2;
-        part_b->frameTable = D_8014FD0C;
+        part_b->frameTable = battnel_slot_a_direction_frames;
         part_b->tile_x = saved_arg1;
 
         if (kind == 1) {
@@ -62,7 +62,7 @@ void *spawn_battnel_slot_a(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
                     work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                   (generate_random_value() & 0x3F) | 0x20);
-                    part_b->frameTable = D_8014FD4C;
+                    part_b->frameTable = battnel_slot_a_sleep_direction_frames;
                 }
             }
         }

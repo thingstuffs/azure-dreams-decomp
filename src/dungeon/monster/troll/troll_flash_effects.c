@@ -260,7 +260,7 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
         target_flags = target->flags14;
         untracked_mask = 0x04000000;
         if ((target_flags & untracked_mask) == 0) {
-            direction_table = ((s16 *)D_80175EBC);
+            direction_table = ((s16 *)troll_facing_effect_xy_offsets);
             effect_state->unk_60 = 0;
             effect_state->unk_5C = 0;
             effect_state->unk_58 = 0;
@@ -377,13 +377,13 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
     ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0C = 0x80;
     ((T_801714FC_S_801714FC_3 *)effect_data)->unk_14 = ((T_801714FC_S_801714FC_3 *)effect_data)->unk_14 & 0xfff3;
     register_node(effect, project_sprite_chain);
-    (*(void * *)((u8 *)effect_data + 0x2c)) = (void *)&D_80175EB4;
+    (*(void * *)((u8 *)effect_data + 0x2c)) = (void *)&troll_ranged_effect_direction_frames;
     select_sprite_entry(effect_data,
-        ((u8 *)&D_80175EB4)[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + (s32)actor->facing + 0x100) >> 9) & 7],
+        ((u8 *)&troll_ranged_effect_direction_frames)[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + (s32)actor->facing + 0x100) >> 9) & 7],
         0);
     effect_data = effect->position;
     if ((actor->target) != 0 && (actor->flags14 & 0x04000000) == 0) {
-        u8 *direction_offsets = D_80175EBC;
+        u8 *direction_offsets = troll_facing_effect_xy_offsets;
         linked_pos = NODE_HEADER((actor->target))->position;
         ((T_801714FC_S_801714FC_3 *)effect_data)->unk_02 = linked_pos->x.w.i
         - ((*(s16 *)(direction_offsets + ((actor->facing >> 7) & 0x1c))) * 0x10);
@@ -499,7 +499,7 @@ void spawn_growing_rotating_flash(ActorRecord *unused, ObjectPosition *position,
         child->color.c.b = 0x80;
         child->color.c.g = 0x80;
         child->color.c.r = 0x80;
-        body->source_copy = D_80175EDC;
+        body->source_copy = troll_rotating_flash_sprite_source;
         child->source = &body->source_copy;
     }
 }
@@ -603,7 +603,7 @@ void create_tracked_attachment_sprite(ActorRecord *body, ObjectPosition *base_po
         render->color.c.b = 0x80;
         render->color.c.g = 0x80;
         render->color.c.r = 0x80;
-        attachment->source_copy = D_80175EE8;
+        attachment->source_copy = troll_tracked_attachment_sprite_source;
         render->source = &attachment->source_copy;
     }
 }

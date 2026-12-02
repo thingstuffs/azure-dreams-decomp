@@ -139,7 +139,7 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
             update_callback(entity, motion, part, entity);
         }
     }
-    D_80173CEC[entity->action_id](entity, motion, part, entity);
+    dragon_callbacks[entity->action_id](entity, motion, part, entity);
 
     if (old_state != entity->pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, part, entity);
@@ -370,7 +370,7 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
                     update_actor_status_and_mp(actor_state);
                     return;
                 }
-                begin_actor_spell_action(controller, context, entity, D_80173CCC, ((void *)dispatch_dragon_actions));
+                begin_actor_spell_action(controller, context, entity, dragon_spell_direction_frames, ((void *)dispatch_dragon_actions));
                 return;
             }
         case 12:
@@ -379,7 +379,7 @@ void dispatch_dragon_actions(ActorRecord *controller, ObjectPosition *context, S
         case 1:
         case 2:
         case 3:
-            begin_actor_spell_action(controller, context, entity, D_80173CCC, ((void *)dispatch_dragon_actions));
+            begin_actor_spell_action(controller, context, entity, dragon_spell_direction_frames, ((void *)dispatch_dragon_actions));
             return;
         default:
             break;
@@ -733,7 +733,7 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
 
 /*
  * Sets action state 0x10, clears its tick, and selects a camera-relative eight-way sprite entry
- * from D_80173C8C.
+ * from dragon_path_step_direction_frames.
  */
 void begin_dragon_directional_animation(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *orientation) {
     s32 directionIndex;
@@ -1071,10 +1071,10 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
                 effect_sprite->flags = sprite->flags;
                 effect_sprite->clut = sprite->clut;
                 sprite_data = sprite->color.word;
-                effect_sprite->frameTable = D_80173CB4;
+                effect_sprite->frameTable = dragon_attack_effect_direction_frames;
                 effect_sprite->color.word = sprite_data;
                 select_sprite_entry(effect_sprite,
-                    D_80173CB4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                    dragon_attack_effect_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                     0);
             }
         }
@@ -1082,9 +1082,9 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        sprite->frameTable = D_80173CAC;
+        sprite->frameTable = dragon_attack_during_effect_direction_frames;
         select_sprite_entry(sprite,
-            D_80173CAC[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            dragon_attack_during_effect_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         body->action_phase++;
         return;
@@ -1323,7 +1323,7 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(body, motion, sprite, D_80173CC4);
+            begin_actor_display_action(body, motion, sprite, dragon_defeat_direction_frames);
             return;
         }
         if (sprite->flags & 0x8000) {
@@ -1402,7 +1402,7 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
         }
         if (source->hp == 0) {
             motion->velocity_z.v = 0;
-            begin_actor_display_action(body, motion, sprite, D_80173CC4);
+            begin_actor_display_action(body, motion, sprite, dragon_defeat_direction_frames);
             return;
         }
         body->action_timer = 8;
@@ -1576,7 +1576,7 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
         {
             u8 *direction_anims;
 
-            direction_anims = D_80173CE4;
+            direction_anims = dragon_wake_direction_frames;
             sprite->frameTable = direction_anims;
             select_sprite_entry(sprite,
                 direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],

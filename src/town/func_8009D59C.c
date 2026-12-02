@@ -13,8 +13,8 @@
 
 
 /*
- * Selects D_800D0198, clears the indexed object slot and entity motion fields, and installs
- * D_8009AD70 with count 0x14.
+ * Selects player_halfway_move_direction_frames, clears the indexed object slot and entity motion fields, and installs
+ * move_player_halfway_to_target with count 0x14.
  */
 void init_player_halfway_move_action(TownPlayerRecord *object, ObjectPosition *context, void *ptr2) {
     dispatch_selected_entry_if_nonzero(&player_halfway_move_direction_frames, object, ptr2);

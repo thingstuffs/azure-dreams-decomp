@@ -10,8 +10,8 @@ void enter_idle_timeout_pose(ActorRecord *state, ObjectPosition *unused, void *a
     u8 next_state = 0x17;
 
     if (state->action_id != next_state) {
-        *(u8 **)((s8 *)animation + 0x2C) = D_800DD000;
-        set_sprite_animation_frame(animation, D_800DD000[((g_game_work.view.camera_rotation.parts.viewAngle + orientation->facing + 0x100)
+        *(u8 **)((s8 *)animation + 0x2C) = player_idle_timeout_direction_frames;
+        set_sprite_animation_frame(animation, player_idle_timeout_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + orientation->facing + 0x100)
             >> 9) & 7], 0, 1);
         g_dungeon_status.flags |= 0x100;
         state->action_id = next_state;

@@ -168,7 +168,6 @@ typedef struct S_800A41D8_7 {
 
 /* texture_entry in project_visible_textured_strips */
 extern s32 func_80065610();
-extern s32 GetTPage();
 extern void AddPrim();
 extern void SetPolyFT4();
 extern void SetDrawMode();

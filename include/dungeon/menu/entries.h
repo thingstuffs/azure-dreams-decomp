@@ -274,9 +274,8 @@ extern s32 menu_entry_name_prefix;
 extern u8 menu_context_chain_indices[16];
 extern u8 menu_entry_chain_indices[4];
 
-extern void initialize_scaled_entry_cursor();
-extern M2C_UNK D_80078AB4;
-extern M2C_UNK D_80078AD8;
+extern M2C_UNK menu_panel_primary_label_commands;
+extern M2C_UNK menu_panel_ratio_indicator_commands;
 struct FrameNode; extern struct FrameNode name_list_cursor_template;
 #include "engine/util/field_buffer.h"
 #include "engine/sprite.h"

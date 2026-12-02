@@ -40,6 +40,6 @@ void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, 
         render_flags->color.c.b = 0;
         render_flags->color.c.g = 0;
         render_flags->color.c.r = 0;
-        render_flags->source = D_80174ABC;
+        render_flags->source = ghosh_tracked_fade_sprite_source;
     }
 }

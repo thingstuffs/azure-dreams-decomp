@@ -63,7 +63,7 @@ void run_menu_entry_animation(FallingSceneController *self) {
 
     level_period = 42 - self->level / 6;
     spawn_period = level_period;
-    result_data = D_80526694;
+    result_data = timed_round_finish_label;
     if (level_period < 16) {
         spawn_period = 16;
     }
@@ -97,7 +97,7 @@ void run_menu_entry_animation(FallingSceneController *self) {
                     part->scale_x = 0x1000;
                     part->scale_y = 0x1000;
                     part->speed = -0x100;
-                    func_80034A1C(part, D_8028E628, 0);
+                    func_80034A1C(part, falling_timed_object_spawn_frames, 0);
                     part->color = 0x00808080;
                 }
                 self->flags |= 1;

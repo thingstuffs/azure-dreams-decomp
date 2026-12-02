@@ -16,7 +16,6 @@ typedef struct TownPositionHistoryEntry {
     u16 heading;
 } TownPositionHistoryEntry;
 
-extern u16 scene_object_payload_alias[];
 extern s16 D_800834C8;
 
 extern TownPositionHistoryEntry town_position_history[8];

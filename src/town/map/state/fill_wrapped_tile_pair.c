@@ -27,7 +27,7 @@ void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s32 pair_index) 
 
     saved_pair = pair_index;
     selected_pair = saved_pair;
-    memcpy(value_pairs, D_80089660, 0x10);
+    memcpy(value_pairs, wrapped_map_tile_pairs, 0x10);
     state = &g_game_work;
     buffer_info = &state->map;
     buffer = state->map.cells;

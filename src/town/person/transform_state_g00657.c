@@ -7,7 +7,7 @@
 
 /* Returns the address of the indexed 24-byte entry. */
 CollisionBounds *get_transform_entry_by_index(s32 entry_index) {
-    return &D_800D4FB8[entry_index];
+    return &transform_collision_bounds[entry_index];
 }
 
 /* Sets the motion page and updates the object state and orientation. */

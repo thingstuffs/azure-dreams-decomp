@@ -12,12 +12,11 @@
 /* Update flag 0x681 when triggered and dispatch the corresponding record. */
 void lookup_entry_after_grid_match(TownObjectSet *dispatch_context, s32 unused, s32 dispatch_arg)
 {
-    s8 *callback_table;
+    TownServiceTable *callback_table;
 
     if (check_callback_record_bytes(1, 8) != 0) {
-        callback_table = (s8 *)town_scene_root;
-        callback_table = *(s8 **)(callback_table + 0x20);
-        (*(void (**)(s32))(callback_table + 0x78))(0);
+        callback_table = town_scene_root->services;
+        callback_table->callback_078(0);
         set_script_flag_bit(F_sbs16_pad07);
     } else {
         if (get_script_flag_mask(F_sbs16_pad07) == 0) {

@@ -8,5 +8,5 @@
 
 void init_cellist_person(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 37, D_800D7CAC, D_800D7CB0, D_800D7C7C, D_800D7C84);
+    register_object_slot_with_tables(object, 37, cellist_state_handlers, cellist_script_action_handlers, cellist_animation_lists, cellist_descriptor);
 }

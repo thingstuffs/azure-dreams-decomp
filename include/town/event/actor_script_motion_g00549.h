@@ -31,11 +31,7 @@ typedef struct {
 } TownObject;
 
 extern void initialize_target_motion(TownObjectRecord *owner, struct MovingCollider *target, ObjectPosition *parameters, void *unused); /* Unprototyped: retail call passes more arguments than the callee reads */
-extern s32 scene_object_payload_alias;
-extern s32 D_80091F64;
-extern u8 D_800920F4[];
 extern void D_800924EC(void *context, EntityRec *entity, s32 update_arg);
-extern u8 D_80092698[];
 extern s32 D_800CFCCC;
 extern s32 selected_face_owner_flag_indices[];
 extern void actor_surface_callback_address(void *actor, void *subject, void *motion, void *context);

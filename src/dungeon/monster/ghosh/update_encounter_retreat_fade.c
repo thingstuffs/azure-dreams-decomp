@@ -92,9 +92,9 @@ void update_encounter_retreat_fade(void) {
             play_sound_if_enabled(0x601);
             position->velocity_x.v = -0x200000;
             sprite->tpage_abr = 0x20;
-            sprite->frameTable = D_80174B30;
+            sprite->frameTable = ghosh_retreat_fade_direction_frames;
             sprite->flags |= 0xC;
-            select_sprite_entry(sprite, D_80174B30[((g_game_work.view.camera_rotation.parts.viewAngle + direction_data->facing + 0x100) >> 9) & 7],
+            select_sprite_entry(sprite, ghosh_retreat_fade_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + direction_data->facing + 0x100) >> 9) & 7],
                 0);
         }
         break;

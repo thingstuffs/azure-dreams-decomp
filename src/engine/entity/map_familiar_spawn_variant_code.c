@@ -1,6 +1,7 @@
 #include "common.h"
 #include "dungeon/entity_spawn_variant_data.h"
 #include "shared/dungeon_item_entries.h"
+#include "engine/entity.h"
 
 typedef struct {
     u8 pad_0x00[0x48];

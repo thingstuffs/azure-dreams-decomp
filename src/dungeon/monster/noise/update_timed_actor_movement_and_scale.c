@@ -20,9 +20,9 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
         state->unk_9E = next_count;
         if ((next_count << 16) > 0)
             break;
-        sprite->frameTable = D_80174EA8;
+        sprite->frameTable = noise_hop_direction_frames;
         select_sprite_entry(sprite,
-                      D_80174EA8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                      noise_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                       0);
         state->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
@@ -92,9 +92,9 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
-            sprite->frameTable = D_80174EB0;
+            sprite->frameTable = noise_landing_direction_frames;
             select_sprite_entry(sprite,
-                          D_80174EB0[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+                          noise_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                           0);
             state->action_phase += 1;
         }

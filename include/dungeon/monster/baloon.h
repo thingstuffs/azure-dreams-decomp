@@ -79,15 +79,15 @@ s32 try_baloon_attack(ActorRecord *action_state, ObjectPosition *action_param, S
 void begin_baloon_fall(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *unused, ActorRecord *actor);
 
 extern s32 D_800D707C[];
-extern u8 D_800E2358[];
-extern u8 D_800E2360[];
-extern u8 D_800E2370[];
-extern u8 D_800E2380[8];
-extern u8 D_800E2398[8];
-extern u8 D_800E23A0[];
-extern u8 D_800E23B8[];
-extern u8 D_800E23C0[];
-extern u8 D_800E23C8[];
+extern u8 baloon_hurt_direction_frames[];
+extern u8 baloon_hop_start_direction_frames[];
+extern u8 baloon_landing_direction_frames[];
+extern u8 baloon_attack_strike_direction_frames[8];
+extern u8 baloon_spell_direction_frames[8];
+extern u8 baloon_reset_direction_frames[];
+extern u8 baloon_teleport_start_direction_frames[];
+extern u8 baloon_teleport_burst_direction_frames[];
+extern u8 baloon_translucent_effect_direction_frames[];
 
 extern u8 dungeon_baloon_ascent_current_level_tail_message[];
 extern u8 dungeon_baloon_ascent_impossible_message[];
@@ -99,5 +99,8 @@ extern u8 D_80171384[];
 extern u8 D_80171964[];
 
 extern ActorActionHandler baloon_callbacks[];
+
+/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+void create_anchored_directional_object(void *unused, ObjectPosition *anchor, SpriteFrameState *object_template, ActorRecord *facing_source, s32 initial_value);
 
 #endif

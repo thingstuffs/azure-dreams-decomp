@@ -31,7 +31,7 @@ typedef struct S_8015E854_4 {
 extern void func_8015EA58(void *entity, struct S_80170A98_2 *motion, SpriteFrameState *monster);
 extern void func_8015EE5C(ActorRecord *actor_in, ObjectPosition *context_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
 extern u8 volcano_frame_set_4[];
-extern u8 D_80162538[];
+extern u8 volcano_slot_d_sleep_direction_frames[];
 
 extern s32 generate_random_value(void);
 

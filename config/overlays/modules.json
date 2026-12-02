@@ -24114,9 +24114,9 @@
           "symbol": "D_800834B8",
           "kind": "runtime_data",
           "vma": 2148021432,
-          "view_bytes": 4,
+          "view_bytes": 104,
           "owner": "resident_runtime:slus",
-          "declaration": "include/town/map/door.h",
+          "declaration": "include/town/player/record.h",
           "evidence": "docs/evidence/town_door_22f08.imports.json"
         },
         {
@@ -24470,9 +24470,9 @@
           "symbol": "D_800834B8",
           "kind": "runtime_data",
           "vma": 2148021432,
-          "view_bytes": 4,
+          "view_bytes": 104,
           "owner": "resident_runtime:slus",
-          "declaration": "include/town/player/initialize_scene_for_mode.h",
+          "declaration": "include/town/player/record.h",
           "evidence": "docs/evidence/town_player_init_12868.imports.json"
         },
         {
@@ -24485,10 +24485,10 @@
           "evidence": "docs/evidence/town_player_init_12868.imports.json"
         },
         {
-          "symbol": "D_80097D2C",
+          "symbol": "func_80097D2C",
           "kind": "function",
           "vma": 2148105516,
-          "basis": "Address-only code-label view of town/func_8009A5CC"
+          "basis": "respelled callback address: invoke_object_state_callback, the C function linked at this address (config/names.tsv); formerly the address-only data view D_80097D2C"
         },
         {
           "symbol": "D_800A5638",
@@ -77759,14 +77759,6 @@
           "owner": "retail_asset:town:xfer_town_B000"
         },
         {
-          "symbol": "D_800BC390",
-          "kind": "data",
-          "vma": 2148254608,
-          "foff": 257072,
-          "view_bytes": 8,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
           "symbol": "D_80111FB0",
           "kind": "data",
           "vma": 2148605872,
@@ -78667,10 +78659,10 @@
           "symbol": "D_800834B8",
           "kind": "runtime_data",
           "vma": 2148021432,
-          "view_bytes": 4,
+          "view_bytes": 104,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_person_person_record_history_g00592.imports.json",
-          "declaration": "include/town/person/person_record_history_g00592.h"
+          "declaration": "include/town/player/record.h"
         },
         {
           "symbol": "D_800834C8",
@@ -83032,14 +83024,6 @@
           "owner": "retail_asset:town:xfer_town_B000"
         },
         {
-          "symbol": "D_80093D48",
-          "kind": "data",
-          "vma": 2148089160,
-          "foff": 91624,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
           "symbol": "D_800CFCB4",
           "kind": "data",
           "vma": 2148334772,
@@ -84014,12 +83998,10 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_80097D2C",
-          "kind": "data",
+          "symbol": "func_80097D2C",
+          "kind": "function",
           "vma": 2148105516,
-          "foff": 107980,
-          "view_bytes": 12,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "respelled callback address: invoke_object_state_callback, the C function linked at this address (config/names.tsv); formerly the address-only data view D_80097D2C"
         },
         {
           "symbol": "D_800D04A4",
@@ -84956,10 +84938,10 @@
           "symbol": "D_800834B8",
           "kind": "runtime_data",
           "vma": 2148021432,
-          "view_bytes": 8,
+          "view_bytes": 104,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_indexed_effect_vectors_g00583.imports.json",
-          "declaration": "include/town/menu/indexed_effect_vectors_g00583.h"
+          "declaration": "include/town/player/record.h"
         },
         {
           "symbol": "D_80083780",
@@ -84971,20 +84953,16 @@
           "declaration": "include/shared/entity_objects.h"
         },
         {
-          "symbol": "D_80097D2C",
-          "kind": "data",
+          "symbol": "func_80097D2C",
+          "kind": "function",
           "vma": 2148105516,
-          "foff": 107980,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "respelled callback address: invoke_object_state_callback, the C function linked at this address (config/names.tsv); formerly the address-only data view D_80097D2C"
         },
         {
-          "symbol": "D_80097EA0",
-          "kind": "data",
+          "symbol": "func_80097EA0",
+          "kind": "function",
           "vma": 2148105888,
-          "foff": 108352,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "respelled callback address: forward_state_callback_dispatch, the C function linked at this address (config/names.tsv); formerly the address-only data view D_80097EA0"
         },
         {
           "symbol": "D_800A8248",
@@ -85306,10 +85284,10 @@
           "symbol": "D_800834B8",
           "kind": "runtime_data",
           "vma": 2148021432,
-          "view_bytes": 4,
+          "view_bytes": 104,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_actor_script_motion_g00549.imports.json",
-          "declaration": "include/town/event/actor_script_motion_g00549.h"
+          "declaration": "include/town/player/record.h"
         },
         {
           "symbol": "D_80091F64",
@@ -85320,20 +85298,16 @@
           "owner": "retail_asset:town:xfer_town_B000"
         },
         {
-          "symbol": "D_8009204C",
-          "kind": "data",
+          "symbol": "func_8009204C",
+          "kind": "function",
           "vma": 2148081740,
-          "foff": 84204,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "respelled callback address: update_actor_and_dispatch_state, the C function linked at this address (config/names.tsv); formerly the address-only data view D_8009204C"
         },
         {
-          "symbol": "D_800920F4",
-          "kind": "data",
+          "symbol": "func_800920F4",
+          "kind": "function",
           "vma": 2148081908,
-          "foff": 84372,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "respelled callback address: update_airborne_object_with_land_timer, the C function linked at this address (config/names.tsv); formerly the address-only data view D_800920F4"
         },
         {
           "symbol": "D_800924EC",
@@ -85344,20 +85318,16 @@
           "owner": "retail_asset:town:xfer_town_B000"
         },
         {
-          "symbol": "D_80092698",
-          "kind": "data",
+          "symbol": "func_80092698",
+          "kind": "function",
           "vma": 2148083352,
-          "foff": 85816,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "respelled callback address: update_actor_with_interaction_state, the C function linked at this address (config/names.tsv); formerly the address-only data view D_80092698"
         },
         {
-          "symbol": "D_800927EC",
-          "kind": "data",
+          "symbol": "func_800927EC",
+          "kind": "function",
           "vma": 2148083692,
-          "foff": 86156,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "respelled callback address: update_actor_movement_and_interaction, the C function linked at this address (config/names.tsv); formerly the address-only data view D_800927EC"
         },
         {
           "symbol": "D_8009B454",
@@ -87047,14 +87017,6 @@
           "declaration": "include/town/player/object_initialization_g00546.h"
         },
         {
-          "symbol": "D_80098078",
-          "kind": "data",
-          "vma": 2148106360,
-          "foff": 108824,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
           "symbol": "D_800D01E0",
           "kind": "data",
           "vma": 2148336096,
@@ -87132,14 +87094,6 @@
       ],
       "owned_data": [],
       "imports": [
-        {
-          "symbol": "D_8009AAB8",
-          "kind": "data",
-          "vma": 2148117176,
-          "foff": 119640,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
         {
           "symbol": "D_8009AB74",
           "kind": "data",
@@ -87231,14 +87185,6 @@
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_state_update_g00548.imports.json",
           "declaration": "include/town/player/state_update_g00548.h"
-        },
-        {
-          "symbol": "D_8009AFF4",
-          "kind": "data",
-          "vma": 2148118516,
-          "foff": 120980,
-          "view_bytes": 6,
-          "owner": "retail_asset:town:xfer_town_B000"
         },
         {
           "symbol": "D_800D0078",
@@ -87460,10 +87406,10 @@
           "symbol": "D_800834B8",
           "kind": "runtime_data",
           "vma": 2148021432,
-          "view_bytes": 4,
+          "view_bytes": 104,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_effect_handlers_g00576.imports.json",
-          "declaration": "include/town/player/effect_handlers_g00576.h"
+          "declaration": "include/town/player/record.h"
         },
         {
           "symbol": "D_800D0460",
@@ -92667,14 +92613,6 @@
       "owned_data": [],
       "imports": [
         {
-          "symbol": "D_8009A81C",
-          "kind": "data",
-          "vma": 2148116508,
-          "foff": 118972,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
           "symbol": "rsin",
           "kind": "function",
           "vma": 2147894456
@@ -92805,27 +92743,11 @@
           "declaration": "include/town/player/effect/initialize_effect_and_adjust_value_g01140.h"
         },
         {
-          "symbol": "D_800A58CC",
-          "kind": "data",
-          "vma": 2148161740,
-          "foff": 164204,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
           "symbol": "D_800A5DF8",
           "kind": "data",
           "vma": 2148163064,
           "foff": 165528,
           "view_bytes": 1,
-          "owner": "retail_asset:town:xfer_town_B000"
-        },
-        {
-          "symbol": "D_800A5FDC",
-          "kind": "data",
-          "vma": 2148163548,
-          "foff": 166012,
-          "view_bytes": 6,
           "owner": "retail_asset:town:xfer_town_B000"
         },
         {
@@ -94323,10 +94245,10 @@
           "symbol": "D_800834B8",
           "kind": "runtime_data",
           "vma": 2148021432,
-          "view_bytes": 4,
+          "view_bytes": 104,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_update_position_displacement_dispatch_active_entity_handler_g01131.imports.json",
-          "declaration": "include/town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
+          "declaration": "include/town/player/record.h"
         },
         {
           "symbol": "D_80083780",
@@ -94338,20 +94260,16 @@
           "declaration": "include/town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
         },
         {
-          "symbol": "D_80093328",
-          "kind": "data",
+          "symbol": "func_80093328",
+          "kind": "function",
           "vma": 2148086568,
-          "foff": 89032,
-          "view_bytes": 4,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "respelled callback address: update_entity_and_dispatch_timed_state, the C function linked at this address (config/names.tsv); formerly the address-only data view D_80093328"
         },
         {
-          "symbol": "D_80093524",
-          "kind": "data",
+          "symbol": "func_80093524",
+          "kind": "function",
           "vma": 2148087076,
-          "foff": 89540,
-          "view_bytes": 12,
-          "owner": "retail_asset:town:xfer_town_B000"
+          "basis": "respelled callback address: follow_linked_position_until_timeout, the C function linked at this address (config/names.tsv); formerly the address-only data view D_80093524"
         },
         {
           "symbol": "D_800935BC",
@@ -96775,10 +96693,10 @@
           "symbol": "D_800834B8",
           "kind": "runtime_data",
           "vma": 2148021432,
-          "view_bytes": 4,
+          "view_bytes": 104,
           "owner": "resident_runtime:slus",
           "evidence": "docs/evidence/town_item_query_checks_g01145.imports.json",
-          "declaration": "include/town/event/item_query_checks_g01145.h"
+          "declaration": "include/town/player/record.h"
         },
         {
           "symbol": "D_800D1038",

@@ -2579,7 +2579,7 @@ extern void SetTransMatrix(void *);
 extern u32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *);
 extern struct MATRIX *RotMatrix(void *, void *);
 extern void AddPrim(void *, void *, ...);
-extern void SetPolyG4(void *);
+extern void SetPolyG4(struct POLY_G4 *);
 extern void SetDrawMode(void *, s32, s32, s32, s32);
 
 /* Projects and queues a shaded quad with optional semitransparency. */

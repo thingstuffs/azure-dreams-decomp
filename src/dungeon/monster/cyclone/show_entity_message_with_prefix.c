@@ -14,10 +14,10 @@ void show_entity_message_with_prefix(s32 dispatch_mode, ActorRecord *input) {
 
     result = get_unused_text_buffer();
     if (dispatch_mode << 16) {
-        clear_byte_and_advance(expand_text_control_codes(D_800E1F7B, append_entity_display_text(input, result)));
+        clear_byte_and_advance(expand_text_control_codes(cyclone_anorexia_inflicted_suffix_text, append_entity_display_text(input, result)));
     } else {
         clear_byte_and_advance(expand_text_control_codes(dungeon_cyclone_exclamation_message,
-            append_entity_display_text(input, expand_text_control_codes(D_800E1F93, result))));
+            append_entity_display_text(input, expand_text_control_codes(cyclone_anorexia_resisted_lead_text, result))));
     }
     display_text_with_fullwidth_adjustment(result);
 }

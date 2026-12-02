@@ -17,7 +17,7 @@ typedef struct EntryPair {
     Entry entries[2];
 } EntryPair;
 
-extern EntryPair D_800898C4;
+extern EntryPair interaction_cursor_vram_rects;
 
 /* Advances the interaction state, animating the cursor and vertical position. */
 void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self, ObjectPosition *position, LitMeshSprite *cursor_data) {
@@ -29,7 +29,7 @@ void advance_interaction_state_animating_cursor(FixedInteractionEffectBody *self
     register s32 counter_value;
     register s32 current_x;
 
-    entries = D_800898C4;
+    entries = interaction_cursor_vram_rects;
     self->counter = self->counter - 1;
     state = self->state;
     switch (state) {

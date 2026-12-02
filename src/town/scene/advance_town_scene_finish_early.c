@@ -6,7 +6,6 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 
-typedef s32 (*Callback)(s32, s32);
 
 extern void func_80019988(void); /* this scene's placed copy of set_current_entry_script_flag */
 
@@ -22,19 +21,15 @@ s32 advance_town_scene_finish_early(TownObjectSet *kind, void *param)
 
     if (get_script_flag_mask(F_sbs32_pad31) == 0) {
         if (get_script_flag_mask(F_sbs32_pad32) != 0) {
-            void *ptr;
-
+            TownPositionState *ptr;
             set_script_flag_bit(F_sbs32_pad31);
-            ptr = (void *)town_scene_root;
-            ptr = *(void **)((s8 *)ptr + 0x1C);
-            *(void **)((s8 *)ptr + 0x40) = (s8 *)D_8001D6B0;
+            ptr = town_scene_root->position;
+            ptr->default_script = D_8001D6B0;
         } else {
-            void *ptr;
-
+            TownPositionState *ptr;
             set_script_flag_bit(F_sbs32_pad31);
-            ptr = (void *)town_scene_root;
-            ptr = *(void **)((s8 *)ptr + 0x1C);
-            *(void **)((s8 *)ptr + 0x40) = (s8 *)D_8001D7A0;
+            ptr = town_scene_root->position;
+            ptr->default_script = D_8001D7A0;
         }
     } else {
         func_80019988();
@@ -43,14 +38,11 @@ s32 advance_town_scene_finish_early(TownObjectSet *kind, void *param)
         }
     }
     {
-        void *ptr;
+        TownServiceTable *services;
         s32 first_arg;
-
-        ptr = (void *)town_scene_root;
-        ptr = *(void **)((s8 *)ptr + 0x20);
+        services = town_scene_root->services;
         first_arg = 0xF;
-        ptr = *(void **)((s8 *)ptr + 0x2F8);
-        ((Callback)ptr)(first_arg, 0x200);
+        services->callback_2F8(first_arg, 0x200);
     }
     return 0;
 }

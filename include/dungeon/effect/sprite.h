@@ -420,4 +420,6 @@ extern u8 D_800D7A78[];
 extern SpriteSourceEntry D_800263F8[];
 extern LinkedSpriteSource linked_object_chain_sprite_sources[];
 
+void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset, s16 y_offset, s16 z_offset);
+
 #endif

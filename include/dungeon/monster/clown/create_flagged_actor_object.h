@@ -13,8 +13,8 @@ struct ObjectNodeHeader;
 
 extern u8 clown_object_callback_4[];
 extern s32 D_8016B014;
-extern s32 D_8016E20C;
-extern s32 D_8016E25C;
+extern s32 clown_slot_f_direction_frames;
+extern s32 clown_slot_f_sleep_direction_frames;
 
 extern s32 generate_random_value(void);
 

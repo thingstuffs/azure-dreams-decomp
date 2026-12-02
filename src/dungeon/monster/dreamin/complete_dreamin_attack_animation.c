@@ -34,9 +34,9 @@ void complete_dreamin_attack_animation(ActorRecord *body, ObjectPosition *motion
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        sprite->frameTable = D_80173894;
+        sprite->frameTable = dreamin_attack_direction_frames;
         select_sprite_entry(sprite,
-            D_80173894[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            dreamin_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         loaded_phase = body->action_phase;
         body->action_timer = 0;

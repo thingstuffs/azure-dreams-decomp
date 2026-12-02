@@ -7,7 +7,7 @@
 #include "shared/entity.h"
 #include "town/map/object/clear_object_link_and_mark_complete_g01169.h"
 
-extern M2C_UNK D_800D0A48;
+extern M2C_UNK door_display_mesh_indices;
 
 /* Initialize object state and copy its position with an offset. */
 void initialize_lit_mesh_object_with_phase(DoorDisplayBody *object, ObjectPosition *position, LitMeshSprite *state) {
@@ -20,7 +20,7 @@ void initialize_lit_mesh_object_with_phase(DoorDisplayBody *object, ObjectPositi
     position->y.v = object->origin->y.v;
     position->z.v = object->origin->z.v;
     object->callback = &copy_negated_menu_phase;
-    value_table = &D_800D0A48;
+    value_table = &door_display_mesh_indices;
     state->mesh_index = (s32) value_table[object->part_index];
     position->x.w.i = (u16) (position->x.w.i + 0x28);
     position->y.w.i = (u16) (position->y.w.i - 8);

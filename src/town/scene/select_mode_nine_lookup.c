@@ -12,12 +12,12 @@ s32 select_mode_nine_lookup(s32 input, s32 context, s32 mode) {
     }
     if (mode == 9) {
         set_fur_love_flag();
-        result = apply_entry_position(&D_8001A9BC, &scene_response_context, input, 9);
-        if (resolve_entry_flag(&D_8001A9BC, input, 9) != 0) {
+        result = apply_entry_position(&fur_shop_fur_love_response_entries, &scene_response_context, input, 9);
+        if (resolve_entry_flag(&fur_shop_fur_love_response_entries, input, 9) != 0) {
             result = select_response_by_town_state_count(input, context, 9);
         }
     } else {
-        result = (s32)&D_8001D270;
+        result = (s32)&fur_shop_non_love_mode_response;
     }
     return result;
 }

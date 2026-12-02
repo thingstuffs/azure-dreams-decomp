@@ -15,11 +15,11 @@ typedef struct {
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern Copy12 D_8016A858[];
+extern Copy12 ghosh_actor_tile_offsets[];
 
 /* Reposition the current object using an indexed offset from the reference coordinates. */
 void move_actor_to_tile_offset(s32 offset_index) {
-    Copy12 offsets = D_8016A858[0];
+    Copy12 offsets = ghosh_actor_tile_offsets[0];
     s32 old_tile_mask;
     u8 *offset_bytes;
     s16 *xy_offset;

@@ -179,16 +179,16 @@ void advance_actor_recovery_sequence(ActorRecord *body, ObjectPosition *motion, 
             motion->velocity_x.v = 0;
             switch (body->unk_AC.parts.mode) {
             case 0:
-                begin_actor_display_action(body, motion, sprite, D_80173A20);
+                begin_actor_display_action(body, motion, sprite, beldo_initial_form_defeat_direction_frames);
                 return;
             case 1:
-                begin_actor_display_action(body, motion, sprite, D_80173A28);
+                begin_actor_display_action(body, motion, sprite, beldo_variant_form_defeat_direction_frames);
                 return;
             case 2:
-                begin_actor_display_action(body, motion, sprite, D_80173A30);
+                begin_actor_display_action(body, motion, sprite, beldo_mid_form_defeat_direction_frames);
                 return;
             case 3:
-                begin_actor_display_action(body, motion, sprite, D_80173A38);
+                begin_actor_display_action(body, motion, sprite, beldo_final_form_defeat_direction_frames);
                 return;
             default:
                 return;

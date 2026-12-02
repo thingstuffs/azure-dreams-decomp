@@ -74,6 +74,15 @@ def pointer_kind_mismatch(site_key, def_key):
     return bad
 
 
+def same_spelling(text, name, ret, params):
+    """True when declaration `text` of `name` spells return `ret` and parameters `params` (whitespace aside)."""
+    try:
+        prefix, ps = S.split_proto(re.sub(r'^\s*extern\s+', '', text.strip()), name)
+    except (ValueError, TypeError, AttributeError):
+        return False
+    return (' '.join(S.ret_text(prefix).split()), ' '.join(ps.split())) == (' '.join(ret.split()), ' '.join(params.split()))
+
+
 def apply_spans(text, edits):
     """Apply [(start, end, replacement)] (original offsets, non-overlapping); removals take whole lines."""
     norm = []
@@ -292,7 +301,10 @@ class Transaction:
             # 1. owner header
             own = [s for s in info.sites if s.path == H]
             if own:
-                edits[H].append((own[0].start, own[0].end, proto + ';'))
+                # an owner declaration that already spells the canonical types keeps its text (hand-kept
+                # headers such as the SDK stand-ins are not respelled for whitespace)
+                if not same_spelling(own[0].text, n, d['ret'], d['definition']['params']):
+                    edits[H].append((own[0].start, own[0].end, proto + ';'))
                 for s in own[1:]:
                     edits[H].append((s.start, s.end, ''))
             else:

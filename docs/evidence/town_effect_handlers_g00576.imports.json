@@ -5,10 +5,10 @@
       "symbol": "D_800834B8",
       "kind": "runtime_data",
       "vma": 2148021432,
-      "view_bytes": 4,
+      "view_bytes": 104,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/town_effect_handlers_g00576.imports.json",
-      "declaration": "include/town/player/effect_handlers_g00576.h"
+      "declaration": "include/town/player/record.h"
     }
   },
   "views": {},

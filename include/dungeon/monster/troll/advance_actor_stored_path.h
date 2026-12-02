@@ -122,7 +122,7 @@ extern s32 troll_frame_set;
 extern s32 troll_frame_set_4;
 extern u8 D_80175E9C[];
 extern u8 D_80175EA4[];
-extern u8 D_80175EAC[];
+extern u8 troll_ranged_form_reset_direction_frames[];
 void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_index, SpriteFrameState *actor, ActorRecord *path_state);
 void reset_troll_facing_animation(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *display, ActorRecord *entity);
 #endif

@@ -111,7 +111,6 @@ extern s32 generate_random_value(void);
 /* the 0x30A2 bytes before D_800E0000 in advance_staged_entity_load, addressed as D_800E0000[-1] */
 extern s32 func_8003E188();
 extern s32 Control_CD();
-extern void apply_actor_template_and_class();
 extern void replay_actor_status_slots();
 extern s32 func_80042640();
 extern void copy_entity_record();

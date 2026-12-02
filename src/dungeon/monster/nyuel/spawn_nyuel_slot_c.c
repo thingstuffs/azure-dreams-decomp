@@ -5,6 +5,7 @@
 #include "shared/object_node.h"
 #include "modules/dungeon_ovl_bcf094.h"
 #include "shared/monster_ids.h"
+#include "dungeon/actor.h"
 #include "shared/sprite_frame_state.h"
 
 /* Creates a Nyuel actor at the supplied tile and height, then initializes mode flags, status, and
@@ -54,7 +55,7 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
             if (((saved_flags & ~3) << 16) == 0) {
                 if (!(((S_80158894_0 *)result)->unk_14 & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
                     set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                    (part_ptr)->frameTable = D_8015CF00;
+                    (part_ptr)->frameTable = nyuel_slot_c_sleep_direction_frames;
                 }
                 ((S_80158894_4 *)((void *)actor_ptr))->unk_8C = nyuel_slot_c_action_callback;
             (part_ptr)->frameTable = nyuel_frame_set_6;

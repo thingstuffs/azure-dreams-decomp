@@ -70,7 +70,7 @@ void change_map(InputRecord *input)
     descriptor = input->descriptor;
     if (descriptor != 0) {
         if (state->scene_selector != 12) {
-            state->next_descriptor = &D_800812F8;
+            state->next_descriptor = &map_change_optional_resource_descriptor;
         } else {
             state->next_descriptor = descriptor;
         }

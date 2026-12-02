@@ -9,12 +9,12 @@
 
 
 /*
- * Initializes entries from D_800D6DA8, clears the indexed object slot, and installs func_800CC644
+ * Initializes entries from offset_target_motion_heading_entries, clears the indexed object slot, and installs func_800CC644
  * with count 120.
  */
 void initialize_offset_target_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *output)
 {
-    initialize_object_entries(object, output, D_800D6DA8);
+    initialize_object_entries(object, output, offset_target_motion_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = move_toward_offset_target;
     object->timer = 120;

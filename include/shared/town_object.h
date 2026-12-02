@@ -49,7 +49,7 @@ typedef struct TownObjectRecord {
     /* 0x36 */ u8 pad_36[0x8];
     /* 0x3E */ s16 step_sound_timer;
     /* 0x40 */ s32 index_slot;
-    /* 0x44 */ s32 **handler_entries; /* D_800D05E0: pointers to indexed handler tables */
+    /* 0x44 */ s32 **handler_entries; /* town_player_handler_entries: pointers to indexed handler tables */
     /* 0x48 */ s32 creation_argument; /* creation argument word stored by spawn_town_entry_object */
     /* 0x4C */ u8 unk_4C;
     /* 0x4D */ u8 unk_4D;

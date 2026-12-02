@@ -32,8 +32,8 @@ typedef struct S_8014C854_4 {
 extern s32 generate_random_value(void);
 extern u8 D_8014CA30[];
 extern M2C_UNK D_8014CE5C;
-extern u8 D_8014FD0C[];
-extern u8 D_8014FD4C[];
+extern u8 battnel_slot_a_direction_frames[];
+extern u8 battnel_slot_a_sleep_direction_frames[];
 
 void *spawn_battnel_slot_a(s16 flags, s16 value_24, s16 value_25, s16 value_0A);
 #endif

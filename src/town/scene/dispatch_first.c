@@ -6,5 +6,5 @@
 
 /* Dispatch the first and third arguments using the fixed data tables. */
 s32 dispatch_first(TownObjectSet *dispatch_value, s32 unused, s32 dispatch_option) {
-    return apply_entry_position(D_8001B8F8, scene_dispatch_context, dispatch_value, dispatch_option);
+    return apply_entry_position(scene_dispatch_first_response_entries, scene_dispatch_context, dispatch_value, dispatch_option);
 }

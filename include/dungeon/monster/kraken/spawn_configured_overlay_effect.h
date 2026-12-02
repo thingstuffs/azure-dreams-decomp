@@ -28,8 +28,8 @@ extern void set_animation_child_source(struct SpriteFrameState *, void *, s32);
 
 extern void func_8014CB64(void *actor, void *motion, void *sprite_arg);
 extern void func_8014D1A4(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *status);
-extern u8 D_8015018C[];
-extern u8 D_801501CC[];
+extern u8 kraken_slot_a_direction_frames[];
+extern u8 kraken_slot_a_sleep_direction_frames[];
 
 void * spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);
 #endif

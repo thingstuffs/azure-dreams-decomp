@@ -9,12 +9,12 @@
 
 
 /*
- * Initializes entries from D_800D6E7C, clears the indexed object slot, and installs func_800CC8AC
+ * Initializes entries from offset_town_position_heading_entries, clears the indexed object slot, and installs func_800CC8AC
  * with count 300.
  */
 void initialize_offset_town_position_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *output)
 {
-    initialize_object_entries(object, output, D_800D6E7C);
+    initialize_object_entries(object, output, offset_town_position_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = move_toward_offset_town_position;
     object->timer = 300;

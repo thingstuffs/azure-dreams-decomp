@@ -40,10 +40,10 @@ void update_gym_minigame(GymState *state_obj);
 void update_gym_score_object(GymScoreObject *obj, ObjectPosition *motion);
 
 extern s32 D_80020054;
-extern s32 D_80026F0C;
+extern s32 gym_phase_sprite_collision_bounds;
 extern s16 D_80026F26;
-extern s32 D_80026F2C[];
-extern s32 D_80026F34;
+extern s32 gym_score_text_buffer_pointers[];
+extern s32 gym_finish_banner_text_pointer;
 extern u8 gym_object_callback[];
 extern u8 gym_score_update_address[];
 #endif

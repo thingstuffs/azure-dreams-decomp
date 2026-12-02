@@ -14,8 +14,8 @@ struct SpriteFrameState;
 void start_baloon_facing_pose(ActorRecord *state, ObjectPosition *unused, SpriteFrameState *target, ActorRecord *angleSource) {
     state->action_id = 0x10;
     state->action_phase = 0;
-    target->frameTable = D_800E2360;
-    select_sprite_entry(target, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + angleSource->facing + 0x100) >> 9) & 7) + D_800E2360),
+    target->frameTable = baloon_hop_start_direction_frames;
+    select_sprite_entry(target, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + angleSource->facing + 0x100) >> 9) & 7) + baloon_hop_start_direction_frames),
         0);
     state->unk_AA = 0;
 }

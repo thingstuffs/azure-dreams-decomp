@@ -11,7 +11,7 @@
 #include "dungeon/monster/kraken.h"
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
-/* Creates Kraken with frames at D_8015018C and a gray child display using frame 39 and an adjusted
+/* Creates Kraken with frames at kraken_slot_a_direction_frames and a gray child display using frame 39 and an adjusted
  * palette. */
 void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 {
@@ -53,7 +53,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         part_a->z.w.i = attr_c;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->frameTable = D_8015018C;
+        part_b->frameTable = kraken_slot_a_direction_frames;
         part_b->tile_x = held_a;
         part_b->tile_y = held_b;
 
@@ -75,7 +75,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
                         work->flags1C |= ACTOR_ASLEEP;
                         right = generate_random_value();
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP, (right & 0x3F) | 0x20);
-                        part_b->frameTable = D_801501CC;
+                        part_b->frameTable = kraken_slot_a_sleep_direction_frames;
                     }
                 }
             }

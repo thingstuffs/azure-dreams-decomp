@@ -13,8 +13,6 @@ struct SpriteFrameState;
 typedef void (*TownPlayerStateCallback)(void *, struct ObjectPosition *, struct SpriteFrameState *);
 
 extern TownPlayerStateCallback slot_status_callbacks[];
-/* Raw callback addresses. The item action and interaction handlers have distinct body types. */
-extern s32 *town_player_action_callback[3];
 
 /* Functions defined in this translation unit. */
 void dispatch_state_callback_by_mode(struct TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);

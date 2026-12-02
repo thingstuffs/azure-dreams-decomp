@@ -12,12 +12,6 @@
 
 #define FIELD(expr, type, offset) (*(type)((u8 *)(expr) + (offset)))
 
-typedef void (*TownCallback)(s16, s16);
-
-typedef struct S_8001975C_0 {
-    u8 pad_00[0x20];
-    void * unk_20;
-} S_8001975C_0;
 
 extern s32 func_8001E670(s32 id);
 extern void func_8001E578(s32 id);

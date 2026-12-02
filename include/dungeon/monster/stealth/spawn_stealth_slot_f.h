@@ -31,8 +31,8 @@ typedef struct S_8016A854_4 {
 } S_8016A854_4;   /* work_copy in func_8016A854 */
 
 extern void func_8016AA8C(void *entity_state, void *entity_motion, SpriteFrameState *entity_part);
-extern u8 D_8016DD30[];
-extern u8 D_8016DD78[];
+extern u8 stealth_slot_f_direction_frames[];
+extern u8 stealth_slot_f_sleep_direction_frames[];
 extern void func_8016AF74(ActorRecord *actor_in, ObjectPosition *actor_data_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
 
 extern s32 generate_random_value(void);

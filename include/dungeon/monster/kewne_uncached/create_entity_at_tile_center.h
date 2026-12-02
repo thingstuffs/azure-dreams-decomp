@@ -34,7 +34,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
 
 typedef struct S_812A524C_0 {
     s16 unk_00;
-} S_812A524C_0;   /* &D_800FBE22 in func_80170A4C */
+} S_812A524C_0;   /* &prev_script_motion_phase in func_80170A4C */
 
 typedef struct S_812A524C_1 {
     s16 unk_00;

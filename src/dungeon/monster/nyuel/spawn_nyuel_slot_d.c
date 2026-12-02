@@ -55,7 +55,7 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height) {
             if (((held_flags & ~3) << 16) == 0) {
                 if (!(body->flags14 & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
                     set_or_clear_actor_status_slot(body, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                    child_b->frameTable = D_80162F00;
+                    child_b->frameTable = nyuel_slot_d_sleep_direction_frames;
                 }
                 body_alias->unk_8C.address = nyuel_slot_d_action_callback;
                 child_b->frameTable = nyuel_frame_set_7;

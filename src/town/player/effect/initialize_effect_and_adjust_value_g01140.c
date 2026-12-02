@@ -29,7 +29,7 @@ void initialize_effect_and_adjust_value(TownPlayerRecord *object, ObjectPosition
         delta = 0x10000;
         height = record->z.v;
         record->z.v =
-            (height + delta) - D_800D0CC0[0];
+            (height + delta) - effect_init_height_offset[0];
         register_node_if_unregistered(object, draw_entry_overlays);
     }
 }
@@ -42,7 +42,7 @@ void update_effect_record_and_dispatch(TownPlayerRecord *handler, ObjectPosition
     update_object_and_clear_status_fields(record);
     store_position_and_compute_delta((s32 *)(record));
     resolve_collider_overlaps(&town_actor_control.collider, record);
-    ((TownPlayerAction)handler->action_callback)(handler, record, sprite);
+    handler->action_callback(handler, record, sprite);
     if (!(NODE_HEADER(handler)->flags & 0x8000)) {
         if (record->y.v <= 0x06500000) {
             record->y.v = 0x06500000;
@@ -361,11 +361,11 @@ void update_actor_effect_transition(TownPlayerRecord *state, ObjectPosition *act
     }
     if ((state->timer == 0) &&
         (scene_state->view.camera_rotation.parts.viewAngle == 0)) {
-        if (state->unk_08 != 0) {
+        if (state->state != 0) {
             initialize_effect_and_adjust_value(state, (actor), sprite);
         } else {
             state->timer = 0;
-            state->action_callback = D_800A5FDC;
+            state->action_callback = update_town_movement_and_actions;
         }
     }
 
@@ -390,7 +390,7 @@ void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *t
     resolve_collision_axis_order(table);
 
     state->timer--;
-    if ((s16)state->timer <= 0) {
+    if (state->timer <= 0) {
         state->timer = scale_random_by_limit(3) + 5;
         random_choice = scale_random_by_limit(2);
         spawn_directional_effects(table, (u16)random_choice + 2);
@@ -460,7 +460,7 @@ void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *t
     }
 
     if ((globals->pressed_buttons) & 0x100) {
-        state->action_callback = &map_view_transition_address;
+        state->action_callback = &update_object_view_transition;
         state->timer = 8;
     }
     return;

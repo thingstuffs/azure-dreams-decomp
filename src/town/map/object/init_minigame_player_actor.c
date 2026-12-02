@@ -1,20 +1,20 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "town/player.h"
-#include "town/map/course.h"
 #include "m2c_compat.h"
 #include "shared/town_handler.h"
 #include "engine/node.h"
 #include "town/map/object.h"
+#include "town/map/motion.h"
 
 
 
 /* Initializes object and rendering data and registers its resources. */
-void init_minigame_player_actor(TownCourseActor *object_data, struct ObjectPosition *unused_position, SpriteFrameState *render_data) {
+void init_minigame_player_actor(TownPlayerRecord *object_data, struct ObjectPosition *unused_position, SpriteFrameState *render_data) {
     NODE_HEADER(object_data)->update_callback = &update_player_minigame_motion;
-    object_data->sprite_direction = -1;
-    object_data->facing.s = 0xC00;
-    object_data->unk_18 = 0xC00;
+    object_data->facing_sector = -1;
+    object_data->facing = 0xC00;
+    object_data->display_facing = 0xC00;
     render_data->scale_y = 0x1000;
     render_data->scale_x = 0x1000;
     render_data->color.word = 0x808080;

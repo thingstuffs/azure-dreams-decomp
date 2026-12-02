@@ -12,7 +12,7 @@
 #include "dungeon/monster/kraken/spawn_configured_overlay_effect.h"
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of spawn_flags select (or the random 0x20-mask variant), and run the two setup calls. */
-/* Creates Kraken with frames at D_8015C18C and a gray child display using frame 39 and an adjusted
+/* Creates Kraken with frames at kraken_slot_c_direction_frames and a gray child display using frame 39 and an adjusted
  * palette. */
 void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 {
@@ -54,7 +54,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         part_a->z.w.i = attr_c;
         part_b = obj->sprite;
         kind = spawn_flags & 3;
-        part_b->frameTable = D_8015C18C;
+        part_b->frameTable = kraken_slot_c_direction_frames;
         part_b->tile_x = held_a;
         part_b->tile_y = held_b;
 
@@ -76,7 +76,7 @@ void *spawn_kraken(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
                         work->flags1C |= ACTOR_ASLEEP;
                         right = generate_random_value();
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP, (right & 0x3F) | 0x20);
-                        part_b->frameTable = D_8015C1CC;
+                        part_b->frameTable = kraken_slot_c_sleep_direction_frames;
                     }
                 }
             }

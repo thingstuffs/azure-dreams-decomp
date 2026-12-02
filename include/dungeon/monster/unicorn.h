@@ -21,11 +21,11 @@ extern u8 unicorn_action_continuation_address;
 extern u8 D_80170A50[];
 extern u8 D_80173F68[];
 extern u8 D_801745D8[];
-extern u8 D_80174D94[];
-extern u8 D_80174DA4[];
-extern u8 D_80174E24[];
-extern s32 D_80174E2C[];
-extern s16 D_80174E38[];
-extern void *D_80174E40[];
+extern u8 unicorn_spell_recovery_direction_frames[];
+extern u8 unicorn_spell_cast_direction_frames[];
+extern u8 unicorn_image_commands[];
+extern s32 unicorn_effect_sprite_record_offsets[];
+extern s16 unicorn_sprite_vertex_y_offset[];
+extern void *unicorn_transition_sprite_source[];
 
 #endif

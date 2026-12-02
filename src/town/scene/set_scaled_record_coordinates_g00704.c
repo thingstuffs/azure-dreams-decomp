@@ -3,6 +3,7 @@
  */
 #include "town/scene/set_scaled_record_coordinates_g00704.h"
 #include "town/scene.h"
+#include "shared/town_root.h"
 
 /* Store coordinates scaled by 64 and offset by 0x220. */
 void set_scaled_record_coordinates(s32 unused, s32 x, s32 y) {
@@ -15,9 +16,8 @@ void set_scaled_record_coordinates(s32 unused, s32 x, s32 y) {
 /* Stores (value + 1) * 16 through the global object's pointer at offset 0x1C. */
 void set_scaled_pointer_value(s32 value)
 {
-    s32 *value_ptr = *(s32 **)((u8 *)(&town_scene_root));
-    value_ptr = *(s32 **)((u8 *)value_ptr + 0x1C);
-    *value_ptr = (value + 1) * 0x10;
+    TownPositionState *value_ptr = town_scene_root->position;
+    value_ptr->script_var_0 = (value + 1) * 0x10;
 }
 
 /* Set the position from coordinates scaled by 64 and the selected entry offsets. */
@@ -66,18 +66,18 @@ void set_position_from_half_tiles(s32 unused, s32 value_04, s32 value_08) {
 /* Set position coordinates to the selected entry's offsets plus scaled x and y. */
 void set_selected_entry_position(s32 unused, s32 x, s32 y)
 {
-    u8 *root = town_scene_root;
+    Rec_D_80016000 *root = town_scene_root;
     void *entry_ptr;
     TownPositionState *position;
     s32 index;
     s16 value;
 
-    entry_ptr = (*(void **)(root + 0x30));
-    index = (*(s32 *)(root + 8));
+    entry_ptr = root->unk_30;
+    index = root->entry_index;
     index <<= 5;
     entry_ptr = (*(void **)((u8 *)entry_ptr + 0));
     index += (s32)entry_ptr;
-    position = (*(void **)(root + 0x1C));
+    position = root->position;
     x <<= 5;
     value = ((S_8001A704_0 *)((void *)index))->unk_0C;
     x += value;
@@ -85,7 +85,7 @@ void set_selected_entry_position(s32 unused, s32 x, s32 y)
     {
         TownPositionState *position2;
 
-        position2 = (*(void **)(root + 0x1C));
+        position2 = root->position;
         y <<= 5;
         value = ((S_8001A704_0 *)((void *)index))->unk_0E;
         y += value;

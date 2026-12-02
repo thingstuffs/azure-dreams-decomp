@@ -2221,7 +2221,7 @@ s32 project_snowman_sprite_chain(void *initial_payload, ObjectPosition *position
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        scratch->vertex_y_offset = ((s16 *)D_80175A18)[0];
+        scratch->vertex_y_offset = ((s16 *)snowman_sprite_vertex_y_offset)[0];
 
         if (!(entry->flags & 0x80)) {
             project_sprite_commands(payload, position, entry, entry->depth_bias);
@@ -2586,7 +2586,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
             *(ObjectNodeHeader **)&transition->unk_A8 = effect;
             effect->position->x.v = position->x.v;
             effect->position->y.v = position->y.v;
-            (*(s16 *)D_80175A18) = -2;
+            (*(s16 *)snowman_sprite_vertex_y_offset) = -2;
             effect->position->z.v = position->z.v;
             object_data = effect->sprite;
             ((SpriteFrameState *)object_data)->scale_y = 0x1000;
@@ -2632,7 +2632,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
         if (transition->action_phase != 6) {
             return;
         }
-        if (create_status_linked_render_effect(position, (*(void **)snowman_transition_sprite_source), (*(s16 *)D_80175A18), &staged_spawn_count) == 0) {
+        if (create_status_linked_render_effect(position, (*(void **)snowman_transition_sprite_source), (*(s16 *)snowman_sprite_vertex_y_offset), &staged_spawn_count) == 0) {
             return;
         }
         transition->action_timer = 0x10;

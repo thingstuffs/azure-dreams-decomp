@@ -24,7 +24,7 @@ s32 find_containing_range_group(s32 value, s16 **range_groups)
 
 /* Return the group containing value in the shared range table. */
 s32 find_shared_range_group(s32 value) {
-    return find_containing_range_group(value, (s16 **)&D_800D456C);
+    return find_containing_range_group(value, (s16 **)&town_map_cell_range_groups);
 }
 
 /* Checks a masked value against the table selected by the current state. */
@@ -33,7 +33,7 @@ s32 check_masked_value_in_current_range(s32 value) {
 
     value &= 0x3FFF;
     if (map_runtime_state.scene_selector != 0xC) {
-        return find_containing_range_group(value, (s16 * *)(&D_800D4640));
+        return find_containing_range_group(value, (s16 * *)(&default_terrain_height_range_groups));
     }
     if (map_runtime_state.map_index == 0xD) {
         if (find_containing_range_group(value, (s16 * *)(&D_800D4658)) != 0) {

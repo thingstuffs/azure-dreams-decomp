@@ -44,7 +44,7 @@ void update_player_eating_action(ActorRecord *controller, ObjectPosition *target
         if ((((g_game_work.view.camera_rotation.parts.viewAngle +
                transform->facing + 0x100) >> 9) & 7) == 2) {
             animation_actor = actor;
-            animation_table = D_800DD100;
+            animation_table = player_eating_direction_frames;
             animation_actor->frameTable = animation_table;
             animation_entry = (((g_game_work.view.camera_rotation.parts.viewAngle +
                                  transform->facing + 0x100) >> 9) & 7) + animation_table;

@@ -23,9 +23,6 @@ typedef struct IndexedEffectObject {
 /* extern */
 extern s32 item_effect_descriptor;
 extern void D_800A8248(IndexedEffectObject *object, ObjectPosition *position, SpriteFrameState *unused);
-extern s32 scene_object_payload_alias[2];
-extern s32 town_position_callback_address;
-extern s32 D_80097EA0;
 extern s32 town_target_height_offset;
 #include "engine/node.h"
 

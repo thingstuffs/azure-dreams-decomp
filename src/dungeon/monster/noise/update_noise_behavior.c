@@ -31,7 +31,7 @@
 extern void func_80174598(void *, void *, void *, void *);
 
 extern void noise_ability_resume_address(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
-extern u8 D_80174E98[];
+extern u8 noise_hurt_direction_frames[];
 
 /* Update the actor's dungeon behavior, facing, and directional animation. */
 void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor) {
@@ -99,7 +99,7 @@ void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, Spri
 
         motion->action_state_flags &= 0xFFF3;
         if (actor->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(motion, render_ctx, map_entity, D_80174E98)) {
+            if (begin_ready_actor_directional_action(motion, render_ctx, map_entity, noise_hurt_direction_frames)) {
                 return;
             }
         }

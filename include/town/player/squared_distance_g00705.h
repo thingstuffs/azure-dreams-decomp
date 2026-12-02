@@ -8,9 +8,6 @@
 #include "shared/record_ptrs.h"
 #include "town/player/coordinates.h"
 
-typedef void (*TownCopyFn)(void *, void *, s32);
-
-typedef void (*TownSetFn)(s32);
 
 extern s8 D_80016130[];
 extern s8 D_80016158[];

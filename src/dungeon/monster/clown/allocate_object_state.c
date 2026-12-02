@@ -42,7 +42,7 @@ void *allocate_object_state_and_callbacks(s16 init_flags, s16 grid_x, s16 grid_y
         mode = init_flags & 3;
         placement->tile_y = saved_y;
         extended_state = body;
-        placement->frameTable = &D_8015020C;
+        placement->frameTable = &clown_slot_a_direction_frames;
         placement->tile_x = saved_x;
         if (mode == 1) {
             state_flags = state->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -58,7 +58,7 @@ void *allocate_object_state_and_callbacks(s16 init_flags, s16 grid_x, s16 grid_y
             if (!(state->flags14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                    placement->frameTable = &D_8015025C;
+                    placement->frameTable = &clown_slot_a_sleep_direction_frames;
                 }
             }
         }

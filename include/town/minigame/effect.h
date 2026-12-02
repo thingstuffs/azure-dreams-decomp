@@ -49,9 +49,9 @@ void retire_transient_line_effect(void *record);
 /* copy_scene_effect_until_timer_expires.c */
 void copy_scene_effect_until_timer_expires(SceneEffectCopyObject *entry, CopyRecord *out_record, void *update_arg);
 
-extern u8 D_80024450[];
+extern u8 betting_column_sprite_sources[];
 extern u8 D_800D0080[];
-extern SpriteSourceEntry D_800F1564[];
+extern SpriteSourceEntry randomized_trail_particle_frames[];
 
 extern s32 transition_mode_sources[];
 extern u8 D_800268DC[];

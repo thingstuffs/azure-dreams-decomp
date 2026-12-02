@@ -147,7 +147,7 @@ void create_ellipse_ring_effect(ObjectNodeHeader *parent, s16 *source_facing, u8
         position->z.w.i = coordinate;
 
         display = effect->sprite;
-        display->source = D_80175F90;
+        display->source = kewne_ellipse_ring_sprite_source;
         display->scale_y = 0x1000;
         display->scale_x = 0x1000;
         display->color.word = 0;
@@ -200,7 +200,7 @@ void spawn_randomized_motion_sprite(ObjectNodeHeader *parent, s16 direction, s32
         object->position->z.w.i = parent->position->z.w.i + (rand() & 0x3F) - 0x20;
         draw = object->sprite;
         state = NODE_BODY(object);
-        draw->source = D_80175F9C;
+        draw->source = kewne_motion_particle_sprite_source;
         draw->scale_x = draw->scale_y = 0x1000;
         draw->color.word = value;
         draw->depth_bias = 8;

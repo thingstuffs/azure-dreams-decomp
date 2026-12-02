@@ -467,6 +467,6 @@ extern u8 D_8008BED8[];
 extern TownFiveWords building_pair_indices;
 
 extern TownRectangle D_800D43F0;
-extern SpriteSourceEntry D_800F1654[];
+extern SpriteSourceEntry town_burst_particle_sprite_sources[];
 
 #endif

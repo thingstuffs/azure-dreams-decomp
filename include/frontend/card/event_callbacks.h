@@ -12,7 +12,7 @@ typedef struct card_dev_event_table {
     card_dev_event_callback_fn slot[5]; /* event-code-indexed callbacks; event code zero is skipped by the dispatcher */
 } card_dev_event_table;
 
-extern card_dev_event_table D_80400054;
+extern card_dev_event_table card_devkit_software_event_callbacks;
 extern card_dev_event_table D_80400068;
 #include "frontend/card/service.h"
 #include "frontend/card.h"

@@ -17,7 +17,7 @@ extern void initialize_actor_sprite_and_animation(void *object, void *attr_a, vo
 
 extern void func_8014CE5C(ActorRecord *actor_in, ObjectPosition *context_in, SpriteFrameState *sprite_in, ActorRecord *status_in);
 extern u8 volcano_frame_set[];
-extern u8 D_80150538[];
+extern u8 volcano_slot_a_sleep_direction_frames[];
 extern void func_8014CA58(void);
 
 void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);

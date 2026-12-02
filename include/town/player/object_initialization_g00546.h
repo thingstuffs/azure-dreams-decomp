@@ -17,7 +17,6 @@ struct ObjectPosition;
 #include "town/player/action_reset_data.h"
 void tick_countdown_and_initialize_target(struct TownPlayerRecord *state, struct ObjectPosition *value);
 /* Registered code-address alias for tick_countdown_and_initialize_target. */
-void target_action_update_address(UnsignedCountdownView *state, s32 value);
 
 /* Functions defined in this translation unit. */
 void begin_target_init_countdown(struct TownPlayerRecord *object, struct ObjectPosition *setupValue, void *ptr2);

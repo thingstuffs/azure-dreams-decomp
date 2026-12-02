@@ -27,7 +27,6 @@ extern u8 player_interaction_handler_entries[];
 #include "town/data.h"
 extern u8 D_8009B0EC[];
 extern u8 D_8009B014[];
-extern void *D_8009AFF4[];
 
 /* Functions defined in this translation unit. */
 void update_player_global_state(struct TownPlayerRecord *entity, struct ObjectPosition *position, struct SpriteFrameState *sprite);

@@ -22,7 +22,7 @@ void dispatch_fallback_position(TownPlayerRecord *entry, ObjectPosition *forward
         do {
             entry_key = entry->action_callback;
             if (entry_key == *key_cursor) {
-                if (entry_key == town_position_callback_address) {
+                if (entry_key == invoke_object_state_callback) {
                     match_cursor = fallback_position_sub_callbacks;
                     if (*match_cursor != 0) {
                         do {

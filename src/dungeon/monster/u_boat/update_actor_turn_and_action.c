@@ -222,7 +222,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
                     return;
                 }
                 if (entity->unk_B4.parts.aura_active == 0) {
-                    prepare_actor_directional_action(entity, context, sprite, D_800E2418, uboat_behavior_entry);
+                    prepare_actor_directional_action(entity, context, sprite, u_boat_spell_direction_frames, uboat_behavior_entry);
                     return;
                 }
             }
@@ -242,7 +242,7 @@ void update_actor_turn_and_action(ActorRecord *entity, ObjectPosition *context, 
         case 1:
         case 3:
             if (entity->unk_B4.parts.aura_active == 0) {
-                begin_actor_spell_action(entity, context, sprite, D_800E2418, uboat_behavior_entry);
+                begin_actor_spell_action(entity, context, sprite, u_boat_spell_direction_frames, uboat_behavior_entry);
                 return;
             } else {
                 s32 action_mode = 1;

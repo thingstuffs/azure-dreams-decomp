@@ -8,7 +8,6 @@
 #include "town/shop/item.h"
 
 
-extern s32 *town_player_action_callback;
 extern s32 town_interaction_pending;
 
 /* Select the object's next state based on slot availability. */

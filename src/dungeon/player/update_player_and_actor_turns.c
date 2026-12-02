@@ -242,8 +242,8 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
     linked_actor->unk_9E = (s16) (((u16) world_object->view.view_offset.parts.view_offset_z >> 9) & 7);
     status_base = &g_dungeon_status.turn_scale;
     status_base->flags = (u16) (status_base->flags & 0xFFCF);
-    previous_input = (S_80089AA0_4 *)D_800E4948;
-    if ((((s32)(status_base->activity_counts.word)) == D_800E4948[0]) && (*(s32 *)&status_base->active_actor == previous_input->unk_04)
+    previous_input = (S_80089AA0_4 *)previous_dungeon_activity_snapshot;
+    if ((((s32)(status_base->activity_counts.word)) == previous_dungeon_activity_snapshot[0]) && (*(s32 *)&status_base->active_actor == previous_input->unk_04)
         && (*(s32 *)&status_base->pending_display_owner == previous_input->unk_08)
         && (status_base->trap_counts.parts.pending_trap_count == previous_input->unk_0C) && !(GAME_STATE->log.head.flags & 8)
         && ((action_id = linked_actor->action_id) != 0x17) && (action_id != 0x27) && (action_id != 0x29)
@@ -254,7 +254,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
         player_idle_turn_count = 0;
     }
     input_snapshot = ((&g_dungeon_status.activity_counts.parts.pending_movement_count));
-    copy_words_forward(D_800E4948, input_snapshot, 4);
+    copy_words_forward(previous_dungeon_activity_snapshot, input_snapshot, 4);
     input_status = (u8 *)input_snapshot - 8;
     if ((input_status->active_actor == 0) && (input_status->pending_display_owner == 0)) {
         input_flags = input_status->flags;
@@ -527,8 +527,8 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
     }
     update_dungeon_camera_from_pad(linked_actor, motion_or_count, sprite_or_root, actor);
     if (!(actor->flags14 & 0x100000)) {
-        if ((D_800DD258 != ((S_80089AA0_16 *)sprite_or_root)->unk_24)
-            || (D_800DD25A != ((S_80089AA0_16 *)sprite_or_root)->unk_25)) {
+        if ((player_last_tile_x != ((S_80089AA0_16 *)sprite_or_root)->unk_24)
+            || (player_last_tile_y != ((S_80089AA0_16 *)sprite_or_root)->unk_25)) {
             update_packed_map_levels();
             if ((has_pending_actor_or_turn_action(0) << 0x10) == 0) {
                 if ((lookup_definition_pair_value(((S_80089AA0_16 *)sprite_or_root)->unk_24,
@@ -546,8 +546,8 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
             check_entity_relation(linked_actor, primary_actor_record);
             linked_actor->flags1C = (s32) (linked_actor->flags1C & 0x7FFFFFFF);
         }
-        D_800DD258 = (u16) ((S_80089AA0_16 *)sprite_or_root)->unk_24;
-        D_800DD25A = (u16) ((S_80089AA0_16 *)sprite_or_root)->unk_25;
+        player_last_tile_x = (u16) ((S_80089AA0_16 *)sprite_or_root)->unk_24;
+        player_last_tile_y = (u16) ((S_80089AA0_16 *)sprite_or_root)->unk_25;
     }
     linked_actor = NODE_BODY(actor->next_actor_header);
     sprite_or_root = actor;

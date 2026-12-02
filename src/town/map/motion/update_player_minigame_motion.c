@@ -1,7 +1,7 @@
 #include "sdk/libc.h"
 #include "shared/game_state.h"
 #include "common.h"
-#include "town/map/course.h"
+#include "town/minigame/keima.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/game_work.h"
 #include "m2c_compat.h"
@@ -44,14 +44,14 @@ struct IntVector3;                       /* extern */
 #include "town/scene/secondary_object_list_g00528.h"
 struct ObjectPosition; struct ObjectPosition;            /* extern */
 extern u8 dir_sprite_flag[];
-extern M2C_UNK D_80089960;
+extern M2C_UNK race_track_exit_map_change;
 #include "records/Rec_D_800FE490.h"
 #include "shared/minigame_body.h"
 #include "town/scene/collision.h"
 extern Rec_D_80100D98 town_position_reference_state;
 
 /* Updates movement, jumping, course progress, and sprite orientation from player input. */
-void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
+void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite) {
     Blk24 ground_probe;
     Blk20 event_params;
     s32 prev_stage;
@@ -132,18 +132,18 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
     }
     held_buttons = controls->unk_08;
     if (held_buttons & 0x8000) {
-        heading_or_speed = actor->facing.u + 0x20;
-        actor->facing.u = (u16) (heading_or_speed & 0xFFF);
+        heading_or_speed = (u16)actor->facing + 0x20;
+        actor->facing = heading_or_speed & 0xFFF;
     } else if (held_buttons & 0x2000) {
-        heading_or_speed = actor->facing.u + 0xFE0;
-        actor->facing.u = (u16) (heading_or_speed & 0xFFF);
+        heading_or_speed = (u16)actor->facing + 0xFE0;
+        actor->facing = heading_or_speed & 0xFFF;
     }
     motion->velocity_x.v =
-        (rsin((s16) actor->facing.u) * ((s32) actor->speed >> 0xC));
+        (rsin(actor->facing) * ((s32) actor->speed >> 0xC));
     motion->velocity_y.v =
-        (rcos((s16) actor->facing.u) * ((s32) actor->speed >> 0xC));
+        (rcos(actor->facing) * ((s32) actor->speed >> 0xC));
     angle_base = (s16)controls->unk_C8 - 0x800;
-    angle_value = actor->facing.s;
+    angle_value = actor->facing;
     angle_delta = angle_value - angle_base;
     for (;;) {
         if (angle_delta >= 0x801) {
@@ -163,15 +163,15 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
     motion_adjustment = motion_adjustment < heading_or_speed;
     if (motion_adjustment && (controls->unk_08 & 0xA000)) {
         if (angle_delta < -0x180) {
-            view_angle = actor->facing.u + 0x980;
+            view_angle = actor->facing + 0x980;
         } else if (angle_delta >= 0x181) {
-            view_angle = actor->facing.u + 0x680;
+            view_angle = actor->facing + 0x680;
         } else if (angle_delta < 0) {
             view_angle = (u16) controls->unk_C8 - 0x10;
         } else if (angle_delta > 0) {
             view_angle = (u16) controls->unk_C8 + 0x10;
         } else {
-            view_angle = actor->facing.u + 0x800;
+            view_angle = actor->facing + 0x800;
         }
     } else {
         view_error = abs(angle_delta);
@@ -179,7 +179,7 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
             motion_adjustment = angle_delta >> 3;
             view_angle = (u16) controls->unk_C8 + motion_adjustment;
         } else {
-            view_angle = actor->facing.u + 0x800;
+            view_angle = actor->facing + 0x800;
         }
     }
     controls->unk_C8 = view_angle;
@@ -221,7 +221,7 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
     state = actor->state;
     switch (state) {
     case 0:
-        actor->facing.u = 0xC00U;
+        actor->facing = 0xC00;
         motion->z.v = 0;
         progress->checkpoint_index = 0;
         progress->lap_count = 0;
@@ -232,7 +232,7 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
         break;
     case 1:
         controls->unk_C8 = (s16) (((0x20 - course->timer) << 5) + 0xC00);
-        actor->facing.u = 0xC00U;
+        actor->facing = 0xC00;
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
@@ -272,24 +272,24 @@ void update_player_minigame_motion(TownCourseActor *actor, ObjectPosition *motio
         }
         break;
     case 4:
-        event_params = *(Blk20 *) &D_80089960;
+        event_params = *(Blk20 *) &race_track_exit_map_change;
         reserve_tw_mon_load(2);
         change_map(&event_params);
         actor->state = (s16) ((u16) actor->state + 1);
     }
     {
         s32 sprite_angle;
-        angle_base = (s32) actor->facing.s - 0x1500;
+        angle_base = (s32) actor->facing - 0x1500;
         angle_value = (s16)controls->unk_C8;
         sprite_angle = angle_value - angle_base;
         angle_delta = (sprite_angle & 0xFFF) >> 9;
     }
-    actor->facing.u = (u16) ((actor->facing.u + 0x2000) & 0xFFF);
-    if (actor->sprite_direction != angle_delta) {
+    actor->facing = (actor->facing + 0x2000) & 0xFFF;
+    if (actor->facing_sector != angle_delta) {
         if (sprite->frameTable != 0) {
             texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(sprite, actor->direction_frames[angle_delta], sprite->unk_04, 0);
         }
-        actor->sprite_direction = (s16) angle_delta;
+        actor->facing_sector = (s16) angle_delta;
     }
     if (((u8 *)&dir_sprite_flag)[angle_delta] != 0) {
         sprite->flags |= 1;

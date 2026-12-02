@@ -30,8 +30,8 @@ typedef struct S_8015E854_4 {
 extern s32 generate_random_value(void);
 extern u8 D_8015EA28[];
 extern u8 dragon_slot_d_action_callback;
-extern u8 D_80161C7C[];
-extern u8 D_80161CDC[];
+extern u8 dragon_slot_d_direction_frames[];
+extern u8 dragon_slot_d_sleep_direction_frames[];
 
 /* Creates an actor, configures its parts and flags, and returns its work data. */
 

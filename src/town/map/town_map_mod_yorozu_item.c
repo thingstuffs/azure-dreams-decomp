@@ -41,7 +41,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
     s32 entry_index;
     u16 display_flags;
     u16 alt_display_flags;
-    u8 *display_data;
+    SpriteFrameState *display_data;
     u8 *name_buffer;
     entry_index = 0;
     spawn_param = spawn_value;
@@ -138,7 +138,7 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         y_or_state.object = x_or_object.object + 0x20;
         if (object_type == 0xA) {
             display_data = *((void **) (x_or_object.object + 0xC));
-            *((s16 *) (display_data + 6)) = 0x20;
+            display_data->depth_bias = 0x20;
         }
         break;
 
@@ -165,9 +165,9 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         toggle_prop->sources[1] = yorozu_toggle_prop_sprite_sources[entry_index][1];
         if (object_type == 0x13) {
             display_data = *((void **) (x_or_object.object + 0xC));
-            display_flags = *((u16 *) (display_data + 0x14));
-            *((s16 *) (display_data + 0x10)) = 0;
-            *((u16 *) (display_data + 0x14)) = display_flags | 0xC;
+            display_flags = display_data->flags;
+            display_data->tpage_abr = 0;
+            display_data->flags = display_flags | 0xC;
         }
         break;
 
@@ -186,9 +186,9 @@ void town_map_mod_yorozu_item(s16 *tile_data, s16 object_type, s32 spawn_value)
         animation_prop->sources[2] = town_item_layout_coordinates[entry_index][2];
         if (object_type == 0x17) {
             display_data = *((void **) (x_or_object.object + 0xC));
-            alt_display_flags = *((u16 *) (display_data + 0x14));
-            *((s16 *) (display_data + 0x10)) = 0x20;
-            *((u16 *) (display_data + 0x14)) = alt_display_flags | 0xC;
+            alt_display_flags = display_data->flags;
+            display_data->tpage_abr = 0x20;
+            display_data->flags = alt_display_flags | 0xC;
         }
         break;
 

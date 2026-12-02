@@ -144,10 +144,10 @@ loop_0:
                 effect_sprite->scale_y = 0x1000;
                 effect_sprite->scale_x = 0x1000;
                 if (remaining != 0) {
-                    effect_sprite->source = D_800F795C;
+                    effect_sprite->source = proximity_reaction_positive_y_sprite_source;
                     effect_position->velocity_y.v = 0x80000;
                 } else {
-                    effect_sprite->source = D_800F7950;
+                    effect_sprite->source = proximity_reaction_negative_y_sprite_source;
                     effect_position->velocity_y.v = 0xFFF80000;
                 }
                 effect_sprite->unk_04 = 0;

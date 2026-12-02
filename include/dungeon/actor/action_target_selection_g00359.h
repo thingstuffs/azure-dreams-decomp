@@ -52,6 +52,5 @@ extern s16 sample_terrain_surface_height(s32 x, s32 y, s16 min_height);
 /* Functions defined in this translation unit. */
 s32 check_adjacent_step_clear(u32 action_flags, EntityRec *position, ActorRecord *object, u16 height_offset);
 void step_actor_along_route(ActorRecord *body, s32 unused, S_800CA444_0 *tile, ActorRecord *actor);
-s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, SpriteFrameState *target_ptr, ActorRecord *actor_ptr);
 
 #endif

@@ -26,7 +26,6 @@
 
    /* ((S_80095A10_2 *)arg3)->unk_60 in update_familiar_summoning */
 
-void map_familiar_spawn_variant_code();
 s32 queue_cd_resource(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern s32 loaded_entity_sprite_resource;
 extern void *familiar_record_slots[];

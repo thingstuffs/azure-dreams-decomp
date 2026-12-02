@@ -1724,7 +1724,6 @@ typedef struct Object {
 } Object;
 
 extern DungeonGroup item_category_groups[];
-extern void *create_textured_ellipse_effect(ObjectPosition *, Object *);
 
 /* Apply a mode-adjusted quarter-value change when the source and target item flags permit it. */
 s32 prepare_quarter_damage_return(Object *object, ActorRecord *source) {

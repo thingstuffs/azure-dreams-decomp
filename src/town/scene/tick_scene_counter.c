@@ -13,19 +13,16 @@ s32 tick_scene_counter(void) {
         {
             Rec_D_80016000 *context;
             u8 *entry;
-
             context = town_scene_root;
-            entry = (u8 *)((context->entry_index << 3) + *(s32 *)((u8 *)context + 0x40));
+            entry = (u8 *)((context->entry_index << 3) + (unsigned long)context->event_data);
             entry[1] -= 1;
         }
         result = 0;
         {
-            void *context;
+            Rec_D_80016000 *context;
             u8 *entry;
-
-            context = (void *)town_scene_root;
-            entry = (u8 *)((*(s32 *)((u8 *)context + 8) << 3) + *(s32 *)((u8 *)context + 0x40));
-
+            context = town_scene_root;
+            entry = (u8 *)((context->entry_index << 3) + (unsigned long)context->event_data);
             if (entry[1] == 0) {
                 clear_script_flag_bit(F_sbs11_pad37);
             }

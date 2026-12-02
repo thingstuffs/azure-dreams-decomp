@@ -17,7 +17,7 @@ struct ObjectNodeHeader *card_boot_create_slot_window(struct ObjectNodeHeader *p
     ObjectNodeHeader *object;
     CardSlotWindow *runtime;
 
-    object = D_80029618 + object_index * 0x3E4;
+    object = card_boot_slot_window_nodes + object_index * 0x3E4;
     runtime = NODE_BODY(object);
     if (find_active_list_node(object) == 0) {
         object = initialize_scene_object_in_buffer(0, object, 0xF9);

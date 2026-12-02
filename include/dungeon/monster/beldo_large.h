@@ -160,16 +160,16 @@ void start_actor_attack(ActorRecord *action_state, ObjectPosition *check_arg, vo
 extern u8 D_80175DC0;
 extern u8 D_8016E450[];
 extern u8 D_8016E4A4[];
-extern u8 D_801739F8[];
+extern u8 beldo_final_form_spell_direction_frames[];
 extern u8 beldo_variant_form_hurt_direction_frames[];
-extern u8 D_80173A10[];
-extern u8 D_80173A18[];
-extern u8 D_80173A20[];
-extern u8 D_80173A28[];
-extern u8 D_80173A30[];
-extern u8 D_80173A38[];
-extern u8 D_80173A60[];
-extern u8 D_80173A88[];
+extern u8 beldo_mid_form_hurt_direction_frames[];
+extern u8 beldo_final_form_hurt_direction_frames[];
+extern u8 beldo_initial_form_defeat_direction_frames[];
+extern u8 beldo_variant_form_defeat_direction_frames[];
+extern u8 beldo_mid_form_defeat_direction_frames[];
+extern u8 beldo_final_form_defeat_direction_frames[];
+extern u8 beldo_final_transform_direction_frames[];
+extern u8 beldo_initial_transform_direction_frames[];
 extern u8 timed_offset_motion_effect_commands[];
 extern u8 *D_80173C94[];
 extern u8 beldo_directional_action_scripts[];
@@ -190,5 +190,8 @@ extern u8 D_80170BB0[];
 extern s32 D_801717A8;
 
 extern ActorActionHandler beldo_large_callbacks[];
+
+/* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
+s32 get_player_relative_point_octant(ObjectPosition *target);
 
 #endif

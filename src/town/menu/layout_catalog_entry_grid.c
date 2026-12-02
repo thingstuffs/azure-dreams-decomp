@@ -6,7 +6,7 @@
 
 
 extern TownInitialPosition catalog_grid_layout[5];
-extern s8 D_80128614[];
+extern s8 catalog_cursor_commands[];
 
 /* Initialize town object data, grid positions, and display dimensions. */
 void layout_catalog_entry_grid(void)
@@ -113,7 +113,7 @@ initial_loop:
         ItemMenuPart **object_base;
         object_base = catalog_display_node_slots;
         display_slot = &object_base[0x1C];
-        object_base[0x61]->handler = D_80128614;
+        object_base[0x61]->handler = catalog_cursor_commands;
     }
     do {
         ((CatalogDisplayVector *)(*display_slot)->vector)->signed_halves.unk_06 = final_width;

@@ -76,10 +76,10 @@ void update_wake_nearby_monsters(ActorRecord *controller, ObjectPosition *motion
             return;
         }
         initialize_timed_motion_step(0x10, 8);
-        sprite->frameTable = D_800DCFF8;
+        sprite->frameTable = player_wake_monsters_action_direction_frames;
         set_sprite_animation_frame(
             sprite,
-            D_800DCFF8[((g_game_work.view.camera_rotation.parts.viewAngle + entry->facing + 0x100) >> 9) & 7],
+            player_wake_monsters_action_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entry->facing + 0x100) >> 9) & 7],
             0,
             1);
         controller->action_phase++;

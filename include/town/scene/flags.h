@@ -97,6 +97,6 @@ typedef struct FlagPair {
 extern FlagPair D_00003F58[];
 
 extern s16 record_flag_global_guard_flag_id;
-extern s32 *D_A0700F44[];
+extern s32 *devkit_flag_bitset_pointer[];
 
 #endif

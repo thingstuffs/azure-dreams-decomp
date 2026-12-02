@@ -15,9 +15,9 @@ extern DevkitListMethods *devkit_list_methods[3];
 
 extern u8 devkit_rekey_scene_list_rows[16];
 extern s32 devkit_rekey_list_busy_flag[3];
-extern u8 D_807007B4[];
-extern u8 D_807007C0[];
-extern u8 D_807007C8[];
+extern u8 devkit_report_key_value_format[];
+extern u8 devkit_report_kind_label[];
+extern u8 devkit_report_mode_label[];
 extern u8 devkit_rekey_assert_format[16];
 extern u8 devkit_rekey_assert_filename[16];
 extern u8 D_807009B8[];

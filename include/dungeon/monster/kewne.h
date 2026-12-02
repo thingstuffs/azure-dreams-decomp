@@ -129,6 +129,6 @@ extern u8 D_800DCF50;
 extern u8 D_80175B1C[12];
 extern u8 D_80175EB0[];
 extern u8 D_80175ED0[];
-extern u8 D_80175F40[];
+extern u8 kewne_spell_duration_table[];
 extern u8 kewne_action_resume_address[];
 #endif

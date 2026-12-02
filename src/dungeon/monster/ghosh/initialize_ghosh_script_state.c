@@ -11,7 +11,7 @@ void initialize_ghosh_script_state(void) {
         state = NODE_BODY(state);
         *((s8 *)state + 0xB2) = 1;
         *(s16 *)((s8 *)state + 0xAE) = 1;
-        ghosh_script_cursor = D_80174928;
+        ghosh_script_cursor = ghosh_default_action_script;
         ghosh_script_repeat_count = 0;
     }
 }

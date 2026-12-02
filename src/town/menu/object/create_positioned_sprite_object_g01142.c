@@ -26,8 +26,8 @@ ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCa
     transform->x.v = (s32) position->x;
     transform->y.v = (s32) position->y;
     (*(s32 *)((u8 *)transform + 8)) = (s32) (position->z + 0xFFDC0000);
-    transform->velocity_x.v = D_800D0DF0;
-    transform->velocity_y.v = ((ObjectPosition *)(&D_800D0DF0))->y.v;
+    transform->velocity_x.v = emote_initial_xy_velocity;
+    transform->velocity_y.v = ((ObjectPosition *)(&emote_initial_xy_velocity))->y.v;
     object->update_callback = &invoke_emote_object_callback;
     object_state->on_ground = on_ground;
     object_state->frame = 2;
@@ -42,7 +42,7 @@ ObjectNodeHeader *create_emote_sprite_object(IntVector3 *position, EmoteObjectCa
 
 /* Copy the indexed table value to the output and advance the object state. */
 void load_emote_launch_velocity(EmoteCallbackObject *object, ObjectPosition *output, SpriteFrameState *unused) {
-    output->velocity_z.v = D_800D0DF8[object->frame];
+    output->velocity_z.v = emote_launch_z_velocities[object->frame];
     object->callback = &D_800A7360;
 }
 

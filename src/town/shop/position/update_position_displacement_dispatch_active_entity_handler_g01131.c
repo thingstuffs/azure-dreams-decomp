@@ -2,12 +2,14 @@
  * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800A1A60, CL:town/func_800A1D2C, CL:town/func_800A1D60.
  */
 #include "town/shop/position/update_position_displacement_dispatch_active_entity_handler_g01131.h"
+#include "town/player/record.h"
 #include "town/scene/collision.h"
 #include "town/shop/position.h"
 #include "town/player/position.h"
 #include "engine/node.h"
 #include "shared/sprite_frame_state.h"
 #include "town/scene.h"
+#include "town/player/state.h"
 
 /* Update position and displacement, then dispatch the active entity handler. */
 void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, SceneCollider *selected, ObjectPosition *motion, SpriteFrameState *context) {
@@ -18,11 +20,11 @@ void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, SceneCollid
     entity->unk_6C = (s16) ((u16) entity->unk_6C + 0x40);
     motion->velocity_z.v = (motion->z.v - previous_pos);
     if (town_actor_control.collider.head.selected == selected) {
-        if (scene_object_payload_alias[0] == &town_timed_state_address) {
+        if (scene_object_payload_alias.action_callback == update_entity_and_dispatch_timed_state) {
             start_slot_entity_move_toward_view(entity, town_actor_control.collider.head.selected, motion, context);
             return;
         }
-        if (scene_object_payload_alias[0] == D_80093524) {
+        if (scene_object_payload_alias.action_callback == follow_linked_position_until_timeout) {
             unlink_entity_and_set_bob_handler(entity, town_actor_control.collider.head.selected, motion, context);
         }
     }
@@ -155,7 +157,7 @@ void bob_entity_and_wait_for_event(TownObjectRecord *state, SceneCollider *event
         + (rsin(((s16)state->timer)) << 7));
     state->timer = (s16) ((u16) ((s16)state->timer) + 0x40);
     active_event = town_actor_control.collider.head.selected;
-    if ((active_event == event) && ((*scene_object_payload_alias) == &D_800935BC)) {
+    if ((active_event == event) && (scene_object_payload_alias.action_callback == D_800935BC)) {
         spawn_randomized_motion_burst(target);
         create_animated_menu_ring(target);
         SD_Call(0x513);

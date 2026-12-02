@@ -15,10 +15,10 @@ void approach_player_angle_target(TownPlayerRecord *state, ObjectPosition *posit
     frames_left = state->timer - 1;
     state->timer = (u16) frames_left;
     position->x.w.i = approach_scalar_target(frames_left, position->x.w.i, target_x);
-    position->y.w.i = approach_scalar_target((s16) state->timer, position->y.w.i, target_z);
-    if ((s16) state->timer <= 0) {
+    position->y.w.i = approach_scalar_target(state->timer, position->y.w.i, target_z);
+    if (state->timer <= 0) {
         state->timer = 0x10U;
-        state->sub_callback = &D_8009A81C;
+        state->sub_callback = &update_player_countdown_values;
     }
 }
 
@@ -29,8 +29,8 @@ void update_player_countdown_values(TownPlayerRecord *state, ObjectPosition *val
     ticks_left = state->timer - 1;
     state->timer = ticks_left;
     values->x.w.i = approach_scalar_target((s16) ticks_left, values->x.w.i, state->target_x);
-    values->y.w.i = approach_scalar_target((s16) state->timer, values->y.w.i, state->target_y);
-    if ((s16) state->timer <= 0) {
+    values->y.w.i = approach_scalar_target(state->timer, values->y.w.i, state->target_y);
+    if (state->timer <= 0) {
         state->timer = 0x20U;
         state->sub_callback = &player_no_op;
     }

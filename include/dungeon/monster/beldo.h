@@ -43,12 +43,12 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
 void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFrameState *part, ActorRecord *state);
 
 s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_context, SpriteFrameState *sprite);
-extern u8 D_80173EC4[];
-extern u8 D_80173EDC[8];
-extern u8 D_80173EE4[];
+extern u8 beldo_sleep_direction_frames[];
+extern u8 beldo_spell_direction_frames[8];
+extern u8 beldo_hurt_direction_frames[];
 
 extern void *beldo_object_callback[];
-extern s32 D_80173F84[];
+extern s32 beldo_entry_log_script_pointers[];
 extern u8 *D_80173F90;
 
 extern ActorActionHandler beldo_callbacks[];

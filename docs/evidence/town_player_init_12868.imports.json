@@ -159,9 +159,9 @@
       "symbol": "D_800834B8",
       "kind": "runtime_data",
       "vma": 2148021432,
-      "view_bytes": 4,
+      "view_bytes": 104,
       "owner": "resident_runtime:slus",
-      "declaration": "include/town/player/initialize_scene_for_mode.h",
+      "declaration": "include/town/player/record.h",
       "evidence": "docs/evidence/town_player_init_12868.imports.json"
     },
     "D_80083780": {
@@ -203,10 +203,10 @@
       "basis": "Address-only code-label view of town/func_8009999C"
     },
     {
-      "symbol": "D_80097D2C",
+      "symbol": "func_80097D2C",
       "kind": "function",
       "vma": 2148105516,
-      "basis": "Address-only code-label view of town/func_8009A5CC"
+      "basis": "respelled callback address: invoke_object_state_callback, the C function linked at this address (config/names.tsv); formerly the address-only data view D_80097D2C"
     },
     {
       "symbol": "D_80097D54",
@@ -450,5 +450,8 @@
     "D_800D0420": 24,
     "D_800D0438": 4
   },
-  "size_basis": "Compiler sizeof queries of the complete shared ABI declarations. Array/address-only views retain their explicit minimum; casts requiring larger observed layouts retain that larger bounded view. Function symbols are not storage views."
+  "size_basis": "Compiler sizeof queries of the complete shared ABI declarations. Array/address-only views retain their explicit minimum; casts requiring larger observed layouts retain that larger bounded view. Function symbols are not storage views.",
+  "view_bytes_method": {
+    "D_800834B8": "sizeof"
+  }
 }

@@ -61,7 +61,7 @@ void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
                             spawn_flags = generate_random_value();
                             if (spawn_flags & 1) {
                                 set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                                arg3_part->frameTable = D_80162538;
+                                arg3_part->frameTable = volcano_slot_d_sleep_direction_frames;
                             }
                         }
                         arg2_work->unk_8C.address = func_8015EE5C;

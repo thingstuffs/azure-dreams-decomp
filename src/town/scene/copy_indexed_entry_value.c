@@ -4,11 +4,11 @@
 
 
 
-extern SceneChoiceValue D_800164D0;
+extern SceneChoiceValue scene_copied_choice_value;
 
 /* Copies the indexed entry's value to the shared destination and returns it. */
 SceneChoiceValue *copy_indexed_entry_value(s32 index) {
-    SceneChoiceValue *destination = &D_800164D0;
+    SceneChoiceValue *destination = &scene_copied_choice_value;
 
     destination->value = town_indexed_values[index].value;
     return destination;

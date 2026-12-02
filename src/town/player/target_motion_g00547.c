@@ -18,7 +18,7 @@ void move_player_toward_target(TownPlayerRecord *state_arg_arg, ObjectPosition *
         object->z.v = player_target_position[2];
         clear_object_velocity(object);
         state->timer = 0xA;
-        state->sub_callback = &D_8009AAB8;
+        state->sub_callback = &approach_player_target_position;
     }
 }
 

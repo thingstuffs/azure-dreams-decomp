@@ -136,9 +136,9 @@ void init_card_continue_templates(CardDisplayNode *entry, CardDisplayBlock *bloc
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct CardContinueNodes;
 
-extern RECT D_800200B8;
+extern RECT card_boot_save_icon_frame_rect;
 extern CardMessageDialogBody D_80028808;
 
-extern CardSaveIconPalette D_80027E78[];
+extern CardSaveIconPalette card_boot_save_icon_palettes[];
 
 #endif

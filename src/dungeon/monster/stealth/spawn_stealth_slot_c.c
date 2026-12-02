@@ -9,7 +9,7 @@
 #include "dungeon/effect/screen.h"
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select, then finish through the mode branch that either zeroes or arms the actor's 0xA6 state. */
-/* Creates Stealth with frames at D_8015BD30; a random display variant changes sprite flags and unlinks the
+/* Creates Stealth with frames at stealth_slot_c_direction_frames; a random display variant changes sprite flags and unlinks the
  * node. */
 void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
@@ -35,7 +35,7 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         part1 = object->sprite;
         part1->tile_y = tile_y;
         actor = (S_80158854_4 *)result;
-        part1->frameTable = D_8015BD30;
+        part1->frameTable = stealth_slot_c_direction_frames;
         kind = flags & 3;
         part1->tile_x = tile_x;
         if (kind == 1) {
@@ -49,7 +49,7 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
                 if (generate_random_value() & 1) {
                     result->unk_1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                    part1->frameTable = D_8015BD78;
+                    part1->frameTable = stealth_slot_c_sleep_direction_frames;
                 }
             }
             mode = generate_random_value() & 3;

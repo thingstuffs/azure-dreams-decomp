@@ -74,7 +74,7 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *state)
         return;
     case 2:
         rect = &building_upload_rect;
-        upload_data = D_80111F68;
+        upload_data = building_palette_frame_one;
         building_upload_rect.x = 16;
         rect->y = 449;
         rect->w = 16;
@@ -83,7 +83,7 @@ void advance_building_texture_frame(BuildingSelectionHandlerBody *state)
         return;
     case 4:
         rect = &building_upload_rect;
-        upload_data = D_80111F88;
+        upload_data = building_palette_frame_two;
         building_upload_rect.x = 16;
         rect->y = 449;
         rect->w = 16;

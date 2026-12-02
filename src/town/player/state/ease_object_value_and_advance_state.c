@@ -2,6 +2,7 @@
 #include "town/player/object.h"
 #include "town/player/state.h"
 #include "town/player/record.h"
+#include "town/player/position_handlers.h"
 
 
 /* Ease the object's value toward -0x800000 until the timer expires, then advance the state. */
@@ -23,5 +24,5 @@ void ease_object_value_and_advance_state(TownPlayerRecord *state_arg, ObjectPosi
     object->z.v = (s32)0xFF800000;
     clear_object_velocity(object);
     state->timer = 10;
-    state->sub_callback = D_80098544;
+    state->sub_callback = advance_coordinates_toward_target;
 }

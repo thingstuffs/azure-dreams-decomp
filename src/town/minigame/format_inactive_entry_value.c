@@ -14,7 +14,7 @@ typedef struct {
     u8 *status;
 } Entry;
 
-extern Copy7 D_80020198;
+extern Copy7 race_track_time_overflow_text;
 
 /* Format an inactive entry's value in units of 30 and propagate its status flag. */
 void format_inactive_entry_value(Entry *entry)
@@ -36,7 +36,7 @@ void format_inactive_entry_value(Entry *entry)
         u8 *overflow_text;
 
         overflow_text = entry->text;
-        *(Copy7 *)(overflow_text + 1) = D_80020198;
+        *(Copy7 *)(overflow_text + 1) = race_track_time_overflow_text;
     } else {
         whole_units = raw_value / 30;
         format_decimal_field_space_padded(whole_units, 4, entry->text);

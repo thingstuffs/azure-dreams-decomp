@@ -136,10 +136,10 @@ void update_item_menu_selection(ItemMenuObject *obj);
 void update_item_menu_frame(ItemMenuObject *entity);
 void advance_item_menu_open_ramp(ItemMenuObject *object);
 
-extern u8 D_8008910C[];
-extern char *D_800D156C[];
+extern u8 home_rank_item_last_indices[];
+extern char *item_menu_entry_labels[];
 extern const RECT D_800D15B8;
 
-extern const RECT D_800D15B0;
+extern const RECT item_menu_gradient_panel_rectangle;
 
 #endif

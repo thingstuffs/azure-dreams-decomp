@@ -225,7 +225,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
     if (callback != 0) {
         callback(actor, motion, object, actor);
     }
-    D_80174504[actor->action_id](actor, motion, object, actor);
+    univern_callbacks[actor->action_id](actor, motion, object, actor);
     if ((s16)previous_index != actor->pending_turn_updates) {
         try_move_actor_to_valid_position(actor, motion, object, actor);
     }
@@ -493,7 +493,7 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         actor->action_state_flags &= 0xFFF7;
 
         if (status->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, context, sprite, D_801744A4) != 0) {
+            if (begin_ready_actor_directional_action(actor, context, sprite, univern_hurt_direction_frames) != 0) {
                 return;
             }
         }
@@ -569,7 +569,7 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
             }
         }
             resume_handler = (void *)dispatch_univern_actions;
-            begin_actor_spell_action(actor, context, sprite, D_801744D4, resume_handler);
+            begin_actor_spell_action(actor, context, sprite, univern_spell_start_direction_frames, resume_handler);
             return;
 
         case 11:
@@ -581,7 +581,7 @@ void dispatch_univern_actions(ActorRecord *actor, ObjectPosition *context, Sprit
         case 2:
             resume_handler = (void *)dispatch_univern_actions;
 
-            begin_actor_spell_action(actor, context, sprite, D_801744D4, resume_handler);
+            begin_actor_spell_action(actor, context, sprite, univern_spell_start_direction_frames, resume_handler);
             return;
 
         case 3:
@@ -1091,8 +1091,8 @@ void update_staged_movement_and_direction(ActorRecord *action, ObjectPosition *m
         }
         if (!(flags & 0xE000))
             return;
-        sprite->frameTable = D_801744B4;
-        select_sprite_entry(sprite, D_801744B4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        sprite->frameTable = univern_attack_windup_direction_frames;
+        select_sprite_entry(sprite, univern_attack_windup_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         motion->velocity_x.v = (-step_x) << 18;
         motion->velocity_y.v = (-step_y) << 18;
         action->action_state_flags |= 8;
@@ -1121,8 +1121,8 @@ void update_staged_movement_and_direction(ActorRecord *action, ObjectPosition *m
             motion->velocity_x.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_z.v = 0;
-            sprite->frameTable = D_801744BC;
-            select_sprite_entry(sprite, D_801744BC[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            sprite->frameTable = univern_attack_hover_direction_frames;
+            select_sprite_entry(sprite, univern_attack_hover_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         }
         if (action->action_timer > 0)
             return;
@@ -1131,8 +1131,8 @@ void update_staged_movement_and_direction(ActorRecord *action, ObjectPosition *m
         action->action_timer = phase_ticks;
         motion->velocity_x.v = (step_x << 18) + (step_x << 17);
         motion->velocity_y.v = (step_y << 18) + (step_y << 17);
-        sprite->frameTable = D_801744C4;
-        select_sprite_entry(sprite, D_801744C4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        sprite->frameTable = univern_attack_lunge_direction_frames;
+        select_sprite_entry(sprite, univern_attack_lunge_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         action->action_phase++;
         return;
 
@@ -1155,8 +1155,8 @@ void update_staged_movement_and_direction(ActorRecord *action, ObjectPosition *m
         action->unk_90.value += 0x80000;
         if (!(sprite->flags & 0xE000))
             return;
-        sprite->frameTable = D_801744CC;
-        select_sprite_entry(sprite, D_801744CC[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        sprite->frameTable = univern_attack_landing_direction_frames;
+        select_sprite_entry(sprite, univern_attack_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         motion->velocity_z.v = 0;
         action->unk_90.value = 0;
         action->action_state_flags &= 0xFFF7;
@@ -1345,10 +1345,10 @@ void advance_univern_spell_action(R17_80172C18_State *state, ObjectPosition *pos
     case 1:
         state->u90.half92 += (-0x60 - (s16)state->u90.half92) >> 3;
         if (actor->flags & 0xE000) {
-            actor->frameTable = (void (*)(void))D_801744DC;
+            actor->frameTable = (void (*)(void))univern_spell_cast_direction_frames;
             select_sprite_entry(
                 actor,
-                D_801744DC[((g_game_work.view.camera_rotation.parts.viewAngle + ent->f2A + 0x100) >> 9) & 7],
+                univern_spell_cast_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + ent->f2A + 0x100) >> 9) & 7],
                 0);
             state->f96 = state_index;
             state->state9B++;
@@ -1444,7 +1444,7 @@ void advance_univern_flight(ActorRecord *body, ObjectPosition *motion, SpriteFra
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(body, motion, sprite, D_801744AC);
+            begin_actor_display_action(body, motion, sprite, univern_defeat_direction_frames);
             return;
         }
 
@@ -1496,7 +1496,7 @@ void advance_univern_flight(ActorRecord *body, ObjectPosition *motion, SpriteFra
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(body, motion, sprite, D_801744AC);
+            begin_actor_display_action(body, motion, sprite, univern_defeat_direction_frames);
             return;
         }
         body->action_timer = 8;

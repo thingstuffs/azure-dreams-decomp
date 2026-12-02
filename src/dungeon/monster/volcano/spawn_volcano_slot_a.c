@@ -57,7 +57,7 @@ void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
                     if ((generate_random_value() & 1) != 0) {
                         random = generate_random_value();
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP, (random & 0x3F) | 0x20);
-                        part_b->frameTable = D_80150538;
+                        part_b->frameTable = volcano_slot_a_sleep_direction_frames;
                     }
                 }
                 *(ActorActionHandler *)(work_copy + 0x8C) = func_8014CE5C;

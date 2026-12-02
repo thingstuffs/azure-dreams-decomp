@@ -28,7 +28,7 @@ void reset_town_event_state(void) {
     s32 entryCount;
 
     entryCount = 0;
-    tableEntry = (s16 *)D_80019088;
+    tableEntry = (s16 *)pool_event_dispatch_rules;
     do {
         s32 entryValue = *tableEntry;
 
@@ -57,9 +57,9 @@ void advance_town_events_and_dispatch_entry(void)
     if (are_pool_events_clear() != 0) {
         checked_count = 0;
         do {
-            if ((get_script_flag_mask(D_80019088[event_state->eventIndex].check) == 0) !=
-                (D_80019088[event_state->eventIndex].enabled != 0)) {
-                event_entry = &D_80019088[event_state->eventIndex];
+            if ((get_script_flag_mask(pool_event_dispatch_rules[event_state->eventIndex].check) == 0) !=
+                (pool_event_dispatch_rules[event_state->eventIndex].enabled != 0)) {
+                event_entry = &pool_event_dispatch_rules[event_state->eventIndex];
                 set_script_flag_bit(event_entry->event);
                 break;
             }

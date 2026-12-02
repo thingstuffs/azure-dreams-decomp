@@ -49,7 +49,7 @@ void initialize_action_object(s32 **object) {
 }
 
 /*
- * Stores the shared angle, selects D_800D0108, and installs update_actor_movement_actions with
+ * Stores the shared angle, selects movement_action_direction_frames, and installs update_actor_movement_actions with
  * count 6.
  */
 void initialize_movement_actions(TownObjectRecord *object, s32 setup_arg, s32 context, s32 setup_extra) {
@@ -95,7 +95,7 @@ void initialize_actor_movement_interaction_action(TownPlayerRecord *state, void 
 }
 
 /*
- * Sets the halfword at offset 0x3E to 6, stores the shared angle, selects D_800D0130, and installs
+ * Sets the halfword at offset 0x3E to 6, stores the shared angle, selects position_interaction_direction_frames, and installs
  * update_actor_position_and_interaction.
  */
 void initialize_actor_position_interaction_action(TownObjectRecord *object, s32 setup_arg, s32 context, s32 setup_extra) {

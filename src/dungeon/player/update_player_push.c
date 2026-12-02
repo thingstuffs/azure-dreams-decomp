@@ -77,9 +77,9 @@ void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *spri
         return;
     case 17:
         if (sprite->flags & 0xE000) {
-            sprite->frameTable = D_800DD020;
+            sprite->frameTable = player_push_move_direction_frames;
             set_sprite_animation_frame(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + model->facing + 0x100)
-                >> 9) & 7) + D_800DD020), 0, 1);
+                >> 9) & 7) + player_push_move_direction_frames), 0, 1);
             actor->action_phase = (u8) (actor->action_phase + 1);
         }
     case 18:

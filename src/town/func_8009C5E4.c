@@ -14,6 +14,7 @@
  * record_action_update_address with count 0x15.
  */
 #include "town/player/action_initializers.h"
+#include "town/player/object.h"
 
 void start_record_action_countdown(TownPlayerRecord *object, void *unused, void *handler_context) {
     dispatch_selected_entry_if_nonzero(object->handler_entries[3], object, handler_context);

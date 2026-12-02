@@ -36,7 +36,7 @@ void create_sprite_above_boss(void) {
         *(sprite + 0xD) = 0x80;
         *(sprite + 0xC) = 0x80;
         *(sprite + 0xE) = 0;
-        *(Blob12 *)(((u8 *)effect) + 0x48) = D_80174AC8;
+        *(Blob12 *)(((u8 *)effect) + 0x48) = ghosh_boss_overhead_sprite_source_template;
         *(void **)(sprite + 8) = ((u8 *)effect) + 0x48;
     }
 }

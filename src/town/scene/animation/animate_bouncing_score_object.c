@@ -30,7 +30,7 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, S
     s16 *state_slot;
 
     entity = st->entity;
-    choices = D_80526448;
+    choices = bouncing_score_pickup_reward_units;
 
     dispatch_a1 = 1;
 

@@ -11,12 +11,12 @@ void *select_lookup_with_progress_threshold(s32 selector, s32 check_value, s32 l
     if (check_table_result_below_minus_47() != 0) {
         return &scene_result_fallback;
     }
-    result = apply_entry_position(&D_8001A94C, &scene_override_context, selector, lookup_value);
+    result = apply_entry_position(&fur_shop_progress_threshold_response_entries, &scene_override_context, selector, lookup_value);
     if (get_town_state_count() >= 5) {
         func_80019880();
-        result = &D_80020E5C;
+        result = &fur_shop_progress_threshold_response;
     }
-    if (resolve_entry_flag(&D_8001A94C, selector, lookup_value) != 0) {
+    if (resolve_entry_flag(&fur_shop_progress_threshold_response_entries, selector, lookup_value) != 0) {
         result = select_response_by_town_state_count(selector, check_value, lookup_value);
     }
     return result;

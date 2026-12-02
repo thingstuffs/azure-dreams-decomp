@@ -211,7 +211,7 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     scratch->ordering_table = (s32)((u8 *)render_state + 0xB0);
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
-    SetDrawMode(draw_mode, 1, 0, texture_page, &D_800D0A40);
+    SetDrawMode(draw_mode, 1, 0, texture_page, &sprite_quad_overlay_texture_window);
     AddPrim((u8 *)scratch->ordering_table + (scratch->ordering_depth * 4), draw_mode);
     AddPrim((u8 *)scratch->ordering_table + (scratch->ordering_depth * 4), overlay_quad);
 

@@ -136,7 +136,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
             s32 slot;
 
             slot = (s16)resolve_alternate_spell_id(*(u16 *)item_addr & 0x7F);
-            body->action_timer = D_80175F40[slot] - 0x10;
+            body->action_timer = kewne_spell_duration_table[slot] - 0x10;
         }
         body->action_phase++;
         return;

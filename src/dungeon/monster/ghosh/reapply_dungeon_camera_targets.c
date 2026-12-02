@@ -10,16 +10,16 @@ typedef struct {
     u16 pad6[2];
 } S_80174CF0;
 
-extern S_80174CF0 D_80174CF0;
+extern S_80174CF0 ghosh_camera_rotation_target;
 
 /* Initializes the destination state from the source and submits it for processing. */
 void reapply_dungeon_camera_targets(void)
 {
-    S_80174CF0 *destinationState = &D_80174CF0;
+    S_80174CF0 *destinationState = &ghosh_camera_rotation_target;
 
     destinationState->unk4 = 0;
     g_game_work.view.slot[2].callback = 0;
-    D_80174CF0.unk0 = dungeon_camera_targets.rotation.x;
+    ghosh_camera_rotation_target.unk0 = dungeon_camera_targets.rotation.x;
     destinationState->unk2 = dungeon_camera_targets.rotation.y;
     queue_view_slot(1);
     set_camera_targets(0, destinationState, 10);

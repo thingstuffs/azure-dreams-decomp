@@ -40,7 +40,7 @@ void *spawn_clown_slot_c(s16 init_flags, s16 pos_x, s16 pos_y, s16 init_value)
         init_mode = init_flags & 3;
         placement_data->tile_y = saved_y;
         extended_state = state;
-        placement_data->frameTable = &D_8015C20C;
+        placement_data->frameTable = &clown_slot_c_direction_frames;
         placement_data->tile_x = saved_x;
         if (init_mode == 1) {
             state_flags = state->unk_14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
@@ -56,7 +56,7 @@ void *spawn_clown_slot_c(s16 init_flags, s16 pos_x, s16 pos_y, s16 init_value)
             if (!(state->unk_14 & ACTOR_RESIST_SLEEP)) {
                 if (generate_random_value() & 1) {
                     set_or_clear_actor_status_slot(state, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                    placement_data->frameTable = &D_8015C25C;
+                    placement_data->frameTable = &clown_slot_c_sleep_direction_frames;
                 }
             }
         }

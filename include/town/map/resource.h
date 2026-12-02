@@ -30,7 +30,7 @@ void write_resource_command(s32 value, s8 code);
 
 extern u8 town_resource_command[];
 
-extern u32 D_800D1B64[2];
+extern u32 town_map_resource_load_descriptor[2];
 
 extern u8 *yorozu_item_record_table_ptr[];
 extern s32 yorozu_cycling_prop_mesh_pairs[][2];

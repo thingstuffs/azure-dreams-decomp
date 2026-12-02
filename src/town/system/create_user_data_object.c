@@ -11,7 +11,7 @@
 
 extern M2C_UNK D_80023E64;
 
-extern M2C_UNK D_80079438;
+extern M2C_UNK user_data_object_sprite_source;
 
 typedef struct S_80956DA0_1 {
     u8 pad_00[0x4];
@@ -39,7 +39,7 @@ void create_user_data_object(s32 user_data) {
         render_state->scale_y = 0x1000;
         render_state->scale_x = 0x1000;
         render_state->depth_bias = 0x10;
-        render_state->source = &D_80079438;
+        render_state->source = &user_data_object_sprite_source;
         render_state->unk_04 = 0;
         render_state->frame_ticks = 0;
         color |= 0x8080;

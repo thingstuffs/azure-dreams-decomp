@@ -15,9 +15,9 @@ void *select_state_dependent_entry(TownObjectSet *table_index, s32 unused, s32 e
     if (entry_id == 0x1E) {
         if (get_script_flag_mask(Ftt_fkoya_isaku_scene00_first) != 0) {
             if (get_script_flag_mask(Ftt_fkoya_isaku_scene00_ok) != 0) {
-                result = D_8001E42A;
+                result = town_map_isaku_scene_ok_response;
             } else {
-                result = D_8001E16A;
+                result = town_map_isaku_scene_pending_response;
             }
         } else {
             result = scene_event_buffer;

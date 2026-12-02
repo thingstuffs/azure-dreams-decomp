@@ -46,7 +46,7 @@ u8 *build_town_event_records(void *unused)
     u8 *end_record;
 
     records = town_event_records;
-    seed_record = D_8001B1C0;
+    seed_record = fur_shop_event_list_seed_record;
     *(Copy4 *)records = *(Copy4 *)seed_record;
     record_count = 1;
     if (get_script_flag_mask(F_sbs22_pad36) != 0) {

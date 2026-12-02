@@ -16,14 +16,14 @@ typedef struct {
     u16 flags;
 } Root;
 
-extern Root D_8040B4F8;
+extern Root card_dev_info_object;
 
 /* Initializes the memory card information object and its working state. */
 void *init_card_info_object(ObjectNodeHeader *owner, s32 info_value) {
     Root *base;
     CardDevSlotDetails *card_state;
 
-    base = &D_8040B4F8;
+    base = &card_dev_info_object;
     card_state = NODE_BODY(base);
     if (func_80047FD8(base) == 0) {
         base = func_8003C714(0, base, 0x387);
@@ -34,7 +34,7 @@ void *init_card_info_object(ObjectNodeHeader *owner, s32 info_value) {
         func_80040560(base, card_dev_render_panel_hierarchy);
     } else {
         card_dev_refresh_info_object(base);
-        D_8040B4F8.flags &= 0x7FFF;
+        card_dev_info_object.flags &= 0x7FFF;
         bzero_8007BFE0(card_state, 0xDFC);
     }
     card_state->selected_slot = info_value;

@@ -113,7 +113,7 @@ void initialize_settings_screen(void) {
     panel_y_fixed = 0xA00000;
     frame.fields.position.x.v = panel_x_fixed;
     frame.fields.position.y.v = panel_y_fixed;
-    create_settings_sprite_object(&frame.fields.position, remove_record_with_marked_owner, &D_80078AF0, settings);
+    create_settings_sprite_object(&frame.fields.position, remove_record_with_marked_owner, &settings_screen_panel_sprite_source, settings);
     heading_x = 0x94;
     heading_y = 0x44;
     frame.fields.position.x.w.i = heading_x;
@@ -129,7 +129,7 @@ void initialize_settings_screen(void) {
     frame.fields.label.state = 0;
     do {
         frame.fields.label.x = index * 8 + 48;
-        footer_text = D_8008B2FC[index];
+        footer_text = settings_footer_label_pointers[index];
         frame.fields.label.timer = index * 2 + 30;
         frame.fields.label.text = footer_text;
         create_settings_color_effect(cycle_owner_effect_color, &frame.fields.label);
@@ -137,13 +137,13 @@ void initialize_settings_screen(void) {
     } while (index >= 0);
     frame.fields.label.x = 0x74;
     frame.fields.label.y = 0xC;
-    frame.fields.label.text = D_8008B2B0;
+    frame.fields.label.text = settings_screen_title_text_pointer;
     create_settings_color_effect(remove_effect_with_marked_owner, &frame.fields.label);
     index = 0;
     frame.fields.label.x = 0x20;
     do {
         frame.fields.label.y = index * 0xC + 0x20;
-        top_text = (&D_8008B2B4)[index];
+        top_text = (&settings_top_section_label_pointers)[index];
         frame.fields.label.text = top_text;
         create_settings_color_effect(remove_effect_with_marked_owner, &frame.fields.label);
         index += 1;
@@ -154,7 +154,7 @@ void initialize_settings_screen(void) {
         frame.fields.label.selector = 0;
         frame.fields.label.active = item_index;
         frame.fields.label.x = item_index * 0x40 + 0xBE;
-        choice_text = (&D_8008B2BC)[item_index];
+        choice_text = (&settings_top_choice_label_pointers)[item_index];
         frame.fields.label.text = choice_text;
         create_settings_color_effect(update_settings_effect_color, &frame.fields.label);
         item_index += 1;
@@ -163,7 +163,7 @@ void initialize_settings_screen(void) {
     item_index = 3;
     do {
         frame.fields.label.y = item_index * 0xC + 0x40;
-        middle_text = D_8008B2C4[item_index];
+        middle_text = settings_volume_section_label_pointers[item_index];
         frame.fields.label.text = middle_text;
         create_settings_color_effect(remove_effect_with_marked_owner, &frame.fields.label);
         item_index -= 1;
@@ -171,7 +171,7 @@ void initialize_settings_screen(void) {
     item_index = 1;
     do {
         frame.fields.label.x = item_index * 0x40 + 0xBE;
-        choice_heading = D_8008B2D4[item_index];
+        choice_heading = settings_volume_heading_label_pointers[item_index];
         frame.fields.label.text = choice_heading;
         create_settings_color_effect(remove_effect_with_marked_owner, &frame.fields.label);
         item_index -= 1;
@@ -180,7 +180,7 @@ void initialize_settings_screen(void) {
     item_index = 0;
     do {
         frame.fields.label.y = item_index * 0xC + 0x78;
-        bottom_text = (&D_8008B2DC)[item_index];
+        bottom_text = (&settings_color_section_label_pointers)[item_index];
         frame.fields.label.text = bottom_text;
         create_settings_color_effect(remove_effect_with_marked_owner, &frame.fields.label);
         item_index += 1;
@@ -189,7 +189,7 @@ void initialize_settings_screen(void) {
     item_index = 2;
     do {
         frame.fields.label.y = item_index * 0xC + 0x7E;
-        channel_text = D_8008B2E4[item_index];
+        channel_text = settings_color_channel_label_pointers[item_index];
         frame.fields.label.text = channel_text;
         create_settings_color_effect(remove_effect_with_marked_owner, &frame.fields.label);
         item_index -= 1;

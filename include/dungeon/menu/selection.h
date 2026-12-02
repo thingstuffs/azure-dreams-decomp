@@ -166,7 +166,7 @@ typedef struct ovl_1831370_81811C20_S_80026C20_1 {
 extern u8 text_editor_pair_limits[9];
 s32 func_8004DC14();
 extern s16 SD_Call(s32);
-extern s32 memset();
+extern s32 memset(); /* Unprototyped: the text editor passes the buffer address as an integer field. */
 #include "engine/text.h"
 extern void strcpy(s32, s32);
 extern s32 text_editor_packet_payload;

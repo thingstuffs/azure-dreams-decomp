@@ -14,7 +14,7 @@
 extern void beldo_large_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 extern s32 clear_center_tile_flags_when_enabled(void);
 
-extern M2C_UNK D_80173980;
+extern M2C_UNK beldo_initial_direction_frames;
 
 typedef struct S_80169D28_1 {
     u8 pad_00[0x13];
@@ -68,7 +68,7 @@ u8 *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0
             second = obj->sprite;
             mode = saved_init_flags & 3;
             second->tile_x = saved_value24;
-            second->frameTable = &D_80173980;
+            second->frameTable = &beldo_initial_direction_frames;
             second->tile_y = saved_value25;
             if (mode == 1) {
                 child->unk_14 = child->unk_14 | 0x6000;

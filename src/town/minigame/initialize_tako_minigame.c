@@ -33,8 +33,8 @@ extern u8 tako_minigame_sprites[];
 s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3)
 {
     TakoMinigameState *parent_state = NULL;
-    void * left_data[2] = { D_8002012C, tako_score_label };
-    void * right_data[2] = { D_8002013C, D_80020140 };
+    void * left_data[2] = { tako_shot_count_label, tako_score_label };
+    void * right_data[2] = { tako_shot_count_text_buffer, tako_score_text_buffer };
     ObjectNodeHeader *object;
     TakoChildBody *child_state;
     TakoLabelBody *left_state;
@@ -48,7 +48,7 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
     void *callback;
     void *child_data;
     void **child_slot;
-    u8 *initial_data = D_80020144;
+    u8 *initial_data = tako_counter_text_template;
     u8 *src_byte;
     u8 *first_dst_byte;
     u8 *second_dst_byte;
@@ -93,7 +93,7 @@ create_child:
         select_record_entry_and_value(draw_state, tako_minigame_sprites, 0);
         draw_state->color.word = 0x00808080;
         child_state->resource = child_data;
-        init_scene_node_mode_1((u8 *)object + 0x24, object->position, D_80026F50);
+        init_scene_node_mode_1((u8 *)object + 0x24, object->position, tako_target_collision_bounds);
     }
     index--;
     child_slot--;

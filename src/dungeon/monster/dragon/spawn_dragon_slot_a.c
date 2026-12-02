@@ -40,7 +40,7 @@ void *spawn_dragon(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_id)
         kind = spawn_flags & 3;
         part_b->tile_y = saved_y;
         actor = work;
-        part_b->frameTable = D_8014FC7C;
+        part_b->frameTable = dragon_slot_a_direction_frames;
         part_b->tile_x = saved_x;
 
         if (kind == 1) {
@@ -59,7 +59,7 @@ void *spawn_dragon(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 part_id)
                     work->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                   (generate_random_value() & 0x3F) | 0x20);
-                    part_b->frameTable = D_8014FCDC;
+                    part_b->frameTable = dragon_slot_a_sleep_direction_frames;
                 }
             }
         }

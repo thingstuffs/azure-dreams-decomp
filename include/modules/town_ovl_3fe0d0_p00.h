@@ -46,10 +46,10 @@ extern u8 scene_mode_event_data[];
 extern s32 D_80017E66[3];
 
 extern s32 D_800177C8;
-extern s32 D_8001802A;
+extern s32 birth_rain_step_default_script;
 extern u8 D_80010000[];
 extern s32 D_8001781C;
-extern s32 D_8001857C;
+extern s32 birth_active_position_default_script;
 extern u8 scene_event_data[];
 extern s32 D_80017870;
 /* Placed copy of clear_script_flag_bit. */

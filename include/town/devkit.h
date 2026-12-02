@@ -319,7 +319,7 @@ extern u8 devkit_block_override_scene_rows[];
 extern u8 *devkit_block_scene_row_tables[];
 extern s32 devkit_block_list_busy_flag;
 extern u8 **devkit_block_row_index_lookup;
-extern s32 D_A0700A3C[];
+extern s32 devkit_indexed_operation_offsets[];
 extern s16 devkit_leading_flag_ids[];
 
 typedef struct {

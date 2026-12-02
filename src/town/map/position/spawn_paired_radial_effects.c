@@ -19,14 +19,14 @@ typedef struct {
     s32 unused_10;
 } Work;
 
-extern Pair D_80089128;
+extern Pair paired_radial_effect_spreads;
 
 /* Process a position and its raised copy using a local vector pair. */
 void spawn_paired_radial_effects(struct TownObjectRecord *unused_owner, s32 *position) {
     Pair pair;
     Work raised_pos;
 
-    pair = D_80089128;
+    pair = paired_radial_effect_spreads;
     raised_pos.x = position[0];
     raised_pos.y = position[1];
     raised_pos.z = position[2] + 0x100000;

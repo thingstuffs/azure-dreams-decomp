@@ -11,7 +11,7 @@ void dispatch_state_callback_by_mode(TownPlayerRecord *object, ObjectPosition *p
     s8 status;
 
     if (service_script_controller() == 0) {
-        ((TownPlayerStateCallback)town_player_action_callback[0])(object, position, sprite);
+        town_player_action_callback(object, position, sprite);
         return;
     }
     state = object_index_slots;
@@ -21,7 +21,7 @@ void dispatch_state_callback_by_mode(TownPlayerRecord *object, ObjectPosition *p
         return;
     }
     if (status < 0) {
-        callback = (TownPlayerStateCallback)town_player_action_callback[0];
+        callback = town_player_action_callback;
         *(s8 *)(state + 8) = 0;
         callback(object, position, sprite);
     }

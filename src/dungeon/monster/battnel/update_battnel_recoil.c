@@ -49,7 +49,7 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, sprite, D_80173D24);
+            begin_actor_display_action(action, motion, sprite, battnel_defeat_direction_frames);
             return;
         }
         if (sprite->flags & 0x8000) {
@@ -95,7 +95,7 @@ void update_battnel_recoil(ActorRecord *action, ObjectPosition *motion, SpriteFr
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(action, motion, sprite, D_80173D24);
+            begin_actor_display_action(action, motion, sprite, battnel_defeat_direction_frames);
             return;
         }
         action->action_timer = 4;

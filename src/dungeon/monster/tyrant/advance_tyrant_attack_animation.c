@@ -28,7 +28,7 @@ void advance_tyrant_attack_animation(T_801727CC_Obj0 *action, ObjectPosition *co
             sprite->frameTable = D_80174010;
             ticks_left = 10;
         } else {
-            sprite->frameTable = D_80173FE8;
+            sprite->frameTable = tyrant_attack_direction_frames;
             ticks_left = 4;
         }
         action->field96 = ticks_left;

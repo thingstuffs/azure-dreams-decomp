@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-extern void *D_80026EE0[];
-extern void *D_80026F04[];
-extern void *D_80026F08[];
+extern void *snowball_scoreboard_column_labels[];
+extern void *snowball_scoreboard_row_label_pointer[];
+extern void *snowball_banner_text_pointer[];
 extern s32 snowball_total_score_text[];
 extern u8 snowball_actor_walk_frames[];
 extern u8 snowball_actor_turn_frames[];
@@ -25,6 +25,6 @@ typedef struct PtrSet {
 } PtrSet;
 
 extern PtrSet snowball_target_launch_animations;
-extern D_80026DE0Entry D_80026DE0[3][8];
+extern D_80026DE0Entry snowball_target_spawn_positions[3][8];
 
 #endif

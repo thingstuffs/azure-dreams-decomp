@@ -56,7 +56,7 @@ void create_colored_object_at_position(s32 color, s32 x, s32 y, s32 z) {
         ((S_808138C0_2 *)(object->unk_08))->unk_08 = z;
         render_data->unk_1E = 0x1000;
         render_data->unk_1C = 0x1000;
-        render_data->unk_00 = (s32)D_80284430;
+        render_data->unk_00 = (s32)colored_object_sprite_frames;
         resource_word = D_80284434[0];
         render_data->unk_04 = 0;
         render_data->unk_05 = 0;

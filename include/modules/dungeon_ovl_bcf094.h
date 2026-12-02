@@ -30,11 +30,10 @@ extern void *allocate_list_node(s32, void *);
 extern void register_node(void *, void *);
 extern s32 generate_random_value(void);
 extern void initialize_actor_sprite_and_animation(void *, void *, void *, s16);
-extern void try_move_actor_to_valid_position(void *, void *, void *, void *);
 
 extern u8 nyuel_slot_c_action_callback[];
 extern u8 nyuel_frame_set_6[];
-extern u8 D_8015CF00[];
+extern u8 nyuel_slot_c_sleep_direction_frames[];
 extern void func_80158A98(void);
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */

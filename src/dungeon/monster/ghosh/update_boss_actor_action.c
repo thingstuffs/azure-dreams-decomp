@@ -49,7 +49,7 @@ void update_boss_actor_action(ActorRecord *actor, ObjectPosition *context, Sprit
             actor->action_id = next_state;
         }
         actor->action_state_flags = (u16) (actor->action_state_flags & 0xFFF3);
-        if (!((entity->hp_delta == 0) || (begin_ready_actor_directional_action(actor, context, sprite, D_80174A64) == 0))) {
+        if (!((entity->hp_delta == 0) || (begin_ready_actor_directional_action(actor, context, sprite, ghosh_boss_hurt_direction_frames) == 0))) {
             return;
         }
         if (entity->flags1C & ACTOR_LIFTED) {

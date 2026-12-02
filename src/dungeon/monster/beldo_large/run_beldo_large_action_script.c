@@ -25,7 +25,7 @@ extern void advance_multi_form_ring_phase(void);
 extern void advance_secondary_object_state(void);
 extern void func_80170838(void);
 
-extern u8 D_80173AF8;
+extern u8 beldo_pulse_fade_trigger;
 
 /* Interprets timed direction commands, relative script jumps, and form changes while updating actor status
  * and MP. */
@@ -144,7 +144,7 @@ top:
                     break;
                 }
                 old_sequence = aux->frameTable;
-                start_sequence = D_80173A88;
+                start_sequence = beldo_initial_transform_direction_frames;
                 if (old_sequence == start_sequence) {
                     break;
                 }
@@ -189,7 +189,7 @@ top:
                 if (entity->unk_AC.parts.mode != 2) {
                     break;
                 }
-                event_sequence = D_80173A60;
+                event_sequence = beldo_final_transform_direction_frames;
                 if (aux->frameTable == event_sequence) {
                     break;
                 }
@@ -211,7 +211,7 @@ top:
                 if ((s16)timer == 0x1A) {
                     advance_secondary_object_state();
                     advance_multi_form_ring_phase();
-                    D_80173AF8 = event_state;
+                    beldo_pulse_fade_trigger = event_state;
                     func_80170838();
                 }
                 if (entity->action_timer == 0x24) {

@@ -198,14 +198,17 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
 
 extern u8 snowball_actor_jump_animation[];
 extern u8 D_800200FC[];
-extern u8 D_80022C2C[];
+/* Placed copies of fall_to_ground_height in the minigame images, installed by address. */
+void D_80022C2C(s32 unused, ObjectPosition *position);
+void gym_object_state_address(s32 unused, ObjectPosition *position);
+void update_gym_lane_selection(void *unused, EntityRec *object);
 extern u8 mogura_horizontal_frames[];
 extern u8 mogura_vertical_frames[];
 
 extern TownRewardValues pickup_denomination_reward_units;
-extern TownRewardValues D_80020090;
+extern TownRewardValues mogura_counter_label_texts;
 extern TownRewardValues D_800200A8;
-extern TownRewardValues D_80020278;
+extern TownRewardValues bouncing_pickup_after_hit_reward_units;
 
 extern u8 D_8002017C[];
 extern u8 D_80020260[];
@@ -223,7 +226,6 @@ extern s32 D_80022F60;
 extern u8 D_80022FD8[];
 extern u8 D_80023260[];
 extern u8 D_80023404[];
-extern u8 D_80023994[];
 extern u8 D_80023A00[];
 extern u8 D_80023C80[];
 extern u8 D_80023DE0[];

@@ -13,7 +13,7 @@
 #include "slus/data.h"
 
 /* Allocates and initializes an object and its child display items. */
-/* Creates Univern with frames at D_80150494 and a directional child display linked to the actor's sprite
+/* Creates Univern with frames at univern_slot_a_direction_frames and a directional child display linked to the actor's sprite
  * resources. */
 void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy_halfword)
 {
@@ -59,7 +59,7 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
         {
             void *part_callback;
 
-            part_callback = D_80150494;
+            part_callback = univern_slot_a_direction_frames;
             copy = root->position;
             copy->z.w.i = saved_halfword;
             stable_object = object;
@@ -91,7 +91,7 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
                             object->flags1C |= ACTOR_ASLEEP;
                             set_or_clear_actor_status_slot(object, STATUS_SLEEP,
                                 (generate_random_value() & 0x3F) | 0x20);
-                            part->frameTable = D_801504FC;
+                            part->frameTable = univern_slot_a_sleep_direction_frames;
                         }
                     }
                 }
@@ -127,7 +127,7 @@ void *spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy
                 ((BlockSpriteBody *)saved_kind)->entry_count = 1;
                 item_index = 0;
                 slot_base = child_slot;
-                direction_table = D_80150494 + 0x50;
+                direction_table = univern_slot_a_direction_frames + 0x50;
                 item_offset = 8;
                 do {
                     SpriteFrameState *item;

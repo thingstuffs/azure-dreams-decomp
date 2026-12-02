@@ -31,7 +31,6 @@
 
 extern s32 text_sprite_builder_address[4];
 
-extern u8 scene_object_payload_alias[];
 typedef struct {
     u8 raw[0x18];
 } MotionState;
@@ -40,7 +39,7 @@ typedef struct {
 void update_gym_minigame(GymState *state_obj) {
     SceneTileObject *tile = NULL;
     s32 count;
-    TownPlayerRecord *main_state = (TownPlayerRecord *)scene_object_payload_alias;
+    TownPlayerRecord *main_state = &scene_object_payload_alias;
     s32 state;
     u16 timer;
     s32 two;
@@ -163,7 +162,7 @@ void update_gym_minigame(GymState *state_obj) {
 
                 count = 1;
                 loop_asset = update_linked_four_column_number;
-                table_base = D_80026F2C;
+                table_base = gym_score_text_buffer_pointers;
                 table_cursor = table_base + 1;
                 display_y = 0xB0;
 loop_0:
@@ -246,7 +245,7 @@ loop_0:
         if (reference_tile_object.sprite_flags & 0x6000) {
             state_obj->timer = 1;
             apply_global_scene_value(counted_action_handler_table);
-            main_state->sub_callback = D_80023994;
+            main_state->sub_callback = update_gym_lane_selection;
             state_obj->state = 0x20;
         }
         break;
@@ -370,7 +369,7 @@ loop_0:
                 sprite->x = first;
                 second = tile->y + 4;
                 sprite->blend_mode = 3;
-                base = D_80026F34;
+                base = gym_finish_banner_text_pointer;
                 sprite->clut = 0x7C80;
                 color = 0x808080;
                 sprite->color = color;

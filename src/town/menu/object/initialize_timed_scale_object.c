@@ -11,12 +11,12 @@
 #include "engine/node.h"
 #include "town/menu.h"
 
-extern M2C_UNK D_800F842C;
+extern M2C_UNK timed_scale_object_sprite_sources;
 
 /* Initialize the object and reset its state before completing setup. */
 void initialize_timed_scale_object(TownObjectRecord *object, ObjectPosition *state, struct SpriteFrameState *context) {
     NODE_HEADER(object)->update_callback = &run_record_handler_if_active;
-    clear_object_status_and_dispatch_target(object, context, (int)(&D_800F842C), 0);
+    clear_object_status_and_dispatch_target(object, context, (int)(&timed_scale_object_sprite_sources), 0);
     register_node_if_unregistered(object, project_sprite_chain);
     state->z.w.i = 0;
     initialize_randomized_scale_timer(object, state, context);

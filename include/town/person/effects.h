@@ -7,8 +7,8 @@ void spawn_person_offset_effect(void *source_data, u32 angle);
 void spawn_person_radial_effects(void *source);
 
 extern u8 D_800CC524;
-extern s32 D_800D62AC[];
-extern s32 D_800D6CF0[];
+extern s32 timeout_effect_heading_entries[];
+extern s32 selfi_magic_fade_heading_entries[];
 typedef struct {
     s16 unk0;
     s16 x;

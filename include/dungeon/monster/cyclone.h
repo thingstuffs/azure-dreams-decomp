@@ -75,8 +75,8 @@ extern u8 cyclone_hurt_direction_frames[];
 extern u8 cyclone_palette_row[];
 
 extern u8 D_800E1F65[9];
-extern u8 D_800E1F7B[];
-extern u8 D_800E1F93[];
+extern u8 cyclone_anorexia_inflicted_suffix_text[];
+extern u8 cyclone_anorexia_resisted_lead_text[];
 extern u8 D_800E1FB9[9];
 extern u8 D_80170AE8[];
 extern u32 D_801751C4;

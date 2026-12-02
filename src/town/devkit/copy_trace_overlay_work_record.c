@@ -4,17 +4,17 @@
 
 /* Development diagnostics for the overlay work record. */
 
-extern OvWork D_8070139C;            /* ov_work */
-extern char D_80700B50[];            /* Label and integer format. */
-extern char D_80700B5C[];            /* Label for the source kind. */
-extern char D_80700B64[];            /* Label for the copied kind. */
-extern char D_80700B74[];            /* Format for a source-location trace. */
-extern char D_80700B88[];            /* Source filename for the trace. */
+extern OvWork devkit_overlay_work_record;            /* ov_work */
+extern char devkit_ov_work_kind_format[];            /* Label and integer format. */
+extern char devkit_ov_work_source_kind_label[];            /* Label for the source kind. */
+extern char devkit_ov_work_target_kind_label[];            /* Label for the copied kind. */
+extern char devkit_ov_work_location_format[];            /* Format for a source-location trace. */
+extern char devkit_ov_work_source_filename[];            /* Source filename for the trace. */
 
 /* Copy the overlay work record, trace both kind fields and log the original source location. */
 void copy_and_trace_overlay_work_record(OvWork *p) {
-    D_8070139C = *p;
-    devkit_trace_methods->print(D_80700B50, D_80700B5C, p->kind);
-    devkit_trace_methods->print(D_80700B50, D_80700B64, D_8070139C.kind);
-    devkit_trace_methods->print(D_80700B74, D_80700B88, 48);
+    devkit_overlay_work_record = *p;
+    devkit_trace_methods->print(devkit_ov_work_kind_format, devkit_ov_work_source_kind_label, p->kind);
+    devkit_trace_methods->print(devkit_ov_work_kind_format, devkit_ov_work_target_kind_label, devkit_overlay_work_record.kind);
+    devkit_trace_methods->print(devkit_ov_work_location_format, devkit_ov_work_source_filename, 48);
 }

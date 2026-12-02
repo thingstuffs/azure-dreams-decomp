@@ -31,12 +31,12 @@ extern void initialize_indexed_object_and_lookup_value(s32, s32, s32); /* Unprot
 
 extern ActorRecord *beldo_old_target_actor;   /* the primary actor pointer in this build */
 extern u8 free_node_list_head[];
-extern DungeonRoom D_800E1D50[];   /* this build's room table */
+extern DungeonRoom beldo_old_dungeon_rooms[];   /* this build's room table */
 
 /* Updates an actor's movement direction, position, and remaining path steps. */
 void step_beldo_old_toward_target(Rec_func_800A9E70_arg0 *move_state_arg, void *action_context, SpriteFrameState *position_arg, ActorRecord *actor_arg)
 {
-    S_8127C3E0_0 *dungeon_state = (S_8127C3E0_0 *)&D_80085990;
+    S_8127C3E0_0 *dungeon_state = (S_8127C3E0_0 *)&beldo_old_dungeon_status;
     u16 dungeon_flags = dungeon_state->unk_02;
     s32 limit_detour = 0;
     s16 detour_test;
@@ -108,9 +108,9 @@ void step_beldo_old_toward_target(Rec_func_800A9E70_arg0 *move_state_arg, void *
                     s32 direction_offset =
                         ((actor_arg->approach_direction + ((s16)target_facing >> 9)) & 7) << 1;
                     target_x = target_position[0x24] +
-                        *(u16 *)((u8 *)&D_8006BDA8 + direction_offset);
+                        *(u16 *)((u8 *)&beldo_old_direction_tile_x_steps + direction_offset);
                     target_y = target_position[0x25] +
-                        *(u16 *)((u8 *)&D_8006BDB8 + direction_offset);
+                        *(u16 *)((u8 *)&beldo_old_direction_tile_y_steps + direction_offset);
                 }
 
                 if (position_arg->tile_x == (u16)target_x &&
@@ -140,7 +140,7 @@ void step_beldo_old_toward_target(Rec_func_800A9E70_arg0 *move_state_arg, void *
             }
         }
     } else if (position_arg->room_index >= 0 &&
-               D_800E1D50[position_arg->room_index].flags & ROOM_HOLY_BEAM) {
+               beldo_old_dungeon_rooms[position_arg->room_index].flags & ROOM_HOLY_BEAM) {
         find_active_rect_containing_point(position_arg, move_state_arg->unk_9C, actor_arg,
                       &move_state_arg->unk_98);
     } else if (!(actor_arg->action_flags & ACTOR_ACTION_PENDING)) {
@@ -219,11 +219,11 @@ void step_beldo_old_toward_target(Rec_func_800A9E70_arg0 *move_state_arg, void *
             {
                 u8 *x_step;
 
-                x_step = (u8 *)&D_8006BDA8;
+                x_step = (u8 *)&beldo_old_direction_tile_x_steps;
                 step_offset = (actor_arg->facing >> 8) & 0xE;
                 x_step += step_offset;
                 position_arg->tile_x += *x_step;
-                position_arg->tile_y += *((u8 *)&D_8006BDB8 + step_offset);
+                position_arg->tile_y += *((u8 *)&beldo_old_direction_tile_y_steps + step_offset);
             }
 
             func_8009900C(
@@ -250,7 +250,7 @@ void step_beldo_old_toward_target(Rec_func_800A9E70_arg0 *move_state_arg, void *
     }
 
     {
-        S_8127C3E0_6 *dungeon_counts = (S_8127C3E0_6 *)&D_80085990;
+        S_8127C3E0_6 *dungeon_counts = (S_8127C3E0_6 *)&beldo_old_dungeon_status;
         actor_arg->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         move_state_arg->unk_9C = position_arg->room_index;
         actor_arg->pending_turn_updates--;

@@ -139,7 +139,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
             update_callback(entity, motion, part, entity);
         }
     }
-    D_80174198[entity->action_id](entity, motion, part, entity);
+    grineut_callbacks[entity->action_id](entity, motion, part, entity);
 
     if (old_state != entity->pending_turn_updates) {
         try_move_actor_to_valid_position(entity, motion, part, entity);
@@ -1120,9 +1120,9 @@ void advance_grineut_attack_step(ActorRecord *action, ObjectPosition *motion, Sp
         motion->velocity_x.v = x_velocity - (x_velocity >> 2);
         motion->velocity_y.v = y_velocity - (y_velocity >> 2);
         if (sprite->flags & 0xE000) {
-            sprite->frameTable = D_80174170;
+            sprite->frameTable = grineut_attack_direction_frames;
             select_sprite_entry(sprite,
-                (*(D_80174170 + (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7))),
+                (*(grineut_attack_direction_frames + (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7))),
                 0);
             action->action_timer = 0x14;
             action->action_phase += 1;
@@ -1342,10 +1342,10 @@ copy_existing:
         if (!(sprite->flags & 0xE000)) {
             return;
         }
-        sprite->frameTable = D_80174180;
+        sprite->frameTable = grineut_spell_direction_frames;
         select_sprite_entry(
             sprite,
-            D_80174180[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            grineut_spell_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         body->unk_A8 = 0x10;
         body->action_phase++;
@@ -1438,7 +1438,7 @@ void settle_directional_motion_at_tile(ActorRecord *body, ObjectPosition *motion
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(body, motion, sprite, D_80174178);
+            begin_actor_display_action(body, motion, sprite, grineut_defeat_direction_frames);
             return;
         }
         if (sprite->flags & 0x8000) {
@@ -1474,7 +1474,7 @@ void settle_directional_motion_at_tile(ActorRecord *body, ObjectPosition *motion
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(body, motion, sprite, D_80174178);
+            begin_actor_display_action(body, motion, sprite, grineut_defeat_direction_frames);
             return;
         }
         sprite->frameTable = grineut_frame_set_4;

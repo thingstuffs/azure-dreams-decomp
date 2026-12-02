@@ -9,6 +9,7 @@
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
 #include "engine/scene.h"
+#include "slus.h"
 #include "dungeon/level.h"
 
 /* Tries random free room tiles, then scans the floor, falling back to valid input coordinates or (1, 1). */

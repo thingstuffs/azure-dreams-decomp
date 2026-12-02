@@ -1,22 +1,23 @@
 /* Person record history. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AD79C, CL:town/func_800AD7FC, PD:town/engine:80100E40. */
 #include "town/person/person_record_history_g00592.h"
+#include "town/player/record.h"
 #include "town/person.h"
 
 /* Fill eight records with the selected values from the two global arrays. */
 void fill_position_history(void) {
     s32 record_index;
     ObjectPosition *primary_values;
-    u16 *secondary_values;
+    TownPlayerRecord *player;
 
     record_index = 0;
     primary_values = &view_reference_entity;
-    secondary_values = scene_object_payload_alias;
+    player = &scene_object_payload_alias;
     for (; record_index < 8; record_index++) {
         town_position_history[record_index].x = primary_values->x.w.i;
         town_position_history[record_index].y = primary_values->y.w.i;
         town_position_history[record_index].z = primary_values->z.w.i;
-        town_position_history[record_index].heading = secondary_values[8];
+        town_position_history[record_index].heading = player->facing;
     }
 }
 

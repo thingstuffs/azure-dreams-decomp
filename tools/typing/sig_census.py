@@ -38,6 +38,7 @@ import model as M  # noqa: E402
 import plan as P  # noqa: E402
 
 NARROW_INT = ('s8', 'u8', 's16', 'u16')
+SDK_DIR = 'include/sdk/'
 
 
 @dataclass
@@ -124,6 +125,26 @@ def site_key(params, ret_spec, ret_ptr, vis):
     return (ret, tuple(M.canon(*M.param_parts(p)[:2], vis) for p in ps if p != ['...']), varargs)
 
 
+@dataclass
+class SdkDefinition:
+    """Stand-in for the definition of an SDK library name: its declaration in the stand-in header."""
+    path: str
+    proto: str
+    line: int = 0
+    static: bool = False
+    kind: str = 'sdk'
+
+
+def sdk_row(name, site, vis):
+    """(plan.FnRow, definition key) of an SDK name from its one stand-in header declaration `site`: status
+    header, the header as owner, the declaration's own text as the prototype, struct/union tags it names."""
+    proto = re.sub(r'^\s*extern\s+', '', ' '.join(cscan.mask(site.text).split())).rstrip(';').strip()
+    tags = tuple(sorted(set(' '.join(t.split()) for t in re.findall(r'\b(?:struct|union)\s+\w+', proto))))
+    row = P.FnRow(name, SdkDefinition(site.path, proto, site.line), header=site.path, tags=tags, proto=proto)
+    row.kind = 'sdk'
+    return row, site_key(site.params, site.ret_spec, site.ret_ptr, vis)
+
+
 def key_text(key):
     ret, params, varargs = key
     r = ret[0] + '*' * ret[1]
@@ -136,8 +157,10 @@ def key_text(key):
 class Census:
     """Whole-tree census (one planner build, ~1-2 min); query per name or per owning header."""
 
-    def __init__(self, root, plan=None, log=lambda m: None):
+    def __init__(self, root, plan=None, log=lambda m: None, sdk_owners=False):
         self.root = Path(root).resolve()
+        self.sdk_owners = sdk_owners
+        self._sdk = None
         log('census: planning declarations over src/ and include/')
         if plan is None:
             corpus = M.Corpus(self.root)
@@ -193,12 +216,35 @@ class Census:
             self._hmentions = idx
         return self._hmentions
 
+    # ---- SDK library names (sdk_owners): the stand-in header's declaration is the definition
+    def sdk_rows(self):
+        """{name: (plan.FnRow, site key)} for library names the tree does not define in C and declares exactly
+        once under include/sdk/ (the SDK stand-in headers): that declaration is the name's owning prototype
+        (its header the owner, its key the definition key).  Only with sdk_owners; the prototype is the
+        tree's own header text, nothing is imported."""
+        if self._sdk is None:
+            self._sdk = {}
+            if self.sdk_owners:
+                for name, rows in self.plan.sites_by_name.items():
+                    if name in self.plan.functions or any(not getattr(d, 'kind', '') for d in
+                                                          self.plan.defs.get(name, [])):
+                        continue
+                    hs = [r.site for r in rows if r.site.in_header and r.site.path.startswith(SDK_DIR)
+                          and getattr(r.site, 'kind', '') != 'data' and r.site.storage != 'static']
+                    if len(hs) != 1 or hs[0].ndecl != 1 or hs[0].params is None:
+                        continue
+                    self._sdk[name] = sdk_row(name, hs[0], self.tindex.visible(hs[0].path))
+        return self._sdk
+
     # ---- per name
     def info(self, name):
         defs = [d for d in self.plan.defs.get(name, []) if not getattr(d, 'kind', '')]
         row = self.plan.functions.get(name)
         def_keys = [site_key(d.params, d.ret_spec, d.ret_ptr, self.tindex.visible(d.path)) for d in defs
                     if not d.static]
+        if row is None and not defs and name in self.sdk_rows():
+            row, key = self.sdk_rows()[name]
+            def_keys = [key]
         info = NameInfo(name, row, defs, def_keys)
         for r in self.plan.sites_by_name.get(name, []):
             s = r.site
@@ -217,8 +263,9 @@ class Census:
         return info
 
     def names_owned_by(self, header):
-        return sorted(n for n, r in self.plan.functions.items()
-                      if '@' not in n and r.status == 'header' and r.header == header)
+        return sorted({n for n, r in self.plan.functions.items()
+                       if '@' not in n and r.status == 'header' and r.header == header} |
+                      {n for n, (r, _) in self.sdk_rows().items() if r.header == header})
 
     def conflicts(self):
         """Names with two or more distinct signature keys over definitions and declaration sites."""

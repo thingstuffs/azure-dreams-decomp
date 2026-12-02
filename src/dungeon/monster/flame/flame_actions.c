@@ -221,7 +221,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                     actor_callback(actor, motion, entity, actor);
                 }
             }
-            ((R06_80170BB8_Callback *)D_8017589C)[actor->action_id](actor, motion, entity, actor);
+            ((R06_80170BB8_Callback *)flame_callbacks)[actor->action_id](actor, motion, entity, actor);
 
             if ((s16)state_index != actor->pending_turn_updates) {
                 try_move_actor_to_valid_position(actor, motion, entity, actor);
@@ -574,7 +574,7 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
         actor->action_state_flags &= 0xFFF7;
 
         if (creature->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(actor, actor_context, sprite, D_80175874) != 0) {
+            if (begin_ready_actor_directional_action(actor, actor_context, sprite, flame_hurt_direction_frames) != 0) {
                 return;
             }
         }
@@ -650,7 +650,7 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
                     player = primary_actor_record;
                     creature->facing = facing_angle;
                     if (player->action_id == 0x11) {
-                        begin_actor_spell_action(actor, actor_context, sprite, D_80175884, dispatch_flame_actions);
+                        begin_actor_spell_action(actor, actor_context, sprite, flame_spell_direction_frames, dispatch_flame_actions);
                         return;
                     }
                 }
@@ -662,7 +662,7 @@ void dispatch_flame_actions(ActorRecord *actor, ObjectPosition *actor_context, S
                 case 0:
                 case 1:
                 case 2:
-                    begin_actor_spell_action(actor, actor_context, sprite, D_80175884, dispatch_flame_actions);
+                    begin_actor_spell_action(actor, actor_context, sprite, flame_spell_direction_frames, dispatch_flame_actions);
                     return;
 
                 default:
@@ -1944,7 +1944,7 @@ s32 project_flame_sprite_chain(void *initial_payload, ObjectPosition *entry_data
     ObjectNodeHeader *next_node;
 
     for (;;) {
-        scratch->vertex_y_offset = ((s16 *)D_8017591C)[0];
+        scratch->vertex_y_offset = ((s16 *)flame_sprite_vertex_y_offset)[0];
 
         if (!(entry->flags & 0x80)) {
             project_sprite_commands(payload, entry_data, entry, entry->depth_bias);
@@ -2479,7 +2479,7 @@ void update_fading_four_strip_effect(FlameRingSegment *effect, ObjectPosition *o
             }
 
             render_ctl->depth_bias = 0;
-            memcpy(strip_data->texture_entry, D_80175910, 12);
+            memcpy(strip_data->texture_entry, flame_strip_sprite_source, 12);
             frame_data = strip_data->texture_entry;
             render_ctl->source = frame_data;
             frame_data[8] = (u8)(frame_data[8] + effect->texture_offset * 4);
@@ -2646,7 +2646,7 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
     u16 fade_left;
 
     if (entity->phase == 0) {
-        ((s32 *)D_80175928)[0] = *(s32 *)&source->source;
+        ((s32 *)flame_transition_sprite_source)[0] = *(s32 *)&source->source;
         advance_sprite_animation_and_textures(source);
 
         if (source->flags & 0xE000) {
@@ -2658,7 +2658,7 @@ void fade_flame_transition_tint(MonsterTintTransition *entity, ObjectPosition *u
         frame_count = entity->ticks;
         entity->ticks = frame_count + 1;
         if ((frame_count & 3) == 1) {
-            ((u16 *)D_8017591C)[0]++;
+            ((u16 *)flame_sprite_vertex_y_offset)[0]++;
             return;
         }
     } else {
@@ -2696,7 +2696,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
         return;
 
     case 1:
-        run_cd_image_commands(D_801758FC, D_80175920, 0);
+        run_cd_image_commands(flame_image_commands, flame_image_load_done, 0);
         /* BYTES: Clear both adjacent action scratch bytes with one halfword store. */
         *(s16 *)&action->unk_BA = 0;
         action->action_phase++;
@@ -2715,7 +2715,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             actor->facing = angle + 0x200;
             return;
         }
-        run_cd_image_commands((u8 *)((s32 *)D_80175904) - 8, (u8 *)&flame_transition_object - 4, 1);
+        run_cd_image_commands((u8 *)((s32 *)flame_transition_effect_offsets) - 8, (u8 *)&flame_transition_object - 4, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         effect_id = read_stream_cue_start_offset();
         Control_CD(0x15, effect_id, 0);
@@ -2774,7 +2774,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             position_y_dst[1] = position_y;
             position_z_dst = &effect_node->position->x.v;
             position_z = position->z.v;
-            ((s16 *)D_8017591C)[0] = -12;
+            ((s16 *)flame_sprite_vertex_y_offset)[0] = -12;
             position_z_dst[2] = position_z;
             effect_sprite = effect_node->sprite;
             effect_sprite->scale_y = 0x1000;
@@ -2784,7 +2784,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             if (asset_index < 0) {
                 asset_index = rand() % 3;
             }
-            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + ((s32 *)D_80175904)[asset_index], 0);
+            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + ((s32 *)flame_transition_effect_offsets)[asset_index], 0);
             entity->flags |= 0x80;
             action->action_timer = 0;
             action->action_phase++;
@@ -2813,7 +2813,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             if (action->action_phase != 6) {
                 return;
             }
-            if (create_status_linked_render_effect(position, ((s32 *)D_80175928)[0], (s16)((s16 *)D_8017591C)[0], &staged_spawn_count) == 0) {
+            if (create_status_linked_render_effect(position, ((s32 *)flame_transition_sprite_source)[0], (s16)((s16 *)flame_sprite_vertex_y_offset)[0], &staged_spawn_count) == 0) {
                 return;
             }
             action->action_timer = 0x10;

@@ -20,7 +20,6 @@ typedef struct Record {
     s8 height;
 } Record;
 
-extern s32 town_position_callback_address[3];
 extern void *fallback_position_action_callbacks[];
 extern void *fallback_position_sub_callbacks[];
 extern IntVector3 town_fallback_origin;

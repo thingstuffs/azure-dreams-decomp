@@ -225,4 +225,7 @@ extern u8 D_800DDC42;
 extern u8 egg_reversion_message[0x1E];
 extern SpriteSourceEntry scattered_particle_sprite_source;
 
+u8 *append_entity_display_text(void *record_arg, u8 *out);
+u8 *clear_byte_and_advance(u8 *byte_ptr);
+
 #endif

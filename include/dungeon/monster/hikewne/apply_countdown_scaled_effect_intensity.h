@@ -58,7 +58,7 @@ typedef struct {
 extern void select_sprite_entry(void *, u8, s32);
 extern void func_80047784(void *, u8, s32);
 void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *transform, SpriteFrameState *render_state);
-extern u8 D_80174128[8];
+extern u8 hikewne_tracking_fade_direction_frames[8];
 
 
    /* temp_v1_2 in func_80170A44 */

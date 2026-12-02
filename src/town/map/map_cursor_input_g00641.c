@@ -30,17 +30,17 @@ void update_map_cursor_from_input(void) {
     }
     D_800D185C %= 33;
     if (input_flags & 0x40000000) {
-        D_800D185D += 0x42;
+        town_map_cursor_building_index += 0x42;
     }
     if (input_flags & 0x10000000) {
-        D_800D185D++;
+        town_map_cursor_building_index++;
     }
-    buttons = D_800D185D;
+    buttons = town_map_cursor_building_index;
     buttons -= buttons / 67 * 67;
-    *&D_800D185D = buttons;
+    *&town_map_cursor_building_index = buttons;
     buttons = input_state->buttons;
     masked_buttons = buttons & 0x500000;
     if (masked_buttons == 0x500000) {
-        select_building_and_request_scene(D_800D185D);
+        select_building_and_request_scene(town_map_cursor_building_index);
     }
 }

@@ -25,8 +25,8 @@ extern void func_80047784(void *, s32, s32);
 extern void set_animation_child_source(struct SpriteFrameState *, void *, s32);
 
 extern void func_8014CBB8(void *actor, void *motion, SpriteFrameState *object);
-extern u8 D_80150494[];
-extern u8 D_801504FC[];
+extern u8 univern_slot_a_direction_frames[];
+extern u8 univern_slot_a_sleep_direction_frames[];
 
 void * spawn_univern_actor(s32 kind, s32 part_byte_24, s32 part_byte_25, s32 copy_halfword);
 #endif

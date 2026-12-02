@@ -18,9 +18,9 @@
 #include "town/player.h"
 
 s32 check_any_entry_matches_predicate(void) {
-    u8 *entry = &D_8001A92C;
+    u8 *entry = &fur_shop_predicate_pair_ids;
 
-    if (D_8001A92C != 0) {
+    if (fur_shop_predicate_pair_ids != 0) {
         do {
             if (town_pair_table_has_first(*entry) != 0) {
                 return 1;
@@ -51,7 +51,7 @@ s32 *select_response_by_town_state_count(s32 first_value, s32 second_value, s32 
     s32 value;
 
     if (apply_scene_override_flag(first_value, second_value) != 0) {
-        result = &D_8001EC04;
+        result = &fur_shop_override_flag_response;
     } else {
         value = get_town_state_count();
         if ((get_script_flag_mask(F_sbs22_pad30) == 0) && ((value < 5) || (consume_required_flag_once(0x47E, 0x79A) != 0))) {
@@ -68,7 +68,7 @@ s32 *select_response_by_town_state_count(s32 first_value, s32 second_value, s32 
             result = &D_8001E9C0;
             set_script_flag_bit(F_sbs04_pad08);
         } else {
-            result = &D_8001EB10;
+            result = &fur_shop_state_count_fallback_response;
         }
         set_script_flag_bit(F_sbs22_pad39);
     }

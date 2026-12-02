@@ -9,7 +9,7 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 
-extern M2C_UNK D_800777F4;
+extern M2C_UNK ghosh_conditional_item_sprite_source;
 
 
 /* Spawn and initialize an effect at the source position when its mode and status allow it. */
@@ -66,7 +66,7 @@ void spawn_ghosh_item_sometimes(void) {
             sprite->color.c.b = 0x80;
             sprite->color.c.g = 0x80;
             sprite->color.c.r = 0x80;
-            sprite->source = &D_800777F4;
+            sprite->source = &ghosh_conditional_item_sprite_source;
             sprite->flags = (u16) (sprite->flags | 0x80);
             effect_state->unk_44 = 3;
             effect_state->unk_45 = 6;

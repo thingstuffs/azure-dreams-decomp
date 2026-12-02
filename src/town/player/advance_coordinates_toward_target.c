@@ -26,7 +26,7 @@ void advance_coordinates_toward_target(TownPlayerRecord *state, ObjectPosition *
             - current_coord_2) / (s16) steps_left));
         target_y = state->target_y;
         current_coord = position->y.v;
-        remaining = ((s16)state->timer);
+        remaining = (state->timer);
         position->y.v = (s32) (current_coord + ((s32) ((target_y << 0x10) - current_coord) / remaining));
         return;
     }

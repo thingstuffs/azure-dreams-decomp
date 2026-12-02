@@ -10,7 +10,7 @@
 
 extern s32 func_80071494(); /* Unprototyped: JP identity rand(void); the surplus source arguments preserve the retail instruction stream. */
 
-/* The selected entry starts at D_8028E568. Its next word supplies the sprite source. */
+/* The selected entry starts at falling_timed_object_frames. Its next word supplies the sprite source. */
 extern struct {
     void *source;
     u8 trailing_data[8];
@@ -49,8 +49,8 @@ void animate_falling_timed_object(FallingTimedSceneObject *obj, ObjectPosition *
     s8 *ptr;
 
     aux = obj->owner;
-    __builtin_memcpy(table, D_805266C0, 12);
-    __builtin_memcpy(&table[8], D_805266CC, 12);
+    __builtin_memcpy(table, falling_timed_object_hit_scale_x_table, 12);
+    __builtin_memcpy(&table[8], falling_timed_object_hit_scale_y_table, 12);
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
@@ -105,7 +105,7 @@ state0_finish:
             motion->velocity_y.v = 0 - motion->velocity_y.v;
         } else {
             out->depth_bias = -64;
-            func_80034A1C(out, D_8028E600, 0);
+            func_80034A1C(out, falling_timed_object_vertical_frames, 0);
         }
         obj->state = 1;
         break;
@@ -122,7 +122,7 @@ state0_finish:
             motion->velocity_x.v = case1_value;
             if (obj->phase < 2)
                 motion->velocity_x.v = 0 - case1_value;
-            func_80034A1C(out, D_8028E590, 0);
+            func_80034A1C(out, falling_timed_object_horizontal_frames, 0);
             obj->state = 2;
             break;
         }
@@ -160,7 +160,7 @@ state0_finish:
             motion->velocity_x.v = 0;
             motion->y.v += (s32)0xFFFC0000;
             entry_slot = &out->frame_entry;
-            *entry_slot = D_8028E568;
+            *entry_slot = falling_timed_object_frames;
             out->source = D_8028E56C.source;
             out->unk_04 = 0;
             out->frame_ticks = 0;
@@ -201,7 +201,7 @@ state0_finish:
         }
         if (((s16)(obj->timer)) == 3) {
             entry_slot = &out->frame_entry;
-            *entry_slot = D_8028E568;
+            *entry_slot = falling_timed_object_frames;
             out->source = D_8028E56C.source;
             out->unk_04 = 0;
             out->frame_ticks = 0;
@@ -237,10 +237,10 @@ state0_finish:
         if (((s16)(obj->timer)) <= 0) {
             call_out = out;
             if (obj->phase & 1) {
-                value = (s32)D_8028E590;
+                value = (s32)falling_timed_object_horizontal_frames;
             } else {
                 out->depth_bias = 64;
-                value = (s32)D_8028E600;
+                value = (s32)falling_timed_object_vertical_frames;
             }
             func_80034A1C(call_out, (void *)value, 0);
             obj->flags &= 0xFFFD;
@@ -309,7 +309,7 @@ state0_finish:
         }
         obj->flags &= 0xFFFD;
         entry_slot = &out->frame_entry;
-        *entry_slot = D_8028E568;
+        *entry_slot = falling_timed_object_frames;
         out->source = D_8028E56C.source;
         out->unk_04 = 0;
         out->frame_ticks = 0;

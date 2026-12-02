@@ -73,8 +73,8 @@ extern u8 dungeon_item_held_cursed_cannot_remove_tail_message[];
 extern u8 dungeon_item_held_tail_message[];
 extern u8 dungeon_item_held_taken_off_tail_message[];
 extern u8 dungeon_item_hold_conflict_lead_message[];
-extern u8 D_800DD704[];
+extern u8 item_kind_damage_values[];
 
-extern char D_80088A80[];
+extern char dungeon_ground_item_you_are_on_tail_message[];
 
 #endif

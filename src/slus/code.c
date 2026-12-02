@@ -293,12 +293,12 @@ typedef struct {
     u8 unk[0xD000];
 } Struct_800FC000;
 
-extern Struct_800FC000 D_800FC000[];
+extern Struct_800FC000 sprite_resource_slot_buffers[];
 
 /* Return the indexed 0xD000-byte global block. */
 void *get_sprite_resource_slot_buffer(s32 index)
 {
-    return &D_800FC000[index];
+    return &sprite_resource_slot_buffers[index];
 }
 
 /* Add 0x8000 to the supplied value. */
@@ -310,7 +310,7 @@ int get_image_palette_address(int value)
 /* Compute a block index from a raw address using signed division by 0xD000. */
 s32 get_resource_block_index_from_address(void *address)
 {
-    return ((s32)address - (s32)D_800FC000) / 0xD000;
+    return ((s32)address - (s32)sprite_resource_slot_buffers) / 0xD000;
 }
 
 
@@ -1232,7 +1232,7 @@ void initialize_spu_default(void)
 /* Clear bits 0x0F000000 and set bit 0x20000000 in the global target word. */
 void _spu_FsetDelayW(void)
 {
-    volatile int *flags = D_8007996C[0];
+    volatile int *flags = spu_delay_register_pointer[0];
 
     *flags = (*flags & 0xF0FFFFFF) | 0x20000000;
 }
@@ -1241,7 +1241,7 @@ void _spu_FsetDelayW(void)
 /* Clear bits 0x0F000000 and set bits 0x22000000 in the global target word. */
 void _spu_FsetDelayR(void)
 {
-    volatile int *flags = D_8007996C[0];
+    volatile int *flags = spu_delay_register_pointer[0];
 
     *flags = (*flags & 0xF0FFFFFF) | 0x22000000;
 }

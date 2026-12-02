@@ -19,10 +19,9 @@ struct SpriteFrameState;
 extern u8 D_800A5638[];
 void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *table, struct SpriteFrameState *sprite);
 extern M2C_UNK bicycle_ride_direction_frames;
-extern s32 scene_object_payload_alias;
 
 /* Functions defined in this translation unit. */
-void initialize_effect_record_handlers(struct TownPlayerRecord *record_data, s32 unused, s32 destination);
+void initialize_effect_record_handlers(struct TownPlayerRecord *record_data, struct ObjectPosition *unused, struct SpriteFrameState *destination);
 void update_target_from_previous_state(void);
 
 #endif

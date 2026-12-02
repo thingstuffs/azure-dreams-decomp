@@ -11,7 +11,7 @@
 #include "town/scene/list_setup.h"
 
 struct SpriteFrameState;
-struct TownCourseActor;
+struct TownPlayerRecord;
 
 typedef struct FadingEffectMotionObject {
     u8 pad_00[0x2];
@@ -52,11 +52,11 @@ void update_effect_motion_size_and_brightness(void *effect_fields, ObjectPositio
 void update_fading_effect_motion(FadingEffectMotionObject *effect, ObjectPosition *motion, SpriteFrameState *primitive);
 
 /* update_player_minigame_motion.c */
-void update_player_minigame_motion(struct TownCourseActor *actor, ObjectPosition *motion, SpriteFrameState *sprite);
+void update_player_minigame_motion(struct TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite);
 
-extern const u8 *D_800D212C;
+extern const u8 *random_wander_interaction_script_pointer;
 
-extern SpriteSourceEntry *D_800D210C[4];
+extern SpriteSourceEntry *town_wander_walk_sprite_sources[4];
 extern SpriteSourceEntry D_800E9CD4[];
 extern SpriteSourceEntry D_800E9CFC[];
 extern SpriteSourceEntry D_800E9D0C[];

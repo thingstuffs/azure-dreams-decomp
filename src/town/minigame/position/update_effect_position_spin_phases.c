@@ -52,7 +52,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
 
     spin_data = state_arg->context;
     prev_angle = effect_arg->angle_z;
-    point = *(RECT *)D_8002004C;
+    point = *(RECT *)spin_phase_icon_upload_rect;
     dx_squared = dx * dx;
     dy_squared = dy * dy;
     distance = SquareRoot0(dx_squared + dy_squared);
@@ -203,7 +203,7 @@ void update_effect_position_spin_phases(SpinPhaseWork *state_arg, ObjectPosition
             point.x = 122 + dx * 16;
             point.w = 6;
             icon_frame = (((s16)state_arg->phase_value) >> 1) + dx;
-            LoadImage(&point, (void *)((icon_frame % 3) * 32 + D_800245DC));
+            LoadImage(&point, (void *)((icon_frame % 3) * 32 + spin_phase_icon_pixel_frames));
         }
         value_draw = state_arg->phase_value;
         state_arg->phase_value = value_draw + 1;

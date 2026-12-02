@@ -294,7 +294,7 @@ void create_shrinking_brightening_gray_sprite(LinkedPathEffectBody *owner, Objec
         sprite->color.c.b = 0x80;
         sprite->color.c.g = 0x80;
         sprite->color.c.r = 0x80;
-        select_record_entry_and_value(sprite, D_80025368, 0);
+        select_record_entry_and_value(sprite, shrinking_gray_sprite_animation_list, 0);
         sprite->scale_y = 0x4000;
         sprite->scale_x = 0x4000;
         sprite->clut = 0x7E0B;

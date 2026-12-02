@@ -18,7 +18,7 @@ void update_catalog(CatalogDisplay *state) {
         void (*initial_handler)(CatalogDisplay *);
 
         handler_index = state->phase;
-        initial_handler = D_80126B34[handler_index];
+        initial_handler = catalog_initial_state_callbacks[handler_index];
         initial_handler(state);
     }
     code_bits = state->page_index;

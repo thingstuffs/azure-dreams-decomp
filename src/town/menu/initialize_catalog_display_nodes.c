@@ -11,9 +11,9 @@
 #define NULL 0
 #endif
 
-extern ItemMenuPart D_801298B8[98];
-extern ItemMenuPartPosition D_80129ED8[98];
-extern DisplayPositionWords D_8012A4F8[98];
+extern ItemMenuPart catalog_display_parts[98];
+extern ItemMenuPartPosition catalog_display_part_positions[98];
+extern DisplayPositionWords catalog_display_part_vectors[98];
 
 
 
@@ -30,9 +30,9 @@ s32 initialize_catalog_display_nodes(CatalogDisplay *context) {
     prev_node = NULL;
     node_count = 0;
     node_slot = catalog_display_node_slots;
-    node_aux = D_8012A4F8;
-    node_data = D_80129ED8;
-    node = D_801298B8;
+    node_aux = catalog_display_part_vectors;
+    node_data = catalog_display_part_positions;
+    node = catalog_display_parts;
     do {
         *node_slot = node;
         node->position = node_data;

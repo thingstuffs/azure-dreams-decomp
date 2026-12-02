@@ -10,9 +10,9 @@ s32 select_interaction_result_with_refresh(s32 input, s32 check_value, s32 conte
     if (check_table_result_below_minus_47() != 0) {
         return (s32)&scene_result_fallback;
     }
-    result = apply_entry_position(&D_8001A96C, &scene_override_context, input, context);
+    result = apply_entry_position(&fur_shop_entry_flag_interaction_response_entries, &scene_override_context, input, context);
     func_80019880();
-    if (resolve_entry_flag(&D_8001A96C, input, context) != 0) {
+    if (resolve_entry_flag(&fur_shop_entry_flag_interaction_response_entries, input, context) != 0) {
         result = select_response_by_town_state_count(input, check_value, context);
     }
     return result;

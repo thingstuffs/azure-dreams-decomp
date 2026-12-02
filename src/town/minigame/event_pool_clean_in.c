@@ -9,7 +9,7 @@
 #include "engine/node.h"
 #include "slus.h"
 #include "town/minigame.h"
-extern M2C_UNK D_8007789C;
+extern M2C_UNK pool_clean_effect_sprite_source;
 
 #ifndef NULL
 #define NULL 0
@@ -47,7 +47,7 @@ s32 event_pool_clean_in(void)
         object_part = object->sprite;
         object_part->scale_y = 0x1000;
         object_part->scale_x = 0x1000;
-        object_part->source = &D_8007789C;
+        object_part->source = &pool_clean_effect_sprite_source;
         object_part->color.word = color;
     }
     return 0;

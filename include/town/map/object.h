@@ -13,7 +13,7 @@ struct S_8008BA44_0;
 struct S_800A54FC_0;
 struct S_800BB798_0;
 struct TownCameraState;
-struct TownCourseActor;
+struct TownPlayerRecord;
 struct TownPropPosition;
 typedef struct TownRangeEffectObject TownRangeEffectObject;
 struct ObjectNodeHeader;
@@ -58,7 +58,7 @@ void update_player_spun_object(void *object, ObjectPosition *position, struct Li
 void lower_town_map_object_value_to_input(struct S_8008BA44_0 *obj);
 
 /* init_minigame_player_actor.c */
-void init_minigame_player_actor(struct TownCourseActor *object_data, struct ObjectPosition *unused_position, SpriteFrameState *render_data);
+void init_minigame_player_actor(struct TownPlayerRecord *object_data, struct ObjectPosition *unused_position, SpriteFrameState *render_data);
 
 /* select_title_handler_when_script_idle.c */
 void select_title_handler_when_script_idle(struct S_800A54FC_0 *object, struct ObjectNodeHeader *value_1, s32 value_2, s32 value_3);

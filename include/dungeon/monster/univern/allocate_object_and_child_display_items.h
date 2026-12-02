@@ -27,8 +27,8 @@ extern u8 child_texture_entries[];
 extern u8 child_object_update_address[];
 extern u8 D_8016ABB8[];
 extern u8 D_8016B3A8[];
-extern u8 D_8016E494[];
-extern u8 D_8016E4FC[];
+extern u8 univern_slot_f_direction_frames[];
+extern u8 univern_slot_f_sleep_direction_frames[];
 
 /* Allocates and initializes an object and its child display items. */
 

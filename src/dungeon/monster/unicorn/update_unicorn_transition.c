@@ -96,7 +96,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
     }
 
     case 1:
-        run_cd_image_commands(D_80174E24, unicorn_image_load_done, 0);
+        run_cd_image_commands(unicorn_image_commands, unicorn_image_load_done, 0);
         action->unk_B0.halves.low.s = 0;
         action->action_phase++;
         actor->unk_8A = actor->facing;
@@ -116,7 +116,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
             actor->facing = angle + 0x200;
             return;
         }
-        run_cd_image_commands(D_80174E24, unicorn_image_load_done, 1);
+        run_cd_image_commands(unicorn_image_commands, unicorn_image_load_done, 1);
         sound_set_cd_cue_parameters(0, cd_cue_base, 0x04000AD4, 0x05000CC4);
         Control_CD(0x15, read_stream_cue_start_offset(), 0);
         unicorn_effect_load_done[0] = 0;
@@ -173,7 +173,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
             ObjectPosition *effect_pos = effect_node->position;
             s32 pos_z = position->z.v;
 
-            D_80174E38[0] = -0x10;
+            unicorn_sprite_vertex_y_offset[0] = -0x10;
             effect_pos->z.v = pos_z;
         }
         effect_sprite = effect_node->sprite;
@@ -186,7 +186,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
             if (effect_index < 0) {
                 effect_index = rand() % 3;
             }
-            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + D_80174E2C[effect_index], 0);
+            select_record_entry_and_value(effect_sprite, dungeon_resource_buffer + unicorn_effect_sprite_record_offsets[effect_index], 0);
         }
         entity->flags |= 0x80;
         action->action_timer = 0;
@@ -222,7 +222,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
         if (action->action_phase != 6) {
             return;
         }
-        if (create_status_linked_render_effect(position, D_80174E40[0], D_80174E38[0], &staged_spawn_count) == 0) {
+        if (create_status_linked_render_effect(position, unicorn_transition_sprite_source[0], unicorn_sprite_vertex_y_offset[0], &staged_spawn_count) == 0) {
             return;
         }
         action->action_timer = 0x10;

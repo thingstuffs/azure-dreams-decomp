@@ -93,7 +93,7 @@ void update_spawn_controller(State8081A3D8 *controller)
                 inner_data->scale_y = 0x1000;
                 inner_data->scale_x = 0x1000;
                 inner_data->depth_bias = -0x100;
-                select_record_entry_and_value(inner_data, D_800F7DFC, 0);
+                select_record_entry_and_value(inner_data, spawn_controller_actor_frames, 0);
                 inner_data->color.word = 0x00808080;
             }
             controller->flags |= 1;

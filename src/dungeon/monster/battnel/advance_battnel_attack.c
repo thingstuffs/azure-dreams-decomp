@@ -48,10 +48,10 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
             return;
         }
 
-        sprite->frameTable = D_80173D34;
+        sprite->frameTable = battnel_attack_direction_frames;
         select_sprite_entry(
             sprite,
-            D_80173D34[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            battnel_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
 
         if (actor->target != 0) {
@@ -127,10 +127,10 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         action->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_GROUNDED;
         action->unk_90.value = 0;
-        sprite->frameTable = D_80173D04;
+        sprite->frameTable = battnel_attack_recover_direction_frames;
         select_sprite_entry(
             sprite,
-            D_80173D04[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            battnel_attack_recover_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);

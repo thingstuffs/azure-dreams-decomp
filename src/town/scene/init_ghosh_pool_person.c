@@ -8,5 +8,5 @@
 
 void init_ghosh_pool_person(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 6, D_800D7C24, D_800D7C28, D_800D7BF4, D_800D7BFC);
+    register_object_slot_with_tables(object, 6, ghosh_pool_state_handlers, ghosh_pool_script_action_handlers, ghosh_pool_animation_lists, ghosh_pool_descriptor);
 }

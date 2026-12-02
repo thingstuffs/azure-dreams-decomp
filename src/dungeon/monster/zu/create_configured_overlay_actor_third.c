@@ -20,11 +20,11 @@
 
 
 
-extern u8 D_80168AD4[];
-extern u8 D_80168AFC[];
+extern u8 zu_slot_e_direction_frames[];
+extern u8 zu_slot_e_sleep_direction_frames[];
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
-/* Creates Zu with default frames at D_80168AD4, applies spawn flags, and attempts valid tile placement. */
+/* Creates Zu with default frames at zu_slot_e_direction_frames, applies spawn flags, and attempts valid tile placement. */
 void *create_configured_overlay_actor_third(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
 {
     s32 kind;
@@ -55,7 +55,7 @@ void *create_configured_overlay_actor_third(s16 flags, s16 kind_id, s16 variant,
         kind = flags & 3;
         part_b->tile_y = saved_variant;
         actor = work;
-        part_b->frameTable = D_80168AD4;
+        part_b->frameTable = zu_slot_e_direction_frames;
         part_b->tile_x = saved_kind_id;
 
         if (kind == 1) {
@@ -76,7 +76,7 @@ void *create_configured_overlay_actor_third(s16 flags, s16 kind_id, s16 variant,
                         work->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                       (generate_random_value() & 0x3F) | 0x20);
-                        part_b->frameTable = D_80168AFC;
+                        part_b->frameTable = zu_slot_e_sleep_direction_frames;
                     }
                 }
             }

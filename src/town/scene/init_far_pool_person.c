@@ -8,5 +8,5 @@
 
 void init_fur_pool_person(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *context)
 {
-    register_object_slot_with_tables(object, 9, D_800D7AC8, D_800D7ACC, D_800D7A98, D_800D7AA0);
+    register_object_slot_with_tables(object, 9, fur_pool_state_handlers, fur_pool_script_action_handlers, fur_pool_animation_lists, fur_pool_descriptor);
 }

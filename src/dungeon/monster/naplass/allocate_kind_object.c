@@ -9,7 +9,7 @@
 #include "dungeon/monster/naplass.h"
 
 /* Allocate an object, initialize its parts and kind flags, and return its work area. */
-/* Creates Naplass with default frames at D_80162194, applies spawn flags, and attempts valid tile
+/* Creates Naplass with default frames at naplass_slot_d_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_naplass(s16 spawn_flags, s16 part_b_value_24, s16 part_b_value_25, s16 part_a_value)
 {
@@ -42,7 +42,7 @@ void *spawn_naplass(s16 spawn_flags, s16 part_b_value_24, s16 part_b_value_25, s
         kind = spawn_flags & 3;
         part_b->tile_y = saved_value_25;
         actor = work;
-        part_b->frameTable = D_80162194;
+        part_b->frameTable = naplass_slot_d_direction_frames;
         part_b->tile_x = saved_value_24;
 
         if (kind == 1) {
@@ -60,7 +60,7 @@ void *spawn_naplass(s16 spawn_flags, s16 part_b_value_24, s16 part_b_value_25, s
                 work->flags1C |= ACTOR_ASLEEP;
                 set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                               (generate_random_value() & 0x3F) | 0x20);
-                part_b->frameTable = D_801621DC;
+                part_b->frameTable = naplass_slot_d_sleep_direction_frames;
             }
         }
         initialize_actor_sprite_and_animation(obj, part_a, part_b, spawn_flags);

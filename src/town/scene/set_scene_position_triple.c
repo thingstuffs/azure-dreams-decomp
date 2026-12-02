@@ -8,12 +8,12 @@
 /* Copy three signed 16-bit components into the current 32-bit component array. */
 void set_scene_position_triple(s16 *components) {
     {
-        s32 *output_components = ((s32 *)(town_scene_root->position));
+        s32 *output_components = (s32 *)town_scene_root->position;
         output_components[0] = components[0];
     }
     {
-        s32 *context = (s32 *)town_scene_root;
-        (*(s32 **)((u8 *)context + 0x1C))[1] = components[1];
-        (*(s32 **)((u8 *)context + 0x1C))[2] = components[2];
+        Rec_D_80016000 *context = town_scene_root;
+        context->position->x = components[1];
+        context->position->y = components[2];
     }
 }

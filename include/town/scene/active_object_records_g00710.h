@@ -37,7 +37,7 @@ typedef struct TownShopHandle {
 } TownShopHandle;
 
 #include "modules/town_ovl_3ef1c8.h"
-extern u8 D_8001B1C0[];
+extern u8 fur_shop_event_list_seed_record[];
 /* extern */
 void func_80018914(void *);
 extern s32 fur_shop_cached_event_handle_value;

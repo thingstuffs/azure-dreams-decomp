@@ -22,7 +22,7 @@ typedef s32 M2C_UNK;
 extern M2C_UNK D_80158E5C;
 
 /* Allocates a dungeon object and initializes its flags, parts, and actor state. */
-/* Creates Battnel with default frames at D_8015BD0C, applies spawn flags, and attempts valid tile
+/* Creates Battnel with default frames at battnel_slot_c_direction_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, s16 part_value)
 {
@@ -57,7 +57,7 @@ void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, 
         kind = spawn_flags & 3;
         part_b->tile_y = saved_byte_25;
         actor = body;
-        part_b->frameTable = D_8015BD0C;
+        part_b->frameTable = battnel_slot_c_direction_frames;
         part_b->tile_x = saved_byte_24;
         do {
 
@@ -84,7 +84,7 @@ void *create_battnel_actor(s16 spawn_flags, s16 part_byte_24, s16 part_byte_25, 
                         work->flags1C |= ACTOR_ASLEEP;
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP,
                                       (generate_random_value() & 0x3F) | 0x20);
-                        part_b->frameTable = D_8015BD4C;
+                        part_b->frameTable = battnel_slot_c_sleep_direction_frames;
                     }
                 }
             }

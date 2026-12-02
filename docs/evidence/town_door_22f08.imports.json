@@ -96,9 +96,9 @@
       "symbol": "D_800834B8",
       "kind": "runtime_data",
       "vma": 2148021432,
-      "view_bytes": 4,
+      "view_bytes": 104,
       "owner": "resident_runtime:slus",
-      "declaration": "include/town/map/door.h",
+      "declaration": "include/town/player/record.h",
       "evidence": "docs/evidence/town_door_22f08.imports.json"
     }
   },
@@ -248,5 +248,8 @@
     "D_800D09E0": 4,
     "D_800D4404": 4
   },
-  "size_basis": "Compiler sizeof queries of the complete shared ABI declarations. Array/address-only views retain their explicit minimum; casts requiring larger observed layouts retain that larger bounded view. Function symbols are not storage views."
+  "size_basis": "Compiler sizeof queries of the complete shared ABI declarations. Array/address-only views retain their explicit minimum; casts requiring larger observed layouts retain that larger bounded view. Function symbols are not storage views.",
+  "view_bytes_method": {
+    "D_800834B8": "sizeof"
+  }
 }

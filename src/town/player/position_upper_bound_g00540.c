@@ -5,7 +5,7 @@
 
 /*
  * Subtracts D_800FE5D4 from a copy of Z and returns max_position_minus_z over four entries from
- * D_800D040C.
+ * town_upper_bound_probe_samples_pointer.
  */
 s32 query_position_upper_bound(ObjectPosition *position) {
     LocalVec pos;

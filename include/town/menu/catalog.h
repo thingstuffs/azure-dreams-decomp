@@ -79,7 +79,7 @@ void handle_catalog_detail_input(CatalogDisplay *display);
 void reset_catalog_scroll_indicators(CatalogDisplay *display);
 void update_catalog_scroll_availability(CatalogDisplay *display);
 
-extern void (*D_80126B34[])(CatalogDisplay *);
+extern void (*catalog_initial_state_callbacks[])(CatalogDisplay *);
 extern void (*catalog_callbacks[])(CatalogDisplay *);
 
 #endif

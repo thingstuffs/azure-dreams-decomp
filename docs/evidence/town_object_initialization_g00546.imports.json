@@ -19,7 +19,6 @@
   ],
   "view_bytes_method": {
     "D_80082668": "sizeof",
-    "D_80098078": "sizeof",
     "D_800D01E0": "retail_string"
   },
   "address_only_anchors": {}

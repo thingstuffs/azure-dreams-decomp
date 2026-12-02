@@ -58,7 +58,7 @@ extern void *D_80100E24_R;
 extern void advance_sprite_animation_and_textures(void *);
 #include "town/player/state.h"
 extern void create_colored_scaled_effect(StackRecord *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern void create_shrinking_white_fade_effect(StackRecord *);
+extern void create_shrinking_white_fade_effect(StackRecord *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "town/player/effect_handlers_g00576.h"
 #include "town/player.h"
 

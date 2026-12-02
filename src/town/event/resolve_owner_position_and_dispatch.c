@@ -1,4 +1,5 @@
 #include "shared/position_query.h"
+#include "town/player/record.h"
 #include "town/scene/collision.h"
 #include "common.h"
 #include "shared/entity_objects.h"
@@ -19,16 +20,12 @@
 #include "town/player/state.h"
 #include "town/event/state.h"
 #include "town/player/input.h"
+#include "town/event/motion.h"
+#include "town/player/interaction_updates.h"
 #include "town/scene/active_object_overlap_g00529.h"
 
 extern CollisionBounds view_reference_bounds;
 
-
-typedef struct {
-    s32 current;
-    u8 pad04[0x28];
-    s32 previous_owner;
-} TownState;
 
 typedef void (*DispatchFn)(void *, void *, void *, s32);
 
@@ -43,7 +40,6 @@ typedef struct S_8009B9BC_4 {
 } S_8009B9BC_4;   /* ((Rec_D_80082D58 *)arg0)->unk_58 in resolve_owner_position_and_dispatch */
 
 
-extern TownState scene_object_payload_alias;
 
 
 
@@ -57,14 +53,13 @@ extern TownState scene_object_payload_alias;
 
 
 
-extern u8 town_input_motion_address[];
 
 /* Resolve the owner position and dispatch its handler for the current town state. */
 void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, MovingCollider *owner, ObjectPosition *resolved_pos, s32 dispatch_param)
 {
-    TownState *state = &scene_object_payload_alias;
-    s32 previous_owner = state->previous_owner;
-    s32 current_state;
+    TownPlayerRecord *state = &scene_object_payload_alias;
+    void *previous_owner = state->carried_object;
+    void (*current_state)();
     s32 target_z;
     s32 dispatched;
 
@@ -82,28 +77,28 @@ void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, MovingCollider 
             target_z + owner->head.bounds->size_z;
     }
 
-    current_state = scene_object_payload_alias.current;
+    current_state = scene_object_payload_alias.action_callback;
     dispatched = 1;
 
-    if (current_state == (s32)update_actor_interaction_actions || current_state == (s32)update_airborne_object_until_ground) {
+    if (current_state == update_actor_interaction_actions || current_state == update_airborne_object_until_ground) {
         ((DispatchFn)((S_8009B9BC_4 *)(object->unk_58))->unk_08)(object, owner, resolved_pos,
             dispatch_param);
-    } else if (current_state == (s32)town_input_motion_address) {
+    } else if (current_state == update_input_motion_and_action) {
         ((DispatchFn)((S_8009B9BC_4 *)(object->unk_58))->unk_14)(object, owner, resolved_pos,
             dispatch_param);
-    } else if (current_state == (s32)update_entity_and_dispatch_timed_state) {
+    } else if (current_state == update_entity_and_dispatch_timed_state) {
                 /* MATCH: preserve the fourth argument register allocation. */
         ((DispatchFn)((S_8009B9BC_4 *)(object->unk_58))->unk_0C)(object, owner, resolved_pos,
             dispatch_param);
-    } else if (current_state == (s32)dispatch_fallback_request) {
+    } else if (current_state == dispatch_fallback_request) {
         unlink_and_remove_scene_object(object, owner, resolved_pos, dispatch_param);
     } else {
-        if (!(current_state == (s32)update_actor_with_interaction_state || current_state == (s32)update_actor_movement_and_interaction ||
-              current_state == (s32)update_actor_position_and_interaction || current_state == (s32)update_ground_countdown_unless_busy ||
-              current_state == (s32)update_town_object_from_input || current_state == (s32)&town_threshold_interaction_address ||
-              current_state == (s32)update_actor_movement_with_radial_effects || current_state == (s32)dispatch_deferred_callback ||
-              current_state == (s32)no_op_scene_callback_b || service_script_controller() != 0) ||
-            previous_owner != (s32)owner) {
+        if (!(current_state == update_actor_with_interaction_state || current_state == update_actor_movement_and_interaction ||
+              current_state == update_actor_position_and_interaction || current_state == update_ground_countdown_unless_busy ||
+              current_state == update_town_object_from_input || current_state == update_threshold_object_with_interaction ||
+              current_state == update_actor_movement_with_radial_effects || current_state == dispatch_deferred_callback ||
+              current_state == no_op_scene_callback_b || service_script_controller() != 0) ||
+            previous_owner != owner) {
             ((DispatchFn)((S_8009B9BC_4 *)(object->unk_58))->unk_10)(object, owner, resolved_pos,
                 dispatch_param);
         } else {

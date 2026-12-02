@@ -43,7 +43,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
 
     widget = &panel->entries[4]->display;
     func_8003830C(panel->selected_slot + 1, text_buf);
-    func_8007BF50(text_buf, D_80400660);
+    func_8007BF50(text_buf, card_slot_title_separator_text);
     func_8007BF50(text_buf, card_slot_detail_records[panel->selected_slot].halfwords);
     slot_text = panel->text_buffers[0];
     func_80051B50(slot_text, text_buf, 1);
@@ -58,10 +58,10 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     widget->block->fields.y = 0x110;
     if (card_slot_header_cache[panel->selected_slot].fields.unk_08 != 0) {
         widget = &panel->entries[6]->display;
-        func_8007BF80(text_buf, D_80408CF4[0]);
+        func_8007BF80(text_buf, card_slot_extra_detail_prefix_strings[0]);
         func_8003830C(card_slot_header_cache[panel->selected_slot].fields.unk_34, number_buf);
         func_8007BF50(text_buf, number_buf);
-        func_8007BF50(text_buf, D_804006AC);
+        func_8007BF50(text_buf, card_slot_extra_detail_suffix_text);
         detail_text = panel->text_buffers[2];
         func_80051B50(detail_text, text_buf, 1);
         widget->payload.data = detail_text;
@@ -80,12 +80,12 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     func_80051898(card_slot_header_cache[panel->selected_slot].fields.play_frames, text_buf);
     hours = card_slot_header_cache[panel->selected_slot].fields.play_frames / 216000;
     func_80051804(hours, 3, text_buf);
-    func_8007BF50(text_buf, D_804006BC);
+    func_8007BF50(text_buf, card_dev_play_time_separator_text);
     mins = card_slot_header_cache[panel->selected_slot].fields.play_frames / 3600;
     minute_quotient = mins / 3600;
     format_int_zero_padded_8005184C(mins - minute_quotient * 3600, 2, time_buf);
     func_8007BF50(text_buf, time_buf);
-    func_8007BF50(text_buf, D_804006BC);
+    func_8007BF50(text_buf, card_dev_play_time_separator_text);
     secs = card_slot_header_cache[panel->selected_slot].fields.play_frames / 60;
     second_quotient = secs / 60;
     format_int_zero_padded_8005184C(secs - second_quotient * 60, 2, time_buf);
@@ -112,7 +112,7 @@ void card_build_selected_slot_details(CardDevSlotDetails *panel) {
     build_positioned_text_glyphs_80051520(footer_text, footer_buf, 1);
     icon_index = 0;
     bit_one = 1;
-    icon_table = D_80408CFC;
+    icon_table = card_slot_status_icon_payloads;
     inactive_icon = icon_table + 10;
     icon_y = 0xB0;
     icon_x = 0x38;

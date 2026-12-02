@@ -52,7 +52,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         if (sprite->frameTable == baloon_frame_set_1) {
             return;
         }
-        anim_table = D_800E23A0;
+        anim_table = baloon_reset_direction_frames;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
             ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + move_data->facing + 0x100) >> 9) & 7],
@@ -68,7 +68,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             move_data->flags1C &= 0xFFFBFFFF;
             return;
         }
-        if (reset_actor_action_state(body, position, sprite, D_800E23A0) != 0) {
+        if (reset_actor_action_state(body, position, sprite, baloon_reset_direction_frames) != 0) {
             return;
         }
     }
@@ -105,7 +105,7 @@ void update_baloon_turn_action(ActorRecord *body, ObjectPosition *position, Spri
         body->action_state_flags &= 0xFFF7;
 
         if (move_data->hp_delta != 0) {
-            if (begin_ready_actor_directional_action(body, position, sprite, D_800E2358) != 0) {
+            if (begin_ready_actor_directional_action(body, position, sprite, baloon_hurt_direction_frames) != 0) {
                 return;
             }
         }

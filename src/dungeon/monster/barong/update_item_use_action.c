@@ -34,7 +34,7 @@ typedef struct {
 #include "dungeon/system.h"
 #include "dungeon/monster/barong_frames.h"
 
-extern LocalPacket D_801755D4;
+extern LocalPacket barong_item_use_particle_sprite_source;
 
 
 typedef struct S_801731C8_5 {
@@ -284,7 +284,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                         particle_part->unk_0D = initial_color;
                         particle_part->unk_0C = initial_color;
                     }
-                    *(LocalPacket *)((u8 *)particle + 0x40) = D_801755D4;
+                    *(LocalPacket *)((u8 *)particle + 0x40) = barong_item_use_particle_sprite_source;
                     particle_part->unk_08.at00.v = (u8 *)particle + 0x40;
 
                     color_roll = rand() & 3;

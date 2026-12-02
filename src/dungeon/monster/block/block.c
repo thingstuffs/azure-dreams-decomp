@@ -356,7 +356,7 @@ void dispatch_actor_turn_and_motion(ActorRecord *state, ObjectPosition *motion, 
     state->action_id=14;
    }
    state->action_state_flags &= 0xFFF3;
-   if(actor->hp_delta!=0 && begin_ready_actor_directional_action(state,motion,sprite,D_801752BC)!=0) return;
+   if(actor->hp_delta!=0 && begin_ready_actor_directional_action(state,motion,sprite,block_hurt_direction_frames)!=0) return;
    if(actor->flags1C & 0x80000) {
     begin_actor_move_to_target_facing(state,motion,sprite,actor);
     update_transformed_actor_and_trap(state,motion,sprite,actor);
@@ -396,7 +396,7 @@ void dispatch_actor_turn_and_motion(ActorRecord *state, ObjectPosition *motion, 
    case 5: case 6: case 7:
     actor->facing=get_rounded_facing_and_rounding_flag(sprite->tile_x,sprite->tile_y,reference_tile_object.tile_position.parts.tile_x,reference_tile_object.tile_position.parts.tile_y,&terrain_flags);
     if(primary_actor_record->action_id==17) {
-     begin_actor_spell_action(state,motion,sprite,D_801752EC,dispatch_actor_turn_and_motion);
+     begin_actor_spell_action(state,motion,sprite,block_spell_direction_frames,dispatch_actor_turn_and_motion);
      return;
     }
     /* A failed pursuit falls through to the same completion path as action 12. */
@@ -404,7 +404,7 @@ void dispatch_actor_turn_and_motion(ActorRecord *state, ObjectPosition *motion, 
     update_actor_status_and_mp(actor);
     return;
    case 1: case 2: case 3:
-    begin_actor_spell_action(state,motion,sprite,D_801752EC,dispatch_actor_turn_and_motion);
+    begin_actor_spell_action(state,motion,sprite,block_spell_direction_frames,dispatch_actor_turn_and_motion);
     return;
    default:
     choose_and_step_actor_path(state,motion,sprite,actor);
@@ -762,13 +762,13 @@ void choose_and_step_actor_path(ActorRecord *move_data, ObjectPosition *context,
 
 /*
  * Sets action state 0x10, clears its tick, and selects the camera-relative eight-way sprite entry
- * from D_801752C4.
+ * from block_hop_start_direction_frames.
  */
 void begin_directional_actor_animation(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity) {
     state->action_id = 0x10;
     state->action_phase = 0;
-    render_state->frameTable = D_801752C4;
-    select_sprite_entry(render_state, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) + D_801752C4), 0);
+    render_state->frameTable = block_hop_start_direction_frames;
+    select_sprite_entry(render_state, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) + block_hop_start_direction_frames), 0);
 }
 
 /* Checks target compatibility, height, and action availability; starts an adjacent attack when allowed. */
@@ -920,8 +920,8 @@ void update_tile_movement_and_height(ActorRecord *action, ObjectPosition *motion
         if (!(map_entry->flags & 0x6000)) {
             break;
         }
-        map_entry->frameTable = D_801752CC;
-        select_sprite_entry(map_entry, D_801752CC[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        map_entry->frameTable = block_hop_direction_frames;
+        select_sprite_entry(map_entry, block_hop_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         action->action_state_flags = (u16) (action->action_state_flags | 8);
         actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
         action->unk_9E = 5;
@@ -1003,8 +1003,8 @@ void update_tile_movement_and_height(ActorRecord *action, ObjectPosition *motion
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             set_record_integer_tile_center(motion, map_entry->tile_x, map_entry->tile_y);
-            map_entry->frameTable = D_801752D4;
-            select_sprite_entry(map_entry, D_801752D4[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+            map_entry->frameTable = block_landing_direction_frames;
+            select_sprite_entry(map_entry, block_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
             initialize_timed_motion_step(4, 8);
             emit_scattered_effects_unless_blocked(motion);
             action->action_phase = 3U;
@@ -1078,9 +1078,9 @@ void complete_timed_actor_animation(ActorRecord *action, ObjectPosition *motion,
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;
-        sprite->frameTable = D_801752DC;
+        sprite->frameTable = block_attack_direction_frames;
         select_sprite_entry(sprite,
-            D_801752DC[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
+            block_attack_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         next_state = action->action_phase;
         action->action_timer = 0;
@@ -1253,7 +1253,7 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
             model->unk_0E = 0;
             model->unk_0D = 0;
             model->unk_0C = 0;
-            *(CB_80172BCC_Copy12 *)((u8 *)actor + 0x9A) = D_8017539C;
+            *(CB_80172BCC_Copy12 *)((u8 *)actor + 0x9A) = block_item_effect_sprite_source_template;
             model->unk_08 = (u8 *)actor + 0x9A;
         }
         play_sound_if_enabled(0x703);
@@ -1340,7 +1340,7 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(state, motion, action, &D_801752E4);
+            begin_actor_display_action(state, motion, action, &block_defeat_direction_frames);
             return;
         }
     case 1:
@@ -1357,7 +1357,7 @@ void update_block_value_reaction(ActorRecord *state, ObjectPosition *motion, Spr
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            begin_actor_display_action(state, motion, action, &D_801752E4);
+            begin_actor_display_action(state, motion, action, &block_defeat_direction_frames);
             return;
         }
         initialize_timed_motion_step(1, 1);
@@ -1770,7 +1770,7 @@ void create_randomized_rotated_effect(void *unused_context, ObjectPosition *sour
         effect_data->color.c.g = 0x30;
         effect_data->color.c.r = 0x30;
         effect_data->angle_z = rand() & 0xFFF;
-        (*(CB_80173CFC_Copy12 *)((u8 *)effect + 0x9A)) = (*(CB_80173CFC_Copy12 *)(D_80175324 + 0));
+        (*(CB_80173CFC_Copy12 *)((u8 *)effect + 0x9A)) = (*(CB_80173CFC_Copy12 *)(block_rotated_effect_sprite_source_template + 0));
         effect_data->source = (u8 *)effect + 0x9A;
     }
 }
@@ -2151,7 +2151,7 @@ void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition 
 
                 {
                     u8 *template_data;
-                    template_data = D_80175330;
+                    template_data = block_radial_band_sprite_source_template;
                     *(CB_80174724_Copy12 *)body->sprite_source = *(CB_80174724_Copy12 *)template_data;
                 }
 
@@ -2275,7 +2275,7 @@ void finish_sprite_and_restore_tint(MonsterTintTransition *task, ObjectPosition 
     GameWork *fade_state = &g_game_work;
 
     if (task->phase == 0) {
-        D_801753AC = (s32)(unsigned long)input->source;
+        block_transition_sprite_source = (s32)(unsigned long)input->source;
         advance_sprite_animation_and_textures(input);
         if (input->flags & 0xE000) {
             unlink_node(NODE_HEADER(task));
@@ -2400,7 +2400,7 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         if ((effect_type << 0x10) < 0) {
             effect_index = rand() % 3;
         }
-        effect_data = (*((s32 *)&D_80175318 + (s16) effect_index) + (u8 *)&dungeon_resource_buffer);
+        effect_data = (*((s32 *)&block_cd_effect_resource_offsets + (s16) effect_index) + (u8 *)&dungeon_resource_buffer);
         select_record_entry_and_value(render_obj, effect_data, 0);
         entity->flags = (u16) (entity->flags | 0x80);
         state->timer = 0U;
@@ -2420,7 +2420,7 @@ void replace_actor_with_faded_effect(CB_80174D14_S_80C97514_0 *state, ObjectPosi
         if (state->phase != 6) {
             return;
         }
-        if (create_status_linked_render_effect(position, D_801753AC, D_80175314, &staged_spawn_count) == 0) {
+        if (create_status_linked_render_effect(position, block_transition_sprite_source, D_80175314, &staged_spawn_count) == 0) {
             return;
         }
         state->timer = 0x10U;

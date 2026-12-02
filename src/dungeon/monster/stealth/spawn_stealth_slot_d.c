@@ -37,7 +37,7 @@ void *spawn_stealth(s16 mode, s16 value24, s16 value25, s16 value0A)
         data0C = objectBase->sprite;
         data0C->tile_y = value25;
         objectState = body;
-        data0C->frameTable = D_80161D30;
+        data0C->frameTable = stealth_slot_d_direction_frames;
         modeBits = mode & 3;
         data0C->tile_x = value24;
         if (modeBits == 1) {
@@ -51,7 +51,7 @@ void *spawn_stealth(s16 mode, s16 value24, s16 value25, s16 value0A)
                 if (generate_random_value() & 1) {
                     result->flags1C |= ACTOR_ASLEEP;
                     set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
-                    data0C->frameTable = D_80161D78;
+                    data0C->frameTable = stealth_slot_d_sleep_direction_frames;
                 }
             }
             optionValue = generate_random_value() & 3;

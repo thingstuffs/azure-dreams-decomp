@@ -4,7 +4,7 @@
 #include "common.h"
 #include "shared/record_ptrs.h"
 
-extern UA32 D_8001C31C;
+extern UA32 coordinate_entry_list_header;
 
 /* Copies the header and coordinate entries, flags entries whose grid field is zero, and appends a terminator. */
 UA32 *copy_and_terminate_coordinate_entries(UA32 *buffer)
@@ -26,7 +26,7 @@ UA32 *copy_and_terminate_coordinate_entries(UA32 *buffer)
     state = town_scene_root;
     grid_rows = state->unk_24->gridRows;
     header_page = 0x80020000;
-    header = &D_8001C31C;
+    header = &coordinate_entry_list_header;
     *result = *header;
 
     state = town_scene_root;

@@ -14,9 +14,6 @@
 #include "dungeon/monster/ghosh_effect_direction_vectors_data.h"
 
 /* cfail-repair: tf7-phase1-cache-v3 */
-void create_offset_sprite_by_variant(); /* extern */
-void create_random_velocity_particle(); /* extern */
-
 
 /* Updates Beldo's scripted movement, idle animation, and particle effects. */
 /* Runs Beldo's stored flight path, timed turns and particle bursts, then releases the secondary overlay

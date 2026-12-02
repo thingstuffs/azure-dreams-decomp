@@ -12,13 +12,13 @@ s32 select_event_response_with_flag_overrides(s32 object, s32 request, s32 conte
     if (check_table_result_below_minus_47() != 0) {
         return (s32)((u8 *)&scene_result_fallback);
     }
-    default_result = apply_entry_position(&D_8001A9AC, &scene_override_context, object, context);
+    default_result = apply_entry_position(&fur_shop_flag_override_response_entries, &scene_override_context, object, context);
     result = default_result;
-    if (resolve_entry_flag(&D_8001A9AC, object, context) != 0) {
+    if (resolve_entry_flag(&fur_shop_flag_override_response_entries, object, context) != 0) {
         if (get_script_flag_mask(((TownObjectSet *)object)->entry_flag) != 0) {
             result = select_response_by_town_state_count(object, request, context);
         } else {
-            result = (s32)((u8 *)&D_8001CFB4);
+            result = (s32)((u8 *)&fur_shop_unflagged_override_response);
         }
     }
     return result;
