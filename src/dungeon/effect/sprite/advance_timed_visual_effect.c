@@ -108,7 +108,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
     u16 *pixel;
 
     moving_rect = D_80024028;
-    tile_rect = D_80024030;
+    tile_rect = tiled_fade_initial_tile_rect;
     offset_applied = effect->bob_phase;
     particle_update_flag = 1;
     if (offset_applied == 0) {
@@ -239,7 +239,7 @@ void create_owner_linked_mirrored_sprite(void *effect, ObjectPosition *source_po
         sprite->color.c.g = source_sprite->color.c.g;
         sprite->color.c.b = source_sprite->color.c.b;
         sprite->angle_z = 0x1000 - source_sprite->angle_z;
-        node->body.texture = D_80025E64;
+        node->body.texture = mirrored_sprite_commands_template;
         sprite->source = &node->body.texture;
     }
 }

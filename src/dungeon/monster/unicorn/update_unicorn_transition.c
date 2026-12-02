@@ -48,21 +48,6 @@ typedef struct S_80174704_0 {
     u8 pad_B0[0x2];
 } S_80174704_0;   /* arg0 in update_unicorn_transition */
 
-typedef struct S_80174704_1 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    u8 pad_14[0x8];
-    u32 unk_1C;
-    u8 pad_20[0xA];
-    u16 unk_2A;
-    u8 pad_2C[0x34];
-    u8 * unk_60;
-    u8 pad_64[0x9];
-    s8 unk_6D;
-    u8 pad_6E[0x1C];
-    u16 unk_8A;
-} S_80174704_1;   /* arg3 in update_unicorn_transition */
-
 typedef struct S_80174704_2 {
     u8 unk_00;
 } S_80174704_2;   /* D_80174E3C in update_unicorn_transition */
@@ -88,21 +73,6 @@ typedef struct S_80174704_3 {
 
 
 
-typedef struct S_80174704_8_pre {
-    u8 * unk_00;
-    u8 pad_04[0x10];
-} S_80174704_8_pre;   /* the 0x14 bytes before linked2 in update_unicorn_transition, addressed as linked2[-1] */
-
-typedef struct S_80174704_8 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-} S_80174704_8;   /* linked2 in update_unicorn_transition */
-
-
-typedef struct S_80174704_11 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_80174704_11;   /* ((S_80174704_1 *)arg3)->unk_60 in update_unicorn_transition */
 
 /* Updates an actor transition through turning, color fading, effects, and replacement. */
 /* Loads Unicorn's transition effects, fades the view tint and emits angular sparks, then replaces the
@@ -266,21 +236,21 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
 
     case 7:
     {
-        u8 *replacement = advance_staged_entity_load(entity, actor);
+        ActorRecord *replacement = advance_staged_entity_load(entity, actor);
         actor->target = replacement;
         if (replacement == NULL) {
             return;
         }
         action->action_timer = 0x10;
         action->action_phase++;
-        ((S_80174704_11 *)(((S_80174704_1 *)actor)->unk_60))->unk_2A = actor->facing;
+        actor->target->facing = actor->facing;
         {
-            u8 *replacement_actor = ((S_80174704_1 *)actor)->unk_60;
+            ActorRecord *replacement_actor = actor->target;
             s32 direction;
             u8 *direction_frames;
 
-            object = ((S_80174704_8_pre *)replacement_actor)[-1].unk_00;
-            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + ((S_80174704_8 *)replacement_actor)->unk_2A + 0x100) >> 9) & 7;
+            object = (u8 *)NODE_HEADER(replacement_actor)->sprite;
+            direction = ((g_game_work.view.camera_rotation.parts.viewAngle + replacement_actor->facing + 0x100) >> 9) & 7;
             direction_frames = ((S_80174704_3 *)object)->unk_2C;
             select_indirect_table_entry(object, direction_frames[direction], ((S_80174704_3 *)object)->unk_04);
         }
@@ -297,7 +267,7 @@ void update_unicorn_transition(ActorRecord *action, ObjectPosition *position, Sp
     }
         {
 
-            ((S_80174704_11 *)(((S_80174704_1 *)actor)->unk_60))->unk_2A = actor->unk_8A;
+            actor->target->facing = actor->unk_8A;
             NODE_HEADER(action)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             g_dungeon_status.activity_counts.parts.pending_action_count--;

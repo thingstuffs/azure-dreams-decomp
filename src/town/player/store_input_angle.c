@@ -10,7 +10,7 @@
  * (e.g. func_800978DC) that touch the same pair of fields. */
 
 /* Stores the valid shared angle in the record at offset 0x10. */
-void store_input_angle(void *record_arg) {
+void store_input_angle(TownPlayerRecord *record_arg) {
     TownPlayerRecord *record = record_arg;
 
     s16 angle = input_angle_with_offset(g_game_work.buttons, g_game_work.view.camera_rotation.parts.viewAngle);

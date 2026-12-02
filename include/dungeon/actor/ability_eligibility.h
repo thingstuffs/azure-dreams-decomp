@@ -81,7 +81,6 @@ extern s32 check_entity_interaction_compatibility(void *, void *);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern DungeonSlot *familiar_record_slots[];
 /* This data symbol has no shared-catalog address. */
-extern u8 floor_objects[];
 extern void clear_slots_of_type(void *, s8);
 extern void apply_entity_action_flags(ActorRecord *, s32);
 

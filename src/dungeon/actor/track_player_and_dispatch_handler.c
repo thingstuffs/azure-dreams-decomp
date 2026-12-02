@@ -34,7 +34,7 @@ typedef struct S_7FFFE25C_4 {
 
 
 extern TownState scene_object_payload_alias;
-extern CollisionBounds D_800D0420;
+extern CollisionBounds view_reference_bounds;
 
 extern u8 town_actor_interaction_address[];
 #include "town/data.h"
@@ -50,7 +50,7 @@ extern s32 check_object_type_and_data_tag(void *);
 void track_player_and_dispatch_handler(Rec_D_80082D58 *context, MovingCollider *owner, ObjectPosition *adjusted_pos, s32 dispatch_param)
 {
     TownState *state = &scene_object_payload_alias;
-    CollisionBounds *offset = &D_800D0420;
+    CollisionBounds *offset = &view_reference_bounds;
     s32 previous_owner = state->previous_owner;
     s32 current;
     s32 target_z;

@@ -41,7 +41,7 @@ void *spawn_viper(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
         kind = flags & 3;
         part_b->tile_y = saved_tile_y;
         actor = work;
-        part_b->frameTable = D_80150A7C;
+        part_b->frameTable = viper_slot_a_idle_direction_frames;
         part_b->tile_x = saved_tile_x;
 
         if (kind == 1) {

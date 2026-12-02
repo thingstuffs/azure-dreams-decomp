@@ -14,11 +14,11 @@
 #include "town/player/periodic_action_effect_g00533_api.h"
 
 
-void init_input_angle_random_timer_action(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
+void init_input_angle_random_timer_action(TownPlayerRecord *object, ObjectPosition *motion, SpriteFrameState *sprite) {
     object->step_sound_timer = 6;
     store_input_angle(object);
     accelerate_toward_input_angle(motion);
     dispatch_selected_entry_if_nonzero(&player_event_handler_entries, object, sprite);
-    object->unk_00 = reset_action_handler_on_flag;
-    object->unk_0A = (s16) (scale_random_by_limit(2) + 0xC);
+    object->action_callback = reset_action_handler_on_flag;
+    object->timer = (s16) (scale_random_by_limit(2) + 0xC);
 }

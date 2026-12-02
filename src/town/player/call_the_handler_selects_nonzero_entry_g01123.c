@@ -6,7 +6,7 @@
 #include "engine/graphics.h"
 
 /* Call the handler when the record selects a nonzero entry. */
-void dispatch_selected_entry_if_nonzero(s32 *entries, TownObjectRecord *record, void *ptr2) {
+void dispatch_selected_entry_if_nonzero(s32 *entries, TownPlayerRecord *record, void *ptr2) {
     if (entries[record->unk_16] != 0) {
         forward_selected_entry_value(entries, record, ptr2);
     }
@@ -25,15 +25,17 @@ void set_sprite_frame_by_view_angle(u8 *sourceBytes, s32 selection, u8 *destinat
 }
 
 /* Stores the value in the record and forwards it with unk_10 to set_sprite_frame_by_view_angle. */
-void store_entry_and_set_frame(s32 value, Rec_D_80082D58 *record, void *destination) {
-    record->unk_1C = value;
-    set_sprite_frame_by_view_angle((u8 *)value, record->unk_10, destination);
+void store_entry_and_set_frame(s32 value, TownPlayerRecord *record, void *destination) {
+    u8 *frames = (u8 *)value;
+
+    record->direction_frames = frames;
+    set_sprite_frame_by_view_angle(frames, record->facing, destination);
 }
 
 /* Passes the selected nonzero table value to store_entry_and_set_frame. */
-void forward_selected_entry_value(s32 *values, TownObjectRecord *selector, void *ptr2) {
+void forward_selected_entry_value(s32 *values, TownPlayerRecord *selector, void *ptr2) {
     s32 value = values[selector->unk_16];
     if (value != 0) {
-        store_entry_and_set_frame(value, (Rec_D_80082D58 *) selector, ptr2);
+        store_entry_and_set_frame(value, selector, ptr2);
     }
 }

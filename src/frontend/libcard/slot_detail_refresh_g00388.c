@@ -38,9 +38,9 @@ void card_boot_format_empty_slot_guidance(CardSlotDetails *context)
             void *message_buffer;
             s32 selected_entry;
 
-            decode_fullwidth_text(first_buffer, D_800283C4, 1);
+            decode_fullwidth_text(first_buffer, card_low_space_heading_message, 1);
             message_buffer = context->text_buffers[1];
-            table = D_800283B8;
+            table = card_low_space_guidance_lines;
             selected_entry = mode_one << 2;
             decode_fullwidth_text(message_buffer, *(void **)((u8 *)table + selected_entry), 1);
             decode_fullwidth_text(context->text_buffers[2], table[2], 1);
@@ -50,13 +50,13 @@ void card_boot_format_empty_slot_guidance(CardSlotDetails *context)
                 void **table;
                 s32 selected_entry;
 
-                table = D_800283F4;
+                table = card_available_space_guidance_lines;
                 selected_entry = mode_one << 2;
                 decode_fullwidth_text(first_buffer, *(void **)((u8 *)table + selected_entry), 1);
             }
             format_fullwidth_decimal(state / 3, number_buf);
             strcpy(text_buf, number_buf);
-            strcat(text_buf, D_800283FC);
+            strcat(text_buf, card_available_slots_suffix_text);
             text_buffer = context->text_buffers[1];
             text = (s32)text_buf;
             decode_fullwidth_text(text_buffer, (void *)text, 1);

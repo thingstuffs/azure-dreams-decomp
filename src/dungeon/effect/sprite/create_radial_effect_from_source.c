@@ -148,15 +148,15 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     case 0:
     texture_rect.words[0] = 0x01000340;
     texture_rect.words[1] = 0x00200020;
-    draw_textured_ellipse(D_8002632C, &texture_rect.rect, 1, 0);
+    draw_textured_ellipse(radial_sequence_ellipse_parameters, &texture_rect.rect, 1, 0);
 
     sprite->color.word = 0x00808080;
     sprite->scale_y = 0x555;
     sprite->scale_x = 0x555;
-    sprite->source = D_80026344;
-    ((S_func_81886800_4 *)(D_80026324))->unk_00 = 0;
-    ((S_func_81886800_5 *)(D_80026328))->unk_00 = 0;
-    ((S_func_81886800_6 *)(&D_8002632A))->unk_00 = 0;
+    sprite->source = radial_sequence_sprite_commands;
+    ((S_func_81886800_4 *)(radial_ring_active_effect_count))->unk_00 = 0;
+    ((S_func_81886800_5 *)(radial_emitter_ring_ready_flag))->unk_00 = 0;
+    ((S_func_81886800_6 *)(&radial_glow_quad_count))->unk_00 = 0;
     ((S_func_81886800_7 *)(radial_effect_colors))->unk_00 = 0;
     owner_flags = owner->facing;
     ((S_func_81886800_9 *)(D_80026474))->unk_00 = 0;
@@ -353,7 +353,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
                 target_id = target_actor->ground_height;
                 next_state++;
                 effect->unk_0A = next_state;
-                ((S_func_81886800_15 *)(D_80026878))->unk_00 = target_id;
+                ((S_func_81886800_15 *)(radial_emitter_target_height))->unk_00 = target_id;
             }
             break;
         }
@@ -425,7 +425,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     }
 
     case 17:
-    if ((s16)((S_func_81886800_17 *)(&D_80026326))->unk_00 != 0) {
+    if ((s16)((S_func_81886800_17 *)(&radial_sequence_frame_activity_count))->unk_00 != 0) {
         break;
     }
     g_dungeon_status.active_actor = 0;
@@ -435,7 +435,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     }
     {
         u16 frame_count = effect->unk_18;
-        ((S_func_81886800_17 *)(&D_80026326))->unk_00 = 0;
+        ((S_func_81886800_17 *)(&radial_sequence_frame_activity_count))->unk_00 = 0;
         effect->unk_18 = frame_count + 1;
     }
 }
@@ -462,7 +462,7 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
     s32 state;
     s32 channel_value;
 
-    D_80026326++;
+    radial_sequence_frame_activity_count++;
     state = effect->state;
     switch (state) {
     case 0:
@@ -487,7 +487,7 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
         if ((u8)channel_value >= 0xC1) {
             color->color.c.b = 0xC0;
         }
-        if (D_80026328[0] != 0) {
+        if (radial_emitter_ring_ready_flag[0] != 0) {
             effect->state++;
         }
         break;
@@ -567,10 +567,10 @@ void create_radial_effect_from_source(RadialColorEffectBody *effect, ObjectPosit
                 color->color.c.g = neutral_level;
                 color->color.c.b = neutral_level;
                 fade_object = effect->target;
-                effect_count = D_80026324[0];
+                effect_count = radial_ring_active_effect_count[0];
                 flags = fade_object->flags1C;
                 effect_count--;
-                D_80026324[0] = effect_count;
+                radial_ring_active_effect_count[0] = effect_count;
                 flags &= clear_effect_mask;
                 fade_object->flags1C = flags;
                 NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -596,9 +596,9 @@ void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *
     saved_target = target;
     object = allocate_list_node(2, &NODE_HEADER(controller)->next);
     if (object != 0) {
-        counter = D_80026324[0];
+        counter = radial_ring_active_effect_count[0];
         object->update_callback = create_radial_effect_from_source;
-        D_80026324[0] = counter + 1;
+        radial_ring_active_effect_count[0] = counter + 1;
         register_node(object, queue_glow_grid_quads);
 
         child = object->position;
@@ -628,7 +628,7 @@ void update_mesh_fade_color(void *effect, ObjectPosition *unused, SpriteFrameSta
     u8 green;
     u8 blue;
 
-    D_80026326++;
+    radial_sequence_frame_activity_count++;
 
     red = color->color.c.r;
     green = color->color.c.g;
@@ -706,7 +706,7 @@ s32 queue_glow_grid_quads(void)
     {
         GpuContext **state_slot = &g_game_work.draw_buffer;
 
-        if (D_8002632A > 0) {
+        if (radial_glow_quad_count > 0) {
             vertices = staged_glow_data;
             vertex_record = (u8 *)vertices;
 
@@ -794,7 +794,7 @@ s32 queue_glow_grid_quads(void)
 
                 vertex_record += 8;
                 quad_index++;
-            } while (quad_index < D_8002632A);
+            } while (quad_index < radial_glow_quad_count);
         }
         (*state_slot)->packetCursor = scratch->packet_cursor;
     }
@@ -814,7 +814,7 @@ typedef struct S_80025160_3 {
     s32 unk_14A0;
 } S_80025160_3;   /* flags_page in update_offset_particle_emitter */
 
-#define COUNTER D_80026326
+#define COUNTER radial_sequence_frame_activity_count
 
 /*
  * Steps the blue effect through growth, a shared-flag wait, a 16-tick delay, and a final sweep to
@@ -856,7 +856,7 @@ void update_offset_particle_emitter(GradientLineParticleBody *effect, ObjectPosi
             }
             effect->phase++;
             if (effect->slot == 0x6F) {
-                D_80026328[0] = 1;
+                radial_emitter_ring_ready_flag[0] = 1;
             }
         }
         break;
@@ -949,7 +949,7 @@ s32 queue_shaded_line_chain(GradientLineParticleBody *first_owner, ObjectPositio
                 points->end[2].w.i +
                 (((points->start[2].w.i - points->end[2].w.i) * line->depth_bias) >> 8);
             point_index = owner->slot + 0x10;
-            if (D_8002632A < point_index) {
+            if (radial_glow_quad_count < point_index) {
                 GlowPoint *point_table = (GlowPoint *)staged_glow_data;
                 s32 table_index;
                 u16 coord;
@@ -1043,15 +1043,15 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
         positions->start[1].w.i = (s16) (origin->y.w.i + ((s32) (rsin(angle) * radius) >> 0xF));
         height = origin->z.w.i + ((s32) (height_offset << 0x10) >> 0x13);
         positions->start[2].w.i = height;
-        if ((*(s16 *)D_80026878) < height) {
-            positions->start[2].w.i = (*(s16 *)D_80026878);
+        if ((*(s16 *)radial_emitter_target_height) < height) {
+            positions->start[2].w.i = (*(s16 *)radial_emitter_target_height);
         }
         positions->end[0].w.i = origin->x.w.i;
         positions->end[1].w.i = origin->y.w.i;
         positions->end[2].w.i = origin->z.w.i;
         object_data = (void *) 0xE04020;
         (*(s32 *)((u8 *)(object->sprite) + 0xC)) = (s32) object_data;
-        slot_index = (u16)D_8002632A;
+        slot_index = (u16)radial_glow_quad_count;
         object_data = NODE_BODY(object);
         object_data->angle = angle;
         object_data->height_offset = height_offset;
@@ -1068,7 +1068,7 @@ void *create_offset_particle_emitter(ObjectPosition *origin, s16 angle, s16 radi
             position_slot->y = origin_y;
             paired_slot->y = origin_y;
             origin_z = positions->end[2].w.i;
-            D_8002632A = slot_index + 1;
+            radial_glow_quad_count = slot_index + 1;
             position_slot->z = origin_z;
             paired_slot->z = origin_z;
         }
@@ -1098,7 +1098,7 @@ typedef struct Motion {
  */
 void update_falling_fading_sprite(Actor *actor, ObjectPosition *motion, SpriteFrameState *color)
 {
-    u16 *counter = &D_80026326;
+    u16 *counter = &radial_sequence_frame_activity_count;
     u16 timer;
     u8 red;
     u8 green;
@@ -1359,7 +1359,7 @@ s32 queue_linked_shaded_quads(RadialQuadPacketSource *quad) {
 #endif
 
 
-extern FragmentGridVertex D_800264F8[];
+extern FragmentGridVertex staged_glow_lower_row_vertices[];
 
 /* Create quad fragments from the vertex grid with randomized motion and rotation. */
 void create_quad_fragment_effects(void) {
@@ -1386,7 +1386,7 @@ void create_quad_fragment_effects(void) {
     s32 biased_index;
     u8 *count_page;
 
-    for (quad_index = 0; quad_index < (s16)D_8002632A; quad_index++) {
+    for (quad_index = 0; quad_index < (s16)radial_glow_quad_count; quad_index++) {
         vertices = (FragmentGridVertex *)staged_glow_data;
         fragment = allocate_flagged_object_node(0x202);
         if (fragment != NULL) {
@@ -1421,9 +1421,9 @@ void create_quad_fragment_effects(void) {
             quad->vertices[0].z = vertices[quad_index].z;
             quad->vertices[1].xy = *(s32 *)upper_right;
             quad->vertices[1].z = upper_right->z;
-            quad->vertices[2].xy = *(s32 *)&D_800264F8[quad_index];
+            quad->vertices[2].xy = *(s32 *)&staged_glow_lower_row_vertices[quad_index];
             quad->vertices[2].z = lower_left->z;
-            quad->vertices[3].xy = *(s32 *)((u8 *)D_800264F8 + right_offset);
+            quad->vertices[3].xy = *(s32 *)((u8 *)staged_glow_lower_row_vertices + right_offset);
             quad->vertices[3].z = lower_right->z;
 
             /* BYTES: Direct member assignment changes the alternating packed color stores. */
@@ -1436,7 +1436,7 @@ void create_quad_fragment_effects(void) {
             }
         }
     }
-    D_8002632A = 0;
+    radial_glow_quad_count = 0;
 }
 
 

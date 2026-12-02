@@ -30,6 +30,6 @@ s32 check_hospital_nurse_prerequisites(void) {
         return 1;
     }
 
-    ((TownCallback)(town_scene_root->services->callback_2F8))(0x10, 0x200);
+    town_scene_root->services->callback_2F8(0x10, 0x200);
     return 0;
 }

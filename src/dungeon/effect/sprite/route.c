@@ -306,6 +306,7 @@ void tick_route_effect_countdown(ChasingStarEffectBody *record)
 
 #include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
+#include "shared/dungeon_height_query.h"
 
    /* arg1 in func_800245C8 */
 
@@ -413,8 +414,8 @@ void advance_damped_ground_sliding_sprite(SlidingGroundSpriteBody *state, Object
 
    /* ((B32_818CF0E8_S_818CF0E8_0 *)entity)->unk_34 in update_chasing_star_effect */
 
-extern B32_818CF0E8_Vec12 D_8002590C;
-extern B32_818CF0E8_Vec12 D_80025918;
+extern B32_818CF0E8_Vec12 chasing_star_first_trail_sprite_command;
+extern B32_818CF0E8_Vec12 chasing_star_second_sparkle_sprite_commands;
 #include "dungeon/effect/sprite/directional_entries.h"
 
 /* Per-frame chasing-star step: drift toward the player, steer around the map and spawn the two trailing sprites. */
@@ -778,7 +779,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
         p->unk_0E = gfx->color.c.b;
         hi = rand() & 0xFFF;
         p->unk_1A = hi;
-        *(B32_818CF0E8_Vec12 *)((u8 *)obj + 0x40) = D_8002590C;
+        *(B32_818CF0E8_Vec12 *)((u8 *)obj + 0x40) = chasing_star_first_trail_sprite_command;
         p->unk_08.at00.v = (u8 *)obj + 0x40;
     }
     obj = allocate_flagged_object_node(0x12);
@@ -803,7 +804,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
         p->unk_0E = gfx->color.c.b;
         hi = rand() & 0xFFF;
         p->unk_1A = hi;
-        *(B32_818CF0E8_Vec12 *)((u8 *)obj + 0x40) = D_80025918;
+        *(B32_818CF0E8_Vec12 *)((u8 *)obj + 0x40) = chasing_star_second_sparkle_sprite_commands;
         p->unk_08.at00.v = (u8 *)obj + 0x40;
     }
     gfx->angle_z = rand() & 0xFFF;
@@ -811,7 +812,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 
-extern B32_818CFB74_PackedTemplate D_80025900;
+extern B32_818CFB74_PackedTemplate chasing_star_sprite_commands_template;
 
 /* Spawns and follows an entity effect, then completes its delayed cleanup. */
 void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Vec12 *position, B32_818CFB74_Graphic *graphic)
@@ -961,7 +962,7 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Ve
             ((u8 *)graphic)[0xC] = 0x80;
             graphic->scale1E = 0x1000;
             graphic->scale1C = 0x1000;
-            data->template20 = D_80025900;
+            data->template20 = chasing_star_sprite_commands_template;
             graphic->unk8 = &data->template20;
             state->spawnA8 = spawn;
             state->savedPositionAC = spawn_position;

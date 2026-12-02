@@ -5,7 +5,7 @@
 #include "town/scene.h"
 
 #include "shared/object_node.h"
-extern u8 D_80019104[];
+extern u8 grandpa_house_required_entry_flags[];
 extern u8 D_800197D0[];
 extern u8 D_80019397[];
 
@@ -18,7 +18,7 @@ void *select_response_with_two_overrides(TownObjectSet *input, s32 unused_1, s32
     {
         void *lookup_data = &grandpa_house_two_override_response_entries;
 
-        result = apply_entry_position(lookup_data, D_80019104, input, code);
+        result = apply_entry_position(lookup_data, grandpa_house_required_entry_flags, input, code);
         if (code == 0x2D) {
             if (resolve_entry_flag(lookup_data, input, 0x2D) != 0) {
                 return D_800197D0;

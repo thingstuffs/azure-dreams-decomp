@@ -12,9 +12,9 @@
 
 
 
-void init_half_turn_motion_action(TownObjectRecord *object, void *unused, void *handler_context) {
+void init_half_turn_motion_action(TownPlayerRecord *object, void *unused, void *handler_context) {
     dispatch_selected_entry_if_nonzero(object->handler_entries[5], object, handler_context);
-    object_index_slots[object->index_slot].motion_id = 0;
-    object->unk_04 = forward_player_motion_state;
-    object->player_facing = 0x800;
+    object_index_slots[object->slot].motion_id = 0;
+    object->sub_callback = forward_player_motion_state;
+    object->facing = 0x800;
 }

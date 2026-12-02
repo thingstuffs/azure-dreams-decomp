@@ -14,7 +14,7 @@
 void face_target_and_start_action(ActorRecord *action_state, ObjectPosition *event_context, SpriteFrameState *sprite, ActorRecord *actor) {
     u16 distance;
     void *actor_base;
-    S_801722E4_2 *target;
+    SpriteFrameState *target;
     u8 *direction_frames;
 
     actor->movement_queue_state =
@@ -24,12 +24,12 @@ void face_target_and_start_action(ActorRecord *action_state, ObjectPosition *eve
             actor_base = NODE_HEADER(actor);
             apply_camera_offset_and_select_target(actor_base, event_context, 8, 0x300);
             if ((try_claim_dungeon_action_slot(actor) << 0x10) == 0) {
-                target = ((S_801722E4_5_pre *)(actor->target))[-1].unk_00;
+                target = NODE_HEADER((actor->target))->sprite;
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     sprite->tile_x,
                     sprite->tile_y,
-                    target->unk_24,
-                    target->unk_25,
+                    target->tile_x,
+                    target->tile_y,
                     &distance);
                 direction_frames = cyclone_frame_set_2;
                 action_state->action_id = 0x17;
@@ -103,7 +103,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
         floor_y = (((try_y + *y_step) << 6) + 0x20) & 0xFFE0;
         floor_height = sample_terrain_surface_height(floor_x,
                               floor_y,
-                              (s16)(actor->ground_height - 0x20));
+                              actor->ground_height - 0x20);
         if (floor_height >= 0x201) {
             action_state->unk_B0.halves.high.u--;
             return 3;

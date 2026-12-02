@@ -10,41 +10,42 @@
 
 #include "town/player/initialize_record_with_handler_table_api.h"
 #include "shared/sprite_frame_state.h"
+#include "town/player/record.h"
 /* Set travel timing from distance and speed, or snap motion to the destination. */
-void set_player_travel_timing(void *actor, ObjectPosition *motion, SpriteFrameState *sprite)
+void set_player_travel_timing(TownPlayerRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     s32 base_ticks;
     s32 scaled_ticks;
     s32 distance;
     s32 speed_modifier;
     s32 modifier_magnitude;
-    s8 *movement_state;
-    *(((*((s32 *) (((s8 *) actor) + 0x40))) * 8) + ((u8 *)object_index_slots)) = 0;
-    *((s32 **) (((s8 *) actor) + 4)) = &advance_player_position_and_angle;
-    distance = estimate_vector_length(((*((s16 *) (((s8 *) actor) + 0x36))) << 0x10) - motion->x.v,
-        ((*((s16 *) (((s8 *) actor) + 0x38))) << 0x10) - motion->y.v);
+    ObjectIndexSlot *movement_state;
+    object_index_slots[actor->slot].motion_id = 0;
+    actor->sub_callback = &advance_player_position_and_angle;
+    distance = estimate_vector_length((actor->target_x << 0x10) - motion->x.v,
+        (actor->target_y << 0x10) - motion->y.v);
     if (distance < 0) {
         distance += 0x1FFFF;
     }
-    movement_state = (s8 *) (((*((s32 *) (((s8 *) actor) + 0x40))) * 8) + ((u8 *)object_index_slots));
+    movement_state = &object_index_slots[actor->slot];
     base_ticks = distance >> 0x11;
-    *((s16 *) (((s8 *) actor) + 0xA)) = (s16) base_ticks;
-    speed_modifier = *((movement_state + 2));
+    actor->timer = (s16) base_ticks;
+    speed_modifier = (s8)movement_state->motion_param;
     if (speed_modifier == (-0x80)) {
-        motion->x.v = (s32) ((*((s16 *) (((s8 *) actor) + 0x36))) << 0x10);
-        motion->y.v = (s32) ((*((s16 *) (((s8 *) actor) + 0x38))) << 0x10);
+        motion->x.v = (s32) (actor->target_x << 0x10);
+        motion->y.v = (s32) (actor->target_y << 0x10);
         motion->z.w.i = (u16) (motion->z.w.i - 0x80);
         motion->z.w.i = query_lowered_transform_position(motion);
         initialize_record_with_handler_table(actor, (motion), sprite);
         return;
     }
     if (speed_modifier > 0) {
-        *((s16 *) (((s8 *) actor) + 0xA)) = (s16) ((base_ticks << 4) / (speed_modifier + 0x10));
+        actor->timer = (s16) ((base_ticks << 4) / (speed_modifier + 0x10));
         return;
     }
     if (speed_modifier < 0) {
         modifier_magnitude = abs(speed_modifier);
         scaled_ticks = base_ticks * (modifier_magnitude + 0x10);
-        *((s16 *) (((s8 *) actor) + 0xA)) = (s16) (scaled_ticks / 16);
+        actor->timer = (s16) (scaled_ticks / 16);
     }
 }

@@ -5,7 +5,6 @@
 #include "town/player/state.h"
 
 
-typedef void (*Callback)(s32, s32);
 
 /* Updates event state and checks completion conditions, invoking a callback if unmet. */
 s32 check_hospital_scene06_prerequisites(void)
@@ -20,6 +19,6 @@ s32 check_hospital_scene06_prerequisites(void)
         return 1;
     }
 
-    ((Callback)town_scene_root->services->callback_2F8)(0x10, 0x200);
+    town_scene_root->services->callback_2F8(0x10, 0x200);
     return 0;
 }

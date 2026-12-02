@@ -11,7 +11,7 @@
 
 /* extern */
 extern s32 D_80077FBC[];
-extern u8 D_800D1794;
+extern u8 hp_bar_sprite_commands;
 
 /* Functions defined in this translation unit. */
 void *set_complementary_entry_bytes(void *entry, s16 amount);

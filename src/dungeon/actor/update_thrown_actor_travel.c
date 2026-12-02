@@ -101,7 +101,7 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
             tile_pos->room_index = find_active_rect_containing_point(tile_pos->tile_x, tile_pos->tile_y);
             update_actor_proximity_flag(tile_pos, actor, 3, 6, &move_state->route_room);
             ground_height = sample_terrain_surface_height((tile_pos->tile_x << 6) | 0x20, (tile_pos->tile_y << 6) | 0x20,
-                (s16) (((u16)motion->z.w.i) - 0x20));
+                ((u16)motion->z.w.i) - 0x20);
             if (ground_height < 0x200) {
                 move_state->unk_90.parts.high = 0;
                 actor->ground_height = ground_height;

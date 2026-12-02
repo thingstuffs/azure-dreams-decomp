@@ -16,7 +16,6 @@
 #include "dungeon/level.h"
 #include "dungeon/effect/object.h"
 
-extern u8 floor_objects[];
 
 
 /* Dispatches an action handler after processing special cases and updating dungeon state. */
@@ -44,7 +43,7 @@ s32 dispatch_dungeon_category_action(void *actor, void *action, s16 dispatch_mod
         if (result < 0) {
             return -1;
         }
-        call_slot_handler_and_update_status(floor_objects[result * 4], actor, result, 1);
+        call_slot_handler_and_update_status(floor_objects[result].unk_00, actor, result, 1);
         return;
     }
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;

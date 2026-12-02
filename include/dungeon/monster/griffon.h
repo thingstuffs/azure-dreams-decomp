@@ -47,12 +47,6 @@ typedef s32 R08_8017087C_M2C_UNK;
 
 
 
-typedef struct R08_80172CE8_S_80172CE8_1_pre {
-    u8 * unk_00;
-    u8 pad_04[0x10];
-} R08_80172CE8_S_80172CE8_1_pre;
-
-
 typedef struct {
     u32 words[3];
 } R08_801741D0_Packed12 __attribute__((packed));

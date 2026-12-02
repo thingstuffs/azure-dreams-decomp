@@ -43,10 +43,6 @@ typedef struct ovl_18ca83c_818AAE60_S_80024660_6 {
     u8 pad_08[0x2];
     u16 unk_0A;
 } ovl_18ca83c_818AAE60_S_80024660_6;
-typedef struct ovl_18ca83c_818AAE60_S_80024660_7_pre {
-    ObjectPosition * unk_00;
-    u8 pad_04[0x14];
-} ovl_18ca83c_818AAE60_S_80024660_7_pre;
 typedef struct ovl_18ca83c_818AAE60_S_80024660_10 {
     u8 pad_00[0x18];
     s32 unk_18;

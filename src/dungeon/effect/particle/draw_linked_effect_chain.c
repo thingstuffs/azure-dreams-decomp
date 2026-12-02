@@ -212,7 +212,7 @@ void update_effect_countdown_fields(EntityEffectSequenceBody *object)
     }
 }
 /* Eight direction pairs; scale-one motion and scale-five spawn offsets. */
-const Row_819A1450_LocalTable D_80024034 = {{{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, 65535}, {0, 65535}, {1, 65535}}};
+const Row_819A1450_LocalTable rotating_sprite_direction_steps = {{{1, 0}, {1, 1}, {0, 1}, {-1, 1}, {-1, 0}, {-1, 65535}, {0, 65535}, {1, 65535}}};
 const Row_819A1654_PointTable linked_effect_octant_offsets[1] = {{{{5, 0}, {5, 5}, {0, 5}, {-5, 5}, {-5, 0}, {-5, 65531}, {0, 65531}, {5, 65531}}}};
 
 /* Moves and animates a sprite while fading its grayscale color in proportion to its remaining lifetime. */
@@ -397,7 +397,7 @@ void create_rotating_directional_sprite(Row_819A1450_S_819A1450_4 *source, Objec
     RotatingDirectionalSpriteBody *setup;
     s16 direction;
 
-    direction_table = D_80024034;
+    direction_table = rotating_sprite_direction_steps;
     node = allocate_flagged_object_node(0x212);
     if (node != 0) {
         setup = NODE_BODY(node);
@@ -479,7 +479,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
         entity->state++;
         start_origin = &view_reference_entity;
         {
-            Row_819A1654_Blob24 *flag_base = D_80026198;
+            Row_819A1654_Blob24 *flag_base = linked_effect_target_sprite_commands;
             entity->base[0] = start_origin->x.w.i;
             entity->base[1] = start_origin->y.w.i;
             entity->base[2] = start_origin->z.w.i;
@@ -553,7 +553,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
                             sprite->angle_x = (func_80069EF8() & 0xF) << 8;
                             sprite->angle_y = (func_80069EF8() & 0xF) << 8;
                             sprite->angle_z = (func_80069EF8() & 0xF) << 8;
-                            task->effect.sprite_source[0] = D_80026180[0];
+                            task->effect.sprite_source[0] = linked_effect_rotating_particle_command[0];
                             sprite->source = task->effect.sprite_source;
                         }
                         spawn_index++;
@@ -947,8 +947,8 @@ loop_1:
                     sprite->color.c.b = 0x80;
                     sprite->color.c.g = 0x80;
                     sprite->color.c.r = 0x80;
-                    task->effect.sprite_source[0] = D_80026198[0].entries[0];
-                    copy_page = D_80026198;
+                    task->effect.sprite_source[0] = linked_effect_target_sprite_commands[0].entries[0];
+                    copy_page = linked_effect_target_sprite_commands;
                     task->effect.sprite_source[1] = copy_page->entries[1];
                     sprite->source = task->effect.sprite_source;
                     break;

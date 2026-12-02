@@ -1,4 +1,5 @@
 #include "town/player.h"
+#include "shared/object_node.h"
 #include "common.h"
 #include "town/player/initialize_shared_scene_data.h"
 #include "shared/game_work.h"
@@ -12,19 +13,18 @@
 
 
 /* Run follow-up updates if the record value is unchanged and flag 0x80 is set. */
-void update_entity_countdown_transition(void *record_arg, void *context, SpriteFrameState *sprite) {
-    Rec_func_80090C68_arg0 *record = record_arg;
-    s32 saved_value;
+void update_entity_countdown_transition(TownPlayerRecord *record_arg, void *context, SpriteFrameState *sprite) {
+    void *saved_action;
     GameWork *state_words;
 
     state_words = &g_game_work;
-    saved_value = record->unk_00;
+    saved_action = record_arg->action_callback;
     dispatch_actor_interaction_actions(record_arg, context, sprite);
-    if ((saved_value == record->unk_00) &&
+    if ((saved_action == record_arg->action_callback) &&
         (state_words->buttons & 0x80)) {
         clear_object_velocity(context);
         sync_collision_motion_xyz(context);
-        if (create_item_menu_unless_minigame((u8 *)record - 0x20) != 0) {
+        if (create_item_menu_unless_minigame((u8 *)record_arg - 0x20) != 0) {
             initialize_shared_scene_data(record_arg, context, sprite);
         }
     }

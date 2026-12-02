@@ -9,9 +9,9 @@
 #include "shared/entity.h"
 
 /* Reset and initialize the record, then assign its handler. */
-void initialize_action_object_and_play_sound(TownObjectRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
+void initialize_action_object_and_play_sound(TownPlayerRecord *record, ObjectPosition *unused_position, struct SpriteFrameState *sprite) {
     SD_Call(0x50B);
     store_input_angle(record);
     dispatch_selected_entry_if_nonzero(D_800D0110, record, sprite);
-    record->unk_00 = update_actor_input_actions;
+    record->action_callback = update_actor_input_actions;
 }

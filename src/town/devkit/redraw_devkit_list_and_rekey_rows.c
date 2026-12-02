@@ -13,14 +13,14 @@ void redraw_devkit_list_and_rekey_rows(s32 unused_list_length, s32 unused_row_va
     u8 *row_cursor;
     u8 *row_base;
 
-    if (D_807007B0[0] != 0) {
-        devkit_list_methods[0]->func68(D_807007D4, D_807007FC, 0x4B);
+    if (devkit_rekey_list_busy_flag[0] != 0) {
+        devkit_list_methods[0]->func68(devkit_rekey_assert_format, devkit_rekey_assert_filename, 0x4B);
         devkit_list_methods[0]->func74(1);
     }
     *(s32 *)0x807007B0 = 1;
     shift_index_and_add_offset();
-    D_80700E40[0]->data = D_80700774;
-    row_base = D_80700E40[0]->data;
+    devkit_rekey_list_owner_ptr[0]->data = devkit_rekey_scene_list_rows;
+    row_base = devkit_rekey_list_owner_ptr[0]->data;
     {
         s32 limit;
         s32 check;
@@ -34,7 +34,7 @@ void redraw_devkit_list_and_rekey_rows(s32 unused_list_length, s32 unused_row_va
             rec = (TownSceneListRow *)(row_base + 1);
             i = 0;
             do {
-                *(s32 *)((u8 *)&rec[i] + 0xB) = D_80700E48[0][*(s32 *)((u8 *)&rec[i] + 0xB)];
+                *(s32 *)((u8 *)&rec[i] + 0xB) = devkit_rekey_row_index_lookup[0][*(s32 *)((u8 *)&rec[i] + 0xB)];
                 i++;
             } while (rec[i].tag != sentinel);
         }

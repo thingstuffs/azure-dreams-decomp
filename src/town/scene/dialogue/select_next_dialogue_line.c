@@ -8,7 +8,6 @@
 #include "town/player.h"
 #include "town/player/state.h"
 
-typedef s32 (*StateQuery)(s32);
 
 
 /* Pick the next town dialogue line from the progress flags and money, marking each line seen as it is used. */
@@ -66,7 +65,7 @@ s8 *select_next_dialogue_line(void) {
             }
         }
 
-        value = ((StateQuery)(town_scene_root->services->callback_2D4))(0);
+        value = town_scene_root->services->callback_2D4(0);
         if (value > 0) {
             u8 *town = ((u8 *)(town_scene_root->town_state));
             if (town[0x33A8] != 0x12 && town[0x33A9] != 0x12) {
@@ -87,7 +86,7 @@ s8 *select_next_dialogue_line(void) {
                 if (state_five == state_zero) {
                     state_one = state->dispatchState;
                     if (state_one == 1) {
-                        if (((StateQuery)(town_scene_root->services->callback_2D4))(0) == state_five) {
+                        if (town_scene_root->services->callback_2D4(0) == state_five) {
                             if (count_listed_enabled_records() >= 3) {
                                 return D_80016D77;
                             }

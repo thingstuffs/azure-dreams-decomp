@@ -15,7 +15,7 @@ typedef struct {
 } __attribute__((packed)) Packed12;
 
 extern M2C_UNK D_8010CEE0;
-extern Packed12 D_8010D40C;
+extern Packed12 alternating_tick_effect_sprite_command;
 
 
 typedef struct S_7FFEB1CC_1 {
@@ -63,7 +63,7 @@ void spawn_alternating_tick_effects(TimedParticleEmitter *effect, s32 init_param
                 (emitter_height_offsets[(u8)((S_7FFEB1CC_3 *)(effect->source))->unk_13] >> 1);
 
             part = (*(void * *)((u8 *)spawned_effect + 0xC));
-            (*(Packed12 *)((u8 *)spawned_effect + 0x62)) = D_8010D40C;
+            (*(Packed12 *)((u8 *)spawned_effect + 0x62)) = alternating_tick_effect_sprite_command;
             part->unk_08 = (u8 *)spawned_effect + 0x62;
             part->unk_10 = 0x40;
             part->unk_1E = 0x32C8;

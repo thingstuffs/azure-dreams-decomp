@@ -13,7 +13,7 @@
 #define NULL 0
 #endif
 
-extern s16 D_80026476;
+extern s16 particle_quad_count;
 
 /* Spawn quad effects at cell centers with randomized motion, then clear the pending count. */
 void spawn_randomized_quad_effects(void) {
@@ -40,7 +40,7 @@ void spawn_randomized_quad_effects(void) {
     s32 rounded_index;
     u8 *count_page;
 
-    for (quad_index = 0; quad_index < D_80026476; quad_index++) {
+    for (quad_index = 0; quad_index < particle_quad_count; quad_index++) {
         vertices = particle_quad_vertices;
         effect = allocate_flagged_object_node(0x202);
         if (effect != NULL) {
@@ -91,6 +91,6 @@ void spawn_randomized_quad_effects(void) {
             }
         }
     }
-    D_80026476 = 0;
+    particle_quad_count = 0;
 }
 

@@ -28,7 +28,6 @@ s32 check_movement_clearance_and_height();    /* extern */
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);                  /* extern */
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/item/position.h"
-s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out);  /* extern */
 s32 update_actor_proximity_flag(void *, ActorRecord *, s32, s32, s8 *); /* extern */
 #include "dungeon/actor/state.h"
 s32 begin_ghosh_front_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);          /* extern */
@@ -171,7 +170,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                         return;
                     }
                 } else {
-                    select_actor_route_target((u8 *)position, motion->route_room, (u8 *)actor, &motion->action_state_flags);
+                    select_actor_route_target((u8 *)position, motion->route_room, actor, &motion->action_state_flags);
                 }
             }
         } else {
@@ -206,7 +205,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                             } else {
                             }
                         } else {
-                            select_actor_route_target((u8 *)position, motion->route_room, (u8 *)actor, &motion->action_state_flags);
+                            select_actor_route_target((u8 *)position, motion->route_room, actor, &motion->action_state_flags);
                         }
                     } else {
                         actor->movement_queue_state &= 0x7F;
@@ -214,7 +213,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                     }
                 }
             } else {
-                select_actor_route_target((u8 *)position, motion->route_room, (u8 *)actor, &motion->action_state_flags);
+                select_actor_route_target((u8 *)position, motion->route_room, actor, &motion->action_state_flags);
             }
         }
         turn_index = 0;
@@ -290,7 +289,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                 return;
             }
             turn_index = (s16)sample_terrain_surface_height((position->tile_x << 6) | 0x20, (position->tile_y << 6) | 0x20,
-                (s16)(actor->ground_height - 0x20));
+                actor->ground_height - 0x20);
             result = turn_index < 0x200;
             if (result != 0) {
                 actor->ground_height = turn_index;

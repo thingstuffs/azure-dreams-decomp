@@ -98,7 +98,7 @@ extern u8 keima_sprite_callback[];
 extern u8 D_80083220[];
 extern u8 race_track_step_format[];
 extern u8 race_track_ticket_label[];
-extern u8 D_80020068[];
+extern u8 race_track_payout_grid_heading_message[];
 extern s16 D_8002430A[];
 /* One time readout's text: copied from race_track_decimal_text_template, ended at its last byte. */
 typedef struct RaceTrackTimeText {
@@ -133,7 +133,7 @@ typedef struct {
     s32 words[6];
 } WordBlock6;
 
-extern WordBlock4 D_80020010;
-extern WordBlock6 D_80020050;
+extern WordBlock4 race_track_runner_header_labels;
+extern WordBlock6 race_track_payout_cell_text_buffers;
 
 #endif

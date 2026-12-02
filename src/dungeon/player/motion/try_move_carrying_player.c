@@ -28,7 +28,7 @@ extern s16 classify_adjacent_tile_height(s16, void *,struct SpriteFrameState *, 
 
 /* Synthetic batch key: func_800869DC; true rowbase link symbol: try_move_carrying_player. */
 /* Attempts a move and updates the actor position, animation, and movement state. */
-void try_move_carrying_player(ActorRecord *controller, void *actor_id, SpriteFrameState *actor, EntityRec *actor_data) {
+void try_move_carrying_player(ActorRecord *controller, void *actor_id, SpriteFrameState *actor, ActorRecord *actor_data) {
     GameWork *dungeon_state;
     s16 move_result;
     u8 direction_index;
@@ -36,7 +36,7 @@ void try_move_carrying_player(ActorRecord *controller, void *actor_id, SpriteFra
 
     dungeon_state = &g_game_work;
     move_result = classify_adjacent_tile_height(actor_data->facing, actor_id, actor,
-                           actor_data->unk_88, 0x20);
+                           actor_data->ground_height, 0x20);
 
     if (move_result > 0) {
         update_map_cell_flags_with_item_limit(actor->tile_x, actor->tile_y, 0x300);
@@ -66,8 +66,8 @@ void try_move_carrying_player(ActorRecord *controller, void *actor_id, SpriteFra
                 direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
                 set_sprite_animation_frame(actor, player_carry_move_frames[direction_index], 0, 1);
             }
-            process_unflagged_linked_entries_alt(actor_data->unk_5C);
-            process_unflagged_linked_entries(actor_data->unk_5C);
+            process_unflagged_linked_entries_alt(actor_data->next_actor_header);
+            process_unflagged_linked_entries(actor_data->next_actor_header);
             g_dungeon_status.movement_frames_left = 8;
             controller->action_id = 0x1D;
         } else {

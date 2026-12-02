@@ -1,10 +1,13 @@
 #include "common.h"
 #include "engine/texture.h"
+#include "slus/display_commands.h"
 #include "town/shop/item.h"
 
 
-/* Initialize the record with global data and set its high flag bit. */
+/* Builds the item menu's two-colour panel and marks its closing command as the last. */
 void initialize_item_menu_panel_rectangle(void *record) {
-    build_panel_rectangle_packets(record, &D_800D15B8);
-    *((u8 *) record + 0x3C) = *((u8 *) record + 0x3C) | 0x80;
+    PanelRectangleCommands *panel = record;
+
+    build_panel_rectangle_packets(panel, &D_800D15B8);
+    panel->end.flags |= 0x80;
 }

@@ -5,7 +5,6 @@
 #include "shared/town_root.h"
 #include "town/scene/service.h"
 
-typedef void (*TownCallback)(s32, s32);
 
 extern char D_8001BCB4[];
 
@@ -14,6 +13,6 @@ s32 install_scene_handler_and_close_dialogue(void) {
     set_script_flag_sbs32_pad34();
     town_scene_root->position->default_script = D_8001BCB4;
     call_scene_service_2f4_fixed();
-    ((TownCallback)(town_scene_root->services->callback_2F8))(0xE, 0x200);
+    town_scene_root->services->callback_2F8(0xE, 0x200);
     return 0;
 }

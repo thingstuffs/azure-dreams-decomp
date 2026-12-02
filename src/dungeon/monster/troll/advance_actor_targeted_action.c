@@ -35,7 +35,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
     register s32 use_player_target;
     s32 kind;
     u8 *move;
-    ObjectNodeHeader *target;
+    ActorRecord *target;
     s32 target_x;
     s32 target_y;
     u16 ticks_left;
@@ -94,15 +94,15 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
         if (*move != 0) {
             action->action_state_flags &= 0xFF7F;
             if (use_player_target != 0) {
-                target = (ObjectNodeHeader *)primary_actor_record;
+                target = primary_actor_record;
                 actor->target = target;
-                state = (target - 1)->sprite;
+                state = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = ((SpriteFrameState *)state)->tile_x;
                 actor->target_tile_y = ((SpriteFrameState *)state)->tile_y;
             } else if (item_action_definitions[*move].kind == 2) {
                 target = actor->target;
                 if (target != 0) {
-                    state = (target - 1)->sprite;
+                    state = NODE_HEADER(target)->sprite;
                     actor->target_tile_x = ((SpriteFrameState *)state)->tile_x;
                     actor->target_tile_y = ((SpriteFrameState *)state)->tile_y;
                 }

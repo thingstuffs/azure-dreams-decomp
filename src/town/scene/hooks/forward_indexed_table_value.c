@@ -6,7 +6,7 @@
 
 /* Pass the indexed table value to clear_indexed_flag_bit_unless_index_one. */
 void forward_indexed_table_value(s32 index) {
-    clear_indexed_flag_bit_unless_index_one(*(s16 *)(D_A0700F2C + (index * 2)));
+    clear_indexed_flag_bit_unless_index_one(*(s16 *)(devkit_clearable_flag_bits + (index * 2)));
 }
 
 /* MECHANISM: Preserve the seed's 0x18 RA-only frame and direct call shape.

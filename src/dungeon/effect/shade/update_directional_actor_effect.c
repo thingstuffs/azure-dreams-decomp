@@ -8,6 +8,7 @@
 #include "dungeon/item.h"
 #include "dungeon/effect/shade.h"
 #include "dungeon/effect.h"
+#include "shared/dungeon_height_query.h"
 
 /* Computes two orientation angles from the difference between the supplied positions and sets the
    third angle to zero. */
@@ -457,7 +458,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         effect_arg->elapsed_ticks = 0U;
         effect_arg->spell.phase++;
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
-        allocate_effect_and_initialize_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context, &D_800DE5DC);
+        allocate_effect_and_initialize_sprite(NODE_HEADER(effect_arg->spell.caster), effect_arg->spell.context, &three_way_target_effect_sprite_source);
     case 1:
         if (*effect_arg->spell.context & 0x80) {
             effect_arg->ticks_left = 0xAU;
@@ -536,7 +537,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
                         primary_actor_record->ground_height;
                 }
                 position_valid = check_left_tile_and_center_height(target_pos->unk_02,
-                    target_pos->unk_06, (s16)target_pos->unk_0A);
+                    target_pos->unk_06, target_pos->unk_0A);
                 if ((position_valid << 0x10) != 0) {
                     actor_or_frame = primary_actor_record;
                     backtrack_dx = dir_step_x[(actor_or_frame->facing >> 9) & 7];

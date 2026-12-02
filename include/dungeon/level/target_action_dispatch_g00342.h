@@ -9,13 +9,6 @@
 #include "dungeon/level.h"
 #include "dungeon/level/trap_request_blocked.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
-typedef struct {
-    u8 field0;
-    u8 field1;
-    u8 field2;
-    u8 field3;
-} D_800E3648_entry;
 
 typedef s32 (*D_800DF2A8_fn)(void *, s16, s32);
 
@@ -35,7 +28,6 @@ extern s8 confusion_cleared_text[];
 extern D_800DF2A8_fn floor_trap_effect_handlers[];
 extern void select_record_entry_and_value(void *state, void *entries, short index);
 
-extern u8 floor_objects[16];
 #include "dungeon/level/floor_object_sprite_sources.h"
 
 /* Functions defined in this translation unit. */

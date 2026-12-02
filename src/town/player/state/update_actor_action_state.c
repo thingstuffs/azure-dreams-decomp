@@ -9,27 +9,27 @@
 #include "town/player/call_the_handler_selects_nonzero_entry_g01123.h"
 
 /* Updates countdown-driven motion and invokes callbacks at selected ticks. */
-void update_actor_action_state(TownObjectRecord *state, ObjectPosition *motion, s32 callback_arg) {
+void update_actor_action_state(TownPlayerRecord *state, ObjectPosition *motion, s32 callback_arg) {
     s16 ticks_left;
     s32 target_position;
 
     resolve_collision_axis_order(motion);
-    if (state->unk_0A >= 15) {
+    if (state->timer >= 15) {
         target_position = (s32)((u32)(state->move_target_z +
-                   D_800D0454[21 - state->unk_0A]) << 16);
+                   D_800D0454[21 - state->timer]) << 16);
     } else {
         target_position = (s32)((u32)state->move_target_z << 16);
     }
 
 
-    if (state->unk_0A == 19)
+    if (state->timer == 19)
         dispatch_selected_entry_if_nonzero(&timed_scene_handler_entries, state, callback_arg);
-    if (state->unk_0A == 15)
+    if (state->timer == 15)
         dispatch_selected_entry_if_nonzero(&D_800D00F0, state, callback_arg);
-    if (state->unk_0A == 12)
+    if (state->timer == 12)
         dispatch_selected_entry_if_nonzero(&D_800D00F8, state, callback_arg);
-    ticks_left = (u16)state->unk_0A - 1;
-    state->unk_0A = ticks_left;
+    ticks_left = (u16)state->timer - 1;
+    state->timer = ticks_left;
     if ((s32)((u32)(u16)ticks_left << 16) <= 0) {
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;

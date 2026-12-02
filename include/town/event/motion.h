@@ -1,5 +1,6 @@
 #ifndef TOWN_EVENT_MOTION_H
 #define TOWN_EVENT_MOTION_H
+struct TownPlayerRecord;
 /* Prototypes of the functions defined in src/town/event/motion/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
@@ -33,7 +34,7 @@ struct SpriteFrameState;
 void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion, struct SpriteFrameState *context);
 
 /* update_input_motion_and_action.c */
-void update_input_motion_and_action(void *controller, ObjectPosition *object, s32 update_arg);
+void update_input_motion_and_action(struct TownPlayerRecord *controller, ObjectPosition *object, s32 update_arg);
 
 /* update_motion_and_handle_terrain_contact.c */
 void update_motion_and_handle_terrain_contact(void *object, struct MovingCollider *collision, ObjectPosition *motion, s32 callback_arg);

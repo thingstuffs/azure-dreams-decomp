@@ -4,7 +4,7 @@
 
 typedef void (*TownCallback)(void *, void *, s32);
 
-extern u8 D_807007D0[];
+extern u8 devkit_report_sno_label[];
 extern s32 devkit_scene_mode[];
 extern s32 devkit_scene_list_length[];
 
@@ -18,5 +18,5 @@ void dev_report_kind_mode_sno_alt(s32 kind) {
     callback = devkit_list_methods[0]->func68;
     callback(callback_data, D_807007C8, devkit_scene_mode[0]);
     callback = devkit_list_methods[0]->func68;
-    callback(callback_data, D_807007D0, devkit_scene_list_length[0]);
+    callback(callback_data, devkit_report_sno_label, devkit_scene_list_length[0]);
 }

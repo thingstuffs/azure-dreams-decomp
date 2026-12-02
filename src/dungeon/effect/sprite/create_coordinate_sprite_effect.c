@@ -240,7 +240,7 @@ ObjectNodeHeader *create_randomly_rotated_effect(struct OrbitRingSpell *owner, O
         object->header.update_callback = randomize_counted_sprite_angle;
         object->owner = owner;
         render_state = object->header.sprite;
-        render_state->source = D_80025214;
+        render_state->source = randomly_rotated_effect_sprite_commands;
         render_state->clut = 0x7E07;
         render_state->color.c.b = 0;
         render_state->color.c.g = 0;

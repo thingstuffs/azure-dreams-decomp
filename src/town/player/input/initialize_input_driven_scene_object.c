@@ -10,9 +10,9 @@
 
 
 /* Initialize state and set the output pointer to the shared data. */
-void initialize_input_driven_scene_object(s32 **outputData, ObjectPosition *state, struct TileObject *setupValue) {
+void initialize_input_driven_scene_object(TownPlayerRecord *outputData, ObjectPosition *state, struct TileObject *setupValue) {
     play_sound_by_height_range();
     state->velocity_z.v = 0xFFEF0000;
-    dispatch_selected_entry_if_nonzero(D_800D0140, (struct TownObjectRecord *)(outputData), setupValue);
-    *outputData = update_town_object_from_input;
+    dispatch_selected_entry_if_nonzero(D_800D0140, outputData, setupValue);
+    outputData->action_callback = update_town_object_from_input;
 }

@@ -42,7 +42,7 @@ void init_lit_mesh_object(void *object_id, ObjectPosition *object, LitMeshSprite
     sprite->color.c.b = g_game_work.view.tint.parts.tint_b;
     object->z.v += 0x200000;
 
-    init_scene_node_mode_3(object_id, object, D_800D1BDC);
+    init_scene_node_mode_3(object_id, object, town_lit_mesh_collision_bounds);
 }
 
 /* Update the object and advance its state angle by 0x20 modulo 0x1000. */

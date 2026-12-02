@@ -50,9 +50,9 @@ struct RisingScoreFade;
 void fade_effect_color_until_done(struct RisingScoreFade *effect);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-struct SpawnSeed;
-void spawn_offset_seed_effect(struct SpawnSeed *seed);
-void spawn_scattered_seed_effect(struct SpawnSeed *seed);
+struct ObjectPosition;
+void spawn_offset_seed_effect(struct ObjectPosition *seed);
+void spawn_scattered_seed_effect(struct ObjectPosition *seed);
 
 extern u8 D_805267A8[];
 extern u8 D_805267AC[];

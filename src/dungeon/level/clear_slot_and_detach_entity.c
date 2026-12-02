@@ -22,7 +22,6 @@ typedef struct GlobalFlags {
     s32 pad[2];
 } GlobalFlags;
 
-extern s32 floor_objects[0x20];
 extern EntitySlot dungeon_floor_object_positions[0x20];
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -39,7 +38,7 @@ void clear_slot_and_detach_entity(s32 slot_index) {
     s32 global_flags;
 
     slot_base = dungeon_floor_object_positions;
-    floor_objects[slot_index] = 0;
+    ((int *)floor_objects)[slot_index] = 0;
     slot_offset = slot_index * 0x18;
 
     slot = (EntitySlot *)((u8 *)slot_base + slot_offset);

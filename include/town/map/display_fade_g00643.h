@@ -38,12 +38,12 @@ typedef struct {
 
 /* arg2 in fade_timed_color_object */
 extern void noop_release_notification(void *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern u8 D_80111FB0[8];
+extern u8 banner_decoded_glyph_buffer[8];
 extern void noop_display_setup_hook(void);
 extern void create_positioned_callback_object(void *position, void *object_value, void *data_value);
 extern s32 display_registration_tag;
-extern u8 D_800782EC[8];
-extern Copy8 D_8008961C;
+extern u8 banner_sprite_commands[8];
+extern Copy8 text_banner_entry_positions;
 extern u8 D_800BC290[8];
 extern u8 D_800BC390[8];
 

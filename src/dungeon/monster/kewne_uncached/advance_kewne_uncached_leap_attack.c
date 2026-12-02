@@ -68,8 +68,8 @@ void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *mot
         if ((object->flags & 0x6000) == 0) {
             return;
         }
-        object->frameTable = D_80175CA8;
-        select_sprite_entry(object, D_80175CA8[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        object->frameTable = kewne_uncached_turn_direction_frames;
+        select_sprite_entry(object, kewne_uncached_turn_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         motion->velocity_z.v = 0;
         motion->velocity_y.v = 0;
         motion->velocity_x.v = 0;

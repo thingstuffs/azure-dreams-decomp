@@ -14,10 +14,10 @@
  * Selects D_800D01F0, clears town_action_reset_byte and entity motion fields, and installs
  * record_action_update_address with count 16.
  */
-void init_sixteen_tick_record_action(TownObjectRecord *object, ObjectPosition *motion_context, void *handler_context) {
-    dispatch_selected_entry_if_nonzero(&D_800D01F0, object, handler_context);
+void init_sixteen_tick_record_action(TownPlayerRecord *object, ObjectPosition *motion_context, void *handler_context) {
+    dispatch_selected_entry_if_nonzero(&extended_record_action_direction_frames, object, handler_context);
     town_action_reset_byte[0] = 0;
-    object->unk_04 = &record_action_update_address;
-    object->unk_0A = 0x10;
+    object->sub_callback = &record_action_update_address;
+    object->timer = 0x10;
     clear_object_velocity((motion_context));
 }

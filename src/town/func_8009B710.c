@@ -1,5 +1,6 @@
 /* Recovered retail twin. */
 #include "common.h"
+#include "town/player/record.h"
 #include "town/player/action_reset_data.h"
 #include "town/player/object_initialization_g00546.h"
 #include "shared/town_handler_entries.h"
@@ -14,9 +15,9 @@
  */
 #include "town/player/action_initializers.h"
 
-void init_twenty_one_tick_target_action(TownObjectRecord *record, void *unused, void *handler_context) {
+void init_twenty_one_tick_target_action(TownPlayerRecord *record, void *unused, void *handler_context) {
     dispatch_selected_entry_if_nonzero(target_countdown_direction_frames, record, handler_context);
     town_action_reset_byte[0] = 0;
-    record->unk_04 = &target_action_update_address;
-    record->unk_0A = 0x15;
+    record->sub_callback = &target_action_update_address;
+    record->timer = 0x15;
 }

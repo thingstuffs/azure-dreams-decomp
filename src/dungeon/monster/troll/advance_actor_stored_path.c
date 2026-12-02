@@ -8,6 +8,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/player/object/action_state.h"
+#include "dungeon/item/actor_target.h"
 
 /* Advances the actor along its stored path and updates its movement state. */
 void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_index, SpriteFrameState *actor, ActorRecord *path_state) {
@@ -488,7 +489,7 @@ s32 try_begin_troll_attack(ActorRecord *action_state, ObjectPosition *facing, Sp
         if (actor->target != 0) {
             {
                 s16 target_distance = get_tile_chebyshev_distance(
-                    ((T_80173734_S_80173734_4_pre *)actor->target)[-1].unk_00, origin);
+                    NODE_HEADER(actor->target)->sprite, origin);
                 action_state->unk_AA = target_distance;
                 prepare_directional_attack(actor, origin, actor->facing, target_distance,
                               actor->target);
@@ -517,7 +518,7 @@ loop:
                         origin->tile_y = origin_y;
                         {
                             s16 target_distance = get_tile_chebyshev_distance(
-                                ((T_80173734_S_80173734_4_pre *)actor->target)[-1].unk_00, origin);
+                                NODE_HEADER(actor->target)->sprite, origin);
                             action_state->unk_AA = target_distance;
                             prepare_directional_attack(actor, origin, actor->facing, target_distance,
                                           actor->target);
@@ -594,7 +595,7 @@ void begin_troll_attack(ActorRecord *action_input, ObjectPosition *x_offset_inpu
         if (actor->target != 0) {
             {
                 s16 travel_steps = get_tile_chebyshev_distance(
-                    ((T_80173B48_S_80173B48_3_pre *)(actor->target))[-1].unk_00, position_input);
+                    NODE_HEADER((actor->target))->sprite, position_input);
                 action_input->unk_AA = travel_steps;
                 prepare_directional_attack(actor, position_input, actor->facing, travel_steps,
                               actor->target);
@@ -623,7 +624,7 @@ loop:
                         position_input->tile_y = saved_y;
                         {
                             s16 travel_steps = get_tile_chebyshev_distance(
-                                ((T_80173B48_S_80173B48_3_pre *)(actor->target))[-1].unk_00, position_input);
+                                NODE_HEADER((actor->target))->sprite, position_input);
                             action_input->unk_AA = travel_steps;
                             prepare_directional_attack(actor, position_input, actor->facing, travel_steps,
                                           actor->target);

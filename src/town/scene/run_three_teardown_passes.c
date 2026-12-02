@@ -19,7 +19,7 @@ s32 run_three_teardown_passes(TownObjectSet *kind, s32 value)
     func_80019988();
     if (apply_selected_entry_values(kind, value) == 0) {
         call_scene_service_2f4_fixed();
-        ((void (*)(s32, s32))(town_scene_root->services->callback_2F8))(0xE, 0x200);
+        town_scene_root->services->callback_2F8(0xE, 0x200);
         result = 0;
     } else {
         set_script_flag_bit(F_sbs32_pad07);

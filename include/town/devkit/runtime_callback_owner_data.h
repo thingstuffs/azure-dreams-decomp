@@ -16,10 +16,10 @@ typedef struct {
 extern DevkitRuntimeCallbacks *devkit_runtime_callback_owner[3];
 
 extern s32 D_807003B0;
-extern u8 D_80700704[16];
-extern s32 D_80700740[3];
-extern u8 D_807007A8[16];
-extern s32 * D_80701008[];
+extern u8 devkit_scene_list_rows[16];
+extern s32 devkit_entry_list_busy_flag[3];
+extern u8 devkit_redraw_assert_format[16];
+extern s32 * devkit_row_key_remap_table_ptr[];
 extern u8 D_80702C00[];
 typedef struct {
     u8 bytes[4];

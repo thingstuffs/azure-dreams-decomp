@@ -28,21 +28,12 @@ struct ObjectPosition;
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 
-typedef struct S_800A55CC_0_pre {
-    s32 * unk_00;
-    u8 pad_04[0xC];
-} S_800A55CC_0_pre;
 
 /* extern */
 struct IntVector3;
 
 /* extern */
 
-typedef struct S_800A5638_0_pre {
-    s32 unk_00;
-    u8 pad_04[0xA];
-    u16 unk_0E;
-} S_800A5638_0_pre;
 
 /* (void *) shared_s0 in update_object_view_transition */
 typedef struct S_800A58CC_2 {
@@ -73,20 +64,9 @@ typedef struct {
 } Actor;
 
 /* &D_800CFCEF in update_actor_effect_transition */
-typedef struct S_800A5DF8_4 {
-    void * unk_00;
-    u8 pad_04[0x4];
-    s16 unk_08;
-    s16 unk_0A;
-} S_800A5DF8_4;
 
-typedef struct S_800A5FDC_0 {
-    s32 unk_00;
-    u8 pad_04[0x8];
-} S_800A5FDC_0;
 
-/* the 0x10 bytes before arg0 in initialize_effect_and_adjust_value, addressed as arg0[-1] */
-void initialize_actor_action_state(void *object, ObjectPosition *state, struct SpriteFrameState *sprite);
+void initialize_actor_action_state(struct TownPlayerRecord *object, ObjectPosition *state, struct SpriteFrameState *sprite);
 
 extern s32 D_800D0CC0[];
 /* extern */
@@ -118,7 +98,7 @@ extern s32 town_movement_speed;
 /* Functions defined in this translation unit. */
 void update_object_view_transition(S_800A58CC_2 *state_arg, ObjectPosition *object);
 void update_actor_movement_and_actions(State *state, ObjectPosition *actor);
-void update_actor_effect_transition(S_800A5DF8_4 *state, ObjectPosition *actor, struct SpriteFrameState *sprite);
+void update_actor_effect_transition(struct TownPlayerRecord *state, ObjectPosition *actor, struct SpriteFrameState *sprite);
 void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *table, struct SpriteFrameState *sprite);
 
 #endif

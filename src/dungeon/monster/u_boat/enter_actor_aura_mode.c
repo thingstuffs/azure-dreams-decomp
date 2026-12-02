@@ -43,7 +43,7 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
         target_offset = sample_terrain_surface_height(((u16) position->x.w.i), ((u16) position->y.w.i),
-                                (s16)(actor->ground_height - 0x20))
+                                actor->ground_height - 0x20)
         - actor->ground_height;
         if (body->unk_90.parts.high < target_offset) {
             next_offset = body->unk_90.parts.high + 0xC;

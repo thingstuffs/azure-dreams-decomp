@@ -41,11 +41,11 @@ void update_damped_height_effect(DirectionalParticlesAndResetActorBody *state, O
     height = position->z.w.i;
     if ((s16)sample_terrain_surface_height((u16)position->x.w.i,
                       (u16)position->y.w.i,
-                      (s16)(position->z.w.i - 4)) - 0x10 < height) {
+                      position->z.w.i - 4) - 0x10 < height) {
         state->velocity_z = 0;
         position->z.w.i = (s16)sample_terrain_surface_height(
             (u16)position->x.w.i, (u16)position->y.w.i,
-            (s16)(position->z.w.i - 4)) - 0x11;
+            position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
         if (state->hit_state == 0) {
             state->hit_state = 1;

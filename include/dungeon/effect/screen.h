@@ -44,7 +44,7 @@ typedef struct ScreenTransitionEffectBody {
 void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target);
 void create_wrapped_texture_scroll(s16 value);
 void draw_sprite_or_fill_rect(s32 *line_start, s32 *line_end, u8 *rect, s16 fill, void *content_id);
-s32 get_masked_record_flags(EntityRec *record, s32 mask, s32 mode);
+s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode);
 void pack_and_submit_cell_height_levels(void);
 void update_packed_map_levels(void);
 s32 try_trigger_target_record_effect(void *entity_in, s32 flags, void *record_in);
@@ -114,18 +114,18 @@ void *create_linked_effect_segments(ObjectPosition *position);
 void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_data);
 void draw_transformed_sprite_parts(void *position, void *context, unsigned long bucket_address, s16 draw_mode);
 
-extern u8 D_80028208[9];
-extern u8 D_80028F68[];
+extern u8 screen_ellipse_effect_sprite_commands[9];
+extern u8 screen_transition_compressed_image[];
 
 extern u8 D_800243C4[9];
-extern u8 D_80088CAC[];
-extern u8 D_800DF368[];
-extern u16 D_800DF378;
-extern u16 D_800DF37A;
-extern u16 D_800DF37C;
-extern u8 D_800DF380[];
+extern u8 dungeon_shield_damage_suffix_text[];
+extern u8 item_target_selector_sprite_commands[];
+extern u16 menu_effect_cached_selection;
+extern u16 menu_effect_cached_facing;
+extern u16 pulsing_tile_sprite_remove_flag;
+extern u8 action_forward_tile_ranges[];
 extern ActorRecord *menu_effect_cached_actor;
 
-extern SpritePartCommand D_800DF2F8[];
+extern SpritePartCommand arcing_effect_default_commands[];
 
 #endif

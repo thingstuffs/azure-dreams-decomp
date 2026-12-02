@@ -46,7 +46,7 @@ void update_actor_animation_and_dispatch_actions(ActorRecord *actor, ObjectPosit
         if (sprite->frameTable == kewne_uncached_slot_a_sleep_direction_frames) {
             return;
         }
-        anim_table = D_80151CA0;
+        anim_table = kewne_uncached_slot_a_reset_direction_frames;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
             ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
@@ -62,7 +62,7 @@ void update_actor_animation_and_dispatch_actions(ActorRecord *actor, ObjectPosit
             entity->flags1C &= 0xFFFBFFFF;
             return;
         }
-        if (reset_actor_action_state(actor, actor_aux, sprite, D_80151CA0) != 0) {
+        if (reset_actor_action_state(actor, actor_aux, sprite, kewne_uncached_slot_a_reset_direction_frames) != 0) {
             return;
         }
     }

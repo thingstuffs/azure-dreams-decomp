@@ -103,17 +103,17 @@ void allocate_record_and_store_three_blocks(TownCollectionTextUpdate callback, c
 void create_initialize_eight_objects_table(void *owner_data);
 void create_object_pair_word(void *callback, void *pair_data, void *word_data, void *owner);
 
-extern char D_805306C8[][2];
+extern char collection_round_score_texts[][2];
 extern u32 D_80012BC8[4];
 extern u8 D_802483B8[];
-extern u8 D_80290270[];
+extern u8 betting_result_sprite_animation[];
 extern u8 D_80290290[];
 extern u8 D_80290298[];
 extern u8 D_802902A8[];
 extern s32 D_802BC5C8[3];
-extern u8 D_8053012C[];
-extern s16 D_805301CC[];
-extern s16 D_80530590[];
+extern u8 betting_game_sprite_sources_tail[];
+extern s16 slot_machine_payout_multipliers[];
+extern s16 slot_machine_payout_digits[];
 typedef struct {
     s16 x;
     s16 y;
@@ -121,7 +121,7 @@ typedef struct {
     s16 h;
 } PackedRect;
 
-extern PackedRect D_80526470;
+extern PackedRect collection_center_vram_rect_template;
 
 extern u8 D_8052B054[];
 extern u8 D_8052B1EC[];

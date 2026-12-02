@@ -60,7 +60,7 @@ void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteF
     entity_data->ground_height =
         sample_terrain_surface_height(*(u16 *)((u8 *)position + 2),
                       *(u16 *)((u8 *)position + 6),
-                      (s16)(*(u16 *)((u8 *)position + 0xA) - 0x20));
+                      *(u16 *)((u8 *)position + 0xA) - 0x20);
 
     sprite->scale_y = 0x1000;
     sprite->scale_x = 0x1000;

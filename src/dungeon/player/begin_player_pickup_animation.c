@@ -16,7 +16,7 @@ extern u8 player_carry_frames[8];
 #include "dungeon/data.h"
 
 /* Create an effect at the target and initialize its state and sound. */
-void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_position, u8 *target, ActorRecord *source) {
+void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_position, SpriteFrameState *target, ActorRecord *source) {
     PlayerRecord *player = (PlayerRecord *)actor;
     u16 flags;
     s32 direction;
@@ -32,7 +32,7 @@ void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_po
     flags = actor->unk_A0.parts.high;
     actor->unk_A0.parts.high = flags & 0xFF7F;
 
-    *(u8 **)(target + 0x2C) = &player_carry_frames[0];
+    target->frameTable = &player_carry_frames[0];
 
     direction = ((g_game_work.view.camera_rotation.parts.viewAngle + source->facing + 0x100) >> 9) & 7;
     set_sprite_animation_frame(target, player_carry_frames[direction], 0, 1);
@@ -42,8 +42,8 @@ void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_po
     if (effect != NULL) {
         effect->header.update_callback = update_held_item_attachment;
         transform = effect->header.position;
-        transform->x.w.i = (s16)((target[0x24] << 6) + 0x20);
-        transform->y.w.i = (s16)((target[0x25] << 6) + 0x20);
+        transform->x.w.i = (s16)((target->tile_x << 6) + 0x20);
+        transform->y.w.i = (s16)((target->tile_y << 6) + 0x20);
         effect_state = &effect->attachment;
         transform->z.w.i = source->ground_height;
         effect_state->visibility = 1;

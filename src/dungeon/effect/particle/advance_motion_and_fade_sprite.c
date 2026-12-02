@@ -263,7 +263,7 @@ void run_fading_sprite_projectile(S_func_81856800_1 *action, S_func_81856800_2 *
             object->target_tile_y = owner->tile_y;
         } else {
 
-            part = ((S_func_81856800_4 *)((u8 *)object->target - 32))->unk_0C;
+            part = (S_func_81856800_6 *)NODE_HEADER(object->target)->sprite;
             object->target_tile_x = ((SpriteFrameState *)part)->tile_x;
             object->target_tile_y = ((SpriteFrameState *)part)->tile_y;
         }

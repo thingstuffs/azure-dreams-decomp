@@ -5,6 +5,7 @@
 #include "town/menu/shaded_quad_projection_g00568.h"
 #include "shared/game_work.h"
 #include "town/menu.h"
+#include "town/menu/line_effects.h"
 
 /* Project and enqueue a shaded quad, then enqueue its draw mode packet. */
 /* C89 promotes the u16 parameter object to the shared s32 prototype. */
@@ -93,7 +94,7 @@ static __inline__ s16 offset_coord(s16 base, s32 offset)
 /* Builds 16 segments between two radii around a shared center. */
 void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 segment_arg)
 {
-    Coord8 center;
+    SVECTOR center;
     Coord8 prev_a;
     Coord8 prev_b;
     Coord8 point_a;

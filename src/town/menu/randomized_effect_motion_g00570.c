@@ -25,12 +25,12 @@ void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, Object
     record->scale_y = unit_scale;
     record->color.word = 0x808080;
     record->scale_x = unit_scale;
-    record->source = D_800D0B50[obj->variant];
+    record->source = randomized_effect_sprite_sources[obj->variant];
     record->frame_entry = 0;
     record->unk_04 = 0;
     record->frame_ticks = 0;
 
-    init_entry = D_800D0B20[obj->variant];
+    init_entry = randomized_effect_animation_lists[obj->variant];
     if (init_entry != 0) {
         select_record_entry_and_value(record, init_entry, 0);
     }
@@ -40,7 +40,7 @@ void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, Object
     if (obj->variant < 4) {
         init_value = scale_random_by_limit(0x1000);
         tilt_angle = 0x400;
-        direction_angle = D_800D0B18[obj->variant] + (init_value & 0xFFFF);
+        direction_angle = randomized_effect_base_angles[obj->variant] + (init_value & 0xFFFF);
     } else {
         direction_angle = scale_random_by_limit(0x1000) & 0xFFFF;
         tilt_angle = scale_random_by_limit(0x1000) & 0xFFFF;
@@ -102,7 +102,7 @@ void advance_motion_and_reset_appearance(RandomizedEffectMotionBody *state, Obje
     transform->velocity_y.v = (transform->velocity_y.v - state->velocity_y);
     transform->velocity_z.v = (transform->velocity_z.v - state->velocity_z);
     add_motion_deltas_to_position(transform);
-    if (D_800D0B20[state->variant] != 0) {
+    if (randomized_effect_animation_lists[state->variant] != 0) {
         advance_sprite_animation_and_textures(appearance);
     }
 }

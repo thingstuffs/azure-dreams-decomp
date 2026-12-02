@@ -23,7 +23,7 @@ void build_display_entry_string(struct ActorRecord *actor, ItemMenuPart **parts)
     text = &text_buffer;
     memcpy(text, D_800892C0, 5);
     strcat(text, ((s32)primary_actor_record) + 0x34);
-    strcat(text, D_800892C8);
+    strcat(text, player_name_title_separator);
     strcat(text, town_monster_tamer_title_label_message);
     strcat(text, stat_text_newline);
     strcat(text, select_status_text(actor));

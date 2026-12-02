@@ -193,14 +193,14 @@ void *create_double_ellipse_sprite_effect(ObjectPosition *source_position, void 
         draw_textured_ellipse(&double_ellipse_first_parameters, &rect.rect, 1, 0);
         rect.words[0] = 0x01200340;
         rect.words[1] = rect_size;
-        draw_textured_ellipse(&D_800269D4, &rect.rect, 1, 0);
+        draw_textured_ellipse(&launcher_second_ellipse_parameters, &rect.rect, 1, 0);
         position = obj->position;
         obj->update_callback = update_nine_effect_launcher;
         position->x.w.i = source_position->x.w.i;
         position->y.w.i = source_position->y.w.i;
         position->z.w.i = source_position->z.w.i;
         sprite = obj->sprite;
-        sprite->source = &D_800269FC;
+        sprite->source = &double_ellipse_effect_commands;
         sprite->scale_y = 0xC00;
         sprite->scale_x = 0xC00;
         effect = NODE_BODY(obj);
@@ -286,7 +286,7 @@ void *spawn_random_motion_particles(s16 x, s16 y, s16 z, s16 heading, s16 count)
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
             sprite->color.word = 0x808080;
-            select_record_entry_and_value(sprite, D_80026AB0, rand() & 7);
+            select_record_entry_and_value(sprite, random_motion_particle_sprite_sources, rand() & 7);
 
             extra = NODE_BODY(particle);
             extra->remaining_ticks = (s16)((rand() & 7) + 0x10);
@@ -1108,7 +1108,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             effect->frame_step = frame_step;
         }
         spawn_random_motion_particles(motion->x.w.i, motion->y.w.i,
-            motion->z.w.i, (s16) effect->heading, D_80026BD4[visual->unk_04]);
+            motion->z.w.i, (s16) effect->heading, homing_effect_frame_particle_counts[visual->unk_04]);
         effect->update_count = (u16) (effect->update_count + 1);
         return;
     }
@@ -1152,7 +1152,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
     visual->scale_y = actor_sprite->scale_y;
     visual->offset_x = actor_sprite->offset_x;
     visual->color.word = actor_sprite->color.word;
-    if (D_80026BC8[effect->part_index] != 0) {
+    if (linked_homing_part_animated_flags[effect->part_index] != 0) {
         set_animation_entry_address(visual, actor_sprite->unk_04);
         copy_anim_entry_and_widen_fields(&effect->frame, visual->frame_entry);
     }
@@ -1218,7 +1218,7 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
         part = (*object_slot)->sprite;
         part->angle_x = 0x400;
         part->angle_z = spawn_angle - 0x400;
-        part->source = &D_80026B2C[object_index];
+        part->source = &linked_homing_part_animation_slots[object_index];
         part->tpage_abr = 0x60;
         part->flags |= 0xC;
 
@@ -1226,7 +1226,7 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
         if (object_index != 0) {
             u32 parent_link;
             unsigned long link_scratch;
-            link_scratch = (unsigned long)D_80026BBC + object_index;
+            link_scratch = (unsigned long)linked_homing_part_parent_indices + object_index;
             parent_link = *(u8 *)link_scratch;
             if (parent_link != 0) {
                 link_scratch = 0x7FFFFFFF;
@@ -1240,7 +1240,7 @@ void *create_nine_linked_effects(s32 x, s32 y, s32 z, s32 angle)
         entity->heading = spawn_angle + 0x400;
         entity->attack_direction = ((u32)spawn_angle >> 9) & 7;
         entity->min_frame = 0;
-        entity->max_frame = D_80026BC8[object_index] != 0 ? 0xF : 0;
+        entity->max_frame = linked_homing_part_animated_flags[object_index] != 0 ? 0xF : 0;
         entity->frame_step = 1;
         entity->part_index = object_index;
 
@@ -1466,7 +1466,7 @@ void ease_launcher_camera(void *tracker) {
     (*(u16 *)((u8 *)tracker + 8)) = (u16) target->unk_0A;
     state->camera_position.camera_position_x = (u16) ((u16)state->camera_position.camera_position_x) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 4)) - state->camera_position.camera_position_x) >> 2);
     state->camera_position.camera_position_y = (u16) ((u16)state->camera_position.camera_position_y) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 6)) - state->camera_position.camera_position_y) >> 2);
-    z_pending = (ovl_19a332c_81984D4C_S_81984D4C_3 *)D_80026BE4;
+    z_pending = (ovl_19a332c_81984D4C_S_81984D4C_3 *)launcher_camera_z_ease_pending_flag;
     if (z_pending->unk_00 != 0) {
         state->camera_position.camera_position_z = (u16) ((u16)state->camera_position.camera_position_z) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 8)) - state->camera_position.camera_position_z)
             >> 2);

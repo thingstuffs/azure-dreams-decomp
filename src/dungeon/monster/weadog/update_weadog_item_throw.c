@@ -211,12 +211,12 @@ fall:
             fall_height = position->unk_08.half.unk_0A;
             if ((s16)sample_terrain_surface_height((motion->unk_5C << 6) & 0xFFC0,
                               (motion->unk_5D << 6) & 0xFFC0,
-                              (s16)((u16)position->unk_08.half.unk_0A - 0x20)) - 7 <
+                              (u16)position->unk_08.half.unk_0A - 0x20) - 7 <
                 fall_height) {
                 position->unk_08.half.unk_0A = (s16)sample_terrain_surface_height(
                     (motion->unk_5C << 6) & 0xFFC0,
                     (motion->unk_5D << 6) & 0xFFC0,
-                    (s16)((u16)position->unk_08.half.unk_0A - 0x20));
+                    (u16)position->unk_08.half.unk_0A - 0x20);
                 position->unk_08.half.unk_08 = 0;
                 ((S_func_80EF7000_4 *)motion->unk_40)->unk_A4 = 0;
                 ((ObjectRetirementFlags *)((u8 *)motion - 2))->flags |= 0x8000;
@@ -287,11 +287,11 @@ move:
         motion->unk_74 += motion->unk_80;
         height = position->unk_08.half.unk_0A;
         if ((s16)sample_terrain_surface_height((motion->unk_5C << 6) & 0xFFC0, (motion->unk_5D << 6) & 0xFFC0,
-            (s16)((u16)position->unk_08.half.unk_0A - 0x20)) - 0x10 < height) {
+            (u16)position->unk_08.half.unk_0A - 0x20) - 0x10 < height) {
             position->unk_08.half.unk_0A = (s16)sample_terrain_surface_height(
                 (motion->unk_5C << 6) & 0xFFC0,
                 (motion->unk_5D << 6) & 0xFFC0,
-                (s16)((u16)position->unk_08.half.unk_0A - 0x20));
+                (u16)position->unk_08.half.unk_0A - 0x20);
             position->unk_08.half.unk_08 = 0;
             motion->unk_7C = 0;
             motion->unk_70 = 0;

@@ -16,10 +16,10 @@
  * Selects D_800D0198, clears the indexed object slot and entity motion fields, and installs
  * D_8009AD70 with count 0x14.
  */
-void init_player_halfway_move_action(TownObjectRecord *object, ObjectPosition *context, void *ptr2) {
-    dispatch_selected_entry_if_nonzero(&D_800D0198, object, ptr2);
-    object_index_slots[object->index_slot].motion_id = 0;
-    object->unk_0A = 0x14;
+void init_player_halfway_move_action(TownPlayerRecord *object, ObjectPosition *context, void *ptr2) {
+    dispatch_selected_entry_if_nonzero(&player_halfway_move_direction_frames, object, ptr2);
+    object_index_slots[object->slot].motion_id = 0;
+    object->timer = 0x14;
     clear_object_velocity((context));
-    object->unk_04 = move_player_halfway_to_target;
+    object->sub_callback = move_player_halfway_to_target;
 }

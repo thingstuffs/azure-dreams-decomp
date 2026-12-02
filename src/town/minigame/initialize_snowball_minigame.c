@@ -116,7 +116,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
         object_part->root = root_part;
         object_data->scale_y = 0x1000;
         object_data->scale_x = 0x1000;
-        select_record_entry_and_value(object_data, D_800F2F28, 0);
+        select_record_entry_and_value(object_data, snowball_actor_jump_animation, 0);
         object_data->color.word = 0x00808080;
         init_scene_node_mode_2(object_part, object->transform, &D_80026DC8);
     }
@@ -136,7 +136,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
     } while (index >= 0);
 
     draw_ptr = &draw;
-    D_800272C0[0] = 0x3020;
+    snowball_total_score_text[0] = 0x3020;
     draw.x = 0x30;
     draw.y = 0xA0;
     draw.width = 0xE0;
@@ -209,7 +209,7 @@ s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_ar
 
     tile.x = 0xF4;
     tile.y = 0xB6;
-    tile.text = D_800272C0;
+    tile.text = snowball_total_score_text;
     create_text_sprite_object(tick_summed_scene_value_text, &tile);
 
     tile.x = 0x7E;

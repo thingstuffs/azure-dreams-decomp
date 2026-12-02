@@ -44,7 +44,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     s32 item_index;
     s32 audio_index;
     void *resource;
-    ObjectNodeHeader *target;
+    ActorRecord *target;
 
     state = body->action_phase;
     item_or_audio_base = 0;
@@ -85,15 +85,15 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
     }
     kewne_item_action_choice = state;
     if (has_item != 0) {
-        target = (ObjectNodeHeader *)primary_actor_record;
+        target = primary_actor_record;
         actor->target = target;
-        state = (s32)(target - 1)->sprite;
+        state = (s32)NODE_HEADER(target)->sprite;
         actor->target_tile_x = ((SpriteFrameState *)state)->tile_x;
         actor->target_tile_y = ((SpriteFrameState *)state)->tile_y;
     } else if (item_action_definitions[*item_addr].kind == 2) {
         target = actor->target;
         if (target != 0) {
-            state = (s32)(target - 1)->sprite;
+            state = (s32)NODE_HEADER(target)->sprite;
             actor->target_tile_x = ((SpriteFrameState *)state)->tile_x;
             actor->target_tile_y = ((SpriteFrameState *)state)->tile_y;
         }

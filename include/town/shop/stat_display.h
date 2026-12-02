@@ -23,15 +23,15 @@ typedef struct {
 } Vec3s;
 
 extern PlayerRecord *primary_actor_record;
-extern Text5 D_800892DC;
-extern u8 D_800892E8[];
-extern u8 D_800892EC[];
+extern Text5 stat_gauge_text_prefix;
+extern u8 stat_gauge_half_unit_marker[];
+extern u8 stat_gauge_text_suffix[];
 /* extern */
 extern char stat_text_newline[];
-extern Vec3s D_800892F0;
+extern Vec3s compared_stats_text_prefix;
 extern char stat_text_format_separator[];
-extern char D_800892F8[];
-extern char D_800892FC[];
+extern char compared_attack_value_prefix[];
+extern char attack_defense_value_separator[];
 extern s32 level_line_indent[2];
 extern u8 level_line_break_text[];
 extern u8 hp_label_text[];

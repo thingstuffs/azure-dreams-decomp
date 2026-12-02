@@ -98,7 +98,7 @@ typedef struct S_800B1BEC_0 {
 /* ((S_800B19F8_5 *)(((S_800B19F8_1 *)arg0)->unk_50))->unk_04 in initialize_panel_content_and_positions */
 extern void refresh_money_display(void *a0);
 extern void func_800B18F8(s32 a0);
-extern s32 D_80078D6C[4];
+extern s32 money_panel_heading_sprite_commands[4];
 extern u8 money_label_text[16];
 void init_display_blocks_at_position(s32, s32, s32, s32, s32);
 

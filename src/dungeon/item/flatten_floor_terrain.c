@@ -21,7 +21,6 @@
 #include "dungeon/effect_callbacks_api.h"
 #include "dungeon/level.h"
 
-extern u8 floor_objects[];
 extern u8 dungeon_floor_object_positions[];
 
 
@@ -33,7 +32,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
     ActorRecord *entity;
     ActorRecord *first_entity;
     u8 *entry_data;
-    u8 *entry_flags;
+    DungeonItemEntry *entry_flags;
     s32 x;
     s32 y;
     s32 cell_index;
@@ -79,7 +78,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
         entry_data = dungeon_floor_object_positions;
         entry_flags = floor_objects;
         for (effect_counter = 0; effect_counter < 0x20; effect_counter++) {
-            if (entry_flags[effect_counter * 4 + 1] != 0) {
+            if (entry_flags[effect_counter].kind != 0) {
                 *(s16 *)(entry_data + effect_counter * 0x18 + 0x12) = 0;
             }
         }

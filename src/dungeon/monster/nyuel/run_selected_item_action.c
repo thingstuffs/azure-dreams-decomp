@@ -36,7 +36,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
 {
     s32 is_special;
     u8 *item_slot;
-    ObjectNodeHeader *target;
+    ActorRecord *target;
     ObjectNodeHeader *scratch_pointer;
     SpriteFrameState *target_sprite;
 
@@ -96,9 +96,9 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
 
                 use_special = is_special;
                 if (use_special != 0) {
-                    target = (ObjectNodeHeader *)primary_actor_record;
+                    target = primary_actor_record;
                     actor->target = target;
-                    target_sprite = (target - 1)->sprite;
+                    target_sprite = NODE_HEADER(target)->sprite;
                     actor->target_tile_x = target_sprite->tile_x;
                     actor->target_tile_y = target_sprite->tile_y;
                 } else {
@@ -108,7 +108,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
                     if (item_action_definitions[item_id].kind == 2) {
                         target = actor->target;
                         if (target != 0) {
-                            target_sprite = (target - 1)->sprite;
+                            target_sprite = NODE_HEADER(target)->sprite;
                             actor->target_tile_x = target_sprite->tile_x;
                             actor->target_tile_y = target_sprite->tile_y;
 

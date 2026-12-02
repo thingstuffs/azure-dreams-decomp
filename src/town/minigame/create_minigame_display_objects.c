@@ -35,7 +35,7 @@ typedef struct S_800224E0_0 {
 
 extern u8 D_80020224[];
 
-extern u8 D_80024470[];
+extern u8 slot_machine_trigger_bounds[];
 
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
@@ -60,7 +60,7 @@ void create_minigame_display_objects(void)
     callback = D_80020224;
     noop_display_setup_hook();
     pickup_reward_total[0] = 0;
-    initialize_minigame_display(D_800246E0);
+    initialize_minigame_display(slot_machine_banner_glyph_buffer);
     set_resident_bit(0xA4);
 
     node = allocate_flagged_object_node(0x32);
@@ -71,7 +71,7 @@ void create_minigame_display_objects(void)
         prim->x.v = 0x04600000;
         prim->y.v = 0x03600000;
         parent_state->parent = callback;
-        init_scene_node_mode_3(parent_state, prim, D_80024470);
+        init_scene_node_mode_3(parent_state, prim, slot_machine_trigger_bounds);
     }
 
     child_index = 2;
@@ -117,7 +117,7 @@ void create_minigame_display_objects(void)
         prim->y.v = 0x02C00000;
         prim->z.v = 0;
         *(void **)(object_state + 0x50) = callback;
-        init_scene_node_mode_3(render_state, node->position, D_800244A0);
+        init_scene_node_mode_3(render_state, node->position, slot_machine_lit_mesh_bounds);
     }
 
     child_index = 4;

@@ -31,7 +31,7 @@ void initialize_entry_object_and_play_sound(TownPlayerRecord *object, ObjectPosi
     TownEntry *entries;
     u16 entry_value;
 
-    dispatch_selected_entry_if_nonzero((s32 *) &periodic_action_direction_frames, (TownObjectRecord *) object, ptr2);
+    dispatch_selected_entry_if_nonzero((s32 *) &periodic_action_direction_frames, object, ptr2);
     entries = object_index_slots;
     entries[1].pad0[0] = 0;
     entry_value = town_facing_angles[entries[object->slot].table_index];

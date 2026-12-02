@@ -115,7 +115,7 @@ extern void clear_resident_bit_patterns(void);
 #include "engine/object.h"
 extern void sync_resident_flag_pairs(void);
 
-extern s32 D_800D09E0;
+extern s32 town_door_collision_bounds;
 extern ListHead active_node_list_head;
 extern s32 D_800D4404;
 extern DoorTransitionEffect door_transition_state;

@@ -1,4 +1,5 @@
 #include "slus/map_state.h"
+#include "town/player/record.h"
 #include "shared/game_state.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
@@ -43,7 +44,7 @@ void initialize_town_context_action(void) {
 void create_selected_town_object(void) {
     Unk96134Work work;
     ObjectNodeHeader *data;
-    TownObjectRecord *object;
+    TownPlayerRecord *object;
     ObjectPosition *position;
     SpriteFrameState *callback_data;
     ObjectNodeHeader *created_entry;
@@ -77,7 +78,7 @@ void create_selected_town_object(void) {
             } else if (count_live_item_links() >= 0x12) {
                 write_resource_command(item_suffix_strings_herb, 0x11);
             } else if (work.bytes.unk1 == 0x13) {
-                write_resource_command(D_80088C8C, 0x11);
+                write_resource_command(town_drop_monster_rejected_message, 0x11);
             } else {
                 break;
             }
@@ -91,14 +92,14 @@ void create_selected_town_object(void) {
                 if (work.bytes.unk1 == 0x12) {
                     mode = find_target_index_in_list();
                     if (find_free_entry_index(GAME_STATE->town_monster_entries, town_record_capacities[mode]) == -1) {
-                        write_resource_command(D_80088CCC, 0x11);
+                        write_resource_command(town_monster_entries_full_message, 0x11);
                         set_deferred_dispatch_handler(object, position, callback_data);
                         town_player_action_callback = (void (*)(void *, void *, void *))&town_motion_action_address;
                         town_interaction_pending = 0;
                         return;
                     }
                 } else {
-                    write_resource_command(D_80088D04, 0x11);
+                    write_resource_command(town_special_range_item_rejected_message, 0x11);
                     set_deferred_dispatch_handler(object, position, callback_data);
                     town_player_action_callback = (void (*)(void *, void *, void *))&town_motion_action_address;
                     town_interaction_pending = 0;

@@ -234,11 +234,11 @@ void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, Obj
     effect->velocity_x = (s32) ((effect->velocity_x * 0x60) / 100);
     effect->velocity_y = (s32) ((effect->velocity_y * 0x60) / 100);
     height = position->z.w.i;
-    if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i, (s16) (position->z.w.i - 4)) - 0x10)
+    if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i, position->z.w.i - 4) - 0x10)
         < height) {
         effect->velocity_z = 0;
         position->z.w.i = (s16) ((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-            (s16) ((u16) position->z.w.i - 4)) - 0x11);
+            (u16) position->z.w.i - 4) - 0x11);
         position->z.w.frac = 0;
         if (effect->bounced == 0) {
             effect->bounced = 1;
@@ -314,13 +314,13 @@ void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion_arg, 
     motion->unk_94 += motion->unk_A0;
     height = position->z.w.i;
     if (((s16)sample_terrain_surface_height(position->x.w.i & 0xFFFF, position->y.w.i & 0xFFFF,
-                       (s16)(position->z.w.i - 4)) - 0x10) < height) {
+                       position->z.w.i - 4) - 0x10) < height) {
         motion->unk_94 = 0;
         motion->unk_90 = 0;
         motion->unk_8C = 0;
         position->z.w.i = (s16)sample_terrain_surface_height(position->x.w.i & 0xFFFF,
             position->y.w.i & 0xFFFF,
-                                               (s16)(position->z.w.i - 4)) - 0x11;
+                                               position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
         motion->unk_2C = 0;
     }
@@ -812,14 +812,14 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *object, Obje
     height = position->z.w.i;
     if ((s16)(s16)sample_terrain_surface_height((u16)position->x.w.i,
                            (u16)position->y.w.i,
-                           (s16)(position->z.w.i - 4)) - 0x10 < height) {
+                           position->z.w.i - 4) - 0x10 < height) {
         object->unk_94 = 0;
         object->unk_90 = 0;
         object->unk_8C = 0;
         position->z.w.i =
             (s16)sample_terrain_surface_height((u16)position->x.w.i,
                           (u16)position->y.w.i,
-                          (s16)(position->z.w.i - 4)) - 0x11;
+                          position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
         object->unk_2C = 0;
     }
@@ -896,12 +896,12 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
 
         height = position->z.w.i;
         if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-            (s16)(position->z.w.i - 4)) - 0x10) < height) {
+            position->z.w.i - 4) - 0x10) < height) {
             effect->unk_94 = 0;
             effect->unk_90 = 0;
             effect->unk_8C = 0;
             position->z.w.i = (s16)sample_terrain_surface_height((u16)position->x.w.i,
-                (u16)position->y.w.i, (s16)(position->z.w.i - 4))
+                (u16)position->y.w.i, position->z.w.i - 4)
             - 0x11;
             position->z.w.frac = 0;
             effect->unk_2C = 0;

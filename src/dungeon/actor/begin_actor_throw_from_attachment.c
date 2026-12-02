@@ -15,13 +15,6 @@ typedef struct LocalResult {
 } LocalResult;
 
 
-
-typedef struct S_800AACA4_2_pre {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0x10];
-} S_800AACA4_2_pre;   /* the 0x18 bytes before root in begin_actor_throw_from_attachment, addressed as root[-1] */
-
 typedef struct S_800AACA4_3 {
     u8 pad_00[0x24];
     u8 unk_24;
@@ -55,7 +48,7 @@ typedef struct S_800AACA4_10 {
 void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *entity) {
     LocalResult height_adjustment;
     S_800AACA4_3 *source_object;
-    S_800AACA4_2_pre *entity_data;
+    ActorRecord *entity_data;
     S_800AACA4_4 *resource_table;
     S_800AACA4_5 *resource_entry;
     u32 target_offset;
@@ -67,13 +60,13 @@ void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motio
     state->action_id = 12;
     state->action_phase = 0;
     state->unk_8C.handler = 0;
-    initial_direction = ((ActorRecord *)(entity->target))->facing;
+    initial_direction = entity->target->facing;
     entity->flags1C &= 0xFFF7FFFF;
     entity->movement_facing = initial_direction;
     state->action_timer = 2;
 
     entity_data = entity->target;
-    source_object = entity_data[-1].unk_04;
+    source_object = (S_800AACA4_3 *)NODE_HEADER(entity_data)->sprite;
     resource_table = ((S_800AACA4_9 *)(source_object->unk_28))->unk_00;
     resource_entry = (*(void * *)((u8 *)(resource_table->unk_00)
         + ((S_800AACA4_10 *)(source_object->unk_2C))->unk_02 * 4));
@@ -82,7 +75,7 @@ void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motio
     }
 
     entity_data = entity->target;
-    motion->z.w.i = ((ObjectPosition *)(entity_data[-1].unk_00))->z.w.i + height_adjustment.value;
+    motion->z.w.i = NODE_HEADER(entity_data)->position->z.w.i + height_adjustment.value;
     tile->tile_x = source_object->unk_24;
     tile->tile_y = source_object->unk_25;
     set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
@@ -101,7 +94,7 @@ void begin_actor_throw_from_attachment(ActorRecord *state, ObjectPosition *motio
         if (target_height < 0x200) {
             motion->velocity_z.v = -((motion->z.w.i - target_height) << 15) / travel_duration;
         } else {
-            motion->velocity_z.v = -((motion->z.w.i - ((ActorRecord *)(entity->target))->ground_height) << 15) / travel_duration;
+            motion->velocity_z.v = -((motion->z.w.i - entity->target->ground_height) << 15) / travel_duration;
         }
         entity->unk_8A = entity->unk_8A - 2;
     }

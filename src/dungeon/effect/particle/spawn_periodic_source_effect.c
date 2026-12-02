@@ -48,7 +48,7 @@ typedef struct S_7FFEA1CC_4 {
 
 
 extern M2C_UNK D_8010C460;
-extern M2C_UNK D_8010C984;
+extern M2C_UNK periodic_source_effect_sprite_command;
 
 /* Periodically spawns an effect and retires the source when its countdown expires. */
 void spawn_periodic_source_effect(TimedParticleEmitter *source, s32 spawn_arg1, s32 spawn_arg2) {
@@ -71,7 +71,7 @@ void spawn_periodic_source_effect(TimedParticleEmitter *source, s32 spawn_arg1, 
             effect_position->unk_0A = (u16) (effect_position->unk_0A
                 - (emitter_height_offsets[((S_7FFEA1CC_4 *)(source->source))->unk_13] >> 1));
             render_state = effect->unk_0C;
-            memcpy((s8 *) effect + 0x62, &D_8010C984, 0xC);
+            memcpy((s8 *) effect + 0x62, &periodic_source_effect_sprite_command, 0xC);
             render_state->unk_08 = ((u8 *)effect + 0x62);
             render_state->unk_1E = 0x32C8;
             render_state->unk_1C = 0x32C8;

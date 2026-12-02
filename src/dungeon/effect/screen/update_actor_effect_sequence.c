@@ -22,7 +22,7 @@ typedef struct S_80024578_0 {
    /* arg0 in create_screen_ellipse_effect */
 
 #include "dungeon/effect/screen.h"
-extern struct DungeonParameters D_800DF334;
+extern struct DungeonParameters shared_effect_ellipse_parameters;
 
 /* Allocate and initialize an effect object from the supplied part data. */
 void *create_screen_ellipse_effect(ObjectPosition *source_part, s32 offset_base) {
@@ -36,7 +36,7 @@ void *create_screen_ellipse_effect(ObjectPosition *source_part, s32 offset_base)
     if (object != NULL) {
         init_data.words[0] = 0x01000340;
         init_data.words[1] = 0x00200020;
-        draw_textured_ellipse(&D_800DF334, &init_data.rect, 1, 0);
+        draw_textured_ellipse(&shared_effect_ellipse_parameters, &init_data.rect, 1, 0);
 
         part = object->position;
         object->update_callback = D_800243C4;
@@ -45,7 +45,7 @@ void *create_screen_ellipse_effect(ObjectPosition *source_part, s32 offset_base)
         part->z.w.i = source_part->z.w.i;
 
         effect = object->sprite;
-        effect->source = D_80028208;
+        effect->source = screen_ellipse_effect_sprite_commands;
         effect->scale_y = 0xC00;
         effect->scale_x = 0xC00;
         ((S_80024578_0 *)object)->unk_28 = offset_base - 0x20;

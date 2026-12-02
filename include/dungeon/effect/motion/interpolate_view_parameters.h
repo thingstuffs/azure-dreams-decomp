@@ -354,14 +354,14 @@ void AddPrim(void *, void *);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 s32 sample_terrain_surface_height(u16, u16, s16);
 void apply_attack_power_and_element_effects(void *, s32, s32, s32, s16, void *, s32);
-extern u8 D_80025B1C[16];
+extern u8 camera_z_ease_pending_flag[16];
 
 extern Row_81916AEC_unk32 D_800241E4;
 #include "dungeon/effect/sprite/shared_entries.h"
 extern M2C_UNK D_8002441C;
 extern M2C_UNK D_8002457C;
 #include "dungeon/effect/sprite/rotating_entries.h"
-extern s32 D_80025B10;
+extern s32 orbit_projectile_trail_commands;
 #include "dungeon/effect/sprite/rising_entries.h"
 extern u8 D_80024C0C[];
 extern u8 orbit_projectile_sprite_source[];

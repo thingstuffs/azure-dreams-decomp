@@ -42,7 +42,7 @@ void start_gym_func(void) {
 
 /* Pass the keima resource to handler 6 and finalize the operation. */
 void load_race_track_resource(void) {
-    Control_CD(6, &D_800D4748, 0);
+    Control_CD(6, &race_track_module_read_descriptor, 0);
     drain_cd_command_queue();
 }
 
@@ -63,7 +63,7 @@ void start_keima2_func(void) {
 
 /* Pass the town resource to handler 6 and finalize the operation. */
 void load_town_resource(void) {
-    Control_CD(6, &D_800D4750, 0);
+    Control_CD(6, &casino_module_read_descriptor, 0);
     drain_cd_command_queue();
 }
 
@@ -85,7 +85,7 @@ typedef struct InputRecord InputRecord;
 
 /* change_map_of: Change the map using the selected table entry. */
 s32 change_map_of(s32 map_index) {
-    change_map(D_800D4758[map_index]);
+    change_map(scripted_map_change_inputs[map_index]);
     return 0;
 }
 
@@ -97,7 +97,7 @@ void sync_resident_flag_pairs(void) {
     s16 *test_id;
     s16 *target_id;
 
-    test_id = D_800D4770;
+    test_id = resident_flag_sync_pairs;
     if (*test_id != -1) {
         s32 sentinel = -1;
         target_id = test_id + 1;

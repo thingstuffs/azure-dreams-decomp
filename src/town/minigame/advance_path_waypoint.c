@@ -15,7 +15,7 @@ typedef struct {
 } WaypointBounds;
 
 
-extern WaypointBounds D_800240F0[14];
+extern WaypointBounds minigame_path_waypoints[14];
 
 
 /* Advance the entry index when the point is inside its bounds, counting completed cycles. */
@@ -29,7 +29,7 @@ void advance_path_waypoint(ObjectPosition *bounds_data, MinigameProgressPair16 *
 
     point_x = bounds_data->x.w.i;
     point_y = bounds_data->y.w.i;
-    entry = D_800240F0;
+    entry = minigame_path_waypoints;
     entry += progress->checkpoint_index;
     entry_x = entry->x;
     if ((point_x >= entry_x) &&

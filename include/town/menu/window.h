@@ -193,32 +193,32 @@ void destroy_monster_status_object(struct ObjectNodeHeader *object);
 
 extern u8 lit_mesh_renderer_address[];
 extern TownRectangle **town_script_slot_cursor;
-extern s32 D_801006D0;
+extern s32 entry_builder_controller_buffer;
 extern TownRectangle *town_overlap_slots[];
 typedef void (*TownObjectCallback)(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *sprite);
 extern TownObjectCallback town_object_callbacks[172];
 extern u16 town_facing_angles[];
 extern u8 window_node_list_storage[];
-extern u8 D_800D381C[];
-extern u8 D_800D3CC8[];
-extern u8 D_800D401C[];
+extern u8 town_scene_bucket_banks[];
+extern u8 town_scene_service_callbacks[];
+extern u8 town_resource_links[];
 extern func_8009FE60_TownState town_resource_context;
 extern void *window_sprites[];
-extern s16 D_800D07AC;
+extern s16 shared_animation_sprite_table_index;
 extern s32 item_effect_descriptor;
 extern u8 item_object_bounds[];
 extern u8 tall_item_object_bounds[];
 extern u8 item_object_state_handlers[];
-extern u8 D_800D0788[];
+extern u8 alternate_item_object_state_handlers[];
 extern void *D_80100B0C;
 extern TownWindowItemRecord *town_target_record;
 extern s32 item_kind_script_words[];
 #include "town/data.h"
 extern void *monster_status_window;
 extern func_800A0C74_S_8009E3D4_0 *active_item_view;
-extern s32 D_80100A08;
+extern s32 storage_window_handle;
 extern u8 D_80010000[];
 extern u8 T_80010000[];
-extern s32 D_800D09C8[];
+extern s32 pulsing_item_sync_timer_flag[];
 
 #endif

@@ -1,4 +1,5 @@
 #include "town/scene/collision.h"
+struct TownPlayerRecord;
 #include "script_symbols.h"
 #include "shared/position_query.h"
 #include "common.h"
@@ -11,12 +12,12 @@
 #include "town/player/position.h"
 
 
-extern void init_threshold_countdown_action(void *, struct ObjectPosition *,void *);
-extern void initialize_actor_action_state(void *, void *, struct SpriteFrameState *);
-extern void initialize_action_object(void *, struct ObjectPosition *, void *);
-extern void initialize_interaction_fallback_action(void *, void *,void *);
-extern void initialize_action_object_with_counter(void *, ObjectPosition *, struct SpriteFrameState *);
-extern void initialize_actor_movement_interaction_action(void *, void *,void *);
+extern void init_threshold_countdown_action(struct TownPlayerRecord *, struct ObjectPosition *,void *);
+extern void initialize_actor_action_state(struct TownPlayerRecord *, void *, struct SpriteFrameState *);
+extern void initialize_action_object(struct TownPlayerRecord *, struct ObjectPosition *, void *);
+extern void initialize_interaction_fallback_action(struct TownPlayerRecord *, void *, void *);
+extern void initialize_action_object_with_counter(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
+extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *, void *,void *);
 
 
 /* Update the entity and dispatch its handler according to state flags and checks. */

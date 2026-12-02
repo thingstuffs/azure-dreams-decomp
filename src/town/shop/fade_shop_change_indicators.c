@@ -2,19 +2,13 @@
 #include "engine/graphics.h"
 #include "shared/item_menu.h"
 #include "town/shop.h"
-
-typedef struct { u8 r; u8 g; u8 b; u8 cd; } Color800497F4;
-typedef struct { s32 unk0; Color800497F4 *unk4; } Struct800497F4;
-
+#include "town/shop/item/update_item_menu_record_g01150.h"
 
 typedef struct S_800B07D0_2 {
     u8 pad_00[0x74];
-    s32 unk_74;
-    s32 unk_78;
+    ItemMenuPart *unk_74;
+    ItemMenuPart *unk_78;
 } S_800B07D0_2;   /* ((S_800B07D0_1 *)arg0)->unk_CC in fade_shop_change_indicators */
-
-
-void fade_color_to_gray(Struct800497F4 *object, s32 stop_at_gray);
 
    /* Process the embedded data and pass the record flag bits to its two linked handles. */
 void fade_shop_change_indicators(ShopEmbeddedDataObject *record) {

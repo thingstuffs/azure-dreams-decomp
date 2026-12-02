@@ -43,7 +43,7 @@ char *select_response_selector_status_flags(long long unused, s32 selection)
                     if (flag_94a_set == 0) {
                         set_script_flag_bit(F_sbs32_pad32);
                         set_script_flag_bit(F_casino_build);
-                        return D_8001D3CC;
+                        return bar_casino_build_response_text;
                     }
                 }
                 set_script_flag_bit(F_sbs32_pad30);
@@ -54,7 +54,7 @@ char *select_response_selector_status_flags(long long unused, s32 selection)
             if (get_script_flag_mask(F_sbs32_pad17) == 0) {
                 set_script_flag_bit(F_sbs32_pad32);
                 set_script_flag_bit(F_casino_build);
-                return D_8001D3CC;
+                return bar_casino_build_response_text;
             }
         }
         if (get_script_flag_mask(F_sbs32_pad16) == 0) {
@@ -67,7 +67,7 @@ char *select_response_selector_status_flags(long long unused, s32 selection)
             if (get_script_flag_mask(F_sbs32_pad17) != 0) {
                 set_script_flag_bit(F_sbs32_pad32);
                 set_script_flag_bit(F_casino_build);
-                return D_8001D3CC;
+                return bar_casino_build_response_text;
             }
         }
         return event_string_fallback;

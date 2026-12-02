@@ -47,8 +47,8 @@ typedef struct S_800A6994_0 {
 #include "engine/object.h"
 extern s8 D_800A6684[];
 extern s32 bike_default_position[];
-extern s8 D_800D0C90[];
-extern struct CollisionBounds D_800D0CAC;
+extern s8 bicycle_object_state_handlers[];
+extern struct CollisionBounds bicycle_collision_bounds;
 extern s8 bicycle_slow_update_entries[];
 extern s8 bicycle_slow_start_entries[];
 extern s8 bicycle_fast_update_entries[];
@@ -73,7 +73,7 @@ extern void *bicycle_start_entries[1];
 
 /* Functions defined in this translation unit. */
 void initialize_enabled_scene_object(void);
-void update_entity_sprite_and_effects(void *entity, ObjectPosition *position, SpriteFrameState *sprite);
+void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite);
 void start_bicycle_at_view_reference(TownObjectRecord *object, TownObjectRecord *state, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_bicycle_position_and_heading(TownObjectRecord *object, TownObjectRecord *update_context, ObjectPosition *position, SpriteFrameState *sprite);
 

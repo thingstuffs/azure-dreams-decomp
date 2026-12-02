@@ -194,8 +194,8 @@ void update_pulsing_effect_brightness(PulsingEffectWork *effect, ObjectPosition 
 
 s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */           /* extern */
 #include "dungeon/effect/screen.h"
-extern M2C_UNK D_800DD854;
-extern M2C_UNK D_800DD860;
+extern M2C_UNK pulsing_effect_ellipse_commands;
+extern M2C_UNK pulsing_effect_ellipse_parameters;
 
 /* Creates an object and initializes its attached data and resources. */
 void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_value) {
@@ -210,7 +210,7 @@ void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_valu
         register_node(object, project_sprite_chain);
         render_data = object->sprite;
         object->position = object_id;
-        render_data->source = &D_800DD854;
+        render_data->source = &pulsing_effect_ellipse_commands;
         render_data->scale_y = 0x1000;
         render_data->scale_x = 0x1000;
         state_data = NODE_BODY(object);
@@ -218,7 +218,7 @@ void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_valu
         state_data->timer.s = 4;
         resource_params.words[0] = 0x01800340;
         resource_params.words[1] = 0x400040;
-        draw_textured_ellipse(&D_800DD860, &resource_params.rect, 1, 0);
+        draw_textured_ellipse(&pulsing_effect_ellipse_parameters, &resource_params.rect, 1, 0);
         play_sound_if_enabled(0x60F);
     }
     return object;
@@ -869,13 +869,13 @@ s32 get_random_scaled_value(s16 input_value) {
 
 /* Save and clear bit 4 of the current record flags. */
 void save_and_clear_actor_blind_flag(void) {
-    D_800DD878 = (dungeon_actor_ring_anchor->flags1C >> 4) & 1;
+    saved_actor_blind_flag = (dungeon_actor_ring_anchor->flags1C >> 4) & 1;
     dungeon_actor_ring_anchor->flags1C = (u32) (dungeon_actor_ring_anchor->flags1C & ~ACTOR_BLIND);
 }
 
 /* Restore bit 4 of the current record flags when it was saved as set. */
 void restore_actor_blind_flag(void) {
-    if (D_800DD878 != 0) {
+    if (saved_actor_blind_flag != 0) {
         dungeon_actor_ring_anchor->flags1C = (s32) (dungeon_actor_ring_anchor->flags1C | ACTOR_BLIND);
     }
 }

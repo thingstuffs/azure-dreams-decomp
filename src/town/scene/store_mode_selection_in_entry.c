@@ -6,7 +6,6 @@
 #include "town/scene/event.h"
 
 
-typedef s32 (*Callback)(s32);
 
 
 typedef struct S_8001BFF4_1 {
@@ -22,7 +21,7 @@ s32 store_mode_2_selection_in_entry(S_8001BFF4_1 *context, s32 entry_index) {
 
     mode = town_event_state->selection_mode;
     if (mode == 2) {
-        if (((Callback)town_scene_root->services->callback_2D4)(0) == mode) {
+        if (town_scene_root->services->callback_2D4(0) == mode) {
             if (check_event_value_in_list(town_event_state->selected_entry) != 0) {
                 ((TownEventEntryValueView *)((u8 *)context->unk_10 + entry_index * 0x10))->value =
                     build_selected_entry_output(town_event_state->selected_entry);

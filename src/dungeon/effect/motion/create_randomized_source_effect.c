@@ -188,7 +188,7 @@ void * create_scaled_rotating_effect(void *params_input, void *transform_input) 
         render->color.c.b = 0x80;
         render->color.c.g = 0x80;
         render->color.c.r = 0x80;
-        render->source = &D_80024F74;
+        render->source = &scaled_rotating_effect_commands;
         render->flags = (u16) (render->flags | 0xC);
         render->tpage_abr = (u16) (render->tpage_abr | 0x60);
         angle = rand();
@@ -298,11 +298,11 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
         target = actor->target;
         index = 1;
         if (target != 0) {
-            work_base = ((Row_8191CD78_S_func_80024578_11 *)((u8 *)(actor->target) - 0x20))->position;
+            work_base = (Row_8191CD78_S_func_80024578_5 *)NODE_HEADER(actor->target)->position;
             effect->target_position = work_base;
             effect->target = actor->target;
             effect->target_sprite =
-                ((Row_8191CD78_S_func_80024578_11 *)((u8 *)(actor->target) - 0x20))->sprite;
+                NODE_HEADER(actor->target)->sprite;
             effect->target_ground_height = ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->ground_height;
             effect->saved_facing = ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing;
 
@@ -382,7 +382,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
                         s16 floor = sample_terrain_surface_height(
                             ((signed_tile_x + dir_step_x[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
                             ((signed_tile_y + dir_step_y[(s16)effect->direction]) << 6) + 0x20 & 0xFFE0,
-                            (s16)(actor->ground_height - 0x20));
+                            actor->ground_height - 0x20);
                         if ((floor < 513) && ((s16)(floor - actor->ground_height) >= -63)) {
                             u16 next_tile_x;
                             s32 next_tile_y;

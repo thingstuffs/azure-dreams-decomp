@@ -54,7 +54,7 @@ s32 start_event_or_init_selection(s32 fallback_first, s32 fallback_second) {
         (*(CallPair *)((u8 *)page->scene_root->services + 0x2F8))(0x27, 0x200);
 
         /* BYTES: The named scene-root load changes the script store's compiler output. */
-        (((Rec_D_80016000 *)((*(void * *)((u8 *)page + 0x6000))))->position)->default_script = D_8001F2D4;
+        (((Rec_D_80016000 *)((*(void * *)((u8 *)page + 0x6000))))->position)->default_script = home_default_script;
 
         if ((*(GetIndex *)((u8 *)page->scene_root->services + 0x2D4))(0) == 2) {
             *(*(GetHalfword *)((u8 *)page->scene_root->services + 0x314))(0xC20,

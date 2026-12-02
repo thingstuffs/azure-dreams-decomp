@@ -7,7 +7,7 @@
 #define M2C_SYNC() ((void)0)
 extern void *town_resource_ids[];
 extern void *town_resource_descriptors[16];
-extern u8 D_80080EA8[];
+extern u8 town_character_reusable_resource[];
 s32 resource_value_table_contains(void *value);
 s32 has_listed_resource_in_slots(void);
 s32 find_slot_for_resource_entry(void);

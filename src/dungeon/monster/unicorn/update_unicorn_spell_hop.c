@@ -34,7 +34,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
     s32 state;
     s16 use_player;
     s32 move_kind;
-    ObjectNodeHeader *target;
+    ActorRecord *target;
     s32 target_x;
     u16 position[3];
     u16 ticks_left;
@@ -85,15 +85,15 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         if (*move_id != 0) {
             body->action_state_flags &= 0xFF7F;
             if (use_player != 0) {
-                target = (ObjectNodeHeader *)primary_actor_record;
+                target = primary_actor_record;
                 actor->target = target;
-                move_kind = (s32)(target - 1)->sprite;
+                move_kind = (s32)NODE_HEADER(target)->sprite;
                 actor->target_tile_x = ((SpriteFrameState *)(void *)move_kind)->tile_x;
                 actor->target_tile_y = ((SpriteFrameState *)(void *)move_kind)->tile_y;
             } else if (item_action_definitions[*move_id].kind == 2) {
                 target = actor->target;
                 if (target != 0) {
-                    move_kind = (s32)(target - 1)->sprite;
+                    move_kind = (s32)NODE_HEADER(target)->sprite;
                     actor->target_tile_x = ((SpriteFrameState *)(void *)move_kind)->tile_x;
                     actor->target_tile_y = ((SpriteFrameState *)(void *)move_kind)->tile_y;
                 }

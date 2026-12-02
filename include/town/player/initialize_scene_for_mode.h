@@ -60,19 +60,9 @@ typedef struct func_80092868_TownWork {
     u16 frame1;
 } func_80092868_TownWork;
 
-typedef struct func_80092AB0_S_80090210_0 {
-    s32 unk_00;
-    u8 pad_04[0x10];
-    s32 * unk_14;
-    u8 pad_18[0x2];
-    s16 unk_1A;
-    u8 pad_1C[0xA];
-    s16 unk_26;
-} func_80092AB0_S_80090210_0;
 
 typedef void (*func_80092C9C_ObjectCallback)(void *, s32, s32);
 
-typedef void (*func_80092C9C_ActorCallback)(void *, void *, s32);
 
 void initialize_scene_for_mode(void);
 void synchronize_mode_and_pending_callback(void);

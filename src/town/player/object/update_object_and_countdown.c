@@ -8,12 +8,12 @@
 
 
 /* Update the object and its countdown, dispatching expiry handling when it runs out. */
-void update_object_and_countdown(TownObjectRecord *state, ObjectPosition *object, SpriteFrameState *sprite) {
+void update_object_and_countdown(TownPlayerRecord *state, ObjectPosition *object, SpriteFrameState *sprite) {
     u16 ticks_left;
 
     object->z.w.i = query_lowered_transform_position(object);
-    ticks_left = ((u16)state->unk_0A) - 1;
-    state->unk_0A = ticks_left;
+    ticks_left = ((u16)state->timer) - 1;
+    state->timer = ticks_left;
     if ((s16) ticks_left < 0) {
         initialize_record_with_handler_table(state, (object), sprite);
         return;

@@ -46,7 +46,7 @@ typedef struct S_800A6F48_11 {
 /* extern */
 /* extern */
 extern void D_800A70EC();
-extern PairedEffectOffsets D_800D0DD8;
+extern PairedEffectOffsets paired_effect_spawn_offsets;
 
 /* Functions defined in this translation unit. */
 void advance_effect_ramp_and_spawn_pair(void *updateState, s32 unused1, s32 unused2, void *accumulatorState);

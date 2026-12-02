@@ -175,9 +175,9 @@ extern void SetDrawMode();
 
 
 extern s32 D_800A3B1C[];
-extern s32 D_800D0C40[];
+extern s32 town_strip_display_sources[];
 
-extern u16 D_80100D88;
+extern u16 town_display_offset_y;
 
 /* Functions defined in this translation unit. */
 struct MenuAnimationPhaseObject;

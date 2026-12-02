@@ -14,7 +14,7 @@ typedef struct {
 } __attribute__((packed)) Copy12;
 
 extern M2C_UNK D_8010BA44;
-extern Copy12 D_8010BF30;
+extern Copy12 scattered_emitter_sprite_command;
 
 
 typedef struct S_7FFE9150_0_pre {
@@ -86,7 +86,7 @@ void spawn_scattered_emitter_particles(void *emitter_arg, ObjectPosition *positi
             particle_coords->unk_04 = (s32)((((func_700750E0() & 0x7FFF) - 0x4000) << 7)
                 + particle_coords->unk_04);
             particle_render = (*(void **)((u8 *)particle + 0xC));
-            (*(Copy12 *)((u8 *)particle + 0x62)) = D_8010BF30;
+            (*(Copy12 *)((u8 *)particle + 0x62)) = scattered_emitter_sprite_command;
             particle_render->unk_08 = ((u8 *)particle + 0x62);
             particle_render->unk_1C = 0x400;
         }

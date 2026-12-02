@@ -1410,7 +1410,7 @@ void update_target_tracking_and_transition(void *tracker) {
     *(u16 *)((char *)tracker + 4) = *(u16 *)((char *)*(void **)((char *)tracker + 0xC) + 2);
     *(u16 *)((char *)tracker + 6) = *(u16 *)((char *)*(void **)((char *)tracker + 0xC) + 6);
     target_pos = *(u16 **)((char *)tracker + 0xC);
-    target_height = sample_terrain_surface_height(target_pos[1], target_pos[3], (s16)(target_pos[5] - 0x20));
+    target_height = sample_terrain_surface_height(target_pos[1], target_pos[3], target_pos[5] - 0x20);
     *(s16 *)((char *)tracker + 8) = target_height;
     if (target_height >= 0x201) {
         *(s16 *)((char *)tracker + 8) = *(u16 *)((char *)*(void **)((char *)tracker + 0xC) + 0xA);

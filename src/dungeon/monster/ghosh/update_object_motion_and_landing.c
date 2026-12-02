@@ -159,12 +159,12 @@ check_falling:
         probe_height = position->unk_08.at02u.v;
         fall_height = position->unk_08.at02.v;
         if (((s16)sample_terrain_surface_height((motion->tile_x << 6) & 0xFFC0,
-            (motion->tile_y << 6) & 0xFFC0, (s16) (probe_height - 0x20)) - 7) >= fall_height) {
+            (motion->tile_y << 6) & 0xFFC0, probe_height - 0x20) - 7) >= fall_height) {
             continue;
         }
         position->unk_08.at02.v = (s16)sample_terrain_surface_height((motion->tile_x << 6) & 0xFFC0,
-            (motion->tile_y << 6) & 0xFFC0, (s16) ((u16) position->unk_08.at02.v
-            - 0x20));
+            (motion->tile_y << 6) & 0xFFC0, (u16) position->unk_08.at02.v
+            - 0x20);
         position->unk_08.at00u.v = 0;
 mark_removed:
         NODE_HEADER(motion)->flags = (u16) (NODE_HEADER(motion)->flags | 0x8000);

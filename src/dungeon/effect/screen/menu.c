@@ -403,7 +403,7 @@ void update_arcing_effect(ArcingEffectBody *motion, ObjectPosition *coords, Spri
 }
 #include "shared/dungeon_status.h"
 
-extern DungeonParameters D_800DF334;
+extern DungeonParameters shared_effect_ellipse_parameters;
 
 /* Create an object with default child and tail data when none are supplied. */
 void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePartCommand *child_data, SpritePartCommand *tail_data)
@@ -429,7 +429,7 @@ void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePart
         if (child_data != 0) {
             sprite->source = child_data;
         } else {
-            sprite->source = D_800DF2F8;
+            sprite->source = arcing_effect_default_commands;
         }
 
         sprite->tpage_abr = 0x60;
@@ -440,7 +440,7 @@ void create_timed_model_effect(ObjectNodeHeader *owner, u16 *context, SpritePart
         } else {
             u8 *fallback;
 
-            fallback = (u8 *)((unsigned long)&D_800DF334 - 0x3C);
+            fallback = (u8 *)((unsigned long)&shared_effect_ellipse_parameters - 0x3C);
             motion->trail_source = (SpritePartCommand *)fallback;
         }
         descriptor = &scene_object_list_anchor;
@@ -1392,7 +1392,7 @@ void *create_item_target_selector(u8 *selection_data) {
                 select_nearby_target_and_initialize_slot(objects[0], transform, 8, camera_depth_target[0]);
                 sprite->source = (void *)(unsigned long)lookup_item_category_mapped_value(selection_data[1], selection_data[0]);
             } else if (part_index == 1) {
-                sprite->source = D_800DF368;
+                sprite->source = item_target_selector_sprite_commands;
             } else {
                 select_record_entry_and_value(sprite, menu_effect_sprite_entries, 0);
                 sprite->flags |= 0xC;
@@ -1668,7 +1668,7 @@ extern s32 rsin(s32, ...);
 void update_pulsing_sprite_color(PulsingTileSpriteBody *channel_config, ObjectPosition *unused, SpriteFrameState *output) {
     s8 channel_value;
 
-    if (D_800DF37C != 0) {
+    if (pulsing_tile_sprite_remove_flag != 0) {
         NODE_HEADER(channel_config)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -1750,11 +1750,11 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
         return;
     }
     tile_list = update_pulsing_sprite_color;
-    if (menu_effect_cached_actor != entity || D_800DF37A != entity->facing || D_800DF378 != (selection & 0xFFFF)) {
+    if (menu_effect_cached_actor != entity || menu_effect_cached_facing != entity->facing || menu_effect_cached_selection != (selection & 0xFFFF)) {
         angle = entity->facing;
         menu_effect_cached_actor = entity;
-        D_800DF378 = selection;
-        D_800DF37A = angle;
+        menu_effect_cached_selection = selection;
+        menu_effect_cached_facing = angle;
         flag_nodes_with_callback_for_removal(update_pulsing_sprite_color);
         direction = (entity->facing >> 9) & 7;
         mode = selection & 0x3FFF;
@@ -1815,7 +1815,7 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
         entry_id = *((u8 *) entity + entry_value + 8);
         entry_type = item_action_definitions[entry_id].kind;
         if (entry_type == 1) {
-            forward_steps = D_800DF380[entry_id] & 0x1F;
+            forward_steps = action_forward_tile_ranges[entry_id] & 0x1F;
             if (forward_steps > 0) {
                 do {
                     range_height = height - 0x20;

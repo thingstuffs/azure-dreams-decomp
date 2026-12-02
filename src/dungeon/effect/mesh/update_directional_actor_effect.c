@@ -45,7 +45,7 @@ void update_directional_actor_effect(TargetTintWork *state_data)
     switch (phase) {
     case 0:
         /* BYTES: primary_actor_record is typed ActorRecord *; player tail lives past 0xBC. */
-        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = D_80024A64;
+        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = player_trail_sprite_commands;
         create_linked_effect_controller(NODE_HEADER(state->owner), state->animation);
         result = (u16)state->phase;
         result++;

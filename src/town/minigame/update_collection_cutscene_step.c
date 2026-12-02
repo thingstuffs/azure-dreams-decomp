@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/player/record.h"
 #include "shared/object_node.h"
 #include "town/minigame.h"
 #include "shared/position_views.h"
@@ -78,7 +79,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     TownDraw32 draw;
     TownPos pos;
     s32 color[2];
-    TownObjectRecord *global = (TownObjectRecord *)&scene_object_payload_alias;
+    TownPlayerRecord *global = (TownPlayerRecord *)&scene_object_payload_alias;
     u8 *work;
     ObjectNodeHeader *root = scene->owner;
     ObjectPosition *compare = ((ObjectPayloadView *)root)->unk_08;
@@ -106,9 +107,9 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         (*(s32 *)((u8 *)motion + 0x10)) = 0;
         (*(s32 *)((u8 *)motion + 0x0C)) = 0;
         scene_object_payload_alias = (s32)invoke_object_state_callback;
-        global->unk_04 = D_80022C2C;
-        t10 = global->player_facing;
-        global->player_facing = (t10 + 0x1000) & 0xFE00;
+        global->sub_callback = D_80022C2C;
+        t10 = global->facing;
+        global->facing = (t10 + 0x1000) & 0xFE00;
     }
                         /* fall through */
 
@@ -116,7 +117,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     {
         ObjectPosition *motion;
 
-        global->player_facing = (((u16)global->player_facing) + 0x200) & 0xFFF;
+        global->facing = (((u16)global->facing) + 0x200) & 0xFFF;
         value = scene->timer_or_angle.u - 1;
         scene->timer_or_angle.u = value;
         if ((s16)value > 0) {
@@ -144,10 +145,10 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         s32 h2;
         s32 rmw;
 
-        rmw = ((u16)global->player_facing);
+        rmw = ((u16)global->facing);
         h2 = motion->x.w.i;
         rmw += 0x200;
-        global->player_facing = rmw & 0xFFF;
+        global->facing = rmw & 0xFFF;
         if (h2 < 0x420) {
             motion->x.w.i = 0x420;
         }
@@ -177,13 +178,13 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         if (m1 > 0x04700000) {
             motion->y.v = m1 + ((0x04700000 - m1) >> 1);
         }
-        global->player_facing = (((u16)global->player_facing) + 0x200) & 0xFFF;
+        global->facing = (((u16)global->facing) + 0x200) & 0xFFF;
         i = query_lowered_transform_position(work);
         if (motion->z.w.i < i) {
             break;
         }
     }
-        if (global->player_facing != 0x800) {
+        if (global->facing != 0x800) {
             break;
         }
         tw_sd_sq_ld_call(0x24, 0x200);
@@ -202,19 +203,19 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     {
         ObjectPosition *motion;
 
-        if (global->player_facing >= 0xA00) {
-            global->player_facing = ((u16)global->player_facing) - 0x200;
-        } else if (global->player_facing < 0x601) {
-            global->player_facing = ((u16)global->player_facing) + 0x200;
+        if (global->facing >= 0xA00) {
+            global->facing = ((u16)global->facing) - 0x200;
+        } else if (global->facing < 0x601) {
+            global->facing = ((u16)global->facing) + 0x200;
         }
-        return_zero_variadic(collection_cutscene_angle_format, global->player_facing);
+        return_zero_variadic(collection_cutscene_angle_format, global->facing);
         if (service_script_controller() != 0) {
             break;
         }
         if (part->unk_68 != 8) {
             break;
         }
-        global->player_facing = 0x800;
+        global->facing = 0x800;
         stop_scene_player_and_defer_action_setup();
         apply_global_scene_value(movement_action_handler_table);
         motion = ((&view_reference_entity));
@@ -308,7 +309,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
             break;
         }
         initialize_town_context_action();
-        global->unk_00 = town_interaction_action_address;
+        global->action_callback = town_interaction_action_address;
         draw.h14 = scene->round_index.s * 0x10 + 0x64;
         draw.h16 = 0xB6;
         draw.h18 = 3;
@@ -327,7 +328,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
 
     case 8:
         i = 7;
-        global = (TownObjectRecord *)snowball_round_scores;
+        global = (TownPlayerRecord *)snowball_round_scores;
         work = (u8 *)scene + 0x1C;
         do {
             void *node = ((ObjectPosition *)work)->z.v;

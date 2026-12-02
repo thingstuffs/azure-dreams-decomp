@@ -2,21 +2,15 @@
 #include "town/player.h"
 #include "town/scene/collision.h"
 
-typedef struct S_80095840_0 {
-    u8 pad_00[0x10];
-    s16 unk_10;
-    u8 pad_12[0x1A];
-    void *unk_2C;
-} S_80095840_0;   /* out in select_adjacent_source_entry */
 
 /*
  * Uses the angle table to select the source or an available alternate slot, rejecting entry types
  * one and three. Stores the selected pointer and returns two for the source, one for an alternate,
  * or zero with a cleared pointer.
  */
-s32 select_adjacent_source_entry(void *destination, MovingCollider *candidates)
+s32 select_adjacent_source_entry(TownPlayerRecord *destination, MovingCollider *candidates)
 {
-    S_80095840_0 *result;
+    TownPlayerRecord *result;
     s32 selection;
     s32 offset;
     s32 initial_angle;
@@ -24,7 +18,7 @@ s32 select_adjacent_source_entry(void *destination, MovingCollider *candidates)
     SceneCollider *selected;
 
     result = destination;
-    initial_angle = result->unk_10;
+    initial_angle = result->facing;
     selection = initial_angle + 0x100;
     if (selection >= 0) {
         selection >>= 7;
@@ -47,12 +41,12 @@ s32 select_adjacent_source_entry(void *destination, MovingCollider *candidates)
             entry = candidates->head.selected;
             offset = selected->mode;
             if ((offset == 1) || (offset == 3)) {
-                result->unk_2C = 0;
+                result->carried_object = 0;
                 selection = 0;
                 return selection;
             }
             selection = 2;
-            result->unk_2C = entry;
+            result->carried_object = entry;
             return selection;
         }
 
@@ -64,12 +58,12 @@ s32 select_adjacent_source_entry(void *destination, MovingCollider *candidates)
             offset = entry->mode;
             if ((offset != 1) && (offset != 3)) {
                 selection = 1;
-                result->unk_2C = entry;
+                result->carried_object = entry;
                 return selection;
             }
         }
     }
-    result->unk_2C = 0;
+    result->carried_object = 0;
     selection = 0;
     return selection;
 }

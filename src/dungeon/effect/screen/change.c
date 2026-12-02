@@ -150,7 +150,7 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
             message_end = format_fullwidth_decimal(-signed_amount, message_end);
             message_end = expand_text_control_codes(dungeon_shield_damage_to_infix_message, message_end);
             message_end = append_entity_display_text(target, message_end);
-            message_end = expand_text_control_codes(D_80088CAC, message_end);
+            message_end = expand_text_control_codes(dungeon_shield_damage_suffix_text, message_end);
             clear_byte_and_advance(message_end);
             display_text_with_fullwidth_adjustment(message_start);
         }
@@ -189,33 +189,12 @@ typedef struct S_8009C12C_0 {
 } S_8009C12C_0;   /* arg0 in resolve_attack_damage_and_effects */
 
 
-typedef struct S_8009C12C_3 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-    u8 pad_18[0x4];
-    s32 unk_1C;
-    u8 pad_20[0x2];
-    u16 unk_22;   /* accessed as both */
-    u8 pad_24[0x3];
-    u8 unk_27;
-    u8 pad_28[0x38];
-    void * unk_60;
-    s16 unk_64;
-    u8 pad_66[0x22];
-    u16 unk_88;
-} S_8009C12C_3;
-
 typedef struct S_8009C12C_4 {
     u8 pad_00[0x14];
     u16 unk_14;
     u8 pad_16[0x3D66];
     void * unk_3D7C;
 } S_8009C12C_4;
-
-typedef struct S_8009C12C_7 {
-    u8 pad_00[0x88];
-    u16 unk_88;
-} S_8009C12C_7;   /* table_v0 in resolve_attack_damage_and_effects */
 
 /* Resolve an attack against the linked target and display its damage and effects. */
 void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 direction, s16 distance) {
@@ -252,7 +231,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     u8 kind_check;
     S_8009C12C_4 *target_data;
     s32 element_product;
-    S_8009C12C_3 *target;
+    ActorRecord *target;
     void *blocked_actor;
     void *null_result;
 
@@ -268,14 +247,9 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
                 direction, ((S_8009C12C_0 *)attacker_in)->unk_88);
             null_result = NULL;
             if (tile_result >= 0) {
-                s32 tile_text;
-                s32 tile_text_base;
                 message_start = get_unused_text_buffer();
                 message_cursor = write_text_byte_and_advance(8, message_start);
-                tile_text = tile_result << 2;
-                tile_text_base = (s32)&floor_objects;
-                tile_text += tile_text_base;
-                message_cursor = append_item_name_with_affixes((struct DungeonItemEntry *)tile_text, message_cursor);
+                message_cursor = append_item_name_with_affixes(&floor_objects[tile_result], message_cursor);
                 message_cursor = expand_text_control_codes(dungeon_battle_trap_discovered_tail_message, message_cursor);
                 clear_byte_and_advance(message_cursor);
                 display_text_with_fullwidth_adjustment(message_start);
@@ -300,7 +274,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
             message_cursor = write_text_byte_and_advance(0xA, message_cursor);
         } else {
             attacker_blocked = ((S_8009C12C_0 *)attacker_in)->unk_14.s32 & 0x4000;
-            if ((attacker_blocked != 0) || (message_state = -1, ((target->unk_14 & ACTOR_PARTY_MEMBER) != 0))) {
+            if ((attacker_blocked != 0) || (message_state = -1, ((target->flags14 & ACTOR_PARTY_MEMBER) != 0))) {
                 blocked_actor = target;
                 if (attacker_blocked != 0) {
                     blocked_actor = attacker_in;
@@ -310,9 +284,9 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
                 message_state = 1;
             }
         }
-        target->unk_14 = (s32) (target->unk_14 | 0x01000000);
+        target->flags14 = (s32) (target->flags14 | 0x01000000);
     } else {
-        target->unk_14 = (s32) (target->unk_14 | 0x01000000);
+        target->flags14 = (s32) (target->flags14 | 0x01000000);
     }
     if (((S_8009C12C_0 *)attacker_in)->unk_14.s32 & 0x04000000) {
         create_actor_value_popup(3, target, -1, 0);
@@ -335,24 +309,24 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     }
     attack_script = ((S_8009C12C_0 *)attacker_in)->unk_4C;
     if ((attack_script != NULL) && (*attack_script == 0xF0D)) {
-        target->unk_22 = target->unk_27;
+        target->defense_power = target->current_defense;
     } else {
-        target->unk_22 = (u16) (target->unk_27 + get_shield_defense_bonus((ActorRecord *)target));
+        target->defense_power = (u16) (target->current_defense + get_shield_defense_bonus(target));
     }
-    if ((get_entity_effect_value((struct ActorRecord *)target, STATUS_FROG) << 0x10) != 0) {
-        target->unk_22 = (u16) ((s32) (target->unk_22 << 0x10) >> 0x11);
+    if ((get_entity_effect_value(target, STATUS_FROG) << 0x10) != 0) {
+        target->defense_power = (u16) ((s32) (target->defense_power << 0x10) >> 0x11);
     }
     {
-        s16 defense = target->unk_22;
-        u16 defense_raw = target->unk_22;
+        s16 defense = target->defense_power;
+        u16 defense_raw = target->defense_power;
         if (defense == 0) {
-            target->unk_22 = (u16) (defense_raw + 1);
+            target->defense_power = (u16) (defense_raw + 1);
         }
     }
     attack_elements = get_masked_record_flags(attacker_in, 7, 1);
-    target_elements = get_masked_record_flags((EntityRec *)target, 7, 0);
+    target_elements = get_masked_record_flags(target, 7, 0);
     if (attack_elements & 1) {
-        if ((get_entity_effect_value((struct ActorRecord *)target, STATUS_WATER_PROTECT) << 0x10) != 0) {
+        if ((get_entity_effect_value(target, STATUS_WATER_PROTECT) << 0x10) != 0) {
             ((S_8009C12C_0 *)attacker_in)->unk_20 = (u16) ((s32) (((S_8009C12C_0 *)attacker_in)->unk_20 << 0x10)
                 >> 0x12);
         } else {
@@ -367,7 +341,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     }
     element_match = attack_elements & 2;
     if (element_match != 0) {
-        if ((get_entity_effect_value((struct ActorRecord *)target, STATUS_WIND_PROTECT) << 0x10) != 0) {
+        if ((get_entity_effect_value(target, STATUS_WIND_PROTECT) << 0x10) != 0) {
             ((S_8009C12C_0 *)attacker_in)->unk_20 = (u16) ((s32) (((S_8009C12C_0 *)attacker_in)->unk_20 << 0x10)
                 >> 0x12);
         } else {
@@ -382,7 +356,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     }
     element_check = attack_elements & 4;
     if (element_check != 0) {
-        if ((get_entity_effect_value((struct ActorRecord *)target, STATUS_FIRE_PROTECT) << 0x10) != 0) {
+        if ((get_entity_effect_value(target, STATUS_FIRE_PROTECT) << 0x10) != 0) {
             ((S_8009C12C_0 *)attacker_in)->unk_20 = (u16) ((s32) (((S_8009C12C_0 *)attacker_in)->unk_20 << 0x10)
                 >> 0x12);
         } else {
@@ -396,7 +370,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
             }
         }
     }
-    height_diff = (u16) ((S_8009C12C_0 *)attacker_in)->unk_88 - target->unk_88;
+    height_diff = (u16) ((S_8009C12C_0 *)attacker_in)->unk_88 - target->ground_height;
     if (height_diff >= 0x20) {
         modifier -= 1;
     } else {
@@ -427,18 +401,18 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
         ((S_8009C12C_0 *)attacker_in)->unk_20 = (u16)(bonus_base + ((s16)bonus_base >> 3) * attack_bonus);
     }
     if (((S_8009C12C_0 *)attacker_in)->unk_1C & 0x01000000) {
-        half_delta = (s32) ((s16) target->unk_22
+        half_delta = (s32) ((s16) target->defense_power
             - (s16) ((S_8009C12C_0 *)attacker_in)->unk_20) / 2;
         quarter_delta = (s32) ((s16) half_delta + ((u32) (half_delta << 0x10) >> 0x1F)) >> 1;
-        target->unk_64 = (s16) (half_delta + quarter_delta);
+        target->hp_delta = (s16) (half_delta + quarter_delta);
     } else {
-        target->unk_64 = (s16) ((s32) ((s16) target->unk_22
+        target->hp_delta = (s16) ((s32) ((s16) target->defense_power
             - (s16) ((S_8009C12C_0 *)attacker_in)->unk_20) / 2);
     }
-    if (target->unk_64 >= 0) {
-        target->unk_64 = -1;
+    if (target->hp_delta >= 0) {
+        target->hp_delta = -1;
     }
-    modifier = get_entity_effect_value((struct ActorRecord *)target, STATUS_DAMAGE_GUARD);
+    modifier = get_entity_effect_value(target, STATUS_DAMAGE_GUARD);
     signed_value = message_state;
     signed_value <<= 0x10;
     if (signed_value == 0) {
@@ -456,7 +430,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
                 display_damage = 0;
                 message_cursor = format_fullwidth_decimal(display_damage, message_cursor);
             } else {
-                display_damage = target->unk_64;
+                display_damage = target->hp_delta;
                 display_damage = 0 - display_damage;
                 message_cursor = format_fullwidth_decimal(display_damage, message_cursor);
             }
@@ -469,20 +443,20 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
         display_text_with_fullwidth_adjustment(message_start);
     }
     if (distance == 1) {
-        prepare_quarter_damage_return(attacker_in, (ActorRecord *)target);
+        prepare_quarter_damage_return(attacker_in, target);
     }
     effect_flags = 0xDFFFFFFF;
     target_data = (S_8009C12C_4 *)D_800E0000;
-    target_flags = target->unk_1C & effect_flags;
+    target_flags = target->flags1C & effect_flags;
     target_data = target_data->unk_3D7C;
-    target->unk_1C = target_flags;
+    target->flags1C = target_flags;
     if (target == target_data) {
-        pass_quarter_damage_to_target((ActorRecord *)target, attacker_in);
+        pass_quarter_damage_to_target(target, attacker_in);
     }
     signed_value = modifier << 0x10;
     damage = 0;
     if (signed_value == 0) {
-        signed_value = 0 - (u16) target->unk_64;
+        signed_value = 0 - (u16) target->hp_delta;
         signed_value <<= 0x10;
         damage = signed_value >> 0x10;
     }
@@ -490,7 +464,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     if (target == (void *)dungeon_actor_ring_anchor) {
         clear_player_linked_action_flags();
     }
-    target->unk_60 = attacker_in;
+    target->target = attacker_in;
     ((S_8009C12C_0 *)attacker_in)->unk_60 = target;
     g_dungeon_status.pending_display_owner = NODE_HEADER(target);
     if (((S_8009C12C_0 *)attacker_in)->unk_1C & 0x01000000) {
@@ -521,7 +495,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
     y = ((SpriteFrameState *)tile_in)->tile_y + dir_step_y[d] * distance;
     oy = (dir_step_y[opp] << 5) + 0x20;
     transition_effect_legacy((s16)((x << 6) + ox), (s16)((y << 6) + oy),
-        (s16)(((S_8009C12C_7 *)((S_8009C12C_0 *)attacker_in)->unk_60)->unk_88 - 0x30), effect_elements,
+        (s16)(((ActorRecord *)((S_8009C12C_0 *)attacker_in)->unk_60)->ground_height - 0x30), effect_elements,
         ((S_8009C12C_0 *)attacker_in)->unk_2A);
     return target;
 }
@@ -716,28 +690,24 @@ Ent *prepare_directional_attack(Ent *a, Pos *b, u32 coordArg, s32 mult, Ent *ent
 #define NULL 0
 #endif
 
-typedef struct S_8009CD58_1 {
-    u8 unk_00;
-    u8 unk_01;
-} S_8009CD58_1;   /* temp_a0_3 in get_masked_record_flags */
 
 /* Returns masked record flags augmented by the selected kind. */
-s32 get_masked_record_flags(EntityRec *record, s32 mask, s32 mode) {
+s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode) {
     s32 shifted_mode;
     s32 base_flags;
     s32 flags;
     s32 third_kind;
     u8 *kind_ptr;
     s32 kind;
-    S_8009CD58_1 *detail;
+    DungeonItemEntry *detail;
 
     base_flags = (*(u16 *)&record->flags14) & mask;
     shifted_mode = mode << 16;
     flags = base_flags;
     if (shifted_mode != 0) {
-        detail = record->unk_4C;
+        detail = record->weapon;
         if (detail != NULL) {
-            if (detail->unk_01 == 15) {
+            if (detail->kind == 15) {
                 kind = detail->unk_00;
                 if (kind == 5) {
                     third_kind = mask & 1;
@@ -768,7 +738,7 @@ s32 get_masked_record_flags(EntityRec *record, s32 mask, s32 mode) {
         }
         return flags;
     }
-    kind_ptr = (*(u8 **)&record->unk_50);
+    kind_ptr = record->shield.address;
     if (kind_ptr != NULL) {
         kind = *kind_ptr;
         if (kind == 8) {

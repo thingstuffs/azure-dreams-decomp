@@ -23,6 +23,6 @@ void update_flashing_effect_segment_slot_d(struct RadialBandSegment *effect, Obj
 void create_segmented_effect_rings_slot_d(CL_CC5000_80174724_S_80C96F24_0 *owner, struct ObjectPosition *origin, SpriteFrameState *entity);
 void begin_block_action_23_slot_d(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *unused_render_state, ActorRecord *entity);
 void restore_scene_tint_slot_d(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input);
-void update_block_replacement_slot_d(CL_CC5000_80174D14_S_80C97514_0 *state, struct ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
+void update_block_replacement_slot_d(ActorRecord *state, struct ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 
 #endif

@@ -16,20 +16,20 @@ typedef struct {
     u8 *ptr_10;
 } TownData;
 extern TownState *D_00001040[];
-extern TownData *D_00001034[];
+extern TownData *devkit_setup_list_owner_ptr[];
 
 /* Sets up town data and resolves record indices through the lookup table. */
 void setup_data_and_resolve_record_indices(s32 unused_list_length, s32 unused_record_value) {
     u8 *data;
 
-    if (D_00001020 != 0) {
-        D_00001040[0]->func_64(D_00000694, D_000006BC, 0x4B);
+    if (devkit_setup_list_entered_flag != 0) {
+        D_00001040[0]->func_64(devkit_setup_assert_format, devkit_setup_assert_filename, 0x4B);
         D_00001040[0]->func_70(1);
     }
-    D_00001020 = 1;
+    devkit_setup_list_entered_flag = 1;
     func_80000DC8();
-    D_00001034[0]->ptr_10 = D_00000FE4;
-    data = D_00001034[0]->ptr_10;
+    devkit_setup_list_owner_ptr[0]->ptr_10 = devkit_setup_scene_list_rows;
+    data = devkit_setup_list_owner_ptr[0]->ptr_10;
     {
         s32 limit;
         s32 check;
@@ -43,7 +43,7 @@ void setup_data_and_resolve_record_indices(s32 unused_list_length, s32 unused_re
             rec = (TownSceneListRow *)(data + 1);
             i = 0;
             do {
-                *(s32 *)((u8 *)&rec[i] + 0xB) = D_0000103C[0][*(s32 *)((u8 *)&rec[i] + 0xB)];
+                *(s32 *)((u8 *)&rec[i] + 0xB) = devkit_setup_row_index_lookup_pointer[0][*(s32 *)((u8 *)&rec[i] + 0xB)];
                 i++;
             } while (rec[i].tag != sentinel);
         }

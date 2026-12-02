@@ -155,7 +155,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
                     direction_x = (u8 *)(sprite_or_x);
                     probe_y = offset_y & 0xFFFF;
                     ground_z = (s16)sample_terrain_surface_height((s32)direction_x, probe_y,
-                                       (s16)(caster_obj->position->z.w.i - 128));
+                                       caster_obj->position->z.w.i - 128);
                 }
                 probe_tile_y = offset_y & 0xFFFF;
                 if ((s16)check_enabled_neighbor_height(sprite_or_x, probe_tile_y, ground_z, caster->facing,
@@ -183,7 +183,7 @@ void run_timed_sprite_projectile(ProjectileState *effect, ObjectPosition *motion
         target_tile = caster->target_tile_y;
         target_pos.y.w.i = (target_tile << 6) + 32;
         target_pos.z.w.i = (s16)sample_terrain_surface_height((u16)target_pos.x.w.i, (u16)target_pos.y.w.i,
-                                           (s16)(caster_obj->position->z.w.i - 48));
+                                           caster_obj->position->z.w.i - 48);
         if (target_pos.z.w.i >= 512) {
             target_pos.z.w.i = caster_obj->position->z.w.i;
         }

@@ -36,14 +36,6 @@ typedef struct CoordinateSpriteObjectBody {
 typedef struct DelayAndFadeParticleBody {
     struct LinkedPathEffectBody *owner;
 } DelayAndFadeParticleBody;
-typedef struct ovl_188898c_818694D4_Motion {
-    Fixed1616 x;
-    Fixed1616 y;
-    Fixed1616 z;
-    Fixed1616 dx;
-    Fixed1616 dy;
-    Fixed1616 dz;
-} ovl_188898c_818694D4_Motion;
 typedef struct ovl_188898c_818694D4_Lookup {
     u8 pad00[8];
     void *key;
@@ -76,7 +68,6 @@ s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads
 #include "shared/sprite_source.h"
 struct ObjectNodeHeader;
 #include "dungeon/effect/sprite/rising_entries.h"
-s32 check_left_tile_and_center_height(s32 x, s32 y, s32 z);
 extern u8 D_80025368[];
 static __inline__ s32 first_delta_s32_s32(s32 end, s32 start);
 void apply_status_to_nearby_actors(s32 x, s32 y, void *kind, s32 flags);

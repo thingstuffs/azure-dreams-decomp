@@ -136,7 +136,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
             x_distance = (s32)NODE_HEADER(node)->position;
             motion->unk_28.v = ((s32 *)x_distance)[0];
             motion->unk_2C.v = ((s32 *)x_distance)[1];
-            height = entity_height_offsets[((ActorRecord *)motion->unk_4C->target)->species];
+            height = entity_height_offsets[motion->unk_4C->target->species];
             position_z = ((s32 *)x_distance)[2];
             x_distance = motion->unk_28.w.i;
             motion->unk_30.v = position_z - (height << 15);

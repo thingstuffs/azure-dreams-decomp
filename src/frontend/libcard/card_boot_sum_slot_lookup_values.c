@@ -15,7 +15,7 @@
 s32 card_boot_sum_slot_lookup_values(void) {
     s32 sum = 0;
     s32 entry_index = 0;
-    u8 *lookup_table = D_80028020;
+    u8 *lookup_table = card_saved_building_lookup_bytes;
     u8 *page_cursor = (u8 *)0x80010000;
 
     for (; entry_index < 0x22; entry_index++) {

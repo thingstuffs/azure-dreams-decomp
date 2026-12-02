@@ -607,7 +607,7 @@ void restore_spawns_and_place_floor_traps(void) {
     u8 y;
     DungeonFloorGenerationState *floor_config;
     floor_spawns_isolated_8028BF0C_SpawnPosition *position;
-    floor_spawns_isolated_8028BF0C_SpawnMeta *meta;
+    DungeonItemEntry *meta;
     s32 *limits;
     u32 *initial;
     s32 slot;
@@ -633,11 +633,11 @@ void restore_spawns_and_place_floor_traps(void) {
     slot = 0;
     initial = level_experience_table;
     limits = (s32 *)(initial + 1);
-    meta = ((floor_spawns_isolated_8028BF0C_SpawnMeta *)floor_objects);
+    meta = floor_objects;
     position = dungeon_floor_object_positions;
     do {
-        if (meta[slot].state == 0x13) {
-            existing_type = meta[slot].type;
+        if (meta[slot].kind == 0x13) {
+            existing_type = meta[slot].unk_00;
             availability = find_or_retain_sprite_resource_slot(existing_type, 1);
             if (availability != 0) {
                 object = load_monster_code_module(existing_type, availability, 1)
@@ -647,7 +647,7 @@ void restore_spawns_and_place_floor_traps(void) {
                     func_80042640(object, existing_type);
                     object->town_monster_slot = 0xFF;
                     object->ai_mode = 0;
-                    initial_value = initial[(s8)meta[slot].unk2];
+                    initial_value = initial[meta[slot].amount];
                     object->experience = initial_value;
                     if (initial_value >= limits[object->level]) {
                         s32 *loop_limits;
@@ -680,24 +680,24 @@ void restore_spawns_and_place_floor_traps(void) {
     trap_state = 0x15;
     position = dungeon_floor_object_positions;
     trap_budget = current_dungeon_floor / 2 + (value & 0x3F);
-    meta = ((floor_spawns_isolated_8028BF0C_SpawnMeta *)floor_objects);
+    meta = floor_objects;
 
     for (; slot < 0x20; slot++) {
-        if (meta[slot].state == trap_state) {
+        if (meta[slot].kind == trap_state) {
             x = position[slot].x;
             y = position[slot].y;
-            trap_type = meta[slot].type;
-            spawn_variant = meta[slot].unk2;
-            spawn_marker = meta[slot].unk3;
+            trap_type = meta[slot].unk_00;
+            spawn_variant = meta[slot].amount;
+            spawn_marker = meta[slot].unk_03;
             spawn_height = -0x400;
         } else {
             if ((floor_loaded_content_flags[0] & 8) || slot >= spawn_limit) continue;
-            meta[slot].state = 0;
-            meta[slot].type = 0;
+            meta[slot].kind = 0;
+            meta[slot].unk_00 = 0;
             trap_budget += generate_random_value() & 0xF;
             store_type = random_dungeon_range_16(1, 0x13);
             trap_type = store_type;
-            flags = *(u16 *)(D_800735C4[0] + (trap_type * 0xC));
+            flags = *(u16 *)(dungeon_trap_definitions_pointer[0] + (trap_type * 0xC));
             flag_bits = flags & 0x3000;
             shifted_flag_bits = flag_bits << 16;
             if (flag_bits == 0x3000) continue;
@@ -705,8 +705,8 @@ void restore_spawns_and_place_floor_traps(void) {
             if (trap_budget < trap_cost) continue;
             trap_budget -= trap_cost;
             if (!((dungeon_floor_flags & 0x20000000) || ((u8)(trap_type - 0xF) >= 2))) continue;
-            meta[slot].state = trap_state;
-            meta[slot].type = store_type;
+            meta[slot].kind = trap_state;
+            meta[slot].unk_00 = store_type;
             do {
             } while ((s16)select_dungeon_spawn_tile(&x, &y) < 0);
             position[slot].x = x;
@@ -715,8 +715,8 @@ void restore_spawns_and_place_floor_traps(void) {
             spawn_marker = 0x80;
             spawn_height = -0x400;
         }
-        meta[slot].unk2 = spawn_variant;
-        meta[slot].unk3 = spawn_marker;
+        meta[slot].amount = spawn_variant;
+        meta[slot].unk_03 = spawn_marker;
         floor_height = sample_terrain_surface_height((x << 6) | 0x20,
                                (y << 6) | 0x20,
                                spawn_height);

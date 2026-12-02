@@ -32,7 +32,7 @@ static __inline__ u8 direction_matches(DungeonRoomEntry *entry, u8 direction) {
 }
 
 /* Select a different route point, store its coordinates and update the actor's facing. */
-s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
+s32 select_actor_route_target(u8 *actor_held, s32 kind, ActorRecord *actor, u16 *out) {
     DungeonRoomEntry *s1;
     DungeonRoomEntry *scan_entry;
     DungeonRoomEntry *entry;
@@ -47,12 +47,12 @@ s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
     u8 bitmap[8];
 
     if (*(s8 *)(actor_held + 0x26) >= 0) {
-        b72 = work_p[0x72];
-        b73 = work_p[0x73];
+        b72 = (u8)actor->target_tile_x;
+        b73 = (u8)actor->target_tile_y;
         if (!(((b72 | b73) != 0) && (*(s8 *)(actor_held + 0x26) == (s16)kind))) {
-            work_p[0x73] = 0;
-            work_p[0x72] = 0;
-            work_p[0x67] = 0;
+            actor->target_tile_y = 0;
+            actor->target_tile_x = 0;
+            actor->unk_67 = 0;
             actor_held[0x27] = 0xFF;
             s1 = get_active_room_entries(*(s8 *)(actor_held + 0x26));
             if (s1 != 0) {
@@ -61,7 +61,7 @@ s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
                     scan_entry = (DungeonRoomEntry *)((unsigned long)(i * sizeof(DungeonRoomEntry)) + (unsigned long)s1);
                     if (scan_entry->x != 0 && abs(actor_held[0x24] - scan_entry->x) < 2 && abs(actor_held[0x25] - scan_entry->y) < 2) {
                         actor_held[0x27] = i;
-                        work_p[0x67] = scan_entry->kind;
+                        actor->unk_67 = scan_entry->kind;
                         break;
                     }
                 }
@@ -75,7 +75,7 @@ s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
                         s0 = mod;
                         if (cand_entry->x != 0) {
                             if (actor_held[0x27] != (s16)mod) {
-                                match = direction_matches(cand_entry, work_p[0x67]);
+                                match = direction_matches(cand_entry, actor->unk_67);
                                 if (match) {
                                     goto L_BCB8;
                                 }
@@ -102,7 +102,7 @@ s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
                         s0 = mod;
                         if (entry->x != 0) {
                             if (actor_held[0x27] != (s16)mod) {
-                                match = direction_matches(entry, work_p[0x67]);
+                                match = direction_matches(entry, actor->unk_67);
                                 if (match) {
                                     goto L_BCB8;
                                 }
@@ -121,13 +121,13 @@ s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
             s16 d;
             s8 n;
 
-            d = (((s16)*(u16 *)(work_p + 0x2A) >> 9) - 4) & 7;
+            d = ((actor->facing >> 9) - 4) & 7;
             *(s32 *)&bitmap[0] = 0;
             *(s32 *)&bitmap[4] = 0;
             bitmap[d] = 1;
             bitmap[(d + 1) & 7] = 1;
             bitmap[(d - 1) & 7] = 1;
-            angle = get_rounded_facing_and_rounding_flag(actor_held[0x24], actor_held[0x25], *(s8 *)(work_p + 0x72), *(s8 *)(work_p + 0x73),
+            angle = get_rounded_facing_and_rounding_flag(actor_held[0x24], actor_held[0x25], actor->target_tile_x, actor->target_tile_y,
                 out) & 0xFFF;
             d = ((angle >> 9) - 4) & 7;
             bitmap[d] = 1;
@@ -142,8 +142,8 @@ s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
                     n = d;
                 }
                 if (bitmap[n] == 0) {
-                    if ((s16)sample_terrain_surface_height((u16)(direction_x_offsets[n] + (actor_held[0x24] << 6)), (u16)(direction_y_offsets[n] + (actor_held[0x25] << 6)), *(u16 *)(work_p + 0x88) - 0x20) < 0x200) {
-                        *(u16 *)(work_p + 0x2A) = d << 9;
+                    if ((s16)sample_terrain_surface_height((u16)(direction_x_offsets[n] + (actor_held[0x24] << 6)), (u16)(direction_y_offsets[n] + (actor_held[0x25] << 6)), (u16)actor->ground_height - 0x20) < 0x200) {
+                        actor->facing = d << 9;
                         return 0;
                     }
                 }
@@ -152,19 +152,19 @@ s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out) {
         }
 
 L_BCB8:
-        work_p[0x72] = s1[s0].x;
-        work_p[0x73] = s1[s0].y;
-        work_p[0x67] = s1[s0].kind;
-        *(u16 *)(work_p + 0x2A) = get_rounded_facing_and_rounding_flag(actor_held[0x24], actor_held[0x25], *(s8 *)(work_p + 0x72), *(s8 *)(work_p + 0x73), out);
+        actor->target_tile_x = s1[s0].x;
+        actor->target_tile_y = s1[s0].y;
+        actor->unk_67 = s1[s0].kind;
+        actor->facing = get_rounded_facing_and_rounding_flag(actor_held[0x24], actor_held[0x25], actor->target_tile_x, actor->target_tile_y, out);
         actor_held[0x27] = s0;
     } else {
         s32 dir;
 
         actor_held[0x27] = 0xFF;
-        dir = ((*(s16 *)(work_p + 0x2A) - actor_turn_angle_offsets[1]) >> 9) & 7;
+        dir = ((actor->facing - actor_turn_angle_offsets[1]) >> 9) & 7;
         if ((s16)sample_terrain_surface_height((u16)(direction_x_offsets[dir] + (actor_held[0x24] << 6)), (u16)(direction_y_offsets[dir] + (actor_held[0x25] << 6)),
-                *(u16 *)(work_p + 0x88) - 0x20) < 0x200) {
-            *(u16 *)(work_p + 0x2A) = dir << 9;
+                (u16)actor->ground_height - 0x20) < 0x200) {
+            actor->facing = dir << 9;
         }
     }
     return 0;

@@ -7,7 +7,7 @@
 #include "town/player/state.h"
 struct S_8046C8C4_0;
 
-extern u8 *D_80019BBC;
+extern u8 *scene_progress_event_entry;
 
 /* Shop slot fill: take the next entry (or the default record) into slot arg1 and redraw. */
 s32 fill_shop_slot_and_redraw(void *owner, s32 slot_index)
@@ -28,7 +28,7 @@ s32 fill_shop_slot_and_redraw(void *owner, s32 slot_index)
             (s32)&D_800170B4;
     }
 
-    D_80019BBC[5] = value;
+    scene_progress_event_entry[5] = value;
     scene_choice_index = value;
     set_flag_from_indexed_entry(owner, slot_index);
     return 0;

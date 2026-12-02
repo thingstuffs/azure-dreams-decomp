@@ -38,8 +38,8 @@ void *layout_three_display_elements(ActorRecord *actor, ItemMenuPart **elements,
     elements[1]->handler = content;
     elements[2]->position->x = -0x18;
     elements[2]->position->y = 0x30;
-    elements[2]->handler = &D_800D1794;
-    set_complementary_entry_bytes(&D_800D1794, actor->hp);
-    set_complementary_entry_bytes(&D_800D1794 + 0xC, actor->max_hp);
+    elements[2]->handler = &hp_bar_sprite_commands;
+    set_complementary_entry_bytes(&hp_bar_sprite_commands, actor->hp);
+    set_complementary_entry_bytes(&hp_bar_sprite_commands + 0xC, actor->max_hp);
     return elements;
 }

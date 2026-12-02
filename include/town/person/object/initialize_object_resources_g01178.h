@@ -33,21 +33,21 @@ typedef struct S_800C5214_0 {
 void create_resource_display_object(s16 resource_index);
 /* extern */
 /* extern */
-extern M2C_UNK D_800D50DC;
-extern M2C_UNK D_800D50F0;
-extern M2C_UNK D_800D50F8;
-extern M2C_UNK D_800D5120;
-extern M2C_UNK D_800D5124;
+extern M2C_UNK camera_chase_heading_entries;
+extern M2C_UNK camera_chase_animation_lists;
+extern M2C_UNK camera_chase_descriptor;
+extern M2C_UNK camera_chase_state_handlers;
+extern M2C_UNK camera_chase_script_action_handlers;
 extern Rec_D_80100D98 town_position_reference_state;
 extern void tcame_chase_fix(s32 *chase_fix);
-extern s32 D_80113208[];
+extern s32 camera_chase_override_target[];
 extern u8 message_motion_type_b[];
 extern void D_800C5100(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 /* object in create_gray_sprite_user_object */
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 extern u8 D_800345B8[];
 extern u8 D_800C52D0[];
-extern u8 D_800F148C[];
+extern u8 dimmed_sprite_source[];
 
 /* Shared import declarations; data casts preserve each measured view. */
 #include "town/person/object_setup.h"

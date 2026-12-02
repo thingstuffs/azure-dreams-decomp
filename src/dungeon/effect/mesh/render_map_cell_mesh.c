@@ -184,7 +184,7 @@ void render_map_cell_mesh(void) {
         s32 max_height;
 
         surface_height = sample_terrain_surface_height((u16)view->camera_position.camera_position_x, (u16)view->camera_position.camera_position_y,
-            (s16) (view->camera_position.camera_position_z - 0x20));
+            view->camera_position.camera_position_z - 0x20);
 
         coord = surface_height;
         if (coord < 0x201) {

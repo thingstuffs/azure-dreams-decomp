@@ -16,7 +16,7 @@ void initialize_washed_dish_effect(TownObjectRecord *object, ObjectPosition *unu
 
     NODE_HEADER(object)->update_callback = &select_washed_dish_record_or_retire;
     dish_counter = 0x14;
-    resource_base = D_800F8A70;
+    resource_base = washed_dish_sprite_sources;
     context->source = (s8 *)resource_base + 0xF0;
     register_node_if_unregistered(object, (project_sprite_chain));
 }
@@ -42,7 +42,7 @@ void select_washed_dish_record_or_retire(TownObjectRecord *object, ObjectPositio
     } else if (dish_counter >= 21) {
         dish_counter = 20;
     }
-    record_holder->source = &D_800F8A70[D_800D0E40[1]];
+    record_holder->source = &washed_dish_sprite_sources[D_800D0E40[1]];
 }
 
 /* washed_dish_suu_set: Set and return the washed dish count. */

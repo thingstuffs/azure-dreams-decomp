@@ -1,39 +1,29 @@
 #include "common.h"
+#include "town/player/record.h"
 #include "shared/object_node.h"
 #include "shared/town_handler_entries.h"
 #include "town/player/object.h"
 #include "town/player.h"
 
-typedef struct {
-    void *callback0;
-    void *callback4;
-    u8 pad08[2];
-    s16 timer;
-    u8 pad0C[4];
-    s16 id;
-    u8 pad12[0x24];
-    s16 x;
-    s16 y;
-} Entity;
 
-extern void dispatch_selected_entry_if_nonzero(void *entries, void *record,void *handler_param);
+extern void dispatch_selected_entry_if_nonzero(void *entries, struct TownPlayerRecord *record,void *handler_param);
 
-extern Entity scene_object_payload_alias;
+extern s32 scene_object_payload_alias;
 
 
 
 /* Initialize the entity's callbacks, ID, position, and timer. */
 void initialize_player_entity_callbacks(s32 entity_id, s32 x, s32 y) {
-    Entity *entity = &scene_object_payload_alias;
+    TownPlayerRecord *entity = (TownPlayerRecord *)&scene_object_payload_alias;
     ObjectNodeHeader *node = NODE_HEADER(entity);
     struct SpriteFrameState *sprite = node->sprite;
 
     clear_object_velocity(node->position);
     dispatch_selected_entry_if_nonzero(approach_action_handler_table, entity, sprite);
-    scene_object_payload_alias.callback0 = invoke_object_state_callback;
-    entity->callback4 = &D_8009A724;
-    entity->id = entity_id & 0xFFF;
-    entity->x = x;
-    entity->y = y;
+    entity->action_callback = invoke_object_state_callback;
+    entity->sub_callback = &D_8009A724;
+    entity->facing = entity_id & 0xFFF;
+    entity->target_x = x;
+    entity->target_y = y;
     entity->timer = 8;
 }

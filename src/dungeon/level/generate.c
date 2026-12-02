@@ -276,7 +276,7 @@ retry:
 
         {
             s32 position_page;
-            u8 *meta;
+            DungeonItemEntry *meta;
             u8 *position;
 
             slot_index = 0;
@@ -284,7 +284,7 @@ retry:
             meta = floor_objects;
 
             do {
-                position_page = (meta + slot_index * 4)[1];
+                position_page = meta[slot_index].kind;
                 if ((position_page != 0) && ((position + slot_index * 24)[6] == x) &&
                     ((position + slot_index * 24)[7] == y)) {
                     goto retry;
@@ -760,11 +760,11 @@ void load_dungeon_layout(s16 layout_number)
         data++;
         ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field6 = x_or_marker;
         ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field7 = *data++;
-        ((floor_generate_isolated_80285464_RecD *)floor_objects)[entry_index].f0 = *data++;
-        ((floor_generate_isolated_80285464_RecD *)floor_objects)[entry_index].f1 = *data++;
-        ((floor_generate_isolated_80285464_RecD *)floor_objects)[entry_index].f3 = *data++;
-        ((floor_generate_isolated_80285464_RecD *)floor_objects)[entry_index].f2 = *data++;
-        ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field8 = floor_object_sprite_sources[((floor_generate_isolated_80285464_RecD *)floor_objects)[entry_index].f0];
+        floor_objects[entry_index].unk_00 = *data++;
+        floor_objects[entry_index].kind = *data++;
+        floor_objects[entry_index].unk_03 = *data++;
+        floor_objects[entry_index].amount = *data++;
+        ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field8 = floor_object_sprite_sources[floor_objects[entry_index].unk_00];
         cycle_map_cell_flags(((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field6,
                              ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field7,
                              TILE_HAS_OBJECT);
@@ -776,16 +776,16 @@ void load_dungeon_layout(s16 layout_number)
         dungeon_floor_flags |= 0x10000000;
         ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field6 = *data++;
         ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field7 = *data++;
-        ((floor_generate_isolated_80285464_RecD *)floor_objects)[entry_index].f0 = *data++;
-        ((floor_generate_isolated_80285464_RecD *)floor_objects)[entry_index].f1 = *data++;
-        ((floor_generate_isolated_80285464_RecD *)floor_objects)[entry_index].f3 = *data++;
-        ((floor_generate_isolated_80285464_RecD *)floor_objects)[entry_index].f2 = *data++;
+        floor_objects[entry_index].unk_00 = *data++;
+        floor_objects[entry_index].kind = *data++;
+        floor_objects[entry_index].unk_03 = *data++;
+        floor_objects[entry_index].amount = *data++;
         entry_index++;
     }
     data += 2;
     while (entry_index < 32) {
-        ((floor_generate_isolated_80285464_RecD *)floor_objects)[entry_index].f1 = 0;
-        ((floor_generate_isolated_80285464_RecD *)floor_objects)[entry_index].f0 = 0;
+        floor_objects[entry_index].kind = 0;
+        floor_objects[entry_index].unk_00 = 0;
         entry_index++;
     }
 
@@ -991,10 +991,10 @@ s32 setup_dungeon_floor_encounters(void)
             } else if (current_dungeon_floor == 0x1F && test_resident_bit(0x1389) == 0) {
                 dungeon_floor_object_positions[6] = 1;
                 dungeon_floor_object_positions[7] = 1;
-                floor_objects[0] = MONSTER_BELDO;
-                floor_objects[1] = 0x13;
-                floor_objects[3] = 0;
-                floor_objects[2] = 0x63;
+                floor_objects[0].unk_00 = MONSTER_BELDO;
+                floor_objects[0].kind = 0x13;
+                floor_objects[0].unk_03 = 0;
+                floor_objects[0].amount = 0x63;
                 dungeon_floor_flags |= 0x10000000;
             }
 
@@ -2598,7 +2598,7 @@ void initialize_random_room_slot(DungeonRoom *room, s32 unused)
     s32 y_roll;
     s32 slot_index;
     int y_offset;
-    u8 *slot_info;
+    DungeonItemEntry *slot_info;
     if (!((dungeon_floor_flags) & 0x10000000)) {
         random_bonus = generate_random_value() & 7;
         room_area = room->h * room->w;
@@ -2609,18 +2609,18 @@ void initialize_random_room_slot(DungeonRoom *room, s32 unused)
         }
         slot_index = 0;
         for (; slot_index < 0x20; slot_index++) {
-            slot_info = (u8 *)((u32 *)floor_objects + slot_index);
+            slot_info = &floor_objects[slot_index];
             slot_data = dungeon_floor_object_positions + slot_index * 0x18;
-            if ((*((u8 *) (((s8 *) slot_info) + 1))) == 0) {
+            if (slot_info->kind == 0) {
                 x_offset = random_dungeon_range_16(0, (room->w - 1) & 0xFFFF) & 0xFFFF;
                 y_roll = random_dungeon_range_16(0, (room->h - 1) & 0xFFFF);
                 y_offset = y_roll & 0xFFFF;
                 *((((s8 *) slot_data) + 6)) = (s8) (room->x + x_offset);
                 *((((s8 *) slot_data) + 7)) = (s8) (room->y + y_offset);
-                *((u8 *) (((s8 *) slot_info) + 0)) = 0x13;
-                *((u8 *) (((s8 *) slot_info) + 1)) = 0x15U;
-                *((u8 *) (((s8 *) slot_info) + 3)) = (u8) 0xC0;
-                *((((s8 *) slot_info) + 2)) = (s8) size;
+                slot_info->unk_00 = 0x13;
+                slot_info->kind = 0x15U;
+                slot_info->unk_03 = (u8) 0xC0;
+                slot_info->amount = (s8) size;
                 *((s32 *) (((s8 *) slot_data) + 8)) = 0;
                 return;
             }
@@ -2671,7 +2671,7 @@ void place_room_trap_records(DungeonRoom *rect, s32 update_id)
                 ((D_800E39C8_entry *)dungeon_floor_object_positions)[slot_index].field6 = (u8)rect->x + x_offset;
                 ((D_800E39C8_entry *)dungeon_floor_object_positions)[slot_index].field7 = (u8)rect->y + y_offset;
                 if (special_roll == 0) {
-                    ((floor_generate_isolated_8028A0F4_DungeonSlot *)floor_objects)[slot_index].kind = 7;
+                    floor_objects[slot_index].unk_00 = 7;
                 } else {
                     kind_roll = generate_random_value() & 0xFFFF;
                     item_kind = (kind_roll % 19) + 1;
@@ -2681,11 +2681,11 @@ void place_room_trap_records(DungeonRoom *rect, s32 update_id)
                     if ((item_flags & 0x3000) == 0x3000) {
                         continue;
                     }
-                    ((floor_generate_isolated_8028A0F4_DungeonSlot *)floor_objects)[slot_index].kind = stored_kind;
+                    floor_objects[slot_index].unk_00 = stored_kind;
                 }
-                ((floor_generate_isolated_8028A0F4_DungeonSlot *)floor_objects)[slot_index].f1 = 0x15;
-                ((floor_generate_isolated_8028A0F4_DungeonSlot *)floor_objects)[slot_index].f3 = 0x80;
-                ((floor_generate_isolated_8028A0F4_DungeonSlot *)floor_objects)[slot_index].f2 = 0;
+                floor_objects[slot_index].kind = 0x15;
+                floor_objects[slot_index].unk_03 = 0x80;
+                floor_objects[slot_index].amount = 0;
                 cycle_map_cell_flags(((D_800E39C8_entry *)dungeon_floor_object_positions)[slot_index].field6,
                                      ((D_800E39C8_entry *)dungeon_floor_object_positions)[slot_index].field7,
                                      TILE_HAS_OBJECT);

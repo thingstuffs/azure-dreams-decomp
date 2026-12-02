@@ -10,7 +10,7 @@ void turn_object_after_timeout(TownObjectRecord *object, s32 unused, void *updat
     remainingTicks = object->timer - 1;
     object->timer = remainingTicks;
     if ((remainingTicks << 0x10) <= 0) {
-        initialize_object_entries((object), updateContext, D_800D6268);
+        initialize_object_entries((object), updateContext, mia_stalker_turn_heading_entries);
         object->state_callback.as_pm = &D_800C8FF0;
         object->heading = 0xC00;
         object->timer = (u16) (object->variant * 3);
@@ -26,7 +26,7 @@ void decrement_entity_timer_updating_motion(TownObjectRecord *entity, ObjectPosi
     entity->timer = ticks_left;
     transition_context = context;
     if ((s16) ticks_left < 0) {
-        initialize_object_entries((entity), transition_context, D_800D6268);
+        initialize_object_entries((entity), transition_context, mia_stalker_turn_heading_entries);
         entity->timer = 3U;
         entity->state_callback.as_pm = &slide_until_countdown_expires;
         entity->heading = 0xC00;

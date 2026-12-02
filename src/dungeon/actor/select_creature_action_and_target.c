@@ -37,6 +37,7 @@ extern s32 get_actor_height_difference();
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item.h"
 #include "dungeon/actor/effect.h"
+#include "dungeon/item/actor_target.h"
 extern s32 check_entity_interaction_compatibility();
 extern s32 get_action_slot_range(ActorRecord *actor, s32 entry_index);
 extern s32 check_left_tile_and_center_height();
@@ -798,7 +799,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         return 2;
     }
     if ((s8)position->room_index >= 0) {
-        select_actor_route_target((u8 *)position, creature->route_room, (u8 *)creature, &creature->action_state_flags);
+        select_actor_route_target((u8 *)position, creature->route_room, creature, &creature->action_state_flags);
     } else {
         flee_player_pos = &reference_tile_object;
         if ((s16)get_tile_chebyshev_distance(position, flee_player_pos) == 1) {
@@ -931,7 +932,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
                     break;
                 }
                 {
-                    s16 next_height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0, ((tile_y << 6) + 0x20) & 0xFFE0, (s16)(height - 0x20));
+                    s16 next_height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0, ((tile_y << 6) + 0x20) & 0xFFE0, height - 0x20);
                     if (next_height < (s16)height) {
                         break;
                     }

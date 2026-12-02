@@ -52,12 +52,6 @@ typedef struct {
     s32 object;
 } floor_spawns_isolated_8028BC54_DungeonCell;
 typedef struct {
-    u8 type;
-    u8 state;
-    u8 unk2;
-    u8 unk3;
-} floor_spawns_isolated_8028BF0C_SpawnMeta;
-typedef struct {
     u8 pad0[6];
     u8 x;
     u8 y;
@@ -81,7 +75,7 @@ extern s16 spawn_category_weight_totals[];
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "engine/entity/experience_data.h"
 extern floor_spawns_isolated_8028BF0C_SpawnPosition dungeon_floor_object_positions[];
-extern u8 *D_800735C4[];
+extern u8 *dungeon_trap_definitions_pointer[];
 #include "dungeon/level/floor_object_sprite_sources.h"
 extern void select_record_entry_and_value(void *state, void *entries, short index);
 extern void func_80042640(void *, s32);
@@ -106,5 +100,4 @@ void draw_dungeon_value_and_label(void);
 extern u8 floor_special_item_selected[];
 extern u8 item_category_groups[];
 extern s16 current_dungeon_floor;
-extern u8 floor_objects[];
 #endif

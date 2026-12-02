@@ -18,12 +18,12 @@
 #include "town/player/position/handle_resolves_movement_collisions_along_one_axis_using_boundary_probes_tile_api.h"                      /* extern */
 
 /* Advance the state counter and update the entity, handling threshold and flag transitions. */
-void update_airborne_object_with_land_timer(TownObjectRecord *state, ObjectPosition *entity, SpriteFrameState *context) {
+void update_airborne_object_with_land_timer(TownPlayerRecord *state, ObjectPosition *entity, SpriteFrameState *context) {
     s16 threshold;
     u16 counter;
 
-    counter = ((u16)state->unk_0A) + 1;
-    state->unk_0A = counter;
+    counter = ((u16)state->timer) + 1;
+    state->timer = counter;
     if ((s16) counter == 6) {
         dispatch_selected_entry_if_nonzero(action_object_handler_table, state, context);
     }

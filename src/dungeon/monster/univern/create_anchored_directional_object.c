@@ -682,6 +682,7 @@ void advance_univern_stored_path(ActorRecord *motion, ObjectPosition *unused, Sp
     }
 }
 #include "dungeon/monster/univern.h"
+#include "dungeon/item/actor_target.h"
 
 /* Chooses a clear step or attack, records the actor's path, and updates occupied tiles and movement
  * counts. */
@@ -774,13 +775,13 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data,(u8)(position_data->tile_x),(u8)(position_data->tile_y),actor_data->facing);
@@ -810,7 +811,7 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1564,13 +1565,13 @@ void advance_univern_flight(ActorRecord *body, ObjectPosition *motion, SpriteFra
 
 /* Moves and fades the defeated actor, awards experience, clears tile occupancy, and unlinks the actor. */
 void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, MotionDeltaView *motion, R17_80173614_S_func_80C17E14_2 *sprite,
-    R17_80173614_S_func_80C17E14_3 *entity) {
+    ActorRecord *entity) {
     s32 direction_offset;
     s32 offset_x;
     s32 offset_y;
     s32 state;
 
-    direction_offset = (entity->unk_6A >> 8) & 0xE;
+    direction_offset = (entity->movement_facing >> 8) & 0xE;
     offset_x = *(s16 *)((u8 *)dir_step_x + direction_offset);
     offset_y = *(s16 *)((u8 *)dir_step_y + direction_offset);
     state = action->unk_9B;
@@ -1592,7 +1593,7 @@ void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, Moti
         u32 clear_bit_18;
         u16 action_flags;
 
-        entity_status = entity->unk_14;
+        entity_status = entity->flags14;
         if (entity_status & 0x4000) {
             if (!(entity_status & 0x20000000)) {
                 announce_familiar_defeat(entity);
@@ -1605,10 +1606,10 @@ void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, Moti
         clear_bit_18 = 0xFFFBFFFF;
         action_flags |= 8;
         action->unk_98 = action_flags;
-        entity_flags = entity->unk_1C;
+        entity_flags = entity->flags1C;
         entity_flags &= clear_bit_27;
         entity_flags &= clear_bit_18;
-        entity->unk_1C = entity_flags;
+        entity->flags1C = entity_flags;
         sprite->unk_10 = 0x60;
         sprite->unk_12 = 0xFF80;
         sprite->unk_14 |= 0xC;
@@ -1631,7 +1632,7 @@ void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, Moti
         u16 next_brightness;
         u8 brightness;
 
-        entity->unk_1C |= 0x10000000;
+        entity->flags1C |= 0x10000000;
         brightness = action->unk_96.unk_00_u8;
         sprite->unk_0E = brightness;
         sprite->unk_0D = brightness;
@@ -1648,7 +1649,7 @@ void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, Moti
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
 
-        entity_flags = entity->unk_1C;
+        entity_flags = entity->flags1C;
         sound_x = sprite->unk_24;
         sound_y = sprite->unk_25;
         sound_kind = 0x3000;

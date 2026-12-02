@@ -191,7 +191,7 @@ void initialize_town_map_object_state(s32 mode, s32 *list, u8 *init_context, u8 
         town_map_selection = *record->entries;
     }
     record->update = advance_town_map_countdown_callback;
-    *(s16 *)&record->timer = (s16)(s8)D_800CFC38[mode];
+    *(s16 *)&record->timer = (s16)(s8)town_map_countdown_ticks[mode];
     record->next_update = D_800CFC44[mode];
     if (mode == 9) {
         unlink_node_if_registered(record);
@@ -308,12 +308,12 @@ void handle_town_map_input(town_map_7FFEE4F8_S_8008BC58_0 *object, ObjectPositio
             buttons = (input->pressed_buttons);
             if (buttons & 0x40) {
                 town_map_status = 1;
-                call_script(D_80072214);
+                call_script(town_map_confirm_script);
                 return;
             }
             if (buttons & 0x20) {
                 town_map_status = 1;
-                call_script(D_80072210);
+                call_script(town_map_cancel_script);
                 return;
             }
         } else {

@@ -1,11 +1,12 @@
 #include "common.h"
+struct TownPlayerRecord;
 #include "shared/action_handler_tables_data.h"
 #include "shared/object_node.h"
 #include "town/player/object.h"
 #include "town/data.h"
 #include "town/player.h"
 
-extern void dispatch_selected_entry_if_nonzero(void *entries, void *record,void *handler_param);
+extern void dispatch_selected_entry_if_nonzero(void *entries, struct TownPlayerRecord *record,void *handler_param);
 
 extern u8 scene_object_payload_alias[];
 

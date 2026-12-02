@@ -11,7 +11,7 @@ s32 find_target_index_in_list(void) {
     s32 first_entry;
     s32 target;
 
-    memcpy(entries, D_80089260, sizeof(entries));
+    memcpy(entries, town_monster_capacity_building_ids, sizeof(entries));
     first_entry = entries[0];
 
     target = (s32)0x80010000;

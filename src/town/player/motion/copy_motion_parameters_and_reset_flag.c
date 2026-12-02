@@ -7,7 +7,7 @@
 
 
 /* Initialize the record from source fields, preserve its current value, and clear the global flag. */
-void copy_motion_parameters_and_reset_flag(void *record_arg, ObjectPosition *source) {
+void copy_motion_parameters_and_reset_flag(TownPlayerRecord *record_arg, ObjectPosition *source) {
     TownPlayerRecord *record = record_arg;
 
     u16 saved_value;

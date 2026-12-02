@@ -37,7 +37,7 @@ void update_tako_target(TakoChildBody *entity, ObjectPosition *motion, SpriteFra
     advance_sprite_animation_and_textures(sprite);
     if (entity->flags & 4) {
         if (sprite->frame_entry == (void *)tako_minigame_sprites) {
-            select_record_entry_and_value(sprite, D_800F79E8, 0);
+            select_record_entry_and_value(sprite, tako_target_alternate_sprite_frames, 0);
         }
     }
     if (sprite->flags & 0x6000) {

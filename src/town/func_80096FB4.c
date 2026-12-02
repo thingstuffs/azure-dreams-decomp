@@ -10,9 +10,9 @@
 
 #include "town/player.h"
 
-void init_sound_threshold_action(s32 **record, ObjectPosition *unused_position, s32 setup_value) {
+void init_sound_threshold_action(TownPlayerRecord *record, ObjectPosition *unused_position, s32 setup_value) {
     SD_Call(0x512);
     store_input_angle(record);
-    dispatch_selected_entry_if_nonzero(action_object_handler_table, (struct TownObjectRecord *)(record), (void *)(setup_value));
-    *record = update_airborne_object_until_ground;
+    dispatch_selected_entry_if_nonzero(action_object_handler_table, record, (void *)(setup_value));
+    record->action_callback = update_airborne_object_until_ground;
 }

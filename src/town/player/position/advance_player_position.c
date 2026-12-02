@@ -12,7 +12,7 @@
 
 
 /* Advance the object's position and handle crossing the sampled limit. */
-void advance_player_position(TownObjectRecord *context, ObjectPosition *object, SpriteFrameState *sprite) {
+void advance_player_position(TownPlayerRecord *context, ObjectPosition *object, SpriteFrameState *sprite) {
     s16 limit;
 
     object->z.v = (s32) (object->z.v + object->velocity_z.v);

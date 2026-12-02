@@ -29,17 +29,17 @@ void init_scene_list_node(void *record, struct ObjectPosition *position, struct 
 void init_scene_node_mode_1(void *record, struct ObjectPosition *position, void *bounds);
 void init_scene_node_mode_2(void *record, struct ObjectPosition *position, struct CollisionBounds *bounds);
 
-extern u8 D_00000694[];
-extern u8 D_000006BC[];
+extern u8 devkit_setup_assert_format[];
+extern u8 devkit_setup_assert_filename[];
 extern u8 D_00000730[];
 extern u8 D_00000758[];
 extern s32 D_00000DA0;
 extern u8 D_00000E0C[];
 extern s32 D_00000E48;
 extern s32 *D_00000E64[];
-extern u8 D_00000FE4[];
-extern s32 D_00001020;
-extern s32 *D_0000103C[];
+extern u8 devkit_setup_scene_list_rows[];
+extern s32 devkit_setup_list_entered_flag;
+extern s32 *devkit_setup_row_index_lookup_pointer[];
 extern char D_A0700184[];
 extern char D_A07001AC[];
 extern s32 D_A0700B28[];

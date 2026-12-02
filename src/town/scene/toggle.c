@@ -7,7 +7,7 @@
 #include "town/player/state.h"
 
 extern u8 scene_event_data[];
-extern M2C_UNK D_8001605E;
+extern M2C_UNK home_bath_alt_default_script;
 extern M2C_UNK D_800162A4;
 extern s32 *D_80017760;
 
@@ -25,7 +25,7 @@ void toggle_active_scene_event(void) {
     toggle = ((s32)state->event_data) + (state->entry_index * 8);
     if (*toggle != 0) {
         dispatch_base_2 = state->position;
-        dispatch_base_2->default_script = &D_8001605E;
+        dispatch_base_2->default_script = &home_bath_alt_default_script;
     } else {
         dispatch_base = state->position;
         dispatch_base->default_script = scene_event_data;

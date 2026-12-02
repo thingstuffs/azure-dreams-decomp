@@ -478,33 +478,33 @@ void advance_block_path_slot_d(void *motion, ObjectPosition *update_param, void 
         if (!(g_dungeon_status.flags & 0x80)) {
             if (!(((CL_CC5000_80171590_S_80171590_1 *)entity)->unk_14 & 0x8000)) {
                 begin_block_hop_slot_d(motion, update_param, entity, state);
-                ((CL_CC5000_80171590_S_80171590_2 *)motion)->unk_A4 = stored_result;
+                ((ActorRecord *)motion)->unk_A4.halves.low.s = stored_result;
             } else {
-                ((CL_CC5000_80171590_S_80171590_2 *)motion)->unk_9A = 15;
+                ((ActorRecord *)motion)->action_id = 15;
             }
         } else {
-            ((CL_CC5000_80171590_S_80171590_2 *)motion)->unk_9A = 15;
+            ((ActorRecord *)motion)->action_id = 15;
         }
     } else {
         if (result_code == 3 && !(g_dungeon_status.flags & 0x80) && !(((CL_CC5000_80171590_S_80171590_1 *)entity)->unk_14 & 0x8000)) {
             begin_block_hop_slot_d(motion, update_param, entity, state);
-            ((CL_CC5000_80171590_S_80171590_2 *)motion)->unk_A4 = stored_result;
+            ((ActorRecord *)motion)->unk_A4.halves.low.s = stored_result;
         } else {
-            ((CL_CC5000_80171590_S_80171590_2 *)motion)->unk_9A = 15;
+            ((ActorRecord *)motion)->action_id = 15;
         }
     }
 
-    ((CL_CC5000_80171590_S_80171590_2 *)motion)->unk_8C = 0;
+    ((ActorRecord *)motion)->unk_8C.word = 0;
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
-        ((CL_CC5000_80171590_S_80171590_2 *)motion)->unk_96 = 0;
+        ((ActorRecord *)motion)->action_timer = 0;
         return;
     }
-    ((CL_CC5000_80171590_S_80171590_2 *)motion)->unk_96 = 8;
+    ((ActorRecord *)motion)->action_timer = 8;
     {
         s32 step_count = state->movement_queue_state;
         if (step_count > 0) {
-            ((CL_CC5000_80171590_S_80171590_2 *)motion)->unk_96 = 8 / step_count;
+            ((ActorRecord *)motion)->action_timer = 8 / step_count;
         }
     }
     return;
@@ -606,13 +606,13 @@ void choose_block_move_slot_d(ActorRecord *move_data, ObjectPosition *context, S
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if ((s8)position_data->room_index >= 0 &&
                dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (long)probe_directional_neighbor(actor_data, position_data->tile_x, position_data->tile_y, actor_data->facing);
@@ -649,7 +649,7 @@ void choose_block_move_slot_d(ActorRecord *move_data, ObjectPosition *context, S
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -2268,7 +2268,7 @@ void restore_scene_tint_slot_d(MonsterTintTransition *task, ObjectPosition *cont
 }
 
 /* Coordinates actor replacement with CD loads, scene tint, segmented visuals, and actor-list updates. */
-void update_block_replacement_slot_d(CL_CC5000_80174D14_S_80C97514_0 *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
+void update_block_replacement_slot_d(ActorRecord *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor) {
     s16 direction;
     u16 fade_ticks;
     u16 finish_ticks;
@@ -2281,18 +2281,18 @@ void update_block_replacement_slot_d(CL_CC5000_80174D14_S_80C97514_0 *state, Obj
     CL_CC5000_80174D14_S_80C97514_5 *effect;
     SpriteFrameState *effect_sprite;
     void *new_model;
-    void *model;
+    ActorRecord *model;
 
-    status = state->phase;
+    status = state->action_phase;
     switch (status) {
     case 0:
-        next_state = state->phase + 1;
-        state->phase = next_state;
+        next_state = state->action_phase + 1;
+        state->action_phase = next_state;
         return;
     case 1:
         run_cd_image_commands(&block_slot_d_image_commands, &block_slot_d_image_load_done, 0);
-        state->unk_A4 = 0;
-        state->phase = (u8) (state->phase + 1);
+        state->unk_A4.halves.low.s = 0;
+        state->action_phase = (u8) (state->action_phase + 1);
         actor->unk_8A = (u16) actor->facing;
     case 2:
         direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
@@ -2311,30 +2311,30 @@ void update_block_replacement_slot_d(CL_CC5000_80174D14_S_80C97514_0 *state, Obj
         block_slot_d_effect_load_done = 0;
         Control_CD(0xFF, &resource_completion_callback_address, &block_slot_d_effect_load_done);
         select_nearby_target_and_initialize_slot(NODE_HEADER(actor), position, 8, 0x300);
-        state->timer = 0x10U;
-        state->phase = (u8) (state->phase + 1);
+        state->action_timer = 0x10U;
+        state->action_phase = (u8) (state->action_phase + 1);
         create_segmented_effect_rings_slot_d((CL_CC5000_80174724_S_80C96F24_0 *)state, position, entity);
     case 3:
-        previous_ticks = state->timer;
+        previous_ticks = state->action_timer;
         fade_ticks = previous_ticks - 1;
-        state->timer = fade_ticks;
+        state->action_timer = fade_ticks;
         if ((fade_ticks << 0x10) <= 0) {
             status = block_slot_d_effect_load_done;
-            state->timer = previous_ticks;
+            state->action_timer = previous_ticks;
             if (status == 0) {
                 return;
             }
-            state->phase = (u8) (state->phase + 1);
+            state->action_phase = (u8) (state->action_phase + 1);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             return;
         }
         target_color = actor_effect_color_targets[lookup_masked_byte_table(actor)];
         scene_color->view.tint.parts.tint_r = (u8) (scene_color->view.tint.parts.tint_r + ((s32) (target_color->r
-            - scene_color->view.tint.parts.tint_r) / (s16) state->timer));
+            - scene_color->view.tint.parts.tint_r) / (s16) state->action_timer));
         scene_color->view.tint.parts.tint_g = (u8) (scene_color->view.tint.parts.tint_g + ((s32) (target_color->g
-            - scene_color->view.tint.parts.tint_g) / (s16) state->timer));
+            - scene_color->view.tint.parts.tint_g) / (s16) state->action_timer));
         scene_color->view.tint.parts.tint_b = (u8) (scene_color->view.tint.parts.tint_b + ((s32) (target_color->b
-            - scene_color->view.tint.parts.tint_b) / (s16) state->timer));
+            - scene_color->view.tint.parts.tint_b) / (s16) state->action_timer));
         return;
     case 4:
     {
@@ -2347,7 +2347,7 @@ void update_block_replacement_slot_d(CL_CC5000_80174D14_S_80C97514_0 *state, Obj
         }
         effect->header.update_callback = restore_scene_tint_slot_d;
         register_node(&effect->header, project_sprite_chain);
-        state->unk_AC = effect;
+        state->unk_AC.address = effect;
         effect->header.position->x.v = (s32) position->x.v;
         effect->header.position->y.v = (s32) position->y.v;
         effect->header.position->z.v = (s32) position->z.v;
@@ -2363,26 +2363,26 @@ void update_block_replacement_slot_d(CL_CC5000_80174D14_S_80C97514_0 *state, Obj
         effect_data = (*((s32 *)&block_slot_d_replacement_effect_offsets + (s16) effect_index) + (u8 *)&dungeon_resource_buffer);
         select_record_entry_and_value(effect_sprite, effect_data, 0);
         entity->flags = (u16) (entity->flags | 0x80);
-        state->timer = 0U;
-        next_state = state->phase + 1;
-        state->phase = next_state;
+        state->action_timer = 0U;
+        next_state = state->action_phase + 1;
+        state->action_phase = next_state;
         return;
     }
     case 5:
-        render_obj = state->unk_AC;
+        render_obj = state->unk_AC.address;
         render_obj = render_obj->unk_0C;
         if (render_obj->unk_14 & 0xE000) {
-            state->phase = (u8) (state->phase + 1);
+            state->action_phase = (u8) (state->action_phase + 1);
         }
     case 6:
-        if (state->phase != 6) {
+        if (state->action_phase != 6) {
             return;
         }
         if (create_status_linked_render_effect(position, block_slot_d_replacement_source_word, block_slot_d_linked_effect_initial_state, &staged_spawn_count) == 0) {
             return;
         }
-        state->timer = 0x10U;
-        state->phase = (u8) (state->phase + 1);
+        state->action_timer = 0x10U;
+        state->action_phase = (u8) (state->action_phase + 1);
         decrement_monster_entry_count(actor->species, 3);
         update_map_cell_flags_with_item_limit(entity->tile_x, entity->tile_y, 0x300);
         unlink_entity_node((struct EntityLinkNode *)actor);
@@ -2395,22 +2395,22 @@ void update_block_replacement_slot_d(CL_CC5000_80174D14_S_80C97514_0 *state, Obj
         if (new_model == NULL) {
             return;
         }
-        state->timer = 0x10U;
-        state->phase = (u8) (state->phase + 1);
-        ((CL_CC5000_80174D14_S_80C97514_15 *)(actor->target))->unk_2A =
+        state->action_timer = 0x10U;
+        state->action_phase = (u8) (state->action_phase + 1);
+        actor->target->facing =
             (u16) actor->facing;
         model = actor->target;
-        render_obj = ((CL_CC5000_80174D14_S_80C97514_9_pre *)model)[-1].unk_00;
+        render_obj = (CL_CC5000_80174D14_S_80C97514_7 *)NODE_HEADER(model)->sprite;
         select_indirect_table_entry(render_obj, render_obj->unk_2C[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-            + (s16) ((CL_CC5000_80174D14_S_80C97514_9 *)model)->unk_2A + 0x100) >> 9) & 7], render_obj->unk_04);
+            + (s16) model->facing + 0x100) >> 9) & 7], render_obj->unk_04);
         render_obj->unk_14 = (u16) (render_obj->unk_14 & 0xFFFE);
     case 8:
-        finish_ticks = state->timer - 1;
-        state->timer = finish_ticks;
+        finish_ticks = state->action_timer - 1;
+        state->action_timer = finish_ticks;
         if ((finish_ticks << 0x10) > 0) {
             return;
         }
-        ((CL_CC5000_80174D14_S_80C97514_15 *)(actor->target))->unk_2A = (u16) actor->unk_8A;
+        actor->target->facing = (u16) actor->unk_8A;
         ((CL_CC5000_80174D14_S_80C97514_0_pre *)state)[-1].unk_00 = (u16) (((CL_CC5000_80174D14_S_80C97514_0_pre *)state)[-1].unk_00 | 0x8000);
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);

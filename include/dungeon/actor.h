@@ -98,7 +98,6 @@ s32 update_actor_hop_and_grow(ActorRecord *state, ObjectPosition *motion, Sprite
 s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *tile_pos, ActorRecord *actor);
 
 #include "shared/dungeon_item_entries.h"
-struct Actor;
 struct Ctx;
 s32 choose_usable_ability_or_attack(ActorRecord *actor, ActorRecord *target, u16 *out_angle, s32 prefer_ability);
 s32 feed_actor_restore_mp(ActorRecord *state, s32 mode, DungeonItemEntry *item);

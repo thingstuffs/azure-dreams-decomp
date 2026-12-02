@@ -6,5 +6,5 @@
 /* Links the indexed parts with limit 33 and returns the chain head. */
 void *link_storage_item_menu_parts(void *target)
 {
-    return build_reverse_indexed_chain(target, D_800D16BC, 33);
+    return build_reverse_indexed_chain(target, storage_item_chain_indices, 33);
 }

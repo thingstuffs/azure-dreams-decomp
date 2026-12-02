@@ -5,7 +5,7 @@
 #include "engine/script.h"
 
 /* Dispatches the player action or indexed callback according to script activity and the signed mode. */
-void dispatch_state_callback_by_mode(void *object, ObjectPosition *position, SpriteFrameState *sprite, s32 unused) {
+void dispatch_state_callback_by_mode(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 unused) {
     u8 *state;
     TownPlayerStateCallback callback;
     s8 status;
@@ -28,6 +28,6 @@ void dispatch_state_callback_by_mode(void *object, ObjectPosition *position, Spr
 }
 
 /* Forward the value, context, data, and mode to dispatch_state_callback_by_mode. */
-void forward_state_callback_dispatch(void *object, ObjectPosition *position, SpriteFrameState *sprite, s32 mode) {
+void forward_state_callback_dispatch(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *sprite, s32 mode) {
     dispatch_state_callback_by_mode(object, position, sprite, mode);
 }

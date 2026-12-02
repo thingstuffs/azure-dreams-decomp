@@ -609,9 +609,11 @@ void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord
     s32 lookup_code;
     ActorRecord *owner;
     u32 map_index_bits, floor_index_bits;
-    u8 *map_base, *floor_base;
+    DungeonItemEntry *map_base;
+    u8 *floor_base;
     s16 floor_index, map_index;
-    u8 *floor_entry, *map_entry;
+    u8 *floor_entry;
+    DungeonItemEntry *map_entry;
 
     lookup_code = lookup_definition_pair_value(entity->tile_x, entity->tile_y);
     if ((lookup_code << 16) != 0) {
@@ -625,8 +627,8 @@ void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord
         map_index = (s16)((s32)map_index_bits >> 16);
         if (map_index >= 0) {
             map_base = floor_objects;
-            map_entry = map_base + map_index * 4;
-            if (!(map_entry[3] & 0x40)) {
+            map_entry = map_base + map_index;
+            if (!(map_entry->unk_03 & 0x40)) {
                 *(u32 *)&temporary_item_record = *(u32 *)map_entry;
                 ((PlayerRecord *)primary_actor_record)->selected_floor_entry = map_entry;
                 return;
@@ -740,7 +742,7 @@ s32 check_layer_offset_height(x, y, height, flags)
 }
 
 /* Checks the left tile and tests the height at the current tile center. */
-s32 check_left_tile_and_center_height(s32 x, s32 y, s32 z)
+s32 check_left_tile_and_center_height(s32 x, s32 y, s16 z)
 {
     s16 height;
     s32 grid_x;
@@ -763,7 +765,7 @@ s32 check_left_tile_and_center_height(s32 x, s32 y, s32 z)
 
     height_result = sample_terrain_surface_height((tile_x << 6) | 0x20,
                                   (tile_y << 6) | 0x20,
-                                  (s16)(z - 0x20));
+                                  z - 0x20);
     height = height_result;
     height_result <<= 16;
     height_limit = 0x02000000;
@@ -851,7 +853,7 @@ s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, void *skip_check) 
             coord_work = (start_y << 6) + 0x20;
             probe_y = coord_work & 0xFFE0;
             center_y = coord_work;
-            center_result = sample_terrain_surface_height(probe_x, probe_y, (s16) (z - 0x20));
+            center_result = sample_terrain_surface_height(probe_x, probe_y, z - 0x20);
             probe_result = center_result;
             z = center_x;
             if (center_result >= 0x201) {
@@ -882,7 +884,7 @@ s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, void *skip_check) 
                     y_offset = 0;
                 }
                 probe_result = sample_terrain_surface_height((z + x_offset) & 0xFFFF, (center_y + y_offset) & 0xFFFF,
-                    (s16) (source_z - 0x20));
+                    source_z - 0x20);
                 center_x = probe_result > 0x200;
                 return center_x;
             }

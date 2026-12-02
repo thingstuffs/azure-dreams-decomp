@@ -3,5 +3,5 @@
 
 /* Returns the address of D_8001FB7F. */
 s8 *get_progress_byte_pointer(void) {
-    return &D_8001FB7F;
+    return &fur_shop_entry_flag_set_response;
 }

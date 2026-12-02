@@ -7,8 +7,8 @@
 typedef void (*Callback3)(s32 *, s32 *, s32);
 
 #include "modules/town_ovl_3fe0d0_p00.h"
-extern s32 D_80016064[];
-extern s32 D_8001608C[];
+extern s32 scene_entry_assert_format[];
+extern s32 scene_entry_assert_filename[];
 
 /* Finds an entry by ID and invokes error callbacks if it is missing. */
 s32 find_eight_byte_entry_or_assert(ScenePositionEntry *entries, s32 entry_id) {
@@ -35,7 +35,7 @@ s32 find_eight_byte_entry_or_assert(ScenePositionEntry *entries, s32 entry_id) {
     root = (*(void **)((u8 *)D_80010000 + 0x6000));
     callbacks = root->services;
     report_error = ((Callback3)callbacks->callback_168);
-    report_error(D_80016064, D_8001608C, 0x28);
+    report_error(scene_entry_assert_format, scene_entry_assert_filename, 0x28);
     ((s32 (*)(s32))(((Rec_D_80016000 *)((*(void **)((u8 *)D_80010000 + 0x6000))))->services)->callback_174)(1);
     return entry_index;
 }

@@ -21,6 +21,7 @@
 #include "dungeon/actor/motion.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/item/actor_target.h"
 
 void * (*const resource08_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id) = spawn_griffon_slot_g;
 void (*const resource08_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *sprite) = update_griffon_motion_and_facing;
@@ -674,13 +675,13 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data,position_data->tile_x,position_data->tile_y,actor_data->facing);
@@ -710,7 +711,7 @@ void choose_griffon_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1243,7 +1244,7 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
     u16 position[3];
     s16 is_special;
     ActorAbility *item_slot;
-    R08_80172CE8_S_80172CE8_1_pre *node;
+    ActorRecord *node;
     u8 state;
 
     is_special = 0;
@@ -1280,10 +1281,10 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
 
                 use_existing = is_special;
                 if (use_existing) {
-                    node = (R08_80172CE8_S_80172CE8_1_pre *)primary_actor_record;
+                    node = primary_actor_record;
                     (object->target) = node;
                     {
-                        item_def = (u32)node[-1].unk_00;
+                        item_def = (u32)NODE_HEADER(node)->sprite;
                         object->target_tile_x = ((SpriteFrameState *)item_def)->tile_x;
                         object->target_tile_y = ((SpriteFrameState *)item_def)->tile_y;
                     }
@@ -1295,7 +1296,7 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
                         node = (object->target);
                         if (node != 0) {
                             {
-                                item_def = (u32)node[-1].unk_00;
+                                item_def = (u32)NODE_HEADER(node)->sprite;
                                 object->target_tile_x = ((SpriteFrameState *)item_def)->tile_x;
                                 object->target_tile_y = ((SpriteFrameState *)item_def)->tile_y;
                             }
@@ -2244,7 +2245,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             }
             effect_state->action_timer = 0x10;
             effect_state->action_phase++;
-            ((ActorRecord *)actor->target)->facing = actor->facing;
+            actor->target->facing = actor->facing;
             replacement = actor->target;
             replacement_sprite = NODE_HEADER(replacement)->sprite;
             select_indirect_table_entry(replacement_sprite,

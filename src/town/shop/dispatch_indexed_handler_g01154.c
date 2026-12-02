@@ -10,7 +10,7 @@ void dispatch_indexed_handler(struct ObjectNodeHeader *node, s32 handler_index) 
     DispatchFunc *dispatch_table;
     DispatchFunc *handler_entry;
 
-    dispatch_table = D_800D1638;
+    dispatch_table = item_menu_page_change_handlers;
     handler_entry = dispatch_table + handler_index;
     (*handler_entry)(node);
 }
@@ -20,7 +20,7 @@ void dispatch_entry_change_handler(struct ObjectNodeHeader *node, s32 handler_in
     DispatchFunc *dispatch_table;
     DispatchFunc *handler_entry;
 
-    dispatch_table = D_800D1640;
+    dispatch_table = item_menu_entry_change_handlers;
     handler_entry = dispatch_table + handler_index;
     (*handler_entry)(node);
 }

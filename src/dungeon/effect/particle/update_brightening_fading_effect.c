@@ -68,14 +68,14 @@ void update_directional_actor_effect(void *object)
         D_80027328 = 0;
         source_obj = object_bytes->unk_00.s;
         bright_effect_config_byte = config_byte;
-        D_800273C0 = object_bytes->unk_00.s;
+        bright_effect_attacker_actor = object_bytes->unk_00.s;
         bright_effect_source_actor = source_obj;
 
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = 0;
         ((PlayerRecord *)primary_actor_record)->special_attack = 1;
         (*(u8 *)&primary_actor_record->unk_A8) = object_bytes->unk_08;
 
-        clear_row = D_800274DC[0];
+        clear_row = terrain_effect_cell_surfaces[0];
         do {
             col_index = 6;
             clear_cell = clear_row + 6;
@@ -148,7 +148,7 @@ void update_directional_actor_effect(void *object)
     rect[3] = 0x70;
     draw_textured_ellipse(brightening_effect_ellipse_data, rect, 0, 2);
 
-    for (row_index = 0, cell_size = 0x10, row = D_800274DC[0], y = 0x180;
+    for (row_index = 0, cell_size = 0x10, row = terrain_effect_cell_surfaces[0], y = 0x180;
          row_index < 7; row_index++) {
         for (col_index = 0; col_index < 7;) {
             rect[0] = 0x340 + col_index * 0x10;
@@ -231,8 +231,8 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
 
 #define NULL 0
 
-extern s32 D_80027380;
-extern struct DungeonParameters D_800DF334;
+extern s32 brightening_effect_ellipse_parameters;
+extern struct DungeonParameters shared_effect_ellipse_parameters;
 
 /* Creates an object, initializes its parts, and loads its graphics. */
 void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *source_body)
@@ -250,10 +250,10 @@ void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *sour
         rect[0] = 0x01000340;
         rect_size = 0x200020;
         rect[1] = rect_size;
-        draw_textured_ellipse(&D_800DF334, rect, 1, 0);
+        draw_textured_ellipse(&shared_effect_ellipse_parameters, rect, 1, 0);
         rect[0] = 0x01000360;
         rect[1] = rect_size;
-        draw_textured_ellipse(&D_80027380, rect, 1, 0);
+        draw_textured_ellipse(&brightening_effect_ellipse_parameters, rect, 1, 0);
         motion = obj->position;
         obj->update_callback = update_brightening_fading_effect;
         motion->x.w.i = source->x.w.i;
@@ -371,7 +371,7 @@ void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coo
     return obj;
 }
 
-extern u8 D_80027334[][8];
+extern u8 terrain_effect_height_steps[][8];
 
 /* Animate nearby tile heights and fade the color, then finalize the dungeon transition. */
 void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *origin) {
@@ -407,7 +407,7 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
                 scratch = ((u16)origin->x.w.i >> 6) - 3;
                 tile_x = scratch + grid_x;
                 random_value = func_80069EF8() & 7;
-                terrain_effect_height_grid[grid_y][grid_x] += (s8)D_80027334[grid_y][grid_x] - random_value;
+                terrain_effect_height_grid[grid_y][grid_x] += (s8)terrain_effect_height_steps[grid_y][grid_x] - random_value;
                 tile = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor, tile_x & 0xFFFF, tile_y & 0xFFFF);
                 if (tile != 0 && tile != bright_effect_source_actor) {
                     *(u16 *)(*(u8 **)((u8 *)tile - 0x18) + 0xA) =
@@ -441,7 +441,7 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
                             tile, 16, bright_effect_config_byte, 9,
                             (s16)calculate_planar_heading(grid_x_fixed >> 16,
                                                grid_y_fixed >> 16, 3, 3),
-                            D_800273C0, 2);
+                            bright_effect_attacker_actor, 2);
                         *(s32 *)((u8 *)tile + 0x14) &= 0xFFEFFFFF;
                     }
                     create_terrain_tile_quad(grid_x_fixed >> 16, grid_y_fixed >> 16, origin);
@@ -1090,7 +1090,7 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
                 sample_x &= 0xFFE0;
                 output_value = select_containing_cell_surface(sample_x, sample_y & 0xFFFF, -0x400);
             }
-            tile_sample = (u32)&D_800274DC[0][0];
+            tile_sample = (u32)&terrain_effect_cell_surfaces[0][0];
             output_row = (u32)tile_sample;
             output_row += row << 5;
             ((s32 *)output_row)[col] = output_value;

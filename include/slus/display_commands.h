@@ -2,6 +2,7 @@
 #define INCLUDE_SLUS_DISPLAY_COMMANDS_H
 
 #include "common.h"
+#include "shared/gpu_packets.h"
 
 /* Display-command lists: 12-byte commands read in order by draw_tinted_node_sprites, which hands each
  * one to apply_command_colors until a command with flag 0x80 in its first byte ends the list.  The
@@ -72,6 +73,44 @@ typedef struct DrawModeCommand {
     /* 0x06 */ u16 dither;      /* nonzero dithers */
     /* 0x08 */ u8 pad_08[4];
 } DrawModeCommand;
+
+/* Shaded quad (0x38, 0x3A semi-transparent): the command carries the first corner's colour, the slot
+ * after it the other three corners' colours. */
+typedef struct ShadedQuadCommand {
+    /* 0x00 */ ColorCommand command;
+    /* 0x0C */ PacketColorWords colors;
+} ShadedQuadCommand;
+
+/* Two-colour panel (build_panel_rectangle_packets): a draw mode, the left and right halves of the
+ * rectangle as shaded quads with swapped colours, and the draw mode that ends the list. */
+typedef struct PanelRectangleCommands {
+    /* 0x00 */ DrawModeCommand begin;
+    /* 0x0C */ ShadedQuadCommand left;
+    /* 0x24 */ ShadedQuadCommand right;
+    /* 0x3C */ DrawModeCommand end;
+} PanelRectangleCommands;
+
+/* Tinted gradient rectangle (build_tinted_gradient_rect): a shaded top band, a flat middle band, a
+ * shaded bottom band and the draw mode that ends the list. */
+typedef struct GradientRectCommands {
+    /* 0x00 */ ShadedQuadCommand top;
+    /* 0x18 */ ColorCommand middle;
+    /* 0x24 */ ShadedQuadCommand bottom;
+    /* 0x3C */ DrawModeCommand end;
+} GradientRectCommands;
+
+/* A semi-transparent flat quad (0x2A) and the draw mode that ends the list
+ * (initialize_shop_display_records). */
+typedef struct FlatQuadCommands {
+    /* 0x00 */ ColorCommand quad;
+    /* 0x0C */ DrawModeCommand end;
+} FlatQuadCommands;
+
+/* The shop window's header panel: the two-colour panel, then the translucent quad list. */
+typedef struct ShopPanelCommands {
+    /* 0x00 */ PanelRectangleCommands frame;
+    /* 0x48 */ FlatQuadCommands shade;
+} ShopPanelCommands;
 
 /* Menu-backdrop glow list: one shaded ellipse fan, then the draw mode that ends the list. */
 typedef struct EllipseGlowCommands {

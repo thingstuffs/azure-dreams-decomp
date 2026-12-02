@@ -119,19 +119,19 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             }
         }
         if (*effect_id != 0) {
-            ObjectNodeHeader *effect;
+            ActorRecord *effect;
 
             anim->action_state_flags &= 0xFF7F;
             if ((s16)is_special != 0) {
-                effect = (ObjectNodeHeader *)primary_actor_record;
+                effect = primary_actor_record;
                 actor->target = effect;
-                target_sprite = (effect - 1)->sprite;
+                target_sprite = NODE_HEADER(effect)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
             } else if (item_action_definitions[*effect_id].kind == 2) {
                 effect = actor->target;
                 if (effect != 0) {
-                    target_sprite = (effect - 1)->sprite;
+                    target_sprite = NODE_HEADER(effect)->sprite;
                     actor->target_tile_x = target_sprite->tile_x;
                     actor->target_tile_y = target_sprite->tile_y;
                 }

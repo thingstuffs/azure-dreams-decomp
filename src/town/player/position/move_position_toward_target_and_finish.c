@@ -5,19 +5,19 @@
 
 
 /* Move the position toward its target until the countdown expires, then finish the move. */
-void move_position_toward_target_and_finish(u8 *motion, ObjectPosition *position, SpriteFrameState *sprite) {
+void move_position_toward_target_and_finish(TownPlayerRecord *motion, ObjectPosition *position, SpriteFrameState *sprite) {
     s16 steps_left;
     s16 y_steps_left;
 
-    steps_left = (*(u16 *)(motion + 0xA) -= 1);
+    steps_left = (motion->timer -= 1);
     if (steps_left > 0) {
-        position->x.v += (((s32) *(s16 *)(motion + 0x30) << 16) - position->x.v) / steps_left;
-        position->y.v += (((s32) *(s16 *)(motion + 0x32) << 16)
-            - position->y.v) / (y_steps_left = *(s16 *)(motion + 0xA));
+        position->x.v += (((s32) motion->move_target_x << 16) - position->x.v) / steps_left;
+        position->y.v += (((s32) motion->move_target_y << 16)
+            - position->y.v) / (y_steps_left = motion->timer);
         return;
     }
-    position->x.w.i = *(u16 *)(motion + 0x30);
-    position->y.w.i = *(u16 *)(motion + 0x32);
+    position->x.w.i = motion->move_target_x;
+    position->y.w.i = motion->move_target_y;
     clear_object_velocity(position);
     initialize_record_with_handler_table(motion, (position), sprite);
 }

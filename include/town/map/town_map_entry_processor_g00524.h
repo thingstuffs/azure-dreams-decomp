@@ -19,7 +19,7 @@ typedef struct S_8008EC14_node {
 
 #include "town/map/position.h"
 /* extern */
-extern u8 D_800FC428[0x2000];
+extern u8 town_map_packed_pixels[0x2000];
 void upload_pixel_rectangle(s16, s16, s16, s16, const void *);
 extern void *town_map_processor[];
 extern s32 D_8008C304[];

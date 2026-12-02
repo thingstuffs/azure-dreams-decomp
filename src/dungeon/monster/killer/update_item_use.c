@@ -94,7 +94,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
 {
     s16 use_player = 0;
     S_func_80FDD1A0_4 *effect = 0;
-    ObjectNodeHeader *target;
+    ActorRecord *target;
     u8 *item_slot;
     S_func_80FDD1A0_2 *effect_sprite;
     ShortVec sound_pos;
@@ -152,12 +152,12 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
 
                 player_target = use_player;
                 if (player_target != 0) {
-                    target = (ObjectNodeHeader *)primary_actor_record;
+                    target = primary_actor_record;
                     actor_data->target = target;
                     {
                         SpriteFrameState *item_id;
 
-                        item_id = (target - 1)->sprite;
+                        item_id = NODE_HEADER(target)->sprite;
                         actor_data->target_tile_x = item_id->tile_x;
                         actor_data->target_tile_y = item_id->tile_y;
                     }
@@ -168,7 +168,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
                     if (item_action_definitions[((u8)item_id)].kind == 2) {
                         target = actor_data->target;
                         if (target != 0) {
-                            item_id = (target - 1)->sprite;
+                            item_id = NODE_HEADER(target)->sprite;
                             actor_data->target_tile_x = item_id->unk_24;
                             actor_data->target_tile_y = item_id->unk_25;
                         }

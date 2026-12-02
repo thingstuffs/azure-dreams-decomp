@@ -23,6 +23,7 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/item/actor_target.h"
 
 void * (*const resource12_slot0_entry0)(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) = spawn_arachne_slot_g;
 void (*const resource12_slot0_entry1)(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *part) = update_arachne_motion_and_facing;
@@ -623,13 +624,13 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data,position_data->tile_x,position_data->tile_y,actor_data->facing);
@@ -659,7 +660,7 @@ void choose_arachne_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1170,7 +1171,7 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
     u16 saved_pos[4];
     u8 *motion;
     s16 special_motion;
-    R12_80172AF8_S_80172AF8_2_pre *target;
+    ActorRecord *target;
     s32 wait_ticks;
     u8 *action_state;
 
@@ -1222,18 +1223,19 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
             action->action_state_flags &= 0xFF7F;
             {
                 s16 use_special = special_motion;
+                SpriteFrameState *target_sprite;
                 if (use_special != 0) {
-                    target = (R12_80172AF8_S_80172AF8_2_pre *)primary_actor_record;
+                    target = primary_actor_record;
                     actor->target = target;
-                    action_state = target[-1].unk_00;
-                    actor->target_tile_x = ((SpriteFrameState *)action_state)->tile_x;
-                    actor->target_tile_y = ((SpriteFrameState *)action_state)->tile_y;
+                    target_sprite = NODE_HEADER(target)->sprite;
+                    actor->target_tile_x = target_sprite->tile_x;
+                    actor->target_tile_y = target_sprite->tile_y;
                 } else if (item_action_definitions[*motion].kind == 2) {
                     target = actor->target;
                     if (target != 0) {
-                        action_state = target[-1].unk_00;
-                        actor->target_tile_x = ((SpriteFrameState *)action_state)->tile_x;
-                        actor->target_tile_y = ((SpriteFrameState *)action_state)->tile_y;
+                        target_sprite = NODE_HEADER(target)->sprite;
+                        actor->target_tile_x = target_sprite->tile_x;
+                        actor->target_tile_y = target_sprite->tile_y;
                     }
                 } else {
                     actor->target =
@@ -1429,7 +1431,7 @@ void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *mo
 }
 
 /* Fades and flashes the defeated actor, awards experience, clears tile occupancy, and unlinks it. */
-void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12_801732EC_Entity *entity, R12_801732EC_Object *object) {
+void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12_801732EC_Entity *entity, ActorRecord *object) {
     s32 state;
     s32 object_status;
     s32 status_mask;
@@ -1450,7 +1452,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12
         body->action_phase = 1;
                         /* fallthrough */
     case 1:
-        object_status = object->field14;
+        object_status = object->flags14;
         if (object_status & 0x4000) {
             status_mask = object_status & 0x20000000;
             if (status_mask == 0) {
@@ -1461,7 +1463,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12
         entity->field10 = 0x20;
         entity->flags |= 0xC;
         entity->field12 -= 0x80;
-        object->flags |= 0x10000000;
+        object->flags1C |= 0x10000000;
         entity->value = 0x808080;
         body->action_phase++;
         return;
@@ -1470,17 +1472,17 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12
         if (!(entity->flags & 0x6000)) {
             return;
         }
-        object->flags |= 0x10000000;
+        object->flags1C |= 0x10000000;
         entity->table = D_80175AA4;
         body->unk_A4.halves.low.u = 0x80;
         body->action_timer = 0;
-        direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->angle + 0x100) >> 9) & 7;
+        direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
         select_sprite_entry(entity,(u8)(entity->table[direction_index]), 0);
         body->action_phase++;
         return;
     case 3:
         fade_delta = 0xFFF7F7F8;
-        object->flags |= 0x10000000;
+        object->flags1C |= 0x10000000;
         entity->value += fade_delta;
         if ((entity->field10 == 0x20) && ((u8)entity->value < 0x40)) {
             entity->field10 = 0x60;
@@ -1497,7 +1499,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12
             body->action_timer = (timer << 16) >> 24;
         }
         if ((entity->type == 2) && (entity->flags & 0x1000)) {
-            direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->angle + 0x100) >> 9) & 7;
+            direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + object->facing + 0x100) >> 9) & 7;
             select_sprite_entry(entity,(u8)(entity->table[direction_index]), 0);
         }
         if ((u8)entity->value < 0x11) {
@@ -1509,7 +1511,7 @@ void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12
             x = entity->x;
             y = entity->y;
             strength = 0x3000;
-            if (object->flags & 0x2000) {
+            if (object->flags1C & 0x2000) {
                 strength = 0x300;
             }
             update_map_cell_flags_with_item_limit((u8)(x),(u8)(y), strength);
@@ -2773,9 +2775,9 @@ store_next_state:
         }
         sequence->action_timer = 0x10;
         sequence->action_phase++;
-        ((R12_80175470_S_80175470_5 *)(actor->target))->unk_2A = actor->facing;
-        model = ((R12_80175470_S_80175470_5_pre *)(actor->target))[-1].unk_00;
-        node = actor->target;
+        actor->target->facing = actor->facing;
+        model = NODE_HEADER((actor->target))->sprite;
+        node = (R12_80175470_S_80175470_2 *)actor->target;
         select_indirect_table_entry(model, ((u8 *)model->frameTable)[
                       ((g_game_work.view.camera_rotation.parts.viewAngle + node->unk_2A + 0x100) >> 9) & 7],
                       model->unk_04);
@@ -2787,7 +2789,7 @@ store_next_state:
         if ((s16)next_timer > 0) {
             return;
         }
-        ((R12_80175470_S_80175470_5 *)(actor->target))->unk_2A = actor->unk_8A;
+        actor->target->facing = actor->unk_8A;
         ((R12_80175470_S_80175470_0_pre *)sequence)[-1].unk_00 |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         g_dungeon_status.activity_counts.parts.pending_action_count--;

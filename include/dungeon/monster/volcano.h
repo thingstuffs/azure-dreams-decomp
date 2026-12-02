@@ -145,11 +145,6 @@ typedef struct E_80172A58_S_80172A58_0 {
     u8 unk_9B;
 } E_80172A58_S_80172A58_0;   /* arg0 in func_80172A58 */
 
-typedef struct E_80172A58_S_80172A58_3_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} E_80172A58_S_80172A58_3_pre;   /* the 0x14 bytes before var_v0 in func_80172A58, addressed as var_v0[-1] */
-
 
 typedef struct E_80172A58_S_80172A58_5 {
     u8 pad_00[0x4];
@@ -286,7 +281,7 @@ typedef struct E_801742AC_S_80DE6AAC_1 {
 
 /* Build an encoded message from the record and this bank's suffix. */
 
-extern s32 D_800DEEC0;
+extern s32 wall_of_ice_sprite_sources;
 extern u8 volcano_frame_set_3[];
 extern u8 volcano_frame_set_1[];
 extern u8 D_80174528[8];

@@ -223,7 +223,7 @@ extern void register_node(ovl_18d0850_818B09F8_MainObj *, void *);
 extern unsigned char resident_globals_page[];
 #include "sdk/libgte.h"
 #include "shared/scratchpad.h"
-extern M2C_UNK D_8002588C;
+extern M2C_UNK shaded_line_color_scale_table;
 extern s32 resolve_record_orientation_or_fallback(void *, void *, s16 *, s32);
 void apply_random_actor_value_gain(EntityRec *entity, s32 value_id, void *record);
 void write_fixed_palette_pixels(void *unused0, void *unused1, void *unused2);

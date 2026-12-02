@@ -7,7 +7,7 @@
 #include "shared/sprite_part_command.h"
 
 /* Transforms a flipped point using local scale, rotation, and offsets, then adjusts for view angles. */
-void transform_sprite_attachment_point(SpriteFrameState *transform, void *point, SVECTOR *result)
+void transform_sprite_attachment_point(SpriteFrameState *transform, SpriteAttachmentEntry *point, SVECTOR *result)
 {
     GameWork *render_state;
     SpriteFrameState *sprite = transform;
@@ -56,16 +56,16 @@ void transform_sprite_attachment_point(SpriteFrameState *transform, void *point,
 
     scratch->sprite_flags = sprite->flags;
 
-    if ((((SpritePartCommand *)point)->flags ^ scratch->sprite_flags) & 1) {
-        scratch->vertices[0].vx = -((SpritePartCommand *)point)->offset_x - scratch->extent_x;
+    if ((point->flags ^ scratch->sprite_flags) & 1) {
+        scratch->vertices[0].vx = -point->offset_x - scratch->extent_x;
     } else {
-        scratch->vertices[0].vx = ((SpritePartCommand *)point)->offset_x - scratch->extent_x;
+        scratch->vertices[0].vx = point->offset_x - scratch->extent_x;
     }
 
-    if ((((SpritePartCommand *)point)->flags ^ scratch->sprite_flags) & 2) {
-        scratch->vertices[0].vz = -((SpritePartCommand *)point)->offset_y - scratch->extent_y;
+    if ((point->flags ^ scratch->sprite_flags) & 2) {
+        scratch->vertices[0].vz = -point->offset_y - scratch->extent_y;
     } else {
-        scratch->vertices[0].vz = ((SpritePartCommand *)point)->offset_y - scratch->extent_y;
+        scratch->vertices[0].vz = point->offset_y - scratch->extent_y;
     }
     scratch->vertices[0].vy = 0;
     RotTransSV(&scratch->vertices[0], result, &scratch->gte_flag);

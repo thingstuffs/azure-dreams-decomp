@@ -59,7 +59,7 @@ typedef struct S_func_800AC9AC_3 {
 } S_func_800AC9AC_3;
 
 /* extern */
-extern s32 D_800D11C0[4];
+extern s32 mesh_transform_translation[4];
 extern void copy_menu_point(void *, void *);
 extern void add_entity_position_to_menu_vector(SVECTOR *components, Fixed1616 increments[3]);
 

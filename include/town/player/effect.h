@@ -10,7 +10,6 @@ struct SpriteFrameState;
 #include "shared/town_object.h"
 
 struct S_800A58CC_2;
-struct S_800A5DF8_4;
 
 /* create_colored_scaled_effect.c */
 void create_colored_scaled_effect(s32 object_id);
@@ -22,10 +21,10 @@ void create_colored_scaled_effect(s32 object_id);
 void fade_and_grow_effect(void *record, s32 unused, struct SpriteFrameState *effect);
 
 /* initialize_effect_and_adjust_value_g01140.c */
-void initialize_effect_and_adjust_value(void *object, ObjectPosition *record, struct SpriteFrameState *sprite);
+void initialize_effect_and_adjust_value(struct TownPlayerRecord *object, ObjectPosition *record, struct SpriteFrameState *sprite);
 s32 compute_height_based_offset(ObjectPosition *state);
 void update_object_view_transition(struct S_800A58CC_2 *state_arg, ObjectPosition *object);
-void update_actor_effect_transition(struct S_800A5DF8_4 *state, ObjectPosition *actor, struct SpriteFrameState *sprite);
+void update_actor_effect_transition(struct TownPlayerRecord *state, ObjectPosition *actor, struct SpriteFrameState *sprite);
 void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *table, struct SpriteFrameState *sprite);
 
 #include "shared/sprite_frame_state.h"

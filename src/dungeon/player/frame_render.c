@@ -41,7 +41,7 @@ typedef s32 (*Callback)(void *, struct ObjectPosition *, struct SpriteFrameState
 
 extern s32 D_800814A0;
 #include "engine/scene.h"
-extern Callback D_800DCF80[];
+extern Callback filtered_render_draw_callbacks[];
 extern u8 D_800E0000[];
 
 /* Updates and cleans active nodes, advances motion and the view, then dispatches object and
@@ -196,7 +196,7 @@ void dispatch_object_renderers(void)
         register ObjectNodeHeader **entry_slot;
 
         callback_base = (Callback *)registered_draw_callbacks;
-        special_start = D_800DCF80 + 9;
+        special_start = filtered_render_draw_callbacks + 9;
         callback_slot = callback_base;
         entry_slot = registered_draw_objects;
         do {
@@ -235,7 +235,7 @@ first_scan:
         ObjectNodeHeader *saved;
 
         for (i = 0; i < 0x20; i++) {
-            Callback *special_start = D_800DCF80;
+            Callback *special_start = filtered_render_draw_callbacks;
 
             callback = registered_draw_callbacks[i];
             if (callback != 0) {

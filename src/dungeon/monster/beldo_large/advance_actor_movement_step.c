@@ -159,7 +159,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
                     }
                 }
             } else {
-                select_actor_route_target((u8 *)position, movement_in->route_room, (u8 *)actor, &movement_in->action_state_flags);
+                select_actor_route_target((u8 *)position, movement_in->route_room, actor, &movement_in->action_state_flags);
             }
         }
     } else {
@@ -167,7 +167,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
 
         kind = position->room_index;
         if ((kind >= 0) && (dungeon_rooms[kind].flags & ROOM_HOLY_BEAM)) {
-            select_actor_route_target((u8 *)position, movement_in->route_room, (u8 *)actor, &movement_in->action_state_flags);
+            select_actor_route_target((u8 *)position, movement_in->route_room, actor, &movement_in->action_state_flags);
         } else if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             found = probe_directional_neighbor(actor, position->tile_x,
                 position->tile_y,
@@ -199,7 +199,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
                     }
                 }
             } else {
-                select_actor_route_target((u8 *)position, movement_in->route_room, (u8 *)actor, &movement_in->action_state_flags);
+                select_actor_route_target((u8 *)position, movement_in->route_room, actor, &movement_in->action_state_flags);
             }
         }
     }
@@ -279,7 +279,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
 
     height_result = sample_terrain_surface_height((position->tile_x << 6) | 0x20,
                       (position->tile_y << 6) | 0x20,
-                      (s16)(actor->ground_height - 0x20));
+                      actor->ground_height - 0x20);
     attempt = height_result;
     if (attempt < 0x200) {
         actor->ground_height = attempt;

@@ -47,7 +47,7 @@ void interpolate_view_parameters(void *tracker) {
         - blend_state->camera_position.camera_position_x) >> 2);
     blend_state->camera_position.camera_position_y = (u16) ((u16)blend_state->camera_position.camera_position_y) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 6))
         - blend_state->camera_position.camera_position_y) >> 2);
-    third_pending = (Row_81916800_S_81916800_3 *)D_80025B1C;
+    third_pending = (Row_81916800_S_81916800_3 *)camera_z_ease_pending_flag;
     if (third_pending->unk_00 != 0) {
         blend_state->camera_position.camera_position_z = (u16) ((u16)blend_state->camera_position.camera_position_z) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 8))
             - blend_state->camera_position.camera_position_z) >> 2);
@@ -307,7 +307,7 @@ void *create_radial_effect_from_source(void *source_arg, Row_81917004_Copy24 *or
         part->color.c.r = -0x60 - ((step_word >> 16) << 6);
         part->color.c.b = 0xC0;
         part->clut = 0x7DCF;
-        part->source = &D_80025B10;
+        part->source = &orbit_projectile_trail_commands;
 
         part->flags |= 0x000C;
         part->tpage_abr |= 0x0020;

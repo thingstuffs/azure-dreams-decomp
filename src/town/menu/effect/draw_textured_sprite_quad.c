@@ -6,6 +6,7 @@
 #include "sdk/libgte.h"
 #include "sdk/libgpu_types.h"
 #include "shared/game_work.h"
+#include "town/menu/line_effects.h"
 
    /* root in draw_textured_sprite_quad */
 
@@ -32,7 +33,7 @@ typedef struct TownQuadWork {
     u8 pad_00[0x24];
     u32 ordering_table;
     u8 pad_28[0x4C];
-    struct { u16 x, y, z, pad; } corners[4];
+    SVECTOR corners[4];
     s32 depth_cue;
     u32 transform_flags;
     u8 pad_9C[0x28];
@@ -41,7 +42,6 @@ typedef struct TownQuadWork {
     struct { u16 x, y; } screen[4];
 } TownQuadWork;
 
-struct MovingPosition; struct S_800A130C_0; void copy_moving_position_to_menu_point(struct S_800A130C_0 *, struct MovingPosition *);
 struct S_800A1330_0; struct S_800A1330_1; void copy_menu_point(struct S_800A1330_0 *, struct S_800A1330_1 *);
 #include "town/menu/effect.h"
 
@@ -52,7 +52,7 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     u16 texture_page;
     s32 texture_y;
     s32 height;
-    register s32 top_z;
+    register s16 top_z;
     GpuContext *render_state;
     POLY_FT4 *textured_quad;
     FlatOverlayQuadPacket *overlay_quad;
@@ -135,9 +135,9 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
         textured_quad->v2 = bottom_v;
     }
 
-    copy_moving_position_to_menu_point((void *)&scratch->corners[0], (struct MovingPosition *)(position));
-    copy_moving_position_to_menu_point((void *)&scratch->corners[1], (struct MovingPosition *)(position));
-    copy_moving_position_to_menu_point((void *)&scratch->corners[2], (struct MovingPosition *)(position));
+    copy_moving_position_to_menu_point(&scratch->corners[0], position);
+    copy_moving_position_to_menu_point(&scratch->corners[1], position);
+    copy_moving_position_to_menu_point(&scratch->corners[2], position);
     copy_menu_point((void *)&scratch->corners[3], (void *)&scratch->corners[0]);
 
     screen_xy0 = &scratch->screen[0];
@@ -148,36 +148,36 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     transform_flags = &scratch->transform_flags;
 
     {
-        s32 quad_y;
+        s16 quad_y;
 
-        quad_y = scratch->corners[3].y - 0x30;
+        quad_y = scratch->corners[3].vy - 0x30;
         vertex2 = &scratch->corners[2];
-        scratch->corners[3].y = quad_y;
-        scratch->corners[2].y = quad_y;
-        scratch->corners[1].y = quad_y;
-        scratch->corners[0].y = quad_y;
+        scratch->corners[3].vy = quad_y;
+        scratch->corners[2].vy = quad_y;
+        scratch->corners[1].vy = quad_y;
+        scratch->corners[0].vy = quad_y;
     }
     {
-        s32 left_x;
+        s16 left_x;
 
-        left_x = scratch->corners[0].x - sprite->unk_78;
-        scratch->corners[0].x = left_x;
-        scratch->corners[2].x = left_x;
+        left_x = scratch->corners[0].vx - sprite->unk_78;
+        scratch->corners[0].vx = left_x;
+        scratch->corners[2].vx = left_x;
     }
     {
-        s32 right_x;
+        s16 right_x;
 
-        right_x = scratch->corners[1].x + sprite->unk_78;
+        right_x = scratch->corners[1].vx + sprite->unk_78;
         vertex3 = &scratch->corners[3];
-        scratch->corners[1].x = right_x;
-        scratch->corners[3].x = right_x;
+        scratch->corners[1].vx = right_x;
+        scratch->corners[3].vx = right_x;
     }
     height = sprite->unk_7A;
-    top_z = scratch->corners[0].z - height * 2;
-    scratch->corners[0].z = top_z;
-    scratch->corners[1].z = top_z;
+    top_z = scratch->corners[0].vz - height * 2;
+    scratch->corners[0].vz = top_z;
+    scratch->corners[1].vz = top_z;
     scratch->ordering_depth = RotTransPers4(
-        (void *)&scratch->corners[0], (void *)&scratch->corners[1],
+        &scratch->corners[0], &scratch->corners[1],
         vertex2, vertex3,
         screen_xy0, screen_xy1, screen_xy2, screen_xy3, depth_cue, transform_flags) - 8;
 

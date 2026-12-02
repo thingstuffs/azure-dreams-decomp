@@ -104,16 +104,16 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         }
 
         if (*selector != 0) {
-            ObjectNodeHeader *owner;
+            ActorRecord *owner;
             u16 use_owner;
             SpriteFrameState *move_result;
 
             action->action_state_flags &= 0xFF7F;
             use_owner = special;
             if (use_owner) {
-                owner = (ObjectNodeHeader *)primary_actor_record;
+                owner = primary_actor_record;
                 actor->target = owner;
-                move_result = (owner - 1)->sprite;
+                move_result = NODE_HEADER(owner)->sprite;
                 actor->target_tile_x = move_result->tile_x;
                 actor->target_tile_y = move_result->tile_y;
             } else {
@@ -121,7 +121,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
                 if (item_action_definitions[dir_offset].kind == 2) {
                     owner = actor->target;
                     if (owner != 0) {
-                        move_result = (owner - 1)->sprite;
+                        move_result = NODE_HEADER(owner)->sprite;
                         actor->target_tile_x = move_result->tile_x;
                         actor->target_tile_y = move_result->tile_y;
                     }

@@ -58,7 +58,7 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     town = g_game_work.draw_buffer;
     output = town->packetCursor;
     scratch->unk_20 = (u8 *)town + 0x8B0;
-    origin_y = D_80100D88;
+    origin_y = town_display_offset_y;
     origin_x = (u16)town_display_offset;
     context_data = sprite->source;
     scratch->unk_118 = sprite->source;
@@ -521,7 +521,7 @@ void create_resource_display_object(s16 resource_index) {
     if (object != NULL) {
         object->update_callback = advance_animation_phase_and_frame;
         register_node(object, D_800A3B1C);
-        object->sprite->source = D_800D0C40[resource_index];
+        object->sprite->source = town_strip_display_sources[resource_index];
         sprite = object->sprite;
         sprite->color.c.b = 0xE0;
         sprite->color.c.g = 0xE0;
@@ -530,7 +530,7 @@ void create_resource_display_object(s16 resource_index) {
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         position = object->position;
-        D_80100D88 = 0;
+        town_display_offset_y = 0;
         position->x.w.i = 0;
         position = object->position;
         town_display_offset = 0;

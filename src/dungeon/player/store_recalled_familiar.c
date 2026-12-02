@@ -2,6 +2,7 @@
 #include "shared/actor_status_ids.h"
 #include "common.h"
 #include "shared/entity.h"
+#include "shared/object_node.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/player.h"
 #include "dungeon/system.h"
@@ -15,13 +16,6 @@ typedef struct S_80093E74_1 {
     u8 pad_00[0x3];
     u8 unk_03;
 } S_80093E74_1;
-
-
-typedef struct S_80093E74_5 {
-    void * unk_00;
-    u8 pad_04[0x2C];
-    s32 unk_30;
-} S_80093E74_5;   /* Pointer addresses record offset 0x14. */
 
 typedef struct {
     s32 words[35];
@@ -41,7 +35,7 @@ void store_recalled_familiar(s32 slot_table, void *unused_arg1, void *unused_arg
     void **record_table;
     void **record_slot;
     ActorRecord *stored_record;
-    EntityRec *owner_state;
+    ActorRecord *owner_state;
     ActorRecord *source_record;
     void *unused_ptr;
     void *record_storage;
@@ -82,7 +76,7 @@ void store_recalled_familiar(s32 slot_table, void *unused_arg1, void *unused_arg
     owner_state = owner->target;
     owner_state->flags1C = (s32) (owner_state->flags1C | 0x400000);
     owner_record = owner->target;
-    position = ((S_80093E74_5 *)((u8 *)owner_record - 0x14))->unk_00;
+    position = NODE_HEADER(owner_record)->sprite;
     effect_x = position->tile_x;
     effect_y = position->tile_y;
     effect_mask = 0x3000;

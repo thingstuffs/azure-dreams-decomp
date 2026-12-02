@@ -24,12 +24,12 @@ s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *conte
 s32 begin_familiar_summoning(ActorRecord *record, s32 input1, void *pointer_input, s32 value_input);
 void apply_pending_byte_increase(void *unused_0, void *unused_1, void *unused_2, ActorRecord *object);
 void begin_player_damage_reaction(void *action, ObjectPosition *unused, void *sprite, ActorRecord *actor);
-void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_position, u8 *target, ActorRecord *source);
+void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_position, SpriteFrameState *target, ActorRecord *source);
 void begin_player_sleep_action(void *record, ObjectPosition *unused, void *object, ActorRecord *entity);
 void begin_player_wait_turn(ActorRecord *state, ObjectPosition *mode, void *sprite, ActorRecord *entity);
 s32 begin_selected_target_level_up(ActorRecord *actor_state, void *action_arg, void *sprite, ActorRecord *target);
 s32 begin_target_flagged_action(void *actor, s32 action_arg, SpriteFrameState *unused, ActorRecord *target);
-void begin_wake_nearby_monsters(ActorRecord *state_ptr, void *value, u8 *target_ptr, u8 *angle_ptr);
+void begin_wake_nearby_monsters(ActorRecord *state_ptr, void *value, SpriteFrameState *target_ptr, ActorRecord *angle_ptr);
 void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, void *display, s32 mode, s16 variant);
 void clear_player_linked_action_flags(void);
 s32 dispatch_dungeon_category_action(void *actor, void *action, s16 dispatch_mode, s32 handler_param);
@@ -66,7 +66,7 @@ void create_familiar_deployment_overlay(void *owner_body, ObjectPosition *source
 void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, SpriteFrameState *entity, ActorRecord *context);
 void update_familiar_deployment_overlay(void *object_data, ObjectPosition *unused, SpriteFrameState *sprite_data);
 
-void begin_player_jump(struct Rec_func_8008ACDC_arg0 *state, void *unused, SpriteFrameState *sprite, ActorRecord *actor);
+void begin_player_jump(ActorRecord *state, void *unused, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 struct DungeonItemEntry;

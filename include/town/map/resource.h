@@ -32,12 +32,12 @@ extern u8 town_resource_command[];
 
 extern u32 D_800D1B64[2];
 
-extern u8 *D_80073600[];
-extern s32 D_800D2134[][2];
-extern s32 D_800D214C[][2];
-extern s32 D_800D215C[];
-extern s32 D_800D21B4[];
-extern s8 D_800D2238[];
-extern u8 D_800D225C[];
-extern u8 D_80112070[];
+extern u8 *yorozu_item_record_table_ptr[];
+extern s32 yorozu_cycling_prop_mesh_pairs[][2];
+extern s32 yorozu_paired_prop_meshes[][2];
+extern s32 yorozu_multi_part_prop_meshes[];
+extern s32 yorozu_prop_sprite_sources[];
+extern s8 yorozu_prop_bounds_indices[];
+extern u8 yorozu_prop_collision_bounds[];
+extern u8 yorozu_prop_name_buffers[];
 #endif

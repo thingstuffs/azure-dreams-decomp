@@ -41,7 +41,7 @@ s32 find_slot_for_resource_entry(void) {
     s32 slot_index;
 
     for (slot_index = 0; slot_index < 15; slot_index++) {
-        if (town_resource_descriptors[town_resource_queue[slot_index]] == D_80080EA8) {
+        if (town_resource_descriptors[town_resource_queue[slot_index]] == town_character_reusable_resource) {
             return slot_index;
         }
     }

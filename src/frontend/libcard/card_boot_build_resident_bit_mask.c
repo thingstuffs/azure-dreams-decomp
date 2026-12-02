@@ -15,7 +15,7 @@ s32 card_boot_build_resident_bit_mask(void) {
     result_mask = 0;
     index = 0;
     bit = 1;
-    entry = D_80028010;
+    entry = card_saved_flag_bit_indices;
     do {
         if (test_resident_bitmap_bit(*entry) != 0) {
             result_mask += bit << index;

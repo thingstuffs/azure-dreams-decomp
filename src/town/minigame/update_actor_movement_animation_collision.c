@@ -68,8 +68,8 @@ typedef struct AnimData {
 void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *motion, SpriteFrameState *anim)
 {
     Owner *owner = actor->ownerAC;
-    HalfTable scale_x = D_800200E4;
-    HalfTable scale_y = D_800200F0;
+    HalfTable scale_x = mogura_hit_scale_x_table;
+    HalfTable scale_y = mogura_hit_scale_y_table;
     s32 duration_roll;
 
     motion->x.v += motion->velocity_x.v;
@@ -114,7 +114,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
             motion->velocity_y.v = -motion->velocity_y.v;
         } else {
             anim->depth_bias = -0x40;
-            select_record_entry_and_value(anim, D_800F7DD4, 0);
+            select_record_entry_and_value(anim, mogura_vertical_frames, 0);
         }
         actor->state68 = 1;
         break;
@@ -131,7 +131,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
             if (actor->typeA0 < 2) {
                 motion->velocity_x.v = -motion->velocity_x.v;
             }
-            select_record_entry_and_value(anim, D_800F7D64, 0);
+            select_record_entry_and_value(anim, mogura_horizontal_frames, 0);
             actor->state68 = 2;
         }
         break;
@@ -235,10 +235,10 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
     case 7:
         if (actor->timerA2 <= 0) {
             if (actor->typeA0 & 1) {
-                select_record_entry_and_value(anim, D_800F7D64, 0);
+                select_record_entry_and_value(anim, mogura_horizontal_frames, 0);
             } else {
                 anim->depth_bias = 0x40;
-                select_record_entry_and_value(anim, D_800F7DD4, 0);
+                select_record_entry_and_value(anim, mogura_vertical_frames, 0);
             }
             actor->flagsA4 &= ~2;
             owner->flagsC &= ~4;

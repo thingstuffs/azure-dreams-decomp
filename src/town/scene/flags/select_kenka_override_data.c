@@ -17,7 +17,7 @@ u8 *select_kenka_override_data(TownObjectSet *dispatch_arg, s32 unused, s32 disp
 
     result = apply_entry_position(&D_8001BB6C, scene_dispatch_context, first_arg, fourth_arg);
     if (get_script_flag_mask(F_selfy_dungeon_kenka_b) != 0) {
-        return D_8001F8B5;
+        return town_map_selfi_kenka_override_response;
     }
     return result;
 }

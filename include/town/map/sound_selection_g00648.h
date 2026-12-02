@@ -12,7 +12,7 @@
 extern u16 fallback_sound_pairs[];
 extern u8 D_800D0004[];
 extern u8 D_80110004[];
-extern s16 D_80113200[];
+extern s16 town_sound_selection_scratch[];
 #include "town/map.h"
 extern s16 town_pending_sound[];
 extern s16 town_sound_selection[];

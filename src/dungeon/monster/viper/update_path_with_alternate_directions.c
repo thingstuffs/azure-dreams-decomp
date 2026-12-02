@@ -25,6 +25,7 @@
 #include "dungeon/item/get_actor_height_difference_api.h"
 extern s16 check_movement_clearance_and_height(s16, void *, void *, s32);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/item/actor_target.h"
 
 extern s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 extern s16 sample_terrain_surface_height(s32, s32, s16);
@@ -129,14 +130,14 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
                     near_target = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_in, move_ctx_in->route_room, (u8 *)actor_in,
+                select_actor_route_target((u8 *)position_in, move_ctx_in->route_room, actor_in,
                               &move_ctx_in->action_state_flags);
             }
         }
     } else {
         if (position_in->room_index >= 0 &&
             (dungeon_rooms[position_in->room_index].flags & ROOM_HOLY_BEAM)) {
-            select_actor_route_target((u8 *)position_in, move_ctx_in->route_room, (u8 *)actor_in,
+            select_actor_route_target((u8 *)position_in, move_ctx_in->route_room, actor_in,
                           &move_ctx_in->action_state_flags);
         } else if (!(actor_in->action_flags & ACTOR_ACTION_PENDING) &&
                    !(move_ctx_in->action_state_flags & 0x8000)) {
@@ -176,7 +177,7 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
                     }
                 }
             } else {
-                select_actor_route_target((u8 *)position_in, move_ctx_in->route_room, (u8 *)actor_in,
+                select_actor_route_target((u8 *)position_in, move_ctx_in->route_room, actor_in,
                               &move_ctx_in->action_state_flags);
             }
         }

@@ -35,13 +35,6 @@ typedef struct ovl_1930844_819112CC_S_819112CC_3 {
 } ovl_1930844_819112CC_S_819112CC_3;
 typedef struct {} ovl_1930844_819112CC_EmptyArg;
 #define ovl_1930844_819112CC_GFX_ROOT_SLOT (&g_game_work)
-typedef struct ovl_1930844_81912154_S_80025954_9 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-    u8 pad_14[0x10];
-    u8 unk_24;
-    u8 unk_25;
-} ovl_1930844_81912154_S_80025954_9;
 typedef struct ovl_1930844_81912154_LocalStack {
     ObjectPosition destination;
     GteOffset offset;

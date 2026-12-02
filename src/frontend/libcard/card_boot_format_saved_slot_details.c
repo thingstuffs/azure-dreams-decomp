@@ -58,7 +58,7 @@ void card_boot_format_saved_slot_details(CardSlotDetails *record) {
     assetSlot->block->fields.y = 0x110;
     recordBase = (CardSaveSlot *)(slot_titles - 0xC);
     if (recordBase[record->selected_slot].halfwords[4] != 0) {
-        number_text = &D_800283A8;
+        number_text = &card_slot_detail_number_affixes;
         assetSlot = record->text_nodes[2];
         strcpy(textBuffer, number_text->prefix);
         format_fullwidth_decimal(recordBase[record->selected_slot].fields.unk_34, (u8 *)numberBuffer);
@@ -88,11 +88,11 @@ void card_boot_format_saved_slot_details(CardSlotDetails *record) {
         value = hours;
     }
     format_int_space_padded(value, 3, textBuffer);
-    strcat(textBuffer, D_800200A4);
+    strcat(textBuffer, card_play_time_separator_text);
     totalMinutes = elapsedSeconds / 60;
     format_int_zero_padded(totalMinutes - (hours * 0x3C), 2, numberBuffer);
     strcat(textBuffer, numberBuffer);
-    strcat(textBuffer, D_800200A4);
+    strcat(textBuffer, card_play_time_separator_text);
     format_int_zero_padded(elapsedSeconds - (totalMinutes * 0x3C), 2, numberBuffer);
     strcat(textBuffer, numberBuffer);
     remap_flagged_string_bytes((u8 *)textBuffer);
@@ -121,7 +121,7 @@ void card_boot_format_saved_slot_details(CardSlotDetails *record) {
     build_positioned_text_glyphs(asset6, (u8 *)textBuffer, 1);
     value = 0;
     loop_base = recordBase;
-    global_table = D_80027FD4;
+    global_table = card_slot_detail_icon_words;
     one = 1;
     width = 0xB0;
     coordinate = 0x34;

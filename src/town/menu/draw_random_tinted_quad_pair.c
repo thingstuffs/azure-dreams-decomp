@@ -11,7 +11,6 @@
 
 #define SCALE255(value) ((u32)(value) / 255)
 
-extern void copy_moving_position_to_menu_point(void *, void *);
 extern void copy_menu_point(void *, void *);
 
 /* Draw two translucent quads with random vertex colors scaled by the effect intensity. */
@@ -59,12 +58,12 @@ void draw_random_tinted_quad_pair(struct DoorTransitionEffect *effect)
         SetLineG4(quad);
         SetSemiTrans(quad, 1);
 
-        copy_moving_position_to_menu_point(scratch->vertices[0], effect->children[vertex_index]->position);
-        copy_moving_position_to_menu_point(scratch->vertices[1], effect->children[vertex_index + 1]->position);
-        copy_moving_position_to_menu_point(scratch->vertices[2], effect->children[vertex_index + 2]->position);
-        copy_menu_point(scratch->vertices[3], scratch->vertices[0]);
+        copy_moving_position_to_menu_point(&scratch->vertices[0], effect->children[vertex_index]->position);
+        copy_moving_position_to_menu_point(&scratch->vertices[1], effect->children[vertex_index + 1]->position);
+        copy_moving_position_to_menu_point(&scratch->vertices[2], effect->children[vertex_index + 2]->position);
+        copy_menu_point(&scratch->vertices[3], &scratch->vertices[0]);
         scratch->depth = RotTransPers4(
-            scratch->vertices[0], scratch->vertices[1], scratch->vertices[2], scratch->vertices[3], &scratch->screen.words[0], &scratch->screen.words[1],
+            &scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3], &scratch->screen.words[0], &scratch->screen.words[1],
             &scratch->screen.words[2], &scratch->screen.words[3], &scratch->interp, &scratch->flag) - 0x30;
 
         quad->vertices[0].x = scratch->screen.halves[0][0];

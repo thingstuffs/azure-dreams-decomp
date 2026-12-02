@@ -877,7 +877,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
     ActorRecord *owner;
     ActorRecord *target;
     ObjectPosition *origin;
-    ovl_1930844_81912154_S_80025954_9 *entity;
+    ActorRecord *entity;
     SpriteFrameState *grid_source;
     s16 *y_lookup_first;
     s16 source_coord;
@@ -931,7 +931,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             y_distance = abs(y_distance);
             stack.offset.distance[1] = y_distance;
             entity = owner->target;
-            z_table = entity_height_offsets[entity->unk_13] << 0x10;
+            z_table = entity_height_offsets[entity->species] << 0x10;
             z_distance = destination->z.w.i - z_table;
             z_base = motion->z.w.i + 0x300000;
             z_distance -= z_base;
@@ -953,7 +953,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
             motion->velocity_y.v = (destination->y.v
                 - motion->y.v) / state->travel_frames;
             entity = owner->target;
-            z_table2 = entity_height_offsets[entity->unk_13] << 0x10;
+            z_table2 = entity_height_offsets[entity->species] << 0x10;
             z_velocity = destination->z.v - z_table2;
             z_base2 = motion->z.v + 0x300000;
             z_velocity -= z_base2;
@@ -1055,7 +1055,7 @@ void update_approaching_impact_effect(ApproachingImpactSpellBody *state, ObjectP
         if ((s16) state->timer < state->travel_frames) {
             break;
         }
-        create_five_point_orbit_effect(state, motion, ((ActorRecord *)owner->target)->ground_height);
+        create_five_point_orbit_effect(state, motion, owner->target->ground_height);
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         state->timer = 0U;
         state->spell.phase++;

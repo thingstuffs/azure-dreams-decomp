@@ -185,6 +185,6 @@ void create_collection_center_group(void)
     upload_rect.half[1] = 0x1C1;
     upload_rect.half[2] = 0x30;
     upload_rect.half[3] = 1;
-    func_8006E8B8(upload_rect.half, D_80530668);
+    func_8006E8B8(upload_rect.half, collection_center_image_data);
     func_8006E590(0);
 }

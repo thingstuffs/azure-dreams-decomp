@@ -23,7 +23,7 @@ typedef CardChooser Node8002BB08;
 
 /* Create or reset the shared node and initialize its request and mode. */
 Node8002BB08 *init_card_boot_request_object(ObjectNodeHeader *request, s32 mode) {
-    Node8002BB08 *node = &D_8002BB08;
+    Node8002BB08 *node = &card_boot_chooser_node;
     void *node_data = NODE_BODY(node);
 
     if (find_active_list_node(node) == 0) {

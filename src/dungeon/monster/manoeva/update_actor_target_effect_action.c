@@ -42,7 +42,7 @@ typedef struct S_80173D78_5 {
     u32 unk_10;
 } S_80173D78_5;   /* base in update_actor_target_effect_action */
 
-extern u8 D_8017086C[];
+extern u8 manoeva_transform_refused_lead_text[];
 #include "shared/dungeon_floor.h"
 
 void unlink_entity_node();
@@ -129,7 +129,7 @@ void update_actor_target_effect_action(ActorRecord *body, ObjectPosition *contex
                         expand_text_control_codes(dungeon_manoeva_transform_refused_period_message,
                             append_entity_display_text(target,
                                 write_text_byte_and_advance(0xA,
-                                    expand_text_control_codes(D_8017086C, text_end)))));
+                                    expand_text_control_codes(manoeva_transform_refused_lead_text, text_end)))));
                     display_text_with_fullwidth_adjustment(text_start);
                     play_sound_if_enabled(0x506);
                     actor->unk_60.i = 0;

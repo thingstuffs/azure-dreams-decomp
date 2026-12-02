@@ -644,6 +644,7 @@ void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "records/Rec_func_800A9E70_arg0.h"
+#include "dungeon/item/actor_target.h"
 
 extern void update_actor_status_and_mp(ActorRecord *entity);
 extern s32 update_actor_proximity_flag(void *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
@@ -747,13 +748,13 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data, position_data->tile_x, position_data->tile_y, actor_data->facing);
@@ -790,7 +791,7 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1322,7 +1323,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
     s32 special_copy;
     u8 *item_entry;
     u8 *item_table;
-    SpriteLinkPrefixView *target;
+    ActorRecord *target;
     SpriteFrameState *target_record;
     s32 target_x;
     s32 abs_x;
@@ -1385,7 +1386,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
             if (special_copy) {
                 target = primary_actor_record;
                 object->target = target;
-                target_record = target[-1].sprite;
+                target_record = NODE_HEADER(target)->sprite;
                 object->target_tile_x = target_record->tile_x;
                 object->target_tile_y = target_record->tile_y;
             } else {
@@ -1395,7 +1396,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
                 if (item_entry[0x12] == 2) {
                     target = object->target;
                     if (target != 0) {
-                        target_record = target[-1].sprite;
+                        target_record = NODE_HEADER(target)->sprite;
                         object->target_tile_x = target_record->tile_x;
                         object->target_tile_y = target_record->tile_y;
                     }
@@ -2336,13 +2337,13 @@ typedef struct {
     Record10 values;
 } __attribute__((aligned(4))) ParameterRecord5;
 const ParameterRecord5 zu_timed_effect_scale_x_steps = {{4096,3072,4096,6144,5120}};
-const ParameterRecord5 D_80170874 = {{4096,6144,4096,2048,3072}};
+const ParameterRecord5 zu_timed_effect_scale_y_steps = {{4096,6144,4096,2048,3072}};
 
 /* Updates a timed effect sequence and restores the actor animation when it finishes. */
 void update_zu_timed_effect(ActorRecord *state_input, ObjectPosition *motion_input, SpriteFrameState *animation_input, ActorRecord *actor_input) {
     u16 spawn_offset[3];
     Record10 effect_values_1c = zu_timed_effect_scale_x_steps.values;
-    Record10 effect_values_1e = D_80170874.values;
+    Record10 effect_values_1e = zu_timed_effect_scale_y_steps.values;
     s32 active_state = 1;
     s32 state;
     u16 animation_flags;

@@ -20,11 +20,6 @@
 #include "dungeon/effect/particle.h"
 #include "sdk/libc.h"
 
-typedef struct S_801728C4_3_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_801728C4_3_pre;   /* the 0x14 bytes before parent in advance_item_use_with_impact_effect, addressed as parent[-1] */
-
 typedef struct S_801728C4_3 {
     u8 pad_00[0xC];
     void *unk_0C;
@@ -90,7 +85,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
     struct SpriteFrameState *target_sprite;
     void (*callback)(void);
     ActorRecord *player_state;
-    ObjectNodeHeader *special_target;
+    ActorRecord *special_target;
     s32 offset_x;
     s32 abs_x;
     s32 abs_y;
@@ -144,17 +139,17 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             body->action_state_flags &= 0xFF7F;
             special_test = special_mode;
             if (special_test != 0) {
-                special_target = ((ObjectNodeHeader *)primary_actor_record);
+                special_target = primary_actor_record;
                 actor->target = special_target;
-                target_sprite = (special_target - 1)->sprite;
+                target_sprite = NODE_HEADER(special_target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
             } else {
                 anim_id = *anim;
                 if (item_action_definitions[anim_id].kind == 2) {
-                    target_sprite = actor->target;
+                    target_sprite = (SpriteFrameState *)actor->target;
                     if (target_sprite != 0) {
-                        target_sprite = ((S_801728C4_3_pre *)target_sprite)[-1].unk_00;
+                        target_sprite = NODE_HEADER(target_sprite)->sprite;
                         actor->target_tile_x = target_sprite->tile_x;
                         actor->target_tile_y = target_sprite->tile_y;
                     }

@@ -16,8 +16,8 @@ typedef s32 M2C_UNK;
 #endif
 
  /* overlays/dungeon/first_pass_matched/func_80D403A8.c */
-extern M2C_UNK D_800F6F28;
-extern M2C_UNK D_800F6F30;
+extern M2C_UNK fixed_tile_effect_resource_desc;
+extern M2C_UNK fixed_tile_effect_sprite_commands;
 
 /* Conditionally creates and initializes a type 0x12 object. */
 void create_fixed_tile_effect_if_available(void) {
@@ -26,7 +26,7 @@ void create_fixed_tile_effect_if_available(void) {
     SpriteFrameState *animation;
 
     if (test_resident_bit(0xA2) == 0) {
-        file_load_com(&D_800F6F28);
+        file_load_com(&fixed_tile_effect_resource_desc);
         object = allocate_flagged_object_node(0x12);
         if (object != NULL) {
             object->update_callback = &update_pulsing_actor_color;
@@ -38,7 +38,7 @@ void create_fixed_tile_effect_if_available(void) {
             animation = object->sprite;
             animation->scale_y = 0x1000;
             animation->scale_x = 0x1000;
-            animation->source = &D_800F6F30;
+            animation->source = &fixed_tile_effect_sprite_commands;
             animation->tpage_abr = 0x20;
             animation->flags = 0xC;
             animation->depth_bias = 6;

@@ -432,6 +432,7 @@ update_table:
         0);
 }
 #include "dungeon/monster/volcano.h"
+#include "dungeon/item/actor_target.h"
 
 /* Chooses a clear step or attack, records the actor's path, and updates occupied tiles and movement
  * counts. */
@@ -1174,7 +1175,7 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *p
     u8 *action_entry;
     u8 phase;
     SpriteFrameState *target_position;
-    E_80172A58_S_80172A58_3_pre *target_link;
+    ActorRecord *target_link;
 
     phase = state->unk_9B;
     use_player_target = 0;
@@ -1201,15 +1202,15 @@ void update_actor_spell_action(E_80172A58_S_80172A58_0 *state, ObjectPosition *p
         if (*action_entry != 0) {
             state->unk_98 = (u16) (state->unk_98 & 0xFF7F);
             if (use_player_target != 0) {
-                target_link = (E_80172A58_S_80172A58_3_pre *)primary_actor_record;
+                target_link = primary_actor_record;
                 actor->target = target_link;
-                    target_position = target_link[-1].unk_00;
+                    target_position = NODE_HEADER(target_link)->sprite;
                     actor->target_tile_x = target_position->tile_x;
                     actor->target_tile_y = target_position->tile_y;
             } else if (item_action_definitions[*action_entry].kind == 2) {
                 target_link = actor->target;
                 if (target_link != NULL) {
-                    target_position = target_link[-1].unk_00;
+                    target_position = NODE_HEADER(target_link)->sprite;
                     actor->target_tile_x = target_position->tile_x;
                     actor->target_tile_y = target_position->tile_y;
                 }
@@ -2013,7 +2014,7 @@ void * create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_pos
         sprite->color.c.r = 0x80;
         sprite->clut = 0x7E40;
         sprite->flags = (u16)(sprite->flags | 0x100);
-        select_record_entry_and_value(sprite, &D_800DEEC0, 0);
+        select_record_entry_and_value(sprite, &wall_of_ice_sprite_sources, 0);
         advance_sprite_animation_and_textures(sprite);
         sprite->scale_y = 0x800;
         sprite->scale_x = 0x800;

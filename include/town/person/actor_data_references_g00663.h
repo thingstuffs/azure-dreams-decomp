@@ -15,7 +15,7 @@ typedef s32 unk32;
 extern M2C_UNK D_800D58F4;
 extern M2C_UNK D_800D5930;
 
-extern M2C_UNK D_800D58B8;
+extern M2C_UNK owner_followed_heading_entries;
 struct SpriteFrameState;
 
 

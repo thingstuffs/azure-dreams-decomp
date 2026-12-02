@@ -13,6 +13,7 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "dungeon/system.h"
+#include "shared/dungeon_height_query.h"
 
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows
@@ -57,7 +58,7 @@ void follow_brighten(FollowBrightenEffect *self, ObjectPosition *motion, SpriteF
         part->source = D_80026490;
         ((SignedWordView *)radial_effect_colors)->unk_00 = 0;
         ((SignedHalfView *)D_80026474)->unk_00 = 0;
-        ((UnsignedWordView *)&D_80026476)->quad_count = 0;
+        ((UnsignedWordView *)&particle_quad_count)->quad_count = 0;
         ((UnsignedHalfView *)&row_quad_top_color)->top_color = 0;
         ((UnsignedByteView *)&row_quad_bottom_color)->bottom_color = 0;
         {

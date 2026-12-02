@@ -61,7 +61,7 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
                 if (linked_flag != NULL) {
                     *linked_flag = 0;
                 }
-                D_800D09C8[0] = 0;
+                pulsing_item_sync_timer_flag[0] = 0;
                 clear_flag = linked_flag;
             } else {
                 (*(s32 *)((u8 *)((slot * 4)) + (0x80010980))) = 0;

@@ -19,7 +19,7 @@ void card_dev_layout_title_entries(CardDevMenu10 *window) {
     child = window->entries[5];
     child->display.block->fields.x = 0x70;
     child->display.block->fields.y = 0x10;
-    child->display.payload.data = &D_8008432C;
+    child->display.payload.data = &card_dev_title_layout_sprite_commands;
 
     child = window->entries[7];
     child->display.payload.data = window->slot_packets;

@@ -464,7 +464,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
         linked_actor->unk_90.value = (s32) (linked_actor->unk_90.value
             + motion_or_count->velocity_z.v);
         floor_height = sample_terrain_surface_height((u16)motion_or_count->x.w.i,
-            (u16)motion_or_count->y.w.i, (s16) ((*(u16 *)((u8 *)actor + 0x88)) - 0x20));
+            (u16)motion_or_count->y.w.i, (*(u16 *)((u8 *)actor + 0x88)) - 0x20);
         if (floor_height < 0x200) {
             if ((linked_actor->unk_90.parts.high + (s16) (*(u16 *)((u8 *)actor + 0x88))) >= floor_height) {
                 if ((linked_actor->action_state_flags & 4) || (motion_or_count->velocity_z.v < 0)) {

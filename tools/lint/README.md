@@ -418,7 +418,12 @@ initializer mismatch with no cast are retained as
 unresolved. A later owner may change `semantic_status` only with source and
 byte evidence. The original line and status remain as historical fields, not
 as current-line assertions. A new bridge is `open` until its exact text is
-removed; retirement keeps its row and records what removed it.
+removed; retirement keeps its row and records what removed it. Retire rows
+with `python3 tools/lint/bridge_check.py retire --site SITE_ID [--site ...]
+--retired-by TEXT`: it refuses a row that is not open or whose literal is still
+present, writes `retirement_kind: literal_absence` and `semantic_status:
+unresolved`, and changes nothing unless every named row qualifies. The ledger
+is not edited by hand.
 
 ### Prototype consistency
 

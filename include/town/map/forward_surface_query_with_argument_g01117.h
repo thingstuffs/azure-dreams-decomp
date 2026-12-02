@@ -153,7 +153,7 @@ typedef struct MapSurfaceHeightScratch {
     s16 quad[8];
 } MapSurfaceHeightScratch;
 
-extern u8 D_800CFCAC[];
+extern u8 town_default_surface_plane[];
 
 /* Shared import declarations; data casts preserve each measured view. */
 extern s32 town_map_column_extent;

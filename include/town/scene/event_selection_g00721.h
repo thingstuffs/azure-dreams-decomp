@@ -28,7 +28,7 @@ typedef s16 *(*GetHalfword)(s32, s32);
 #include "town/data.h"
 s32 reset_event_selection_and_advance(void);
 extern LocalValues D_80019164;
-extern s8 D_8001F2D4[];
+extern s8 home_default_script[];
 extern s32 func_8001E670(s32);
 
 /* Functions defined in this translation unit. */

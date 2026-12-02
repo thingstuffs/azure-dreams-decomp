@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/player/record.h"
 #include "shared/game_state.h"
 #include "town/minigame.h"
 #include "engine/menu.h"
@@ -39,7 +40,7 @@ typedef struct {
 void update_gym_minigame(GymState *state_obj) {
     SceneTileObject *tile = NULL;
     s32 count;
-    TownObjectRecord *main_state = (TownObjectRecord *)scene_object_payload_alias;
+    TownPlayerRecord *main_state = (TownPlayerRecord *)scene_object_payload_alias;
     s32 state;
     u16 timer;
     s32 two;
@@ -58,9 +59,9 @@ void update_gym_minigame(GymState *state_obj) {
             ObjectPosition *motion;
             s32 angle;
 
-            angle = main_state->player_facing;
+            angle = main_state->facing;
             angle = (angle + 0x1000) & 0xFE00;
-            main_state->player_facing = angle;
+            main_state->facing = angle;
             SD_Call(0xB1);
             clear_resident_bit(0x524);
             state_obj->timer = 4;
@@ -70,15 +71,15 @@ void update_gym_minigame(GymState *state_obj) {
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
             motion->velocity_z.v = 0xFFE00000;
-            main_state->unk_00 = invoke_object_state_callback;
-            main_state->unk_04 = gym_object_state_address;
+            main_state->action_callback = invoke_object_state_callback;
+            main_state->sub_callback = gym_object_state_address;
             state_obj->score = 0;
         }
         break;
 
     case 1:
-        main_state->player_facing =
-            (main_state->player_facing + 0x200) & 0xFFF;
+        main_state->facing =
+            (main_state->facing + 0x200) & 0xFFF;
         if (state_obj->timer <= 0) {
             ObjectPosition *motion = (&view_reference_entity);
             s32 value;
@@ -99,9 +100,9 @@ void update_gym_minigame(GymState *state_obj) {
         s32 raw;
         s32 masked_angle;
 
-        raw = (u16)main_state->player_facing + 0x200;
+        raw = (u16)main_state->facing + 0x200;
         masked_angle = raw & 0xFFF;
-        main_state->player_facing = masked_angle;
+        main_state->facing = masked_angle;
         if (state_obj->timer <= 0) {
             ObjectPosition *motion = (&view_reference_entity);
 
@@ -125,10 +126,10 @@ void update_gym_minigame(GymState *state_obj) {
         ObjectNodeHeader **list_head;
         s32 display_y;
 
-        main_state->player_facing =
-            (main_state->player_facing + 0x200) & 0xFFF;
+        main_state->facing =
+            (main_state->facing + 0x200) & 0xFFF;
         if (motion->z.w.i >= query_lowered_transform_position(motion)) {
-            s32 cur_angle = main_state->player_facing;
+            s32 cur_angle = main_state->facing;
 
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
@@ -137,7 +138,7 @@ void update_gym_minigame(GymState *state_obj) {
                 one = 1;
                 list_head = &NODE_HEADER(main_state)->next;
                 flag_one = gym_lane;
-                main_state->unk_04 = gym_object_state_address;
+                main_state->sub_callback = gym_object_state_address;
                 flag_one = 1;
                 gym_lane = flag_one;
                 motion->y.v = 0x03800000;
@@ -232,8 +233,8 @@ loop_0:
     {
         u16 angle;
 
-        angle = (main_state->player_facing + 0xE00) & 0xFFF;
-        main_state->player_facing = angle;
+        angle = (main_state->facing + 0xE00) & 0xFFF;
+        main_state->facing = angle;
         if (angle == 0xC00) {
             apply_global_scene_value(countdown_action_handler_table);
             state_obj->state++;
@@ -245,7 +246,7 @@ loop_0:
         if (reference_tile_object.sprite_flags & 0x6000) {
             state_obj->timer = 1;
             apply_global_scene_value(counted_action_handler_table);
-            main_state->unk_04 = D_80023994;
+            main_state->sub_callback = D_80023994;
             state_obj->state = 0x20;
         }
         break;
@@ -289,7 +290,7 @@ loop_0:
             }
         }
         if (state_obj->flags & 1) {
-            main_state->unk_04 = gym_object_state_address;
+            main_state->sub_callback = gym_object_state_address;
             apply_global_scene_value(countdown_action_handler_table);
             gym_lane_delay = 0;
             gym_lane = 1;
@@ -383,9 +384,9 @@ loop_0:
         break;
 
     case 0x22:
-        if (main_state->player_facing != 0) {
-            main_state->player_facing =
-                (main_state->player_facing + 0x200) & 0xFFF;
+        if (main_state->facing != 0) {
+            main_state->facing =
+                (main_state->facing + 0x200) & 0xFFF;
         }
         if (state_obj->flags & 2) {
             state_obj->timer = 6;

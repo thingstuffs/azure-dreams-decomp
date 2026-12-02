@@ -13,7 +13,7 @@ void card_dev_layout_selected_slot_entries(CardDevMenu10 *window) {
     element = window->entries[5];
     element->display.block->fields.x = 0x70;
     element->display.block->fields.y = 0x10;
-    element->display.payload.data = &D_80084158;
+    element->display.payload.data = &card_dev_selected_slot_sprite_commands;
 
     element = window->entries[1];
     element->display.payload.data = (void *) func_80051B50(window->title_text, (window->slot_index << 7) + (s32) &card_slot_detail_records[0], 1);

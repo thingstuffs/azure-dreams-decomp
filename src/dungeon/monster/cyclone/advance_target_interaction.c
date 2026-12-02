@@ -67,7 +67,7 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
         create_source_to_owner_sprite(action, scene, sprite);
         if (actor->flags14 & ACTOR_PARTY_MEMBER) {
             show_entity_message(1, actor);
-        } else if (((ActorRecord *)(actor->target))->flags14 & 0x4000) {
+        } else if (actor->target->flags14 & 0x4000) {
             show_entity_message(0, actor);
         }
         play_sound_if_enabled(0x708);

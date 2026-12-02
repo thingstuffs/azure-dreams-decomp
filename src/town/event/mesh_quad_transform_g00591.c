@@ -17,7 +17,7 @@ void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src) {
 void transform_vector(s32 transform, SVECTOR *vector, VECTOR *transformed) {
     s32 flags;
 
-    TransMatrix(0x1F800054, &D_800D11C0);
+    TransMatrix(0x1F800054, &mesh_transform_translation);
     RotMatrix(transform + 8, 0x1F800054);
     ScaleMatrix(0x1F800054, transform + 0x10);
     SetRotMatrix(0x1F800054);

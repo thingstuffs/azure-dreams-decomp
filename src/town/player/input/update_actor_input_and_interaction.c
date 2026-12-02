@@ -1,4 +1,5 @@
 #include "town/player/direction_entry_status_g00538.h"
+struct TownPlayerRecord;
 #include "town/player/init_movement_action.h"
 #include "town/player/initialize_record_and_select_active_data.h"
 #include "script_symbols.h"
@@ -18,18 +19,18 @@
 #include "shared/sprite_frame_state.h"
 
 #include "town/scene/resource/resource_install_g00520.h"
-extern void initialize_scene_action_record(void *action_state, void *actor, s32 context); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
+#include "town/player.h"
 extern void init_unchanged_action_fallback(void *action_state, void *actor, s32 context);
-extern void initialize_actor_action_state(void *action_state, void *actor, struct SpriteFrameState *);
-extern void initialize_actor_movement_interaction_action(void *action_state, void *actor,void *context);
+extern void initialize_actor_action_state(struct TownPlayerRecord *action_state, void *actor, struct SpriteFrameState *);
+extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *action_state, void *actor,void *context);
 extern void play_periodic_sound(s32 count, s32 interval);
-extern void store_input_angle(void *record_arg);
+extern void store_input_angle(struct TownPlayerRecord *record_arg);
 extern void accelerate_toward_input_angle(ObjectPosition *context); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, struct TownVec **vec_ptr);
-extern s32 select_adjacent_source_entry(void *action_state, MovingCollider *collider);
+extern s32 select_adjacent_source_entry(struct TownPlayerRecord *action_state, MovingCollider *collider);
 extern void spawn_directional_effects(ObjectPosition *actor, s32 value);
 /* Updates the actor and dispatches town actions from input and interaction state. */
-void update_actor_input_and_interaction(void *action_state, ObjectPosition *actor, SpriteFrameState *sprite)
+void update_actor_input_and_interaction(TownPlayerRecord *action_state, ObjectPosition *actor, SpriteFrameState *sprite)
 {
     GameWork *input_state = &g_game_work;
     register s32 saved_context;
@@ -52,11 +53,11 @@ void update_actor_input_and_interaction(void *action_state, ObjectPosition *acto
         if (town_actor_control.collider.pending_flags[1] == 0) {
             set_height_and_slope_velocity(actor, sampled_height, map_work);
         }
-    timer = (*((u16 *) (((u8 *) action_state) + 0xA))) - 1;
-    *((u16 *) (((u8 *) action_state) + 0xA)) = timer;
+    timer = action_state->timer - 1;
+    action_state->timer = timer;
     if (((s16) timer) <= 0) {
         timer = scale_random_by_limit(4) + 6;
-        *((u16 *) (((u8 *) action_state) + 0xA)) = timer;
+        action_state->timer = timer;
         spawn_directional_effects(actor, ((u16) scale_random_by_limit(2)) + 2);
     }
     buttons = input_state->pressed_buttons;
@@ -85,7 +86,7 @@ void update_actor_input_and_interaction(void *action_state, ObjectPosition *acto
         if (action_result == (-1)) {
             store_input_angle(action_state);
             initialize_record_and_select_active_data(action_state, (actor), sprite);
-            *((s32 *) (((u8 *) action_state) + 0x2C)) = 0;
+            action_state->carried_object = 0;
             /* The selected collider owns the resource fields read by submission. */
             submit_object_resource_data((Object *)town_actor_control.collider.head.selected);
             return;
@@ -101,8 +102,8 @@ void update_actor_input_and_interaction(void *action_state, ObjectPosition *acto
         return;
     }
     if (buttons & 0xF000) {
-        timer = (*((u16 *) (((u8 *) action_state) + 0x3E))) - 1;
-        *((u16 *) (((u8 *) action_state) + 0x3E)) = timer;
+        timer = action_state->step_sound_timer - 1;
+        action_state->step_sound_timer = timer;
         play_periodic_sound((s16) timer, 8);
         store_input_angle(action_state);
         accelerate_toward_input_angle(actor);
@@ -113,5 +114,5 @@ void update_actor_input_and_interaction(void *action_state, ObjectPosition *acto
         init_unchanged_action_fallback(action_state, actor, (s32)sprite);
         return;
     }
-    initialize_scene_action_record(action_state, actor, (s32)sprite);
+    initialize_scene_action_record(action_state, actor, sprite);
 }

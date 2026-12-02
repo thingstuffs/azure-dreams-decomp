@@ -2,6 +2,7 @@
 
     python3 -m unittest tools/typing/test_sig_solver.py
 """
+import json
 from pathlib import Path
 import struct
 import subprocess
@@ -376,6 +377,60 @@ class TreeShaTests(unittest.TestCase):
             self.assertIsNone(V.tree_sha(root, 'public'))
             # an unknown base records nothing
             self.assertIsNone(V.tree_sha(root, 'no-such-rev'))
+
+
+class RecordFloorsTest(unittest.TestCase):
+    def _ledger(self, root, names):
+        led = Path(root) / 'ledger' / 'prototype_floors.jsonl'
+        led.parent.mkdir(parents=True)
+        led.write_text(''.join(json.dumps(dict(name=n, status='partial', blocking=[])) + '\n' for n in names))
+        return led
+
+    def _decisions(self, root, decisions):
+        d = Path(root) / 'decisions.json'
+        d.write_text(json.dumps(dict(header='include/x.h', tree=None, decisions=decisions)))
+        return d
+
+    def test_drop_unified_removes_only_unified_names(self):
+        import sig_solver
+        with tempfile.TemporaryDirectory() as root:
+            led = self._ledger(root, ['kept', 'gone'])
+            dec = self._decisions(root, [dict(name='gone', status='unified'), dict(name='kept', status='applied')])
+            sig_solver.record_floors(Path(root), dec, None, drop_unified=True)
+            self.assertEqual([json.loads(l)['name'] for l in led.read_text().splitlines()], ['kept'])
+
+    def test_unified_floor_stays_without_the_flag(self):
+        import sig_solver
+        with tempfile.TemporaryDirectory() as root:
+            led = self._ledger(root, ['gone'])
+            dec = self._decisions(root, [dict(name='gone', status='unified')])
+            sig_solver.record_floors(Path(root), dec, None)
+            self.assertEqual([json.loads(l)['name'] for l in led.read_text().splitlines()], ['gone'])
+
+
+class FloorRecordTests(unittest.TestCase):
+    def test_resolve_keeps_knr_classification(self):
+        prev = dict(name='f', owner='include/a.h', status='partial', floor_class='knr_call', reason='K&R call',
+                    arity_evidence=[dict(args=4, path='src/b.c')], arity_route=dict(route='mixed_real_arity'),
+                    definition=dict(path='src/a.c', proto='s32 f(s32 x, s32 z)'),
+                    blocking=[dict(path='src/b.c', declaration='src/b.c', reason='phantom_arguments')],
+                    evidence=dict(header='include/a.h', tool='tools/typing/sig_solver.py', tree=None))
+        new = dict(name='f', owner='include/c.h', status='refused', floor_class='phantom_arguments', reason=None,
+                   definition=dict(path='src/a.c', proto='s32 f(s32 x, s16 z)'), abi=dict(arity=[2]),
+                   blocking=[dict(path='src/b.c', reason='phantom_arguments')],
+                   evidence=dict(tool='tools/typing/sig_solver.py', tree=None))
+        out = V.keep_classified(prev, new)
+        self.assertEqual(out['definition']['proto'], 's32 f(s32 x, s16 z)')
+        self.assertEqual(out['abi'], dict(arity=[2]))
+        for key in ('status', 'floor_class', 'owner', 'reason', 'arity_evidence', 'arity_route', 'blocking'):
+            self.assertEqual(out[key], prev[key])
+        self.assertEqual(out['evidence']['header'], 'include/a.h')
+        # another blocking site or another refusal is a new finding: the solver's row replaces the old one
+        other = dict(new, blocking=[dict(path='src/d.c', reason='phantom_arguments')])
+        self.assertIs(V.keep_classified(prev, other), other)
+        width = dict(new, floor_class='return_width')
+        self.assertIs(V.keep_classified(prev, width), width)
+        self.assertIs(V.keep_classified(None, new), new)
 
 
 if __name__ == '__main__':

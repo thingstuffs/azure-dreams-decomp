@@ -10,7 +10,7 @@ struct ActorRecord;
 #include "dungeon/effect/shade/row_quad_colors.h"
 #include "dungeon/data.h"
 extern u8 D_80026474[];
-extern s16 D_80026476;
+extern s16 particle_quad_count;
 extern u8 D_80026484[];
 extern u8 D_80026490[];
 extern void draw_textured_ellipse(void *, void *, s32, s32);
@@ -18,7 +18,6 @@ extern s32 get_sprite_attachment_vector(void *, void *, void *, s32);
 extern s32 func_8003DF74(void *, void *, void *, s32);
 extern void register_node(void *, void *);
 extern void func_8002495C(void *, void *);
-extern s32 check_left_tile_and_center_height(u16, u16, s16);
 extern void *create_effect_object_groups(s16, s16, s16);
 extern void apply_conditional_target_effect(struct ActorRecord *, u8, void *);
 #include "dungeon/effect/travel_callbacks_api.h"

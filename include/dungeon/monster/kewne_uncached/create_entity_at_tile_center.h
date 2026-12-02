@@ -93,7 +93,7 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 
-extern u8 D_8006EE9C[16];
+extern u8 kewne_uncached_one_shot_script[16];
 extern u8 kewne_spawn_pool_script[16];
 extern u8 D_8006F50D[16];
 extern u8 D_8006F6B9[16];
@@ -108,14 +108,14 @@ extern u8 D_80070E63[16];
 extern u8 D_800FB3C8[16];
 extern u8 D_800FB8DF[16];
 extern u8 D_800FBAD7[16];
-extern u8 D_800FBD96[16];
+extern u8 kewne_uncached_near_pulunpa_script[16];
 extern u8 script_motion_phase[16];
-extern u8 D_800FBE22[16];
+extern u8 prev_script_motion_phase[16];
 extern u8 scripted_status_target[16];
 typedef struct {
     u8 bytes[16];
 } __attribute__((packed)) Packed16;
-extern Packed16 D_80170804;
+extern Packed16 kewne_uncached_anchor_facing_remap;
 extern u8 kewne_uncached_action_resume_address[16];
 extern u8 kewne_uncached_frame_set_1[16];
 extern ActorActionHandler kewne_uncached_callbacks[];

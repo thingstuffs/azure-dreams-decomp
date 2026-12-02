@@ -92,7 +92,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
     switch (effect->spell.phase) {
     case 0:
     {
-        S_81844800_8_pre *target;
+        ActorRecord *target;
         if ((*effect->spell.context & 0x80) == 0) {
             return;
         }
@@ -107,7 +107,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             owner->target_tile_x = owner_sprite->tile_x;
             owner->target_tile_y = owner_sprite->tile_y;
         } else {
-            sprite = target[-1].unk_00;
+            sprite = NODE_HEADER(target)->sprite;
             if ((sprite->flags & 0x8000) != 0) {
                 if ((source_render->flags & 0x8000) != 0) {
                     apply_attack_power_and_element_effects(
@@ -161,7 +161,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 motion->velocity_z.w.i = (s16)sample_terrain_surface_height(
                     (u16)motion->x.w.i,
                     (u16)motion->y.w.i,
-                    (s16)(((ObjectNodeHeader *)owner_start)->position->z.w.i - 48)) -
+                    ((ObjectNodeHeader *)owner_start)->position->z.w.i - 48) -
                     ((u16)motion->z.w.i + 176);
             }
             motion->velocity_z.v /= (s16)effect->unk_50;

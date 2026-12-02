@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/player/record.h"
 #include "town/event/motion_step_data.h"
 #include "town/event/saved_motion_data.h"
 #include "town/event/mesh_motion.h"
@@ -13,11 +14,11 @@
 
 
 /* Initializes object state and sets its starting position. */
-void initialize_object_state_and_position(void **object, IntVector3 *start_position, void *ptr2) {
+void initialize_object_state_and_position(TownPlayerRecord *object, IntVector3 *start_position, void *ptr2) {
         s32 *position;
 
-    dispatch_selected_entry_if_nonzero(D_800D0130, (TownObjectRecord *) object, ptr2);
-    *object = update_input_motion_and_action;
+    dispatch_selected_entry_if_nonzero(position_interaction_direction_frames, object, ptr2);
+    object->action_callback = update_input_motion_and_action;
     town_orbit_radius = 0;
     town_motion_x_step = 8;
     town_motion_y_step = 8;

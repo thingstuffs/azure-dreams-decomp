@@ -9,7 +9,7 @@
 
 
 /* Starts action 0x24, clears linked action flags, doubles movement time, and selects its animation. */
-void begin_wake_nearby_monsters(ActorRecord *state_ptr, void *value, u8 *target_ptr, u8 *angle_ptr) {
+void begin_wake_nearby_monsters(ActorRecord *state_ptr, void *value, SpriteFrameState *target_ptr, ActorRecord *angle_ptr) {
     u16 flags;
     s32 index;
     u8 *table;
@@ -23,8 +23,8 @@ void begin_wake_nearby_monsters(ActorRecord *state_ptr, void *value, u8 *target_
 
     g_dungeon_status.movement_frames_left = g_dungeon_status.movement_frames_left * 2;
     table = &D_800DCFF0[0];
-    *(u8 **)(target_ptr + 0x2C) = table;
+    target_ptr->frameTable = table;
 
-    index = ((g_game_work.view.camera_rotation.parts.viewAngle + *(s16 *)(angle_ptr + 0x2A) + 0x100) >> 9) & 7;
+    index = ((g_game_work.view.camera_rotation.parts.viewAngle + angle_ptr->facing + 0x100) >> 9) & 7;
     set_sprite_animation_frame(target_ptr, table[index], 0, 1);
 }

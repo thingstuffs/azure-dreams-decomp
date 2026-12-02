@@ -4,7 +4,7 @@
 #include "town/devkit.h"
 
 extern void func_80003BCC(s32);
-extern OvWork D_000045F8;
+extern OvWork ov_work;
 
 /* Call func_80003BCC and return the base value plus its adjustment. */
 s32 call_adjustment_and_add_base(void) {
@@ -13,7 +13,7 @@ s32 call_adjustment_and_add_base(void) {
     s32 result;
 
     func_80003BCC(0x20C);
-    base_value = D_000045F8.unk_00;
+    base_value = ov_work.unk_00;
     adjustment = D_00004148[0];
     result = base_value + adjustment;
     return result;

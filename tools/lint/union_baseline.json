@@ -1,5 +1,5 @@
 {
- "count": 406,
+ "count": 404,
  "ids": [
   "include/dungeon/actor/action_target_selection_g00359.h::S_800CA444_0.unk_24",
   "include/dungeon/actor/depth_strip_projection_g00337.h::S_800AFFB4_1.unk_F0",
@@ -208,7 +208,6 @@
   "include/town/scene/object.h::SpriteSixRender.SpriteSixRender",
   "include/town/shop/item_menu_cursor_transition_g00601.h::ItemMenuTransition.rows",
   "include/town/shop/position_object_initialization_g01134.h::TownRecord.TownRecord",
-  "include/town/shop/shop_record_processing_g00608.h::S_800B0870_0.unk_04",
   "include/town/shop/shop_window_layout_g00610.h::ShopWidget.value",
   "include/town/shop/storage_menu.h::StorageDisplayBlock.StorageDisplayBlock",
   "src/dungeon/actor/create_six_trailing_effects.c::pointers.pointers",
@@ -363,7 +362,6 @@
   "src/dungeon/monster/weadog/update_weadog_item_throw.c::S_func_80EF7000_2.unk_08",
   "src/dungeon/monster/zu/entry_transform_rotated_vertices.c::ScreenPoint.xy",
   "src/dungeon/player/item/dispatch_selected_item_use.c::S_80095538_1.unk_00",
-  "src/dungeon/player/object/try_begin_lift_object.c::S_8008C5C4_2.unk_8C",
   "src/dungeon/player/object/update_throw_carried_object.c::S_8008FA7C_3.unk_124",
   "src/dungeon/player/process_dungeon_menu_selection.c::S_80090C10_1.unk_00",
   "src/dungeon/player/update_familiar_deployment_change.c::ScratchS1.ScratchS1",

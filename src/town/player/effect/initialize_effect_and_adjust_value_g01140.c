@@ -19,11 +19,11 @@
 #include "town/map.h"
 
 /* Initialize the object and adjust its record value before final setup. */
-void initialize_effect_and_adjust_value(void *object, ObjectPosition *record, struct SpriteFrameState *sprite) {
+void initialize_effect_and_adjust_value(TownPlayerRecord *object, ObjectPosition *record, struct SpriteFrameState *sprite) {
     s32 delta;
     s32 height;
 
-    ((S_800A55CC_0_pre *)object)[-1].unk_00 = ((M2C_UNK *)rebuild_menu_node_list);
+    NODE_HEADER(object)->update_callback = rebuild_menu_node_list;
     initialize_actor_action_state(object, record, sprite);
     {
         delta = 0x10000;
@@ -42,8 +42,8 @@ void update_effect_record_and_dispatch(TownPlayerRecord *handler, ObjectPosition
     update_object_and_clear_status_fields(record);
     store_position_and_compute_delta((s32 *)(record));
     resolve_collider_overlaps(&town_actor_control.collider, record);
-    ((Rec_func_8009431C_arg0 *)handler)->unk_00.as_x78b360(handler, record, (s32)sprite);
-    if (!(((S_800A5638_0_pre *)handler)[-1].unk_0E & 0x8000)) {
+    ((TownPlayerAction)handler->action_callback)(handler, record, sprite);
+    if (!(NODE_HEADER(handler)->flags & 0x8000)) {
         if (record->y.v <= 0x06500000) {
             record->y.v = 0x06500000;
             record->velocity_y.v = 0x180000;
@@ -51,7 +51,7 @@ void update_effect_record_and_dispatch(TownPlayerRecord *handler, ObjectPosition
                 record->z.v = 0;
             }
         }
-        if (((S_800A5638_0_pre *)handler)[-1].unk_00 == ((s32 *)rebuild_menu_node_list)) {
+        if (NODE_HEADER(handler)->update_callback == rebuild_menu_node_list) {
             process_scene_record_update(handler, record, sprite);
             return;
         }
@@ -91,7 +91,7 @@ void turn_entity_toward_target(TownPlayerRecord *entity, struct ObjectPosition *
     direction = view_relative_angle_sector(entity->display_facing);
     if (entity->facing_sector != direction) {
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags((void *)sprite,
-                      *(*(u8 **)((u8 *)entity + 0x1C) + direction),
+                      entity->direction_frames[direction],
                       sprite->unk_04, 0);
         entity->facing_sector = direction;
     }
@@ -309,7 +309,7 @@ void update_actor_movement_and_actions(State *state, ObjectPosition *actor) {
 }
 
 /* Updates the actor effect and eases scene values before advancing the state. */
-void update_actor_effect_transition(S_800A5DF8_4 *state, ObjectPosition *actor, struct SpriteFrameState *sprite) {
+void update_actor_effect_transition(TownPlayerRecord *state, ObjectPosition *actor, struct SpriteFrameState *sprite) {
     s16 threshold;
     s32 offset_step;
     s16 angle;
@@ -342,8 +342,8 @@ void update_actor_effect_transition(S_800A5DF8_4 *state, ObjectPosition *actor, 
     if ((angle & 0xFFF) < 0x80) {
         scene_state->view.camera_rotation.parts.viewAngle = 0;
     }
-    ticks_left = state->unk_0A - 1;
-    state->unk_0A = ticks_left;
+    ticks_left = state->timer - 1;
+    state->timer = ticks_left;
     {
         s32 shifted_ticks;
         s32 ticks;
@@ -351,7 +351,7 @@ void update_actor_effect_transition(S_800A5DF8_4 *state, ObjectPosition *actor, 
         ticks = shifted_ticks >> 16;
         offset_step = -0x280;
         if (ticks <= 0) {
-            state->unk_0A = 0;
+            state->timer = 0;
         }
         next_offset = ticks > 0
             ? (offset_step -= scene_state->view.camera_rotation.parts.camera_rotation_x, offset_step /= ticks,
@@ -359,13 +359,13 @@ void update_actor_effect_transition(S_800A5DF8_4 *state, ObjectPosition *actor, 
         : -0x280;
         scene_state->view.camera_rotation.parts.camera_rotation_x = next_offset;
     }
-    if ((state->unk_0A == 0) &&
+    if ((state->timer == 0) &&
         (scene_state->view.camera_rotation.parts.viewAngle == 0)) {
         if (state->unk_08 != 0) {
             initialize_effect_and_adjust_value(state, (actor), sprite);
         } else {
-            state->unk_0A = 0;
-            state->unk_00 = D_800A5FDC;
+            state->timer = 0;
+            state->action_callback = D_800A5FDC;
         }
     }
 
@@ -460,7 +460,7 @@ void update_town_movement_and_actions(TownPlayerRecord *state, ObjectPosition *t
     }
 
     if ((globals->pressed_buttons) & 0x100) {
-        ((S_800A5FDC_0 *)state)->unk_00 = (s32)&map_view_transition_address;
+        state->action_callback = &map_view_transition_address;
         state->timer = 8;
     }
     return;

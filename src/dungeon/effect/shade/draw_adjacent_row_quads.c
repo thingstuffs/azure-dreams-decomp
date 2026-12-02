@@ -11,7 +11,7 @@
 typedef struct EmptyCallArg {
 } EmptyCallArg;
 
-extern s16 D_80026476;
+extern s16 particle_quad_count;
 
 extern u32 RotTransPers4(
     u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *, u32 *,
@@ -34,7 +34,7 @@ s32 draw_adjacent_row_quads(void)
     {
         GpuContext **state_slot = &g_game_work.draw_buffer;
 
-        if (D_80026476 > 0) {
+        if (particle_quad_count > 0) {
             vertices = particle_quad_vertices;
             vertex_record = vertices;
 
@@ -121,7 +121,7 @@ s32 draw_adjacent_row_quads(void)
 
                 vertex_record++;
                 quad_index++;
-            } while (quad_index < D_80026476);
+            } while (quad_index < particle_quad_count);
         }
         (*state_slot)->packetCursor = scratch->packet_cursor;
     }

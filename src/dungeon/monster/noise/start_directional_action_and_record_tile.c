@@ -47,7 +47,7 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
     ObjectPosition *anchor_pos;
     T_801748D0_S_801748D0_11 *owner_link;
     void *linked_owner;
-    T_801748D0_S_801748D0_6_pre *linked_body;
+    ActorRecord *linked_body;
     ObjectNodeHeader *owner;
     s16 count;
     u8 * object_or_height;
@@ -97,7 +97,7 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
                 effect_body->reference_position = position;
                 effect_body->use_linked_position = 0;
             } else {
-                linked_owner = linked_body[-1].unk_00;
+                linked_owner = NODE_HEADER(linked_body)->position;
                 effect_body->use_linked_position = 1;
                 effect_body->reference_position = linked_owner;
             }

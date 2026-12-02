@@ -320,7 +320,7 @@ void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, Rec_func
         render_state->color.c.r = 0x50;
         render_state->scale_y = 0;
         render_state->scale_x = 0;
-        *(Row_819232EC_U12 *)((u8 *)effect + 0x96) = *(Row_819232EC_U12 *)&D_80025B48;
+        *(Row_819232EC_U12 *)((u8 *)effect + 0x96) = *(Row_819232EC_U12 *)&positioned_effect_sprite_commands_template;
         render_state->source = (((void *)effect) + 0x96);
     }
 }

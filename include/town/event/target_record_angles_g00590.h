@@ -22,8 +22,8 @@ typedef struct {
     s32 field18;
 } TownRecord;
 
-extern TownRecord D_800D1178;
-extern TownRecord D_800D119C;
+extern TownRecord town_event_half_scale_mesh;
+extern TownRecord town_event_full_scale_mesh;
 
 
 extern Fixed1616 town_motion_offset_position[3];

@@ -4,7 +4,6 @@
 #include "shared/object_node.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_80082EB0.h"
-#include "records/Rec_func_8008ACDC_arg0.h"
 #include "dungeon/item/actor_target.h"
 #include "dungeon/player.h"
 #include "dungeon/player/item.h"

@@ -1,35 +1,31 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/item_menu.h"
 #include "slus/data.h"
 
-
-typedef struct {
-    s32 unk0;         /* flag/counter; function is a no-op when 0 */
-    SpriteColor *unk4; /* pointer to the object's color */
-} Struct800497F4;
-
-/* Fades color toward gray, restoring the template on arrival or optionally stopping if already gray. */
-void fade_color_to_gray(Struct800497F4 *object, s32 stop_at_gray)
+/* Fades a menu part's colour toward gray, restoring the template on arrival or optionally hiding the part
+ * once it is gray. */
+void fade_color_to_gray(ItemMenuPart *part, s32 stop_at_gray)
 {
     SpriteColor *color;
 
-    if (object->unk0 == 0) {
+    if (part->handler == 0) {
         return;
     }
 
-    color = object->unk4;
+    color = &part->position->color;
     if ((color->unsigned_word << 8) != 0x80808000) {
-        object->unk4->c.r -= 0x10;
-        object->unk4->c.g -= 0x10;
-        object->unk4->c.b -= 0x10;
+        part->position->color.c.r -= 0x10;
+        part->position->color.c.g -= 0x10;
+        part->position->color.c.b -= 0x10;
 
-        if ((object->unk4->unsigned_word << 8) == 0x80808000) {
-            object->unk4->unsigned_word = shared_primitive_color.word;
+        if ((part->position->color.unsigned_word << 8) == 0x80808000) {
+            part->position->color.unsigned_word = shared_primitive_color.word;
         }
         return;
     }
 
     if (stop_at_gray != 0) {
-        object->unk0 = 0;
+        part->handler = 0;
     }
 }

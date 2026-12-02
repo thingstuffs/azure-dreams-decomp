@@ -14,8 +14,8 @@ struct DungeonItemEntry;
 extern s8 town_query_item_types[];
 extern s32 town_query_sell_price_limits[];
 #include "town/event.h"
-extern u8 D_8006BC7A;
-extern s32 *D_800D1038[];
+extern u8 takoyaki_item_response;
+extern s32 *item_query_group_response_tables[];
 
 /* Functions defined in this translation unit. */
 s32 classify_listed_entry_type(struct DungeonItemEntry *entry);

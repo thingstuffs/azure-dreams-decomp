@@ -563,7 +563,7 @@ void raise_entity_to_ground(PointRecord *state, ObjectPosition *position)
     wave_effect_update_flag = 1;
     if (position->z.w.i <
         (s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-                      (s16)(position->z.w.i + 2))) {
+                      position->z.w.i + 2)) {
         position->z.v += 0x20000 + (rand() & 0xFFF);
     }
 

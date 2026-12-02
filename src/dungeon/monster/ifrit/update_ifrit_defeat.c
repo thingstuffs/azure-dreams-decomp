@@ -54,7 +54,7 @@ typedef struct {
     s16 y;
 } Point;
 
-extern Rect D_80170874;
+extern Rect ifrit_texture_rects;
 
 
 extern void unlink_entity_node(void *);
@@ -82,7 +82,7 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
     u16 projectile_y;
     u16 projectile_z;
 
-    rect = D_80170874;
+    rect = ifrit_texture_rects;
 
     if (!(sprite->flags & 0x8000) &&
         body->action_phase == 1) {

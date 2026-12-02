@@ -393,7 +393,7 @@ void advance_trap_effect_and_process_collisions(FivePartTargetEffectBody *effect
     }
     entry_index = find_entry_at_tile_coordinates(effect->x, effect->y, effect->z);
     if (entry_index >= 0) {
-        if (floor_objects[entry_index].pad0 == 7) {
+        if (floor_objects[entry_index].unk_00 == 7) {
             take_map_item_slot(0, entry_index);
         } else {
             ((u32 *)floor_objects)[entry_index] = 0;
@@ -721,13 +721,12 @@ s32 take_map_item_slot(ActorRecord *object, s16 slot)
     s16 value;
     s32 random;
     s32 index;
-    s32 scaled_index;
     s32 field;
     s8 count;
     s32 flags;
-    u8 *map_base;
+    DungeonItemEntry *map_base;
     u8 *item_base;
-    u8 *entry;
+    DungeonItemEntry *entry;
     u8 *item;
     u8 * item_2;
     u8 *countp;
@@ -736,15 +735,14 @@ s32 take_map_item_slot(ActorRecord *object, s16 slot)
     s32 *color;
 
     if (object == 0) {
-        map_base = (u8 *)floor_objects;
+        map_base = floor_objects;
         index = slot;
-        scaled_index = index * 4;
-        entry = scaled_index + map_base;
-        flags = entry[3];
+        entry = index + map_base;
+        flags = entry->unk_03;
         if (flags & 0x80) {
             value = flags & 0x7F;
             item_base = (u8 *)dungeon_floor_object_positions;
-            entry[3] = value;
+            entry->unk_03 = value;
             item = item_base + index * 24;
             countp = &trap_resource_slot;
             field = *(u16 *)(item + 0x14);
@@ -1537,7 +1535,7 @@ void add_ground_item_value_at_tile(s16 x, s16 y, s32 amount)
     s32 second_x;
     s32 second_y;
     DungeonItemEntry *first_active;
-    ActiveEntry *second_active;
+    DungeonItemEntry *second_active;
     DungeonItemPosition *first_entry;
     SecondEntry *second_entry;
 
@@ -1561,7 +1559,7 @@ void add_ground_item_value_at_tile(s16 x, s16 y, s32 amount)
     do {
         second_active = &floor_objects[entry_index];
         second_entry = &dungeon_floor_object_positions[entry_index];
-        if (second_active->active != 0 &&
+        if (second_active->kind != 0 &&
             second_entry->x == second_x &&
             second_entry->y == second_y) {
             second_entry->value += amount;
@@ -1575,7 +1573,7 @@ void set_ground_item_value_at_tile(s16 x, s16 y, s16 value) {
     DungeonItemPosition *first_entry;
     DungeonItemEntry *first_status;
     SecondEntry *second_entry;
-    ActiveEntry *second_status;
+    DungeonItemEntry *second_status;
     s32 first_index;
     s32 first_x;
     s32 first_y;
@@ -1600,7 +1598,7 @@ void set_ground_item_value_at_tile(s16 x, s16 y, s16 value) {
     do {
         second_status = &floor_objects[first_index];
         second_entry = &dungeon_floor_object_positions[first_index];
-        if (second_status->active != 0 && second_entry->x == second_x && second_entry->y == second_y) {
+        if (second_status->kind != 0 && second_entry->x == second_x && second_entry->y == second_y) {
             second_entry->value = value;
         }
         first_index++;
@@ -2102,12 +2100,6 @@ s32 update_trap_effect_grid(ActorRecord *record, s32 unused1, s32 unused2, s32 u
 
 typedef MonsterFactory SpawnFunc;
 
-typedef struct DungeonSlot {
-    u8 unk0;
-    u8 unk1;
-    s8 count;
-    u8 unk3;
-} DungeonSlot;
 
 
 extern void initialize_timed_motion_step(u16 countdown, u32 amount);
@@ -2145,11 +2137,11 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
         area_byte = ((u8)reference_tile_object.room_index);
         area_index = (s8)area_byte;
         if ((s32)(area_byte << 24) >= 0) {
-            count = ((DungeonSlot *)floor_objects)[den_event->entry_index].count;
+            count = floor_objects[den_event->entry_index].amount;
             if (count >= 0) {
                 do {
                     if (has_enough_available_nodes(3) == 0) {
-                        ((DungeonSlot *)floor_objects)[den_event->entry_index].count -= count;
+                        floor_objects[den_event->entry_index].amount -= count;
                         return;
                     }
 
@@ -2248,7 +2240,7 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
         if ((s16)delay_timer < 0) {
             select_sound_stream(0, 1);
             SD_Call(0x200);
-            *(s32 *)((u8 *)floor_objects + den_event->entry_index * 4) = 0;
+            *(s32 *)&floor_objects[den_event->entry_index] = 0;
             {
 
                 g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
@@ -2269,8 +2261,8 @@ unsigned int clamp_entry_and_create_effect_node(ActorRecord *object, s16 entry_i
 {
     s32 result;
     u8 *state_page;
-    u8 *entry;
-    register u8 *entries;
+    DungeonItemEntry *entry;
+    register DungeonItemEntry *entries;
     DungeonGlobalStatus *state;
     void *node;
     int entry_ready;
@@ -2280,13 +2272,13 @@ unsigned int clamp_entry_and_create_effect_node(ActorRecord *object, s16 entry_i
         result = 1;
     } else {
         state = &g_dungeon_status;
-        entries = (u8 *)floor_objects;
-        entry = (((s32)(entry_index << 0x10) >> 0xE) + entries);
-        if ((s16)(((u16)state->monster_count) + *(s8 *)(entry + 2)) >= 0x21) {
-            *(entry + 2) = 0x20 - *(u8 *)((u16 *)&state->monster_count);
+        entries = floor_objects;
+        entry = entries + entry_index;
+        if ((s16)(((u16)state->monster_count) + entry->amount) >= 0x21) {
+            entry->amount = 0x20 - *(u8 *)((u16 *)&state->monster_count);
         }
 
-        result = has_enough_available_nodes(*(s8 *)(entry + 2) + 1);
+        result = has_enough_available_nodes(entry->amount + 1);
         entry_ready = result != 0;
         if (entry_ready) {
             node = allocate_flagged_object_node(2);

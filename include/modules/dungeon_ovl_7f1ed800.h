@@ -31,7 +31,7 @@ extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argumen
 extern void set_or_clear_actor_status_slot();
 extern void func_80158A68(void *entity, struct R03_80170A28_S_80170A28_2 *motion, void *part);
 extern void func_80158E94(void *actor_in, void *actor_data_in, SpriteFrameState *sprite_in, void *status_in);
-extern u8 D_8015CA7C[];
+extern u8 viper_slot_c_idle_direction_frames[];
 extern u8 viper_frame_set_7[];
 
 void * func_80158894(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c);

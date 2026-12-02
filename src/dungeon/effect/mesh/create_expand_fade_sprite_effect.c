@@ -14,7 +14,7 @@ extern void expand_fade(void *effect, void *position, void *sprite);
 typedef struct Row_819A1654_Blob12 {
     u8 pad_00[12];
 } __attribute__((packed)) Row_819A1654_Blob12;
-extern Row_819A1654_Blob12 D_80026180[];
+extern Row_819A1654_Blob12 expand_fade_sprite_source[];
 typedef struct TargetSub {
     u8 pad0[4];
     s16 age;
@@ -76,7 +76,7 @@ void create_expand_fade_sprite_effect(void)
         {
             SpriteFrameState *render_data;
             void *render_config;
-            render_config = &D_80026180;
+            render_config = &expand_fade_sprite_source;
             motion->height_offset = (u16) height_or_shade;
             render_data = obj->sprite;
             render_data->color.c.b = (height_or_shade = 0x80);

@@ -241,14 +241,13 @@ void select_record_entry_and_value(void *state, void *entries, short index);
 #include "slus.h"
 void apply_attack_power_and_element_effects();
 #include "dungeon/item/actor_target.h"
-s32 check_left_tile_and_center_height(s32 x, s32 y, s32 z);
 s16 get_surface_height_at_record();
 
 extern M2C_UNK D_800240F0;
 extern M2C_UNK D_8002455C[];
 #include "dungeon/data.h"
 extern M2C_UNK D_80024918;
-extern M2C_UNK D_800DE5DC;
+extern M2C_UNK three_way_target_effect_sprite_source;
 
 void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start_z, s16 end_x, s16 end_y,
                    s16 end_z, s16 *angles);

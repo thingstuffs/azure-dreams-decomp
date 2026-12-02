@@ -80,12 +80,6 @@ typedef struct floor_generate_isolated_80285464_MapCell {
     u16 value;
     s16 flags;
 } floor_generate_isolated_80285464_MapCell;
-typedef struct floor_generate_isolated_80285464_RecD {
-    u8 f0;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-} floor_generate_isolated_80285464_RecD;
 typedef struct {
     s32 seed;
     u16 flags;
@@ -204,12 +198,6 @@ typedef struct {
     u8 *entries;
     u8 pad10[4];
 } floor_generate_isolated_8028A0F4_DungeonGroup;
-typedef struct {
-    u8 kind;
-    u8 f1;
-    u8 f2;
-    u8 f3;
-} floor_generate_isolated_8028A0F4_DungeonSlot;
 typedef struct {
     s16 unused[10];
     s16 stride;
@@ -344,7 +332,6 @@ s16 get_minimum_stepped_cell_value(s32 x, s32 y, s32 count, s16 x_step, s16 y_st
 void update_active_area_tiles(void);
 extern floor_generate_isolated_80286AF8_MapCell generation_cells[];
 extern s16 current_dungeon_floor;
-extern u8 floor_objects[];
 extern u8 dungeon_floor_object_positions[12];
 extern u8 scene_geometry[];
 extern u8 gpu_scratch_buffer_base[];

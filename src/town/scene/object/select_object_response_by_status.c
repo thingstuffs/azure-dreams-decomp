@@ -18,14 +18,14 @@ s32 select_object_response_by_status(TownObjectSet *object, s32 check_mode, s32 
         }
     }
 
-    data_table = &D_8001A98C;
+    data_table = &fur_shop_entry_flag_response_entries;
     result = apply_entry_position(data_table, &scene_override_context, object, context);
     if (resolve_entry_flag(data_table, object, context) != 0) {
         status_or_base = get_script_flag_mask(object->entry_flag);
         if (status_or_base == 0) {
-            result = &D_8001F690;
+            result = &fur_shop_entry_flag_clear_response;
         } else {
-            result = &D_8001FB7F;
+            result = &fur_shop_entry_flag_set_response;
         }
     }
     return result;

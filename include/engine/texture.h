@@ -85,7 +85,8 @@ void func_80047E30(void);
 void select_indirect_table_entry(void *state_data, s16 table_index, s16 entry_index);
 
 /* texture_build_a_byte_two_color_swapped_pattern_blocks_returns_base.c */
-void *build_panel_rectangle_packets(void *cursor, void *pattern_data);
+struct RECT;
+void *build_panel_rectangle_packets(void *cursor, const struct RECT *rect);
 
 /* texture_handle_expands_six_bit_values_runs_one_four_bytes_until.c */
 void expand_six_bit_runs(u8 *source, u8 *output);

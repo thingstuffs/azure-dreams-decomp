@@ -6,5 +6,5 @@
 void apply_selected_scene_entry(TownObjectSet *value, s32 unused, s32 line)
 {
     (void)unused;
-    apply_entry_position(D_80017568, D_80017658, value, line);
+    apply_entry_position(pop_house_selected_position_entries, pop_house_entry_required_flags, value, line);
 }

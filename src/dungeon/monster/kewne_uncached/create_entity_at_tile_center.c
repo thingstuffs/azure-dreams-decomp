@@ -139,13 +139,13 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     S_812A524C_34 *nearby_tile;
     ActorRecord *facing_actor;
 
-    facing_map_src = &D_80170804;
+    facing_map_src = &kewne_uncached_anchor_facing_remap;
     entity = actor_in;
     facing_map = *facing_map_src;
     flag_base = &g_game_work;
     facing_lookup = (u16 *)&facing_map;
-    if (((S_812A524C_0 *)(&D_800FBE22))->unk_00 != ((S_812A524C_1 *)(&script_motion_phase))->unk_00) {
-        ((S_812A524C_0 *)(&D_800FBE22))->unk_00 = ((S_812A524C_1 *)(&script_motion_phase))->unk_00;
+    if (((S_812A524C_0 *)(&prev_script_motion_phase))->unk_00 != ((S_812A524C_1 *)(&script_motion_phase))->unk_00) {
+        ((S_812A524C_0 *)(&prev_script_motion_phase))->unk_00 = ((S_812A524C_1 *)(&script_motion_phase))->unk_00;
     }
     if (((S_812A524C_1 *)(&script_motion_phase))->unk_00
         != dungeon_actor_ring_anchor->action_id) {
@@ -196,7 +196,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                 if ((actor_kind != 0x19) && (actor_kind != 0x1B) && !(entity->flags1C & 0x80000)) {
                     if ((actor_in->unk_B9 == 0) && !(system_update_flags & 1)) {
                         actor_in->unk_B9 = 1U;
-                        queue_pool_service_script(&D_8006EE9C);
+                        queue_pool_service_script(&kewne_uncached_one_shot_script);
                         entity->pending_turn_updates = 0U;
                         actor_in->action_phase = 0;
                         actor_in->unk_B8 = 2U;
@@ -227,9 +227,9 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                             }
                             current_kind = dungeon_actor_ring_anchor->action_id;
                             if ((current_kind != 0x19) && (current_kind != 0x1B)
-                                && ((((S_812A524C_0 *)(&D_800FBE22))->unk_00 == 0x1B)
-                                    || (((S_812A524C_0 *)(&D_800FBE22))->unk_00 == 0x1F)
-                                    || (((S_812A524C_0 *)(&D_800FBE22))->unk_00 == 0x20)
+                                && ((((S_812A524C_0 *)(&prev_script_motion_phase))->unk_00 == 0x1B)
+                                    || (((S_812A524C_0 *)(&prev_script_motion_phase))->unk_00 == 0x1F)
+                                    || (((S_812A524C_0 *)(&prev_script_motion_phase))->unk_00 == 0x20)
                                     || (((S_812A524C_1 *)(&script_motion_phase))->unk_00 == 0x1B)
                                     || (((S_812A524C_1 *)(&script_motion_phase))->unk_00 == 0x1F)
                                     || (((S_812A524C_1 *)(&script_motion_phase))->unk_00 == 0x20))) {
@@ -558,7 +558,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                                                                      == view_reference_entity.x.w.i)
                                                                                                     && (((event_y << 6)
                                                                                                     + 0x20) == view_reference_entity.y.w.i)) {
-                                                                                                    queue_pool_service_script(&D_800FBD96);
+                                                                                                    queue_pool_service_script(&kewne_uncached_near_pulunpa_script);
                                                                                                     entity->pending_turn_updates =
                                                                                                         0U;
                                                                                                     actor_in->action_phase =
@@ -703,7 +703,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                     - landing_offset);
                 if (!(actor_in->action_state_flags & 8)) {
                     landing_delta = sample_terrain_surface_height(((u16) motion_in->x.w.i),
-                        ((u16) motion_in->y.w.i), (s16) (entity->ground_height - 0x20))
+                        ((u16) motion_in->y.w.i), entity->ground_height - 0x20)
                         - (u16)entity->ground_height;
                     if ((s16) landing_delta < actor_in->unk_90.parts.high) {
                         actor_in->unk_90.parts.high = landing_delta;
@@ -733,7 +733,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                     - bob_offset);
                 if (!(actor_in->action_state_flags & 8)) {
                     ground_delta = sample_terrain_surface_height(((u16) motion_in->x.w.i),
-                        ((u16) motion_in->y.w.i), (s16) (entity->ground_height - 0x20))
+                        ((u16) motion_in->y.w.i), entity->ground_height - 0x20)
                         - (u16)entity->ground_height;
                     if ((s16) ground_delta < actor_in->unk_90.parts.high) {
                         actor_in->unk_90.parts.high = ground_delta;
@@ -780,7 +780,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         if (entity_flags & 0x40000000) {
             entity->flags1C = (entity_flags & 0xBFFFFFFF);
             ground_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
-                (sprite->tile_y << 6) | 0x20, (s16) (entity->ground_height - 0x20));
+                (sprite->tile_y << 6) | 0x20, entity->ground_height - 0x20);
             if (ground_height < 0x200) {
                 actor_in->unk_90.parts.high = actor_in->unk_90.parts.high
                     + (entity->ground_height - ground_height);

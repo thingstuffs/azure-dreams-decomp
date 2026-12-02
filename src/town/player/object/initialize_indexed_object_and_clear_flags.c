@@ -12,10 +12,10 @@ extern s32 player_reset_direction_frames;
 
 
 /* Initializes the object, assigns its handler table, and clears two global flags. */
-void initialize_indexed_object_and_clear_flags(TownObjectRecord *object, ObjectPosition *setupValue, SpriteFrameState *initializationValue) {
+void initialize_indexed_object_and_clear_flags(TownPlayerRecord *object, ObjectPosition *setupValue, SpriteFrameState *initializationValue) {
     clear_object_velocity((setupValue));
     dispatch_selected_entry_if_nonzero(&player_reset_direction_frames, object, initializationValue);
-    object->unk_04 = dispatch_state_callback_by_mode;
+    object->sub_callback = dispatch_state_callback_by_mode;
     object_index_slots[1].motion_id = 0;
     object_index_slots[1].active = 0;
 }

@@ -40,7 +40,7 @@ void update_motion_and_handle_terrain_contact(void *object, struct MovingCollide
         motion->velocity_z.v = 0x200000;
     }
     add_motion_deltas_to_position(motion);
-    contact_height = get_min_surface_probe_capped(motion, ((u8 *)&position_query_scratch));
+    contact_height = get_min_surface_probe_capped(motion, &position_query_scratch);
     apply_bound_adjustments(collision, motion);
     resolve_collider_overlaps(collision, motion);
     contact_height_ext = contact_height;

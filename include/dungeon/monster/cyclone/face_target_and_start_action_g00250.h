@@ -20,17 +20,7 @@ struct ObjectPosition;
 
 #define D_801764A0_OFF 0x2C4A0
 
-typedef struct S_801722E4_5_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_801722E4_5_pre;
-
 /* arg2 in face_target_and_start_action */
-typedef struct S_801722E4_2 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_801722E4_2;
 
 /* extern */
 

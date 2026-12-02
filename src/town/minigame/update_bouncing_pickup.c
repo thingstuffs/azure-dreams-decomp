@@ -19,13 +19,13 @@ extern CollisionBounds view_reference_bounds;
 
 
 
-extern SpriteSourceEntry D_8007947C[6];
+extern SpriteSourceEntry bouncing_pickup_frames[6];
 
 /* Updates a bouncing pickup, awards its value on collection, and expires it. */
 void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *motion, SpriteFrameState *sprite)
 {
     TownEffect *source_object = pickup->owner;
-    TownRewardValues reward_units = D_80020020;
+    TownRewardValues reward_units = pickup_denomination_reward_units;
     s32 timer;
     s32 reward = 1;
     u32 state;
@@ -68,8 +68,8 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
     {
         s32 denomination;
 
-        sprite->frame_entry = D_8007947C;
-        sprite->source = D_8007947C[0].source;
+        sprite->frame_entry = bouncing_pickup_frames;
+        sprite->source = bouncing_pickup_frames[0].source;
         sprite->unk_04 = 0;
         sprite->frame_ticks = rand() & 3;
         sprite->flags &= 0xFF7F;

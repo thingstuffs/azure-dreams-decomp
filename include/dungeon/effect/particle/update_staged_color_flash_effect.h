@@ -54,12 +54,6 @@ typedef struct FadingProjectileEffectBody {
 } FadingProjectileEffectBody;
 
 
-typedef struct S_81844800_8_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_81844800_8_pre;   /* the 0x14 bytes before created in func_80024020, addressed as created[-1] */
-
-
 typedef struct S_81844800_10 {
     u8 pad_00[0xC];
     void * unk_0C;

@@ -95,16 +95,16 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
 
         if (*item_id != 0) {
             s32 use_player_test;
-            ObjectNodeHeader *linked_actor;
+            ActorRecord *linked_actor;
 
             actor_state->action_state_flags &= 0xFF7F;
             use_player_test = use_player;
             if (use_player_test != 0) {
                 u8 *linked_sprite;
 
-                linked_actor = (ObjectNodeHeader *)primary_actor_record;
+                linked_actor = primary_actor_record;
                 actor->target = linked_actor;
-                linked_sprite = *(u8 * *)&(linked_actor - 1)->sprite;
+                linked_sprite = *(u8 * *)&NODE_HEADER(linked_actor)->sprite;
                 actor->target_tile_x = linked_sprite[0x24];
                 offset_x = linked_sprite[0x25];
                 actor->target_tile_y = offset_x;
@@ -113,7 +113,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
                 if (linked_actor != 0) {
                     u8 *linked_sprite;
 
-                    linked_sprite = *(u8 * *)&(linked_actor - 1)->sprite;
+                    linked_sprite = *(u8 * *)&NODE_HEADER(linked_actor)->sprite;
                     actor->target_tile_x = linked_sprite[0x24];
                     offset_x = linked_sprite[0x25];
                     actor->target_tile_y = offset_x;

@@ -37,7 +37,7 @@ extern u8 D_800920F4[];
 extern void D_800924EC(void *context, EntityRec *entity, s32 update_arg);
 extern u8 D_80092698[];
 extern s32 D_800CFCCC;
-extern s32 D_800CFDD8[];
+extern s32 selected_face_owner_flag_indices[];
 extern void actor_surface_callback_address(void *actor, void *subject, void *motion, void *context);
 extern void actor_output_update_address(void *state_owner, void *update_target, void *update_context, void *output);
 

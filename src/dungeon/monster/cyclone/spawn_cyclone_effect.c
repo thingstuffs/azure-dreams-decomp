@@ -18,17 +18,6 @@ typedef struct {
 
    /* coords in func_80E122F4 */
 
-typedef struct S_80E122F4_5 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-} S_80E122F4_5;   /* reference in func_80E122F4 */
-
-typedef struct S_80E122F4_6_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_80E122F4_6_pre;   /* the 0x18 bytes before ((S_80E122F4_0 *)owner)->unk_60 in func_80E122F4, addressed as ((S_80E122F4_0 *)owner)->unk_60[-1] */
-
 
 /*
  * Creates a 0x312 bobbing effect sprite at the source position, moved by the source's orientation
@@ -37,7 +26,7 @@ typedef struct S_80E122F4_6_pre {
 void *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position, SpriteFrameState *sprite)
 {
     GteOffset offset;
-    S_80E122F4_5 *reference;
+    ObjectPosition *reference;
     ObjectNodeHeader * obj;
     SpriteFrameState *source_obj;
     ObjectPosition *coords;
@@ -46,7 +35,7 @@ void *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position
     s32 delta;
 
     source_obj = sprite;
-    reference = ((S_80E122F4_6_pre *)(owner->target))[-1].unk_00;
+    reference = NODE_HEADER((owner->target))->position;
     obj = allocate_flagged_object_node(0x312);
     if (obj != 0) {
         (obj->update_callback) = advance_cyclone_bobbing_effect;
@@ -77,20 +66,20 @@ void *create_source_to_owner_sprite(ActorRecord *owner, ObjectPosition *position
             coords->z.w.i = part->path.z.w.i;
         }
 
-        delta = reference->unk_00 - part->path.x.v;
+        delta = reference->x.v - part->path.x.v;
         if (delta < 0) {
             delta += 31;
         }
         delta >>= 5;
         part->path.velocity_x.v = delta;
-        delta = reference->unk_04 - part->path.y.v;
+        delta = reference->y.v - part->path.y.v;
         if (delta < 0) {
             delta += 31;
         }
         delta >>= 5;
         part->path.velocity_y.v = delta;
-        delta = (reference->unk_08 -
-                 ((s32)entity_height_offsets[((ActorRecord *)(owner->target))->species] << 15) -
+        delta = (reference->z.v -
+                 ((s32)entity_height_offsets[owner->target->species] << 15) -
                  part->path.z.v) / 32;
         part->path.velocity_z.v = delta;
         return obj;

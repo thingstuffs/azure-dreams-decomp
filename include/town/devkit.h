@@ -307,20 +307,20 @@ void propagate_devkit_flag_pair(s32 index);
 s32 check_devkit_secondary_condition_8070021c(s32 value_index);
 
 extern u8 D_807009BA[];
-extern u8 *D_A0700F40;
+extern u8 *devkit_state_block_pointer;
 extern s32 D_8008DAB0[4];
 extern s32 D_807006F8[3];
 extern s32 D_80700A18[];
 extern s32 D_80701004;
-extern u8 D_807028F4[];
-extern u8 D_8070291C[];
+extern u8 devkit_block_assert_format[];
+extern u8 devkit_block_assert_filename[];
 extern s32 D_80702C14[];
-extern u8 D_80702FB8[];
-extern u8 *D_8070306C[];
-extern s32 D_8070309C;
-extern u8 **D_807030B4;
+extern u8 devkit_block_override_scene_rows[];
+extern u8 *devkit_block_scene_row_tables[];
+extern s32 devkit_block_list_busy_flag;
+extern u8 **devkit_block_row_index_lookup;
 extern s32 D_A0700A3C[];
-extern s16 D_A0700F34[];
+extern s16 devkit_leading_flag_ids[];
 
 typedef struct {
     u8 pad[8];

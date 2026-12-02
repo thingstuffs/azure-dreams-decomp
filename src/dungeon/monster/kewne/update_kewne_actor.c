@@ -151,7 +151,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
             actor->unk_90.value -= bob_offset;
             if (!(actor->action_state_flags & 8)) {
                 ground_height = sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-                    (s16) (actor_base->ground_height - 0x20));
+                    actor_base->ground_height - 0x20);
                 ground_offset = ground_height - (u16)actor_base->ground_height;
                 if (((s16) ground_offset) < actor->unk_90.parts.high) {
                     actor->unk_90.parts.high = ground_offset;
@@ -193,7 +193,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
 
     if (actor_flags & 0x40000000) {
         actor_base->flags1C = actor_flags & 0xBFFFFFFF;
-        ground_height = sample_terrain_surface_height(((sprite->tile_x) << 6) | 0x20, ((sprite->tile_y) << 6) | 0x20, (s16) (actor_base->ground_height - 0x20));
+        ground_height = sample_terrain_surface_height(((sprite->tile_x) << 6) | 0x20, ((sprite->tile_y) << 6) | 0x20, actor_base->ground_height - 0x20);
         if (((s16) ground_height) < 0x200) {
             height_adjust = (u16)actor_base->ground_height - ground_height;
             actor->unk_90.parts.high += height_adjust;

@@ -28,7 +28,7 @@
 s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 
 /* The ellipse parameter block is local to the selector 37 bank. */
-extern DungeonParameters D_80026410;
+extern DungeonParameters pulsing_orb_ellipse_parameters;
 /* The absolute operand at DUNGEON +0x190e704 selects the fading child texture. */
 #include "dungeon/effect.h"
 /* The absolute operand at DUNGEON +0x190e590 selects the ramp child textures. */
@@ -59,15 +59,15 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
         spell->part = pulsing_orb_sprite_part;
         sprite->source = &spell->part;
         spell->direction = ((u16)caster->facing >> 9) & 7;
-        D_80026410.center_color.c.r = 0x80;
-        D_80026410.center_color.c.g = 0x80;
-        D_80026410.center_color.c.b = 0x80;
-        D_80026410.outer_color.c.r = 4;
-        D_80026410.outer_color.c.g = 4;
-        D_80026410.outer_color.c.b = 4;
+        pulsing_orb_ellipse_parameters.center_color.c.r = 0x80;
+        pulsing_orb_ellipse_parameters.center_color.c.g = 0x80;
+        pulsing_orb_ellipse_parameters.center_color.c.b = 0x80;
+        pulsing_orb_ellipse_parameters.outer_color.c.r = 4;
+        pulsing_orb_ellipse_parameters.outer_color.c.g = 4;
+        pulsing_orb_ellipse_parameters.outer_color.c.b = 4;
         rect.words[0] = 0x01400340;
         rect.words[1] = 0x00400040;
-        draw_textured_ellipse(&D_80026410, &rect.rect, 1, 0);
+        draw_textured_ellipse(&pulsing_orb_ellipse_parameters, &rect.rect, 1, 0);
         rectangle_effect_updated = 1;
         spell->effect.phase++;
     case 1:
@@ -100,7 +100,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
             SpriteFrameState *caster_sprite;
 
             target_position = NODE_HEADER(caster->target)->position;
-            spell->target_height = target_position->z.w.i - (entity_height_offsets[((ActorRecord *)caster->target)->species] + 64);
+            spell->target_height = target_position->z.w.i - (entity_height_offsets[caster->target->species] + 64);
             caster_sprite = NODE_HEADER(caster)->sprite;
             spell->next_tile_x = caster_sprite->tile_x + dir_step_x[spell->direction];
             spell->next_tile_y = caster_sprite->tile_y + dir_step_y[spell->direction];
@@ -241,7 +241,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 target_position = NODE_HEADER(caster->target)->position;
                 child_position->x.v = target_position->x.v;
                 child_position->y.v = target_position->y.v;
-                child_position->z.v = target_position->z.v - (entity_height_offsets[((ActorRecord *)caster->target)->species] >> 1);
+                child_position->z.v = target_position->z.v - (entity_height_offsets[caster->target->species] >> 1);
                 child_sprite = node->sprite;
                 child_sprite->scale_x = child_sprite->scale_y = 0x1400;
                 child_sprite->color.c.r = child_sprite->color.c.g = child_sprite->color.c.b = 0x80;
@@ -301,7 +301,7 @@ void update_pulsing_orb_spell(PulsingOrbSpell *spell, ObjectPosition *position, 
                 child_position = node->position;
                 child_position->x.v = target_position->x.v + ((((rand() & 31) + 16) * random_sign()) << 16);
                 child_position->y.v = target_position->y.v + ((((rand() & 31) + 16) * random_sign()) << 16);
-                child_position->z.v = target_position->z.v - (entity_height_offsets[((ActorRecord *)caster->target)->species] << 15) -
+                child_position->z.v = target_position->z.v - (entity_height_offsets[caster->target->species] << 15) -
                                       ((rand() & 31) << 16);
                 child_sprite = node->sprite;
                 child_sprite->scale_x = child_sprite->scale_y = 0x800;

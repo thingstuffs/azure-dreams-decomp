@@ -1,4 +1,5 @@
 #include "shared/position_query.h"
+struct TownPlayerRecord;
 #include "common.h"
 #include "town/scene/collision.h"
 #include "shared/game_work.h"
@@ -15,12 +16,12 @@
 #endif
 
 extern void initialize_actor_action_state();
-void initialize_action_object(s32 **record, struct ObjectPosition *ptr, void *ptr2);
-void initialize_actor_movement_interaction_action(s32 **record, void *ptr, void *ptr2);
+void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, void *ptr2);
+void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, void *ptr, void *ptr2);
 
 
 /* Update the entity and dispatch its next action from the sampled value, countdown, and global state. */
-void update_actor_with_interaction_state(TownObjectRecord *controller, ObjectPosition *entity, SpriteFrameState *context) {
+void update_actor_with_interaction_state(TownPlayerRecord *controller, ObjectPosition *entity, SpriteFrameState *context) {
     s16 sampled_value;
     u16 countdown;
     GameWork *state = &g_game_work;
@@ -38,8 +39,8 @@ void update_actor_with_interaction_state(TownObjectRecord *controller, ObjectPos
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity(entity, sampled_value, samples);
     }
-    countdown = ((u16)controller->unk_0A) - 1;
-    controller->unk_0A = countdown;
+    countdown = ((u16)controller->timer) - 1;
+    controller->timer = countdown;
     if ((s16)countdown < 0) {
         if (town_actor_control.collider.head.selected != NULL) {
             if (town_actor_control.collider.head.selected->mode == 2) {

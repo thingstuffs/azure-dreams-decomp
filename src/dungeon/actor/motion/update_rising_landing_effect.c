@@ -249,7 +249,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
     case 3:
     if (input->unk_50 < 3) {
         remaining = 1;
-        height = (s16)sample_terrain_surface_height((u16)view_reference_entity.x.w.i, (u16)view_reference_entity.y.w.i, (s16)(view_reference_entity.z.w.i - 0x80));
+        height = (s16)sample_terrain_surface_height((u16)view_reference_entity.x.w.i, (u16)view_reference_entity.y.w.i, view_reference_entity.z.w.i - 0x80);
         particle_script = (void *)move_sprite_until_animation_ends;
         burst_origin = &reference_tile_object;
         do {
@@ -751,7 +751,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
             sprite->color.word = (s32) ((s32) sprite->color.word + 0x40404);
         }
         ground_height = sample_terrain_surface_height(((u16) motion->x.w.i), ((u16) motion->y.w.i),
-            (s16) (((u16)view_reference_entity.z.w.i) - 0x80));
+            ((u16)view_reference_entity.z.w.i) - 0x80);
         if (motion->z.w.i >= (ground_height - 0x20)) {
             particle_index = 4;
             do {

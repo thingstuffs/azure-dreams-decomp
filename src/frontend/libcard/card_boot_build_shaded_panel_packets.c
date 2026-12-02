@@ -27,7 +27,7 @@ void *card_boot_build_shaded_panel_packets(CardShadedPanelPackets *packets, u32 
     dark_color = 0x8C9C9C;
     half_x = (s32) ((x >> 0x1F) + x) >> 1;
     x = (s32) ((y >> 0x1F) + y) >> 1;
-    packet_tags = D_80027FD0;
+    packet_tags = card_shaded_panel_packet_tags;
     do {
         quad = (CardShadedPanelQuad *)packet;
         table_entry = (u8 *) (packet_index + (long)packet_tags);

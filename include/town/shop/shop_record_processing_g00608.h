@@ -5,38 +5,15 @@
 
 #include "common.h"
 #include "m2c_compat.h"
+#include "sdk/libgpu_types.h"
 
-typedef struct S_800B0870_0 {
-    u8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-    union {
-        struct { s32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-    } unk_04;   /* overlapping accesses */
-    u8 pad_08[0x2];
-    u8 unk_0A;
-    u8 unk_0B;
-} S_800B0870_0;
+struct ColorCommand;
+struct ShopPanelCommands;
 
-/* arg0 in initialize_shop_display_records */
-typedef struct S_800B0870_1 {
-    u8 unk_00;
-    u8 pad_01[0x1];
-    u8 unk_02;
-    u8 pad_03[0x1];
-    u8 unk_04;
-    u8 pad_05[0x1];
-    u8 unk_06;
-} S_800B0870_1;
-
-extern s32 build_panel_rectangle_packets(void *, s32*); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern s32 D_800D15C4;
+extern const RECT shop_panel_rect_spec;
 
 /* Functions defined in this translation unit. */
-void initialize_shop_display_records(void *destination, S_800B0870_1 *source);
-void build_shop_panel_records(u8 *record_address);
+void initialize_shop_display_records(struct ColorCommand *quad, const RECT *rect);
+void build_shop_panel_records(struct ShopPanelCommands *panel);
 
 #endif

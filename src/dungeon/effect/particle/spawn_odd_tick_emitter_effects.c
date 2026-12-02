@@ -16,7 +16,7 @@ typedef struct {
 } __attribute__((packed)) Packed12;
 
 extern M2C_UNK D_8010BF40;
-extern Packed12 D_8010C450;
+extern Packed12 odd_tick_emitter_sprite_command;
 
 
 typedef struct S_7FFE99BC_0_pre {
@@ -64,7 +64,7 @@ void spawn_odd_tick_emitter_effects(TimedParticleEmitter *emitter, s32 spawn_par
                 (u16)(effect_state->unk_0A -
                 (emitter_height_offsets[(u8)((S_7FFE99BC_3 *)(emitter->source))->unk_13] >> 1));
             effect_config = (*(void **)((u8 *)effect + 0xC));
-            (*(Packed12 *)((u8 *)effect + 0x62)) = D_8010C450;
+            (*(Packed12 *)((u8 *)effect + 0x62)) = odd_tick_emitter_sprite_command;
             effect_config->unk_08 = (effect + 0x62);
             effect_config->unk_1E = 0x3E8;
             effect_config->unk_1C = 0x3E8;

@@ -12,7 +12,6 @@
 #include "records/Rec_D_80082E80.h"
 #include "sdk/libgte.h"
 
-extern u8 floor_objects[];
 extern u8 dungeon_floor_object_positions[];
 
 extern s16 get_tile_chebyshev_distance(Rec_D_80082E80 *start_record, Rec_D_80082E80 *end_record);
@@ -163,7 +162,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
 
     playerAndIndex = 0;
     largeMapEntry = (LargeMapEntry *)dungeon_floor_object_positions;
-    info = (DungeonItemEntry *)floor_objects;
+    info = floor_objects;
     colour[1] = 0x20;
     colour[2] = brightness;
     colour[0] = brightness;

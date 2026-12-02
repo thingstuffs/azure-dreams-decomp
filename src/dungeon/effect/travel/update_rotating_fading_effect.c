@@ -238,7 +238,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
     SpriteFrameState *source_info;
     ovl_18ca83c_818AAE60_S_80024660_3 *source_record;
     ActorRecord *source;
-    ovl_18ca83c_818AAE60_S_80024660_7_pre *target;
+    ActorRecord *target;
     ovl_18ca83c_818AAE60_S_80024660_6 *source_pos;
     u16 elapsed;
 
@@ -280,7 +280,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
         target = source->target;
         index = 1;
         if (target != 0) {
-            destination = target[-1].unk_00;
+            destination = NODE_HEADER(target)->position;
             target_x_dist = destination->x.w.i;
             target_x_dist -= motion->x.w.i;
             if (target_x_dist < 0) {

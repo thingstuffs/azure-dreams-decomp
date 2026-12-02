@@ -30,13 +30,13 @@ void update_effect_collision_and_lifetime(OriginMotionEffectBody *effect, Object
     current_z = position->z.w.i;
     terrain_z = (s16)sample_terrain_surface_height(x,
                               (u16)position->y.w.i,
-                              (s16)(z - 4));
+                              z - 4);
     if (terrain_z - 0x10 < current_z) {
         effect->velocity_z = 0;
         position->z.w.i =
             (s16)sample_terrain_surface_height((u16)position->x.w.i,
                           (u16)position->y.w.i,
-                          (s16)(position->z.w.i - 4)) - 0x11;
+                          position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
         if (effect->state == 0) {
             effect->state = 1;

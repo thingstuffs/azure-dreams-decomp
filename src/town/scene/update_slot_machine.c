@@ -11,9 +11,9 @@
 #define COUNT_VALUE (scene_value_total)
 #define COUNT_STORE(x) (scene_value_total = (x))
 #define COUNT_RELOAD (scene_value_total)
-#define DIGIT0 (D_80530590[0])
-#define DIGIT1 (D_80530590[1])
-#define DIGIT2 (D_80530590[2])
+#define DIGIT0 (slot_machine_payout_digits[0])
+#define DIGIT1 (slot_machine_payout_digits[1])
+#define DIGIT2 (slot_machine_payout_digits[2])
 
 #include "town/scene/value_total_data.h"
 extern u8 D_8012F130[0x20];
@@ -258,7 +258,7 @@ matrix_outer:
                 s32 slot_offset = reel_slot - (unsigned long)self;
                 scan_index = slot_offset * 3 - slot_offset - slot_offset - slot_offset;
                 if (bet_count > 0) {
-                    payout_table = D_805301CC;
+                    payout_table = slot_machine_payout_multipliers;
                     do {
                         switch (scan_index) {
                         case 0:
@@ -384,7 +384,7 @@ matrix_outer:
             s32 signed_tens = narrow_tens;
             s32 signed_hundreds;
             s32 hundreds_shift;
-            s16 *digits = D_80530590;
+            s16 *digits = slot_machine_payout_digits;
             row_or_digit_sum += signed_tens;
             hundreds = hundreds % 10;
             hundreds_shift = hundreds << 16;
@@ -424,7 +424,7 @@ matrix_outer:
         }
     }
 
-        payout_digits = D_80530590;
+        payout_digits = slot_machine_payout_digits;
         {
             s32 hundreds_left = DIGIT2;
             if ((s32)payout_digits[0] + DIGIT1 + hundreds_left == 0) {

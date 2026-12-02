@@ -17,7 +17,7 @@ typedef struct {
 } TownObject;
 
 /* Updates a town object based on its computed threshold and the global flag. */
-void update_airborne_object_until_ground(void *context, ObjectPosition *object, void *update_data)
+void update_airborne_object_until_ground(TownPlayerRecord *context, ObjectPosition *object, void *update_data)
 {
     s16 threshold;
     s32 *threshold_data;

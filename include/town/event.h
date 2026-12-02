@@ -1,5 +1,6 @@
 #ifndef TOWN_EVENT_H
 #define TOWN_EVENT_H
+struct TownPlayerRecord;
 /* Prototypes of the functions defined in src/town/event/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
@@ -11,7 +12,6 @@ struct DungeonItemEntry;
 #include "records/Rec_D_80082D58.h"
 
 struct Rec_D_800CFCB4;
-struct S_8009B0EC_0;
 struct MovingCollider;
 struct S_800AA044_0;
 struct S_800AA044_1;
@@ -23,7 +23,7 @@ void update_actor_surface_motion(TownObjectRecord *actor, void *subject, ObjectP
 void update_actor_slots_and_output(TownObjectRecord *state_owner, void *update_target, ObjectPosition *update_context, SpriteFrameState *output);
 
 /* advance_timed_action_handler.c */
-void advance_timed_action_handler(struct S_8009B0EC_0 *object);
+void advance_timed_action_handler(struct TownPlayerRecord *object);
 
 /* initialize_actor_action_with_default_data.c */
 void initialize_actor_action_with_default_data(TownObjectRecord *actor, ObjectPosition *action_id, struct SpriteFrameState *action_state);
@@ -38,7 +38,7 @@ void initialize_object_resource_table(TownObjectRecord *object, ObjectPosition *
 void initialize_object_resource_tables(TownObjectRecord *object, ObjectPosition *init_arg, SpriteFrameState *state);
 
 /* initialize_object_state_and_position.c */
-void initialize_object_state_and_position(void **object, IntVector3 *start_position, void *ptr2);
+void initialize_object_state_and_position(struct TownPlayerRecord *object, IntVector3 *start_position, void *ptr2);
 
 /* item_query_checks_g01145.c */
 s32 find_sentinel_table_value_index(s32 target_value);
@@ -75,12 +75,12 @@ void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, struct MovingCo
 void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *setup_data);
 void update_positions_from_origin(ObjectPosition *origin);
 
-extern s32 D_800D06AC[];
-extern s32 D_800D06F8[];
-extern s32 D_800D0704[];
-extern s32 D_800F8BCC[];
-extern s32 D_800F8BD8[];
-extern s32 D_800F8C44[];
+extern s32 town_object_alt_state_handlers[];
+extern s32 town_object_animation_table[];
+extern s32 town_object_script_descriptor[];
+extern s32 town_object_default_sprite_commands[];
+extern s32 town_object_alternate_sprite_commands[];
+extern s32 town_object_resource_sprite_commands[];
 
 extern IntVector3 D_80100D28;
 

@@ -65,7 +65,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
         town_state->target->x += x_deltas[control->selected_face].x;
         town_state->target->y += y_deltas[control->selected_face].x;
     }
-    surface_height = get_min_surface_probe_capped(motion, ((u8 *)&position_query_scratch));
+    surface_height = get_min_surface_probe_capped(motion, &position_query_scratch);
     apply_bound_adjustments(subject, motion);
     resolve_collider_overlaps(subject, motion);
     if (subject->pending_flags[1] == 0) {

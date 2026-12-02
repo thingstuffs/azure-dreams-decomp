@@ -72,7 +72,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
     ObjectNodeHeader *action_object;
     s32 next_state;
     u8 state;
-    ObjectNodeHeader *item_target;
+    ActorRecord *item_target;
 
     special_or_effect = 0;
     action_object = NODE_HEADER(body);
@@ -128,9 +128,9 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
         if (ability->id != 0) {
             body->action_state_flags &= 0xFF7F;
             if ((s16)special_or_effect != 0) {
-                item_target = (ObjectNodeHeader *)primary_actor_record;
+                item_target = primary_actor_record;
                 actor->target = item_target;
-                target_sprite = (item_target - 1)->sprite;
+                target_sprite = NODE_HEADER(item_target)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
             } else {
@@ -139,7 +139,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 if (item_defs[item_id * 20 + 0x12] == 2) {
                     item_target = actor->target;
                     if (item_target != 0) {
-                        target_sprite = (item_target - 1)->sprite;
+                        target_sprite = NODE_HEADER(item_target)->sprite;
                         actor->target_tile_x = target_sprite->tile_x;
                         actor->target_tile_y = target_sprite->tile_y;
                     }

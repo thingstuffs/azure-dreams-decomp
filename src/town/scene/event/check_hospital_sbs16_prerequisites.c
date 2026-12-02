@@ -4,7 +4,6 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 
-typedef void (*Callback)(s32, s32);
 
 
 
@@ -23,6 +22,6 @@ s32 check_hospital_sbs16_prerequisites(void) {
         }
     }
     callback_owner = town_scene_root;
-    ((Callback)callback_owner->services->callback_2F8)(0x10, 0x200);
+    callback_owner->services->callback_2F8(0x10, 0x200);
     return 0;
 }

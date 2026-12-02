@@ -13,10 +13,10 @@
 void initialize_camera_chase_object(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *display_state) {
     ObjectPosition *shared_position;
 
-    register_object_slot_with_tables(object, 0x1D, &D_800D5120, &D_800D5124,
-                  &D_800D50F0, &D_800D50F8);
+    register_object_slot_with_tables(object, 0x1D, &camera_chase_state_handlers, &camera_chase_script_action_handlers,
+                  &camera_chase_animation_lists, &camera_chase_descriptor);
     position->z.v = 0xFF800000;
-    object->descriptor->entries[1] = &D_800D50DC;
+    object->descriptor->entries[1] = &camera_chase_heading_entries;
     NODE_HEADER(object)->update_callback = &set_camera_chase_data;
     display_state->tpage_abr = 0;
     display_state->flags = (u16) (display_state->flags | 0xC);
@@ -39,9 +39,9 @@ void set_camera_chase_data(TownObjectRecord *object, ObjectPosition *chase_data,
     s32 second_value;
 
     if (service_script_controller() != 0) {
-        D_80113208[0] = chase_data->x.v;
+        camera_chase_override_target[0] = chase_data->x.v;
         second_value = chase_data->y.v;
-        chase_fix = D_80113208;
+        chase_fix = camera_chase_override_target;
         chase_fix[2] = 0;
         chase_fix[1] = second_value;
         tcame_chase_fix(chase_fix);
@@ -117,7 +117,7 @@ void *create_gray_sprite_user_object(s32 user_data)
         part->color.c.b = 0x4C;
         part->color.c.g = 0x4C;
         part->color.c.r = 0x4C;
-        part->source = D_800F148C;
+        part->source = dimmed_sprite_source;
         part->frame_entry = 0;
         part->unk_04 = 0;
         part->frame_ticks = 0;

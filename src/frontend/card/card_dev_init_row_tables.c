@@ -14,10 +14,10 @@ void card_dev_init_row_tables(CardDevCommandPanel *panel) {
     void *object_data;
 
     panel->marker->payload.word = func_80056F14(4);
-    panel->resource_entry->payload.data = &D_80082FF4;
+    panel->resource_entry->payload.data = &card_dev_command_panel_sprite_commands;
     slot_index = 0;
-    shared_data_a = &D_80083060;
-    shared_data_b = &D_8008306C;
+    shared_data_a = &card_dev_row_left_sprite_commands;
+    shared_data_b = &card_dev_row_right_sprite_cmd;
     object_data = panel->highlight_packets;
     for (; slot_index < 4; slot_index++) {
         panel->left[slot_index]->payload.data = shared_data_a;

@@ -274,9 +274,12 @@ class Solver:
         return decisions
 
 
-def record_floors(root, decisions_path, txn_path=None):
+def record_floors(root, decisions_path, txn_path=None, drop_unified=False):
     """Upsert ledger/prototype_floors.jsonl: refused names not applied, and the per-site floors of names
-    applied partially (one record per name; a later solve replaces it)."""
+    applied partially (one record per name; a later solve replaces it).  With drop_unified, a recorded
+    floor whose re-solve on the current tree is `unified` (no declaration disagrees any more, e.g. a
+    transaction outside the solver removed the blocking spelling) is dropped instead of left citing a
+    declaration that no longer exists."""
     data = json.loads(decisions_path.read_text())
     txn = json.loads(txn_path.read_text()) if txn_path else dict(names={})
     applied = txn.get('names', {}) if txn.get('verdict') == 'PASS' else {}
@@ -286,6 +289,10 @@ def record_floors(root, decisions_path, txn_path=None):
     n_new = 0
     for d in data['decisions']:
         name = d['name']
+        if drop_unified and d.get('status') == 'unified' and name not in applied:
+            if old.pop(name, None) is not None:
+                print('dropped floor %s: unified on the current tree' % name)
+            continue
         if name in applied:
             if applied[name]['status'] != 'partial':
                 old.pop(name, None)
@@ -300,7 +307,7 @@ def record_floors(root, decisions_path, txn_path=None):
         elif d['status'] == 'refused' and d.get('floor_class') != 'name_hold':
             # name holds (no owner, header references, unprobed SLUS consumers...) are tool limits, not
             # floors: they stay re-triable
-            rec = K.floor_record(d, evidence)
+            rec = keep_classified(old.get(name), K.floor_record(d, evidence))
         else:
             continue
         old[name] = rec
@@ -309,6 +316,27 @@ def record_floors(root, decisions_path, txn_path=None):
     atomic_io.write_text(ledger, ''.join(json.dumps(old[k], sort_keys=True, default=str) + '\n' for k in sorted(old)))
     print('%s: %d records (%d written from %s)' % (FLOORS, len(old), n_new, decisions_path))
     return 0
+
+
+# A K&R-call floor (audit rule R10) is a phantom-argument refusal that a later review classified with the
+# per-call arity evidence (tools/typing/floor_arity.py) and a reason.  A re-solve that refuses the name for the
+# same phantom arguments at the same sites refreshes the solver's facts and keeps that classification.
+CLASSIFIED = ('status', 'floor_class', 'owner', 'reason', 'arity_evidence', 'arity_route', 'blocking')
+
+
+def keep_classified(prev, rec):
+    if not prev or prev.get('floor_class') != 'knr_call' or rec.get('floor_class') != 'phantom_arguments':
+        return rec
+    if {b.get('path') for b in prev.get('blocking', [])} != {b.get('path') for b in rec.get('blocking', [])}:
+        return rec
+    out = dict(rec)
+    for key in CLASSIFIED:
+        if key in prev:
+            out[key] = prev[key]
+    out['evidence'] = dict(rec.get('evidence') or {})
+    if (prev.get('evidence') or {}).get('header') and not out['evidence'].get('header'):
+        out['evidence']['header'] = prev['evidence']['header']
+    return out
 
 
 def tree_sha(root, public_base=None):
@@ -372,6 +400,8 @@ def main(argv=None):
     fp.add_argument('--root', type=Path, default=HERE.parents[2])
     fp.add_argument('--decisions', type=Path, required=True)
     fp.add_argument('--txn', type=Path, help='txn.json of the applied transaction (partial names, applied set)')
+    fp.add_argument('--drop-unified', action='store_true',
+                    help='drop recorded floors whose re-solve (--only-floors) decided unified on this tree')
     ap_apply = sub.add_parser('apply', help='see tools/typing/sig_txn.py')
     ap_apply.add_argument('rest', nargs=argparse.REMAINDER)
     args = ap.parse_args(argv)
@@ -379,7 +409,7 @@ def main(argv=None):
         import sig_txn
         return sig_txn.main(args.rest)
     if args.mode == 'floors':
-        return record_floors(args.root.resolve(), args.decisions, args.txn)
+        return record_floors(args.root.resolve(), args.decisions, args.txn, args.drop_unified)
     if args.mode == 'headers':
         census = C.Census(args.root.resolve(), log=lambda m: print(m, file=sys.stderr))
         for h, n, sites in owning_headers(census, args.prefix):

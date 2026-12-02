@@ -1,5 +1,6 @@
 #ifndef TOWN_PLAYER_OBJECT_INITIALIZATION_G00546_H
 #define TOWN_PLAYER_OBJECT_INITIALIZATION_G00546_H
+struct TownPlayerRecord;
 struct ObjectPosition;
 /* Initialize player object counters and fields. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D01E0. */
@@ -14,12 +15,12 @@ struct ObjectPosition;
 
 
 #include "town/player/action_reset_data.h"
-void tick_countdown_and_initialize_target(UnsignedCountdownView *state, struct ObjectPosition *value);
+void tick_countdown_and_initialize_target(struct TownPlayerRecord *state, struct ObjectPosition *value);
 /* Registered code-address alias for tick_countdown_and_initialize_target. */
 void target_action_update_address(UnsignedCountdownView *state, s32 value);
 
 /* Functions defined in this translation unit. */
-void begin_target_init_countdown(TownObjectRecord *object, struct ObjectPosition *setupValue, void *ptr2);
-void begin_target_action_update(TownObjectRecord *object, struct ObjectPosition *setupContext, void *ptr2);
+void begin_target_init_countdown(struct TownPlayerRecord *object, struct ObjectPosition *setupValue, void *ptr2);
+void begin_target_action_update(struct TownPlayerRecord *object, struct ObjectPosition *setupContext, void *ptr2);
 
 #endif

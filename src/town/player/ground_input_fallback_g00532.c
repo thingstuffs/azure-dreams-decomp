@@ -4,7 +4,7 @@
 #include "town/player.h"
 
 /* Update the actor against ground height, then dispatch input actions. */
-void update_actor_ground_and_input(s32 controller, ObjectPosition *actor, SpriteFrameState *sprite) {
+void update_actor_ground_and_input(TownPlayerRecord *controller, ObjectPosition *actor, SpriteFrameState *sprite) {
     s16 ground_height;
     GameWork *input_state = &g_game_work;
 
@@ -31,18 +31,18 @@ void update_actor_ground_and_input(s32 controller, ObjectPosition *actor, Sprite
 }
 
 /* Updates the value and dispatches follow-up handling if it remains unchanged. */
-void update_and_fallback_on_input(s32 *value, ObjectPosition *context, SpriteFrameState *sprite) {
+void update_and_fallback_on_input(TownPlayerRecord *value, ObjectPosition *context, SpriteFrameState *sprite) {
     SpriteFrameState *saved_sprite;   /* Required for the retail saved-register set and frame layout. */
-    s32 previous_value;
+    void *previous_action;
     GameWork *state = &g_game_work;
 
-    previous_value = *value;
-    update_actor_ground_and_input((s32)value, (context), sprite);
+    previous_action = value->action_callback;
+    update_actor_ground_and_input(value, (context), sprite);
 
-    if (previous_value == *value) {
+    if (previous_action == value->action_callback) {
         saved_sprite = sprite;
         if (!(state->buttons & 0x20)) {
-            initialize_scene_action_record((TownObjectRecord *)value, context, saved_sprite);
+            initialize_scene_action_record(value, context, saved_sprite);
             return;
         }
 
@@ -54,14 +54,14 @@ void update_and_fallback_on_input(s32 *value, ObjectPosition *context, SpriteFra
 }
 
 /* Calls initialize_scene_action_record if update_actor_ground_and_input leaves the value unchanged and flag 0x20 is clear. */
-void update_input_and_fallback_action(s32 *value, ObjectPosition *position, SpriteFrameState *sprite) {
+void update_input_and_fallback_action(TownPlayerRecord *value, ObjectPosition *position, SpriteFrameState *sprite) {
     GameWork *state;
-    s32 old_value;
+    void *old_action;
 
     state = &g_game_work;
-    old_value = *value;
-    update_actor_ground_and_input((s32)value, (position), sprite);
-    if ((old_value == *value) && !(state->buttons & 0x20)) {
-        initialize_scene_action_record((TownObjectRecord *)value, position, sprite);
+    old_action = value->action_callback;
+    update_actor_ground_and_input(value, (position), sprite);
+    if ((old_action == value->action_callback) && !(state->buttons & 0x20)) {
+        initialize_scene_action_record(value, position, sprite);
     }
 }

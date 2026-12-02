@@ -327,13 +327,13 @@ void restore_bank_actor_callback(PairAction *actor, ActorMotion *motion, SpriteF
             sprite->tile_x = partner_sprite->tileX + dir_step_x[direction];
             sprite->tile_y = partner_sprite->tileY + dir_step_y[direction];
             landing_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20, (sprite->tile_y << 6) | 0x20,
-                (s16) (motion->z.w.i - 0x80));
+                motion->z.w.i - 0x80);
             entity->ground_height = landing_height;
             if (landing_height >= 0x201) {
                 continue;
             }
             partner_height = sample_terrain_surface_height((partner_sprite->tileX << 6) | 0x20, (partner_sprite->tileY << 6) | 0x20,
-                (s16) (motion->z.w.i - 0x80));
+                motion->z.w.i - 0x80);
             partner->ground_height = partner_height;
             if ((s16) partner_height >= 0x201) {
                 continue;

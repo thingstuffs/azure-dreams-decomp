@@ -4,6 +4,7 @@
 #include "town/shop/monster_status_opening_g00633.h"
 #include "town/shop.h"
 #include "town/shop/object.h"
+#include "town/shop/state.h"
 #include "town/shop/monster_status_idle.h"
 
 /* Updates two display entries for the mode and adjusts their spacing. */
@@ -20,7 +21,7 @@ void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode) {
     ItemMenuPartPosition *position;
 
     entry_index = (total_width = 0);
-    lookup = D_80089344;
+    lookup = monster_status_spacing_counts;
     entry_slot = parts;
     do {
         mode = display_mode;

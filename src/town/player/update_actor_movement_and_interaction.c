@@ -1,4 +1,5 @@
 #include "town/player/position_handlers.h"
+struct TownPlayerRecord;
 #include "town/player/position.h"
 #include "town/player/interaction_updates.h"
 #include "town/player/input.h"
@@ -20,7 +21,7 @@
 struct TileObject;
 void submit_object_resource_data();                         /* extern */
 void init_radial_effects_action(void *record, ObjectPosition *unused_position, void *ptr2);
-void initialize_busy_checked_countdown_action(TownObjectRecord *record,void *unused,void *setup_value);
+void initialize_busy_checked_countdown_action(struct TownPlayerRecord *record,void *unused,void *setup_value);
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"                      /* extern */
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"                      /* extern */
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
@@ -31,7 +32,7 @@ void initialize_busy_checked_countdown_action(TownObjectRecord *record,void *unu
 #include "town/player/action_initializers.h"
 
 extern s32 town_interaction_pending[];
-extern s32 *town_player_action_callback;
+extern void *town_player_action_callback;
 
 
 typedef struct S_800927EC_5 {
@@ -40,7 +41,7 @@ typedef struct S_800927EC_5 {
 } S_800927EC_5;   /* ((TownObjectRecord *)arg0)->unk_2C in update_actor_movement_and_interaction */
 
 /* Update the actor and dispatch town movement and interaction input. */
-void update_actor_movement_and_interaction(void *actor, ObjectPosition *position, struct TileObject *context) {
+void update_actor_movement_and_interaction(TownPlayerRecord *actor, ObjectPosition *position, struct TileObject *context) {
     GameWork *input = &g_game_work;
     s16 ground_height;
     u8 *response_script;
@@ -73,7 +74,7 @@ void update_actor_movement_and_interaction(void *actor, ObjectPosition *position
         }
         clear_object_velocity(position);
         sync_collision_motion_xyz(position);
-        if (create_item_menu_unless_minigame((s32)(actor - 0x20)) != 0) {
+        if (create_item_menu_unless_minigame((s32)NODE_HEADER(actor)) != 0) {
             set_no_op_scene_handler(actor, position, context);
             town_player_action_callback = &begin_town_actor_interaction;
             return;
@@ -87,14 +88,14 @@ void update_actor_movement_and_interaction(void *actor, ObjectPosition *position
             select_entry_by_input_direction(&town_actor_control.collider);
             store_input_angle(actor);
             init_motion_action_callback(actor, position, context);
-            target_handler = ((S_800927EC_5 *)(((TownObjectRecord *)actor)->carried_object))->unk_50;
+            target_handler = ((S_800927EC_5 *)(actor->carried_object))->unk_50;
             if ((target_handler != &update_motion_toward_shared_target) && (target_handler != update_motion_toward_town_target)) {
                 if (target_handler != resolve_owner_position_and_dispatch) {
-                    ((TownObjectRecord *)actor)->carried_object = NULL;
+                    actor->carried_object = NULL;
                 }
             }
             response_script = select_response_text(town_actor_control.collider.head.selected,
-                ((TownObjectRecord *)actor)->carried_object);
+                actor->carried_object);
             if (response_script != 0) {
                 call_script(response_script);
             } else {

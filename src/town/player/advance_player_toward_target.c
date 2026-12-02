@@ -13,7 +13,7 @@
 /* Updates motion toward the target and advances the state when the countdown expires. */
 #include "town/player_callbacks_api.h"
 
-void advance_player_toward_target(void *state_arg, ObjectPosition *motion, void *context) {
+void advance_player_toward_target(TownPlayerRecord *state_arg, ObjectPosition *motion, void *context) {
     TownPlayerRecord *state = state_arg;
     u16 ticks_left;
     s32 target_index;

@@ -60,8 +60,8 @@ void initialize_enabled_scene_object(void) {
             position_y = position->y.v;
             *(s32 *)(state + 0xA4) = position_y;
             *(s32 *)(state + 0xA0) = position_y;
-            init_scene_list_node(state, position, &D_800D0CAC);
-            initialize_optional_object_state(state, position, object_resource, D_800D0C90);
+            init_scene_list_node(state, position, &bicycle_collision_bounds);
+            initialize_optional_object_state(state, position, object_resource, bicycle_object_state_handlers);
             initialize_object_entries((TownObjectRecord *)state, object_resource, (s32 *)D_80100E24_R);
             NODE_HEADER(state)->update_callback = D_800A6684;
             set_flagged_entry_values((u32 *)bicycle_flagged_entry_lists, 0);
@@ -70,23 +70,23 @@ void initialize_enabled_scene_object(void) {
 }
 
 /* Update the entity sprite and trigger effects when it crosses the height threshold. */
-void update_entity_sprite_and_effects(void *entity, ObjectPosition *position, SpriteFrameState *sprite)
+void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *position, SpriteFrameState *sprite)
 {
     StackRecord effect_pos;
     s32 frame_index;
     s32 height_or_shade;
 
-    (*(EntityCallback *)((u8 *)entity + 0x50))(entity, entity, position, sprite);
+    ((EntityCallback)entity->state_callback.as_pv)(entity, entity, position, sprite);
     if (!(NODE_HEADER(entity)->flags & 0x8000)) {
-        set_state_bytes_from_flags(update_object_and_clear_status_fields(position), entity);
+        set_state_bytes_from_flags(update_object_and_clear_status_fields(position), (u8 *)entity);
 
-        frame_index = quantize_heading_to_sector((*(s16 *)((u8 *)entity + 0x72)), (*(s16 *)((u8 *)entity + 0x64)));
-        if ((*(s16 *)((u8 *)entity + 0x74)) != frame_index) {
-            select_record_entry_and_value(sprite, (*(void ***)((u8 *)entity + 0x78))[frame_index], sprite->unk_04);
-            (*(s16 *)((u8 *)entity + 0x74)) = frame_index;
+        frame_index = quantize_heading_to_sector(entity->heading, (s16)entity->direction_count);
+        if ((s16)entity->direction_index.as_u16 != frame_index) {
+            select_record_entry_and_value(sprite, ((void **)entity->direction_animations)[frame_index], sprite->unk_04);
+            entity->direction_index.as_u16 = frame_index;
         }
 
-        if ((check_heading_past_half_sector((*(s16 *)((u8 *)entity + 0x72)), (*(s16 *)((u8 *)entity + 0x64))) << 0x10) != 0) {
+        if ((check_heading_past_half_sector(entity->heading, (s16)entity->direction_count) << 0x10) != 0) {
             sprite->flags |= 1;
         } else {
             sprite->flags &= 0xFFFE;
@@ -94,14 +94,14 @@ void update_entity_sprite_and_effects(void *entity, ObjectPosition *position, Sp
                    /* MATCH: keep the flags store before call argument setup. */
         advance_sprite_animation_and_textures(sprite);
 
-        if (position->y.v <= 0x06500000 && (*(s32 *)((u8 *)entity + 0xA0)) > 0x06500000) {
+        if (position->y.v <= 0x06500000 && entity->unk_A0 > 0x06500000) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
             effect_pos.x = position->x.v;
             effect_pos.y = 0x06400000;
             effect_pos.z = position->z.v - 0x00280000;
             create_colored_scaled_effect(&effect_pos);
-        } else if (position->y.v > 0x06500000 && (*(s32 *)((u8 *)entity + 0xA0)) <= 0x06500000 &&
-            (*(s32 *)((u8 *)entity + 0xA4)) <= 0x06500000) {
+        } else if (position->y.v > 0x06500000 && entity->unk_A0 <= 0x06500000 &&
+            entity->unk_A4 <= 0x06500000) {
             sprite->color.c.r = sprite->color.c.g = sprite->color.c.b = 0xFF;
             effect_pos.x = position->x.v;
             effect_pos.y = 0x06600000;
@@ -120,8 +120,8 @@ void update_entity_sprite_and_effects(void *entity, ObjectPosition *position, Sp
             }
             sprite->color.c.b = sprite->color.c.g;
         }
-        (*(s32 *)((u8 *)entity + 0xA4)) = (*(s32 *)((u8 *)entity + 0xA0));
-        (*(s32 *)((u8 *)entity + 0xA0)) = position->y.v;
+        entity->unk_A4 = entity->unk_A0;
+        entity->unk_A0 = position->y.v;
     }
 }
 

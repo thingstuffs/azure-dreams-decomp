@@ -5,18 +5,18 @@
 /* Overlay work diagnostics in the scene-test image linked at zero.
  * The trace also appears in the devkit image linked at 0x80700000. */
 
-extern OvWork D_000045F8;            /* ov_work */
-extern char D_000034D0[];            /* Label and integer format. */
-extern char D_000034DC[];            /* Label for the source kind. */
-extern char D_000034E4[];            /* Label for the copied kind. */
-extern char D_000034F4[];            /* Format for a source-location trace. */
-extern char D_00003508[];            /* Source filename for the trace. */
+extern OvWork ov_work;            /* ov_work */
+extern char overlay_trace_kind_format[];            /* Label and integer format. */
+extern char overlay_trace_source_kind_label[];            /* Label for the source kind. */
+extern char overlay_trace_copied_kind_label[];            /* Label for the copied kind. */
+extern char overlay_trace_location_format[];            /* Format for a source-location trace. */
+extern char overlay_trace_source_filename[];            /* Source filename for the trace. */
 
 /* Copy the overlay work record, trace both kind fields, log the source location and flush the trace. */
 void copy_overlay_work_record_trace(OvWork *p) {
-    D_000045F8 = *p;
-    overlay_trace_methods->print(D_000034D0, D_000034DC, p->kind);
-    overlay_trace_methods->print(D_000034D0, D_000034E4, D_000045F8.kind);
-    overlay_trace_methods->print(D_000034F4, D_00003508, 47);
+    ov_work = *p;
+    overlay_trace_methods->print(overlay_trace_kind_format, overlay_trace_source_kind_label, p->kind);
+    overlay_trace_methods->print(overlay_trace_kind_format, overlay_trace_copied_kind_label, ov_work.kind);
+    overlay_trace_methods->print(overlay_trace_location_format, overlay_trace_source_filename, 47);
     overlay_trace_methods->flush(0);
 }

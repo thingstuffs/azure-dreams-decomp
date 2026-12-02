@@ -15,7 +15,7 @@ s32 reset_hospital_flags_for_cherrl_scene03(void) {
         town_scene_root->position->default_script =
             &D_8001A3B5;
     }
-    ((s32 (*)(s32, s32))(town_scene_root->services->callback_2F8))(0x10,
+    town_scene_root->services->callback_2F8(0x10,
         0x200);
     return 0;
 }

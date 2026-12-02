@@ -137,7 +137,7 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     if (!(body->action_state_flags & 4)) {
         ground_height = sample_terrain_surface_height((u16)motion->x.w.i,
                                (u16)motion->y.w.i,
-                               (s16)(entity->ground_height - 0x20));
+                               entity->ground_height - 0x20);
         if ((s16)ground_height < 0x200) {
             base_height = entity->ground_height;
             if (body->unk_90.parts.high + base_height < (s16)ground_height) {
@@ -161,7 +161,7 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 ground_height = sample_terrain_surface_height(
                     (sprite->tile_x << 6) | 0x20,
                     (sprite->tile_y << 6) | 0x20,
-                    (s16)(entity->ground_height - 0x20));
+                    entity->ground_height - 0x20);
                 body->unk_90.parts.high +=
                     entity->ground_height - ground_height;
                 entity->ground_height = ground_height;

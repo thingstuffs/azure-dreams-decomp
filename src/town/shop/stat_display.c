@@ -20,7 +20,7 @@ void *format_gauge_text(void *output, void *object)
     s32 pair_count;
     s32 pair_index;
 
-    *(Text5 *)output = D_800892DC;
+    *(Text5 *)output = stat_gauge_text_prefix;
     strcat(output, func_8004E634(1, format_buf));
     value = calc_gauge_fill(object);
     count = value;
@@ -36,9 +36,9 @@ void *format_gauge_text(void *output, void *object)
     }
     value = count & 1;
     if (value) {
-        strcat(output, D_800892E8);
+        strcat(output, stat_gauge_half_unit_marker);
     }
-    strcat(output, D_800892EC);
+    strcat(output, stat_gauge_text_suffix);
     strcat(output, func_8004E634(0, format_buf));
     return output;
 }
@@ -64,19 +64,19 @@ void *format_compared_stat_pairs(void *text, ActorRecord *stats) {
     s32 second_indicator;
     Vec3s *prefix;
 
-    prefix = &D_800892F0;
+    prefix = &compared_stats_text_prefix;
     *(Vec3s *)text = *prefix;
     first_indicator = compare_values_to_display_code(stats->base_attack, stats->current_attack);
     if (first_indicator != 0) {
         strcat(text, stat_text_format_separator);
         strcat(text, func_8004E634(first_indicator, (char *)(&format_buf)));
     }
-    strcat(text, D_800892F8);
+    strcat(text, compared_attack_value_prefix);
     func_8004E5A0(stats->current_attack, 3, (char *)(&format_buf));
     strcat(text, &format_buf);
     strcat(text, stat_text_format_separator);
     strcat(text, func_8004E634(0, (char *)(&format_buf)));
-    strcat(text, D_800892FC);
+    strcat(text, attack_defense_value_separator);
     second_indicator = compare_values_to_display_code(stats->base_defense, stats->current_defense);
     if (second_indicator != 0) {
         strcat(text, stat_text_format_separator);
@@ -90,7 +90,7 @@ void *format_compared_stat_pairs(void *text, ActorRecord *stats) {
     strcat(text, &D_80089304);
     func_8004E5A0(stats->base_attack, 3, (char *)(&format_buf));
     strcat(text, &format_buf);
-    strcat(text, D_800892FC);
+    strcat(text, attack_defense_value_separator);
     func_8004E5A0(stats->base_defense, 3, (char *)(&format_buf));
     strcat(text, &format_buf);
     return text;

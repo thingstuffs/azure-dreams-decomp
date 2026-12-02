@@ -30,7 +30,7 @@
 
 void (*const dungeon_192a800_entry)(struct S_func_8190B2D0_0 *,void *,void *) = update_rising_capture_effect;
 
-const Rect D_80024038 = {832,256,96,88};
+const Rect rising_capture_clip_rect = {832,256,96,88};
 const Rect rising_effect_texture_rect = {832,256,2,2};
 
 #include "dungeon/effect/screen.h"
@@ -167,10 +167,10 @@ void raise_effect_toward_terrain_height(EffectRecord *state, ObjectPosition *pos
 {
     u16 countdown;
 
-    D_80025630 = 1;
+    rising_capture_update_flag = 1;
     if ((s16)(u16)position->z.w.i <
         (s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-                      (s16)((u16)position->z.w.i + 2))) {
+                      (u16)position->z.w.i + 2)) {
         position->z.v += 0x20000 + (rand() & 0xFFF);
     }
 
@@ -319,10 +319,10 @@ void update_shuffled_rect_clear_effect(ShuffledSpriteClearBody *effect, s32 *pos
     s32 state;
     u16 next_state;
 
-    rect = D_80024038;
+    rect = rising_capture_clip_rect;
     draw_rect = rising_effect_texture_rect;
     state = effect->state;
-    D_80025630 = 1;
+    rising_capture_update_flag = 1;
 
     switch (state) {
     case 0:
@@ -609,7 +609,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
     SpriteFrameState *sprite = sprite_arg;
 
     owner = effect->unk_0;
-    capture_rect = D_80024038;
+    capture_rect = rising_capture_clip_rect;
     directions = rising_effect_octant_offsets;
     owner_base = ((S_func_8190B2D0_2 *)((u8 *)owner - 32));
     source_pos = owner_base->unk_8;
@@ -624,7 +624,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
         effect->unk_96 = rising_capture_source;
         sprite->source = (u8 *)effect + 0x96;
         owner_flags = owner->unk_2A;
-        D_80025630 = 1;
+        rising_capture_update_flag = 1;
         next_state = effect->unk_A;
         effect->unk_7E = (owner_flags >> 9) & 7;
         next_state++;
@@ -972,7 +972,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
         if ((s16)frame < 31) {
             break;
         }
-        cleanup_pending = D_80025630;
+        cleanup_pending = rising_capture_update_flag;
         effect->unk_82 = old_frame;
         switch (cleanup_pending) {
         case 0:
@@ -983,7 +983,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             break;
         }
         default:
-            D_80025630 = 0;
+            rising_capture_update_flag = 0;
             break;
         }
     }

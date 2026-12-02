@@ -154,7 +154,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
             }
             direction_offset = (s16)sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                 (sprite->tile_y << 6) | 0x20,
-                (s16)(((u16) motion->z.w.i) - 0x80));
+                ((u16) motion->z.w.i) - 0x80);
             raw_direction = direction_offset < 0x201;
             if (raw_direction) {
                 state->action_phase++;
@@ -179,7 +179,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
             refresh_actor_proximity_state(actor);
             height = (s16)sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                 (sprite->tile_y << 6) | 0x20,
-                (s16)(((u16) motion->z.w.i) - 0x80));
+                ((u16) motion->z.w.i) - 0x80);
             actor->ground_height = height;
             sprite->frameTable = picket_frame_set_1;
             spend_actor_mp(actor, 0x200);

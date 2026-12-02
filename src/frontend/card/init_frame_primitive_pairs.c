@@ -25,7 +25,7 @@ void *init_frame_primitive_pairs(void *buffer, struct CardDevDialogDisplay *dial
     Fields *record;
 
     record = buffer;
-    values = *(Bytes4 *)D_80400544;
+    values = *(Bytes4 *)card_frame_pair_record_values;
     width = 2;
     height = 2;
     outer_width = width + 10;

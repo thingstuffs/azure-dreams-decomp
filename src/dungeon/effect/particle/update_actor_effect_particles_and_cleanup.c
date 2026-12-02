@@ -137,7 +137,7 @@ void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosi
     motion->velocity_z += motion->acceleration_z;
     updated_value = abs(motion->origin_x - position->x.w.i);
     updated_value = updated_value < 0x10;
-    D_80025118[0] = 1;
+    actor_effect_particle_update_flag[0] = 1;
     if (updated_value) {
         NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -211,7 +211,7 @@ void fade_and_rotate_timed_effect(void *record_data, ObjectPosition *unused, Spr
     u16 next_angle;
 
     ticks_left = ((S_818D4D48_0 *)((u8 *)record_cursor - 0x2))->unk_04;
-    D_80025118[0] = 1;
+    actor_effect_particle_update_flag[0] = 1;
     ((S_818D4D48_0 *)((u8 *)record_cursor - 0x2))->unk_04 = (u16)(ticks_left - 1);
 
     effect->color.c.r = (u8)((effect->color.c.r * 0xA) / 13);
@@ -342,7 +342,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
         {
             u32 direction_bits;
             direction_bits = (u16)entity->facing;
-            D_80025118[0] = 1;
+            actor_effect_particle_update_flag[0] = 1;
             actor->direction = (direction_bits >> 9) & 7;
             actor->state++;
         }
@@ -382,7 +382,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
             }
         }
         if (entity->target != 0) {
-            linked_pos = *(Motion33 **)((u8 *)entity->target - 0x18);
+            linked_pos = (Motion33 *)NODE_HEADER(entity->target)->position;
             actor->target_y = linked_pos->z.w.i - 0x40;
         } else {
             actor->target_y = (u16)entity->unk_88 - 0x50;
@@ -460,11 +460,11 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
                 if (entity->target != 0) {
                     s32 sound_id;
                     sound_id = 0x300;
-                    linked_pos = *(Motion33 **)((u8 *)entity->target - 0x18);
+                    linked_pos = (Motion33 *)NODE_HEADER(entity->target)->position;
                     motion->x.w.i = linked_pos->x.w.i;
                     motion->y.w.i = linked_pos->y.w.i;
                     motion->z.w.i = actor->target_y;
-                    render->image = D_80025100;
+                    render->image = actor_effect_impact_sprite_commands;
                     render->scale_y = 0x400;
                     render->scale_x = 0x400;
                     render->tpage_abr = 0x40;
@@ -621,7 +621,7 @@ state1_cleanup:
             actor->timer82 = old_timer + 1;
             if ((s16)(old_timer + 1) >= 21) {
                 s32 active_flag;
-                active_flag = D_80025118[0];
+                active_flag = actor_effect_particle_update_flag[0];
                 actor->timer82 = old_timer;
                 if (active_flag == 0) {
                     g_dungeon_status.active_actor = 0;
@@ -629,7 +629,7 @@ state1_cleanup:
                     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                     return;
                 }
-                D_80025118[0] = 0;
+                actor_effect_particle_update_flag[0] = 0;
             }
         }
     }

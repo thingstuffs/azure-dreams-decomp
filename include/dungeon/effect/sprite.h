@@ -393,31 +393,31 @@ typedef struct FragmentSpawningEffectBody {
 
 extern u8 D_800250B4[];
 extern u8 D_80025AC4[12];
-extern u8 D_8002822C[12];
-extern u8 D_80028238[12];
-extern u8 D_80028250[12];
-extern u8 D_800F6000[];
+extern u8 paired_random_effect_sprite_commands[12];
+extern u8 owner_positioned_sprite_ellipse_parameters[12];
+extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
+extern u8 damped_projectile_direction_steps[];
 
 s32 has_active_dungeon_cell_key(s32 key_high, s32 key_low);
 s32 has_saved_entry_key(s32 key, s32 key_low);
 
 extern u8 D_800250B4[];
 extern u8 D_80025AC4[12];
-extern u8 D_8002822C[12];
-extern u8 D_80028238[12];
-extern u8 D_80028250[12];
-extern u8 D_800F6000[];
+extern u8 paired_random_effect_sprite_commands[12];
+extern u8 owner_positioned_sprite_ellipse_parameters[12];
+extern u8 owner_positioned_sprite_offset_ellipse_parameters[12];
+extern u8 damped_projectile_direction_steps[];
 
 extern u8 D_80024088[];
 extern u8 D_800241CC[];
 extern u8 D_80024BB0[];
 extern u8 D_80024F4C[];
-extern u8 D_8002632C[];
-extern u8 D_80026344[];
-extern u8 D_80026878[];
+extern u8 radial_sequence_ellipse_parameters[];
+extern u8 radial_sequence_sprite_commands[];
+extern u8 radial_emitter_target_height[];
 extern u8 D_800D7A78[];
 
 extern SpriteSourceEntry D_800263F8[];
-extern LinkedSpriteSource D_80028268[];
+extern LinkedSpriteSource linked_object_chain_sprite_sources[];
 
 #endif

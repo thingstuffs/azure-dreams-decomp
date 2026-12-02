@@ -10,7 +10,7 @@
 #include "dungeon/item.h"
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"
-extern u8 D_800E2408[];
+extern u8 uboat_aura_cancel_frames[];
 
 /* Updates entity appearance, position, and facing from its owner and effect state. */
 void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPosition *position_data, SpriteFrameState *entity)
@@ -87,7 +87,7 @@ void update_owner_sprite_facing(OwnerFacingEffectBody *owner_data, ObjectPositio
     if ((record->flags & 0x8000) == 0) {
         appearance_type = appearance->frameTable;
         if (appearance_type == uboat_ready_frames ||
-            appearance_type == D_800E2408 ||
+            appearance_type == uboat_aura_cancel_frames ||
             appearance_type == u_boat_frame_set ||
             appearance_type == uboat_action_frames ||
             appearance_type == D_800E2450 ||

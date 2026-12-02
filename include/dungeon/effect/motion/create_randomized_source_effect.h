@@ -223,12 +223,6 @@ typedef struct Row_8191CD78_S_func_80024578_10 {
     u8 unk_00;
 } Row_8191CD78_S_func_80024578_10;
 
-typedef struct Row_8191CD78_S_func_80024578_11 {
-    u8 pad_00[0x8];
-    void *position;
-    void *sprite;
-} Row_8191CD78_S_func_80024578_11;
-
 typedef struct Row_8191CD78_S_func_80024578_12 {
     u16 flags;
 } Row_8191CD78_S_func_80024578_12;
@@ -251,7 +245,7 @@ extern u8 D_80024048[];
 #include "modules/dungeon_ovl_1852800.h"
 #include "shared/entity.h"
 extern M2C_UNK D_80024288;
-extern M2C_UNK D_80024F74;
+extern M2C_UNK scaled_rotating_effect_commands;
 extern s32 clipped_sprite_renderer_address(u8 *first_data, s32 link_value, SpriteFrameState *value_record);
 void move_sprite_in_radial_direction(RandomizedSourceEffectBody *motion, Row_8191C848_S_8191C848_3 *position, SpriteFrameState *status);
 void *create_randomized_source_effect(Row_8191C938_S_8191C938_3 *source);

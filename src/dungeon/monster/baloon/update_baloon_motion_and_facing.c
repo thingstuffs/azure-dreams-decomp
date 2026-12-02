@@ -127,7 +127,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
             if (!(object_arg->action_state_flags & 8)) {
                 landing_delta = sample_terrain_surface_height((u16)motion_arg->x.w.i,
                                       (u16)motion_arg->y.w.i,
-                                      (s16)(base->ground_height - 0x20)) -
+                                      base->ground_height - 0x20) -
                         base->ground_height;
                 if (landing_delta < object_arg->unk_90.parts.high) {
                     object_arg->unk_90.parts.high = landing_delta;
@@ -184,7 +184,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
             if (!(object_arg->action_state_flags & 8)) {
                 ground_height = sample_terrain_surface_height((u16)motion_arg->x.w.i,
                                       (u16)motion_arg->y.w.i,
-                                      (s16)(base->ground_height - 0x20)) -
+                                      base->ground_height - 0x20) -
                         base->ground_height;
                 if (ground_height < object_arg->unk_90.parts.high) {
                     object_arg->unk_90.parts.high = ground_height;
@@ -230,7 +230,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
         ground_height = sample_terrain_surface_height(
             (part_arg->tile_x << 6) | 0x20,
             (part_arg->tile_y << 6) | 0x20,
-            (s16)(base->ground_height - 0x20));
+            base->ground_height - 0x20);
         if (ground_height < 0x200) {
             object_arg->unk_90.parts.high += base->ground_height - ground_height;
             base->ground_height = ground_height;

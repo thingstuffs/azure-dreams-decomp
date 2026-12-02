@@ -7,20 +7,20 @@
 #include "town.h"
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
-extern M2C_UNK D_800CFFF0;
+extern u8 D_800CFFF0[];
 void initialize_target_and_handler_table();    /* extern */
 
 /* Check the record, tick its countdown, and dispatch the appropriate handler. */
-void advance_timed_script_controller(Rec_func_80097D54_arg0 *record, ObjectPosition *call_arg_1, SpriteFrameState *call_arg_2, s32 check_arg) {
+void advance_timed_script_controller(TownPlayerRecord *record, ObjectPosition *call_arg_1, SpriteFrameState *call_arg_2, s32 check_arg) {
     u16 countdown;
 
     if (service_script_controller() == 0) {
-        countdown = record->unk_0A - 1;
-        record->unk_0A = countdown;
+        countdown = record->timer - 1;
+        record->timer = countdown;
         if ((countdown << 0x10) > 0) {
             return;
         }
-        if (record->unk_1C == &D_800CFFF0) {
+        if (record->direction_frames == D_800CFFF0) {
             init_flagged_entity_action(record, call_arg_1, call_arg_2);
             return;
         }

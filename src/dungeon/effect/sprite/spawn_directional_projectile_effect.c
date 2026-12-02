@@ -33,7 +33,7 @@ void create_damped_directional_projectile(ObjectPosition *position, s16 x_offset
     SpriteFrameState *sprite;
     ObjectNodeHeader *effect;
 
-    direction_source = D_800F6000;
+    direction_source = damped_projectile_direction_steps;
     memcpy(direction_table, direction_source, 0x20);
     effect_type = 0x212;
     global_state = ((&scene_object_list_anchor));

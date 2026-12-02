@@ -268,8 +268,8 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
     case 1:
         ground_height = sample_terrain_surface_height((u16)motion->unk_00.w.i,
                             (u16)motion->unk_04.w.i,
-                            (s16)(((S_81850800_7 *)work->source)->unk_08.w.i -
-                                  0x30));
+                            ((S_81850800_7 *)work->source)->unk_08.w.i -
+                                  0x30);
         motion->unk_08.w.i = ground_height;
         if (ground_height >= 0x200) {
             motion->unk_08.w.i =

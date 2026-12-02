@@ -153,9 +153,9 @@ extern s16 D_80017A74;
 extern u8 D_80017EFC[];
 extern void *D_80017FC0;
 extern s32 D_800186B4;
-extern u8 D_A0700F2C[];
+extern u8 devkit_clearable_flag_bits[];
 
-extern u8 D_8001632C[];
+extern u8 scene_template_required_flags[];
 extern u8 D_80016CDC[];
 extern u8 D_80018F50[];
 

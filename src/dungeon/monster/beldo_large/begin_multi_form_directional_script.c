@@ -13,7 +13,7 @@
 
 extern void func_80164BA4(void *);
 
-extern u8 D_80173C8C[];
+extern u8 beldo_directional_log_scripts[];
 
 /* Set up the active object's handler and direction, then update its two linked entries. */
 void begin_multi_form_directional_script(void)
@@ -45,7 +45,7 @@ void begin_multi_form_directional_script(void)
     active_object = beldo_actor_nodes;
     sys_work->log.head.flags = (sys_work->log.head.flags | 9) & 0xFFEF;
     handler_index = actor_direction_dispatch_key >> 7;
-    handler_table = D_80173C8C;
+    handler_table = beldo_directional_log_scripts;
     sys_work->log.data = (u8 *)(unsigned long)*(u32 *)(handler_table + (handler_index & 0x1C));
     position_data = active_object->sprite;
     dungeon_floor_flags |= 0x200000;
@@ -58,7 +58,7 @@ void begin_multi_form_directional_script(void)
     {
         u8 *direction_table;
 
-        direction_table = D_80173D74;
+        direction_table = beldo_directional_action_scripts;
         direction &= 0x1C;
         encounter_script_cursor = (u8 *)(unsigned long)*(u32 *)(direction_table + direction);
     }

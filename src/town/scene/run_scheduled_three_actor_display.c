@@ -31,7 +31,7 @@
 
 extern void create_object_position_configures_color(u32, s32, s32, s32);
 
-extern u32 D_80095AAC;
+extern u32 score_minigame_tint_color;
 extern u16 D_801328F8;
 extern u8 town_display_timing_table[0x1000];
 
@@ -134,7 +134,7 @@ void run_scheduled_three_actor_display(TownScoreCounterView *town_state)
             color += (0x90 - color) >> 1;
             D_80095AAE = color;
             D_80095AAD = color;
-            *(u8 *)&D_80095AAC = color;
+            *(u8 *)&score_minigame_tint_color = color;
 
             for (i = 7; i >= 0; i--) {
                 x = (((func_80071494() & 0x3F) - 0x20) << 16) + town_motion_state.x.v;
@@ -161,7 +161,7 @@ void run_scheduled_three_actor_display(TownScoreCounterView *town_state)
             func_80050BD8(0xAE4);
         }
         func_8003F75C(2);
-        D_80095AAC = 0x00808080;
+        score_minigame_tint_color = 0x00808080;
         {
             u16 *flags = &NODE_HEADER(town_state)->flags;
             *flags |= 0x8000;

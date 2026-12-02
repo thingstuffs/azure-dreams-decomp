@@ -51,10 +51,10 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         effect->velocity_z += effect->acceleration_z;
         move_height = position->z.w.i;
         if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-            (s16)((u16)position->z.w.i - 4)) - 0x10) < move_height) {
+            (u16)position->z.w.i - 4) - 0x10) < move_height) {
             effect->velocity_z = 0;
             position->z.w.i = (s16)sample_terrain_surface_height((u16)position->x.w.i,
-                (u16)position->y.w.i, (s16)((u16)position->z.w.i - 4))
+                (u16)position->y.w.i, (u16)position->z.w.i - 4)
             - 0x11;
             position->z.w.frac = 0;
             if (effect->phase_latch == 0) {
@@ -111,10 +111,10 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         effect->velocity_z += effect->acceleration_z;
         fade_height = position->z.w.i;
         if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-            (s16)((u16)position->z.w.i - 4)) - 0x10) < fade_height) {
+            (u16)position->z.w.i - 4) - 0x10) < fade_height) {
             effect->velocity_z = 0;
             position->z.w.i = (s16)sample_terrain_surface_height((u16)position->x.w.i,
-                (u16)position->y.w.i, (s16)((u16)position->z.w.i - 4))
+                (u16)position->y.w.i, (u16)position->z.w.i - 4)
             - 0x11;
             position->z.w.frac = 0;
             if (effect->phase_latch == 0) {

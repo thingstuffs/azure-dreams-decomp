@@ -10,7 +10,7 @@ typedef struct S_801EAFE8
 }
 S_801EAFE8;
 
-extern S_801EAFE8 D_801EAFE8[0x100];
+extern S_801EAFE8 scene_node_pool[0x100];
 
 
 extern void * free_node_list_head;
@@ -29,7 +29,7 @@ void reset_node_pool(s32 unused_mode)
     ObjectNodeHeader **slot_a;
     void **slot_b;
 
-    free_node = D_801EAFE8;
+    free_node = scene_node_pool;
 
     for (index = 0, clear_node = free_node; index < 0x100; index++) {
         zero_words((s32 *)clear_node, 0x49);
@@ -48,7 +48,7 @@ void reset_node_pool(s32 unused_mode)
     slot_b = slots_b_base + 0x1F;
     free_node->next = 0;
     active_node_list_head = 0;
-    free_node_list_head = D_801EAFE8;
+    free_node_list_head = scene_node_pool;
 
     for (; index >= 0; index--) {
         *slot_b = 0;

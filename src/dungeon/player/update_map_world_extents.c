@@ -186,7 +186,7 @@ void animate_and_display_item_use(ActorRecord *body, ObjectPosition *target_posi
             process_unflagged_linked_entries(actor->next_actor_header);
                            /* Pin: removal changes the whole function shape. */
             g_dungeon_status.flags |= 0x812;
-            body->unk_8C.run =handle_player_input;
+            body->unk_8C.handler = handle_player_input;
         }
         return;
     }

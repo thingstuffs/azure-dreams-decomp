@@ -9,10 +9,10 @@
 void tick_countdown_and_initialize_record(TownObjectRecord *state, s32 value, s32 mode);
 
 /* Initialize the object, clear the global flag, and invoke the follow-up routine. */
-void initialize_object_and_run_follow_up(TownObjectRecord *object, ObjectPosition *followUpArg, void *ptr2) {
+void initialize_object_and_run_follow_up(TownPlayerRecord *object, ObjectPosition *followUpArg, void *ptr2) {
     dispatch_selected_entry_if_nonzero(D_800D01A0, object, ptr2);
     town_action_reset_byte[0] = 0;
-    object->unk_04 = &tick_countdown_and_initialize_record;
-    object->unk_0A = 0x15;
+    object->sub_callback = &tick_countdown_and_initialize_record;
+    object->timer = 0x15;
     clear_object_velocity((followUpArg));
 }

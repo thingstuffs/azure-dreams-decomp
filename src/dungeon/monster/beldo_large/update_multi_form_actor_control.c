@@ -205,7 +205,7 @@ block_37:
                 }
                 break;
             case 1:
-                if (begin_ready_actor_directional_action(actor, context, sprite, D_80173A08) != 0) {
+                if (begin_ready_actor_directional_action(actor, context, sprite, beldo_variant_form_hurt_direction_frames) != 0) {
                     return;
                 }
                 break;

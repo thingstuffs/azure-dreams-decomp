@@ -138,7 +138,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 if (!(body->action_state_flags & 8)) {
                     hover_floor_offset = sample_terrain_surface_height((u16)motion->x.w.i,
                         (u16)motion->y.w.i,
-                        (s16)(actor_base->ground_height - 0x20)) -
+                        actor_base->ground_height - 0x20) -
                         ((u16)actor_base->ground_height);
                     if (body->unk_90.parts.high > ((s16)hover_floor_offset - 0x20)) {
                         body->unk_90.parts.high =
@@ -157,7 +157,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 if (!(body->action_state_flags & 8)) {
                     floor_offset = sample_terrain_surface_height((u16)motion->x.w.i,
                         (u16)motion->y.w.i,
-                        (s16)(actor_base->ground_height - 0x20)) -
+                        actor_base->ground_height - 0x20) -
                         actor_base->ground_height;
                     if (floor_offset < body->unk_90.parts.high) {
                         body->unk_90.parts.high = floor_offset;
@@ -184,7 +184,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 if (!(body->action_state_flags & 8)) {
                     floor_offset = sample_terrain_surface_height((u16)motion->x.w.i,
                         (u16)motion->y.w.i,
-                        (s16)(actor_base->ground_height - 0x20)) -
+                        actor_base->ground_height - 0x20) -
                         actor_base->ground_height;
                     if (floor_offset < body->unk_90.parts.high) {
                         body->unk_90.parts.high = floor_offset;
@@ -214,7 +214,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
                 if (!(body->action_state_flags & 8)) {
                     hover_floor_offset = sample_terrain_surface_height((u16)motion->x.w.i,
                         (u16)motion->y.w.i,
-                        (s16)(actor_base->ground_height - 0x20)) -
+                        actor_base->ground_height - 0x20) -
                         ((u16)actor_base->ground_height);
                     if (body->unk_90.parts.high > ((s16)hover_floor_offset - 0x20)) {
                         body->unk_90.parts.high =
@@ -232,7 +232,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
             tile_height = sample_terrain_surface_height(
                 (sprite_arg->tile_x << 6) | 0x20,
                 (sprite_arg->tile_y << 6) | 0x20,
-                (s16)(actor_base->ground_height - 0x20));
+                actor_base->ground_height - 0x20);
             if (tile_height < 0x200) {
                 body->unk_90.parts.high = body->unk_90.parts.high +
                     (actor_base->ground_height - tile_height);

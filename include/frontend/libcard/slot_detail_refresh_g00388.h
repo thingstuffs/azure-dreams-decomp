@@ -11,10 +11,10 @@
 
 extern void strcat(void *dest, void *src);
 extern void strcpy(void *dest, void *src);
-extern void *D_800283B8[];
-extern u8 D_800283C4[];
-extern void *D_800283F4[];
-extern u8 D_800283FC[];
+extern void *card_low_space_guidance_lines[];
+extern u8 card_low_space_heading_message[];
+extern void *card_available_space_guidance_lines[];
+extern u8 card_available_slots_suffix_text[];
 
 extern u8 *card_empty_slot_guidance_lines[];
 

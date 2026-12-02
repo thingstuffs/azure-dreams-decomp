@@ -24,7 +24,7 @@ extern u8 D_80018E42[9];
 extern u8 D_8001A212[];
 extern u8 D_8001BDB4[16];
 extern char D_8001BF7C[];
-extern char D_8001D3CC[];
+extern char bar_casino_build_response_text[];
 extern u8 D_8001E20F[16];
 extern char D_80021EE4[];
 extern char D_80022694[];
@@ -34,7 +34,7 @@ extern u8 D_8001897D[];
 extern s32 D_8001BB6C;
 extern u8 D_8001E259[];
 extern u8 D_8001E405[];
-extern u8 D_8001F8B5[];
+extern u8 town_map_selfi_kenka_override_response[];
 extern u8 D_80700714[];
 extern s32 pool_map_change_destination[];
 #endif

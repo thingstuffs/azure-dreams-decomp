@@ -39,7 +39,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
     S_80172D74_5 *owner_flags;
     SpriteFrameState *owner_sprite;
     u8 *item_slot;
-    ObjectNodeHeader *entity;
+    ActorRecord *entity;
     SpriteFrameState *position;
     s32 special_item;
     s32 step_x;
@@ -106,9 +106,9 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
 
                 special_test = special_item;
                 if (special_test != 0) {
-                    entity = (ObjectNodeHeader *)primary_actor_record;
+                    entity = primary_actor_record;
                     actor->target = entity;
-                    position = (entity - 1)->sprite;
+                    position = NODE_HEADER(entity)->sprite;
                     actor->target_tile_x = position->tile_x;
                     actor->target_tile_y = position->tile_y;
                 } else {
@@ -119,15 +119,15 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
                         entity = actor->target;
 
                         if (entity != 0) {
-                            position = (entity - 1)->sprite;
+                            position = NODE_HEADER(entity)->sprite;
                             actor->target_tile_x = position->tile_x;
                             actor->target_tile_y = position->tile_y;
                         }
                     } else {
-                        position = scan_actor_along_heading(actor,
+                        entity = scan_actor_along_heading(actor,
                             sprite->tile_x, sprite->tile_y,
                             actor->facing, 0x10);
-                        actor->target = position;
+                        actor->target = entity;
                         actor->target_tile_x = abs(actor->target_tile_x);
                         actor->target_tile_y = abs(actor->target_tile_y);
                     }

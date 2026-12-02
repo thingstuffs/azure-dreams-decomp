@@ -11,14 +11,13 @@
 #include "town/devkit/old_minigame_imports.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
-struct SpawnSeed;
 
 #ifndef NULL
 #define NULL 0
 #endif
 
 extern void create_object_position_configures_color(s32 color, s32 x, s32 y, s32 z);
-extern u32 D_80095AAC;
+extern u32 score_minigame_tint_color;
 extern void D_8052F8C4();
 
 /* Per-frame step for the town scene object: dispatch its mode and update the sprite it draws. */
@@ -71,7 +70,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
                 sprite->color.c.r = 0xFF;
                 count = 3;
                 do {
-                    spawn_offset_seed_effect((struct SpawnSeed *)state_held);
+                    spawn_offset_seed_effect(state_held);
                     count--;
                 } while (count >= 0);
                 break;
@@ -79,7 +78,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
                 sprite->flags |= 0xC;
                 count = 2;
                 do {
-                    spawn_scattered_seed_effect((struct SpawnSeed *)state_held);
+                    spawn_scattered_seed_effect(state_held);
                     count--;
                 } while (count >= 0);
                 break;
@@ -118,7 +117,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
         state_held->x.v = sum;
         if (sum <= 0x0427FFFF) {
             obj_held->timer = 6;
-            money = &D_80095AAC;
+            money = &score_minigame_tint_color;
             if (*(u8 *)money >= 9U) {
                 *money += 0xFFF7F7F8;
             }
@@ -191,10 +190,10 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
                 child_sprite->scale_y = scale;
                 child_sprite->scale_x = scale;
                 if (count != 0) {
-                    child_sprite->source = D_8028E188;
+                    child_sprite->source = rising_effect_split_positive_velocity_y_sprite_source;
                     position->velocity_y.v = 0x80000;
                 } else {
-                    child_sprite->source = D_8028E17C;
+                    child_sprite->source = rising_effect_split_negative_velocity_y_sprite_source;
                     position->velocity_y.v = 0xFFF80000;
                 }
                 child_sprite->unk_04 = 0;

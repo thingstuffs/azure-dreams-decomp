@@ -9,10 +9,10 @@ void *prepare_encounter_resource_descriptor(s32 input_value) {
     s32 word_value;
     s32 *state_words;
 
-    D_80175D48 = INITIAL_VALUE;
-    word_value = D_80175D48;
+    beldo_encounter_cd_descriptor = INITIAL_VALUE;
+    word_value = beldo_encounter_cd_descriptor;
 
-    state_words = &D_80175D48;
+    state_words = &beldo_encounter_cd_descriptor;
 
     word_value = (input_value * 9) + 0x30B2;
     state_words[1] = word_value;

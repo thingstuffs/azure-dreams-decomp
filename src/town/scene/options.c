@@ -15,7 +15,7 @@ typedef struct S_806D85A0_1 {
     void * unk_6000;
 } S_806D85A0_1;
 
-extern s32 D_80018FE0;
+extern s32 grandpa_house_event_cell_group_slots;
 
 /* Processes active entries for the selected variant and updates 2x2 cells for the first group. */
 void update_enabled_event_cells(void) {
@@ -70,7 +70,7 @@ void update_enabled_event_cells(void) {
     ((M2C_UNK (*)(M2C_UNK, M2C_UNK, M2C_UNK))dispatch_ptr)(initial_x, initial_y, initial_value);
     do {
         entry_index = 0;
-        if ((*(s16 *)((u8 *)(&D_80018FE0) + count_offset)) > 0) {
+        if ((*(s16 *)((u8 *)(&grandpa_house_event_cell_group_slots) + count_offset)) > 0) {
             s16 *entry_counts;
 
             entry_counts = (s16 *)(D_80018FD0 + 0x10);

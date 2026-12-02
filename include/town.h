@@ -1,5 +1,6 @@
 #ifndef TOWN_H
 #define TOWN_H
+struct TownPlayerRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 struct TownObjectSet;
@@ -16,18 +17,18 @@ void fade_effect_and_mark_cleanup(void *record, s32 unused, struct SpriteFrameSt
 void *set_item_w0(s8 item_byte_0, s8 item_byte_1, s8 item_byte_2, s8 item_byte_3);
 
 #include "shared/town_object.h"
-void init_flagged_entity_action(TownObjectRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *handler_context);
-void init_threshold_countdown_action(TownObjectRecord *record, struct ObjectPosition *unused, void *handler_context);
-void init_timed_dispatch_action(TownObjectRecord *record, struct ObjectPosition *unused_position, void *handler_context);
-void initialize_action_object(s32 **record, struct ObjectPosition *ptr, void *ptr2);
-void initialize_action_object_type_six(TownObjectRecord *record, void *ptr, void *ptr2);
-void initialize_action_object_with_counter(TownObjectRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
+void init_flagged_entity_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *handler_context);
+void init_threshold_countdown_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, void *handler_context);
+void init_timed_dispatch_action(struct TownPlayerRecord *record, struct ObjectPosition *unused_position, void *handler_context);
+void initialize_action_object(struct TownPlayerRecord *record, struct ObjectPosition *ptr, void *ptr2);
+void initialize_action_object_type_six(struct TownPlayerRecord *record, void *ptr, void *ptr2);
+void initialize_action_object_with_counter(struct TownPlayerRecord *record, struct ObjectPosition *unused, struct SpriteFrameState *sprite);
 s32 input_angle_with_offset(s32 unused, s32 angle_offset);
 
-void init_sound_threshold_action(s32 **record, struct ObjectPosition *unused, s32 setup_value);
+void init_sound_threshold_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, s32 setup_value);
 
 
-void init_height_interpolation_action(TownObjectRecord *record, struct ObjectPosition *unused, void *handler_context);
+void init_height_interpolation_action(struct TownPlayerRecord *record, struct ObjectPosition *unused, void *handler_context);
 
 s32 forward_context_request_to_handler_b(struct TownObjectSet *entry, s32 entry_index);
 s32 forward_context_request_to_handler_c(struct TownObjectSet *entry, s32 entry_index);
@@ -73,7 +74,7 @@ void *init_scene_entry_table_defaults(void *record);
 
 s32 town_pair_table_has_first(s32 target_value);
 
-void update_actor_movement_with_radial_effects(s32 object_id, ObjectPosition *object, s32 update_context);
+void update_actor_movement_with_radial_effects(struct TownPlayerRecord *object_id, ObjectPosition *object, s32 update_context);
 
 extern u8 D_80016114[];
 extern u8 D_80017454[];
@@ -120,10 +121,10 @@ extern s32 D_80019B98;
 extern s32 D_8001B178;
 extern u8 D_80022C9C[];
 extern u8 D_80025A8C[];
-extern s32 D_800D0100;
-extern s32 D_800D01A8;
-extern s32 D_800D01E8;
-extern s32 D_800D01F0;
-extern s16 D_80700BB2[];
+extern s32 height_interpolation_direction_frames;
+extern s32 sixty_tick_target_action_direction_frames;
+extern s32 short_record_action_direction_frames;
+extern s32 extended_record_action_direction_frames;
+extern s16 devkit_slot_reset_flag_id[];
 
 #endif

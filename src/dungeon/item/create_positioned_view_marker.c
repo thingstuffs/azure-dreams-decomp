@@ -317,7 +317,7 @@ struct S_80082E60 {
 };
 typedef struct S_80082E60 S_80082E60;
 
-extern u8 D_800F8A4C[];
+extern u8 view_marker_transition_log_script[];
 struct S_10 {
     u8 data[10];
 };
@@ -364,7 +364,7 @@ void start_view_marker_transition(void) {
         effect->unk_24 = 0x38;
         status = GAME_STATE;
         if (!(status->log.head.flags & 1)) {
-            *(struct S_10 *)((u32)0x80010000 | 0x3720) = *(struct S_10 *)D_800F8A4C;
+            *(struct S_10 *)((u32)0x80010000 | 0x3720) = *(struct S_10 *)view_marker_transition_log_script;
             status->log.head.cursor = 0;
             status->log.head.repeat = 0;
             status->log.head.length = 4;

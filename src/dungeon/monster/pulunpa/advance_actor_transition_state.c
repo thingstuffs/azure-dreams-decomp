@@ -67,7 +67,7 @@ void advance_actor_transition_state(void *owner_data, ObjectPosition *unused, Sp
 
     case 1:
         {
-            u8 *saved_actor;
+            ActorRecord *saved_actor;
             ActorRecord *actor_map;
             u16 saved_index;
             u8 actor_index;
@@ -82,7 +82,7 @@ void advance_actor_transition_state(void *owner_data, ObjectPosition *unused, Sp
             actor_map = dungeon_actor_ring_anchor;
             owner[0xA9] = actor_index;
             actor_map->unk_8A = actor_index;
-            dungeon_actor_ring_anchor->target = actor;
+            dungeon_actor_ring_anchor->target = (ActorRecord *)actor;
             store_recalled_familiar((dungeon_actor_ring_anchor), primary_table, secondary_table, dungeon_actor_ring_anchor);
             dungeon_actor_ring_anchor->target = saved_actor;
             dungeon_actor_ring_anchor->unk_8A = saved_index;

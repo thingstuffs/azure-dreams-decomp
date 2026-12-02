@@ -67,7 +67,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
     }
 
     if ((entity->flags14 & ACTOR_PARTY_MEMBER) == 0) {
-        distribute_experience_and_report_gains((EntityRec *)entity);
+        distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
         if (entity->carried_item.kind != 0 &&
             (entity->carried_item.unk_03 & 0x20) == 0) {
@@ -93,7 +93,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
     if ((entity->flags14 & 0x20000000) == 0) {
         announce_familiar_defeat(entity);
     }
-    distribute_experience_and_report_gains((EntityRec *)entity);
+    distribute_experience_and_report_gains(entity);
     detach_record_and_update_slot_state(entity);
     if ((get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) << 16) == 0) {
         s32 entity_flags = entity->flags1C;

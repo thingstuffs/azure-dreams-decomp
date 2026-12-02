@@ -14,7 +14,7 @@ typedef struct {
     s32 outer;
 } Scratch;
 
-extern u8 D_8017089C[];
+extern u8 mandara_wavy_strip_material[];
 
 /* Adds 80 and four times the layer index to the phase. */
 static __inline__ s32 advance_phase(s32 phase, s32 layer)
@@ -60,7 +60,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
     (void) unused;
     render_state = &g_game_work;
     /* BYTES: Copy the packed material from the shared byte table. */
-    memcpy(&material, D_8017089C, sizeof(material));
+    memcpy(&material, mandara_wavy_strip_material, sizeof(material));
     depth = 0;
     vertex_base = vertices;
     for (;;) {

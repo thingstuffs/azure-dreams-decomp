@@ -9,6 +9,6 @@ extern u8 D_80020140[];
 extern u8 D_80020144[];
 extern u8 D_80020148[];
 extern u8 D_80026F50[];
-extern u8 D_800F79E8[16];
+extern u8 tako_target_alternate_sprite_frames[16];
 
 #endif

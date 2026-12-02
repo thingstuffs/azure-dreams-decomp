@@ -24,19 +24,6 @@ extern u8 player_carry_frames[8];
 
 #line 1 "a"
 
-typedef struct S_8008F428_0 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0x6];
-    u16 unk_96;
-    u8 pad_98[0x3];
-    u8 unk_9B;
-    u8 pad_9C[0x80];
-    void * unk_11C;
-    u8 pad_120[0x4];
-    void * unk_124;
-} S_8008F428_0;   /* arg0 in update_lift_object */
-
 typedef struct S_8008F428_2 {
     u8 pad_00[0x1484];
     s32 unk_1484;
@@ -55,7 +42,6 @@ typedef struct S_8008F428_4 {
 
    /* flags_base in update_lift_object */
 
-   /* ((S_8008F428_0 *)arg0)->unk_124 in update_lift_object */
 
 /* Updates the timed effect state, entity flags, and directional animation. */
 void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, SpriteFrameState *animation_arg, PlayerRecord *owner) {
@@ -170,7 +156,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
         void *effect_id;
 
         effect_result = get_unused_text_buffer();
-        target = ((S_8008F428_0 *)effect_state)->unk_11C;
+        target = effect_state->message_actor;
         effect_id = effect_result;
         effect_result = append_entity_display_text(target, effect_id);
         saved_effect_id = effect_id;

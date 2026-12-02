@@ -29,9 +29,9 @@
 
 extern u8 D_80020224[];
 extern s32 town_money[];
-extern u8 D_80024470[];
+extern u8 slot_machine_trigger_bounds[];
 
-extern SpriteSourceEntry D_8007947C[6];
+extern SpriteSourceEntry bouncing_pickup_frames[6];
 extern s16 D_800834C8;
 
 
@@ -100,7 +100,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
         if ((u32)money[0] < 100U) {
             return;
         }
-        if (test_three_axis_box_overlap(D_80024470, position) == 0) {
+        if (test_three_axis_box_overlap(slot_machine_trigger_bounds, position) == 0) {
             return;
         }
         SD_Call(0x523);
@@ -453,7 +453,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
                 }
                 {
                     SpriteFrameState *glyph = sprite;
-                    SpriteSourceEntry *sprite_data = D_8007947C;
+                    SpriteSourceEntry *sprite_data = bouncing_pickup_frames;
                     glyph->frame_entry = sprite_data;
                     glyph->source = sprite_data->source;
                     glyph->unk_04 = 0;

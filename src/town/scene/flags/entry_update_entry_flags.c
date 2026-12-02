@@ -6,7 +6,6 @@
 #include "town/scene/record_actions.h"
 #include "town/player/state.h"
 
-typedef void (*TownCallback)(s32, s32);
 
 
 
@@ -26,6 +25,6 @@ s32 update_and_test_pending_entry_flags(TownObjectSet *kind, s32 value) {
     }
 
     root = town_scene_root;
-    ((TownCallback)root->services->callback_2F8)(0xF, 0x200);
+    root->services->callback_2F8(0xF, 0x200);
     return 0;
 }

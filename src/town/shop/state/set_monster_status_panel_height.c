@@ -1,20 +1,16 @@
 #include "common.h"
 #include "engine/texture.h"
+#include "slus/display_commands.h"
 #include "town/shop/state.h"
 
-typedef struct S_800B6580_0 {
-    u8 pad_00[0x3C];
-    u8 unk_3C;
-} S_800B6580_0;   /* arg0 in set_monster_status_panel_height */
+/* Builds the status panel for the given height and marks its closing command as the last. */
+void set_monster_status_panel_height(PanelRectangleCommands *panel, s32 height) {
+    RECT rectangle;
 
-/* Applies a rectangle to the object and sets its high flag. */
-void set_monster_status_panel_height(S_800B6580_0 *object, s32 height) {
-    s16 rectangle[4];
-
-    rectangle[0] = 0xC6;
-    rectangle[1] = 6;
-    rectangle[3] = height;
-    rectangle[2] = 0x76;
-    build_panel_rectangle_packets(object, &rectangle[0]);
-    object->unk_3C = (u8)(object->unk_3C | 0x80);
+    rectangle.x = 0xC6;
+    rectangle.y = 6;
+    rectangle.h = height;
+    rectangle.w = 0x76;
+    build_panel_rectangle_packets(panel, &rectangle);
+    panel->end.flags |= 0x80;
 }

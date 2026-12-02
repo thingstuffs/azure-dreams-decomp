@@ -38,7 +38,7 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *m
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, target_tile->tile_x, target_tile->tile_y);
         target_height = sample_terrain_surface_height((target_tile->tile_x << 6) | 0x20, (target_tile->tile_y << 6) | 0x20,
-            (s16) (height_state->ground_height - 0x20));
+            height_state->ground_height - 0x20);
         if (target_height < 0x200) {
             move_state->unk_90.parts.high = (u16) (move_state->unk_90.parts.high + (height_state->ground_height - target_height));
             height_state->ground_height = (u16) target_height;

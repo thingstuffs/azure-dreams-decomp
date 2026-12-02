@@ -11,7 +11,7 @@
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 
-extern M2C_UNK D_80077854;
+extern M2C_UNK beldo_action_offset_sprite_source;
 extern s16 beldo_large_direction_offsets[];
 
 
@@ -74,7 +74,7 @@ void create_action_offset_object(void) {
             sprite->color.c.b = 0x80;
             sprite->color.c.g = 0x80;
             sprite->color.c.r = 0x80;
-            sprite->source = &D_80077854;
+            sprite->source = &beldo_action_offset_sprite_source;
             encounter_offset_object = object;
         } else {
             tile_y >>= 6;
@@ -82,7 +82,7 @@ void create_action_offset_object(void) {
             sprite->color.c.b = 0x80;
             sprite->color.c.g = 0x80;
             sprite->color.c.r = 0x80;
-            sprite->source = &D_80077854;
+            sprite->source = &beldo_action_offset_sprite_source;
             encounter_offset_object = object;
         }
     }

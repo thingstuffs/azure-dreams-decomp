@@ -4,7 +4,7 @@
 typedef s32 (*Callback)(s32);
 
 typedef struct CallbackTable { Callback entry[3]; } CallbackTable;
-extern CallbackTable D_A0700104;
+extern CallbackTable devkit_leading_flag_callbacks;
 
 /* Dispatch a callback based on the number of leading set flags in the ID list. */
 s32 dispatch_by_leading_id_flags(void) {
@@ -15,12 +15,12 @@ s32 dispatch_by_leading_id_flags(void) {
     s32 flag_id;
     s16 *flag_ids;
 
-    callbacks = D_A0700104;
-    flag_ids = D_A0700F34;
+    callbacks = devkit_leading_flag_callbacks;
+    flag_ids = devkit_leading_flag_ids;
     set_count = 0;
     if (*flag_ids != 0) {
         s32 flag_group;
-        flag_bits = D_A0700F40;
+        flag_bits = devkit_state_block_pointer;
         flag_cursor = flag_ids;
         do {
         flag_id = (s32)*flag_cursor;

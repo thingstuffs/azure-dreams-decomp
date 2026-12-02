@@ -1,7 +1,7 @@
 #include "dungeon/effect/motion.h"
 /* Relink of matched dungeon/func_80F8AA60; every changed retail word is a paired relocation. */
 #define zu_timed_effect_scale_x_steps zu_slot_f_timed_effect_scale_x_steps
-#define D_80170874 zu_slot_f_timed_effect_scale_y_steps
+#define zu_timed_effect_scale_y_steps zu_slot_f_timed_effect_scale_y_steps
 #define zu_object_callback D_8016E688
 #define zu_timed_effect_return_direction_frames timed_visual_slot_f_return_frames
 #define zu_timed_effect_wait_direction_frames timed_visual_slot_f_wait_frames

@@ -107,25 +107,6 @@ typedef struct T_8017121C_S_8017121C_5_pre {
 } T_8017121C_S_8017121C_5_pre;   /* the 0x14 bytes before arg0 in func_8017121C, addressed as arg0[-1] */
 
 
-typedef struct T_8017121C_S_8017121C_8_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} T_8017121C_S_8017121C_8_pre;   /* the 0x18 bytes before owner in func_8017121C, addressed as owner[-1] */
-
-typedef struct T_8017121C_S_8017121C_9 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} T_8017121C_S_8017121C_9;   /* tracked in func_8017121C */
-
-typedef struct T_8017121C_S_8017121C_10 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} T_8017121C_S_8017121C_10;   /* ((Rec_D_800E3D7C *)arg3)->unk_60.as_pv in func_8017121C */
-
 typedef struct T_8017121C_Vec3u16 {
     u16 raw_y;
     u16 y;
@@ -154,15 +135,6 @@ typedef struct T_801714FC_S_801714FC_3 {
     s16 unk_1E;
 } T_801714FC_S_801714FC_3;   /* s0v in func_801714FC */
 
-typedef struct T_801714FC_S_801714FC_4 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} T_801714FC_S_801714FC_4;   /* q in func_801714FC */
-
 typedef struct T_801714FC_S_801714FC_6_pre {
     void * unk_00;
     u8 pad_04[0x10];
@@ -172,16 +144,6 @@ typedef struct T_801714FC_S_801714FC_7 {
     u8 pad_00[0x8];
     s32 unk_08;
 } T_801714FC_S_801714FC_7;   /* r in func_801714FC */
-
-typedef struct T_801714FC_S_801714FC_8_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} T_801714FC_S_801714FC_8_pre;   /* the 0x18 bytes before ((S_801714FC_0 *)arg3)->unk_60.p in func_801714FC, addressed as ((S_801714FC_0 *)arg3)->unk_60.p[-1] */
-
-typedef struct T_801714FC_S_801714FC_8 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} T_801714FC_S_801714FC_8;   /* ((S_801714FC_0 *)arg3)->unk_60.p in func_801714FC */
 
 
 typedef struct T_80171790_S_80171790_0 {
@@ -253,7 +215,6 @@ typedef struct {
 
 
 extern void advance_sprite_animation_and_textures(void *entity);
-s32 check_left_tile_and_center_height(s32 x, s32 y, s32 z);
 extern s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
 extern s32 resolve_record_orientation_or_fallback(void *, void *, T_8017121C_Vec3u16 *, s32);
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);

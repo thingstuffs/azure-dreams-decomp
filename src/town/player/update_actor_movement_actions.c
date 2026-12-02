@@ -1,4 +1,5 @@
 #include "town/scene/collision.h"
+struct TownPlayerRecord;
 #include "town/player/position_handlers.h"
 #include "script_symbols.h"
 #include "shared/position_query.h"
@@ -13,9 +14,9 @@
 
 #include "engine/object/test_resident_bitmap_bit_api.h"                         /* extern */
 #include "town/player/coordinates.h"
-struct TownObjectRecord; struct ObjectPosition; void initialize_actor_action_state(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);     /* extern */
-void initialize_interaction_fallback_action(TownObjectRecord *record, void *ptr, void *ptr2);
-void initialize_actor_movement_interaction_action(s32 **record, void *ptr, void *ptr2);
+struct TownObjectRecord; struct ObjectPosition; void initialize_actor_action_state(struct TownPlayerRecord *, struct ObjectPosition *, struct SpriteFrameState *);     /* extern */
+void initialize_interaction_fallback_action(struct TownPlayerRecord *record, void *ptr, void *ptr2);
+void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, void *ptr, void *ptr2);
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"                      /* extern */
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"                      /* extern */
 #include "town/player/compute_and_clamps_vector_based_adjustment_updates_town_api.h"      /* extern */
@@ -24,7 +25,7 @@ void initialize_actor_movement_interaction_action(s32 **record, void *ptr, void 
    /* &D_800CFCEF in update_actor_movement_actions */
 
 /* Update the actor and select an action from the reference value, state flags, and timer. */
-void update_actor_movement_actions(TownObjectRecord *action, ObjectPosition *actor, struct SpriteFrameState *sprite) {
+void update_actor_movement_actions(TownPlayerRecord *action, ObjectPosition *actor, struct SpriteFrameState *sprite) {
     GameWork *state = &g_game_work;
     s16 reference_value;
     s32 action_result;
@@ -46,8 +47,8 @@ void update_actor_movement_actions(TownObjectRecord *action, ObjectPosition *act
         initialize_actor_action_state(action, (actor), sprite);
         return;
     }
-    ticks_left = ((u16)action->unk_0A) - 1;
-    action->unk_0A = ticks_left;
+    ticks_left = ((u16)action->timer) - 1;
+    action->timer = ticks_left;
     if ((s16) ticks_left < 0) {
         initialize_action_object_and_play_sound(action, (actor), sprite);
         return;

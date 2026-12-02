@@ -16,7 +16,7 @@ typedef struct {
 extern void initialize_threshold_interaction_object(void *, TownObject *, void *);
 
 /* Updates the town object and dispatches its action based on input and state. */
-void update_town_object_from_input(void *context, ObjectPosition *object, void *action_data)
+void update_town_object_from_input(TownPlayerRecord *context, ObjectPosition *object, void *action_data)
 {
     GameWork *input = &g_game_work;
 

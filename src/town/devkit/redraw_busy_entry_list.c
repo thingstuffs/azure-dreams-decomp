@@ -6,7 +6,7 @@
 #include "town/scene/list_setup.h"
 
 
-extern u8 D_807007D0[16];
+extern u8 devkit_redraw_assert_filename[16];
 
 
 /* Devkit list redraw: raise the busy flag, rebuild the list and re-key every row. */
@@ -14,14 +14,14 @@ void redraw_busy_entry_list(void) {
     u8 *row_cursor;
     u8 *row_base;
 
-    if (D_80700740[0] != 0) {
-        devkit_runtime_callback_owner[0]->func68(D_807007A8, D_807007D0, 0x4B);
+    if (devkit_entry_list_busy_flag[0] != 0) {
+        devkit_runtime_callback_owner[0]->func68(devkit_redraw_assert_format, devkit_redraw_assert_filename, 0x4B);
         devkit_runtime_callback_owner[0]->func74(1);
     }
     *(s32 *)0x80700740 = 1;
     scale_stored_value_and_base_alt();
-    D_80701000[0]->data = D_80700704;
-    row_base = D_80701000[0]->data;
+    devkit_list_owner_ptr[0]->data = devkit_scene_list_rows;
+    row_base = devkit_list_owner_ptr[0]->data;
     {
         s32 limit;
         s32 check;
@@ -35,7 +35,7 @@ void redraw_busy_entry_list(void) {
             rec = (TownSceneListRow *)(row_base + 1);
             i = 0;
             do {
-                *(s32 *)((u8 *)&rec[i] + 0xB) = D_80701008[0][*(s32 *)((u8 *)&rec[i] + 0xB)];
+                *(s32 *)((u8 *)&rec[i] + 0xB) = devkit_row_key_remap_table_ptr[0][*(s32 *)((u8 *)&rec[i] + 0xB)];
                 i++;
             } while (rec[i].tag != sentinel);
         }

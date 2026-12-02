@@ -10,7 +10,7 @@ void advance_particle_motion_with_floor_collision(void *object, ObjectPosition *
     s16 floor_height;
     u16 lifetime;
 
-    floor_height = sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i, (s16)(motion->z.w.i + 2));
+    floor_height = sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i, motion->z.w.i + 2);
     if (motion->z.w.i < floor_height) {
         motion->x.v += motion->velocity_x.v;
         motion->y.v += motion->velocity_y.v;

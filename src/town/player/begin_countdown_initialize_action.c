@@ -10,10 +10,10 @@
 extern s32 player_reset_direction_frames;
 
 /* Initializes the object with default data and resets its state. */
-void begin_countdown_initialize_action(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *initializationValue) {
+void begin_countdown_initialize_action(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *initializationValue) {
     clear_object_velocity((position));
     dispatch_selected_entry_if_nonzero(&player_reset_direction_frames, object, initializationValue);
-    object->unk_04 = &tick_countdown_and_initialize_object;
+    object->sub_callback = &tick_countdown_and_initialize_object;
     town_action_reset_byte[0] = 0;
-    object->unk_0A = 0x18;
+    object->timer = 0x18;
 }

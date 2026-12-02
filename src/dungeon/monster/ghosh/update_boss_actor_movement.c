@@ -149,7 +149,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
     if (!(entity->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height(((u16) motion->x.w.i),
                               ((u16) motion->y.w.i),
-                              (s16)(actor->ground_height - 0x20));
+                              actor->ground_height - 0x20);
         if ((s16)floor_height < 0x200) {
             actor_height = actor->ground_height;
             if (entity->unk_90.parts.high + actor_height < (s16)floor_height) {
@@ -169,7 +169,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
                 actor->flags1C &= 0xBFFFFFFF;
                 floor_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                       (sprite->tile_y << 6) | 0x20,
-                                      (s16)(actor->ground_height - 0x20));
+                                      actor->ground_height - 0x20);
                 entity->unk_90.parts.high += actor->ground_height - floor_height;
                 actor->ground_height = floor_height;
             }

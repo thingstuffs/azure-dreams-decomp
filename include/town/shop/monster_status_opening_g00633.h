@@ -14,9 +14,8 @@ struct ShopFirstCallbackObject;
 /* extern */
 s32 read_display_spacing_byte();
 /* extern */
-void set_monster_status_panel_height();
 /* extern */
-extern u8 D_80089344[];
+extern u8 monster_status_spacing_counts[];
 #include "town/shop/monster_status_display_chains_g00632.h"
 
 

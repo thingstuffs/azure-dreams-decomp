@@ -120,7 +120,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
         motion->velocity_y.v /= self->timer;
         motion->velocity_z.w.i = sample_terrain_surface_height(
             (u16)motion->x.w.i, (u16)motion->y.w.i,
-            (s16)(owner_object->position->z.w.i - 48)) -
+            owner_object->position->z.w.i - 48) -
             ((u16)motion->z.w.i + 176);
         motion->velocity_z.v /= self->timer;
         play_sound_if_enabled(AUDIO_PLAY_CD_CUE);

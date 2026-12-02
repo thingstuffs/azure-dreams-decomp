@@ -26,15 +26,15 @@ typedef struct RandomizedEffectMotionBody {
 } RandomizedEffectMotionBody;
 
 extern void select_record_entry_and_value(void *,void *, s32);
-extern s16 D_800D0B18[];
-extern u8 *D_800D0B50[];
+extern s16 randomized_effect_base_angles[];
+extern u8 *randomized_effect_sprite_sources[];
 /* extern */
 void advance_sprite_animation_and_textures(void *entity);
 /* extern */
 extern void decrease_primitive_brightness_and_mark_cleanup(RandomizedEffectMotionBody *state,
                                                  ObjectPosition *unused_context, SpriteFrameState *appearance);
 
-extern SpriteSourceEntry *D_800D0B20[];
+extern SpriteSourceEntry *randomized_effect_animation_lists[];
 
 /* Functions defined in this translation unit. */
 void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, ObjectPosition *position, SpriteFrameState *record);

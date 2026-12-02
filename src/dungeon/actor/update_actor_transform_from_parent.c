@@ -76,17 +76,16 @@ s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *posit
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
         state->action_state_flags = (u16) (state->action_state_flags & 0xFFF7);
-        facing = ((ActorRecord *)actor->target)->facing;
+        facing = actor->target->facing;
         actor->movement_facing = facing;
         tile->unk_24 = (u8) (parent_data->tile_x + (u8)dir_step_x[(facing >> 9) & 7]);
         tile->unk_25 = (u8) (parent_data->tile_y + (u8)dir_step_y[(actor->movement_facing >> 9) & 7]);
         set_record_integer_tile_center(position, tile->unk_24, tile->unk_25);
-        ground_height = sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i), (s16) (actor->ground_height - 0x20));
+        ground_height = sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i), actor->ground_height - 0x20);
         if (ground_height < 0x200) {
             state->unk_90.parts.high = 0;
             actor->ground_height = ground_height;
         }
-
         if ((find_valid_nearby_position(actor, tile->unk_24, tile->unk_25, &dest_x, &dest_y) << 0x10) != 0) {
             tile->unk_24 = dest_x;
             tile->unk_25 = dest_y;
@@ -110,7 +109,7 @@ s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *posit
     if (resolve_record_orientation_or_fallback(parent_data->source, parent_data, &offset, 0) != 0) {
         position->x.w.i = (u16) ((u16) *lift_jitter_offsets + (parent_position->x.w.i + ((u16)offset.vx)));
         position->y.w.i = (u16) ((u16) lift_jitter_offsets[1] + (parent_position->y.w.i + ((u16)offset.vy)));
-        parent_height = ((ActorRecord *)actor->target)->ground_height;
+        parent_height = actor->target->ground_height;
         actor->ground_height = parent_height;
         state->unk_90.parts.high = (s16) (((parent_position->z.w.i + ((u16)offset.vz)) - parent_height) + 8);
         tile->unk_06 = 0x10;

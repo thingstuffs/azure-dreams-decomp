@@ -6,8 +6,6 @@
 #include "town/scene.h"
 
 
-typedef void (*Callback3)(void *, void *, s32);
-typedef void (*Callback1)(s32);
 
    /* arg0 in func_806D2AB0 */
 
@@ -42,8 +40,8 @@ s32 find_event_entry_or_assert(s32 *entries, s32 target_key)
             return entry_index;
         }
     }
-    ((Callback3)town_scene_root->services->callback_168)(
+    town_scene_root->services->callback_168(
         main_assert_format, main_source_file_name, 0x36);
-    ((Callback1)town_scene_root->services->callback_174)(1);
+    town_scene_root->services->callback_174(1);
     return entry_index;
 }

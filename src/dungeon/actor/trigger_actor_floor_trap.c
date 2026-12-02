@@ -2,26 +2,19 @@
 #include "dungeon/level.h"
 #include "dungeon/actor.h"
 
-typedef struct Ent {
-    /* 0x00 */ u8 unk0;
-    /* 0x01 */ u8 unk1;
-    /* 0x02 */ u8 unk2;
-    /* 0x03 */ u8 unk3;
-} Ent;
 
 typedef struct Ctx {
     /* 0x00 */ u8 pad0[0x88];
     /* 0x88 */ s16 unk88;
 } Ctx;
 
-extern Ent floor_objects[];
 
 /* Process the actor's matching entry if enabled, clearing its enable bit unless retained. */
 s32 trigger_actor_floor_trap(SpriteFrameState *actor, ActorRecord *ctx)
 {
     s16 entry_index;
-    Ent *entries;
-    Ent *entry;
+    DungeonItemEntry *entries;
+    DungeonItemEntry *entry;
     u8 entry_flags;
     s32 result;
 
@@ -31,14 +24,14 @@ s32 trigger_actor_floor_trap(SpriteFrameState *actor, ActorRecord *ctx)
     }
     entries = floor_objects;
     entry = entries + entry_index;
-    entry_flags = entry->unk3;
+    entry_flags = entry->unk_03;
     if ((entry_flags & 0x80) == 0) {
         return 1;
     }
     if ((entry_flags & 0x40) == 0) {
-        entry->unk3 = entry_flags & 0x7F;
+        entry->unk_03 = entry_flags & 0x7F;
     }
-    result = call_slot_handler_and_update_status(entry->unk0, ctx, entry_index, 0);
+    result = call_slot_handler_and_update_status(entry->unk_00, ctx, entry_index, 0);
     if (result == 0) {
         return 0;
     }

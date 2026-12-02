@@ -34,7 +34,6 @@ typedef struct {
     u32 w1;
 } __attribute__((packed)) Packed8;
 
-extern void copy_moving_position_to_menu_point();
 extern void copy_menu_point();
 
 /* Functions defined in this translation unit. */

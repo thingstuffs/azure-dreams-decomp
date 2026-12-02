@@ -11,10 +11,10 @@ void initialize_actor_with_visual_child(void *object, ObjectPosition *position, 
 
 extern u8 D_800223D8[8];
 extern u8 D_800223E0[8];
-extern void *D_80024468;
-extern void *D_8002446C;
-extern u8 D_800244A0[];
-extern u8 D_800246E0[];
+extern void *minigame_reward_total_text_address;
+extern void *minigame_display_banner_message_address;
+extern u8 slot_machine_lit_mesh_bounds[];
+extern u8 slot_machine_banner_glyph_buffer[];
 extern u8 D_800D232C[];
 extern s32 D_800D2344[3];
 extern u8 D_800D2348[];

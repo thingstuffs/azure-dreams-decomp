@@ -85,7 +85,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
     case 0:
     {
         s32 move_kind;
-        ObjectNodeHeader *move_object;
+        ActorRecord *move_object;
         s16 special_flag;
 
         if ((actor->flags1C) & ACTOR_PLAYER_SIDE) {
@@ -128,15 +128,15 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
             action->action_state_flags &= 0xFF7F;
             special_flag = is_special;
             if (special_flag != 0) {
-                move_object = ((ObjectNodeHeader *)primary_actor_record);
+                move_object = primary_actor_record;
                 actor->target = move_object;
-                record = (move_object - 1)->sprite;
+                record = NODE_HEADER(move_object)->sprite;
                 actor->target_tile_x = record->tile_x;
                 actor->target_tile_y = record->tile_y;
             } else if (item_action_definitions[*move_slot].kind == 2) {
                 move_object = actor->target;
                 if (move_object != 0) {
-                    record = (move_object - 1)->sprite;
+                    record = NODE_HEADER(move_object)->sprite;
                     actor->target_tile_x = record->tile_x;
                     actor->target_tile_y = record->tile_y;
                 }

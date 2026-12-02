@@ -66,7 +66,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
             sprite->room_index = find_active_rect_containing_point(sprite->tile_x, sprite->tile_y);
             set_record_integer_tile_center(pos, sprite->tile_x, sprite->tile_y);
             state->ground_height =
-                sample_terrain_surface_height((u16)pos->x.w.i, (u16)pos->y.w.i, (s16)((u16)pos->z.w.i - 0x20));
+                sample_terrain_surface_height((u16)pos->x.w.i, (u16)pos->y.w.i, (u16)pos->z.w.i - 0x20);
         }
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;

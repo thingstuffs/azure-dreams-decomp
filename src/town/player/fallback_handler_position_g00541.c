@@ -17,13 +17,13 @@ void dispatch_fallback_position(TownPlayerRecord *entry, ObjectPosition *forward
     void **match_cursor;
     void *entry_key;
 
-    key_cursor = D_800D04A4;
+    key_cursor = fallback_position_action_callbacks;
     if (*key_cursor != 0) {
         do {
             entry_key = entry->action_callback;
             if (entry_key == *key_cursor) {
                 if (entry_key == town_position_callback_address) {
-                    match_cursor = D_800D04B8;
+                    match_cursor = fallback_position_sub_callbacks;
                     if (*match_cursor != 0) {
                         do {
                             if (entry->sub_callback == *match_cursor++) {
@@ -61,7 +61,7 @@ void compute_fallback_position_offset(TownPlayerRecord *object, ObjectPosition *
     s32 height;
 
     record = find_flagged_record_by_id(
-        lookup_entry_by_byte_index(sprite, *(u8 **)((u8 *)object + 0x1C), 4), 0);
+        lookup_entry_by_byte_index(sprite, object->direction_frames, 4), 0);
     if (record != 0) {
         angle = ((u16)object->facing - 0xC00) & 0xFFF;
         x = (record->scale * rcos(angle)) << 5;

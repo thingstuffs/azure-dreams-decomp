@@ -35,10 +35,6 @@ typedef struct S_80081498 {
 } S_80081498;
 
 
-typedef struct S_800A9D00_1 {
-    u8 pad_00[0x2C];
-    void * unk_2C;
-} S_800A9D00_1;
 
 /* base in delete_carry_item_and_retry_sound */
 typedef struct S_800A9D00_2 {
@@ -49,20 +45,19 @@ typedef struct S_800A9D00_2 {
 struct DungeonItemEntry;
 
 extern s16 town_query_group_ids[];
-extern s16 D_800D1064[];
+extern s16 item_query_group_resident_flags[];
 #include "slus.h"
 extern s8 town_query_item_types[];
 extern s32 town_query_sell_price_limits[];
-extern u8 D_8006BC7A;
-extern s32 *D_800D1038[];
+extern u8 takoyaki_item_response;
+extern s32 *item_query_group_response_tables[];
 extern struct {
     S_80081498 *head;
     int pad[2];
 } active_node_list_head;
-/* ((S_800A9D00_1 *)base)->unk_2C in delete_carry_item_and_retry_sound */
 #include "town/map.h"
 extern s8 scene_object_payload_alias[0x30];
-extern u8 D_8006C894[];
+extern u8 carried_object_response_script[];
 extern u8 D_8006C8F7[];
 extern u8 D_8006C982[];
 extern u8 D_8006C9E4[];

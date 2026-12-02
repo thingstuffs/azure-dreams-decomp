@@ -190,12 +190,12 @@ fall:
         fall_height = position->unk_08.parts.unk_0A;
         if ((s16)sample_terrain_surface_height((motion->spawner_tile_x << 6) & 0xFFC0,
                           (motion->spawner_tile_y << 6) & 0xFFC0,
-                          (s16)((u16)position->unk_08.parts.unk_0A - 0x20)) - 7 <
+                          (u16)position->unk_08.parts.unk_0A - 0x20) - 7 <
             fall_height) {
             position->unk_08.parts.unk_0A = (s16)sample_terrain_surface_height(
                 (motion->spawner_tile_x << 6) & 0xFFC0,
                 (motion->spawner_tile_y << 6) & 0xFFC0,
-                (s16)((u16)position->unk_08.parts.unk_0A - 0x20));
+                (u16)position->unk_08.parts.unk_0A - 0x20);
             position->unk_08.parts.unk_08 = 0;
             motion->owner->unk_A4.halves.low.s = 0;
             ((ObjectRetirementFlags *)((u8 *)motion - 2))->flags |= 0x8000;
@@ -266,11 +266,11 @@ fall:
         motion->velocity_z += motion->gravity;
         move_height = position->unk_08.parts.unk_0A;
         if ((s16)sample_terrain_surface_height((motion->spawner_tile_x << 6) & 0xFFC0, (motion->spawner_tile_y << 6) & 0xFFC0,
-            (s16)((u16)position->unk_08.parts.unk_0A - 0x20)) - 0x10 < move_height) {
+            (u16)position->unk_08.parts.unk_0A - 0x20) - 0x10 < move_height) {
             position->unk_08.parts.unk_0A = (s16)sample_terrain_surface_height(
                 (motion->spawner_tile_x << 6) & 0xFFC0,
                 (motion->spawner_tile_y << 6) & 0xFFC0,
-                (s16)((u16)position->unk_08.parts.unk_0A - 0x20));
+                (u16)position->unk_08.parts.unk_0A - 0x20);
             position->unk_08.parts.unk_08 = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;

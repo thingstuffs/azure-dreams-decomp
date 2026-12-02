@@ -6,6 +6,7 @@
 #include "shared/tile_object.h"
 #include "dungeon/item.h"
 #include "dungeon/effect.h"
+#include "dungeon/item/actor_target.h"
 
 /* Checks whether a directional step is in bounds and clear of obstacles. */
 s32 check_adjacent_step_clear(u32 action_flags, EntityRec *position, ActorRecord *object, u16 height_offset) {
@@ -77,9 +78,9 @@ void step_actor_along_route(ActorRecord *body, s32 unused, S_800CA444_0 *tile, A
     update_actor_proximity_flag(tile, actor, 3, 6, &body->route_room);
     tile_type = tile->unk_26;
     if (tile_type >= 0 && (dungeon_rooms[tile_type].flags & ROOM_HOLY_BEAM)) {
-        select_actor_route_target(tile, body->route_room, (void *)actor, &body->action_state_flags);
+        select_actor_route_target(tile, body->route_room, actor, &body->action_state_flags);
     } else if (!(actor->action_flags & 0x8000)) {
-        select_actor_route_target(tile, body->route_room, (void *)actor, &body->action_state_flags);
+        select_actor_route_target(tile, body->route_room, actor, &body->action_state_flags);
     }
     scan_result = 0;
     heading_offsets = actor_turn_angle_offsets;
@@ -211,7 +212,7 @@ s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg,
     s32 clear_flag_mask;
     SpriteFrameState *target;
     s32 found_entry;
-    SpriteLinkPrefixView *target_entry;
+    ActorRecord *target_entry;
 
     actor = actor_arg;
     actor->flags14 |= 0x2000;
@@ -223,7 +224,7 @@ s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg,
     target_entry = actor->target;
     actor->flags1C &= clear_flag_mask;
     if (target_entry != 0) {
-        target = target_entry[-1].sprite;
+        target = NODE_HEADER(target_entry)->sprite;
         actor->flags14 |= 0x2000;
         actor->flags1C |= 0x2000;
         found_entry = find_eligible_entry_at_coordinates(

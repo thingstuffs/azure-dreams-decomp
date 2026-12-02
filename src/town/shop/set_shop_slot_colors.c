@@ -40,7 +40,7 @@ void set_shop_slot_colors(TownObject *object, s32 index)
         object->color_bank->layer0[slot]->color[0] = 0x40C020;
         object->color_bank->layer1[slot]->color[0] = 0x40C020;
         object->color_bank->layer2[slot]->color[0] = 0x40C020;
-        object->color_bank->end[slot][0] = D_800D15EC[object->palette_index];
+        object->color_bank->end[slot][0] = shop_selected_slot_end_colors[object->palette_index];
         return;
     }
 

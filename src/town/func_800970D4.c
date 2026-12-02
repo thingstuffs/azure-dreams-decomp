@@ -1,5 +1,6 @@
 /* Recovered retail twin. */
 #include "common.h"
+#include "town/player/record.h"
 #include "m2c_compat.h"
 #include "shared/town_object.h"
 
@@ -12,9 +13,9 @@
 
 
 /* Plays sound 0x500, selects D_800D0188, and installs D_80093524 with count 0x1E. */
-void init_linked_position_action(TownObjectRecord *record, struct ObjectPosition *unused_position, SpriteFrameState *setup_value) {
+void init_linked_position_action(TownPlayerRecord *record, struct ObjectPosition *unused_position, SpriteFrameState *setup_value) {
     SD_Call(0x500);
-    dispatch_selected_entry_if_nonzero(&D_800D0188, record, setup_value);
-    record->unk_00 = follow_linked_position_until_timeout;
-    record->unk_0A = 0x1E;
+    dispatch_selected_entry_if_nonzero(&linked_position_direction_frames, record, setup_value);
+    record->action_callback = follow_linked_position_until_timeout;
+    record->timer = 0x1E;
 }

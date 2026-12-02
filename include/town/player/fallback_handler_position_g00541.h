@@ -21,8 +21,8 @@ typedef struct Record {
 } Record;
 
 extern s32 town_position_callback_address[3];
-extern void *D_800D04A4[];
-extern void *D_800D04B8[];
+extern void *fallback_position_action_callbacks[];
+extern void *fallback_position_sub_callbacks[];
 extern IntVector3 town_fallback_origin;
 
 /* The published box at 0x800D0AFC has three coordinates followed by

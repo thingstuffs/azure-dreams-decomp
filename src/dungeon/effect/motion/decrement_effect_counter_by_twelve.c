@@ -17,7 +17,7 @@ void decrement_effect_counter_by_twelve(JitteredCountdownParticleBody *object)
     u16 counter;
 
     counter = object->brightness;
-    D_800259AC = 1;
+    pulsing_bolt_effect_updated = 1;
     counter -= 12;
     object->brightness = counter;
     if ((counter << 16) <= 0) {

@@ -11,12 +11,12 @@
 #include "shared/sprite_frame_state.h"
 
 /* Refreshes height and steps positive Y until the countdown becomes negative, then resets the handler. */
-void step_actor_plus_y_for_timer(TownObjectRecord *state, ObjectPosition *object, SpriteFrameState *sprite) {
+void step_actor_plus_y_for_timer(TownPlayerRecord *state, ObjectPosition *object, SpriteFrameState *sprite) {
     u16 ticks_left;
 
     object->z.w.i = query_lowered_transform_position(object);
-    ticks_left = ((u16)state->unk_0A) - 1;
-    state->unk_0A = ticks_left;
+    ticks_left = ((u16)state->timer) - 1;
+    state->timer = ticks_left;
     if ((s16) ticks_left < 0) {
         initialize_record_with_handler_table(state, (object), sprite);
         return;

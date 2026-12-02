@@ -17,7 +17,7 @@ s32 check_adjacent_tile_height(s16 tile_x, s16 tile_y, s32 height, s16 direction
         sample = sample_terrain_surface_height(
             ((tile_x + dir_step_x[direction]) << 6) + 0x20 & 0xFFE0,
             ((tile_y + dir_step_y[direction]) << 6) + 0x20 & 0xFFE0,
-            (s16)(height - 0x20));
+            height - 0x20);
         *sample_out = sample;
         if (sample < 0x200) {
             return 1;
@@ -48,8 +48,8 @@ void create_knockback_travel_object(ActorRecord *owner_data, ObjectPosition *pos
     u32 initial_result;
 
     target_y = target_x = 0;
-    if (context_arg->target == ((u8 *)dungeon_actor_ring_anchor)) {
-        special_data = *(u8 **)((u8 *)context_arg->target + 0x4C);
+    if (context_arg->target == dungeon_actor_ring_anchor) {
+        special_data = context_arg->target->weapon;
         if (special_data != 0) {
             if (special_data[1] == 15 && special_data[0] == 8) {
                 return;

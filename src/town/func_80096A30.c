@@ -11,8 +11,8 @@
 /* Selects D_800D00D8 and installs D_80091CE0 with action count 1. */
 #include "town/player/action_initializers.h"
 
-void init_countdown_handler_action(TownObjectRecord *record, void *unused, void *handler_context) {
-    dispatch_selected_entry_if_nonzero(&D_800D00D8, record, handler_context);
-    record->unk_00 = invoke_handler_when_countdown_expires;
-    record->unk_0A = 1;
+void init_countdown_handler_action(TownPlayerRecord *record, void *unused, void *handler_context) {
+    dispatch_selected_entry_if_nonzero(&countdown_handler_direction_frames, record, handler_context);
+    record->action_callback = invoke_handler_when_countdown_expires;
+    record->timer = 1;
 }

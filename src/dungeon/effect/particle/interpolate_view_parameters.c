@@ -433,7 +433,7 @@ void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_81
                         effect->ticks = tile_distance * 2;
                     }
 
-                    target_pos = ((B31_818C8FD0_S_func_818C8FD0_3 *)((u8 *)object->target - 0x20))->unk_08;
+                    target_pos = (B31_818C8FD0_S_func_818C8FD0_4 *)NODE_HEADER(object->target)->position;
                     duration = effect->ticks;
                     if (duration != 0) {
                         effect->step_z =

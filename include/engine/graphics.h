@@ -178,7 +178,8 @@ void move_vram_rect(s16 x, s16 y, s16 width, s16 height, s32 move_x, s32 move_y)
 void * multiply_rgb_tint_saturated(u8 *color, struct S_8004C010 *tint);
 
 /* multiply_rgb_tint_saturated_second.c */
-void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives, void *color_data, void *style, s32 *out_count, s32 shaded);
+struct EllipseFanCommand;
+void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives, void *color_data, struct EllipseFanCommand *style, s32 *out_count, s32 shaded);
 
 /* read_vram_blocks_to_buffer.c */
 void read_vram_blocks_to_buffer(void);
@@ -203,7 +204,7 @@ void *load_indexed_sprite_bundle(s32 resource_id);
 /* run_image_load_commands.c */
 
 /* transform_sprite_attachment_point.c */
-void transform_sprite_attachment_point(struct SpriteFrameState *transform, void *point, struct SVECTOR *result);
+void transform_sprite_attachment_point(struct SpriteFrameState *transform, SpriteAttachmentEntry *point, struct SVECTOR *result);
 
 /* scale_four_points_about_center.c */
 void copy_and_scale_screen_outline_points(void);

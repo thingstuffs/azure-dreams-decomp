@@ -70,8 +70,8 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
         position->velocity_z.v = 0;
         position->velocity_y.v = 0;
         position->velocity_x.v = 0;
-        height_delta = sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i), (s16) (actor->ground_height
-            - 0x20));
+        height_delta = sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i), actor->ground_height
+            - 0x20);
         height = actor->ground_height;
         height_delta -= height;
         if (action->unk_90.parts.high >= height_delta) {

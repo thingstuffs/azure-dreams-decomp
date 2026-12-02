@@ -43,14 +43,14 @@ void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, void *r
 s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */           /* extern */
 void draw_transformed_sprite_with_clip_rect(); /* extern */
 extern Packed8 D_80024028;
-extern Packed32 D_80024038;
+extern Packed32 particle_cleanup_direction_steps;
 extern M2C_UNK D_800245EC;
 
-extern Packed12 D_80025E28;
-extern Packed12 D_80025E34;
-extern Packed12 D_80025E40;
-extern Packed12 D_80025E58;
-extern Packed12 D_80025E70;
+extern Packed12 particle_cleanup_tiled_fade_command;
+extern Packed12 particle_cleanup_still_child_command;
+extern Packed12 particle_cleanup_bobbing_child_command;
+extern Packed12 particle_cleanup_animated_child_command;
+extern Packed12 particle_cleanup_main_sprite_command;
 
 
 typedef struct S_818FF710_2 {
@@ -198,14 +198,14 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
 
     parent = effect->owner;
     texture_rect.packed = D_80024028;
-    direction_steps.packed = D_80024038;
+    direction_steps.packed = particle_cleanup_direction_steps;
     state = effect->state;
     parent_object = NODE_HEADER(parent);
     parent_position = parent_object->position;
     switch ((u32)(state)) {
     case 0:
         sprite->color.word = 0x808080;
-        effect->sprite_data = D_80025E70;
+        effect->sprite_data = particle_cleanup_main_sprite_command;
         sprite->source = &effect->sprite_data;
         parent_flags = parent->unk_2A;
         particle_update_flag = 1;
@@ -437,7 +437,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             first_sprite->color.c.b = 0x80;
             first_sprite->color.c.g = 0x80;
             first_sprite->color.c.r = 0x80;
-            (*(Packed12 *)((u8 *)first_object + 0x40)) = D_80025E34;
+            (*(Packed12 *)((u8 *)first_object + 0x40)) = particle_cleanup_still_child_command;
             first_sprite->source = (((void *)first_object) + 0x40);
             ((S_818FF710_32 *)(first_sprite->source))->unk_04 = GetTPage(2, 2, 0x340, 0x154);
         }
@@ -469,7 +469,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->color.c.b = 0x80;
             second_sprite->color.c.g = 0x80;
             second_sprite->color.c.r = 0x80;
-            (*(Packed12 *)((u8 *)second_object + 0x40)) = D_80025E40;
+            (*(Packed12 *)((u8 *)second_object + 0x40)) = particle_cleanup_bobbing_child_command;
             second_sprite->source = (((void *)second_object) + 0x40);
             ((S_818FF710_33 *)(second_sprite->source))->unk_04 = GetTPage(2, 1, 0x340, 0x1A8);
         }
@@ -501,7 +501,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->color.c.r = 0x80;
             second_sprite->scale_y = 0;
             second_sprite->scale_x = 0;
-            (*(Packed12 *)((u8 *)third_object + 0x40)) = D_80025E58;
+            (*(Packed12 *)((u8 *)third_object + 0x40)) = particle_cleanup_animated_child_command;
             second_sprite->source = (((void *)third_object) + 0x40);
         }
         fourth_object = allocate_flagged_object_node(0x212);
@@ -540,7 +540,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
             second_sprite->color.c.b = 0x80;
             second_sprite->color.c.g = 0x80;
             second_sprite->color.c.r = 0x80;
-            (*(Packed12 *)((u8 *)fourth_object + 0x40)) = D_80025E28;
+            (*(Packed12 *)((u8 *)fourth_object + 0x40)) = particle_cleanup_tiled_fade_command;
             second_sprite->source = (((void *)fourth_object) + 0x40);
         }
         spawn_tick = (s16) effect->timer;

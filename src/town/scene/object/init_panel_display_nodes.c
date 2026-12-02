@@ -12,7 +12,7 @@
 
 
 
-extern u8 D_80289454[];
+extern u8 collection_actor_jump_frames[];
 
 extern void D_805268D4(TownCollectionPanel *);
 
@@ -59,7 +59,7 @@ s32 init_panel_display_nodes(void) {
         actor->sequence = root;
         render_state->scale_y = 0x1000;
         render_state->scale_x = 0x1000;
-        func_80034A1C(render_state, D_80289454, 0);
+        func_80034A1C(render_state, collection_actor_jump_frames, 0);
         render_state->color.word = 0x00808080;
         func_8023FAE8(NODE_BODY(node), node->position, D_8052FF84);
     }
@@ -146,7 +146,7 @@ s32 init_panel_display_nodes(void) {
         content_record.y = 0xA4;
         clear_addr = 8;
         content_x = 0xE4;
-        content_ptr = D_805300BC;
+        content_ptr = collection_header_label_ptrs_tail;
         do {
             {
                 TownCollectionTextUpdate entry_template;
@@ -164,7 +164,7 @@ s32 init_panel_display_nodes(void) {
 
         content_record.x = 0xF4;
         content_record.y = 0xB6;
-        content_record.text = D_805306D8;
+        content_record.text = collection_total_score_text;
         allocate_record_and_store_three_blocks(update_panel_aggregate_value, &content_record);
     }
     return 0;

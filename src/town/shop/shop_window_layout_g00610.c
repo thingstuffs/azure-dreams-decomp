@@ -19,7 +19,7 @@ void initialize_shop_window_layout(ShopWindow *ui) {
     void *header;
     ShopWindowWidgets *row_widgets;
 
-    ui->widgets->unk_00->value.pointer = &D_800788E0;
+    ui->widgets->unk_00->value.pointer = &shop_window_sprite_commands;
     header = ui->header_record;
     ui->widgets->record_widget->value.pointer = header;
     ui->widgets->record_widget->data->y = 0x2F;
@@ -30,7 +30,7 @@ void initialize_shop_window_layout(ShopWindow *ui) {
     lower_y = 0xC8;
     right_y = 0x55;
     left_y = 0x58;
-    ui->widgets->row_highlight->value.pointer = &D_800D15F4;
+    ui->widgets->row_highlight->value.pointer = &shop_row_highlight_commands;
     do {
         row_offset = row * 4;
         row_widgets = row_offset + (s32)ui->widgets;

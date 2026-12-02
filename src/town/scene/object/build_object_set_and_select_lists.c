@@ -165,7 +165,7 @@ void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)
         } while (*(s32 *)((record_index * 0x1C) + (u8 *)records) != 0);
     }
 
-    ((TownCallback)town_scene_root->services->callback_168)
+    town_scene_root->services->callback_168
     (object_count_trace_format, object_select_count_expression_label, ((u32)pp - (u32)osel_w) >> 2);
 
     cd_header_entry = scene_object_image_data;

@@ -89,10 +89,10 @@ typedef struct MotionSource {
 #include "town/person.h"
 extern s16 SD_Call(s32);
 #include "engine/node.h"
-extern s32 D_800E9E34[];
-extern s32 D_800E9E54[];
+extern s32 tori_descend_sprite_entries[];
+extern s32 tori_land_sprite_entries[];
 extern u8 paired_actor_sprite_entries[];
-extern s32 D_800E9ECC[];
+extern s32 tori_takeoff_sprite_entries[];
 struct ObjectPosition;
 #include "town/scene.h"
 extern u8 D_800BCE78[];
@@ -103,7 +103,7 @@ struct Dst;
 struct Elem;
 struct ObjectNodeHeader;
 extern void select_record_entry_and_value(void *,void *, s16);
-extern s32 D_800E9E14[];
+extern s32 tori_ascend_sprite_entries[];
 /* Functions defined in this translation unit. */
 void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion,struct SpriteFrameState *sprite, s32 update_mode);
 void update_tori_pair_motion(EventToriInBody *pair);

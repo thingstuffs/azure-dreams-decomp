@@ -115,7 +115,7 @@ void update_directed_movement_sequence(State *action, ObjectPosition *motion, Ob
 
                 index = 1;
 
-                target = *(ObjectPosition **)((u8 *)owner->target - 24);
+                target = NODE_HEADER(owner->target)->position;
                 stack.diffs[0] = x_delta = abs(target->x.w.i - motion->x.w.i);
                 stack.diffs[1] = abs(target->y.w.i - motion->y.w.i);
                 stack.diffs[2] = abs(*(s16 *)((u8 *)owner->target + 0x88) - motion->z.w.i);

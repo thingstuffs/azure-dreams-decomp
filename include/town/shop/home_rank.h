@@ -9,6 +9,6 @@ typedef struct {
     u8 bytes[4];
 } FourBytes;
 
-extern FourBytes D_8008925C;
+extern FourBytes player_home_rank_building_ids;
 
 #endif

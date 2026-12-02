@@ -8,22 +8,17 @@
 #include "records/Rec_D_80082E80.h"
 #include "shared/object_node.h"
 
-typedef struct {
-    u8 pad[3];
-    u8 flags;
-} DungeonEntry;
 
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor/state.h"
 
-extern DungeonEntry floor_objects[];
 
 /* Process an eligible dungeon entry and apply its state updates. */
 s32 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target)
 {
     TileObject *player;
     DungeonGlobalStatus *dungeon_state;
-    DungeonEntry *entries;
+    DungeonItemEntry *entries;
     s32 entry_index;
     s32 result;
     s32 cost;
@@ -46,7 +41,7 @@ s32 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target)
     result = 1;
     if (entry_index >= 0) {
         entries = floor_objects;
-        if (!(entries[entry_index].flags & 0x80)) {
+        if (!(entries[entry_index].unk_03 & 0x80)) {
             return 1;
         }
 

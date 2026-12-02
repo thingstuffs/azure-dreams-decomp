@@ -199,7 +199,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                 motion->velocity_y.v = velocity_y << 16;
                 tile_x = (actor->target_tile_x << 6) & 0xffc0;
                 tile_y = (actor->target_tile_y << 6) & 0xffc0;
-                distance = (s16)sample_terrain_surface_height(tile_x, tile_y, (u16)actor_header->position->z.w.i - 48) - 192;
+                distance = (s16)sample_terrain_surface_height(tile_x, tile_y, actor_header->position->z.w.i - 48) - 192;
                 {
                     s32 velocity_z;
                     s32 travel_frames;

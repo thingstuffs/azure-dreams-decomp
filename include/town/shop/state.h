@@ -9,9 +9,9 @@ void start_move_toward_view_reference(struct TownObjectRecord *state, struct Mov
 #include "common.h"
 
 
-struct S_800B6580_0;
+struct PanelRectangleCommands;
 /* set_monster_status_panel_height.c */
-void set_monster_status_panel_height(struct S_800B6580_0 *object, s32 height);
+void set_monster_status_panel_height(struct PanelRectangleCommands *panel, s32 height);
 
 s32 set_item_menu_flag_and_return_one(void *state, void *unused_config);
 

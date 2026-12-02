@@ -18,17 +18,6 @@ extern s32 get_lift_target_at_tile(); /* Unprototyped: uses the value as a point
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
 
-typedef struct S_8008C5C4_2 {
-    u8 pad_00[0x8C];
-    union { void * p; u8 * p2; } unk_8C;   /* accessed as both */
-    u8 pad_90[0xA];
-    s8 unk_9A;
-    s8 unk_9B;
-    u8 pad_9C[0x80];
-    s32 unk_11C;
-    u8 pad_120[0x4];
-    ActorRecord *unk_124;
-} S_8008C5C4_2;   /* arg0 in try_begin_lift_object */
 
 
 typedef struct S_8008C5C4_4 {
@@ -36,10 +25,9 @@ typedef struct S_8008C5C4_4 {
     s32 unk_1484;
 } S_8008C5C4_4;   /* (void *)tail_page in try_begin_lift_object */
 
-   /* ((S_8008C5C4_2 *)arg0)->unk_124 in try_begin_lift_object */
 
 /* Find a target ahead of the actor and initialize the interaction state. */
-s32 try_begin_lift_object(S_8008C5C4_2 *action, void *unused, SpriteAnimationTableView *position, ActorRecord *actor) {
+s32 try_begin_lift_object(PlayerRecord *action, void *unused, SpriteFrameState *position, ActorRecord *actor) {
     ActorRecord *target;
     s32 target_result;
     s32 direction_offset;
@@ -54,12 +42,12 @@ s32 try_begin_lift_object(S_8008C5C4_2 *action, void *unused, SpriteAnimationTab
         actor,
         (s16)(position->tile_x + dir_step_x[direction_offset >> 1]),
         (s16)(position->tile_y + dir_step_y[direction_offset >> 1]));
-    action->unk_124 = (ActorRecord *)target_result;
+    action->unk_124 = (void *)target_result;
     if (target_result != 0) {
         result = -1;
         if (target_result <= 0) {
             if (!(((ActorRecord *)target_result)->flags14 & 0x80000)) {
-                action->unk_11C = target_result;
+                action->message_actor = action->unk_124;
                 action->unk_124 = 0;
             } else {
                 mode = GAME_STATE->dungeon_mode_state;
@@ -76,21 +64,21 @@ s32 try_begin_lift_object(S_8008C5C4_2 *action, void *unused, SpriteAnimationTab
                         tail_page = resident_globals_page;
                         ((S_8008C5C4_4 *)((void *)tail_page))->unk_1484 = 0;
                         action->unk_124 = 0;
-                        action->unk_8C.p = (void *)((u32)handle_player_input);
+                        action->actor.unk_8C.handler = handle_player_input;
                         return tail_result;
                     }
                 }
                 target = action->unk_124;
                 target->flags1C |= 0x80000;
                 actor->flags1C |= ACTOR_CARRYING;
-                action->unk_124->target = actor;
+                ((ActorRecord *)action->unk_124)->target = actor;
                 append_packed_action_record(actor, 0x20, 0, 0);
                 play_sound_if_enabled(0x511);
             }
-            action->unk_9A = 0x1B;
-            action->unk_9B = 0;
-            action->unk_8C.p = 0;
-            position->frame_table = player_lift_frames;
+            action->actor.action_id = 0x1B;
+            action->actor.action_phase = 0;
+            action->actor.unk_8C.address = 0;
+            position->frameTable = player_lift_frames;
             set_sprite_animation_frame(
                 position,
                 player_lift_frames[((s32)(g_game_work.view.camera_rotation.parts.viewAngle +
@@ -101,7 +89,7 @@ s32 try_begin_lift_object(S_8008C5C4_2 *action, void *unused, SpriteAnimationTab
         }
         return result;
     }
-    action->unk_8C.p2 =handle_player_input;
+    action->actor.unk_8C.handler = handle_player_input;
     result = 0;
     return result;
 }

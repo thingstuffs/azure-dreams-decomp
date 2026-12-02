@@ -82,7 +82,7 @@ s32 scan_forward_tiles_for_target(GolemActionWork *action_state, ObjectPosition 
         next_height = sample_terrain_surface_height(
             next_world_x,
             (((signed_y + *delta_y) << 6) + 0x20) & 0xFFE0,
-            (s16)(actor->ground_height - 0x20));
+            actor->ground_height - 0x20);
         if (next_height >= 0x201) {
             break;
         }

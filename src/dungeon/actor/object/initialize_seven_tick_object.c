@@ -10,7 +10,7 @@ extern M2C_UNK D_800CB21C;
 
 /* Initialize the object's state, clear its slot flag, and set its counter to seven. */
 void initialize_object_with_seven_tick_counter(TownObjectRecord *object, ObjectPosition *unused, struct SpriteFrameState *sprite) {
-    initialize_object_entries(object, sprite, D_800D6910);
+    initialize_object_entries(object, sprite, short_countdown_heading_entries);
     object_index_slots[object->slot].motion_id = 0;
     object->handler = &D_800CB21C;
     object->timer = 7;

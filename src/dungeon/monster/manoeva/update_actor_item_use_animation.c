@@ -52,7 +52,7 @@ void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFram
     case 0: {
         ActorAbility *ability;
         {
-            ObjectNodeHeader *source_entity;
+            ActorRecord *source_entity;
 
             ability = 0;
             if ((act->flags1C) & ACTOR_PLAYER_SIDE) {
@@ -104,15 +104,15 @@ void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFram
                 action->action_state_flags &= 0xFF7F;
                 global_source_test = use_global_source;
                 if (global_source_test) {
-                    source_entity = (ObjectNodeHeader *)primary_actor_record;
+                    source_entity = primary_actor_record;
                     act->target = source_entity;
-                    target_sprite = (source_entity - 1)->sprite;
+                    target_sprite = NODE_HEADER(source_entity)->sprite;
                     act->target_tile_x = target_sprite->tile_x;
                     act->target_tile_y = target_sprite->tile_y;
                 } else if (item_action_definitions[ability->id].kind == 2) {
                     source_entity = act->target;
                     if (source_entity != 0) {
-                        target_sprite = (source_entity - 1)->sprite;
+                        target_sprite = NODE_HEADER(source_entity)->sprite;
                         act->target_tile_x = target_sprite->tile_x;
                         act->target_tile_y = target_sprite->tile_y;
                     }

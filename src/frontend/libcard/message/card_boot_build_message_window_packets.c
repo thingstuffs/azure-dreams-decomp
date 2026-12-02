@@ -6,7 +6,7 @@
 
 typedef struct Bytes4 { u8 bytes[4]; } Bytes4;
 typedef struct Bytes24 { u8 bytes[24]; } Bytes24;
-extern u8 D_800200A0[];
+extern u8 card_dialog_window_packet_tags[];
 
 /* Builds four groups of display records and stores the padded layout dimensions. */
 void *card_boot_build_message_window_packets(void *buffer, CardMessageDialogBody *layout_arg)
@@ -30,7 +30,7 @@ void *card_boot_build_message_window_packets(void *buffer, CardMessageDialogBody
     u8 *flags;
 
     record = buffer;
-    record_flags = *(Bytes4 *)D_800200A0;
+    record_flags = *(Bytes4 *)card_dialog_window_packet_tags;
     group_index = 0;
     record_tag = 0x48;
     texture_data = 0x104058;
@@ -68,7 +68,7 @@ void *card_boot_build_message_window_packets(void *buffer, CardMessageDialogBody
         dimensions += 12;
         record[0] = *flags;
         record += 12;
-        *(Bytes24 *)record = *(Bytes24 *)D_80027F48;
+        *(Bytes24 *)record = *(Bytes24 *)card_message_window_fill_template;
         (*(u32 *)(dimensions + (4))) = fill_color;
         (*(u32 *)(dimensions + (12))) = fill_color;
         (*(u32 *)(dimensions + (16))) = fill_color;

@@ -43,11 +43,6 @@ typedef struct S_800B348C_0 {
     u8 unk_102;
 } S_800B348C_0;   /* action_state in advance_actor_attack_sequence */
 
-typedef struct S_800B348C_4 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-} S_800B348C_4;   /* attack_target in advance_actor_attack_sequence */
-
 
 /* Advances the attack and mixing sequence, resetting element flags at its start and finish. */
 void advance_actor_attack_sequence(ActorRecord *action_state, ObjectPosition *motion, void *animation, ActorRecord *actor) {
@@ -222,8 +217,8 @@ void advance_actor_attack_sequence(ActorRecord *action_state, ObjectPosition *mo
                     attack_target = (s32)actor->target;
                     if (attack_target != 0) {
                         actor->target = 0;
-                        ((S_800B348C_4 *)attack_target)->unk_1C = (s32) (((S_800B348C_4 *)attack_target)->unk_1C & 0xEFFFFFFF);
-                        ((SpriteFrameState *)(NODE_HEADER(attack_target)->sprite))->color.word = 0x808080;
+                        ((ActorRecord *)attack_target)->flags1C = (s32) (((ActorRecord *)attack_target)->flags1C & 0xEFFFFFFF);
+                        NODE_HEADER(attack_target)->sprite->color.word = 0x808080;
                         }
                 }
             } else {
@@ -311,7 +306,7 @@ bump_state_9b:
             end_base = (s32 *)(&g_dungeon_status.turn_scale);
             end_mask = ~ACTOR_ELEMENT_MASK;
             end_base->flags = (u16) (end_base->flags | 0x412);
-            action_state->unk_8C.run = handle_player_input;
+            action_state->unk_8C.handler = handle_player_input;
             end_timer_state = attack_spell_used_flag[0];
             actor->flags14 &= end_mask;
             if (end_timer_state == 0) {

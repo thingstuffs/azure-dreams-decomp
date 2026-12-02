@@ -116,13 +116,13 @@ extern u8 town_map_tag;
 extern u8 D_80037714;
 extern u8 town_map_marker_sprite_source;
 extern u32 D_800CFB74[];
-extern u8 D_800CFC38[];
+extern u8 town_map_countdown_ticks[];
 extern TownMapUpdate D_800CFC44[];
 
 extern s32 town_map_state_values[];
 extern void advance_sprite_animation_and_textures(void *entity);
-extern u8 D_80072210[];
-extern u8 D_80072214[];
+extern u8 town_map_cancel_script[];
+extern u8 town_map_confirm_script[];
 void process_pending_resource_load(void);
 void write_resource_command(s32 value, s32 command);
 void write_town_map_resource_command(s32 entry_index);

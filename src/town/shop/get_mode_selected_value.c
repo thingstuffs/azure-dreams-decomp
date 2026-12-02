@@ -7,6 +7,6 @@
 s32 get_mode_selected_value(void) {
     u8 values[3];
 
-    memcpy(values, D_80089268, 3);
+    memcpy(values, home_rank_storage_capacities, 3);
     return values[get_player_homerank()];
 }

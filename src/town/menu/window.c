@@ -100,7 +100,7 @@ TownRectangle **append_scaled_rect_to_script_list(s32 x, s32 y, s32 width, s32 h
 
 /* Create a record, assign its handler, and run the remaining initialization routines. */
 void create_entry_builder_controller(void) {
-    ((func_8009F6D4_S_8009CE34_0 *)(initialize_scene_object_in_buffer(0x11, &D_801006D0, 0x49)))->unk_10 = &update_entry_builder;
+    ((func_8009F6D4_S_8009CE34_0 *)(initialize_scene_object_in_buffer(0x11, &entry_builder_controller_buffer, 0x49)))->unk_10 = &update_entry_builder;
     dispatch_parameterized_or_default(town_script_state_slots);
     update_map_world_extents();
 }
@@ -416,9 +416,9 @@ void initialize_town_resource_context(TownRectangle **entries) {
         controller = &runtime_script_state;
         state = &town_resource_context;
         state->script_variables = variables;
-        state->field20 = D_800D3CC8;
-        state->field24 = D_800D401C;
-        state->field30 = D_800D381C;
+        state->field20 = town_scene_service_callbacks;
+        state->field24 = town_resource_links;
+        state->field30 = town_scene_bucket_banks;
         state->field38 = GAME_STATE;
         state->field18 = GAME_STATE->event_flags;
         state->field40 = GAME_STATE->unk_3188;
@@ -636,7 +636,7 @@ void set_window_sprite_for_mode(void *owner, SpriteFrameState *object, s32 mode,
     if (mode == 2) {
         ((TownObjectRecord *)owner)->shared_animation = 1;
         (*(s32 *)((u8 *)object + (0x28))) = loaded_town_resource_attributes[0];
-        select_sprite_entry(object, D_800D07AC, 0);
+        select_sprite_entry(object, shared_animation_sprite_table_index, 0);
         return;
     }
     select_record_entry_and_value(object, window_sprites[mode], 0);
@@ -776,7 +776,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
 
     init_scene_node_mode_4(object, position, item_object_bounds);
     if (alternate_callback != 0) {
-        initialize_optional_object_state(object, position, render_state, D_800D0788);
+        initialize_optional_object_state(object, position, render_state, alternate_item_object_state_handlers);
     } else {
         initialize_optional_object_state(object, position, render_state, item_object_state_handlers);
     }
@@ -882,13 +882,13 @@ s32 kewn_namewin_close_check(void) {
 /* t_soukowin_open: Initialize and open the storage window, saving its handle. */
 s32 t_soukowin_open(void) {
     clear_action_globals();
-    D_80100A08 = open_twin_souko(0);
+    storage_window_handle = open_twin_souko(0);
     return 0;
 }
 
 /* t_soukowin_close_check: Returns the storage window close flag. */
 s32 t_soukowin_close_check(void) {
-    return ((func_800A0D8C_S_8009E4EC_0 *)D_80100A08)->unk_1E & 0x8000;
+    return ((func_800A0D8C_S_8009E4EC_0 *)storage_window_handle)->unk_1E & 0x8000;
 }
 
 /* Sets object type fields and selects the corresponding resource. */
@@ -912,7 +912,7 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
         object->unk_4D = object->variant;
     } else {
         init_scene_node_mode_4(object, position, item_object_bounds);
-        initialize_optional_object_state(object, position, output, D_800D0788);
+        initialize_optional_object_state(object, position, output, alternate_item_object_state_handlers);
         {
             u8 *type_table;
 
@@ -1030,7 +1030,7 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *placemen
     init_flags = 0x20;
     state->tpage_abr = init_flags;
     flags = state->flags;
-    active = D_800D09C8[0];
+    active = pulsing_item_sync_timer_flag[0];
     state->flags = (u16)(flags | 0x1C);
     tail_entity = entity;
     if (active == 0) {
@@ -1042,7 +1042,7 @@ void init_pulsing_item_entity(TownObjectRecord *entity, ObjectPosition *placemen
     callback_placement = placement;
     callback_state = state;
     callback = NODE_HEADER(callback_entity)->update_callback;
-    D_800D09C8[0] = 0;
+    pulsing_item_sync_timer_flag[0] = 0;
     callback(callback_entity, callback_placement, callback_state);
 }
 

@@ -9,6 +9,7 @@
 #include "dungeon/effect/travel.h"
 #include "dungeon/item.h"
 #include "dungeon/level.h"
+#include "shared/dungeon_height_query.h"
 
 void (*const dungeon_ovl_18b8824_entry)(LaunchedEffectBody *state, ObjectPosition *motion, SpriteFrameState *part) = advance_launched_effect;
 

@@ -13,7 +13,7 @@ s32 reset_scene_cursor_and_redraw_list(void) {
     func_800007F0(0);
     pass_pair_table_values();
     list_length = select_first_unmet_table_entry();
-    D_00000D9C = list_length;
+    devkit_scene_list_cursor_index = list_length;
     load_fixed_record_list(list_length, D_00000DA0);
-    return D_00000D9C;
+    return devkit_scene_list_cursor_index;
 }

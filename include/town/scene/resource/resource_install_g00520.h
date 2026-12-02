@@ -37,7 +37,7 @@ typedef struct S_8008B23C_0 {
     s32 unk_04;
 } S_8008B23C_0;
 
-extern u32 *D_801131EC;
+extern u32 *packed_resource_descriptor_table_pointer;
 #include "engine/scene/command_words.h"
 extern s32 sum_resource_bytes(s32);
 extern void shift_resource_entries_and_data(s32, s32);

@@ -54,17 +54,6 @@ typedef struct S_func_818DA800_2 {
     Fixed1616 unk_14;
 } S_func_818DA800_2;
 
-typedef struct S_func_818DA800_3 {
-    u8 pad_00[0x14];
-    u32 unk_14;
-    u8 pad_18[0x12];
-    s16 unk_2A;
-    u8 pad_2C[0x34];
-    void *unk_60;
-    u8 pad_64[0xE];
-    u8 pad_72[2];
-} S_func_818DA800_3;
-
 typedef struct S_func_818DA800_5 {
     u8 pad_00[8];
     void *unk_08;
@@ -134,7 +123,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
         break;
     }
     {
-        S_func_818DA800_3 *target_actor;
+        ActorRecord *target_actor;
         s16 height;
 
         height = (s16)get_spell_range(0x22);
@@ -147,7 +136,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
             actor->target_tile_x = actor_data->tile_x;
             actor->target_tile_y = actor_data->tile_y;
         } else {
-            prim = ((S_func_818DA800_5 *)((u8 *)target_actor - 0x20))->unk_0C;
+            prim = NODE_HEADER(target_actor)->sprite;
             actor->target_tile_x = prim->tile_x;
             actor->target_tile_y = prim->tile_y;
         }
@@ -172,8 +161,8 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
         effect_state->unk_50;
     motion->unk_14.w.i = sample_terrain_surface_height(
         motion->unk_00.half.unk_02, motion->unk_04.half.unk_06,
-        (s16)(((S_func_818DA800_2 *)((S_func_818DA800_5 *)(void *)actor_header)->unk_08)->unk_08.half.unk_0A -
-              0x30)) - (s16)motion->unk_08.half.unk_0A;
+        ((S_func_818DA800_2 *)((S_func_818DA800_5 *)(void *)actor_header)->unk_08)->unk_08.half.unk_0A -
+              0x30) - (s16)motion->unk_08.half.unk_0A;
     motion->unk_14.v = motion->unk_14.v /
         effect_state->unk_50;
     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
@@ -295,7 +284,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
     }
     if (actor->target != 0 &&
         try_trigger_target_record_effect(actor->target, 1, actor) == 0 &&
-        (((S_func_818DA800_3 *)actor->target)->unk_14 & 4) != 0) {
+        (actor->target->flags14 & 4) != 0) {
         try_apply_paralysis_effect(
             actor->target,
             current_spell_effect_variant == 0xFF ? 0xFF : 0x10,

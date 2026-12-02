@@ -301,9 +301,9 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
             record_params.clut = 0x7C80;
             record_params.x = (round_index * 0x10) + 0x64;
             record_params.flags &= 0xFFFE;
-            record_addr = D_805306C8[sequence->round_index.s];
+            record_addr = collection_round_score_texts[sequence->round_index.s];
             record_params.text = record_addr;
-            round_count_addr = &D_80530658[sequence->round_index.s];
+            round_count_addr = &collection_round_item_counts[sequence->round_index.s];
             record_params.state = 0;
             record_params.sequence = sequence;
             record_params.value = round_count_addr;
@@ -313,7 +313,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         break;
 
     case 8:
-        render_or_counts = D_80530658;
+        render_or_counts = collection_round_item_counts;
         for (height_or_index = 7; height_or_index >= 0; height_or_index--) {
             item_slot = (height_or_index << 2) + (s32) sequence;
             item = ((ObjectPayloadView *)item_slot)->unk_08;

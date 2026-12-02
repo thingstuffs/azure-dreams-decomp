@@ -29,7 +29,7 @@ typedef struct {
 } __attribute__((packed)) Packed8;
 
 
-extern Packed8 D_8002021C;
+extern Packed8 minigame_banner_entry_positions;
 extern s32 text_sprite_builder_address[4];
 
 
@@ -43,10 +43,10 @@ void initialize_minigame_display(void *context)
     MinigameTextValueObject *image_data;
     void *image_resource;
 
-    setup_words = D_8002021C;
+    setup_words = minigame_banner_entry_positions;
     create_positioned_callback_object(&setup_words, D_800223D8,
-                  decode_fullwidth_text(context, D_8002446C, 0));
-    create_positioned_callback_object((u8 *)&setup_words + 4, D_800223D8, D_800782EC);
+                  decode_fullwidth_text(context, minigame_display_banner_message_address, 0));
+    create_positioned_callback_object((u8 *)&setup_words + 4, D_800223D8, banner_sprite_commands);
 
     rect_obj = allocate_flagged_object_node(1);
     if (rect_obj != NULL) {
@@ -69,7 +69,7 @@ void initialize_minigame_display(void *context)
         image_data->x = 0xF0;
         image_data->y = 0x20;
         image_data->scale_y = 3;
-        image_resource = D_80024468;
+        image_resource = minigame_reward_total_text_address;
         image_data->scale_x = 0x7C80;
         image_data->color = 0x808080;
         image_data->text = image_resource;

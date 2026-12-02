@@ -7,7 +7,7 @@
 
 
 /* Moves the halfword at +6 toward 0x300 by four and calls the next handler when it reaches that value. */
-s32 step_y_toward_fixed_target(TownObjectRecord *record, ObjectPosition *field_ptr, SpriteFrameState *other_value)
+s32 step_y_toward_fixed_target(TownPlayerRecord *record, ObjectPosition *field_ptr, SpriteFrameState *other_value)
 {
     s16 current;
     u16 raw;

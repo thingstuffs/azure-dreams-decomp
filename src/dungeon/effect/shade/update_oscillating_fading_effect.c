@@ -30,7 +30,7 @@ void update_oscillating_fading_effect(BoltBurst *effect, ObjectPosition *positio
     ObjectPosition *transform;
     Row_818F34E4_S_80024CE4_0 *view_state;
 
-    D_800259AC = 1;
+    pulsing_bolt_effect_updated = 1;
     global_state = (&g_game_work.view);
     /* BYTES: Keep the callback-data base until the shared view slot exposes it. */
     view_state = (u8 *) global_state + 0xB8;

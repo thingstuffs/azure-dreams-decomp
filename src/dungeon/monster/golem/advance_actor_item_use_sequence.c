@@ -37,7 +37,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
     s32 target_x;
     s32 target_y;
     ActorRecord *active_object;
-    ObjectNodeHeader *copy_object;
+    ActorRecord *copy_object;
     SpriteFrameState *target_sprite;
     u8 *action_status;
     s32 use_shared_object;
@@ -95,15 +95,15 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             body->action_state_flags &= 0xFF7F;
             use_shared_object = (special_mode == 1);
             if (use_shared_object) {
-                copy_object = (ObjectNodeHeader *)primary_actor_record;
+                copy_object = primary_actor_record;
                 actor->target = copy_object;
-                target_sprite = (copy_object - 1)->sprite;
+                target_sprite = NODE_HEADER(copy_object)->sprite;
                 actor->target_tile_x = target_sprite->tile_x;
                 actor->target_tile_y = target_sprite->tile_y;
             } else if (item_action_definitions[*item].kind == 2) {
                 copy_object = actor->target;
                 if (copy_object != 0) {
-                    target_sprite = (copy_object - 1)->sprite;
+                    target_sprite = NODE_HEADER(copy_object)->sprite;
                     actor->target_tile_x = target_sprite->tile_x;
                     actor->target_tile_y = target_sprite->tile_y;
                 }

@@ -44,7 +44,7 @@ s32 record_devkit_input_and_advance_slot(s32 slot) {
     } else {
         STATE_ROOT->flags &= ~0x40000000;
     }
-    if (test_indexed_flag_bit(D_80700BB2[0]) == 0) {
+    if (test_indexed_flag_bit(devkit_slot_reset_flag_id[0]) == 0) {
         callback = devkit_callback_owner[0]->callback(2);
         if (callback == 0) {
             return slot;

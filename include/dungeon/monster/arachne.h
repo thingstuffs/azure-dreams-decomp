@@ -55,10 +55,6 @@ typedef struct R12_80172654_S_80172654_5 {
     u8 pad_14[0xC];
     u16 unk_20;
 } R12_80172654_S_80172654_5;
-typedef struct R12_80172AF8_S_80172AF8_2_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} R12_80172AF8_S_80172AF8_2_pre;
 
 typedef struct R12_80172AF8_S_80172AF8_7 {
     u8 pad_00[0xA];
@@ -87,14 +83,6 @@ typedef struct {
     u8 pad26[6];
     u8 *table;
 } R12_801732EC_Entity;
-typedef struct {
-    u8 pad0[0x14];
-    s32 field14;
-    u8 pad18[4];
-    s32 flags;
-    u8 pad20[0xA];
-    s16 angle;
-} R12_801732EC_Object;
 
 
 
@@ -280,14 +268,6 @@ typedef struct R12_80175470_S_80175470_2 {
     u8 pad_14[0x16];
     s16 unk_2A;
 } R12_80175470_S_80175470_2;
-typedef struct R12_80175470_S_80175470_5_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} R12_80175470_S_80175470_5_pre;
-typedef struct R12_80175470_S_80175470_5 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} R12_80175470_S_80175470_5;
 s32 Control_CD();
 s32 generate_random_value(void);
 void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
@@ -385,7 +365,7 @@ void finish_arachne_linked_motion(ActorRecord *state, ObjectPosition *entity, Sp
 void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transform, SpriteFrameState *sprite, ActorRecord *actor);
 void update_arachne_recoil(R12_80172FE8_S_801730B8_1 *action, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *source);
-void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12_801732EC_Entity *entity, R12_801732EC_Object *object);
+void advance_entity_fade_effect(ActorRecord *body, ObjectPosition *position, R12_801732EC_Entity *entity, ActorRecord *object);
 void advance_arachne_hop_and_shrink(void *state, void *motion, void *position, void *actor);
 void advance_arachne_removal(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_arachne_hop_and_grow(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

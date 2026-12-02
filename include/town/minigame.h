@@ -159,9 +159,9 @@ void update_minigame_transition(MinigameTransitionObject *controller, ObjectPosi
 /* Mode-three record setup (town/scene/configure_set_mode_n_d.c) as the minigame constructors call it. */
 #include "town/data.h"
 extern u8 D_80020014[];             /* callback data word shared by the casino models */
-extern RECT D_80020018;   /* initializer of the casino palette rectangle (112, 449, 48, 1) */
-extern u8 D_80024568[];             /* casino display context */
-extern u8 D_80024408[];             /* betting model mode-three parameters */
+extern RECT casino_palette_rect_init;   /* initializer of the casino palette rectangle (112, 449, 48, 1) */
+extern u8 casino_banner_glyph_buffer[];             /* casino display context */
+extern u8 casino_main_model_bounds[];             /* betting model mode-three parameters */
 extern u8 casino_digit_bounds[];             /* payout digit mode-three parameters */
 extern s32 casino_digit_source_ids[];            /* payout digit mesh ids */
 extern u32 D_800245C8[];            /* saved casino palette row */
@@ -196,13 +196,13 @@ s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, 
 s32 initialize_snowball_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);
 
-extern u8 D_800F2F28[];
+extern u8 snowball_actor_jump_animation[];
 extern u8 D_800200FC[];
 extern u8 D_80022C2C[];
-extern u8 D_800F7D64[];
-extern u8 D_800F7DD4[];
+extern u8 mogura_horizontal_frames[];
+extern u8 mogura_vertical_frames[];
 
-extern TownRewardValues D_80020020;
+extern TownRewardValues pickup_denomination_reward_units;
 extern TownRewardValues D_80020090;
 extern TownRewardValues D_800200A8;
 extern TownRewardValues D_80020278;
@@ -254,7 +254,7 @@ extern u8 D_800F2A5C[0x68];
 extern u8 D_800F2AC4[0x40];
 extern u8 D_800F2B04[0x28];
 extern u8 D_800F2B2C[0x28];
-extern HalfTable D_800200E4;
-extern HalfTable D_800200F0;
+extern HalfTable mogura_hit_scale_x_table;
+extern HalfTable mogura_hit_scale_y_table;
 
 #endif

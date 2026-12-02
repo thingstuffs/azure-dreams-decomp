@@ -201,7 +201,7 @@ void update_betting_game(S_func_8080F4A4_1 *game) {
         } while ((s16) next_kind >= 0);
         sprite_index = 2;
         sprite_scale = 0x1000;
-        sprite_entry = (s32 *)D_8053012C;
+        sprite_entry = (s32 *)betting_game_sprite_sources_tail;
         do {
             sprite = func_800374FC(0x112, &scene_object_factory_data);
             if (sprite != NULL) {
@@ -444,7 +444,7 @@ settle_done:
         result_delay = game->unk_1C - 1;
         game->unk_1C = result_delay;
         if ((result_delay << 0x10) == 0) {
-            func_802445FC((s32)D_80290270);
+            func_802445FC((s32)betting_result_sprite_animation);
         }
         if (game_data->unk_70 == 0) {
             func_802441A4();

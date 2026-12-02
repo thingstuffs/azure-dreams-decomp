@@ -19,7 +19,7 @@ typedef struct Position {
 
 
 /* Compute half the offset to the target, then snap to it and advance state when the timer expires. */
-void move_player_halfway_to_target(TownObjectRecord *state, ObjectPosition *position, SpriteFrameState *context)
+void move_player_halfway_to_target(TownPlayerRecord *state, ObjectPosition *position, SpriteFrameState *context)
 {
     u16 timer;
     IntVector3 *target;
@@ -29,8 +29,8 @@ void move_player_halfway_to_target(TownObjectRecord *state, ObjectPosition *posi
     position->velocity_y.v = (target->y - position->y.v) / 2;
     position->velocity_z.v = (target->z - position->z.v) / 2;
 
-    timer = ((u16)state->unk_0A) - 1;
-    state->unk_0A = timer;
+    timer = ((u16)state->timer) - 1;
+    state->timer = timer;
     if ((s16)timer < 0) {
         position->x.v = target->x;
         position->y.v = target->y;
@@ -41,7 +41,7 @@ void move_player_halfway_to_target(TownObjectRecord *state, ObjectPosition *posi
         state->move_target_y = ((u16)position->y.w.i);
         dispatch_selected_entry_if_nonzero(town_scene_record_handlers, state, context);
 
-        state->unk_04 = update_player_global_state;
-        state->player_facing = 0x400;
+        state->sub_callback = update_player_global_state;
+        state->facing = 0x400;
     }
 }

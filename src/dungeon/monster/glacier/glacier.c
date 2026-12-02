@@ -39,11 +39,11 @@ void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPo
     effect->velocity_z += effect->acceleration_z;
     height = position->z.w.i;
     if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-                       (s16)((u16)position->z.w.i - 4)) - 0x10) < height) {
+                       (u16)position->z.w.i - 4) - 0x10) < height) {
         effect->velocity_z = 0;
         position->z.w.i = (s16)sample_terrain_surface_height(
             (u16)position->x.w.i, (u16)position->y.w.i,
-            (s16)((u16)position->z.w.i - 4)) - 0x11;
+            (u16)position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
         if (effect->contacted_ground == 0) {
             effect->contacted_ground = 1;

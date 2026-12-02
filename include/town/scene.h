@@ -372,7 +372,7 @@ s32 rand_sn(s32 limit);
 
 extern s32 D_80018AD0;
 extern u8 D_8001C33C[];
-extern s32 D_00000D9C;
+extern s32 devkit_scene_list_cursor_index;
 extern u8 D_8001A730[9];
 extern char D_8001B9E8[];
 extern u8 D_8001C354[];
@@ -402,7 +402,7 @@ extern s32 D_8001C9F4;
 extern u8 D_8001F2DC[];
 extern u8 D_8001F2F4[];
 extern u8 D_800D3C00[];
-extern u32 D_80530100[];
+extern u32 item_panel_state_sprite_sources[];
 
 extern RECT D_800D43B0;
 extern RECT D_800D43B8;

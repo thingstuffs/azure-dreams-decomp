@@ -15,7 +15,7 @@ typedef struct Work {
     SignedPair16 pos;
 } Work;
 
-extern RECT D_80024048;
+extern RECT timed_rectangle_effect_rect_init;
 
 /* Updates a timed rectangle effect, fading its color in and out and marking completion. */
 void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unused, SpriteFrameState *sprite)
@@ -29,7 +29,7 @@ void update_timed_rectangle_effect(OrbChildEffect *effect, ObjectPosition *unuse
     u16 flags;
     RECT *rect_template;
 
-    rect_template = &D_80024048;
+    rect_template = &timed_rectangle_effect_rect_init;
     work.rect = *rect_template;
     rectangle_effect_updated = 1;
     state = effect->state;

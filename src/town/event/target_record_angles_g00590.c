@@ -13,18 +13,18 @@ void queue_two_mesh_quad_sets(Fixed1616 target[3], ObjectPosition *setup_data)
     draw_random_colored_line((s32)setup_data, target);
 
     record_value = (s16)town_mesh_scale / 2;
-    D_800D1178.field10 = record_value;
-    D_800D1178.field14 = record_value;
-    D_800D1178.field18 = record_value;
-    D_800D1178.fieldA = -town_motion_x_phase;
-    transform_and_queue_mesh_quads(&D_800D1178, target);
+    town_event_half_scale_mesh.field10 = record_value;
+    town_event_half_scale_mesh.field14 = record_value;
+    town_event_half_scale_mesh.field18 = record_value;
+    town_event_half_scale_mesh.fieldA = -town_motion_x_phase;
+    transform_and_queue_mesh_quads(&town_event_half_scale_mesh, target);
 
     record_value2 = (s16)town_mesh_scale;
-    D_800D119C.field10 = record_value2;
-    D_800D119C.field14 = record_value2;
-    D_800D119C.field18 = record_value2;
-    D_800D119C.field8 = town_motion_y_phase;
-    transform_and_queue_mesh_quads(&D_800D119C, target);
+    town_event_full_scale_mesh.field10 = record_value2;
+    town_event_full_scale_mesh.field14 = record_value2;
+    town_event_full_scale_mesh.field18 = record_value2;
+    town_event_full_scale_mesh.field8 = town_motion_y_phase;
+    transform_and_queue_mesh_quads(&town_event_full_scale_mesh, target);
 }
 
 /* Adds the supplied offset to position X and returns the previously read rotation angle. */

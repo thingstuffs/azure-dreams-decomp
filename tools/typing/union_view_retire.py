@@ -943,7 +943,7 @@ def main(argv=None) -> int:
     ap.add_argument('--prior-ledger', type=Path, help='with --mode restore: the ledger to take earlier evidence from')
     ap.add_argument('--into', help="with --mode fold: the shared type, e.g. include/shared/entity.h::Fixed1616")
     ap.add_argument('--mode', choices=('unused', 'view', 'fold', 'ptr_int', 'hold', 'restore', 'cover', 'prove',
-                                       'amend'),
+                                       'amend', 'restate'),
                     default='unused',
                     help='hold: record --hold-reason/--hold-detail on the rows without a trial (e.g. claimed)')
     ap.add_argument('--hold-reason', default='claimed')
@@ -960,7 +960,8 @@ def main(argv=None) -> int:
     ap.add_argument('--notes', type=Path,
                     help='with --mode cover: TSV id, shared members the copy uses, 16.16 evidence (sites)')
     ap.add_argument('--proof', help='with --mode prove: the UNION: text written at the definition')
-    ap.add_argument('--note', help='with --mode amend: the sentence added to a retired row after "Amended:"')
+    ap.add_argument('--note', help='with --mode amend: an additional sentence, or with --mode restate: '
+                    'replacement evidence for a retired union row')
     ap.add_argument('--casts', nargs='*', default=[],
                     help='with --mode amend: the retired_to_cast sites that remain (none: no cast left)')
     ap.add_argument('--resolve-objects', action='store_true',
@@ -1001,7 +1002,7 @@ def main(argv=None) -> int:
             ledger_path.write_text(''.join(json.dumps(r, sort_keys=True) + '\n' for r in rows))
         print(f'SUMMARY: restored={n}', flush=True)
         return 0
-    if args.mode in ('cover', 'prove', 'amend'):   # ledger text of rows already decided (no trial)
+    if args.mode in ('cover', 'prove', 'amend', 'restate'):   # ledger text of rows already decided (no trial)
         return ledger_text(root, ledger_path, rows, ids, args)
     from layout_dependencies import include_parents
     parents = include_parents(root)
@@ -1291,7 +1292,8 @@ def ledger_text(root: Path, ledger_path: Path, rows: list, ids: list, args) -> i
     --mode prove: the row is proven with the --proof text, which must be the UNION: comment written at the
     definition in the declaring file.
     --mode amend: a retired row whose casts changed after its retirement takes the --note sentence after its
-    evidence ("Amended: ...") and --casts as its retired_to_cast (none given: no cast left)."""
+    evidence ("Amended: ...") and --casts as its retired_to_cast (none given: no cast left).
+    --mode restate: replace the evidence text while preserving the retired status and cast citations."""
     want, n = set(ids), 0
     notes = {}
     if args.mode == 'cover':
@@ -1321,16 +1323,19 @@ def ledger_text(root: Path, ledger_path: Path, rows: list, ids: list, args) -> i
             row['evidence'] = (f'folded_into {m[1]} ({m[2]}): {m[3]} is covered by {m[1]} (its leaves are a subset '
                                f'of {m[1]}\'s; members used: {members}); {rest}'
                                + (f' 16.16 value: {evidence}' if evidence else ''))
-        elif args.mode == 'amend':
+        elif args.mode in ('amend', 'restate'):
             if row['status'] != 'retired' or not getattr(args, 'note', None):
                 print(f'skipped\t{row["id"]}\tnot a retired row, or no --note', flush=True)
                 continue
             note = ' '.join(args.note.split())
-            if f'Amended: {note}' in row.get('evidence', ''):
-                print(f'skipped\t{row["id"]}\tamended already', flush=True)
-                continue
-            row['evidence'] = f'{row.get("evidence", "").rstrip()} Amended: {note}'
-            row['retired_to_cast'] = list(getattr(args, 'casts', None) or [])
+            if args.mode == 'restate':
+                row['evidence'] = note
+            else:
+                if f'Amended: {note}' in row.get('evidence', ''):
+                    print(f'skipped\t{row["id"]}\tamended already', flush=True)
+                    continue
+                row['evidence'] = f'{row.get("evidence", "").rstrip()} Amended: {note}'
+                row['retired_to_cast'] = list(getattr(args, 'casts', None) or [])
         else:
             if not args.proof or not args.proof.startswith('UNION:'):
                 raise SystemExit('--mode prove needs --proof "UNION: ..."')

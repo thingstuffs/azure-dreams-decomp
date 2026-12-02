@@ -39,8 +39,8 @@ void create_paired_offset_effects(S_800A6F48_10 *owner, S_800A6F48_0 *spawn_stat
     ObjectPosition *first_z_data;
     ObjectPosition *second_y_data;
 
-    spawn_state->unk_0C = &D_800D0DD8;
-    offset_sum = D_800D0DD8.first_component + D_800D0DD8.second_component;
+    spawn_state->unk_0C = &paired_effect_spawn_offsets;
+    offset_sum = paired_effect_spawn_offsets.first_component + paired_effect_spawn_offsets.second_component;
     position[0] = origin->x + ((s32) (offset_sum + (offset_sum >> 0x1F)) >> 1);
     offset_data = spawn_state->unk_0C;
     position[1] = origin->y + offset_data->first_component + offset_data->second_component;

@@ -62,10 +62,10 @@ extern s32 resolve_record_orientation_or_fallback();
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"
-extern Packed32 D_80170838;
-extern u8 D_80174E90[];
+extern Packed32 noise_attack_direction_steps;
+extern u8 noise_attack_followup_direction_frames[];
 extern u8 noise_frame_set_1[];
-extern u8 D_80174EC0;
+extern u8 noise_particle_frames;
 void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
 void update_noise_behavior(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
 #endif

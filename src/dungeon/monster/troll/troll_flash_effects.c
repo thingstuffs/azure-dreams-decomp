@@ -8,6 +8,7 @@
 #include "shared/object_flags.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/troll.h"
+#include "shared/dungeon_height_query.h"
 
 /* Fade the primitive color by one step and flag completion when the counter reaches zero. */
 void update_stepped_rgb_flash(void *fade_state_arg, ObjectPosition *unused, SpriteFrameState *primitive)
@@ -182,9 +183,9 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
     T_8017121C_S_8017121C_0 *effect_state;
     SpriteFrameState *source;
     SpriteFrameState *part;
-    T_8017121C_S_8017121C_9 *target_coords;
+    ObjectPosition *target_coords;
     s16 *direction_table;
-    T_8017121C_S_8017121C_8_pre *tracked_target;
+    ActorRecord *tracked_target;
     s32 delta_x;
     s32 delta_z;
     s32 fallback_x;
@@ -271,16 +272,16 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
             grid_axis &= 0x1C;
             grid_axis += (u32)direction_table;
             x_entry = (s16 *)grid_axis;
-            target_coords = tracked_target[-1].unk_00;
+            target_coords = NODE_HEADER(tracked_target)->position;
             x_offset = *x_entry;
-            target_x = target_coords->unk_02;
+            target_x = target_coords->x.w.i;
             x_offset <<= 4;
             delta_x = target_x - effect_x;
             delta_x -= x_offset;
             effect_state->unk_5A = delta_x / 2;
 
             y_table_addr = ((u16)target->facing);
-            centered_coord = target_coords->unk_06;
+            centered_coord = target_coords->y.w.i;
             effect_z = coords->y.w.i;
             y_table_addr = (y_table_addr >> 7) & 0x1C;
             y_table_addr += (u32)direction_table;
@@ -294,9 +295,9 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
             effect_state->unk_5E = centered_coord;
 
             effect_z = coords->z.w.i;
-            z_delta = target_coords->unk_0A - effect_z;
+            z_delta = target_coords->z.w.i - effect_z;
             delta_z = z_delta;
-            delta_z -= entity_height_offsets[((T_8017121C_S_8017121C_10 *)(target->target))->unk_13] >> 1;
+            delta_z -= entity_height_offsets[target->target->species] >> 1;
             effect_state->unk_62 = delta_z / 2;
             return;
         }
@@ -342,7 +343,7 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
     ActorActionEffectBody *effect_state;
     void *effect_data;
     void *template_data;
-    T_801714FC_S_801714FC_4 *linked_pos;
+    ObjectPosition *linked_pos;
     u16 pos_offset[4];
 
     if ((actor->target) == 0 &&actor->target_tile_x >= 0) {
@@ -383,13 +384,13 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
     effect_data = effect->position;
     if ((actor->target) != 0 && (actor->flags14 & 0x04000000) == 0) {
         u8 *direction_offsets = D_80175EBC;
-        linked_pos = ((T_801714FC_S_801714FC_8_pre *)(actor->target))[-1].unk_00;
-        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_02 = linked_pos->unk_02
+        linked_pos = NODE_HEADER((actor->target))->position;
+        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_02 = linked_pos->x.w.i
         - ((*(s16 *)(direction_offsets + ((actor->facing >> 7) & 0x1c))) * 0x10);
-        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_06 = linked_pos->unk_06
+        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_06 = linked_pos->y.w.i
         - ((*(s16 *)(direction_offsets + (((actor->facing >> 7) & 0x1c) + 2))) * 0x10);
-        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0A = linked_pos->unk_0A
-        - (entity_height_offsets[((T_801714FC_S_801714FC_8 *)(actor->target))->unk_13] >> 1);
+        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0A = linked_pos->z.w.i
+        - (entity_height_offsets[actor->target->species] >> 1);
         return;
     }
     if (actor->target_tile_x < 0) {

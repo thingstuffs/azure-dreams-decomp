@@ -5,6 +5,7 @@ struct DoorTransitionEffect;
 
 #include "common.h"
 #include "shared/sprite_frame_state.h"
+#include "sdk/libgte_matrix.h"
 
 /* Both line builders write an RGB word followed by unsigned screen halves.
  * SetLineG4 uses four vertices and a trailing termination word (0x28 bytes);
@@ -31,7 +32,7 @@ typedef struct MenuLineScratch {
     u8 pad_00[0x24];
     u32 *ordering_table;
     u8 pad_28[0x4C];
-    s16 vertices[4][4];
+    SVECTOR vertices[4];
     s32 interp;
     s32 flag;
     u8 pad_9C[0x28];
@@ -42,5 +43,7 @@ typedef struct MenuLineScratch {
 
 void draw_random_tinted_quad_pair(struct DoorTransitionEffect *effect);
 void draw_random_colored_line(s32 end_point, void *start_point);
+/* Copies the integer halves of a 16.16 position into a vertex for the GTE projection. */
+void copy_moving_position_to_menu_point(SVECTOR *dst, struct ObjectPosition *src);
 
 #endif

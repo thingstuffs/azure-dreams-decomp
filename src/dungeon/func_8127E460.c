@@ -3,7 +3,7 @@
 #include "dungeon/stale_bank_imports.h"
 #include "shared/game_state.h"
 #include "dungeon/data.h"
-extern u8 *D_80172F90;
+extern u8 *beldo_reset_log_data_pointer;
 
 typedef struct FlagsPage {
     u8 pad_00[0x3714];
@@ -50,7 +50,7 @@ void reset_state_occupied_entries(void) {
     *(s16 *)((u8 *)flags_base + 0x3716) = 0;
     state_flags = (state_flags | 9) & 0xFFEF;
     flags_base->system_update_flags = state_flags;
-    saved_state = D_80172F90;
+    saved_state = beldo_reset_log_data_pointer;
     GAME_STATE->log.data = saved_state;
     saved_value = beldo_effect_scripts_stale_bank;
     active_state->script_index = 0;

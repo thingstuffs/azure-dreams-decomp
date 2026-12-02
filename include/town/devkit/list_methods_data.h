@@ -13,26 +13,26 @@ typedef struct {
 
 extern DevkitListMethods *devkit_list_methods[3];
 
-extern u8 D_80700774[16];
-extern s32 D_807007B0[3];
+extern u8 devkit_rekey_scene_list_rows[16];
+extern s32 devkit_rekey_list_busy_flag[3];
 extern u8 D_807007B4[];
 extern u8 D_807007C0[];
 extern u8 D_807007C8[];
-extern u8 D_807007D4[16];
-extern u8 D_807007FC[16];
+extern u8 devkit_rekey_assert_format[16];
+extern u8 devkit_rekey_assert_filename[16];
 extern u8 D_807009B8[];
 extern s32 D_807009E4[];
-extern s32 D_80700B04[];
-extern s32 D_80700B0C;
-extern u8 D_80700B94[];
-extern u8 D_80700BBC[];
-extern s32 * D_80700E48[];
-extern s32 *D_807013B0[];
+extern s32 devkit_grid_scene_row_tables[];
+extern s32 devkit_grid_list_busy_flag;
+extern u8 devkit_grid_assert_format[];
+extern u8 devkit_grid_assert_filename[];
+extern s32 * devkit_rekey_row_index_lookup[];
+extern s32 *devkit_grid_row_index_lookup[];
 typedef struct Func808816D8Owner {
     u8 pad10[0x10];
     u8 *data;
 } Func808816D8Owner;
-extern Func808816D8Owner *D_80700E40[3];
-extern Func808816D8Owner *D_80701000[3];
+extern Func808816D8Owner *devkit_rekey_list_owner_ptr[3];
+extern Func808816D8Owner *devkit_list_owner_ptr[3];
 
 #endif

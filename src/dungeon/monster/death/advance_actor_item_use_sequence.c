@@ -34,12 +34,6 @@ extern Packet12 D_80174694;
 
 
 
-typedef struct S_801732C4_1_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_801732C4_1_pre;   /* the 0x14 bytes before active in cast_death_targeted_spell, addressed as active[-1] */
-
-
 
 typedef struct S_801732C4_5 {
     u8 pad_00[0x2];
@@ -63,7 +57,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
     s32 i;
     u8 state;
     u8 next_state;
-    S_801732C4_1_pre *target;
+    ActorRecord *target;
 
     special = 0;
     state = body->action_phase;
@@ -120,12 +114,12 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
 
                 special_test = special;
                 if (special_test != 0) {
-                    target = (S_801732C4_1_pre *)primary_actor_record;
+                    target = primary_actor_record;
                     (actor->target) = target;
                     {
                         SpriteFrameState *item_id;
 
-                        item_id = target[-1].unk_00;
+                        item_id = NODE_HEADER(target)->sprite;
                         actor->target_tile_x = item_id->tile_x;
                         actor->target_tile_y = item_id->tile_y;
                     }
@@ -138,7 +132,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                     if (item_defs[((u8)item_id) * 20 + 0x12] == 2) {
                         target = (actor->target);
                         if (target != 0) {
-                            item_id = target[-1].unk_00;
+                            item_id = NODE_HEADER(target)->sprite;
                             actor->target_tile_x = item_id->tile_x;
                             actor->target_tile_y = item_id->tile_y;
                         }

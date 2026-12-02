@@ -3,7 +3,7 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 #include "town/scene/motion.h"
-extern u8 D_800189EC[], D_80018B98[];
+extern u8 D_800189EC[], nico_house_low_id_required_flags[];
 
 /*
  * Calls func_80017960 with the two local tables, request, and selector only when the selector has
@@ -11,5 +11,5 @@ extern u8 D_800189EC[], D_80018B98[];
  */
 void lookup_special_data_or_dispatch_request(TownObjectSet *request, s32 unused, s32 selector)
 {
-    if (get_special_data_for_low_value_id(selector) == 0) apply_entry_position(D_800189EC, D_80018B98, request, selector);
+    if (get_special_data_for_low_value_id(selector) == 0) apply_entry_position(D_800189EC, nico_house_low_id_required_flags, request, selector);
 }

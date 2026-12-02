@@ -87,7 +87,7 @@ typedef struct S_8009F4C0_2 {
 
 extern s32 town_timed_state_address;
 extern M2C_UNK D_80093524[3];
-extern s32 D_800D09C8[];
+extern s32 pulsing_item_sync_timer_flag[];
 extern u8 D_8009EE9C[];
 /* arg1 in start_slot_entity_move_toward_view */
 extern u32 D_8009EF88;

@@ -32,10 +32,11 @@ typedef union Fixed1616 {
 } Fixed1616;
 
 /* A 16.16 value with an unsigned integer half for separately stored values.
- * UNION: FallingParticleEffectBody advances its own unk_1C value and copies both coordinates
- * to the impact node at src/dungeon/effect/particle/update_random_particle_field.c:218,240-241.
- * The terrain query at src/dungeon/effect/particle/update_random_particle_field.c:222-223 reads the unsigned integer halves
- * of those same fields. */
+ * UNION: FallingParticleEffectBody advances its own unk_1C value at
+ * src/dungeon/effect/particle/update_random_particle_field.c:218 and copies both coordinate words
+ * to the impact node at src/dungeon/effect/particle/update_random_particle_field.c:240-241.
+ * The terrain query at src/dungeon/effect/particle/update_random_particle_field.c:222-223 reads
+ * the unsigned integer halves of those fields. */
 typedef union UFixed1616 {
     int v; /* complete 16.16 value */
     struct { unsigned short frac; /* low 16 fractional bits */ unsigned short i; /* integer part, read unsigned */ } w;
@@ -221,7 +222,7 @@ typedef struct ActorRecord {
     /* 0x054 */ int status_flags; /* derived-effect mask; bits 1..4 double HP/MP/attack/defense baselines, capped at 255 by apply_entity_effects */
     /* 0x058 */ struct ObjectNodeHeader *previous_actor_header; /* previous live actor list entry: its ObjectNodeHeader (check_entity_relation and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
     /* 0x05C */ struct ObjectNodeHeader *next_actor_header; /* next live actor list entry: its ObjectNodeHeader (check_entity_relation and insert_node_before_primary_actor store node headers; readers take NODE_BODY) */
-    /* 0x060 */ void * target; /* borrowed actor-body target; while lifted, this is the carrier backlink rather than an attack target */
+    /* 0x060 */ struct ActorRecord * target; /* borrowed actor-body target; while lifted, this is the carrier backlink rather than an attack target */
     /* 0x064 */ short hp_delta; /* signed pending HP delta; effective HP is hp + hp_delta before applying queued damage */
     /* 0x066 */ unsigned char max_mp; /* effective maximum MP: level_max_mp, doubled under a status bit and capped at 255 */
     /* 0x067 */ unsigned char unk_67;
@@ -364,7 +365,7 @@ typedef struct PlayerRecord {
     /* 0x114 */ int upgrade_effect_color;                      /* word stores 0x202080 / 0x802020 before item-effect dispatch */
     /* 0x118 */ unsigned char pad_118[2];
     /* 0x11A */ short saved_facing; /* restored when the player returns to its tile after the target-facing hop */
-    /* 0x11C */ unsigned char pad_11C[4];
+    /* 0x11C */ struct ActorRecord *message_actor; /* actor a pending player message names: the lift path stores an actor it cannot lift and update_lift_object prints its name; begin_actor_spell_action stores the casting actor */
     /* 0x120 */ short familiar_command_from_menu;
     unsigned char pad_122[2];
     /* 0x124 */ void *unk_124; /* borrowed carried/linked actor body, or null; lift sets its carrier backlink and release clears ACTOR_LIFTED */

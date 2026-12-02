@@ -46,7 +46,7 @@ s32 find_slot_for_resource_entry(void) {
     s32 slot_index = 0;
     u8 *entry_indices = town_resource_queue;
     void **entry_table = town_resource_descriptors;
-    u8 *target_entry = D_80080EA8;
+    u8 *target_entry = town_character_reusable_resource;
 
     do {
         if (entry_table[*(u8 *)((s32)slot_index + (long)entry_indices)] == target_entry)

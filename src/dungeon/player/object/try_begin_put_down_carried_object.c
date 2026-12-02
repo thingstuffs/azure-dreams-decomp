@@ -17,7 +17,7 @@
 s32 check_movement_clearance_and_height();
 
 /* Updates actor state and animation when the position checks succeed. */
-void try_begin_put_down_carried_object(ActorRecord *state, EntityRec *target, SpriteFrameState *sprite, u32 actor_or_can) {
+void try_begin_put_down_carried_object(ActorRecord *state, ObjectPosition *target, SpriteFrameState *sprite, u32 actor_or_can) {
     EntityRec *actor = (void *)actor_or_can;
     s16 probe_a;
     s16 probe_b;

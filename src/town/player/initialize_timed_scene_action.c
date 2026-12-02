@@ -10,9 +10,9 @@
 extern void D_80091AF0(void *state, void *object, s32 context);
 
 /* Initialize the record with its handler and a count of twelve. */
-void initialize_timed_scene_action(TownObjectRecord *record, ObjectPosition *unused_position, SpriteFrameState *setup_value) {
+void initialize_timed_scene_action(TownPlayerRecord *record, ObjectPosition *unused_position, SpriteFrameState *setup_value) {
     SD_Call(0x510);
     dispatch_selected_entry_if_nonzero(&timed_scene_handler_entries, record, setup_value);
-    record->unk_00 = &D_80091AF0;
-    record->unk_0A = 0xC;
+    record->action_callback = &D_80091AF0;
+    record->timer = 0xC;
 }

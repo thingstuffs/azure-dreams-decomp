@@ -29,11 +29,6 @@ struct ObjectPosition;
 
 
 
-typedef struct S_801749A8_11 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_801749A8_11;   /* ((Rec_D_80082E80 *)arg3)->unk_60.as_pv in update_turning_fade_effect_and_model */
-
    /* the 0x2 bytes before arg0 in update_turning_fade_effect_and_model, addressed as arg0[-1] */
 
 
@@ -51,16 +46,6 @@ typedef struct S_801749A8_2 {
     u8 unk_AA;
 } S_801749A8_2;
 
-
-typedef struct S_801749A8_6_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_801749A8_6_pre;
-
-typedef struct S_801749A8_6 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_801749A8_6;
 
 struct S_8003E2D8;
 typedef struct S_8003E2D8 S_8003E2D8;
@@ -205,12 +190,12 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         }
         sequence->action_timer = 0x10U;
         sequence->action_phase = (u8) (sequence->action_phase + 1);
-        ((S_801749A8_11 *)target->target)->unk_2A =
+        target->target->facing =
             target->facing;
         model = target->target;
-        sprite = ((S_801749A8_6_pre *)model)[-1].unk_00;
+        sprite = NODE_HEADER(model)->sprite;
         select_indirect_table_entry(sprite, *(*(u8 **)&sprite->frameTable + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-            + (s16) ((S_801749A8_6 *)model)->unk_2A + 0x100) >> 9) & 7)), sprite->unk_04);
+            + (s16) ((ActorRecord *)model)->facing + 0x100) >> 9) & 7)), sprite->unk_04);
         sprite->flags = (u16) (sprite->flags & 0xFFFE);
     case 8:
         ticks_left = sequence->action_timer - 1;
@@ -218,7 +203,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         if (ticks_left > 0) {
             return;
         }
-        ((S_801749A8_11 *)target->target)->unk_2A =
+        target->target->facing =
             (u16) target->unk_8A;
         NODE_HEADER(sequence)->flags = (u16) (NODE_HEADER(sequence)->flags | 0x8000);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;

@@ -24,7 +24,7 @@ typedef struct {
     PathPoint point[8];
 } PathTable;
 
-extern u8 D_80170838[16];
+extern u8 ifrit_hop_scale_pairs[16];
 #include "dungeon/monster/ifrit.h"
 
 /* Updates an actor's jump motion, landing animation, and completion state. */
@@ -39,7 +39,7 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
     u8 phase_value;
     DungeonGlobalStatus *global_counter;
 
-    frame_path = *(PathTable *)D_80170838;
+    frame_path = *(PathTable *)ifrit_hop_scale_pairs;
     phase = motion->action_phase;
 
     switch (phase) {

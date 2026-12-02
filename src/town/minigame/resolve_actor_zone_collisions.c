@@ -18,12 +18,12 @@ typedef struct {
     s16 h;
 } Box;
 
-extern Zone D_80024020[];
+extern Zone race_track_collision_zones[];
 extern Box D_800240E0[];
 
-#define CURRENT_ZONE(F) (D_80024020[*zone_id].F)
-#define OLD_ZONE(F) (D_80024020[old_zone].F)
-#define CANDIDATE_ZONE(F) (D_80024020[candidate].F)
+#define CURRENT_ZONE(F) (race_track_collision_zones[*zone_id].F)
+#define OLD_ZONE(F) (race_track_collision_zones[old_zone].F)
+#define CANDIDATE_ZONE(F) (race_track_collision_zones[candidate].F)
 
 #define PUSH(PUSH_Y, PUSH_X)            \
     abs_dx = actor->velocity_x.v;                 \
@@ -79,7 +79,7 @@ s32 resolve_actor_zone_collisions(ObjectPosition *actor, s16 *zone_id, s32 *offs
     }
 check_zone:
     if (candidate < 0) {
-        zone_table = D_80024020;
+        zone_table = race_track_collision_zones;
         zone_y_m = (s32)&zone_table[*zone_id];
         box_id = ((Zone *)zone_y_m)->link;
         if (box_id >= 0 && actor->z.w.i >= -32) {
@@ -195,7 +195,7 @@ zone_found:
             s32 collision_delta;
             s32 actor_y;
             Zone *zone_data;
-            zone_data = D_80024020;
+            zone_data = race_track_collision_zones;
             height_or_box_y = *zone_id;
             actor_role_y = actor->x.w.i;
             actor_y = actor->y.w.i;
@@ -232,7 +232,7 @@ zone_found:
             s32 d4_2;
             s32 d4_3;
             s32 d4_4;
-            zone_data = D_80024020;
+            zone_data = race_track_collision_zones;
             current_zone = *zone_id;
             actor_x = actor->x.w.i;
             actor_y = actor->y.w.i;
@@ -332,7 +332,7 @@ zone_found:
         box_id = current_zone + 1;
     }
     if (box_id >= *zone_id - 1) {
-        zone_y_m = (s32)D_80024020;
+        zone_y_m = (s32)race_track_collision_zones;
         do {
             candidate = (box_id + 16) % 16;
             if (actor->x.w.i >= ((Zone *)zone_y_m)[candidate].x) {

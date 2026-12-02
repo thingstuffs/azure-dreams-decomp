@@ -81,8 +81,8 @@ extern u8 D_805266D8[];
 extern u8 D_8052BC80[16];
 extern u8 D_8053013C[];
 
-extern u8 D_8028E17C[];
-extern u8 D_8028E188[];
+extern u8 rising_effect_split_negative_velocity_y_sprite_source[];
+extern u8 rising_effect_split_positive_velocity_y_sprite_source[];
 extern u8 D_8028E568[];
 extern u8 D_8028E590[];
 extern u8 D_8028E600[];

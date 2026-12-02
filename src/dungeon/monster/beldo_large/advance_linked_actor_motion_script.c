@@ -111,7 +111,7 @@ struct S_8016F5D8_0; struct S_8016F5D8_2; void update_phase_driven_motion_offset
 void apply_script_direction_record(void *, ObjectPosition *, SpriteFrameState *);      /* extern */
 void create_action_offset_object(void);                            /* extern */
 extern Table32 beldo_direction_steps;
-extern Table32 D_80164AC0;
+extern Table32 beldo_script_velocity_steps;
 
 /* Advances a scripted movement sequence and updates the sprite facing. */
 /* Runs Beldo's timed leaps, turns, and sprite effects, changes map flags, and saves party state for a
@@ -173,7 +173,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
     s32 angle_tmp;
 
     offset_table = *((&beldo_direction_steps));
-    direction_table = *((&D_80164AC0));
+    direction_table = *((&beldo_script_velocity_steps));
     map_info = &g_game_work.map;
     map_tiles = ((S_80171D74_0 *)((s32 *)(&g_game_work.map)))->unk_00;
     owner_state = NODE_BODY(beldo_script_node);
@@ -252,8 +252,8 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         update_phase_driven_motion_offset(state_in, motion_in, sprite_in);
         break;
     case 6:
-        sprite_in->frameTable = D_80173DAC;
-        select_sprite_entry(sprite_in, D_80173DAC[((s32) (((S_80171D74_6 *)((&g_game_work.view.camera_rotation.parts.viewAngle)))->unk_00
+        sprite_in->frameTable = beldo_script_slide_direction_frames;
+        select_sprite_entry(sprite_in, beldo_script_slide_direction_frames[((s32) (((S_80171D74_6 *)((&g_game_work.view.camera_rotation.parts.viewAngle)))->unk_00
             + owner_state->facing + 0x100) >> 9) & 7], 3);
         state_in->action_timer = 0U;
         state_in->action_id = (u8) (state_in->action_id + 1);

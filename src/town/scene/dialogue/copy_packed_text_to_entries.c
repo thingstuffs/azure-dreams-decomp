@@ -7,7 +7,7 @@ typedef struct {
 
 
 
-extern PackedWord D_80016020;
+extern PackedWord dialogue_packed_text_word;
 
 /* Copies packed text into initialized entries and appends a terminator. */
 DialogueTextCell *copy_packed_text_to_entries(DialogueTextCell *entries)
@@ -15,7 +15,7 @@ DialogueTextCell *copy_packed_text_to_entries(DialogueTextCell *entries)
     PackedWord packed_text;
     s32 char_index;
 
-    packed_text = D_80016020;
+    packed_text = dialogue_packed_text_word;
     char_index = 0;
     while (((u8 *)&packed_text)[char_index] != 0) {
         entries[char_index].character = ((u8 *)&packed_text)[char_index];

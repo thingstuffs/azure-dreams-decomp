@@ -39,10 +39,10 @@ struct RadialQuadWork;
 void update_rotating_quad_effect(struct RadialQuadWork *, ObjectPosition *, SpriteFrameState *);
 struct RadialQuadPacketSource;
 s32 queue_linked_shaded_quads(struct RadialQuadPacketSource *);
-extern u16 D_80026324[];
-extern u16 D_80026326;
-extern s16 D_80026328[];
-extern s16 D_8002632A;
+extern u16 radial_ring_active_effect_count[];
+extern u16 radial_sequence_frame_activity_count;
+extern s16 radial_emitter_ring_ready_flag[];
+extern s16 radial_glow_quad_count;
 #include "dungeon/data.h"
 extern u8 D_80026474[];
 

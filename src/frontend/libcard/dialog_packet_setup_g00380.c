@@ -20,7 +20,7 @@ void *card_boot_build_paired_dialog_packets(void *buffer, CardMessageDialogBody 
     u8 *value;
 
     record = buffer;
-    values = *(Bytes4 *)D_800200A0;
+    values = *(Bytes4 *)card_dialog_window_packet_tags;
     value_index = 0;
     first_x = 5;
     first_y = first_x;

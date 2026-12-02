@@ -67,7 +67,7 @@ void create_timed_offset_motion_effect(u8 *unused, s16 duration, s32 offset_x, s
         packet->color.c.b = 0;
         packet->color.c.g = 0;
         packet->color.c.r = 0;
-        __builtin_memcpy(((u8 *)obj) + 0x48, D_80173B88, 12);
+        __builtin_memcpy(((u8 *)obj) + 0x48, timed_offset_motion_effect_commands, 12);
         packet->source = ((u8 *)obj) + 0x48;
     }
 }

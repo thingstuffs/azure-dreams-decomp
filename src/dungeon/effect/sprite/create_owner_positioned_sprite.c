@@ -50,7 +50,7 @@ void create_owner_positioned_sprite(ObjectNodeHeader *owner, s16 angle) {
         tail->angle = angle;
         rect.words[0] = 0x01400340;
         rect.words[1] = 0x200020;
-        draw_textured_ellipse(D_80028238, &rect.rect, 0, 0);
-        draw_textured_ellipse(D_80028250, &rect.rect, 1, 0);
+        draw_textured_ellipse(owner_positioned_sprite_ellipse_parameters, &rect.rect, 0, 0);
+        draw_textured_ellipse(owner_positioned_sprite_offset_ellipse_parameters, &rect.rect, 1, 0);
     }
 }

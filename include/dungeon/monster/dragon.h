@@ -113,7 +113,7 @@ extern u8 dragon_frame_set[];
 extern u8 D_80173CCC[];
 extern u8 dragon_reset_frames[];
 extern u8 dragon_frame_set_5[];
-extern u8 D_80173C8C[];
+extern u8 dragon_path_step_direction_frames[];
 extern u8 dragon_frame_set_2[];
 extern u8 dragon_frame_set_3[];
 extern u8 effect_update_tag[];

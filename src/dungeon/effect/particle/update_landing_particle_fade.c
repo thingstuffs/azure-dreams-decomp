@@ -26,11 +26,11 @@ void update_landing_particle_fade(ScatterLandingSparksOnGridBody *object, Object
         height = motion->z.w.i;
         motion->velocity_z.v += object->gravity;
         if (((s16)sample_terrain_surface_height((u16)motion->x.w.i,
-                           (u16)motion->y.w.i, (s16)(motion->z.w.i - 4)) - 15) < height) {
+                           (u16)motion->y.w.i, motion->z.w.i - 4) - 15) < height) {
             object->unk_54 = 0;
             motion->z.w.i =
                 (s16)sample_terrain_surface_height((u16)motion->x.w.i,
-                              (u16)motion->y.w.i, (s16)(motion->z.w.i - 4)) - 2;
+                              (u16)motion->y.w.i, motion->z.w.i - 4) - 2;
             motion->z.w.frac = 0;
             object->ticks = 0;
             object->phase++;

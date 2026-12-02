@@ -21,7 +21,7 @@ typedef struct TownObject {
 #include "town/player/action_initializers.h"
 
 /* Updates a town object based on its table value, limit, and a global flag. */
-void update_airborne_object_with_land_effects(void *context, ObjectPosition *object, void *update_arg)
+void update_airborne_object_with_land_effects(TownPlayerRecord *context, ObjectPosition *object, void *update_arg)
 {
     s16 table_value;
 

@@ -39,7 +39,7 @@ void update_randomized_motion_and_completion(PointRecord *state, void *position_
     y = (u16)position->unk_04.w.i;
     particle_effect_active = 1;
     if (position->unk_08.w.i <
-        (s16)sample_terrain_surface_height(x, y, (s16)(z + 2))) {
+        (s16)sample_terrain_surface_height(x, y, z + 2)) {
         x_step = ((dir_step_x[state->direction] *
                    state->brightness) << 9) +
                   (rand() & 0xFFFF);

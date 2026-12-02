@@ -38,7 +38,7 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
         if (action->unk_90.parts.high !=
             (s16)(sample_terrain_surface_height(((u16) motion->x.w.i),
                                 ((u16) motion->y.w.i),
-                                (s16)(actor->ground_height - 0x20)) -
+                                actor->ground_height - 0x20) -
                   actor->ground_height)) {
             return;
         }

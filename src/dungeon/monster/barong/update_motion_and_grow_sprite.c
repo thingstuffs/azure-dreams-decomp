@@ -71,11 +71,11 @@ void update_motion_and_grow_sprite(void *motion_arg, void *position_arg, SpriteF
     motion->unk_5C += motion->unk_68;
     height = position->unk_08.at02.v;
     if ((s16)sample_terrain_surface_height((u16)position->unk_00.w.i, (u16)position->unk_04.w.i,
-                      (s16)(position->unk_08.at02u.v - 4)) - 0x10 < height) {
+                      position->unk_08.at02u.v - 4) - 0x10 < height) {
         motion->unk_5C = 0;
         position->unk_08.at02.v =
             (s16)sample_terrain_surface_height((u16)position->unk_00.w.i, (u16)position->unk_04.w.i,
-                          (s16)(position->unk_08.at02u.v - 4)) - 0x11;
+                          position->unk_08.at02u.v - 4) - 0x11;
         position->unk_08.at00u.v = 0;
         if (motion->unk_1A == 0) {
             motion->unk_1A = 1;

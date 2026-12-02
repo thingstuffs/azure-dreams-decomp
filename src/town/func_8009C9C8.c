@@ -17,9 +17,9 @@
  */
 #include "town/player/action_initializers.h"
 
-void init_player_countdown_action(TownObjectRecord *object, void *unused, void *handler_context) {
+void init_player_countdown_action(TownPlayerRecord *object, void *unused, void *handler_context) {
     dispatch_selected_entry_if_nonzero(object->handler_entries[7], object, handler_context);
-    object_index_slots[object->index_slot].motion_id = 0;
-    object->unk_04 = tick_player_countdown;
-    object->unk_0A = 0x20;
+    object_index_slots[object->slot].motion_id = 0;
+    object->sub_callback = tick_player_countdown;
+    object->timer = 0x20;
 }

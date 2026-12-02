@@ -7,10 +7,10 @@
 
 
 
-extern s16 D_80017B30[];
+extern s16 scene_indexed_position_triples[];
 
 
 /* Pass the callback-selected eight-byte table entry to set_scene_position_triple. */
 void set_scene_position_from_table(void) {
-    set_scene_position_triple((town_scene_root->services->callback_2D4(0) * 4) + D_80017B30);
+    set_scene_position_triple((town_scene_root->services->callback_2D4(0) * 4) + scene_indexed_position_triples);
 }

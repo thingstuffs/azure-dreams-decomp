@@ -861,14 +861,6 @@ void accumulate_experience_award(u8 *record, u16 amount)
 
 
 
-typedef struct S_800A2DB8_1 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    u8 pad_14[0x40];
-    s32 unk_54;
-} S_800A2DB8_1;   /* initial_target in distribute_experience_awards */
-
-
 
 
 typedef struct S_800A2DB8_6 {
@@ -880,9 +872,9 @@ typedef struct S_800A2DB8_6 {
 /* Award experience to the target or its party and display experience popups. */
 s32 distribute_experience_awards(ActorRecord *source)
 {
-    S_800A2DB8_1 *initial_target;
-    EntityRec *target;
-    EntityRec *final_target;
+    ActorRecord *initial_target;
+    ActorRecord *target;
+    ActorRecord *final_target;
     ActorRecord *global_member;
     ActorRecord *member;
     u8 *member_slot;
@@ -901,9 +893,9 @@ s32 distribute_experience_awards(ActorRecord *source)
     if (initial_target == NULL) {
         return experience;
     }
-    if (initial_target->unk_13 >= 0) {
+    if ((s8)initial_target->species >= 0) {
         experience = source->exp_reward;
-        if (initial_target->unk_54 & 0x20) {
+        if (initial_target->status_flags & 0x20) {
             experience *= 2;
         }
 
@@ -995,20 +987,9 @@ s32 distribute_experience_awards(ActorRecord *source)
 }
 
 
-typedef struct S_800A2FE0_2 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-} S_800A2FE0_2;   /* targetState in distribute_experience_and_report_gains */
-
-typedef struct S_800A2FE0_3 {
-    u8 pad_00[0x13];
-    s8 unk_13;
-    s32 unk_14;
-} S_800A2FE0_3;   /* targetData in distribute_experience_and_report_gains */
-
 /* Awards experience when source and target flags permit it and displays the defeat and experience
    messages. */
-void distribute_experience_and_report_gains(EntityRec *entity) {
+void distribute_experience_and_report_gains(ActorRecord *entity) {
     void *selectionInputSecond;
     void *currentValue;
     void *selectionInputThird;
@@ -1017,9 +998,9 @@ void distribute_experience_and_report_gains(EntityRec *entity) {
     s32 result;
     s32 hasFlag;
     ItemRecord *globalData;
-    EntityRec *targetEntity;
-    S_800A2FE0_2 *targetState;
-    S_800A2FE0_3 *targetData;
+    ActorRecord *targetEntity;
+    ActorRecord *targetState;
+    ActorRecord *targetData;
 
     result = 0;
     targetEntity = entity->target;
@@ -1035,14 +1016,14 @@ void distribute_experience_and_report_gains(EntityRec *entity) {
     if (!(flags14 & 0x20000000)) {
         if (!(flags14 & ACTOR_PARTY_MEMBER)) {
             targetState = entity->target;
-            if ((targetState != NULL) && (targetState->unk_13 >= 0)) {
+            if ((targetState != NULL) && ((s8)targetState->species >= 0)) {
                 currentValue = get_unused_text_buffer();
                 clear_byte_and_advance(expand_text_control_codes(fullwidth_period, append_entity_display_text(entity, expand_text_control_codes(dungeon_defeat_reward_defeated_lead_message, currentValue))));
                 display_text_with_fullwidth_adjustment(currentValue);
             }
         }
         if ((result != 0) && (targetData = entity->target, (targetData != NULL))) {
-            if (targetData->unk_14 & ACTOR_PARTY_MEMBER) {
+            if (targetData->flags14 & ACTOR_PARTY_MEMBER) {
                 if (!(entity->flags14 & ACTOR_PARTY_MEMBER)) {
                     selectionInputThird = get_unused_text_buffer();
                     globalData = monster_species_table[0];
@@ -1053,7 +1034,7 @@ void distribute_experience_and_report_gains(EntityRec *entity) {
                     return;
                 }
             } else {
-                if (targetData->unk_13 < 0) {
+                if ((s8)targetData->species < 0) {
                     return;
                 }
                 selectionInputSecond = get_unused_text_buffer();

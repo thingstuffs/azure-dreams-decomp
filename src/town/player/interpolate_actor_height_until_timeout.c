@@ -7,14 +7,14 @@
 #include "town/player/position.h"
 
 /* Advance interpolation toward the target and finish when the countdown expires. */
-void interpolate_actor_height_until_timeout(TownObjectRecord *state, ObjectPosition *motion, void *context) {
+void interpolate_actor_height_until_timeout(TownPlayerRecord *state, ObjectPosition *motion, void *context) {
     s32 target_pos;
     u16 ticks_left;
 
     resolve_collision_axis_order(motion);
-    ticks_left = ((u16)state->unk_0A) - 1;
+    ticks_left = ((u16)state->timer) - 1;
     target_pos = state->move_target_z << 0x10;
-    state->unk_0A = ticks_left;
+    state->timer = ticks_left;
     if ((s16) ticks_left <= 0) {
         motion->velocity_x.v = 0;
         motion->velocity_y.v = 0;

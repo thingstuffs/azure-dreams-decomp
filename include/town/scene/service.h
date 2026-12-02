@@ -24,7 +24,7 @@ void call_service_2cc_with_zero(void);
 
 extern u8 D_80017AD0;
 extern u8 D_80018348[];
-extern u8 D_8001E978[];
+extern u8 town_overlay_map_change_input[];
 
 typedef struct TownServiceSlot2D8 {
     u8 pad_000[0x2D8];
@@ -35,6 +35,6 @@ typedef struct TownServiceSlot2DC {
     int (*callback_2DC)();
 } TownServiceSlot2DC;
 
-extern u8 D_80019040[];
+extern u8 town_scene_map_change_input[];
 
 #endif

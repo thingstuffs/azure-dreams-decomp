@@ -5,10 +5,10 @@
 #include "town/player/effect.h"
 
 /* Set the record handlers, initialize its data, clear the global state, and finish setup. */
-void initialize_effect_record_handlers(void *record_data, s32 unused, s32 destination) {
-    ((S_800A553C_0 *)((u8 *)record_data - 0x10))->unk_00 = update_effect_record_and_dispatch;
-    store_entry_and_set_frame((s32) &D_800D0C50, record_data, (void *) destination);
-    ((S_800A553C_0 *)((u8 *)record_data - 0x10))->unk_10 = &update_town_movement_and_actions;
+void initialize_effect_record_handlers(TownPlayerRecord *record_data, s32 unused, s32 destination) {
+    NODE_HEADER(record_data)->update_callback = update_effect_record_and_dispatch;
+    store_entry_and_set_frame((s32) &bicycle_ride_direction_frames, record_data, (void *) destination);
+    record_data->action_callback = &update_town_movement_and_actions;
     overlay_height_in_range = 0;
     unlink_node_if_registered(record_data);
 }
@@ -19,5 +19,5 @@ void update_target_from_previous_state(void) {
     s32 *source_state = target - 8;
 
 
-    initialize_effect_record_handlers(target, source_state[2], source_state[3]);
+    initialize_effect_record_handlers((TownPlayerRecord *)target, source_state[2], source_state[3]);
 }

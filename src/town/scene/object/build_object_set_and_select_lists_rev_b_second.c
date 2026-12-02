@@ -6,7 +6,6 @@
 #include "town/scene/object.h"
 
 
-typedef void (*ReportFunc)(void *, void *, u32);
 
 
 
@@ -74,7 +73,7 @@ void build_object_set_and_select_lists_rev_b(s32 *entries, s32 ost_w, s32 *osel_
                         ((s32 *)entry->choices)[(choice_index << 2) + 2],
                         choice_flags, entry_index);
                     if ((next_record - 0x14) != p) {
-                        get_or_init_masked_entry(&D_80016FC8, entry);
+                        get_or_init_masked_entry(&rev_b_cd_header_table, entry);
                         entry->link = p;
                         p = next_record;
                     }
@@ -88,7 +87,7 @@ void build_object_set_and_select_lists_rev_b(s32 *entries, s32 ost_w, s32 *osel_
         } while (((TownEntry *)entries)[entry_index].flags != 0);
     }
 
-    ((ReportFunc)town_scene_root->services->callback_168)(
+    town_scene_root->services->callback_168(
         object_count_trace_second_format, object_set_count_expression_second_label, ((u32)p - (u32)ost_w) / 20U);
 
     {
@@ -126,7 +125,7 @@ void build_object_set_and_select_lists_rev_b(s32 *entries, s32 ost_w, s32 *osel_
             } while (entry->flags != 0);
         }
 
-        ((ReportFunc)town_scene_root->services->callback_168)(
+        town_scene_root->services->callback_168(
             object_count_trace_second_format, object_select_count_expression_second_label,
             ((u32)pp - (u32)osel_w) >> 2);
     }
@@ -150,7 +149,7 @@ void build_object_set_and_select_lists_rev_b(s32 *entries, s32 ost_w, s32 *osel_
             } while (((S_800168B4_3 *)cd_header)->unk_04 != 0);
         }
 
-        ((ReportFunc)town_scene_root->services->callback_168)(
+        town_scene_root->services->callback_168(
             object_count_trace_second_format, cdhd_count_second_label, cdhd_cnt);
     }
 }

@@ -27,6 +27,7 @@ extern s16 check_movement_clearance_and_height(s16, void *, void *, s32);
 #include "dungeon/item/get_actor_height_difference_api.h"
 extern u32 find_nearest_floor_item_in_room(void *, s32, s16 *, s16 *);
 #include "dungeon/actor/state.h"
+#include "dungeon/item/actor_target.h"
 
 extern s16 sample_terrain_surface_height(s32, s32, s16);
 
@@ -113,7 +114,7 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
         turn_index = 0;
         if (!(actor_arg->action_flags & ACTOR_ACTION_PENDING)) {
             if (!(flags & 0x20000)) {
-                select_actor_route_target((u8 *)position_arg, move_state->route_room, (u8 *)actor_arg,
+                select_actor_route_target((u8 *)position_arg, move_state->route_room, actor_arg,
                               &move_state->action_state_flags);
             } else {
                 {
@@ -219,7 +220,7 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
                 }
             } else {
                 if (turn_index == 0) {
-                    select_actor_route_target((u8 *)position_arg, move_state->route_room, (u8 *)actor_arg,
+                    select_actor_route_target((u8 *)position_arg, move_state->route_room, actor_arg,
                   &move_state->action_state_flags);
                 } else {
                     dx = position_arg->tile_x;
@@ -239,7 +240,7 @@ void choose_maximum_move(ActorRecord *move_state, ObjectPosition *caller_context
     }
     goto loop_setup;
 call_obstacle:
-    select_actor_route_target((u8 *)position_arg, move_state->route_room, (u8 *)actor_arg,
+    select_actor_route_target((u8 *)position_arg, move_state->route_room, actor_arg,
                   &move_state->action_state_flags);
 
 loop_setup:

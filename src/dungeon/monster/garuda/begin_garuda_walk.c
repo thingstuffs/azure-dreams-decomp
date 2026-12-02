@@ -24,7 +24,7 @@ typedef struct S_801722E0_2 {
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/data.h"
 
-extern u8 D_80170838[16];
+extern u8 garuda_walk_infix_text[16];
 extern u8 garuda_walk_direction_frames[9];
 
 #line 1 "a"
@@ -55,7 +55,7 @@ void begin_garuda_walk(ActorRecord *owner, ObjectPosition *unused, SpriteFrameSt
         clear_byte_and_advance(expand_text_control_codes(
             garuda_walk_text,
             append_entity_display_text(((S_801722E0_2 *)owner)->unk_A8,
-                expand_text_control_codes(D_80170838, current_value))));
+                expand_text_control_codes(garuda_walk_infix_text, current_value))));
         display_text_with_fullwidth_adjustment(original_value);
     }
 }

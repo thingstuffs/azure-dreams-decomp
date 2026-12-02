@@ -47,6 +47,49 @@ class ImageTests(unittest.TestCase):
         self.assertIn('dungeon/other', hits[0])
         self.assertIn('town:0x100', hits[0])
 
+    def bank_sweep(self):
+        # One source linked into two monster banks: the home bank holds the literal address, the copy bank
+        # loads 0x6000 higher and its link entry rebinds the address to its own copy of the object.
+        target = 0x80170838
+        sweep = object.__new__(P.CalleeSweep)
+        sweep.root = Path('sample')
+        sweep.geometry = Geometry(sweep.root, rows=[
+            dict(id='dungeon/home', container='dungeon', foff=0x1000, size=0x100),
+            dict(id='dungeon/copy', container='dungeon', foff=0x7000, size=0x100),
+            dict(id='dungeon/other', container='dungeon', foff=0xD000, size=0x100),
+        ], images=Images.empty())
+        sweep.views = {
+            'dungeon/bank_a': dict(container='dungeon', vma=target - 0x38, foff=0x1000, size=0x100),
+            'dungeon/bank_b': dict(container='dungeon', vma=target - 0x38 + 0x6000, foff=0x7000, size=0x100),
+            'dungeon/bank_c': dict(container='dungeon', vma=target - 0x38, foff=0xD000, size=0x100),
+        }
+        entries = {
+            'dungeon/f': dict(row='dungeon/f', home='dungeon/f', vma=target - 0x38, image='dungeon/bank_a'),
+            'dungeon/f2': dict(row='dungeon/f2', home='dungeon/f', vma=target - 0x38 + 0x6000,
+                               image='dungeon/bank_b', bindings={target: target + 0x6000}),
+            'dungeon/g': dict(row='dungeon/g', home='dungeon/g', vma=target - 0x38, image='dungeon/bank_c'),
+        }
+        sweep.links = (sweep.views, {}, entries, {})
+        sweep.names = P.NameTable([])
+        sweep.placements_by_file = defaultdict(dict, {
+            'src/dungeon/monster/a.c': {k: entries[k] for k in ('dungeon/f', 'dungeon/f2')},
+            'src/dungeon/monster/b.c': {'dungeon/g': entries['dungeon/g']}})
+        sweep.rows_by_file = defaultdict(list)
+        return sweep, target
+
+    def test_evidence_file_copies_in_other_banks_are_the_same_object(self):
+        sweep, target = self.bank_sweep()
+        expected = sweep.expected(target, 'D_80170838', 'walk_text', 'src/dungeon/monster/a.c: walk text', '', None)
+        self.assertEqual(expected, {Location('dungeon', 0x1038), Location('dungeon', 0x7038)})
+        self.assertEqual(list(sweep.disagreements('D_80170838', target, expected, ['src/dungeon/monster/a.c'])), [])
+
+    def test_another_bank_object_at_the_address_still_disagrees(self):
+        sweep, target = self.bank_sweep()
+        expected = sweep.expected(target, 'D_80170838', 'walk_text', 'src/dungeon/monster/a.c: walk text', '', None)
+        hits = list(sweep.disagreements('D_80170838', target, expected, ['src/dungeon/monster/b.c']))
+        self.assertEqual(len(hits), 1)
+        self.assertIn('dungeon/bank_c', hits[0])
+
 
 class VisibilityTests(unittest.TestCase):
     def setUp(self):

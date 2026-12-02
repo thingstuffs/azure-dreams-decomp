@@ -149,7 +149,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
         body->unk_90.value += motion->velocity_z.v;
         if (!(body->action_state_flags & 4)) {
             sample_height = sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,
-                                          (s16)(state_alias->ground_height - 0x20));
+                                          state_alias->ground_height - 0x20);
             if ((s16)sample_height < 0x200) {
                 base_height = state_alias->ground_height;
                 if ((body->unk_90.parts.high + base_height) < (s16)sample_height) {
@@ -172,7 +172,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
                     state_alias->flags1C = state_flags & 0xBFFFFFFF;
                     sample_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                                  (sprite->tile_y << 6) | 0x20,
-                                                 (s16)(state_alias->ground_height - 0x20));
+                                                 state_alias->ground_height - 0x20);
                     body->unk_90.parts.high += state_alias->ground_height - sample_height;
                     state_alias->ground_height = sample_height;
                 }

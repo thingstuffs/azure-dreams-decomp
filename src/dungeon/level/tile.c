@@ -624,7 +624,7 @@ s32 check_directional_move_and_terrain(u32 move_flags, FuncArg1 *actor, ActorRec
                                 sample_x = target_x;
                                 target_y_u16 = coord_work & 0xFFFF;
                                 actor_or_height = (FuncArg1 *)(sample_terrain_surface_height(
-                                    sample_x, target_y_u16, (s16)(height - height_offset)));
+                                    sample_x, target_y_u16, height - height_offset));
                             }
                             tile_coord = target_x >> 6;
                             y_or_direction = target_y_u16 >> 6;
@@ -642,7 +642,7 @@ s32 check_directional_move_and_terrain(u32 move_flags, FuncArg1 *actor, ActorRec
                         }
                     } else {
                         actor_or_height = (FuncArg1 *)(sample_terrain_surface_height(
-                            target_x & 0xFFFF, coord_work & 0xFFFF, (s16)(height - height_offset)));
+                            target_x & 0xFFFF, coord_work & 0xFFFF, height - height_offset));
                     }
                 } else {
                     return -1;
@@ -1292,7 +1292,7 @@ s32 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
             ((tile_flags & 0x8000) == 0) &&
             ((tile_flags & 0x400) == 0 || (entry->flags1C & 0x40000) != 0) &&
             ((s16)sample_terrain_surface_height((((center_x << 6) + 32) & 0xffe0), (((center_y << 6) + 32) & 0xffe0),
-                           (s16)(actor->ground_height - 32)) < 512)) {
+                           actor->ground_height - 32) < 512)) {
             *out_x = target_x;
             *out_y = target_y;
             return 1;
@@ -1316,7 +1316,7 @@ s32 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
                 ((tile_flags & 0x400) == 0 || (entry->flags1C & 0x40000) != 0) &&
                 (s16)sample_terrain_surface_height((((near_x + (s16)near_dx[0]) << 6) + 32) & 0xffe0,
                                    (((far_x + (s16)near_dy[0]) << 6) + 32) & 0xffe0,
-                                   (s16)(actor->ground_height - 32)) < 512) {
+                                   actor->ground_height - 32) < 512) {
                 s16 near_result_x, near_result_y;
                 near_result_x = near_dx[0];
                 *out_x = target_x + near_result_x;
@@ -1350,7 +1350,7 @@ s32 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s
                 ((tile_flags & 0x400) == 0 || (entry->flags1C & 0x40000) != 0) &&
                 (s16)sample_terrain_surface_height((((far_x + (s16)far_dx[0]) << 6) + 32) & 0xffe0,
                                    (((far_y + (s16)far_dy[0]) << 6) + 32) & 0xffe0,
-                                   (s16)(actor->ground_height - 32)) < 512) {
+                                   actor->ground_height - 32) < 512) {
                 result_dx = far_dx[0];
                 *out_x = target_x + result_dx;
                 result_dy = far_dy[0];

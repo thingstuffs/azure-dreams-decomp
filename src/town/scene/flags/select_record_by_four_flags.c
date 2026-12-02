@@ -17,12 +17,12 @@ typedef struct {
     s32 next;
 } TownRecord;
 
-extern TownRecord D_800186C0[];
+extern TownRecord home_flag_pattern_records[];
 
 /* Selects the first record matching all four flag checks, or the default data. */
 void select_record_by_four_flags(void)
 {
-    if (D_800186C0[0].next != 0) {
+    if (home_flag_pattern_records[0].next != 0) {
         s16 *check_values = D_80018740;
         s32 ri = 0;
         TownRecord *record;
@@ -30,7 +30,7 @@ void select_record_by_four_flags(void)
         s32 flag_index;
 
         do {
-            record = &D_800186C0[ri];
+            record = &home_flag_pattern_records[ri];
             flag_index = 0;
             check_value = check_values;
 
@@ -50,7 +50,7 @@ void select_record_by_four_flags(void)
                 return;
             }
             ri++;
-        } while (D_800186C0[ri].next != 0);
+        } while (home_flag_pattern_records[ri].next != 0);
     }
 
     {

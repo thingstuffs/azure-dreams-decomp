@@ -36,7 +36,7 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
     SpriteFrameState *effect_sprite;
     T_80172FFC_S_80172FFC_4 *effect_data;
     ObjectNodeHeader *effect;
-    Packed32 *direction_source = &D_80170838;
+    Packed32 *direction_source = &noise_attack_direction_steps;
 
     effect_work.copy = *direction_source;
     owner = NODE_HEADER(action);
@@ -80,8 +80,8 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
         resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
     }
     if (sprite->flags & 0xE000) {
-        (sprite->frameTable) = D_80174E90;
-        select_sprite_entry(sprite, D_80174E90[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
+        (sprite->frameTable) = noise_attack_followup_direction_frames;
+        select_sprite_entry(sprite, noise_attack_followup_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
     }
     spawn_tick = action->action_timer;
     if ((u32) (spawn_tick - 9) < 5U) {
@@ -109,8 +109,8 @@ void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition
                 effect_sprite->color.c.g = 0x80;
                 effect_sprite->color.c.r = 0x80;
                 register_node(effect, project_sprite_chain);
-                animation = D_80174EC0;
-                effect_sprite->frameTable = &D_80174EC0;
+                animation = noise_particle_frames;
+                effect_sprite->frameTable = &noise_particle_frames;
                 select_sprite_entry(effect_sprite, animation, 0);
                 effect_motion = effect->position;
                 effect_motion->x.w.i = (u16) motion->x.w.i;

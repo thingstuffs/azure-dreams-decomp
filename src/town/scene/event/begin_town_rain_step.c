@@ -14,7 +14,7 @@ void begin_town_rain_step(void) {
     town_scene_root->position->default_script = state_data;
     dispatch_table = *(void **)((u8 *)town_scene_root + 0x20);
     *&birth_step_data_slot.pointers[0] = &D_800177C8;
-    ((TownCall)dispatch_table->callback_2EC)(call_code, 0x100);
+    dispatch_table->callback_2EC(call_code, 0x100);
     clear_script_flag_bit(F_gy_mon_sw);
     *(void **)((s8 *)town_scene_root->event_data
         + town_scene_root->entry_index * 8) = set_active_position_state_record;

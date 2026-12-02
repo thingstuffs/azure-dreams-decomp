@@ -24,12 +24,12 @@ void confirm_selected_entry(GridMenuObject *state) {
                 return;
             }
             SD_Call(0x506);
-            submit_script_with_registered_context(D_800D1558);
+            submit_script_with_registered_context(shop_confirm_limit_reject_script);
             return;
         }
         SD_Call(0x506);
         if (state->price_mode == 1) {
-            submit_script_with_registered_context(D_800D155C);
+            submit_script_with_registered_context(shop_confirm_locked_item_script);
             return;
         }
     } else {

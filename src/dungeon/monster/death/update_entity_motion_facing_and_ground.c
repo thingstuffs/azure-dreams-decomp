@@ -177,7 +177,7 @@ void update_entity_motion_facing_and_ground(void *entity, ObjectPosition *motion
             if (!((*(u16 *)((u8 *)entity + 0x98)) & 8)) {
                 ground_height = sample_terrain_surface_height(((u16)motion->x.w.i),
                                               ((u16)motion->y.w.i),
-                                              (s16)(entity_base->unk_88 - 0x20)) -
+                                              entity_base->unk_88 - 0x20) -
                                 entity_base->unk_88;
                 if (ground_height < (*(s16 *)((u8 *)entity + 0x92))) {
                     (*(s16 *)((u8 *)entity + 0x92)) = ground_height;
@@ -206,7 +206,7 @@ void update_entity_motion_facing_and_ground(void *entity, ObjectPosition *motion
             if (!((*(u16 *)((u8 *)entity + 0x98)) & 8)) {
                 ground_height = sample_terrain_surface_height(((u16)motion->x.w.i),
                                               ((u16)motion->y.w.i),
-                                              (s16)(entity_base->unk_88 - 0x20)) -
+                                              entity_base->unk_88 - 0x20) -
                                 entity_base->unk_88;
                 if (ground_height < (*(s16 *)((u8 *)entity + 0x92))) {
                     (*(s16 *)((u8 *)entity + 0x92)) = ground_height;
@@ -255,7 +255,7 @@ void update_entity_motion_facing_and_ground(void *entity, ObjectPosition *motion
         entity_base->unk_1C = flags & 0xBFFFFFFF;
         ground_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                       (sprite->tile_y << 6) | 0x20,
-                                      (s16)(entity_base->unk_88 - 0x20));
+                                      entity_base->unk_88 - 0x20);
         if (ground_height < 0x200) {
             (*(s16 *)((u8 *)entity + 0x92)) =
                 (u16)(*(s16 *)((u8 *)entity + 0x92)) +

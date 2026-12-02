@@ -27,16 +27,6 @@ typedef struct S_800974DC_0 {
     u8 unk_102;
 } S_800974DC_0;   /* arg0 in update_airborne_actor_motion */
 
-typedef struct S_800974DC_4_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_800974DC_4_pre;   /* 0x14-byte header immediately before the payload. */
-
-typedef struct S_800974DC_6 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-} S_800974DC_6;
-
 extern void *actor_default_frames[];
 extern u8 actor_alternate_frames[8];
 
@@ -46,7 +36,7 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
     u16 ticks_left;
     s32 dir_y;
     u8 phase;
-    EntityRec *linked_object;
+    ActorRecord *linked_object;
 
     phase = body->action_phase;
     switch (phase) {
@@ -78,7 +68,7 @@ void update_airborne_actor_motion(ActorRecord *body, ObjectPosition *motion, Spr
                     if (linked_object != 0) {
                         actor->target = 0;
                         linked_object->flags1C = (s32) (linked_object->flags1C & 0xEFFFFFFF);
-                        ((S_800974DC_6 *)(((S_800974DC_4_pre *)linked_object)[-1].unk_00))->unk_0C = 0x808080;
+                        NODE_HEADER(linked_object)->sprite->color.word = 0x808080;
                     }
                 }
             }

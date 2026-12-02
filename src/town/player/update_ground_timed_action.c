@@ -21,7 +21,7 @@
 
 
 /* Update the entity, handle a large value change, and advance the state countdown. */
-void update_ground_timed_action(TownObjectRecord *state, ObjectPosition *entity, SpriteFrameState *context) {
+void update_ground_timed_action(TownPlayerRecord *state, ObjectPosition *entity, SpriteFrameState *context) {
     s16 sampled_value;
     s16 ticks_left;
 
@@ -36,11 +36,11 @@ void update_ground_timed_action(TownObjectRecord *state, ObjectPosition *entity,
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity((entity), sampled_value, (struct TownVec * *)(&position_query_scratch));
     }
-    if (state->unk_0A == 0) {
+    if (state->timer == 0) {
         dispatch_selected_entry_if_nonzero(countdown_expiry_direction_frames, state, context);
     }
-    ticks_left = (u16) state->unk_0A - 1;
-    state->unk_0A = ticks_left;
+    ticks_left = (u16) state->timer - 1;
+    state->timer = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
         init_actor_action_state(state, entity, context);
     }

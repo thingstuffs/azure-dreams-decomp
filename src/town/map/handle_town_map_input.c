@@ -10,8 +10,8 @@
 
 void write_town_map_resource_command(s32);
 
-extern u8 D_80072210[];
-extern u8 D_80072214[];
+extern u8 town_map_cancel_script[];
+extern u8 town_map_confirm_script[];
 extern u8 town_map_status;
 
 /* Handle input and update the object display position for its current state. */
@@ -44,12 +44,12 @@ void handle_town_map_input(TownMapBody *object, ObjectPosition *transform, Sprit
             buttons = (input->pressed_buttons);
             if (buttons & 0x40) {
                 town_map_status = 1;
-                call_script(D_80072214);
+                call_script(town_map_confirm_script);
                 return;
             }
             if (buttons & 0x20) {
                 town_map_status = 1;
-                call_script(D_80072210);
+                call_script(town_map_cancel_script);
                 return;
             }
         }

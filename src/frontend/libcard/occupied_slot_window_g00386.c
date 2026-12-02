@@ -44,7 +44,7 @@ void card_boot_layout_alternate_slot_window(CardSlotWindow *context) {
     target->payload.data = &D_80027F7C;
 
     target = (CardMenuDisplayNode *)context->pointers[3];
-    target->payload.data = decode_fullwidth_text(context->alternate_glyphs, (u8 *)&D_800282B0, 1);
+    target->payload.data = decode_fullwidth_text(context->alternate_glyphs, (u8 *)&card_alternate_slot_label_message, 1);
     target->block->fields.x = 0x178;
     target->block->fields.y = 0x90;
 

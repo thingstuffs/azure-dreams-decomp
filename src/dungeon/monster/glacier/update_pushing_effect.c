@@ -173,7 +173,7 @@ void update_pushing_effect(S_func_810332A4_1 *effect, ObjectPosition *motion, Sp
                     }
                     if (effect->unk_26 == 0) {
                         floor_height = (s16)sample_terrain_surface_height(check_x, (u16)check_y,
-                                              (s16)((u16)motion->z.w.i - 0x20));
+                                              (u16)motion->z.w.i - 0x20);
                         if (floor_height >= 0x200) {
                             effect->unk_26 = 1;
                         } else if (floor_height > motion->z.w.i + 0x20) {
@@ -256,7 +256,7 @@ void update_pushing_effect(S_func_810332A4_1 *effect, ObjectPosition *motion, Sp
                     }
                     if (!blocked) {
                         floor_height = (s16)sample_terrain_surface_height((u16)coord_base, (u16)object_y,
-                                              (s16)((u16)object_data->unk_88 - 0x20));
+                                              (u16)object_data->unk_88 - 0x20);
                         if (floor_height >= 0x200) {
                             blocked = 1;
                         } else if (floor_height > object_data->unk_88 + 0x20) {

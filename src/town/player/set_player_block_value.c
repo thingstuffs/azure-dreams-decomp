@@ -1,4 +1,5 @@
 #include "town/player.h"
+struct TownPlayerRecord;
 #include "common.h"
 #include "shared/action_handler_tables_data.h"
 #include "shared/object_node.h"
@@ -6,7 +7,7 @@
 #include "town/player/object.h"
 #include "town/player/action_initializers.h"
 
-extern void dispatch_selected_entry_if_nonzero(void *entries, void *record,void *handler_param);
+extern void dispatch_selected_entry_if_nonzero(void *entries, struct TownPlayerRecord *record,void *handler_param);
 
 extern u8 scene_object_payload_alias[];
 
@@ -26,5 +27,5 @@ void set_player_block_value(s32 value)
     *(s16 *)((s8 *)block + 0x10) = value & 0xFFF;
     dispatch_selected_entry_if_nonzero(town_scene_record_handlers, block, sprite);
     init_motion_action_callback(block, header_param_08, sprite);
-    call_script(D_8006CADE);
+    call_script(player_block_value_script);
 }

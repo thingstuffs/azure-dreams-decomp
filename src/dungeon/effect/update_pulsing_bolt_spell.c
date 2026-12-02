@@ -27,7 +27,7 @@
 s32 try_apply_action_by_chance(void *actor, s32 chance, s32 action);
 
 /* Set by the spell and by its child callbacks while they run; the spell retires once it stays clear. */
-extern DungeonParameters D_80025988;
+extern DungeonParameters pulsing_bolt_ellipse_parameters;
 #include "dungeon/effect.h"
 
 /* BYTES: Declare the updater before its entry pointer so it heads the bank rodata. */
@@ -60,16 +60,16 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         spell->part = D_800259A0;
         sprite->source = &spell->part;
         spell->direction = ((u16)caster->facing >> 9) & 7;
-        D_80025988.center_color.c.r = 0xE0;
-        D_80025988.center_color.c.g = 0xE0;
-        D_80025988.center_color.c.b = 0xE0;
-        D_80025988.outer_color.c.r = 0;
-        D_80025988.outer_color.c.g = 0;
-        D_80025988.outer_color.c.b = 0;
+        pulsing_bolt_ellipse_parameters.center_color.c.r = 0xE0;
+        pulsing_bolt_ellipse_parameters.center_color.c.g = 0xE0;
+        pulsing_bolt_ellipse_parameters.center_color.c.b = 0xE0;
+        pulsing_bolt_ellipse_parameters.outer_color.c.r = 0;
+        pulsing_bolt_ellipse_parameters.outer_color.c.g = 0;
+        pulsing_bolt_ellipse_parameters.outer_color.c.b = 0;
         rect.words[0] = 0x01400340;
         rect.words[1] = 0x00400040;
-        draw_textured_ellipse(&D_80025988, &rect.rect, 1, 0);
-        D_800259AC = 1;
+        draw_textured_ellipse(&pulsing_bolt_ellipse_parameters, &rect.rect, 1, 0);
+        pulsing_bolt_effect_updated = 1;
         spell->effect.phase++;
     case 1:
         if (!get_sprite_attachment_vector(caster_node->sprite->source, caster_node->sprite, &offset, 0) &&
@@ -260,12 +260,12 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
     case 8:
         if ((s16)++spell->timer > 30) {
             spell->timer--;
-            if (!D_800259AC) {
+            if (!pulsing_bolt_effect_updated) {
                 g_dungeon_status.active_actor = 0;
                 NODE_HEADER(spell)->flags |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             } else {
-                D_800259AC = 0;
+                pulsing_bolt_effect_updated = 0;
             }
         }
         break;

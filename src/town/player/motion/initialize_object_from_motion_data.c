@@ -13,16 +13,16 @@ typedef struct {
 #include "shared/object_node.h"
 
 /* Initializes an object from the supplied data and sets its handler and state. */
-void initialize_object_from_motion_data(void *object, ObjectPosition *initializationData, void *ptr2) {
+void initialize_object_from_motion_data(TownPlayerRecord *object, ObjectPosition *initializationData, void *ptr2) {
     unsigned short secondaryValue;
 
     dispatch_selected_entry_if_nonzero(motion_interpolation_direction_frames, object, ptr2);
     town_action_reset_byte[0] = 0;
-    *(unsigned short *)((unsigned char *)object + 0x30) =
+    object->move_target_x =
         *(unsigned short *)((unsigned char *)initializationData + 2);
     secondaryValue = initializationData->y.w.i;
-    *(short *)((unsigned char *)object + 0xA) = 8;
-    *(int **)((unsigned char *)object + 4) = interpolate_position_by_angle_offset;
-    *(unsigned short *)((unsigned char *)object + 0x32) = secondaryValue;
+    object->timer = 8;
+    object->sub_callback = interpolate_position_by_angle_offset;
+    object->move_target_y = secondaryValue;
     clear_object_velocity(initializationData);
 }

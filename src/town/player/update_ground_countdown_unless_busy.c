@@ -1,4 +1,5 @@
 #include "town/player/position_handlers.h"
+struct TownPlayerRecord;
 #include "shared/position_query.h"
 #include "common.h"
 #include "town/scene/collision.h"
@@ -10,8 +11,9 @@
 
 extern void install_actor_interaction_handler(void *state, void *object, s32 context);
 
+
 /* Update the object, handle its value threshold, and advance the countdown. */
-void update_ground_countdown_unless_busy(void *state, ObjectPosition *object, s32 context) {
+void update_ground_countdown_unless_busy(TownPlayerRecord *state, ObjectPosition *object, s32 context) {
     s16 target_value;
     u16 countdown;
 
@@ -31,8 +33,8 @@ void update_ground_countdown_unless_busy(void *state, ObjectPosition *object, s3
         }
     }
 
-    countdown = *(u16 *)((u8 *)state + 0xA) - 1;
-    *(u16 *)((u8 *)state + 0xA) = countdown;
+    countdown = state->timer - 1;
+    state->timer = countdown;
     if ((s16)countdown < 0) {
         install_actor_interaction_handler(state, object, context);
     }

@@ -18,7 +18,7 @@ void initialize_entity_sprite_effect(void *entity, ObjectPosition *position, Spr
 
     state->ground_height =
         sample_terrain_surface_height(((u16)position->x.w.i), ((u16)position->y.w.i),
-                      (s16)(((u16)position->z.w.i) - 0x20));
+                      ((u16)position->z.w.i) - 0x20);
 
     sprite->scale_y = 0x1000;
     sprite->scale_x = 0x1000;

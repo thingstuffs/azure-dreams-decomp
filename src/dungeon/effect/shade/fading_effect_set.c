@@ -15,6 +15,7 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/effect/shade.h"
 #include "shared/dungeon_effect_state.h"
+#include "shared/dungeon_height_query.h"
 void (*const dungeon_ovl_188898c_entry)(LinkedPathEffectBody *input_ctrl, ObjectPosition *input_motion, SpriteFrameState *render_data) = move_linked_effect_along_path;
 
 /* Attempts a status effect on compatible, eligible actors within two tiles of the supplied center. */
@@ -541,10 +542,10 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
     ovl_188898c_818694D4_Lookup *lookup;
     SpriteFrameState *lookup_2;
     ObjectPosition *source_motion;
-    ovl_188898c_818694D4_Motion *linked_motion;
-    u8 *linked_root;
+    ObjectPosition *linked_motion;
+    ActorRecord *linked_root;
     ActorRecord *linked_root_2;
-    u8 *linked_root_3;
+    ActorRecord *linked_root_3;
     SVECTOR offsets;
     u16 end_x;
     u16 end_y;
@@ -597,7 +598,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
         input_ctrl->saved = *input_motion;
         linked_root = root->target;
         if (linked_root != 0) {
-            linked_motion = *(ovl_188898c_818694D4_Motion **)(linked_root - 0x18);
+            linked_motion = NODE_HEADER(linked_root)->position;
 
             origin_coord = input_motion->x.w.i;
             offsets.vx = abs(linked_motion->x.w.i - origin_coord);
@@ -609,7 +610,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
             offsets.vz = abs(linked_root_2->ground_height - origin_coord);
 
             linked_root_3 = root->target;
-            lookup = *(ovl_188898c_818694D4_Lookup **)(linked_root_3 - 0x14);
+            lookup = (ovl_188898c_818694D4_Lookup *)NODE_HEADER(linked_root_3)->sprite;
             input_ctrl->cell_x = lookup->cell_x;
             input_ctrl->cell_y = lookup->cell_y;
 
@@ -681,7 +682,7 @@ void move_linked_effect_along_path(LinkedPathEffectBody *input_ctrl, ObjectPosit
 
         {
 
-            linked_motion = (ovl_188898c_818694D4_Motion *)input_ctrl->target;
+            linked_motion = (ObjectPosition *)input_ctrl->target;
             linked_motion->z.v = 0;
             linked_motion->y.v = 0;
             input_ctrl->target[0].v = 0;

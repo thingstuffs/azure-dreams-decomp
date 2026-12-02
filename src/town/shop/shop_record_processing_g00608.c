@@ -2,35 +2,35 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B3110. */
 #include "town/shop/shop_record_processing_g00608.h"
 #include "town/shop.h"
+#include "engine/texture.h"
+#include "slus/display_commands.h"
 
-/* Initializes two consecutive records with source bytes and fixed control values. */
-void initialize_shop_display_records(void *destination, S_800B0870_1 *source) {
-    u8 sourceByte4;
-    u8 sourceByte6;
+/* Fills the translucent flat quad for a rectangle and the draw mode after it that ends the list
+ * (a FlatQuadCommands). */
+void initialize_shop_display_records(ColorCommand *quad, const RECT *rect) {
+    u8 width;
+    u8 height;
+    DrawModeCommand *end;
 
-    {
-        S_800B0870_0 *record = (S_800B0870_0 *)destination;
-        record->unk_01 = 0x2A;
-        sourceByte4 = source->unk_04;
-        record->unk_0A = sourceByte4;
-        sourceByte6 = source->unk_06;
-        record->unk_04.at00.v = 0x401010;
-        record->unk_0B = sourceByte6;
-        record->unk_02 = (u8) source->unk_00;
-        record->unk_03 = (u8) source->unk_02;
-    }
-    destination += 0xC;
-    {
-        S_800B0870_0 *record = (S_800B0870_0 *)destination;
-        record->unk_01 = 0x81;
-        record->unk_04.at00u.v = 0;
-        record->unk_04.at02.v = 1;
-        record->unk_00 = (u8) (record->unk_00 | 0x80);
-    }
+    quad->code = 0x2A;
+    width = rect->w;
+    quad->width = width;
+    height = rect->h;
+    quad->color = 0x401010;
+    quad->height = height;
+    quad->x = rect->x;
+    quad->y = rect->y;
+
+    quad++;
+    end = (DrawModeCommand *)quad;
+    end->opcode = 0x81;
+    end->tpage = 0;
+    end->dither = 1;
+    end->flags |= 0x80;
 }
 
-/* Process the record and its subrecord at offset 0x48 using the shared data. */
-void build_shop_panel_records(u8 *record_address) {
-    build_panel_rectangle_packets(record_address, &D_800D15C4);
-    initialize_shop_display_records((void *)(record_address + 0x48), (S_800B0870_1 *)&D_800D15C4);
+/* Builds the shop window's header panel: the two-colour panel and the translucent quad over it. */
+void build_shop_panel_records(ShopPanelCommands *panel) {
+    build_panel_rectangle_packets(&panel->frame, &shop_panel_rect_spec);
+    initialize_shop_display_records(&panel->shade.quad, &shop_panel_rect_spec);
 }

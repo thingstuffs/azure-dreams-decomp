@@ -56,7 +56,7 @@ extern int sequence_tempo_step[ 4 ];
 extern u8 message_motion_type_b[ ];
 extern u32 D_800D0858[ 3 ];
 extern u8 D_800DCF54[ ];
-extern u8 D_800F26F8[ 12 ];
+extern u8 shared_fade_initial_sprite_commands[ 12 ];
 extern u8 D_80110E98[ ];
 extern u8 town_map_resource_stream[ ];
 extern u8 D_801D8D7A[ 12 ];

@@ -16,7 +16,7 @@
 void initialize_panel_content_and_positions(S_800B19F8_0 *panel)
 {
     S_800B19F8_1 *content = (S_800B19F8_1 *)panel;
-    ((S_800B19F8_2 *)(content->unk_48))->unk_00 = (s32) D_80078D6C;
+    ((S_800B19F8_2 *)(content->unk_48))->unk_00 = (s32) money_panel_heading_sprite_commands;
     ((S_800B19F8_6 *)(((S_800B19F8_2 *)(content->unk_48))->unk_04))->unk_08 = 0;
     ((S_800B19F8_6 *)(((S_800B19F8_2 *)(content->unk_48))->unk_04))->unk_0A = 0;
 

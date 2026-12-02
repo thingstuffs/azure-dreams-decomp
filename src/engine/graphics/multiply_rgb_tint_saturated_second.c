@@ -8,7 +8,7 @@
 
 /* Builds a tinted flat or shaded triangle fan for an ellipse or quarter ellipse. */
 void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives,
-                    void *color_data, void *style, s32 *out_count, s32 shaded)
+                    void *color_data, EllipseFanCommand *style, s32 *out_count, s32 shaded)
 {
     ScreenPoint16 edge_pos;
     s32 center_x;
@@ -32,7 +32,7 @@ void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives
     flat_tri = template;
     radius_x = ((POLY_FT4 *)flat_tri)->x1 - ((POLY_FT4 *)flat_tri)->x0;
     radius_y = ((POLY_FT4 *)flat_tri)->y3 - ((POLY_FT4 *)flat_tri)->y0;
-    flags = ((EllipseFanCommand *)style)->flags;
+    flags = style->flags;
     if (!(flags & 0x20)) {
         segment_count = 0x10;
         if (flags & 0x10) {
@@ -42,7 +42,7 @@ void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives
         segment_count = 0x40;
     }
     angle_step = 0x1000 / segment_count;
-    flags = ((EllipseFanCommand *)style)->flags;
+    flags = style->flags;
     if (flags & 0x40) {
         if (flags & 1) {
             first_segment += 0x400;
@@ -50,7 +50,7 @@ void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives
         } else {
             center_x = ((POLY_FT4 *)primitives)->x0;
         }
-        if (((EllipseFanCommand *)style)->flags & 2) {
+        if (style->flags & 2) {
             first_segment += 0x800;
             {
                 s32 corner_y = ((POLY_FT4 *)primitives)->y0;
@@ -84,10 +84,10 @@ void *build_elliptical_triangle_fan(void *tint_a, void *tint_b, void *primitives
             ((u8 *)shaded_tri)[3] = 6;
         }
         field_ptr = &shaded_tri[1];
-        ((u32 *)primitives)[1] = ((EllipseFanCommand *)style)->center_color;
+        ((u32 *)primitives)[1] = style->center_color;
         multiply_rgb_tint_saturated(field_ptr, tint_a);
         multiply_rgb_tint_saturated(field_ptr, tint_b);
-        ((POLY_FT4 *)shaded_tri)->code = ((EllipseFanCommand *)style)->opcode & 0x7F;
+        ((POLY_FT4 *)shaded_tri)->code = style->opcode & 0x7F;
         if (shaded != 0) {
             field_ptr = &shaded_tri[3];
             color_data = ((u8 *)color_data + 0xC);

@@ -92,7 +92,7 @@ void advance_sprite_animation_and_textures(void *);
 s32 register_node(ObjectNodeHeader *, void *);
 extern u8 coordinate_effect_sprite_data[];
 #include "shared/sprite_source.h"
-extern u8 D_80025214[];
+extern u8 randomly_rotated_effect_sprite_commands[];
 void apply_small_random_value_gain(ActorRecord *target, s32 effect_param, ActorRecord *record);
 void animate_randomly_rotated_sprite(Row_818A48C4_Func818A48C4Object **source_ref, struct ObjectPosition *unused,
                    SpriteFrameState *target);

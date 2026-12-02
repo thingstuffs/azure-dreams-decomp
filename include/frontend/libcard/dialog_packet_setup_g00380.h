@@ -19,7 +19,7 @@ typedef struct {
     u8 pad_0A[2];
 } Fields;
 
-extern u8 D_800200A0[];
+extern u8 card_dialog_window_packet_tags[];
 #include "frontend/libcard/message.h"
 
 /* Functions defined in this translation unit. */

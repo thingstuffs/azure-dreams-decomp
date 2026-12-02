@@ -15,7 +15,7 @@ extern u8 D_807030AC[];
 void dev_copy_overlay_work_and_trace_47(s32 *p) {
     *(SceneRecord *)(D_807030AC - 0xC) = *(SceneRecord *)p;
 
-    devkit_runtime_methods->print(D_807028B0, D_807028BC, ((SceneRecord *)p)->kind);
-    devkit_runtime_methods->print(D_807028B0, D_807028C4, D_807030A8.value);
-    devkit_runtime_methods->print(D_807028D4, D_807028E8, 0x2F);
+    devkit_runtime_methods->print(devkit_trace_kind_format, devkit_trace_source_kind_label, ((SceneRecord *)p)->kind);
+    devkit_runtime_methods->print(devkit_trace_kind_format, devkit_trace_copied_kind_label, devkit_copied_overlay_work_kind.value);
+    devkit_runtime_methods->print(devkit_trace_location_format, devkit_trace_source_filename, 0x2F);
 }

@@ -65,9 +65,9 @@ typedef struct {
     Pair04 pair[6];
 } __attribute__((packed)) PairTable18;
 
-extern WordTable18 D_80020088;
+extern WordTable18 race_track_pair_bet_option_labels;
 extern HalfTable0C race_track_pair_bet_masks;
-extern PairTable18 D_800200AC;
+extern PairTable18 race_track_pair_bet_factor_indices;
 extern u8 D_800203D8[];
 extern u8 D_80021028[];
 extern s32 town_money;
@@ -84,9 +84,9 @@ void update_race_track_selection_menu(TownEntity *menu)
     TownEntity *entity = menu;
     TownRecord30 text_record;
     TownRecord28 panel_record;
-    WordTable18 option_labels = D_80020088;
+    WordTable18 option_labels = race_track_pair_bet_option_labels;
     HalfTable0C option_ids = race_track_pair_bet_masks;
-    PairTable18 factor_pairs = D_800200AC;
+    PairTable18 factor_pairs = race_track_pair_bet_factor_indices;
     s32 option_index;
     s32 total_factor;
     s32 scaled_quantity;

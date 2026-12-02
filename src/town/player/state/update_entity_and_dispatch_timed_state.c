@@ -15,18 +15,17 @@ extern s32 town_interaction_pending;
 
 
 /* Updates the entity and dispatches a state transition when its countdown expires. */
-void update_entity_and_dispatch_timed_state(void *state_arg, ObjectPosition *entity, struct SpriteFrameState *transition_arg) {
-    TownObjectRecord *state = state_arg;
+void update_entity_and_dispatch_timed_state(TownPlayerRecord *state_arg, ObjectPosition *entity, struct SpriteFrameState *transition_arg) {
     s16 countdown;
 
     resolve_collision_axis_order(entity);
     apply_velocity_friction(entity);
-    countdown = state->unk_0A - 1;
-    state->unk_0A = countdown;
+    countdown = state_arg->timer - 1;
+    state_arg->timer = countdown;
     if (countdown < 0) {
         clear_object_velocity(entity);
         sync_collision_motion_xyz(entity);
-        if (town_interaction_pending != 0 && create_item_menu_unless_minigame((s32)(state_arg - 0x20)) != 0) {
+        if (town_interaction_pending != 0 && create_item_menu_unless_minigame((s32)NODE_HEADER(state_arg)) != 0) {
             dispatch_selected_entry_if_nonzero(town_scene_record_handlers, state_arg, transition_arg);
             initialize_shared_scene_data(state_arg, entity, transition_arg);
             return;

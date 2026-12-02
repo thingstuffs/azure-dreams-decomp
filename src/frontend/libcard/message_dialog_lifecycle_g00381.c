@@ -91,7 +91,7 @@ ObjectNodeHeader *card_boot_create_or_reset_message_dialog(ObjectNodeHeader *val
     ObjectNodeHeader *base;
     CardMessageDialogBody *context;
 
-    base = D_800287E8;
+    base = card_boot_message_dialog_node;
     context = NODE_BODY(base);
     if (find_active_list_node(base) == 0) {
         base = initialize_scene_object_in_buffer(0, base, 0x27A);

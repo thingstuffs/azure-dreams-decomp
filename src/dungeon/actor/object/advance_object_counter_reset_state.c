@@ -16,7 +16,7 @@ void advance_object_counter_and_reset_state(TownObjectRecord *object, ObjectPosi
     remaining_ticks = object->timer - 1;
     object->timer = remaining_ticks;
     if ((remaining_ticks << 0x10) <= 0) {
-        initialize_object_entries(object, sprite, D_800D6938);
+        initialize_object_entries(object, sprite, entity_countdown_entries);
         object->handler = &apply_setup_on_timeout_variant_3;
         object->timer = 0xAU;
     }

@@ -28,8 +28,8 @@ typedef struct {
     ViperTrailWave item[3];
 } Vec3sTable;
 
-extern Vec3sTable D_80170838;
-extern Vec3sTable D_8017084C;
+extern Vec3sTable viper_attack_trail_vertical_waves;
+extern Vec3sTable viper_attack_trail_horizontal_waves;
 extern u8 viper_action_continuation_address[];
 
 /* Updates a staged movement animation, emits effects, and restores the actor at its starting position. */
@@ -55,8 +55,8 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
     ViperTrailBody *effect_data;
     ObjectNodeHeader *effect;
 
-    effect_vectors_a = D_80170838;
-    effect_vectors_b = D_8017084C;
+    effect_vectors_a = viper_attack_trail_vertical_waves;
+    effect_vectors_b = viper_attack_trail_horizontal_waves;
     state = body->action_phase;
     switch (state) {
     default:

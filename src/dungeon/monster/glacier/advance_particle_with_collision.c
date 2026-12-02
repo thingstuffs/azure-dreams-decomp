@@ -36,13 +36,13 @@ void advance_particle_with_collision(DirectionalEffectBody *motion, ObjectPositi
     motion->velocity_z += motion->acceleration_z;
     height = position->z.w.i;
     if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
-                       (s16)((u16)position->z.w.i - 4)) - 0x10) < height) {
+                       (u16)position->z.w.i - 4) - 0x10) < height) {
         motion->velocity_z = 0;
         motion->velocity_y = 0;
         motion->velocity_x = 0;
         position->z.w.i = (s16)sample_terrain_surface_height((u16)position->x.w.i,
             (u16)position->y.w.i,
-                                               (s16)((u16)position->z.w.i - 4)) - 0x11;
+                                               (u16)position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
         motion->remaining_ticks = 0;
     }

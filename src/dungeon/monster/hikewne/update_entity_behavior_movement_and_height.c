@@ -122,7 +122,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
                 if (!(entity->action_state_flags & 8)) {
                     ground_height = sample_terrain_surface_height(((u16) motion->x.w.i),
                         ((u16) motion->y.w.i),
-                        (s16)(entity_state->ground_height - 0x20));
+                        entity_state->ground_height - 0x20);
                     ground_delta = ground_height - entity_state->ground_height;
                     if (ground_delta < entity->unk_90.parts.high) {
                         entity->unk_90.parts.high = ground_delta;
@@ -189,7 +189,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
             if (!(entity->action_state_flags & 8)) {
                 ground_height = sample_terrain_surface_height(((u16) motion->x.w.i),
                     ((u16) motion->y.w.i),
-                    (s16)(entity_state->ground_height - 0x20));
+                    entity_state->ground_height - 0x20);
                 ground_delta = ground_height - entity_state->ground_height;
                 if (ground_delta < entity->unk_90.parts.high) {
                     entity->unk_90.parts.high = ground_delta;
@@ -250,7 +250,7 @@ void update_entity_behavior_movement_and_height(ActorRecord *entity, ObjectPosit
         ground_height = sample_terrain_surface_height(
             (sprite->tile_x << 6) | 0x20,
             (sprite->tile_y << 6) | 0x20,
-            (s16)(entity_state->ground_height - 0x20));
+            entity_state->ground_height - 0x20);
         if (ground_height < 0x200) {
             entity->unk_90.parts.high =
                 (entity_state->ground_height - ground_height) +

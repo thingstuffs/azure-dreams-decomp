@@ -19,8 +19,8 @@
 
 
 /* Updates the target and dispatches actions based on its value, a countdown, and state flags. */
-void update_actor_interaction_actions(void *self_arg, ObjectPosition *target_arg, SpriteFrameState *sprite) {
-    UnsignedCountdownView *self;
+void update_actor_interaction_actions(TownPlayerRecord *self_arg, ObjectPosition *target_arg, SpriteFrameState *sprite) {
+    TownPlayerRecord *self;
     SpriteFrameState *context;
     s16 target_value;
     u16 countdown;
@@ -44,8 +44,8 @@ void update_actor_interaction_actions(void *self_arg, ObjectPosition *target_arg
         } else if (town_actor_control.collider.pending_flags[1] == 0) {
             set_height_and_slope_velocity(target_arg, target_value, &position_query_scratch);
         }
-        countdown = self->unk_0A - 1;
-        self->unk_0A = countdown;
+        countdown = self->timer - 1;
+        self->timer = countdown;
         if ((s16) countdown >= 0) {
             if (state->buttons & 0xF000) {
                 initialize_motion_action(self, target_arg, context);
@@ -58,8 +58,8 @@ void update_actor_interaction_actions(void *self_arg, ObjectPosition *target_arg
             return;
         }
     } else {
-        busy_countdown = self->unk_0A - 1;
-        self->unk_0A = busy_countdown;
+        busy_countdown = self->timer - 1;
+        self->timer = busy_countdown;
         if ((s16) busy_countdown >= 0) {
             return;
         }

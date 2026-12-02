@@ -57,7 +57,7 @@ void *teleport_familiar_near_player(void *object, s16 action_arg) {
         } else {
             target_height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,
                                           ((tile_y << 6) + 0x20) & 0xFFE0,
-                                          (s16)(((Rec_D_80082E80 *)object)->unk_88 - 0x20));
+                                          ((Rec_D_80082E80 *)object)->unk_88 - 0x20);
             task_data->height = target_height;
             if ((s16)target_height >= 0x201) {
                 task_data->height = sample_terrain_surface_height(((tile_x << 6) + 0x20) & 0xFFE0,

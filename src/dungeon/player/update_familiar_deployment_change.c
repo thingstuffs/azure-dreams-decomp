@@ -97,7 +97,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
     ActorRecord *new_object;
     void *selected_object;
     void *old_object;
-    ObjectStatusPrefix16 *removed_object;
+    ActorRecord *removed_object;
     SpriteFrameState *object_scale;
     ObjectPosition *object_position;
     ScratchS1 message_or_list;
@@ -138,7 +138,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         next_state = actor->action_phase + 2;
         break;
     case 2:
-        if (!(((ActorRecord *)(context->target))->flags1C & 0x800000)) {
+        if (!(context->target->flags1C & 0x800000)) {
             return;
         }
         message_or_list.text = get_unused_text_buffer();
@@ -155,10 +155,10 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         familiar_removed_during_change = 1;
         mark_owned_linked_actor_actions(old_object);
         ((ActorRecord *)(((familiar_deployment_slots.slot * 4) + (u8 *)actor)))->unk_AC.value = 0;
-        decrement_monster_entry_count(((ActorRecord *)(context->target))->species, 3);
-        unlink_entity_node(context->target);
+        decrement_monster_entry_count(context->target->species, 3);
+        unlink_entity_node((struct EntityLinkNode *)context->target);
         removed_object = context->target;
-        removed_object[-1].flags = (u16) (removed_object[-1].flags
+        NODE_HEADER(removed_object)->flags = (u16) (NODE_HEADER(removed_object)->flags
             | 0x8000);
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         if (selected_item_record_alias.item == NULL) {
@@ -256,7 +256,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
         if (!(entity->flags & 0x6000)) {
             return;
         }
-        actor->unk_8C.run = handle_player_input;
+        actor->unk_8C.handler = handle_player_input;
         process_unflagged_linked_entries_alt(context->next_actor_header);
         process_unflagged_linked_entries(context->next_actor_header);
         g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x812);

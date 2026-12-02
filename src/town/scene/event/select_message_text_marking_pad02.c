@@ -41,7 +41,7 @@ void *select_message_text_marking_pad02(s32 handler_arg_a, s32 handler_arg_b, s3
             set_script_flag_bit(F_okami_talk_00);
         }
         set_script_flag_bit(F_sbs32_pad25);
-        return D_800206CC;
+        return bar_okami_talk_fallback_message;
     case 52:
     case 53:
     case 54:

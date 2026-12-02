@@ -29,7 +29,7 @@ void set_overlay_kind_from_callback(void)
 
     callback_input = D_A0700140;
     work_offset = (unsigned long)&D_000012F0;
-    overlay_base = D_A0700F40;
+    overlay_base = devkit_state_block_pointer;
     overlay_work = (OverlayWork *)(overlay_base + work_offset);
     overlay_work->kind = devkit_kind_callback_owner[0]->callback(&callback_input);
 }

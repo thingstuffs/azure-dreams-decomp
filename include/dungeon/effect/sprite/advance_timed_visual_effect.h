@@ -86,9 +86,9 @@ typedef struct {
 void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
 
 extern Row_818FF19C_Rect8 D_80024028;
-extern Row_818FF19C_Rect8 D_80024030;
+extern Row_818FF19C_Rect8 tiled_fade_initial_tile_rect;
 extern M2C_UNK D_80024750;
-extern Row_818FF5B8_Copy12 D_80025E64;
+extern Row_818FF5B8_Copy12 mirrored_sprite_commands_template;
 void expire_effect_at_unit_scale(ParticleCleanupEffectBody *state_data, struct ObjectPosition *unused, SpriteFrameState *scale_data);
 void finish_timed_visual_effect(void *object);
 void advance_timed_visual_effect(ParticleCleanupEffectBody *state, void *position, void *visual);

@@ -4,22 +4,12 @@
 #include "shared/sprite_frame_state.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
+#include "shared/object_node.h"
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "m2c_compat.h"
 #include "records/Rec_func_800A9E70_arg0.h"
-
-typedef struct S_80175E6C_5 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} S_80175E6C_5;
-
-typedef struct S_80175E6C_6_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_80175E6C_6_pre;   /* the 0x14 bytes before ((Rec_D_800E3D7C *)arg3)->unk_60.as_pv in select_nearby_target_and_start_action, addressed as ((Rec_D_800E3D7C *)arg3)->unk_60.as_pv[-1] */
 
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item.h"
@@ -44,7 +34,7 @@ s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosit
     u16 reference_found;
     s32 result;
     ActorRecord *neighbor;
-    S_80175E6C_5 *target_pos;
+    SpriteFrameState *target_pos;
     ActorRecord *target;
 
     target = NULL;
@@ -78,10 +68,10 @@ s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosit
         action_state->action_id = 0x17;
         action_state->action_phase = 0;
         action_state->unk_8C.word = 0;
-        target_pos = ((S_80175E6C_6_pre *)actor->target)[-1].unk_00;
+        target_pos = NODE_HEADER(actor->target)->sprite;
         actor->facing = get_rounded_facing_and_rounding_flag(actor_pos_arg->tile_x,
-            actor_pos_arg->tile_y, target_pos->unk_24,
-            target_pos->unk_25, &distance);
+            actor_pos_arg->tile_y, target_pos->tile_x,
+            target_pos->tile_y, &distance);
         actor_pos_arg->frameTable = D_80176348;
         select_sprite_entry(actor_pos_arg, D_80176348[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
             >> 9) & 7], 0);

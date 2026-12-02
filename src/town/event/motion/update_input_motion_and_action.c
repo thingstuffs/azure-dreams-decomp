@@ -1,4 +1,5 @@
 #include "shared/position_query.h"
+struct TownPlayerRecord;
 #include "town/event/mesh_motion.h"
 #include "common.h"
 #include "town/event/motion_step_data.h"
@@ -12,15 +13,15 @@
 #include "town/player.h"
 #include "town/player/position.h"
 #include "town/event/target_record_angles_g00590.h"
+#include "town/player/ground_input_fallback_g00532.h"
 struct TownObj;
 struct TownVec;
 
-extern void initialize_action_object(void *controller, void *object, s32 update_value);
 extern void initialize_record_with_pointer_and_code(void *controller, void *object, s32 update_value);
 
 
 /* Updates input-driven motion and handles object action transitions. */
-void update_input_motion_and_action(void *controller, ObjectPosition *object, s32 update_arg) {
+void update_input_motion_and_action(TownPlayerRecord *controller, ObjectPosition *object, s32 update_arg) {
     s32 saved_arg;
     GameWork *buttons;
     PositionRotationPair *position;
@@ -82,7 +83,7 @@ void update_input_motion_and_action(void *controller, ObjectPosition *object, s3
     wave = rcos(position->angle - 0x400);
     *(s32 *)position += 0x500000 - (wave << 10);
     rise = town_orbit_radius;
-    *(u16 *)((u8 *)controller + 0x10) = position->angle;
+    controller->facing = position->angle;
 
     if (rise < 0x800) {
         town_orbit_radius = rise + 0x80;

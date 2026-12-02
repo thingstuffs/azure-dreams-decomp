@@ -25,6 +25,7 @@
 extern s32 check_directional_move_and_terrain();
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/item/actor_target.h"
 
 
 
@@ -304,7 +305,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
     attempt = (s16)sample_terrain_surface_height(
         (position->tile_x << 6) | 0x20,
         (position->tile_y << 6) | 0x20,
-        (s16)(actor->ground_height - 0x20));
+        actor->ground_height - 0x20);
     if (attempt < 0x200) {
         actor->ground_height = attempt;
     }

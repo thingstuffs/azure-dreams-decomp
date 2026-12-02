@@ -10,10 +10,10 @@
 #include "town/player/input.h"
 
 /* Set up the entity state and motion, then install its handler table. */
-void initialize_motion_action(TownObjectRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite) {
+void initialize_motion_action(TownPlayerRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite) {
     entity->step_sound_timer = 6;
     store_input_angle(entity);
     accelerate_toward_input_keep_speed(motion);
     dispatch_selected_entry_if_nonzero(approach_action_handler_table, entity, sprite);
-    entity->unk_00 = dispatch_actor_input_actions;
+    entity->action_callback = dispatch_actor_input_actions;
 }

@@ -18,7 +18,7 @@ ObjectNodeHeader *card_boot_create_choice_panel(ObjectNodeHeader *owner, s32 sto
     ObjectNodeHeader *object;
     void *data;
 
-    object = D_8002B850;
+    object = card_boot_choice_panel_node;
     data = NODE_BODY(object);
     if (find_active_list_node(object) == 0) {
         object = initialize_scene_object_in_buffer(0, object, 0x45);

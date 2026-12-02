@@ -1,6 +1,7 @@
 /* Actor action initializers that select handlers, counters, facing values, and sounds. */
 #include "dungeon/actor/object/initialize_action_object_type_three.h"
 #include "dungeon/actor/object.h"
+#include "town/player/record.h"
 
 
 /*
@@ -70,10 +71,10 @@ void initialize_action_object_and_play_sound(s32 **object, s32 unused, s32 conte
 }
 
 /* Selects D_800D0118 and installs dispatch_actor_interaction_with_fallback with count 6. */
-void initialize_interaction_fallback_action(ovl_16b08_local_7FFF6D14_InitState *state, void *unused, void *context) {
+void initialize_interaction_fallback_action(TownPlayerRecord *state, void *unused, void *context) {
     dispatch_selected_entry_if_nonzero(D_800D0118, state, context);
-    state->callback = (void *)dispatch_actor_interaction_with_fallback;
-    state->count = 6;
+    state->action_callback = (void *)dispatch_actor_interaction_with_fallback;
+    state->timer = 6;
 }
 
 /*
@@ -88,9 +89,9 @@ void initialize_action_object_with_counter(TownObjectRecord *object, s32 unused,
 }
 
 /* Selects movement_action_handler_table and installs update_actor_movement_and_interaction. */
-void initialize_actor_movement_interaction_action(ovl_16b08_local_7FFF6DBC_InitState *state, void *unused, void *context) {
+void initialize_actor_movement_interaction_action(TownPlayerRecord *state, void *unused, void *context) {
     dispatch_selected_entry_if_nonzero(movement_action_handler_table, state, context);
-    state->callback = (void *)update_actor_movement_and_interaction;
+    state->action_callback = update_actor_movement_and_interaction;
 }
 
 /*
@@ -131,11 +132,11 @@ void init_radial_effects_action(ovl_16b08_local_7FFF6F00_InitState *state, Objec
  * Stores the shared angle, selects countdown_action_handler_table, and installs
  * update_ground_countdown_unless_busy with count 6.
  */
-void initialize_busy_checked_countdown_action(ovl_16b08_local_7FFF6F40_InitState *state, void *argument, void *context) {
+void initialize_busy_checked_countdown_action(TownPlayerRecord *state, void *argument, void *context) {
     store_input_angle(state);
     dispatch_selected_entry_if_nonzero(countdown_action_handler_table, state, context);
-    state->callback = (void *)update_ground_countdown_unless_busy;
-    state->count = 6;
+    state->action_callback = update_ground_countdown_unless_busy;
+    state->timer = 6;
 }
 
 /* Installs update_actor_interaction_actions and sets the action counter to 0x13. */

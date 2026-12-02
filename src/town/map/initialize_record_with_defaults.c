@@ -7,7 +7,7 @@
 #include "town/map.h"
 #include "town/player/object.h"
 #include "town/scene.h"
-extern M2C_UNK D_800D0E60;
+extern M2C_UNK town_default_node_bounds;
 
    /* arg1 in initialize_record_with_defaults */
 
@@ -18,6 +18,6 @@ void initialize_record_with_defaults(TownObjectRecord *record_data, ObjectPositi
 
     NODE_HEADER(record_data)->update_callback = &retire_object_on_check_or_callback;
     record_data->state_callback.as_s32 = 0;
-    init_scene_node_mode_3(record_data, context, &D_800D0E60);
+    init_scene_node_mode_3(record_data, context, &town_default_node_bounds);
     context->z.v = 0;
 }

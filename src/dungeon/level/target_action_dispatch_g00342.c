@@ -10,8 +10,8 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, s32 entry_value) 
     s16 slot;
     s32 free_slot;
     s32 entry_type;
-    D_800E3648_entry *entries;
-    D_800E3648_entry *entry;
+    DungeonItemEntry *entries;
+    DungeonItemEntry *entry;
 
     entry_type = type_id;
     slot = find_entry_at_tile_coordinates(x, y, z);
@@ -23,12 +23,12 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, s32 entry_value) 
         slot = free_slot;
     }
     clear_slot_and_detach_entity(slot);
-    entries = (D_800E3648_entry *)floor_objects;
+    entries = floor_objects;
     entry = &entries[slot];
-    entry->field1 = ITEM_KIND_TRAP;
-    entry->field3 = 0xC0;
-    entry->field0 = entry_type;
-    entry->field2 = 0;
+    entry->kind = ITEM_KIND_TRAP;
+    entry->unk_03 = 0xC0;
+    entry->unk_00 = entry_type;
+    entry->amount = 0;
     dungeon_floor_object_positions[slot].field6 = (s8) x;
     dungeon_floor_object_positions[slot].field7 = (s8) y;
     cycle_map_cell_flags(x, y, TILE_HAS_OBJECT);
@@ -73,7 +73,7 @@ s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *object, s32
         slot_base = (u8 *) dungeon_floor_object_positions;
         status = (StatusEntry *) (slot_base + slot_index * 0x18);
         if (status->flags & 0x40) {
-            select_record_entry_and_value(status, floor_object_sprite_sources[floor_objects[slot_index * 4]], 0);
+            select_record_entry_and_value(status, floor_object_sprite_sources[floor_objects[slot_index].unk_00], 0);
             status->flags &= 0xF7FF;
         }
     }

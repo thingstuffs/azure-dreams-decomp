@@ -24,7 +24,7 @@ s32 dispatch_active_town_object_script(TownObjectRecord *object, MovingCollider 
 
     if (control->head.selected == &owner->head) {
         s32 index = control->selected_face;
-        if (owner->pending_flags[D_800CFDD8[index]] != 0) {
+        if (owner->pending_flags[selected_face_owner_flag_indices[index]] != 0) {
             if (control->pending_flags[index] == 1) {
                 if (scene_object_payload_alias == (s32)&D_800924EC) {
                     vtable = object->state_handlers;
@@ -69,7 +69,7 @@ void update_actor_surface_motion(TownObjectRecord *actor, void *subject, ObjectP
     void *actor_callback;
     HeightBandValues *values;
 
-    surface_height = get_min_surface_probe_capped(motion, ((u8 *)&position_query_scratch));
+    surface_height = get_min_surface_probe_capped(motion, &position_query_scratch);
     apply_bound_adjustments(subject, motion);
     resolve_collider_overlaps(subject, motion);
     if (*((u8 *)subject + 0x3B) == 0) {

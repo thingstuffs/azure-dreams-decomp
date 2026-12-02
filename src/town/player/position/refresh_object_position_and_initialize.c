@@ -9,7 +9,7 @@
 
 
 /* Conditionally refreshes object data before passing it to initialize_record_with_handler_table. */
-void refresh_object_position_and_initialize(void *context, ObjectPosition *object, SpriteFrameState *sprite) {
+void refresh_object_position_and_initialize(TownPlayerRecord *context, ObjectPosition *object, SpriteFrameState *sprite) {
     ObjectPosition *state;
 
     if (town_actor_control.collider.pending_flags[1] != 0) {

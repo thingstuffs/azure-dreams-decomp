@@ -16,7 +16,7 @@ typedef struct {
 } Block12;
 
 
-extern Block12 D_800E233C;
+extern Block12 attached_effect_sprite_source;
 
 typedef struct S_800D4AB0_0 {
     u8 pad_00[0x5A];
@@ -62,7 +62,7 @@ void create_attached_effect(Rec_func_800247B8_arg0 *owner, void *unused_motion, 
         render_data->color.c.r = 0x80;
         render_data->scale_y = 0;
         render_data->scale_x = 0;
-        (*(Block12 *)((u8 *)effect + 0x96)) = D_800E233C;
+        (*(Block12 *)((u8 *)effect + 0x96)) = attached_effect_sprite_source;
         render_data->source = ((void *)effect) + 0x96;
     }
 }

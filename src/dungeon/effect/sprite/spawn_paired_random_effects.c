@@ -32,7 +32,7 @@ void spawn_paired_random_effects(ObjectNodeHeader *source, s16 effect_param, s32
             effect->position->z.w.i =
                 (source->position->z.w.i + (rand() & 0x3F)) - 0x20;
             render_data = effect->sprite;
-            render_data->source = D_8002822C;
+            render_data->source = paired_random_effect_sprite_commands;
             render_data->scale_y = 0x1000;
             render_data->scale_x = 0x1000;
             render_data->color.word = render_param;

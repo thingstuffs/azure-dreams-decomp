@@ -9,7 +9,7 @@
 
 #include "town/scene/flags.h"
 
-extern u8 D_80018A0C[16];
+extern u8 nico_house_gated_cycle_response_entries[16];
 
 /* Selects a response and advances the four-state counter for event 11. */
 s32 select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s32 event_id)
@@ -27,7 +27,7 @@ s32 select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s32 
         return result;
     }
 
-    event_table = D_80018A0C;
+    event_table = nico_house_gated_cycle_response_entries;
     result = apply_entry_position(event_table, scene_event_lookup_context, context, event_id);
     state_index = read_script_flag_range(F_sbs34_pad16, 2);
 
@@ -46,7 +46,7 @@ s32 select_response_cycling_sbs34_state(TownObjectSet *context, s32 unused, s32 
         }
     }
 
-    if (resolve_entry_flag(D_80018A0C, context, event_id) == 0) {
+    if (resolve_entry_flag(nico_house_gated_cycle_response_entries, context, event_id) == 0) {
         return result;
     }
     return (s32) D_8001B333;

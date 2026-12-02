@@ -14,21 +14,21 @@ void (*const dungeon_18d6800_entry)(ReachableTileTravelBody *, ObjectPosition *,
 #include "m2c_compat.h"
 #include "shared/entity.h"
 
-/* Adds a computed gain to the target's stored value, doubling it when flagged. */
-void interpolate_view_parameters(EntityRec *target, s32 gain_param, void *record) {
+/* Adds a random gain to the target actor's pending HP delta (doubled when its HP is odd), then caps and applies it. */
+void interpolate_view_parameters(ActorRecord *target, s32 gain_param, void *record) {
     s32 base_gain;
     register s32 gain;
 
     if (try_trigger_target_record_effect(target, 1, record) == 0) {
         base_gain = get_random_scaled_value(gain_param & 0xFF) + 8;
         gain = base_gain;
-        if (target->unk_28 & 1) {
+        if (target->hp & 1) {
             gain = base_gain << 1;
         }
-        target->unk_64 = (u16) (((u16)target->unk_64) + gain);
+        target->hp_delta = (u16) (((u16)target->hp_delta) + gain);
         cap_pending_actor_value_delta(target);
         base_gain = 0x8004;
-        create_actor_value_popup(base_gain, target, (s16) ((u16)target->unk_64), 1);
+        create_actor_value_popup(base_gain, target, (s16) ((u16)target->hp_delta), 1);
         apply_clamped_actor_value_delta(target);
     }
 }
@@ -849,10 +849,10 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
     s16 grid_x;
     s16 grid_y;
     SpriteFrameState *source_data;
-    B28_818B7F38_S_80025738_7 *destination;
+    ObjectPosition *destination;
     ObjectNodeHeader *source_header;
     ActorRecord *owner;
-    B28_818B7F38_S_80025738_8 *target;
+    ActorRecord *target;
     ObjectPosition *source_position;
     SpriteFrameState *tile_data;
 
@@ -904,20 +904,20 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
         }
         if (target != NULL) {
             state->target = target;
-            destination = ((B28_818B7F38_S_80025738_14_pre *)(owner->target))[-1].unk_00;
-            target_dx = destination->unk_00.w.i;
+            destination = NODE_HEADER((owner->target))->position;
+            target_dx = destination->x.w.i;
             target_dx -= motion_in->x.w.i;
             if (target_dx < 0) {
                 target_dx = 0 - target_dx;
             }
             frame.offset.distance[0] = (u16) target_dx;
-            target_dy = destination->unk_04.w.i;
+            target_dy = destination->y.w.i;
             target_dy -= motion_in->y.w.i;
             target_dy = abs(target_dy);
             frame.offset.distance[1] = (u16) target_dy;
             target = owner->target;
             current_z = motion_in->z.w.i;
-            target_dz = target->unk_88;
+            target_dz = target->ground_height;
             target_dz -= current_z;
             target_delta_cursor = (u16 *)((u8 *)&frame.out_x + 2);
             target_dz = abs(target_dz);
@@ -935,12 +935,12 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             if (target_ticks == 0) {
                 state->travel_ticks = 1;
             }
-            motion_in->velocity_x.v = ((s32) (destination->unk_00.v
+            motion_in->velocity_x.v = ((s32) (destination->x.v
                 - motion_in->x.v) / state->travel_ticks);
-            motion_in->velocity_y.v = ((s32) (destination->unk_04.v
+            motion_in->velocity_y.v = ((s32) (destination->y.v
                 - motion_in->y.v) / state->travel_ticks);
             motion_in->velocity_z.v =
-                ((s32) ((((B28_818B7F38_S_80025738_14 *)(owner->target))->unk_88 << 0x10)
+                ((s32) ((owner->target->ground_height << 0x10)
                 - motion_in->z.v) / state->travel_ticks);
             spawn_owner_random_variant_effect(state, motion_in);
             next_phase = state->spell.phase + 1;
@@ -975,17 +975,17 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
                 saved_y = tile_y;
                 last_tile_x = tile_x;
             }
-            destination = (B28_818B7F38_S_80025738_7 *)&frame.out_x;
+            destination = (ObjectPosition *)&frame.out_x;
             index = 1;
             path_delta_cursor = (u16 *)((u8 *)&frame.out_x + 2);
             world_x = ((last_tile_x << 16) >> 10) + ((dir_step_x[(s16) state->direction] + 1) << 5);
-            destination->unk_00.w.i = world_x;
+            destination->x.w.i = world_x;
             world_y = ((saved_y << 16) >> 10) + ((dir_step_y[(s16) state->direction] + 1) << 5);
-            destination->unk_04.w.i = world_y;
-            destination->unk_08.w.i = motion_in->z.w.i + 0x20;
-            frame.offset.distance[0] = abs(destination->unk_00.w.i - motion_in->x.w.i);
-            frame.offset.distance[1] = abs(destination->unk_04.w.i - motion_in->y.w.i);
-            frame.offset.distance[2] = abs(destination->unk_08.w.i - motion_in->z.w.i);
+            destination->y.w.i = world_y;
+            destination->z.w.i = motion_in->z.w.i + 0x20;
+            frame.offset.distance[0] = abs(destination->x.w.i - motion_in->x.w.i);
+            frame.offset.distance[1] = abs(destination->y.w.i - motion_in->y.w.i);
+            frame.offset.distance[2] = abs(destination->z.w.i - motion_in->z.w.i);
             state->travel_ticks = frame.offset.distance[0];
             do {
                 if (((B28_818B7F38_S_80025738_11 *)path_delta_cursor)->unk_18 > state->travel_ticks) {
@@ -999,11 +999,11 @@ void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, Obje
             if (path_ticks == 0) {
                 state->travel_ticks = 1;
             }
-            motion_in->velocity_x.v = ((s32) (destination->unk_00.v
+            motion_in->velocity_x.v = ((s32) (destination->x.v
                 - motion_in->x.v) / state->travel_ticks);
-            motion_in->velocity_y.v = ((s32) (destination->unk_04.v
+            motion_in->velocity_y.v = ((s32) (destination->y.v
                 - motion_in->y.v) / state->travel_ticks);
-            motion_in->velocity_z.v = ((s32) (destination->unk_08.v
+            motion_in->velocity_z.v = ((s32) (destination->z.v
                 - motion_in->z.v) / state->travel_ticks);
             spawn_owned_random_spin_effect(state, motion_in);
             next_phase = 6;

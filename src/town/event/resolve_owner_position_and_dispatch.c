@@ -72,7 +72,7 @@ void resolve_owner_position_and_dispatch(Rec_D_80082D58 *object, MovingCollider 
     resolved_pos->y.v = view_reference_entity.y.v;
     resolved_pos->z.v = view_reference_entity.z.v + view_reference_bounds.offset_z;
 
-    get_min_surface_probe_capped(resolved_pos, ((u8 *)&position_query_scratch));
+    get_min_surface_probe_capped(resolved_pos, &position_query_scratch);
     apply_bound_adjustments(owner, resolved_pos);
     resolve_collider_overlaps(owner, resolved_pos);
 

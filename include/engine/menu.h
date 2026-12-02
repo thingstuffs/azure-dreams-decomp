@@ -12,6 +12,7 @@ struct ObjectNodeHeader;
 #include "engine/menu/animated_panel.h"
 
 struct ObjA464;
+struct ColorCommand;
 struct AnimatedMenuPanelBody;
 struct S_800506BC_Ctx;
 struct S_800506BC_Obj;
@@ -130,7 +131,7 @@ void handle_animated_selection_menu_input(AnimatedSelectionMenuBody *menu);
 void handle_selection_menu_input(void *object);
 
 /* init_paired_packet_records.c */
-void *init_paired_packet_records(void *record, const void *source);
+void *init_paired_packet_records(struct ColorCommand *line, const RECT *rect);
 
 /* init_packet_pair_and_gradient.c */
 void init_packet_pair_and_gradient(u8 *packets, const RECT *rect);

@@ -70,9 +70,9 @@ typedef struct S_800B1390_1 {
 } S_800B1390_1;
 
 void position_shop_row_widgets(ShopWindow *menu);
-extern M2C_UNK D_800788E0;
+extern M2C_UNK shop_window_sprite_commands;
 extern FrameNode shop_cursor_template;
-extern M2C_UNK D_800D15F4;
+extern M2C_UNK shop_row_highlight_commands;
 extern s32 D_800B0824[];
 extern void initialize_shop_parts(void *, void *, void *);
 

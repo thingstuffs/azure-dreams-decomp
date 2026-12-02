@@ -33,7 +33,7 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
     s32 count;
     s32 next_state;
     u8 state;
-    ObjectNodeHeader *target;
+    ActorRecord *target;
 
     special = 0;
     state = action->action_phase;
@@ -88,9 +88,9 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
 
             action->action_state_flags &= 0xFF7F;
             if (special != 0) {
-                target = (ObjectNodeHeader *)primary_actor_record;
+                target = primary_actor_record;
                 actor->target = target;
-                item_id = (target - 1)->sprite;
+                item_id = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = item_id->tile_x;
                 actor->target_tile_y = item_id->tile_y;
             } else {
@@ -98,7 +98,7 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
                 if (item_action_definitions[((u8)item_id)].kind == 2) {
                     target = actor->target;
                     if (target != 0) {
-                        item_id = (target - 1)->sprite;
+                        item_id = NODE_HEADER(target)->sprite;
                         actor->target_tile_x = item_id->tile_x;
                         actor->target_tile_y = item_id->tile_y;
                     }

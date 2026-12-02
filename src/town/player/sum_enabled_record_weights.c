@@ -6,7 +6,7 @@ typedef struct {
     u8 bytes[8];
 } ByteBlock8;
 
-extern ByteBlock8 D_80016164;
+extern ByteBlock8 enabled_record_type_weights;
 
 /* Sum the weights selected by type flags for enabled records. */
 s32 sum_enabled_record_weights(void) {
@@ -20,7 +20,7 @@ s32 sum_enabled_record_weights(void) {
 
     total_weight = 0;
     type_table = **(u8 ***)((u8 *)town_scene_root + 0x30);
-    weights = D_80016164;
+    weights = enabled_record_type_weights;
     record_index = total_weight;
     do {
         record_data = *(u8 **)((u8 *)town_scene_root + 0x38);

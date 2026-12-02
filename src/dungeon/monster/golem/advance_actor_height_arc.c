@@ -19,12 +19,6 @@
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 
-
-typedef struct S_80172D08_4_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} S_80172D08_4_pre;   /* the 0x18 bytes before owner in advance_actor_height_arc, addressed as owner[-1] */
-
 extern u8 golem_action_continuation_address;
 
 /* Advances the actor's movement state, height arc, and return to its tile. */
@@ -59,7 +53,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                        dir_step_x[direction]) << 6) + 0x20) & 0xFFE0,
                     (((record->tile_y +
                        dir_step_y[direction]) << 6) + 0x20) & 0xFFE0,
-                    (s16)(actor->ground_height - 0x20));
+                    actor->ground_height - 0x20);
                 if ((u16)(terrain_height - actor->ground_height + 0x3F) >= 0x7F) {
                     action->unk_AC.parts.motion_flag = 1;
                 }
@@ -118,10 +112,10 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                 void *owner;
 
                 owner = actor->target;
-                owner = ((S_80172D08_4_pre *)owner)[-1].unk_00;
+                owner = NODE_HEADER(owner)->position;
                 arc_sample = rsin(action->action_timer << 7) >> 4;
                 fall_step = entity_height_offsets[
-                    ((ActorRecord *)actor->target)->species] + 0x20;
+                    actor->target->species] + 0x20;
                 scaled_arc = arc_sample * fall_step;
                 height_delta = (((ObjectPosition *)owner)->z.w.i - actor->ground_height) << 13;
                 height_delta *= 0x11 - action->action_timer;
@@ -146,7 +140,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                        dir_step_x[direction >> 1]) << 6) + 0x20) & 0xFFE0,
                     (((record->tile_y +
                        dir_step_y[direction >> 1]) << 6) + 0x20) & 0xFFE0,
-                    (s16)(actor->ground_height - 0x20));
+                    actor->ground_height - 0x20);
                 arc_sample = rsin(action->action_timer << 7);
                 signed_terrain_height = terrain_height << 16;
                 signed_terrain_height >>= 16;
@@ -219,10 +213,10 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                 void *owner;
 
                 owner = actor->target;
-                owner = ((S_80172D08_4_pre *)owner)[-1].unk_00;
+                owner = NODE_HEADER(owner)->position;
                 arc_sample = rsin(action->action_timer << 8);
                 height_delta = ((ObjectPosition *)owner)->z.w.i -
-                           entity_height_offsets[((ActorRecord *)actor->target)->species] -
+                           entity_height_offsets[actor->target->species] -
                            actor->ground_height;
                 height_delta <<= 13;
                 height_offset = height_delta * action->action_timer;
@@ -248,7 +242,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                        dir_step_x[direction >> 1]) << 6) + 0x20) & 0xFFE0,
                     (((record->tile_y +
                        dir_step_y[direction >> 1]) << 6) + 0x20) & 0xFFE0,
-                    (s16)(actor->ground_height - 0x20));
+                    actor->ground_height - 0x20);
                 arc_sample = rsin(action->action_timer << 8);
                 signed_terrain_height = terrain_height << 16;
                 signed_terrain_height >>= 16;

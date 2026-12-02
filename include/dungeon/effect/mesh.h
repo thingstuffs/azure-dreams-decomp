@@ -261,7 +261,7 @@ extern s32 D_8002548C;
 
 extern SpritePartCommand arc_trail_part_commands[7];
 
-extern SpritePartCommand D_80024A64[];
+extern SpritePartCommand player_trail_sprite_commands[];
 extern u8 D_80025940[];
 
 #endif

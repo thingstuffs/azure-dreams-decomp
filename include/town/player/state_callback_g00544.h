@@ -1,5 +1,6 @@
 #ifndef TOWN_PLAYER_STATE_CALLBACK_G00544_H
 #define TOWN_PLAYER_STATE_CALLBACK_G00544_H
+struct TownPlayerRecord;
 /* Dispatch state callbacks by mode. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_8009A688. */
 
@@ -16,7 +17,7 @@ extern TownPlayerStateCallback slot_status_callbacks[];
 extern s32 *town_player_action_callback[3];
 
 /* Functions defined in this translation unit. */
-void dispatch_state_callback_by_mode(void *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
-void forward_state_callback_dispatch(void *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 mode);
+void dispatch_state_callback_by_mode(struct TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 unused);
+void forward_state_callback_dispatch(struct TownPlayerRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite, s32 mode);
 
 #endif

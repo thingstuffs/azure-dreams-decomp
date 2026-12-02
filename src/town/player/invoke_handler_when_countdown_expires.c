@@ -10,15 +10,15 @@
 
 
 /* Decrements the state countdown and invokes its handler when it expires. */
-void invoke_handler_when_countdown_expires(TownObjectRecord *state, ObjectPosition *update_ctx, SpriteFrameState *handler_ctx) {
+void invoke_handler_when_countdown_expires(TownPlayerRecord *state, ObjectPosition *update_ctx, SpriteFrameState *handler_ctx) {
     s16 countdown;
 
     resolve_collision_axis_order((update_ctx));
-    if (state->unk_0A == 0) {
+    if (state->timer == 0) {
         dispatch_selected_entry_if_nonzero(countdown_expiry_direction_frames, state, handler_ctx);
     }
-    countdown = (u16) state->unk_0A - 1;
-    state->unk_0A = countdown;
+    countdown = (u16) state->timer - 1;
+    state->timer = countdown;
     if ((countdown << 0x10) <= 0) {
         init_actor_action_state(state, update_ctx, handler_ctx);
     }

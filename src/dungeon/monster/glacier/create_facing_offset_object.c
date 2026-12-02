@@ -108,7 +108,7 @@ void create_facing_offset_object(ActorRecord *owner, ObjectPosition *position, S
         payload->x.v = (((block->tile_x << 6) + 0x20) << 0x10);
         payload->y.v = (((block->tile_y << 6) + 0x20) << 0x10);
         payload->z.v = sample_terrain_surface_height((u16)payload->x.w.i, ((u16)(payload->y.w.i)),
-            (s16)(position->z.w.i - 0x20)) << 0x10;
+            position->z.w.i - 0x20) << 0x10;
         block->angle_copy = owner->facing;
         block->angle_index = (owner->facing >> 9) & 7;
         child = allocated->sprite;

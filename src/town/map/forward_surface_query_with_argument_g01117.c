@@ -81,7 +81,7 @@ s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height,
     result_plane = plane_out;
     scratch = (MapSurfacePlaneScratch *)0x1F800000;
     scratch->plane_range.best = 0x400;
-    scratch->result = (void *)D_800CFCAC;
+    scratch->result = (void *)town_default_surface_plane;
     masked_y = query_y & 0x3F;
     globals = &g_game_work;
     world = &globals->map;

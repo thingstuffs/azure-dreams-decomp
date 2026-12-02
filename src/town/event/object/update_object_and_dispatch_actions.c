@@ -1,4 +1,5 @@
 #include "shared/position_query.h"
+struct TownPlayerRecord;
 #include "common.h"
 #include "town/scene/collision.h"
 #include "shared/game_work.h"
@@ -7,23 +8,19 @@
 #include "town/event/object.h"
 #include "town/player/motion.h"
 #include "town/player/position.h"
+#include "town/player/ground_input_fallback_g00532.h"
+#include "town/player.h"
 
 struct TownObj;
 struct TownVec;
 
-typedef struct Obj800AD0E4 {
-    u8 pad0[0xA];
-    u16 field_A;
-} Obj800AD0E4;
 
-extern void initialize_scene_action_record(Obj800AD0E4 *, void *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern void initialize_actor_action_state(void *, ObjectPosition *, struct SpriteFrameState *);
-extern void initialize_action_object(Obj800AD0E4 *, void *, s32);
+extern void initialize_actor_action_state(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
 extern void apply_velocity_friction(ObjectPosition *);
 extern void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, struct TownVec **vec_ptr);
 
 /* Update the object and dispatch actions based on its value, timer, and state flags. */
-void update_object_and_dispatch_actions(Obj800AD0E4 *timer_obj, ObjectPosition *object, SpriteFrameState *sprite) {
+void update_object_and_dispatch_actions(TownPlayerRecord *timer_obj, ObjectPosition *object, SpriteFrameState *sprite) {
     GameWork *state = &g_game_work;
     s16 next_value;
     u16 timer;
@@ -34,17 +31,17 @@ void update_object_and_dispatch_actions(Obj800AD0E4 *timer_obj, ObjectPosition *
 
     if ((next_value - object->z.w.i) >= 4) {
         if (town_actor_control.collider.pending_flags[1] == 0) {
-            initialize_action_object(timer_obj, object, (s32)sprite);
+            initialize_action_object(timer_obj, object, sprite);
             return;
         }
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity(object, next_value, &position_query_scratch);
     }
 
-    timer = timer_obj->field_A - 1;
-    timer_obj->field_A = timer;
+    timer = timer_obj->timer - 1;
+    timer_obj->timer = timer;
     if ((s16)timer < 0) {
-        initialize_scene_action_record(timer_obj, object, (s32)sprite);
+        initialize_scene_action_record(timer_obj, object, sprite);
         return;
     }
 

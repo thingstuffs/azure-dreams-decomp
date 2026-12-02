@@ -1,33 +1,33 @@
 #include "common.h"
 #include "engine/menu.h"
+#include "slus/display_commands.h"
 
-/* Initializes two 12-byte records from alternating source bytes and returns the end pointer. */
-void *init_paired_packet_records(void *record, const void *source)
+/* Fills the two outline commands (three-point lines, the second mirrored in x and y) for a rectangle and
+ * returns the command after them. */
+void *init_paired_packet_records(ColorCommand *line, const RECT *rect)
 {
-    const u8 *src = source;
+    line->color = 0x586868;
+    line->code = 0x48;
+    line->x = rect->x;
+    line->y = rect->y;
+    line->width = rect->w;
+    line->height = rect->h;
 
-    *(u32 *)((u8 *)record + 4) = 0x586868;
-    *((u8 *)record + 1) = 0x48;
-    *((u8 *)record + 2) = src[0];
-    *((u8 *)record + 3) = src[2];
-    *((u8 *)record + 0xA) = src[4];
-    *((u8 *)record + 0xB) = src[6];
+    line++;
 
-    record = (u8 *)record + 0xC;
-
-    *(u32 *)((u8 *)record + 4) = 0x98B8B8;
-    *((u8 *)record + 1) = 0x48;
-    *((u8 *)record + 2) = src[0];
-    *((u8 *)record + 3) = src[2];
-    *((u8 *)record + 0xA) = src[4];
+    line->color = 0x98B8B8;
+    line->code = 0x48;
+    line->x = rect->x;
+    line->y = rect->y;
+    line->width = rect->w;
     {
         u8 last_byte;
         void *records_end;
 
-        last_byte = src[6];
-        *((u8 *)record + 0) = 3;
-        records_end = (u8 *)record + 0xC;
-        *((u8 *)record + 0xB) = last_byte;
+        last_byte = rect->h;
+        line->flags = 3;
+        records_end = line + 1;
+        line->height = last_byte;
         return records_end;
     }
 }

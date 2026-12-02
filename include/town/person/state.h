@@ -143,7 +143,7 @@ extern u8 D_800D61C4[];
 extern u8 D_800D61CC[];
 extern u8 D_800D61F4[];
 extern u8 D_800D6200[];
-extern s32 D_800D6540[];
+extern s32 reaction_object_heading_entries[];
 extern s32 D_800D68D4[];
 extern s32 D_800D6A70[];
 extern u16 D_80100D62;

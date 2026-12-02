@@ -21,7 +21,7 @@ s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 void *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 s32 probe_directional_neighbor(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/item/position.h"
-s32 select_actor_route_target(u8 *actor_held, s32 kind, u8 *work_p, u16 *out);
+s32 select_actor_route_target(u8 *actor_held, s32 kind, struct ActorRecord *actor, u16 *out);
 #include "dungeon/actor/state.h"
 
 extern TileObject D_80082E80_b __asm__("D_80082E80");
@@ -128,7 +128,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
                         return;
                     }
                 } else {
-                    select_actor_route_target(sprite, move_state->route_room, (u8 *)actor,
+                    select_actor_route_target(sprite, move_state->route_room, actor,
                         &move_state->action_state_flags);
                 }
             }
@@ -206,7 +206,7 @@ void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, Sp
         }
         turn_index = (s16) sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
             (sprite->tile_y << 6) | 0x20,
-            (s16) (actor->ground_height - 0x20));
+            actor->ground_height - 0x20);
         if (turn_index < 0x200) {
             actor->ground_height = turn_index;
         }

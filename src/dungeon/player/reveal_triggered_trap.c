@@ -1,14 +1,14 @@
 #include "common.h"
 #include "dungeon/player.h"
+#include "shared/dungeon_item_entries.h"
 
-extern u8 floor_objects[];
 
 /* Clears a triggered trap's hidden bit unless bit 0x40 protects it, returning 0 when it was hidden. */
 s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, struct TileObject *unused_sprite, ActorRecord *unused_target) {
     s32 slot;
-    u8 *entry;
+    DungeonItemEntry *entry;
     s32 result;
-    u8 *base;
+    DungeonItemEntry *base;
     u8 flags;
 
     slot = actor->unk_100;
@@ -16,9 +16,9 @@ s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, 
     if (slot >= 0) {
         base = floor_objects;
 
-        entry = base + slot * 4;
+        entry = base + slot;
 
-        flags = entry[3];
+        flags = entry->unk_03;
         if (!(flags & 0x80)) {
             return 1;
         }
@@ -26,7 +26,7 @@ s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, 
             result = 0;
             return result;
         }
-        entry[3] = flags & 0x7F;
+        entry->unk_03 = flags & 0x7F;
         result = 0;
     }
 

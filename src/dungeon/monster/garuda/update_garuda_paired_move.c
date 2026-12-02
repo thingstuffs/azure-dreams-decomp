@@ -304,13 +304,13 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
             sprite->tile_x = partner_sprite->unk_24 + dir_step_x[direction];
             sprite->tile_y = partner_sprite->unk_25 + dir_step_y[direction];
             landing_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20, (sprite->tile_y << 6) | 0x20,
-                (s16) (motion->unk_08.w.i - 0x80));
+                motion->unk_08.w.i - 0x80);
             entity->ground_height = landing_height;
             if (landing_height >= 0x201) {
                 continue;
             }
             partner_height = sample_terrain_surface_height((partner_sprite->unk_24 << 6) | 0x20, (partner_sprite->unk_25 << 6) | 0x20,
-                (s16) (motion->unk_08.w.i - 0x80));
+                motion->unk_08.w.i - 0x80);
             partner->unk_88 = partner_height;
             if ((s16) partner_height >= 0x201) {
                 continue;

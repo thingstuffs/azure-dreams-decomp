@@ -40,7 +40,7 @@ void update_object_motion_and_flags(TownObjectRecord *obj, ObjectPosition *callb
 
     state = obj->bounds_index;
     if (state == 0) {
-        node->bounds = &D_800D5028;
+        node->bounds = &person_default_collision_bounds;
     } else if (state == 1) {
         node->bounds = &D_800D5040;
     } else {
@@ -101,6 +101,6 @@ void initialize_person_object(TownObjectRecord *object, ObjectPosition *context,
     object->roam_range_x = 0x40;
     object->roam_range_y = 0x40;
     clear_object_status_and_dispatch_target(object, animation, **object->animation_tables.as_pps32, 0);
-    init_scene_node_mode_1(object, context, &D_800D5028);
+    init_scene_node_mode_1(object, context, &person_default_collision_bounds);
     dispatch_object_state(object, context, animation);
 }

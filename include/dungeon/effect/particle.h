@@ -363,9 +363,9 @@ void create_jittered_child_effect(struct ObjectNodeHeader *parent, s32 effect_va
 extern s32 D_8004136C;
 extern u8 color_cycling_pulse_sprite_sources[48];
 extern u8 ribbon_particle_update_address[];
-extern u8 D_80025100[16];
-extern u8 D_800252FC[12];
-extern SpritePartCommand D_80025330[];
+extern u8 actor_effect_impact_sprite_commands[16];
+extern u8 moving_effect_sprite_command[12];
+extern SpritePartCommand palette_transition_trail_commands[];
 extern s16 D_8002992C;
 extern s32 D_8010AC34;
 extern u8 D_801654F0[];

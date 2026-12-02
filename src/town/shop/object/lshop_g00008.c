@@ -136,7 +136,7 @@ void *find_unused_item_slot(void **slot_list)
                 name = lshop_assert_format;
                 report_error = ((TownCall3)call_table->callback_168);
                 report_error(name, message, 0x71);
-                ((TownCall1)town_scene_root->services->callback_174)(1);
+                town_scene_root->services->callback_174(1);
             }
             slot_addr = *slot_cursor;
             used_flag = used_map + ((u32)(slot_addr - slot_base) >> 2);
@@ -166,7 +166,7 @@ void *find_unused_item_slot(void **slot_list)
         call_table = root->services;
         report_error = ((TownCall3)call_table->callback_168);
         report_error(lshop_assert_format, D_8001605C, 0x76);
-        ((TownCall1)town_scene_root->services->callback_174)(1);
+        town_scene_root->services->callback_174(1);
     }
     return slot_base + free_slot * 4;
 }
@@ -180,7 +180,7 @@ void append_town_item(const Copy4 *input)
     slot = town_scene_root->town_state->entries;
     entry = find_unused_item_slot(slot);
     if (entry == 0) {
-        ((TownCall3)town_scene_root->services->callback_168)(lshop_assert_format, D_8001605C, 0x80);
+        town_scene_root->services->callback_168(lshop_assert_format, D_8001605C, 0x80);
         ((TownFatal1 *)town_scene_root->services->callback_174)(1);
     }
     *entry = *input;

@@ -10,7 +10,7 @@
 #include "town/player.h"
 
 extern ScenePositionEntry D_80017A20;
-extern u8 D_80017B5C[9];
+extern u8 hal_house_entry_required_flags[9];
 
 
 /* Look up the slot's record, substituting fixed records when it is claimed or the 7-flag is set. */
@@ -18,7 +18,7 @@ void *select_slot_record_with_flag_override(TownObjectSet *slot, s32 unused, s32
 {
     void *result;
 
-    result = apply_entry_position(&D_80017A20, D_80017B5C, slot, context);
+    result = apply_entry_position(&D_80017A20, hal_house_entry_required_flags, slot, context);
     if (query_referenced_flag_for_table_entry(&D_80017A20, slot, context) != 0) {
         if (get_script_flag_mask(F_sbs36_pad19) != 0) {
             result = D_80018D9F;

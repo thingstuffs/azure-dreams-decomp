@@ -1,36 +1,19 @@
 #include "common.h"
+#include "shared/entity.h"
+#include "shared/sprite_frame_state.h"
 #include "shared/dungeon_projectile_views.h"
 #include "town/scene/effect.h"
 #include "town/scene/score_sprite_data.h"
 #include "town/devkit/old_minigame_imports.h"
 
-   /* slot in spawn_offset_seed_effect */
-
-typedef struct SpawnMotion {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 velocity_x;
-    u8 pad_10[0x4];
-    s32 velocity_z;
-} SpawnMotion;   /* motion in spawn_offset_seed_effect */
-
-typedef struct SpawnSeed {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 velocity_x;
-} SpawnSeed;   /* seed in spawn_offset_seed_effect */
-
-
 
 /* Spawn a 0x136 effect at the seed's offset position with a randomised vertical kick. */
-void spawn_offset_seed_effect(SpawnSeed *seed) {
+void spawn_offset_seed_effect(ObjectPosition *seed) {
     u32 page;
     u16 flags;
     s32 global_word;
-    void *sprite;
-    SpawnMotion *motion;
+    SpriteFrameState *sprite;
+    ObjectPosition *motion;
     ProjectileObject *slot;
 
     slot = func_800373DC(0x136);
@@ -39,24 +22,24 @@ void spawn_offset_seed_effect(SpawnSeed *seed) {
         func_8003BC18(slot, &score_sprite_draw_callback_address);
         motion = slot->position;
         sprite = slot->sprite;
-        motion->x = (s32) (seed->x + 0xFFF90000);
-        motion->y = (s32) (seed->y + 0xFFFD0000);
-        motion->z = (s32) seed->z;
-        motion->velocity_x = (s32) ((s32) seed->velocity_x >> 1);
-        motion->velocity_z = (s32) (((func_80071494() & 0x1FF) - 0x100) << 0xA);
+        motion->x.v = (s32) (seed->x.v + 0xFFF90000);
+        motion->y.v = (s32) (seed->y.v + 0xFFFD0000);
+        motion->z.v = (s32) seed->z.v;
+        motion->velocity_x.v = (s32) ((s32) seed->velocity_x.v >> 1);
+        motion->velocity_z.v = (s32) (((func_80071494() & 0x1FF) - 0x100) << 0xA);
         page = 0x00800000;
-        (*(s16 *)((u8 *)sprite + 0x1E)) = 0x800;
-        (*(s16 *)((u8 *)sprite + 0x1C)) = 0x800;
-        (*(s16 *)((u8 *)sprite + 0x10)) = 0x60;
-        flags = (*(u16 *)((u8 *)sprite + 0x14));
-        (*(void * *)((u8 *)sprite + 0)) = D_802843E8;
-        (*(u16 *)((u8 *)sprite + 0x14)) = flags | 0xD;
+        sprite->scale_y = 0x800;
+        sprite->scale_x = 0x800;
+        sprite->tpage_abr = 0x60;
+        flags = sprite->flags;
+        sprite->frame_entry = D_802843E8;
+        sprite->flags = flags | 0xD;
         global_word = D_802843EC[0];
         page |= 0x80F0;
-        (*(s8 *)((u8 *)sprite + 4)) = 0;
-        (*(s8 *)((u8 *)sprite + 5)) = 0;
-        (*(s32 *)((u8 *)sprite + 0xC)) = page;
-        (*(s32 *)((u8 *)sprite + 8)) = global_word;
+        sprite->unk_04 = 0;
+        sprite->frame_ticks = 0;
+        sprite->color.word = page;
+        *(s32 *)&sprite->source = global_word;
     }
 }
 /* MECHANISM: Symbol-typed hi/lo globals preserve the 0x20 frame and natural s2/s1/s0 held roles. A

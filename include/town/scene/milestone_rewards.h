@@ -16,7 +16,7 @@ char *select_response_selector_status_flags(long long unused, s32 selection);
 extern s32 D_80017510;
 extern char D_8001B8CC[];
 extern char D_8001BFF8[];
-extern char D_800206CC[];
+extern char bar_okami_talk_fallback_message[];
 extern char D_80021F90[];
 extern char D_8002242C[];
 extern char D_800224EE[];

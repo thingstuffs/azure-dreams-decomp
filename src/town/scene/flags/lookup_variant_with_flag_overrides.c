@@ -7,7 +7,7 @@
 #include "town/scene.h"
 
 extern u8 D_800189D8[];
-extern u8 D_80019104[];
+extern u8 grandpa_house_required_entry_flags[];
 extern u8 D_8001ABCC[];
 extern u8 D_80019397[];
 
@@ -16,7 +16,7 @@ s32 lookup_variant_with_flag_overrides(TownObjectSet *entry_id, s32 unused, s32 
 {
     s32 default_result;
 
-    default_result = apply_entry_position(D_800189D8, D_80019104, entry_id, variant_id);
+    default_result = apply_entry_position(D_800189D8, grandpa_house_required_entry_flags, entry_id, variant_id);
 
     if (variant_id == 45 && resolve_entry_flag(D_800189D8, entry_id, 45)) {
         clear_script_flag_bit(F_sbs35_pad03);

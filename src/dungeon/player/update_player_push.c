@@ -56,7 +56,7 @@ void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *spri
                 return;
             }
         }
-        actor->unk_8C.run = handle_player_input;
+        actor->unk_8C.handler = handle_player_input;
         return;
     case 16:
         ((ObjectPosition *)motion)->velocity_x.w.i = dir_step_x[(model->facing >> 9) & 7] * 8;
@@ -181,7 +181,7 @@ void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *spri
             action_flags = (u16) (action_flags | 0x812);
             action_status->flags = action_flags;
         }
-        actor->unk_8C.run = handle_player_input;
+        actor->unk_8C.handler = handle_player_input;
         return;
     default:
         return;

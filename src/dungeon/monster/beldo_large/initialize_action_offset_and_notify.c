@@ -32,8 +32,8 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, void *p
     if (action->unk_12 == 3) {
         u8 *message;
 
-        D_80175DBC[0] = 11;
-        message = D_80175DBC;
+        beldo_script_equip_item_record[0] = 11;
+        message = beldo_script_equip_item_record;
         message[1] = 15;
         message[2] = 0;
         message[3] = 0;

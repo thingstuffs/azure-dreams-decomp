@@ -1,12 +1,6 @@
 #include "common.h"
 #include "dungeon/level.h"
 
-typedef struct {
-    u8 unk0;
-    u8 active;
-    u8 unk2;
-    u8 unk3;
-} Slot;
 
 typedef struct {
     u8 unk0[6];
@@ -17,7 +11,6 @@ typedef struct {
     u8 unk14[4];
 } Status;
 
-extern Slot floor_objects[];
 extern Status dungeon_floor_object_positions[];
 
 /* Finds an active floor object at the tile within 64 height units, or returns -1. */
@@ -34,7 +27,7 @@ s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z) {
     if (flags & 0x20) {
         i = 0;
         do {
-            if (floor_objects[i].active != 0 && dungeon_floor_object_positions[i].x == x &&
+            if (floor_objects[i].kind != 0 && dungeon_floor_object_positions[i].x == x &&
                 dungeon_floor_object_positions[i].y == y) {
                 delta = z - dungeon_floor_object_positions[i].z;
                 if (delta < 0) {

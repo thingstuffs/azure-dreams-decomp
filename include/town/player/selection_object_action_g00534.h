@@ -1,5 +1,6 @@
 #ifndef TOWN_PLAYER_SELECTION_OBJECT_ACTION_G00534_H
 #define TOWN_PLAYER_SELECTION_OBJECT_ACTION_G00534_H
+struct TownPlayerRecord;
 /* shared declarations for selection object action. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_80096098. */
 
@@ -23,15 +24,15 @@ typedef struct {
 } Unk96134Work;
 
 extern void write_resource_command(void *ptr, s32 value);
-extern void initialize_actor_movement_interaction_action(void *object, void *position, void *callback_data);
+extern void initialize_actor_movement_interaction_action(struct TownPlayerRecord *object, void *position, void *callback_data);
 #include "town/player/action_initializers.h"
 #include "town/shop.h"
 extern s32 count_live_item_links(void);
 extern u8 item_suffix_strings_ball_fruit_seed[];
 extern u8 item_suffix_strings_herb[];
-extern u8 D_80088C8C[];
-extern u8 D_80088CCC[];
-extern u8 D_80088D04[];
+extern u8 town_drop_monster_rejected_message[];
+extern u8 town_monster_entries_full_message[];
+extern u8 town_special_range_item_rejected_message[];
 extern s32 town_motion_action_address;
 extern s32 town_target_height_offset;
 extern s32 town_record_capacities[];

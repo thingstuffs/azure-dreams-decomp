@@ -10,6 +10,7 @@
 #include "dungeon/actor/state.h"
 #include "shared/sprite_frame_state.h"/* Update entity callbacks, facing, movement, and floor contact. */
 #include "dungeon/player/object.h"
+#include "dungeon/item/actor_target.h"
 void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster)
 {
     ActorRecord *actor;
@@ -469,7 +470,7 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *contex
                     }
                 }
             }
-            select_actor_route_target(position, body->route_room, (void *)actor, ((void *)body) + 0x98);
+            select_actor_route_target(position, body->route_room, actor, ((void *)body) + 0x98);
 init_loop:
             turn_index = 0;
 loop_entry:

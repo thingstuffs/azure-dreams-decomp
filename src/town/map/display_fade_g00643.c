@@ -36,7 +36,7 @@ void fade_timed_color_object(TimedColorFadeObject *fade_state, s32 unused, Sprit
             visual->color.word = color;
         }
         if (fade_state->timer.s <= 0) {
-            noop_release_notification(D_80111FB0);
+            noop_release_notification(banner_decoded_glyph_buffer);
             fade_state->state++;
         }
         break;
@@ -96,12 +96,12 @@ void create_two_text_display_entries(void *data_id, s32 position_offset)
     ObjectNodeHeader *display_obj;
     u8 *display_data;
 
-    layout = D_8008961C;
+    layout = text_banner_entry_positions;
     noop_display_setup_hook();
     *(u16 *)&layout.word0 += (s32)(position_offset << 16) >> 14;
     create_positioned_callback_object(&layout, D_800BC290,
-                  decode_fullwidth_text(D_80111FB0, data_id, 0));
-    create_positioned_callback_object((u8 *)&layout + 4, D_800BC290, D_800782EC);
+                  decode_fullwidth_text(banner_decoded_glyph_buffer, data_id, 0));
+    create_positioned_callback_object((u8 *)&layout + 4, D_800BC290, banner_sprite_commands);
 
     display_obj = allocate_flagged_object_node(1);
     if (display_obj != 0) {

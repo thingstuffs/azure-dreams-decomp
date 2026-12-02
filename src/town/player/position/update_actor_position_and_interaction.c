@@ -1,4 +1,5 @@
 #include "shared/position_query.h"
+struct TownPlayerRecord;
 #include "town/scene/collision.h"
 #include "common.h"
 #include "shared/town_handler_entries.h"
@@ -17,9 +18,9 @@
 #include "town/shop.h"
 
 void submit_object_resource_data();
-void initialize_actor_movement_interaction_action(s32 **record, void *ptr, void *ptr2);
+void initialize_actor_movement_interaction_action(struct TownPlayerRecord *record, void *ptr, void *ptr2);
 void init_radial_effects_action(void *record, ObjectPosition *unused_position, void *ptr2);
-void initialize_busy_checked_countdown_action(TownObjectRecord *record,void *unused,void *setup_value);
+void initialize_busy_checked_countdown_action(struct TownPlayerRecord *record,void *unused,void *setup_value);
 #include "town/player/call_the_handler_selects_nonzero_entry_api.h"
 #include "town/player/store_the_valid_shared_angle_in_offset_hex_10_api.h"
 #include "town/player/move_both_components_toward_zero_direction_dependent_steps_clamping_zero_api.h"
@@ -28,7 +29,7 @@ void initialize_busy_checked_countdown_action(TownObjectRecord *record,void *unu
 #include "records/Rec_func_8009B828_arg0.h"
 #include "town/player/action_initializers.h"
 
-extern s32 *town_player_action_callback;
+extern void *town_player_action_callback;
 
 
 typedef struct S_80092A84_3 {
@@ -37,7 +38,7 @@ typedef struct S_80092A84_3 {
 } S_80092A84_3;   /* entity in update_actor_position_and_interaction */
 
 /* Updates the actor's position and dispatches town actions from input and interaction state. */
-void update_actor_position_and_interaction(TownObjectRecord *actor, ObjectPosition *body, struct TileObject *context) {
+void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPosition *body, struct TileObject *context) {
     GameWork *input_state;
     s32 *position_data;
     MovingCollider *interaction_ctrl;
@@ -98,7 +99,7 @@ void update_actor_position_and_interaction(TownObjectRecord *actor, ObjectPositi
     }
 
     if (input_state->buttons & 0xF000) {
-        position = ((u16)actor->step_sound_timer) - 1;
+        position = actor->step_sound_timer - 1;
         actor->step_sound_timer = position;
         play_periodic_sound(position, 0xC);
         store_input_angle(actor);

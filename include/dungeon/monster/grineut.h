@@ -81,17 +81,6 @@ typedef struct R07_80171570_S_80171570_3 {
 
 
 
-typedef struct R07_80172CC0_S_80172CC0_1_pre {
-    u8 * unk_00;
-    u8 pad_04[0x10];
-} R07_80172CC0_S_80172CC0_1_pre;
-typedef struct R07_80172CC0_S_80172CC0_2 {
-    u8 pad_00[0x24];
-    u8 unk_24;
-    u8 unk_25;
-} R07_80172CC0_S_80172CC0_2;
-
-
 
 s32 generate_random_value(void);
 s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);

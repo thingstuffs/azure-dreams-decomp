@@ -401,7 +401,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
         display->scale_y = 0x1000;
         display->scale_x = 0x1000;
         copy_page = (u8 *)0x80020000;
-        copy_source = D_800252FC;
+        copy_source = moving_effect_sprite_command;
         memcpy(effect_data->sprite_data.bytes, copy_source, 12);
         display->source = effect_data->sprite_data.bytes;
         {
@@ -684,7 +684,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 spawn_pos->y.v = anim->base1 +
                     (anim->count * trig * 0x10);
                 spawn_pos->z.v = effect_pos->z.v +
-                    (entity_height_offsets[((ActorRecord *)owner->target)->species] << 16);
+                    (entity_height_offsets[owner->target->species] << 16);
             }
 
             {

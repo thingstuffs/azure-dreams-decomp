@@ -259,7 +259,7 @@ extern s32 *installed_object_sets;
 extern s16 repeat_entry_flag_id;
 extern s16 theater_action_flag_id[5];
 extern u8 D_805305B8[];
-extern s16 D_80530658[];
+extern s16 collection_round_item_counts[];
 extern s32 bar_okami_give_cape_event;
 extern u8 betting_ticket_text[];
 extern s32 falling_object_xy_velocity[2];

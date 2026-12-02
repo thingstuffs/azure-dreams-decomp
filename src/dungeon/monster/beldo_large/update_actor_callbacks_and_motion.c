@@ -63,7 +63,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     if (body->unk_B0.parts.step == 0 &&
         !(GAME_STATE->log.head.flags & 1) && (s16)g_dungeon_status.activity_counts.parts.pending_action_count == 0) {
         body->unk_B0.parts.step = 1;
-        queue_pool_service_script(D_80173DDC);
+        queue_pool_service_script(beldo_first_update_pool_script);
         body->pending_turn_updates = 0;
         body->action_phase = 0;
     }
@@ -162,7 +162,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
     if (!(body->action_state_flags & 4) &&
         ((terrain_height = sample_terrain_surface_height(((u16) motion->x.w.i),
             ((u16) motion->y.w.i),
-                           (s16)(actor->ground_height - 0x20))),
+                           actor->ground_height - 0x20)),
          (s16)terrain_height < 0x200)) {
         height_offset = body->unk_90.parts.high;
         signed_height = actor->ground_height;
@@ -184,7 +184,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
             actor->flags1C = actor_flags & 0xBFFFFFFF;
             terrain_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                    (sprite->tile_y << 6) | 0x20,
-                                   (s16)(actor->ground_height - 0x20));
+                                   actor->ground_height - 0x20);
             body->unk_90.parts.high += actor->ground_height - terrain_height;
             actor->ground_height = terrain_height;
         }

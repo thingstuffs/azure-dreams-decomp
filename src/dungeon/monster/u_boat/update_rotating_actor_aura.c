@@ -7,7 +7,7 @@
 #include "shared/object_node.h"
 #include "engine/entity.h"
 
-extern u8 D_800E2408[];
+extern u8 uboat_aura_cancel_frames[];
 
 /* Update the effect rotation, position, and fade, marking it finished when needed. */
 void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual) {
@@ -80,7 +80,7 @@ void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *pos
             effect->ticks = 0x14;
         }
         kind = record->frameTable;
-        if ((kind == uboat_ready_frames) || (kind == D_800E2408)) {
+        if ((kind == uboat_ready_frames) || (kind == uboat_aura_cancel_frames)) {
             effect->phase = 3;
             effect->duration = 0x14;
             effect->ticks = 0x14;

@@ -34,7 +34,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
 {
     s32 special;
     u8 *selection;
-    ObjectNodeHeader *active;
+    ActorRecord *active;
     SpriteFrameState *target_sprite;
     S_80172798_5 *scratch_pointer;
 
@@ -90,9 +90,9 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
 
                 special_test = special;
                 if (special_test != 0) {
-                    active = (ObjectNodeHeader *)primary_actor_record;
+                    active = primary_actor_record;
                     (actor->target) = active;
-                    target_sprite = (active - 1)->sprite;
+                    target_sprite = NODE_HEADER(active)->sprite;
                     actor->target_tile_x = target_sprite->tile_x;
                     actor->target_tile_y = target_sprite->tile_y;
                 } else {
@@ -102,7 +102,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
                     if (item_action_definitions[item_id].kind == 2) {
                         active = (actor->target);
                         if (active != 0) {
-                            target_sprite = (active - 1)->sprite;
+                            target_sprite = NODE_HEADER(active)->sprite;
                             actor->target_tile_x = target_sprite->tile_x;
                             actor->target_tile_y = target_sprite->tile_y;
                         }

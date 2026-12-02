@@ -14,7 +14,7 @@
 
 /* Creates an object with randomized position offsets and initializes its state and callbacks. */
 void *allocate_list_node(s32, void *);
-extern s16 D_800259AC;
+extern s16 pulsing_bolt_effect_updated;
 void decrement_effect_counter_by_twelve(JitteredCountdownParticleBody *object);
 void create_jittered_countdown_effect(
     ObjectNodeHeader *source, s16 field_14_value, u32 color, s16 field_32_value,

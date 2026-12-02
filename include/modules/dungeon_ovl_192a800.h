@@ -7,9 +7,9 @@ typedef struct { s16 x,y; } Point;
 typedef struct { s16 x; u16 y; } OctantOffset; /* one of the eight 32-unit octant steps in rising_effect_octant_offsets */
 typedef struct { OctantOffset value[8]; } __attribute__((packed)) CoordTable;
 typedef struct { u32 word[3]; } __attribute__((packed)) Packed12;
-extern const Rect D_80024038, rising_effect_texture_rect;
+extern const Rect rising_capture_clip_rect, rising_effect_texture_rect;
 extern const CoordTable rising_effect_octant_offsets;
-extern s16 D_80025630;
+extern s16 rising_capture_update_flag;
 void try_lower_actor_level(void *,s32,void *);
 struct PointRecord; struct EntityRec; struct ObjectPosition;
 s32 draw_dimmed_height_effect_points(struct PointRecord *,struct ObjectPosition *);

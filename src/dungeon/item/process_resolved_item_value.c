@@ -162,7 +162,7 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
             (spawn_state->controller) = effect_state;
             (spawn_state->kind) = (u8) (((ResolvedEffect *)effect_state)->kind);
             (spawn_state->direction) = (u16) (((ResolvedEffect *)effect_state)->direction);
-            owner_sprite = ((SpriteFrameState *)NODE_HEADER(owner)->sprite);
+            owner_sprite = NODE_HEADER(owner)->sprite;
             (((ResolvedEffect *)effect_state)->tile_x) = (s8) ((owner_sprite->tile_x) + dir_step_x[(((ResolvedEffect *)effect_state)->direction)]);
             (((ResolvedEffect *)effect_state)->tile_y) = (s8) ((owner_sprite->tile_y) + dir_step_y[(((ResolvedEffect *)effect_state)->direction)]);
             if ((owner->target) != 0) {

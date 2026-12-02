@@ -9,11 +9,11 @@
  * Copies the position with its stored X offset subtracted and returns the minimum indexed query
  * over two D_800CFD58 entries.
  */
-s16 min_sampled_position_minus_x_offset(void *position) {
+s16 min_sampled_position_minus_x_offset(ObjectPosition *position) {
     TownPositionQueryScratch record;
 
-    record.x = *(s32 *)position - *(s32 *)((u8 *)position + 0xC);
-    record.y = *(s32 *)((u8 *)position + 4);
-    record.z = *(s32 *)((u8 *)position + 8);
+    record.x = position->x.v - position->velocity_x.v;
+    record.y = position->y.v;
+    record.z = position->z.v;
     return min_summed_vector_minus_base(&record.x, &D_800CFD58, 2);
 }

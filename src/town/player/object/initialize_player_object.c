@@ -6,7 +6,7 @@
 
 
 /* Initializes the object state and registers its enclosing record globally. */
-void initialize_player_object(void *object_arg) {
+void initialize_player_object(TownPlayerRecord *object_arg) {
     TownPlayerRecord *object = object_arg;
 
     ObjectIndexSlot *slots;

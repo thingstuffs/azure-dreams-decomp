@@ -27,8 +27,8 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
     TownEntry *copy_entries;
     u16 *copy_dest;
 
-    D_80113200[0] = -1;
-    output = D_80113200;
+    town_sound_selection_scratch[0] = -1;
+    output = town_sound_selection_scratch;
     output[1] = -1;
     output[2] = -1;
     output[3] = -1;
@@ -44,7 +44,7 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
 
         entry = (TownEntry *)((u32)(entry_index * 10) + (u8 *)entries);
         if (entry->map_index != 0) {
-            D_80113200[0] = entry->sound_effect_bank;
+            town_sound_selection_scratch[0] = entry->sound_effect_bank;
             output[1] = entry->sound_command;
             entry_code = entry->sequence_command;
             switch (entry_code) {
@@ -67,11 +67,11 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
             }
                 break;
             }
-            return D_80113200;
+            return town_sound_selection_scratch;
         }
     }
     copy_selected_sound_pair(output);
-    return D_80113200;
+    return town_sound_selection_scratch;
 }
 
 /* Loads a four-value record and applies the pending override to its first value. */

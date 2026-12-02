@@ -5,7 +5,7 @@ typedef struct {
     s32 words[10];
 } Data40;
 
-extern Data40 D_800170FC;
+extern Data40 scene_template_position_entries;
 extern void apply_entry_position(Data40 *, u8 *, s32, s32);
 
 /* Pass a local copy of the global data and the shared byte table to func_80018FC8. */
@@ -13,6 +13,6 @@ void dispatch_scene_request_with_template(s32 first_value, s32 unused, s32 secon
 {
     Data40 data_copy;
 
-    data_copy = D_800170FC;
-    apply_entry_position(&data_copy, D_8001632C, first_value, second_value);
+    data_copy = scene_template_position_entries;
+    apply_entry_position(&data_copy, scene_template_required_flags, first_value, second_value);
 }

@@ -1,11 +1,6 @@
 #include "common.h"
 #include "dungeon/level.h"
 
-typedef struct {
-    s8 unused0;
-    u8 active;
-    u8 unused2[2];
-} Slot;
 
 typedef struct {
     u8 unused0[6];
@@ -15,7 +10,6 @@ typedef struct {
 } Status;
 
 extern Status dungeon_floor_object_positions[];
-extern Slot floor_objects[];
 
 /* Process each active slot at the given coordinates. */
 void process_active_slots_at_coordinates(s16 x, s16 y) {
@@ -27,7 +21,7 @@ void process_active_slots_at_coordinates(s16 x, s16 y) {
     target_x = x;
     target_y = y;
     do {
-        if ((floor_objects[slot_index].active != 0) &&
+        if ((floor_objects[slot_index].kind != 0) &&
             (dungeon_floor_object_positions[slot_index].x == target_x) &&
             (dungeon_floor_object_positions[slot_index].y == target_y)) {
             clear_slot_and_detach_entity(slot_index);

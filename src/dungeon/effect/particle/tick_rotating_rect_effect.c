@@ -15,7 +15,7 @@ typedef struct {
     s16 y;
 } Point;
 
-extern Rect D_8016481C;
+extern Rect rotating_rect_effect_clip_rect;
 extern void draw_transformed_sprite_with_clip_rect(void *, Rect *, Point *, s32, s32);
 
 /* Updates a timed effect around the rectangle's center and flags its expiration. */
@@ -25,7 +25,7 @@ void tick_rotating_rect_effect(RotatingClippedSpriteBody *effect, ObjectPosition
     Point center;
     u16 timer;
 
-    rect = D_8016481C;
+    rect = rotating_rect_effect_clip_rect;
     center.x = rect.x + ((s16)rect.w >> 1);
     center.y = rect.y + ((s16)rect.h >> 1);
     phase_state->angle_z += 0x28;

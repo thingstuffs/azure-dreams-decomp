@@ -106,20 +106,6 @@ typedef struct CL_CB9000_8017102C_S_8017102C_0 {
     s8 unk_9B;
 } CL_CB9000_8017102C_S_8017102C_0;   /* arg0 in func_8016B02C */
 
-typedef struct CL_CB9000_8017102C_S_8017102C_1 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0x5];
-    u8 unk_25;
-    u8 pad_26[0x4];
-    s16 unk_2A;
-    u8 pad_2C[0x1A];
-    u16 unk_46;
-    u8 pad_48[0x1C];
-    s16 unk_64;
-    u8 pad_66[0x7];
-    s8 unk_6D;
-} CL_CB9000_8017102C_S_8017102C_1;   /* arg3 in func_8016B02C */
 
 typedef struct CL_CB9000_8017102C_S_8017102C_2 {
     u8 pad_00[0x14];
@@ -153,16 +139,6 @@ typedef struct CL_CB9000_80171590_S_80171590_1 {
     u8 * unk_2C;
 } CL_CB9000_80171590_S_80171590_1;   /* arg2 in advance_block_path_slot_f */
 
-typedef struct CL_CB9000_80171590_S_80171590_2 {
-    u8 pad_00[0x8C];
-    s32 unk_8C;
-    u8 pad_90[0x6];
-    s16 unk_96;
-    u8 pad_98[0x2];
-    s8 unk_9A;
-    u8 pad_9B[0x9];
-    s16 unk_A4;
-} CL_CB9000_80171590_S_80171590_2;   /* arg0 in advance_block_path_slot_f */
 
 
 /* Advances the entity along its stored path and updates movement state. */
@@ -195,13 +171,6 @@ typedef struct CL_CB9000_80171FBC_S_80171DA0_1 {
                           /* extern */
  /* extern */
 
-typedef struct CL_CB9000_80172180_S_80172180_1 {
-    u8 pad_00[0x8C];
-    s32 handler;
-    u8 pad_90[0xA];
-    s8 action;
-    s8 action_tick;
-} CL_CB9000_80172180_S_80172180_1;   /* state in begin_block_attack_slot_f */
 
 
 /* Finish the pending action, restore animation, and advance its entity countdown. */
@@ -226,7 +195,7 @@ typedef struct CL_CB9000_80172458_S_80172458_0 {
     void (*unk_8C)(CL_CB9000_8017102C_S_8017102C_0 *, void *, CL_CB9000_8017102C_S_8017102C_2 *, ActorRecord *);
     s32 unk_90;
     u8 pad_94[0x2];
-    u16 unk_96;
+    s16 unk_96;
     u16 unk_98;
     u8 pad_9A[0x1];
     u8 unk_9B;
@@ -235,7 +204,7 @@ typedef struct CL_CB9000_80172458_S_80172458_0 {
     s32 unk_A0;
     s16 unk_A4;
     s16 unk_A6;
-    u16 unk_A8;
+    s16 unk_A8;
 } CL_CB9000_80172458_S_80172458_0;   /* arg0 in update_block_hop_slot_f */
 
             /* extern */
@@ -461,26 +430,9 @@ typedef struct S_80174B3C_1 {
 /* Processes input, then blends three state channels toward 0x80 and marks completion. */
 
 
-typedef struct CL_CB9000_80174D14_S_80C97514_15 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} CL_CB9000_80174D14_S_80C97514_15;   /* ((Rec_D_80082E80 *)arg3)->unk_60.as_pv in update_block_replacement_slot_f */
-
 typedef struct CL_CB9000_80174D14_S_80C97514_0_pre {
     u16 unk_00;
 } CL_CB9000_80174D14_S_80C97514_0_pre;   /* the 0x2 bytes before arg0 in update_block_replacement_slot_f, addressed as arg0[-1] */
-
-typedef struct CL_CB9000_80174D14_S_80C97514_0 {
-    u8 pad_00[0x96];
-    u16 timer;
-    u8 pad_98[0x3];
-    u8 phase;
-    u8 pad_9C[0x8];
-    s16 unk_A4;
-    u8 pad_A6[0x6];
-    void * unk_AC;
-} CL_CB9000_80174D14_S_80C97514_0;   /* arg0 in update_block_replacement_slot_f */
-
 
 typedef struct CL_CB9000_80174D14_S_80C97514_5 {
     ObjectNodeHeader header;
@@ -499,16 +451,6 @@ typedef struct CL_CB9000_80174D14_S_80C97514_7 {
     u8 pad_20[0xC];
     u8 * unk_2C;
 } CL_CB9000_80174D14_S_80C97514_7;   /* temp_s0 in update_block_replacement_slot_f */
-
-typedef struct CL_CB9000_80174D14_S_80C97514_9_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} CL_CB9000_80174D14_S_80C97514_9_pre;   /* the 0x14 bytes before temp_v1_3 in update_block_replacement_slot_f, addressed as temp_v1_3[-1] */
-
-typedef struct CL_CB9000_80174D14_S_80C97514_9 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} CL_CB9000_80174D14_S_80C97514_9;   /* temp_v1_3 in update_block_replacement_slot_f */
 
 /* cfail-repair: tf7-phase1-cache-v3 */
      /* extern */
@@ -599,6 +541,7 @@ extern void update_actor_proximity_flag(void *source, void *state, s32 lower_lim
 extern void set_record_integer_tile_center(ObjectPosition *, s32, s32);
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
+#include "dungeon/item/actor_target.h"
 extern u32 check_entity_interaction_compatibility(void *, ActorRecord *);
 extern void set_or_clear_actor_status_slot(void *, s32, s32);
 extern s32 generate_random_value(); /* Unprototyped: zero or one ignored argument; retail overwrites the first argument. */
@@ -629,7 +572,7 @@ extern s16 sample_terrain_surface_height(s32,s32,s16);
 void initialize_gray_sprite_copy(CL_CB9000_8017087C_Object *object, ActorRecord *field60_value, ObjectPosition *source_coords);
 void expand_then_shrink_effect(void *effect_arg, void *unused, SpriteFrameState *visual);
 void *spawn_block_slot_f(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
-void func_8016B02C(CL_CB9000_8017102C_S_8017102C_0 *state, void *motion, CL_CB9000_8017102C_S_8017102C_2 *sprite, CL_CB9000_8017102C_S_8017102C_1 *actor);
+void func_8016B02C(CL_CB9000_8017102C_S_8017102C_0 *state, void *motion, CL_CB9000_8017102C_S_8017102C_2 *sprite, ActorRecord *actor);
 void advance_block_path_slot_f(void *motion, ObjectPosition *update_param, void *entity, ActorRecord *state);
 void choose_block_move_slot_f(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 s32 try_begin_block_attack_slot_f(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor);
@@ -659,7 +602,7 @@ s32 draw_linked_effect_quads_slot_f(void *point, ObjectPosition *position, Sprit
 void update_flashing_effect_segment_slot_f(RadialBandSegment *effect, ObjectPosition *position, SpriteFrameState *effect_param);
 void create_segmented_effect_rings_slot_f(CL_CB9000_80174724_S_80C96F24_0 *owner, ObjectPosition *origin, SpriteFrameState *entity);
 void func_8016EBE8(u8 *task, void *context, u8 *input);
-void update_block_replacement_slot_f(CL_CB9000_80174D14_S_80C97514_0 *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
+void update_block_replacement_slot_f(ActorRecord *state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void finish_block_floor_trap_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 void finish_block_action_flag_slot_f(ActorRecord *state,ObjectPosition *position,SpriteFrameState *sprite,ActorRecord *entity);
 #endif

@@ -36,7 +36,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
     s32 flag;
     s16 effect_count;
     u32 state;
-    ObjectNodeHeader *target;
+    ActorRecord *target;
 
     flag = 0;
     state = body->action_phase;
@@ -95,9 +95,9 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
                 is_special = flag;
                 if (is_special != 0) {
-                    target = (ObjectNodeHeader *)primary_actor_record;
+                    target = primary_actor_record;
                     actor->target = target;
-                    item_id = (target - 1)->sprite;
+                    item_id = NODE_HEADER(target)->sprite;
                     actor->target_tile_x = item_id->tile_x;
                     actor->target_tile_y = item_id->tile_y;
                 } else {
@@ -105,7 +105,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
                     if (item_action_definitions[((u8)item_id)].kind == 2) {
                         target = actor->target;
                         if (target != 0) {
-                            item_id = (target - 1)->sprite;
+                            item_id = NODE_HEADER(target)->sprite;
                             actor->target_tile_x = item_id->tile_x;
                             actor->target_tile_y = item_id->tile_y;
                         }
@@ -178,7 +178,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
 
             floor_height = sample_terrain_surface_height(((u16)motion->x.w.i),
                                   ((u16)motion->y.w.i),
-                                  (s16)(actor->ground_height - 0x20));
+                                  actor->ground_height - 0x20);
             if ((body->unk_90.parts.high -
                  (s16)(floor_height - actor->ground_height)) != 0) {
                 return;

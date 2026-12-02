@@ -207,22 +207,10 @@ typedef struct R10_80175398_S_80175398_2 {
     u8 unk_A9;
     u8 unk_AA;
 } R10_80175398_S_80175398_2;
-typedef struct R10_80175398_S_80175398_5_pre {
-    u8 * unk_00;
-    u8 pad_04[0x10];
-} R10_80175398_S_80175398_5_pre;
-typedef struct R10_80175398_S_80175398_5 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-} R10_80175398_S_80175398_5;
 
-typedef struct R10_80175398_S_80175398_7 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} R10_80175398_S_80175398_7;
 extern s32 Control_CD();
 typedef struct { s16 x; u16 y; } Resource10DirectionOffset;
-extern const Resource10DirectionOffset D_80170854[8];
+extern const Resource10DirectionOffset snowman_attack_direction_offsets[8];
 extern const Resource10DirectionOffset oscillating_effect_directions[8];
 void advance_sprite_animation_and_textures(void *entity);
 void select_record_entry_and_value(void *state, void *entries, short index);

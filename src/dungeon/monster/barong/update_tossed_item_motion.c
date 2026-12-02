@@ -140,11 +140,11 @@ fall:
             fall_height = position->unk_08.at02.v;
             if (((s16)sample_terrain_surface_height((fall_cell_x << 6) & 0xFFC0,
                                (fall_cell_y << 6) & 0xFFC0,
-                               (s16)(height - 0x20)) - 7) < fall_height) {
+                               height - 0x20) - 7) < fall_height) {
                 position->unk_08.at02.v = (s16)sample_terrain_surface_height(
                     (motion->cell_x << 6) & 0xFFC0,
                     (motion->cell_y << 6) & 0xFFC0,
-                    (s16)(position->unk_08.at02p.v - 0x20));
+                    position->unk_08.at02p.v - 0x20);
                 position->unk_08.at00u.v = 0;
                 NODE_HEADER(motion)->flags |= 0x8000;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -204,11 +204,11 @@ fall:
         flight_height = position->unk_08.at02.v;
         if (((s16)sample_terrain_surface_height((motion->cell_x << 6) & 0xFFC0,
                            (motion->cell_y << 6) & 0xFFC0,
-                           (s16)(height_2 - 0x20)) - 0x10) < flight_height) {
+                           height_2 - 0x20) - 0x10) < flight_height) {
             position->unk_08.at02.v = (s16)sample_terrain_surface_height(
                 (motion->cell_x << 6) & 0xFFC0,
                 (motion->cell_y << 6) & 0xFFC0,
-                (s16)(position->unk_08.at02p.v - 0x20));
+                position->unk_08.at02p.v - 0x20);
             position->unk_08.at00u.v = 0;
             motion->acceleration_y = 0;
             motion->velocity_y = 0;

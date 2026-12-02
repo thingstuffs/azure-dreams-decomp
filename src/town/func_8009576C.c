@@ -18,13 +18,13 @@ s32 initialize_actor_movement_interaction_action();
 #include "town/player.h"
 
 /* Resolves actor movement, handles button 0x40, and starts an action with radial effects at a surface. */
-void update_actor_movement_with_radial_effects(s32 object_id, ObjectPosition *object, s32 update_context) {
+void update_actor_movement_with_radial_effects(TownPlayerRecord *object_id, ObjectPosition *object, s32 update_context) {
     s16 update_threshold;
     GameWork *town_state;
 
     town_state = &g_game_work;
     resolve_collision_axis_order(object);
-    store_input_angle((void *)(object_id));
+    store_input_angle(object_id);
     accelerate_toward_input_keep_speed(object);
     if ((town_state->pressed_buttons) & 0x40) {
         init_sound_threshold_action(object_id, object, update_context);

@@ -5,7 +5,7 @@
 #include "town/scene.h"
 
 #include "shared/object_node.h"
-extern u8 D_80019104[];
+extern u8 grandpa_house_required_entry_flags[];
 extern u8 D_8001ABCC[];
 extern u8 D_80019397[];
 
@@ -14,7 +14,7 @@ s32 select_response_with_three_overrides(TownObjectSet *lookup_key, s32 unused, 
 {
     s32 result;
 
-    result = apply_entry_position(grandpa_house_three_override_response_entries, D_80019104, lookup_key, entry_id);
+    result = apply_entry_position(grandpa_house_three_override_response_entries, grandpa_house_required_entry_flags, lookup_key, entry_id);
 
     if (entry_id == 45 && resolve_entry_flag(grandpa_house_three_override_response_entries, lookup_key, 45)) {
         return (s32)D_80019AB6;

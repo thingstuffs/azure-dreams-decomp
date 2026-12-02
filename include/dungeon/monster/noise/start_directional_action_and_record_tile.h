@@ -44,11 +44,6 @@ typedef struct T_801748D0_S_801748D0_4 {
     void * unk_10;
 } T_801748D0_S_801748D0_4;   /* obj in func_801748D0 */
 
-typedef struct T_801748D0_S_801748D0_6_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} T_801748D0_S_801748D0_6_pre;   /* the 0x18 bytes before body_link in func_801748D0, addressed as body_link[-1] */
-
 typedef struct T_801748D0_S_801748D0_10 {
     u8 pad_00[0xC];
     void * unk_0C;

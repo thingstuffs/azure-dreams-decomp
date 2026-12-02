@@ -20,7 +20,7 @@ void card_boot_build_save_description(CardSaveImage *save, s32 index) {
 
     saved_index = index;
     output_text_target = save->title_and_reserved;
-    text_fragments = D_80028294;
+    text_fragments = card_save_description_fragments;
     strcpy(output_text_target, text_fragments[0]);
     format_fullwidth_decimal(saved_index + 1, number_buffer);
     strcat(output_text_target, number_buffer);

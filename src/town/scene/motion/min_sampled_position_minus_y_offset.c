@@ -16,11 +16,11 @@ extern s16 find_minimum_sampled_position(UnkStruct *, s32 *, s32);
  * Copies the position with its stored Y offset subtracted and returns the minimum of two samples
  * using D_800CFD98.
  */
-s16 min_sampled_position_minus_y_offset(void *source_record) {
+s16 min_sampled_position_minus_y_offset(ObjectPosition *source_record) {
     UnkStruct adjusted_position;
 
-    adjusted_position.x = *(s32 *)((u8 *)source_record + 0);
-    adjusted_position.y = *(s32 *)((u8 *)source_record + 4) - *(s32 *)((u8 *)source_record + 0x10);
-    adjusted_position.z = *(s32 *)((u8 *)source_record + 8);
+    adjusted_position.x = source_record->x.v;
+    adjusted_position.y = source_record->y.v - source_record->velocity_y.v;
+    adjusted_position.z = source_record->z.v;
     return find_minimum_sampled_position(&adjusted_position, &D_800CFD98[0], 2);
 }

@@ -73,7 +73,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
     dy = (collection_target_y - 0x03600000) >> 16;
     work = (S_8080EEC4_3 *)ctrl->work;
     old_angle = view->angle_z;
-    local.rect.packed = D_80526470;
+    local.rect.packed = collection_center_vram_rect_template;
     dx_square = dx * dx;
     dy_square = dy * dy;
     distance = func_8006AB90(dx_square + dy_square);

@@ -11,10 +11,10 @@
 #include "town.h"
 #include "town/data.h"
 
-void init_four_tick_target_action(TownObjectRecord *object, ObjectPosition *motion_context, void *handler_context) {
+void init_four_tick_target_action(TownPlayerRecord *object, ObjectPosition *motion_context, void *handler_context) {
     dispatch_selected_entry_if_nonzero(&player_event_handler_entries, object, handler_context);
     town_action_reset_byte[0] = 0;
-    object->unk_04 = &target_action_update_address;
-    object->unk_0A = 4;
+    object->sub_callback = &target_action_update_address;
+    object->timer = 4;
     clear_object_velocity((motion_context));
 }

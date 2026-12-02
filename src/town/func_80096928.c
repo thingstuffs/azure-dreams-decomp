@@ -9,8 +9,8 @@
 
 
 /* Selects ground_action_direction_frames and installs D_80091A08 with action count 6. */
-void init_threshold_countdown_action(TownObjectRecord *record, struct ObjectPosition *unused, void *handler_context) {
+void init_threshold_countdown_action(TownPlayerRecord *record, struct ObjectPosition *unused, void *handler_context) {
     dispatch_selected_entry_if_nonzero(ground_action_direction_frames, record, handler_context);
-    record->unk_00 = update_ground_countdown_action;
-    record->unk_0A = 6;
+    record->action_callback = update_ground_countdown_action;
+    record->timer = 6;
 }

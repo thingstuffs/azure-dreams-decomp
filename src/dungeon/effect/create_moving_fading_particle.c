@@ -10,7 +10,7 @@
 #include "dungeon/effect/shade.h"
 
 
-extern s16 D_80026476;
+extern s16 particle_quad_count;
 
 
 
@@ -55,7 +55,7 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
         positions->velocity_z.w.i = origin->z.w.i;
         object_data = (void *) 0x40E020;
         (*(void **)((u8 *)(object->sprite) + 0xC)) = object_data;
-        slot_index = (u16)D_80026476;
+        slot_index = (u16)particle_quad_count;
         object_data = NODE_BODY(object);
         object_data->angle = angle;
         object_data->height_offset = height_offset;
@@ -72,7 +72,7 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
             position_slot->vy = origin_y;
             paired_slot->vy = origin_y;
             origin_z = positions->velocity_z.w.i;
-            D_80026476 = slot_index + 1;
+            particle_quad_count = slot_index + 1;
             position_slot->vz = origin_z;
             paired_slot->vz = origin_z;
         }

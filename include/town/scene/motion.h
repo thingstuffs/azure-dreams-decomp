@@ -41,7 +41,7 @@ void initialize_scene_slot_45(TownObjectRecord *object, ObjectPosition *unused, 
 s32 check_scene_callback_and_position(void);
 
 /* min_sampled_position_minus_y_offset.c */
-s16 min_sampled_position_minus_y_offset(void *source_record);
+s16 min_sampled_position_minus_y_offset(ObjectPosition *source_record);
 
 /* copy_callback_value_to_destination.c */
 void copy_callback_value_to_destination(void *destination, s32 *values);
@@ -59,7 +59,7 @@ void enable_position_offset(void);
 struct CollisionOverlap *get_box_overlap_axis(void *first_box, void *second_box);
 
 /* min_sampled_position_minus_x_offset.c */
-s16 min_sampled_position_minus_x_offset(void *position);
+s16 min_sampled_position_minus_x_offset(ObjectPosition *position);
 
 /* resolve_collider_overlaps.c */
 void resolve_collider_overlaps(struct MovingCollider *collider, ObjectPosition *position);

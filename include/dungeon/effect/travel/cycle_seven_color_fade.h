@@ -32,15 +32,6 @@ typedef struct ReachableTileTravelBody {
     u8 pad_16[0x2];
     void * target;
 } ReachableTileTravelBody;
-typedef struct B28_818B7F38_S_80025738_7 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    Fixed1616 unk_08;
-} B28_818B7F38_S_80025738_7;
-typedef struct B28_818B7F38_S_80025738_8 {
-    u8 pad_00[0x88];
-    s16 unk_88;
-} B28_818B7F38_S_80025738_8;
 typedef struct B28_818B7F38_S_80025738_9 {
     u8 pad_00[0x18];
     s16 unk_18;
@@ -49,14 +40,6 @@ typedef struct B28_818B7F38_S_80025738_11 {
     u8 pad_00[0x18];
     s16 unk_18;
 } B28_818B7F38_S_80025738_11;
-typedef struct B28_818B7F38_S_80025738_14_pre {
-    void * unk_00;
-    u8 pad_04[0x14];
-} B28_818B7F38_S_80025738_14_pre;
-typedef struct B28_818B7F38_S_80025738_14 {
-    u8 pad_00[0x88];
-    s16 unk_88;
-} B28_818B7F38_S_80025738_14;
 typedef struct B28_818B7F38_LocalFrame {
     s32 out_x;
     s32 out_y;
@@ -214,7 +197,7 @@ typedef struct ColoredOffsetSpriteBody {
 typedef struct B28_818B68B8_S_818B68B8_0_pre {
     u16 unk_00;
 } B28_818B68B8_S_818B68B8_0_pre;
-void interpolate_view_parameters(EntityRec *target, s32 gain_param, void *record);
+void interpolate_view_parameters(ActorRecord *target, s32 gain_param, void *record);
 void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPosition *value_state, SpriteFrameState *status);
 void * create_colored_offset_sprite(B28_818B6AFC_FxOwner *owner, ObjectPosition *source_state, s32 render_param, struct B28_818B6AFC_FxEffect *ignored_context);
 void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *render_arg, B28_818B6AFC_FxColorOut *color_out);

@@ -229,7 +229,7 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
     {
       s32 shade_scale = (s32)globals_page;
       s32 saved_shade_scale = shade_scale;
-      globals_page = (u8 *)((s32)globals_page * (*((((u8 *) (&D_8002588C)) + (color_index % 16)))));
+      globals_page = (u8 *)((s32)globals_page * (*((((u8 *) (&shaded_line_color_scale_table)) + (color_index % 16)))));
       phase_offset = (s32)globals_page >> 18;
       globals_page = (u8 *)saved_shade_scale;
       initial_z = color_index + 1;
@@ -241,7 +241,7 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
       {
         biased_index_2 = color_index + 16;
       }
-      globals_page = (u8 *)((s32)globals_page * (*((((u8 *) (&D_8002588C)) + (initial_z - ((biased_index_2 >> 4) << 4))))));
+      globals_page = (u8 *)((s32)globals_page * (*((((u8 *) (&shaded_line_color_scale_table)) + (initial_z - ((biased_index_2 >> 4) << 4))))));
       line_prim[0xD] = intensity;
       phase_offset = (s32)globals_page >> 18;
       line_prim[0xC] = (s8) phase_offset;

@@ -12,7 +12,7 @@ void card_devkit_set_window_selection_marker(CardDevSlotWindow *panel, s32 flag)
         panel->body.frame_block.words[0] = 0x808080;
         targetPtr = &panel->body.entries[9]->display;
         if (flag != 0) {
-            targetPtr->payload.data = &D_80083840;
+            targetPtr->payload.data = &card_dev_selected_slot_marker_commands;
         } else {
             targetPtr->payload.word = 0;
         }

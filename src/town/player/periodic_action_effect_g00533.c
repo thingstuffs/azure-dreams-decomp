@@ -5,7 +5,7 @@
 #include "engine/window.h"
 
 /* Updates actor height, emits periodic effects, and handles the active state. */
-void update_actor_with_periodic_effect(TownObjectRecord *actor, ObjectPosition *position, s32 context) {
+void update_actor_with_periodic_effect(TownPlayerRecord *actor, ObjectPosition *position, s32 context) {
     GameWork *state = &g_game_work;
     s16 surface_height;
     s16 action_timer;
@@ -24,21 +24,21 @@ void update_actor_with_periodic_effect(TownObjectRecord *actor, ObjectPosition *
     } else if (town_actor_control.collider.pending_flags[1] == 0) {
         set_height_and_slope_velocity(position, surface_height, &position_query_scratch);
     }
-    effect_timer = ((u16)actor->unk_0A) - 1;
-    actor->unk_0A = effect_timer;
+    effect_timer = ((u16)actor->timer) - 1;
+    actor->timer = effect_timer;
     if ((effect_timer << 0x10) <= 0) {
-        actor->unk_0A = (u16)(scale_random_by_limit(4) + 3);
+        actor->timer = (u16)(scale_random_by_limit(4) + 3);
         periodic_effect_position = position->x.v;
         effect_pos = &periodic_effect_position;
         ((S_800917EC_2 *)effect_pos)->unk_04 = position->y.v;
         ((S_800917EC_2 *)effect_pos)->unk_08 =
             position->z.v + 0xFFB00000;
-        spawn_radial_effect_objects(effect_pos, D_800D043C,
+        spawn_radial_effect_objects(effect_pos, periodic_radial_effect_spread,
                       (scale_random_by_limit(2) & 0xFFFF) + 2);
     }
     state_flags = state->buttons;
     if ((state_flags & 0xF000) && (state_flags & 0x20)) {
-        action_timer = ((u16)actor->step_sound_timer) - 1;
+        action_timer = actor->step_sound_timer - 1;
         actor->step_sound_timer = (u16)action_timer;
         play_periodic_sound(action_timer, 8);
         store_input_angle(actor);
@@ -49,10 +49,10 @@ void update_actor_with_periodic_effect(TownObjectRecord *actor, ObjectPosition *
 }
 
 /* Resets the handler when state flags are set, then invokes the base handler. */
-void reset_action_handler_on_flag(s32 **handler_slot, ObjectPosition *context, SpriteFlagsView *state) {
+void reset_action_handler_on_flag(TownPlayerRecord *handler_slot, ObjectPosition *context, SpriteFlagsView *state) {
     if (state->flags & 0x6000) {
-        dispatch_selected_entry_if_nonzero((s32 *) &periodic_action_direction_frames, (TownObjectRecord *) handler_slot, state);
-        *handler_slot = &update_actor_with_periodic_effect;
+        dispatch_selected_entry_if_nonzero((s32 *) &periodic_action_direction_frames, handler_slot, state);
+        handler_slot->action_callback = &update_actor_with_periodic_effect;
     }
     update_actor_with_periodic_effect(handler_slot, context, state);
 }

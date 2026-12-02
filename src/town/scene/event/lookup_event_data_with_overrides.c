@@ -15,8 +15,8 @@
  * Event 0x1c uses selector 1 and returns 0x8001a6bc.
  * Event 0x0b uses selector 0 and returns 0x8001a238.
  */
-extern ScenePositionEntry D_800189DC[2];
-extern u8 D_8001A3AE[];
+extern ScenePositionEntry nico_house_event_position_entries[2];
+extern u8 nico_house_sero_repeat_response[];
 extern u8 D_8001A495[];
 
 /*
@@ -30,7 +30,7 @@ void *lookup_event_data_with_overrides(TownObjectSet *entry, s32 unused,
     void *event_data;
     ScenePositionEntry *event_table;
 
-    event_table = D_800189DC;
+    event_table = nico_house_event_position_entries;
     event_data = apply_entry_position(
         event_table,
         scene_event_lookup_context,
@@ -39,7 +39,7 @@ void *lookup_event_data_with_overrides(TownObjectSet *entry, s32 unused,
     if (event_id == 0xB) {
         set_script_flag_bit(F_s34_sero_start);
         if (resolve_entry_flag(event_table, entry, 0xB) != 0) {
-            return &D_8001A3AE[0];
+            return &nico_house_sero_repeat_response[0];
         }
         ((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state++;
         if (((TownEntryStatus *)town_scene_root->event_data)[town_scene_root->entry_index].state >= 5U) {

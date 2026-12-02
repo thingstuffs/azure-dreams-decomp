@@ -12,7 +12,7 @@ extern s32 *town_player_action_callback;
 extern s32 town_interaction_pending;
 
 /* Select the object's next state based on slot availability. */
-void select_next_item_state(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *context) {
+void select_next_item_state(TownPlayerRecord *object, ObjectPosition *position, SpriteFrameState *context) {
     if (get_item_chk() == -1) {
         write_resource_command(&town_item_menu_bag_full_message, 0x11);
         set_deferred_dispatch_handler(object, position, context);

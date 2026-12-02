@@ -3,6 +3,7 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/tyrant/choose_tyrant_move_direction.h"
 #include "shared/dungeon_status.h"
+#include "dungeon/item/actor_target.h"
 
 /* Updates actor movement, choosing a direction and recording its path. */
 /* Chooses Tyrant's next clear step, with a flagged nearby-target shortcut, then records the path and

@@ -71,6 +71,7 @@ extern s16 check_movement_clearance_and_height(s16, void *, void *, s32);
 #include "dungeon/item/get_actor_height_difference_api.h"
 extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
+#include "dungeon/item/actor_target.h"
 
 extern s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 extern s16 sample_terrain_surface_height(s32, s32, s16);

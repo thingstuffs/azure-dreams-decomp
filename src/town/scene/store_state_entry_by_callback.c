@@ -4,12 +4,11 @@
 #include "town/scene.h"
 #include "shared/town_root.h"
 
-typedef s32 (*Callback)(s32);
 
 /* Updates the selected entry using a callback-selected lookup when state is 2. */
 s32 store_state_2_entry_by_callback(void *object, s32 entry_index) {
     if (town_event_state->selection_mode == 2) {
-        if (((Callback)(town_scene_root->services->callback_2D4))(0) == 2) {
+        if (town_scene_root->services->callback_2D4(0) == 2) {
             *(s32 *)((entry_index << 4) + *(s32 *)((u8 *)object + 0x10) + 8) =
                 build_selected_entry_output(town_event_state->selected_entry);
         } else {

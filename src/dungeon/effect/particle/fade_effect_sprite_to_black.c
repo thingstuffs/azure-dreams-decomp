@@ -153,7 +153,7 @@ void update_directional_actor_effect(void *effect, void *motion, void *sprite) {
             register_node(object, project_sprite_chain);
             ((S_8182C800_6 *)sprite_or_step_x)->unk_1E = 0x1000;
             ((S_8182C800_6 *)sprite_or_step_x)->unk_1C = 0x1000;
-            launch_texture = &D_800DEBD8;
+            launch_texture = &directional_spell_launch_sprite_frames;
             ((S_8182C800_6 *)sprite_or_step_x)->unk_00 = launch_texture;
             launch_tpage = ((S_8182C800_7 *)launch_texture)->unk_04;
             sprite_color = 0x808080;
@@ -208,7 +208,7 @@ void update_directional_actor_effect(void *effect, void *motion, void *sprite) {
             frame.target_y = (target_tile << 6) + 0x20;
             if (owner->unk_60 == 0) {
                 floor_height = (s16)sample_terrain_surface_height((u16) frame.target_x, (u16) frame.target_y,
-                    (s16) (*(u16 *)&((ObjectPosition *)owner_object->unk_08)->z.w.i - 0x30));
+                    *(u16 *)&((ObjectPosition *)owner_object->unk_08)->z.w.i - 0x30);
                 frame.target_z.half.z = floor_height;
                 if (floor_height >= 0x200) {
                     frame.target_z.half.z = *(u16 *)&((ObjectPosition *)owner_object->unk_08)->z.w.i;

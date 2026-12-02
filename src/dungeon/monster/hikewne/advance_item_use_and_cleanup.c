@@ -41,7 +41,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
     s32 effect_special;
     s16 next_state;
     u8 state;
-    ObjectNodeHeader *target;
+    ActorRecord *target;
     SpriteFrameState *linked;
 
     is_special = 0;
@@ -99,9 +99,9 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
 
                 special_target = is_special;
                 if (special_target != 0) {
-                    target = (ObjectNodeHeader *)primary_actor_record;
+                    target = primary_actor_record;
                     item->target = target;
-                    linked = (target - 1)->sprite;
+                    linked = NODE_HEADER(target)->sprite;
                     item->target_tile_x = linked->tile_x;
                     item->target_tile_y = linked->tile_y;
                 } else {
@@ -111,7 +111,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
                     if (item_action_definitions[effect_id].kind == 2) {
                         target = item->target;
                         if (target != 0) {
-                            linked = (target - 1)->sprite;
+                            linked = NODE_HEADER(target)->sprite;
                             item->target_tile_x = linked->tile_x;
                             item->target_tile_y = linked->tile_y;
                         }

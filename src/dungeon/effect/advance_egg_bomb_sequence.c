@@ -39,7 +39,7 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
     s16 phase;
     ActorRecord *monster;
     ActorRecord *tracked_monster;
-    ActorRecord *action_data;
+    ActorRecord *action_target;
     void *message_id;
     s32 action_id;
     s32 target_experience;
@@ -142,10 +142,10 @@ void advance_egg_bomb_sequence(EggBombBody *egg_bomb, ObjectPosition *position, 
             {
                 g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 2);
             }
-            action_data = monster->target;
+            action_target = monster->target;
             monster->action_flags = 0x800C;
-            if (action_data != 0) {
-                action_id = choose_usable_ability_or_attack(monster, action_data, &action_parameter, 1);
+            if (action_target != 0) {
+                action_id = choose_usable_ability_or_attack(monster, action_target, &action_parameter, 1);
                 monster->facing = action_parameter;
                 if ((s16) action_id >= 0) {
                     monster->action_flags = (s16) (action_id | 0x8000);

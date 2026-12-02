@@ -4,8 +4,8 @@
 
 struct TownObjectSet;
 
-extern char D_80017568[];
-extern char D_80017658[];
+extern char pop_house_selected_position_entries[];
+extern char pop_house_entry_required_flags[];
 
 void apply_selected_scene_entry(struct TownObjectSet *, s32, s32);
 #endif

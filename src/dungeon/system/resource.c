@@ -122,7 +122,7 @@ u32 *find_packed_resource_descriptor(s32 key_flag, s32 key_high, s32 key_low) {
     u32 high_mask;
     u32 low_mask;
 
-    entry = D_801131EC;
+    entry = packed_resource_descriptor_table_pointer;
     if (((ovl_d54c_7FFED7CC_S_8008AF2C_0 *)entry)->unk_04 != 0) {
         high_mask = 0x3F000000;
         low_mask = 0x007F0000;

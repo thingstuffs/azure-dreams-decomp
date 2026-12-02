@@ -69,8 +69,8 @@ void baken_uriba(void)
     s16 *row_factors;
 
     buffer = 0;
-    screen.text_words = D_80020010;
-    screen.number_words = D_80020050;
+    screen.text_words = race_track_runner_header_labels;
+    screen.number_words = race_track_payout_cell_text_buffers;
     allocation = allocate_list_node(1, &scene_object_list_anchor.next);
     if (allocation != 0) {
         buffer = NODE_BODY(allocation);
@@ -83,7 +83,7 @@ void baken_uriba(void)
     screen.text.vram = 0x7C80;
     screen.text.flags = 0;
     screen.text.color = 0x00808080;
-    screen.text.source = D_80020068;
+    screen.text.source = race_track_payout_grid_heading_message;
     screen.text.state = 0;
     screen.text.buffer = buffer;
     func_800201C8(betting_ticket_text, &screen.text);

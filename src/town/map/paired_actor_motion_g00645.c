@@ -95,7 +95,7 @@ case 0:
             s32 random_speed;
             s32 *launch_sequence;
 
-            launch_sequence = D_800E9ECC;
+            launch_sequence = tori_takeoff_sprite_entries;
             sequence = launch_sequence;
             actor->phase = 0x30;
             random_speed = rand();
@@ -197,7 +197,7 @@ case 0x30:
         motion->z.v = y + vy;
         motion->velocity_z.v -= 0x4000;
         if (sprite->flags & 0x6000) {
-            sequence = D_800E9E34;
+            sequence = tori_descend_sprite_entries;
             actor->phase = glide_state;
             actor->timer = 3;
         }
@@ -222,7 +222,7 @@ case 0x31:
             timer = actor->timer - 1;
             actor->timer = timer;
             if ((s16)timer <= 0) {
-                sequence = D_800E9E34;
+                sequence = tori_descend_sprite_entries;
                 motion->velocity_z.v = -0x10000;
                 motion->velocity_x.v >>= 1;
                 actor->phase = 0x32;
@@ -268,7 +268,7 @@ case 0x32:
                 motion->velocity_z.v =
                     (floor_fixed - height) /
                     (s16)actor->timer;
-                sequence = D_800E9E14;
+                sequence = tori_ascend_sprite_entries;
                 actor->phase = 0x33;
             }
         }
@@ -290,12 +290,12 @@ case 0x33:
         motion->x.v = x + vx;
         motion->z.v = y + vy;
         if (sprite->flags & 0x6000) {
-            sequence = D_800E9E14;
+            sequence = tori_ascend_sprite_entries;
         }
         timer = actor->timer - 1;
         actor->timer = timer;
         if ((s16)timer <= 0) {
-            sequence = D_800E9E54;
+            sequence = tori_land_sprite_entries;
             motion->velocity_z.v = 0;
             motion->velocity_x.v = 0;
             actor->phase = 0x34;
@@ -483,9 +483,9 @@ void update_tori_child_sprite(EventToriChildBody *actor, ObjectPosition *motion,
     actor->counter = tick;
     if (tick == 0) {
         if (motion->velocity_z.v < 0) {
-            select_record_entry_and_value(actor_id, (struct Elem *)(D_800E9E34), 0);
+            select_record_entry_and_value(actor_id, (struct Elem *)(tori_descend_sprite_entries), 0);
         } else {
-            select_record_entry_and_value(actor_id, (struct Elem *)(D_800E9E14), 0);
+            select_record_entry_and_value(actor_id, (struct Elem *)(tori_ascend_sprite_entries), 0);
         }
     }
     if (motion->velocity_x.v == 0) {
@@ -561,7 +561,7 @@ s32 event_tori_in(void *source) {
             render_state->scale_y = 0x1000;
             render_state->scale_x = 0x1000;
             render_state->color.word = color;
-            select_record_entry_and_value(render_state, (struct Elem *)(&D_800E9E14), 0);
+            select_record_entry_and_value(render_state, (struct Elem *)(&tori_ascend_sprite_entries), 0);
         }
         x_step += 0xFFD00000;
         child_index -= 1;

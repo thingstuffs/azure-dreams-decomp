@@ -197,7 +197,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
                 particle_position = object->unk_08;
                 (((ObjectPosition *)object->unk_08))->z.w.i =
                     sample_terrain_surface_height(((u16)(particle_position->x.w.i)),
-                    ((u16)(particle_position->y.w.i)), (s16) (position->unk_08.parts.unk_0A - 0x30));
+                    ((u16)(particle_position->y.w.i)), position->unk_08.parts.unk_0A - 0x30);
                 height_position = object->unk_08;
                 if (height_position->z.w.i >= 0x200) {
                     height_position->z.w.i = (s16) position->unk_08.parts.unk_0A;
@@ -291,7 +291,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
     case 3:
         count = 3;
         ground_height = (s16) sample_terrain_surface_height(position->unk_00.parts.unk_02, position->unk_04.parts.unk_06,
-            (s16) (position->unk_08.parts.unk_0A - 0x30));
+            position->unk_08.parts.unk_0A - 0x30);
         do {
             object = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (object != NULL) {
@@ -349,7 +349,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
             count -= 1;
         } while (count >= 0);
         /* Reuse the object header view to preserve the target register through the height update. */
-        object = source->target - 0x20;
+        object = (S_func_81832800_3 *)NODE_HEADER(source->target);
         target_position = object->unk_08;
         height_delta = target_position->z.w.i - 0x18;
         height_delta = ground_height - height_delta;
@@ -388,7 +388,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
             sprite->scale_y = 0x1000U;
             sprite->scale_x = 0x1000U;
             effect->unk_0A = 0xFFU;
-            ((EntityRec *) source->target)->flags14 &= ~0x100000;
+            source->target->flags14 &= ~0x100000;
             return;
         }
         return;

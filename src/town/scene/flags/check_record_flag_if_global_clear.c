@@ -17,7 +17,7 @@ s32 check_record_flag_if_global_clear(void *object) {
     s32 flag_set;
 
     flag_set = 0;
-    if (test_object_bitmap_bit(D_80016036) == 0) {
+    if (test_object_bitmap_bit(record_flag_global_guard_flag_id) == 0) {
         flag_set = test_object_bitmap_bit(record->flag) != 0;
     }
     return flag_set;

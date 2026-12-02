@@ -9,7 +9,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Update the object, check its target value, and advance the countdown. */
-void update_ground_countdown_action(void *state, ObjectPosition *object, SpriteFrameState *context) {
+void update_ground_countdown_action(TownPlayerRecord *state, ObjectPosition *object, SpriteFrameState *context) {
     s16 target_value;
     u16 countdown;
 
@@ -27,8 +27,8 @@ void update_ground_countdown_action(void *state, ObjectPosition *object, SpriteF
         }
     }
 
-    countdown = *(u16 *)((u8 *)state + 0xA) - 1;
-    *(u16 *)((u8 *)state + 0xA) = countdown;
+    countdown = state->timer - 1;
+    state->timer = countdown;
     if ((s16)countdown < 0) {
         initialize_timed_scene_action(state, object, context);
     }

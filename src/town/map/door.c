@@ -40,7 +40,7 @@ void initialize_door_variant(TownObjectRecord *record_data, ObjectPosition *posi
         record_data->state_callback.as_pm = handler.callback;
     }
     ((S_800A06A4_0 *)((u8 *)record_data - 0x10))->position = position;
-    ((S_800A06A4_0 *)((u8 *)record_data - 0x10))->unk_1C = &D_800D09E0;
+    ((S_800A06A4_0 *)((u8 *)record_data - 0x10))->unk_1C = &town_door_collision_bounds;
     record_data->phase = 0;
 }
 

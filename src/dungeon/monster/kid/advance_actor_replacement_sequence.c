@@ -31,11 +31,6 @@
 
    /* arg3 in advance_actor_replacement_sequence */
 
-typedef struct S_80174B20_16 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_80174B20_16;   /* ((S_80174B20_14 *)arg3)->unk_60 in advance_actor_replacement_sequence */
-
 
 typedef struct S_80174B20_7 {
     u8 pad_00[0x14A0];
@@ -57,16 +52,6 @@ typedef struct S_80174B20_9 {
     u8 pad_20[0xC];
     u8 * unk_2C;
 } S_80174B20_9;
-
-typedef struct S_80174B20_11_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_80174B20_11_pre;
-
-typedef struct S_80174B20_11 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_80174B20_11;
 
 /* cfail-repair: tf7-phase1-cache-v3 */
 #include "engine/graphics/run_cd_image_commands_api.h" /* extern */
@@ -108,7 +93,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
     S_80174B20_9 *sprite;
     ObjectNodeHeader *effect;
     void *new_actor;
-    void *replacement;
+    ActorRecord *replacement;
 
     scene_color = &g_game_work;
     phase = state->action_phase;
@@ -233,11 +218,11 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
         }
         state->action_timer = 0x10U;
         state->action_phase = (u8) (state->action_phase + 1);
-        ((S_80174B20_16 *)actor->target)->unk_2A = actor->facing;
+        actor->target->facing = actor->facing;
         replacement = actor->target;
-        sprite = ((S_80174B20_11_pre *)replacement)[-1].unk_00;
+        sprite = (S_80174B20_9 *)NODE_HEADER(replacement)->sprite;
         select_indirect_table_entry((sprite), sprite->unk_2C[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-            + (s16) ((S_80174B20_11 *)replacement)->unk_2A + 0x100) >> 9) & 7], sprite->unk_04);
+            + (s16) replacement->facing + 0x100) >> 9) & 7], sprite->unk_04);
         sprite->unk_14 = (u16) (sprite->unk_14 & 0xFFFE);
     case 8:
         finish_ticks = state->action_timer - 1;
@@ -246,7 +231,7 @@ void advance_actor_replacement_sequence(ActorRecord *state, ObjectPosition *posi
             return;
         }
         globals_base = (void *)0x80080000;
-        ((S_80174B20_16 *)actor->target)->unk_2A = actor->unk_8A;
+        actor->target->facing = actor->unk_8A;
         NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | 0x8000);
         global_flags = globals_base->unk_14A0;
         active_count = g_dungeon_status.activity_counts.parts.pending_action_count;

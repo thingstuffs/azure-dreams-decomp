@@ -62,7 +62,7 @@ void update_snowball_target(StateRecord *state, MotionRecord *motion, SpriteFram
     next_sprite = 0;
     root = state->root00;
     motion_source = root->mid04->deep08;
-    sprite_choices = D_80020048;
+    sprite_choices = snowball_target_launch_animations;
     advance_sprite_animation_and_textures(sprite);
     add_motion_deltas_to_position(motion);
     choices_ptr = &sprite_choices;

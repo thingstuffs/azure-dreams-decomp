@@ -21,7 +21,7 @@ typedef struct {
     s16 values[8];
 } __attribute__((packed)) PhaseHeights;
 
-extern PhaseHeights D_80164A54;
+extern PhaseHeights beldo_camera_octant_yaw_steps;
 
 extern s32 get_player_relative_point_octant(void *);
 
@@ -30,7 +30,7 @@ extern s32 get_player_relative_point_octant(void *);
  * octant and timed phases.
  */
 void update_encounter_camera_focus(Entity *entity) {
-    PhaseHeights heights = D_80164A54;
+    PhaseHeights heights = beldo_camera_octant_yaw_steps;
     ObjectPosition *actor = beldo_actor_nodes->position;
     s16 phase_slot;
     s16 height_slot;

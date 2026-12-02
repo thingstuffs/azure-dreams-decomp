@@ -30,7 +30,7 @@ extern u8 level_line_break_text[8];
 extern u8 hp_label_text[8];
 extern u8 stat_pair_separator[8];
 extern u8 attack_defense_labels[8];
-extern u8 D_80089340[8];
+extern u8 hp_mp_stat_line_separator[8];
 
 extern char *strcat(char *dst, const char *src);
 #include "town/shop/position.h"
@@ -41,6 +41,6 @@ void initialize_three_display_entries(ActorRecord *actor, ItemMenuPart **entries
 s32 get_monster_status_label(void *entry);
 void draw_formatted_monster_status_text(void *entry, ItemMenuPart **display);
 s32 normalize_monster_status_species_code(s32 value);
-void draw_entity_stats_panel(void *entity, ItemMenuPart **panel);
+void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel);
 
 #endif

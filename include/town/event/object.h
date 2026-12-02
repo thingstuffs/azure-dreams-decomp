@@ -1,5 +1,6 @@
 #ifndef TOWN_EVENT_OBJECT_H
 #define TOWN_EVENT_OBJECT_H
+struct TownPlayerRecord;
 /* Prototypes of the functions defined in src/town/event/object/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
@@ -7,7 +8,6 @@
 #include "shared/town_object.h"
 #include "shared/entity.h"
 
-struct Obj800AD0E4;
 struct S_8009B120_0;
 struct SpriteFrameState;
 
@@ -38,7 +38,7 @@ void select_object_value_by_height_band(TownObjectRecord *object, void *context,
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 /* The timer and position access view remains private to the implementation. */
 
-void update_object_and_dispatch_actions(struct Obj800AD0E4 *timer_obj, ObjectPosition *object, SpriteFrameState *sprite);
+void update_object_and_dispatch_actions(struct TownPlayerRecord *timer_obj, ObjectPosition *object, SpriteFrameState *sprite);
 
 extern s32 D_800F8B6C[];
 

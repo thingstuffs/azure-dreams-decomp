@@ -2,6 +2,7 @@
  * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_800AC118, CL:town/func_800AC164, CL:town/func_800AC198, CL:town/func_800AC210, CL:town/func_800AC278, CL:town/func_800AC2D8, CL:town/func_800AC37C, CL:town/func_800AC3CC (+1 more).
  */
 #include "slus/map_state.h"
+#include "town/player/record.h"
 #include "town/event/item_query_checks_g01145.h"
 #include "shared/object_node.h"
 #include "shared/game_state.h"
@@ -24,7 +25,7 @@ s32 find_sentinel_table_value_index(s32 target_value) {
 
 /* Passes the selected table entry to test_resident_bitmap_bit. */
 s32 test_selected_resident_flag(s32 table_index) {
-    return test_resident_bitmap_bit(D_800D1064[table_index]);
+    return test_resident_bitmap_bit(item_query_group_resident_flags[table_index]);
 }
 
 /* Returns the selected query result, testing for zero for check type 3. */
@@ -136,7 +137,7 @@ s32 get_group_record_table_entry(s32 group_id, void *record) {
                 if (test_resident_bitmap_bit(F_takoyaki_morau) != 0) {
                     u8 *special_result;
 
-                    special_result = &D_8006BC7A;
+                    special_result = &takoyaki_item_response;
                     return (s32)special_result;
                 }
                 return 0;
@@ -147,7 +148,7 @@ s32 get_group_record_table_entry(s32 group_id, void *record) {
             column = classify_listed_entry_type(record);
         }
         row_index = classify_item_check_result(table_index);
-        tables = D_800D1038;
+        tables = item_query_group_response_tables;
         table_slot = (s32 **)((table_index * 4) + (u8 *)tables);
         result = (table_slot[0] + (row_index * 4))[column];
         return result;
@@ -209,15 +210,15 @@ void *find_unflagged_node_by_key(s32 target_key)
 
 /* Invokes retry_sound_sequence_when_ready for an eligible linked object with code 0xD04, then calls plt_carry_item_del_ext. */
 void delete_carry_item_and_retry_sound(void) {
-    s8 *state_base;
+    TownPlayerRecord *state_base;
     ObjectNodeHeader *node;
 
-    state_base = scene_object_payload_alias;
+    state_base = (TownPlayerRecord *)scene_object_payload_alias;
     node = NODE_HEADER(state_base);
     if ((get_linked_carry_item_data(state_base, node->position,
                        node->sprite) != 0) &&
-        (((S_800A9D00_1 *)state_base)->unk_2C != NULL) &&
-        (((S_800A9D00_2 *)(((S_800A9D00_1 *)state_base)->unk_2C))->unk_4C == 0xD04)) {
+        (state_base->carried_object != NULL) &&
+        (((S_800A9D00_2 *)state_base->carried_object)->unk_4C == 0xD04)) {
         retry_sound_sequence_when_ready();
     }
     plt_carry_item_del_ext();
@@ -258,7 +259,7 @@ void *select_response_text(void *source, void *target) {
                     return 0;
                 }
             }
-            return D_8006C894;
+            return carried_object_response_script;
         }
     }
     return 0;

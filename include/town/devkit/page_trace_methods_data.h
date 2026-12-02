@@ -14,11 +14,11 @@ typedef struct {
 
 extern DevkitPageTraceMethods *devkit_page_trace_methods;
 
-extern u8 D_807028B0[];
-extern u8 D_807028BC[];
-extern u8 D_807028C4[];
-extern u8 D_807028D4[];
-extern u8 D_807028E8[];
+extern u8 devkit_trace_kind_format[];
+extern u8 devkit_trace_source_kind_label[];
+extern u8 devkit_trace_copied_kind_label[];
+extern u8 devkit_trace_location_format[];
+extern u8 devkit_trace_source_filename[];
 extern u8 D_A0700150[];
 extern u8 D_A0700158[];
 extern u8 D_A0700168[];
@@ -32,7 +32,7 @@ typedef struct {
     u8 v[4];
 } ValueList;
 
-extern IntGlobal D_807030A8;
+extern IntGlobal devkit_copied_overlay_work_kind;
 extern ValueList D_A0700100[4];
 
 #endif

@@ -6,7 +6,7 @@
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
 
-extern u8 D_8001A3AE[];
+extern u8 nico_house_sero_repeat_response[];
 extern u8 D_8001A495[];
 
 extern void check_ready_or_run_followup(void);
@@ -22,7 +22,7 @@ void *lookup_entry_with_selector_overrides(TownObjectSet *entry_id, s32 unused_a
     if (selector == 0xB) {
         check_ready_or_run_followup();
         if (resolve_entry_flag(entry_table, entry_id, 0xB) != 0) {
-            return D_8001A3AE;
+            return nico_house_sero_repeat_response;
         }
         return entry_data;
     }

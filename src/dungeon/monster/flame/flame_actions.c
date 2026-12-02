@@ -30,6 +30,7 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/item/actor_target.h"
 
 void * (*const resource06_slot0_entry0)(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id) = spawn_flame_slot_g;
 void (*const resource06_slot0_entry1)(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *entity) = update_flame_motion_and_facing;
@@ -851,13 +852,13 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data,position_data->tile_x,position_data->tile_y,actor_data->facing);
@@ -887,7 +888,7 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, (u8 *)actor_data,
+            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1191,7 +1192,7 @@ void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, Sp
     s16 is_special;
     s32 move_kind;
     u8 *move_data;
-    ObjectNodeHeader *target;
+    ActorRecord *target;
     s8 target_x;
     s8 target_y;
     u16 recovery_ticks;
@@ -1245,15 +1246,15 @@ void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, Sp
         if (*move_data != 0) {
             action->action_state_flags &= 0xFF7F;
             if (is_special != 0) {
-                target = (ObjectNodeHeader *)primary_actor_record;
+                target = primary_actor_record;
                 actor->target = target;
-                phase = (target - 1)->sprite;
+                phase = NODE_HEADER(target)->sprite;
                 actor->target_tile_x = ((SpriteFrameState *)phase)->tile_x;
                 actor->target_tile_y = ((SpriteFrameState *)phase)->tile_y;
             } else if (item_action_definitions[*move_data].kind == 2) {
                 target = actor->target;
                 if (target != 0) {
-                    phase = (target - 1)->sprite;
+                    phase = NODE_HEADER(target)->sprite;
                     actor->target_tile_x = ((SpriteFrameState *)phase)->tile_x;
                     actor->target_tile_y = ((SpriteFrameState *)phase)->tile_y;
                 }
@@ -2837,7 +2838,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             }
             action->action_timer = 0x10;
             action->action_phase++;
-            ((ActorRecord *)actor->target)->facing = actor->facing;
+            actor->target->facing = actor->facing;
             replacement = actor->target;
             replacement_sprite = NODE_HEADER(replacement)->sprite;
             heading = (g_game_work.view.camera_rotation.parts.viewAngle + replacement->facing + 0x100) >> 9;
@@ -2853,7 +2854,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             if (action->action_timer > 0) {
                 return;
             }
-            ((ActorRecord *)actor->target)->facing = actor->unk_8A;
+            actor->target->facing = actor->unk_8A;
             NODE_HEADER(action)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             g_dungeon_status.activity_counts.parts.pending_action_count--;

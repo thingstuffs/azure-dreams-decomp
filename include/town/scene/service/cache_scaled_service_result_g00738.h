@@ -10,7 +10,7 @@
 
 typedef s32 (*Callback)(s8 *);
 
-extern u32 D_80017FB8;
+extern u32 scene_item_price_threshold;
 extern void func_800168BC(const Copy4 *input);
 
 /* Functions defined in this translation unit. */

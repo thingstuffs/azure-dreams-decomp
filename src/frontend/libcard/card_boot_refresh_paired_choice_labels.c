@@ -13,8 +13,8 @@ void card_boot_refresh_paired_choice_labels(CardChoiceOwner *state)
     s32 *value_table;
 
     slot = 0;
-    id_table = D_80028068;
-    value_table = D_8002806C;
+    id_table = card_paired_choice_slot_order;
+    value_table = card_paired_choice_display_words;
     do {
         unsigned long id_address;
         unsigned long second_id_address;
@@ -38,7 +38,7 @@ void card_boot_refresh_paired_choice_labels(CardChoiceOwner *state)
         id = *(u8 *)id_address;
         entry = state->pointers[id + 2];
         if (entry->payload.word != 0) {
-            initialize_scaled_entry_cursor(&state->choice_cursors[id], D_80028074[slot], &entry->payload.word);
+            initialize_scaled_entry_cursor(&state->choice_cursors[id], card_paired_choice_cursor_templates[slot], &entry->payload.word);
         }
 
         table_offset = state->selection * 2;

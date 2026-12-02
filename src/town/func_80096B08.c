@@ -1,5 +1,6 @@
 /* Recovered retail twin. */
 #include "common.h"
+#include "town/player/record.h"
 #include "shared/town_handler_entries.h"
 #include "shared/town_object.h"
 #include "shared/town_handler.h"
@@ -8,8 +9,8 @@
 extern s32 D_80091F64;
 
 /* Selects type_three_action_handler_table and installs D_80091F64 with action count 3. */
-void initialize_action_object_type_three(TownObjectRecord *record, void *ptr, void *ptr2) {
+void initialize_action_object_type_three(TownPlayerRecord *record, void *ptr, void *ptr2) {
     dispatch_selected_entry_if_nonzero(type_three_action_handler_table, record, ptr2);
-    record->unk_00 = &D_80091F64;
-    record->unk_0A = 3;
+    record->action_callback = &D_80091F64;
+    record->timer = 3;
 }

@@ -17,13 +17,12 @@
 #include "dungeon/actor.h"
 
 #include "shared/dungeon_floor.h"
-extern u8 floor_objects[];
 
 
 /* Apply an entity event or mark eligible slots, then finish the event. */
 s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16 event_type, void *event_arg) {
     void *message_arg;
-    u8 *slot;
+    DungeonItemEntry *slot;
     u8 *event_state;
     u16 *pending_count;
     void *message_buf;
@@ -54,10 +53,10 @@ s32 make_floor_traps_invisible(ActorRecord *entity, DungeonItemEntry *event, s16
         message_arg = message_buf;
         if (reference_tile_object.room_index >= 0) {
             for (slot_index = 0; slot_index < 0x20; slot_index++) {
-                slot = &floor_objects[slot_index * 4];
-                if (slot[1] != 0 && slot[0] != 0) {
-                    if (!(slot[3] & 0x40)) {
-                        slot[3] |= 0x80;
+                slot = &floor_objects[slot_index];
+                if (slot->kind != 0 && slot->unk_00 != 0) {
+                    if (!(slot->unk_03 & 0x40)) {
+                        slot->unk_03 |= 0x80;
                     }
                 }
             }

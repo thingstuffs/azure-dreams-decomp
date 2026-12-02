@@ -70,12 +70,6 @@ typedef struct T_80173734_S_80173734_0 {
 
 
 
-typedef struct T_80173734_S_80173734_4_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} T_80173734_S_80173734_4_pre;   /* the 0x14 bytes before ((T_80173734_S_80173734_0 *)arg3)->unk_60 in func_80173734, addressed as ((T_80173734_S_80173734_0 *)arg3)->unk_60[-1] */
-
-
 
 
 
@@ -104,12 +98,6 @@ typedef struct T_80173B48_S_80173B48_0 {
     s16 unk_88;
 } T_80173B48_S_80173B48_0;   /* arg3 in func_80173B48 */
 
-
-
-typedef struct T_80173B48_S_80173B48_3_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} T_80173B48_S_80173B48_3_pre;   /* the 0x14 bytes before ((T_80173B48_S_80173B48_0 *)arg3)->unk_60 in func_80173B48, addressed as ((T_80173B48_S_80173B48_0 *)arg3)->unk_60[-1] */
 
 
 

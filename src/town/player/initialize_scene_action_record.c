@@ -7,8 +7,8 @@
 #include "town/player/object.h"
 
 /* Initialize the record, set its first pointer to update_entity_and_handle_flagged_action, and store code 0x54. */
-void initialize_scene_action_record(TownObjectRecord *record, void *ptr, void *ptr2) {
+void initialize_scene_action_record(TownPlayerRecord *record, void *ptr, void *ptr2) {
     dispatch_selected_entry_if_nonzero(town_scene_record_handlers, record, ptr2);
-    record->unk_00 = &update_entity_and_handle_flagged_action;
-    record->unk_0A = 0x54;
+    record->action_callback = &update_entity_and_handle_flagged_action;
+    record->timer = 0x54;
 }

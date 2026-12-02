@@ -110,7 +110,7 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
                 s32 min_height = -0x20;
                 s16 height;
                 sample_terrain_surface_height(((u16) motion->x.w.i), ((u16) motion->y.w.i),
-                    (s16)(secondary->ground_height - 0x20));
+                    secondary->ground_height - 0x20);
                 height = body->unk_90.parts.high;
                 if (min_height < height) {
                     body->unk_90.parts.high -= 8;
@@ -127,7 +127,7 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
             if (!(body->action_state_flags & 8)) {
                 target_height = sample_terrain_surface_height(((u16) motion->x.w.i),
                     ((u16) motion->y.w.i),
-                    (s16)(secondary->ground_height - 0x20)) -
+                    secondary->ground_height - 0x20) -
                     secondary->ground_height;
                 old_height = body->unk_90.parts.high;
                 if (body->unk_90.parts.high < target_height) {
@@ -159,7 +159,7 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
             target_height = sample_terrain_surface_height(
                 (part->tile_x << 6) | 0x20,
                 (part->tile_y << 6) | 0x20,
-                (s16)(secondary->ground_height - 0x20));
+                secondary->ground_height - 0x20);
             if (target_height < 0x200) {
                 body->unk_90.parts.high += secondary->ground_height - target_height;
                 secondary->ground_height = target_height;

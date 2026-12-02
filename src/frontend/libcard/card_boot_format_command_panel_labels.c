@@ -11,7 +11,7 @@ void card_boot_format_command_panel_labels(CardCommandPanelBody *panel) {
     s32 entriesProcessed;
 
     entriesProcessed = 0;
-    tableEntry = D_800282BC;
+    tableEntry = card_command_panel_label_messages;
     do {
         tableValue = *tableEntry;
         tableEntry += 1;

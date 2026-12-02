@@ -12,7 +12,7 @@ extern s32 *town_player_action_callback;
  * Copies motion parameters and initializes the handler table, then selects
  * town_motion_action_address as the player action callback.
  */
-void initialize_record_and_select_active_data(void *record, ObjectPosition *position, SpriteFrameState *sprite) {
+void initialize_record_and_select_active_data(TownPlayerRecord *record, ObjectPosition *position, SpriteFrameState *sprite) {
     copy_motion_parameters_and_reset_flag(record, position);
     initialize_record_with_handler_table(record, position, sprite);
     town_player_action_callback = initialize_scene_action_record;

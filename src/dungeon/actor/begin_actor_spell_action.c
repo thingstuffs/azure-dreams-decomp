@@ -105,7 +105,7 @@ void begin_actor_spell_action(void *actor, void *effect_param, SpriteFrameState 
                 }
             }
         } else {
-            ((S_800AAF00_2 *)((u8 *)dungeon_actor_ring_anchor))->unk_11C = object;
+            ((PlayerRecord *)dungeon_actor_ring_anchor)->message_actor = object;
         }
 
         ((ActorRecord *)actor)->action_id = 0x12;

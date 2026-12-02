@@ -19,6 +19,7 @@ extern s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 extern s32 check_movement_clearance_and_height();
 #include "dungeon/item/get_actor_height_difference_api.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/item/actor_target.h"
 
 extern s16 sample_terrain_surface_height();
 /* Updates actor movement, recording the path and refreshing the tile position and height. */

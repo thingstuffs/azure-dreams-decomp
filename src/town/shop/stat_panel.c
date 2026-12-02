@@ -104,38 +104,38 @@ s32 normalize_monster_status_species_code(s32 value) {
 }
 
 /* Formats and draws entity stats and detail text in the panel. */
-void draw_entity_stats_panel(void *entity, ItemMenuPart **panel) {
+void draw_entity_stats_panel(ActorRecord *entity, ItemMenuPart **panel) {
     u8 number_text[0x40];
     u8 text[0x40];
     s32 display_value;
     s32 text_style;
 
     memcpy(text, level_line_indent, 5);
-    func_8004E5A0(*((u8 *)entity + 0x11), 2, &number_text);
+    func_8004E5A0(entity->level, 2, &number_text);
     remap_flagged_string_bytes(&number_text);
     strcat(&text, &number_text);
     strcat(&text, level_line_break_text);
     strcat(&text, hp_label_text);
 
-    func_8004E5A0(*((u8 *)entity + 0x28), 3, &number_text);
+    func_8004E5A0(entity->hp, 3, &number_text);
     strcat(&text, &number_text);
     strcat(&text, stat_pair_separator);
 
-    func_8004E5A0(*((u8 *)entity + 0x29), 3, &number_text);
+    func_8004E5A0(entity->max_hp, 3, &number_text);
     strcat(&text, &number_text);
-    strcat(&text, D_80089340);
+    strcat(&text, hp_mp_stat_line_separator);
 
-    func_8004E5A0(*((u8 *)entity + 0x25), 3, &number_text);
+    func_8004E5A0(entity->mp, 3, &number_text);
     strcat(&text, &number_text);
     strcat(&text, stat_pair_separator);
 
-    func_8004E5A0(*((u8 *)entity + 0x66), 3, &number_text);
+    func_8004E5A0(entity->max_mp, 3, &number_text);
     strcat(&text, &number_text);
 
     set_storage_entry_text(panel[5], text, 0, 0x6C, 0x98);
-    display_value = monster_get_species_name_text(normalize_monster_status_species_code(*((u8 *)entity + 0x13)));
+    display_value = monster_get_species_name_text(normalize_monster_status_species_code(entity->species));
     text_style = 0;
-    if (*((u8 *)entity + 0x43) >= 0x41) {
+    if (entity->town_monster_slot >= 0x41) {
         text_style = 3;
     }
     set_display_entry_text_and_position(panel[6], display_value, text_style, 0x68, 0x98);

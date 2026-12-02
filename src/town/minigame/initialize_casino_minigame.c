@@ -49,7 +49,7 @@ struct CasinoNode {
 s32 initialize_casino_minigame(void)
 {
     CasinoDisplay *display = 0;
-    RECT rect = D_80020018;
+    RECT rect = casino_palette_rect_init;
     void *callback_data = D_80020014;
     CasinoNode *node;
     CasinoMainBody *main;
@@ -60,7 +60,7 @@ s32 initialize_casino_minigame(void)
 
     noop_display_setup_hook();
     pickup_reward_total[0] = 0;
-    initialize_minigame_display(D_80024568);
+    initialize_minigame_display(casino_banner_glyph_buffer);
     set_resident_bit(0xA4);
 
     node = allocate_flagged_object_node(2);
@@ -98,7 +98,7 @@ s32 initialize_casino_minigame(void)
         position->z.v = 0;
         main->home_position = *position;
         main->callback_data = callback_data;
-        init_scene_node_mode_3(main->mode_record, &main->home_position, D_80024408);
+        init_scene_node_mode_3(main->mode_record, &main->home_position, casino_main_model_bounds);
     }
 
     index = 2;

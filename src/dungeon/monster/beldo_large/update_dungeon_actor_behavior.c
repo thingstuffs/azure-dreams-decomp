@@ -22,7 +22,7 @@ extern void create_offset_half_scale_sprite(ObjectPosition *position, s32 offset
 extern void create_damped_directional_projectile();
 
 
-extern Copy8 D_80164A4C;
+extern Copy8 beldo_burst_sprite_clip_rect;
 
 /* Update a staged particle effect, ramping emission and brightness before fading out. */
 /* Brightens the player sprite while ramping particle emission, then emits projectile bursts, restores
@@ -56,7 +56,7 @@ void update_dungeon_actor_behavior(EncounterBurstBody *effect) {
     u32 flag_mask;
     s32 enabled;
 
-    *(Copy8 *)&blit_data[4] = D_80164A4C;
+    *(Copy8 *)&blit_data[4] = beldo_burst_sprite_clip_rect;
     burst_context = ((u8 *)(&scene_object_list_anchor));
     state = effect->phase;
     render_state = NODE_BODY(&scene_object_list_anchor);

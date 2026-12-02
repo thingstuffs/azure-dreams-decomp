@@ -229,7 +229,7 @@ extern s32 D_80024670[];
 extern s32 D_800246C4[];
 
 extern M2C_UNK D_800249FC;
-extern M2C_UNK D_80025B48;
+extern M2C_UNK positioned_effect_sprite_commands_template;
 
 extern u8 D_80024C0C[16];
 #include "dungeon/data.h"

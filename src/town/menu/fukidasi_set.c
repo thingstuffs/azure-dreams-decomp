@@ -40,8 +40,8 @@ typedef struct {
 } EntryRecord;
 
 
-extern s32 D_800D0E24[];
-extern s32 D_800D0E3C[];
+extern s32 fukidasi_sprite_sources[];
+extern s32 fukidasi_callbacks[];
 
 /* fukidasi_set: create a speech bubble object and initialize its part and body from indexed data. */
 void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_value) {
@@ -71,14 +71,14 @@ void fukidasi_set(s32 entry_index, s32 part_index, s32 body_index, s32 body_valu
         body = NODE_BODY(object);
         part = object->position;
         part_data = object->sprite;
-        part_data->source = D_800D0E24[part_index];
+        part_data->source = fukidasi_sprite_sources[part_index];
         register_node_if_unregistered(body, project_sprite_chain);
         part->z.w.i = (u16)part->z.w.i - 0x62;
         body->unk_90 = 0xA;
         body->unk_6C = body_value;
         body->unk_95 = part_index;
         body->unk_96 = body_index;
-        value_slot = D_800D0E3C;
+        value_slot = fukidasi_callbacks;
         body->unk_50 = value_slot[body_index];
     }
 }

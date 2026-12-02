@@ -355,7 +355,8 @@ class LedgerTextTest(unittest.TestCase):
         import argparse
         led = self.root / 'ledger/unions.jsonl'
         led.write_text(''.join(json.dumps(r) + '\n' for r in rows))
-        args = argparse.Namespace(apply=True, notes=kw.get('notes'), proof=kw.get('proof'), mode=kw['mode'])
+        args = argparse.Namespace(apply=True, notes=kw.get('notes'), proof=kw.get('proof'), mode=kw['mode'],
+                                  note=kw.get('note'))
         UVR.ledger_text(self.root, led, rows, ids, args)
         return {r['id']: r for r in map(json.loads, led.read_text().splitlines())}
 
@@ -451,6 +452,13 @@ class LedgerTextTest(unittest.TestCase):
         self.assertEqual(out['a.h::S.f']['evidence'], 'Retired (pointer alone): casts added: 1. Amended: the store needs no cast.')
         self.assertEqual(out['a.h::S.f']['retired_to_cast'], [])
         self.assertEqual(out['a.h::S.g']['evidence'], 'Held (x): y.')
+
+    def test_restate_preserves_cast_citations(self):
+        key = 'a.h::S.f'
+        row = {'id': key, 'file': 'a.h', 'status': 'retired', 'evidence': 'Old evidence.',
+               'retired_to_cast': ['src/a.c:12 (s16)']}
+        amended = self.run_text([row], [key], mode='restate', note='Corrected evidence.')[key]
+        self.assertEqual(amended, dict(row, evidence='Corrected evidence.'))
 
     def test_prove_needs_the_comment_in_the_file(self):
         (self.root / 'include/fix.h').write_text('/* UNION: src/a.c:3 (v) and :5 (w.i) -\n * one word. */\ntypedef union Fixed { int v; } Fixed;\n')

@@ -46,7 +46,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
         if (sprite->frameTable == kewne_uncached_slot_f_sleep_direction_frames) {
             return;
         }
-        anim_table = D_8016FCA0;
+        anim_table = kewne_uncached_slot_f_reset_direction_frames;
         (sprite->frameTable) = anim_table;
         select_sprite_entry(sprite,
             ((u8 *)anim_table)[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
@@ -62,7 +62,7 @@ void choose_kewne_uncached_action(ActorRecord *actor, ObjectPosition *context, S
             entity->flags1C &= 0xFFFBFFFF;
             return;
         }
-        if (reset_actor_action_state(actor, context, sprite, D_8016FCA0) != 0) {
+        if (reset_actor_action_state(actor, context, sprite, kewne_uncached_slot_f_reset_direction_frames) != 0) {
             return;
         }
     }

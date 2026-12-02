@@ -1,59 +1,57 @@
 #include "common.h"
 #include "engine/texture.h"
+#include "slus/display_commands.h"
 
-typedef struct {
-    u8  b0;
-    u8  pad1;
-    u8  b2;
-    u8  pad3;
-    u16 h4;
-    u8  b6;
-    u8  pad7;
-} S_80048E00_Input;
-
-/* Builds a 0x48-byte record with two color-swapped pattern blocks and returns its base. */
-void *build_panel_rectangle_packets(void *cursor, void *pattern_data)
+/* Builds the two-colour panel list for a rectangle (a PanelRectangleCommands: the halves' colours are
+ * swapped) and returns its base. The callers place the list inside several kinds of menu record, so the
+ * list arrives untyped; the builder walks it command by command, converting the cursor at each command. */
+void *build_panel_rectangle_packets(void *cursor, const RECT *rect)
 {
-    S_80048E00_Input *pattern = pattern_data;
+    DrawModeCommand *mode = cursor;
+    ShadedQuadCommand *half;
     s16 span;
     s32 half_span;
 
-    *((u8 *)cursor + 1) = 0x81;
-    *(u16 *)((u8 *)cursor + 4) = 0x10;
-    *(u16 *)((u8 *)cursor + 6) = 0;
+    mode->opcode = 0x81;
+    mode->tpage = 0x10;
+    mode->dither = 0;
 
-    cursor = (u8 *)cursor + 0xC;
+    cursor = mode + 1;
+    half = (ShadedQuadCommand *)cursor;
 
-    *((u8 *)cursor + 1) = 0x3A;
-    *(u32 *)((u8 *)cursor + 4) = 0x201808;
-    *(u32 *)((u8 *)cursor + 0xC) = 0x602820;
-    *(u32 *)((u8 *)cursor + 0x10) = 0x201808;
-    *(u32 *)((u8 *)cursor + 0x14) = 0x602820;
+    half->command.code = 0x3A;
+    half->command.color = 0x201808;
+    half->colors.vertex1_color = 0x602820;
+    half->colors.vertex2_color = 0x201808;
+    half->colors.vertex3_color = 0x602820;
 
-    span = (s16)pattern->h4;
+    span = rect->w;
     half_span = span / 2;
-    *((u8 *)cursor + 0xA) = (u8)half_span;
-    *((u8 *)cursor + 0xB) = pattern->b6;
-    *((u8 *)cursor + 2) = pattern->b0;
-    *((u8 *)cursor + 3) = pattern->b2;
+    half->command.width = half_span;
+    half->command.height = rect->h;
+    half->command.x = rect->x;
+    half->command.y = rect->y;
 
-    cursor = (u8 *)cursor + 0x18;
+    cursor = half + 1;
+    half = (ShadedQuadCommand *)cursor;
 
-    *((u8 *)cursor + 1) = 0x3A;
-    *(u32 *)((u8 *)cursor + 4) = 0x602820;
-    *(u32 *)((u8 *)cursor + 0xC) = 0x201808;
-    *(u32 *)((u8 *)cursor + 0x10) = 0x602820;
-    *(u32 *)((u8 *)cursor + 0x14) = 0x201808;
-    *((u8 *)cursor + 0xA) = (u8)half_span;
-    *((u8 *)cursor + 0xB) = pattern->b6;
-    *((u8 *)cursor + 2) = (u8)(pattern->b0 + half_span);
-    *((u8 *)cursor + 3) = pattern->b2;
+    half->command.code = 0x3A;
+    half->command.color = 0x602820;
+    half->colors.vertex1_color = 0x201808;
+    half->colors.vertex2_color = 0x602820;
+    half->colors.vertex3_color = 0x201808;
+    half->command.width = half_span;
+    half->command.height = rect->h;
+    half->command.x = rect->x + half_span;
+    half->command.y = rect->y;
 
-    cursor = (u8 *)cursor + 0x18;
+    cursor = half + 1;
+    mode = (DrawModeCommand *)cursor;
 
-    *(u16 *)((u8 *)cursor + 6) = 1;
-    *((u8 *)cursor + 1) = 0x81;
-    *(u16 *)((u8 *)cursor + 4) = 0x10;
+    mode->dither = 1;
+    mode->opcode = 0x81;
+    mode->tpage = 0x10;
 
-    return (u8 *)cursor - 0x3C;
+    /* back over the two halves (two slots each) and the opening draw mode */
+    return mode - 5;
 }

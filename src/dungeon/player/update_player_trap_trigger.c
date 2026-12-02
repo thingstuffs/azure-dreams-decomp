@@ -11,14 +11,13 @@
 #include "dungeon/item.h"
 #include "dungeon/player/object/action_state.h"
 
-extern u8 floor_objects[];
 #include "shared/dungeon_floor.h"
 extern u8 D_80088B14[];
 
 /* Advance the actor's entry action and clear pending state when it finishes. */
 void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, struct TileObject *context_b, ActorRecord *target) {
-    u8 *entry;
-    u8 *tab;
+    DungeonItemEntry *entry;
+    DungeonItemEntry *tab;
     int state = actor->actor.action_phase;
     if (state != 1) {
         if (state >= 2) {
@@ -34,15 +33,15 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, 
             return;
         }
         tab = floor_objects;
-        entry = &tab[actor->unk_100 * 4];
-        if (entry[0] == 0) {
+        entry = &tab[actor->unk_100];
+        if (entry->unk_00 == 0) {
             restore_player_control_callback(actor, target);
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.trap_counts.parts.pending_trap_count--;
             g_dungeon_status.flags &= 0xFFF7;
             return;
         }
-        if (!(entry[3] & 0x40)) {
+        if (!(entry->unk_03 & 0x40)) {
 
             void *cursor;
             void *buffer_start;
@@ -54,7 +53,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, 
             patch_pos = cursor - 2;
             cursor = expand_text_control_codes(D_80088B14, cursor);
             entry_pos = cursor;
-            cursor = append_item_name_with_value(&floor_objects[actor->unk_100 * 4], entry_pos);
+            cursor = append_item_name_with_value(&floor_objects[actor->unk_100], entry_pos);
             copy_fullwidth_vowel_bytes(patch_pos, entry_pos);
             clear_byte_and_advance(write_status_prefix_bytes(expand_text_control_codes(dungeon_trap_stepped_on_tail_message, write_text_byte_and_advance(10, cursor))));
             display_text_with_fullwidth_adjustment(buffer_start);
@@ -62,14 +61,14 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, 
         actor->actor.action_phase++;
         reveal_triggered_trap(actor, context_a, context_b, target);
     }
-    if (floor_objects[actor->unk_100 * 4] == 0) {
+    if (floor_objects[actor->unk_100].unk_00 == 0) {
         restore_player_control_callback(actor, target);
         g_dungeon_status.active_actor = 0;
         g_dungeon_status.trap_counts.parts.pending_trap_count--;
         g_dungeon_status.flags &= 0xFFF7;
         return;
     } else {
-        s16 result = (s16) call_slot_handler_and_update_status(floor_objects[actor->unk_100 * 4], target, actor->unk_100, 0);
+        s16 result = (s16) call_slot_handler_and_update_status(floor_objects[actor->unk_100].unk_00, target, actor->unk_100, 0);
         if (result != 0) {
             g_dungeon_status.active_actor = 0;
             g_dungeon_status.trap_counts.parts.pending_trap_count--;

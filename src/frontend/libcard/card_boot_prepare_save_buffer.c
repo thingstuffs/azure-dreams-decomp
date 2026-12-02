@@ -11,7 +11,7 @@ void card_boot_prepare_save_buffer(CardSaveImage *save, s32 config, s32 mode) {
     GameState *gs = GAME_STATE;
     s16 is_mode_two;
 
-    save->prefix = D_80028064;
+    save->prefix = card_save_header_prefix;
     is_mode_two = (mode == 2);
     gs->dungeon_save_marker = is_mode_two;
     gs->resume_in_dungeon = is_mode_two;

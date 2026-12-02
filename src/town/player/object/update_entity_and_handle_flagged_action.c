@@ -1,4 +1,5 @@
 #include "town/player.h"
+#include "shared/object_node.h"
 #include "common.h"
 #include "town/player/initialize_shared_scene_data.h"
 #include "shared/game_work.h"
@@ -11,28 +12,27 @@
 
 extern s32 init_button_transition_action();
 /* Updates the record, then handles a flagged action or countdown if its state is unchanged. */
-void update_entity_and_handle_flagged_action(void *record_arg, void *context, SpriteFrameState *sprite) {
-    Rec_func_80090C68_arg0 *record = record_arg;
-    s32 previous_state;
+void update_entity_and_handle_flagged_action(TownPlayerRecord *record_arg, void *context, SpriteFrameState *sprite) {
+    void *previous_action;
     GameWork *global_state;
     u16 ticks_left;
 
     global_state = &g_game_work;
-    previous_state = record->unk_00;
+    previous_action = record_arg->action_callback;
     dispatch_actor_interaction_actions(record_arg, context, sprite);
-    if (previous_state == record->unk_00) {
+    if (previous_action == record_arg->action_callback) {
         if (global_state->buttons & 0x80) {
             clear_object_velocity(context);
             sync_collision_motion_xyz(context);
-            if (create_item_menu_unless_minigame(record_arg - 0x20) != 0) {
+            if (create_item_menu_unless_minigame((u8 *)record_arg - 0x20) != 0) {
                 initialize_shared_scene_data(record_arg, context, sprite);
                 return;
             }
         } else {
-            ticks_left = record->unk_0A - 1;
-            record->unk_0A = ticks_left;
+            ticks_left = record_arg->timer - 1;
+            record_arg->timer = ticks_left;
             if ((ticks_left << 0x10) <= 0) {
-                init_button_transition_action(record, context, sprite);
+                init_button_transition_action(record_arg, context, sprite);
             }
         }
     }

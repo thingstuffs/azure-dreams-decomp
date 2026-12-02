@@ -13,13 +13,9 @@ struct S_func_800A6C4C_0;
 struct TownObject;
 
 /* The callback slot at +0x04 of the state initialized by the binder. */
-typedef struct BoundEntityHandlerState {
-    u8 pad_00[4];
-    void (*handler)(s32, ObjectPosition *, s32);
-} BoundEntityHandlerState;
 
 /* start_ground_motion_adjust.c */
-void start_ground_motion_adjust(struct BoundEntityHandlerState *state, ObjectPosition *record, struct SpriteFrameState *unused_action_data);
+void start_ground_motion_adjust(struct TownPlayerRecord *state, ObjectPosition *record, struct SpriteFrameState *unused_action_data);
 
 /* clear_object_velocity.c */
 void clear_object_velocity(ObjectPosition *record);
@@ -28,7 +24,7 @@ void clear_object_velocity(ObjectPosition *record);
 void retire_object_on_check_or_call_handler(struct S_func_800A6C4C_0 *object, ObjectPosition *position, s32 callback_data);
 
 /* initialize_action_object_and_play_sound.c */
-void initialize_action_object_and_play_sound(TownObjectRecord *record, ObjectPosition *unused, struct SpriteFrameState *sprite);
+void initialize_action_object_and_play_sound(struct TownPlayerRecord *record, ObjectPosition *unused, struct SpriteFrameState *sprite);
 
 /* initialize_entry_object_and_play_sound.c */
 void initialize_entry_object_and_play_sound(TownPlayerRecord *object, ObjectPosition *table_target, void *ptr2);
@@ -37,25 +33,25 @@ void initialize_entry_object_and_play_sound(TownPlayerRecord *object, ObjectPosi
 void initialize_global_player_object(void);
 
 /* initialize_indexed_object_and_clear_flags.c */
-void initialize_indexed_object_and_clear_flags(TownObjectRecord *object, ObjectPosition *setupValue, struct SpriteFrameState *initializationValue);
+void initialize_indexed_object_and_clear_flags(struct TownPlayerRecord *object, ObjectPosition *setupValue, struct SpriteFrameState *initializationValue);
 
 /* initialize_indexed_object_and_lookup_value.c */
 void initialize_indexed_object_and_lookup_value(TownPlayerRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* initialize_object_and_reset_value.c */
-void initialize_object_and_reset_value(TownObjectRecord *object, ObjectPosition *setupArgument, void *ptr2);
+void initialize_object_and_reset_value(struct TownPlayerRecord *object, ObjectPosition *setupArgument, void *ptr2);
 
 /* initialize_object_and_run_follow_up.c */
-void initialize_object_and_run_follow_up(TownObjectRecord *object, ObjectPosition *followUpArg, void *ptr2);
+void initialize_object_and_run_follow_up(struct TownPlayerRecord *object, ObjectPosition *followUpArg, void *ptr2);
 
 /* initialize_object_transform_and_handler.c */
-void initialize_object_transform_and_handler(TownObjectRecord *object, ObjectPosition *transform, void *ptr2);
+void initialize_object_transform_and_handler(struct TownPlayerRecord *object, ObjectPosition *transform, void *ptr2);
 
 /* initialize_player_entity_callbacks.c */
 void initialize_player_entity_callbacks(s32 entity_id, s32 x, s32 y);
 
 /* initialize_player_object.c */
-void initialize_player_object(void *object);
+void initialize_player_object(struct TownPlayerRecord *object);
 
 /* initialize_player_object_data.c */
 void initialize_player_object_data(void);
@@ -69,16 +65,16 @@ void initialize_scaled_effect_object(TownObjectRecord *object, ObjectPosition *p
 void initialize_unit_scale_object(TownObjectRecord *object, ObjectPosition *position, struct SpriteFrameState *transform);
 
 /* reset_indexed_object_and_process_context.c */
-void reset_indexed_object_and_process_context(TownObjectRecord *object, ObjectPosition *context, void *ptr2);
+void reset_indexed_object_and_process_context(struct TownPlayerRecord *object, ObjectPosition *context, void *ptr2);
 
 /* reset_indexed_object_and_set_handler.c */
-void reset_indexed_object_and_set_handler(TownObjectRecord *object, ObjectPosition *context, void *ptr2);
+void reset_indexed_object_and_set_handler(struct TownPlayerRecord *object, ObjectPosition *context, void *ptr2);
 
 /* retire_object_on_check_or_callback.c */
 void retire_object_on_check_or_callback(void *object, ObjectPosition *position, struct SpriteFrameState *sprite);
 
 /* tick_countdown_and_initialize_object.c */
-void tick_countdown_and_initialize_object(UnsignedCountdownView *state, ObjectPosition *context, s32 mode);
+void tick_countdown_and_initialize_object(struct TownPlayerRecord *state, ObjectPosition *context, s32 mode);
 
 /* update_entity_and_handle_flagged_action.c */
 
@@ -87,18 +83,18 @@ void tick_countdown_and_initialize_object(UnsignedCountdownView *state, ObjectPo
 /* update_object_and_countdown.c */
 
 /* update_airborne_object_with_land_effects.c */
-void update_airborne_object_with_land_effects(void *context, ObjectPosition *object, void *update_arg);
+void update_airborne_object_with_land_effects(struct TownPlayerRecord *context, ObjectPosition *object, void *update_arg);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 #include "shared/sprite_frame_state.h"
 
-void update_object_and_countdown(TownObjectRecord *state, ObjectPosition *object, SpriteFrameState *sprite);
+void update_object_and_countdown(struct TownPlayerRecord *state, ObjectPosition *object, SpriteFrameState *sprite);
 
-void initialize_randomized_object_action(TownObjectRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
+void initialize_randomized_object_action(struct TownPlayerRecord *object, ObjectPosition *motion, SpriteFrameState *sprite);
 
-void update_entity_and_handle_flagged_action(void *record_arg, void *context, SpriteFrameState *sprite);
+void update_entity_and_handle_flagged_action(struct TownPlayerRecord *record_arg, void *context, SpriteFrameState *sprite);
 
-void update_entity_countdown_transition(void *record_arg, void *context, SpriteFrameState *sprite);
+void update_entity_countdown_transition(struct TownPlayerRecord *record_arg, void *context, SpriteFrameState *sprite);
 
 /* Retail motion-handler callback address used by the object binder. */
 void adjust_object_motion_at_threshold(s32 context, ObjectPosition *record, s32 action_data);

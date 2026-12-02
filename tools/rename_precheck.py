@@ -66,8 +66,16 @@ class CalleeSweep:
             file = re.search(r'(?:^|\s)(src/[\w./-]+\.c)\b', evidence)
             if not file:
                 return set()
-            candidates = {location for _, location in self.targets(file[1], address, rebind=False) if location}
-            return candidates if len(candidates) == 1 else set()
+            literal = list(self.targets(file[1], address, rebind=False))
+            candidates = {location for _, location in literal if location}
+            if len(candidates) != 1:
+                return set()
+            # A placement whose view does not hold the literal address is a copy of the evidence file linked
+            # elsewhere (a monster bank): its rebound address holds the copy of the same object.
+            copies = {view for view, location in literal if location is None} - {view for view, location in literal
+                                                                                 if location}
+            return candidates | {location for view, location in self.targets(file[1], address)
+                                 if location and view in copies}
         rows = {identity} if identity else self.homes_by_name[old] | self.homes_by_name[new]
         return {self.geometry.normalise(location) for row in rows if row in self.geometry.rows
                 and (location := self.geometry.location_of(row, address)) is not None}

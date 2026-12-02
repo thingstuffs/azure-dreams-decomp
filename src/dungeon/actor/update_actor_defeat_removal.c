@@ -105,7 +105,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
             }
             entity_flags = entity->flags14;
             if (!(entity_flags & 0x4000)) {
-                distribute_experience_and_report_gains((EntityRec *)entity);
+                distribute_experience_and_report_gains(entity);
                 detach_record_and_update_slot_state(entity);
                 if (entity->carried_item.kind != 0 && !(entity->carried_item.unk_03 & 0x20)) {
                     create_item_drop_effect(position->x.w.i, position->y.w.i,
@@ -116,7 +116,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
             if (!(entity_flags & 0x20000000)) {
                 announce_familiar_defeat(entity);
             }
-            distribute_experience_and_report_gains((EntityRec *)entity);
+            distribute_experience_and_report_gains(entity);
             detach_record_and_update_slot_state(entity);
             if ((get_entity_effect_value(entity, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
                 effect_flags = entity->flags1C;
@@ -169,7 +169,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
             active_count = shared_state->activity_counts.parts.pending_action_count;
             active_count--;
             shared_state->activity_counts.parts.pending_action_count = active_count;
-            distribute_experience_and_report_gains((EntityRec *)entity);
+            distribute_experience_and_report_gains(entity);
             detach_record_and_update_slot_state(entity);
         } else {
             return finished;

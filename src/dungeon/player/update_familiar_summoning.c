@@ -154,11 +154,11 @@ store_next_state:
         actor->action_phase = (u8) (previous_state + 1);
         return;
     case 6:
-        if (((ActorRecord *)(context->target))->flags14 & 0x100000) {
+        if (context->target->flags14 & 0x100000) {
             return;
         }
         resolve_familiar_deployment_request(actor, position, animation, resource_info);
-        actor->unk_8C.run = handle_player_input;
+        actor->unk_8C.handler = handle_player_input;
         process_unflagged_linked_entries_alt(context->next_actor_header);
         process_unflagged_linked_entries(context->next_actor_header);
         g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 0x812);

@@ -161,7 +161,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
             if (!(body->action_state_flags & 8)) {
                 ground_height = sample_terrain_surface_height(((u16) motion_arg->x.w.i),
                                       ((u16) motion_arg->y.w.i),
-                                      (s16)(base->ground_height - 0x20)) -
+                                      base->ground_height - 0x20) -
                         base->ground_height;
                 if (ground_height < body->unk_90.parts.high) {
                     body->unk_90.parts.high = ground_height;
@@ -189,7 +189,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
             if (!(body->action_state_flags & 8)) {
                 ground_height = sample_terrain_surface_height(((u16) motion_arg->x.w.i),
                                       ((u16) motion_arg->y.w.i),
-                                      (s16)(base->ground_height - 0x20)) -
+                                      base->ground_height - 0x20) -
                         base->ground_height;
                 if (ground_height < body->unk_90.parts.high) {
                     body->unk_90.parts.high = ground_height;
@@ -232,7 +232,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
         ground_height = sample_terrain_surface_height(
             (sprite->tile_x << 6) | 0x20,
             (sprite->tile_y << 6) | 0x20,
-            (s16)(base->ground_height - 0x20));
+            base->ground_height - 0x20);
         if (ground_height < 0x200) {
             body->unk_90.parts.high += base->ground_height - ground_height;
             base->ground_height = ground_height;

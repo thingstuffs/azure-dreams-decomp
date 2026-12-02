@@ -10,8 +10,8 @@
 struct ObjectNodeHeader;
 typedef void (*DispatchFunc)(struct ObjectNodeHeader *node);
 
-extern DispatchFunc D_800D1638[];
-extern DispatchFunc D_800D1640[];
+extern DispatchFunc item_menu_page_change_handlers[];
+extern DispatchFunc item_menu_entry_change_handlers[];
 #include "engine/menu.h"
 
 /* Functions defined in this translation unit. */

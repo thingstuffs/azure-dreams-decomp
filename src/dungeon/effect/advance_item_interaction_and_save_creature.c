@@ -40,32 +40,6 @@ typedef struct {
 } CreatureSave;
 
 
-typedef struct S_func_800B1364_5 {
-    u8 pad_00[0x11];
-    u8 unk_11;
-    u8 pad_12[0x1];
-    u8 unk_13;
-    s32 unk_14;
-    u32 unk_18;
-    s32 unk_1C;
-    u8 pad_20[0x6];
-    u8 unk_26;
-    u8 unk_27;
-    u8 unk_28;
-    u8 unk_29;
-    u8 pad_2A[0x19];
-    u8 unk_43;
-    u8 pad_44[0x1C];
-    void *unk_60;
-    u8 pad_64[0x4];
-    u8 unk_68;
-    u8 unk_69;
-    u8 pad_6A[0x1E];
-    s16 unk_88;
-    u8 pad_8A[0xE];
-    u8 pad_98[2];
-} S_func_800B1364_5;
-
 typedef struct S_func_800B1364_7 {
     u8 pad_00[0x2];
     u16 unk_02;
@@ -84,10 +58,6 @@ typedef struct S_func_800B1364_11 {
 typedef struct S_func_800B1364_15 {
     s32 unk_00;
 } S_func_800B1364_15;
-
-typedef struct S_func_800B1364_19 {
-    u16 unk_00;
-} S_func_800B1364_19;
 
 /* cfail-repair: tf7-phase1-cache-v3 */
 #include "engine/graphics.h"
@@ -146,10 +116,10 @@ void advance_item_interaction_and_save_creature(
     ObjectPosition *creature_pos;
     DungeonGlobalStatus *summon_state;
     DungeonItemEntry *item_entry;
-    S_func_800B1364_5 *stored_creature;
+    ActorRecord *stored_creature;
     struct EntityLinkNode *finished_creature;
     ActorRecord *finished_actor;
-    S_func_800B1364_5 *saved_creature;
+    ActorRecord *saved_creature;
     S_func_800B1364_11 *input_command;
     HeldItemAttachmentNode *item_effect;
     ActorRecord *creature;
@@ -158,8 +128,8 @@ void advance_item_interaction_and_save_creature(
     u32 *level_thresholds;
     u32 *level_table;
     void *save_data;
-    S_func_800B1364_5 *hidden_creature;
-    S_func_800B1364_19 *release_value;
+    ActorRecord *hidden_creature;
+    ActorRecord *release_value;
     S_func_800B1364_7 *global_state = (S_func_800B1364_7 *)((s32 *)&g_game_work.draw_buffer);
 
     state = action->actor.action_phase;
@@ -446,14 +416,14 @@ void advance_item_interaction_and_save_creature(
         familiar_record_slots[save_slot] = save_data = (save_slot * 0x8C) + familiar_record_storage;
         *(CreatureSave *)save_data = *(CreatureSave *)actor->target;
         stored_creature = actor->target;
-        stored_creature->unk_1C = (s32) (stored_creature->unk_1C | 0x400000);
+        stored_creature->flags1C = (s32) (stored_creature->flags1C | 0x400000);
         hidden_creature = actor->target;
-        hidden_creature->unk_14 = (s32) (hidden_creature->unk_14 & 0xFFEFFFFF);
+        hidden_creature->flags14 = (s32) (hidden_creature->flags14 & 0xFFEFFFFF);
         play_sound_if_enabled(0x704);
         action->actor.action_phase = (u8) (action->actor.action_phase + 1);
         return;
     case 10:
-        finished_creature = actor->target;
+        finished_creature = (struct EntityLinkNode *)actor->target;
         finished_actor = actor->target;
         if (!(finished_actor->flags1C & 0x800000)) {
             return;
@@ -461,10 +431,10 @@ void advance_item_interaction_and_save_creature(
         unlink_entity_node(finished_creature);
         item_entry = GAME_STATE->item_list[actor->unk_8A];
         saved_creature = familiar_record_slots[item_entry->unk_03 & 0x1F];
-        saved_creature->unk_14 = (s32) (saved_creature->unk_14 & ~0x4000);
+        saved_creature->flags14 = (s32) (saved_creature->flags14 & ~0x4000);
         release_value = actor->target;
-        release_value[-1].unk_00 =
-            (u16) (release_value[-1].unk_00 | 0x8000);
+        NODE_HEADER(release_value)->flags =
+            (u16) (NODE_HEADER(release_value)->flags | 0x8000);
         D_800814A0 |= OBJECT_REMOVE_PENDING;
         sprite->frameTable = familiar_save_frames;
         direction_anim = familiar_save_frames + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);

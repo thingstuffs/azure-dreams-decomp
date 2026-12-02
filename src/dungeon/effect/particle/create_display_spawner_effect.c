@@ -375,7 +375,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
     state->ticks++;
     switch (state->phase) {
     case PHASE_SETUP: /* initialise palette/tint state, then fall into the wait */
-        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = D_80025330;
+        ((PlayerRecord *)primary_actor_record)->trail_sprite_source = palette_transition_trail_commands;
         reference_tile_object.phase = 6;
         ellipse_palette_channel_limits.low_r = 0;
         ellipse_palette_channel_limits.low_g = 0;

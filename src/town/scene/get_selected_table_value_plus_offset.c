@@ -14,7 +14,7 @@ s32 get_selected_table_value_plus_offset(void) {
     s32 entryValue;
 
     func_800007F0(1);
-    selectedIndex = D_00000D9C;
+    selectedIndex = devkit_scene_list_cursor_index;
     entryValue = D_00000DC8[selectedIndex * 4];
     post_code_107_if_entry_bit_0(selectedIndex, 1);
     func_80000760(1);

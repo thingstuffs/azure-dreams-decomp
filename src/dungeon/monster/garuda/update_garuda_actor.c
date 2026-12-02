@@ -128,7 +128,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (!((body->action_state_flags) & 8)) {
                 landing_delta = sample_terrain_surface_height((u16)motion->x.w.i,
                     (u16)motion->y.w.i,
-                            (s16)(state->ground_height - 0x20)) -
+                            state->ground_height - 0x20) -
                         state->ground_height;
                 if (landing_delta < (body->unk_90.parts.high)) {
                     (body->unk_90.parts.high) = landing_delta;
@@ -148,7 +148,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (!((body->action_state_flags) & 8)) {
                 floor_delta = sample_terrain_surface_height((u16)motion->x.w.i,
                     (u16)motion->y.w.i,
-                            (s16)(state->ground_height - 0x20)) -
+                            state->ground_height - 0x20) -
                         state->ground_height;
                 height_offset = (body->unk_90.parts.high);
                 if (height_offset > floor_delta - 0x18) {
@@ -176,7 +176,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (!((body->action_state_flags) & 8)) {
                 floor_delta = sample_terrain_surface_height((u16)motion->x.w.i,
                     (u16)motion->y.w.i,
-                            (s16)(state->ground_height - 0x20)) -
+                            state->ground_height - 0x20) -
                         state->ground_height;
                 if (floor_delta < (body->unk_90.parts.high)) {
                     (body->unk_90.parts.high) = floor_delta;
@@ -196,7 +196,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (!((body->action_state_flags) & 8)) {
                 floor_delta = sample_terrain_surface_height((u16)motion->x.w.i,
                     (u16)motion->y.w.i,
-                            (s16)(state->ground_height - 0x20)) -
+                            state->ground_height - 0x20) -
                         state->ground_height;
                 height_offset = (body->unk_90.parts.high);
                 if (height_offset > floor_delta - 0x18) {
@@ -214,7 +214,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         state->flags1C &= 0xBFFFFFFF;
         floor_delta = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
             (sprite->tile_y << 6) | 0x20,
-            (s16)(state->ground_height - 0x20));
+            state->ground_height - 0x20);
         if ((s16)floor_delta < 0x200) {
             (body->unk_90.parts.high) += state->ground_height - floor_delta;
             state->ground_height = floor_delta;

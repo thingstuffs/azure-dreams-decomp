@@ -46,9 +46,9 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
     case 0:
         upload_rect.words[0] = 0x01000340;
         upload_rect.words[1] = 0x200020;
-        draw_textured_ellipse(&D_800DF334, &upload_rect.rect, 1, 0);
+        draw_textured_ellipse(&shared_effect_ellipse_parameters, &upload_rect.rect, 1, 0);
         upload_rect.words[0] = 0x01000360;
-        draw_textured_ellipse(D_80024980, &upload_rect.rect, 1, 0);
+        draw_textured_ellipse(directional_actor_effect_ellipse_parameters, &upload_rect.rect, 1, 0);
         ((PlayerRecord *)primary_actor_record)->trail_sprite_source = directional_effect_sprite_data;
         create_timed_model_effect(NODE_HEADER(effect->spell.caster), effect->spell.context, 0, 0);
         effect->spell.phase++;
@@ -64,7 +64,7 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
         actor_state = *actor_slot;
         ((u8 *)&actor_state->unk_A8)[1] = (u8)effect->spell.variant;
         actor_state = *actor_slot;
-        D_800249A4 = 0;
+        spiral_effect_stop_flag = 0;
         ready_stage = effect->spell.phase;
         actor_param = (u16)actor_state->facing;
         effect->spell.phase = ready_stage + 1;
@@ -116,11 +116,11 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
             model_colors->color.word = 0x808080;
         }
         fade_stage = effect->spell.phase;
-        D_800249A4 = 1;
+        spiral_effect_stop_flag = 1;
         effect->spell.phase = fade_stage + 1;
         break;
     case 4:
-        if ((s16)D_800249A6[0] != 0) {
+        if ((s16)spiral_effect_active_count[0] != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
@@ -129,7 +129,7 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
         object_flag_block.flags =
             (s32) (object_flag_block.flags | 0x8000);
     }
-    D_800249A6[0] = 0;
+    spiral_effect_active_count[0] = 0;
     return;
 }
 
@@ -149,9 +149,9 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
     u16 scale;
     u8 brightness;
 
-    D_800249A6[0]++;
+    spiral_effect_active_count[0]++;
 
-    if (D_800249A4 != 0 && effect->state < 2) {
+    if (spiral_effect_stop_flag != 0 && effect->state < 2) {
         effect->velocity_x =
             rcos(effect->orbit_angle) *
             effect->radius * 8;
@@ -292,7 +292,7 @@ void spawn_spiral_effect(void *anchor, s16 angle, s16 unused, void *target, s32 
     TileObject *origin;
     s32 offset;
 
-    if (D_800249A4 != 0) return;
+    if (spiral_effect_stop_flag != 0) return;
     node = allocate_list_node(0x212, anchor);
     if (node == 0) return;
     node->header.callback = (void (*)(void *, void *, void *))update_spiraling_effect_growth_and_fade;
@@ -336,7 +336,7 @@ void update_spiral_spawner(void *state)
     SpiralingEffectObjectBody *effect_state = state;
     u8 * object_addr;
     u16 countdown;
-    u16 *counter_base = D_800249A6;
+    u16 *counter_base = spiral_effect_active_count;
     object_addr = (u8 *)state - 0x20;
     spawn_spiral_effect(object_addr, effect_state->facing, effect_state->spell_variant,
         primary_actor_record->target, (counter_base[0]++, 0));
@@ -344,7 +344,7 @@ void update_spiral_spawner(void *state)
         primary_actor_record->target, 1);
     countdown = effect_state->frames_left - 1;
     effect_state->frames_left = countdown;
-    if ((((s16) countdown) < 0) || (D_800249A4 != 0)) {
+    if ((((s16) countdown) < 0) || (spiral_effect_stop_flag != 0)) {
         *((u16 *) (((u8 *) state) - 2)) = (*((u16 *) (((u8 *) state) - 2))) | NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }

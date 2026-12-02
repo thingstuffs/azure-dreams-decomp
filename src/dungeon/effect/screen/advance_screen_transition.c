@@ -57,7 +57,7 @@ void advance_screen_transition(State *ctx)
 
     rect_words[0] = 0x010003A0;
     rect_words[1] = 0x00400020;
-    decode_and_upload_image(D_80028F68, (Rect *)rect_words);
+    decode_and_upload_image(screen_transition_compressed_image, (Rect *)rect_words);
     upload_vram_row_and_cache(screen_transition_pixels, 0x7AC0, 1, 2);
     linked_effect_chain_updated[0] = 1;
     linked_effect_chain_attack_option = ctx->spell_variant;

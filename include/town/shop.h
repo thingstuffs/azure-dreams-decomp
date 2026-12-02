@@ -146,18 +146,18 @@ struct TownShopHandle *open_shop_with_goods_entries(void);
 extern u16 D_00000DA6[];
 extern u16 D_00000F12[];
 extern s32 D_80018810;
-extern u8 D_80089260[];
-extern s8 D_80089268[];
-extern char D_800892C8[];
-extern void *D_800D1558;
-extern void *D_800D155C;
-extern s32 D_800D15EC[];
-extern unsigned char D_800D16BC[16];
-extern u8 D_800D1760[];
+extern u8 town_monster_capacity_building_ids[];
+extern s8 home_rank_storage_capacities[];
+extern char player_name_title_separator[];
+extern void *shop_confirm_limit_reject_script;
+extern void *shop_confirm_locked_item_script;
+extern s32 shop_selected_slot_end_colors[];
+extern unsigned char storage_item_chain_indices[16];
+extern u8 storage_owner_chain_indices[];
 
 extern u8 town_money_display_gold_suffix_message[];
 extern char town_monster_tamer_title_label_message[];
-extern DungeonItemEntry *D_800D1648[];
+extern DungeonItemEntry *item_pool_base_pointers[];
 
 extern u8 D_800D16FC[0x30];
 

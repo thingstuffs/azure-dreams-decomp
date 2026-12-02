@@ -126,14 +126,6 @@ typedef struct R17_80173614_S_func_80C17E14_2 {
     u8 unk_24;
     u8 unk_25;
 } R17_80173614_S_func_80C17E14_2;
-typedef struct R17_80173614_S_func_80C17E14_3 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-    u8 pad_18[4];
-    u32 unk_1C;
-    u8 pad_20[0x4A];
-    u16 unk_6A;
-} R17_80173614_S_func_80C17E14_3;
 
 struct R17_801738E0_GlobalStruct {
     u16 unk0;
@@ -228,7 +220,7 @@ void update_staged_movement_and_direction(struct ActorRecord *action, struct Obj
 void advance_univern_spell_action(R17_80172C18_State *state, ObjectPosition *pos, struct SpriteFrameState *actor, R17_80172C18_Entity *ent);
 void advance_univern_flight(ActorRecord *body, ObjectPosition *motion, struct SpriteFrameState *sprite, ActorRecord *actor);
 void advance_univern_defeat_removal(R17_80173614_S_func_80C17E14_0 *action, MotionDeltaView *motion, R17_80173614_S_func_80C17E14_2 *sprite,
-    R17_80173614_S_func_80C17E14_3 *entity);
+    ActorRecord *entity);
 void shrink_hopping_univern(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void advance_univern_removal(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_univern_hop_and_grow(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

@@ -4,7 +4,7 @@
 #include "town/scene/motion.h"
 #include "town/scene.h"
 
-extern u8 D_80019104[];
+extern u8 grandpa_house_required_entry_flags[];
 extern u8 D_80019397[];
 extern u8 D_800197D0[];
 
@@ -13,7 +13,7 @@ void *lookup_variant_with_special_overrides(TownObjectSet *lookup_key, s32 unuse
 {
     void *entry;
 
-    entry = apply_entry_position(D_80018980, D_80019104, lookup_key, entry_id);
+    entry = apply_entry_position(D_80018980, grandpa_house_required_entry_flags, lookup_key, entry_id);
     if (entry_id == 0x2D && resolve_entry_flag(D_80018980, lookup_key, 0x2D) != 0) {
         return D_800197D0;
     }

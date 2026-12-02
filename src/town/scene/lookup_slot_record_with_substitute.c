@@ -20,7 +20,7 @@ s32 *lookup_slot_record_with_substitute(TownObjectSet *slot, s32 unused, s32 con
             result = &D_8001A0A1;
         } else {
             set_script_flag_bit(F_gym_build);
-            result = &D_80019F15;
+            result = &weapon_shop_gym_build_response;
         }
     }
     return result;

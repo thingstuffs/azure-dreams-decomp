@@ -9,7 +9,7 @@
 #include "shared/sprite_frame_state.h"
 
 
-extern u8 D_800F148C[];
+extern u8 dimmed_sprite_source[];
 /* Initializes object and render state from indexed parameter tables. */
 void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition *unused, SpriteFrameState *render_state)
 {
@@ -26,9 +26,9 @@ void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition
     render_state->frame_entry = 0;
     render_state->unk_04 = 0;
     render_state->frame_ticks = 0;
-    render_state->source = D_800F148C;
+    render_state->source = dimmed_sprite_source;
     register_node(NODE_HEADER(object), draw_sprites_with_dimmed_copies);
-    angle_table = (u8 *) D_800D0A10;
+    angle_table = (u8 *) door_projection_initial_angles;
     render_state->tpage_abr = 0x20;
     render_state->flags |= 0x1C;
     halfword_offset = variant_offset * 2;
@@ -37,10 +37,10 @@ void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition
     variant_offset *= 4;
     object->y = 0;
     object->z = rcos(*angle_entry);
-    property_table = D_800D0A1C;
+    property_table = door_projection_color_flags;
     property_entry = (s32 *) (((u8 *) property_table) + variant_offset);
     object->color_flags = *property_entry;
-    state_table = D_800D0A34;
+    state_table = door_projection_matrix_indices;
     state_entry = (u16 *) (((u8 *) state_table) + halfword_offset);
     initial_state = *state_entry;
     object->update = decrement_sprite_angle_y;

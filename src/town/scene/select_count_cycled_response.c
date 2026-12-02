@@ -13,6 +13,6 @@ void select_count_cycled_response(TownObjectSet *forwardedValue, s32 unused, s32
 
     selectionValue = get_town_state_count();
     biasedSelectionValue = selectionValue;
-    apply_entry_position(((selectionValue - ((biasedSelectionValue / 4) * 4)) * 8) + D_80017570, D_80017658,
+    apply_entry_position(((selectionValue - ((biasedSelectionValue / 4) * 4)) * 8) + pop_house_cycled_position_entries, pop_house_entry_required_flags,
         forwardedValue, forwardedData);
 }

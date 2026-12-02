@@ -130,12 +130,12 @@ void synchronize_mode_and_pending_callback(void) {
     s32 mode_result; /* MATCH: Keep the merged call result in v0 for the shared stores. */
     ObjectPosition *work_state = (void *)&view_reference_entity.x.v;
     SpriteFrameState *update_state = (void *)&reference_tile_object;
-    u8 *handler_state = (u8 *)&scene_object_payload_alias;
+    TownPlayerRecord *handler_state = (TownPlayerRecord *)&scene_object_payload_alias;
     void (*callback)();
 
     if ((s32)NODE_HEADER(handler_state)->update_callback != (s32)noop_at_8008_ffc_0) {
         if (test_resident_bitmap_bit(F_player_mizugi) == 0) {
-            ((func_80092AB0_S_80090210_0 *)(handler_state - 0x10))->unk_26 = 0;
+            handler_state->unk_16 = 0;
             disabled_flag = test_resident_bitmap_bit(F_player_mizugi);
             if (disabled_flag != test_resident_bitmap_bit(F_player_mizugi_old)) {
                 mode_result = load_town_sprite_bundle();
@@ -143,7 +143,7 @@ void synchronize_mode_and_pending_callback(void) {
                 update_state->animation_resource = mode_result;
             }
         } else {
-            ((func_80092AB0_S_80090210_0 *)(handler_state - 0x10))->unk_26 = 1;
+            handler_state->unk_16 = 1;
             enabled_flag = test_resident_bitmap_bit(F_player_mizugi);
             if (enabled_flag != test_resident_bitmap_bit(F_player_mizugi_old)) {
                 s32 selected_mode;
@@ -162,8 +162,8 @@ void synchronize_mode_and_pending_callback(void) {
         initialize_record_and_select_active_data(handler_state, (work_state), update_state);
         initialize_record_with_handler_table(handler_state, (work_state), update_state);
         callback = (void (*)())town_scene_init_callback;
-        ((func_80092AB0_S_80090210_0 *)(handler_state - 0x10))->unk_14 = advance_timed_script_controller;
-        ((func_80092AB0_S_80090210_0 *)(handler_state - 0x10))->unk_1A = 0x10;
+        handler_state->sub_callback = advance_timed_script_controller;
+        handler_state->timer = 0x10;
         if (callback != NULL) {
             callback();
             town_scene_init_callback = 0;
@@ -173,8 +173,8 @@ void synchronize_mode_and_pending_callback(void) {
 
 /* Initialize the global record using its preceding value and player_reset_direction_frames. */
 void initialize_global_scene_record(void) {
-    s32 *record = &scene_object_payload_alias;
-    dispatch_selected_entry_if_nonzero(&player_reset_direction_frames, record, *(s32 *)&NODE_HEADER(record)->sprite);
+    TownPlayerRecord *record = (TownPlayerRecord *)&scene_object_payload_alias;
+    dispatch_selected_entry_if_nonzero(&player_reset_direction_frames, record, NODE_HEADER(record)->sprite);
 }
 
 /* plt_init_sleep_set: set the sleep initialization pointer. */
@@ -225,7 +225,7 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
     work->angle = owner->facing;
     update_record_overlap_node(work);
     if (has_attached_state_type_1_or_3(work) != 0) {
-        owner->unk_2C = 0;
+        owner->carried_object = 0;
         submit_object_resource_data(work->overlap);
 
         object = window_node_list_storage;
@@ -252,9 +252,9 @@ void rebuild_menu_node_list(TownPlayerRecord *owner, ObjectPosition *node_in, Sp
     }
 
     resolve_collider_overlaps(&town_actor_control.collider, node_in);
-    (*(func_80092C9C_ActorCallback *)((u8 *)owner + (0)))(owner, node_in, (s32)sprite);
+    ((TownPlayerAction)owner->action_callback)(owner, node_in, sprite);
 
-    if ((*(void **)((u8 *)owner + (-0x10))) == D_800A5638) {
+    if (NODE_HEADER(owner)->update_callback == D_800A5638) {
         turn_entity_toward_target(owner, node_in, sprite);
         return;
     }
@@ -337,7 +337,7 @@ void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *inpu
     index = view_relative_angle_sector(context->display_facing);
     if (context->facing_sector != index) {
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags((void *)sprite,
-                      *(*(u8 **)((u8 *)context + 0x1C) + index),
+                      context->direction_frames[index],
                       sprite->unk_04, 0);
         context->facing_sector = index;
     }

@@ -20,7 +20,7 @@ extern s32 classify_object_against_bounds(void *object, struct ObjectPosition *p
 extern s32 D_800D0E40[3];
 
 extern s32 dish_counter;
-extern TownRecord D_800F8A70[];
+extern TownRecord washed_dish_sprite_sources[];
 
 /* Functions defined in this translation unit. */
 void select_washed_dish_record_or_retire(TownObjectRecord *object, ObjectPosition *check_context, SpriteFrameState *record_holder);

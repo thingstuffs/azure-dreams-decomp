@@ -12,7 +12,7 @@
 #include "shared/sprite_frame_state.h"
 
 /* Updates the record and selects a handler based on its computed threshold. */
-void update_actor_and_select_ground_handler(s32 context, ObjectPosition *record, SpriteFrameState *action_data) {
+void update_actor_and_select_ground_handler(TownPlayerRecord *context, ObjectPosition *record, SpriteFrameState *action_data) {
     s16 threshold;
 
     resolve_collision_axis_order(record);

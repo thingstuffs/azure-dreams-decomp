@@ -27,7 +27,7 @@ typedef struct CardMenuEntry {
 
 extern CardMenuEntry card_menu_entry_values[];
 /* Three command labels are read; the complete array bound is unestablished. */
-extern u8 *D_800282BC[];
+extern u8 *card_command_panel_label_messages[];
 /* Metadata +0xC byte view; slots are selected with a 0x80-byte stride. */
 extern u8 card_slot_payload[];
 /* Byte index sequences stop at their node limit; complete bounds are unestablished. */
@@ -485,12 +485,12 @@ void release_card_record_handles(ObjectNodeHeader *object);
 
 void card_boot_set_copy_source_marker(ObjectNodeHeader *object_addr, s32 enable_table);
 
-extern char D_800200A4[0x100];
-extern s32 D_80027FD4[0x40];
-extern CardSaveHeaderPrefix D_80028064;
+extern char card_play_time_separator_text[0x100];
+extern s32 card_slot_detail_icon_words[0x40];
+extern CardSaveHeaderPrefix card_save_header_prefix;
 extern char D_800282E8[0x100];
 extern char card_slot_name_label_message[0x100];
 
-extern CardChooser D_8002BB08;
+extern CardChooser card_boot_chooser_node;
 
 #endif

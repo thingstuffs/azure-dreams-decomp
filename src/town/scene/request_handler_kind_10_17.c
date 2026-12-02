@@ -5,7 +5,7 @@
 
 typedef s32 (*Callback)(s8 *);
 
-extern u32 D_80017FB8[];
+extern u32 scene_item_price_threshold[];
 
 /* Invoke the current object callback with bytes 0x10, 0x17, 0, 0 and save its result. */
 void request_handler_kind_10_17(void)
@@ -16,7 +16,7 @@ void request_handler_kind_10_17(void)
     args[0] = 0x10;
     args[2] = 0;
     args[3] = 0;
-    D_80017FB8[0] = ((Callback)*(void **)((s8 *)((void *)(town_scene_root->services)) + 0x50))(args);
+    scene_item_price_threshold[0] = ((Callback)*(void **)((s8 *)((void *)(town_scene_root->services)) + 0x50))(args);
 }
 
 /* MECHANISM: The four-byte args array yields the 0x20 frame with only $ra saved.

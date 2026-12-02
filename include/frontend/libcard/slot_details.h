@@ -22,6 +22,6 @@ typedef struct CardSlotNumberText {
     char *suffix;
 } CardSlotNumberText;
 
-extern CardSlotNumberText D_800283A8;
+extern CardSlotNumberText card_slot_detail_number_affixes;
 
 #endif

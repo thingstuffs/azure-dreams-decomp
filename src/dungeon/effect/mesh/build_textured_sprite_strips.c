@@ -22,29 +22,29 @@ const u16 strip_small_texture_rect[4] = {832,340,4,4};
 const s16 strip_direction_steps[8][2] = {{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,-32},{0,-32},{32,-32}};
 
 
-/* Apply a chance-based effect that halves the entity counter and reports the result. */
-void try_halve_actor_counter(u8 *entity, s32 chance, void *unused_context) {
+/* Apply a chance-based effect that halves the target actor's current defense and reports the result. */
+void try_halve_actor_counter(ActorRecord *entity, s32 chance, void *unused_context) {
     s32 roll;
     void *effect_result;
     s32 chance_value;
     s32 removed_count;
     s32 roll_remainder;
     s32 passes_chance;
-    u8 *effect_input;
+    void *effect_input;
 
     if (try_trigger_target_record_effect(entity, 2, unused_context) != 0) {
         return;
     }
 
     roll = generate_random_value() & 0xffff;
-    if (entity[3] != 0) {
-        roll_remainder = roll % entity[3];   /* Both remainder paths rejoin before the chance comparison. */
+    if (entity->luck != 0) {
+        roll_remainder = roll % entity->luck;   /* Both remainder paths rejoin before the chance comparison. */
     } else {
         roll_remainder = 0;
     }
     chance_value = chance & 0xff;
     passes_chance = roll_remainder < (chance_value << 5);
-    effect_input = (u8 *)roll;
+    effect_input = (void *)roll;
     if (!passes_chance) {
         effect_input = entity;
         if (chance_value != 0xff) {
@@ -53,9 +53,9 @@ void try_halve_actor_counter(u8 *entity, s32 chance, void *unused_context) {
             return;
         }
     }
-    if (entity[0x27] >= 2) {
-        removed_count = (entity[0x27] + 1) >> 1;
-        entity[0x27] -= removed_count;
+    if (entity->current_defense >= 2) {
+        removed_count = (entity->current_defense + 1) >> 1;
+        entity->current_defense -= removed_count;
         {
             void *message_arg;
             s32 format_code;
@@ -652,7 +652,7 @@ void raise_effect_to_height_limit(PointRecord *object, ObjectPosition *source)
     y = (u16)source->y.w.i;
     probe_z = z + 2;
     traveling_strip_effect_updated[0] = 1;
-    height_limit = (s16)sample_terrain_surface_height(x, y, (s16)probe_z);
+    height_limit = (s16)sample_terrain_surface_height(x, y, probe_z);
     if ((s16)(u16)source->z.w.i < height_limit) {
         random_value = rand();
         source->z.v += 0x20000 + (random_value & 0xFFF);
@@ -970,7 +970,7 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
         ObjectPosition *target_motion_m;
     case 0:
         render->color.word = 0x00808080;
-        memcpy(&effect->part, D_800267A8, sizeof(effect->part));
+        memcpy(&effect->part, traveling_strip_main_command, sizeof(effect->part));
         render->source = &effect->part;
         {
             u16 direction = ((u16)owner->facing >> 9) & 7;
@@ -1132,7 +1132,7 @@ void update_traveling_strip_effect(TravelingSpellBody *effect, ObjectPosition *m
                     target_render = NODE_HEADER(target)->sprite;
                     if ((u32)(kind_or_shade - 0x33) >= 4) {
                         target_render->flags |= 0x800;
-                        ((ActorRecord *)owner->target)->flags14 |= 0x100000;
+                        owner->target->flags14 |= 0x100000;
                     }
                 }
                 {
@@ -1276,14 +1276,14 @@ update_coords:
                 child_render->scale_x = 4100;
                 child_render->scale_y = 4100;
                 {
-                    u8 target_height = entity_height_offsets[((ActorRecord *)owner->target)->species];
+                    u8 target_height = entity_height_offsets[owner->target->species];
 
                     child_render->color.c.b = 128;
                     child_render->color.c.g = 128;
                     child_render->color.c.r = 128;
                     child_render->offset_y = (-target_height) / 2;
                 }
-                *(Copy12 *)((u8 *)upper_effect + 0x40) = *(Copy12 *)D_8002676C;
+                *(Copy12 *)((u8 *)upper_effect + 0x40) = *(Copy12 *)traveling_strip_mask_command;
                 child_render->source = (u8 *)upper_effect + 0x40;
                 ((SpritePartTexture *)child_render->source)->tpage =
                     GetTPage(2, 1, 832, 340);
@@ -1318,7 +1318,7 @@ update_coords:
                 child_render->color.c.b = 128;
                 child_render->color.c.g = 128;
                 child_render->color.c.r = 128;
-                *(Copy12 *)((u8 *)lower_effect + 0x40) = *(Copy12 *)D_80026778;
+                *(Copy12 *)((u8 *)lower_effect + 0x40) = *(Copy12 *)traveling_strip_pulse_command;
                 child_render->source = (u8 *)lower_effect + 0x40;
                 ((SpritePartTexture *)child_render->source)->tpage =
                     GetTPage(2, 1, 832, 424);
@@ -1357,7 +1357,7 @@ update_coords:
                 child_render->color.c.g = 128;
                 child_render->color.c.r = 128;
                 {
-                    u8 *descriptor_src = D_80026784;
+                    u8 *descriptor_src = traveling_strip_animation_slot_commands;
                     u8 *descriptor_dest = (u8 *)child_data;
 
                     do {
@@ -1421,7 +1421,7 @@ update_coords:
                 child_render->color.c.b = 128;
                 child_render->color.c.g = 128;
                 child_render->color.c.r = 128;
-                *(Copy12 *)((u8 *)control_effect + 0x40) = *(Copy12 *)D_80026760;
+                *(Copy12 *)((u8 *)control_effect + 0x40) = *(Copy12 *)traveling_strip_control_command;
                 child_render->source = (u8 *)control_effect + 0x40;
             }
             if ((s16)effect->timer == 4) {
@@ -1503,8 +1503,8 @@ update_coords:
         }
         target_render = NODE_HEADER(owner->target)->sprite;
         target_render->flags &= 0xF7FF;
-        ((ActorRecord *)owner->target)->flags14 &= 0xFFEFFFFF;
-        ((ActorRecord *)owner->target)->flags1C &= 0xEFFFFFFF;
+        owner->target->flags14 &= 0xFFEFFFFF;
+        owner->target->flags1C &= 0xEFFFFFFF;
         target_render->color.c.b = 128;
         target_render->color.c.g = 128;
         target_render->color.c.r = 128;

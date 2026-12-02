@@ -96,7 +96,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
                 return;
             }
             if ((collect_ground_item(actor, motion, sprite, model) << 0x10) > 0) {
-                actor->unk_8C.run = handle_player_input;
+                actor->unk_8C.handler = handle_player_input;
             }
             return;
         }
@@ -105,7 +105,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
         if (sprite->flags & 0x6000) {
             g_dungeon_status.movement_frames_left = 0;
             if ((collect_ground_item(actor, motion, sprite, model) << 0x10) > 0) {
-                actor->unk_8C.run = handle_player_input;
+                actor->unk_8C.handler = handle_player_input;
             }
             return;
         }
