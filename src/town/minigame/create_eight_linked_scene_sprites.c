@@ -12,15 +12,6 @@
 
    /* (u8 *)arg0 + count * 4 in create_eight_linked_scene_sprites */
 
-typedef struct S_8002082C_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_8002082C_1;   /* object in create_eight_linked_scene_sprites */
-
 
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
@@ -31,7 +22,7 @@ void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {
     s32 slot_offset;
     s32 slot_index;
     SpriteFrameState *object_data;
-    S_8002082C_1 *object;
+    ObjectNodeHeader *object;
     ObjectPosition *image;
 
     slot_index = 7;
@@ -40,11 +31,13 @@ void create_eight_linked_scene_sprites(TownCollectionSequence *owner) {
         ((ObjectPayloadView *)((u8 *)owner + slot_index * 4))->unk_08 = object;
         slot_offset = slot_index * 4;
         if (object != 0) {
-            object->unk_10 = D_80022698;
+            SnowballTargetBody *target = NODE_BODY(object);
+
+            object->update_callback = D_80022698;
             register_node(object, project_sprite_chain);
-            object->unk_20 = owner;
-            image = object->unk_08;
-            object_data = object->unk_0C;
+            target->sequence = owner;
+            image = object->position;
+            object_data = object->sprite;
             image->x.w.i = snowball_target_spawn_positions[owner->round_index.s][slot_index].x;
             image->y.w.i = snowball_target_spawn_positions[owner->round_index.s][slot_index].y;
             object_data->tpage_abr = 0x60;

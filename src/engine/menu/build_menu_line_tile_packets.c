@@ -12,30 +12,14 @@ typedef struct S_80053A88_TILE {
     s16 w;
     s16 h;
 } S_80053A88_TILE;
-typedef struct S_80053A88_DRTPAGE {
-    u32 tag;
-    u16 code[4];
-} S_80053A88_DRTPAGE;
-
-typedef struct S_80053A88_Node {
-    u8 pad_00[0x8];
-    u32 unk8;
-    u16 unkC;
-    u16 unkE;
-    u16 unk10;
-    u16 unk12;
-    s16 unk14;
-    u16 unk16;
-} S_80053A88_Node;
-
 /* Builds tile and draw-mode packets for each node and links enabled packets into the draw list. */
-s32 build_menu_line_tile_packets(S_80053A88_Node *first_node)
+s32 build_menu_line_tile_packets(MenuLineBody *first_node)
 {
     GameWork *work;
-    S_80053A88_Node *node;
+    MenuLineBody *node;
     GpuContext *draw_base;
     S_80053A88_TILE *tile;
-    S_80053A88_DRTPAGE *draw_mode;
+    DR_MODE *draw_mode;
     s32 tpage;
     GpuContext *next_link;
     u32 addr_mask;
@@ -48,17 +32,17 @@ s32 build_menu_line_tile_packets(S_80053A88_Node *first_node)
         {
             draw_base = work->draw_buffer;
             tile = draw_base->packetCursor;
-            draw_base->packetCursor = (((u8 *)tile) + 0x10);
-            tile->x0 = node->unkC;
-            tile->y0 = node->unkE;
-            tile->w = node->unk10;
-            tile->h = node->unk12;
-            tile->code = node->unk8;
+            draw_base->packetCursor = tile + 1;
+            tile->x0 = node->panel.x;
+            tile->y0 = node->panel.y;
+            tile->w = node->panel.width;
+            tile->h = node->panel.height;
+            tile->code = node->panel.color;
             SetTile(tile);
-            if (node->unk16 & 1) {
+            if (node->panel.flags & 1) {
                 SetSemiTrans(tile, 1);
             }
-            if (!(node->unk16 & 2)) {
+            if (!(node->panel.flags & 2)) {
                 tile->tag = (tile->tag & tag_mask) | (work->draw_buffer->orderTag[1] & addr_mask);
                 next_link = work->draw_buffer;
                 next_link->orderTag[1] = (next_link->orderTag[1] & tag_mask)
@@ -66,17 +50,17 @@ s32 build_menu_line_tile_packets(S_80053A88_Node *first_node)
             }
             draw_base = work->draw_buffer;
             draw_mode = draw_base->packetCursor;
-            draw_base->packetCursor = (((u8 *)draw_mode) + 0xC);
-            tpage = GetTPage(0, node->unk14, 0, 0);
+            draw_base->packetCursor = draw_mode + 1;
+            tpage = GetTPage(0, node->panel.blend_mode, 0, 0);
             SetDrawMode(draw_mode, 0, 0, tpage & 0xFFFF, 0);
-            if (!(node->unk16 & 2)) {
+            if (!(node->panel.flags & 2)) {
                 draw_mode->tag = (draw_mode->tag & tag_mask) | (work->draw_buffer->orderTag[1] & addr_mask);
                 next_link = work->draw_buffer;
                 next_link->orderTag[1] = (next_link->orderTag[1] & tag_mask)
                 | (((u32)draw_mode) & addr_mask);
             }
             next_link = *((void **)(((u8 *)node) - 8));
-            node = (S_80053A88_Node *)(((u8 *)next_link) + 0x20);
+            node = (MenuLineBody *)(((u8 *)next_link) + 0x20);
         }
     } while (next_link != 0);
     return 0;

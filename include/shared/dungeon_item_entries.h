@@ -10,7 +10,7 @@ typedef struct DungeonItemEntry {
     /* 0x00 */ unsigned char unk_00; /* item subtype within the category stored in kind */
     /* 0x01 */ unsigned char kind; /* item category; zero marks a free entry in the 64-slot floor pool */
     /* 0x02 */ signed char amount; /* signed per-item value (enhancement or charges); the item-name formatter prints it signed */
-    /* 0x03 */ unsigned char unk_03;
+    /* 0x03 */ unsigned char flags;
 } DungeonItemEntry;
 extern DungeonItemEntry dungeon_ground_items[64];
 /* Objects the floor generator places: traps (kind 0x15, flags bit 0x80 hidden, 0x40 kept)

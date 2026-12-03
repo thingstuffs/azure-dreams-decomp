@@ -12,18 +12,6 @@
 #define NULL 0
 #endif
 
-typedef struct S_80022290_1 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    s16 unk_0C;
-    s16 unk_0E;
-    s16 unk_10;
-    s16 unk_12;
-    u8 pad_14[0x2];
-    s16 unk_16;
-} S_80022290_1;   /* data1 in initialize_minigame_display */
-
-
 typedef struct {
     s32 word[2];
 } __attribute__((packed)) Packed8;
@@ -38,7 +26,7 @@ void initialize_minigame_display(void *context)
 {
     Packed8 setup_words;
     ObjectNodeHeader *rect_obj;
-    S_80022290_1 *rect_data;
+    MenuLineBody *rect_data;
     ObjectNodeHeader *image_obj;
     MinigameTextValueObject *image_data;
     void *image_resource;
@@ -53,12 +41,12 @@ void initialize_minigame_display(void *context)
         rect_data = NODE_BODY(rect_obj);
         rect_obj->update_callback = D_800223E0;
         register_node(rect_obj, build_menu_line_tile_packets);
-        rect_data->unk_0C = 0xB8;
-        rect_data->unk_0E = 0x14;
-        rect_data->unk_10 = 0x7C;
-        rect_data->unk_12 = 0x18;
-        rect_data->unk_16 = 1;
-        rect_data->unk_08 = 0x402020;
+        rect_data->panel.x = 0xB8;
+        rect_data->panel.y = 0x14;
+        rect_data->panel.width = 0x7C;
+        rect_data->panel.height = 0x18;
+        rect_data->panel.flags = 1;
+        rect_data->panel.color = 0x402020;
     }
 
     image_obj = allocate_flagged_object_node(1);

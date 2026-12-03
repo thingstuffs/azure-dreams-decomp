@@ -1,3 +1,4 @@
+#include "town/scene/event/home_responses.h"
 #include "town/scene/event_lookup_data.h"
 #include "shared/town_event_state.h"
 #include "common.h"

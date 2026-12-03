@@ -228,7 +228,7 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y,
             (entity->flags1C & 0x2000) ? 0x300 : 0x3000);
         unlink_entity_node(entity);
-        (*(u16 *)((u8 *)entity + -2)) |= NODE_REMOVE;
+        NODE_HEADER(entity)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }

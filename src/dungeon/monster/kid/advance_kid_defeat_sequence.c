@@ -22,7 +22,7 @@ struct EntityLinkNode;
 
 
 /* Advance an entity through directional motion, fading, and removal. */
-void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, void *entity) {
+void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 sound_flags;
     s32 direction_x;
     s32 direction_y;
@@ -35,7 +35,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
     u8 brightness;
 
     phase = body->action_phase;
-    direction_offset = (((ActorRecord *)entity)->movement_facing >> 8) & 0xE;
+    direction_offset = (entity->movement_facing >> 8) & 0xE;
     direction_x = dir_step_x[direction_offset >> 1];
     direction_y = dir_step_y[direction_offset >> 1];
     switch (phase) {
@@ -68,7 +68,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         }
         body->action_phase = body->action_phase + 1;
     case 2:
-        status_flags = ((ActorRecord *)entity)->flags14;
+        status_flags = entity->flags14;
         if (status_flags & 0x4000) {
             if (!(status_flags & 0x20000000)) {
                 announce_familiar_defeat(entity);
@@ -99,7 +99,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
         if ((s16)next_brightness >= 0x18) {
             return;
         }
-        if (((s32)g_dungeon_status.pending_display_owner) == (entity - 0x20)) {
+        if (g_dungeon_status.pending_display_owner == ((u8 *)entity - 0x20)) {
             *(s32 *)&g_dungeon_status.pending_display_owner &= 0x7FFFFFFF;
         }
         distribute_experience_and_report_gains(entity);
@@ -111,7 +111,7 @@ void advance_kid_defeat_sequence(ActorRecord *body, ObjectPosition *motion, Spri
             sound_flags = 0x300;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_flags);
-        unlink_entity_node(entity);
+        unlink_entity_node((struct EntityLinkNode *)entity);
         NODE_HEADER(entity)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;

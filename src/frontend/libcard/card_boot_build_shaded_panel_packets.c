@@ -30,7 +30,7 @@ void *card_boot_build_shaded_panel_packets(CardShadedPanelPackets *packets, u32 
     packet_tags = card_shaded_panel_packet_tags;
     do {
         quad = (CardShadedPanelQuad *)packet;
-        table_entry = (u8 *) (packet_index + (long)packet_tags);
+        table_entry = (u8 *) (packet_index + (unsigned long)packet_tags);
         packet_index += 1;
         quad->opcode = opcode;
         quad->color0 = main_color;

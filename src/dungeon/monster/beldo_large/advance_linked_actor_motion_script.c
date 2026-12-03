@@ -25,10 +25,6 @@ typedef struct S_80171D74_0 {
 
 
 
-typedef struct S_80171D74_6 {
-    s16 unk_00;
-} S_80171D74_6;   /* D_80083228 in advance_linked_actor_motion_script */
-
 
 typedef struct S_80171D74_8 {
     u8 pad_00[0x27];
@@ -106,7 +102,6 @@ static __inline__ ScriptDirection *script_direction_at(ScriptDirection *base, u1
 #include "slus.h"
 s32 ground_items_lack_special_pair();                      /* extern */
 void create_rotating_clipped_sprite(u32 *, s16);             /* extern */
-struct S_8016738C_3; void create_color_cycling_pulse(struct S_8016738C_3 *);                      /* extern */
 struct S_8016F5D8_0; struct S_8016F5D8_2; void update_phase_driven_motion_offset(ActorRecord *, ObjectPosition *, struct S_8016F5D8_0 *);      /* extern */
 void apply_script_direction_record(void *, ObjectPosition *, SpriteFrameState *);      /* extern */
 void create_action_offset_object(void);                            /* extern */
@@ -253,7 +248,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         break;
     case 6:
         sprite_in->frameTable = beldo_script_slide_direction_frames;
-        select_sprite_entry(sprite_in, beldo_script_slide_direction_frames[((s32) (((S_80171D74_6 *)((&g_game_work.view.camera_rotation.parts.viewAngle)))->unk_00
+        select_sprite_entry(sprite_in, beldo_script_slide_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
             + owner_state->facing + 0x100) >> 9) & 7], 3);
         state_in->action_timer = 0U;
         state_in->action_id = (u8) (state_in->action_id + 1);
@@ -275,7 +270,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         if (state_in->action_timer == 3) {
             create_rotating_clipped_sprite((u32 *)(target_pos), 0);
             create_rotating_clipped_sprite((u32 *)(target_pos), 1);
-            create_color_cycling_pulse((struct S_8016738C_3 *)(target_pos));
+            create_color_cycling_pulse(target_pos);
             create_layered_sprite_pulse(target_pos);
         }
         break;
@@ -310,7 +305,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             owner_state->facing = angle_input_m;
             state_in->sprite_direction = 1;
             sprite_in->frameTable = beldo_large_frame_set_14;
-            select_sprite_entry(sprite_in, beldo_large_frame_set_14[((s32) (((S_80171D74_6 *)((&g_game_work.view.camera_rotation.parts.viewAngle)))->unk_00
+            select_sprite_entry(sprite_in, beldo_large_frame_set_14[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                 + owner_state->facing + 0x100) >> 9) & 7], 0);
             direction_base = (ScriptDirection *)&direction_table;
             motion_in->velocity_x.v = (0 - (script_direction_at(direction_base, owner_state->facing)->x << 0x10));
@@ -367,7 +362,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             state_in->action_id = (u8) (state_in->action_id + 1);
             ((S_80171D74_10 *)(encounter_offset_object))->unk_32 = 3;
             sprite_in->frameTable = beldo_large_frame_set_8;
-            select_sprite_entry(sprite_in, beldo_large_frame_set_8[((s32) (((S_80171D74_6 *)((&g_game_work.view.camera_rotation.parts.viewAngle)))->unk_00
+            select_sprite_entry(sprite_in, beldo_large_frame_set_8[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                 + owner_state->facing + 0x100) >> 9) & 7], 0);
             angle_input_m = (u16)owner_state->facing;
             angle_tmp = angle_input_m + 0x200;
@@ -529,7 +524,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             state_in->action_id = (u8) (state_in->action_id + 1);
             sprite_in->frameTable = beldo_large_frame_set_8;
             sprite_in->flags = (u16) (sprite_in->flags & 0xF7FF);
-            select_sprite_entry(sprite_in, beldo_large_frame_set_8[((s32) (((S_80171D74_6 *)((&g_game_work.view.camera_rotation.parts.viewAngle)))->unk_00
+            select_sprite_entry(sprite_in, beldo_large_frame_set_8[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                 + owner_state->facing + 0x100) >> 9) & 7], 0);
             direction_base = (ScriptDirection *)&direction_table;
             motion_in->velocity_x.v = (script_direction_at(direction_base, owner_state->facing)->x << 0x14);
@@ -610,7 +605,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         if (turn_value == 0x1A) {
             sprite_in->frameTable = beldo_large_frame_set_8;
             sprite_in->flags = (u16) (sprite_in->flags & 0xF7FF);
-            select_sprite_entry(sprite_in, beldo_large_frame_set_8[((s32) (((S_80171D74_6 *)((&g_game_work.view.camera_rotation.parts.viewAngle)))->unk_00
+            select_sprite_entry(sprite_in, beldo_large_frame_set_8[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                 + owner_state->facing + 0x100) >> 9) & 7], 0);
         }
         if (state_in->action_timer >= 0x1E) {
@@ -643,7 +638,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             }
             owner_state->facing = (u16) facing_angle;
             select_sprite_entry(sprite_in, *(*(u8 **)&sprite_in->frameTable
-                + (((s32) (((S_80171D74_6 *)((&g_game_work.view.camera_rotation.parts.viewAngle)))->unk_00 + facing_angle + 0x100)
+                + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + facing_angle + 0x100)
                     >> 9) & 7)), 0);
         }
         break;
@@ -748,7 +743,7 @@ shared_tail:
             break;
     }
     if (beldo_script_node != 0) {
-        sprite_dir = ((s32) (((S_80171D74_6 *)((&g_game_work.view.camera_rotation.parts.viewAngle)))->unk_00
+        sprite_dir = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle
             + owner_state->facing + 0x100) >> 9) & 7;
         if (state_in->sprite_direction != sprite_dir) {
             select_indirect_table_entry(sprite_in, *(*(u8 **)&sprite_in->frameTable + sprite_dir),

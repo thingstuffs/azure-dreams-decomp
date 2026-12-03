@@ -24,7 +24,7 @@ void create_town_hud(void) {
     SlotMachineBody *parent;
     s8 *slot;
     SlotReelBody *reel;
-    s8 *primitive;
+    ObjectPosition *position;
     s32 i;
     s32 case_value;
     s16 rect[4];
@@ -37,12 +37,12 @@ void create_town_hud(void) {
     if (object != NULL) {
         controller = object;
         parent = NODE_BODY(controller);
-        primitive = *(s8 **)((s8 *)object + 8);
+        position = object->position;
         controller->update_callback = update_slot_machine;
-        *(s32 *)(primitive + 0) = 0x04600000;
-        *(s32 *)(primitive + 4) = 0x03600000;
+        position->x.v = 0x04600000;
+        position->y.v = 0x03600000;
         parent->mode_data = common_value;
-        func_8023FA58(parent, primitive, D_80530154, primitive);
+        func_8023FA58(parent, position, D_80530154, position);
     }
 
     child_handler = D_8052D4B8;
@@ -69,7 +69,7 @@ void create_town_hud(void) {
         union { s32 v; } rgb = { i };
 
         func_8003BC18(object, town_hud_object_template);
-        primitive = *(s8 **)((s8 *)object + 8);
+        position = object->position;
         {
             union { s8 *v; } state = { *(s8 **)((s8 *)object + 0xC) };
 
@@ -90,12 +90,12 @@ void create_town_hud(void) {
             *(u8 *)(state.v + 5) = 0;
             rgb.v = 0x00808080;
             *(s32 *)(state.v + 0xC) = rgb.v;
-            *(s32 *)(primitive + 0) = 0x04400000;
-            *(s32 *)(primitive + 4) = 0x02C00000;
-            *(s32 *)(primitive + 8) = 0;
+            position->x.v = 0x04400000;
+            position->y.v = 0x02C00000;
+            position->z.v = 0;
             *(u8 **)((s8 *)object + 0x70) = common_value;
             func_8023FA58((s8 *)object + 0x28,
-                          *(s8 **)((s8 *)object + 8), D_80530184, primitive);
+                          object->position, D_80530184, position);
         }
     }
 

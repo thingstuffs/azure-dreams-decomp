@@ -24,7 +24,7 @@ void *card_boot_create_slot_selection_menu(ObjectNodeHeader *init_value, s32 unu
     card_boot_erase_temporary_file();
     card_boot_refresh_directory_summary();
     state->slot_focus = 1;
-    state->backdrop = create_menu_backdrop(object, ((void *)object) + 0x68);
+    state->backdrop = create_menu_backdrop(object, &state->slot_focus);
     state->command_panel = card_boot_create_command_panel(object);
     state->slot_details = card_boot_create_or_reset_file_list_panel(object, state->selected_slot, 0);
     state->mode = 0;

@@ -153,7 +153,7 @@ typedef struct LinkedHomingEffectBody {
     u16 aim_timer;
     ActorRecord *target;
 } LinkedHomingEffectBody;
-/* BYTES: Direct reads of the resident actor slots change the callback address setup. */
+/* BYTES: The two approach-completion reads use this view to retain their load order. */
 typedef struct ActorPointerSlotView {
     ActorRecord *actor;
 } ActorPointerSlotView;

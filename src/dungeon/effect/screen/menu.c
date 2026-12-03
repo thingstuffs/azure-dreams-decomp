@@ -1,3 +1,4 @@
+#include "dungeon/effect/shaded_quad_scratch.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/effect/screen/actor_linked_particle.h"
 #include "dungeon/effect/screen.h"
@@ -669,13 +670,13 @@ extern void SetPriority(void *, s32, s32);
 void draw_transformed_sprite_parts(void *position, void *context, unsigned long bucket_address, s16 draw_mode)
 {
     SpritePartCallback callback;
-    SpriteQuadScratch *scratch = (SpriteQuadScratch *)0x1F800000;
+    SpriteQuadScratch *scratch = SPRITE_SCRATCH;
     SpriteFrameState *sprite = NODE_HEADER(context)->sprite;
     ObjectPosition *callback_arg = NODE_HEADER(context)->position;
     s16 saved_mode = draw_mode;
     GpuContext *root = g_game_work.draw_buffer;
     SpritePartCommand *part = sprite->source;
-    GpuContext **global_slot = ((GpuContext * *)(&g_game_work));
+    GpuContext **global_slot = &g_game_work.draw_buffer;
     SpritePartQuad *packet;
     s32 mode_bits;
     s32 extent;
@@ -740,7 +741,7 @@ void draw_transformed_sprite_parts(void *position, void *context, unsigned long 
     }
 
     do {
-        scratch = (SpriteQuadScratch *)0x1F800000;
+        scratch = SPRITE_SCRATCH;
         if (!(part->flags & 0x20)) {
             s32 edge;
             s16 edge1;
@@ -1492,34 +1493,7 @@ s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *
     return result;
 }
 
-typedef struct S_800BA414_0 {
-    u8 pad_00[0x20];
-    u32 *ordering_table; /* the current draw context's depth buckets */
-    u8 pad_24[0x9C];
-    u32 unk_C0;
-    u8 pad_C4[0x20];
-    s32 unk_E4;
-    s32 unk_E8;
-    s32 unk_EC;
-    u8 pad_F0[0x10];
-    u32 unk_100;
-    u16 unk_104;
-} S_800BA414_0;   /* scratch in draw_projected_quad_with_depth_bias */
-
    /* state in draw_projected_quad_with_depth_bias */
-
-typedef struct S_800BA414_3 {
-    u8 pad_00[0x4];
-    union { struct { s32 v; } at00; struct { u8 pad[0x3]; u8 v; } at03; } unk_04;   /* overlapping accesses */
-    u16 unk_08;
-    u16 unk_0A;
-    u16 unk_0C;
-    u16 unk_0E;
-    u16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u16 unk_16;
-} S_800BA414_3;   /* prim in draw_projected_quad_with_depth_bias */
 
    /* *global in draw_projected_quad_with_depth_bias */
 
@@ -1539,25 +1513,25 @@ extern void SetDrawMode(void *, s32, s32, s32, s32);
 /* Project a quad and enqueue it with its draw mode when depth and screen bounds allow. */
 void draw_projected_quad_with_depth_bias(void *unused, ObjectPosition *position, SpriteFrameState *sprite, s16 depth_bias)
 {
-    S_800BA414_0 *scratch;
-    u8 *prim;
+    SpriteQuadScratch *scratch;
+    POLY_F4 *prim;
     GpuContext **state_slot;
     s16 depth_offset;
-    u8 *rotation;
-    u8 *local_matrix;
-    u8 *view_matrix;
-    u8 *combined_matrix;
-    u8 *vertex_0;
-    u8 *vertex_1;
-    u8 *vertex_2;
-    u8 *mode_ptr;
+    SVECTOR *rotation;
+    MATRIX *local_matrix;
+    MATRIX *view_matrix;
+    MATRIX *combined_matrix;
+    SVECTOR *vertex_0;
+    SVECTOR *vertex_1;
+    SVECTOR *vertex_2;
+    DR_MODE *mode_ptr;
     s32 mode_zero;
-    u8 *vertex_3;
-    u8 *transform_flags;
-    u8 *depth_cue;
+    SVECTOR *vertex_3;
+    s32 *transform_flags;
+    s32 *depth_cue;
     GpuContext *state;
-    u8 *quad;
-    u8 *draw_mode;
+    POLY_F4 *quad;
+    DR_MODE *draw_mode;
     u32 ot_index;
     u32 clip_test;
     s32 first_pair_visible;
@@ -1567,94 +1541,96 @@ void draw_projected_quad_with_depth_bias(void *unused, ObjectPosition *position,
 
     (void)unused;
     state = g_game_work.draw_buffer;
-    scratch = (S_800BA414_0 *)0x1F800000;
+    scratch = SPRITE_SCRATCH;
     depth_offset = depth_bias;
     scratch->ordering_table = &state->orderTag[GPU_ORDER_DEPTH_BASE];
-    scratch->unk_E4 = position->x.w.i;
-    scratch->unk_E8 = position->y.w.i;
-    scratch->unk_EC = position->z.w.i;
-    prim = state->packetCursor;
+    scratch->matrix_D0.t[0] = position->x.w.i;
+    scratch->matrix_D0.t[1] = position->y.w.i;
+    scratch->matrix_D0.t[2] = position->z.w.i;
+    prim = (POLY_F4 *)state->packetCursor;
     state_slot = &g_game_work.draw_buffer;
 
     PushMatrix();
-    rotation = (u8 *)0x1F800100;
-    local_matrix = (u8 *)0x1F8000D0;
-    scratch->unk_100 = 0;
-    scratch->unk_104 = 0;
+    rotation = &scratch->angles;
+    local_matrix = &scratch->matrix_D0;
+    /* BYTES: Clear the first two angle halves with one word store. */
+    *(u32 *)&scratch->angles.vx = 0;
+    scratch->angles.vz = 0;
     RotMatrix(rotation, local_matrix);
-    view_matrix = (u8 *)0x1F80011C;
+    view_matrix = &scratch->view_matrix;
     ReadRotMatrix(view_matrix);
-    view_matrix = (u8 *)0x1F80011C;
-    local_matrix = (u8 *)0x1F8000D0;
-    combined_matrix = (u8 *)0x1F800050;
+    view_matrix = &scratch->view_matrix;
+    local_matrix = &scratch->matrix_D0;
+    combined_matrix = &scratch->matrix_50;
     CompMatrix(view_matrix, local_matrix, combined_matrix);
-    combined_matrix = (u8 *)0x1F800050;
+    combined_matrix = &scratch->matrix_50;
     SetTransMatrix(combined_matrix);
-    combined_matrix = (u8 *)0x1F800050;
+    combined_matrix = &scratch->matrix_50;
     SetRotMatrix(combined_matrix);
 
-    depth_cue = (u8 *)0x1F800090;
-    transform_flags = (u8 *)0x1F800094;
-    vertex_0 = (u8 *)0x1F800070;
-    vertex_1 = (u8 *)0x1F800078;
-    vertex_2 = (u8 *)0x1F800080;
-    vertex_3 = (u8 *)0x1F800088;
+    depth_cue = &scratch->depth_cue;
+    transform_flags = &scratch->gte_flag;
+    vertex_0 = &scratch->vertices[0];
+    vertex_1 = &scratch->vertices[1];
+    vertex_2 = &scratch->vertices[2];
+    vertex_3 = &scratch->vertices[3];
     ot_index = (RotAverage4(vertex_0, vertex_1, vertex_2, vertex_3,
-                              prim + 8, prim + 0xC, prim + 0x10, prim + 0x14,
+                              &prim->x0, &prim->x1, &prim->x2, &prim->x3,
                               depth_cue, transform_flags) -
                 depth_offset) - 8;
-    scratch->unk_C0 = ot_index;
+    scratch->sort_depth = ot_index;
 
     if (ot_index < 0x1E0U) {
         first_pair_visible = 0;
-        clip_test = ((S_800BA414_3 *)prim)->unk_08;
+        clip_test = prim->x0;
         clip_test = (u16)(clip_test + 0x20);
         if (clip_test < 0x181U) {
-            clip_test = ((S_800BA414_3 *)prim)->unk_0A;
+            clip_test = prim->y0;
             clip_test = (u16)(clip_test + 0x20);
             first_pair_visible = clip_test < 0x121U;
         }
         corner_visible = 0;
-        clip_test = ((S_800BA414_3 *)prim)->unk_0C;
+        clip_test = prim->x1;
         clip_test = (u16)(clip_test + 0x20);
         if (clip_test < 0x181U) {
-            clip_test = ((S_800BA414_3 *)prim)->unk_0E;
+            clip_test = prim->y1;
             clip_test = (u16)(clip_test + 0x20);
             corner_visible = clip_test < 0x121U;
         }
         first_three_visible = 0;
         first_pair_visible |= corner_visible;
-        clip_test = ((S_800BA414_3 *)prim)->unk_10;
+        clip_test = prim->x2;
         clip_test = (u16)(clip_test + 0x20);
         if (clip_test < 0x181U) {
-            clip_test = ((S_800BA414_3 *)prim)->unk_12;
+            clip_test = prim->y2;
             clip_test = (u16)(clip_test + 0x20);
             first_three_visible = clip_test < 0x121U;
         }
         corner_visible = 0;
         third_visible = first_three_visible;
         first_three_visible = first_pair_visible | third_visible;
-        clip_test = ((S_800BA414_3 *)prim)->unk_14;
+        clip_test = prim->x3;
         clip_test = (u16)(clip_test + 0x20);
         if (clip_test < 0x181U) {
-            clip_test = ((S_800BA414_3 *)prim)->unk_16;
+            clip_test = prim->y3;
             clip_test = (u16)(clip_test + 0x20);
             corner_visible = clip_test < 0x121U;
         }
         clip_test = first_three_visible | corner_visible;
 
         if (clip_test != 0) {
-            ((S_800BA414_3 *)prim)->unk_04.at00.v = sprite->color.word;
+            /* The command and colors share one GPU word. */
+            *(s32 *)&prim->red = sprite->color.word;
             SetPolyF4(prim);
             quad = prim;
-            draw_mode = prim + 0x18;
-            ((S_800BA414_3 *)prim)->unk_04.at03.v |= 2;
-            prim += 0x24;
-            AddPrim(scratch->ordering_table + scratch->unk_C0, quad);
+            draw_mode = (DR_MODE *)(prim + 1);
+            prim->code |= 2;
+            prim = (POLY_F4 *)(draw_mode + 1);
+            AddPrim(scratch->ordering_table + scratch->sort_depth, quad);
             mode_ptr = draw_mode;
             mode_zero = 0;
             SetDrawMode(mode_ptr, (s32)mode_zero, (s32)mode_zero, 0x20, 0);
-            AddPrim(scratch->ordering_table + scratch->unk_C0, draw_mode);
+            AddPrim(scratch->ordering_table + scratch->sort_depth, draw_mode);
         }
     }
 
@@ -1855,23 +1831,6 @@ struct DungeonObject {
 
 typedef struct Scratch_800B5448 Scratch_800B5448;
 
-typedef struct S_800BABA8_0_pre {
-    s8 unk_00;
-    u8 pad_01[0x3];
-} S_800BABA8_0_pre;   /* the 0x4 bytes before dst in draw_particle_effect_primitives, addressed as dst[-1] */
-
-typedef struct S_800BABA8_0 {
-    s8 unk_00;
-    u8 pad_01[0xC];
-    s8 unk_0D;
-    s8 unk_0E;
-    s8 unk_0F;
-    u8 pad_10[0x5];
-    s8 unk_15;
-    s8 unk_16;
-    s8 unk_17;
-} S_800BABA8_0;   /* dst in draw_particle_effect_primitives */
-
 struct Scratch_800B5448 {
     u16 values[3];
     u8 pad06[0x1A];
@@ -1902,16 +1861,15 @@ s32 draw_particle_effect_primitives(DungeonObject *object, u16 *position) {
     u8 *packet_cursor = root->packetCursor;
     Scratch_800B5448 *scratch;
     s16 particle = 0;
-    u8 *scratch_90 = (u8 *)0x1F800090;
-    u8 *scratch_94;
-    void *packet;
+    s32 *scratch_90 = &PACKED_SHADED_QUAD_SCRATCH->depth_cue;
+    s32 *scratch_94;
 
     object->count = 0;
     scratch = (Scratch_800B5448 *)0x1F800000;
     scratch->ordering_table = &root_slot->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->values[0] = position[1];
     scratch->values[1] = position[3];
-    scratch_94 = (u8 *)0x1F800094;
+    scratch_94 = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
     scratch->values[2] = position[5];
     do {
         {
@@ -1927,8 +1885,11 @@ s32 draw_particle_effect_primitives(DungeonObject *object, u16 *position) {
         }
         {
             s32 particle_index = particle;
-            (*(s32 *)((u8 *)((void *)(packet_cursor + 7)) + -3)) = 0;
-            (*(s32 *)((u8 *)((void *)(packet_cursor + 7)) + 5)) = 0;
+            {
+                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                *(s32 *)&quad->red0 = 0;
+                *(s32 *)&quad->red1 = 0;
+            }
             scratch->x70 = scratch->values[0] +
                 ((rcos((particle_index + (object->coord << 6)) << 7) << 4) >> 11);
             scratch->x78 = scratch->x70;
@@ -1947,35 +1908,46 @@ s32 draw_particle_effect_primitives(DungeonObject *object, u16 *position) {
                 } else if (particle_level < 16) {
                     intensity = intensity / (16 - particle_level);
                 }
-                ((S_800BABA8_0 *)((void *)(packet_cursor + 7)))->unk_0D = (*(s32 *)((u8 *)object->state + 0x14) & 1)
-                    ? intensity : 0;
-                ((S_800BABA8_0 *)((void *)(packet_cursor + 7)))->unk_15 =
-                    ((S_800BABA8_0 *)((void *)(packet_cursor + 7)))->unk_0D;
-                ((S_800BABA8_0 *)((void *)(packet_cursor + 7)))->unk_0E = (*(s32 *)((u8 *)object->state + 0x14) & 4)
-                    ? intensity : 0;
-                ((S_800BABA8_0 *)((void *)(packet_cursor + 7)))->unk_16 =
-                    ((S_800BABA8_0 *)((void *)(packet_cursor + 7)))->unk_0E;
-                ((S_800BABA8_0 *)((void *)(packet_cursor + 7)))->unk_0F = (*(s32 *)((u8 *)object->state + 0x14) & 2)
-                    ? intensity : 0;
-                ((S_800BABA8_0 *)((void *)(packet_cursor + 7)))->unk_17 =
-                    ((S_800BABA8_0 *)((void *)(packet_cursor + 7)))->unk_0F;
+                {
+                    POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                    quad->red2 = (*(s32 *)((u8 *)object->state + 0x14) & 1)
+                        ? intensity : 0;
+                    quad->red3 =
+                        quad->red2;
+                    quad->green2 = (*(s32 *)((u8 *)object->state + 0x14) & 4)
+                        ? intensity : 0;
+                    quad->green3 =
+                        quad->green2;
+                    quad->blue2 = (*(s32 *)((u8 *)object->state + 0x14) & 2)
+                        ? intensity : 0;
+                    quad->blue3 =
+                        quad->blue2;
+                }
             }
 
-            scratch->length = RotTransPers(&scratch->x70, (void *)(packet_cursor + 8),
+            scratch->length = RotTransPers(&scratch->x70, &((POLY_G4 *)packet_cursor)->x0,
                 scratch_90, scratch_94);
-            (*(s32 *)((u8 *)((void *)(packet_cursor + 7)) + 9)) = (*(s32 *)((u8 *)((void *)(packet_cursor + 7)) + 1));
-            (*(u16 *)((u8 *)((void *)(packet_cursor + 7)) + 9)) += 4;
-            scratch->length += RotTransPers(&scratch->x78, (void *)(packet_cursor + 24),
+            {
+                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                *(s32 *)&quad->x1 = *(s32 *)&quad->x0;
+                quad->x1 += 4;
+            }
+            scratch->length += RotTransPers(&scratch->x78, &((POLY_G4 *)packet_cursor)->x2,
                 scratch_90, scratch_94);
-            (*(s32 *)((u8 *)((void *)(packet_cursor + 7)) + 25)) = (*(s32 *)((u8 *)((void *)(packet_cursor + 7)) + 17));
-            (*(u16 *)((u8 *)((void *)(packet_cursor + 7)) + 25)) += 2;
+            {
+                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                *(s32 *)&quad->x3 = *(s32 *)&quad->x2;
+                quad->x3 += 2;
+            }
             scratch->length >>= 1;
-            ((S_800BABA8_0_pre *)((void *)(packet_cursor + 7)))[-1].unk_00 = 8;
-            ((S_800BABA8_0 *)((void *)(packet_cursor + 7)))->unk_00 = 58;
-            packet = ((s8 *)((void *)((s8 *)((void *)(packet_cursor + 7)) + 36)) + 12);
+            {
+                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                ((GpuLinkTag *)&quad->tag)->len = 8;
+                quad->code = 58;
+            }
             AddPrim(&scratch->ordering_table[scratch->length],
                 (void *)packet_cursor);
-            packet_cursor += 36;
+            packet_cursor += sizeof(POLY_G4);
             SetDrawMode((void *)packet_cursor, 0, 0, 96, 0);
             AddPrim(&scratch->ordering_table[scratch->length],
                 (void *)packet_cursor);

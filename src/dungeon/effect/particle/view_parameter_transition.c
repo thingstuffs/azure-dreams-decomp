@@ -360,14 +360,14 @@ void advance_rotating_fading_effect(DungeonState *anim, ObjectPosition *position
         finish_timer = anim->timer - 1;
         anim->timer = finish_timer;
         if ((finish_timer << 0x10) <= 0) {
-            ((RotatingStatusPrefix *)anim)[-1].flags = (u16) (((RotatingStatusPrefix *)anim)[-1].flags
+            NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags
                 | 0x8000);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
     }
     if (effect->flags14 & 0x8000) {
-        ((RotatingStatusPrefix *)anim)[-1].flags = (u16) (((RotatingStatusPrefix *)anim)[-1].flags | 0x8000);
+        NODE_HEADER(anim)->flags = (u16) (NODE_HEADER(anim)->flags | 0x8000);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     return;

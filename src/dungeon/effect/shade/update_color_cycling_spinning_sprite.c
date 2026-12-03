@@ -10,20 +10,6 @@
 
 
 
-typedef struct S_818C3898_1 {
-    u8 pad_00[0xC];
-    u16 unk_0C;
-} S_818C3898_1;
-
-typedef struct S_818C3898_3 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_818C3898_3;
-
 /* cfail-repair: tf7-phase1-cache-v3 */
 /* Advance effect motion, color, rotation, and size, and flag lifetime expiration. */
 void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, void *motion_data, SpriteFrameState *sprite) {
@@ -33,13 +19,13 @@ void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, void
     s32 quarter_bias;
     s32 half_color;
     u16 frame;
-    S_818C3898_1 *owner;
-    S_818C3898_3 *motion;
+    DirectedMovementSpell *owner;
+    ObjectPosition *motion;
     ObjectFlagBlock *global_flags;
 
     owner = effect->owner;
-    motion = motion_data;
-    owner->unk_0C = (u16) (owner->unk_0C + 1);
+    motion = (ObjectPosition *)motion_data;
+    owner->active_child_count = (u16) (owner->active_child_count + 1);
     frame = effect->elapsed_ticks;
     frame = (u16) (frame + 1);
     color_step = (s16) frame;
@@ -60,9 +46,9 @@ void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, void
     size = (0x1400 / (s16) effect->lifetime) * (s16) effect->elapsed_ticks;
     sprite->scale_y = size;
     sprite->scale_x = size;
-    motion->unk_00 = (s32) (motion->unk_00 + motion->unk_0C);
-    motion->unk_04 = (s32) (motion->unk_04 + motion->unk_10);
-    motion->unk_08 = (s32) (motion->unk_08 + motion->unk_14);
+    motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
+    motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
+    motion->z.v = (s32) (motion->z.v + motion->velocity_z.v);
     if ((s16) effect->elapsed_ticks > effect->lifetime) {
         NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | 0x8000);
         global_flags = &object_flag_block;

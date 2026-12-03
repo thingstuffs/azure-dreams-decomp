@@ -26,6 +26,7 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/saber.h"
 #include "dungeon/system.h"
+#include "dungeon/monster/glacier/direction_frames.h"
 
 
 

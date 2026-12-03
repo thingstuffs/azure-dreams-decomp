@@ -78,7 +78,7 @@ void update_actor_fade_state(ActorRecord *state, ObjectPosition *unused, SpriteF
                 update_map_cell_flags_with_item_limit(value24, value25, selectedValue);
             }
             unlink_entity_node((struct EntityLinkNode *)entity);
-            (((ObjectNodeHeader *)entity - 1)->flags) = (u16) (((ObjectNodeHeader *)entity - 1)->flags | NODE_REMOVE);
+            NODE_HEADER(entity)->flags = (u16) (NODE_HEADER(entity)->flags | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             decrement_bounded_counter();
         }

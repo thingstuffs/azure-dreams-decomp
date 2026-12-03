@@ -8,6 +8,7 @@
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
+#include "dungeon/monster/garuda/direction_frames.h"
 
 
 /* Applies backward motion, then returns the actor to its tile center or starts the next action. */

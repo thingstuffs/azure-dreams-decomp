@@ -8,6 +8,7 @@
 #include "engine/texture.h"
 #include "dungeon/item.h"
 #include "dungeon/monster/pulunpa.h"
+#include "dungeon/monster/pulunpa_action_data.h"
 
 
 struct ActorRecord;

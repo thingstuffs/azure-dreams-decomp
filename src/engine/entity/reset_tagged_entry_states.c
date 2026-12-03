@@ -22,7 +22,7 @@ void reset_tagged_entry_states(void) {
     new_state = 2;
     for (; slot >= 0; slot--) {
         if (GAME_STATE->town_monster_entries[slot].kind == match_tag && GAME_STATE->town_monster_entries[slot].unk_00 == old_state) {
-            packed_index = GAME_STATE->town_monster_entries[slot].unk_03;
+            packed_index = GAME_STATE->town_monster_entries[slot].flags;
             GAME_STATE->town_monster_entries[slot].unk_00 = new_state;
             record_index = packed_index & 0x3F;
             ((u8 *)ram_base)[record_index * 0x54 + 0xA93] = new_state;
@@ -39,7 +39,7 @@ void reset_tagged_entry_states(void) {
             GAME_STATE->items[slot].unk_00 = new_state;
         }
         if (GAME_STATE->carry.items[slot].kind == match_tag && GAME_STATE->carry.items[slot].unk_00 == old_state) {
-            packed_index = GAME_STATE->carry.items[slot].unk_03;
+            packed_index = GAME_STATE->carry.items[slot].flags;
             GAME_STATE->carry.items[slot].unk_00 = new_state;
             record_index = packed_index & 0x1F;
             ((u8 *)ram_base)[record_index * 0x8C + 0x2273] = new_state;

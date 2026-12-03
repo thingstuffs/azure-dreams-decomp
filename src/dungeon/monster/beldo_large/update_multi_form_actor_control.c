@@ -10,7 +10,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
-#include "records/Rec_func_800A9E70_arg0.h"
 #include "shared/entity.h"
 
 #include "engine/graphics/select_sprite_entry_api.h"
@@ -38,7 +37,7 @@ struct Rec_func_800A9E70_arg0;
 /* Dispatches movement, attacks, and spells for four actor forms, with separate idle frames and timed idle
  * gestures. */
 void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
-    Rec_func_800A9E70_arg0 *pose_actor;
+    ActorRecord *pose_actor;
     u16 distance;
     u8 *idle_table;
     u8 *pose2_table;
@@ -331,7 +330,7 @@ block_37:
             return;
         }
     }
-    pose_actor = (Rec_func_800A9E70_arg0 *)actor;
+    pose_actor = actor;
     entity_flags = entity->flags1C;
     if (!(entity_flags & 0x2000)) {
         if (!(GAME_STATE->log.head.flags & 8)) {
@@ -358,7 +357,7 @@ block_37:
     if ((GAME_STATE->log.head.flags) & 8) {
         return;
     }
-    idle_pose = pose_actor->unk_AC;
+    idle_pose = pose_actor->unk_AC.parts.mode;
     switch (idle_pose) {
     case 0:
         next_table = beldo_large_frame_set_2;
@@ -389,12 +388,12 @@ block_37:
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
                 + beldo_large_frame_set_1), 0);
             pose_actor->unk_9E = 0U;
-            pose_actor->unk_A0.at00_s16.v = (s16) ((rand() & 0x3F) + 0x3C);
+            pose_actor->unk_A0.parts.low = (s16) ((rand() & 0x3F) + 0x3C);
         }
         if (pose2_table == beldo_large_frame_set_1 || *(s32 **)&sprite->frameTable == beldo_large_frame_set_1) {
             pose2_idle_ticks = pose_actor->unk_9E;
             pose_actor->unk_9E = pose2_idle_ticks + 1;
-            if ((s16) pose2_idle_ticks >= pose_actor->unk_A0.at00_s16.v) {
+            if ((s16) pose2_idle_ticks >= pose_actor->unk_A0.parts.low) {
                 (sprite->frameTable) = &beldo_large_frame_set_12;
                 select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
                     + &beldo_large_frame_set_12), 0);
@@ -415,7 +414,7 @@ block_37:
         table_index += (unsigned long)beldo_large_frame_set_1;
         select_sprite_entry(sprite, *(u8 *)table_index, 0);
         pose_actor->unk_9E = 0U;
-        pose_actor->unk_A0.at00_s16.v = (s16) ((rand() & 0x3F) + 0x3C);
+        pose_actor->unk_A0.parts.low = (s16) ((rand() & 0x3F) + 0x3C);
         return;
     case 3:
         pose3_table = sprite->frameTable;
@@ -425,12 +424,12 @@ block_37:
             select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
                 + idle_table), 0);
             pose_actor->unk_9E = 0U;
-            pose_actor->unk_A0.at00_s16.v = (s16) ((rand() & 0x3F) + 0x3C);
+            pose_actor->unk_A0.parts.low = (s16) ((rand() & 0x3F) + 0x3C);
         }
         if (pose3_table == idle_table || *(s32 **)&sprite->frameTable == idle_table) {
             pose3_idle_ticks = pose_actor->unk_9E;
             pose_actor->unk_9E = pose3_idle_ticks + 1;
-            if ((s16) pose3_idle_ticks >= pose_actor->unk_A0.at00_s16.v) {
+            if ((s16) pose3_idle_ticks >= pose_actor->unk_A0.parts.low) {
                 (sprite->frameTable) = &beldo_large_frame_set_9;
                 select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7)
                     + &beldo_large_frame_set_9), 0);
@@ -451,7 +450,7 @@ block_37:
         table_index += (unsigned long)beldo_large_frame_set_3;
         select_sprite_entry(sprite, *(u8 *)table_index, 0);
         pose_actor->unk_9E = 0U;
-        pose_actor->unk_A0.at00_s16.v = (s16) ((rand() & 0x3F) + 0x3C);
+        pose_actor->unk_A0.parts.low = (s16) ((rand() & 0x3F) + 0x3C);
         return;
     }
 }

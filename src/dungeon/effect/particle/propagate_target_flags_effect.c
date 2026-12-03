@@ -35,9 +35,6 @@ const RectTable target_particle_texture_rects = {{{832,320,64,64},{832,384,64,64
 /* Updates a countdown-driven visual and clears its owner slot when the countdown expires. */
 #include "dungeon/effect/sprite/shared_entries.h"
 extern void draw_transformed_sprite_with_clip_rect(void *, Rect16 *, void *, s32, s32);
-extern Template12 staged_particle_small_sprite_source;
-extern Template12 staged_particle_wide_sprite_source;
-extern Template12 staged_particle_square_sprite_source;
 
 /* Shifts the sprite color toward blue, adjusts its offset, and clears its owner's indexed slot when
    the timer ends. */

@@ -55,7 +55,6 @@ typedef struct {
 
 
 struct SpriteFrameState;
-extern void clear_actor_action_markers(u8 *state);
 extern void func_8016D11C(void) __attribute__((noreturn));
 
 /* Advances the dungeon transition animation and resets entry resources when it completes. */
@@ -117,7 +116,7 @@ void advance_transition_animation(DungeonState *state, Arg1 *motion, SpriteFrame
                     if (entry->unkac != 0) {
                         u32 *resource_header;
 
-                        clear_actor_action_markers(entry->unkac);
+                        clear_actor_action_markers((ActorRecord *)entry->unkac);
                         entry = (DungeonEntry *)((u32)(entry_index * 4) + (unsigned long)((DungeonEntry *)dungeon_actor_ring_anchor));
                         resource_header = (u32 *)(entry->unkac - 0x20);
                         resource_header[4] = resource_header[4] | resource_flag;

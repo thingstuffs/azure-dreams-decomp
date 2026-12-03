@@ -1,3 +1,4 @@
+#include "town/scene/home_value_records.h"
 #include "common.h"
 #include "town/scene.h"
 #include "town/scene/motion.h"

@@ -28,7 +28,7 @@ void update_angle_driven_offset(void *object_arg, ObjectPosition *offset_state)
         return;
     }
 
-    angle = effect->parent->angle;
+    angle = effect->parent->unk_66;
     sector = angle / 0x200;
     if ((s8)(sector % 4) == effect->index) {
         phase_value = rsin((s16)(angle % 0x200) * 2);
@@ -41,8 +41,8 @@ void update_angle_driven_offset(void *object_arg, ObjectPosition *offset_state)
         s32 offset;
         s32 amplitude;
 
-        effect->angle = (u16)effect->angle - 3;
-        decay_angle = effect->parent->angle;
+        effect->angle = effect->angle - 3;
+        decay_angle = effect->parent->unk_66;
         amplitude = ((rcos((s16)(decay_angle % 0x200) * 0x18) >> 4)
                      * effect->angle) << 8;
         offset = -amplitude;

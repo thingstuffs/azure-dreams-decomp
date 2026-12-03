@@ -36,6 +36,6 @@ s32 find_eight_byte_entry_or_assert(ScenePositionEntry *entries, s32 entry_id) {
     callbacks = root->services;
     report_error = ((Callback3)callbacks->callback_168);
     report_error(scene_entry_assert_format, scene_entry_assert_filename, 0x28);
-    ((s32 (*)(s32))(((Rec_D_80016000 *)((*(void **)((u8 *)D_80010000 + 0x6000))))->services)->callback_174)(1);
+    (((Rec_D_80016000 *)((*(void **)((u8 *)D_80010000 + 0x6000))))->services)->callback_174(1);
     return entry_index;
 }

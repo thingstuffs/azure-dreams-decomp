@@ -84,7 +84,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
             effect->phase = (u16)effect->phase + 1;
         }
         if (sprite->flags & 0x8000) {
-            (((EffectFieldView_80DB9C2CPrefix *)effect)[-1].flags) |= 0x8000;
+            (NODE_HEADER(effect)->flags) |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
@@ -129,7 +129,7 @@ void update_growing_colliding_effect(GrowingCollidingEffectBody *effect, ObjectP
         fade_ticks_left = effect->ticks_left - 1;
         effect->ticks_left = fade_ticks_left;
         if ((fade_ticks_left << 0x10) <= 0) {
-            (((EffectFieldView_80DB9C2CPrefix *)effect)[-1].flags) |= 0x8000;
+            (NODE_HEADER(effect)->flags) |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }

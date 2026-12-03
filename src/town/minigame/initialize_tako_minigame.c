@@ -183,13 +183,13 @@ next_right_row:
         final_color = 0x00404040;
         final_state = NODE_BODY(object);
         final_extent = 0x1C;
-        final_state->x = final_extent;
-        final_state->y = final_extent;
-        final_state->width = 0x48;
-        final_state->height = final_extent;
-        final_state->tpage_mode = 2;
-        final_state->flags |= 1;
-        final_state->color = final_color;
+        final_state->panel.x = final_extent;
+        final_state->panel.y = final_extent;
+        final_state->panel.width = 0x48;
+        final_state->panel.height = final_extent;
+        final_state->panel.blend_mode = 2;
+        final_state->panel.flags |= 1;
+        final_state->panel.color = final_color;
         final_state->linked = parent_state;
     }
 

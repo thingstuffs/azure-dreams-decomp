@@ -240,7 +240,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
 
     s32 x_base;
     register s32 y_base;
-    u8 scratch[32];
+    RandomSourceMotionScratch scratch;
     u16 last_tile_y;
     s16 travel_frames;
     s16 *delta_cursor;
@@ -262,7 +262,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
     case 1:
         work_base = (Row_8191CD78_S_func_80024578_5 *)((u8 *)actor - 0x20);
         motion_data = work_base->unk_0C;
-        if (resolve_record_orientation_or_fallback(motion_data->source, motion_data, (scratch + 0x18), 0) == 0) {
+        if (resolve_record_orientation_or_fallback(motion_data->source, motion_data, scratch.movement_delta, 0) == 0) {
             if ((work_base->unk_0C->flags & 0x8000) == 0) {
                 break;
             }
@@ -276,14 +276,14 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
             u16 next_z;
 
             if ((work_base->unk_0C->flags & 0x8000) == 0) {
-                position->x.parts_02.unk_02 = position->x.parts_02.unk_02 + DELTA(0);
-                position->y.parts_06.unk_06 = position->y.parts_06.unk_06 + DELTA(1);
+                position->x.parts_02.unk_02 = position->x.parts_02.unk_02 + scratch.movement_delta[0];
+                position->y.parts_06.unk_06 = position->y.parts_06.unk_06 + scratch.movement_delta[1];
                 {
                     u16 position_z;
                     s32 offset_z;
 
                     position_z = position->z.parts_0A.unk_0A;
-                    offset_z = (u16)DELTA(2);
+                    offset_z = (u16)scratch.movement_delta[2];
                     next_z = (u16)(position_z + offset_z);
                 }
                 position->z.parts_0A.unk_0A = next_z;
@@ -307,7 +307,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
             effect->saved_facing = ((Row_8191CD78_S_func_80024578_3 *)(effect->target))->facing;
 
             abs_delta_x = abs(((s16)work_base->unk_00.parts_02.unk_02) - ((s16)position->x.parts_02.unk_02));
-            DELTA(0) = (s16)abs_delta_x;
+            scratch.movement_delta[0] = (s16)abs_delta_x;
             {
                 s32 distance_y;
                 s32 position_y;
@@ -315,7 +315,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
                 position_y = (s16)position->y.parts_06.unk_06;
                 distance_y -= position_y;
                 distance_y = abs(distance_y);
-                DELTA(1) = (s16)distance_y;
+                scratch.movement_delta[1] = (s16)distance_y;
             }
             {
                 s32 distance_z;
@@ -323,12 +323,12 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
                 position_z = (s16)position->z.parts_0A.unk_0A;
                 distance_z = ((Row_8191CD78_S_func_80024578_3 *)(actor->target))->ground_height;
 
-                delta_cursor = (s16 *)(scratch + 2);
+                delta_cursor = (s16 *)(scratch.prefix + 2);
                 distance_z -= position_z;
                 distance_z = abs(distance_z);
-                DELTA(2) = (s16)distance_z;
+                scratch.movement_delta[2] = (s16)distance_z;
             }
-            effect->unk_12 = DELTA(0);
+            effect->unk_12 = scratch.movement_delta[0];
             index = 1;
             do {
                 {
@@ -402,7 +402,7 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
                     break;
                 } while (index < 8);
 
-                work_base = (Row_8191CD78_S_func_80024578_5 *)scratch;
+                work_base = (Row_8191CD78_S_func_80024578_5 *)scratch.prefix;
                 x_base = (last_tile_x << 16) >> 10;
                 floor_x = (x_base + 0x20);
                 floor_x &= 0xFFE0;
@@ -422,23 +422,23 @@ void update_actor_effect_sequence(Row_8191CD78_S_func_80024578_1 *effect, Row_81
                 {
                     s32 widened_y;
                     s32 position_y;
-                    s16 *delta_scan = (s16 *)(scratch + 2);
+                    s16 *delta_scan = (s16 *)(scratch.prefix + 2);
 
                     work_base->unk_08.parts_0A.unk_0A = final_floor;
                     expanded_floor = (s32)final_floor << 16;
                     abs_delta_x_2 = abs((s16)work_base->unk_00.parts_02.unk_02 - (s16)position->x.parts_02.unk_02);
-                    DELTA(0) = (s16)abs_delta_x_2;
+                    scratch.movement_delta[0] = (s16)abs_delta_x_2;
                     widened_y = work_base->unk_04.parts_06.unk_06;
                     position_y = (s16)position->y.parts_06.unk_06;
                     widened_y <<= 16;
                     widened_y >>= 16;
                     widened_y -= position_y;
                     widened_y = abs(widened_y);
-                    DELTA(1) = (s16)widened_y;
+                    scratch.movement_delta[1] = (s16)widened_y;
                     expanded_floor >>= 16;
                     expanded_floor -= (s16)position->z.parts_0A.unk_0A;
-                    DELTA(2) = (s16)(abs(expanded_floor));
-                    effect->unk_12 = DELTA(0);
+                    scratch.movement_delta[2] = (s16)(abs(expanded_floor));
+                    effect->unk_12 = scratch.movement_delta[0];
                     do {
                         if (((Row_8191CD78_S_func_80024578_9 *)(delta_scan))->unk_18 > effect->unk_12) {
                             effect->unk_12 = ((Row_8191CD78_S_func_80024578_9 *)(delta_scan))->unk_18;

@@ -135,35 +135,35 @@ void initialize_movie_frame_buffers(MovieBuffer *movie, s32 frame_x, s32 frame_y
     movie->frame_buffer_index = 0;
     movie->screen_index = 0;
     movie->ready = 0;
-    movie->frame_buffer_0 = buffer_base + buffer_offset;
-    movie->frame_buffer_1 = buffer_base + next_buffer_offset;
+    movie->frame_buffers[0] = buffer_base + buffer_offset;
+    movie->frame_buffers[1] = buffer_base + next_buffer_offset;
     movie->output = buffer_base + work_offset;
     if (movie_flags & 1) {
-        movie->unk14 = 0x1E0;
-        movie->unk1C = 0x1E0;
-        movie->unk10 = frame_x;
-        movie->unk12 = frame_y;
-        movie->screen0_h = 0xF0;
-        movie->unk18 = next_frame_x;
-        movie->unk1A = next_frame_y;
-        movie->screen1_h = 0xF0;
-        movie->unk24 = frame_x;
-        movie->unk26 = frame_y;
-        movie->unk28 = 0x18;
-        movie->strip_h = 0xF0;
+        movie->screen[0].w = 0x1E0;
+        movie->screen[1].w = 0x1E0;
+        movie->screen[0].x = frame_x;
+        movie->screen[0].y = frame_y;
+        movie->screen[0].h = 0xF0;
+        movie->screen[1].x = next_frame_x;
+        movie->screen[1].y = next_frame_y;
+        movie->screen[1].h = 0xF0;
+        movie->strip.x = frame_x;
+        movie->strip.y = frame_y;
+        movie->strip.w = 0x18;
+        movie->strip.h = 0xF0;
     } else {
-        movie->unk14 = 0x140;
-        movie->unk1C = 0x140;
-        movie->unk10 = frame_x;
-        movie->unk12 = frame_y;
-        movie->screen0_h = 0xF0;
-        movie->unk18 = next_frame_x;
-        movie->unk1A = next_frame_y;
-        movie->screen1_h = 0xF0;
-        movie->unk24 = frame_x;
-        movie->unk26 = frame_y;
-        movie->unk28 = 0x10;
-        movie->strip_h = 0xF0;
+        movie->screen[0].w = 0x140;
+        movie->screen[1].w = 0x140;
+        movie->screen[0].x = frame_x;
+        movie->screen[0].y = frame_y;
+        movie->screen[0].h = 0xF0;
+        movie->screen[1].x = next_frame_x;
+        movie->screen[1].y = next_frame_y;
+        movie->screen[1].h = 0xF0;
+        movie->strip.x = frame_x;
+        movie->strip.y = frame_y;
+        movie->strip.w = 0x10;
+        movie->strip.h = 0xF0;
     }
 }
 
@@ -177,7 +177,7 @@ void upload_movie_strip_and_advance_buffer(void) {
             D_80086D8C = 0;
         }
     }
-    rectangle = active_movie->strip;
+    rectangle = active_movie->buffers.strip;
     if (movie_rgb24_mode & 1) {
         rectangle.x += (movie_strip_x_offset / 3) * 3;
         rectangle.y += (movie_strip_y_offset / 3) * 3;
@@ -185,29 +185,29 @@ void upload_movie_strip_and_advance_buffer(void) {
         rectangle.x += movie_strip_x_offset;
         rectangle.y += movie_strip_y_offset;
     }
-    LoadImage(&rectangle, active_movie->output);
+    LoadImage(&rectangle, active_movie->buffers.output);
     DrawSync(0);
     movie = active_movie;
-    movie->strip.x += movie->strip.w;
-    if (movie->strip.x < movie->screen[movie->screen_index].x + movie->screen[movie->screen_index].w) {
-        request_decoder_output_dma((s32)movie->output, (movie->strip.w * movie->strip.h) / 2);
+    movie->buffers.strip.x += movie->buffers.strip.w;
+    if (movie->buffers.strip.x < movie->buffers.screen[movie->buffers.screen_index].x + movie->buffers.screen[movie->buffers.screen_index].w) {
+        request_decoder_output_dma((s32)movie->buffers.output, (movie->buffers.strip.w * movie->buffers.strip.h) / 2);
     } else {
-        movie->ready = 1;
-        movie->screen_index = !movie->screen_index;
-        movie->strip.x = movie->screen[movie->screen_index].x;
-        movie->strip.y = movie->screen[movie->screen_index].y;
+        movie->buffers.ready = 1;
+        movie->buffers.screen_index = !movie->buffers.screen_index;
+        movie->buffers.strip.x = movie->buffers.screen[movie->buffers.screen_index].x;
+        movie->buffers.strip.y = movie->buffers.screen[movie->buffers.screen_index].y;
     }
 }
 
 /* Polls for a result and switches buffers when the result is negative. */
-s32 decode_next_movie_frame(void *buffer_state) {
+s32 decode_next_movie_frame(MovieBuffer *buffer_state) {
     s32 result;
     s32 buffer_index;
     s32 polls_left;
 
     polls_left = 0x800000;
     while (1) {
-        result = poll_movie_frame_and_update_dimensions(buffer_state);
+        result = poll_movie_frame_and_update_dimensions((u8 *)buffer_state);
         if (result != 0) {
             break;
         }
@@ -218,9 +218,9 @@ s32 decode_next_movie_frame(void *buffer_state) {
     if (result > 0) {
         return 0;
     }
-    buffer_index = *((s32 *)buffer_state + 2) == 0;
-    *((s32 *)buffer_state + 2) = buffer_index;
-    func_80177E6C(result, *((void **)buffer_state + buffer_index));
+    buffer_index = buffer_state->frame_buffer_index == 0;
+    buffer_state->frame_buffer_index = buffer_index;
+    func_80177E6C(result, buffer_state->frame_buffers[buffer_index]);
     func_80063734(result);
     return 1;
 }
@@ -259,7 +259,7 @@ s32 poll_movie_frame_and_update_dimensions(u8 *display) {
 }
 
 /* Waits for readiness, switching entries and copying the selected pair on timeout. */
-void wait_for_movie_strip_completion(MovieEntity *entity, s32 unused) {
+void wait_for_movie_strip_completion(MovieBuffer *entity, s32 unused) {
     volatile s32 timeout;
     s32 entry_index;
     u16 *entry;
@@ -275,8 +275,8 @@ void wait_for_movie_strip_completion(MovieEntity *entity, s32 unused) {
                 entity->screen_index = entry_index;
                 entry = (u16 *) ((u8 *) entity + (entry_index * 8) + 0x10);
                 entry_stride = 8;
-                entity->unk24 = *entry;
-                entity->strip_y = *(u16 *) ((u8 *) entity + (entity->screen_index * entry_stride) + 0x12);
+                entity->strip.x = *entry;
+                entity->strip.y = *(u16 *) ((u8 *) entity + (entity->screen_index * entry_stride) + 0x12);
             }
         } while (entity->ready == 0);
     }
@@ -318,14 +318,14 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
     movie_frame_number = 0;
     active_movie = (MovieState *)movie_work_buffer;
     func_8006124C(stream,movie_work_buffer);
-    if (mode) initialize_movie_frame_buffers((MovieBuffer *)((u8 *)active_movie + 4),0,0,0,240);
-    else initialize_movie_frame_buffers((MovieBuffer *)((u8 *)active_movie + 4),0,0,0,224);
+    if (mode) initialize_movie_frame_buffers(&active_movie->buffers,0,0,0,240);
+    else initialize_movie_frame_buffers(&active_movie->buffers,0,0,0,224);
     initialize_movie_decoder_and_start_stream(active_movie,upload_movie_strip_and_advance_buffer);
-    if (decode_next_movie_frame((u8 *)active_movie + 4)) {
+    if (decode_next_movie_frame(&active_movie->buffers)) {
         SetDispMask(1);
         if (active_movie->height >= 225) {
-            func_80066424(&display,active_movie->screen[1].x,active_movie->screen[1].y,active_movie->screen[1].w,active_movie->screen[1].h);
-            func_8006636C(&draw,active_movie->screen[1].x,active_movie->screen[1].y,active_movie->screen[1].w,active_movie->screen[1].h);
+            func_80066424(&display,active_movie->buffers.screen[1].x,active_movie->buffers.screen[1].y,active_movie->buffers.screen[1].w,active_movie->buffers.screen[1].h);
+            func_8006636C(&draw,active_movie->buffers.screen[1].x,active_movie->buffers.screen[1].y,active_movie->buffers.screen[1].w,active_movie->buffers.screen[1].h);
         }
         if (movie_rgb24_mode & 1) {
             display.rgb24 = 1;
@@ -340,18 +340,18 @@ s32 play_movie_frames_with_skip_fade(s32 unused,s32 frame_limit,s32 stream,s32 m
         }
         previous_buttons = 0;
         while (1) {
-            configure_decoder_command_flags(active_movie->frame_buffers[active_movie->frame_buffer_index],(movie_rgb24_mode & 1) | 2);
-            request_decoder_output_dma((s32)active_movie->output,(active_movie->strip.w * active_movie->strip.h) / 2);
-            if (!decode_next_movie_frame((u8 *)active_movie + 4)) break;
-            wait_for_movie_strip_completion((MovieEntity *)((u8 *)active_movie + 4),0);
+            configure_decoder_command_flags(active_movie->buffers.frame_buffers[active_movie->buffers.frame_buffer_index],(movie_rgb24_mode & 1) | 2);
+            request_decoder_output_dma((s32)active_movie->buffers.output,(active_movie->buffers.strip.w * active_movie->buffers.strip.h) / 2);
+            if (!decode_next_movie_frame(&active_movie->buffers)) break;
+            wait_for_movie_strip_completion(&active_movie->buffers,0);
             VSync(2);
             if (active_movie->height >= 225) {
-                s32 index = !active_movie->screen_index;
-                func_80066424(&display,active_movie->screen[index].x,active_movie->screen[index].y,active_movie->screen[index].w,active_movie->screen[index].h);
-                func_8006636C(&draw,active_movie->screen[index].x,active_movie->screen[index].y,active_movie->screen[index].w,active_movie->screen[index].h);
+                s32 index = !active_movie->buffers.screen_index;
+                func_80066424(&display,active_movie->buffers.screen[index].x,active_movie->buffers.screen[index].y,active_movie->buffers.screen[index].w,active_movie->buffers.screen[index].h);
+                func_8006636C(&draw,active_movie->buffers.screen[index].x,active_movie->buffers.screen[index].y,active_movie->buffers.screen[index].w,active_movie->buffers.screen[index].h);
             } else {
                 GpuContext *buffer = upper_draw_context;
-                if (active_movie->screen_index) buffer++;
+                if (active_movie->buffers.screen_index) buffer++;
                 *screen_slot = buffer;
             }
             if (movie_rgb24_mode & 1) {

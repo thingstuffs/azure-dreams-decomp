@@ -153,7 +153,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, s32 context, SpriteFram
     case 21: {
         ActorRecord *action_owner = &state->actor;
 
-        if (selected_item_record_alias.item->unk_03 & 0x20) {
+        if (selected_item_record_alias.item->flags & 0x20) {
             display_formatted_context_message(&dungeon_menu_give_equipped_item_refused_message);
             selected_item_action_alias = 0;
             break;
@@ -194,7 +194,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, s32 context, SpriteFram
     case 8:
     case 9:
         append_packed_action_record(actor, 0x98, 0, get_item_slot_number(selected_item_record_alias.item));
-        if (selected_item_record_alias.item->unk_03 & 0x20) {
+        if (selected_item_record_alias.item->flags & 0x20) {
             resolve_familiar_deployment_request(state, context, sprite, selected_item_record_alias.item);
             selected_item_action_alias = 0;
             break;
@@ -203,7 +203,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, s32 context, SpriteFram
         if ((find_valid_nearby_position(0, (s16) (sprite->tile_x + dir_step_x[direction]),
             (s16) (sprite->tile_y + dir_step_y[direction]), &tile_x, &tile_y) << 0x10) == 0) {
             text_buffer = get_unused_text_buffer();
-            text_end = append_entity_display_text(familiar_record_slots[selected_item_record_alias.item->unk_03 & 0x1F],
+            text_end = append_entity_display_text(familiar_record_slots[selected_item_record_alias.item->flags & 0x1F],
                 expand_text_control_codes(dungeon_menu_no_place_first_lead_message, text_buffer));
             clear_byte_and_advance(expand_text_control_codes(dungeon_menu_no_place_first_period_message, text_end));
             display_text_with_fullwidth_adjustment(text_buffer);
@@ -214,7 +214,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, s32 context, SpriteFram
             return;
         }
         text_buffer = get_unused_text_buffer();
-        text_end = append_entity_display_text(familiar_record_slots[selected_item_record_alias.item->unk_03 & 0x1F],
+        text_end = append_entity_display_text(familiar_record_slots[selected_item_record_alias.item->flags & 0x1F],
             expand_text_control_codes(dungeon_menu_no_place_second_lead_message, text_buffer));
         clear_byte_and_advance(expand_text_control_codes(dungeon_menu_no_place_second_period_message, text_end));
         display_text_with_fullwidth_adjustment(text_buffer);

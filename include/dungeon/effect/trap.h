@@ -112,20 +112,14 @@ extern u8 trap_trigger_text[];
 extern u8 z_transition_already_active_text;
 extern u8 z_transition_end_text[];
 extern u8 z_transition_flip_text[];
-typedef struct TileCenterQuadSprite
-{
-    s8 pad0[6];
-    s16 depth_bias;
-    void *source;
-    s32 color;
-    s16 tpage_abr;
-    s16 clut;
-    u16 flags;
-    s16 angle_x;
-    s8 pad18[4];
-    u16 scale_x;
-    u16 scale_y;
-}
-TileCenterQuadSprite;
+/* Body of the registered tile-center segment quad. */
+typedef struct DirectionalTrapBody {
+    u8 pad_00[2];
+    u16 ticks_left;
+    s16 direction;
+    s16 paired_segment;
+} DirectionalTrapBody;
+
+void update_directional_trap_effect(DirectionalTrapBody *effect, ObjectPosition *position);
 
 #endif

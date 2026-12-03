@@ -166,8 +166,8 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
                     rev_count += 1;
                     rev_step_dir = reverse_dir;
                     rev_step_offset = rev_step_dir << 1;
-                    rev_x_step = (u16 *)(rev_step_offset + (long)x_steps);
-                    rev_y_step = (u16 *)(rev_step_offset + (long)((s8 *)dir_step_y));
+                    rev_x_step = (u16 *)(rev_step_offset + (unsigned long)x_steps);
+                    rev_y_step = (u16 *)(rev_step_offset + (unsigned long)dir_step_y);
                     rev_dx = *rev_x_step;
                     rev_dy = *rev_y_step;
                     rev_x += rev_dx;

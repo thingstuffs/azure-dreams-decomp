@@ -56,7 +56,7 @@ void animate_and_schedule_dungeon_spawn(EntityRec *state) {
             spawn_data.unk_00 = 3;
             spawn_data.kind = 6;
             spawn_data.amount = 0;
-            spawn_data.unk_03 = 0;
+            spawn_data.flags = 0;
             do {
 
             } while ((select_dungeon_spawn_tile(&spawn_tile.x, &spawn_tile.y) << 0x10) < 0);

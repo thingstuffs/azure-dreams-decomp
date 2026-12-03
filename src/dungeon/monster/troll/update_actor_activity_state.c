@@ -31,22 +31,22 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
         switch (kind) {
         case 13:
             sprite_in->frameTable = troll_kind13_direction_frames;
-            select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                + 0x100) >> 9) & 7) + (unsigned long)troll_kind13_direction_frames))->unk_00, 0);
+            select_sprite_entry(sprite_in, troll_kind13_direction_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                + 0x100) >> 9) & 7)], 0);
             break;
         case 14:
             sprite_in->frameTable = troll_kind14_direction_frames;
-            select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                + 0x100) >> 9) & 7) + (unsigned long)troll_kind14_direction_frames))->unk_00, 0);
+            select_sprite_entry(sprite_in, troll_kind14_direction_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                + 0x100) >> 9) & 7)], 0);
             break;
         case 15:
             sprite_in->frameTable = troll_kind15_direction_frames;
-            select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                + 0x100) >> 9) & 7) + (unsigned long)troll_kind15_direction_frames))->unk_00, 0);
+            select_sprite_entry(sprite_in, troll_kind15_direction_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                + 0x100) >> 9) & 7)], 0);
             break;
         }
         starting_task = task;
-        ((T_80175050_S_80175050_3 *)((u8 *)(&g_dungeon_status)))->unk_0A--;
+        g_dungeon_status.activity_counts.parts.pending_action_count--;
         starting_task->action_phase++;
         func_80171BEC_returning(starting_task, task_id, sprite_in);
         return;
@@ -59,8 +59,8 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             next_anim_table = troll_kind13_direction_frames;
             if (old_anim_table != next_anim_table) {
                 sprite_in->frameTable = next_anim_table;
-                select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7) + (unsigned long)next_anim_table))->unk_00, 0);
+                select_sprite_entry(sprite_in, next_anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                    + 0x100) >> 9) & 7)], 0);
             }
             break;
         case 14:
@@ -68,8 +68,8 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             next_anim_table = troll_kind14_direction_frames;
             if (old_anim_table != next_anim_table) {
                 sprite_in->frameTable = next_anim_table;
-                select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7) + (unsigned long)next_anim_table))->unk_00, 0);
+                select_sprite_entry(sprite_in, next_anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                    + 0x100) >> 9) & 7)], 0);
             }
             break;
         case 15:
@@ -77,8 +77,8 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             next_anim_table = troll_kind15_direction_frames;
             if (old_anim_table != next_anim_table) {
                 sprite_in->frameTable = next_anim_table;
-                select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7) + (unsigned long)next_anim_table))->unk_00, 0);
+                select_sprite_entry(sprite_in, next_anim_table[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                    + 0x100) >> 9) & 7)], 0);
             }
             break;
         }
@@ -88,18 +88,18 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             switch (kind) {
             case 13:
                 sprite_in->frameTable = troll_kind13_recovery_frames;
-                select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7) + (unsigned long)troll_kind13_recovery_frames))->unk_00, 0);
+                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                    + 0x100) >> 9) & 7)], 0);
                 break;
             case 14:
                 sprite_in->frameTable = troll_kind13_recovery_frames + 8;
-                select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7) + (unsigned long)troll_kind13_recovery_frames + 8))->unk_00, 0);
+                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                    + 0x100) >> 9) & 7) + 8], 0);
                 break;
             case 15:
                 sprite_in->frameTable = troll_kind15_recovery_frames;
-                select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7) + (unsigned long)troll_kind15_recovery_frames))->unk_00, 0);
+                select_sprite_entry(sprite_in, troll_kind15_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                    + 0x100) >> 9) & 7)], 0);
                 break;
             }
         } else {
@@ -157,18 +157,18 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             switch (kind) {
             case 13:
                 sprite_in->frameTable = troll_kind13_recovery_frames;
-                select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7) + (unsigned long)troll_kind13_recovery_frames))->unk_00, 0);
+                select_sprite_entry(sprite_in, troll_kind13_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                    + 0x100) >> 9) & 7)], 0);
                 break;
             case 14:
                 sprite_in->frameTable = troll_kind14_recovery_frames;
-                select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7) + (unsigned long)troll_kind14_recovery_frames))->unk_00, 0);
+                select_sprite_entry(sprite_in, troll_kind14_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                    + 0x100) >> 9) & 7)], 0);
                 break;
             case 15:
                 sprite_in->frameTable = troll_kind15_recovery_frames;
-                select_sprite_entry(sprite_in, ((T_80175050_S_80175050_3 *)((((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
-                    + 0x100) >> 9) & 7) + (unsigned long)troll_kind15_recovery_frames))->unk_00, 0);
+                select_sprite_entry(sprite_in, troll_kind15_recovery_frames[(((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing
+                    + 0x100) >> 9) & 7)], 0);
                 break;
             }
         }
@@ -177,14 +177,14 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             task->unk_8C.handler = update_troll_behavior;
             return;
         }
-        ((T_80175050_S_80175050_3 *)((u8 *)(&g_dungeon_status)))->unk_0A++;
+        g_dungeon_status.activity_counts.parts.pending_action_count++;
         task->action_phase++;
 
         return;
 
     case 2:
         if (sprite_in->flags & 0xE000) {
-            ((T_80175050_S_80175050_3 *)((u8 *)(&g_dungeon_status)))->unk_0A--;
+            g_dungeon_status.activity_counts.parts.pending_action_count--;
             task->unk_8C.handler = update_troll_behavior;
         }
         return;

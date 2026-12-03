@@ -5,6 +5,7 @@
 #include "slus/data.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
+#include "sdk/libgpu_packets.h"
 #include "m2c_compat.h"
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/actor/effect.h"
@@ -88,56 +89,6 @@ typedef struct S_func_800CDFD8_7 {
     u8 unk_00;
 } S_func_800CDFD8_7;
 
-typedef struct S_func_800CDFD8_8 {
-    u8 pad_00[0x3];
-    s8 unk_03;
-    union {
-        s32 unk_04_s32;
-        struct {
-            u8 pad_04[0x3];
-            s8 unk_07;
-        } unk_07_s8;
-    } unk_04;
-    u16 unk_08;
-    u16 unk_0A;
-    s16 unk_0C;
-    s16 unk_0E;
-    s32 unk_10;
-    u16 unk_14;
-    u16 unk_16;
-    union {
-        s16 unk_18_s16;
-        u8 unk_18_u8;
-    } unk_18;
-    u16 unk_1A;
-    s32 unk_1C;
-    u16 unk_20;
-    u16 unk_22;
-    union {
-        s16 unk_24_s16;
-        struct {
-            u8 pad_24[0x1];
-            u8 unk_25;
-        } unk_25_u8;
-    } unk_24;
-    u8 pad_26[0x2];
-    s32 unk_28;
-    u16 unk_2C;
-    s16 unk_2E;
-    union {
-        s16 unk_30_s16;
-        u8 unk_30_u8;
-        struct {
-            u8 pad_30[0x1];
-            u8 unk_31;
-        } unk_31_u8;
-    } unk_30;
-} S_func_800CDFD8_8;
-
-typedef struct S_func_800CDFD8_9 {
-    u32 unk_00;
-} S_func_800CDFD8_9;
-
 /* Project sprite parts into textured quads and link visible quads into the ordering table. */
 void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFrameState *sprite, s16 depth_bias) {
     s32 screen_y3;
@@ -178,12 +129,12 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
     u8 scaled_bottom_v;
     u8 flipped_right_u;
     u8 flipped_bottom_v;
-    S_func_800CDFD8_8 *quad_cursor;
+    u8 *quad_cursor;
     S_func_800CDFD8_1 *scratch;
     S_func_800CDFD8_6 *matrix_or_part;
     S_func_800CDFD8_7 *part;
     GameWork *render_state;
-    S_func_800CDFD8_9 *packet;
+    POLY_GT4 *packet;
     GpuContext *render_root;
     s32 camera_rot_x;
     s32 camera_rot_y;
@@ -209,7 +160,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
     scratch->unk_00 = position->x;
     scratch->unk_02 = position->y;
     scratch->unk_04 = position->z;
-    packet = render_root->packetCursor;
+    packet = (POLY_GT4 *)render_root->packetCursor;
     scratch->unk_C0 = RotTransPers((void *)0x1F800000, (void *)0x1F8000B8, (void *)0x1F800090, (void *)0x1F800094);
     sprite->flags |= 0x8000;
     depth = scratch->unk_C0;
@@ -243,7 +194,8 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
         scratch->unk_108 = scratch->local_matrix.t[0] = sprite->offset_x;
         scratch->unk_10A = scratch->local_matrix.t[1] = sprite->offset_y;
         RotMatrix(angles, &scratch->local_matrix);
-        quad_cursor = (S_func_800CDFD8_8 *)((u8 *)packet + 7);
+        /* Keep the projection cursor at the packet command byte. */
+        quad_cursor = &packet->code;
         scratch->input.vx = sprite->scale_x;
         scale_y = sprite->scale_y;
         scratch->input.vz = 0x1000;
@@ -257,9 +209,9 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
         scratch->unk_24.unk_24_u16 = (u16) sprite->flags;
         for (;;) {
             void *cursor = 0;
-            S_func_800CDFD8_8 *quad = 0;
+            u8 *quad_code = 0;
             cursor = matrix_or_part;
-            quad = quad_cursor;
+            quad_code = quad_cursor;
             if (!(part->unk_00 & 0x20)) {
                 part_u = ((S_func_800CDFD8_6 *)((u8 *)cursor - 4))->unk_08;
                 scratch->unk_08 = (u32) part_u;
@@ -323,34 +275,34 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                         projection + 0xF0 / 4, projection + 0xF4 / 4, projection + 0xF8 / 4, projection + 0xFC / 4,
                         projection + 0x90 / 4, projection + 0x94 / 4);
                 }
-                ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_08 = (u16) (scratch->unk_F0 + scratch->unk_B8);
-                ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_0A = (u16) (scratch->unk_F2 + scratch->unk_BA);
-                ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_14 = (u16) (scratch->unk_F4 + scratch->unk_B8);
-                ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_16 = (u16) (scratch->unk_F6 + scratch->unk_BA);
-                ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_20 = (u16) (scratch->unk_F8 + scratch->unk_B8);
-                ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_22 = (u16) (scratch->unk_FA + scratch->unk_BA);
+                ((POLY_GT4 *)(quad_code - 7))->x0 = (u16) (scratch->unk_F0 + scratch->unk_B8);
+                ((POLY_GT4 *)(quad_code - 7))->y0 = (u16) (scratch->unk_F2 + scratch->unk_BA);
+                ((POLY_GT4 *)(quad_code - 7))->x1 = (u16) (scratch->unk_F4 + scratch->unk_B8);
+                ((POLY_GT4 *)(quad_code - 7))->y1 = (u16) (scratch->unk_F6 + scratch->unk_BA);
+                ((POLY_GT4 *)(quad_code - 7))->x2 = (u16) (scratch->unk_F8 + scratch->unk_B8);
+                ((POLY_GT4 *)(quad_code - 7))->y2 = (u16) (scratch->unk_FA + scratch->unk_BA);
                 vertex0_visible = 0;
-                ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_2C = (u16) (scratch->unk_FC + scratch->unk_B8);
+                ((POLY_GT4 *)(quad_code - 7))->x3 = (u16) (scratch->unk_FC + scratch->unk_B8);
                 screen_y3 = scratch->unk_FE + scratch->unk_BA;
-                ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_2E = screen_y3;
-                if ((u32) ((((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_08 + 0x20) & 0xFFFF) < 0x181U) {
-                    screen_bound = (((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_0A + 0x20) & 0xFFFF;
+                ((POLY_GT4 *)(quad_code - 7))->y3 = screen_y3;
+                if ((u32) ((((POLY_GT4 *)(quad_code - 7))->x0 + 0x20) & 0xFFFF) < 0x181U) {
+                    screen_bound = (((POLY_GT4 *)(quad_code - 7))->y0 + 0x20) & 0xFFFF;
                     vertex0_visible = screen_bound < 0x121U;
                 }
                 vertex1_visible = 0;
-                if ((u32) ((((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_14 + 0x20) & 0xFFFF) < 0x181U) {
-                    screen_bound = (((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_16 + 0x20) & 0xFFFF;
+                if ((u32) ((((POLY_GT4 *)(quad_code - 7))->x1 + 0x20) & 0xFFFF) < 0x181U) {
+                    screen_bound = (((POLY_GT4 *)(quad_code - 7))->y1 + 0x20) & 0xFFFF;
                     vertex1_visible = screen_bound < 0x121U;
                 }
                 vertex2_visible = 0;
                 first_two_visible = vertex0_visible | vertex1_visible;
-                if ((u32) ((((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_20 + 0x20) & 0xFFFF) < 0x181U) {
-                    screen_bound = (((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_22 + 0x20) & 0xFFFF;
+                if ((u32) ((((POLY_GT4 *)(quad_code - 7))->x2 + 0x20) & 0xFFFF) < 0x181U) {
+                    screen_bound = (((POLY_GT4 *)(quad_code - 7))->y2 + 0x20) & 0xFFFF;
                     vertex2_visible = screen_bound < 0x121U;
                 }
                 vertex3_visible = 0;
                 first_three_visible = first_two_visible | vertex2_visible;
-                if ((u32) ((((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_2C + 0x20) & 0xFFFF) < 0x181U) {
+                if ((u32) ((((POLY_GT4 *)(quad_code - 7))->x3 + 0x20) & 0xFFFF) < 0x181U) {
                     screen_bound = (screen_y3 + 0x20) & 0xFFFF;
                     vertex3_visible = screen_bound < 0x121U;
                 }
@@ -362,74 +314,74 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                     scratch->texture_height <<= 8;
                     scratch->unk_0C <<= 8;
                     if (scratch->unk_24.unk_24_u16 & 0x100) {
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_0E = (s16) sprite->clut;
+                        ((POLY_GT4 *)(quad_code - 7))->clut = (s16) sprite->clut;
                     } else {
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_0E =
+                        ((POLY_GT4 *)(quad_code - 7))->clut =
                             (s16) (sprite->clut + ((S_func_800CDFD8_6 *)((u8 *)cursor - 4))->unk_06);
                     }
-                    ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_0C =
+                    *(u16 *)&((POLY_GT4 *)(quad_code - 7))->u0 =
                         (s16) ((u16) scratch->unk_0C + (u16) scratch->unk_08);
-                    ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_18.unk_18_s16 =
+                    *(u16 *)&((POLY_GT4 *)(quad_code - 7))->u1 =
                         (s16) ((u16) scratch->unk_0C + (u16) scratch->unk_10);
                     if (sprite->tpage_abr != 0) {
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_1A =
+                        ((POLY_GT4 *)(quad_code - 7))->tpage =
                             (u16) (sprite->tpage_abr + (((S_func_800CDFD8_6 *)((u8 *)cursor
                             - 4))->unk_04 & 0xFF9F));
                     } else {
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_1A =
+                        ((POLY_GT4 *)(quad_code - 7))->tpage =
                             (u16) ((S_func_800CDFD8_6 *)((u8 *)cursor - 4))->unk_04;
                     }
-                    ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_24.unk_24_s16 =
+                    *(u16 *)&((POLY_GT4 *)(quad_code - 7))->u2 =
                         (s16) ((u16) scratch->texture_height | (u16) scratch->unk_08);
-                    ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_30.unk_30_s16 =
+                    *(u16 *)&((POLY_GT4 *)(quad_code - 7))->u3 =
                         (s16) ((u16) scratch->texture_height | (u16) scratch->unk_10);
                     matrix_xx = scratch->composed_matrix.m[0][0];
                     if (matrix_xx >= 0x1800) {
-                        scaled_right_u = (u8) ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_30.unk_30_s16;
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_30.unk_30_u8 = (u8) (scaled_right_u + 0xFF);
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_18.unk_18_u8 = scaled_right_u;
+                        scaled_right_u = ((POLY_GT4 *)(quad_code - 7))->u3;
+                        ((POLY_GT4 *)(quad_code - 7))->u3 = (u8) (scaled_right_u + 0xFF);
+                        ((POLY_GT4 *)(quad_code - 7))->u1 = scaled_right_u;
                     }
                     matrix_yy = scratch->composed_matrix.m[1][1];
                     if (matrix_yy >= 0x1800) {
-                        scaled_bottom_v = ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_30.unk_31_u8.unk_31;
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_30.unk_31_u8.unk_31 =
+                        scaled_bottom_v = ((POLY_GT4 *)(quad_code - 7))->v3;
+                        ((POLY_GT4 *)(quad_code - 7))->v3 =
                             (u8) (scaled_bottom_v + 0xFF);
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_24.unk_25_u8.unk_25 = scaled_bottom_v;
+                        ((POLY_GT4 *)(quad_code - 7))->v2 = scaled_bottom_v;
                     }
-                    if ((s16) ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_08
-                        > (s16) ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_2C) {
-                        flipped_right_u = (u8) ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_30.unk_30_s16;
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_30.unk_30_u8 = (u8) (flipped_right_u + 0xFF);
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_18.unk_18_u8 = flipped_right_u;
+                    if ((s16) ((POLY_GT4 *)(quad_code - 7))->x0
+                        > (s16) ((POLY_GT4 *)(quad_code - 7))->x3) {
+                        flipped_right_u = ((POLY_GT4 *)(quad_code - 7))->u3;
+                        ((POLY_GT4 *)(quad_code - 7))->u3 = (u8) (flipped_right_u + 0xFF);
+                        ((POLY_GT4 *)(quad_code - 7))->u1 = flipped_right_u;
                     }
-                    if ((s16) ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_0A
-                        > ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_2E) {
-                        flipped_bottom_v = ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_30.unk_31_u8.unk_31;
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_30.unk_31_u8.unk_31 =
+                    if ((s16) ((POLY_GT4 *)(quad_code - 7))->y0
+                        > (s16)((POLY_GT4 *)(quad_code - 7))->y3) {
+                        flipped_bottom_v = ((POLY_GT4 *)(quad_code - 7))->v3;
+                        ((POLY_GT4 *)(quad_code - 7))->v3 =
                             (u8) (flipped_bottom_v + 0xFF);
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_24.unk_25_u8.unk_25 = flipped_bottom_v;
+                        ((POLY_GT4 *)(quad_code - 7))->v2 = flipped_bottom_v;
                     }
-                    ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_04.unk_04_s32 = 0;
-                    ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_10 = 0;
+                    *(u32 *)&((POLY_GT4 *)(quad_code - 7))->r0 = 0;
+                    *(u32 *)&((POLY_GT4 *)(quad_code - 7))->r1 = 0;
                     color2 = sprite->color.word;
-                    ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_1C = color2;
+                    *(u32 *)&((POLY_GT4 *)(quad_code - 7))->r2 = color2;
                     color3 = sprite->color.word;
-                    ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_03 = 0xC;
-                    ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_04.unk_07_s8.unk_07 = 0x3C;
-                    ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_28 = color3;
+                    ((GpuLinkTag *)&((POLY_GT4 *)(quad_code - 7))->tag)->len = 0xC;
+                    ((POLY_GT4 *)(quad_code - 7))->code = 0x3C;
+                    *(u32 *)&((POLY_GT4 *)(quad_code - 7))->r3 = color3;
                     if ((scratch->unk_24.unk_24_u32 & 0xC) == 0xC) {
-                        ((S_func_800CDFD8_8 *)((u8 *)quad - 7))->unk_04.unk_07_s8.unk_07 = 0x3E;
+                        ((POLY_GT4 *)(quad_code - 7))->code = 0x3E;
                     }
                     address_mask = 0xFFFFFF;
-                    quad = (S_func_800CDFD8_8 *)((u8 *)quad + 0x34);
+                    quad_code += sizeof(POLY_GT4);
                     ot_entry = (scratch->unk_C0 * 4) + scratch->unk_20;
-                    packet_header = packet->unk_00;
+                    packet_header = packet->tag;
                     ot_tag = *ot_entry;
                     packet_tag = (packet_header & 0xFF000000) | (ot_tag & address_mask);
                     packet_address = (u32) packet & address_mask;
-                    packet->unk_00 = packet_tag;
+                    packet->tag = packet_tag;
                     ot_link = (scratch->unk_C0 * 4) + scratch->unk_20;
-                    packet = (S_func_800CDFD8_9 *)((u8 *)packet + 0x34);
+                    packet++;
                     *ot_link = (*ot_link & 0xFF000000) | packet_address;
                 }
             }
@@ -437,7 +389,7 @@ void render_actor_sprite_parts(void *unused, MovingPosition *position, SpriteFra
                 break;
             }
             matrix_or_part = (S_func_800CDFD8_6 *)((u8 *)cursor + 12);
-            cursor = quad;
+            cursor = quad_code;
             quad_cursor = cursor;
             part = (S_func_800CDFD8_7 *)((u8 *)part + 0xC);
         }

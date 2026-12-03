@@ -3,6 +3,7 @@
 struct FadeEffect;
 #include "shared/dungeon_effect_source.h"
 #include "shared/entity.h"
+#include "dungeon/effect/spell_effect.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_moving_views.h"
 struct Obj;
@@ -101,6 +102,29 @@ void create_alternating_tick_color_effect(struct ColorEffectSource *source, u32 
 extern u8 D_800241D4[9];
 extern u8 D_80025098[9];
 extern u8 D_800E1D28[9];
+
+/* The directed spell retains child progress and the travel duration. */
+typedef struct DirectedMovementSpell {
+    SpellEffectHeader spell;
+    s16 active_child_count;
+    u8 pad_0E[2];
+    s16 direction;
+    s16 timer;
+    s16 duration;
+} DirectedMovementSpell;
+
+/* The color-cycling child moves and grows before emitting its burst. */
+typedef struct ColorCyclingBurstEffect {
+    DirectedMovementSpell *owner;
+    u8 pad_04[0xA];
+    u16 phase;
+    s16 elapsed_ticks;
+    u16 color_step;
+    s16 duration;
+} ColorCyclingBurstEffect;
+
+s32 create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *source_data);
+s32 create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *initial_data);
 
 typedef struct DirectedMovementWork {
     ObjectPosition local;

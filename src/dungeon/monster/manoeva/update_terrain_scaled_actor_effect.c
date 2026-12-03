@@ -45,7 +45,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
             (owner_base->flags & 0x8000) ||
             (owner->unk_8C.address == (void *)transfer_linked_object_state) ||
             ((get_entity_effect_value(owner, STATUS_FROG) << 16) != 0)) {
-            (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
@@ -146,7 +146,7 @@ void update_terrain_scaled_actor_effect(ManoevaTerrainEffectBody *effect, Moving
         scale_value = out_render->scale_x + 0x100;
         out_render->scale_x = scale_value;
         if (scale_value > 0x2000U) {
-            (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }

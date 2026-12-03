@@ -167,7 +167,6 @@ extern u8 slot_81_second_registration_table[];
 void init_person_slot_81(TownObjectRecord *object, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite);
 
 extern s32 D_800D61F8[];
-extern s32 D_800D64F0[];
 
 extern s32 D_800C283C[];
 extern u8 D_800C7CF0[];

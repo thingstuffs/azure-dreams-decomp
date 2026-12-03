@@ -86,8 +86,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
     s32 angle;
     s32 orbit_offset;
     s32 cosine;
-    s32 count_addr;
-    u16 *round_count;
+    s16 *round_counts;
     s32 height_or_index;
     s32 coord_delta;
     S_80527D5C_1 *owner;
@@ -313,7 +312,7 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
         break;
 
     case 8:
-        render_or_counts = collection_round_item_counts;
+        round_counts = collection_round_item_counts;
         for (height_or_index = 7; height_or_index >= 0; height_or_index--) {
             item_slot = (height_or_index << 2) + (s32) sequence;
             item = ((ObjectPayloadView *)item_slot)->unk_08;
@@ -336,12 +335,9 @@ void run_collection_round_sequence(TownCollectionSequence *sequence) {
                     }
                     if ((distance_x + coord_delta) < 0x20) {
                         item->unk_28 = (u16) (item_flags | 1);
-                        count_addr = sequence->round_index.s * 2;
-                        count_addr += (s32) render_or_counts;
-                        round_count = (u16 *)count_addr;
-                        *round_count = (u16) (*round_count + 1);
+                        round_counts[sequence->round_index.s]++;
                         coord_or_sound = 0x703;
-                        if ((*(s16 *)((u8 *)render_or_counts + ((sequence->round_index.s * 2)))) < 7) {
+                        if (round_counts[sequence->round_index.s] < 7) {
                             coord_or_sound = 0x702;
                         }
                         func_80058F88(coord_or_sound, item, item_flags);

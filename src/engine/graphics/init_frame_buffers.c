@@ -3,20 +3,12 @@
 #include "common.h"
 #include "shared/game_work.h"
 #include "engine/graphics.h"
+#include "engine/graphics/frame_context.h"
 #include "engine/resource.h"
 #include "engine/scene.h"
 #include "sdk/libgpu.h"
 #include "slus.h"
 #include "slus/gp_af3_pair.h"
-
-typedef u32 OT_TYPE;
-
-typedef struct OrderingTable {
-    OT_TYPE ot[0x218];
-} OrderingTable;
-
-
-extern OrderingTable alternate_frame_ordering_table;
 
 /* Initializes frame data and ordering tables, then enables display output. */
 void init_frame_buffers(void)

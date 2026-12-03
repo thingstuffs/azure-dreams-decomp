@@ -36,7 +36,7 @@ void init_item_menu_sub_record_pair(void *data);
 s32 dispatch_item_menu_entry_callback(ItemMenuTransition *state, s32 callback_arg);
 
 /* find_item_by_key_pair.c */
-u8 *find_item_by_key_pair(s32 first_key, s32 second_key);
+struct DungeonItemEntry *find_item_by_key_pair(s32 first_key, s32 second_key);
 
 /* get_item_chk.c */
 s32 get_item_chk(void);

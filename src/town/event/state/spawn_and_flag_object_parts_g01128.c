@@ -164,7 +164,7 @@ void spawn_randomized_effect_parts(u8 *source_data, s32 spawn_arg) {
         velocity = part_object->position;
         part_data = NODE_BODY(part_object);
         part_object->sprite->source =
-            ((s32 *)((S_8009C648_2 *)source_data)->unk_80)[part_indices[part_index]];
+            ((TownObjectRecord *)source_data)->descriptor->entries[part_indices[part_index]];
         part_data->unk_60 = part_index;
         velocity->velocity_x.v = ((rand() * 0x10) + velocity_bias);
         velocity->velocity_y.v = ((rand() * 0x10) + velocity_bias);

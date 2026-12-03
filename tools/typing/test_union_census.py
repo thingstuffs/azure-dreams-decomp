@@ -39,7 +39,7 @@ class UnionCensusTests(unittest.TestCase):
             ledger = root / 'unions.jsonl'
             source.write_text('typedef struct View { int value; } View;\n')
             decision = [('effect.c::View', 'The sprite record supplies the same fields.')]
-            first = '{"id":"effect.c::View.value","status":"unproven","members":[]}\n'
+            first = '{"id":"effect.c::View.value","status":"unproven","hold_reason":"decl_not_found","members":[]}\n'
             other = '{"id":"effect.c::Other.value","status":"unproven"}\n'
             ledger.write_text(first + other)
 
@@ -55,6 +55,29 @@ class UnionCensusTests(unittest.TestCase):
                 'id': 'effect.c::View.value', 'status': 'retired', 'members': [],
                 'evidence': decision[0][1], 'retired_to_cast': [],
             })
+
+    def test_retire_absent_member_checks_physical_definition(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / 'include/view.h'
+            source.parent.mkdir()
+            source.write_text('typedef struct View { union { int word; void *pointer; } field; } View;')
+            ledger = root / 'unions.jsonl'
+            row = census(root)[0]
+            row['hold_reason'] = 'unresolved_base'
+            ledger.write_text(json.dumps(row) + '\n')
+            decisions = [(row['id'], 'The callbacks use the declared pointer member.')]
+
+            with self.assertRaisesRegex(ValueError, 'union definition is still present'):
+                retire_view_unions(root, ledger, [], absent_fields=decisions)
+            self.assertEqual(json.loads(ledger.read_text()), row)
+
+            source.write_text('typedef struct View { void *payload; } View;')
+            retire_view_unions(root, ledger, [], absent_fields=decisions)
+            result = json.loads(ledger.read_text())
+            self.assertEqual(result['status'], 'retired')
+            self.assertEqual(result['evidence'], decisions[0][1])
+            self.assertNotIn('hold_reason', result)
 
     def test_retire_field_checks_declared_type_and_preserves_sibling(self):
         with tempfile.TemporaryDirectory() as tmp:

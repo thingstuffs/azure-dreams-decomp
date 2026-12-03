@@ -12,12 +12,6 @@
 
 typedef s32 (*D_800DF2A8_fn)(void *, s16, s32);
 
-typedef struct {
-    u8 pad[0x14];
-    u16 flags;
-    u8 pad2[2];
-} StatusEntry;
-
 /* extern */
 /* extern */
 /* extern */

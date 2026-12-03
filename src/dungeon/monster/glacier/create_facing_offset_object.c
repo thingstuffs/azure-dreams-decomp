@@ -2,6 +2,7 @@
 #include "shared/actor_status_flags.h"
 #include "dungeon/level.h"
 #include "engine/node.h"
+#include "dungeon/monster/glacier/direction_frames.h"
 
 struct ObjectPosition;
 #include "shared/object_node.h"

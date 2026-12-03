@@ -173,7 +173,7 @@ interpolate:
             place_item_at_valid_floor_position(position->unk_0E, position->unk_12,
                           position->unk_16, render->unk_08, command);
             motion->owner->unk_A4.halves.low.s = 0;
-            ((ObjectRetirementFlags *)((u8 *)motion - 2))->flags |= 0x8000;
+            NODE_HEADER(motion)->flags |= 0x8000;
             D_800814A0.value |= OBJECT_REMOVE_PENDING;
             return;
         }
@@ -198,7 +198,7 @@ fall:
                 (u16)position->unk_08.parts.unk_0A - 0x20);
             position->unk_08.parts.unk_08 = 0;
             motion->owner->unk_A4.halves.low.s = 0;
-            ((ObjectRetirementFlags *)((u8 *)motion - 2))->flags |= 0x8000;
+            NODE_HEADER(motion)->flags |= 0x8000;
             D_800814A0.value |= OBJECT_REMOVE_PENDING;
             return;
         }

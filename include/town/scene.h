@@ -153,51 +153,8 @@ typedef struct SlotPayoutBody {
 
 void update_slot_machine(SlotMachineBody *self, struct ObjectPosition *position);
 
-/* Square-scene choice records. Consumers index 16-byte entries, call the
- * predicate at +0, call the text selector at +4, and read the flag at +12. */
-typedef struct TownObjectSet SquareSceneEntry;
-typedef s32 (*TownChoicePredicate)(SquareSceneEntry *, s32);
-typedef void *(*TownChoiceText)(SquareSceneEntry *, s32, s32);
-/* The choice stores a pointer to a prepared data block or a live scene record. */
-typedef void *TownChoiceData;
-typedef struct {
-    TownChoicePredicate predicate;
-    TownChoiceText text;
-    TownChoiceData value;
-    s16 script_flag;
-    s16 reserved;
-} TownSceneChoice;
+#include "town/scene/object.h"
 
-/* One flag-dependency row of an object set (8 bytes): each row names a source flag, a flag to clear and a flag to set
- * when the source is on. process_town_records walks the rows; resolve_entry_flag and apply_entry_position read them
- * by the selector of a position entry. */
-typedef struct TownFlagDependency {
-    s16 source_flag;
-    s16 clear_flag;
-    s16 target_flag;
-    u8 pad_06[2];
-} TownFlagDependency;
-
-/* One 0x1C-byte row of the scene's object-set table. The table is retail data in each scene image; a zero first
- * word ends it. build_object_set_and_select_lists walks it, find_eligible_entry and the choice callbacks receive a
- * row, and save_context_and_dispatch_entry_type indexes it by the root's current entry. */
-typedef struct TownObjectSet {
-    /* +0x00 is one word: the builder rewrites its low byte, shifts and masks it, and passes it whole to
-     * populate_and_dispatch_entry_records. Low byte: the selected choice. Bit 15: hidden from the select lists.
-     * Bits 8-13: a 6-bit id copied into the spawn entries. Bits 16-29: the 14-bit key that
-     * find_masked_record_and_initialize matches (bit 23 also picks the group bank, bits 24-29 the group). */
-    s32 flags;
-    /* +0x04 the first spawn entry this row produced; the builder stores it and copies it into the select lists. */
-    TownSpawnEntry *object_record;
-    /* +0x08 a CD header block {data offset, id}; non-zero means +0x10 is a choice table. */
-    s32 *cd_header;
-    /* +0x0C the row's data inside the scene image; its offset is written into the CD header at +0x08. */
-    s8 *data;
-    TownSceneChoice *choices;
-    TownFlagDependency *flag_dependencies;
-    s16 entry_flag;
-    s16 flag_dependency_count;
-} TownObjectSet;
 s32 apply_entry_mia_bikou_start(SquareSceneEntry *entry, s32 entry_index);
 s32 apply_entry_selfi_rescued(SquareSceneEntry *entry, s32 entry_index);
 s32 apply_checked_entry_selfi_rescued(SquareSceneEntry *entry, s32 entry_index);
@@ -310,6 +267,7 @@ struct ObjectNodeHeader;
 void write_value_through_pointer(struct CardDevSlotDetails *panel, struct ObjectNodeHeader *owner);
 
 void fall_to_ground_height(s32 unused, ObjectPosition *position);
+void fall_to_height_capped_at_zero(void *unused, ObjectPosition *state);
 
 struct Entry;
 struct ScenePositionEntry;
@@ -343,7 +301,7 @@ s32 select_first_unmet_table_entry(void);
 
 void remove_scene_runtime_callback(void);
 
-u8 *copy_records_with_control_bits(u8 *dst, u8 *src, s32 control_bits, u8 byte_value);
+u8 *copy_records_with_control_bits(u8 *dst, u8 *src, s32 control_bits, s32 byte_value);
 s32 *prepare_selected_entry_buffer(s32 entryIndex);
 
 s32 store_two_record_block_in_mode_ten_entry(TownObjectSet *set, s32 entry_index);
@@ -389,8 +347,6 @@ extern s32 D_800178D4;
 extern s32 *D_800179D8;
 extern u8 D_80017B10[];
 extern u8 D_800181F7[];
-extern u8 D_800188D0[];
-extern void *D_800189D0;
 extern s32 D_800189D4;
 extern u8 D_80018FD0[];
 extern u8 D_800190B8[];

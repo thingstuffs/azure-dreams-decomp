@@ -126,33 +126,6 @@ typedef struct S_800A41D8_2 {
     s32 unk_48;
 } S_800A41D8_2;
 
-typedef struct S_800A41D8_3 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-    s16 unk_0A;
-    u8 pad_0C[0xC];
-    s16 unk_18;
-    s16 unk_1A;
-} S_800A41D8_3;
-
-typedef struct S_800A41D8_4 {
-    u8 pad_00[0x5];
-    s8 unk_05;
-    s8 unk_06;
-} S_800A41D8_4;
-
-typedef struct S_800A41D8_5 {
-    u8 pad_00[0x7];
-    u8 unk_07;
-    u8 pad_08[0xC];
-    u8 unk_14;
-    u8 pad_15[0x8];
-    u8 unk_1D;
-    u8 pad_1E[0x6];
-    u8 unk_24;
-    u8 unk_25;
-} S_800A41D8_5;
-
 /* prim_buffer bytes in project_visible_textured_strips */
 
 /* arg1 in project_visible_textured_strips */

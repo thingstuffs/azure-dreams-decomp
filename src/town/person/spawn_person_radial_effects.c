@@ -27,15 +27,15 @@ void spawn_person_radial_effects(void *source) {
     effects_spawned = 0;
     angle = rand();
     effect.z = origin->z.w.i;
-    effect.c = -4;
+    effect.vertical_acceleration = -4;
     cond_1 = effect_count != 0;
     if (cond_1) {
         do {
             effects_spawned += 1;
             effect.x = (origin->x.w.i + (rand() & 0x1F)) - 0x10;
             effect.y = (origin->y.w.i + (rand() & 0x1F)) - 0x10;
-            effect.a = rcos(angle) << 5;
-            effect.b = rsin(angle) << 5;
+            effect.velocity_x = rcos(angle) << 5;
+            effect.velocity_y = rsin(angle) << 5;
             effect_angle = angle;
             spawn_person_offset_effect(&effect, effect_angle);
             angle += angle_step;

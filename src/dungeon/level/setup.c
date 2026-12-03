@@ -99,7 +99,7 @@ void initialize_floor_generation_state(void) {
     flag_page = D_80080AA0 - 0xAA0;
     flag_page[0xAA0] = 0;
     camera_transition_timer = 0;
-    set_continuation_value(generation_cells - 0x9C14);
+    set_continuation_value((u8 *)generation_cells - 0x9C14);
 }
 
 /* Clears floor items and dungeon activity state, records floor progress, and loads shared sprite assets. */
@@ -224,13 +224,13 @@ void initialize_dungeon_actor(void) {
     u8 pos_y;
     u16 flags;
     ObjectNodeHeader *allocation;
-    u8 *actor_storage;
+    ObjectPosition *actor_storage;
     ObjectPosition *actor;
     u8 *call_target;
     u8 *state;
     u8 *obj;
     u8 *entity;
-    dungeon_setup_802835B8_S_800165B8_2 *room;
+    RuntimeDispatchState *room;
     u8 first_height;
     s16 height;
     s16 *delta_x;
@@ -265,7 +265,7 @@ void initialize_dungeon_actor(void) {
     allocation = initialize_scene_object_in_buffer(0, ((&scene_object_list_anchor)), 0x53);
     allocation->update_callback = D_80089AA0;
     register_node(allocation, project_sprite_chain);
-    actor_storage = ((u8 *)(&view_reference_entity.x.v));
+    actor_storage = &view_reference_entity;
     allocation->position = actor_storage;
     actor = actor_storage;
     zero_words(actor, 6);
@@ -276,10 +276,10 @@ void initialize_dungeon_actor(void) {
     dungeon_actor_ring_anchor = obj;
     ((dungeon_setup_802835B8_S_800165B8_1 *)obj)->unk_13 = 0;
     entity = obj;
-    room = (dungeon_setup_802835B8_S_800165B8_2 *)&runtime_dispatch_state;
+    room = &runtime_dispatch_state;
 
     do {
-        if (!(room->unk_16 & 1)) {
+        if (!(room->flags16 & 1)) {
 retry_position:
             do {
             } while (select_dungeon_spawn_tile(&pos_x, &pos_y) < 0);
@@ -327,8 +327,8 @@ retry_position:
             }
             } while (entry_index < 2);
         } else {
-            pos_x = room->unk_10;
-            pos_y = room->unk_12;
+            pos_x = room->spawn_x;
+            pos_y = room->spawn_y;
         }
         call_target = actor;
     } while (0);

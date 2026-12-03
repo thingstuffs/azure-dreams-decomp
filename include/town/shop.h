@@ -65,7 +65,7 @@ void fill_display_slots(ActorRecord *source, ItemMenuPart **output);
 s32 find_target_index_in_list(void);
 DungeonItemEntry *find_unused_pool_slot(DungeonItemEntry **used_addrs, s32 pool_index, s32 slot_count);
 DungeonItemEntry *find_unused_default_pool_slot(void);
-s32 find_free_entry_index(void *entry, s32 entry_count);
+s32 find_free_entry_index(const DungeonItemEntry *entry, s32 entry_count);
 s32 get_mode_selected_value(void);
 void handle_grid_menu_input(GridMenuObject *menu);
 void handle_twin_shop_input(GridMenuObject *menu);

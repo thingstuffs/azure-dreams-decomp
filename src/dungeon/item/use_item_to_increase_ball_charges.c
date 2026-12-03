@@ -1,3 +1,4 @@
+#include "dungeon/menu/state.h"
 #include "shared/entity_action_selectors.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/item_ids.h"
@@ -23,21 +24,10 @@
 extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/player/state/clear_slot_and_update_linked_state_api.h"
 
-typedef struct S_800C1B1C_1 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} S_800C1B1C_1;   /* base in use_item_to_increase_ball_charges */
-
-typedef struct S_800C1B1C_2 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-    u8 unk_02;
-} S_800C1B1C_2;   /* ((S_800C1B1C_1 *)base)->unk_04 in use_item_to_increase_ball_charges */
-
 /* Apply a target action or update the current item and display its result message. */
 s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *action, s16 action_type, s32 action_arg)
 {
-    s32 *item_state;
+    DungeonMenuItemSelection *item_state;
     void *message;
     void *message_end;
 
@@ -60,16 +50,16 @@ s32 use_item_to_increase_ball_charges(ActorRecord *target, DungeonItemEntry *act
         }
     } else {
         message = get_unused_text_buffer();
-        item_state = ((&reference_tile_object.selected_item));
-        if (((S_800C1B1C_2 *)(((S_800C1B1C_1 *)item_state)->unk_04))->unk_01 == ITEM_KIND_BALL) {
+        item_state = (DungeonMenuItemSelection *)&reference_tile_object.selected_item;
+        if (item_state->secondary_item->kind == ITEM_KIND_BALL) {
             message_end = expand_text_control_codes(
                 ball_charge_gain_suffix_text,
                 copy_selected_text_without_terminator(
-                    ((S_800C1B1C_1 *)item_state)->unk_04,
+                    item_state->secondary_item,
                     expand_text_control_codes(ball_charge_gain_lead_text, message)));
             play_sound_if_enabled(0x80F);
-            if (((s8)((S_800C1B1C_2 *)(((S_800C1B1C_1 *)item_state)->unk_04))->unk_02) < 99) {
-                ((S_800C1B1C_2 *)(((S_800C1B1C_1 *)item_state)->unk_04))->unk_02++;
+            if (item_state->secondary_item->amount < 99) {
+                item_state->secondary_item->amount++;
             }
         } else {
             message_end = expand_text_control_codes(ball_charge_gain_fallback_message, message);

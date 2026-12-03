@@ -20,7 +20,7 @@ void init_card_file_list_nodes(CardFileListPanel *owner, s32 count)
         word2 = display_block_defaults.words[2];
         owner->blocks[i].words[2] = word2;
         word3 = display_block_defaults.words[3];
-        owner->nodes[i].block = &owner->blocks[i];
+        owner->nodes[i].display.block = &owner->blocks[i];
         owner->nodes[i].vector = &owner->vector;
         owner->blocks[i].words[3] = word3;
     }

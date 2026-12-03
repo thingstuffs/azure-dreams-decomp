@@ -173,7 +173,7 @@ class Solver:
                 if 'W' in cands:
                     variants['W'] = S.hide_variant(text, name, spans, cands['W'],
                                                    def_rewrite=(w_ret, d_ret) if is_def else None, **types)
-                if spelling is not None and not is_def and spelling[1]:
+                if spelling is not None and not is_def:
                     s_ret, s_params = spelling
                     if s_params != d_params:
                         variants['par_D'] = S.hide_variant(text, name, spans, S.proto(s_ret, name, d_params),

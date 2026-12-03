@@ -385,7 +385,7 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
     s32 scratch;
     s32 offset_y;
     s32 random_value;
-    void *tile;
+    ActorRecord *tile;
     u16 timer;
 
     terrain_effect_update_count++;
@@ -410,7 +410,7 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
                 terrain_effect_height_grid[grid_y][grid_x] += (s8)terrain_effect_height_steps[grid_y][grid_x] - random_value;
                 tile = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor, tile_x & 0xFFFF, tile_y & 0xFFFF);
                 if (tile != 0 && tile != bright_effect_source_actor) {
-                    *(u16 *)(*(u8 **)((u8 *)tile - 0x18) + 0xA) =
+                    NODE_HEADER(tile)->position->z.w.i =
                         terrain_effect_height_grid[grid_y][grid_x] + origin->z.w.i;
                 }
                 if (!(func_80069EF8() & 7)) {
@@ -442,7 +442,7 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
                             (s16)calculate_planar_heading(grid_x_fixed >> 16,
                                                grid_y_fixed >> 16, 3, 3),
                             bright_effect_attacker_actor, 2);
-                        *(s32 *)((u8 *)tile + 0x14) &= 0xFFEFFFFF;
+                        tile->flags14 &= 0xFFEFFFFF;
                     }
                     create_terrain_tile_quad(grid_x_fixed >> 16, grid_y_fixed >> 16, origin);
                     grid_x_fixed += 0x10000;
@@ -458,7 +458,7 @@ void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *or
         timer = state->timer - 1;
         state->timer = timer;
         if ((timer << 16) <= 0) {
-            *((u16 *)state - 1) |= 0x8000;
+            NODE_HEADER(state)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
@@ -1671,12 +1671,12 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
         height_row = ((s8 *)terrain_effect_height_grid);
         tile_y = row;
         tile_y <<= 4;
-        top_heights = (s16 *)(tile_y + (long)height_row);
+        top_heights = (s16 *)(tile_y + (unsigned long)height_row);
         top_row = top_heights;
         bottom_heights_addr = column << 1;
-        top_heights = (s16 *)(bottom_heights_addr + (long)top_row);
+        top_heights = (s16 *)(bottom_heights_addr + (unsigned long)top_row);
         height_row += 0x10;
-        height_row = (s8 *)(tile_y + (long)height_row);
+        height_row = (s8 *)(tile_y + (unsigned long)height_row);
         bottom_heights_addr += (s32)height_row;
         y_offset = (row - 3) << 6;
         output = object->field8;
@@ -1808,7 +1808,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         position.y = ((u16)view_reference_entity.y.w.i);
         position.z = dungeon_actor_ring_anchor->ground_height - 0x50;
         transform_offset = ((g_game_work.view.camera_rotation.parts.viewAngle + dungeon_actor_ring_anchor->facing + 0x100) >> 7) & 0x1C;
-        resolve_record_orientation_or_fallback(((S_func_819615E4_3 *)((s32)transform_offset + (long)actor_direction_sprites))->unk_00, ((&reference_tile_object)),
+        resolve_record_orientation_or_fallback(((S_func_819615E4_3 *)((s32)transform_offset + (unsigned long)actor_direction_sprites))->unk_00, ((&reference_tile_object)),
                       &position_offset, 0);
         position.x += position_offset.x;
         state->x = position.x;
@@ -1890,7 +1890,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
         state->state = phase_value + 1;
         return;
     }
-    *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
+    NODE_HEADER(state)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     return;
 
@@ -1913,7 +1913,7 @@ void interpolate_target_and_finish_transition(State *state, Target *target, Spri
             (s16)(((table->tile_position.parts.tile_y +
                     (dir_step_y[direction] * 4)) << 6) + 0x20),
             dungeon_actor_ring_anchor->ground_height);
-        *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

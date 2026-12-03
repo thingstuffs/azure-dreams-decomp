@@ -366,23 +366,23 @@ void create_cycling_offset_particle(void *source_arg, s32 offset_x, s32 offset_y
     SpriteFrameState *render;
     SpritePartTexture *part;
     CyclingOffsetParticleBody *state;
-    void *effect;
+    ObjectNodeHeader *effect;
     ObjectPosition *position;
 
     effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
-        state = effect + 0x20;
+        state = (CyclingOffsetParticleBody *)(effect + 1);
         state->frames_left = effect_value;
         state->rise_speed = (s32) ((rand() & 0x1FFFF) + 0x10000);
-        ((ObjectNodeHeader *)effect)->update_callback = &cycle_moving_effect_phase;
+        effect->update_callback = &cycle_moving_effect_phase;
         register_node(effect, project_sprite_chain);
-        render = ((ObjectNodeHeader *)effect)->sprite;
+        render = effect->sprite;
         render->flags = (u16) (render->flags | 0xC);
-        position = ((ObjectNodeHeader *)effect)->position;
+        position = effect->position;
         position->x.w.i = (s16) (source->position->x.w.i + offset_x);
         position->y.w.i = (s16) (source->position->y.w.i + offset_y);
         position->z.w.i = (s16) (source->position->z.w.i + offset_z);
-        render = ((ObjectNodeHeader *)effect)->sprite;
+        render = effect->sprite;
         render->scale_y = 0x1000;
         render->scale_x = 0x1000;
         render->color.c.b = 0x80;

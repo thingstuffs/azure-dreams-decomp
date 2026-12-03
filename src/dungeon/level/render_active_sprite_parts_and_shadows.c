@@ -1,6 +1,7 @@
 #include "shared/gpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "dungeon/level/floor_flags.h"
+#include "dungeon/level/floor_object_positions.h"
 #ifdef PERMUTER_PARSER
 #define GEOM_SIDE_EFFECTS() (*(GeomSideEffects *)0)
 #else
@@ -31,7 +32,6 @@ u32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, 
 s32 RotTransPers4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, GeomSideEffects);
 
 s32 RotMatrix(void *, void *, ...);        /* extern */
-extern u8 dungeon_floor_object_positions[1024];
 
 /* Render active dungeon sprite parts and their ground shadows into the ordering table. */
 s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unused_1, SpriteFrameState *render_params)
@@ -105,7 +105,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
     u8 texture_width_byte;
     u8 texture_height_byte;
     void *primitive_buffer;
-    void *sprite_entry;
+    DungeonFloorObjectPosition *sprite_entry;
     POLY_FT4 *quad;
     SpritePartTexture *part_header;
     DungeonItemEntry *entry_flags;
@@ -134,23 +134,23 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
     entry_table = floor_objects;
 
     entry_flags = entry_index + entry_table;
-    if ((((!(entry_flags->unk_03 & 0x80)) || (dungeon_floor_flags & FLOOR_TRAPS_VISIBLE))
+    if ((((!(entry_flags->flags & 0x80)) || (dungeon_floor_flags & FLOOR_TRAPS_VISIBLE))
          && (entry_flags->kind != 0)) && (entry_flags->unk_00 != 0)) {
         u8 *frame_table;
-        frame_table = &dungeon_floor_object_positions;
-        sprite_entry = (entry_index * 0x18) + frame_table;
-        if ((*((u16 *) (((s8 *) sprite_entry) + 0x14))) & 0x40) {
+        frame_table = (u8 *)dungeon_floor_object_positions;
+        sprite_entry = (DungeonFloorObjectPosition *)((entry_index * 0x18) + frame_table);
+        if (sprite_entry->flags & 0x40) {
             advance_sprite_animation_and_textures(sprite_entry);
         }
-        scr->position.vx = (s16) (((*((u8 *) (((s8 *) sprite_entry) + 6))) << 6) + 0x20);
-        scr->position.vy = (u16) (((*((u8 *) (((s8 *) sprite_entry) + 7))) << 6) + 0x20);
-        entry_height = *((u16 *) (((s8 *) sprite_entry) + 0x12));
+        scr->position.vx = (s16) ((sprite_entry->x << 6) + 0x20);
+        scr->position.vy = (u16) ((sprite_entry->y << 6) + 0x20);
+        entry_height = sprite_entry->ground_height;
         scr->position.vz = entry_height;
         /* Attachment commands are skipped, and every entry has the same texture stride. */
-        part_header = *((SpritePartTexture **) (((s8 *) sprite_entry) + 8));
-        *((u16 *) (((s8 *) sprite_entry) + 0x10)) = entry_height;
+        part_header = (SpritePartTexture *)(unsigned long)sprite_entry->sprite_source_word;
+        sprite_entry->height = entry_height;
         if (part_header != 0) {
-            if ((*((u16 *) (((s8 *) sprite_entry) + 0x14))) & 0x100) {
+            if (sprite_entry->flags & 0x100) {
                 world_x = scr->position.vx;
                 world_y = (u16)scr->position.vy;
                 scr->input.vx = (s32) 0x2000;
@@ -388,7 +388,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
 
                         *(s32 *)&quad->r0 = render_params->color.word;
                         quad->code = 0x2CU;
-                        if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) && (floor_objects[entry_index].unk_03 & 0x80)) {
+                        if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) && (floor_objects[entry_index].flags & 0x80)) {
                             quad->code = 0x2EU;
                         }
                         AddPrim(scr->ordering_table + scr->sort_depth, quad);

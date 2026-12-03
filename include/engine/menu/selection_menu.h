@@ -13,6 +13,7 @@ typedef struct MenuSelectionWidgets {
     MenuDisplayNode *secondary_entries[6];
 } MenuSelectionWidgets;
 struct ObjectNodeHeader;
+struct SpritePartCommand;
 
 /* Controller state shared by the input, fade and cleanup callbacks. */
 typedef struct MenuSelectionBody {
@@ -27,7 +28,7 @@ typedef struct MenuSelectionBody {
     s32 result;
     void *pending_callback;
     struct ObjectNodeHeader *attachment;
-    u8 pad_2C[4];
+    struct SpritePartCommand *secondary_draw_commands;
     MenuDisplayBlock gauge_block;
     DisplayPositionWords gauge_vector;
     u8 pad_4C[0xC];

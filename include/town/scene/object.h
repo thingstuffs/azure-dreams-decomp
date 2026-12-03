@@ -8,6 +8,52 @@
 #include "shared/sprite_frame_state.h"
 #include "town/map/variant_data.h"
 
+/* Square-scene choice records. Consumers index 16-byte entries, call the
+ * predicate at +0, call the text selector at +4, and read the flag at +12. */
+typedef struct TownObjectSet SquareSceneEntry;
+typedef s32 (*TownChoicePredicate)(SquareSceneEntry *, s32);
+typedef void *(*TownChoiceText)(SquareSceneEntry *, s32, s32);
+/* The choice stores a pointer to a prepared data block or a live scene record. */
+typedef void *TownChoiceData;
+typedef struct {
+    TownChoicePredicate predicate;
+    TownChoiceText text;
+    TownChoiceData value;
+    s16 script_flag;
+    s16 reserved;
+} TownSceneChoice;
+
+/* One flag-dependency row of an object set (8 bytes): each row names a source flag, a flag to clear and a flag to set
+ * when the source is on. process_town_records walks the rows; resolve_entry_flag and apply_entry_position read them
+ * by the selector of a position entry. */
+typedef struct TownFlagDependency {
+    s16 source_flag;
+    s16 clear_flag;
+    s16 target_flag;
+    u8 pad_06[2];
+} TownFlagDependency;
+
+/* One 0x1C-byte row of the scene's object-set table. The table is retail data in each scene image; a zero first
+ * word ends it. build_object_set_and_select_lists walks it, find_eligible_entry and the choice callbacks receive a
+ * row, and save_context_and_dispatch_entry_type indexes it by the root's current entry. */
+typedef struct TownObjectSet {
+    /* +0x00 is one word: the builder rewrites its low byte, shifts and masks it, and passes it whole to
+     * populate_and_dispatch_entry_records. Low byte: the selected choice. Bit 15: hidden from the select lists.
+     * Bits 8-13: a 6-bit id copied into the spawn entries. Bits 16-29: the 14-bit key that
+     * find_masked_record_and_initialize matches (bit 23 also picks the group bank, bits 24-29 the group). */
+    s32 flags;
+    /* +0x04 the first spawn entry this row produced; the builder stores it and copies it into the select lists. */
+    TownSpawnEntry *object_record;
+    /* +0x08 a CD header block {data offset, id}; non-zero means +0x10 is a choice table. */
+    s32 *cd_header;
+    /* +0x0C the row's data inside the scene image; its offset is written into the CD header at +0x08. */
+    s8 *data;
+    TownSceneChoice *choices;
+    TownFlagDependency *flag_dependencies;
+    s16 entry_flag;
+    s16 flag_dependency_count;
+} TownObjectSet;
+
 
 /* A zero header address terminates the scene's CD header lookup table. */
 typedef struct TownCdHeaderEntry {
@@ -61,8 +107,9 @@ void unlink_scene_list_node(TownObjectRecord *node);
 
 void create_value_object(s16 object_value);
 
-void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w);
-void build_object_set_and_select_lists_rev_b(s32 *entries, s32 ost_w, s32 *osel_w);
+void build_object_set_and_select_lists(struct TownObjectSet *records, void *ost_w, void *osel_w);
+void build_object_set_and_select_lists_rev_b(struct TownObjectSet *entries, void *ost_w, s32 *osel_w);
+void *get_or_init_masked_entry(void *context, struct TownObjectSet *descriptor);
 
 void init_runtime_pointers_from_shared_buffer(void);
 

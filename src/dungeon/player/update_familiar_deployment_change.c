@@ -200,7 +200,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 (s16) (context->ground_height - 0x20));
             if (new_object != NULL) {
                 (*(void **)((((familiar_deployment_slots.slot * 4) + (u8 *)actor)) + (0xAC))) = new_object;
-                familiar_record_slots[(*message_or_list.base)->unk_03 & 0x1F] = new_object;
+                familiar_record_slots[(*message_or_list.base)->flags & 0x1F] = new_object;
                 object_scale = ((S_8009345C_10_pre *)new_object)[-1].unk_04;
                 object_scale->scale_y = 0x800;
                 object_scale->scale_x = 0x800;
@@ -214,7 +214,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 object_slot = familiar_deployment_slots.slot;
                 new_object->flags1C = object_flags | 0x02000000;
                 ((S_8009345C_14 *)(((object_slot * 4) + (u8 *)actor)))->unk_D0 = selected_item_record_alias.item;
-                selected_item_record_alias.item->unk_03 = (u8) (selected_item_record_alias.item->unk_03 | 0x20);
+                selected_item_record_alias.item->flags = (u8) (selected_item_record_alias.item->flags | 0x20);
                 message_or_list.text = get_unused_text_buffer();
                 create_message = message_or_list.text;
                 if (familiar_removed_during_change == 0) {

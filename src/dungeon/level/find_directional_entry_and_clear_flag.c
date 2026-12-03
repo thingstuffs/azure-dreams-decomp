@@ -19,10 +19,10 @@ s32 find_directional_entry_and_clear_flag(s32 origin_x, s32 origin_y, u32 direct
     if (record_index >= 0) {
         table = floor_objects;
         record = table + record_index;
-        flags = record->unk_03;
+        flags = record->flags;
         if (!(flags & 0x40)) {
             if (flags & 0x80) {
-                record->unk_03 = flags & 0x7F;
+                record->flags = flags & 0x7F;
                 return record_index;
             }
         }

@@ -33,11 +33,11 @@ void show_delayed_scene_tile_until_complete(SceneTileObject *object)
         if ((ticks_left << 16) > 0) {
             return;
         }
-        flags = object->flags;
+        flags = object->panel.flags;
         next_state = object->state;
         flags &= 0xFFFD;
         next_state++;
-        object->flags = flags;
+        object->panel.flags = flags;
         object->state = next_state;
         break;
     case 1:

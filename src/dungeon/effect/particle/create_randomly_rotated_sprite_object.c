@@ -147,10 +147,10 @@ void *create_vertical_acceleration_sprite(B22_81893474_EffectState *owner, B22_8
    /* Increment both counters and set completion flags when the count reaches its limit. */
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state) {
     u16 incrementedCount;
-    B22_81892BF8_S_81892BF8_1 *linkedCounter;
+    B22_81893474_EffectState *linkedCounter;
 
-    linkedCounter = counter_state->owner.linked_counter;
-    linkedCounter->unk_14 = (u16) (linkedCounter->unk_14 + 1);
+    linkedCounter = counter_state->linked_counter;
+    linkedCounter->field_14 = (u16) (linkedCounter->field_14 + 1);
     incrementedCount = counter_state->frame + 1;
     counter_state->frame = incrementedCount;
     if ((s16) incrementedCount >= counter_state->frame_limit) {
@@ -305,7 +305,7 @@ s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *
 }
 
 /* Creates an object with copied data, an adjusted field, and initialized arguments. */
-void *create_timed_transform_copy_effect(s32 object_arg, ObjectPosition *source_data, s16 initial_value, s16 field_delta) {
+void *create_timed_transform_copy_effect(B22_81893474_EffectState *object_arg, ObjectPosition *source_data, s16 initial_value, s16 field_delta) {
     ObjectNodeHeader *object;
     TimedTransformCopyEffectBody *body;
     ObjectPosition *data;
@@ -315,7 +315,7 @@ void *create_timed_transform_copy_effect(s32 object_arg, ObjectPosition *source_
     if (object != NULL) {
         object->update_callback = expire_counted_child_effect;
         body = NODE_BODY(object);
-        body->owner.owner_value = object_arg;
+        body->linked_counter = object_arg;
         body->frame = 0;
         body->frame_limit = initial_value;
         data = object->position;
@@ -328,20 +328,19 @@ void *create_timed_transform_copy_effect(s32 object_arg, ObjectPosition *source_
     return object;
 }
    /* Advance the object counters, apply the initial frame offset, and flag completion. */
-void emit_animated_transform_copies(void *state_arg, ObjectPosition *draw_context, SpriteFrameState *update_context) {
-    B22_818930F8_S_818930F8_0 *state = state_arg;
+void emit_animated_transform_copies(AnimatedSpriteBurstBody *state, ObjectPosition *draw_context, SpriteFrameState *update_context) {
     s16 frame;
-    B22_818930F8_S_818930F8_1 *object;
+    B22_81893474_EffectState *object;
 
-    object = state->unk_00;
-    object->unk_14 = (u16) (object->unk_14 + 1);
-    state->unk_04 = (u16) (state->unk_04 + 1);
+    object = state->counter_state;
+    object->field_14 = (u16) (object->field_14 + 1);
+    state->update_count = (u16) (state->update_count + 1);
     advance_sprite_animation_and_textures(update_context);
-    frame = (s16) state->unk_04;
+    frame = (s16) state->update_count;
     if (frame < 5) {
-        create_timed_transform_copy_effect(state->unk_00, draw_context, 8, (s16) ((frame * 0x10) - 0x40));
+        create_timed_transform_copy_effect(state->counter_state, draw_context, 8, (s16) ((frame * 0x10) - 0x40));
     }
-    if ((s16) state->unk_04 > state->unk_06) {
+    if ((s16) state->update_count > state->update_limit) {
         NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
@@ -353,10 +352,10 @@ void emit_animated_transform_copies(void *state_arg, ObjectPosition *draw_contex
  * status.
  */
 void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, B22_818931B8_S_818931B8_2 *source, SpriteFrameState *target) {
-    B22_818931B8_S_818931B8_1 *counter_state;
+    B22_81893474_EffectState *counter_state;
 
-    counter_state = entry->target.counter_state;
-    counter_state->unk_14 = (u16) (counter_state->unk_14 + 1);
+    counter_state = entry->counter_state;
+    counter_state->field_14 = (u16) (counter_state->field_14 + 1);
     source->unk_0A = (u16) (source->unk_0A - 4);
     advance_sprite_animation_and_textures(target);
     if (target->flags & 0x6000) {
@@ -366,7 +365,7 @@ void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, B22_818931
 }
 
 /* Spawns a primary effect and eight randomly offset particles from the supplied data. */
-void create_animated_sprite_burst(s32 source, B22_81893244_Func81893244Data *initial_data, s16 status_param) {
+void create_animated_sprite_burst(B22_81893474_EffectState *source, ObjectPosition *initial_data, s16 status_param) {
     SpriteFrameState *sprite;
     ObjectPosition *payload;
     B22_81893244_Func81893244Object *effect;
@@ -377,7 +376,7 @@ void create_animated_sprite_burst(s32 source, B22_81893244_Func81893244Data *ini
     if (effect != NULL) {
         status = &effect->status;
         effect->field10 = emit_animated_transform_copies;
-        status->target.source_value = source;
+        status->counter_state = source;
         status->update_count = 0;
         status->update_limit = status_param;
         sprite = effect->fieldC;
@@ -389,7 +388,7 @@ void create_animated_sprite_burst(s32 source, B22_81893244_Func81893244Data *ini
         sprite->scale_x = 0x1800;
         register_node(effect, project_sprite_chain);
         payload = effect->field8;
-        *(B22_81893244_Func81893244Data *)payload = *initial_data;
+        *payload = *initial_data;
         create_timed_transform_copy_effect(source, payload, 8, -0x40);
     }
     particle_index = 0;
@@ -399,7 +398,7 @@ void create_animated_sprite_burst(s32 source, B22_81893244_Func81893244Data *ini
         if (effect != NULL) {
             effect->field10 = step_sprite_height_and_animation;
             brightness = 0x80;
-            status->target.source_value = source;
+            status->counter_state = source;
             status->update_count = 0;
             status->update_limit = status_param;
             sprite = effect->fieldC;
@@ -413,7 +412,7 @@ void create_animated_sprite_burst(s32 source, B22_81893244_Func81893244Data *ini
             sprite->tpage_abr = (u16) (sprite->tpage_abr | 0x60);
             register_node(effect, project_sprite_chain);
             payload = effect->field8;
-            *(B22_81893244_Func81893244Data *)payload = *initial_data;
+            *payload = *initial_data;
             payload->x.w.i = (u16) (((u16)(payload->x.w.i)) + ((s32) (rsin(rand()) * 2) >> 8));
             payload->y.w.i = (u16) (((u16)(payload->y.w.i)) + ((s32) (rcos(rand()) * 2) >> 8));
         }

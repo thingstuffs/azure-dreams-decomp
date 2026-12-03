@@ -19,7 +19,7 @@ void apply_half_step_position_deltas(S_80019DE0_0 *deltas) {
     TownPositionState *first_target;
     TownPositionState *second_target;
 
-    ((s32 (*) (s32))town_scene_root->services->callback_258)(1);
+    town_scene_root->services->callback_258(1);
     first_delta = deltas->unk_00;
     first_target = town_scene_root->position;
     shifted_delta = (u32) first_delta << 0x10;

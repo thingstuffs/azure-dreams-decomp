@@ -24,6 +24,8 @@ import model
 import plan
 import refresh_layout_inline
 
+LITERAL_ARRAY_EXTENTS = re.compile(r'(?:\[\s*(?:[0-9]+|0[xX][0-9A-Fa-f]+)?\s*\]\s*)*')
+
 
 @dataclass(frozen=True)
 class Site:
@@ -287,7 +289,8 @@ class Sweep:
         return members
 
     def inline_member(self, path, at):
-        if self.kind not in ('data', 'records', 'prototype-redundant', 'prototype-visibility') or path not in self.inline_members():
+        if self.kind not in ('data', 'records', 'prototype-redundant', 'prototype-visibility',
+                             'prototype-visible-copies') or path not in self.inline_members():
             return None
         text = self.corpus.text(path)
         offset = len(text[:at].encode('utf-8', 'surrogateescape'))
@@ -593,6 +596,9 @@ class Sweep:
         if self.kind == 'prototype-redundant':
             self.redundant_prototypes(exclude)
             return
+        if self.kind == 'prototype-visible-copies':
+            self.visible_prototype_copies(exclude)
+            return
         names = self.declarations.keys() | self.publish
         ordered = sorted(names, key=lambda n: (-len(self.declarations[n]), n))
         pinned = self.pinned_data_imports() if self.kind == 'data' else set()
@@ -642,15 +648,16 @@ class Sweep:
             if home is not None and self.homes and home.path not in self.homes:
                 self.open.append((name, sites[0].path, 'owning header outside the selected proof scope'))
                 continue
-            if home is None and self.kind == 'data' and self.connect:
-                if self.publish_data(name, sites, defs):
-                    continue
             if home is None and self.kind == 'records' and self.connect:
                 if self.publish_record(name, sites):
                     continue
             if home is None:
                 reason = ('no eligible home in the selected proof scope' if self.homes
                           else 'no existing header with an unconditional declaration')
+                if self.kind == 'data' and self.connect:
+                    reason = self.publish_data(name, sites, defs)
+                    if reason is None:
+                        continue
                 self.open.append((name, sites[0].path, reason))
                 continue
             for site in sites:
@@ -670,6 +677,33 @@ class Sweep:
         self.prune_includes()
         if self.kind == 'prototype-unprototyped':
             self.screen_promotions()
+
+    def visible_prototype_copies(self, exclude):
+        """Drop individual copies while leaving uncovered declarations in place."""
+        floors = self.blocking_prototype_sites()
+        for name, sites in sorted(self.declarations.items()):
+            if len(sites) < 2 or name in exclude:
+                continue
+            if any((name, site.path) in self.static_sites for site in sites):
+                self.open.append((name, sites[0].path, 'static declaration shares the name'))
+                continue
+            home = self.choose_home(name, sites, self.definitions[name])
+            if home is None:
+                self.open.append((name, sites[0].path, 'no existing header with an unconditional prototype'))
+                continue
+            for site in sites:
+                if site == home:
+                    continue
+                if site.key != home.key:
+                    reason = 'prototype differs from the retained declaration'
+                elif (name, site.path) in floors or not self.editable(site):
+                    reason = 'declaration has a protected anchor'
+                elif not self.sees(site.path, site.start, home):
+                    reason = 'retained prototype is not already visible'
+                else:
+                    self.edits.append(Edit(name, site, home.path, ''))
+                    continue
+                self.open.append((name, site.path, reason))
 
     def redundant_prototypes(self, exclude):
         """Remove equivalent copies while preserving explicit visibility at each use."""
@@ -910,28 +944,29 @@ class Sweep:
                                        self.reaches(site.path, header, site.start)) for site in sites)
 
     def publish_data(self, name, sites, defs):
+        """Publish an extern or explain which condition prevents publication."""
         if any(site.header or not self.editable(site) for site in sites):
-            return False
+            return 'extern site is conditional, annotated or already in a header'
         # Only straightforward objects with types already visible to the home.
         # In particular, never export a C-local record or an image-local bound.
         spec, suffix, prefix = sites[0].key
         allowed = cscan.BASE_TYPES | cscan.QUALIFIERS | self.common_types()
         required = set(spec) - allowed
         if required and (not self.shared_data_types or len(required) != 1):
-            return False
-        if not re.fullmatch(r'(?:\[\s*(?:[0-9]+)?\s*\]\s*)*', suffix):
-            return False
+            return 'extern uses types outside the publication policy'
+        if not LITERAL_ARRAY_EXTENTS.fullmatch(suffix):
+            return 'extern array extent is not a literal'
         if any(token != '*' for token in prefix):
-            return False
+            return 'extern has a nontrivial declarator'
         containers = {model.container_of(s.path) for s in sites + defs}
         if len(containers) != 1:
-            return False
+            return 'extern family spans several containers'
         container = next(iter(containers))
         address = decl_agreement.name_address(name)
         if address is not None:
             regions = self.one_region(name, address, sites + defs)
             if regions is None:
-                return False
+                return 'address lacks a single verified data placement'
         else:
             regions = None
         lead = self.leads.get(name)
@@ -944,28 +979,30 @@ class Sweep:
         else:
             owners = {plan.header_for(site.path) for site in sites}
             if len(owners) != 1:
-                return False
+                return 'extern family spans several owning folders'
             target = next(iter(owners))
         if self.homes and target not in self.homes:
-            return False
+            return 'no eligible home in the selected proof scope'
         if target not in self.corpus.h_files or self.depth(target) != 1:
-            return False
+            return 'owning header is absent or not guarded'
         if 'include/common.h' not in self.connected_files(target):
-            return False
+            return 'owning header does not include common types'
         at = self.corpus.scan(target).directives[-1].start
         if any(not self.shared_typedef_visible(word, sites + defs, target, at) for word in required):
-            return False
+            return 'shared typedef lacks one visible definition at each declaration and its home'
         if regions is not None:
             model_ = self.region_model()
             users = (p for p in self.consumers(target) if p.endswith('.c') and model_.uses(p, name))
             if any(tuple(model_.regions(p, address)) != regions for p in users):
-                return False
+                return 'owning header has a user in another data placement'
         for consumer in self.consumers(target):
             if any(s.path == consumer for s in sites + defs):
                 continue
             if name in self.surface(consumer):
-                return False
-        return self.move_to_header(name, sites, target)
+                return 'owning header has a consumer with a conflicting binding'
+        if not self.move_to_header(name, sites, target):
+            return 'cannot preserve visibility at each extern anchor'
+        return None
 
     def publish_record(self, name, sites):
         paths = {site.path for site in sites}
@@ -1082,7 +1119,7 @@ class Sweep:
                                  for _, type_name in self.typedef_anchors(path)}
         if (set(spec) - allowed or has_volatile(seed.text) or not self.editable(seed)
                 or any(token != '*' for token in prefix)
-                or not re.fullmatch(r'(?:\[\s*(?:[0-9]+|0[xX][0-9A-Fa-f]+)?\s*\]\s*)*', suffix)):
+                or not LITERAL_ARRAY_EXTENTS.fullmatch(suffix)):
             return 'extern type or declaration is unavailable in the selected header'
         if connect:
             self.added_edges[target].add(dependency)
@@ -1323,11 +1360,13 @@ def write_tsv(path, header, rows):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('kind', choices=('prototypes', 'prototype-redundant', 'prototype-visibility',
-                                         'prototype-unprototyped', 'data', 'data-prefix', 'records'))
+                                         'prototype-visible-copies', 'prototype-unprototyped', 'data',
+                                         'data-prefix', 'records'))
     parser.add_argument('--root', type=Path, default=Path('.'))
     parser.add_argument('--out', type=Path, required=True)
     parser.add_argument('--leads', type=Path, action='append', default=[])
     parser.add_argument('--exclude', type=Path, help='one symbol per line')
+    parser.add_argument('--names', type=Path, help='restrict prototype-visible-copies to these symbols')
     parser.add_argument('--connect', action='store_true', help='consider additional include edges')
     parser.add_argument('--home', action='append', default=[], help='restrict the data sweep to an owning header')
     parser.add_argument('--complete-existing-arrays', action='store_true',
@@ -1344,6 +1383,10 @@ def main(argv=None):
     parser.add_argument('--apply', action='store_true')
     args = parser.parse_args(argv)
     exclude = set(args.exclude.read_text().split()) if args.exclude else set()
+    if args.names and args.kind != 'prototype-visible-copies':
+        parser.error('--names requires prototype-visible-copies')
+    if args.connect and args.kind == 'prototype-visible-copies':
+        parser.error('prototype-visible-copies uses existing include edges')
     if args.publish and args.kind != 'prototype-visibility':
         parser.error('--publish requires prototype-visibility')
     if args.only_publish and not args.publish:
@@ -1368,6 +1411,8 @@ def main(argv=None):
                       args.shared_data_types)
         if args.only_publish:
             exclude.update(sweep.declarations.keys() - sweep.publish)
+        if args.names:
+            exclude.update(sweep.declarations.keys() - set(args.names.read_text().split()))
         assignments = [row for row in assignments if row['symbol'] not in exclude]
         if args.kind == 'data' and args.relocate:
             sweep.relocate_data(assignments)

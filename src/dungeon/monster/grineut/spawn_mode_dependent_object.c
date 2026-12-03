@@ -82,7 +82,7 @@ void *spawn_grineut(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a)
         initialize_actor_sprite_and_animation(obj, part_a, part_b, kind_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = ((void *)dispatch_grineut_actions);
+        actor->unk_8C.handler = dispatch_grineut_actions;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;
@@ -1055,7 +1055,7 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
 
     if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-        body->unk_8C.address = ((void *)dispatch_grineut_actions);
+        body->unk_8C.handler = dispatch_grineut_actions;
         on_actor_status_updated(actor);
     }
 }
@@ -1323,7 +1323,7 @@ copy_existing:
         }
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        body->unk_8C.address = ((void *)dispatch_grineut_actions);
+        body->unk_8C.handler = dispatch_grineut_actions;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= 0x7FFF;
@@ -1401,7 +1401,7 @@ copy_existing:
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         sprite->flags &= 0xF7FF;
-        body->unk_8C.address = ((void *)dispatch_grineut_actions);
+        body->unk_8C.handler = dispatch_grineut_actions;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
@@ -1624,7 +1624,7 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
                 0);
             if (sprite->flags & 0x8000) {
                 actor->flags1C &= ~ACTOR_ASLEEP;
-                controller->unk_8C.address = ((void *)dispatch_grineut_actions);
+                controller->unk_8C.handler = dispatch_grineut_actions;
                 return;
             }
             {
@@ -1699,7 +1699,7 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
                     0);
                 if (sprite->flags & 0x8000) {
                     actor->flags1C &= ~ACTOR_ASLEEP;
-                    controller->unk_8C.address = ((void *)dispatch_grineut_actions);
+                    controller->unk_8C.handler = dispatch_grineut_actions;
                     return;
                 }
                 {
@@ -1727,7 +1727,7 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
             sprite,(u8)(grineut_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
                         >> 9) & 7]),
             0);
-        controller->unk_8C.address = ((void *)dispatch_grineut_actions);
+        controller->unk_8C.handler = dispatch_grineut_actions;
         return;
 
         return;
@@ -1829,7 +1829,7 @@ void wait_for_grineut_mp(ActorRecord *controller, ObjectPosition *context, Sprit
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
-            controller->unk_8C.address = ((void *)dispatch_grineut_actions);
+            controller->unk_8C.handler = dispatch_grineut_actions;
         }
 
         return;

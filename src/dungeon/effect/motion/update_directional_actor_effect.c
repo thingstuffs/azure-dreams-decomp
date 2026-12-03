@@ -223,7 +223,7 @@ void update_spiraling_effect_growth_and_fade(SpiralingBody *effect, ObjectPositi
         sprite->color.c.g = brightness;
         sprite->color.c.r = brightness;
         if ((s8)brightness <= 0) {
-            (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             global_flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
             effect->state++;
             object_flag_block.flags = global_flags;

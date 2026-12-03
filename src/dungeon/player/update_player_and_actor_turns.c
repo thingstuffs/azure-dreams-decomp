@@ -553,7 +553,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
     sprite_or_root = actor;
     if (linked_actor != actor) {
         do {
-            linked_sprite = ((ObjectNodeHeader *)linked_actor - 1)->sprite;
+            linked_sprite = NODE_HEADER(linked_actor)->sprite;
             linked_sprite->flags = (u16) (linked_sprite->flags & 0xFFBF);
             linked_actor = NODE_BODY(linked_actor->next_actor_header);
         } while (linked_actor != sprite_or_root);

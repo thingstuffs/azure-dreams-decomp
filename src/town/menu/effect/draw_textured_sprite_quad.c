@@ -31,7 +31,7 @@ typedef struct S_800A17CC_2 {
  * four world vertices feed RotTransPers4 and its four packed screen outputs. */
 typedef struct TownQuadWork {
     u8 pad_00[0x24];
-    u32 ordering_table;
+    u8 *ordering_table;
     u8 pad_28[0x4C];
     SVECTOR corners[4];
     s32 depth_cue;
@@ -208,24 +208,24 @@ void draw_textured_sprite_quad(void *sprite_arg, struct ObjectPosition *position
     overlay_quad->y3 = scratch->screen[3].y;
 
     render_state = g_game_work.draw_buffer;
-    scratch->ordering_table = (s32)((u8 *)render_state + 0xB0);
+    scratch->ordering_table = (u8 *)render_state + 0xB0;
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
     SetDrawMode(draw_mode, 1, 0, texture_page, &sprite_quad_overlay_texture_window);
-    AddPrim((u8 *)scratch->ordering_table + (scratch->ordering_depth * 4), draw_mode);
-    AddPrim((u8 *)scratch->ordering_table + (scratch->ordering_depth * 4), overlay_quad);
+    AddPrim(scratch->ordering_table + (scratch->ordering_depth * 4), draw_mode);
+    AddPrim(scratch->ordering_table + (scratch->ordering_depth * 4), overlay_quad);
 
     render_state = g_game_work.draw_buffer;
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
     SetDrawMode(draw_mode, 1, 0,
         GetTPage(0, 1, 0x140, 0), 0);
-    AddPrim((u8 *)scratch->ordering_table + (scratch->ordering_depth * 4), draw_mode);
-    AddPrim((u8 *)scratch->ordering_table + (scratch->ordering_depth * 4), textured_quad);
+    AddPrim(scratch->ordering_table + (scratch->ordering_depth * 4), draw_mode);
+    AddPrim(scratch->ordering_table + (scratch->ordering_depth * 4), textured_quad);
 
     render_state = g_game_work.draw_buffer;
     draw_mode = render_state->packetCursor;
     render_state->packetCursor = draw_mode + 1;
     SetDrawMode(draw_mode, 1, 0, texture_page, &texture_window);
-    AddPrim((u8 *)scratch->ordering_table + (scratch->ordering_depth * 4), draw_mode);
+    AddPrim(scratch->ordering_table + (scratch->ordering_depth * 4), draw_mode);
 }

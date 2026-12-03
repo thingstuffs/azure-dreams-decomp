@@ -10,13 +10,13 @@ void initialize_menu_backdrop_display_nodes(SevenEntryMenuBackdropBody *body, s3
 
     for (i = 0; i < node_count; i++) {
         w0 = display_block_defaults.words[0];
-        body->view.initializer.node_pointers[i] = &body->view.initializer.nodes[i];
-        body->view.initializer.blocks[i].words[0] = w0;
-        body->view.initializer.blocks[i].words[1] = display_block_defaults.words[1];
-        body->view.initializer.blocks[i].words[2] = display_block_defaults.words[2];
-        body->view.initializer.blocks[i].words[3] = display_block_defaults.words[3];
-        body->view.initializer.nodes[i].display_block = &body->view.initializer.blocks[i];
-        body->view.initializer.nodes[i].position = &body->display_position;
+        body->node_pointers[i] = &body->nodes[i];
+        body->blocks[i].words[0] = w0;
+        body->blocks[i].words[1] = display_block_defaults.words[1];
+        body->blocks[i].words[2] = display_block_defaults.words[2];
+        body->blocks[i].words[3] = display_block_defaults.words[3];
+        body->nodes[i].display_block = &body->blocks[i];
+        body->nodes[i].position = &body->display_position;
     }
     body->display_position.unk0 = display_vector_defaults.unk0;
     body->display_position.unk4 = display_vector_defaults.unk4;

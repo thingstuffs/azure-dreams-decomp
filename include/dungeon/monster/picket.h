@@ -37,9 +37,5 @@ extern u8 picket_frame_set_9;
 extern s32 D_8015CFE4[];
 extern s32 D_80162FE4[];
 extern u8 D_80170CC8[];
-extern u8 D_80174F20[];
-extern u8 D_80174F50[];
-extern u16 D_80174FC4[];
-extern u16 D_80174FD4[];
 
 #endif

@@ -109,8 +109,6 @@ extern u8 D_80171020[];
 extern u8 D_80171320[];
 extern u8 D_80174E0C[];
 extern u8 D_80174E14[];
-extern u8 D_80174E1C[];
-extern u8 D_80174E34[];
 
 extern ActorActionHandler saber_callbacks[];
 

@@ -11,25 +11,11 @@
 
 
 
-typedef struct S_818C3A3C_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_818C3A3C_0;
-
-
-typedef struct S_818C3A3C_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_818C3A3C_2;   /* arg0 in create_scaled_rotation_effect */
 
 
 
 /* Creates an effect with randomized rotation, owner-dependent scale, and copied instance data. */
-s32 create_scaled_rotation_effect(S_818C3A3C_2 *owner, ObjectPosition *initial_data) {
+s32 create_scaled_rotation_effect(DirectedMovementSpell *owner, ObjectPosition *initial_data) {
     s32 call_zero;
     void *handler;
     s32 scale;
@@ -47,10 +33,10 @@ s32 create_scaled_rotation_effect(S_818C3A3C_2 *owner, ObjectPosition *initial_d
         effect_state = NODE_BODY(effect);
         effect_name = random_variant_sprite_entries;
         effect->update_callback = handler;
-        ((S_818C3A3C_0 *)effect)->unk_20 = owner;
+        effect_state->owner = owner;
         effect_state->elapsed_ticks = 0;
         call_zero = 0;
-        effect_state->lifetime = owner->unk_14;
+        effect_state->lifetime = owner->duration;
 
         sprite = effect->sprite;
         sprite->color.c.b = 0x80;

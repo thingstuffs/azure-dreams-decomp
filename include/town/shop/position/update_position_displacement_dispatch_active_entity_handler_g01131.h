@@ -117,9 +117,5 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
 void bob_entity_and_dispatch_handler(Rec_func_8009EE9C_arg0 *entity, struct SceneCollider *selected, ObjectPosition *motion, struct SpriteFrameState *context);
 void start_slot_entity_move_toward_view(Rec_func_8009EE9C_arg0 *entity, struct SceneCollider *action, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
 #include "town/shop/position.h"
-void jitter_and_pulse_entity_scale(TownObjectRecord *entity, TownObjectRecord *state, ObjectPosition *position, struct SpriteFrameState *sprite);
-void bob_entity_and_wait_for_event(TownObjectRecord *state, struct SceneCollider *event, ObjectPosition *target, struct SpriteFrameState *context);
-void unlink_entity_and_set_bob_handler(Rec_func_8009EE9C_arg0 *record, struct SceneCollider *unused_entry, ObjectPosition *unused_motion, struct SpriteFrameState *unused_context);
-void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, struct SceneCollider *unused_entry, ObjectPosition *unused_position, struct SpriteFrameState *context);
 
 #endif

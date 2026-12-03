@@ -1293,7 +1293,7 @@ void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, Sp
         primary_actor_record->unk_A4.halves.high.u--;
         advance_status_timers(actor);
         (*(u8 *)&actor->pending_turn_updates)--;
-        action->unk_8C.address = ((u8 *)dispatch_flame_actions);
+        action->unk_8C.handler = dispatch_flame_actions;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -1338,7 +1338,7 @@ void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, Sp
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         sprite->flags &= 0xF7FF;
-        action->unk_8C.address = ((u8 *)dispatch_flame_actions);
+        action->unk_8C.handler = dispatch_flame_actions;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             (*(u8 *)&actor->pending_turn_updates)--;
@@ -1450,7 +1450,7 @@ void damp_flame_motion_and_recenter(ActorRecord *action, ObjectPosition *motion,
         if (tracked_entity == (s32)((u8 *)entity - 0x20)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        action->unk_8C.address = ((u8 *)dispatch_flame_actions);
+        action->unk_8C.handler = dispatch_flame_actions;
         return;
 
     default:
@@ -1653,7 +1653,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
                 return;
             }
             in_entity->flags1C &= ~0x200;
-            in_actor->unk_8C.address = ((u8 *)dispatch_flame_actions);
+            in_actor->unk_8C.handler = dispatch_flame_actions;
             return;
         }
         page_base = (u8 *)0x80080000;
@@ -1734,7 +1734,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
         }
         if (in_sprite->flags & 0x8000) {
             in_entity->flags1C &= ~0x200;
-            in_actor->unk_8C.address = ((u8 *)dispatch_flame_actions);
+            in_actor->unk_8C.handler = dispatch_flame_actions;
             return;
         }
 
@@ -1759,7 +1759,7 @@ void wait_flame_status_and_animate(ActorRecord *in_actor, ObjectPosition *in_con
 
         in_entity->flags1C &= ~0x200;
 
-        in_actor->unk_8C.address = ((u8 *)dispatch_flame_actions);
+        in_actor->unk_8C.handler = dispatch_flame_actions;
 
         return;
     }
@@ -1877,7 +1877,7 @@ void wait_for_flame_mp(ActorRecord *entity, ObjectPosition *context, SpriteFrame
             scene_state = &g_dungeon_status.turn_scale;
             ((DungeonGlobalStatus *)scene_state)->activity_counts.parts.pending_action_count--;
             actor->flags1C &= ~0x208;
-            entity->unk_8C.address = ((void *)dispatch_flame_actions);
+            entity->unk_8C.handler = dispatch_flame_actions;
         }
 
         return;

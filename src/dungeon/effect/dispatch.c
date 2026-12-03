@@ -76,7 +76,7 @@ static __inline__ s32 narrow_depth(s32 value)
 }
 
 /* Transform mesh triangles, shade visible vertices, and append draw packets to the ordering table. */
-void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record_arg, SpriteFrameState *sprite, s32 depth_offset)
+void transform_mesh_and_append_draw_packets(OrbitingTeleportEffectBody *body, ObjectPosition *record_arg, SpriteFrameState *sprite, s32 depth_offset)
 {
     ObjectPosition *record = record_arg;
     u8 saved_matrix[0x20];
@@ -104,10 +104,10 @@ void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record_a
     GameWork *global_base;
 
     global_base = &g_game_work;
-    perspective_out = (void *)0x1F800090;
+    perspective_out = &PACKED_SHADED_QUAD_SCRATCH->depth_cue;
 
     descriptor = sprite->source;
-    flags_out = (void *)0x1F800094;
+    flags_out = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
 
     vertices = descriptor->vertices;
     face = descriptor->faces;
@@ -143,7 +143,7 @@ void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record_a
     }
 
     result = RotTransPers(vector_arg, screen_arg,
-                           (void *)0x1F800090, (void *)0x1F800094);
+                           &PACKED_SHADED_QUAD_SCRATCH->depth_cue, &PACKED_SHADED_QUAD_SCRATCH->gte_flag);
     depth_bias = narrow_depth(depth_bias);
     scratch->unk_CC = result - depth_bias;
     ReadRotMatrix(saved_matrix);
@@ -211,7 +211,7 @@ void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record_a
                 s32 shade;
                 {
                     shade = 0x100;
-                    vector_arg = (u8 *)(((OrbitingTeleportEffectBody *)body)->shade_offset);
+                    vector_arg = (u8 *)(body->shade_offset);
                     shade -= (s32)vector_arg;
                     shade -=
                         (scratch->unk_CC - vertex_depth) << 5;
@@ -223,7 +223,7 @@ void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record_a
                     {
                         shade_arg = (u32)shade << 16;
                         shade_arg >>= 16;
-                        convert_hsv_to_rgb(((OrbitingTeleportEffectBody *)body)->hue,
+                        convert_hsv_to_rgb(body->hue,
                                       shade_arg, 0xFF, prim + 4);
                     }
                 }
@@ -232,7 +232,7 @@ void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record_a
                     s32 second_delta;
 
                     vector_arg = (u8 *)0x100;
-                    shade_arg = ((OrbitingTeleportEffectBody *)body)->shade_offset;
+                    shade_arg = body->shade_offset;
                     second_delta = scratch->unk_CC;
                     shade = scratch->unk_C4;
                     vector_arg -= shade_arg;
@@ -246,7 +246,7 @@ void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record_a
                     }
                     {
                         shade_arg = (s32)(s16)shade;
-                        convert_hsv_to_rgb(((OrbitingTeleportEffectBody *)body)->hue,
+                        convert_hsv_to_rgb(body->hue,
                                       shade_arg, 0xFF,
                                       prim + 0xC);
                     }
@@ -256,7 +256,7 @@ void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record_a
                     s32 third_delta;
 
                     vector_arg = (u8 *)0x100;
-                    shade_arg = ((OrbitingTeleportEffectBody *)body)->shade_offset;
+                    shade_arg = body->shade_offset;
                     third_delta = scratch->unk_CC;
                     shade = scratch->unk_C8;
                     vector_arg -= shade_arg;
@@ -270,7 +270,7 @@ void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record_a
                     }
                     {
                         shade_arg = (s32)(s16)shade;
-                        convert_hsv_to_rgb(((OrbitingTeleportEffectBody *)body)->hue,
+                        convert_hsv_to_rgb(body->hue,
                                       shade_arg, 0xFF,
                                       prim + 0x14);
                     }
@@ -425,7 +425,7 @@ void advance_effect_motion_and_fade(VerticalParticleBurstBody *effect_data, Obje
 
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);
         }
-        (*(u16 *)((u8 *)effect_data - 0x2)) |= 0x8000;
+        (NODE_HEADER(effect_data)->flags) |= 0x8000;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
@@ -1384,10 +1384,10 @@ void update_target_tracking_and_transition(void *tracker) {
     s16 next_frames;
     s16 target_height;
     u16 *target_pos;
-    void *tracked_object;
+    ObjectNodeHeader *tracked_object;
 
-    tracked_object = *(void **)((char *)tracker + 0x34);
-    if ((tracked_object != 0) && (*(u16 *)((char *)tracked_object + 0x1E) & 0x8000)) {
+    tracked_object = *(ObjectNodeHeader **)((char *)tracker + 0x34);
+    if ((tracked_object != 0) && (tracked_object->flags & NODE_REMOVE)) {
         u16 *saved_pos = effect_saved_position;
         *(void **)((char *)tracker + 0x34) = 0;
         saved_pos[1] = *(u16 *)((char *)*(void **)((char *)tracker + 0xC) + 2);
@@ -1459,7 +1459,7 @@ s32 select_nearby_target_and_initialize_slot(void *tracked_object, void *target_
     state = &g_game_work.view;
     slot = (u8 *)state + 0xB8;
     previous_target = *(void **)(slot + 0xC);
-    *(void **)(slot + 0x34) = tracked_object;
+    *(ObjectNodeHeader **)(slot + 0x34) = tracked_object;
     *(void **)(slot + 0xC) = target;
     *(s32 *)(slot + 0x28) = 0;
     *(void **)slot = slot + 4;

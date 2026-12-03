@@ -82,7 +82,7 @@ void *spawn_dragon(s16 kind_flags, s16 byte_24, s16 byte_25, s16 value_0a)
         initialize_actor_sprite_and_animation(obj, part_a, part_b, kind_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = ((void *)dispatch_dragon_actions);
+        actor->unk_8C.handler = dispatch_dragon_actions;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;
@@ -1121,7 +1121,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
         set_record_integer_tile_center(position,(u8)sprite->tile_x,(u8)sprite->tile_y);
         spend_actor_mp(actor, 0x180);
-        body->unk_8C.address = ((void *)dispatch_dragon_actions);
+        body->unk_8C.handler = dispatch_dragon_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {
@@ -1234,7 +1234,7 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
         primary_actor_record->unk_A4.halves.high.u = primary_actor_record->unk_A4.halves.high.u - 1;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        body->unk_8C.address = ((u8 *)dispatch_dragon_actions);
+        body->unk_8C.handler = dispatch_dragon_actions;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -1287,7 +1287,7 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
             status->activity_counts.parts.pending_action_count--;
         }
         sprite->flags &= 0xF7FF;
-        body->unk_8C.address = ((u8 *)dispatch_dragon_actions);
+        body->unk_8C.handler = dispatch_dragon_actions;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
@@ -1441,7 +1441,7 @@ void damp_dragon_motion_and_recenter(ActorRecord *body, ObjectPosition *motion, 
         if (tracked_object == (s32)((u8 *)source - 0x20)) {
             g_dungeon_status.pending_display_owner = tracked_object & 0x7FFFFFFF;
         }
-        body->unk_8C.address = ((void *)dispatch_dragon_actions);
+        body->unk_8C.handler = dispatch_dragon_actions;
         return;
 
     default:
@@ -1706,7 +1706,7 @@ void wait_for_dragon_mp(ActorRecord *controller, ObjectPosition *context, Sprite
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~0x208;
-            controller->unk_8C.address = ((void *)dispatch_dragon_actions);
+            controller->unk_8C.handler = dispatch_dragon_actions;
         }
 
         return;

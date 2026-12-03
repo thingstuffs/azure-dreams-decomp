@@ -37,12 +37,11 @@ void clear_indexed_flag_unless_identifier(s32 flag_id);
 s32 *get_flag_test_table_address(void *unused_table_a, void *unused_table_b, s32 unused_value, s32 unused_line);
 void set_object_bitmap_bit(s32 bit_index);
 
-struct S_80016818_0;
-s32 run_flag_test_callbacks(struct S_80016818_0 *context);
+struct TownObjectSet;
+s32 run_flag_test_callbacks(struct TownObjectSet *context);
 
 void dispatch_flag_test_state(void);
 
-struct TownObjectSet;
 s32 apply_record_value_for_either_flag(struct TownObjectSet *entry, s32 entry_index);
 s32 dispatch_entry_for_active_flags(struct TownObjectSet *entry, s32 entry_index);
 u8 *select_kenka_override_data(struct TownObjectSet *dispatch_arg, s32 unused, s32 dispatch_option);

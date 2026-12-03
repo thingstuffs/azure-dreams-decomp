@@ -9,22 +9,22 @@
 extern s16 beldo_large_direction_offsets[];
 
 /* Initializes an offset position and sends a message at action phase three. */
-void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, void *position)
+void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectPosition *position)
 {
     ObjectNodeHeader *object = beldo_script_node;
-    u8 *object_position = *(u8 * *)&object->position;
+    ObjectPosition *object_position = object->position;
     ActorRecord *actor = NODE_BODY(object);
 
     if (action->unk_12 == 0) {
         s16 *direction_offsets = beldo_large_direction_offsets;
 
-        ((s32 *)position)[0] = ((s32 *)object_position)[0];
-        ((s32 *)position)[1] = ((s32 *)object_position)[1];
-        ((s32 *)position)[2] = ((s32 *)object_position)[2];
-        *(u16 *)((u8 *)position + 2) +=
+        position->x.v = object_position->x.v;
+        position->y.v = object_position->y.v;
+        position->z.v = object_position->z.v;
+        position->x.w.i +=
             *(s16 *)((u8 *)direction_offsets +
                      (((u16)actor->facing >> 7) & 0x1C)) * 6;
-        *(u16 *)((u8 *)position + 6) +=
+        position->y.w.i +=
             *(s16 *)((u8 *)direction_offsets +
                      (((u16)actor->facing >> 7) & 0x1C) + 2) * 6;
     }
@@ -38,7 +38,7 @@ void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, void *p
         message[2] = 0;
         message[3] = 0;
         equip_item_and_update_status((dungeon_actor_ring_anchor), message);
-        ((u16 *)action)[-1] |= NODE_REMOVE;
+        NODE_HEADER(action)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

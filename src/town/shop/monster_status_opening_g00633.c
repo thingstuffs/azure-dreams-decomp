@@ -26,7 +26,7 @@ void layout_monster_status_entries(ItemMenuPart **parts, s32 display_mode) {
     do {
         mode = display_mode;
         entry = entry_slot[20];
-        entry_id = select_display_spacing_table_entry(mode, *(u8 *)(entry_index + (long)lookup));
+        entry_id = select_display_spacing_table_entry(mode, *(u8 *)(entry_index + (unsigned long)lookup));
         if ((entry_index == 0) && (mode == 4)) {
             entry_id -= 1;
         }

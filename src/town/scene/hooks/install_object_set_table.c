@@ -1,9 +1,9 @@
 #include "common.h"
 #include "town/scene/script_hooks.h"
-#include "m2c_compat.h"
+#include "town/scene.h"
 #include "town/scene/hooks.h"
 
-extern M2C_UNK D_800160D0;
+extern TownObjectSet D_800160D0;
 #include "town/data.h"
 
 /* Stores the address of D_800160D0 in installed_object_sets. */

@@ -22,8 +22,6 @@ typedef struct {
 } EntryFieldView_81326794;
 
 
-extern void clear_actor_action_markers(u8 *state);
-
 extern s8 spell_effect_selector_cache;
 
 /* Reset map state, update coordinate lookup values, and process both active entries. */
@@ -63,9 +61,10 @@ void reset_map_state_and_process_entries(void) {
     ghosh_script_cursor = ghosh_direction_action_scripts[(coord_result >> 9) & 7];
 
     for (entry_slot = 0; entry_slot < 2; entry_slot++) {
-        entry = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot];
-        if (entry != 0) {
-            clear_actor_action_markers(entry);
+        ActorRecord *actor = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot];
+
+        if (actor != 0) {
+            clear_actor_action_markers(actor);
             unlink_entity_node((&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot]);
             entry = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot];
             entry -= 0x20;

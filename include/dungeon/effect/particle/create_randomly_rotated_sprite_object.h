@@ -38,7 +38,6 @@ typedef struct B22_81893474_Scratch {
 typedef struct B22_81893244_Func81893244Data B22_81893244_Func81893244Data;
 typedef struct B22_81893244_Func81893244Sub B22_81893244_Func81893244Sub;
 typedef struct B22_81893244_Func81893244Object B22_81893244_Func81893244Object;
-typedef struct B22_818931B8_S_818931B8_1 B22_818931B8_S_818931B8_1;
 struct B22_81893244_Func81893244Data {
     s32 u0;
     s32 u4;
@@ -60,10 +59,7 @@ struct B22_81893244_Func81893244Sub {
     u16 field1E;
 };
 typedef struct AnimatedSpriteBurstBody {
-    union {
-        B22_818931B8_S_818931B8_1 *counter_state;
-        s32 source_value;
-    } target;
+    struct B22_81893474_EffectState *counter_state;
     u16 update_count;
     s16 update_limit;
 } AnimatedSpriteBurstBody;
@@ -80,25 +76,12 @@ struct B22_81893244_Func81893244Object {
     u8 pad14[12];
     AnimatedSpriteBurstBody status;
 };
-struct B22_818931B8_S_818931B8_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-};
 typedef struct B22_818931B8_S_818931B8_2 {
     u8 pad_00[0xA];
     u16 unk_0A;
 } B22_818931B8_S_818931B8_2;
-typedef struct B22_818930F8_S_818930F8_0 {
-    void * unk_00;
-    u16 unk_04;
-    s16 unk_06;
-} B22_818930F8_S_818930F8_0;
-typedef struct B22_818930F8_S_818930F8_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} B22_818930F8_S_818930F8_1;
 typedef struct TimedTransformCopyEffectBody {
-    union { void *linked_counter; s32 owner_value; } owner;
+    struct B22_81893474_EffectState *linked_counter;
     s16 frame;
     s16 frame_limit;
 } TimedTransformCopyEffectBody;
@@ -117,10 +100,6 @@ typedef struct B22_81892C5C_S_81892C5C_4 {
     u32 unk_14;
 } B22_81892C5C_S_81892C5C_4;
 struct B22_81892C5C_OtCtxS { void *cur; };
-typedef struct B22_81892BF8_S_81892BF8_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} B22_81892BF8_S_81892BF8_1;
 typedef struct B22_81892AF0_Copy24 {
     s32 words[6];
 } B22_81892AF0_Copy24;
@@ -165,10 +144,10 @@ void accelerate_and_expire_animated_sprite(VerticalAccelerationSpriteBody *step_
 void *create_vertical_acceleration_sprite(struct B22_81893474_EffectState *owner, B22_81892AF0_Copy24 *source_transform, s16 variant);
 void expire_counted_child_effect(TimedTransformCopyEffectBody *counter_state);
 s32 draw_red_triangle_fan(TimedTransformCopyEffectBody *effect, ObjectPosition *center);
-void *create_timed_transform_copy_effect(s32 object_arg, ObjectPosition *source_data, s16 initial_value, s16 field_delta);
-void emit_animated_transform_copies(void *state, ObjectPosition *draw_context, SpriteFrameState *update_context);
+void *create_timed_transform_copy_effect(struct B22_81893474_EffectState *object_arg, ObjectPosition *source_data, s16 initial_value, s16 field_delta);
+void emit_animated_transform_copies(AnimatedSpriteBurstBody *state, ObjectPosition *draw_context, SpriteFrameState *update_context);
 void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, B22_818931B8_S_818931B8_2 *source, SpriteFrameState *target);
-void create_animated_sprite_burst(s32 source, B22_81893244_Func81893244Data *initial_data, s16 status_param);
+void create_animated_sprite_burst(struct B22_81893474_EffectState *source, ObjectPosition *initial_data, s16 status_param);
 void update_launched_projectile_effect(struct B22_81893474_EffectState *effect_state, ObjectPosition *effect_motion, B22_81893474_ColorPart *color_part);
 void select_record_entry_and_value(void *state, void *entries, short index);
 extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *, void *);

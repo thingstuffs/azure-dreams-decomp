@@ -28,8 +28,8 @@ void fade_scene_tile_when_linked_state_clears(SceneTileObject *entry) {
         break;
 
     case 1:
-        level = entry->color + 0xFFF7F7F8U;
-        entry->color = level;
+        level = entry->panel.color + 0xFFF7F7F8U;
+        entry->panel.color = level;
         if (level <= 0x80808) {
             NODE_HEADER(entry)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;

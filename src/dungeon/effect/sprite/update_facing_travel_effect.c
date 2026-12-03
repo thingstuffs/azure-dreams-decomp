@@ -28,28 +28,13 @@ typedef struct Position16 {
     s16 z;
 } Position16;
 
-typedef struct EffectState {
-    ActorRecord *owner;
-    u16 *image;
-    u8 unk8;
-    u8 id;
-    s16 state;
-    s16 unkC;
-    s16 direction;
-    s16 timer;
-    s16 duration;
-    s16 done;
-    s16 unk16;
-    ActorRecord *target;
-} EffectState;
-
-extern s32 create_random_spin_effect(EffectState *, ObjectPosition *);
-extern void *create_owner_tinted_effect(EffectState *, ObjectPosition *);
+extern s32 create_random_spin_effect(FacingTravelSpell *, ObjectPosition *);
+extern void *create_owner_tinted_effect(FacingTravelSpell *, ObjectPosition *);
 extern void interpolate_view_parameters(void *, u8, void *);
 
 
 /* Advance an effect toward its target or along its facing direction, then handle its timed states. */
-void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, register SpriteFrameState *part) {
+void update_facing_travel_effect(FacingTravelSpell *state, ObjectPosition *motion, register SpriteFrameState *part) {
     ActorRecord *owner;
     ObjectNodeHeader *owner_meta;
     SpriteFrameState *owner_node;
@@ -78,16 +63,16 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
     u16 end_tile_x;
     u16 end_tile_y;
     timer_value = state->timer;
-    state_index = state->state;
+    state_index = state->spell.phase;
     timer_value++;
-    owner = state->owner;
+    owner = state->spell.caster;
     state->timer = timer_value;
 
     switch (state_index) {
     case 0:
     color = 0x00808080;
     state->timer = 0;
-    state->state++;
+    state->spell.phase++;
     state->direction = (owner->facing >> 9) & 7;
     part->color.word = color;
 
@@ -114,7 +99,7 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
     } else {
         motion->z.w.i = source_z - 0x40;
     }
-    if (!(*state->image & 0x80)) {
+    if (!(*state->spell.context & 0x80)) {
         break;
     }
 
@@ -144,10 +129,10 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
         state->duration = x_distance;
         for (; index < 3; index++) {
             if (work.probe_delta[index] > state->duration) {
-                state->duration = (u16)work.probe_delta[index];
+                state->duration = work.probe_delta[index];
             }
         }
-        state->duration = (s16)state->duration >> 4;
+        state->duration = state->duration >> 4;
         if (state->duration == 0) {
             state->duration = 1;
         }
@@ -158,7 +143,7 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
                       (((entity_height_offsets[state->target->species] >> 1) * 3) << 16) -
                       motion->z.v) / state->duration;
         create_random_spin_effect(state, motion);
-        next_state = (u16)state->state + 1;
+        next_state = (u16)state->spell.phase + 1;
     } else {
         index = 0;
         {
@@ -213,10 +198,10 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
         state->duration = work.probe_delta[0];
         for (; index < 3; index++) {
             if (work.probe_delta[index] > state->duration) {
-                state->duration = (u16)work.probe_delta[index];
+                state->duration = work.probe_delta[index];
             }
         }
-        state->duration = (s16)state->duration >> 4;
+        state->duration = state->duration >> 4;
         if (state->duration == 0) {
             state->duration = 1;
         }
@@ -227,7 +212,7 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
         create_owner_tinted_effect(state, motion);
         next_state = 6;
     }
-    state->state = next_state;
+    state->spell.phase = next_state;
     state->timer = 0;
     break;
 
@@ -239,7 +224,7 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
         break;
     }
     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
-    state->state++;
+    state->spell.phase++;
     state->timer = 0;
     break;
 
@@ -247,7 +232,7 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
     if (state->timer < 0x10) {
         break;
     }
-    state->state++;
+    state->spell.phase++;
     state->timer = 0;
     break;
 
@@ -255,13 +240,13 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
     if (state->timer < 0x30) {
         break;
     }
-    interpolate_view_parameters(owner->target, state->id, owner);
-    state->state++;
+    interpolate_view_parameters(owner->target, state->spell.variant, owner);
+    state->spell.phase++;
     state->timer = 0;
     break;
 
     case 5:
-    if (state->done != 0) {
+    if (state->active_child_count != 0) {
         break;
     }
     g_dungeon_status.active_actor = 0;
@@ -274,7 +259,7 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
     motion->y.v += motion->velocity_y.v;
     motion->z.v += motion->velocity_z.v;
     if (state->timer >= state->duration) {
-        state->state = 5;
+        state->spell.phase = 5;
         state->timer = 0;
     }
     break;
@@ -282,5 +267,5 @@ void update_facing_travel_effect(EffectState *state, ObjectPosition *motion, reg
     default:
         break;
     }
-    state->done = 0;
+    state->active_child_count = 0;
 }

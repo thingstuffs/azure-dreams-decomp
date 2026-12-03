@@ -65,7 +65,7 @@ void update_random_idle_wander(TownWanderBody *actor, ObjectPosition *motion, Sp
             y_steps = dir_step_y;
             for (;;) {
                 direction_index = rand() & 3;
-                probe_x = (s16 *)(direction_index * 4 + (long)x_steps);
+                probe_x = (s16 *)(direction_index * 4 + (unsigned long)x_steps);
                 distance = actor->tile_offset_x + *probe_x;
                 distance = abs(distance);
                 choice = direction_index * 2;

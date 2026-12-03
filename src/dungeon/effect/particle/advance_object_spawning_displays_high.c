@@ -25,7 +25,7 @@
 #include "slus.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_1960800_entry)(void *, void *, void *) = (void (*)(void *, void *, void *))advance_actor_tint_particle_sequence;
+TintParticleSequenceCallback const dungeon_1960800_entry = advance_actor_tint_particle_sequence;
 const RectTable high_particle_texture_rects = {{{832,320,64,64},{832,384,64,64},{832,448,64,64},{896,256,64,64},{896,320,64,64},{896,384,64,64},{896,448,64,64},{832,256,64,64}}};
 
 /* Advance the effect fade and mark it finished when its countdown expires. */

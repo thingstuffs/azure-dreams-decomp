@@ -35,7 +35,7 @@ extern void func_80065770(void *, void *, void *, void *, void *, s32);
 /* Build line and draw-mode packets for each entry and link them into the ordering table. */
 s32 draw_translucent_gradient_line_list(void *first_entry) {
     TownGradientLinePacket *line_packet;
-    u8 *mode_packet;
+    DR_MODE *mode_packet;
     s32 next;
     s32 bucket_addr;
     s32 texture_page;
@@ -60,7 +60,7 @@ s32 draw_translucent_gradient_line_list(void *first_entry) {
             arena->packetCursor += sizeof(*line_packet);
             arena = arena_ptr->draw_buffer;
             mode_packet = arena->packetCursor;
-            arena->packetCursor = mode_packet + 0xC;
+            arena->packetCursor = mode_packet + 1;
             texture_page = GetTPage(0, 0, 0, 0);
         }
         SetDrawMode(mode_packet, 0, 0, texture_page & 0xFFFF, 0);
@@ -87,7 +87,8 @@ s32 draw_translucent_gradient_line_list(void *first_entry) {
         }
         line_packet->tag.addr = ((S_8002222C_0 *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))->ot[0].addr;
         ((S_8002222C_0 *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))->ot[0].addr = (unsigned long)line_packet;
-        ((OtTag *)mode_packet)->addr = ((S_8002222C_0 *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))->ot[0].addr;
+        mode_packet->tag = (mode_packet->tag & 0xFF000000) |
+            ((S_8002222C_0 *)(bucket_addr + (unsigned long)arena_ptr->draw_buffer))->ot[0].addr;
         bucket_addr += (u32)arena_ptr->draw_buffer;
         ((S_8002222C_0 *)bucket_addr)->ot[0].addr = (u32)mode_packet;
         next = ((S_8002222C_1_pre *)entry)[-1].unk_00;

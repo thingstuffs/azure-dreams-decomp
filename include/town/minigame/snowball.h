@@ -7,6 +7,17 @@ extern void *snowball_scoreboard_column_labels[];
 extern void *snowball_scoreboard_row_label_pointer[];
 extern void *snowball_banner_text_pointer[];
 extern s32 snowball_total_score_text[];
+struct TownCollectionSequence;
+
+/* The target creator retains the sequence. Its hit test sets flags bit zero,
+ * and the target updater launches the sprite and advances the fade. */
+typedef struct SnowballTargetBody {
+    struct TownCollectionSequence *sequence;
+    s16 mode;
+    s16 timer;
+    u16 flags;
+} SnowballTargetBody;
+
 extern u8 snowball_actor_walk_frames[];
 extern u8 snowball_actor_turn_frames[];
 extern u8 snowball_actor_halt_frames[];

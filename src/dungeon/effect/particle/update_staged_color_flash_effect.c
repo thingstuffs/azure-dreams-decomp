@@ -32,7 +32,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
     ActorRecord *owner;
     Vec3 delta;
     s32 target_timer;
-    void *owner_start;
+    ObjectNodeHeader *owner_start;
     SpriteFrameState *owner_sprite;
     ObjectNodeHeader *spawned;
     FadingProjectileEffectBody *particle_data;
@@ -44,7 +44,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
 
     owner = effect->spell.caster;
     {
-        owner_start = (u8 *)owner - 0x20;
+        owner_start = NODE_HEADER(owner);
     }
     state = effect->spell.phase;
     owner_sprite = ((S_81844800_1_pre *)owner)[-1].unk_00;
@@ -58,11 +58,11 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                     particle_data = NODE_BODY(spawned);
                     sprite = spawned->sprite;
                     spawned->update_callback = fade_effect_sprite_to_black;
-                    ((S_81844800_14 *)(spawned->position))->unk_00.s =
+                    spawned->position->x.v =
                         motion->x.v + (((rand() & 0x1FF) - 255) << 13);
-                    ((S_81844800_14 *)(spawned->position))->unk_04.s =
+                    spawned->position->y.v =
                         motion->y.v + (((rand() & 0x1FF) - 255) << 13);
-                    ((S_81844800_14 *)(spawned->position))->unk_08.at00.v =
+                    spawned->position->z.v =
                         motion->z.v + (((rand() & 0x1FF) - 255) << 10);
 
                     {
@@ -136,11 +136,11 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
             {
                 s32 target_x;
                 motion->x.w.i =
-                    ((ObjectNodeHeader *)owner_start)->position->x.w.i + delta.x;
+                    owner_start->position->x.w.i + delta.x;
                 motion->y.w.i =
-                    ((ObjectNodeHeader *)owner_start)->position->y.w.i + delta.y;
+                    owner_start->position->y.w.i + delta.y;
                 motion->z.w.i =
-                    ((ObjectNodeHeader *)owner_start)->position->z.w.i + delta.z;
+                    owner_start->position->z.w.i + delta.z;
                 effect->unk_50 = 8;
                 {
                     target_x = owner->target_tile_x;
@@ -161,7 +161,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 motion->velocity_z.w.i = (s16)sample_terrain_surface_height(
                     (u16)motion->x.w.i,
                     (u16)motion->y.w.i,
-                    ((ObjectNodeHeader *)owner_start)->position->z.w.i - 48) -
+                    owner_start->position->z.w.i - 48) -
                     ((u16)motion->z.w.i + 176);
             }
             motion->velocity_z.v /= (s16)effect->unk_50;
@@ -248,9 +248,9 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                 state = (rand() & 0x3F) - 176;
                 spawned->position->z.w.i =
                     motion->z.w.i - state;
-                ((S_81844800_14 *)(spawned->position))->unk_0E = (rand() & 0xF) - 8;
-                ((S_81844800_14 *)(spawned->position))->unk_12 = (rand() & 0xF) - 8;
-                ((S_81844800_14 *)(spawned->position))->unk_16 = -(rand() & 7);
+                spawned->position->velocity_x.w.i = (rand() & 0xF) - 8;
+                spawned->position->velocity_y.w.i = (rand() & 0xF) - 8;
+                spawned->position->velocity_z.w.i = -(rand() & 7);
                 {
                     u16 flags = sprite->flags;
                     sprite->scale_y = 0x1000;
@@ -372,7 +372,6 @@ void update_staged_color_flash_effect(s32 effect_or_count) {
     }
 }
 
-#define OTP(d) (&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE] + (d))
 
 /* Draw textured quads with randomized texture and horizontal jitter for each linked effect node. */
 s32 draw_layered_vertical_sprite_chain(u8 *first_node)
@@ -478,8 +477,8 @@ s32 draw_layered_vertical_sprite_chain(u8 *first_node)
             {
                 u32 ot_tag;
                 tag_mask = 0xFF000000;
-                setaddr(prim, getaddr(OTP(depth_bucket)));
-                ot_entry = (GpuContext *)((long)ot_entry + (long)render_state->draw_buffer);
+                setaddr(prim, getaddr(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_bucket]));
+                ot_entry = (GpuContext *)((unsigned long)ot_entry + (long)render_state->draw_buffer);
                 ot_tag = ot_entry->orderTag[GPU_ORDER_DEPTH_BASE];
                 ot_tag &= tag_mask;
                 ot_entry->orderTag[GPU_ORDER_DEPTH_BASE] = ot_tag | ((u32)prim & 0xFFFFFF);
@@ -533,8 +532,8 @@ s32 draw_layered_vertical_sprite_chain(u8 *first_node)
         {
             u32 ot_tag;
             tag_mask = 0xFF000000;
-            setaddr(prim, getaddr(OTP(depth_bucket)));
-            ot_entry = (GpuContext *)((long)ot_entry + (long)render_state->draw_buffer);
+            setaddr(prim, getaddr(&render_state->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + depth_bucket]));
+            ot_entry = (GpuContext *)((unsigned long)ot_entry + (long)render_state->draw_buffer);
             ot_tag = ot_entry->orderTag[GPU_ORDER_DEPTH_BASE];
             ot_tag &= tag_mask;
             ot_entry->orderTag[GPU_ORDER_DEPTH_BASE] = ot_tag | ((u32)prim & 0xFFFFFF);

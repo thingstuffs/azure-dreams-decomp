@@ -166,7 +166,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     timer = owner->timer - 1;
     owner->timer = timer;
     if ((s16)timer <= 0) {
-        (*(u16 *)((u8 *)owner + -2)) |= NODE_REMOVE;
+        (NODE_HEADER(owner)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -287,10 +287,6 @@ typedef struct RectWords { u32 xy, wh; } RectWords;
 typedef struct PackedResource { u32 words[3]; } __attribute__((packed)) PackedResource;
 /* Object-system views recovered from all six allocation paths. */
 typedef struct TransitionPosition { Fixed1616 x, y, z; } TransitionPosition;
-typedef union TransitionColor {
-    u32 rgb;
-    struct { u8 red, green, blue, reserved_03; } channel;
-} TransitionColor;
 typedef union TransitionResource {
     PackedResource packed;
     struct { u8 reserved_00[8], width, height, reserved_0A[2]; } extent;

@@ -16,7 +16,7 @@
 extern void func_8016B138(void *, void *, void *, void *);
 
 #ifndef NULL
-#define NULL ((void *)0)
+#define NULL 0
 #endif
 
 

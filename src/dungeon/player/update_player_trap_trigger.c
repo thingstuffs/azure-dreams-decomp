@@ -41,7 +41,7 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, 
             g_dungeon_status.flags &= 0xFFF7;
             return;
         }
-        if (!(entry->unk_03 & 0x40)) {
+        if (!(entry->flags & 0x40)) {
 
             void *cursor;
             void *buffer_start;

@@ -24,6 +24,7 @@
 #include "engine/entity.h"
 #include "engine/node.h"
 #include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 #include "slus/node_update_data.h"
 
 
@@ -71,21 +72,6 @@ void update_active_nodes_and_render_frame(void) {
     queue_framebuffer_strip_quads();
 }
 
-/* The flat-shaded quad packet this function builds twice (code 0x2A, five words after the tag). */
-typedef struct FrameStripPolyF4 {
-    u8 tag_addr[3];
-    s8 len;
-    s32 code_rgb;
-    s16 x0;
-    u16 y0;
-    s16 x1;
-    u16 y1;
-    s16 x2;
-    s16 y2;
-    s16 x3;
-    s16 y3;
-} FrameStripPolyF4;
-
 /* Queue draw settings and horizontal strips for both ordering tables. */
 void queue_framebuffer_strip_quads(void) {
     s32 draw_area[2];
@@ -108,60 +94,70 @@ void queue_framebuffer_strip_quads(void) {
     AddPrim(&g_game_work.draw_buffer->orderTag[496], packet);
     packet += 0xC;
     {
+        POLY_F4 *quad = (POLY_F4 *)packet;
         s32 cmd_value;
         cmd_value = 0x2A000000;
-        ((FrameStripPolyF4 *)packet)->code_rgb = cmd_value;
+        *(u32 *)&quad->red = cmd_value;
         cmd_value = 1;
-        ((FrameStripPolyF4 *)packet)->x2 = cmd_value;
-        ((FrameStripPolyF4 *)packet)->x0 = cmd_value;
+        quad->x2 = cmd_value;
+        quad->x0 = cmd_value;
         cmd_value = 0x100;
-        ((FrameStripPolyF4 *)packet)->x3 = cmd_value;
-        ((FrameStripPolyF4 *)packet)->x1 = cmd_value;
+        quad->x3 = cmd_value;
+        quad->x1 = cmd_value;
     }
     context_slot = (S_80089588_2 *)(&g_game_work.draw_buffer);
     saved_alternate = alternate_buffer != 0;
     {
+        POLY_F4 *quad = (POLY_F4 *)packet;
         register s32 strip_top;
         if (saved_alternate != 0) {
-            ((FrameStripPolyF4 *)packet)->y1 = 0xE0;
+            quad->y1 = 0xE0;
         } else {
-            ((FrameStripPolyF4 *)packet)->y1 = 0x1C0;
+            quad->y1 = 0x1C0;
         }
     }
-    strip_y = ((FrameStripPolyF4 *)packet)->y1;
-    ((FrameStripPolyF4 *)packet)->len = 5;
-    ((FrameStripPolyF4 *)packet)->y0 = strip_y;
-    ((FrameStripPolyF4 *)packet)->y3 = strip_y + 0xE;
-    ((FrameStripPolyF4 *)packet)->y2 = strip_y + 0xE;
-    AddPrim(context_slot->unk_00 + 0x830, packet);
-    packet += 0x18;
     {
+        POLY_F4 *quad = (POLY_F4 *)packet;
+        strip_y = quad->y1;
+        ((GpuLinkTag *)&quad->tag)->len = 5;
+        quad->y0 = strip_y;
+        quad->y3 = strip_y + 0xE;
+        quad->y2 = strip_y + 0xE;
+    }
+    AddPrim(context_slot->unk_00 + 0x830, packet);
+    packet += sizeof(POLY_F4);
+    {
+        POLY_F4 *quad = (POLY_F4 *)packet;
         s32 cmd_value;
         cmd_value = 0x2A000000;
-        ((FrameStripPolyF4 *)packet)->code_rgb = cmd_value;
+        *(u32 *)&quad->red = cmd_value;
         cmd_value = 1;
-        ((FrameStripPolyF4 *)packet)->x2 = cmd_value;
-        ((FrameStripPolyF4 *)packet)->x0 = cmd_value;
+        quad->x2 = cmd_value;
+        quad->x0 = cmd_value;
         cmd_value = 0x100;
-        ((FrameStripPolyF4 *)packet)->x3 = cmd_value;
-        ((FrameStripPolyF4 *)packet)->x1 = cmd_value;
+        quad->x3 = cmd_value;
+        quad->x1 = cmd_value;
     }
     {
+        POLY_F4 *quad = (POLY_F4 *)packet;
         s32 strip_top;
         strip_top = saved_alternate;
         if (strip_top != 0) {
-            ((FrameStripPolyF4 *)packet)->y1 = 0xE0;
+            quad->y1 = 0xE0;
         } else {
-            ((FrameStripPolyF4 *)packet)->y1 = 0x1C0;
+            quad->y1 = 0x1C0;
         }
     }
-    other_strip_y = ((FrameStripPolyF4 *)packet)->y1;
-    ((FrameStripPolyF4 *)packet)->len = 5;
-    ((FrameStripPolyF4 *)packet)->y0 = other_strip_y;
-    ((FrameStripPolyF4 *)packet)->y3 = other_strip_y + 0xE;
-    ((FrameStripPolyF4 *)packet)->y2 = other_strip_y + 0xE;
+    {
+        POLY_F4 *quad = (POLY_F4 *)packet;
+        other_strip_y = quad->y1;
+        ((GpuLinkTag *)&quad->tag)->len = 5;
+        quad->y0 = other_strip_y;
+        quad->y3 = other_strip_y + 0xE;
+        quad->y2 = other_strip_y + 0xE;
+    }
     AddPrim(context_slot->unk_00 + 0x7B0, packet);
-    packet += 0x18;
+    packet += sizeof(POLY_F4);
     SetPriority(packet, 0, 1);
     AddPrim(context_slot->unk_00 + 0x830, packet);
     packet += 0xC;

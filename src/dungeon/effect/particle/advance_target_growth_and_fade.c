@@ -373,7 +373,7 @@ void advance_target_growth_and_fade(Unk818DAD38Owner *owner, ObjectPosition *unu
     case 1:
         if ((u8)((u32)(target->color.word)) < 9) {
             target->color.word = 0;
-            ((u16 *)owner)[-1] |= NODE_REMOVE;
+            NODE_HEADER(owner)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         } else {
             target->color.word = (u32)((u32)(target->color.word) + (0xFFEFEFF0));

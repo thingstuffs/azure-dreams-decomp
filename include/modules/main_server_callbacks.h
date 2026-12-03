@@ -8,6 +8,5 @@
 typedef s32 (*card_event_callback_fn)(void);
 
 #include "main.h"
-s32 card_boot_timeout_operation(void);
 
 #endif

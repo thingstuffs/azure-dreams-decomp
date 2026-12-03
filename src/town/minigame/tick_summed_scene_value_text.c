@@ -43,7 +43,7 @@ void tick_summed_scene_value_text(TownCollectionText *entry) {
         format_decimal_field_space_padded(value_sum, strlen(entry->text),
                       entry->text);
         if (linked_object->flags & TOWN_COLLECTION_FINISHED) {
-            flags = &((ObjectNodeHeader *)entry - 1)->flags;
+            flags = &NODE_HEADER(entry)->flags;
             *flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }

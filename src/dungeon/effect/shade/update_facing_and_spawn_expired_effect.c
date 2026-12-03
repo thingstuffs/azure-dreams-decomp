@@ -88,7 +88,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, Ob
             }
             select_record_entry_and_value(effect->sprite, effect_sprite_sources, 0);
         }
-        (*(u16 *)((u8 *)state + -2)) = (u16) (((S_800D58D8_0_pre *)state)[-1].unk_12 | NODE_REMOVE);
+        NODE_HEADER(state)->flags = (u16) (((S_800D58D8_0_pre *)state)[-1].unk_12 | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

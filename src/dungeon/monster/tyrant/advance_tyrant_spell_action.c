@@ -91,7 +91,7 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
             if (reuse_test != 0) {
                 target_root = primary_actor_record;
                 actor->target = target_root;
-                target_source = ((ObjectNodeHeader *)target_root - 1)->sprite;
+                target_source = NODE_HEADER(target_root)->sprite;
                 actor->target_tile_x = target_source->tile_x;
                 actor->target_tile_y = target_source->tile_y;
             } else {

@@ -16,10 +16,10 @@ void card_boot_stop_timer_and_init_server(void) {
 
 /* Process the entry's values and set its local and global status flags. */
 void card_boot_destroy_card_chooser(Struct80014C90 *entry) {
-    Struct80014C90 *entry_data = (Struct80014C90 *)((s8 *)entry + 0x20);
+    CardChooserBody *entry_data = (CardChooserBody *)(&entry->header + 1);
 
-    set_object_cleanup_flag(entry_data->mode);
-    card_boot_mark_object_complete((struct ObjectNodeHeader *)entry_data->unk24);
+    set_object_cleanup_flag((u16 *)entry_data->backdrop);
+    card_boot_mark_object_complete(entry_data->choices);
     if (entry->mode == 2) {
         configure_shared_fade_primitive();
     }

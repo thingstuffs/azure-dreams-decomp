@@ -502,7 +502,7 @@ merge_donor_primary:
                 }
                 ability_count += 1;
                 {
-                    u8 *visited_row = (u8 *) ((source_side * 3) + (long)((u8 *)result_seen));
+                    u8 *visited_row = (u8 *) ((source_side * 3) + (unsigned long)result_seen);
                     s32 visited_index = scan_index >> 1;
                     visited_row[visited_index] = 1;
                 }
@@ -607,7 +607,7 @@ merge_donor_primary:
                 u8 *slot_page = resident_globals_page;
                 slot_base = *(u8 **) (slot_page + 0x14A8);
             }
-            slot_addr = (S_800277F4_17 *) (((s32) (slot_index << 0x10) >> 0xE) + (long)slot_base);
+            slot_addr = (S_800277F4_17 *) (((s32) (slot_index << 0x10) >> 0xE) + (unsigned long)slot_base);
 
             slot_flags = donor->unk_1C & 0x2000;
             donor_position = ((S_800277F4_8_pre *)donor)[-1].unk_00;
@@ -639,12 +639,12 @@ merge_donor_primary:
                 u8 *runtime_base;
                 S_800277F4_19 *runtime_addr;
                 runtime_base = *(u8 **) (slot_page + 0x14A8);
-                runtime_addr = (S_800277F4_19 *) (((s32) (slot_index << 0x10) >> 0xE) + (long)runtime_base);
+                runtime_addr = (S_800277F4_19 *) (((s32) (slot_index << 0x10) >> 0xE) + (unsigned long)runtime_base);
 
                 runtime_addr->unk_D0 = 0;
             }
-            zero_words(&familiar_record_storage[(donor_runtime->unk_03 & 0x1F) * 0x8C], 0x23);
-            familiar_record_slots[donor_runtime->unk_03 & 0x1F] = 0;
+            zero_words(&familiar_record_storage[(donor_runtime->flags & 0x1F) * 0x8C], 0x23);
+            familiar_record_slots[donor_runtime->flags & 0x1F] = 0;
             clear_item_slot(donor_runtime);
             result_traits = result->unk_54;
             if ((result_traits & 0x800000) &&

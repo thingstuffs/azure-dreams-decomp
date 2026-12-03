@@ -14,6 +14,7 @@
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
+#include "dungeon/monster/manoeva/direction_frames.h"
 
 extern u8 manoeva_action_resume_address[];
 #include "dungeon/monster/manoeva.h"

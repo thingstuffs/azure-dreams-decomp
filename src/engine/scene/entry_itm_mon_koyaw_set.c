@@ -21,7 +21,7 @@ void refresh_monster_items_from_creature_records(void) {
         do {
             entry = *cursor;
             if (entry->kind == 0x13) {
-                record_offset = (entry->unk_03 & 0x1F) * 0x54;
+                record_offset = (entry->flags & 0x1F) * 0x54;
                 record_code = *(s8 *)(record_offset + data_page + 0x333);
                 if (record_code >= 0) {
                     itm_mon_koyaw_set(record_code & 0x3F, entry,

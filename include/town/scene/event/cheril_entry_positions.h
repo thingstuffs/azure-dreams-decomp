@@ -1,0 +1,9 @@
+#ifndef TOWN_SCENE_EVENT_CHERIL_ENTRY_POSITIONS_H
+#define TOWN_SCENE_EVENT_CHERIL_ENTRY_POSITIONS_H
+
+#include "common.h"
+
+extern s32 D_80018DFC;
+extern s8 D_80018EBC[];
+
+#endif

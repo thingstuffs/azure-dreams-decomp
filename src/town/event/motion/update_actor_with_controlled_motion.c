@@ -7,6 +7,7 @@
 #include "records/Rec_D_800CFCB4.h"
 #include "town/scene/flags.h"
 #include "town/scene.h"
+#include "town/player/record.h"
 #include "town/event/object.h"
 #include "town/scene/motion.h"
 #include "town/event.h"
@@ -14,38 +15,16 @@
 #include "town/event/motion.h"
 #include "town/player/input.h"
 
-typedef struct Motion Motion;
-
-
 typedef void (*TownCallback)(TownObjectRecord *, struct MovingCollider *, ObjectPosition *, SpriteFrameState *);
-
-struct Motion {
-    u16 field_00;
-    u16 x;
-    u16 field_04;
-    u16 y;
-    u16 field_08;
-    s16 height;
-};
-
-
-typedef struct TownState {
-    u8 pad_00[8];
-    Motion *target;
-    u8 pad_0C[0x14];
-    TownCallback current;
-} TownState;
-
-
-extern TownState scene_object_list_anchor;
 
 /* Update town movement and height, then copy the actor value into the context. */
 void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingCollider *subject, ObjectPosition *motion,
                    SpriteFrameState *context)
 {
     MovingCollider *control = &town_actor_control.collider;
-    TownState *town_state;
-    TownCallback *town_callback;
+    ObjectNodeHeader *scene_node;
+    TownPlayerRecord *player;
+    void (**town_callback)();
     MotionDelta *x_deltas;
     MotionDelta *y_deltas;
     TownCallback actor_callback;
@@ -54,16 +33,18 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
     HeightBandValues *actor_value;
 
     if ((control->head.selected != &subject->head) || ((control_index = control->selected_face), control->pending_flags[control_index] != 1)
-        || ((town_callback = &scene_object_list_anchor.current), (*town_callback != update_actor_input_actions))) {
+        || ((player = (TownPlayerRecord *)(&scene_object_list_anchor + 1)),
+            (town_callback = &player->action_callback),
+            (*town_callback != update_actor_input_actions))) {
         select_object_value_by_height_band(actor, subject, motion, context);
     } else {
-        town_state = &scene_object_list_anchor;
+        scene_node = &scene_object_list_anchor;
         x_deltas = D_800CFDF0;
         motion->x.w.i += x_deltas[control_index].x;
         y_deltas = D_800CFE08;
         motion->y.w.i += y_deltas[control->selected_face].x;
-        town_state->target->x += x_deltas[control->selected_face].x;
-        town_state->target->y += y_deltas[control->selected_face].x;
+        scene_node->position->x.w.i += x_deltas[control->selected_face].x;
+        scene_node->position->y.w.i += y_deltas[control->selected_face].x;
     }
     surface_height = get_min_surface_probe_capped(motion, &position_query_scratch);
     apply_bound_adjustments(subject, motion);

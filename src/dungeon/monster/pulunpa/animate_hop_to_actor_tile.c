@@ -16,6 +16,7 @@
 #include "dungeon/item.h"
 #include "dungeon/system.h"
 #include "sdk/libgte.h"
+#include "dungeon/monster/pulunpa_direction_frames.h"
 
 
 

@@ -15,8 +15,8 @@
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/monster/pulunpa_frame_set_3.h"
+#include "dungeon/monster/pulunpa_direction_frames.h"
 
-extern void update_pulunpa_parent_motion(void *, ObjectPosition *, void *, ActorRecord *);
 
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor.h"

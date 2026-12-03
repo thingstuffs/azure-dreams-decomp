@@ -14,7 +14,7 @@ struct SpriteFrameState;
 
 void update_block_motion_and_facing_slot_d(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_block_turn_actions_slot_d(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_block_hop_slot_d(ActorRecord *state, ObjectPosition *unused_position, CL_CC5000_80171F58_S_80171F58_1 *render_state, ActorRecord *entity);
+void begin_block_hop_slot_d(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity);
 void finish_block_tile_move_slot_d(struct ActorRecord *state_arg,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void create_gray_fading_sprite_slot_d(void *unused_context, struct ObjectPosition *source_pos, struct SpriteFrameState *unused_value, s16 scale);
 void draw_shaded_effect_quad_slot_d(struct RadialBandSegment *quad, struct ObjectPosition *position, SpriteFrameState *render_info, s16 depth_bias);

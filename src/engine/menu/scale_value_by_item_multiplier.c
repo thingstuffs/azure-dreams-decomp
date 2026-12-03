@@ -10,5 +10,5 @@
 s32 scale_value_by_item_multiplier(u32 base_value, DungeonItemEntry *entry_selector) {
     TownSlotSnapshot *table = GAME_STATE->item_monsters;
 
-    return base_value + ((base_value >> 2) * table[entry_selector->unk_03 & 0x1F].pad0[0x11]);
+    return base_value + ((base_value >> 2) * table[entry_selector->flags & 0x1F].pad0[0x11]);
 }

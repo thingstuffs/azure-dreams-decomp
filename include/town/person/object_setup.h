@@ -34,7 +34,6 @@ void initialize_person_resources(TownObjectRecord *object, ObjectPosition *posit
 
 extern u8 D_800C9AD4[];
 extern s32 person_resource_state_handlers[];
-extern s32 D_800D5388[];
 extern s32 person_resource_heading_entries[];
 extern s32 reaction_movement_heading_entries[];
 extern s32 input_flag_object_heading_entries[];

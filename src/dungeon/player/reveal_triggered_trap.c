@@ -18,7 +18,7 @@ s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, 
 
         entry = base + slot;
 
-        flags = entry->unk_03;
+        flags = entry->flags;
         if (!(flags & 0x80)) {
             return 1;
         }
@@ -26,7 +26,7 @@ s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, 
             result = 0;
             return result;
         }
-        entry->unk_03 = flags & 0x7F;
+        entry->flags = flags & 0x7F;
         result = 0;
     }
 

@@ -18,10 +18,6 @@ extern u8 actor_default_frames[];
 
 extern s32 classify_adjacent_tile_height();
 
-#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define S32(p, o) (*(s32 *)((u8 *)(p) + (o)))
-
 /* Moves the actor and updates its animation, movement state, and map flags. */
 void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_mode, SpriteFrameState *actor, ActorRecord *map)
 {

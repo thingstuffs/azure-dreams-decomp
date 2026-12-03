@@ -4,6 +4,7 @@
 #include "shared/town_pointees.h"
 #include "town/scene/flags.h"
 #include "town/scene/object.h"
+#include "town/scene.h"
 
 
 
@@ -16,43 +17,31 @@ typedef struct S_800168B4_3 {
 } S_800168B4_3;
 
 
-typedef struct TownEntry {
-    s32 flags;
-    s32 link;
-    s32 active;
-    s32 pad_c;
-    u8 * choices;
-    s32 pad_14;
-    s32 pad_18;
-} TownEntry;
-
 typedef struct TownBucket {
     u8 pad_0[0x18];
     s32 *out;
     u8 pad_1c[4];
 } TownBucket;
 
-extern s32 copy_records_with_control_bits(s32, s32, s32, s32); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
-extern void *get_or_init_masked_entry(void *, void *);
 
 extern u8 D_80016F88[];
 
 /* Build object-set records and object-select lists, then report their counts and the CD-header count. */
-void build_object_set_and_select_lists_rev_b(s32 *entries, s32 ost_w, s32 *osel_w)
+void build_object_set_and_select_lists_rev_b(TownObjectSet *entries, void *ost_w, s32 *osel_w)
 {
-    s32 p;
+    u8 *p;
     s32 entry_index;
     s32 bucket_bits;
     s32 bank_bits;
 
     entry_index = 0;
     p = ost_w;
-    if (*entries != 0) {
-        TownEntry *entry = (TownEntry *)entries;
+    if (entries->flags != 0) {
+        TownObjectSet *entry = entries;
 
         do {
             s32 flags;
-            entry = &((TownEntry *)entries)[entry_index];
+            entry = &entries[entry_index];
             flags = entry->flags;
 
             bucket_bits = flags >> 19;
@@ -61,41 +50,41 @@ void build_object_set_and_select_lists_rev_b(s32 *entries, s32 ost_w, s32 *osel_
                           *((s32 *)((u8 *)(town_scene_root->unk_30) +
                                     (bank_bits * 4)))))->unk_0A != 0) ||
                 (bank_bits != 0)) {
-                if (entry->active != 0) {
+                if (entry->cd_header != 0) {
                     s32 choice_index = run_flag_test_callbacks(entry);
                     s32 choice_flags =
                         (entry->flags & ~0xFF) | (choice_index & 0xFF);
-                    s32 next_record;
+                    u8 *next_record;
 
                     entry->flags = choice_flags;
                     next_record = copy_records_with_control_bits(
                         p,
-                        ((s32 *)entry->choices)[(choice_index << 2) + 2],
+                        entry->choices[choice_index].value,
                         choice_flags, entry_index);
                     if ((next_record - 0x14) != p) {
                         get_or_init_masked_entry(&rev_b_keyed_entry_table, entry);
-                        entry->link = p;
+                        entry->object_record = (TownSpawnEntry *)p;
                         p = next_record;
                     }
                 } else {
-                    entry->link = p;
+                    entry->object_record = (TownSpawnEntry *)p;
                     p = copy_records_with_control_bits(
-                        p, (s32)entry->choices, 0, entry_index);
+                        p, (u8 *)entry->choices, 0, entry_index);
                 }
             }
             entry_index++;
-        } while (((TownEntry *)entries)[entry_index].flags != 0);
+        } while (entries[entry_index].flags != 0);
     }
 
     town_scene_root->services->callback_168(
-        object_count_trace_second_format, object_set_count_expression_second_label, ((u32)p - (u32)ost_w) / 20U);
+        object_count_trace_second_format, object_set_count_expression_second_label, (u32)((unsigned long)p - (unsigned long)ost_w) / 20U);
 
     {
         s32 bucket_id = 0;
         s32 *pp = osel_w - 1;
 
-        if (*entries != 0) {
-            TownEntry *entry = (TownEntry *)entries;
+        if (entries->flags != 0) {
+            TownObjectSet *entry = entries;
 
             do {
                 s32 flags_or_link = entry->flags;
@@ -114,7 +103,7 @@ void build_object_set_and_select_lists_rev_b(s32 *entries, s32 ost_w, s32 *osel_
                     ((TownBucket *)bucket_base)[bucket_id].out = pp;
                     *pp = 0;
                 }
-                flags_or_link = entry->link;
+                flags_or_link = (long)entry->object_record;
                 if ((flags_or_link != 0) &&
                     (((entry->flags >> 15) & 1) == 0)) {
                     *pp = flags_or_link;

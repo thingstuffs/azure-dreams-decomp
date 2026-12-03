@@ -11,7 +11,7 @@ void update_color_channel_entry(MainTitleValueEntry *entry_data) {
     s16 scaled_value;
 
     scaled_value = (s16)(owner->color_channels[value_index] >> 2);
-    entry->width = scaled_value;
+    entry->panel.width = scaled_value;
     if ((s16)owner->flags & NODE_REMOVE) {
         NODE_HEADER(entry)->flags = NODE_HEADER(entry)->flags | NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

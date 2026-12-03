@@ -44,7 +44,7 @@ void update_normalized_gray_fade(ActorActionEffectBody *countdownState, ObjectPo
     output->color.c.b = scaledRemaining;
     output->color.c.g = scaledRemaining;
     if (countdownState->remaining_count <= 0) {
-        ((u16 *)countdownState)[-1] |= 0x8000;
+        NODE_HEADER(countdownState)->flags |= 0x8000;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }
@@ -61,7 +61,7 @@ void update_saved_rgb_fade(T_80170E2C_FadeState *fade, ObjectPosition *unused, S
     output->color.c.b = (fade->blue * (s16)fade->remaining) / fade->divisor;
 
     if ((s16)fade->remaining <= 0) {
-        *(u16 *)((u8 *)fade - 2) |= NODE_REMOVE;
+        NODE_HEADER(fade)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -87,7 +87,7 @@ void update_growing_rotating_flash(GrowingRotatingFlashBody *effect, ObjectPosit
     }
 
     if ((s16)effect->lifetime <= 0) {
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -341,9 +341,9 @@ void create_targeted_motion_effect(ActorRecord *body, ObjectPosition *position, 
 void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *source_pos, SpriteFrameState *sprite_template, ActorRecord *actor) {
     ObjectNodeHeader *effect;
     ActorActionEffectBody *effect_state;
-    void *effect_data;
-    void *template_data;
+    SpriteFrameState *effect_sprite;
     ObjectPosition *linked_pos;
+    ObjectPosition *effect_position;
     u16 pos_offset[4];
 
     if ((actor->target) == 0 &&actor->target_tile_x >= 0) {
@@ -358,38 +358,28 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
     effect_state->divisor = 0xa;
     effect->update_callback = (void *)&update_normalized_gray_fade;
     effect_state->facing = actor->facing;
-    effect_data = effect->sprite;
-    template_data = sprite_template;
-    {
-        Blk16 *src_block = template_data;
-        Blk16 *dst_block = effect_data;
-        Blk16 *src_end = src_block + 3;
-        do {
-            *dst_block = *src_block;
-            dst_block++;
-            src_block++;
-        } while (src_block != src_end);
-    }
-    ((T_801714FC_S_801714FC_3 *)effect_data)->unk_1E = 0x1000;
-    ((T_801714FC_S_801714FC_3 *)effect_data)->unk_1C = 0x1000;
-    ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0E = 0x80;
-    ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0D = 0x80;
-    ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0C = 0x80;
-    ((T_801714FC_S_801714FC_3 *)effect_data)->unk_14 = ((T_801714FC_S_801714FC_3 *)effect_data)->unk_14 & 0xfff3;
+    effect_sprite = effect->sprite;
+    *effect_sprite = *sprite_template;
+    effect_sprite->scale_y = 0x1000;
+    effect_sprite->scale_x = 0x1000;
+    effect_sprite->color.c.b = 0x80;
+    effect_sprite->color.c.g = 0x80;
+    effect_sprite->color.c.r = 0x80;
+    effect_sprite->flags = effect_sprite->flags & 0xfff3;
     register_node(effect, project_sprite_chain);
-    (*(void * *)((u8 *)effect_data + 0x2c)) = (void *)&troll_ranged_effect_direction_frames;
-    select_sprite_entry(effect_data,
-        ((u8 *)&troll_ranged_effect_direction_frames)[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + (s32)actor->facing + 0x100) >> 9) & 7],
+    effect_sprite->frameTable = &troll_ranged_effect_direction_frames;
+    select_sprite_entry(effect_sprite,
+        troll_ranged_effect_direction_frames[(((s32)g_game_work.view.camera_rotation.parts.viewAngle + (s32)actor->facing + 0x100) >> 9) & 7],
         0);
-    effect_data = effect->position;
+    effect_position = effect->position;
     if ((actor->target) != 0 && (actor->flags14 & 0x04000000) == 0) {
         u8 *direction_offsets = troll_facing_effect_xy_offsets;
         linked_pos = NODE_HEADER((actor->target))->position;
-        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_02 = linked_pos->x.w.i
+        effect_position->x.w.i = linked_pos->x.w.i
         - ((*(s16 *)(direction_offsets + ((actor->facing >> 7) & 0x1c))) * 0x10);
-        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_06 = linked_pos->y.w.i
+        effect_position->y.w.i = linked_pos->y.w.i
         - ((*(s16 *)(direction_offsets + (((actor->facing >> 7) & 0x1c) + 2))) * 0x10);
-        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0A = linked_pos->z.w.i
+        effect_position->z.w.i = linked_pos->z.w.i
         - (entity_height_offsets[actor->target->species] >> 1);
         return;
     }
@@ -400,18 +390,18 @@ void create_actor_action_effect(ActorRecord *source_object, ObjectPosition *sour
             actor->target_tile_y = -actor->target_tile_y;
         }
         tile_x = actor->target_tile_x;
-        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_02 = (tile_x << 6) + 0x20;
+        effect_position->x.w.i = (tile_x << 6) + 0x20;
         tile_y = actor->target_tile_y;
-        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_06 = (tile_y << 6) + 0x20;
-        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0A = source_pos->z.w.i;
+        effect_position->y.w.i = (tile_y << 6) + 0x20;
+        effect_position->z.w.i = source_pos->z.w.i;
         {
             T_801714FC_S_801714FC_7 *source_data = ((T_801714FC_S_801714FC_6_pre *)source_object)[-1].unk_00;
             if (resolve_record_orientation_or_fallback(source_data->unk_08, source_data, pos_offset, 0) != 0) {
-                ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0A = ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0A + pos_offset[2];
+                effect_position->z.w.i = effect_position->z.w.i + pos_offset[2];
                 return;
             }
         }
-        ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0A = ((T_801714FC_S_801714FC_3 *)effect_data)->unk_0A - 0x28;
+        effect_position->z.w.i = effect_position->z.w.i - 0x28;
     }
 }
 
@@ -660,7 +650,7 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
         record_kind = 0x20;
         sprite->tile_y = saved_y;
         record_addr = result;
-        result->carried_item.unk_03 = record_kind;
+        result->carried_item.flags = record_kind;
         result->carried_item.unk_00 = call_position;
         result->carried_item.kind = alternate_kind;
         mode = spawn_flags & 3;

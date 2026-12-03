@@ -20,6 +20,7 @@
 #include "shared/dungeon_status.h"
 #include "records/Rec_D_80082E80.h"
 #include "shared/entity.h"
+#include "dungeon/monster/saber_action_frames.h"
 
 typedef struct {
     u32 words[12];

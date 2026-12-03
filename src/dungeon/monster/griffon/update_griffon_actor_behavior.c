@@ -85,7 +85,7 @@ void *spawn_griffon_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
         initialize_actor_sprite_and_animation(obj, part_a, part_b, kind_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = ((void *)update_griffon_actor_behavior);
+        actor->unk_8C.handler = update_griffon_actor_behavior;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;
@@ -1071,7 +1071,7 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
     }
 
     if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
-        action->unk_8C.address = ((void *)update_griffon_actor_behavior);
+        action->unk_8C.handler = update_griffon_actor_behavior;
         on_actor_status_updated(actor);
     }
 }
@@ -1225,7 +1225,7 @@ void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion,(u8)sprite->tile_x,(u8)sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.address = ((void *)update_griffon_actor_behavior);
+        action->unk_8C.handler = update_griffon_actor_behavior;
         g_dungeon_status.active_actor = 0;
         action->action_state_flags &= 0xFFF7;
         advance_status_timers(actor);
@@ -1342,7 +1342,7 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
         }
         advance_status_timers(object);
         object->pending_turn_updates--;
-        action->unk_8C.address = ((void *)update_griffon_actor_behavior);
+        action->unk_8C.handler = update_griffon_actor_behavior;
         object->target_tile_y = 0;
         object->target_tile_x = 0;
         (object->action_flags) &= 0x7FFF;
@@ -1411,7 +1411,7 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         sprite->flags &= 0xF7FF;
-        action->unk_8C.address = ((void *)update_griffon_actor_behavior);
+        action->unk_8C.handler = update_griffon_actor_behavior;
         advance_status_timers(object);
         if ((object->pending_turn_updates) > 0) {
             object->pending_turn_updates--;
@@ -1636,7 +1636,7 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
                 0);
             if (sprite->flags & 0x8000) {
                 actor->flags1C &= ~ACTOR_ASLEEP;
-                controller->unk_8C.address = ((void *)update_griffon_actor_behavior);
+                controller->unk_8C.handler = update_griffon_actor_behavior;
                 return;
             }
             {
@@ -1711,7 +1711,7 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
                     0);
                 if (sprite->flags & 0x8000) {
                     actor->flags1C &= ~ACTOR_ASLEEP;
-                    controller->unk_8C.address = ((void *)update_griffon_actor_behavior);
+                    controller->unk_8C.handler = update_griffon_actor_behavior;
                     return;
                 }
                 {
@@ -1739,7 +1739,7 @@ void update_sleeping_griffon(ActorRecord *controller, ObjectPosition *actor_inde
             sprite,(u8)(griffon_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
                         >> 9) & 7]),
             0);
-        controller->unk_8C.address = ((void *)update_griffon_actor_behavior);
+        controller->unk_8C.handler = update_griffon_actor_behavior;
         return;
 
         return;
@@ -1841,7 +1841,7 @@ void wait_for_griffon_mp(ActorRecord *controller, ObjectPosition *context, Sprit
 
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
-            controller->unk_8C.address = ((void *)update_griffon_actor_behavior);
+            controller->unk_8C.handler = update_griffon_actor_behavior;
         }
 
         return;
@@ -2000,7 +2000,7 @@ void expand_tinted_sprite_and_expire(PositionedSpriteEffectBody *effect, ObjectP
         next_ticks = (u16)effect->ticks_remaining - 1;
         effect->ticks_remaining = next_ticks;
         if ((next_ticks << 16) <= 0) {
-            *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
@@ -2058,15 +2058,15 @@ void wait_for_griffon_action_slot(ActorRecord *entity_data, ObjectPosition *unus
 }
 
 /* Advances the transition sprite, then restores the view tint to neutral and removes the effect. */
-void finish_griffon_effect_and_tint(MonsterTintTransition *task, void *context, u8 *input)
+void finish_griffon_effect_and_tint(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input)
 {
     s16 frames_left;
     GameWork *fade_state = &g_game_work;
 
     if (task->phase == 0) {
-        (*(s32 *)griffon_transition_sprite_source) = *(s32 *)(input + 8);
+        *(void **)griffon_transition_sprite_source = input->source;
         advance_sprite_animation_and_textures(input);
-        if (*(u16 *)(input + 0x14) & 0xE000) {
+        if (input->flags & 0xE000) {
             unlink_node(NODE_HEADER(task));
             task->ticks = 0x10;
             task->phase++;

@@ -16,8 +16,6 @@ struct TownVec;
 
 
 extern void initialize_actor_action_state(struct TownPlayerRecord *, ObjectPosition *, struct SpriteFrameState *);
-extern void apply_velocity_friction(ObjectPosition *);
-extern void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, struct TownVec **vec_ptr);
 
 /* Update the object and dispatch actions based on its value, timer, and state flags. */
 void update_object_and_dispatch_actions(TownPlayerRecord *timer_obj, ObjectPosition *object, SpriteFrameState *sprite) {

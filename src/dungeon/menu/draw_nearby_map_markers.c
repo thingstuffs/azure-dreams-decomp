@@ -12,19 +12,12 @@
 #include "records/Rec_D_80082E80.h"
 #include "sdk/libgte.h"
 
-extern u8 dungeon_floor_object_positions[];
+#include "dungeon/level/floor_object_positions.h"
 
 extern s16 get_tile_chebyshev_distance(Rec_D_80082E80 *start_record, Rec_D_80082E80 *end_record);
 
 
 
-
-typedef struct {
-    u8 pad[6];
-    u8 x;
-    u8 y;
-    u8 rest[16];
-} LargeMapEntry;
 
 /* Services pending redraw flags, then draws map markers for nearby monsters, dropped items, and large map entries. */
 void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody *unused_object) {
@@ -37,7 +30,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     DungeonItemPosition *mapEntry;
     DungeonFloorMarker *objectEntry;
     DungeonItemEntry *info;
-    LargeMapEntry *largeMapEntry;
+    DungeonFloorObjectPosition *position;
     s32 brightness;
     u8 *firstColour;
     void *firstContext;
@@ -161,7 +154,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     }
 
     playerAndIndex = 0;
-    largeMapEntry = (LargeMapEntry *)dungeon_floor_object_positions;
+    position = dungeon_floor_object_positions;
     info = floor_objects;
     colour[1] = 0x20;
     colour[2] = brightness;
@@ -169,13 +162,13 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     do {
         if (info[playerAndIndex].kind != 0 &&
             info[playerAndIndex].unk_00 != 0 &&
-            !(info[playerAndIndex].unk_03 & 0x40)) {
+            !(info[playerAndIndex].flags & 0x40)) {
             if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) ||
-                (!(info[playerAndIndex].unk_03 & 0x80) &&
-                 get_packed_tile_height(largeMapEntry[playerAndIndex].x,
-                               largeMapEntry[playerAndIndex].y))) {
-                append_map_dot_tile(largeMapEntry[playerAndIndex].x,
-                              largeMapEntry[playerAndIndex].y, colour, ordering_table);
+                (!(info[playerAndIndex].flags & 0x80) &&
+                 get_packed_tile_height(position[playerAndIndex].x,
+                               position[playerAndIndex].y))) {
+                append_map_dot_tile(position[playerAndIndex].x,
+                              position[playerAndIndex].y, colour, ordering_table);
             }
         }
         playerAndIndex++;

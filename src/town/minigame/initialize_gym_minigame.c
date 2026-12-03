@@ -11,7 +11,7 @@
 #include "town/scene.h"
 #include "town/data.h"
 
-#define NULL ((void *)0)
+#define NULL 0
 
 
 

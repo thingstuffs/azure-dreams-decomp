@@ -39,12 +39,12 @@ void update_object_state_and_size(SceneTileObject *object) {
         if (coord < 0) {
             coord += 0x1F;
         }
-        obj->x = (u16) ((coord >> 5) + 0x94);
+        obj->panel.x = (u16) ((coord >> 5) + 0x94);
         coord = (*coords_ref)->y.w.i;
         if (coord < 0) {
             coord += 0x1F;
         }
-        obj->y = (u16) ((coord >> 5) + 0x75);
+        obj->panel.y = (u16) ((coord >> 5) + 0x75);
         coord = (*coords_ref)->z.w.i;
         coord = 0 - coord;
         offset = coord >> 6;
@@ -55,16 +55,16 @@ void update_object_state_and_size(SceneTileObject *object) {
             offset = 0;
         }
         size = offset + 3;
-        obj->height = size;
-        obj->width = size;
-        obj->x =
-            (u16) (obj->x - offset);
-        obj->y =
-            (u16) (obj->y - offset);
+        obj->panel.height = size;
+        obj->panel.width = size;
+        obj->panel.x =
+            (u16) (obj->panel.x - offset);
+        obj->panel.y =
+            (u16) (obj->panel.y - offset);
         break;
     }
     case 2:
-        ((ObjectNodeHeader *)obj - 1)->flags |= NODE_REMOVE;
+        NODE_HEADER(obj)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }

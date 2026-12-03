@@ -83,7 +83,7 @@ void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, Object
             do {
                 dest_coord = axis * 2;
                 shape_row = ribbon_vertices + effect->segment_index * 0x60;
-                endpoint = (u8 *)(edge * 6 + (long)shape_row);
+                endpoint = (u8 *)(edge * 6 + (unsigned long)shape_row);
                 start_coord = (s16 *)dest_coord;
                 start_coord = (s16 *)((u8 *)start_coord + (s32)endpoint);
                 endpoint += dest_coord;

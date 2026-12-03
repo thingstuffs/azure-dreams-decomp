@@ -132,15 +132,9 @@ extern u8 nyuel_effect_load_done[ ];
 extern u32 nyuel_image_commands;
 extern u8 nyuel_image_load_done[ ];
 extern u8 picket_frame_set_8[ ];
-extern s32 scene_deferred_dispatch_address;
-extern s32 scene_idle_callback_address;
 extern u8 species_base_stats[ ];
 extern char stack_split_text[ ];
 extern u8 status_name_separator[ 12 ];
-extern s32 town_busy_countdown_address;
-extern s32 town_input_object_address;
-extern s32 town_radial_motion_address;
-extern s32 town_threshold_update_address;
 extern u8 unicorn_effect_load_done[ ];
 extern s32 unicorn_image_load_done[ ];
 

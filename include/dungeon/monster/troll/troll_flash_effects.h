@@ -118,23 +118,6 @@ typedef struct T_8017121C_Vec3u16 {
 
 typedef struct { s32 w0, w1, w2, w3; } Blk16;
 
-typedef struct T_801714FC_S_801714FC_3 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x5];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} T_801714FC_S_801714FC_3;   /* s0v in func_801714FC */
-
 typedef struct T_801714FC_S_801714FC_6_pre {
     void * unk_00;
     u8 pad_04[0x10];

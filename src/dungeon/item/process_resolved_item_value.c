@@ -1,5 +1,4 @@
 #include "shared/actor_status_ids.h"
-#include "engine/graphics.h"
 /* Directional item effects, moving sprite copies, and target completion messages. */
 #include "common.h"
 #include "dungeon/system/random.h"
@@ -33,62 +32,7 @@ extern DirectionTable resolved_item_direction_table;
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "dungeon/effect/sprite/directional_entries.h"
-
-typedef struct {
-    void * owner;
-    u16 * animation_flags;
-    u8 reserved_08[0x1];
-    u8 kind;
-    s16 phase;
-    u8 reserved_0c[0x72];
-    s16 direction;
-    u8 reserved_80[0x4];
-    u16 frame;
-    s16 complete;
-    s16 value;
-    u8 reserved_8a[0x16];
-    s8 tile_x;
-    s8 tile_y;
-    u8 reserved_a2[0x6];
-    void * spawned;
-    void * motion;
-} ResolvedEffect;
-typedef struct {
-    u8 reserved_00[0x2A];
-    u16 facing;
-    u8 reserved_2c[0x34];
-    s32 target;
-    u8 reserved_64[0xE];
-    u8 tile_x;
-    u8 tile_y;
-} ResolvedActor;
-typedef struct {
-    u8 reserved_00[0x58];
-    s16 phase;
-    s16 timer;
-    s16 range;
-    u8 reserved_5e[0x2];
-    s16 has_target;
-    u8 reserved_62[0x8];
-    u8 kind;
-    u8 reserved_6b[0x1];
-    u16 direction;
-    u8 reserved_6e[0x16];
-    void * owner;
-    s32 target;
-    void * controller;
-    s16 target_x;
-    s16 target_y;
-    s16 origin_x;
-    s16 origin_y;
-    s32 velocity_x;
-    s32 velocity_y;
-} ResolvedSpawn;
-typedef union {
-    s32 fixed;
-    struct { u16 fraction, whole; } half;
-} ResolvedCoordinate;
-typedef struct { ResolvedCoordinate axes[3]; } ResolvedMotion;
+#include "dungeon/effect/sprite/project_and_queue_shaded_quad.h"
 
 enum ResolvedEffectPhase {
     RESOLVED_EFFECT_INIT = 0,
@@ -100,8 +44,7 @@ enum ResolvedEffectPhase {
 
 /* Creates and follows a directional sprite copy, sets target status slot 29, and displays its
    completion message. */
-void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion *motion, void *sprite_arg) {
-    SpriteFrameState *sprite = sprite_arg;
+void process_resolved_item_value(ResolvedItemEffect *effect_state, ObjectPosition *motion, SpriteFrameState *sprite) {
     DirectionTable directions;
     s16 phase;
     s32 done_flag;
@@ -109,11 +52,11 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
     s32 source_packet_end;
     u16 next_frame;
     u16 frame;
-    ResolvedSpawn *spawn_state;
+    ResolvedItemProjectile *spawn_state;
     SpriteFrameState *owner_sprite;
     ObjectPosition *owner_motion;
     SpriteFrameState *spawn_sprite;
-    ResolvedActor *owner;
+    ActorRecord *owner;
     SpriteFrameState *source_sprite;
     ObjectNodeHeader *owner_header;
     ObjectNodeHeader *spawned;
@@ -122,9 +65,9 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
     void *packet_source;
     void *packet_destination;
 
-    owner = (ResolvedActor *)effect_state->next;
+    owner = effect_state->owner;
     directions = resolved_item_direction_table;
-    phase = (((ResolvedEffect *)effect_state)->phase);
+    phase = effect_state->phase;
     owner_header = NODE_HEADER(owner);
     owner_motion = (owner_header->position);
     source_sprite = (owner_header->sprite);
@@ -136,16 +79,16 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
         select_record_entry_and_value(sprite, ((u32)directional_sprite_entries), 0);
         direction = (owner->facing);
         shaded_effect_update_flag = 1;
-        (((ResolvedEffect *)effect_state)->direction) = (direction >> 9) & 7;
-        (((ResolvedEffect *)effect_state)->phase) = (s16) ((u16) (((ResolvedEffect *)effect_state)->phase) + 1);
+        effect_state->direction = (direction >> 9) & 7;
+        effect_state->phase = (s16) ((u16) effect_state->phase + 1);
         /* fallthrough */
     case RESOLVED_EFFECT_FOLLOW_OWNER:
-        (motion->axes[0].half.whole) = (u16) (((u16)(owner_motion->x.w.i)));
-        (motion->axes[1].half.whole) = (u16) (((u16)(owner_motion->y.w.i)));
-        (motion->axes[2].half.whole) = (u16) (((u16)(owner_motion->z.w.i)));
-        if (*(*(u16 * *)&effect_state->pprev) & 0x80) {
-            (((ResolvedEffect *)effect_state)->frame) = 0U;
-            (((ResolvedEffect *)effect_state)->phase) = (u16) (((ResolvedEffect *)effect_state)->phase) + 1;
+        motion->x.w.i = owner_motion->x.w.i;
+        motion->y.w.i = owner_motion->y.w.i;
+        motion->z.w.i = owner_motion->z.w.i;
+        if (*effect_state->animation_flags & 0x80) {
+            effect_state->frame = 0U;
+            effect_state->phase = (u16) effect_state->phase + 1;
             return;
         }
     default:
@@ -154,34 +97,34 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
         spawned = allocate_list_node(0x112, &scene_object_list_anchor.next);
         if (spawned != 0) {
             spawn_state = NODE_BODY(spawned);
-            (spawn_state->velocity_x) = (s32) (directions.v[(((ResolvedEffect *)effect_state)->direction)].x << 0x10);
-            (spawn_state->velocity_y) = (s32) (directions.v[(((ResolvedEffect *)effect_state)->direction)].y << 0x10);
+            (spawn_state->velocity_x) = (s32) (directions.v[effect_state->direction].x << 0x10);
+            (spawn_state->velocity_y) = (s32) (directions.v[effect_state->direction].y << 0x10);
             (spawn_state->phase) = 0;
             (spawn_state->owner) = owner;
-            (spawn_state->target) = (s32) (owner->target);
+            (spawn_state->target) = owner->target;
             (spawn_state->controller) = effect_state;
-            (spawn_state->kind) = (u8) (((ResolvedEffect *)effect_state)->kind);
-            (spawn_state->direction) = (u16) (((ResolvedEffect *)effect_state)->direction);
+            (spawn_state->kind) = effect_state->kind;
+            spawn_state->direction = effect_state->direction;
             owner_sprite = NODE_HEADER(owner)->sprite;
-            (((ResolvedEffect *)effect_state)->tile_x) = (s8) ((owner_sprite->tile_x) + dir_step_x[(((ResolvedEffect *)effect_state)->direction)]);
-            (((ResolvedEffect *)effect_state)->tile_y) = (s8) ((owner_sprite->tile_y) + dir_step_y[(((ResolvedEffect *)effect_state)->direction)]);
+            effect_state->tile_x = (s8) ((owner_sprite->tile_x) + dir_step_x[effect_state->direction]);
+            effect_state->tile_y = (s8) ((owner_sprite->tile_y) + dir_step_y[effect_state->direction]);
             if ((owner->target) != 0) {
-                (spawn_state->target_x) = (s16) (s8) (owner->tile_x);
-                (spawn_state->target_y) = (s16) (s8) (owner->tile_y);
+                (spawn_state->target_x) = (s8) (owner->target_tile_x);
+                (spawn_state->target_y) = (s8) (owner->target_tile_y);
                 (spawn_state->origin_x) = (s16) (owner_sprite->tile_x);
                 (spawn_state->origin_y) = (s16) (owner_sprite->tile_y);
                 (spawn_state->has_target) = 1;
-                (spawn_state->timer) = 0;
-                set_or_clear_actor_status_slot((owner->target), STATUS_DAMAGE_GUARD, (s8) (((u8) (((ResolvedEffect *)effect_state)->kind) >> 2) + 3 + (generate_random_value() & 3)));
+                (spawn_state->phase_timer) = 0;
+                set_or_clear_actor_status_slot((owner->target), STATUS_DAMAGE_GUARD, (s8) ((effect_state->kind >> 2) + 3 + (generate_random_value() & 3)));
                 packet_source = source_sprite;
             } else {
                 (spawn_state->range) = 0x20;
-                (spawn_state->timer) = 0;
+                (spawn_state->phase_timer) = 0;
                 (spawn_state->has_target) = 0;
                 packet_source = source_sprite;
             }
             source_packet_end = packet_source + 0x30;
-            (((ResolvedEffect *)effect_state)->complete) = 0;
+            effect_state->complete = 0;
             spawn_sprite = (spawned->sprite);
             packet_destination = spawn_sprite;
             spawn_sprite->color.c.b = 0x80;
@@ -197,30 +140,30 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
             spawn_sprite->frameTable = directional_projectile_frame_indices;
             select_sprite_entry(spawn_sprite, directional_projectile_frame_indices[(((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) (owner->facing) + 0x100) >> 9) & 7)], 0);
             spawn_motion = (spawned->position);
-            (spawn_motion->x.v) = (s32) (motion->axes[0].fixed);
-            (spawn_motion->y.v) = (s32) (motion->axes[1].fixed);
-            (spawn_motion->z.v) = (s32) (motion->axes[2].fixed);
-            (((ResolvedEffect *)effect_state)->spawned) = spawned;
-            (((ResolvedEffect *)effect_state)->motion) = spawn_motion;
-            (((ResolvedEffect *)effect_state)->value) = 0x63;
+            spawn_motion->x.v = motion->x.v;
+            spawn_motion->y.v = motion->y.v;
+            spawn_motion->z.v = motion->z.v;
+            effect_state->spawned = spawned;
+            effect_state->motion = spawn_motion;
+            effect_state->value = 0x63;
         }
-        (((ResolvedEffect *)effect_state)->phase) = (s16) ((u16) (((ResolvedEffect *)effect_state)->phase) + 1);
+        effect_state->phase = (s16) ((u16) effect_state->phase + 1);
         return;
     case RESOLVED_EFFECT_FOLLOW_COPY:
-        if ((((ResolvedEffect *)effect_state)->value) == 0x63) {
-            spawned = (((ResolvedEffect *)effect_state)->spawned);
-            follow_motion = (((ResolvedEffect *)effect_state)->motion);
+        if (effect_state->value == 0x63) {
+            spawned = effect_state->spawned;
+            follow_motion = effect_state->motion;
             if ((spawned->flags) & 0x8000) {
-                (((ResolvedEffect *)effect_state)->value) = 0;
+                effect_state->value = 0;
             } else {
-                (motion->axes[0].fixed) = (s32) (follow_motion->x.v);
-                (motion->axes[1].fixed) = (s32) (follow_motion->y.v);
-                (motion->axes[2].fixed) = (s32) (follow_motion->z.v);
+                motion->x.v = follow_motion->x.v;
+                motion->y.v = follow_motion->y.v;
+                motion->z.v = follow_motion->z.v;
             }
         }
-        if ((((ResolvedEffect *)effect_state)->complete) != 0) {
-            (((ResolvedEffect *)effect_state)->frame) = 0U;
-            (((ResolvedEffect *)effect_state)->phase) = (s16) ((u16) (((ResolvedEffect *)effect_state)->phase) + 1);
+        if (effect_state->complete != 0) {
+            effect_state->frame = 0U;
+            effect_state->phase = (s16) ((u16) effect_state->phase + 1);
             if ((owner->target) != 0) {
                 {
                     u8 *message_end;
@@ -238,15 +181,15 @@ void process_resolved_item_value(ObjectNodeHeader *effect_state, ResolvedMotion 
         }
         break;
     case RESOLVED_EFFECT_WAIT_SPRITES:
-        frame = (((ResolvedEffect *)effect_state)->frame);
+        frame = effect_state->frame;
         next_frame = frame + 1;
-        (((ResolvedEffect *)effect_state)->frame) = next_frame;
+        effect_state->frame = next_frame;
         if ((s16) next_frame >= 0xB) {
             done_flag = shaded_effect_update_flag;
-            (((ResolvedEffect *)effect_state)->frame) = frame;
+            effect_state->frame = frame;
             if (done_flag == 0) {
                 g_dungeon_status.active_actor = 0;
-                ((effect_state)[-1].flags) = (u16) (((effect_state)[-1].flags) | 0x8000);
+                NODE_HEADER(effect_state)->flags |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 return;
             }

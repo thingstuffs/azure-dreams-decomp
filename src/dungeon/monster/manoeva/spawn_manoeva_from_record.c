@@ -97,7 +97,7 @@ void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, Spri
         table_offset = find_linked_object_slot_index(spawn_data);
         table_base = dungeon_actor_ring_anchor;
         table_entry = (void *)(((s32)(table_offset << 0x10) >> 0xE) +
-                               (long)table_base);
+                               (unsigned long)table_base);
 
         previous_entity = table_entry->actor.unk_AC.address;
         table_entry->actor.unk_AC.address = entity;

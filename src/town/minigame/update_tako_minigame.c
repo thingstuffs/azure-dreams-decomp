@@ -186,7 +186,7 @@ case 5:
         }
         clear_alternate_texture_regions(2);
         reference_tile_object.primitive_color.word = 0x00808080;
-        ((ObjectNodeHeader *)state - 1)->flags |= NODE_REMOVE;
+        (NODE_HEADER(state))->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }

@@ -262,7 +262,7 @@ CachedPagedActionResult request_marked_item_use(CachedPagedMenu *menu)
     DungeonItemEntry *item;
     DungeonMenuItemSelection *selection;
 
-    menu->item->unk_03 |= 0x40;
+    menu->item->flags |= 0x40;
     selection = &selected_item_record_alias;
     item = menu->item;
     selection->request = USE_MARKED_SELECTED_ITEM;

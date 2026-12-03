@@ -35,7 +35,7 @@ static void *format_item_value_and_flag_marker(void *output, DungeonItemEntry *i
                           2, &text[0xB]);
             remap_flagged_string_bytes(&text[0xB]);
         }
-        if (item->unk_03 & 0x40) {
+        if (item->flags & 0x40) {
             text[0xD] = 0xA;
             text[0xE] = 0x7A;
         }

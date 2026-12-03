@@ -8,45 +8,15 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 
-typedef struct S_818BDB44_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_818BDB44_0;   /* obj in create_random_spin_effect */
-
-typedef struct S_818BDB44_1 {
-    u8 pad_00[0xE];
-    s16 unk_0E;
-    s16 unk_10;
-    s16 unk_12;
-    u16 unk_14;
-    s16 unk_16;
-    s32 unk_18;
-} S_818BDB44_1;   /* payload in create_random_spin_effect */
-
-typedef struct S_818BDB44_2 {
-    u8 pad_00[0x12];
-    u16 unk_12;
-    u8 pad_14[0x4];
-    s32 unk_18;
-} S_818BDB44_2;   /* arg0 in create_random_spin_effect */
-
 
    /* dst in create_random_spin_effect */
 
-typedef struct {
-    s32 words[6];
-} Copy24;
-
 
 /* Allocate and initialize a randomized object from the source and initial data. */
-s32 create_random_spin_effect(S_818BDB44_2 *source, ObjectPosition *init_data)
+s32 create_random_spin_effect(FacingTravelSpell *source, ObjectPosition *init_data)
 {
     ObjectNodeHeader *object;
-    S_818BDB44_1 *payload;
+    ColorCyclingShrinkEffect *payload;
     SpriteFrameState *part;
     s32 variant_random;
     s32 random_value;
@@ -56,17 +26,17 @@ s32 create_random_spin_effect(S_818BDB44_2 *source, ObjectPosition *init_data)
     if (object != 0) {
         payload = NODE_BODY(object);
         object->update_callback = D_80024F4C;
-        ((S_818BDB44_0 *)object)->unk_20 = source;
-        payload->unk_0E = 0;
-        payload->unk_10 = 0;
+        payload->owner = source;
+        payload->phase = 0;
+        payload->elapsed_ticks = 0;
 
         variant_random = rand();
-        payload->unk_12 = variant_random % 7;
-        payload->unk_14 = source->unk_12;
+        payload->color_step = variant_random % 7;
+        payload->duration = source->duration;
 
         random_value = rand();
-        payload->unk_16 = random_value % 0x1000;
-        payload->unk_18 = source->unk_18;
+        payload->orbit_angle = random_value % 0x1000;
+        payload->target = source->target;
 
         part = object->sprite;
         part->color.c.b = 0x80;
@@ -93,7 +63,7 @@ s32 create_random_spin_effect(S_818BDB44_2 *source, ObjectPosition *init_data)
             ObjectPosition *object_data;
             {
                 object_data = object->position;
-                *(Copy24 *)object_data = *(Copy24 *)init_data;
+                *object_data = *init_data;
                 return (s32)object;
             }
         }

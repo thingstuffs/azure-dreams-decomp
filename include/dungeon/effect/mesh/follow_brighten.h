@@ -82,14 +82,6 @@ typedef struct ovl_18d0850_818B0C3C_S_8002443C_2 {
     u8 pad_08[0x2];
     u16 unk_0A;
 } ovl_18d0850_818B0C3C_S_8002443C_2;
-typedef struct {
-    unsigned addr: 24;
-    unsigned len: 8;
-    u8 r0, g0, b0, code;
-} ovl_18d0850_818B0E10_P_TAG;
-#define ovl_18d0850_818B0E10_setaddr(p, _addr) (((ovl_18d0850_818B0E10_P_TAG *)(p))->addr = (u32)(_addr))
-#define ovl_18d0850_818B0E10_getaddr(p) (u32)(((ovl_18d0850_818B0E10_P_TAG *)(p))->addr)
-#define ovl_18d0850_818B0E10_addPrim(ot, p) ovl_18d0850_818B0E10_setaddr(p, ovl_18d0850_818B0E10_getaddr(ot)), ovl_18d0850_818B0E10_setaddr(ot, p)
 typedef struct ovl_18d0850_818B11B4_S_818B11B4_0 {
     u8 pad_00[0x10];
     s16 unk_10;

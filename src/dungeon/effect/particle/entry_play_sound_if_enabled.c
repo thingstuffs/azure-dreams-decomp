@@ -8,88 +8,41 @@
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 #include "records/Rec_D_80082E80.h"
-#include "shared/dungeon_moving_views.h"
 #include "dungeon/system.h"
 #include "dungeon/effect/particle.h"
 #include "engine/graphics.h"
 #include "dungeon/effect/particle/entry_play_sound_if_enabled.h"
 
-typedef struct S_818154FC_3_pre {
-    u8 * unk_00;
-    u8 pad_04[0x10];
-} S_818154FC_3_pre;
-
-typedef struct S_818154FC_3 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x34];
-    union { s32 s; void * u; u8 * p; } unk_60;   /* accessed as both */
-    u8 pad_64[0xE];
-    s8 unk_72;
-    s8 unk_73;
-} S_818154FC_3;
-
-typedef struct S_818154FC_4 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} S_818154FC_4;
-
-
-
-   /* map in func_818154FC */
-
-
-
-typedef struct S_818154FC_15_pre {
-    u8 * unk_00;
-    u8 pad_04[0x14];
-} S_818154FC_15_pre;
-
-typedef struct {
-    u8 bytes[0x20];
-} LocalPoints;
-
-typedef struct {
-    s16 x;
-    u16 y;
-} LocalPoint;
-
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-} Offset;
-
 /* cfail-repair: tf7-phase1-cache-v3 */
-extern LocalPoints attached_particle_points;
+extern AttachedParticleSteps attached_particle_points;
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/motion.h"
 extern void func_800246DC(void *effect, void *position);
 
 /* Updates an effect through attachment, spawning, tracking, and cleanup. */
 void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {
-    Offset offset;
-    LocalPoints points;
-    LocalPoint *point_base;
+    SpriteAttachmentVector offset;
+    AttachedParticleSteps points;
+    AttachedParticleStep *point_base;
     s32 state;
     u16 spawn_tick;
     u16 angle;
-    LocalPoints *point_table;
+    AttachedParticleSteps *point_table;
     ObjectPosition *spawn_position;
     ObjectNodeHeader *node;
-    S_818154FC_4 *parent_sprite;
+    SpriteFrameState *parent_sprite;
     ActorRecord *parent;
     ObjectNodeHeader *parent_node;
-    MovingPosition *parent_position;
+    ObjectPosition *parent_position;
     SpriteFrameState *spawn_sprite;
 
     parent = effect->spell.caster;
     point_table = &attached_particle_points;
     points = *point_table;
-    point_base = (LocalPoint *)&points;
+    point_base = points.direction;
     state = effect->spell.phase;
     parent_node = NODE_HEADER(parent);
-    parent_position = (MovingPosition *)parent_node->position;
+    parent_position = parent_node->position;
     effect->frame_count = (u16) (effect->frame_count + 1);
     switch (state) {
     case 0:
@@ -97,7 +50,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         select_record_entry_and_value(sprite, directional_sprite_entries, 0);
-        angle = ((S_818154FC_3 *)parent)->unk_2A;
+        angle = parent->facing;
         particle_effect_active = 1;
         effect->direction = (angle >> 9) & 7;
         effect->spell.phase++;
@@ -108,18 +61,18 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
             u16 final_z;
             s32 delta_z;
 
-            parent_sprite = (S_818154FC_4 *)parent_node->sprite;
-            if ((get_sprite_attachment_vector(parent_sprite->unk_08, parent_sprite, &offset, 0) != 0)
+            parent_sprite = parent_node->sprite;
+            if ((get_sprite_attachment_vector(parent_sprite->source, parent_sprite, &offset, 0) != 0)
                 || (parent_node->sprite->flags & 0x8000)) {
-                position->x.w.i = (u16) parent_position->x;
-                position->y.w.i = (u16) parent_position->y;
-                position_z = parent_position->z;
+                position->x.w.i = parent_position->x.w.i;
+                position->y.w.i = parent_position->y.w.i;
+                position_z = parent_position->z.w.i;
                 position->z.w.i = position_z;
                 if (!(parent_node->sprite->flags & 0x8000)) {
                     position->x.w.i = (u16) (position->x.w.i + offset.x);
                     position->y.w.i = (u16) (position->y.w.i + offset.y);
                     final_z = position->z.w.i;
-                    delta_z = offset.z;
+                    delta_z = (u16)offset.z;
                     final_z += delta_z;
                     position->z.w.i = final_z;
                 } else {
@@ -158,41 +111,29 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
 
                 work = NODE_BODY(node);
                 {
-                    s16 *entry;
+                    AttachedParticleStep *entry;
 
                     index = effect->direction;
-                    entry = (s16 *)((u8 *)point_base + index * 4);
-                    work->velocity_x = (s32)entry[0] << 16;
+                    entry = (AttachedParticleStep *)((u8 *)point_base + index * sizeof(*point_base));
+                    work->velocity_x = (s32)entry->x << 16;
                 }
                 {
-                    u16 *entry;
+                    AttachedParticleStep *entry;
 
                     index = effect->direction;
-                    entry = (u16 *)((u8 *)point_base + index * 4);
-                    work->velocity_y = (s32)entry[1] << 16;
+                    entry = (AttachedParticleStep *)((u8 *)point_base + index * sizeof(*point_base));
+                    work->velocity_y = (s32)entry->y << 16;
                 }
                 work->unk_2C = parent;
-                work->unk_30 = ((S_818154FC_3 *)parent)->unk_60.u;
+                work->unk_30 = parent->target;
                 work->chain_index =
                     (effect->phase_timer - 1) / 2;
                 work->spell_variant = effect->spell.variant;
                 work->direction = effect->direction;
 
-                {
-                    u8 *table_base = (u8 *)dir_step_x;
-
-                    index = effect->direction * 2;
-                    map = ((S_818154FC_3_pre *)parent)[-1].unk_00;
-                    effect->front_tile_x =
-                        map->tile_x + table_base[index];
-                }
-                {
-                    u8 *table_base = (u8 *)dir_step_y;
-
-                    index = effect->direction * 2;
-                    effect->front_tile_y =
-                        map->tile_y + table_base[index];
-                }
+                map = NODE_HEADER(parent)->sprite;
+                effect->front_tile_x = map->tile_x + dir_step_x[effect->direction];
+                effect->front_tile_y = map->tile_y + dir_step_y[effect->direction];
 
                 if (parent->target != NULL) {
                     s32 tile_distance;
@@ -211,7 +152,7 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                     }
 
                     compare_one = 1;
-                    motion = ((S_818154FC_15_pre *)(((S_818154FC_3 *)parent)->unk_60.p))[-1].unk_00;
+                    motion = NODE_HEADER(parent->target)->position;
                     if (effect->phase_timer == compare_one) {
                         s32 duration;
 

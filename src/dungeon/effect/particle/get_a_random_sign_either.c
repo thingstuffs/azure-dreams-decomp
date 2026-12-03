@@ -25,7 +25,7 @@ void lift_particle_above_terrain_and_age(ParticleWork *work, ObjectPosition *pos
     }
     work->lifetime = (u16)work->lifetime - 8;
     if (work->lifetime <= 0) {
-        *(u16 *)((u8 *)work - 2) |= NODE_REMOVE;
+        NODE_HEADER(work)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

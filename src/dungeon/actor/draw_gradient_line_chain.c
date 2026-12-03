@@ -7,6 +7,7 @@
 #include "common.h"
 #include "shared/object_node.h"
 #include "shared/game_work.h"
+#include "town/line_packets.h"
 #include "dungeon/actor.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_types.h"
@@ -23,11 +24,8 @@ typedef struct S_80024740_0 {
 } S_80024740_0;   /* node in draw_gradient_line_chain */
 
 
-typedef union PackedColor { u32 word; struct { u8 r; u8 g; u8 b; u8 code; } channel; } PackedColor;
-typedef struct LineG2 { u32 tag; PackedColor color0; s16 x0; s16 y0; PackedColor color1; s16 x1; s16 y1; } LineG2;
-
 /* Writes the packed start and end colors into the line primitive. */
-static __inline__ void init_line_colors(LineG2 *line, u32 color0, u32 color1) { line->color0.word = color0; line->color1.word = color1; }
+static __inline__ void init_line_colors(TownGradientLinePacket *line, u32 color0, u32 color1) { line->first_color = color0; line->second_color = color1; }
 
 /* Draw depth-sorted gradient lines for the linked nodes. */
 s32 draw_gradient_line_chain(S_80024740_0 *node)
@@ -37,36 +35,34 @@ s32 draw_gradient_line_chain(S_80024740_0 *node)
     s32 projection_flags;
     GameWork *town;
     GpuContext *render;
-    LineG2 *line;
+    TownGradientLinePacket *line;
     DR_MODE *draw_mode;
     ObjectNodeHeader *next_node;
     s16 start_depth;
     s32 mean_depth;
-    s32 ot_offset;
     s32 zero;
 
     town = &g_game_work;
     do {
         line = town->draw_buffer->packetCursor;
-        town->draw_buffer->packetCursor = (u8 *)line + 0x14;
+        town->draw_buffer->packetCursor = line + 1;
         init_line_colors(line, 0x202020, 0);
         SetLineG2(line);
         SetSemiTrans(line, 1);
         endpoint.vx = node->unk_1E;
         endpoint.vy = node->unk_22;
         endpoint.vz = node->unk_26;
-        start_depth = RotTransPers(&endpoint, (s32 *)&line->x0, &projection_param, &projection_flags);
-        mean_depth = (start_depth + RotTransPers((u8 *)node + 0xC, (s32 *)&line->x1, &projection_param,
+        start_depth = RotTransPers(&endpoint, &line->first_xy, &projection_param, &projection_flags);
+        mean_depth = (start_depth + RotTransPers((u8 *)node + 0xC, &line->second_xy, &projection_param,
                                                  &projection_flags)) >> 1;
         zero = 0;
         if ((u16)mean_depth < 0x1E0U) {
-            ot_offset = (s16)mean_depth * 4;
-            addPrim((u8 *)(ot_offset + (long)town->draw_buffer) + 0xB0, line);
+            addPrim(&town->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + (s16)mean_depth], line);
             render = town->draw_buffer;
             draw_mode = render->packetCursor;
             render->packetCursor = draw_mode + 1;
             SetDrawMode(draw_mode, 0, 0, GetTPage(zero, 1, zero, zero) & 0xFFFF, 0);
-            addPrim((u8 *)(ot_offset + (long)town->draw_buffer) + 0xB0, draw_mode);
+            addPrim(&town->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE + (s16)mean_depth], draw_mode);
         }
         next_node = NODE_HEADER(node)->chain_next;
         if (next_node != 0) {

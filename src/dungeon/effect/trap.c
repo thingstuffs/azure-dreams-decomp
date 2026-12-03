@@ -410,83 +410,36 @@ void advance_trap_effect_and_process_collisions(FivePartTargetEffectBody *effect
     }
 }
 
-typedef struct S_800CC4F0_0 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-    u8 pad_0C[0x2];
-    u16 unk_0E;
-    u8 pad_10[0x2];
-    u16 unk_12;
-} S_800CC4F0_0;   /* arg1 in update_directional_trap_effect */
-
-typedef struct S_800CC4F0_1 {
-    u16 unk_00;
-    u8 pad_02[0x2];
-    u16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-} S_800CC4F0_1;   /* arg0 in update_directional_trap_effect; pointer addresses record offset 0x2 */
-
 /* Updates directional motion, emits paired effects, and marks completion when the timer expires. */
-void update_directional_trap_effect(void *effect_data, S_800CC4F0_0 *position) {
+void update_directional_trap_effect(DirectionalTrapBody *effect, ObjectPosition *position) {
     u16 ticks_left;
 
-    position->unk_0E = (u16) (position->unk_0E + (rcos(((S_800CC4F0_1 *)((u8 *)effect_data - 0x2))->unk_06)
+    position->velocity_x.w.i = (u16) (position->velocity_x.w.i + (rcos(effect->direction)
         >> 6));
-    position->unk_12 = (u16) (position->unk_12 + (rsin(((S_800CC4F0_1 *)((u8 *)effect_data - 0x2))->unk_06)
+    position->velocity_y.w.i = (u16) (position->velocity_y.w.i + (rsin(effect->direction)
         >> 6));
-    if (((S_800CC4F0_1 *)((u8 *)effect_data - 0x2))->unk_08 == 0) {
-        create_tile_center_quad_effect((u16) position->unk_02 >> 6, (u16) position->unk_06 >> 6, position->unk_0A,
-            ((S_800CC4F0_1 *)((u8 *)effect_data - 0x2))->unk_06, 0, 1);
-        create_tile_center_quad_effect((u16) position->unk_02 >> 6, (u16) position->unk_06 >> 6, position->unk_0A,
-            ((S_800CC4F0_1 *)((u8 *)effect_data - 0x2))->unk_06, 1, 1);
+    if (effect->paired_segment == 0) {
+        create_tile_center_quad_effect((u16) position->x.w.i >> 6, (u16) position->y.w.i >> 6, position->z.w.i,
+            effect->direction, 0, 1);
+        create_tile_center_quad_effect((u16) position->x.w.i >> 6, (u16) position->y.w.i >> 6, position->z.w.i,
+            effect->direction, 1, 1);
     }
-    ticks_left = ((S_800CC4F0_1 *)((u8 *)effect_data - 0x2))->unk_04 - 1;
-    ((S_800CC4F0_1 *)((u8 *)effect_data - 0x2))->unk_04 = ticks_left;
+    ticks_left = effect->ticks_left - 1;
+    effect->ticks_left = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        ((S_800CC4F0_1 *)((u8 *)effect_data - 0x2))->unk_00 = (u16) (((S_800CC4F0_1 *)((u8 *)effect_data
-            - 0x2))->unk_00 | 0x8000);
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
 
 
-typedef struct DungeonObject
-{
-    s8 pad0[8];
-    struct TileCenterQuadVertex *position;
-    struct TileCenterQuadSprite *sprite;
-    void *update_callback;
-}
-DungeonObject;
-typedef struct TileCenterQuadVertex
-{
-    s8 pad0[2];
-    s16 start_x;
-    s8 pad4[2];
-    s16 start_y;
-    s8 pad8[2];
-    s16 start_z;
-    s8 padC[2];
-    s16 end_x;
-    s8 pad10[2];
-    s16 end_y;
-    s8 pad14[2];
-    s16 end_z;
-}
-TileCenterQuadVertex;
-
 /* Create a dungeon object at the tile center and initialize its rendering settings. */
 void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_value, s16 render_mode, u16 tail_config)
 {
-    DungeonObject *obj;
-    TileCenterQuadVertex *vertex;
-    TileCenterQuadVertex *tail_vertex;
-    TileCenterQuadSprite *packet;
+    ObjectNodeHeader *obj;
+    ObjectPosition *vertex;
+    DirectionalTrapBody *effect;
+    SpriteFrameState *packet;
     s32 packet_color;
     s16 world_x;
     s16 world_y;
@@ -500,15 +453,15 @@ void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_val
         world_x = ((tile_x << 0x10) >> 0xA) + 0x20;
         vertex = obj->position;
         packet_color |= 0x8080;
-        vertex->start_x = world_x;
-        vertex->end_x = world_x;
+        vertex->x.w.i = world_x;
+        vertex->velocity_x.w.i = world_x;
         world_y = ((tile_y << 0x10) >> 0xA) + 0x20;
-        vertex->start_y = world_y;
-        vertex->end_y = world_y;
-        vertex->start_z = z;
-        vertex->end_z = z;
+        vertex->y.w.i = world_y;
+        vertex->velocity_y.w.i = world_y;
+        vertex->z.w.i = z;
+        vertex->velocity_z.w.i = z;
         packet = obj->sprite;
-        packet->color = packet_color;
+        packet->color.word = packet_color;
         packet->source = tile_effect_quad_source;
         packet->flags = packet->flags | 0xC;
         if ((render_mode << 0x10) != 0) {
@@ -525,10 +478,10 @@ void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_val
             packet->tpage_abr = 0x60;
         }
         packet->depth_bias = 0x20;
-        tail_vertex = (TileCenterQuadVertex *) (((s8 *) obj) + 0x20);
-        *((s16 *) (((s8 *) tail_vertex) + 4)) = tail_value;
-        tail_vertex->start_x = 8;
-        tail_vertex->start_y = tail_config;
+        effect = NODE_BODY(obj);
+        effect->direction = tail_value;
+        effect->ticks_left = 8;
+        effect->paired_segment = tail_config;
     }
     return obj;
 }
@@ -725,31 +678,31 @@ s32 take_map_item_slot(ActorRecord *object, s16 slot)
     s8 count;
     s32 flags;
     DungeonItemEntry *map_base;
-    u8 *item_base;
+    DungeonFloorObjectPosition *item_base;
     DungeonItemEntry *entry;
-    u8 *item;
-    u8 * item_2;
+    DungeonFloorObjectPosition *item;
+    DungeonFloorObjectPosition *item_2;
     u8 *countp;
     s32 tail_index;
-    u8 *tail_base;
+    DungeonFloorObjectPosition *tail_base;
     s32 *color;
 
     if (object == 0) {
         map_base = floor_objects;
         index = slot;
         entry = index + map_base;
-        flags = entry->unk_03;
+        flags = entry->flags;
         if (flags & 0x80) {
             value = flags & 0x7F;
-            item_base = (u8 *)dungeon_floor_object_positions;
-            entry->unk_03 = value;
-            item = item_base + index * 24;
+            item_base = dungeon_floor_object_positions;
+            entry->flags = value;
+            item = &item_base[index];
             countp = &trap_resource_slot;
-            field = *(u16 *)(item + 0x14);
+            field = item->flags;
             count = *countp;
             field &= 0xF7FF;
             count++;
-            *(u16 *)(item + 0x14) = field;
+            item->flags = field;
             *countp = count;
         } else {
             return 1;
@@ -780,10 +733,10 @@ s32 take_map_item_slot(ActorRecord *object, s16 slot)
         trap_resource_slot = 0;
     }
 
-    tail_base = (u8 *)dungeon_floor_object_positions;
+    tail_base = dungeon_floor_object_positions;
     tail_index = slot;
-    item_2 = tail_base + tail_index * 24;
-    create_five_part_target_effect(item_2[6], item_2[7], *(s16 *)(item_2 + 0x12));
+    item_2 = &tail_base[tail_index];
+    create_five_part_target_effect(item_2->x, item_2->y, item_2->ground_height);
     play_sound_if_enabled(0x817);
     return 1;
 }
@@ -1332,7 +1285,7 @@ void tick_trap_effect_countdown(TrapOwnedTimedEffectBody *object)
     if (countdown <= 0) {
         apply_frog_status_if_eligible(object->owner, 0x10);
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        ((u16 *)object)[-1] |= NODE_REMOVE;
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -1372,7 +1325,7 @@ s32 trigger_step_trap_effect(ActorRecord *object) {
     s32 seed;
     s32 result;
     SpriteFrameState *entry;
-    void *effect;
+    ObjectNodeHeader *effect;
     TrapOwnedTimedEffectBody *effect_body;
 
     result = 1;
@@ -1405,8 +1358,8 @@ s32 trigger_step_trap_effect(ActorRecord *object) {
             result = 0;
             if (has_enough_available_nodes(2) != 0) {
                 effect = allocate_flagged_object_node(2);
-                *(u8 **)((u8 *)effect + 0x10) = D_800CD910;
-                effect_body = (u8 *)effect + 0x20;
+                effect->update_callback = D_800CD910;
+                effect_body = NODE_BODY(effect);
                 effect_body->owner = object;
                 effect_body->ticks_remaining = 0xC;
                 spawn_vertical_particle_burst(
@@ -1537,7 +1490,7 @@ void add_ground_item_value_at_tile(s16 x, s16 y, s32 amount)
     DungeonItemEntry *first_active;
     DungeonItemEntry *second_active;
     DungeonItemPosition *first_entry;
-    SecondEntry *second_entry;
+    DungeonFloorObjectPosition *second_entry;
 
     entry_index = 0;
     first_x = x;
@@ -1562,7 +1515,7 @@ void add_ground_item_value_at_tile(s16 x, s16 y, s32 amount)
         if (second_active->kind != 0 &&
             second_entry->x == second_x &&
             second_entry->y == second_y) {
-            second_entry->value += amount;
+            second_entry->ground_height += amount;
         }
         entry_index++;
     } while (entry_index < 32);
@@ -1572,7 +1525,7 @@ void add_ground_item_value_at_tile(s16 x, s16 y, s32 amount)
 void set_ground_item_value_at_tile(s16 x, s16 y, s16 value) {
     DungeonItemPosition *first_entry;
     DungeonItemEntry *first_status;
-    SecondEntry *second_entry;
+    DungeonFloorObjectPosition *second_entry;
     DungeonItemEntry *second_status;
     s32 first_index;
     s32 first_x;
@@ -1599,7 +1552,7 @@ void set_ground_item_value_at_tile(s16 x, s16 y, s16 value) {
         second_status = &floor_objects[first_index];
         second_entry = &dungeon_floor_object_positions[first_index];
         if (second_status->kind != 0 && second_entry->x == second_x && second_entry->y == second_y) {
-            second_entry->value = value;
+            second_entry->ground_height = value;
         }
         first_index++;
     } while (first_index < 32);
@@ -2245,7 +2198,7 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
 
                 g_dungeon_status.activity_counts.parts.pending_action_count -= 1;
             }
-            *(u16 *)((u8 *)den_event - 2) |= NODE_REMOVE;
+            NODE_HEADER(den_event)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }

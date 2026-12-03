@@ -1,3 +1,4 @@
+#include "dungeon/monster/kraken.h"
 #include "dungeon/level/unlink_entity_node_api.h"
 #include "dungeon/level.h"
 #include "shared/dungeon_height_query.h"
@@ -19,7 +20,7 @@ struct EntityLinkNode;
 
 
 /* Advance an entity through motion, fading, and removal. */
-void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, void *entity) {
+void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity) {
     s32 sound_flags;
     s32 velocity_x;
     s32 velocity_y;
@@ -32,7 +33,7 @@ void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFram
     u8 brightness;
 
     phase = state->action_phase;
-    direction_offset = (((ActorRecord *)entity)->movement_facing >> 8) & 0xE;
+    direction_offset = (entity->movement_facing >> 8) & 0xE;
     velocity_x = dir_step_x[direction_offset >> 1];
     velocity_y = dir_step_y[direction_offset >> 1];
     switch (phase) {
@@ -69,7 +70,7 @@ void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFram
         }
         state->action_phase = state->action_phase + 1;
     case 2:
-        status_flags = ((ActorRecord *)entity)->flags14;
+        status_flags = entity->flags14;
         if (status_flags & 0x4000) {
             if (!(status_flags & 0x20000000)) {
                 announce_familiar_defeat(entity);
@@ -113,7 +114,7 @@ void update_kraken_defeat(ActorRecord *state, ObjectPosition *motion, SpriteFram
             sound_flags = 0x300;
         }
         update_map_cell_flags_with_item_limit(sound_x, sound_y, sound_flags);
-        unlink_entity_node(entity);
+        unlink_entity_node((struct EntityLinkNode *)entity);
         ((ObjectRetirementFlags *)entity)[-1].flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;

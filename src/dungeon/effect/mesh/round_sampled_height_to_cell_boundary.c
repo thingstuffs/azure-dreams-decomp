@@ -12,7 +12,7 @@ s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y)
 {
     MapGrid *grid_info;
     u8 *state;
-    u8 *cell_table;
+    DungeonGenerationCell *cell_table;
     u16 cell_height;
     s32 height;
     s32 biased_height;
@@ -22,8 +22,7 @@ s16 round_sampled_height_to_cell_boundary(s32 grid_x, s32 grid_y)
     cell_table = generation_cells;
     grid_y = (s16)grid_y;
     grid_x = (s16)grid_x;
-    cell_height = *(u16 *)(cell_table +
-        ((grid_y << grid_info->shiftX) + grid_x) * 6 + 2);
+    cell_height = cell_table[(grid_y << grid_info->shiftX) + grid_x].value;
     height = sample_terrain_surface_height(*(u16 *)(state + 0xA4),
                            *(u16 *)(state + 0xA6),
                            *(u16 *)(state + 0xA8) - 0x20);

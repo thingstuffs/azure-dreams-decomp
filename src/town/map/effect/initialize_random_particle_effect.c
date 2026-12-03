@@ -27,7 +27,7 @@ extern s32 register_node(); /* Unprototyped: two, three or four arguments; retai
 
 
 /* Initialize a random effect angle and spawn its particle and textured children. */
-void initialize_random_particle_effect(MapParticleEffect *parent_core, ObjectPosition *origin, struct SpriteFrameState *sprite_unused)
+void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosition *origin, struct SpriteFrameState *sprite_unused)
 {
     s32 random_value;
     s32 quotient;
@@ -57,16 +57,16 @@ void initialize_random_particle_effect(MapParticleEffect *parent_core, ObjectPos
     quotient = random_value - quotient;
     /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: town/func_800BD550). */
     do {
-        parent_core->angle = quotient;
+        parent_core->unk_66 = quotient;
     } while (0);
-    parent_core->index = 0;
+    parent_core->effect_radius = 0;
     child_index = 0;
     do {
         child_obj = allocate_list_node(0x136, &NODE_HEADER(parent_core)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = retire_record_when_status_clear;
             register_node(child_obj, draw_linked_lit_meshes);
-            active_flag = parent_core->active_flag;
+            active_flag = parent_core->spawn_active;
             child_core = NODE_BODY(child_obj);
             child_core->parent = parent_core;
             child_core->angle = 0;
@@ -97,7 +97,7 @@ void initialize_random_particle_effect(MapParticleEffect *parent_core, ObjectPos
         if (child_obj != NULL) {
             child_obj->update_callback = spin_object_until_flag_clears;
             register_node(child_obj, draw_linked_sprites_clipped);
-            active_flag = parent_core->active_flag;
+            active_flag = parent_core->spawn_active;
             child_core = NODE_BODY(child_obj);
             child_core->parent = parent_core;
             child_core->index = child_index;
@@ -109,7 +109,7 @@ void initialize_random_particle_effect(MapParticleEffect *parent_core, ObjectPos
             texture_prim->color.c.r = 0x80;
             texture_prim->angle_x = 0x370;
             texture_prim->angle_y = 0;
-            texture_prim->angle_z = parent_core->angle + (child_index << 10);
+            texture_prim->angle_z = parent_core->unk_66 + (child_index << 10);
             texture_prim->scale_y = 0x1000;
             texture_prim->scale_x = 0x1000;
             child_pos = child_obj->position;
@@ -127,7 +127,7 @@ void initialize_random_particle_effect(MapParticleEffect *parent_core, ObjectPos
     if (child_obj != NULL) {
         child_obj->update_callback = spin_object_until_flag_clears;
         register_node(child_obj, draw_linked_sprites_clipped);
-        active_flag = parent_core->active_flag;
+        active_flag = parent_core->spawn_active;
         child_core = NODE_BODY(child_obj);
         child_core->parent = parent_core;
         child_core->active_flag = active_flag;
@@ -138,7 +138,7 @@ void initialize_random_particle_effect(MapParticleEffect *parent_core, ObjectPos
         texture_prim->color.c.r = 0x80;
         texture_prim->angle_x = 0x370;
         texture_prim->angle_y = 0;
-        texture_prim->angle_z = parent_core->angle;
+        texture_prim->angle_z = parent_core->unk_66;
         texture_prim->scale_y = 0x1000;
         texture_prim->scale_x = 0x1000;
         child_pos = child_obj->position;
@@ -153,7 +153,7 @@ void initialize_random_particle_effect(MapParticleEffect *parent_core, ObjectPos
     if (child_obj != NULL) {
         child_obj->update_callback = map_particle_child_update_address;
         register_node(child_obj, draw_linked_lit_meshes);
-        active_flag = parent_core->active_flag;
+        active_flag = parent_core->spawn_active;
         child_core = NODE_BODY(child_obj);
         child_core->parent = parent_core;
         child_core->active_flag = active_flag;
@@ -161,7 +161,7 @@ void initialize_random_particle_effect(MapParticleEffect *parent_core, ObjectPos
         particle_prim->scale_x = 0x1000;
         particle_prim->scale_y = 0x1000;
         particle_prim->offset_x = 0x1000;
-        particle_prim->angle_z = parent_core->angle;
+        particle_prim->angle_z = parent_core->unk_66;
         particle_prim->color.c.r = g_game_work.view.tint.parts.tint_r;
         particle_prim->color.c.g = g_game_work.view.tint.parts.tint_g;
         particle_prim->color.c.b = g_game_work.view.tint.parts.tint_b;

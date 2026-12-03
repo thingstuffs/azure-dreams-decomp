@@ -47,7 +47,7 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
             first_stopped = 1;
         }
         if (!first_stopped) {
-            DungeonTile *tile = &generation_cells[first_x + (first_y << settings->shiftX)];
+            DungeonGenerationCell *tile = &generation_cells[first_x + (first_y << settings->shiftX)];
             if (tile->flags & 4) {
                 first_count++;
                 tile->flags |= 0x80;
@@ -68,7 +68,7 @@ s16 mark_tiles_beside_direction(s16 direction, s16 origin_x, s16 origin_y) {
             second_stopped = 1;
         }
         if (!second_stopped) {
-            DungeonTile *tile = &generation_cells[second_x + (second_y << settings->shiftX)];
+            DungeonGenerationCell *tile = &generation_cells[second_x + (second_y << settings->shiftX)];
             if (tile->flags & 4) {
                 second_count++;
                 tile->flags |= 0x80;

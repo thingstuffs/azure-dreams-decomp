@@ -1,4 +1,6 @@
+#include "dungeon/effect/shaded_quad_scratch.h"
 #include "slus/stream_cue.h"
+#include "sdk/libgpu_packets.h"
 #include "common.h"
 #include "m2c_compat.h"
 #include "shared/dungeon_floor.h"
@@ -655,29 +657,6 @@ struct Scratch {
 
 extern s16 func_80069EF8(void);
 
-typedef union {
-    u32 word;
-    struct { u8 r, g, b, code; } bytes;
-} ParticleColor;
-typedef union {
-    u32 word;
-    struct { u16 x, y; } halves;
-} ParticlePoint;
-typedef union {
-    u32 word;
-    struct { u8 address[3], length; } bytes;
-} ParticleTag;
-typedef struct {
-    ParticleTag tag;
-    ParticleColor color0;
-    ParticlePoint point0;
-    ParticleColor color1;
-    ParticlePoint point1;
-    ParticleColor color2;
-    ParticlePoint point2;
-    ParticleColor color3;
-    ParticlePoint point3;
-} ParticleQuad;
 
 /* Advances particle levels and queues colored quads in the dungeon ordering table. */
 s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
@@ -686,16 +665,15 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
     GameWork *root_slot = &g_game_work;
     Scratch *scratch;
     s16 particle_index = 0;
-    u8 *projection_param = (u8 *)0x1F800090;
-    u8 *projection_flags;
+    s32 *projection_param = &PACKED_SHADED_QUAD_SCRATCH->depth_cue;
+    s32 *projection_flags;
 
     object->count = 0;
     scratch = (Scratch *)0x1F800000;
     scratch->ordering_table = &g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE];
     scratch->values[0] = origin[1];
-    projection_flags = (u8 *)scratch;
     scratch->values[1] = origin[3];
-    projection_flags = (u8 *)((u32)projection_flags | 0x94);
+    projection_flags = &PACKED_SHADED_QUAD_SCRATCH->gte_flag;
     scratch->values[2] = origin[5];
     for (; particle_index < 32; particle_index++) {
         {
@@ -711,8 +689,11 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
         }
         {
             s32 particle_offset = particle_index;
-            ((ParticleQuad *)packet_cursor)->color0.word = 0;
-            ((ParticleQuad *)packet_cursor)->color1.word = 0;
+            {
+                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                *(u32 *)&quad->red0 = 0;
+                *(u32 *)&quad->red1 = 0;
+            }
             scratch->x70 = scratch->values[0] +
                 ((rcos((particle_offset + (object->coord << 6)) << 7) << 4) >> 11);
             scratch->x78 = scratch->x70;
@@ -731,29 +712,41 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
                 } else if (level < 16) {
                     intensity = intensity / (16 - level);
                 }
-                ((ParticleQuad *)packet_cursor)->color2.bytes.r = (*(s32 *)((u8 *)object->state + 0x14) & 1) ? intensity : 0;
-                ((ParticleQuad *)packet_cursor)->color3.bytes.r = ((ParticleQuad *)packet_cursor)->color2.bytes.r;
-                ((ParticleQuad *)packet_cursor)->color2.bytes.g = (*(s32 *)((u8 *)object->state + 0x14) & 4) ? intensity : 0;
-                ((ParticleQuad *)packet_cursor)->color3.bytes.g = ((ParticleQuad *)packet_cursor)->color2.bytes.g;
-                ((ParticleQuad *)packet_cursor)->color2.bytes.b = (*(s32 *)((u8 *)object->state + 0x14) & 2) ? intensity : 0;
-                ((ParticleQuad *)packet_cursor)->color3.bytes.b = ((ParticleQuad *)packet_cursor)->color2.bytes.b;
+                {
+                    POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                    quad->red2 = (*(s32 *)((u8 *)object->state + 0x14) & 1) ? intensity : 0;
+                    quad->red3 = quad->red2;
+                    quad->green2 = (*(s32 *)((u8 *)object->state + 0x14) & 4) ? intensity : 0;
+                    quad->green3 = quad->green2;
+                    quad->blue2 = (*(s32 *)((u8 *)object->state + 0x14) & 2) ? intensity : 0;
+                    quad->blue3 = quad->blue2;
+                }
             }
 
-            scratch->length = RotTransPers(&scratch->x70, (void *)(packet_cursor + 8),
+            scratch->length = RotTransPers(&scratch->x70, (s32 *)&((POLY_G4 *)packet_cursor)->x0,
                 projection_param, projection_flags);
-            ((ParticleQuad *)packet_cursor)->point1.word = ((ParticleQuad *)packet_cursor)->point0.word;
-            ((ParticleQuad *)packet_cursor)->point1.halves.x += 4;
-            scratch->length += RotTransPers(&scratch->x78, (void *)(packet_cursor + 24),
+            {
+                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                *(u32 *)&quad->x1 = *(u32 *)&quad->x0;
+                quad->x1 += 4;
+            }
+            scratch->length += RotTransPers(&scratch->x78, (s32 *)&((POLY_G4 *)packet_cursor)->x2,
                 projection_param, projection_flags);
-            ((ParticleQuad *)packet_cursor)->point3.word = ((ParticleQuad *)packet_cursor)->point2.word;
-            ((ParticleQuad *)packet_cursor)->point3.halves.x += 2;
+            {
+                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                *(u32 *)&quad->x3 = *(u32 *)&quad->x2;
+                quad->x3 += 2;
+            }
             scratch->length >>= 1;
-            ((ParticleQuad *)packet_cursor)->tag.bytes.length = 8;
-            ((ParticleQuad *)packet_cursor)->color0.bytes.code = 58;
+            {
+                POLY_G4 *quad = (POLY_G4 *)packet_cursor;
+                ((GpuLinkTag *)&quad->tag)->len = 8;
+                quad->code = 58;
+            }
             {
                 AddPrim(scratch->ordering_table + scratch->length,
                     (void *)packet_cursor);
-                packet_cursor += 36;
+                packet_cursor += sizeof(POLY_G4);
             }
             SetDrawMode((void *)packet_cursor, 0, 0, 96, 0);
             AddPrim(scratch->ordering_table + scratch->length,

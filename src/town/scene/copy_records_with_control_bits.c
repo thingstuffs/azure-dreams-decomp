@@ -4,7 +4,7 @@
 #include "town/scene.h"
 
 /* Copies records through the end marker, patches control fields, and returns the destination end. */
-u8 *copy_records_with_control_bits(u8 *dst, u8 *src, s32 control_bits, u8 byte_value)
+u8 *copy_records_with_control_bits(u8 *dst, u8 *src, s32 control_bits, s32 byte_value)
 {
     u8 *field_cursor;
     u32 high_bits;

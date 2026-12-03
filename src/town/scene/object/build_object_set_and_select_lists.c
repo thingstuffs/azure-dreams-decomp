@@ -48,7 +48,7 @@ extern struct MaskedSceneRecord *find_masked_record_and_initialize(void *, void 
 
 
 /* Builds the object-set table and grouped object-select lists, then reports their counts and the CD-header count. */
-void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)
+void build_object_set_and_select_lists(TownObjectSet *records, void *ost_w, void *osel_w)
 {
     register TownCdHeaderEntry *cd_header_entry;
     s32 *pp;
@@ -63,7 +63,6 @@ void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)
     register s32 previous_group;
     s32 cdhd_cnt;
     register s32 record_index;
-    s32 scaled_index;
     S_8001A044_3 *record;
     S_8001A044_4 *direct_record;
     register S_8001A044_8 *group_data;
@@ -81,11 +80,10 @@ void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)
 
         record_index = 0;
         p = ost_w;
-        if (*records != 0) {
+        if (records->flags != 0) {
             data_page = (TownResidentPage *)0x80010000;
             do {
-                scaled_index = record_index * 8;
-                flag_bits = *(s32 *)(((scaled_index - record_index) * 4) + (u8 *)records);
+                flag_bits = records[record_index].flags;
                 group_bits = flag_bits >> 0x13;
                 flag_bits = flag_bits >> 0x17;
                 bank_bits = flag_bits & 1;
@@ -121,8 +119,7 @@ void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)
                     }
                 }
                 record_index += 1;
-                scaled_index = record_index * 8;
-            } while (*(s32 *)(((scaled_index - record_index) * 4) + (u8 *)records) != 0);
+            } while (records[record_index].flags != 0);
         }
 
         callbacks = town_scene_root->services;
@@ -134,10 +131,10 @@ void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)
     previous_group = 0;
     pp = (s32 *)((u8 *)osel_w - 4);
     record_index = previous_group;
-    if (*records != 0) {
+    if (records->flags != 0) {
         list_page = (TownResidentPage *)0x80010000;
         do {
-            record_flags = *(s32 *)((((record_index * 8) - record_index) * 4) + (u8 *)records);
+            record_flags = records[record_index].flags;
             flag_bits = record_flags >> 0x18;
             group_id = flag_bits & 0x3F;
             if (group_id != previous_group) {
@@ -162,7 +159,7 @@ void build_object_set_and_select_lists(s32 *records, void *ost_w, void *osel_w)
                 *pp = 0;
             }
             record_index += 1;
-        } while (*(s32 *)((record_index * 0x1C) + (u8 *)records) != 0);
+        } while (records[record_index].flags != 0);
     }
 
     town_scene_root->services->callback_168

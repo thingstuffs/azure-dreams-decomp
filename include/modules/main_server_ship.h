@@ -1,6 +1,7 @@
 #ifndef MAIN_SERVER_SHIP_H
 #define MAIN_SERVER_SHIP_H
 #include "common.h"
+#include "sdk/libc.h"
 
 struct CardSaveImage;
 
@@ -11,14 +12,14 @@ typedef struct CallbackSet { card_event_callback_fn value[5]; } CallbackSet;
 typedef struct CallbackWork { CallbackSet first; s32 pad; CallbackSet second; } CallbackWork;
 typedef struct MainCardDirectoryEntry { u8 name[0x18]; s32 size; u8 tail[0xC]; } MainCardDirectoryEntry;
 #include "frontend/card.h"
-extern u8 card_event_error_format[];
+extern const char card_event_error_format[];
 extern u8 card_server_filename[];
 extern CallbackSet card_software_handlers;
 extern CallbackSet card_hardware_handlers;
-extern u8 D_80020084[];
-extern s32 boot_card_paths[];
-extern u8 D_80027F20[];
-extern u8 boot_card_slot_names[];
+extern const char D_80020084[];
+extern const char *const boot_card_paths[];
+extern const char D_80027F20[];
+extern const char *const boot_card_slot_names[];
 extern s32 card_status_repeats[];
 extern s32 card_last_status[];
 extern s32 card_presence_repeats[];
@@ -46,17 +47,11 @@ extern void _card_wait(s32 channel);
 extern s32 func_8006A024(s32 event);
 extern s32 func_8006A084(void);
 extern s32 func_8006A094(void);
-extern s32 printf(const char *, ...);
 extern void exit(s32 status) __attribute__((noreturn));
-extern void strcpy(void *dest, s32 source);
-extern void strcat(void *dest, void *source);
 #include "sdk/libapi.h"
 
 /* Complete member contracts, one prototype per line. */
 #include "main.h"
-s32 card_boot_timeout_operation(void);
-void card_boot_cache_save_header(s32 entry_index, struct CardSaveImage *source);
-void card_boot_store_save_xor_checksum(struct CardSaveImage *save);
 s32 card_boot_verify_save_xor_checksum(struct CardSaveImage *save);
 s32 card_boot_write_save_via_temporary_path(s32 slot, struct CardSaveImage *save);
 s32 card_boot_load_save_and_clear_marker(s32 entry_index, struct CardSaveImage *save, s32 update_entry);

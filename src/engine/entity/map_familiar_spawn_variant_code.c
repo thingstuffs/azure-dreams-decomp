@@ -19,7 +19,7 @@ void map_familiar_spawn_variant_code(DungeonItemEntry *input)
 
     if (entrySelector->unk_00 == 0x16) {
         S_800E3E48 *entries = familiar_record_storage;
-        u8 entryCode = entries[entrySelector->unk_03 & 0x1F].field_0x48;
+        u8 entryCode = entries[entrySelector->flags & 0x1F].field_0x48;
         u8 mappedCode;
 
         if (entryCode == 0xD) {

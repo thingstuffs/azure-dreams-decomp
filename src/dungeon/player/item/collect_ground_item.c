@@ -81,7 +81,7 @@ s32 collect_ground_item(Ctx *ctx, char *text, SpriteFrameState *sprite, Unit *un
     message_handle = get_unused_text_buffer();
     message = write_text_byte_and_advance(8, message_handle);
     if (held_item_kind_alias != 0) {
-        clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_you_are_on_tail_message, append_item_name_with_value(&dungeon_ground_items[item_id], expand_text_control_codes(dungeon_ground_item_you_are_on_first_lead_message,
+        clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[item_id], expand_text_control_codes(dungeon_ground_item_you_are_on_first_lead_message,
             message))));
         display_text_with_fullwidth_adjustment(message_handle);
         return 1;
@@ -91,7 +91,7 @@ s32 collect_ground_item(Ctx *ctx, char *text, SpriteFrameState *sprite, Unit *un
     if ((GAME_STATE->log.head.flags & 1) == 0) {
         if ((sys->buttons & 0x20) != 0) {
             append_packed_action_record(unit, 64, 0, 0);
-            clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_you_are_on_tail_message, append_item_name_with_value(&dungeon_ground_items[item_id], expand_text_control_codes(dungeon_ground_item_you_are_on_second_lead_message,
+            clear_byte_and_advance(expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[item_id], expand_text_control_codes(dungeon_ground_item_you_are_on_second_lead_message,
                 message))));
             display_text_with_fullwidth_adjustment(message_handle);
             return 1;
@@ -149,7 +149,7 @@ s32 collect_ground_item(Ctx *ctx, char *text, SpriteFrameState *sprite, Unit *un
         slot_index = free_slot;
         entry_index = free_entry;
         if ((slot_index < 0) || (entry_index < 0)) {
-            message = expand_text_control_codes(dungeon_ground_item_you_are_on_tail_message, append_item_name_with_value(&dungeon_ground_items[(s16) item_lookup], expand_text_control_codes(dungeon_ground_item_you_are_on_third_lead_message,
+            message = expand_text_control_codes(dungeon_ground_item_underfoot_message_suffix, append_item_name_with_value(&dungeon_ground_items[(s16) item_lookup], expand_text_control_codes(dungeon_ground_item_you_are_on_third_lead_message,
                 write_text_byte_and_advance(10, expand_text_control_codes(dungeon_ground_item_bag_full_message, message)))));
         } else {
             stored_id = item_lookup;

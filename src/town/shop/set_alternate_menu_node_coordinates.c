@@ -4,5 +4,7 @@
 
 
 void set_alternate_menu_node_coordinates(ObjectNodeHeader *node) {
-    set_alternate_menu_entry_coordinates(NODE_BODY(node));
+    StorageMenuObject *menu = NODE_BODY(node);
+
+    set_alternate_menu_entry_coordinates(menu);
 }

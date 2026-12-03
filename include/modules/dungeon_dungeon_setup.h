@@ -75,14 +75,6 @@ typedef struct dungeon_setup_802835B8_S_800165B8_1 {
     s32 unk_DC;
     s32 unk_E0;
 } dungeon_setup_802835B8_S_800165B8_1;
-typedef struct dungeon_setup_802835B8_S_800165B8_2 {
-    u8 pad_00[0x10];
-    u8 unk_10;
-    u8 pad_11[0x1];
-    u8 unk_12;
-    u8 pad_13[0x3];
-    u16 unk_16;
-} dungeon_setup_802835B8_S_800165B8_2;
 typedef struct dungeon_setup_802835B8_S_800165B8_3 {
     u8 pad_00[0x8];
     s32 unk_08;
@@ -212,7 +204,7 @@ typedef struct dungeon_setup_802842A0_S_800172A0_3 {
 extern u8 monster_spawn_records;
 extern dungeon_setup_80283000_ColorState lower_draw_context;
 extern u8 D_80080AA0[16];
-extern u8 generation_cells[16];
+#include "dungeon/level/generation_cell.h"
 extern void set_continuation_value(void *);
 void file_load_com(void *);
 s32 load_dungeon_sprite_bundle(void);

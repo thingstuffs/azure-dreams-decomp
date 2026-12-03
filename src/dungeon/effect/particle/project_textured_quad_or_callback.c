@@ -34,7 +34,7 @@ void (*const dungeon_1894800_entry)(TargetParticleStatusSpellBody *, ObjectPosit
 #include "dungeon/effect/screen.h"
 
 /* Applies a directional effect and reports the result for flagged entities. */
-void apply_water_protect_status(void *entity, s32 direction, void *unused)
+void apply_water_protect_status(ActorRecord *entity, s32 direction, void *unused)
 {
     void *message_start;
     void *message_end;
@@ -49,11 +49,11 @@ void apply_water_protect_status(void *entity, s32 direction, void *unused)
         if (set_or_clear_actor_status_slot(
                 entity, STATUS_WATER_PROTECT,
                 ((get_random_scaled_value(direction & 0xFF) + 4) << 24) >> 24) << 16) {
-            if (*(s32 *)((u8 *)entity + 0x14) & ACTOR_PARTY_MEMBER) {
+            if (entity->flags14 & ACTOR_PARTY_MEMBER) {
                 adjust_source_value_and_finalize(entity, water_protect_text);
                 return;
             }
-        } else if (*(s32 *)((u8 *)entity + 0x14) & ACTOR_PARTY_MEMBER) {
+        } else if (entity->flags14 & ACTOR_PARTY_MEMBER) {
             message_end = get_unused_text_buffer();
             message_start = message_end;
             message_end = expand_text_control_codes(no_effect_target_prefix, message_end);
@@ -668,7 +668,6 @@ void create_terrain_seeking_point_effect(
 }
 
 
-extern SphereSpriteSource spark_burst_sprite_source;
 
 /* Per-state particle step: the c4 state spawns 0x20 randomised sparks in one do-while. */
 void spawn_randomized_spark_burst(TexturedSparkSphereBody *p, ObjectPosition *unused, SpriteFrameState *context)
@@ -879,7 +878,7 @@ void update_effect_quad_and_completion(RotatingEffectQuadBody *effect, ObjectPos
             return;
         }
     }
-    (*(u16 *)((u8 *)effect + -2)) |= NODE_REMOVE;
+    (NODE_HEADER(effect)->flags) |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 #include "shared/entity_height_offsets.h"
@@ -976,10 +975,9 @@ typedef struct DirectionOffset {
     s16 x;
     u16 y;
 } DirectionOffset;
-typedef union DirectionOffsetCopy {
+typedef struct DirectionOffsetTable {
     DirectionOffset pairs[8];
-    u8 bytes[32];
-} Copy32;
+} DirectionOffsetTable;
 
 
 typedef struct {
@@ -988,26 +986,16 @@ typedef struct {
     u16 z;
 } Vec3s;
 
-typedef u16 H16;
-
-typedef struct {
-    H16 x;
-    H16 y;
-} Pair;
-
 /* These resident data/code addresses are not present in the catalog for this
  * cold overlay row; the binds retain real link-resolved symbols. */
 
-const Copy32 textured_quad_octant_offsets = {{ {8, 0}, {8, 8}, {0, 8}, {-8, 8}, {-8, 0}, {-8, 65528}, {0, 65528}, {8, 65528} }};
-extern SphereSpriteSource animated_effect_sprite_source;
-extern SphereSpriteSource animated_effect_burst_sprite_source;
-extern SphereSpriteSource animated_effect_target_sprite_source;
+const DirectionOffsetTable textured_quad_octant_offsets = {{ {8, 0}, {8, 8}, {0, 8}, {-8, 8}, {-8, 0}, {-8, 65528}, {0, 65528}, {8, 65528} }};
 
 /* Moves an effect toward its target, emits particles, changes target colors, and applies a timed status. */
 void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, ObjectPosition *entity, SpriteFrameState *sprite)
 {
     Vec3s delta;
-    Copy32 copy;
+    DirectionOffsetTable copy;
     ActorRecord *obj;
     S_800259D8_1 *base;
     S_800259D8_5 *entry;
@@ -1037,11 +1025,11 @@ void update_animated_effect_sprite(TargetParticleStatusSpellBody *effect, Object
         sprite->scale_y = setup;
         sprite->scale_x = setup;
     }
-        *(SphereSpriteSource *)((u8 *)effect + 0xA2) = animated_effect_sprite_source;
+        effect->sprite_part = animated_effect_sprite_source;
         {
             s32 init_value;
             u16 init_count;
-            sprite->source = (u8 *)effect + 0xA2;
+            sprite->source = &effect->sprite_part;
             init_value = (obj->facing >> 9) & 7;
             (&sphere_particle_effect_updated)[0] = 1;
             init_count = effect->spell.phase + 1;
@@ -1109,20 +1097,18 @@ L0_adjust_z:
                     s32 resident_copy;
                     resident_delta = entity->x.w.i;
                     resident_delta = resident_delta - entry->unk_00.w.i;
-                    resident_copy = *(s16 *)((u8 *)&copy + (effect->direction << 2));
+                    resident_copy = copy.pairs[effect->direction].x;
                     resident_delta = abs(resident_delta);
                     resident_copy = abs(resident_copy);
                     effect->travel_ticks = resident_delta / resident_copy;
                 } else {
-                    Pair *cp;
                     s32 cidx;
                     s32 resident_delta;
                     s32 resident_copy;
                     resident_delta = entity->y.w.i;
-                    cidx = effect->direction << 2;
+                    cidx = effect->direction;
                     resident_delta = resident_delta - entry->unk_04.w.i;
-                    cp = (Pair *)&copy;
-                    resident_copy = ((Pair *)((u8 *)cp + cidx))->y;
+                    resident_copy = copy.pairs[cidx].y;
                     resident_delta = abs(resident_delta);
                     resident_copy = (s32)((u32)resident_copy << 16) >> 16;
                     resident_copy = abs(resident_copy);
@@ -1133,19 +1119,16 @@ L0_adjust_z:
             {
                 effect->travel_ticks = 0x80;
                 effect->dest_x = entity->x.w.i +
-                    (((Pair *)((u8 *)&copy + (effect->direction << 2)))->x << 7);
+                    ((u16)copy.pairs[effect->direction].x << 7);
                 effect->dest_y = entity->y.w.i +
-                    (((Pair *)((u8 *)&copy + (effect->direction << 2)))->y *
+                    (copy.pairs[effect->direction].y *
                      (u16)effect->travel_ticks);
                 effect->dest_z = obj->ground_height - 0x50;
             }
         }
         {
-            Pair *cp = (Pair *)&copy;
-            entity->velocity_x.v =
-                (s16)((Pair *)((u8 *)cp + (effect->direction << 2)))->x << 16;
-            entity->velocity_y.v =
-                ((Pair *)((u8 *)cp + (effect->direction << 2)))->y << 16;
+            entity->velocity_x.v = copy.pairs[effect->direction].x << 16;
+            entity->velocity_y.v = copy.pairs[effect->direction].y << 16;
         }
         entity->velocity_z.v =
             ((effect->dest_z << 16) - entity->z.v) /
@@ -1210,9 +1193,9 @@ L0_adjust_z:
     case 2:
         if (effect->flicker_phase == 0) {
             effect->flicker_phase = 1;
-            effect->unk_AA += 0x18;
+            effect->sprite_part.u0 += 0x18;
         } else {
-            effect->unk_AA -= 0x18;
+            effect->sprite_part.u0 -= 0x18;
             effect->flicker_phase = 0;
         }
         result = check_adjacent_tile_height_clearance(entity->x.w.i, entity->y.w.i,
@@ -1267,9 +1250,9 @@ L1_calc:
     case 3:
         if (effect->flicker_phase == 0) {
             effect->flicker_phase = 1;
-            effect->unk_AA += 0x18;
+            effect->sprite_part.u0 += 0x18;
         } else {
-            effect->unk_AA -= 0x18;
+            effect->sprite_part.u0 -= 0x18;
             effect->flicker_phase = 0;
         }
         {
@@ -1330,9 +1313,9 @@ L1_calc:
             sprite->color.c.b = ((30 - effect->phase_timer) * 0xE0) / 30;
             if (effect->flicker_phase == 0) {
                 effect->flicker_phase = 1;
-                effect->unk_AA += 0x18;
+                effect->sprite_part.u0 += 0x18;
             } else {
-                effect->unk_AA -= 0x18;
+                effect->sprite_part.u0 -= 0x18;
                 effect->flicker_phase = 0;
             }
             i = 0;

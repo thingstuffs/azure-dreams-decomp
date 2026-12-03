@@ -29,17 +29,13 @@
 
    /* entity in apply_holy_beam_tile_item */
 
-typedef struct S_800C2CDC_2 {
-    u8 pad_00[0x20];
-    s16 unk_20;
-} S_800C2CDC_2;   /* object_fields in apply_holy_beam_tile_item */
-
 /* Creates an object at the entity position, updates its state, and decrements the global count. */
 s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, s16 action_type) {
     SpriteFrameState *entity;
-    s32 object_fields;
-    D_800E39C8_entry *entries;
-    s32 object;
+    CentralChildEffectState *placed_effect;
+    DungeonFloorObjectPosition *entries;
+    ObjectNodeHeader *node;
+    s32 text;
     void *handle;
     s16 entry_index;
 
@@ -50,29 +46,29 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
     }
 
     entity = ((SpriteLinkPrefixView *)body)[-1].sprite;
-    object = create_central_and_child_effects(entity->tile_x,
+    node = (ObjectNodeHeader *)create_central_and_child_effects(entity->tile_x,
                            entity->tile_y,
                            body->ground_height, 7, object_data->unk_00);
-    if (object == 0) {
+    if (node == 0) {
         return 0;
     }
 
     play_sound_if_enabled(0x816);
-    object_fields = object + 0x20;
+    placed_effect = NODE_BODY(node);
     entry_index = place_floor_trap_at_tile(entity->tile_x,
                           entity->tile_y,
-                          body->ground_height, 6, object);
+                          body->ground_height, 6, node);
     entries = dungeon_floor_object_positions;
-    ((S_800C2CDC_2 *)object_fields)->unk_20 = entry_index;
-    entries[entry_index].field8 = 0;
+    placed_effect->item_position_index = entry_index;
+    entries[entry_index].sprite_source_word = 0;
 
     handle = get_unused_text_buffer();
-    object = write_text_byte_and_advance(8, handle);
+    text = write_text_byte_and_advance(8, handle);
 
     if (action_type == 13) {
-        object = write_status_prefix_bytes(expand_text_control_codes(holy_beam_period,
+        text = write_status_prefix_bytes(expand_text_control_codes(holy_beam_period,
                     append_entity_display_text(body, expand_text_control_codes(holy_beam_after_item_name_text,
-                        append_item_name_with_value(object_data, object)))));
+                        append_item_name_with_value(object_data, text)))));
 
         if (!(body->flags1C & ACTOR_PLAYER_SIDE) &&
             body->species < 0x31) {
@@ -83,7 +79,7 @@ s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, 
                           entity->tile_y, 0x300);
         }
 
-        clear_byte_and_advance(object);
+        clear_byte_and_advance(text);
         display_text_with_fullwidth_adjustment(handle);
     }
 

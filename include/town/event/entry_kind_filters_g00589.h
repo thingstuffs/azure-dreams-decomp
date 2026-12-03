@@ -18,6 +18,5 @@ extern u8 takoyaki_item_response;
 extern s32 *item_query_group_response_tables[];
 
 /* Functions defined in this translation unit. */
-s32 classify_listed_entry_type(struct DungeonItemEntry *entry);
 
 #endif

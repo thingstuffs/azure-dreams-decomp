@@ -669,7 +669,7 @@ void advance_radial_grid_age_and_expire(void *object_arg) {
 }
 
 typedef struct Quad {
-    u32 tag;
+    GpuLinkTag tag;
     u32 color0;
     u32 xy0;
     u32 color1;
@@ -679,11 +679,6 @@ typedef struct Quad {
     u32 color3;
     u32 xy3;
 } Quad;
-
-typedef struct {
-    u32 addr : 24;
-    u32 len : 8;
-} P_TAG;
 
 /* Draw fading radial grids of shaded quads for the linked effects. */
 s32 draw_fading_radial_effect_grid(void *effect_data) {
@@ -822,8 +817,8 @@ s32 draw_fading_radial_effect_grid(void *effect_data) {
                                 column_limit = last_vertex - first_cell;
                             }
 
-                            ((P_TAG *)quad)->addr = ((P_TAG *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr;
-                            ((P_TAG *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr = (u32)quad;
+                            quad->tag.addr = ((GpuLinkTag *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr;
+                            ((GpuLinkTag *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr = (u32)quad;
                         } while (column < column_limit);
                     }
                     row++;
@@ -844,8 +839,8 @@ s32 draw_fading_radial_effect_grid(void *effect_data) {
             texture_page = func_80066460(0, 2, 0, 0);
             SetDrawMode(draw_mode, 0, 0, texture_page & 0xffff, 0);
 
-            ((P_TAG *)draw_mode)->addr = ((P_TAG *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr;
-            ((P_TAG *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr = (u32)draw_mode;
+            ((GpuLinkTag *)draw_mode)->addr = ((GpuLinkTag *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr;
+            ((GpuLinkTag *)&gw->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])->addr = (u32)draw_mode;
         }
 
         next_effect = *(u8 **)((u8 *)effect_data - 8);

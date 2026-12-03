@@ -15,7 +15,7 @@ void reset_entry_flags(void) {
     GAME_STATE->carry.player.f4C = 0xFF;
     GAME_STATE->carry.player.f4D = 0xFF;
     for (i = 0; i < 20; i++) {
-        GAME_STATE->items[i].unk_03 &= 0x5F;
+        GAME_STATE->items[i].flags &= 0x5F;
         *(s32 *)(base + 0x304 + i * 0x54) &= ~0x4000;
     }
     base = (u8 *)0x80010000;

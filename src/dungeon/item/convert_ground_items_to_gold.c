@@ -88,7 +88,7 @@ s32 convert_ground_items_to_gold(ActorRecord *target, s32 action, s16 action_typ
                 slot_state->unk_00 = ITEM_GOLD_COIN;
                 slot_data->sprite_source_word = lookup_item_category_mapped_value(ITEM_KIND_COIN, ITEM_GOLD_COIN);
                 slot_state->amount = random_dungeon_range_16(0x10, 0x18);
-                slot_state->unk_03 = 1;
+                slot_state->flags = 1;
             }
             slot_data++;
         }

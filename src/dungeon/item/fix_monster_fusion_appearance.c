@@ -61,7 +61,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *data, s
                     entity->carried_item.unk_00 = data->unk_00;
                     entity->carried_item.kind = data->kind;
                     entity->carried_item.amount = data->amount;
-                    entity->carried_item.unk_03 = data->unk_03;
+                    entity->carried_item.flags = data->flags;
                     entity->status_flags |= 0x800000;
                     create_colored_effect_with_event(NODE_HEADER(entity), 0x20A0A0, 0x702);
                     stored = 1;

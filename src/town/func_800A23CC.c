@@ -34,7 +34,7 @@ void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entr
     entry->unk_00 = source_entry->unk_00;
     entry->kind = source_entry->unk_01;
     entry->amount = source_entry->unk_02;
-    entry->unk_03 = source_entry->unk_03;
+    entry->flags = source_entry->unk_03;
     if (entry->kind == 0x13) {
         memset(&town_actor_scratch, 0, 0x54);
         func_80042640(&town_actor_scratch, entry->unk_00);
@@ -51,7 +51,7 @@ void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entr
         detail_dst = (record_index * 0x54) + (u8 *)0x80010324;
         detail_src = get_mode_table_entry(entry->unk_00);
         *(TownSlotModeDetails *)detail_dst = *(TownSlotModeDetails *)detail_src;
-        entry->unk_03 = (u8) ((entry->unk_03 & 0xC0) | record_index);
+        entry->flags = (u8) ((entry->flags & 0xC0) | record_index);
     }
     slot_base = (void *)0x80010000;
     slot = (slot_index * 4) + slot_base;

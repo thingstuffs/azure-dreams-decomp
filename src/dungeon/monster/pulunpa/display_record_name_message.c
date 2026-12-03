@@ -7,6 +7,7 @@
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 #include "shared/object_node.h"
+#include "dungeon/monster/pulunpa_action_data.h"
 /* Builds and displays a message containing the record's name between fixed text. */
 void display_record_name_message(void *record)
 {

@@ -73,8 +73,6 @@ typedef struct S_80084960
 S_80084960;
 extern S_80084960 audio_channel_controls[16];
 extern void apply_tone_parameter_command(S_80084960 *e);
-extern void audio_reset_sequence_tracks_and_channels(void);
 /* Applies a channel control change and updates affected voices. */
-void audio_apply_channel_control(u8 channel, u8 control, u32 value);
 
 #endif

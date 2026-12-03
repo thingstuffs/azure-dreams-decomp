@@ -132,10 +132,7 @@ void update_person_global_state(void *object, s32 call_arg, ObjectPosition *valu
 void step_heading_turn_sequence_reversed(TownObjectRecord *sequence);
 
 extern u8 D_800CDA6C[];
-extern s32 D_800D5360[];
-extern s32 D_800D54BC[];
 extern s32 flag_bits_reset_heading_entries[];
-extern s32 D_800D5540[];
 extern s32 update_after_flag_clear_heading_entries[];
 extern s32 actor_state_switch_heading_entries[];
 extern s32 mother_event_object_state_heading_entries[];
@@ -145,7 +142,6 @@ extern u8 D_800D61F4[];
 extern u8 D_800D6200[];
 extern s32 reaction_object_heading_entries[];
 extern s32 entity_action_state_heading_entries[];
-extern s32 D_800D6A70[];
 extern u16 D_80100D62;
 
 extern s8 D_80082710;

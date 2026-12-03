@@ -25,4 +25,6 @@ typedef struct TownInitialPosition {
     u16 y;
 } TownInitialPosition;
 
+extern TownInitialPosition catalog_grid_layout[5];
+
 #endif

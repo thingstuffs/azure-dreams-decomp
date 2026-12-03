@@ -10,27 +10,6 @@ struct DisplayPositionWords;
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
 typedef void (*DispatchFunc)(void *context, void *self);
-typedef struct ovl_1830850_81810888_S_80025888_0 {
-    u8 pad_00[0x4];
-    void * unk_04;
-    void * unk_08;
-} ovl_1830850_81810888_S_80025888_0;
-typedef struct ovl_1830850_81810888_S_80025888_1 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} ovl_1830850_81810888_S_80025888_1;
-typedef struct ovl_1830850_81810888_S_80025888_2 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} ovl_1830850_81810888_S_80025888_2;
-typedef struct ovl_1830850_81810888_S_80025888_3 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} ovl_1830850_81810888_S_80025888_3;
-typedef struct ovl_1830850_81810888_S_80025888_4 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} ovl_1830850_81810888_S_80025888_4;
 typedef struct {
     u8 pad0[0xC];
     s32 value;
@@ -60,29 +39,6 @@ typedef struct ovl_1830850_818109CC_S_800259CC_2 {
     s32 unk_28;
 } ovl_1830850_818109CC_S_800259CC_2;
 typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    void *unk14;
-    u8 pad18[0x3C];
-    s32 unk54;
-} ovl_1830850_81810A0C_DungeonArg;
-typedef struct ovl_1830850_81810BF4_Entity {
-    s32 state;
-    u8 pad_04[0x44];
-    void *object;
-} ovl_1830850_81810BF4_Entity;
-typedef struct ovl_1830850_81810C4C_S_80025C4C_0 {
-    u8 pad_00[0x4];
-    s32 * unk_04;
-} ovl_1830850_81810C4C_S_80025C4C_0;
-typedef struct ovl_1830850_81810C58_S_80025C58_0 {
-    u8 pad_00[0x4];
-    u8 ** unk_04;
-} ovl_1830850_81810C58_S_80025C58_0;
-typedef struct {
     u8 f0;
     u8 f1;
     u8 f2;
@@ -104,89 +60,42 @@ typedef struct ovl_1830850_81810CD8_S_80025CD8_0 {
 } ovl_1830850_81810CD8_S_80025CD8_0;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 typedef struct S_800491F4 S_800491F4;
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} ovl_1830850_81810D9C_S_8002E5D8;
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} ovl_1830850_81810D9C_S_8002E5E8;
-typedef struct {
-    s32 unk0;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-    s16 unkC;
-    u8 unkE;
-    u8 unkF;
-} ovl_1830850_81810D9C_PatchRecord;
-typedef struct {
-    s32 unk0;
-    ovl_1830850_81810D9C_PatchRecord *unk4;
-    ovl_1830850_81810D9C_S_8002E5E8 *unk8;
-} ovl_1830850_81810D9C_Owner;
-typedef struct {
-    u32 unk0;
-    s16 unk4;
-    s16 unk6;
-    s16 unk8;
-    s16 unkA;
-} ovl_1830850_81810E3C_PatchRecord;
-typedef struct {
-    void *unk0;
-    ovl_1830850_81810E3C_PatchRecord *unk4;
-} ovl_1830850_81810E3C_Owner;
-typedef struct {
-    u8 pad0[0x74];
-    u8 *unk74;
-} ovl_1830850_81810E3C_Source;
-typedef struct {
-    u8 pad00[0x38];
-    s32 unk38[3];
-    u8 pad44[0x54 - 0x44];
-    s32 unk54;
-    s32 unk58[7];
-    s32 unk74;
-} ovl_1830850_818110CC_Unk818110CC;
-typedef struct ovl_1830850_81811168_DungeonSub81811168 {
-    u8 pad00[0x50];
-    s32 value50;
-    s32 value54;
-} ovl_1830850_81811168_DungeonSub81811168;
+/* The head places the whole chain. The linked parts each supply their own position. */
+typedef struct ItemWindowDrawRoot {
+    s32 draw_commands;
+    MenuDisplayBlock *block;
+    DisplayPositionWords *vector;
+    struct ItemMenuPart *next;
+} ItemWindowDrawRoot;
+
+/* Inventory editor body allocated by create_item_window. */
+typedef struct ItemWindowBody {
+    s32 opening_step;
+    s32 repeat_ticks;
+    s32 selected_action;
+    s32 item_kind;
+    s32 enabled;
+    ObjectNodeHeader *owner;
+    u8 pad_18[4];
+    MenuDisplayBlock display;
+    DisplayPositionWords position;
+    DisplayPositionWords part_vector;
+    ItemWindowDrawRoot draw_root;
+    struct ItemMenuPart **parts;
+    s32 buffers[7];
+    u8 *commands;
+} ItemWindowBody;
 typedef struct ovl_1830850_81811168_DungeonObj81811168 {
     u8 pad00[0xC];
-    void *field0C;
+    ItemWindowDrawRoot *draw_root;
     u8 pad10[0xE];
     u16 flags1E;
-    ovl_1830850_81811168_DungeonSub81811168 sub20;
+    ItemWindowBody body;
 } ovl_1830850_81811168_DungeonObj81811168;
 typedef struct ovl_1830850_81811250_S_80026250_0 {
     u8 pad_00[0x14];
     void **unk_14; /* handle slot of an object later flagged by flag_optional_object_for_removal */
 } ovl_1830850_81811250_S_80026250_0;
-typedef struct ovl_1830850_818112EC_S_800262EC_0 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-    u8 pad_14[0x40];
-    s32 unk_54;
-} ovl_1830850_818112EC_S_800262EC_0;
-typedef struct ovl_1830850_81811314_S_80026314_0 {
-    u8 pad_00[0x10];
-    s32 unk_10;
-    u8 pad_14[0x40];
-    s32 unk_54;
-} ovl_1830850_81811314_S_80026314_0;
-typedef struct ovl_1830850_81811340_S_80026340_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x48];
-    s32 unk_54;
-} ovl_1830850_81811340_S_80026340_0;
 extern DispatchFunc inventory_menu_handlers[];
 extern ovl_1830850_818108B8_ItemCategory item_category_groups[];
 extern void free_item_data_slot(int first_value, int second_value);
@@ -212,24 +121,24 @@ extern void release_null_terminated_entries(void *);
 #include "engine/graphics.h"
 void flag_optional_object_for_removal(void *object);
 void dispatch_item_window_action(void *context, s32 handler_index);
-void set_item_window_cursor_row(ovl_1830850_81810888_S_80025888_0 *pair, s32 index);
+void set_item_window_cursor_row(struct ItemMenuPart **parts, s32 index);
 s32 inventory_menu_returns_zero(void *menu);
 void restore_item_text_before_edit(void *item_object);
 void select_item_window_entry_data(void *object);
 s32 is_final_action_text_empty(Rec_func_80025850_arg0 *context);
-void handle_item_window_input(ovl_1830850_81810A0C_DungeonArg *menu);
+void handle_item_window_input(ItemWindowBody *menu);
 void update_inventory_menu(void *menu);
-void step_inventory_open_animation(ovl_1830850_81810BF4_Entity *entity);
-void clear_item_window_entry_data(ovl_1830850_81810C4C_S_80025C4C_0 *entry);
-void set_item_window_entry_default_data(ovl_1830850_81810C58_S_80025C58_0 *dest);
+void step_inventory_open_animation(ItemWindowBody *entity);
+void clear_item_window_entry_data(struct ItemMenuPart **parts);
+void set_item_window_entry_default_data(struct ItemMenuPart **parts);
 void *init_action_row_sprites(void *entryBuffer);
 void init_large_editor_descriptor(ovl_1830850_81810CD8_S_80025CD8_0 *packet);
-void init_item_window_display_defaults(void *unused, ovl_1830850_81810D9C_Owner *owner, ovl_1830850_81810D9C_S_8002E5D8 *patch,
-                   ovl_1830850_81810D9C_S_8002E5E8 *state);
-void initialize_item_window_layout(ovl_1830850_81810E3C_Source *source, ovl_1830850_81810E3C_Owner **owners);
+void init_item_window_display_defaults(void *unused, ItemWindowDrawRoot *owner, MenuDisplayBlock *patch,
+                                       DisplayPositionWords *state);
+void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart **owners);
 void initialize_text_editor_context(void *object, s32 range_start, s32 initial_value, s32 text_addr);
 void init_item_window_object(void *object, s32 init_value, s32 init_value_2, s32 init_value_3);
-s32 allocate_item_window_buffers(ovl_1830850_818110CC_Unk818110CC *state, s32 input);
+s32 allocate_item_window_buffers(ItemWindowBody *state, s32 input);
 void release_item_window_handle(ovl_1830850_81811250_S_80026250_0 *context);
 void enable_item_window(s32 object_addr);
 #endif

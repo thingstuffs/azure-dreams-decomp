@@ -18,6 +18,7 @@
 #include "dungeon/monster/manoeva.h"
 #include "sdk/libc.h"
 #include "dungeon/system.h"
+#include "dungeon/monster/manoeva/direction_frames.h"
 
 typedef __SIZE_TYPE__ uptr;
 

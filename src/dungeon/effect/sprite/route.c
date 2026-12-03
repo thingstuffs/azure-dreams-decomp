@@ -1007,7 +1007,7 @@ void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Ve
             state->counter84 = ticks;
             if (pending == 0) {
                 g_dungeon_status.active_actor = 0;
-                ((u16 *)state)[-1] |= NODE_REMOVE;
+                NODE_HEADER(state)->flags |= NODE_REMOVE;
                 object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             } else {
                 linked_point_effect_updated[0] = 0;

@@ -59,7 +59,7 @@ s32 select_item_data(DungeonItemEntry *item, s32 *out_mode)
     }
     else
         if (item->kind == ITEM_KIND_FAMILIAR) {
-            data_addr = 0x80010324 + ((item->unk_03 & 0x1F) * 0x54);
+            data_addr = 0x80010324 + ((item->flags & 0x1F) * 0x54);
         }
     else {
         ItemCategory *category_table;

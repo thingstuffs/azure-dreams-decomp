@@ -17,35 +17,6 @@ typedef struct S_80172610_2 {
     s16 unk_2A;
 } S_80172610_2;   /* base in update_boss_actor_direction_state */
 
-typedef struct S_80172610_3 {
-    u8 pad_00[0x12];
-    u16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-    u8 pad_20[0xC];
-    u8 * unk_2C;
-} S_80172610_3;   /* linked in update_boss_actor_direction_state */
-
-typedef struct S_80172610_4 {
-    u8 pad_00[0x6];
-    s16 unk_06;
-    u8 pad_08[0xA];
-    u16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-    u8 pad_20[0xC];
-    u8 * unk_2C;
-} S_80172610_4;   /* context in update_boss_actor_direction_state */
-
-
-   /* output in update_boss_actor_direction_state */
-
-   /* source in update_boss_actor_direction_state */
-
 typedef struct S_80172610_8 {
     u8 pad_00[0x9A];
     u8 unk_9A;
@@ -62,7 +33,7 @@ void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_dat
     ObjectNodeHeader *owner;
     S_80172610_2 *base;
     register u8 *saved_base;
-    S_80172610_3 *linked;
+    SpriteFrameState *linked;
     ObjectPosition *source;
     s32 facing_index;
     s32 direction_index;
@@ -78,7 +49,7 @@ void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_dat
     output = output_data;
     context = context_data;
     owner = actor->unk_AC.address;
-    linked = (S_80172610_3 *)owner->sprite;
+    linked = owner->sprite;
     source = owner->position;
     base = (S_80172610_2 *)NODE_BODY(owner);
     saved_base = (u8 *)base;
@@ -92,7 +63,7 @@ void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_dat
         advance_sprite_animation_and_textures(context);
     }
 
-    if (linked->unk_2C == ghosh_frame_set_2) {
+    if (linked->frameTable == ghosh_frame_set_2) {
         advance_sprite_animation_and_textures(context);
         advance_sprite_animation_and_textures(context);
     }
@@ -103,17 +74,17 @@ void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_dat
     if (old_angle != new_angle) {
         actor->facing = new_angle_bits;
         facing_index = ((g_game_work.view.camera_rotation.parts.viewAngle + new_angle + 0x100) >> 9) & 7;
-        select_sprite_entry(context, (*((((S_80172610_4 *)context)->unk_2C) + facing_index)), 0);
+        select_sprite_entry(context, (*(((u8 *)context->frameTable) + facing_index)), 0);
     }
 
     direction_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
     direction_short = direction_index;
     if (actor->sprite_direction != direction_short) {
-        select_sprite_entry(context, (*((((S_80172610_4 *)context)->unk_2C) + direction_short)), 0);
+        select_sprite_entry(context, (*(((u8 *)context->frameTable) + direction_short)), 0);
         actor->sprite_direction = direction_index;
     }
 
-    context->flags = linked->unk_14;
+    context->flags = linked->flags;
     output->x.w.i = source->x.w.i;
     output->y.w.i = source->y.w.i;
     output->z.w.i = source->z.w.i;
@@ -121,9 +92,9 @@ void update_boss_actor_direction_state(ActorRecord *actor_data, void *output_dat
     effect_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7;
     effect = view_direction_depth_biases[effect_index];
     context->depth_bias = effect << 2;
-    context->scale_x = linked->unk_1C;
-    context->scale_y = linked->unk_1E;
-    context->clut = linked->unk_12;
+    context->scale_x = linked->scale_x;
+    context->scale_y = linked->scale_y;
+    context->clut = linked->clut;
 
     if (owner->flags & 0x8000) {
         NODE_HEADER(actor)->flags |= NODE_REMOVE;

@@ -11,7 +11,7 @@ s32 check_shop_entry_type_and_flags(DungeonItemEntry *entry) {
         return 0;
     }
     if (value == 0x19) {
-        flags = entry->unk_03;
+        flags = entry->flags;
         if (flags & 8) {
             return 0;
         }

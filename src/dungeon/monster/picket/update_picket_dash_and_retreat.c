@@ -17,6 +17,7 @@
 #include "dungeon/system.h"
 #include "dungeon/actor/state.h"
 #include "dungeon/data.h"
+#include "dungeon/monster/picket_movement_data.h"
 
 
 

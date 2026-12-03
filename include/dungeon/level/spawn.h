@@ -1,6 +1,7 @@
 #ifndef DUNGEON_FLOOR_SPAWNS_H
 #define DUNGEON_FLOOR_SPAWNS_H
 #include "common.h"
+#include "dungeon/level/floor_label.h"
 #include "dungeon/level/experience_data.h"
 #include "dungeon/item/monster_resource_slots_g00325.h"
 #include "modules/dungeon_floor_switch_owners.h"
@@ -51,17 +52,6 @@ typedef struct {
     u8 flag7;
     s32 object;
 } floor_spawns_isolated_8028BC54_DungeonCell;
-typedef struct {
-    u8 pad0[6];
-    u8 x;
-    u8 y;
-    s32 value;
-    s32 zero;
-    s16 unk10;
-    s16 unk12;
-    u16 flags;
-    u16 pad16;
-} floor_spawns_isolated_8028BF0C_SpawnPosition;
 typedef MonsterFactory SpawnFunc;
 #define floor_spawns_isolated_8028BF0C_PAGE_8008 ((u8 *)0x80080000)
 extern s16 count_matching_packed_entity_keys(s32, s32);
@@ -74,7 +64,7 @@ extern s32 func_80033BC0(s32);
 extern s16 spawn_category_weight_totals[];
 #include "modules/town_ovl_3fe0d0_p00.h"
 #include "engine/entity/experience_data.h"
-extern floor_spawns_isolated_8028BF0C_SpawnPosition dungeon_floor_object_positions[];
+#include "dungeon/level/floor_object_positions.h"
 extern u8 *dungeon_trap_definitions_pointer[];
 #include "dungeon/level/floor_object_sprite_sources.h"
 extern void select_record_entry_and_value(void *state, void *entries, short index);
@@ -95,8 +85,6 @@ s32 select_weighted_floor_item(s8 *category_out, s8 *item_out);
 void generate_random_dungeon_item_drops(void);
 void restore_spawns_and_place_floor_traps(void);
 void clear_dungeon_object_entries(void);
-void create_floor_label_sprite(s16 x, s16 y, s16 tinted, s32 render_param);
-void draw_dungeon_value_and_label(void);
 extern u8 floor_special_item_selected[];
 extern u8 item_category_groups[];
 extern s16 current_dungeon_floor;

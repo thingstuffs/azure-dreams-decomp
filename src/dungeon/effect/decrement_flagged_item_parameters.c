@@ -5,13 +5,13 @@
 #include "shared/object_flags.h"
 #include "dungeon/system.h"
 
-void (*const dungeon_1966800_entry)(void *, void *) = decrement_flagged_item_parameters;
+TintedSpriteActionEntry const dungeon_1966800_entry = decrement_flagged_item_parameters;
 #include "shared/sprite_frame_state.h"
 #include "shared/dungeon_status.h"
 
 /* Creates a tinted sprite copy at the actor's attachment offset, plays its sound, and waits for
    completion. */
-void decrement_flagged_item_parameters(void *action, void *saved_position)
+void decrement_flagged_item_parameters(void *action, ObjectPosition *saved_position)
 {
     ObjectNodeHeader *owner_work;
     ObjectNodeHeader *owner;
@@ -39,9 +39,9 @@ void decrement_flagged_item_parameters(void *action, void *saved_position)
     case 0:
         *((s32 *) (((u8 *) primary_actor_record) + 0xF4)) = 0;
 
-        *((s32 *) (((u8 *) saved_position) + 0)) = owner->position->x.v;
-        *((s32 *) (((u8 *) saved_position) + 4)) = owner->position->y.v;
-        *((s32 *) (((u8 *) saved_position) + 8)) = owner->position->z.v;
+        saved_position->x.v = owner->position->x.v;
+        saved_position->y.v = owner->position->y.v;
+        saved_position->z.v = owner->position->z.v;
         (*((u16 *) (((u8 *) action) + 0xA)))++;
     case 1:
         if (((*((u16 *) (((u8 *) (*((void **) (((u8 *) action) + 4)))) + 0))) & 0x80) == 0) {

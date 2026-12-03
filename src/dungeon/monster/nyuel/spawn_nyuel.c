@@ -63,21 +63,21 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
             s32 left_one;
             s32 right_one;
 
-            ((ActorRecord *)work)->unk_8C.address = update_nyuel_behavior;
-            left_one = ((ActorRecord *)work)->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            right_one = ((ActorRecord *)work)->flags1C | 0x6000;
-            ((ActorRecord *)work)->flags14 = left_one;
-            ((ActorRecord *)work)->flags1C = right_one;
+            actor->unk_8C.address = update_nyuel_behavior;
+            left_one = actor->flags14 | (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
+            right_one = actor->flags1C | 0x6000;
+            actor->flags14 = left_one;
+            actor->flags1C = right_one;
             part_b->frameTable = func_80174ED8;
         } else if (kind >= 2) {
             s32 left_many;
             s32 right_many;
 
-            ((ActorRecord *)work)->unk_8C.address = update_nyuel_behavior;
-            left_many = ((ActorRecord *)work)->flags14 | ACTOR_CLASS_ENABLED;
-            right_many = ((ActorRecord *)work)->flags1C | 0x2000;
-            ((ActorRecord *)work)->flags14 = left_many;
-            ((ActorRecord *)work)->flags1C = right_many;
+            actor->unk_8C.address = update_nyuel_behavior;
+            left_many = actor->flags14 | ACTOR_CLASS_ENABLED;
+            right_many = actor->flags1C | 0x2000;
+            actor->flags14 = left_many;
+            actor->flags1C = right_many;
             part_b->frameTable = func_80174ED8;
         } else {
             s32 test;
@@ -88,7 +88,7 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
             if (test != 0) {
                 callback_page = (u8 *)0x80170000;
             } else {
-                if (((ActorRecord *)work)->flags14 & ACTOR_RESIST_SLEEP) {
+                if (actor->flags14 & ACTOR_RESIST_SLEEP) {
                     callback_page = (u8 *)0x80170000;
                 } else if (!(generate_random_value() & 1)) {
                     callback_page = (u8 *)0x80170000;

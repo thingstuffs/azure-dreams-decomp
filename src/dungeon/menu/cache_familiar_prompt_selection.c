@@ -24,7 +24,7 @@ DungeonItemEntry *find_familiar_assignment_item(ActorRecord *actor)
                 DungeonItemEntry *item = GAME_STATE->item_list[index];
 
                 if (item != 0 && item->kind == ITEM_KIND_FAMILIAR
-                    && (item->unk_03 & 0x1f) == slot) {
+                    && (item->flags & 0x1f) == slot) {
                     found = item;
                     break;
                 }

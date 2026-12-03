@@ -100,7 +100,7 @@ s32 town_map_set(s32 value_7c, s32 value_78) {
     {
         s8 *link_slots = town_map_link_slots;
         while (1) {
-            s8 linked_slot = *(s8 *)(count + (long)link_slots);
+            s8 linked_slot = *(s8 *)(count + (unsigned long)link_slots);
             void *linked_data;
             if (linked_slot == count) {
                 linked_data = 0;
@@ -140,21 +140,21 @@ s32 clear_town_map_status(void) {
 }
 
 /* Sets up a map object's runtime state, mode-specific sprite, callbacks, and selection data. */
-void initialize_town_map_object_state(s32 mode, s32 *list, u8 *init_context, u8 *target_object) {
-    u8 *context = init_context;
-    u8 *object = target_object;
+void initialize_town_map_object_state(s32 mode, s32 *list, ObjectNodeHeader *init_context, Rec_D_80081FDC *target_object) {
+    ObjectNodeHeader *context = init_context;
+    Rec_D_80081FDC *object = target_object;
     TownMapBody *record;
-    u8 *transform;
-    u8 *display;
+    ObjectPosition *transform;
+    SpriteFrameState *display;
     s32 list_value;
     u32 *mode_table;
     u32 mode_entry;
 
 
-    ((ObjectNodeHeader *)context)->update_callback = run_map_object_callback;
+    context->update_callback = run_map_object_callback;
     register_node(context, &town_map_tag);
-    transform = *(u8 **)(context + 8);
-    display = *(u8 **)(context + 0xC);
+    transform = context->position;
+    display = context->sprite;
 
     record = NODE_BODY(context);
     list_value = 0;
@@ -163,8 +163,8 @@ void initialize_town_map_object_state(s32 mode, s32 *list, u8 *init_context, u8 
     }
     init_unit_scale_record(object, list_value);
     mode_table = D_800CFB74;
-    *(u8 **)(context + 0x20) = object;
-    *(u32 *)(object + 0x60) = 2;
+    record->context = object;
+    object->unk_60 = 2;
     record->unk_04 = 0;
     record->type_id = (u16)mode;
     mode_entry = mode_table[mode];
@@ -175,16 +175,16 @@ void initialize_town_map_object_state(s32 mode, s32 *list, u8 *init_context, u8 
         record->window_callback = 0;
     }
     record->unk_60 = 0;
-    *(u32 *)(display + 0xC) = 0x00808080;
+    display->color.word = 0x00808080;
     if ((u32)(mode - 9) < 2U) {
         select_record_entry_and_value(display, &town_map_marker_sprite_source, 0);
     } else {
-        *(u32 *)(display + 8) = 0;
+        display->source = 0;
     }
     if (mode == 0) {
-        *(s16 *)(transform + 2) = 0x20;
-        *(s16 *)(transform + 6) = -0x20;
-        *(s16 *)(transform + 0xA) = 0x200;
+        transform->x.w.i = 0x20;
+        transform->y.w.i = -0x20;
+        transform->z.w.i = 0x200;
     }
     if (mode == 10) {
         record->selection = 0;

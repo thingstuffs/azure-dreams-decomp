@@ -142,7 +142,7 @@ void update_knockback_travel_object(KnockbackTravelObjectBody *motion, void *pos
             spawn_kind = 4;
             g_dungeon_status.activity_counts.parts.pending_action_count--;
             used_page = 0x80080000;
-            removal_flags = *(u16 *)((u8 *)motion - 2);
+            removal_flags = NODE_HEADER(motion)->flags;
             flags = motion->inherited_flags;
             removal_flags |= 0x8000;
             *(u16 *)((u8 *)motion - 2) = removal_flags;

@@ -116,6 +116,8 @@ void update_rising_trail_emitter(void *record_data, ObjectPosition *state);
 
 void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFrameState *position, ActorRecord *actor);
 void begin_ghosh_directional_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *effect_context, ActorRecord *actor);
+void clear_actor_pending_update_markers(ActorRecord *state);
+void clear_actor_action_markers(ActorRecord *state);
 void update_boss_timed_animation(struct ActorRecord *actor, ObjectPosition *transform, SpriteFrameState *animation, struct ActorRecord *motion);
 
 void create_fade_message_effect(void);
@@ -133,7 +135,7 @@ s32 dispatch_actor_action_phase(ActorRecord *actor, ObjectPosition *position, Sp
 
 void update_main_actor_action_and_facing(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *map_actor, ActorRecord *entity);
 
-void resume_ghosh_action_when_idle(void *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
+void resume_ghosh_action_when_idle(ActorRecord *object, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *actor);
 
 struct GhoshTrackedFadeBody;
 void create_tracked_fade_sprite(ActorRecord *owner, ObjectPosition *source_pos, void *unused);

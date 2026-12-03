@@ -4,6 +4,7 @@ struct ItemMenuPart;
 struct DisplayPositionWords;
 #include "common.h"
 #include "shared/gpu_packets.h"
+#include "slus/display_commands.h"
 #include "shared/menu_display.h"
 #include "shared/timed_stream.h"
 #include "m2c_compat.h"
@@ -12,14 +13,6 @@ struct DisplayPositionWords;
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 #include "shared/object_flags.h"
-typedef struct ovl_1831cd8_81811D0C_S_80026D0C_4 {
-    u8 pad_00[0xA];
-    u8 unk_0A;
-} ovl_1831cd8_81811D0C_S_80026D0C_4;
-typedef struct ovl_1831cd8_81811D0C_S_80026D0C_6 {
-    u8 pad_00[0xB];
-    u8 unk_0B;
-} ovl_1831cd8_81811D0C_S_80026D0C_6;
 typedef struct {
     u8 bytes[0x13];
 } ovl_1831cd8_81812008_Entry19;
@@ -86,63 +79,6 @@ typedef struct MenuPanelParts {
     struct ItemMenuPart *bottom_row;
 } MenuPanelParts;
 
-/* Panel state shared by the setup, progress update, and countdown routines. */
-typedef struct MenuProgressState {
-    s32 current;
-    s32 maximum;
-    s32 cell_index;
-    u8 pad0C[8];
-    s32 mode;
-    u8 pad18[8];
-    s32 enabled;
-    u8 pad24[4];
-    s32 resource_argument;
-    FrameState cursor;
-    u8 pad38[8];
-    void *resource_names;
-    u8 pad44[8];
-    u8 *gradient_commands;
-    u8 pad50[0x1C];
-    DisplayPositionWords display_position;
-    u8 pad78[0xC];
-    struct S_800491F4 *linked_parts;
-    MenuPanelParts *entries;
-} MenuProgressState;
-typedef struct ovl_1831cd8_81812F34_S_80027F34_1 {
-    u8 pad_00[0x80];
-    void * unk_80;
-} ovl_1831cd8_81812F34_S_80027F34_1;
-typedef struct ovl_1831cd8_81812F34_S_80027F34_2 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-} ovl_1831cd8_81812F34_S_80027F34_2;
-typedef struct S_800491F4 S_800491F4;
-typedef struct ListNode ListNode;
-typedef struct UnalignedBlock12 UnalignedBlock12;
-
-
-
-typedef struct ovl_1831cd8_81812FF4_S_80027FF4_0 {
-    u8 pad_00[0x2];
-    s8 unk_02;
-    u8 pad_03[0x7];
-    s8 unk_0A;
-    u8 pad_0B[0x3];
-    s8 unk_0E;
-    u8 pad_0F[0x7];
-    s8 unk_16;
-} ovl_1831cd8_81812FF4_S_80027FF4_0;
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-} ovl_1831cd8_81813050_Template0;
-typedef struct {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-} ovl_1831cd8_81813050_Template1;
 typedef struct {
     s32 unk0;
     s32 unk4;
@@ -154,76 +90,77 @@ typedef struct {
 } ovl_1831cd8_81813050_Record0;
 typedef struct {
     s16 unk0;
-    s16 unk2;
+    s16 fade_value;
     s16 unk4;
     s16 unk6;
     s32 unk8;
-} ovl_1831cd8_81813050_Record1;
+} MenuFadeTransform;
 typedef struct {
     s32 unk0;
     ovl_1831cd8_81813050_Record0 *unk4;
-    ovl_1831cd8_81813050_Record1 *unk8;
-} ovl_1831cd8_81813050_Header;
+    MenuFadeTransform *fade;
+} MenuDisplayBinding;
+
+/* The page selection uses two lines before the progress bar's command list. */
+typedef struct MenuProgressCommands {
+    ColorCommand lines[2];
+    GradientRectCommands bar;
+} MenuProgressCommands;
+
+/* The selected resource and the packed names returned by its loader. */
+typedef struct MenuPanelResource {
+    s32 kind;
+    s32 count;
+    void *names;
+} MenuPanelResource;
+
+/* Panel state shared by the setup, progress update, and countdown routines. */
+typedef struct MenuProgressState {
+    s32 current;
+    s32 maximum;
+    s32 cell_index;
+    u8 pad0C[8];
+    s32 mode;
+    s32 initial_resource_kind;
+    u8 pad1C[4];
+    s32 enabled;
+    u8 pad24[4];
+    s32 resource_argument;
+    FrameState cursor;
+    MenuPanelResource resource;
+    ObjectNodeHeader *parent;
+    void *parent_body;
+    MenuProgressCommands *commands;
+    u8 pad50[0x10];
+    MenuFadeTransform fade_storage;
+    DisplayPositionWords display_position;
+    MenuDisplayBinding display_binding;
+    struct S_800491F4 *linked_parts;
+    MenuPanelParts *entries;
+} MenuProgressState;
+typedef struct S_800491F4 S_800491F4;
+typedef struct ListNode ListNode;
+typedef struct UnalignedBlock12 UnalignedBlock12;
+
+
+
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+    s32 unkC;
+} ovl_1831cd8_81813050_Template0;
+typedef struct {
+    s32 unk0;
+    s32 unk4;
+    s32 unk8;
+} ovl_1831cd8_81813050_Template1;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 /* The allocated panel adds its buffer list after the shared progress work. */
 typedef struct MenuPanelBody {
     MenuProgressState progress;
     s32 buffers[7];
 } MenuPanelBody;
-typedef struct ovl_1831cd8_81813320_S_80028320_1 {
-    u8 pad_00[0x80];
-    void * unk_80;
-} ovl_1831cd8_81813320_S_80028320_1;
-typedef struct ovl_1831cd8_81813320_S_80028320_2 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-} ovl_1831cd8_81813320_S_80028320_2;
-typedef struct ovl_1831cd8_81813320_S_80028320_0 {
-    void (*unk_00)(s32 *);
-    u8 pad_04[0xC];
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    u8 pad_1C[0x8];
-    s32 unk_24;
-    u8 pad_28[0x10];
-    s32 unk_38;
-    u8 pad_3C[0xC];
-    s32 unk_48;
-    u8 pad_4C[0x8];
-    s32 unk_54;
-    u8 pad_58[0x4];
-    s32 unk_5C;
-    u8 pad_60[0x34];
-    s32 unk_94;
-    s32 unk_98;
-} ovl_1831cd8_81813320_S_80028320_0;
-typedef struct ovl_1831cd8_818133B4_S_800283B4_0_pre {
-    s32 * unk_00;
-    u8 pad_04[0xC];
-} ovl_1831cd8_818133B4_S_800283B4_0_pre;
-typedef struct ovl_1831cd8_818133B4_S_800283B4_0 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x8];
-    s32 unk_14;
-    s32 unk_18;
-    u8 pad_1C[0xC];
-    s32 unk_28;
-    u8 pad_2C[0xC];
-    s32 unk_38;
-    u8 pad_3C[0xC];
-    void * unk_48;
-    s32 unk_4C;
-    u8 pad_50[0x30];
-    void * unk_80;
-    s32 unk_84;
-    s32 unk_88;
-} ovl_1831cd8_818133B4_S_800283B4_0;
-typedef struct ovl_1831cd8_818133B4_S_800283B4_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-} ovl_1831cd8_818133B4_S_800283B4_1;
 typedef struct ovl_1831cd8_818133B4_S_800283B4_2 {
     u8 pad_00[0x1C];
     s32 unk_1C;
@@ -265,7 +202,8 @@ extern void (*menu_update_callbacks[2])(void *);
 extern void (*menu_countdown_callbacks[2])(void *);
 extern void (*menu_page_countdown_callbacks[2])(void *);
 s32 advance_timed_tagged_stream(FrameState *state);
-void *func_800499E8(u8 *cmd, const u8 *rect, u8 *tint);
+union SpriteColor;
+void *func_800499E8(u8 *cmd, const RECT *rect, const union SpriteColor *tint);
 extern RECT menu_progress_bar_rect[2];
 extern void strncat(void *, void *, s32);
 extern void *func_8004DC14(char *text, s32 glyph_style);
@@ -288,7 +226,7 @@ extern u32 menu_line_light_color;
 extern u32 menu_line_dark_color;
 extern ovl_1831cd8_81813774_UnalignedBlock24 menu_record_template;
 void clear_menu_state_values(MenuPanelParts *parts);
-void set_entry_destination_and_value(MenuPanelParts *parts, u8 *commands);
+void set_entry_destination_and_value(MenuPanelParts *parts, ColorCommand *commands);
 void position_menu_grid_entries(MenuPanelParts *parts, s32 cell_index);
 char *configure_menu_resource(s32 setup_value, s32 setup_data);
 s32 count_menu_entry_matches(s32 target_value);
@@ -321,8 +259,8 @@ void run_menu_countdown_callback(MenuProgressState *state);
 void advance_menu_value_fade(void *state);
 S_800491F4 *link_menu_record_nodes(S_800491F4 **nodes);
 S_800491F4 *build_menu_entry_chain(S_800491F4 **nodes);
-void *initialize_menu_record_for_mode(ovl_1831cd8_81812FF4_S_80027FF4_0 *object, s32 mode);
-void initialize_menu_header_records(void *unused, ovl_1831cd8_81813050_Header *header, ovl_1831cd8_81813050_Template0 *record_a, ovl_1831cd8_81813050_Record1 *record_b);
+void *initialize_menu_record_for_mode(MenuProgressCommands *object, s32 mode);
+void initialize_menu_header_records(void *unused, MenuDisplayBinding *header, ovl_1831cd8_81813050_Template0 *record_a, MenuFadeTransform *record_b);
 void initialize_menu_panel_rows(MenuProgressState *panel, MenuPanelParts *parts);
 void initialize_menu_record_range(void *record, s32 range_start, s32 value);
 void initialize_menu_object_from_data(void *object, s32 init_value, s32 init_value_2);

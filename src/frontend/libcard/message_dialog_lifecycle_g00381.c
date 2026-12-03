@@ -69,7 +69,7 @@ void card_boot_activate_message_dialog(CardMessageDialogBody *object_arg)
     void *callback;
     s32 entry_index;
 
-    card_boot_build_message_window_packets((u8 *)object + 0x24, object);
+    card_boot_build_message_window_packets(object->window_packets, object);
     card_boot_layout_five_entry_list(object);
     entry_index = object->entry_index;
     object->selected_choice = card_menu_entry_values[entry_index].default_choice;

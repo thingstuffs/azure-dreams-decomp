@@ -437,19 +437,19 @@ void *create_brightening_follower(TrackingEffect *parent, ObjectPosition *source
 }
 
 /* Advances counters and conditionally processes the target, propagating its status flag. */
-void advance_sprite_every_other_tick(void *record, ObjectPosition *unused, SpriteFrameState *target)
+void advance_sprite_every_other_tick(SparkBurstEffectBody *effect, ObjectPosition *unused, SpriteFrameState *target)
 {
-    u16 flags = *(u16 *)((u8 *)record + 0x1C);
+    u16 ticks = effect->animation_ticks;
 
     tint_effect_update_count[0] = tint_effect_update_count[0] + 1;
-    if (flags & 1) {
+    if (ticks & 1) {
         advance_sprite_animation_and_textures(target);
         if (target->flags & 0x4000) {
-            *(u16 *)((u8 *)record - 2) |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
-    *(u16 *)((u8 *)record + 0x1C) += 1;
+    effect->animation_ticks++;
 }
 #include "shared/sprite_frame_state.h"
 
@@ -518,7 +518,7 @@ void advance_rising_fading_emitter(RisingFadingEmitterBody *effect, ObjectPositi
         primitive->color.word += 0xFFFBFBFC;
         if (primitive->color.c.r < 4) {
             tint_effect_phase_counts[0]--;
-            (*(u16 *)((u8 *)effect + (-2))) |= NODE_REMOVE;
+            (NODE_HEADER(effect)->flags) |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
@@ -865,7 +865,7 @@ void create_spark_effect(ObjectPosition *source_data, s16 initial_1a, s16 initia
 #include "shared/object_flags.h"
 
 /* Fade the effect color and set completion flags when red falls below eight. */
-void fade_effect_color_below_eight(u16 *effect_data, ObjectPosition *unused, SpriteFrameState *color) {
+void fade_effect_color_below_eight(void *effect, ObjectPosition *unused, SpriteFrameState *color) {
     u8 red;
     u8 green;
     u8 blue;
@@ -880,40 +880,14 @@ void fade_effect_color_below_eight(u16 *effect_data, ObjectPosition *unused, Spr
     color->color.c.b = blue - (blue >> 3);
 
     if (color->color.c.r < 8) {
-        effect_data[-1] |= 0x8000;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
 
-typedef struct S_80025654_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    u8 pad_0C[0x2];
-    u16 unk_0E;
-    u8 pad_10[0x2];
-    u16 unk_12;
-    u8 pad_14[0x2];
-    u16 unk_16;
-} S_80025654_2;   /* arg0 in create_effect_from_endpoints */
-
-typedef struct S_80025654_4 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    s32 unk_0C;
-    u8 pad_10[0x4];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-} S_80025654_4;   /* arg1 in create_effect_from_endpoints */
-
 /* Creates an object with initial values, endpoint differences, and copied settings. */
-void *create_effect_from_endpoints(S_80025654_2 *endpoints, S_80025654_4 *settings) {
+void *create_effect_from_endpoints(ObjectPosition *endpoints, SpriteFrameState *settings) {
     ObjectPosition *transition;
     ObjectNodeHeader *object;
     SpriteFrameState *object_settings;
@@ -923,18 +897,18 @@ void *create_effect_from_endpoints(S_80025654_2 *endpoints, S_80025654_4 *settin
         object->update_callback = fade_effect_color_below_eight;
         register_node(object, draw_linked_segment_aligned_quads);
         transition = object->position;
-        transition->x.w.i = (u16) endpoints->unk_02;
-        transition->y.w.i = (u16) endpoints->unk_06;
-        transition->z.w.i = (u16) endpoints->unk_0A;
-        transition->velocity_x.w.i = (s16) (endpoints->unk_02 - endpoints->unk_0E);
-        transition->velocity_y.w.i = (s16) (endpoints->unk_06 - endpoints->unk_12);
-        transition->velocity_z.w.i = (s16) (endpoints->unk_0A - endpoints->unk_16);
+        transition->x.w.i = endpoints->x.w.i;
+        transition->y.w.i = endpoints->y.w.i;
+        transition->z.w.i = endpoints->z.w.i;
+        transition->velocity_x.w.i = (s16) (endpoints->x.w.i - endpoints->velocity_x.w.i);
+        transition->velocity_y.w.i = (s16) (endpoints->y.w.i - endpoints->velocity_y.w.i);
+        transition->velocity_z.w.i = (s16) (endpoints->z.w.i - endpoints->velocity_z.w.i);
         object_settings = object->sprite;
-        object_settings->scale_x = (u16) settings->unk_1C;
-        object_settings->scale_y = (u16) settings->unk_1E;
-        object_settings->color.word = (s32) settings->unk_0C;
-        object_settings->source = settings->unk_08;
-        object_settings->flags = (u16) settings->unk_14;
+        object_settings->scale_x = settings->scale_x;
+        object_settings->scale_y = settings->scale_y;
+        object_settings->color.word = settings->color.word;
+        object_settings->source = settings->source;
+        object_settings->flags = settings->flags;
     }
     return object;
 }

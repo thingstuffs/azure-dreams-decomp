@@ -35,7 +35,7 @@ s16 dispatch_selected_item_use(PlayerRecord *player, s16 item_id, s16 other_item
     result = 1;
     ((S_80095538_1 *)(&reference_tile_object.selected_item))->unk_00.s = (s32)(unsigned long)select_item_record_pointer(item_id);
     if (other_item_id != 0) {
-        reference_tile_object.secondary_item = (s32)(unsigned long)select_item_record_pointer(other_item_id);
+        reference_tile_object.secondary_item = select_item_record_pointer(other_item_id);
     } else {
         reference_tile_object.secondary_item = 0;
     }

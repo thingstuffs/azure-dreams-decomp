@@ -41,7 +41,7 @@ s32 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target)
     result = 1;
     if (entry_index >= 0) {
         entries = floor_objects;
-        if (!(entries[entry_index].unk_03 & 0x80)) {
+        if (!(entries[entry_index].flags & 0x80)) {
             return 1;
         }
 

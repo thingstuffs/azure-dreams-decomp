@@ -42,11 +42,10 @@ void run_cd_image_commands(u32 *stream_ref, u8 *state, s32 execute)
     u32 *input;
 
     input = stream_ref;
-    cmd = (StreamCommand *)state;
     if (execute == 0) {
         Control_CD(6, input, 0);
-        *(u8 *)cmd = 0;
-        Control_CD(0xFF, set_byte_one, cmd);
+        *state = 0;
+        Control_CD(0xFF, set_byte_one, state);
         return;
     }
 

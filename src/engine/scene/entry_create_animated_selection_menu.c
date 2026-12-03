@@ -21,20 +21,6 @@ typedef struct S_80050BA4_s1
 }
 S_80050BA4_s1;
 
-typedef struct S_80050BA4_sub
-{
-    u8 pad00[0x28];
-    void *field_0x28;
-    u8 pad2c[(0x64 - 0x28) - 4];
-    void *field_0x64;
-    void *field_0x68;
-    u16 *field_0x6c;
-    u8 pad70[0xA0 - 0x70];
-    void *field_0xA0;
-}
-S_80050BA4_sub;
-
-
 /*
  * Creates an owner and its companion object, flagging failed setup for cleanup.
  *
@@ -47,7 +33,7 @@ void *create_gauge_with_selection_menu(s32 context)
 {
     void *owner;
     S_80050BA4_s1 *object;
-    S_80050BA4_sub *state;
+    MenuSelectionBody *state;
     void *resource;
 
     owner = allocate_flagged_object_node(0);
@@ -56,22 +42,22 @@ void *create_gauge_with_selection_menu(s32 context)
     }
     object = allocate_flagged_object_node(0);
     if (object != 0) {
-        state = (S_80050BA4_sub *) (((u8 *) object) + 0x20);
-        state->field_0xA0 = owner;
+        state = &object->body;
+        state->owner = owner;
         if (allocate_selection_menu_entry_buffers(state, 0x11) != 0) {
             object->display = &object->body.gauge;
-            state->field_0x64 = link_selection_menu_entries(state->field_0x68);
+            state->gauge.next = (s32)(unsigned long)link_selection_menu_entries(state->widgets);
             init_gauge_object(&object->body, (void *) context);
             object->field_0x10 = (void *) invoke_leading_object_callback;
             resource = create_animated_selection_menu((void *) 2);
-            state->field_0x28 = resource;
+            state->attachment = resource;
             if (resource != 0) {
                 enqueue_script_message_command();
                 register_node(object, (void *) draw_tinted_node_sprites_scratch);
                 return owner;
             }
         }
-        release_null_terminated_entries(&state->field_0x6c);
+        release_null_terminated_entries(state->buffers);
         object->field_0x1E |= 0x8000;
         D_800814A0_abs |= 0x8000;
     }

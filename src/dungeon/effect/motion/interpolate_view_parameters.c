@@ -14,7 +14,7 @@
 #include "shared/dungeon_effect_state.h"
 #include "shared/dungeon_status.h"
 /* Selector entry invokes this complete native state machine. */
-void (*const D_80024000)(Row_81917C08_ActionState *action, ObjectPosition *motion, Row_81917C08_EffectVisual *visual) = launch_effect_to_target_and_apply_damage;
+void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual) = launch_effect_to_target_and_apply_damage;
 
 /* Eases the camera toward its tracked object, blends the vertical view offset, and damps horizontal
    view offsets. */
@@ -89,25 +89,25 @@ s32 begin_view_parameter_transition(s32 unused, s32 request_id, s32 request_valu
 
 /* Moves an animated sprite along its heading with decreasing speed and a fixed vertical step until its
    duration ends. */
-void update_decelerating_sprite_effect(void *motion, void *position, void *update_context)
+void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *update_context)
 {
     s32 y_step;
-    void *motion_state;
+    DeceleratingSpriteEffect *motion_state;
     void *page;
-    void *owner;
-    owner = *((void **) (((s8 *) motion) + 0));
-    *((u16 *) (((s8 *) owner) + 0x14)) = (u16) ((*((u16 *) (((s8 *) owner) + 0x14))) + 1);
-    *((u16 *) (((s8 *) motion) + 4)) = (u16) ((*((u16 *) (((s8 *) motion) + 4))) + 1);
+    TargetedDamageSpell *owner;
+    owner = effect->owner;
+    owner->active_child_count = (owner->active_child_count + 1);
+    effect->elapsed_ticks = (effect->elapsed_ticks + 1);
     advance_sprite_animation_and_textures(update_context);
-    *((s32 *) (((s8 *) position) + 0)) = (s32) ((*((s32 *) (((s8 *) position) + 0)))
-        + ((rcos(*((s16 *) (((s8 *) motion) + 0xA))) >> 4) * (((*((s16 *) (((s8 *) motion) + 8)))
-        - ((s16) (*((u16 *) (((s8 *) motion) + 4))))) << 8)));
-    y_step = (rsin(*((s16 *) (((s8 *) motion) + 0xA))) >> 4) * (((*((s16 *) (((s8 *) motion) + 8)))
-        - ((s16) (*((u16 *) (((s8 *) motion) + 4))))) << 8);
-    *((s32 *) (((s8 *) position) + 8)) = (s32) ((*((s32 *) (((s8 *) position) + 8))) + 0xFFFE0000);
-    motion_state = motion;
-    *((s32 *) (((s8 *) position) + 4)) = (s32) ((*((s32 *) (((s8 *) position) + 4))) + y_step);
-    if (((s16) (*((u16 *) (((s8 *) motion_state) + 4)))) > (*((s16 *) (((s8 *) motion_state) + 6)))) {
+    transform->x.v = (s32) ((transform->x.v)
+        + ((rcos(effect->heading) >> 4) * (((effect->initial_speed)
+        - (effect->elapsed_ticks)) << 8)));
+    y_step = (rsin(effect->heading) >> 4) * (((effect->initial_speed)
+        - (effect->elapsed_ticks)) << 8);
+    transform->z.v = (s32) ((transform->z.v) + 0xFFFE0000);
+    motion_state = effect;
+    transform->y.v = (s32) ((transform->y.v) + y_step);
+    if ((motion_state->elapsed_ticks) > (motion_state->lifetime)) {
         *((u16 *) (((s8 *) motion_state) + (-2))) = (u16) ((*((u16 *) (((s8 *) motion_state) + (-2)))) | 0x8000);
         page = (void *) 0x80080000;
         *((s32 *) (((s8 *) page) + 0x14A0)) = (s32) ((*((s32 *) (((s8 *) page) + 0x14A0))) | 0x8000);
@@ -116,23 +116,23 @@ void update_decelerating_sprite_effect(void *motion, void *position, void *updat
 
 /* Creates a blue-tinted sprite with copied motion, two eight-step counters, and facing copied from the
    source. */
-void *create_blue_decelerating_sprite(s32 object_id, ObjectPosition *initial_data, Row_81916AEC_S_800242EC_2 *source)
+void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *initial_data, EntityRec *source)
 {
     SpriteFrameState *visual;
     ObjectNodeHeader *object;
-    Row_81916AEC_S_800242EC_1 *state;
-    Row_81916AEC_Copy6 *object_data;
+    DeceleratingSpriteEffect *state;
+    ObjectPosition *object_data;
     void *result;
 
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
         state = NODE_BODY(object);
         object->update_callback = &D_800241E4;
-        ((Row_81916AEC_S_800242EC_0 *)object)->unk_20 = object_id;
-        state->unk_04 = 0;
-        state->unk_06 = 8;
-        state->unk_08 = 8;
-        state->unk_0A = source->unk_2A;
+        state->owner = owner;
+        state->elapsed_ticks = 0;
+        state->lifetime = 8;
+        state->initial_speed = 8;
+        state->heading = source->facing;
         visual = object->sprite;
         visual->color.c.g = 0x30;
         visual->color.c.r = 0x30;
@@ -145,9 +145,9 @@ void *create_blue_decelerating_sprite(s32 object_id, ObjectPosition *initial_dat
         visual->scale_y = 0x1000;
         visual->scale_x = 0x1000;
         register_node(object, project_sprite_chain);
-        object_data = *(Row_81916AEC_Copy6 * *)&object->position;
+        object_data = object->position;
         result = object;
-        *object_data = *(Row_81916AEC_Copy6 *)initial_data;
+        *object_data = *initial_data;
         return object;
     }
     return NULL;
@@ -215,9 +215,9 @@ void update_completion_counting_particle(TargetCompletionEffectBody *object_slot
         u16 slot_flags;
         s32 global_flags;
 
-        slot_flags = *(u16 *)((u8 *)object_slot - 2);
+        slot_flags = NODE_HEADER(object_slot)->flags;
         post_object = object_slot->owner;
-        *(u16 *)((u8 *)object_slot - 2) = slot_flags | 0x8000;
+        NODE_HEADER(object_slot)->flags = slot_flags | 0x8000;
         global_flags = object_flag_block.flags;
         object_count = post_object->y;
         object_flag_block.flags = global_flags | 0x8000;
@@ -483,7 +483,7 @@ void update_orbit_projectile(Row_8191740C_S_80024C0C_0 *motion, void *position_a
             object = motion->unk_00;
             object->unk_16++;
             global_flags = &object_flag_block;
-            (*(u16 *)((u8 *)motion + (-2))) |= 0x8000;
+            NODE_HEADER(motion)->flags |= 0x8000;
             global_flags->flags |= 0x8000;
         }
         break;
@@ -608,7 +608,7 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func
         if (effect->timer >=
             effect->launch_delay) {
             create_orbit_projectile(effect, transform);
-            (*(u16 *)((u8 *)effect + (-2))) =
+            NODE_HEADER(effect)->flags =
                 (u16) (((Row_81917894_S_80025094_0_pre *)effect)[-1].unk_00 | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
@@ -682,7 +682,7 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
 
 /* Stages an effect's launch and particle burst, moves it to the target, and applies damage after child
    completion. */
-void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, ObjectPosition *motion, Row_81917C08_EffectVisual *visual)
+void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual)
 {
     EntityRec *actor;
     EntityRec *target;
@@ -700,15 +700,15 @@ void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, 
     s16 dest_tile_x;
 
     action->ticks++;
-    actor = action->actor;
-    switch (action->phase) {
+    actor = (EntityRec *)action->spell.caster;
+    switch (action->spell.phase) {
     case 0:
         action->ticks = 0;
         action->completed_a = 0;
         action->completed_b = 0;
-        action->phase++;
+        action->spell.phase++;
         action->direction = ((u16)actor->facing >> 9) & 7;
-        visual->color = 0x808080;
+        visual->color.word = 0x808080;
         begin_view_parameter_transition(NODE_HEADER(actor), motion, 8, 0x300);
         /* The initial movement work is shared with phase 1. */
     case 1:
@@ -729,7 +729,7 @@ void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, 
         } else {
             motion->z.w.i -= 0x40;
         }
-        if (!(*action->flags & 0x80))
+        if (!(*action->spell.context & 0x80))
             break;
         steps = 0;
         target = actor->target;
@@ -770,7 +770,7 @@ void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, 
         }
         create_blue_decelerating_sprite(action, motion, actor);
         action->ticks = 0;
-        action->phase++;
+        action->spell.phase++;
         break;
     case 2:
         motion->x.v += ((rcos(actor->facing) >> 4) * (8 - action->ticks)) << 8;
@@ -783,10 +783,10 @@ void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, 
         }
         if (action->ticks >= 9) {
             action->ticks = 0;
-            action->phase++;
+            action->spell.phase++;
             break;
         }
-        action->pending = 0;
+        action->active_child_count = 0;
         return;
     case 3:
         if (action->ticks < 0xD)
@@ -807,7 +807,7 @@ void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, 
             motion->velocity_z.v = (motion->velocity_z.v - motion->z.v) / 32;
         }
         action->ticks = 0;
-        action->phase++;
+        action->spell.phase++;
         break;
     case 4:
         motion->x.v += motion->velocity_x.v;
@@ -815,27 +815,27 @@ void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, 
         motion->z.v += motion->velocity_z.v;
         if (action->ticks >= 0x20) {
             action->ticks = 0;
-            action->phase++;
+            action->spell.phase++;
             break;
         }
-        action->pending = 0;
+        action->active_child_count = 0;
         return;
     case 5:
         if (action->completed_a < 8 || action->completed_b < 8)
             break;
         if (actor->target)
-            apply_attack_power_and_element_effects(actor->target, 0x18, action->event_id, 2,
+            apply_attack_power_and_element_effects(actor->target, 0x18, action->spell.variant, 2,
                          action->direction << 9, actor, 1);
         action->ticks = 0;
-        action->phase++;
+        action->spell.phase++;
         break;
     case 6:
-        if (!action->pending) {
+        if (!action->active_child_count) {
             g_dungeon_status.active_actor = 0;
             NODE_HEADER(action)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;
     }
-    action->pending = 0;
+    action->active_child_count = 0;
 }

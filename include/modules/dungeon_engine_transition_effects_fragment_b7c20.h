@@ -3,9 +3,8 @@
 #include "common.h"
 /* One packed eight-byte transfer value; the consumers only copy it. */
 typedef struct { u32 word[2]; } __attribute__((packed)) TransitionWords;
-typedef struct MapTile { u16 type; u16 height; u16 flags; } MapTile;
 extern TransitionWords tile_height_upload_rect;
 #include "dungeon/data.h"
-extern MapTile generation_cells[];
+#include "dungeon/level/generation_cell.h"
 extern void LoadImage(void *transfer_value, u8 *pixels);
 #endif

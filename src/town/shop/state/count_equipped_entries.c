@@ -15,7 +15,7 @@ s32 count_equipped_entries(DungeonItemEntry *entries) {
     if (entry_id != 0) {
         entry = entries;
         do {
-            if ((entry->unk_03 & 0x20) && ((u32) (entry_id - 0x17) >= 2U)) {
+            if ((entry->flags & 0x20) && ((u32) (entry_id - 0x17) >= 2U)) {
                 count += 1;
             }
             entry++;

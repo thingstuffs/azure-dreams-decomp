@@ -9,5 +9,5 @@
 void init_packet_pair_and_gradient(u8 *packets, const RECT *rect)
 {
     init_paired_packet_records((struct ColorCommand *)packets, rect);
-    build_tinted_gradient_rect(packets + 0x18, (const u8 *)rect, &shared_primitive_color);
+    build_tinted_gradient_rect(packets + 0x18, rect, &shared_primitive_color);
 }

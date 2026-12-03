@@ -399,7 +399,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
             return;
         }
         g_dungeon_status.active_actor = 0;
-        ((u16 *) ((u8 *) effect - 2))[0] = (u16) (((u16 *) ((u8 *) effect - 2))[0]
+        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags
             | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -462,7 +462,7 @@ void update_shrinking_effect_sprite(StructA0 *owner, void *unused, SpriteFrameSt
     owner->inner->child_active_flags |= 0x8000;
     advance_sprite_animation_and_textures(state);
     if (state->flags & 0x6000) {
-        ((u16 *)owner)[-1] |= NODE_REMOVE;
+        NODE_HEADER(owner)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

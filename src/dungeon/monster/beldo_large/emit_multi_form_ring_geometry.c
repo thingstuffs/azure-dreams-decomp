@@ -125,7 +125,7 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, s32 *ori
         break;
 
     case 5:
-        (((AnimationFieldView_813374E8Prefix *)animation)[-1].flags) |= 0x8000;
+        (NODE_HEADER(animation)->flags) |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

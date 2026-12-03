@@ -228,7 +228,7 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
         }
         create_settings_controller();
         settings_flags = &object_flag_block;
-        ((u16 *) menu)[-1] |= 0x8000;
+        NODE_HEADER(menu)->flags |= 0x8000;
         settings_flags->flags |= 0x8000;
         return;
 

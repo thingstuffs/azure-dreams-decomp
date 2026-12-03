@@ -5,6 +5,7 @@
 #include "shared/object_node.h"
 #include "town/map.h"
 #include "shared/gpu_packets.h"
+#include "sdk/libgpu_packets.h"
 #include "sdk/libgpu.h"
 #include "town/menu/motion.h"
 
@@ -322,9 +323,9 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
     u16 right_x;
     u16 left_x;
     u32 bucket_index;
-    S_800A41D8_3 *right_quad;
+    POLY_FT4 *right_quad;
     void *draw_mode;
-    S_800A41D8_4 *right_colors;
+    POLY_FT4 *right_colors;
     void *buffer_end;
     void *packet_cursor;
     void *entry_cursor;
@@ -389,19 +390,19 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     left_view->unk_48 = draw_state->unk_FC.at00u.v;
                     coord_value = (s32) ((s16) draw_state->unk_F0.at00.v
                         + (s16) draw_state->unk_F4.at00.v) >> 1;
-                    right_quad->unk_08 = (s16) coord_value;
+                    right_quad->x0 = (s16) coord_value;
                     left_view->unk_10 = (s16) coord_value;
                     bottom_x = (s32) ((s16) draw_state->unk_F8.at00.v
                         + (s16) draw_state->unk_FC.at00.v) >> 1;
-                    right_quad->unk_18 = (s16) bottom_x;
+                    right_quad->x2 = (s16) bottom_x;
                     left_view->unk_20 = (s16) bottom_x;
                     top_y = (s32) ((s16) draw_state->unk_F0.at02.v
                         + (s16) draw_state->unk_F4.at02.v) >> 1;
-                    right_quad->unk_0A = (s16) top_y;
+                    right_quad->y0 = (s16) top_y;
                     left_view->unk_12 = (s16) top_y;
                     bottom_y = (s32) ((s16) draw_state->unk_F8.at02.v
                         + (s16) draw_state->unk_FC.at02.v) >> 1;
-                    right_quad->unk_1A = (s16) bottom_y;
+                    right_quad->y2 = (s16) bottom_y;
                     left_view->unk_22 = (s16) bottom_y;
                 }
                 strip_offset = (s16) draw_state->vertex0_z % 3584;
@@ -421,20 +422,20 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                 {
                     S_800A41D8_2 *shade_view = (S_800A41D8_2 *)prim_buffer;
                     shade_view->unk_06 = (s8) shade;
-                    right_colors->unk_06 = (s8) shade;
+                    right_colors->b0 = (s8) shade;
                     shade_view->unk_05 = (s8) shade;
-                    right_colors->unk_05 = (s8) shade;
+                    right_colors->g0 = (s8) shade;
                     shade_view->unk_04 = (s8) shade;
                     shade_view->unk_2C = (s8) shade;
                 }
                 texture_entry = draw_state->unk_118 + ((((strip_index & 1) * 2) + ((s32) (texture_id
                     << 0x10) >> 0xE)) * 0xC);
                 do {
-                    S_800A41D8_5 *quad_view = (S_800A41D8_5 *)prim_buffer;
+                    POLY_FT4 *quad_view = (POLY_FT4 *)prim_buffer;
                     S_800A41D8_2 *uv_view = (S_800A41D8_2 *)prim_buffer;
                     SetPolyFT4(prim_buffer);
-                    quad_view->unk_07 =
-                        (u8) (quad_view->unk_07
+                    quad_view->code =
+                        (u8) (quad_view->code
                         | (sprite->color.c.code & 2));
                     texture = (S_800A41D8_7 *)texture_entry;
                     draw_state->unk_08 = texture->unk_08;
@@ -458,19 +459,19 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                         + draw_state->uv_right) | (texture->unk_04 << 0x10));
                     uv_view->uv_2 = (s16) ((u16) draw_state->unk_14
                         + (u16) draw_state->unk_08);
-                    right_u = (u8)(quad_view->unk_14 - 1);
+                    right_u = (u8)(quad_view->u1 - 1);
                     uv_bottom = (u16) draw_state->unk_14;
                     uv_right = (u16) draw_state->uv_right;
                     bottom_right_uv = uv_bottom + uv_right;
                     uv_view->uv_3 = (s16) bottom_right_uv;
                     do {
-                        quad_view->unk_14 = (u8) right_u;
+                        quad_view->u1 = (u8) right_u;
                     } while (0);
-                    quad_view->unk_24 =
-                        (u8) (quad_view->unk_24 - 1);
-                    quad_view->unk_1D =
-                        (u8) (quad_view->unk_1D - 1);
-                    quad_view->unk_25 = (u8) (quad_view->unk_25 - 1);
+                    quad_view->u3 =
+                        (u8) (quad_view->u3 - 1);
+                    quad_view->v2 =
+                        (u8) (quad_view->v2 - 1);
+                    quad_view->v3 = (u8) (quad_view->v3 - 1);
                     AddPrim(draw_state->unk_20
                         + (((u32) ((s32) (0 - ((texture_entry - draw_state->unk_118) * 0x55555555))
                         >> 2) / 12U) * 4), prim_buffer);
@@ -479,7 +480,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     prim_buffer += 0x28;
                     bucket_offset = half_index * 4;
                     half_index += 1;
-                    bucket_slot = (u8 **)(bucket_offset + (long)bucket_list);
+                    bucket_slot = (u8 **)(bucket_offset + (unsigned long)bucket_list);
                     texture_entry += 0xC;
                     bucket_addr = draw_state->unk_20;
                     bucket_addr += bucket_index * 4;

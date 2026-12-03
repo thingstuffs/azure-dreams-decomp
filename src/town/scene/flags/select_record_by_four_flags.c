@@ -43,8 +43,7 @@ void select_record_by_four_flags(void)
             } while (flag_index < 4);
 
             if (flag_index == 4) {
-                Rec_D_80016000 *root = (void *)town_scene_root;
-                TownPositionState *owner = root->position;
+                TownPositionState *owner = town_scene_root->position;
 
                 owner->script_var_4 = record->next;
                 return;
@@ -54,8 +53,7 @@ void select_record_by_four_flags(void)
     }
 
     {
-        Rec_D_80016000 *root = (void *)town_scene_root;
-        TownPositionState *owner = root->position;
+        TownPositionState *owner = town_scene_root->position;
 
         ((S_8001C7A0_1 *)owner)->unk_10 = D_80018748;
     }

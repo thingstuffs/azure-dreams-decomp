@@ -51,6 +51,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
 
         {
             CollisionBounds *self_box;
+            ObjectPosition *other_pos;
             s32 self_offset;
             s32 other_edge;
             s32 other_offset;
@@ -60,9 +61,9 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
                 min_separation = position->x.v;
             } while (0);
             self_offset = self_box->offset_x;
-            axis_operand = (s32)scratch->other_position;
+            other_pos = scratch->other_position;
             min_separation += self_offset;
-            other_edge = ((EntityRec *)(axis_operand))->x.v;
+            other_edge = other_pos->x.v;
             other_offset = other_bounds->offset_x;
             box_operand = (void *)other_bounds->size_x;
             other_edge += other_offset;
@@ -99,7 +100,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
 
         {
             CollisionBounds *self_box;
-            void *other_pos;
+            ObjectPosition *other_pos;
             CollisionBounds *other_box;
             s32 self_offset;
             s32 other_edge;
@@ -113,7 +114,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
             min_separation += self_offset;
             other_pos = scratch->other_position;
             box_operand = (void *)other_box->offset_y;
-            other_edge = ((EntityRec *)(other_pos))->y.v;
+            other_edge = other_pos->y.v;
             axis_operand = other_box->size_y;
             other_edge += (s32)box_operand;
             other_edge += axis_operand;
@@ -149,7 +150,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
 
         {
             CollisionBounds *self_box;
-            void *other_pos;
+            ObjectPosition *other_pos;
             CollisionBounds *other_box;
             s32 self_offset;
             s32 other_edge;
@@ -163,7 +164,7 @@ void resolve_collider_overlaps(MovingCollider *collider, ObjectPosition *positio
             min_separation += self_offset;
             other_pos = scratch->other_position;
             box_operand = (void *)other_box->offset_z;
-            other_edge = ((EntityRec *)(other_pos))->z.v;
+            other_edge = other_pos->z.v;
             axis_operand = other_box->size_z;
             other_edge += (s32)box_operand;
             other_edge += axis_operand;

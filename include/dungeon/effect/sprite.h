@@ -101,9 +101,33 @@ typedef struct JitteredCountdownParticleBody {
     u8 pad_54[0x80];
 } JitteredCountdownParticleBody;
 
+/* The spell moves along its caster's facing or toward the selected target. */
+typedef struct FacingTravelSpell {
+    SpellEffectHeader spell;
+    u8 pad_0C[2];
+    s16 direction;
+    s16 timer;
+    s16 duration;
+    s16 active_child_count;
+    u8 pad_16[2];
+    ActorRecord *target;
+} FacingTravelSpell;
+
+/* The moving child cycles its colors, shrinks, then emits the next effect. */
+typedef struct ColorCyclingShrinkEffect {
+    FacingTravelSpell *owner;
+    u8 pad_04[0xA];
+    s16 phase;
+    s16 elapsed_ticks;
+    u16 color_step;
+    s16 duration;
+    u16 orbit_angle;
+    ActorRecord *target;
+} ColorCyclingShrinkEffect;
+
 /* Owner, phase counters, and lifetime for the tinted sprite updater. */
 typedef struct OwnerTintedEffectBody {
-    void *owner;
+    FacingTravelSpell *owner;
     u8 pad_04[0xC];
     s16 elapsed_ticks;
     u8 pad_12[0x2];
@@ -186,7 +210,7 @@ typedef struct RadialEffectBody {
 
 /* Rotating sprite state initialized by create_scaled_rotation_effect. */
 typedef struct ScaledRotationEffectBody {
-    void *owner;
+    struct DirectedMovementSpell *owner;
     u8 pad_04[0xC];
     u16 elapsed_ticks;
     u8 pad_12[0x2];
@@ -325,7 +349,23 @@ void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle);
 void create_random_offset_sprite_effect(s32 effect_param, ObjectPosition *source_pos);
 void *spawn_ring_sparks(s16 x, s16 y, s16 z);
 
-void create_radial_effect_controller(s32 objectPayload);
+/* Body of the node installed by create_radial_effect_controller. */
+typedef struct RadialEffectState {
+    s16 state;
+    u16 timer;
+    u16 x;
+    u16 y;
+    u16 z;
+    s32 color;
+} RadialEffectState __attribute__((packed));
+
+typedef struct RadialEffectNode {
+    ObjectNodeHeader header;
+    RadialEffectState body;
+} RadialEffectNode;
+
+void update_radial_effect(RadialEffectState *effect);
+void create_radial_effect_controller(s32 color);
 
 void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, void *render_template, ActorRecord *orientation);
 

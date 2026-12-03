@@ -70,7 +70,8 @@ void sort_selected_record_entries(struct ItemMenuInputObject *record);
 s16 *town_map_mod_read_p(s16 world_x, s16 world_y);
 void remove_object_with_item_data(void *object, void *update_data);
 
-void *init_scene_entry_table_defaults(void *record);
+struct TownFlaggedSceneEntryTable;
+struct TownFlaggedSceneEntryTable *init_scene_entry_table_defaults(struct TownFlaggedSceneEntryTable *table);
 
 s32 town_pair_table_has_first(s32 target_value);
 

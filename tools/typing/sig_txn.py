@@ -53,7 +53,7 @@ import sig_probe as S  # noqa: E402
 FLOOR_TAG = re.compile(r'/\*\s*Unprototyped:')
 GENERATED_TYPE = re.compile(r'\bS_(?:func_)?[0-9A-Fa-f]{8}\w*')
 FLOOR_TEXT = {
-    'param_width': 'retail call narrows its arguments to this declaration; no shared prototype keeps it',
+    'param_width': 'the call needs the local declaration to preserve its argument width',
     'return_width': 'retail call extends the result to this declared width; no shared prototype keeps it',
     'phantom_arguments': 'retail call passes more arguments than the callee reads',
     'varying_arity': 'retail call passes a different argument count',

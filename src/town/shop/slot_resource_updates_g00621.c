@@ -101,7 +101,7 @@ void fade_choice_slot_colors(void *state) {
         slot_offset = slot << 2;
         if (countdown == 0) {
             table = ((S_800B3C74_1 *)owner)->unk_5C;
-            entry = (s32 *)(slot_offset + (long)table);
+            entry = (s32 *)(slot_offset + (unsigned long)table);
             resource_addr = *entry;
             count_cursor += 4;
             move_color_channels_toward_neutral(((S_800B3C74_2 *)((s32 *)resource_addr))->unk_04);

@@ -121,6 +121,7 @@ typedef struct ColorCyclingPulseBody {
     u16 total_ticks;
     u16 phase_index;
 } ColorCyclingPulseBody;
+void create_color_cycling_pulse(ObjectPosition *origin);
 void update_color_cycling_pulse(ColorCyclingPulseBody *state_data, void *unused, SpriteFrameState *color);
 void update_reverse_rotating_clipped_sprite(RotatingClippedSpriteBody *effect, ObjectPosition *unused, SpriteFrameState *rotation);
 struct PlayerCenteredSequenceEffectBody;

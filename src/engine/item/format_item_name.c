@@ -35,7 +35,7 @@ s32 format_item_name(u8 *text_target, DungeonItemEntry *item)
     }
 
     if (kind == 3) {
-        s32 subtype = item->unk_03 & 0x1F;
+        s32 subtype = item->flags & 0x1F;
         if ((subtype < 0x14) && (runtime_dispatch_mode_alias[0] != 1)) {
             S_800492B0_Ret *entry = resolve_familiar_slot_value(subtype);
             if (entry->unk28 == 0) {
@@ -76,11 +76,11 @@ s32 format_item_name(u8 *text_target, DungeonItemEntry *item)
         }
 
         if (kind == 1) {
-            if (item->unk_03 & 0x40) {
+            if (item->flags & 0x40) {
                 text[0xD] = 0xA;
                 text[0xE] = 0x7A;
             }
-            if (item->unk_03 & 0x20) {
+            if (item->flags & 0x20) {
                 text[0] = 0x79;
             }
         }

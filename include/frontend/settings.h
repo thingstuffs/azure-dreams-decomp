@@ -3,6 +3,7 @@
 /* Prototypes of the functions defined in src/frontend/settings/ (one true prototype each; maintained by tools/headers). */
 
 #include "common.h"
+#include "engine/menu.h"
 #include "shared/transition_slots.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
@@ -30,26 +31,11 @@ typedef struct SettingsEffectObjectBody {
     /* 0x0C */ s16 index;
 } SettingsEffectObjectBody;
 
-/* Object sampled by the settings synchronization callback. */
-typedef struct SettingsSyncChildObjectBody {
-    u8 pad_00[0x20];
-    /* 0x20 */ s16 kind;
-    /* 0x22 */ u8 pad_22[2];
-    /* 0x24 */ s16 position_value;
-    /* 0x26 */ u16 flags;
-} SettingsSyncChildObjectBody;
-
 typedef struct SettingsSyncObjectBody {
     /* 0x00 */ s16 state;
     /* 0x02 */ u8 pad_02[2];
-    /* 0x04 */ SettingsSyncChildObjectBody *child;
-    /* 0x08 */ s32 color;
-    /* 0x0C */ s16 position_y;
-    /* 0x0E */ s16 position_delta;
-    /* 0x10 */ s16 width;
-    /* 0x12 */ s16 height;
-    /* 0x14 */ s16 value;
-    /* 0x16 */ u16 flags;
+    /* 0x04 */ SettingsMenuBody *child;
+    MenuLinePanel panel;
 } SettingsSyncObjectBody;
 
 /* Controller body for the settings color and rotation effect. */
@@ -98,10 +84,7 @@ typedef struct MainTitleValueEntry {
     s16 flags;
     u8 pad_02[2];
     SettingsScreenBody *owner;
-    s32 color;
-    s16 x, y;
-    s16 width, height;
-    s16 style, shading;
+    MenuLinePanel panel;
     s32 index;
     u8 pad_1C[0xC];
 } MainTitleValueEntry;

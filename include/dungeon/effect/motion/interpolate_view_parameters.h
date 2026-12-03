@@ -18,6 +18,7 @@ struct SpriteFrameState;
 #include "records/Rec_func_80024600_arg1.h"
 #include "records/Rec_func_80024E80_arg1.h"
 #include "shared/entity.h"
+#include "dungeon/effect/spell_effect.h"
 #include "shared/dir_step.h"
 /* cfail-repair: tf7-phase1-cache-v3 */
 
@@ -60,36 +61,21 @@ typedef struct {
 /* Advance motion counters and position, and set completion flags past the lifetime. */
 typedef s32 Row_81916AEC_unk32;
 
-typedef struct Row_81916AEC_Copy6 {
-    s32 word[6];
-} Row_81916AEC_Copy6;
-
 #ifndef NULL
 #define NULL 0
-extern void (*const D_80024000)(Row_81917C08_ActionState *action, ObjectPosition *motion, Row_81917C08_EffectVisual *visual);
+extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
 #endif
 
-typedef struct Row_81916AEC_S_800242EC_0 {
-    u8 pad_00[0x8];
-    Row_81916AEC_Copy6 * unk_08;
-    void * unk_0C;
-    Row_81916AEC_unk32 * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} Row_81916AEC_S_800242EC_0;   /* temp_v0 in func_800242EC */
+struct TargetedDamageSpell;
 
-typedef struct Row_81916AEC_S_800242EC_1 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-    u16 unk_0A;
-} Row_81916AEC_S_800242EC_1;   /* temp_v1 in func_800242EC */
-
-typedef struct Row_81916AEC_S_800242EC_2 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} Row_81916AEC_S_800242EC_2;   /* arg2 in func_800242EC */
+/* The blue sprite follows its copied launch path until its lifetime expires. */
+typedef struct DeceleratingSpriteEffect {
+    struct TargetedDamageSpell *owner;
+    s16 elapsed_ticks;
+    s16 lifetime;
+    s16 initial_speed;
+    s16 heading;
+} DeceleratingSpriteEffect;
 
 /* Creates an object, initializes its visual state, and copies the initial data. */
 typedef struct Row_81916C1C_Prim81916C1C {
@@ -132,7 +118,7 @@ typedef struct Row_81916E00_Copy24 {
 
 #ifndef NULL
 #define NULL 0
-extern void (*const D_80024000)(Row_81917C08_ActionState *action, ObjectPosition *motion, Row_81917C08_EffectVisual *visual);
+extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
 #endif
 
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
@@ -177,7 +163,7 @@ typedef struct Row_81916F10_S_80024710_2 {
 /* Advance the object counter and offset the position using its two angles. */
 #ifndef NULL
 #define NULL 0
-extern void (*const D_80024000)(Row_81917C08_ActionState *action, ObjectPosition *motion, Row_81917C08_EffectVisual *visual);
+extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
 #endif
 
 typedef struct Row_81917004_Copy24 {
@@ -320,26 +306,17 @@ typedef struct AttachedRandomAngleEffectBody {
 
 /* Creates an attached effect with copied transform data and a randomized angle. */
 /* Payload of the action object. The entity and motion data are separate objects. */
-typedef struct Row_81917C08_ActionState {
-    EntityRec *actor;
-    u16 *flags;
-    u8 reserved_08;
-    u8 event_id;
-    s16 phase;
+typedef struct TargetedDamageSpell {
+    SpellEffectHeader spell;
     s16 reserved_0C;
     s16 direction;
     s16 ticks;
     s16 reserved_12;
-    s16 pending;
+    s16 active_child_count;
     s16 completed_a;
     s16 completed_b;
-} Row_81917C08_ActionState;
+} TargetedDamageSpell;
 
-
-typedef struct Row_81917C08_EffectVisual {
-    u8 reserved_00[0xC];
-    u32 color;
-} Row_81917C08_EffectVisual;
 
 
 /* Advance the seven-stage action and its attached movement/effects.
@@ -370,8 +347,8 @@ extern M2C_UNK D_80025094;
 extern u8 entity_height_offsets[];
 void interpolate_view_parameters(void *tracker);
 s32 begin_view_parameter_transition(s32 unused, s32 request_id, s32 request_value, s16 request_param);
-void update_decelerating_sprite_effect(void *motion, void *position, void *update_context);
-void *create_blue_decelerating_sprite(s32 object_id, ObjectPosition *initial_data, Row_81916AEC_S_800242EC_2 *source);
+void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *update_context);
+void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *initial_data, EntityRec *source);
 void queue_screen_flash_tile(void *context, s32 unused, Row_81916C1C_Arg81916C1C *countdown);
 void create_translucent_screen_quad(s32 initial_value);
 void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, void *unused, struct SpriteFrameState *target);
@@ -382,6 +359,6 @@ void update_orbit_projectile(Row_8191740C_S_80024C0C_0 *motion, void *position, 
 void *create_orbit_projectile(AttachedRandomAngleEffectBody *owner, Rec_func_80024E80_arg1 *start_pos);
 void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func_80024E80_arg1 *transform,struct SpriteFrameState *visual);
 void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, s16 effect_index);
-void launch_effect_to_target_and_apply_damage(Row_81917C08_ActionState *action, ObjectPosition *motion, Row_81917C08_EffectVisual *visual);
-extern void (*const D_80024000)(Row_81917C08_ActionState *action, ObjectPosition *motion, Row_81917C08_EffectVisual *visual);
+void launch_effect_to_target_and_apply_damage(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
+extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
 #endif

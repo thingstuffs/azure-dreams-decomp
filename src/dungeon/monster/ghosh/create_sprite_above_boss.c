@@ -1,6 +1,7 @@
 #include "shared/object_node.h"
 #include "common.h"
 #include "dungeon/monster/ghosh.h"
+#include "dungeon/monster/ghosh/trail_emitter.h"
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 
@@ -10,33 +11,33 @@
 void create_sprite_above_boss(void) {
     ObjectPosition *source_pos;
     ObjectNodeHeader *effect;
-    u8 *sprite;
-    s32 *effect_pos;
-    u8 *effect_state;
+    SpriteFrameState *sprite;
+    ObjectPosition *effect_pos;
+    GhoshTrailEmitterBody *effect_state;
 
     source_pos = ghosh_boss_node->position;
     effect = allocate_flagged_object_node(0x212);
     if (effect != (void *)0) {
         effect_state = NODE_BODY(effect);
-        *(s16 *)(effect_state + 0x16) = 0x1E;
-        *(s16 *)(effect_state + 0x18) = 0x1E;
+        effect_state->remaining_ticks = 0x1E;
+        effect_state->duration = 0x1E;
         effect->update_callback = &D_801723D0;
         register_node(effect, project_sprite_chain);
-        sprite = *(u8 * *)&effect->sprite;
-        *(s16 *)(sprite + 0x10) = 0x20;
-        *(s16 *)(sprite + 6) = 0;
-        *(u16 *)(sprite + 0x14) |= 0xC;
-        effect_pos = *(s32 * *)&effect->position;
-        effect_pos[0] = source_pos->x.v;
-        effect_pos[1] = source_pos->y.v;
-        effect_pos[2] = source_pos->z.v + 0xFFC80000;
-        sprite = *(u8 * *)&effect->sprite;
-        *(s16 *)(sprite + 0x1E) = 0x400;
-        *(s16 *)(sprite + 0x1C) = 0x400;
-        *(sprite + 0xD) = 0x80;
-        *(sprite + 0xC) = 0x80;
-        *(sprite + 0xE) = 0;
+        sprite = effect->sprite;
+        sprite->tpage_abr = 0x20;
+        sprite->depth_bias = 0;
+        sprite->flags |= 0xC;
+        effect_pos = effect->position;
+        effect_pos->x.v = source_pos->x.v;
+        effect_pos->y.v = source_pos->y.v;
+        effect_pos->z.v = source_pos->z.v + 0xFFC80000;
+        sprite = effect->sprite;
+        sprite->scale_y = 0x400;
+        sprite->scale_x = 0x400;
+        sprite->color.c.g = 0x80;
+        sprite->color.c.r = 0x80;
+        sprite->color.c.b = 0;
         *(Blob12 *)(((u8 *)effect) + 0x48) = ghosh_boss_overhead_sprite_source_template;
-        *(void **)(sprite + 8) = ((u8 *)effect) + 0x48;
+        sprite->source = ((u8 *)effect) + 0x48;
     }
 }

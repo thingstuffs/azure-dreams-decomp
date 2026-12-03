@@ -15,7 +15,6 @@ struct S_800BB798_0;
 struct TownCameraState;
 struct TownPlayerRecord;
 struct TownPropPosition;
-typedef struct TownRangeEffectObject TownRangeEffectObject;
 struct ObjectNodeHeader;
 
 /* create_map_cursor_input_object.c */
@@ -71,9 +70,6 @@ void select_camera_target(struct TownCameraState *object);
 
 /* enable_camera_target_selection.c */
 void enable_camera_target_selection(struct TownCameraState *object);
-
-/* trigger_effect_when_in_range.c */
-s32 trigger_effect_when_in_range(TownRangeEffectObject *object);
 
 extern u8 D_80089634[];
 extern u8 D_800D0C58[];

@@ -2,6 +2,7 @@
 #include "town/player/record.h"
 #include "shared/object_node.h"
 #include "town/minigame.h"
+#include "town/minigame/snowball.h"
 #include "shared/position_views.h"
 #include "shared/entity.h"
 #include "shared/town_handler_entries.h"
@@ -31,11 +32,6 @@ typedef struct S_8002191C_5 {
     u8 pad_00[0x68];
     s16 unk_68;
 } S_8002191C_5;   /* part in update_collection_cutscene_step */
-
-typedef struct S_8002191C_6 {
-    u8 pad_00[0x8];
-    u16 unk_08;
-} S_8002191C_6;   /* node_part in update_collection_cutscene_step */
 
    /* node in update_collection_cutscene_step */
 
@@ -80,7 +76,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
     TownPlayerRecord *global = &scene_object_payload_alias;
     u8 *work;
     ObjectNodeHeader *root = scene->owner;
-    ObjectPosition *compare = ((ObjectPayloadView *)root)->unk_08;
+    ObjectPosition *compare = root->position;
     S_8002191C_5 *part = NODE_BODY(root);
     s16 mode = scene->state.s;
     u16 value;
@@ -330,8 +326,8 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         work = (u8 *)scene + 0x1C;
         do {
             void *node = ((ObjectPosition *)work)->z.v;
-            S_8002191C_6 *node_part = NODE_BODY(node);
-            u16 node_flags = node_part->unk_08;
+            SnowballTargetBody *target = NODE_BODY(node);
+            u16 node_flags = target->flags;
             ObjectPosition *node_pos = ((ObjectPayloadView *)node)->unk_08;
 
             if ((node_flags & 3) == 0) {
@@ -341,7 +337,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
                 delta0 = abs(node_pos->x.w.i - compare->x.w.i);
                 delta1 = abs(node_pos->y.w.i - compare->y.w.i);
                 if (delta0 + delta1 < 0x20) {
-                    node_part->unk_08 = node_flags | 1;
+                    target->flags = node_flags | 1;
                     ((s16 *)global)[scene->round_index.s]++;
                     if (((s16 *)global)[scene->round_index.s] < 7) {
                         SD_Call(0x702);
@@ -398,7 +394,7 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
 
     case 0x100:
         clear_resident_bit(0xA5);
-        (((ObjectNodeHeader *)scene - 1)->flags) |= NODE_REMOVE;
+        NODE_HEADER(scene)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
 

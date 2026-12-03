@@ -1,3 +1,4 @@
+#include "dungeon/menu/state.h"
 #include "shared/entity_action_selectors.h"
 #include "shared/dungeon_item_entries.h"
 #include "common.h"
@@ -7,16 +8,6 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_status.h"
 
-
-typedef struct S_800BF074_1 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} S_800BF074_1;   /* base in identify_selected_item */
-
-typedef struct S_800BF074_2 {
-    u8 pad_00[0x3];
-    u8 unk_03;
-} S_800BF074_2;   /* ((S_800BF074_1 *)base)->unk_04 in identify_selected_item */
 
 
 #include "m2c_compat.h"
@@ -39,7 +30,7 @@ extern s32 resolve_item_attack(struct DungeonItemEntry *, s32); /* Unprototyped:
  * pending action is cleared.
  */
 s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *action_id, s16 action_type, s32 action_arg) {
-    s32 *entity_state;
+    DungeonMenuItemSelection *entity_state;
     void *message_pos;
     void *saved_message_pos;
 
@@ -61,12 +52,12 @@ s32 identify_selected_item(ActorRecord *entity, DungeonItemEntry *action_id, s16
         }
     } else {
         message_pos = get_unused_text_buffer();
-        entity_state = ((&reference_tile_object.selected_item));
+        entity_state = (DungeonMenuItemSelection *)&reference_tile_object.selected_item;
         saved_message_pos = message_pos;
-        message_pos = expand_text_control_codes(identify_item_middle_text, append_item_name_with_value(((S_800BF074_1 *)entity_state)->unk_04, message_pos));
-        ((S_800BF074_2 *)(((S_800BF074_1 *)entity_state)->unk_04))->unk_03 &= 0x7F;
-        unmark_selected_item(((S_800BF074_1 *)entity_state)->unk_04);
-        clear_byte_and_advance(expand_text_control_codes(identify_item_exclamation_text, append_item_name_with_value(((S_800BF074_1 *)entity_state)->unk_04, message_pos)));
+        message_pos = expand_text_control_codes(identify_item_middle_text, append_item_name_with_value(entity_state->secondary_item, message_pos));
+        entity_state->secondary_item->flags &= 0x7F;
+        unmark_selected_item(entity_state->secondary_item);
+        clear_byte_and_advance(expand_text_control_codes(identify_item_exclamation_text, append_item_name_with_value(entity_state->secondary_item, message_pos)));
         display_text_with_fullwidth_adjustment(saved_message_pos);
     }
 

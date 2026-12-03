@@ -307,7 +307,7 @@ void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrame
                     side_offset = menu->unk_26;
                     side_ptr = (s32 *)(((S_8002520C_9 *)world_page)->unk_3D7C);
                     side_offset *= 4;
-                    world_node = (void *) (side_offset + (long)menu);
+                    world_node = (void *) (side_offset + (unsigned long)menu);
                     world_node = world_node->unk_0C;
                     side_offset += (s32)side_ptr;
                     cell = (world_node->unk_0C);

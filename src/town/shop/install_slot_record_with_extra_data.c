@@ -15,11 +15,11 @@ void install_slot_record_with_extra_data(s32 entry_index, void *source) {
     record->kind = source_bytes[1];
     record->amount = source_bytes[2];
     tag = record->kind;
-    record->unk_03 = source_bytes[3];
+    record->flags = source_bytes[3];
     if (tag == 0x13) {
         data_slot = find_first_vacant_record((const u8 *)GAME_STATE->item_monsters, 0x14);
         *(TownSlotSnapshot *)(0x800102F0 + data_slot * 0x54) = town_slot_snapshot;
-        record->unk_03 = (record->unk_03 & 0xC0) | data_slot;
+        record->flags = (record->flags & 0xC0) | data_slot;
     }
     GAME_STATE->item_list[entry_index] = record;
     GAME_STATE->item_list[entry_index + 1] = 0;

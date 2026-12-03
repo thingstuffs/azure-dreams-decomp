@@ -1,5 +1,6 @@
 #include "common.h"
 #include "town/scene.h"
+#include "town/scene/shop_registration_data.h"
 
 /* TOWN bank at link delta 0x7FA17000: the reference module is the one that defines sell_flagged_entries.
  * The callee is this bank's mirror of sell_flagged_entries (src/town/system/shop_value_dispatch.c),

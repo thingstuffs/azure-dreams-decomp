@@ -1904,14 +1904,14 @@ advance_state:
             globals->counter--;
         }
         entity->flags1C &= ~ACTOR_ASLEEP;
-        actor->unk_8C.address = ((u8 *)dispatch_univern_actions);
+        actor->unk_8C.handler = dispatch_univern_actions;
         return;
     default:
         return;
     }
 
     entity->flags1C = clear_mask & entity_flags;
-    actor->unk_8C.address = ((u8 *)dispatch_univern_actions);
+    actor->unk_8C.handler = dispatch_univern_actions;
 
     return;
 }

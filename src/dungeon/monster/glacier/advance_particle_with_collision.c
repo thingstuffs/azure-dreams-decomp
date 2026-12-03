@@ -47,7 +47,7 @@ void advance_particle_with_collision(DirectionalEffectBody *motion, ObjectPositi
         motion->remaining_ticks = 0;
     }
     if (motion->remaining_ticks <= 0) {
-        (*(u16 *)((u8 *)motion + -2)) |= NODE_REMOVE;
+        (NODE_HEADER(motion)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

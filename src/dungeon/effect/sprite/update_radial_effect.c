@@ -17,15 +17,6 @@
 #endif
 
 typedef struct {
-    s16 state;
-    u16 timer;
-    u16 x;
-    u16 y;
-    u16 z;
-    s32 unkC;
-} DungeonState __attribute__((packed));
-
-typedef struct {
     u8 bytes[8];
 } PositionCopy __attribute__((packed));
 
@@ -81,7 +72,7 @@ typedef struct {
 
 
 /* Updates the effect position, spawns eight objects per tick, and expires after a delay. */
-void update_radial_effect(DungeonState *effect) {
+void update_radial_effect(RadialEffectState *effect) {
     u16 position_offset[3];
 
     {
@@ -127,7 +118,7 @@ void update_radial_effect(DungeonState *effect) {
                     object_inner->source = object_template->unk4;
                     object_inner->unk_04 = 0;
                     object_inner->frame_ticks = 0;
-                    object_inner->color.word = effect->unkC;
+                    object_inner->color.word = effect->color;
                     ((ObjectPositionView *)object)->position = ((StatePositionView *)effect)->position;
                     *(u16 *)((u8 *)*(DungeonInner * *)&object->position + 0xA) = effect->z;
                     object_tail->position = (s16)((spawn_index << 9) + ((s16)effect->timer * 0x28));

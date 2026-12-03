@@ -16,7 +16,7 @@ struct ActorRecord;
 void expand_then_shrink_effect(void *effect, void *unused, SpriteFrameState *visual);
 void update_block_motion_and_facing_slot_f(ActorRecord *entity, struct ObjectPosition *motion, SpriteFrameState *sprite);
 void dispatch_block_turn_actions_slot_f(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void begin_block_hop_slot_f(ActorRecord *state, ObjectPosition *unused_position, CL_CB9000_80171F58_S_80171F58_1 *render_state, ActorRecord *entity);
+void begin_block_hop_slot_f(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity);
 void finish_block_tile_move_slot_f(struct ActorRecord *state_arg,ObjectPosition *position,SpriteFrameState *render_state,ActorRecord *entity);
 void update_block_spell_slot_f(struct ActorRecord *work, struct ObjectPosition *position, struct SpriteFrameState *entity,
     CL_CB9000_80172BCC_S_func_80C953CC_4 *actor);

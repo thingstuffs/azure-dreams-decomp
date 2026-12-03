@@ -13,6 +13,8 @@
  * stores seen through the census address range).  No TileObject row reaches past 0x38. */
 /* Static reference sprite/map-location record used for the player view in town and dungeon.
  * initialize_dungeon_actor and initialize_scene_for_mode clear and attach this record to the scene node. */
+struct DungeonItemEntry;
+
 typedef struct TileObject {
     /* 0x000 */ int frame_entry;              /* lw 1 (1 rows) */
     /* 0x004 */ signed char frame_index;      /* lb 1, lbu 1 (2 rows) */
@@ -48,9 +50,9 @@ typedef struct TileObject {
     /* 0x026 */ signed char room_index; /* signed room index for tile_position; -1 denotes no room */
     /* 0x027 */ unsigned char pad_027[0x1];
     /* 0x028 */ int render_attributes; /* loaded sprite-bundle attributes installed by town scene setup */
-    /* 0x02C */ int frame_table; /* animation-frame table address, retained in an integer leaf */
-    /* 0x030 */ int selected_item; /* selected item/egg record address, stored as an integer; item dispatch and familiar summoning replace it */
-    /* 0x034 */ int secondary_item; /* optional second item record address for combined item actions; dispatch sets zero when no second ID is supplied */
+    /* 0x02C */ unsigned char *frame_table; /* direction-indexed animation frames */
+    /* 0x030 */ int selected_item; /* Item record address or the familiar slot for menu request 12. */
+    /* 0x034 */ struct DungeonItemEntry *secondary_item; /* optional second item record address for combined item actions; dispatch sets zero when no second ID is supplied */
     /* 0x038 */ int unk_038;              /* lhu 1, lw 1, sw 9 (5 rows) */
     /* 0x03C */ unsigned char pad_03C[0x4];
 } TileObject;                             /* 0x40: bounded by the separate table at 0x80082EC0 (below) */

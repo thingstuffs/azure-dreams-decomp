@@ -5,8 +5,8 @@
 #include "sdk/memory.h"
 
 /* Builds a tinted rectangle with gradient top and bottom bands (a GradientRectCommands list) and returns
- * its base. The callers hand over the list and the rectangle as bytes inside their own records. */
-void *build_tinted_gradient_rect(u8 *cmd, const u8 *rect_bytes, u8 *tint)
+ * its base. The callers supply the destination inside their own records. */
+void *build_tinted_gradient_rect(u8 *cmd, const RECT *rect_bytes, const SpriteColor *tint)
 {
     u8 edge_color[4];
     u8 center_color[4];
@@ -24,18 +24,18 @@ void *build_tinted_gradient_rect(u8 *cmd, const u8 *rect_bytes, u8 *tint)
     memcpy(center_color, gradient_rectangle_center_color, 4);
     bzero(cmd, 0x14);
 
-    if ((*(s32 *)tint & 0xFFFFFF) != 0x808080) {
-        edge_color[0] = (edge_color[0] * tint[0]) >> 7;
-        edge_color[1] = (edge_color[1] * tint[1]) >> 7;
-        edge_color[2] = (edge_color[2] * tint[2]) >> 7;
-        if ((*(s32 *)tint & 0xFFFFFF) != 0x808080) {
-            center_color[0] = (center_color[0] * tint[0]) >> 7;
-            center_color[1] = (center_color[1] * tint[1]) >> 7;
-            center_color[2] = (center_color[2] * tint[2]) >> 7;
+    if ((tint->word & 0xFFFFFF) != 0x808080) {
+        edge_color[0] = (edge_color[0] * tint->c.r) >> 7;
+        edge_color[1] = (edge_color[1] * tint->c.g) >> 7;
+        edge_color[2] = (edge_color[2] * tint->c.b) >> 7;
+        if ((tint->word & 0xFFFFFF) != 0x808080) {
+            center_color[0] = (center_color[0] * tint->c.r) >> 7;
+            center_color[1] = (center_color[1] * tint->c.g) >> 7;
+            center_color[2] = (center_color[2] * tint->c.b) >> 7;
         }
     }
 
-    rect = (const RECT *)rect_bytes;
+    rect = rect_bytes;
     band = (ShadedQuadCommand *)cmd;
     band->command.code = 0x38;
     top_edge = *(u32 *)edge_color;

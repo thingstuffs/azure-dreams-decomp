@@ -122,15 +122,6 @@ typedef struct CL_CCB000_8017102C_S_8017102C_3 {
 /* Advance the action dispatcher and select the actor's next movement or animation state. */
 
 
-typedef struct CL_CCB000_80171590_S_80171590_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-    u8 pad_16[0xE];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x6];
-    u8 * unk_2C;
-} CL_CCB000_80171590_S_80171590_1;   /* arg2 in advance_block_path_slot_c */
 
 
 typedef struct CL_CCB000_80171590_S_80171590_3 {
@@ -148,10 +139,6 @@ typedef struct CL_CCB000_80171590_S_80171590_3 {
 
 /* extern */
 
-typedef struct CL_CCB000_80171F58_S_80171F58_1 {
-    u8 pad_00[0x2C];
-    u8 * unk_2C;
-} CL_CCB000_80171F58_S_80171F58_1;   /* render_state in begin_block_hop_slot_c */
 
 /* Select the overlay animation for the camera-relative facing and enter action 16. */
 
@@ -541,8 +528,6 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/item.h"
 extern s16 get_actor_height_difference(void *,void *);
 extern void apply_monster_koyaw_data(s32 flags, s8 *dst);
-extern void *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
-extern void *probe_directional_neighbor(void *, s32, s32, u32);
 extern void *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
 #include "dungeon/item/position.h"
 extern void update_actor_proximity_flag(void *source, void *state, s32 lower_limit, s32 upper_limit, s8 *result);
@@ -580,7 +565,7 @@ void initialize_block_sprite_copy_slot_c(CL_CCB000_8017087C_Object *object, s32 
 void expand_then_shrink_effect(void *effect_arg, void *unused, SpriteFrameState *visual);
 void *spawn_block_slot_c(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c);
 void dispatch_block_turn_actions_slot_c(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);
-void advance_block_path_slot_c(ActorRecord *motion, ObjectPosition *update_param, void *entity, ActorRecord *state);
+void advance_block_path_slot_c(ActorRecord *motion, ObjectPosition *update_param, SpriteFrameState *entity, ActorRecord *state);
 void choose_block_move_slot_c(ActorRecord *move_data, ObjectPosition *context, SpriteFrameState *position_data, ActorRecord *actor_data);
 s32 try_begin_block_attack_slot_c(ActorRecord *action_state, ObjectPosition *motion_param, SpriteFrameState *sprite_arg, ActorRecord *actor);
 void begin_block_attack_slot_c(ActorRecord *state, ObjectPosition *position, SpriteFrameState *render_state, ActorRecord *entity);

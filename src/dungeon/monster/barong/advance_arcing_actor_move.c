@@ -15,6 +15,7 @@
 #include "engine/graphics.h"
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
+#include "dungeon/monster/barong_action_frames.h"
 
 
 /* Updates an actor's arcing move to its tile and finishes the action when its timer expires. */

@@ -653,8 +653,8 @@ void poll_familiar_behavior_panel(CachedFamiliarBehaviorPanel *panel)
 
 void initialize_cached_compact_panel_rectangle(CachedStoragePanelPacket *packet)
 {
-    build_panel_rectangle_packets(packet, &cached_familiar_behavior_rectangle);
-    packet->closing_flags |= 0x80;
+    build_panel_rectangle_packets(&packet->commands, &cached_familiar_behavior_rectangle);
+    packet->commands.end.flags |= 0x80;
 }
 
 ItemMenuPart *link_familiar_behavior_parts(ItemMenuPart **parts)

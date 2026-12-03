@@ -85,13 +85,13 @@ void create_settings_controller(void) {
         object->update_callback = (void *)sync_settings_object_with_child;
         register_node(object, &display_registration_tag);
         effect_state = NODE_BODY(object);
-        effect_state->position_y = 0x60;
-        effect_state->position_delta = -0x100;
-        effect_state->width = 0x80;
-        effect_state->height = 0x10;
-        effect_state->value = 0;
-        effect_state->flags = 3;
-        effect_state->color = 0x606060;
+        effect_state->panel.x = 0x60;
+        effect_state->panel.y = -0x100;
+        effect_state->panel.width = 0x80;
+        effect_state->panel.height = 0x10;
+        effect_state->panel.blend_mode = 0;
+        effect_state->panel.flags = 3;
+        effect_state->panel.color = 0x606060;
         effect_state->state = 0;
         effect_state->child = parent_state;
     }

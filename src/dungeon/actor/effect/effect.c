@@ -96,7 +96,7 @@ u32 find_nearest_floor_item_in_room(Entity *entity, s32 filter, s16 *out_x, s16 
 /* Clear active entries at the target coordinates and update their map tile. */
 void remove_floor_items_at_tile(s16 target_x, s16 target_y) {
     DungeonItemPosition *entry;
-    s32 *entry_state;
+    DungeonItemEntry *entry_state;
     s32 entry_index;
     s32 x;
     s32 y;
@@ -106,15 +106,15 @@ void remove_floor_items_at_tile(s16 target_x, s16 target_y) {
     entry_index = 0;
     x = target_x;
     y = target_y;
-    entry_state = ((s32 *)dungeon_ground_items);
+    entry_state = dungeon_ground_items;
     entry = dungeon_ground_item_positions;
     do {
-        if (((u8 *) entry_state)[1] != 0) {
+        if (entry_state->kind != 0) {
             entry_x = entry->x;
             if (entry_x == x) {
                 entry_y = entry->y;
                 if (entry_y == y) {
-                    *entry_state = 0;
+                    *(s32 *)entry_state = 0;
                     update_map_cell_flags_with_item_limit(entry_x, entry_y, TILE_HAS_ITEM);
                 }
             }
@@ -420,7 +420,7 @@ void update_floor_object_motion(FuncObj *obj, ObjectPosition *pos, FuncVec *targ
                 /* the u16 two bytes BEFORE the object: a negative offset, which the field-typing
            pass (tools/xform/t4_fields.py) refuses to fold into a struct; a `_pre` struct
            spelling was tried here and costs 9 words (const-remat), so it stays an explicit cast */
-        *(u16 *)((u8 *)obj - 2) |= NODE_REMOVE;
+        NODE_HEADER(obj)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

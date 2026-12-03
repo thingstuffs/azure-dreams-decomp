@@ -398,7 +398,7 @@ case 4:
             return;
         }
         {
-            long work = (long)&g_game_work;
+            GameWork *work = &g_game_work;
             long step_x = (long)dir_step_x;
             long step_y = (long)dir_step_y;
             message_id = get_unused_text_buffer();
@@ -428,7 +428,7 @@ case 4:
                             s32 index;
                             s32 x;
                             s32 y;
-                            angle = ((GameWork *)work)->view.camera_rotation.parts.viewAngle;
+                            angle = work->view.camera_rotation.parts.viewAngle;
                             angle = -angle;
                             index = ((angle + 0x500) >> 8) & 0xE;
                             x = ((S_800253C0_8 *)actor)->unk_24 + *(s16 *)(index + step_x);
@@ -557,7 +557,7 @@ case 4:
 loop_7:
             {
                 object_m =
-                    ((S_800253C0_18 *)((void *)((object_index_m << 2) + (long)sequence)))->unk_AC;
+                    ((S_800253C0_18 *)((void *)((object_index_m << 2) + (unsigned long)sequence)))->unk_AC;
                 if (object_m != 0) {
                     s32 index;
                     s32 effect_size;

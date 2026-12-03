@@ -22,15 +22,13 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
     case 9:
     {
         s32 entry_index;
-        u8 *entry_table;
         ItemMenuPart **entry_slot;
         ItemMenuPart *entry;
         CatalogDisplayVector *entry_data;
         u16 field_value;
 
         entry_index = 0x1C;
-        entry_table = (u8 *)&catalog_display_node_slots;
-        entry_slot = (ItemMenuPart **)(entry_table + 0x70);
+        entry_slot = &catalog_display_node_slots[entry_index];
         do {
             entry = *entry_slot;
             entry_data = (CatalogDisplayVector *)entry->vector;
@@ -47,13 +45,11 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
     case 10:
     {
         s32 entry_index;
-        u8 *entry_table;
         ItemMenuPart **entry_slot;
         ItemMenuPart *entry;
 
         entry_index = 0x1E;
-        entry_table = (u8 *)&catalog_display_node_slots;
-        entry_slot = (ItemMenuPart **)(entry_table + 0x78);
+        entry_slot = &catalog_display_node_slots[entry_index];
         do {
             do {
                 entry = *entry_slot;
@@ -68,15 +64,13 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
     case 13:
     {
         s32 entry_index;
-        u8 *entry_table;
         ItemMenuPart **entry_slot;
         ItemMenuPart *entry;
         CatalogDisplayVector *entry_data;
         u16 field_value;
 
         entry_index = 0x1C;
-        entry_table = (u8 *)&catalog_display_node_slots;
-        entry_slot = (ItemMenuPart **)(entry_table + 0x70);
+        entry_slot = &catalog_display_node_slots[entry_index];
         do {
             entry = *entry_slot;
             entry_data = (CatalogDisplayVector *)entry->vector;
@@ -93,15 +87,13 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
     case 14:
     {
         s32 entry_index;
-        u8 *entry_table;
         ItemMenuPart **entry_slot;
         ItemMenuPart *entry;
         CatalogDisplayVector *entry_data;
         u16 field_value;
 
         entry_index = 0x1C;
-        entry_table = (u8 *)&catalog_display_node_slots;
-        entry_slot = (ItemMenuPart **)(entry_table + 0x70);
+        entry_slot = &catalog_display_node_slots[entry_index];
         do {
             entry = *entry_slot;
             entry_data = (CatalogDisplayVector *)entry->vector;
@@ -116,13 +108,11 @@ void animate_catalog_grid_to_detail(CatalogDisplay *request)
     }
         {
             s32 entry_index;
-            u8 *entry_table;
             ItemMenuPart **entry_slot;
             ItemMenuPart *entry;
 
             entry_index = 0x1C;
-            entry_table = (u8 *)&catalog_display_node_slots;
-            entry_slot = (ItemMenuPart **)(entry_table + 0x70);
+            entry_slot = &catalog_display_node_slots[entry_index];
             do {
                 do {
                     entry = *entry_slot;

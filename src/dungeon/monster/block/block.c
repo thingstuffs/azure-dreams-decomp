@@ -122,7 +122,7 @@ void *create_linked_object_position(s16 spawn_flags, s16 attr_a, s16 attr_b, s32
     ObjectNodeHeader *object;
     ObjectPosition *part0;
     SpriteFrameState *part1;
-    CB_80170A5C_S_80170A5C_4 *result_copy;
+    ActorRecord *result_copy;
 
     result = 0;
     object = allocate_list_node(0x112, &scene_object_list_anchor.next);
@@ -141,7 +141,8 @@ void *create_linked_object_position(s16 spawn_flags, s16 attr_a, s16 attr_b, s32
             part1 = object->sprite;
             kind = spawn_flags & 3;
             part1->tile_y = attr_b;
-            result_copy = (CB_80170A5C_S_80170A5C_4 *)result;
+            /* Keep the actor alias live through sprite initialization. */
+            result_copy = result;
             part1->frameTable = handler;
         }
         part1->tile_x = attr_a;
@@ -168,9 +169,9 @@ void *create_linked_object_position(s16 spawn_flags, s16 attr_a, s16 attr_b, s32
         }
 
         initialize_actor_sprite_and_animation(object, part0, part1, spawn_flags);
-        result_copy->unk_9A = 0xFF;
-        result_copy->unk_9C = -1;
-        result_copy->unk_8C = dispatch_actor_turn_and_motion;
+        result_copy->action_id = 0xFF;
+        result_copy->route_room = -1;
+        result_copy->unk_8C.handler = dispatch_actor_turn_and_motion;
         try_move_actor_to_valid_position(result_copy, part0, part1, result);
     }
     return result;
@@ -2062,7 +2063,7 @@ void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition 
             s16 end_radius = 0;
             s16 start_radius = 0;
             s32 last_band;
-            CB_80174724_S_80C96F24_3 *effect;
+            ObjectNodeHeader *effect;
 
             if (band_index == 0) {
                 start_radius = 0x18;
@@ -2080,7 +2081,7 @@ void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition 
 
             effect = allocate_flagged_object_node(0x12);
             if (effect != 0) {
-                CB_80174724_S_80C96F24_4 *render_state;
+                SpriteFrameState *render_state;
                 RadialBandSegment *body;
                 ObjectPosition *position;
                 s16 init_value;
@@ -2097,16 +2098,16 @@ void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition 
 
                 body->fade_in_delay =
                     init_value - owner->unk_A4;
-                effect->unk_10 = update_radial_effect_band;
-                register_node((struct ObjectNodeHeader *)effect, project_linked_effect_quads);
+                effect->update_callback = update_radial_effect_band;
+                register_node(effect, project_linked_effect_quads);
 
-                render_state = (CB_80174724_S_80C96F24_4 *)effect->unk_0C;
-                render_state->unk_10 = 0x20;
-                render_state->unk_14 |= 0x0C;
+                render_state = effect->sprite;
+                render_state->tpage_abr = 0x20;
+                render_state->flags |= 0x0C;
 
                 {
 
-                    position = effect->unk_08;
+                    position = effect->position;
                     position->x.v =
                         origin->x.v;
                     position->y.v =
@@ -2115,12 +2116,12 @@ void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition 
                         origin->z.v + 0x200000;
                 }
 
-                render_state = (CB_80174724_S_80C96F24_4 *)effect->unk_0C;
-                render_state->unk_1E = 0x1000;
-                render_state->unk_1C = 0x1000;
-                render_state->unk_0E = 0x80;
-                render_state->unk_0D = 0x80;
-                render_state->unk_0C = 0x80;
+                render_state = effect->sprite;
+                render_state->scale_y = 0x1000;
+                render_state->scale_x = 0x1000;
+                render_state->color.c.b = 0x80;
+                render_state->color.c.g = 0x80;
+                render_state->color.c.r = 0x80;
 
                 body->base_r =
                     (rand() & 0x1F) + 0x10 + shade_offset;
@@ -2166,7 +2167,7 @@ void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition 
                     end_angle = (angle_index + 1) << 9;
                     trig_angle = end_angle;
                     render_data = body->sprite_source;
-                    render_state->unk_08 = render_data;
+                    render_state->source = render_data;
 
                     product = start_radius * rcos(trig_angle);
                     start_angle = angle_index << 9;

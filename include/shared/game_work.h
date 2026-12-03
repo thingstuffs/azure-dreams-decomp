@@ -3,6 +3,8 @@
 
 #include "sdk/libgte_matrix.h"
 
+struct ObjectNodeHeader;
+
 /* ViewSlot: one of four 0x44-byte records at GameView+0xB4 (gameWork+0xCC/0x110/0x154/0x198).  One record type:
  * slus/w_8004D7A8 / w_8004D7E8 move whole records between slot 0 <-> 1 and 2 <-> 3 through func_8004D75C(dst, src);
  * slus/w_80040BB4 clears all four `callback` words.  `callback` (+0x00): code2 func_8004D0C8 / func_8004D110 store a
@@ -25,7 +27,7 @@ typedef struct ViewSlot {
     /* 0x02A */ short target_view_offset_z;        /* sh 4 (4 rows, slot 0) */
     /* 0x02C */ int unk_2C;          /* sw 3 (3 rows, slot 0) */
     /* 0x030 */ unsigned char pad_30[0x8];
-    /* 0x038 */ int unk_38;          /* sw 1 (1 rows, slot 0) */
+    /* 0x038 */ struct ObjectNodeHeader *tracked_node; /* node followed by target tracking */
     /* 0x03C */ unsigned char pad_3C[0x8];
 } ViewSlot;
 

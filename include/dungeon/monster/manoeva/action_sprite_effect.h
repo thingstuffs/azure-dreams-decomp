@@ -15,4 +15,5 @@ typedef struct ActionSpriteEffectBody {
 void create_action_sprite_effect(ObjectNodeHeader *source);
 void copy_linked_position_and_check_status(ActionSpriteEffectBody *object, ObjectPosition *dest, SpriteFrameState *status);
 
+extern u8 D_80176600[];
 #endif

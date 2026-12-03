@@ -22,7 +22,7 @@ void retire_scene_text_after_terminal_phase(TownCollectionText *context) {
         break;
     case 1:
         if (entity->flags & TOWN_COLLECTION_FINISHED) {
-            (((ObjectNodeHeader *)context - 1)->flags) |= NODE_REMOVE;
+            NODE_HEADER(context)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;

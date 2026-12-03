@@ -3,6 +3,10 @@
 
 #include "common.h"
 
+typedef struct {
+    s16 value[4];
+} EntryConditionValues;
+
 s32 scene_condition_false_b(void);
 s32 scene_condition_false_c(void);
 s32 scene_condition_false_d(void);

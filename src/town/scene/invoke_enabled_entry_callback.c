@@ -1,3 +1,4 @@
+#include "town/scene/map_entry_responses.h"
 #include "town/scene/record_actions.h"
 #include "common.h"
 #include "shared/record_ptrs.h"

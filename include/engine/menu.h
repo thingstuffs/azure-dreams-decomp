@@ -16,7 +16,22 @@ struct ColorCommand;
 struct AnimatedMenuPanelBody;
 struct S_800506BC_Ctx;
 struct S_800506BC_Obj;
-struct S_80053A88_Node;
+/* Fields consumed by the menu-line drawer for each registered body. */
+typedef struct MenuLinePanel {
+    s32 color;
+    u16 x;
+    s16 y;
+    s16 width;
+    s16 height;
+    s16 blend_mode;
+    u16 flags;
+} MenuLinePanel;
+
+/* The drawer skips the updater work at the front of the body. */
+typedef struct MenuLineBody {
+    u8 pad_00[8];
+    MenuLinePanel panel;
+} MenuLineBody;
 
 /* Callback payload stored immediately after the animated selection owner node header. */
 typedef struct AnimatedSelectionMenuOwnerBody {
@@ -24,60 +39,29 @@ typedef struct AnimatedSelectionMenuOwnerBody {
     /* 0x04 */ void *result;
 } AnimatedSelectionMenuOwnerBody;
 
-typedef struct SevenEntryMenuBackdropDisplayBlock {
-    s32 words[4];
-} SevenEntryMenuBackdropDisplayBlock;
-
 typedef struct SevenEntryMenuBackdropNode {
-    /* 0x00 */ s32 unk_00;
-    /* 0x04 */ SevenEntryMenuBackdropDisplayBlock *display_block;
+    /* 0x00 */ void *buffer;
+    /* 0x04 */ MenuDisplayBlock *display_block;
     /* 0x08 */ DisplayPositionWords *position;
     /* 0x0C */ s32 unk_0C;
 } SevenEntryMenuBackdropNode;
 
-typedef struct SevenEntryMenuBackdropCoordinates {
-    u8 pad_00[8];
-    /* 0x08 */ s16 x;
-    /* 0x0A */ s16 y;
-} SevenEntryMenuBackdropCoordinates;
-
-typedef struct SevenEntryMenuBackdropEntry {
-    /* 0x00 */ void *buffer;
-    /* 0x04 */ SevenEntryMenuBackdropCoordinates *coordinates;
-} SevenEntryMenuBackdropEntry;
-
-typedef struct SevenEntryMenuBackdropState {
-    s32 value;
-} SevenEntryMenuBackdropState;
-
 /* Shared 0x31C-byte body installed on the seven-entry menu backdrop node. */
 typedef struct SevenEntryMenuBackdropBody {
     /* 0x00 */ struct ObjectNodeHeader *owner;
-    /* 0x04 */ union { s32 value; SevenEntryMenuBackdropState *state; } state;
-    /* 0x08 */ u8 pad_08[0x1E0];
+    /* 0x04 */ s32 *selection;
+    /* 0x008 */ u8 ellipse_commands[0x78];
+    /* 0x080 */ u8 upper_commands[0x78];
+    /* 0x0F8 */ u8 lower_commands[0x78];
+    /* 0x170 */ u8 tile_page_commands[0x78];
     /* 0x1E8 */ MenuDisplayBlock template_block;
     /* 0x1F8 */ DisplayPositionWords template_vector;
     /* 0x204 */ DisplayPositionWords display_position;
     /* 0x210 */ u8 template_anchor[0x0C];
     /* 0x21C */ void *display_node_chain;
-    union {
-        struct {
-            /* 0x220 */ SevenEntryMenuBackdropNode *node_pointers[7];
-            /* 0x23C */ SevenEntryMenuBackdropNode nodes[7];
-            /* 0x2AC */ SevenEntryMenuBackdropDisplayBlock blocks[7];
-        } initializer;
-        struct {
-            /* 0x220 */ SevenEntryMenuBackdropEntry *entries[7];
-            u8 pad_23C[0xE0];
-        } layout;
-        struct {
-            u8 pad_220[0x6C];
-            /* 0x28C */ void *upper_buffer;
-            u8 pad_290[0x0C];
-            /* 0x29C */ void *lower_buffer;
-            u8 pad_2A0[0x7C];
-        } variant;
-    } view;
+    /* 0x220 */ SevenEntryMenuBackdropNode *node_pointers[7];
+    /* 0x23C */ SevenEntryMenuBackdropNode nodes[7];
+    /* 0x2AC */ MenuDisplayBlock blocks[7];
 } SevenEntryMenuBackdropBody;
 
 /* advance_index_with_directional_clamp.c */
@@ -96,7 +80,7 @@ s32 apply_item_value_modifier(s32 base_value, struct DungeonItemEntry *modifier)
 void begin_selection_menu_index_change(AnimatedSelectionMenuBody *object, int target);
 
 /* build_menu_line_tile_packets.c */
-s32 build_menu_line_tile_packets(struct S_80053A88_Node *first_node);
+s32 build_menu_line_tile_packets(MenuLineBody *first_node);
 
 /* call_menu_state_callback.c */
 s32 call_menu_state_callback(MenuSelectionBody *obj);
@@ -110,7 +94,7 @@ void *create_animated_selection_menu_owner(void *unused, void *source);
 void *D_8004F5F4(void *unused, void *source);
 
 /* create_menu_backdrop.c */
-void *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 state);
+void *create_menu_backdrop(struct ObjectNodeHeader *owner, s32 *selection);
 
 /* destroy_animated_selection_menu_owner.c */
 void destroy_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *object);

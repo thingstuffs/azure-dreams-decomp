@@ -1,38 +1,9 @@
 #include "shared/entity_height_offsets.h"
 #include "common.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "dungeon/effect/sprite.h"
 #include "sdk/libc.h"
-
-typedef struct S_func_818BD74C_0 {
-    void *unk_00;
-    u8 pad_04[0xA];
-    s16 unk_0E;
-    s16 unk_10;
-    u16 unk_12;
-    s16 unk_14;
-    u16 unk_16;
-    void *unk_18;
-} S_func_818BD74C_0;
-
-typedef struct S_func_818BD74C_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_func_818BD74C_2;
-
-typedef struct S_func_818BD74C_3 {
-    u8 pad_00[0xC];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-    u8 pad_0F[3];
-    s16 unk_12;
-    u16 unk_14;
-    u8 pad_16[4];
-    u16 unk_1A;
-    s16 unk_1C;
-    s16 unk_1E;
-} S_func_818BD74C_3;
 
 
 extern s32 create_offset_color_effect(void *, void *, s16);
@@ -40,8 +11,8 @@ extern s32 create_channel_tinted_effect(void *, ObjectPosition *, s16, s32);
 extern void *create_phase_colored_effect(void *, void *, s16, s16);
 
 /* Animate a moving effect through color cycling, shrinking, and radial emission. */
-void update_color_cycling_shrink_effect(void *effect_arg, ObjectPosition *motion, void *sprite_arg) {
-    S_func_818BD74C_3 *sprite = sprite_arg;
+void update_color_cycling_shrink_effect(ColorCyclingShrinkEffect *effect_arg, ObjectPosition *motion, SpriteFrameState *sprite_arg) {
+    SpriteFrameState *sprite = sprite_arg;
     s16 color_step;
     s32 random_value;
     s16 state;
@@ -61,21 +32,21 @@ void update_color_cycling_shrink_effect(void *effect_arg, ObjectPosition *motion
     u16 color_ticks;
     u16 angle;
     s32 scaled_magnitude;
-    S_func_818BD74C_0 *effect;
-    S_func_818BD74C_2 *owner;
+    ColorCyclingShrinkEffect *effect;
+    FacingTravelSpell *owner;
     u8 *magnitude_table;
 
     effect = effect_arg;
-    owner = effect->unk_00;
-    owner->unk_14 = (s16)(owner->unk_14 + 1);
-    state_ticks = effect->unk_10;
-    color_ticks = effect->unk_12;
-    effect->unk_10 = state_ticks + 1;
-    effect->unk_12 = (u16)(color_ticks + 1);
-    angle = effect->unk_16;
-    effect->unk_16 = angle + 0x140;
-    if (effect->unk_0E != 0) {
-        color_step = (s16)effect->unk_12;
+    owner = effect->owner;
+    owner->active_child_count = (s16)(owner->active_child_count + 1);
+    state_ticks = effect->elapsed_ticks;
+    color_ticks = effect->color_step;
+    effect->elapsed_ticks = state_ticks + 1;
+    effect->color_step = (u16)(color_ticks + 1);
+    angle = effect->orbit_angle;
+    effect->orbit_angle = angle + 0x140;
+    if (effect->phase != 0) {
+        color_step = (s16)effect->color_step;
         color_step = (s16)(color_step % 7);
         color_step += 1;
         color_shifted = (u32)(color_step << 0x10);
@@ -85,13 +56,13 @@ void update_color_cycling_shrink_effect(void *effect_arg, ObjectPosition *motion
             color_quarter_bias += 3;
         }
         color_half = (s32)(color_bits + (color_shifted >> 0x1F)) >> 1;
-        sprite->unk_0C = (s8)(((color_quarter_bias >> 2) << 7) + 0x40);
-        sprite->unk_0D = (s8)(((s32)(((s16)color_half - (((s32)((s16)color_half
+        sprite->color.c.r = (s8)(((color_quarter_bias >> 2) << 7) + 0x40);
+        sprite->color.c.g = (s8)(((s32)(((s16)color_half - (((s32)((s16)color_half
             + ((u32)(color_half << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9) + 0x40);
-        sprite->unk_0E = (s8)(((s32)((color_bits - (color_half * 2)) << 0x10) >> 9) + 0x40);
+        sprite->color.c.b = (s8)(((s32)((color_bits - (color_half * 2)) << 0x10) >> 9) + 0x40);
     }
-    sprite->unk_1A = (u16)(sprite->unk_1A + 0x300);
-    state = effect->unk_0E;
+    sprite->angle_z = (u16)(sprite->angle_z + 0x300);
+    state = effect->phase;
     switch (state) {
     case 0:
         pos_x = motion->x.v;
@@ -103,45 +74,45 @@ void update_color_cycling_shrink_effect(void *effect_arg, ObjectPosition *motion
         pos_z = motion->z.v;
         motion->y.v = pos_y + vel_y;
         motion->z.v = pos_z + vel_z;
-        if (effect->unk_10 < effect->unk_14) {
+        if (effect->elapsed_ticks < effect->duration) {
             return;
         }
-        effect->unk_10 = 0;
-        effect->unk_0E++;
+        effect->elapsed_ticks = 0;
+        effect->phase++;
         return;
 
     case 1:
-        sprite->unk_12 = 0;
-        sprite->unk_14 = (u16)(sprite->unk_14 & 0xFEFF);
-        state_or_scale = (0x19 - effect->unk_10) << 8;
-        sprite->unk_1E = state_or_scale;
-        sprite->unk_1C = state_or_scale;
-        if (effect->unk_10 < 0x10) {
+        sprite->clut = 0;
+        sprite->flags = (u16)(sprite->flags & 0xFEFF);
+        state_or_scale = (0x19 - effect->elapsed_ticks) << 8;
+        sprite->scale_y = state_or_scale;
+        sprite->scale_x = state_or_scale;
+        if (effect->elapsed_ticks < 0x10) {
             return;
         }
         random_value = (s16)rand();
         magnitude_table = entity_height_offsets;
-        scaled_magnitude = magnitude_table[((ActorRecord *)effect->unk_18)->species] * 3;
+        scaled_magnitude = magnitude_table[effect->target->species] * 3;
         create_channel_tinted_effect(effect, motion, (s16)random_value, 0 - (scaled_magnitude / 4));
-        create_offset_color_effect(effect, motion, magnitude_table[((ActorRecord *)effect->unk_18)->species]);
-        effect->unk_10 = 0;
-        effect->unk_0E++;
+        create_offset_color_effect(effect, motion, magnitude_table[effect->target->species]);
+        effect->elapsed_ticks = 0;
+        effect->phase++;
         return;
 
     case 2:
-        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), effect->unk_16);
-        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->unk_16 + 0x400));
-        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->unk_16 + 0x800));
-        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->unk_16 + 0xC00));
-        if (effect->unk_10 < 0x30) {
+        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), effect->orbit_angle);
+        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->orbit_angle + 0x400));
+        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->orbit_angle + 0x800));
+        create_phase_colored_effect(effect, motion, (s16)(rand() % 7), (s16)(effect->orbit_angle + 0xC00));
+        if (effect->elapsed_ticks < 0x30) {
             return;
         }
-        effect->unk_10 = 0;
-        *(u16 *)((u8 *)effect - 2) = (u16)(*(u16 *)((u8 *)effect - 2) | 0x8000);
-        final_state = effect->unk_0E;
+        effect->elapsed_ticks = 0;
+        NODE_HEADER(effect)->flags |= 0x8000;
+        final_state = effect->phase;
         {
             s32 global_flags = object_flag_block.flags;
-            effect->unk_0E = final_state + 1;
+            effect->phase = final_state + 1;
             object_flag_block.flags = global_flags | 0x8000;
         }
     }

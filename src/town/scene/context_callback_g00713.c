@@ -21,7 +21,7 @@ void install_entry_tables_and_next_step(s32 unused_a, s32 unused_b) {
     {
         Rec_D_80016000 *context = town_scene_root;
         context->position->default_script = &D_80017B88[0];
-        ((S_8047E130_2 *)(context->entry_index * 8 +
-                  (s8 *)context->event_data))->unk_00 = (EntryWords *)install_floor_event_counter_context;
+        ((CallbackEntry *)(context->entry_index * 8 +
+                 (s8 *)context->event_data))->callback = install_floor_event_counter_context;
     }
 }

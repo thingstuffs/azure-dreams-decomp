@@ -8,6 +8,7 @@
 
 #include "town/person/object/initialize_object_entries_api.h"  /* extern */
 #include "town/person/object_setup.h"
+#include "town/person/action_heading_tables.h"
 
 
 /*

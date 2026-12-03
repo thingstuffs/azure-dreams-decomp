@@ -310,7 +310,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
     {
         SpriteFrameState *sprite = motion->unk_48;
         if (sprite->frameTable != golem_frame_set_1) {
-            (*(u16 *)((u8 *)motion - 2)) |= NODE_REMOVE;
+            NODE_HEADER(motion)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }

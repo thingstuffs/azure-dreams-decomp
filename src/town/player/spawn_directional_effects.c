@@ -4,23 +4,10 @@
 #include "sdk/libgte.h"
 #include "town/player.h"
 
-typedef struct {
-    u8 pad0[2];
-    s16 x;
-    u8 pad4[2];
-    s16 y;
-    u8 pad8[2];
-    u16 z;
-    s32 velocity_x;
-    s32 velocity_y;
-    u8 pad14[2];
-    s16 field_16;
-} UnkStack;
-
 /* Spawns effects near the source with randomized positions and evenly spaced directions. */
 void spawn_directional_effects(ObjectPosition *source, s32 effect_count)
 {
-    UnkStack effect;
+    PersonRadialEffectSource effect;
     s32 angle;
     s32 spawned;
     s32 angle_step;
@@ -30,7 +17,7 @@ void spawn_directional_effects(ObjectPosition *source, s32 effect_count)
         spawned = 0;
         angle = rand();
         effect.z = source->z.w.i;
-        effect.field_16 = -4;
+        effect.vertical_acceleration = -4;
         if (effect_count > 0) {
             do {
                 spawned++;

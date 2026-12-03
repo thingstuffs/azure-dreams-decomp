@@ -20,9 +20,9 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
     u8 *preset_table;
     u8 *shade_table;
     ObjectNodeHeader **item_entry;
-    void *visual_holder;
-    void *visual_data;
-    void *shade_data;
+    ItemMenuDisplayLinks *visual_holder;
+    ItemMenuDisplayBlock *visual_data;
+    ItemMenuDisplayBlock *shade_data;
 
     item_index = 0;
     preset_table = shop_display_presets;
@@ -30,12 +30,12 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
     coord_offset = item_index;
     item_entry = (ObjectNodeHeader **)pair_state;
     do {
-        visual_holder = (*item_entry)->sprite;
+        visual_holder = (ItemMenuDisplayLinks *)(*item_entry)->sprite;
         preset_index = (preset_table + (pair_state->preset * 2))[item_index];
-        visual_data = *((void **) (((u8 *) visual_holder) + 4));
+        visual_data = visual_holder->display;
         {
             s32 loaded_coord;
-            loaded_coord = *((s16 *) (((u8 *) visual_data) + 0xC));
+            loaded_coord = visual_data->depth;
             current_coord = loaded_coord;
             delta = (preset_index * 0x28) + 0x200;
             delta -= loaded_coord;
@@ -44,23 +44,22 @@ void ease_paired_objects_to_presets(ItemMenuInputObject *pair_state)
             delta++;
         }
         next_coord = (s16) (current_coord + (delta >> 1));
-        *((s16 *) (((u8 *) visual_data) + 0xC)) = next_coord;
+        visual_data->depth = next_coord;
         second_index = 1;
-        *((s32 *) (((u8 *) coords) + coord_offset)) = *((s16 *) (((u8 *) (*((void **) (((u8 *) visual_holder) + 4))))
-            + 0xC));
-        visual_data = *((void **) (((u8 *) visual_holder) + 4));
+        *((s32 *) (((u8 *) coords) + coord_offset)) = visual_holder->display->depth;
+        visual_data = visual_holder->display;
         preset_index = (preset_table + (pair_state->preset * 2))[item_index];
-        old_shade = *((((u8 *) visual_data) + 0));
+        old_shade = ((u8 *)&visual_data->packed_color)[0];
         delta = shade_table[preset_index * 4] - old_shade;
         if (preset_index == 0) {
             delta++;
         }
-        *((((u8 *) visual_data) + 0)) = old_shade + (delta >> 1);
+        ((u8 *)&visual_data->packed_color)[0] = old_shade + (delta >> 1);
         coord_offset += 4;
-        *((((u8 *) (*((void **) (((u8 *) visual_holder) + 4)))) + second_index)) =
-            *((((u8 *) (*((void **) (((u8 *) visual_holder) + 4)))) + 0));
-        shade_data = *((void **) (((u8 *) visual_holder) + 4));
-        *((((u8 *) shade_data) + 2)) = *((((u8 *) shade_data) + 0));
+        ((u8 *)&visual_holder->display->packed_color)[second_index] =
+            ((u8 *)&visual_holder->display->packed_color)[0];
+        shade_data = visual_holder->display;
+        ((u8 *)&shade_data->packed_color)[2] = ((u8 *)&shade_data->packed_color)[0];
         item_entry++;
         item_index++;
     } while (item_index < 2);

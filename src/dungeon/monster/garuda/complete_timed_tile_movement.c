@@ -16,6 +16,7 @@
 #include "dungeon/actor.h"
 #include "sdk/libgte.h"
 #include "dungeon/monster/garuda_frames.h"
+#include "dungeon/monster/garuda/direction_frames.h"
 
 
 /* Advance a timed movement animation, snap the entity to its tile, and finish the action. */

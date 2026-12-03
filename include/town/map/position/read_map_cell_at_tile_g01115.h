@@ -10,17 +10,7 @@
 #include "town/map/range_group_checks_g00652.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
-
-typedef struct S_8008EC14_node {
-    u8 pad0[0x10];
-    void *field_0x10;
-    u8 pad14[0x20 - 0x14];
-    s32 field_0x20;
-} S_8008EC14_node;
-
-typedef struct TownMapEntryProcessorBody {
-    /* 0x00 */ s32 current_index;
-} TownMapEntryProcessorBody;
+#include "town/map/position.h"
 
 /* extern */
 extern u8 town_map_packed_pixels[0x2000];
@@ -32,7 +22,6 @@ extern s32 D_8008C304[];
 s32 read_map_cell_at_world_position(s16 world_x, s16 world_y);
 void pack_map_row_into_table(s32 entry_index);
 void upload_town_movie_pixels(void);
-void advance_index_and_mark_completion(TownMapEntryProcessorBody *processor);
 void create_town_map_entry_processor(void);
 
 #endif

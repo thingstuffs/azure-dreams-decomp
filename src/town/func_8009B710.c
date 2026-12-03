@@ -10,7 +10,7 @@
 
 
 /*
- * Selects target_countdown_direction_frames, clears town_action_reset_byte, and installs target_action_update_address
+ * Selects target_countdown_direction_frames, clears town_action_reset_byte, and installs tick_countdown_and_initialize_target
  * with count 0x15.
  */
 #include "town/player/action_initializers.h"

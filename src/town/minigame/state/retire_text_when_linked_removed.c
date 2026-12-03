@@ -10,7 +10,7 @@ void retire_text_when_linked_removed(TerminalSceneTextObject *record) {
 
     if (record->state == 0 &&
         (*(u16 *)((u8 *)linked_record + 4) & 0x8000) != 0) {
-        ((ObjectNodeHeader *)record - 1)->flags |= NODE_REMOVE;
+        NODE_HEADER(record)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

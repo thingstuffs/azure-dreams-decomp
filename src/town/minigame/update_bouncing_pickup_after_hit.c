@@ -163,7 +163,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
 
     case 255:
         unlink_scene_list_node(&object->scene);
-        (((ObjectNodeHeader *)object - 1)->flags) |= NODE_REMOVE;
+        ((NODE_HEADER(object))->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

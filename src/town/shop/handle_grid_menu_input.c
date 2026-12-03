@@ -44,7 +44,7 @@ void handle_grid_menu_input(GridMenuObject *menu) {
         runtime_script_state.variables[14] = 1;
         close_twin_shop(NODE_HEADER(menu));
         selected_entry = (DungeonItemEntry *)(menu->selected_index * sizeof(*selected_entry) + (unsigned long)menu->entry_base);
-        selected_entry->unk_03 |= 0x20;
+        selected_entry->flags |= 0x20;
         return;
     }
     if (!(held_buttons & 0xF000))

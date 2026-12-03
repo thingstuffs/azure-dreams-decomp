@@ -59,7 +59,7 @@ void update_randomized_motion_and_completion(PointRecord *state, void *position_
     speed = (u16)state->brightness - 8;
     state->brightness = speed;
     if (((speed << 16) <= 0) || (((S_81814C48_2 *)linked_state)->unk_14 & 0x8000)) {
-        (*(u16 *)((u8 *)state + -2)) |= NODE_REMOVE;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

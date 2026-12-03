@@ -71,7 +71,7 @@ void build_item_action_options(CachedPagedMenu *menu)
         } else if (menu->source_mode == 1) {
             menu->entry_ids[index++] = OPTION_REGISTER_SOURCE_ONE;
         }
-        menu->entry_ids[index++] = (menu->item->unk_03 & 0x20) ? OPTION_UNEQUIP : OPTION_EQUIP;
+        menu->entry_ids[index++] = (menu->item->flags & 0x20) ? OPTION_UNEQUIP : OPTION_EQUIP;
         if (menu->source_mode != 1) {
             menu->entry_ids[index++] = OPTION_HOLD;
         }

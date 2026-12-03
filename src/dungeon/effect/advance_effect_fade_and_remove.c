@@ -48,7 +48,7 @@ void advance_effect_fade_and_remove(VariantEffectWithRandomMotionBody *effect, O
     life_left = effect->lifetime - 1;
     effect->lifetime = life_left;
     if ((life_left << 0x10) <= 0) {
-        (*(u16 *)((u8 *)effect + -2)) = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
+        NODE_HEADER(effect)->flags = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
 }

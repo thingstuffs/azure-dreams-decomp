@@ -141,6 +141,9 @@ typedef struct TintParticleSequence {
     void *display_b;
 } TintParticleSequence;
 
+typedef void (*TintParticleSequenceCallback)(TintParticleSequence *effect, ObjectPosition *position,
+                                             SpriteFrameState *sprite);
+
 void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPosition *effect_pos, SpriteFrameState *effect_data);
 
 #endif

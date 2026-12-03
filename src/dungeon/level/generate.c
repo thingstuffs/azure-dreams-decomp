@@ -18,20 +18,17 @@
 
 /* Clears all three halfwords in each of the 4,096 generation cells. */
 void clear_generation_cell_grid(void) {
-    s8 *entry_start;
-    s8 *entry_tail;
+    DungeonGenerationCell *entry;
     s32 entries_left;
 
-    entry_start = ((u8 *)generation_cells);
-    entries_left = 0x1000;
-    entry_tail = entry_start + 2;
+    entry = generation_cells;
+    entries_left = 4096;
     do {
-        entries_left -= 1;
-        ((floor_generate_isolated_8028444C_S_8001744C_0 *)entry_start)->unk_00 = 0;
-        ((floor_generate_isolated_8028444C_S_8001744C_1 *)entry_tail)->unk_02 = 0;
-        ((floor_generate_isolated_8028444C_S_8001744C_1 *)entry_tail)->unk_00 = 0;
-        entry_tail += 6;
-        entry_start += 6;
+        entries_left--;
+        entry->kind = 0;
+        entry->flags = 0;
+        entry->value = 0;
+        entry++;
     } while (entries_left > 0);
 }
 
@@ -41,13 +38,13 @@ void mask_generation_cell_rect(s16 start_x, s16 start_y, s16 rect_width, s16 rec
     s32 x;
     s32 y;
     MapGrid *config;
-    floor_generate_isolated_80284480_DungeonCell *cells;
+    DungeonGenerationCell *cells;
 
     config = &g_game_work.map;
-    cells = ((floor_generate_isolated_80284480_DungeonCell *)generation_cells);
+    cells = generation_cells;
     for (y = start_y; y < start_y + rect_height; y++) {
         for (x = start_x; x < start_x + rect_width; x++) {
-            cells[x + (y << config->shiftX)].field_4 &= mask;
+            cells[x + (y << config->shiftX)].flags &= mask;
         }
     }
 }
@@ -104,11 +101,11 @@ ret_err:
         cols_left = shifted_width >> 16;
         x = shifted_x >> 16;
         while (cols_left > 0) {
-            floor_generate_isolated_80284584_DungeonCell *cell;
+            DungeonGenerationCell *cell;
 
-            cell = &((floor_generate_isolated_80284584_DungeonCell *)generation_cells)[(row << config->shiftX) + x];
-            if (cell->field_4 != 0) {
-                return (s16)cell->field_4;
+            cell = &generation_cells[(row << config->shiftX) + x];
+            if (cell->flags != 0) {
+                return (s16)cell->flags;
             }
             cols_left -= 1;
             x += 1;
@@ -129,7 +126,7 @@ void fill_generation_cell_marks(s16 start_x, s16 y, s16 width, s32 height, u16 f
     s32 row_y;
     MapGrid *grid_settings;
     s32 cell_index;
-    u16 *cell;
+    DungeonGenerationCell *cell;
 
     rows_left = height;
     grid_settings = &g_game_work.map;
@@ -147,8 +144,8 @@ void fill_generation_cell_marks(s16 start_x, s16 y, s16 width, s32 height, u16 f
                     cell_index = row_y << cell_index;
                     cell_index += x;
                     x++;
-                    cell = (u16 *)(((u8 *)generation_cells) + cell_index * 6);
-                    cell[2] = fill_value;
+                    cell = &generation_cells[cell_index];
+                    cell->flags = fill_value;
                 } while (span_left > 0);
             }
             rows_left--;
@@ -277,7 +274,7 @@ retry:
         {
             s32 position_page;
             DungeonItemEntry *meta;
-            u8 *position;
+            DungeonFloorObjectPosition *position;
 
             slot_index = 0;
             position = dungeon_floor_object_positions;
@@ -285,8 +282,8 @@ retry:
 
             do {
                 position_page = meta[slot_index].kind;
-                if ((position_page != 0) && ((position + slot_index * 24)[6] == x) &&
-                    ((position + slot_index * 24)[7] == y)) {
+                if ((position_page != 0) && (position[slot_index].x == x) &&
+                    (position[slot_index].y == y)) {
                     goto retry;
                 }
                 slot_index++;
@@ -325,7 +322,7 @@ retry:
             flags_row_shift = config->shiftX;
             row_offset <<= flags_row_shift;
             cell_offset += row_offset;
-            spawn_cell = (floor_generate_isolated_8028484C_MapCell *)(cell_offset * 6 + (long)map);
+            spawn_cell = (floor_generate_isolated_8028484C_MapCell *)(cell_offset * 6 + (unsigned long)map);
             update_size = 0x20;
             spawn_cell->flags = 1;
             cycle_map_cell_flags(spawn_x, spawn_y, update_size);
@@ -349,7 +346,7 @@ retry:
 void initialize_grid_border_cells(void)
 {
     s32 edge_index;
-    floor_generate_isolated_80284A9C_Cell *cell;
+    DungeonGenerationCell *cell;
     MapGrid *grid_config = &g_game_work.map;
 
     edge_index = 0;
@@ -359,28 +356,28 @@ void initialize_grid_border_cells(void)
         s32 step = 1;
 
         do {
-            cell = &((floor_generate_isolated_80284A9C_Cell *)generation_cells)[edge_index << grid_config->shiftX];
-            cell->field_0 = border_type;
-            cell->field_2 = border_attr;
-            cell->field_4 |= 0x8001;
+            cell = &generation_cells[edge_index << grid_config->shiftX];
+            cell->kind = border_type;
+            cell->value = border_attr;
+            cell->flags |= 0x8001;
 
-            cell = &((floor_generate_isolated_80284A9C_Cell *)generation_cells)[((step + edge_index) << grid_config->shiftX) - 1];
-            cell->field_0 = border_type;
-            cell->field_2 = border_attr;
-            cell->field_4 |= 0x8001;
+            cell = &generation_cells[((step + edge_index) << grid_config->shiftX) - 1];
+            cell->kind = border_type;
+            cell->value = border_attr;
+            cell->flags |= 0x8001;
         } while (++edge_index < (step << grid_config->shiftY));
     }
 
     for (edge_index = 0; edge_index < (1 << grid_config->shiftY); edge_index++) {
-        cell = &((floor_generate_isolated_80284A9C_Cell *)generation_cells)[edge_index];
-        cell->field_0 = 3;
-        cell->field_2 = 0x400;
-        cell->field_4 |= 0x8001;
+        cell = &generation_cells[edge_index];
+        cell->kind = 3;
+        cell->value = 0x400;
+        cell->flags |= 0x8001;
 
-        cell = &((floor_generate_isolated_80284A9C_Cell *)generation_cells)[(((1 << grid_config->shiftY) - 1) << grid_config->shiftX) + edge_index - 1];
-        cell->field_0 = 3;
-        cell->field_2 = 0x400;
-        cell->field_4 |= 0x8001;
+        cell = &generation_cells[(((1 << grid_config->shiftY) - 1) << grid_config->shiftX) + edge_index - 1];
+        cell->kind = 3;
+        cell->value = 0x400;
+        cell->flags |= 0x8001;
     }
 }
 
@@ -416,7 +413,7 @@ s32 mark_path_through_neighboring_tiles(s16 region_id) {
             if ((s16)classify_directional_movement(x, y, tile_id, (s16)direction) != 0) {
                 floor_generate_isolated_80284BEC_S_80017BEC_T *tile;
                 idx = (x + dx[direction]) + ((y + dy[direction]) << map->unk_14);
-                tile = (floor_generate_isolated_80284BEC_S_80017BEC_T *)((idx * 6) + (long)tiles);
+                tile = (floor_generate_isolated_80284BEC_S_80017BEC_T *)((idx * 6) + (unsigned long)tiles);
                 flags = tile->unk_04;
                 if (!(flags & 0x100)) {
                     tile->unk_04 = flags | 0x200;
@@ -433,7 +430,7 @@ s32 mark_path_through_neighboring_tiles(s16 region_id) {
             x += dx[next_direction];
             y += dy[next_direction];
             idx = x + (y << map->unk_14);
-            tile = (floor_generate_isolated_80284BEC_S_80017BEC_T *)((idx * 6) + (long)tiles);
+            tile = (floor_generate_isolated_80284BEC_S_80017BEC_T *)((idx * 6) + (unsigned long)tiles);
             steps--;
             tile->unk_04 |= 0x100;
             if (steps <= 0) {
@@ -738,7 +735,7 @@ void load_dungeon_layout(s16 layout_number)
         dungeon_ground_item_positions[entry_index].y = *data++;
         dungeon_ground_items[entry_index].unk_00 = *data++;
         dungeon_ground_items[entry_index].kind = *data++;
-        dungeon_ground_items[entry_index].unk_03 = *data++;
+        dungeon_ground_items[entry_index].flags = *data++;
         dungeon_ground_items[entry_index].amount = *data++;
         dungeon_ground_item_positions[entry_index].sprite_source_word = get_item_sprite_source(&dungeon_ground_items[entry_index]);
         entry_index++;
@@ -758,15 +755,15 @@ void load_dungeon_layout(s16 layout_number)
             break;
         }
         data++;
-        ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field6 = x_or_marker;
-        ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field7 = *data++;
+        dungeon_floor_object_positions[entry_index].x = x_or_marker;
+        dungeon_floor_object_positions[entry_index].y = *data++;
         floor_objects[entry_index].unk_00 = *data++;
         floor_objects[entry_index].kind = *data++;
-        floor_objects[entry_index].unk_03 = *data++;
+        floor_objects[entry_index].flags = *data++;
         floor_objects[entry_index].amount = *data++;
-        ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field8 = floor_object_sprite_sources[floor_objects[entry_index].unk_00];
-        cycle_map_cell_flags(((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field6,
-                             ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field7,
+        dungeon_floor_object_positions[entry_index].sprite_source_word = floor_object_sprite_sources[floor_objects[entry_index].unk_00];
+        cycle_map_cell_flags(dungeon_floor_object_positions[entry_index].x,
+                             dungeon_floor_object_positions[entry_index].y,
                              TILE_HAS_OBJECT);
         entry_index++;
     }
@@ -774,11 +771,11 @@ void load_dungeon_layout(s16 layout_number)
     data += 2;
     while (*data != 0) {
         dungeon_floor_flags |= 0x10000000;
-        ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field6 = *data++;
-        ((D_800E39C8_entry *)dungeon_floor_object_positions)[entry_index].field7 = *data++;
+        dungeon_floor_object_positions[entry_index].x = *data++;
+        dungeon_floor_object_positions[entry_index].y = *data++;
         floor_objects[entry_index].unk_00 = *data++;
         floor_objects[entry_index].kind = *data++;
-        floor_objects[entry_index].unk_03 = *data++;
+        floor_objects[entry_index].flags = *data++;
         floor_objects[entry_index].amount = *data++;
         entry_index++;
     }
@@ -947,13 +944,13 @@ s32 setup_dungeon_floor_encounters(void)
 
     floor_event = 0;
     skip_floor_setup = 0;
-    state = floor_generate_isolated_80285E80_DUNGEON_GLOBALS->state_022c;
+    state = GAME_STATE->tower_entry_count;
     if (state == 1) {
         if (current_dungeon_floor < 2) {
-            floor_generate_isolated_80285E80_DUNGEON_GLOBALS->state_2090 = state;
+            GAME_STATE->dungeon_mode_state = state;
             advance_current_entry_code();
-        } else if (floor_generate_isolated_80285E80_DUNGEON_GLOBALS->state_2090 == state) {
-            floor_generate_isolated_80285E80_DUNGEON_GLOBALS->state_2090 = 0;
+        } else if (GAME_STATE->dungeon_mode_state == state) {
+            GAME_STATE->dungeon_mode_state = 0;
         }
     }
 
@@ -966,7 +963,7 @@ s32 setup_dungeon_floor_encounters(void)
         floor_event = 0;
         break;
     default:
-        state = floor_generate_isolated_80285E80_DUNGEON_GLOBALS->state_2090;
+        state = GAME_STATE->dungeon_mode_state;
         if (state == 0) {
             floor_group = (s16)(current_dungeon_floor / 5);
             if (current_dungeon_floor >= 0x28) {
@@ -985,15 +982,15 @@ s32 setup_dungeon_floor_encounters(void)
                 skip_floor_setup = 1;
             } else if (current_dungeon_floor < 2) {
                 floor_event = (generate_random_value() & 3) + 3;
-            } else if (current_dungeon_floor == 2 && floor_generate_isolated_80285E80_DUNGEON_GLOBALS->state_022c != 1) {
+            } else if (current_dungeon_floor == 2 && GAME_STATE->tower_entry_count != 1) {
                 floor_event = 2;
                 dungeon_floor_flags |= 0x10000000;
             } else if (current_dungeon_floor == 0x1F && test_resident_bit(0x1389) == 0) {
-                dungeon_floor_object_positions[6] = 1;
-                dungeon_floor_object_positions[7] = 1;
+                dungeon_floor_object_positions[0].x = 1;
+                dungeon_floor_object_positions[0].y = 1;
                 floor_objects[0].unk_00 = MONSTER_BELDO;
                 floor_objects[0].kind = 0x13;
-                floor_objects[0].unk_03 = 0;
+                floor_objects[0].flags = 0;
                 floor_objects[0].amount = 0x63;
                 dungeon_floor_flags |= 0x10000000;
             }
@@ -1165,7 +1162,7 @@ s32 setup_dungeon_floor_encounters(void)
     }
 
     final_floor = current_dungeon_floor;
-    floor_generate_isolated_80285E80_DUNGEON_GLOBALS->floor_0234 = final_floor;
+    GAME_STATE->dungeon_floor = final_floor;
     return floor_event;
 }
 
@@ -1367,23 +1364,23 @@ void set_first_table_entry_active(void) {
 /* Assigns the given value to inactive cells inside the 64-by-64 generation grid. */
 void fill_inactive_interior_cells(s16 value) {
     MapGrid *state;
-    floor_generate_isolated_80286A84_DungeonCell *cells;
+    DungeonGenerationCell *cells;
     s32 row;
     s32 column;
 
     state = &g_game_work.map;
-    cells = ((floor_generate_isolated_80286A84_DungeonCell *)generation_cells);
+    cells = generation_cells;
     row = 1;
     do {
         column = 1;
         do {
-            floor_generate_isolated_80286A84_DungeonCell *cell;
+            DungeonGenerationCell *cell;
             unsigned long cellAddress;
 
             cellAddress = (column + (row << state->shiftX)) * 6;
             cellAddress += (unsigned long)cells;
-            cell = (floor_generate_isolated_80286A84_DungeonCell *)cellAddress;
-            if (cell->active == 0) {
+            cell = (DungeonGenerationCell *)cellAddress;
+            if (cell->kind == 0) {
                 cell->value = value;
             }
             column++;
@@ -1884,8 +1881,8 @@ s16 connect_rooms_with_corridor(s16 src_dir, s16 dest_dir, s16 src_idx, s16 dest
     s16 saved_dir;
     DungeonRoom *dest_room;
     MapGrid *dungeon;
-    floor_generate_isolated_80287C4C_DungeonCell *edge_cell;
-    floor_generate_isolated_80287C4C_DungeonCell *inner_cell;
+    DungeonGenerationCell *edge_cell;
+    DungeonGenerationCell *inner_cell;
     s16 travel_dir;
     s16 entry_dir;
     s16 room_idx;
@@ -2231,8 +2228,8 @@ s32 choose_next_step_toward_destination(floor_generate_isolated_8028906C_Pos *st
 
         iy = cy;
         ix = cx;
-        ((floor_generate_isolated_8028906C_DungeonCell *)generation_cells)[(iy << st->stride) + ix].kind = 104;
-        ((floor_generate_isolated_8028906C_DungeonCell *)generation_cells)[(iy << st->stride) + ix].flags = 1;
+        generation_cells[(iy << st->stride) + ix].kind = 104;
+        generation_cells[(iy << st->stride) + ix].flags = 1;
         if (ix == wx && iy == wy) {
             break;
         }
@@ -2254,8 +2251,8 @@ s32 choose_next_step_toward_destination(floor_generate_isolated_8028906C_Pos *st
 
             iy = cy;
             ix = cx;
-            ((floor_generate_isolated_8028906C_DungeonCell *)generation_cells)[(iy << st->stride) + ix].kind = 104;
-            ((floor_generate_isolated_8028906C_DungeonCell *)generation_cells)[(iy << st->stride) + ix].flags = 1;
+            generation_cells[(iy << st->stride) + ix].kind = 104;
+            generation_cells[(iy << st->stride) + ix].flags = 1;
             if (ix == wx && iy == wy) {
                 break;
             }
@@ -2273,8 +2270,8 @@ s32 choose_next_step_toward_destination(floor_generate_isolated_8028906C_Pos *st
 
             iy = cy;
             ix = cx;
-            ((floor_generate_isolated_8028906C_DungeonCell *)generation_cells)[(iy << st->stride) + ix].kind = 104;
-            ((floor_generate_isolated_8028906C_DungeonCell *)generation_cells)[(iy << st->stride) + ix].flags = 1;
+            generation_cells[(iy << st->stride) + ix].kind = 104;
+            generation_cells[(iy << st->stride) + ix].flags = 1;
             if (ix == dstX && iy == dstY) {
                 break;
             }
@@ -2368,7 +2365,7 @@ s16 carve_corridor_toward_destination(floor_generate_isolated_802895E4_Pos *star
         s32 iy;
         s32 ix;
         s32 tile;
-        floor_generate_isolated_80286AF8_MapCell *cell;
+        DungeonGenerationCell *cell;
         s32 d;
 
         tile = walker->w.i & 0xFFE0;
@@ -2402,7 +2399,7 @@ s16 carve_corridor_toward_destination(floor_generate_isolated_802895E4_Pos *star
             s32 iy;
             s32 ix;
             s32 tile;
-            floor_generate_isolated_80286AF8_MapCell *cell;
+            DungeonGenerationCell *cell;
             s32 d;
 
             tile = walker->w.i & 0xFFE0;
@@ -2432,7 +2429,7 @@ s16 carve_corridor_toward_destination(floor_generate_isolated_802895E4_Pos *star
             s32 iy;
             s32 ix;
             s32 tile;
-            floor_generate_isolated_80286AF8_MapCell *cell;
+            DungeonGenerationCell *cell;
             s32 d;
 
             tile = walker->w.i & 0xFFE0;
@@ -2554,7 +2551,7 @@ void adjust_random_parity_tile_heights(DungeonRoom *rect, s32 rng_input_1)
     s32 initial_width;
     s32 initial_height;
     s32 y_parity;
-    floor_generate_isolated_80289EC0_Tile *tile;
+    DungeonGenerationCell *tile;
 
     parity = generate_random_value() & 1;
     initial_y = rect->y;
@@ -2572,10 +2569,9 @@ void adjust_random_parity_tile_heights(DungeonRoom *rect, s32 rng_input_1)
                 y_parity = y & 1;
                 do {
                     if (((x & 1) == parity) && (y_parity == parity)) {
-                        tile = (floor_generate_isolated_80289EC0_Tile *) (((u8 *)generation_cells) +
-                            (((y << dungeon->shiftX) + x) * 6));
-                        tile->height = (tile->flags >> 1) + 0x63;
-                        tile->y -= 0x60;
+                        tile = &generation_cells[(y << dungeon->shiftX) + x];
+                        tile->kind = (tile->flags >> 1) + 0x63;
+                        tile->value -= 0x60;
                         tile->flags |= 0x8000;
                     }
                     x++;
@@ -2589,7 +2585,7 @@ void adjust_random_parity_tile_heights(DungeonRoom *rect, s32 rng_input_1)
 /* Adds a room-sized special object in a free floor slot unless floor flags disable it. */
 void initialize_random_room_slot(DungeonRoom *room, s32 unused)
 {
-    u8 *slot_data;
+    DungeonFloorObjectPosition *slot_data;
     s16 raw_size;
     s16 size;
     s32 room_area;
@@ -2610,18 +2606,18 @@ void initialize_random_room_slot(DungeonRoom *room, s32 unused)
         slot_index = 0;
         for (; slot_index < 0x20; slot_index++) {
             slot_info = &floor_objects[slot_index];
-            slot_data = dungeon_floor_object_positions + slot_index * 0x18;
+            slot_data = &dungeon_floor_object_positions[slot_index];
             if (slot_info->kind == 0) {
                 x_offset = random_dungeon_range_16(0, (room->w - 1) & 0xFFFF) & 0xFFFF;
                 y_roll = random_dungeon_range_16(0, (room->h - 1) & 0xFFFF);
                 y_offset = y_roll & 0xFFFF;
-                *((((s8 *) slot_data) + 6)) = (s8) (room->x + x_offset);
-                *((((s8 *) slot_data) + 7)) = (s8) (room->y + y_offset);
+                slot_data->x = (s8) (room->x + x_offset);
+                slot_data->y = (s8) (room->y + y_offset);
                 slot_info->unk_00 = 0x13;
                 slot_info->kind = 0x15U;
-                slot_info->unk_03 = (u8) 0xC0;
+                slot_info->flags = (u8) 0xC0;
                 slot_info->amount = (s8) size;
-                *((s32 *) (((s8 *) slot_data) + 8)) = 0;
+                slot_data->sprite_source_word = 0;
                 return;
             }
         }
@@ -2668,8 +2664,8 @@ void place_room_trap_records(DungeonRoom *rect, s32 update_id)
             get_offset_map_cell_value_and_flags((s16)(rect->x + x_offset - 1),
                           (s16)(rect->y + y_offset), 0, &tile_flags);
             if (!(tile_flags & 0x8820)) {
-                ((D_800E39C8_entry *)dungeon_floor_object_positions)[slot_index].field6 = (u8)rect->x + x_offset;
-                ((D_800E39C8_entry *)dungeon_floor_object_positions)[slot_index].field7 = (u8)rect->y + y_offset;
+                dungeon_floor_object_positions[slot_index].x = (u8)rect->x + x_offset;
+                dungeon_floor_object_positions[slot_index].y = (u8)rect->y + y_offset;
                 if (special_roll == 0) {
                     floor_objects[slot_index].unk_00 = 7;
                 } else {
@@ -2684,10 +2680,10 @@ void place_room_trap_records(DungeonRoom *rect, s32 update_id)
                     floor_objects[slot_index].unk_00 = stored_kind;
                 }
                 floor_objects[slot_index].kind = 0x15;
-                floor_objects[slot_index].unk_03 = 0x80;
+                floor_objects[slot_index].flags = 0x80;
                 floor_objects[slot_index].amount = 0;
-                cycle_map_cell_flags(((D_800E39C8_entry *)dungeon_floor_object_positions)[slot_index].field6,
-                                     ((D_800E39C8_entry *)dungeon_floor_object_positions)[slot_index].field7,
+                cycle_map_cell_flags(dungeon_floor_object_positions[slot_index].x,
+                                     dungeon_floor_object_positions[slot_index].y,
                                      TILE_HAS_OBJECT);
             }
         }
@@ -2821,7 +2817,7 @@ void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id) {
     s16 patch_style;
     s16 fill_value;
     s32 style_value_hi;
-    floor_generate_isolated_8028A5D8_DungeonCell *cell;
+    DungeonGenerationCell *cell;
     s32 patch_row;
     s32 right_hi;
     u32 col_hi;
@@ -2853,7 +2849,7 @@ void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id) {
                     col_hi = (u32)(u16)scan_x << 16;
                     next_x = scan_x + 1;
                     scan_x = next_x;
-                    cell = &((floor_generate_isolated_8028A5D8_DungeonCell *)generation_cells)[
+                    cell = &generation_cells[
                         (fill_row << state->stride) +
                         ((s32)col_hi >> 16)];
                     cell->kind = 25;
@@ -2909,11 +2905,11 @@ void fill_region_with_random_patches(DungeonRoom *rect, s32 update_id) {
                             style_value_hi = (value - 0x40) << 16;
                             do {
                                 s32 alt_value;
-                                floor_generate_isolated_8028A5D8_DungeonCell *patch_cell;
+                                DungeonGenerationCell *patch_cell;
                                 coord_hi = (s32)cell_x << 16;
                                 coord = coord_hi >> 16;
                                 if (coord < (s16)right) {
-                                    cell = &((floor_generate_isolated_8028A5D8_DungeonCell *)generation_cells)[(patch_row << state->stride) + coord];
+                                    cell = &generation_cells[(patch_row << state->stride) + coord];
                                     coord = swap_styles;
                                     if (coord != 0) {
                                         patch_cell = cell;
@@ -3093,9 +3089,9 @@ s16 get_minimum_stepped_cell_value(s32 x, s32 y, s32 count, s16 x_step, s16 y_st
     s16 row_shift = g_game_work.map.shiftX;
     s16 row_step;
     u16 min_value;
-    floor_generate_isolated_8028AD84_D_800EA000_Record *record;
+    DungeonGenerationCell *record;
 
-    record = &((floor_generate_isolated_8028AD84_D_800EA000_Record *)generation_cells)[((y << row_shift) + x)];
+    record = &generation_cells[((y << row_shift) + x)];
     x += x_step;
     row_step = y_step;
     y += row_step;
@@ -3103,8 +3099,8 @@ s16 get_minimum_stepped_cell_value(s32 x, s32 y, s32 count, s16 x_step, s16 y_st
     if (remaining > 0) {
         s16 loop_shift = row_shift;
         do {
-            record = &((floor_generate_isolated_8028AD84_D_800EA000_Record *)generation_cells)[((y << loop_shift) + x)];
-            if ((s16) record->value < (s16) min_value) {
+            record = &generation_cells[((y << loop_shift) + x)];
+            if (record->value < (s16) min_value) {
                 min_value = record->value;
             }
             x += x_step;
@@ -3119,7 +3115,7 @@ s16 get_minimum_stepped_cell_value(s32 x, s32 y, s32 count, s16 x_step, s16 y_st
 void update_active_area_tiles(void) {
     DungeonRoom *area;
     MapGrid *map_config = &g_game_work.map;
-    s16 *tile_id;
+    u16 *tile_id;
     s32 area_index;
     s32 x;
     s32 y;
@@ -3148,7 +3144,7 @@ outer_loop:
             x = area->x;
             if (x < x_end) {
 x_loop_done:
-                tile_id = (s16 *)&((u8 *)generation_cells)[((y << map_config->shiftX) + x) * 6];
+                tile_id = &generation_cells[(y << map_config->shiftX) + x].kind;
                 if (is_value_within_inclusive_bounds(*tile_id, 0x13, 0x1C) != 0) {
                     empty_dungeon_hook(x, y, tile_id, 0x13, amount_small);
                     if ((y & 1) ? (x & 1) : !(x & 1)) {
@@ -3188,4 +3184,4 @@ x_loop_done:
 }
 
 /* Returns without reading or changing state. */
-void empty_dungeon_hook(s32 x, s32 y, s16 *tile, s32 kind, s32 amount) { }
+void empty_dungeon_hook(s32 x, s32 y, u16 *tile, s32 kind, s32 amount) { }

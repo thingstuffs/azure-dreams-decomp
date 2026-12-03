@@ -27,11 +27,11 @@ void fade_delayed_scene_tile_on_completion(SceneTileObject *effect) {
         delay = effect->delay - 1;
         effect->delay = delay;
         if ((delay << 0x10) <= 0) {
-            flags = effect->flags;
+            flags = effect->panel.flags;
             next_state = effect->state;
             flags &= 0xFFFD;
             next_state = (s16) (next_state + 1);
-            effect->flags = flags;
+            effect->panel.flags = flags;
             effect->state = next_state;
             return;
         }
@@ -43,10 +43,10 @@ void fade_delayed_scene_tile_on_completion(SceneTileObject *effect) {
         }
         break;
     case 2:
-        fade_rgb = effect->color + 0xFFF7F7F8;
-        effect->color = fade_rgb;
+        fade_rgb = effect->panel.color + 0xFFF7F7F8;
+        effect->panel.color = fade_rgb;
         if (fade_rgb <= 0x80808) {
-            (((ObjectNodeHeader *)effect - 1)->flags) = (u16) (((ObjectStatusPrefix16 *)effect)[-1].flags | NODE_REMOVE);
+            NODE_HEADER(effect)->flags = (u16) (((ObjectStatusPrefix16 *)effect)[-1].flags | NODE_REMOVE);
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;

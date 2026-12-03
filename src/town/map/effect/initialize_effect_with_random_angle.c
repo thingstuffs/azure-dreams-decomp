@@ -27,7 +27,7 @@ extern s32 register_node(); /* Unprototyped: two, three or four arguments; retai
 
 
 /* Initialize an effect with a random angle and spawn its particle and textured children. */
-void initialize_effect_with_random_angle(MapParticleEffect *effect, ObjectPosition *origin, struct SpriteFrameState *sprite_unused) {
+void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPosition *origin, struct SpriteFrameState *sprite_unused) {
     s32 random_angle;
     s32 biased_angle;
     s32 child_index;
@@ -52,14 +52,14 @@ void initialize_effect_with_random_angle(MapParticleEffect *effect, ObjectPositi
     }
 
     child_index = 0;
-    effect->angle = random_angle - ((biased_angle >> 12) << 12);
-    effect->index = 0;
+    effect->unk_66 = random_angle - ((biased_angle >> 12) << 12);
+    effect->effect_radius = 0;
     do {
         child_obj = allocate_list_node(0x136, &NODE_HEADER(effect)->next);
         if (child_obj != NULL) {
             child_obj->update_callback = retire_record_when_status_clear;
             register_node(child_obj, draw_linked_lit_meshes);
-            active_flag = effect->active_flag;
+            active_flag = effect->spawn_active;
             child_core = NODE_BODY(child_obj);
             child_core->parent = effect;
             child_core->angle = 0;
@@ -90,7 +90,7 @@ void initialize_effect_with_random_angle(MapParticleEffect *effect, ObjectPositi
         if (child_obj != NULL) {
             child_obj->update_callback = spin_object_until_flag_clears;
             register_node(child_obj, draw_linked_sprites_clipped);
-            active_flag = effect->active_flag;
+            active_flag = effect->spawn_active;
             child_core = NODE_BODY(child_obj);
             child_core->parent = effect;
             child_core->index = child_index;
@@ -102,7 +102,7 @@ void initialize_effect_with_random_angle(MapParticleEffect *effect, ObjectPositi
             texture_prim->color.c.r = 0x80;
             texture_prim->angle_x = 0x370;
             texture_prim->angle_y = 0;
-            texture_prim->angle_z = effect->angle + (child_index << 10);
+            texture_prim->angle_z = effect->unk_66 + (child_index << 10);
             texture_prim->scale_y = 0x1000;
             texture_prim->scale_x = 0x1000;
             child_pos = child_obj->position;
@@ -120,7 +120,7 @@ void initialize_effect_with_random_angle(MapParticleEffect *effect, ObjectPositi
     if (child_obj != NULL) {
         child_obj->update_callback = spin_object_until_flag_clears;
         register_node(child_obj, draw_linked_sprites_clipped);
-        active_flag = effect->active_flag;
+        active_flag = effect->spawn_active;
         child_core = NODE_BODY(child_obj);
         child_core->parent = effect;
         child_core->active_flag = active_flag;
@@ -131,7 +131,7 @@ void initialize_effect_with_random_angle(MapParticleEffect *effect, ObjectPositi
         texture_prim->color.c.r = 0x80;
         texture_prim->angle_x = 0x370;
         texture_prim->angle_y = 0;
-        texture_prim->angle_z = effect->angle;
+        texture_prim->angle_z = effect->unk_66;
         texture_prim->scale_y = 0x1000;
         texture_prim->scale_x = 0x1000;
         child_pos = child_obj->position;
@@ -146,7 +146,7 @@ void initialize_effect_with_random_angle(MapParticleEffect *effect, ObjectPositi
     if (child_obj != NULL) {
         child_obj->update_callback = map_particle_child_update_address;
         register_node(child_obj, draw_linked_lit_meshes);
-        active_flag = effect->active_flag;
+        active_flag = effect->spawn_active;
         child_core = NODE_BODY(child_obj);
         child_core->parent = effect;
         child_core->active_flag = active_flag;
@@ -154,7 +154,7 @@ void initialize_effect_with_random_angle(MapParticleEffect *effect, ObjectPositi
         particle_prim->scale_x = 0x1000;
         particle_prim->scale_y = 0x1000;
         particle_prim->offset_x = 0x1000;
-        particle_prim->angle_z = effect->angle;
+        particle_prim->angle_z = effect->unk_66;
         particle_prim->color.c.r = g_game_work.view.tint.parts.tint_r;
         particle_prim->color.c.g = g_game_work.view.tint.parts.tint_g;
         particle_prim->color.c.b = g_game_work.view.tint.parts.tint_b;

@@ -156,6 +156,33 @@ class DeclarationHomesTest(unittest.TestCase):
         self.assertEqual(changed, {})
         self.assertIn(('lookup', merged, 'reference lacks the retained prototype'), holds)
 
+    def test_visible_prototype_copies_keep_protected_and_uncovered_declarations(self):
+        first = '#include "feature.h"\nextern int lookup(int);\nint first(void) { return lookup(0); }\n'
+        second = 'extern int lookup(int);\nint second(void) { return lookup(1); }\n'
+        merged = 'src/merged.c'
+        files = {
+            'include/feature.h': 'int lookup(int index);\n',
+            'include/legacy.h': '#include "feature.h"\nint lookup(int);\n',
+            'src/feature/lookup.c': '#include "feature.h"\nint lookup(int x) { return x; }\n',
+            'src/protected.c': '#include "feature.h"\nextern int lookup(int);\n',
+            'src/other.c': '#include "feature.h"\nextern int lookup();\n',
+            merged: first + second,
+            'ledger/layout_inline.jsonl': '\n'.join(json.dumps({
+                'tu_new': merged, 'offset': offset, 'inlined_bytes': len(member),
+            }) for offset, member in ((0, first), (len(first), second))),
+            'ledger/prototype_floors.jsonl': json.dumps({
+                'name': 'lookup', 'blocking': [{'path': 'src/protected.c'}],
+            }),
+        }
+        changed, holds = self.sweep('prototype-visible-copies', files)
+        self.assertEqual(changed, {
+            'include/legacy.h': '#include "feature.h"\n',
+            merged: first.replace('extern int lookup(int);\n', '') + second,
+        })
+        self.assertIn(('lookup', merged, 'retained prototype is not already visible'), holds)
+        self.assertIn(('lookup', 'src/protected.c', 'declaration has a protected anchor'), holds)
+        self.assertIn(('lookup', 'src/other.c', 'prototype differs from the retained declaration'), holds)
+
     def test_redundant_prototypes_connect_existing_users_to_owner(self):
         files = {
             'include/feature.h': '#ifndef FEATURE_H\n#define FEATURE_H\nint lookup(int);\n#endif\n',
@@ -285,6 +312,23 @@ class DeclarationHomesTest(unittest.TestCase):
         changed, holds = self.sweep('data', files)
         self.assertEqual(changed, {})
         self.assertEqual(len(holds), 1)
+
+    def test_data_publishes_hex_array_extents_verbatim(self):
+        home = 'include/client/data.h'
+        user = 'src/client/use.c'
+        files = {
+            'include/common.h': 'typedef int Number;\n',
+            home: '#ifndef CLIENT_DATA_H\n#define CLIENT_DATA_H\n#include "common.h"\n#endif\n',
+            user: '#include "client/data.h"\nextern Number entries[0x20][0Xf];\n',
+        }
+        changed, holds = self.sweep('data', files, connect=True)
+        self.assertEqual(holds, [])
+        self.assertIn('extern Number entries[0x20][0Xf];\n', changed[home])
+        self.assertEqual(changed[user], '#include "client/data.h"\n')
+        files[user] = files[user].replace('0x20', 'LOCAL_LIMIT')
+        changed, holds = self.sweep('data', files, connect=True)
+        self.assertEqual(changed, {})
+        self.assertEqual(holds, [('entries', user, 'extern array extent is not a literal')])
 
     def test_data_moves_an_extern_with_a_shared_type_already_visible(self):
         files = {

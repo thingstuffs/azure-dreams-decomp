@@ -13,6 +13,5 @@ struct TownPlayerRecord;
 #include "slus/animation_tick_data.h"
 
 /* Functions defined in this translation unit. */
-void dispatch_selected_entry_if_nonzero(s32 *entries, struct TownPlayerRecord *record, void *ptr2);
 
 #endif

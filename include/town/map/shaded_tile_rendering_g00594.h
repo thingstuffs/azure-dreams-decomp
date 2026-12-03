@@ -123,59 +123,7 @@ typedef struct Slot800AF9D8 {
     s32 phase;
 } Slot800AF9D8;
 
-/* record in draw_empty_map_cell_quads */
-typedef struct S_800AD138_1 {
-    u8 * unk_00;
-    u16 unk_04;
-    u8 pad_06[0xA2];
-    s32 unk_A8;
-    u8 pad_AC[0x130];
-    u16 * unk_1DC;
-} S_800AD138_1;
-
-/* state in draw_empty_map_cell_quads */
-typedef struct S_800AD138_2_pre {
-    s8 unk_00;
-    u8 unk_01;
-    u8 unk_02;
-    u8 unk_03;
-} S_800AD138_2_pre;
-
-/* the 0x4 bytes before packet_use in draw_empty_map_cell_quads, addressed as packet_use[-1] */
-typedef struct S_800AD138_2 {
-    u8 pad_00[0x5];
-    u8 unk_05;
-    s8 unk_06;
-    u8 pad_07[0x6];
-    s8 unk_0D;
-    s8 unk_0E;
-    u8 pad_0F[0x6];
-    u8 unk_15;
-    s8 unk_16;
-    u8 pad_17[0x6];
-    s8 unk_1D;
-    s8 unk_1E;
-} S_800AD138_2;
-
-/* packet_use in draw_empty_map_cell_quads */
-typedef struct S_800AD138_3 {
-    s32 unk_00;
-} S_800AD138_3;
-
-/* (u8 *)list in draw_empty_map_cell_quads */
-typedef struct S_800AD138_4 {
-    s32 unk_00;
-} S_800AD138_4;
-
 /* (void *)((MapQuadScratch *)scratch)->chain_address in draw_empty_map_cell_quads */
-
-/* ((S_800AD138_1 *)state)->unk_00 in draw_empty_map_cell_quads */
-typedef struct MapQuadTextureWords {
-    u8 pad_00[0xE];
-    s16 palette;
-    u8 pad_10[6];
-    s16 texture_page;
-} MapQuadTextureWords;
 
 typedef struct MapQuadVertex {
     u16 x, y, z, pad;

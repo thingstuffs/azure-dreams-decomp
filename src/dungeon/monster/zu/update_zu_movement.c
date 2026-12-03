@@ -159,7 +159,7 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
     bob_offset = 0;
     if (g_dungeon_status.flags & 0x2000) {
         paused_callback = entity->unk_8C.handler;
-        if (paused_callback == (Callback)update_zu_behavior) {
+        if (paused_callback == update_zu_behavior) {
             paused_callback(entity, motion_arg, sprite_arg, entity);
             return;
         }
@@ -1653,20 +1653,10 @@ void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrame
 #include "shared/dir_step.h"
 
 
-typedef struct S_80173294_1 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_80173294_1;   /* p1 in update_zu_defeat_removal */
-
-
-
 #include "dungeon/level/unlink_entity_node_api.h"
 
 /* Advance the object removal animation, fade its sprite, and release it when finished. */
-void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data_arg, SpriteFrameState *sprite_data, void *object_data) {
-    S_80173294_1 *motion_data = motion_data_arg;
+void update_zu_defeat_removal(ActorRecord *effect_data, ObjectPosition *motion_data, SpriteFrameState *sprite_data, ActorRecord *object_data) {
     s32 direction_offset;
     s32 direction_x;
     u8 *direction_y_table;
@@ -1677,12 +1667,12 @@ void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data_arg, S
     s32 motion_value;
     s32 is_low_state;
 
-    direction_offset = (((ActorRecord *)object_data)->movement_facing >> 8) & 0xE;
+    direction_offset = (object_data->movement_facing >> 8) & 0xE;
     direction_x = *(s16 *)(((u8 *)dir_step_x) + direction_offset);
     direction_y = *(s16 *)(((u8 *)dir_step_y) + direction_offset);
     motion_step = 0xC000;
-    motion_value = (motion_data->unk_14) + motion_step;
-    motion_data->unk_14 = motion_value;
+    motion_value = (motion_data->velocity_z.v) + motion_step;
+    motion_data->velocity_z.v = motion_value;
     state = effect_data->action_phase;
 
     switch (state) {
@@ -1690,10 +1680,10 @@ void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data_arg, S
         state = 0xFFFE0000;
         state |= 0x8000;
         motion_value = direction_x << 16;
-        motion_data->unk_0C = motion_value;
+        motion_data->velocity_x.v = motion_value;
         motion_value = direction_y << 16;
-        motion_data->unk_10 = motion_value;
-        motion_data->unk_14 = state;
+        motion_data->velocity_y.v = motion_value;
+        motion_data->velocity_z.v = state;
         if ((s16)g_dungeon_status.activity_counts.parts.pending_action_count != 0)
             return;
         effect_data->action_phase++;
@@ -1708,7 +1698,7 @@ void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data_arg, S
         register s32 clear_bit_27;
         s32 clear_bit_18;
 
-        flags = ((ActorRecord *)object_data)->flags14;
+        flags = object_data->flags14;
         if (flags & 0x4000) {
             if (!(flags & 0x20000000))
                 announce_familiar_defeat(object_data);
@@ -1719,10 +1709,10 @@ void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data_arg, S
         clear_bit_18 = 0xFFFBFFFF;
         status |= 8;
         effect_data->action_state_flags = status;
-        object_flags = ((ActorRecord *)object_data)->flags1C;
+        object_flags = object_data->flags1C;
         object_flags &= clear_bit_27;
         object_flags &= clear_bit_18;
-        ((ActorRecord *)object_data)->flags1C = object_flags;
+        object_data->flags1C = object_flags;
 
         sprite_data->tpage_abr = 0x60;
         sprite_x = sprite_data->clut;
@@ -1750,7 +1740,7 @@ void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data_arg, S
         u8 tile_x;
         u8 tile_y;
 
-        ((ActorRecord *)object_data)->flags1C |= 0x10000000;
+        object_data->flags1C |= 0x10000000;
         brightness = effect_data->action_timer;
         sprite_data->color.c.b = brightness;
         sprite_data->color.c.g = brightness;
@@ -1760,18 +1750,18 @@ void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data_arg, S
         if ((s16)fade_level >= 0x10)
             return;
         linked_object = ((s32)g_dungeon_status.pending_display_owner);
-        if (linked_object == (s32)(object_data - 0x20))
+        if (linked_object == ((s32)object_data - 0x20))
             g_dungeon_status.pending_display_owner = linked_object & 0x7FFFFFFF;
         distribute_experience_and_report_gains(object_data);
         detach_record_and_update_slot_state(object_data);
-        flags = ((ActorRecord *)object_data)->flags1C;
+        flags = object_data->flags1C;
         tile_x = sprite_data->tile_x;
         tile_y = sprite_data->tile_y;
         tile_mask = 0x3000;
         if (flags & 0x2000)
             tile_mask = 0x300;
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
-        unlink_entity_node(object_data);
+        unlink_entity_node((struct EntityLinkNode *)object_data);
         (*(u16 *)((u8 *)object_data + -2)) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -1785,7 +1775,6 @@ void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data_arg, S
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-s32 update_actor_hop_and_shrink(struct ActorRecord *animation, ObjectPosition *motion, SpriteFrameState *scale, struct ActorRecord *render);
 
 /* Forward all four bank callback arguments to the resident handler. */
 void update_zu_hop_and_shrink(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target) {
@@ -2320,7 +2309,7 @@ void begin_zu_action_with_message(ActorRecord *work, ObjectPosition *part_a, Spr
 #include "shared/entity.h"
 
 #ifndef NULL
-#define NULL ((void *)0)
+#define NULL 0
 #endif
 
 typedef struct {

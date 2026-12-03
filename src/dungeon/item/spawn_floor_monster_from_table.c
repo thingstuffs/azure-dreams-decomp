@@ -19,7 +19,7 @@
 typedef MonsterFactory SpawnFunc;
 
 
-extern void init_monster_from_stats(void *, s32); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
+extern void init_monster_from_stats(void *, s32); /* Unprototyped: the call needs this local declaration to preserve the full-width monster argument; the owning prototype declares it as a signed halfword */
 struct EntityLinkNode;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
@@ -85,7 +85,7 @@ void spawn_floor_monster_from_table(s32 spawn_mode) {
                 u8 **spawn_table_addr = (u8 **)((u8 *)(&g_dungeon_status.monster_spawn_table));
                 s32 signed_entry_offset = entry_offset;
                 u8 *spawn_table = *spawn_table_addr;
-                spawn_entry = (u8 *)(signed_entry_offset + (long)spawn_table);
+                spawn_entry = (u8 *)(signed_entry_offset + (unsigned long)spawn_table);
             }
             raw_variant = spawn_entry[1];
             spawn_level = raw_variant;

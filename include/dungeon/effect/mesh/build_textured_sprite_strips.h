@@ -23,64 +23,11 @@ typedef struct { s32 w0, w1, w2, w3; } Blk16;
 
 typedef struct { s32 w0, w1; } Blk8;
 
-typedef struct { s32 a0,a1,a2,a3,a4,a5,a6,a7,a8,a9; } Blk40;
 
 typedef struct S_func_81904990_6 {
     u16 unk_00;
     u16 unk_02;
 } S_func_81904990_6;
-
-typedef struct S_func_81904990_7 {
-    union {
-        s32 as_s32_00;
-        struct {
-            u8 pad_00[0x3];
-            s8 unk_03;
-        } as_s8_03;
-    } unk_00;
-    s32 unk_04;
-    s16 unk_08;
-    s16 unk_0A;
-    union {
-        s16 as_s16_0C;
-        struct {
-            u8 pad_0C[0x1];
-            u8 unk_0D;
-        } as_u8_0D;
-    } unk_0C;
-    u16 unk_0E;
-    u16 unk_10;
-    s16 unk_12;
-    union {
-        s16 as_s16_14;
-        u8 as_u8_14;
-        struct {
-            u8 pad_14[0x1];
-            u8 unk_15;
-        } as_u8_15;
-    } unk_14;
-    u16 unk_16;
-    u16 unk_18;
-    s16 unk_1A;
-    union {
-        s16 as_s16_1C;
-        struct {
-            u8 pad_1C[0x1];
-            u8 unk_1D;
-        } as_u8_1D;
-    } unk_1C;
-    u8 pad_1E[0x2];
-    s16 unk_20;
-    s16 unk_22;
-    union {
-        s16 as_s16_24;
-        u8 as_u8_24;
-        struct {
-            u8 pad_24[0x1];
-            u8 unk_25;
-        } as_u8_25;
-    } unk_24;
-} S_func_81904990_7;
 
 typedef struct ScreenRect {
     u16 x;

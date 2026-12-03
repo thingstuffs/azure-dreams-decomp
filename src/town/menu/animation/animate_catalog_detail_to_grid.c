@@ -20,7 +20,6 @@ typedef struct S_80125FB8_3 {
 
 #include "town/menu/catalog_grid_data.h"
 
-extern TownInitialPosition catalog_grid_layout[5];
 extern void *catalog_display_node_slots[];
 
 /* Updates town object data according to the current state. */

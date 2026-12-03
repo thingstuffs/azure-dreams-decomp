@@ -1125,7 +1125,7 @@ void update_falling_fading_sprite(Actor *actor, ObjectPosition *motion, SpriteFr
     timer = actor->timer - 1;
     actor->timer = timer;
     if ((s16)timer <= 0) {
-        *(u16 *)((u8 *)actor - 2) |= NODE_REMOVE;
+        NODE_HEADER(actor)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -34,6 +34,8 @@ typedef struct ParentReturnEffectBody {
     s32 acceleration_z;
 } ParentReturnEffectBody;
 
+void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition *motion,
+                                            SpriteFrameState *sprite);
 void update_entity_movement_animation_and_ground(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite);
 
 

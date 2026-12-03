@@ -6,13 +6,13 @@
 
 
 // Creates an object, assigns its data and payload, and increments the object count.
-void create_radial_effect_controller(s32 objectPayload) {
-    ObjectNodeHeader *newObject;
+void create_radial_effect_controller(s32 color) {
+    RadialEffectNode *node;
 
-    newObject = allocate_list_node(2, &scene_object_list_anchor.next);
-    if (newObject != 0) {
+    node = allocate_list_node(2, &scene_object_list_anchor.next);
+    if (node != 0) {
         g_dungeon_status.activity_counts.parts.pending_action_count += 1;
-        newObject->update_callback = D_800D7A78;
-        *(s32 *)((u8 *)newObject + 0x2C) = objectPayload;
+        node->header.update_callback = D_800D7A78;
+        node->body.color = color;
     }
 }

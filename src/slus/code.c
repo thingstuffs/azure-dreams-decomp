@@ -413,7 +413,7 @@ int is_type_twenty(int type)
 /* Test whether the record's low five type bits equal 0x14. */
 int record_has_type_twenty(DungeonItemEntry *record)
 {
-    return is_type_twenty(record->unk_03 & 0x1F);
+    return is_type_twenty(record->flags & 0x1F);
 }
 
 /* Process an object using the fixed global table. */
@@ -735,10 +735,10 @@ extern struct Prim12 *init_tpage_prims(struct Prim12 *prim);
 /* Initialize four embedded records and then the containing object. */
 void build_menu_backdrop_display_buffers(SevenEntryMenuBackdropBody *object)
 {
-    build_ellipse_glow_commands((char *)object + 0x8);
-    build_menu_backdrop_corner_glow((char *)object + 0x80);
-    build_menu_backdrop_corner_glow_mirrored((char *)object + 0xF8);
-    init_tpage_prims((char *)object + 0x170);
+    build_ellipse_glow_commands(object->ellipse_commands);
+    build_menu_backdrop_corner_glow(object->upper_commands);
+    build_menu_backdrop_corner_glow_mirrored(object->lower_commands);
+    init_tpage_prims((struct Prim12 *)object->tile_page_commands);
     layout_menu_backdrop_display_entries(object);
 }
 

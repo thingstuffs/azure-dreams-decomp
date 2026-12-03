@@ -8,6 +8,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"
+#include "dungeon/monster/glacier/direction_frames.h"
 
 extern u8 resident_globals_page[];
 

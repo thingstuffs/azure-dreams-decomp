@@ -4,6 +4,7 @@
 
 #include "town/person/object/initialize_object_entries_api.h"          /* extern */
 #include "town/person.h"
+#include "town/person/action_heading_tables.h"
 
 /* Initialize the actor with the state table and run its follow-up handler. */
 void initialize_actor_state_table(TownObjectRecord *actor, ObjectPosition *position, SpriteFrameState *sprite) {

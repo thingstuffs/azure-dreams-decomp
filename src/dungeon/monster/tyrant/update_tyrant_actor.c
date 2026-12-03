@@ -31,7 +31,7 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     if (g_dungeon_status.flags & 0x2000) {
         callback = body->unk_8C.handler;
-        if (callback == (ActorActionHandler)&update_dungeon_actor_behavior) {
+        if (callback == &update_dungeon_actor_behavior) {
             call_self = body;
             callback(call_self, motion, sprite, call_self);
             return;

@@ -15,6 +15,7 @@
 #include "dungeon/item.h"
 #include "dungeon/monster/pulunpa.h"
 #include "dungeon/actor/state.h"
+#include "dungeon/monster/pulunpa_direction_frames.h"
 
 
 /*

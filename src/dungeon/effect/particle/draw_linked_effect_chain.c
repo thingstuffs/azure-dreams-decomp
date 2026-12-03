@@ -450,7 +450,7 @@ void advance_entity_effect_sequence(Row_819A1654_Entity *entity, ObjectPosition 
     ObjectPosition *origin_path;
     Row_819A1654_Blob24 *copy_page;
     ActorRecord *world;
-    void *focus;
+    ActorRecord *focus;
     ObjectPosition *focus_coord;
     s32 spawn_index;
     s32 path_pair;
@@ -940,7 +940,7 @@ loop_1:
                     coord = task->header.position;
                     coord->x.w.i = focus_coord->x.w.i;
                     coord->y.w.i = focus_coord->y.w.i;
-                    coord->z.w.i = focus_coord->z.w.i - (entity_height_offsets[*((u8 *)focus + 19)] >> 1);
+                    coord->z.w.i = focus_coord->z.w.i - (entity_height_offsets[focus->species] >> 1);
                     sprite = task->header.sprite;
                     sprite->scale_y = 0x1000;
                     sprite->scale_x = 0x1000;

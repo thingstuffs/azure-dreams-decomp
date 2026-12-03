@@ -22,6 +22,7 @@
 #include "dungeon/monster/garuda_frames.h"
 
 #include "dungeon/monster/dragon/transition_effect.h"
+#include "dungeon/monster/garuda/direction_frames.h"
 typedef void (*DungeonCallback)(void *, void *, void *, void *);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 #include "dungeon/actor/callback.h"

@@ -140,7 +140,7 @@ void start_actor_directional_action(ActorRecord *state, ObjectPosition *unused, 
 
 void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *action_ctx, SpriteFrameState *position, ActorRecord *actor);
 void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, s32 *origin, SpriteFrameState *color);
-void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, void *position);
+void initialize_action_offset_and_notify(ActionOffsetObjectBody *action, ObjectPosition *position);
 void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 void upload_encounter_texture(void);
 

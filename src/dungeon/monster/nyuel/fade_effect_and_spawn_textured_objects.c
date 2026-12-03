@@ -160,7 +160,7 @@ void fade_effect_and_spawn_textured_objects(EffectState *state, s32 *position, S
 
     state->lifetime--;
     if (state->lifetime <= 0) {
-        *(u16 *)((u8 *)state - 2) |= NODE_REMOVE;
+        NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -14,25 +14,11 @@
 
 extern M2C_UNK D_800254E0;
 
-typedef struct S_818BDD8C_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_818BDD8C_0;
-
-
-typedef struct S_818BDD8C_2 {
-    u8 pad_00[0x12];
-    u16 unk_12;
-} S_818BDD8C_2;   /* arg0 in create_owner_tinted_effect */
 
 
 
 /* Creates an object with its owner, rendering parameters, and supplied data. */
-void *create_owner_tinted_effect(S_818BDD8C_2 *owner, ObjectPosition *initial_data)
+void *create_owner_tinted_effect(FacingTravelSpell *owner, ObjectPosition *initial_data)
 {
     s32 copy_word_2;
     s32 copy_word_3;
@@ -49,9 +35,9 @@ void *create_owner_tinted_effect(S_818BDD8C_2 *owner, ObjectPosition *initial_da
     if (object != NULL) {
         state = NODE_BODY(object);
         object->update_callback = &D_800254E0;
-        ((S_818BDD8C_0 *)object)->unk_20 = owner;
+        state->owner = owner;
         state->elapsed_ticks = 0;
-        state->lifetime = (u16)owner->unk_12;
+        state->lifetime = owner->duration;
         render = object->sprite;
         render->color.c.b = 0x80;
         render->color.c.g = 0x80;

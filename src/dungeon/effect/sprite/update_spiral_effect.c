@@ -74,7 +74,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
         break;
     case 1:
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        (*(u16 *)((u8 *)effect + (-2))) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }

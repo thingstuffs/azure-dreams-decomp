@@ -1,4 +1,5 @@
 #include "common.h"
+#include "town/scene/shop_registration_data.h"
 
 typedef struct TownValuePair {
     u8 pad_00[0x20];

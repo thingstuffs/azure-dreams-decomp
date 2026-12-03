@@ -120,7 +120,7 @@ void apply_large_random_value_gain(ActorRecord *target, s32 amount_input, ActorR
 
     case 4:
     default:
-        *(u16 *)((u8 *) effect + (-2)) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
     }
@@ -419,7 +419,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             break;
         }
         g_dungeon_status.active_actor = 0;
-        (*(u16 *)((u8 *)effect + -2)) = (u16) ((*(u16 *)((u8 *)effect + -2)) | NODE_REMOVE);
+        NODE_HEADER(effect)->flags = (u16) ((NODE_HEADER(effect)->flags) | NODE_REMOVE);
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         break;
     case 2:

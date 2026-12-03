@@ -146,7 +146,7 @@ void run_warp_effect_sequence(EventState *event) {
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
             }
-            *(u16 *)((u8 *)event - 2) |= NODE_REMOVE;
+            NODE_HEADER(event)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
@@ -369,7 +369,7 @@ void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
             ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 7) & 0x1C;
 
         resolve_record_orientation_or_fallback(
-            *(void **)(index + (long)actor_direction_sprites),
+            *(void **)(index + (unsigned long)actor_direction_sprites),
             ((&reference_tile_object)), &delta, 0);
 
         base.x += delta.x;
@@ -458,7 +458,7 @@ void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
         return;
     }
 
-    (*(u16 *)((u8 *)motion + -2)) |= NODE_REMOVE;
+    (NODE_HEADER(motion)->flags) |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 }
 
@@ -1309,7 +1309,7 @@ void animate_waving_point_pair_and_fade(Rec_func_80025D28_arg0 *state, ObjectPos
     ticks_left = state->unk_30 - 1;
     state->unk_30 = ticks_left;
     if ((ticks_left << 0x10) <= 0) {
-        (*(u16 *)((u8 *)state + -2)) |= NODE_REMOVE;
+        (NODE_HEADER(state)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
     state->unk_34 = state->unk_34 + 1;

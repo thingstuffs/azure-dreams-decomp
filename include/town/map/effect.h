@@ -43,10 +43,10 @@ struct SpriteFrameState;
 void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPosition *position, struct SpriteFrameState *sprite_unused);
 
 /* initialize_effect_with_random_angle.c */
-void initialize_effect_with_random_angle(struct MapParticleEffect *effect, ObjectPosition *origin, struct SpriteFrameState *sprite_unused);
+void initialize_effect_with_random_angle(struct TownObjectRecord *effect, ObjectPosition *origin, struct SpriteFrameState *sprite_unused);
 
 /* initialize_random_particle_effect.c */
-void initialize_random_particle_effect(struct MapParticleEffect *parent_core, ObjectPosition *origin, struct SpriteFrameState *sprite_unused);
+void initialize_random_particle_effect(struct TownObjectRecord *parent_core, ObjectPosition *origin, struct SpriteFrameState *sprite_unused);
 
 /* no_op_effect_callback.c */
 void no_op_effect_callback(void);
@@ -64,7 +64,7 @@ typedef struct MapParticleEffect {
     u8 pad68[0x2F];
     s8 index;
     u8 *active_flag;
-    struct MapParticleEffect *parent;
+    struct TownObjectRecord *parent;
 } MapParticleEffect;
 
 #endif

@@ -2,6 +2,7 @@
 #ifndef DUNGEON_ENGINE_DUNGEON_UTIL_H
 #define DUNGEON_ENGINE_DUNGEON_UTIL_H
 #include "common.h"
+#include "dungeon/level/floor_label.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_80083160.h"
 #include "shared/dungeon_floor.h"
@@ -20,6 +21,7 @@
 #include "modules/dungeon_engine_dungeon_util_fragment_c05e4.h"
 #include "modules/dungeon_engine_dungeon_util_fragment_c1094.h"
 #include "dungeon/item/message/text.h"
+#include "slus/display_commands.h"
 /* Cleared object work for create_textured_ellipse_effect and its pulsing
  * callback. The constructor stores the linked actor at +4 and seeds a
  * four-tick brightening phase; the callback then fades over sixteen ticks. */
@@ -46,5 +48,25 @@ typedef struct TimedStatusObjectBody {
 } TimedStatusObjectBody;
 
 void advance_timed_object_and_retire(TimedStatusObjectBody *counter);
+
+/* Text glyphs and the two lists read by transform_linked_quad_batches. */
+typedef struct SinePulseBody {
+    DisplayCommand **commands;
+    u32 *colors;
+    u16 draw_flags;
+    u8 pad_0A[2];
+    s32 phase;
+    DisplayCommand glyphs[12];
+    u32 glyph_color;
+    u8 pad_A4[0x2C];
+    DisplayCommand *command_list[2];
+} SinePulseBody;
+
+typedef struct SinePulseNode {
+    ObjectNodeHeader header;
+    SinePulseBody body;
+} SinePulseNode;
+
+void update_sine_pulse_color(SinePulseBody *, s32, SpriteFrameState *);
 
 #endif

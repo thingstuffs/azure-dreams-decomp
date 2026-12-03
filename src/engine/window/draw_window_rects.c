@@ -21,7 +21,7 @@ void draw_window_rects(DRAW_DESC *desc) {
     s32 transform_flags;
     TEX_RECT *textured;
     RECTANGLE *solid;
-    void *owner;
+    Rec_D_80081FDC *owner;
     POLY_FT4 *tex_quad;
     POLY_G4 *gradient_quad;
     DR_MODE *draw_mode;
@@ -78,7 +78,7 @@ void draw_window_rects(DRAW_DESC *desc) {
         *(u32 *)&tex_quad->x2 = *(u32 *)&projected[2];
         /* BYTES: retail copies the packed screen XY word with one lw/sw; member copies compile to two lh/sh */
         *(u32 *)&tex_quad->x3 = *(u32 *)&projected[3];
-        AddPrim(&g_game_work.draw_buffer->orderTag[*(s32 *)((u8 *)owner + 0x60)], tex_quad);
+        AddPrim(&g_game_work.draw_buffer->orderTag[owner->unk_60], tex_quad);
     }
 
     vertices[0].vx = vertices[2].vx = solid->x;
@@ -111,12 +111,12 @@ void draw_window_rects(DRAW_DESC *desc) {
         *(u32 *)&gradient_quad->x2 = *(u32 *)&projected[2];
         /* BYTES: retail copies the packed screen XY word with one lw/sw; member copies compile to two lh/sh */
         *(u32 *)&gradient_quad->x3 = *(u32 *)&projected[3];
-        AddPrim((u8 *)displays[0] + 0x70 + (*(s32 *)((u8 *)owner + 0x60) * 4), gradient_quad);
+        AddPrim(&displays[0]->orderTag[owner->unk_60], gradient_quad);
 
         display = displays[0];
         draw_mode = display->packetCursor;
         display->packetCursor = draw_mode + 1;
         SetDrawMode(draw_mode, 0, 0, GetTPage(0, 0, 0x140, 0), 0);
-        AddPrim((u8 *)displays[0] + 0x70 + (*(s32 *)((u8 *)owner + 0x60) * 4), draw_mode);
+        AddPrim(&displays[0]->orderTag[owner->unk_60], draw_mode);
     }
 }

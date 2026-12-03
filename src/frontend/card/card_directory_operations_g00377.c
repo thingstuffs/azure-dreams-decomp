@@ -6,9 +6,9 @@
 /* Collect directory entries matching the selected search path and return their count. */
 s32 count_entries_matching_search_path(void)
 {
-    u8 search_path[32];
+    char search_path[32];
     u8 *dir_entry;
-    s32 *path_ptr;
+    const char *const *path_ptr;
     s32 file_count;
 
     file_count = 0;
@@ -101,7 +101,7 @@ s32 card_boot_has_directory_name_prefix(s32 count, u8 *text)
 
 /* Format the selected memory card and return its completion status. */
 s32 card_boot_format_card_and_wait(s32 card_slot) {
-    s32 *card_device;
+    const char *const *card_device;
     s32 status;
     s32 result;
 
@@ -132,13 +132,13 @@ s32 card_boot_format_card_and_wait(s32 card_slot) {
 
 /* Builds a string from the selected prefix, a separator, and an indexed suffix. */
 void card_boot_build_slot_path(char *dest, s32 suffix_index) {
-    s32 *prefix_ptr;
+    const char *const *prefix_ptr;
 
-    prefix_ptr = &(*(u8 *)(&boot_card_paths));
-    if ((*(s32 *)(&card_selected_channel_alias)) != 0) {
-        prefix_ptr = &(*(u8 *)(&boot_card_paths)) + 4;
+    prefix_ptr = boot_card_paths;
+    if (card_selected_channel_alias[0] != 0) {
+        prefix_ptr++;
     }
     strcpy(dest, *prefix_ptr);
-    strcat(dest, &(*(s32 *)(&D_80027F20)));
-    strcat(dest, (&(*(s32 *)(&boot_card_slot_names)))[suffix_index]);
+    strcat(dest, D_80027F20);
+    strcat(dest, boot_card_slot_names[suffix_index]);
 }

@@ -5,24 +5,17 @@
 #include "common.h"
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
+#include "town/map/position.h"
 
 #ifndef NULL
 #define NULL 0
 #endif
-
-typedef struct Node {
-    u8 pad0[0x10];
-    void (*cb)(void *);
-    u8 pad14[0xC];
-    s32 field_0x20;
-} Node;
 
 extern void pack_map_row_into_table(s32);
 
 extern void *town_map_processor;
 
 /* Functions defined in this translation unit. */
-void advance_index_and_mark_completion(void *counterPtr);
 void create_town_map_entry_processor(void);
 
 #endif

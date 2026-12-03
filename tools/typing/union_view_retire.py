@@ -310,15 +310,18 @@ class Loc:
     def __init__(self, root, row, unions_by_id, named=None):
         self.rel = row['file']
         self.text = (root / self.rel).read_text(errors='replace')
-        self.typedef = row['owner'] == row['path'] or not row['path']
         self.owner, self.field = row['owner'], row['path']
+        self.typedef = (self.owner == self.field or not self.field
+                        or row.get('count_basis') == 'member_suffix_upper_bound')
         self.found = False
         self.local = False
         if self.typedef:
-            span = SP.find_typedef_union_decl(self.text, self.owner)
+            type_name = self.field or self.owner
+            span = SP.find_typedef_union_decl(self.text, type_name)
             if span:
+                self.owner = type_name
                 self.start, self.end = span
-                self.names = [self.owner]
+                self.names = [type_name]
                 self.found = True
             elif self.rel.endswith('.c'):
                 # `union [Tag] { ... } name[, other];` declared inside a function (or at file scope of a .c)

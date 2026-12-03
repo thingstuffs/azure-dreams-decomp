@@ -94,13 +94,9 @@ extern u8 D_8016F554[];
 extern u8 D_8016F574[];
 extern u8 D_8016F57C[];
 extern u8 D_8017556C[];
-extern u8 D_80175574[];
-extern u8 D_8017557C[];
 extern u8 D_80175584[];
 extern u8 D_8017558C[];
 extern u8 D_801755B4[];
-extern u8 D_801755BC[];
-extern u8 D_801755C4[];
 extern u8 D_80175660[];
 
 extern u8 D_8016B6F4[];

@@ -23,6 +23,5 @@ typedef struct {
 
 /* Functions defined in this translation unit. */
 void *card_boot_build_slot_marker_packet(s32 unused, Struct_8000F300 *packet, s32 slot_index);
-void card_boot_position_dialog_selection_marker(CardMessageDialogBody *context, s32 column, s32 mode, s32 row, s32 row_value);
 
 #endif

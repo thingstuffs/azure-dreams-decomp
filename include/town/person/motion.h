@@ -75,7 +75,6 @@ extern s32 D_800D6ABC;
 extern s32 D_800D6AD0;
 
 extern s32 halfway_motion_heading_entries[];
-extern s32 D_800D6290[];
 extern s32 bounce_launch_z_velocities[];
 extern ObjectPosition *D_800834A0;
 

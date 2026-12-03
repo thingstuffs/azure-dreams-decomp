@@ -11,10 +11,6 @@
 #include "dungeon/data.h"
 
 typedef struct {
-    s32 words[6];
-} Copy24;
-
-typedef struct {
     s32 words[4];
 } Copy16;
 
@@ -23,36 +19,14 @@ typedef struct {
 void func_80024C48(void *effect, void *motion, Rec_D_80082E80 *visual);
 #include "dungeon/effect/shade.h"
 
-typedef struct S_818C370C_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_818C370C_0;
-
-typedef struct S_818C370C_1 {
-    u8 pad_00[0xE];
-    s16 unk_0E;
-    s16 unk_10;
-    s16 unk_12;
-    u16 unk_14;
-} S_818C370C_1;
-
-typedef struct S_818C370C_2 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} S_818C370C_2;   /* arg0 in create_random_variant_effect */
-
 /* Creates an object with randomized state and initializes its rendering and data. */
-s32 create_random_variant_effect(S_818C370C_2 *owner, ObjectPosition *source_data) {
+s32 create_random_variant_effect(DirectedMovementSpell *owner, ObjectPosition *source_data) {
     s32 scale;
     s32 variant_random;
     s32 angle_random;
     char color_value;
     SpriteFrameState *render_data;
-    S_818C370C_1 *state;
+    ColorCyclingBurstEffect *state;
     ObjectNodeHeader *object;
     ObjectPosition *object_data;
 
@@ -60,13 +34,13 @@ s32 create_random_variant_effect(S_818C370C_2 *owner, ObjectPosition *source_dat
     if (object != 0) {
         state = NODE_BODY(object);
         object->update_callback = &func_80024C48;
-        ((S_818C370C_0 *)object)->unk_20 = owner;
-        state->unk_0E = 0;
-        state->unk_10 = 0;
+        state->owner = owner;
+        state->phase = 0;
+        state->elapsed_ticks = 0;
         variant_random = rand();
-        state->unk_12 = (s16)(variant_random % 7);
+        state->color_step = (s16)(variant_random % 7);
         color_value = 0x80;
-        state->unk_14 = owner->unk_14;
+        state->duration = owner->duration;
         render_data = object->sprite;
         render_data->color.c.b = color_value;
         render_data->color.c.g = color_value;
@@ -78,12 +52,12 @@ s32 create_random_variant_effect(S_818C370C_2 *owner, ObjectPosition *source_dat
         select_record_entry_and_value(render_data, &random_variant_sprite_entries, 0);
         angle_random = rand();
         render_data->angle_z = angle_random % 0x1000;
-        scale = 0x1400 / (s16)state->unk_14;
+        scale = 0x1400 / state->duration;
         render_data->scale_y = scale;
         render_data->scale_x = scale;
         register_node(object, draw_linked_sprites_clipped);
         object_data = object->position;
-        *(Copy24 *)object_data = *(Copy24 *)source_data;
+        *object_data = *source_data;
         return (s32)object;
     }
     return 0;

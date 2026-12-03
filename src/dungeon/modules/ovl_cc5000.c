@@ -414,7 +414,7 @@ void dispatch_block_turn_actions_slot_d(ActorRecord *state, ObjectPosition *moti
 }
 
 /* Advances an actor along stored path tiles, updates tile occupancy, and selects walk or hop animation. */
-void advance_block_path_slot_d(void *motion, ObjectPosition *update_param, void *entity, ActorRecord *state) {
+void advance_block_path_slot_d(ActorRecord *motion, ObjectPosition *update_param, SpriteFrameState *entity, ActorRecord *state) {
     ActorRecord *rounding_owner = motion;
     s32 tile_mask;
     s32 old_x;
@@ -433,16 +433,16 @@ void advance_block_path_slot_d(void *motion, ObjectPosition *update_param, void 
         return;
     }
 
-    if (((CL_CC5000_80171590_S_80171590_1 *)entity)->unk_2C != block_slot_d_frame_set_2) {
-        (*(u8 * *)((u8 *)entity + 0x2C)) = block_slot_d_frame_set_2;
+    if (entity->frameTable != block_slot_d_frame_set_2) {
+        entity->frameTable = block_slot_d_frame_set_2;
         select_sprite_entry(
             entity,
             block_slot_d_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7],
             0);
     }
 
-    old_x = ((CL_CC5000_80171590_S_80171590_1 *)entity)->unk_24;
-    old_y = ((CL_CC5000_80171590_S_80171590_1 *)entity)->unk_25;
+    old_x = entity->tile_x;
+    old_y = entity->tile_y;
     tile_mask = 0x3000;
     if (state->flags1C & 0x2000) {
         tile_mask = 0x300;
@@ -457,14 +457,14 @@ void advance_block_path_slot_d(void *motion, ObjectPosition *update_param, void 
         &rounding_owner->action_state_flags);
     move_result = check_movement_clearance_and_height(heading, entity, state, 0x20);
 
-    ((CL_CC5000_80171590_S_80171590_1 *)entity)->unk_24 =
+    entity->tile_x =
         state->path_x[state->unk_8A];
-    ((CL_CC5000_80171590_S_80171590_1 *)entity)->unk_25 =
+    entity->tile_y =
         state->path_y[state->unk_8A];
     state->unk_8A = state->unk_8A + 1;
 
-    new_x = ((CL_CC5000_80171590_S_80171590_1 *)entity)->unk_24;
-    new_y = ((CL_CC5000_80171590_S_80171590_1 *)entity)->unk_25;
+    new_x = entity->tile_x;
+    new_y = entity->tile_y;
     tile_mask = 0x3000;
     if (state->flags1C & 0x2000) {
         tile_mask = 0x300;
@@ -476,35 +476,35 @@ void advance_block_path_slot_d(void *motion, ObjectPosition *update_param, void 
     result_code = move_result;
     if (result_code == 2) {
         if (!(g_dungeon_status.flags & 0x80)) {
-            if (!(((CL_CC5000_80171590_S_80171590_1 *)entity)->unk_14 & 0x8000)) {
+            if (!(entity->flags & 0x8000)) {
                 begin_block_hop_slot_d(motion, update_param, entity, state);
-                ((ActorRecord *)motion)->unk_A4.halves.low.s = stored_result;
+                motion->unk_A4.halves.low.s = stored_result;
             } else {
-                ((ActorRecord *)motion)->action_id = 15;
+                motion->action_id = 15;
             }
         } else {
-            ((ActorRecord *)motion)->action_id = 15;
+            motion->action_id = 15;
         }
     } else {
-        if (result_code == 3 && !(g_dungeon_status.flags & 0x80) && !(((CL_CC5000_80171590_S_80171590_1 *)entity)->unk_14 & 0x8000)) {
+        if (result_code == 3 && !(g_dungeon_status.flags & 0x80) && !(entity->flags & 0x8000)) {
             begin_block_hop_slot_d(motion, update_param, entity, state);
-            ((ActorRecord *)motion)->unk_A4.halves.low.s = stored_result;
+            motion->unk_A4.halves.low.s = stored_result;
         } else {
-            ((ActorRecord *)motion)->action_id = 15;
+            motion->action_id = 15;
         }
     }
 
-    ((ActorRecord *)motion)->unk_8C.word = 0;
+    motion->unk_8C.word = 0;
     state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
-        ((ActorRecord *)motion)->action_timer = 0;
+        motion->action_timer = 0;
         return;
     }
-    ((ActorRecord *)motion)->action_timer = 8;
+    motion->action_timer = 8;
     {
         s32 step_count = state->movement_queue_state;
         if (step_count > 0) {
-            ((ActorRecord *)motion)->action_timer = 8 / step_count;
+            motion->action_timer = 8 / step_count;
         }
     }
     return;
@@ -742,10 +742,10 @@ void choose_block_move_slot_d(ActorRecord *move_data, ObjectPosition *context, S
  * Sets action state 0x10, clears its tick, and selects the local eight-way sprite frame table
  * using actor facing relative to the camera.
  */
-void begin_block_hop_slot_d(ActorRecord *state, ObjectPosition *unused_position, CL_CC5000_80171F58_S_80171F58_1 *render_state, ActorRecord *entity) {
+void begin_block_hop_slot_d(ActorRecord *state, ObjectPosition *unused_position, SpriteFrameState *render_state, ActorRecord *entity) {
     state->action_id = 0x10;
     state->action_phase = 0;
-    render_state->unk_2C = block_slot_d_hop_start_direction_frames;
+    render_state->frameTable = block_slot_d_hop_start_direction_frames;
     select_sprite_entry(render_state, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7) + block_slot_d_hop_start_direction_frames), 0);
 }
 

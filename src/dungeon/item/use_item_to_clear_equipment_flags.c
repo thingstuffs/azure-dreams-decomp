@@ -58,8 +58,8 @@ s32 use_item_to_clear_equipment_flags(ActorRecord *target, DungeonItemEntry *ite
 
         uncursed = 0;
         equipment = *(DungeonItemEntry **)(((u8 *)dungeon_actor_ring_anchor) + 0x4C);
-        if (equipment->kind != 0 && (equipment->unk_03 & 0x40) != 0) {
-            equipment->unk_03 &= 0xBF;
+        if (equipment->kind != 0 && (equipment->flags & 0x40) != 0) {
+            equipment->flags &= 0xBF;
             message_buf = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(uncurse_first_equipment_message,
                                         append_item_name_with_value(equipment, message_buf)));
@@ -68,8 +68,8 @@ s32 use_item_to_clear_equipment_flags(ActorRecord *target, DungeonItemEntry *ite
         }
 
         equipment = dungeon_actor_ring_anchor->shield.item;
-        if (equipment->kind != 0 && (equipment->unk_03 & 0x40) != 0) {
-            equipment->unk_03 &= 0xBF;
+        if (equipment->kind != 0 && (equipment->flags & 0x40) != 0) {
+            equipment->flags &= 0xBF;
             message_buf = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(uncurse_second_equipment_message,
                                         append_item_name_with_value(equipment, message_buf)));

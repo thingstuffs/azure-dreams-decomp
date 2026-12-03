@@ -7,6 +7,7 @@
 #include "records/Rec_D_80082E80.h"
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
+#include "dungeon/monster/glacier/direction_frames.h"
 
 
 

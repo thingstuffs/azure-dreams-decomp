@@ -68,6 +68,12 @@ typedef struct BrighteningFollowerEffectBody {
     u16 particle_count;
 } BrighteningFollowerEffectBody;
 
+/* The spark burst advances its sprite on every other update. */
+typedef struct SparkBurstEffectBody {
+    u8 pad_00[0x1C];
+    u16 animation_ticks;
+} SparkBurstEffectBody;
+
 /* State for each ring particle emitted while update_accelerating_condition_projectile is active. */
 typedef struct RisingFadingEmitterBody {
     u8 pad_00[0xA];

@@ -131,7 +131,7 @@ void synchronize_mode_and_pending_callback(void) {
     ObjectPosition *work_state = (void *)&view_reference_entity.x.v;
     SpriteFrameState *update_state = (void *)&reference_tile_object;
     TownPlayerRecord *handler_state = &scene_object_payload_alias;
-    void (*callback)();
+    TownSceneInitCallback callback;
 
     if ((s32)NODE_HEADER(handler_state)->update_callback != (s32)noop_at_8008_ffc_0) {
         if (test_resident_bitmap_bit(F_player_mizugi) == 0) {
@@ -161,7 +161,7 @@ void synchronize_mode_and_pending_callback(void) {
         initialize_player_object(handler_state);
         initialize_record_and_select_active_data(handler_state, (work_state), update_state);
         initialize_record_with_handler_table(handler_state, (work_state), update_state);
-        callback = (void (*)())town_scene_init_callback;
+        callback = town_scene_init_callback;
         handler_state->sub_callback = advance_timed_script_controller;
         handler_state->timer = 0x10;
         if (callback != NULL) {

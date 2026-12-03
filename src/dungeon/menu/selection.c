@@ -145,7 +145,7 @@ void step_menu_open_animation(ovl_1831370_8181140C_MenuState *step) {
     step->unk0 += 1;
     if (step->unk0 >= 5) {
         step->unk0 = 0;
-        *(void **) ((u8 *) step - 0x10) = (void *)update_text_editor_selection;
+        NODE_HEADER(step)->update_callback = (void *)update_text_editor_selection;
     }
     update_menu_selection_from_input(step);
 }

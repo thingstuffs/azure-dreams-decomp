@@ -24,12 +24,12 @@ s32 trigger_actor_floor_trap(SpriteFrameState *actor, ActorRecord *ctx)
     }
     entries = floor_objects;
     entry = entries + entry_index;
-    entry_flags = entry->unk_03;
+    entry_flags = entry->flags;
     if ((entry_flags & 0x80) == 0) {
         return 1;
     }
     if ((entry_flags & 0x40) == 0) {
-        entry->unk_03 = entry_flags & 0x7F;
+        entry->flags = entry_flags & 0x7F;
     }
     result = call_slot_handler_and_update_status(entry->unk_00, ctx, entry_index, 0);
     if (result == 0) {

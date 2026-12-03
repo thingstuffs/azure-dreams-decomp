@@ -12,8 +12,6 @@
 
 /* Return a random sign of either -1 or 1. */
 typedef struct { u8 pad[0x32]; s16 lifetime; } ParticleWork;
-typedef union { s32 word; struct { u16 low; s16 high; } half; } ParticleFixed;
-typedef struct { u16 pad0, x, pad4, y; ParticleFixed z; } ParticlePosition;
 
 /* Raise a particle below terrain, then retire it when its lifetime expires. */
 typedef struct { u16 pad0, x, pad4, y, pad8, z; } ParticleVector;

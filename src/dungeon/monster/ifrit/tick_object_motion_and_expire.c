@@ -22,7 +22,7 @@ void tick_object_motion_and_expire(ActorImpactEffectBody *object_data, void *mot
     timer = object->lifetime - 1;
     object->lifetime = timer;
     if (timer <= 0) {
-        ((ObjectNodeHeader *)object - 1)->flags |= NODE_REMOVE;
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 

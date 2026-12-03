@@ -6,7 +6,11 @@
 
 struct ObjectPosition;
 struct Vec4;
-struct TownMapEntryProcessorBody;
+struct TownObjectRecord;
+
+typedef struct TownMapEntryProcessorBody {
+    /* 0x00 */ s32 current_index;
+} TownMapEntryProcessorBody;
 
 /* apply_building_tile_entry.c */
 void apply_building_tile_entry(s16 x, s16 y, u8 entry_index);
@@ -30,12 +34,11 @@ void write_wrapped_packed_nibble(s32 nibble, s32 index, s32 nibble_count, u8 *pa
 void pack_map_row_nibbles(s32 lookup_key, void *context);
 void pack_map_row_into_table(s32 entry_index);
 void upload_town_movie_pixels(void);
-void advance_index_and_mark_completion(struct TownMapEntryProcessorBody *processor);
+void advance_index_and_mark_completion(TownMapEntryProcessorBody *processor);
 void create_town_map_entry_processor(void);
 
 /* write_map_mod_square.c */
 void write_map_mod_square(s16 top_left, s16 top_right, s16 bottom_left, s16 bottom_right, struct ObjectPosition *pos);
 
-extern u16 *D_800D17D8[];
 
 #endif

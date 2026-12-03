@@ -5,7 +5,6 @@
 #include "shared/town_root.h"
 #include "town/player/state.h"
 
-typedef s32 (*IndexFunc)(s32);
 typedef void (*UseFunc)(s16, s8);
 
 
@@ -20,17 +19,16 @@ void apply_selected_values_for_matching_flags(void) {
     s32 entry_offset;
     s32 next_flags;
     s8 **entry_page;
-    void **root_page;
+    TownResidentPage *root_page;
     s32 condition_result;
-    void *context;
-    void *callbacks;
-    IndexFunc get_selection;
+    Rec_D_80016000 *context;
+    TownServiceTable *callbacks;
     UseFunc apply_value;
 
-    context = (void *)town_scene_root;
+    context = town_scene_root;
     first_index = 0;
     table = D_80018880;
-    selected_values = table[(*(IndexFunc *)((s8 *)*(void **)((s8 *)context + 0x20) + 0x2D4))(0)];
+    selected_values = table[context->services->callback_2D4(0)];
     entry_index = 0;
     entry_page = (s8 **)0x80020000;
     if ((((u8 *)*(s8 **)((s8 *)entry_page - 0x75E4))[1] & 0xC0) != 0x80) {
@@ -44,18 +42,18 @@ void apply_selected_values_for_matching_flags(void) {
                     if (condition_result == 0) {
                         break;
                     }
-                    root_page = (void **)0x80010000;
+                    root_page = (TownResidentPage *)0x80010000;
                     entry = selected_values + entry_index;
                 } else {
                     next_flags = get_script_flag_mask(*(u16 *)(entry + 2));
                     if (next_flags == 1) {
                         break;
                     }
-                    root_page = (void **)0x80010000;
+                    root_page = (TownResidentPage *)0x80010000;
                     entry = selected_values + entry_index;
                 }
-                context = *(void **)((s8 *)root_page + 0x6000);
-                callbacks = *(void **)((s8 *)context + 0x20);
+                context = root_page->scene_root;
+                callbacks = context->services;
                 apply_value = *(UseFunc *)((s8 *)callbacks + 0x304);
                 apply_value(*value_id, *entry);
 

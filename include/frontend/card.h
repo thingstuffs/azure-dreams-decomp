@@ -507,7 +507,7 @@ void set_value_output_position(struct MainValue **value_slot, ObjectPosition *ou
 void find_text_word_bounds(u8 *text, s32 limit, s32 *start_out, s32 *length_out, s32 *total_out);
 
 /* handle_object_menu_input.c */
-void select_card_slot_message(void *task);
+void select_card_slot_message(CardSaveOperationBody *task);
 
 /* init_card_background_object.c */
 void * init_card_background_object(struct ObjectNodeHeader *owner, s32 *selection_flag);

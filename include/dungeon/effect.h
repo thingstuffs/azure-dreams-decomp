@@ -1,5 +1,6 @@
 #ifndef DUNGEON_EFFECT_H
 #define DUNGEON_EFFECT_H
+struct OrbitingTeleportEffectBody;
 
 /* Function contracts owned by src/dungeon/effect/ (decision 74; maintained by tools/headers). */
 #include "common.h"
@@ -94,7 +95,7 @@ void setup_object_within_planar_range(void *object, s32 x, s32 y, s32 height, s3
 struct ObjectNodeHeader;
 void *create_item_drop_effect(u32 x, u32 y, s32 z, void *effect_data);
 void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, struct ObjectNodeHeader **allocation_head);
-void transform_mesh_and_append_draw_packets(void *body, ObjectPosition *record, SpriteFrameState *sprite, s32 depth_offset);
+void transform_mesh_and_append_draw_packets(struct OrbitingTeleportEffectBody *body, ObjectPosition *record, SpriteFrameState *sprite, s32 depth_offset);
 
 s32 apply_camera_offset_and_select_target(void *object_addr, void *source_pos, s32 helper_arg, s32 slot_value);
 

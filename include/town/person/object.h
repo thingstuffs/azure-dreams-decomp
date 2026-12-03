@@ -170,7 +170,7 @@ void reset_person_heading_quarter_turn(TownObjectRecord *object, struct ObjectPo
 void reset_person_descriptor_entries(struct TownObjectRecord *object, ObjectPosition *unused_position, SpriteFrameState *output);
 
 /* reset_person_object_entries.c */
-void reset_person_object_entries(void *object);
+void reset_person_object_entries(ActorRecord *object);
 
 /* run_object_callback.c */
 void run_object_callback(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *record);

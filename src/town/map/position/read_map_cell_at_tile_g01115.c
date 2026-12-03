@@ -91,12 +91,13 @@ void advance_index_and_mark_completion(TownMapEntryProcessorBody *processor)
  */
 void create_town_map_entry_processor(void)
 {
-    S_8008EC14_node *node = allocate_flagged_object_node(0);
+    ObjectNodeHeader *node = allocate_flagged_object_node(0);
 
     if (node != 0) {
-        node->field_0x10 = D_8008C304;
-        node->field_0x20 = 0;
-        node = (S_8008EC14_node *)NODE_BODY(node);
-        town_map_processor[0] = node;
+        TownMapEntryProcessorBody *processor = NODE_BODY(node);
+
+        node->update_callback = D_8008C304;
+        processor->current_index = 0;
+        town_map_processor[0] = processor;
     }
 }

@@ -15,77 +15,43 @@
 #define NULL 0
 #endif
 
-typedef struct S_800ABC00_1 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-    s32 unk_0C;
-    s32 unk_10;
-} S_800ABC00_1;   /* held_arg0 in spawn_person_offset_effect */
-
-typedef struct {
-    u8 pad0[8];
-    s32 unk8;
-    u8 padC[2];
-    s16 unkE;
-    u8 pad10[4];
-    s16 unk14;
-    s16 unk16;
-    s16 unk18;
-    u8 pad1A[6];
-} SubObject;
-
-typedef struct {
-    u8 pad0[8];
-    void *unk8;
-    void *unkC;
-    void *update_callback;
-    u8 pad14[12];
-    SubObject sub20;
-} Object;
-
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 
 
 
 /* Spawns an offset effect with randomized motion opposite the source velocity. */
-void spawn_person_offset_effect(void *source_data, u32 angle)
+void spawn_person_offset_effect(PersonRadialEffectSource *source, u32 angle)
 {
-    S_800ABC00_1 *source;
     s16 *y_step;
     s16 *x_steps;
     u32 direction;
     SpriteFrameState *sprite;
     ObjectPosition *motion;
     PersonOffsetEffectBody *effect_state;
-    Object *effect;
+    ObjectNodeHeader *effect;
 
-    source = source_data;
     angle >>= 9;
     direction = angle & 7;
     effect = allocate_flagged_object_node(0x212);
     if (effect != NULL) {
-        motion = effect->unk8;
-        sprite = effect->unkC;
+        motion = effect->position;
+        sprite = effect->sprite;
         effect_state = NODE_BODY(effect);
         effect->update_callback = update_person_effect_fade;
         register_node(effect, project_sprite_chain);
         x_steps = dir_step_x;
         y_step = &dir_step_y[direction];
         motion->x.w.i =
-            (s16)(source->unk_02 -
+            (s16)(source->x -
                   (x_steps[direction] * 0x10));
         motion->y.w.i =
-            (s16)(source->unk_06 - (*y_step * 0x10));
-        motion->z.w.i = source->unk_0A;
+            (s16)(source->y - (*y_step * 0x10));
+        motion->z.w.i = source->z;
         motion->velocity_x.v =
-            0 - (source->unk_0C *
+            0 - (source->velocity_x *
                  ((rand() & 1) + 2));
         motion->velocity_y.v =
-            0 - (source->unk_10 *
+            0 - (source->velocity_y *
                  ((rand() & 1) + 2));
         motion->velocity_z.v = (~rand() & 1) << 0xF;
         select_record_entry_and_value(sprite, &radial_sprite_entries, 0);

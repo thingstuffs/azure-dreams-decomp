@@ -196,23 +196,16 @@ void create_accelerating_return_particle(ObjectNodeHeader *source, s32 setting_1
     }
 }
 
-typedef struct S_818D4D48_0 {
-    u16 unk_00;
-    u8 pad_02[0x2];
-    u16 unk_04;
-} S_818D4D48_0;   /* held_arg0 in func_80024548; pointer addresses record offset 0x2 */
-
 /* Fades and rotates an effect, decrements its timer, and flags completion. */
-void fade_and_rotate_timed_effect(void *record_data, ObjectPosition *unused, SpriteFrameState *effect)
+void fade_and_rotate_timed_effect(TimedEffectBody *body, ObjectPosition *unused, SpriteFrameState *effect)
 {
-    void *record_cursor = record_data;
     u16 old_angle;
-    u16 ticks_left;
+    s16 ticks_left;
     u16 next_angle;
 
-    ticks_left = ((S_818D4D48_0 *)((u8 *)record_cursor - 0x2))->unk_04;
+    ticks_left = body->ticks_left;
     actor_effect_particle_update_flag[0] = 1;
-    ((S_818D4D48_0 *)((u8 *)record_cursor - 0x2))->unk_04 = (u16)(ticks_left - 1);
+    body->ticks_left = ticks_left - 1;
 
     effect->color.c.r = (u8)((effect->color.c.r * 0xA) / 13);
     effect->color.c.g = (u8)((effect->color.c.g * 0xA) / 13);
@@ -226,13 +219,13 @@ void fade_and_rotate_timed_effect(void *record_data, ObjectPosition *unused, Spr
         effect->angle_z = (u16)(old_angle - 0xD00);
     }
 
-    if ((s16)((S_818D4D48_0 *)((u8 *)record_cursor - 0x2))->unk_04 <= 0) {
-        ((S_818D4D48_0 *)((u8 *)record_cursor - 0x2))->unk_00 = (u16)(((S_818D4D48_0 *)((u8 *)record_cursor - 0x2))->unk_00 | 0x8000);
+    if (body->ticks_left <= 0) {
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 
     if (effect->flags & 0x8000) {
-        ((S_818D4D48_0 *)((u8 *)record_cursor - 0x2))->unk_00 = (u16)(((S_818D4D48_0 *)((u8 *)record_cursor - 0x2))->unk_00 | 0x8000);
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags = (s32)(object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
@@ -436,7 +429,7 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
             if (task != 0) {
                 ObjectPosition *task_motion;
                 SpriteFrameState *task_render;
-                task->ticks_left = 0x10;
+                task->body.ticks_left = 0x10;
                 task->header.update_callback = (void *)fade_and_rotate_timed_effect;
                 register_node(task, project_sprite_chain);
                 task_render = task->header.sprite;
@@ -452,8 +445,8 @@ void update_actor_effect_particles_and_cleanup(Actor33 *actor, Motion33 *motion,
                 task_render->color.c.b = 0x78;
                 task_render->color.c.g = 0x78;
                 task_render->color.c.r = 0x78;
-                task->image_data = actor_particle_images;
-                task_render->source = &task->image_data;
+                task->body.image_data = actor_particle_images;
+                task_render->source = &task->body.image_data;
             }
             actor->countdown--;
             if (actor->countdown <= 0) {

@@ -47,9 +47,7 @@ typedef struct TargetParticleStatusSpellBody {
     u16 quad_marker;
     u8 pad_9E[0x2];
     s16 flicker_phase;
-    u8 pad_A2[0x8];
-    u8 unk_AA;
-    u8 pad_AB[0x3];
+    SpritePartTexture sprite_part;
     u8 front_tile_x;
     u8 front_tile_y;
 } TargetParticleStatusSpellBody;
@@ -90,10 +88,15 @@ s32 project_colored_point(TerrainSeekingPointBody *, ObjectPosition *);
 void advance_point_effect_toward_terrain(TerrainSeekingPointBody *, ObjectPosition *);
 void update_effect_quad_and_completion(RotatingEffectQuadBody *, ObjectPosition *, SpriteFrameState *);
 void spawn_randomized_spark_burst(TexturedSparkSphereBody *, ObjectPosition *, SpriteFrameState *);
-void apply_water_protect_status(void *, s32, void *);
+void apply_water_protect_status(ActorRecord *entity, s32 direction, void *unused);
 /* Signed two-byte view of the first counter; indexed reads use its address. */
 extern s16 sphere_particle_effect_updated;
 extern const u8 no_effect_target_prefix[48];
 extern const u8 no_effect_target_period[4];
 extern u8 water_protect_text[38];
+extern SphereSpriteSource animated_effect_burst_sprite_source;
+extern SpritePartTexture animated_effect_sprite_source;
+extern SphereSpriteSource animated_effect_target_sprite_source;
+extern SphereSpriteSource spark_burst_sprite_source;
+
 #endif

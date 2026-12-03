@@ -21,6 +21,7 @@
 #include "dungeon/monster/dragon/transition_effect.h"
 #include "dungeon/monster/grineut/path_motion.h"
 #include "dungeon/item/find_active_rect_containing_point_api.h"
+#include "dungeon/monster/manoeva/direction_frames.h"
 
 extern void func_801737B8(void *, void *, void *, void *);
 void begin_manoeva_action_23(ActorRecord *action, ObjectPosition *unused, SpriteFrameState *animation, ActorRecord *entity);

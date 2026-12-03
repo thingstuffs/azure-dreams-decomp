@@ -7,6 +7,7 @@
 #include "town/map/wide_culling_data.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
+#include "sdk/libgpu_packets.h"
 #include "engine/graphics/lit_mesh.h"
 #include "town/map.h"
 #include "engine/graphics.h"
@@ -448,7 +449,7 @@ void render_shaded_map_tiles(void) {
                                     if ((((s32) scratch.ptr->unk_C8 < 0x1C1) || ((s32) (scratch.ptr->v[0].z << 0x10) >= 0)
                                         || ((work_value = scratch.ptr->unk_14C, work_value <<= 3,
                                         /* Preserve the index-first address add emitted for the normal lookup. */
-                                        lookup_value = (void *)(work_value + (long)normals),
+                                        lookup_value = (void *)(work_value + (unsigned long)normals),
                                         (lookup_value->unk_04 < 0))
                                         && !(lookup_value->unk_00 & 0x0FFF0FFF)))
                                         && ((u32) scratch.ptr->unk_C8 < 0x200U)) {
@@ -486,7 +487,7 @@ void render_shaded_map_tiles(void) {
                                                 work_ptr = (void *)scratch.ptr->unk_C8;
                                                 work_ptr = (void *)((s32)work_ptr * 4);
                                                 work_value = scratch.ptr->unk_BC;
-                                                work_ptr = (void *)((long)work_ptr + work_value);
+                                                work_ptr = (void *)((unsigned long)work_ptr + work_value);
                                                 work_value = (s32) packet & tag_low_mask;
                                                 work_bits = work_ptr->unk_00;
                                                 packet++;
@@ -516,7 +517,7 @@ void render_shaded_map_tiles(void) {
                                         work_ptr = (void *)scratch.ptr->unk_C8;
                                         work_ptr = (void *)((s32)work_ptr * 4);
                                         work_value = scratch.ptr->unk_BC;
-                                        work_ptr = (void *)((long)work_ptr + work_value);
+                                        work_ptr = (void *)((unsigned long)work_ptr + work_value);
                                         work_bits = work_ptr->unk_00;
                                         work_value = (s32) packet & tag_low_mask;
                                         packet++;
@@ -617,11 +618,10 @@ void render_shaded_map_tiles(void) {
 void draw_empty_map_cell_quads(u32 packet_limit)
 {
     MapQuadScratch *scratch;
-    S_800AD138_1 *state;
+    GameWork *state;
     MapGrid *map_bounds;
     GpuContext *render_state;
     u8 *edge_buffer;
-    S_800AD138_2 *packet_fields;
     u16 *cell_table;
     u32 addr_mask;
     u32 length_mask;
@@ -671,6 +671,7 @@ void draw_empty_map_cell_quads(u32 packet_limit)
     u16 cell_id;
     u16 vertex_x;
     s32 *packet;
+    POLY_FT4 *quad;
     s32 edge_done;
     s32 chain_addr;
     s32 packet_tag;
@@ -682,8 +683,8 @@ void draw_empty_map_cell_quads(u32 packet_limit)
 
     scratch->normal.vz = -0x1000;
 
-    state = ((S_800AD138_1 *)(&g_game_work));
-    map_bounds = (MapGrid *)((u8 *)state + 0x1DC);
+    state = &g_game_work;
+    map_bounds = &state->map;
     scratch->normal.vx = 0;
     scratch->normal.vy = 0;
     render_state = g_game_work.draw_buffer;
@@ -697,7 +698,7 @@ void draw_empty_map_cell_quads(u32 packet_limit)
     scratch->step_x = 0x40 << x_shift;
     bound_x = map_bounds->maskX;
     bound_y = map_bounds->maskY;
-    uv_scroll = (state->unk_04 >> 1) & 0x3F;
+    uv_scroll = (state->frame_counter >> 1) & 0x3F;
     map_height = 0x40 << y_shift;
     scratch->step_y = map_height;
     scratch->map_width = bound_x;
@@ -705,10 +706,10 @@ void draw_empty_map_cell_quads(u32 packet_limit)
     scratch->uv_scroll.value = uv_scroll;
 
     packet = render_state->packetCursor;
-    scratch->color = state->unk_A8;
+    scratch->color = state->view.tint.word;
     draw_rect[0] = 0;
     draw_rect[1] = initial_size;
-    cell_table = state->unk_1DC;
+    cell_table = state->map.cells;
     SetDrawMode(packet, (s32)edge_buffer, edge_count_addr, 0x20, draw_rect);
     AddPrim((void *)scratch->chain_address, packet);
     packet += 3;
@@ -811,7 +812,6 @@ void draw_empty_map_cell_quads(u32 packet_limit)
             edge_index = 3;
             if (scratch->min_x <= scratch->max_x) {
                 do {
-                    packet_fields = (S_800AD138_2 *)((u8 *)packet + 7);
                     cell_x = scratch->cell_x;
                     if (cell_x < 0) {
                         cell_index = scratch->row_base;
@@ -868,13 +868,14 @@ void draw_empty_map_cell_quads(u32 packet_limit)
                         gte_nclip();
                         gte_stopz(&scratch->clip_area);
                         if (scratch->clip_area > 0) {
+                            quad = (POLY_FT4 *)packet;
                             gte_stsxy3_g3(packet);
                             gte_stdp(&scratch->shade);
                             gte_avsz3();
                             gte_stotz(&scratch->depth);
                             gte_ldv0(&scratch->vertices[3]);
                             gte_rtps();
-                            gte_stsxy((u8 *)packet + 0x20);
+                            gte_stsxy(&quad->x3);
                             gte_stdp(&scratch->last_shade);
                             gte_stszotz(&scratch->last_depth);
 
@@ -901,38 +902,38 @@ void draw_empty_map_cell_quads(u32 packet_limit)
                                 shade_factor = vertex_z << 2;
                             }
                             gte_ldir0(shade_factor);
-                            ((S_800AD138_2_pre *)packet_fields)[-1].unk_00 = 9;
+                            ((u8 *)&quad->tag)[3] = 9;
                             gte_ncds_nn();
-                            gte_strgb((u8 *)packet + 4);
+                            gte_strgb(&quad->r0);
 
                             uv_left = scratch->uv_scroll.low_byte;
-                            packet_fields->unk_15 = uv_left;
-                            packet_fields->unk_05 = uv_left;
+                            quad->u2 = uv_left;
+                            quad->u0 = uv_left;
                             uv_right = scratch->uv_scroll.low_byte + 0x3F;
-                            packet_fields->unk_1D = uv_right;
-                            packet_fields->unk_0D = uv_right;
+                            quad->u3 = uv_right;
+                            quad->u1 = uv_right;
                             uv_top = -(s32)scratch->uv_scroll.low_byte;
-                            red = ((S_800AD138_2_pre *)packet_fields)[-1].unk_01;
-                            packet_fields->unk_0E = uv_top;
-                            packet_fields->unk_06 = uv_top;
+                            red = quad->r0;
+                            quad->v1 = uv_top;
+                            quad->v0 = uv_top;
                             v_scroll = scratch->uv_scroll.low_byte;
-                            ((MapQuadTextureWords *)((u8 *)packet_fields - 7))->texture_page = 0x2D;
-                            ((MapQuadTextureWords *)((u8 *)packet_fields - 7))->palette = 0x75C1;
-                            ((S_800AD138_2_pre *)packet_fields)[-1].unk_01 = red >> 1;
-                            ((S_800AD138_2_pre *)packet_fields)[-1].unk_02 >>= 1;
+                            quad->tpage = 0x2D;
+                            quad->clut = 0x75C1;
+                            quad->r0 = red >> 1;
+                            quad->g0 >>= 1;
                             uv_bottom = 0x3F - v_scroll;
-                            packet_fields->unk_1E = uv_bottom;
-                            packet_fields->unk_16 = uv_bottom;
-                            ((S_800AD138_2_pre *)packet_fields)[-1].unk_03 >>= 1;
-                            chain_tag = ((S_800AD138_4 *)((void *)scratch->chain_address))->unk_00;
-                            packet_tag = ((S_800AD138_3 *)((u8 *)packet))->unk_00;
-                            ((S_800AD138_3 *)((u8 *)packet))->unk_00 =
+                            quad->v3 = uv_bottom;
+                            quad->v2 = uv_bottom;
+                            quad->b0 >>= 1;
+                            chain_tag = *(s32 *)scratch->chain_address;
+                            packet_tag = *packet;
+                            *packet =
                                 (packet_tag & length_mask) |
                                 (chain_tag & addr_mask);
                             packet_addr = (s32)packet & addr_mask;
                             packet += 10;
-                            ((S_800AD138_4 *)((void *)scratch->chain_address))->unk_00 =
-                                (((S_800AD138_4 *)((void *)scratch->chain_address))->unk_00 & length_mask) |
+                            *(s32 *)scratch->chain_address =
+                                (*(s32 *)scratch->chain_address & length_mask) |
                                 packet_addr;
                             if (packet_limit < (u32)packet) {
                                 goto done;
@@ -972,6 +973,6 @@ done:
     SetDrawMode(packet, 0, 0, 0x20, draw_rect);
     AddPrim((void *)scratch->chain_address, packet);
     packet += 3;
-    ((GpuContext *)(state->unk_00))->packetCursor = packet;
+    state->draw_buffer->packetCursor = packet;
     return;
 }

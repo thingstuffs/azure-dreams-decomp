@@ -177,7 +177,7 @@ void fade_four_colors_to_black(Row_81922EC4_DungeonColorWork *work)
 }
 
 /* Creates a short-lived shaded effect with random color channels and endpoints around the source radius. */
-void create_randomized_radial_effect(Rec_func_800247B8_arg0 *source, Rec_func_800247B8_arg1 *origin, void *unused_sprite)
+void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, void *unused_sprite)
 {
     s32 elevation;
     s32 planar_radius;
@@ -218,8 +218,8 @@ void create_randomized_radial_effect(Rec_func_800247B8_arg0 *source, Rec_func_80
         sprite->tpage_abr = 0x20;
         sprite->flags |= 0xC;
         elevation = rand() & 0xFFF;
-        planar_radius = (source->unk_56 * rcos(elevation)) >> 12;
-        state->unk_24 = (source->unk_56 * rsin(elevation)) >> 12;
+        planar_radius = ((s16)source->burst_scale * rcos(elevation)) >> 12;
+        state->unk_24 = ((s16)source->burst_scale * rsin(elevation)) >> 12;
         azimuth = rand() & 0xFFF;
         state->unk_20 = ((s16)planar_radius * rcos(azimuth)) >> 12;
         state->unk_22 = ((s16)planar_radius * rsin(azimuth)) >> 12;
@@ -236,9 +236,9 @@ void create_randomized_radial_effect(Rec_func_800247B8_arg0 *source, Rec_func_80
         state->unk_2A = state->unk_24 + random_value - 8;
 
         position = effect->position;
-        position->x.w.i = origin->unk_02;
-        position->y.w.i = origin->unk_06;
-        position->z.w.i = origin->unk_0A;
+        position->x.w.i = origin->x.w.i;
+        position->y.w.i = origin->y.w.i;
+        position->z.w.i = origin->z.w.i;
 
         sprite = effect->sprite;
         sprite->scale_y = 0x1000;
@@ -292,7 +292,7 @@ void update_effect_values_and_expire(Row_819231FC_S_800249FC_1 *object, s32 unus
 
 /* Creates an initially zero-scale gray effect at the supplied position with copied sprite data and a
    60-step counter. */
-void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, Rec_func_800247B8_arg1 *position, void *unused_sprite) {
+void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, ObjectPosition *position, void *unused_sprite) {
     SpriteFrameState *render_state;
     ObjectNodeHeader *effect;
     Row_819232EC_S_80024AEC_0 *effect_state;
@@ -311,9 +311,9 @@ void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, Rec_func
         render_state->depth_bias = 0xA;
         render_state->flags = (u16) (render_state->flags | 0xC);
         effect_position = effect->position;
-        effect_position->x.w.i = (u16) position->unk_02;
-        effect_position->y.w.i = (u16) position->unk_06;
-        effect_position->z.w.i = (u16) position->unk_0A;
+        effect_position->x.w.i = (u16) position->x.w.i;
+        effect_position->y.w.i = (u16) position->y.w.i;
+        effect_position->z.w.i = (u16) position->z.w.i;
         render_state = effect->sprite;
         render_state->color.c.b = 0x50;
         render_state->color.c.g = 0x50;
@@ -369,7 +369,7 @@ void grow_sprite_to_double_scale_and_fade(void *entity_data, s32 unused, SpriteF
 
 /* Creates a gray animated sprite at a random offset within 16 units of the origin and gives it a
    14-update lifetime. */
-void create_random_offset_effect(void *unused, Rec_func_800247B8_arg1 *origin, void *unused_sprite)
+void create_random_offset_effect(void *unused, ObjectPosition *origin, void *unused_sprite)
 {
     s32 flags;
     SpriteFrameState *render_control;
@@ -394,11 +394,11 @@ void create_random_offset_effect(void *unused, Rec_func_800247B8_arg1 *origin, v
 
         position = effect->position;
         random_value = rand();
-        position->x.w.i = origin->unk_02 + ((random_value & 0x1F) - 0x10);
+        position->x.w.i = origin->x.w.i + ((random_value & 0x1F) - 0x10);
         random_value = rand();
-        position->y.w.i = origin->unk_06 + ((random_value & 0x1F) - 0x10);
+        position->y.w.i = origin->y.w.i + ((random_value & 0x1F) - 0x10);
         random_value = rand();
-        position->z.w.i = origin->unk_0A + ((random_value & 0x1F) - 0x10);
+        position->z.w.i = origin->z.w.i + ((random_value & 0x1F) - 0x10);
 
         render_style = effect->sprite;
         render_style->scale_y = 0xC00;
@@ -414,7 +414,7 @@ void create_random_offset_effect(void *unused, Rec_func_800247B8_arg1 *origin, v
 
 
 /* Cycles sprite colors, moves toward a target or along a path, then spawns impact and radial bursts. */
-void update_effect_cycle_and_bursts(Row_8192365C_S_80024E5C_0 *effect, Row_8192365C_S_80024E5C_2 *motion, SpriteFrameState *sprite) {
+void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     s32 delta_x;
     s16 reduced_scale;
     u8 *height_table;
@@ -453,171 +453,171 @@ void update_effect_cycle_and_bursts(Row_8192365C_S_80024E5C_0 *effect, Row_81923
     u8 effect_id;
     ObjectPosition *target_position;
 
-    initial_state = effect->unk_58;
+    initial_state = effect->phase;
     shaded_effect_update_flag = 1;
     if (initial_state < 3U) {
         sprite->color.c.b = 0x3C;
         sprite->color.c.g = 0x3C;
         sprite->color.c.r = 0x3C;
-        color_cycle = effect->unk_72;
+        color_cycle = effect->color_cycle;
         next_color = color_cycle + 1;
-        effect->unk_72 = next_color;
+        effect->color_cycle = next_color;
         if (!(next_color & 7)) {
-            effect->unk_72 = (u16) (color_cycle + 2);
+            effect->color_cycle = (u16) (color_cycle + 2);
         }
-        if (effect->unk_72 & 1) {
+        if (effect->color_cycle & 1) {
             sprite->color.c.r = 0x80;
         }
-        if (effect->unk_72 & 2) {
+        if (effect->color_cycle & 2) {
             sprite->color.c.g = 0x80;
         }
-        if (effect->unk_72 & 4) {
+        if (effect->color_cycle & 4) {
             sprite->color.c.b = 0x80;
         }
     }
-    if (effect->unk_58 == 0) {
-        start_frame = effect->unk_5A;
-        effect->unk_5A = start_frame + 1;
+    if (effect->phase == 0) {
+        start_frame = effect->phase_timer;
+        effect->phase_timer = start_frame + 1;
         if ((s16) start_frame >= 6) {
             effect_id = shaded_quad_frame_set[0];
             sprite->frameTable = shaded_quad_frame_set;
             select_sprite_entry(sprite, effect_id, 0);
-            effect->unk_5A = 0U;
-            effect->unk_58++;
-            motion->unk_08.w.i = (u16) (motion->unk_08.w.i - 0x5A);
+            effect->phase_timer = 0U;
+            effect->phase++;
+            motion->z.w.i = (u16) (motion->z.w.i - 0x5A);
         }
     }
-    completion_state = effect->unk_58;
+    completion_state = effect->phase;
     if (completion_state == 1) {
-        if ((check_adjacent_tile_height_clearance(motion->unk_00.w.i, motion->unk_04.w.i,
-            motion->unk_08.w.i, effect->unk_88) << 0x10) == 0) {
-            if (effect->unk_60 != 0) {
-                target_position = (ObjectPosition *)NODE_HEADER(effect->unk_88)->position;
+        if ((check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
+            motion->z.w.i, effect->target) << 0x10) == 0) {
+            if (effect->has_target != 0) {
+                target_position = NODE_HEADER(effect->target)->position;
                 sprite->depth_bias = 8;
-                if (effect->unk_5A == 0) {
+                if (effect->phase_timer == 0) {
                     delta_x = target_position->x.w.i;
-                    delta_x -= motion->unk_00.w.i;
+                    delta_x -= motion->x.w.i;
                     distance_x = abs(delta_x);
                     if (distance_x < 0) {
                         distance_x += 0x3F;
                     }
                     travel_distance = abs(target_position->y.w.i -
-                                          motion->unk_04.w.i);
+                                          motion->y.w.i);
                     if (travel_distance < 0) {
                         travel_distance += 0x3F;
                     }
                     travel_distance = (distance_x >> 6) + (travel_distance >> 6);
-                    effect->unk_5A = ((s32) (travel_distance << 0x10) >> 0xF) + 0xB;
+                    effect->phase_timer = ((s32) (travel_distance << 0x10) >> 0xF) + 0xB;
                 }
                 height_table = entity_height_offsets;
-                travel_frames = effect->unk_5A;
+                travel_frames = effect->phase_timer;
                 target_z = target_position->z.v
-                - (((u8) *(((Row_8192365C_S_80024E5C_4 *)(effect->unk_88))->unk_13 + height_table) >> 1)
+                - (((u8) *(effect->target->species + height_table) >> 1)
                     << 0x10);
                 near_target = travel_frames < 0xE;
                 target_x_or_z_step = target_position->x.v;
                 target_y = target_position->y.v;
                 if (near_target == 0) {
-                    current_x = motion->unk_00.v;
-                    motion->unk_0C = (s32) ((target_x_or_z_step - current_x) / (s32) (travel_frames
+                    current_x = motion->x.v;
+                    motion->velocity_x.v = (s32) ((target_x_or_z_step - current_x) / (s32) (travel_frames
                         - 0xB));
-                    motion->unk_10 = (s32) ((s32) (target_y
-                        - motion->unk_04.v) / (s32) (effect->unk_5A
+                    motion->velocity_y.v = (s32) ((s32) (target_y
+                        - motion->y.v) / (s32) (effect->phase_timer
                         - 0xB));
-                    motion->unk_14 = (target_z
-                        - motion->unk_08.v) / (effect->unk_5A - 0xB);
+                    motion->velocity_z.v = (target_z
+                        - motion->z.v) / (effect->phase_timer - 0xB);
                 } else {
                     if (travel_frames >= 0xB) {
-                        current_x = motion->unk_00.v;
-                        motion->unk_0C = (s32) ((target_x_or_z_step
+                        current_x = motion->x.v;
+                        motion->velocity_x.v = (s32) ((target_x_or_z_step
                             - current_x) / (s32) (travel_frames - 9));
-                        motion->unk_10 = (s32) ((s32) (target_y
-                            - motion->unk_04.v) / (s32) (effect->unk_5A
+                        motion->velocity_y.v = (s32) ((s32) (target_y
+                            - motion->y.v) / (s32) (effect->phase_timer
                             - 9));
-                        motion->unk_14 = (target_z
-                            - motion->unk_08.v) / (effect->unk_5A - 9);
+                        motion->velocity_z.v = (target_z
+                            - motion->z.v) / (effect->phase_timer - 9);
                     } else {
                         if (travel_frames >= 5) {
                             s32 divisor;
                             s32 z_step;
-                            current_x = motion->unk_00.v;
-                            motion->unk_0C = (s32) ((target_x_or_z_step
+                            current_x = motion->x.v;
+                            motion->velocity_x.v = (s32) ((target_x_or_z_step
                                 - current_x) / (s32) (travel_frames - 4));
-                            motion->unk_10 = (s32) ((s32) (target_y
-                                - motion->unk_04.v) / (s32) (effect->unk_5A
+                            motion->velocity_y.v = (s32) ((s32) (target_y
+                                - motion->y.v) / (s32) (effect->phase_timer
                                 - 4));
-                            z_step = target_z - motion->unk_08.v;
-                            divisor = effect->unk_5A - 4;
+                            z_step = target_z - motion->z.v;
+                            divisor = effect->phase_timer - 4;
                             z_step /= divisor;
-                            motion->unk_14 = z_step;
+                            motion->velocity_z.v = z_step;
                         } else {
-                            motion->unk_0C = (s32) ((s32) (target_x_or_z_step
-                                - motion->unk_00.v) / travel_frames);
-                            motion->unk_10 = (s32) ((s32) (target_y
-                                - motion->unk_04.v) / effect->unk_5A);
-                            motion->unk_14 = (s32) ((s32) (target_z
-                                - motion->unk_08.v) / effect->unk_5A);
+                            motion->velocity_x.v = (s32) ((s32) (target_x_or_z_step
+                                - motion->x.v) / travel_frames);
+                            motion->velocity_y.v = (s32) ((s32) (target_y
+                                - motion->y.v) / effect->phase_timer);
+                            motion->velocity_z.v = (s32) ((s32) (target_z
+                                - motion->z.v) / effect->phase_timer);
                         }
                     }
                 }
-                velocity_y = motion->unk_10;
-                velocity_z = motion->unk_14;
-                motion->unk_00.v = (s32) (motion->unk_00.v
-                    + motion->unk_0C);
-                motion->unk_04.v = (s32) (motion->unk_04.v + velocity_y);
-                motion->unk_08.v = (s32) (motion->unk_08.v + velocity_z);
-                frames_left = effect->unk_5A - 1;
-                effect->unk_5A = frames_left;
+                velocity_y = motion->velocity_y.v;
+                velocity_z = motion->velocity_z.v;
+                motion->x.v = (s32) (motion->x.v
+                    + motion->velocity_x.v);
+                motion->y.v = (s32) (motion->y.v + velocity_y);
+                motion->z.v = (s32) (motion->z.v + velocity_z);
+                frames_left = effect->phase_timer - 1;
+                effect->phase_timer = frames_left;
                 if ((frames_left << 0x10) == 0) {
-                    effect->unk_58 = 2U;
-                    effect->unk_62 = 6;
-                    effect->unk_5A = 0U;
-                    motion->unk_14 = 0;
-                    motion->unk_10 = 0;
-                    motion->unk_0C = 0;
-                    effect->unk_56 = 0x1E;
+                    effect->phase = 2U;
+                    effect->impact_delay = 6;
+                    effect->phase_timer = 0U;
+                    motion->velocity_z.v = 0;
+                    motion->velocity_y.v = 0;
+                    motion->velocity_x.v = 0;
+                    effect->burst_scale = 0x1E;
                 }
             } else {
-                effect->unk_5A = 0xAU;
-                effect->unk_5C = (u16) (effect->unk_5C - 1);
-                motion->unk_00.v = (s32) (motion->unk_00.v
-                    + effect->unk_98);
-                motion->unk_04.v = (s32) (motion->unk_04.v
-                    + effect->unk_9C);
-                motion->unk_08.v = (s32) (motion->unk_08.v
-                    + effect->unk_A0);
-                if ((s16) effect->unk_5C <= 0) {
-                    ((Row_8192365C_S_80024E5C_5 *)(effect->unk_8C))->unk_86 = completion_state;
-                    (*(u16 *)((u8 *)effect + (-2))) = (u16) (((Row_8192365C_S_80024E5C_0_pre *)effect)[-1].unk_00 | NODE_REMOVE);
+                effect->phase_timer = 0xAU;
+                effect->range--;
+                motion->x.v = (s32) (motion->x.v
+                    + effect->velocity_x);
+                motion->y.v = (s32) (motion->y.v
+                    + effect->velocity_y);
+                motion->z.v = (s32) (motion->z.v
+                    + effect->velocity_z);
+                if (effect->range <= 0) {
+                    effect->controller->complete = completion_state;
+                    NODE_HEADER(effect)->flags |= NODE_REMOVE;
                     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                     return;
                 }
             }
-            if (effect->unk_5A >= 5) {
+            if (effect->phase_timer >= 5) {
                 trail_index = 0;
                 do {
-                    create_random_offset_effect(effect, (Rec_func_800247B8_arg1 *)motion, sprite);
+                    create_random_offset_effect(effect, motion, sprite);
                     next_trail = trail_index + 1;
                     trail_index = next_trail;
                 } while (next_trail < 4);
             }
         } else {
-            ((Row_8192365C_S_80024E5C_5 *)(effect->unk_8C))->unk_86 = completion_state;
-            (*(u16 *)((u8 *)effect + (-2))) = (u16) (((Row_8192365C_S_80024E5C_0_pre *)effect)[-1].unk_00 | NODE_REMOVE);
+            effect->controller->complete = completion_state;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }
     }
 update_impact:
-    impact_state = effect->unk_58;
+    impact_state = effect->phase;
     if (impact_state == 2) {
-        impact_frame = effect->unk_5A + 1;
-        effect->unk_5A = impact_frame;
+        impact_frame = effect->phase_timer + 1;
+        effect->phase_timer = impact_frame;
         if ((s16) impact_frame == impact_state) {
-            create_positioned_render_effect((Row_819232EC_S_80024AEC_1 *)effect, (Rec_func_800247B8_arg1 *)motion, sprite);
+            create_positioned_render_effect((Row_819232EC_S_80024AEC_1 *)effect, motion, sprite);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
         }
-        if (effect->unk_5A >= 0xA) {
+        if (effect->phase_timer >= 0xA) {
             scale = sprite->scale_x;
             if (scale != 0) {
                 reduced_scale = scale - 0xC8;
@@ -629,67 +629,67 @@ update_impact:
                 sprite->scale_y = clamped_scale;
             }
         }
-        if (effect->unk_5A >= 0x1E) {
-            effect->unk_56 = (u16) (effect->unk_56 + 3);
-            create_randomized_radial_effect((Rec_func_800247B8_arg0 *)effect, (Rec_func_800247B8_arg1 *)motion, sprite);
-            if (effect->unk_5A >= 0x28) {
-                create_randomized_radial_effect((Rec_func_800247B8_arg0 *)effect, (Rec_func_800247B8_arg1 *)motion, sprite);
+        if (effect->phase_timer >= 0x1E) {
+            effect->burst_scale = (u16) (effect->burst_scale + 3);
+            create_randomized_radial_effect(effect, motion, sprite);
+            if (effect->phase_timer >= 0x28) {
+                create_randomized_radial_effect(effect, motion, sprite);
             }
-            if (effect->unk_5A >= 0x2D) {
-                create_randomized_radial_effect((Rec_func_800247B8_arg0 *)effect, (Rec_func_800247B8_arg1 *)motion, sprite);
+            if (effect->phase_timer >= 0x2D) {
+                create_randomized_radial_effect(effect, motion, sprite);
             }
         }
-        if (effect->unk_5A >= 0x32) {
-            effect->unk_58 = 3U;
-            effect->unk_5A = 0U;
+        if (effect->phase_timer >= 0x32) {
+            effect->phase = 3U;
+            effect->phase_timer = 0U;
             sprite->flags = (u16) (sprite->flags | 0x80);
         }
     }
-    if (effect->unk_58 == 3) {
-        burst_frame = effect->unk_5A + 1;
-        effect->unk_5A = burst_frame;
+    if (effect->phase == 3) {
+        burst_frame = effect->phase_timer + 1;
+        effect->phase_timer = burst_frame;
         if ((s16) burst_frame < 0x12) {
             burst_index = 0;
-            effect->unk_56 = (u16) (effect->unk_56 - 3);
+            effect->burst_scale = (u16) (effect->burst_scale - 3);
             do {
-                create_randomized_radial_effect((Rec_func_800247B8_arg0 *)effect, (Rec_func_800247B8_arg1 *)motion, sprite);
+                create_randomized_radial_effect(effect, motion, sprite);
                 next_burst = burst_index + 1;
                 burst_index = next_burst;
             } while (next_burst < 5);
         }
-        if (effect->unk_5A == 0x10) {
+        if (effect->phase_timer == 0x10) {
             pair_index = 0;
             do {
-                create_randomized_radial_effect((Rec_func_800247B8_arg0 *)effect, (Rec_func_800247B8_arg1 *)motion, sprite);
+                create_randomized_radial_effect(effect, motion, sprite);
                 next_pair = pair_index + 1;
                 pair_index = next_pair;
             } while (next_pair < 2);
         }
         triple_index = 0;
-        if (effect->unk_5A == 0x11) {
+        if (effect->phase_timer == 0x11) {
             do {
-                create_randomized_radial_effect((Rec_func_800247B8_arg0 *)effect, (Rec_func_800247B8_arg1 *)motion, sprite);
+                create_randomized_radial_effect(effect, motion, sprite);
                 next_triple = triple_index + 1;
                 triple_index = next_triple;
             } while (next_triple < 3);
         }
         quad_index = 0;
-        if (effect->unk_5A == 0x12) {
+        if (effect->phase_timer == 0x12) {
             do {
-                create_randomized_radial_effect((Rec_func_800247B8_arg0 *)effect, (Rec_func_800247B8_arg1 *)motion, sprite);
+                create_randomized_radial_effect(effect, motion, sprite);
                 next_quad = quad_index + 1;
                 quad_index = next_quad;
             } while (next_quad < 4);
         }
-        end_frame = effect->unk_5A;
+        end_frame = effect->phase_timer;
         completion_state = 1;
         if (end_frame == 1) {
             create_attached_effect((Rec_func_800247B8_arg0 *)effect, motion, sprite);
-            end_frame = effect->unk_5A;
+            end_frame = effect->phase_timer;
         }
         if (end_frame >= 0x1B) {
-            ((Row_8192365C_S_80024E5C_5 *)(effect->unk_8C))->unk_86 = completion_state;
-            (*(u16 *)((u8 *)effect + (-2))) = (u16) (((Row_8192365C_S_80024E5C_0_pre *)effect)[-1].unk_00 | NODE_REMOVE);
+            effect->controller->complete = completion_state;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             return;
         }

@@ -70,18 +70,6 @@ typedef struct S_81844800_12 {
     u16 unk_2C;
 } S_81844800_12;   /* initial_part in func_80024020 */
 
-typedef struct S_81844800_14 {
-    union { s32 * s; s32 u; } unk_00;   /* accessed as both */
-    union { s32 * s; s32 u; } unk_04;   /* accessed as both */
-    union { struct { s32 * v; } at00; struct { u8 pad[0x2]; s16 v; } at02; } unk_08;   /* overlapping accesses */
-    u8 pad_0C[0x2];
-    s16 unk_0E;
-    u8 pad_10[0x2];
-    s16 unk_12;
-    u8 pad_14[0x2];
-    s16 unk_16;
-} S_81844800_14;   /* ((S_81844800_2 *)object)->unk_08 in func_80024020 */
-
 
 typedef struct S_81844800_16 {
     u8 pad_00[0x8];

@@ -9,6 +9,7 @@
 #include "dungeon/level.h"
 #include "dungeon/actor.h"
 #include "dungeon/system.h"
+#include "dungeon/system/util.h"
 #include "dungeon/actor/effect.h"
 #include "dungeon/player/object.h"
 
@@ -316,7 +317,7 @@ void init_random_floor_item_parameters(DungeonItemEntry *entity_data) {
         break;
     }
     entity->amount = output_value;
-    entity->unk_03 = output_flags;
+    entity->flags = output_flags;
 }
 
 /* Clears the 64 words of dungeon_ground_items in reverse order. */
@@ -583,7 +584,7 @@ void generate_random_dungeon_item_drops(void)
             cell_base = (floor_spawns_isolated_8028BC54_DungeonCell *)(cell_page + 0x36C8);
             entry->unk_00 = type;
             entry->kind = ITEM_KIND_COIN;
-            entry->unk_03 = flag;
+            entry->flags = flag;
             entry->amount = amount;
             cell = (floor_spawns_isolated_8028BC54_DungeonCell *)((cell_index * 12) +
                                             (unsigned long)cell_base);
@@ -606,7 +607,7 @@ void restore_spawns_and_place_floor_traps(void) {
     u8 x;
     u8 y;
     DungeonFloorGenerationState *floor_config;
-    floor_spawns_isolated_8028BF0C_SpawnPosition *position;
+    DungeonFloorObjectPosition *position;
     DungeonItemEntry *meta;
     s32 *limits;
     u32 *initial;
@@ -688,7 +689,7 @@ void restore_spawns_and_place_floor_traps(void) {
             y = position[slot].y;
             trap_type = meta[slot].unk_00;
             spawn_variant = meta[slot].amount;
-            spawn_marker = meta[slot].unk_03;
+            spawn_marker = meta[slot].flags;
             spawn_height = -0x400;
         } else {
             if ((floor_loaded_content_flags[0] & 8) || slot >= spawn_limit) continue;
@@ -716,12 +717,12 @@ void restore_spawns_and_place_floor_traps(void) {
             spawn_height = -0x400;
         }
         meta[slot].amount = spawn_variant;
-        meta[slot].unk_03 = spawn_marker;
+        meta[slot].flags = spawn_marker;
         floor_height = sample_terrain_surface_height((x << 6) | 0x20,
                                (y << 6) | 0x20,
                                spawn_height);
-        position[slot].unk12 = floor_height;
-        position[slot].unk10 = floor_height;
+        position[slot].ground_height = floor_height;
+        position[slot].height = floor_height;
         position[slot].flags = 0;
         cycle_map_cell_flags(x, y, TILE_HAS_OBJECT);
         {
@@ -741,11 +742,11 @@ void restore_spawns_and_place_floor_traps(void) {
             }
         } else {
             if (value != 0) {
-                position[slot].value = value | 0x80000000;
+                position[slot].sprite_source_word = value | 0x80000000;
             }
             position[slot].flags |= 0x800;
         }
-        position[slot].zero = 0;
+        position[slot].attached_node = 0;
     }
 }
 
@@ -764,17 +765,17 @@ void create_floor_label_sprite(s16 x, s16 y, s16 tinted, s32 render_param)
     u16 flags;
     SpriteFrameState *render_state;
     ObjectNodeHeader *object;
-    s16 *position;
-    s16 *object_data;
+    ObjectPosition *position;
+    FloorLabelTransitionBody *transition;
 
     object = allocate_flagged_object_node(2);
     if (object != NULL) {
         object->update_callback = D_800A5AF0;
         register_node(object, linked_sprite_renderer_address);
-        position = (s16 *)object->position;
-        position[1] = x + 0x280;
-        position[3] = y;
-        position[5] = 1;
+        position = object->position;
+        position->x.w.i = x + 0x280;
+        position->y.w.i = y;
+        position->z.w.i = 1;
         render_state = object->sprite;
         render_state->scale_x = 0x2000;
         render_state->scale_y = 0x1000;
@@ -786,10 +787,10 @@ void create_floor_label_sprite(s16 x, s16 y, s16 tinted, s32 render_param)
         }
         flags = render_state->flags;
         render_state->tpage_abr = 0x20;
-        object_data = NODE_BODY(object);
+        transition = NODE_BODY(object);
         render_state->flags = flags | 0xC;
-        object_data[3] = 0x18;
-        object_data[4] = x;
+        transition->ticks_left = 0x18;
+        transition->target_x = x;
     }
 }
 

@@ -49,7 +49,7 @@ s32 find_slot_for_resource_entry(void) {
     u8 *target_entry = town_character_reusable_resource;
 
     do {
-        if (entry_table[*(u8 *)((s32)slot_index + (long)entry_indices)] == target_entry)
+        if (entry_table[*(u8 *)((s32)slot_index + (unsigned long)entry_indices)] == target_entry)
             return slot_index;
         slot_index++;
     } while (slot_index < 15);

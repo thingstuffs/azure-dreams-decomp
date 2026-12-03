@@ -20,19 +20,12 @@
 #include "shared/dungeon_floor.h"
 extern void *familiar_record_slots[];
 
-typedef struct S_800C22EC_2 {
-    u8 pad_00[0x1];
-    u8 unk_01;
-    u8 pad_02[0x1];
-    u8 unk_03;
-} S_800C22EC_2;
-
 /* Processes an entity action and updates the selected target or reports failure. */
 s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *action, s16 action_type, void *context) {
     s32 target_index;
     s32 flags_mask;
     s32 target_updated;
-    S_800C22EC_2 *selection;
+    DungeonItemEntry *selection;
     ActorRecord *target;
 
     target_updated = 0;
@@ -57,9 +50,9 @@ s32 use_item_to_revive_selected_actor(ActorRecord *entity, DungeonItemEntry *act
         }
         return 1;
     }
-    selection = *(void **)&reference_tile_object.secondary_item;
-    if (selection->unk_01 == ITEM_KIND_FAMILIAR) {
-        target_index = selection->unk_03 & 0x1F;
+    selection = reference_tile_object.secondary_item;
+    if (selection->kind == ITEM_KIND_FAMILIAR) {
+        target_index = selection->flags & 0x1F;
         if (target_index < 0x14) {
             target = familiar_record_slots[target_index];
             if ((get_entity_effect_value(target, 0xE) << 0x10) != 0) {

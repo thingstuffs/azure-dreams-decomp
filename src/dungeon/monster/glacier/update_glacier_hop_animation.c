@@ -15,6 +15,7 @@
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 #include "dungeon/item.h"
 #include "sdk/libgte.h"
+#include "dungeon/monster/glacier/direction_frames.h"
 
 
 

@@ -7,7 +7,6 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level/trap_request_blocked.h"
-typedef struct SecondEntry { u8 pad0[6]; u8 x; u8 y; u8 pad8[10]; u16 value; u8 pad14[4]; } SecondEntry;
-extern SecondEntry dungeon_floor_object_positions[32];
+#include "dungeon/level/floor_object_positions.h"
 extern u8 tile_effect_quad_source[];
 #endif

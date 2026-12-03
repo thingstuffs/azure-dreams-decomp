@@ -11,6 +11,7 @@
 
 
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "dungeon/monster/barong_action_frames.h"
 extern void create_randomized_item_object(ActorRecord *, ObjectPosition *, SpriteFrameState *, void *);
 
 

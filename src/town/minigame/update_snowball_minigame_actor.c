@@ -452,7 +452,7 @@ void update_snowball_minigame_actor(TownCollectionActor *object, ObjectPosition 
 
     case 0x109:
         unlink_scene_list_node(object);
-        (((ObjectNodeHeader *)object - 1)->flags) |= NODE_REMOVE;
+        NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
 

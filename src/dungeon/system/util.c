@@ -29,6 +29,7 @@ void *get_unused_text_buffer(); /* Unprototyped: this retail caller sets three i
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_types.h"
+#include "sdk/libgpu_packets.h"
 #include "slus.h"
 #include "dungeon/actor.h"
 #include "dungeon/actor/effect.h"
@@ -224,76 +225,62 @@ void *create_textured_ellipse_effect(ObjectPosition *object_id, void *state_valu
     return object;
 }
 
-typedef struct S_800A5AF0_0_pre {
-    u16 unk_00;
-} S_800A5AF0_0_pre;   /* the 0x2 bytes before arg0 in update_effect_position_and_scale_transition, addressed as arg0[-1] */
-
-typedef struct S_800A5AF0_0 {
-    u8 pad_00[0x4];
-    u16 unk_04;
-    s16 unk_06;
-    s16 unk_08;
-} S_800A5AF0_0;   /* arg0 in update_effect_position_and_scale_transition */
-
-
-
 /* Interpolate effect values, hold briefly, then fade the colors and mark completion. */
-void update_effect_position_and_scale_transition(void *transition_arg, ObjectPosition *output, SpriteFrameState *appearance) {
-    S_800A5AF0_0 *transition = transition_arg;
+void update_effect_position_and_scale_transition(FloorLabelTransitionBody *transition, ObjectPosition *output, SpriteFrameState *appearance) {
     s16 divisor;
     s16 timer;
     s16 state;
     u16 level;
     u16 next_state; /* MATCH: Both arms merge the updated state in retail's $v0. */
 
-    state = ((s16)transition->unk_04);
+    state = transition->phase;
     if (state == 0) {
         output->x.w.i = (s16)(
             (u16)output->x.w.i +
-            ((s32)(transition->unk_08 - output->x.w.i) /
-             (s16)transition->unk_06));
+            ((s32)(transition->target_x - output->x.w.i) /
+             transition->ticks_left));
 
         level = appearance->scale_x;
-        divisor = transition->unk_06;
+        divisor = transition->ticks_left;
         appearance->scale_x =
             (u16)(level + ((s32)(0x1000 - level) / divisor));
 
-        timer = (u16)transition->unk_06 - 1;
-        transition->unk_06 = timer;
+        timer = transition->ticks_left - 1;
+        transition->ticks_left = timer;
         if ((timer << 16) <= 0) {
-            transition->unk_06 = 0x30;
+            transition->ticks_left = 0x30;
             appearance->scale_x = 0x1000;
-            transition->unk_04 = transition->unk_04 + 1;
+            transition->phase = transition->phase + 1;
         }
     } else if (state == 1) {
         if ((g_game_work.pressed_buttons) != 0) {
-            transition->unk_06 = 0;
+            transition->ticks_left = 0;
         }
 
-        timer = (u16)transition->unk_06 - 1;
-        transition->unk_06 = timer;
+        timer = transition->ticks_left - 1;
+        transition->ticks_left = timer;
         if ((timer << 16) <= 0) {
-            next_state = transition->unk_04;
+            next_state = transition->phase;
 
-            transition->unk_06 = 0x20;
+            transition->ticks_left = 0x20;
             next_state = next_state + 1;
-            transition->unk_04 = next_state;
+            transition->phase = next_state;
         }
     } else {
         appearance->color.c.b = (u8)(
             appearance->color.c.b -
-            ((s32)appearance->color.c.b / (s16)transition->unk_06));
+            ((s32)appearance->color.c.b / transition->ticks_left));
         appearance->color.c.g = (u8)(
             appearance->color.c.g -
-            ((s32)appearance->color.c.g / (s16)transition->unk_06));
+            ((s32)appearance->color.c.g / transition->ticks_left));
         appearance->color.c.r = (u8)(
             appearance->color.c.r -
-            ((s32)appearance->color.c.r / (s16)transition->unk_06));
+            ((s32)appearance->color.c.r / transition->ticks_left));
 
-        timer = (u16)transition->unk_06 - 1;
-        transition->unk_06 = timer;
+        timer = transition->ticks_left - 1;
+        transition->ticks_left = timer;
         if ((timer << 16) <= 0) {
-            ((S_800A5AF0_0_pre *)transition)[-1].unk_00 |= 0x8000;
+            NODE_HEADER(transition)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
@@ -301,15 +288,6 @@ void update_effect_position_and_scale_transition(void *transition_arg, ObjectPos
 #include "shared/dungeon_floor.h"
 #include "shared/tile_object.h"
 #include "shared/record_ptrs.h"
-
-typedef struct S_800A5C70_0_pre {
-    void * unk_00;
-    u8 pad_04[0x10];
-} S_800A5C70_0_pre;   /* the 0x14 bytes before cursor in check_action_available_without_nearby_actor, addressed as cursor[-1] */
-
-
-   /* coords in check_action_available_without_nearby_actor */
-
 
 /* Checks buttons and state, rejecting eligible entries within four tiles on both axes. */
 s32 check_action_available_without_nearby_actor(void) {
@@ -341,7 +319,7 @@ s32 check_action_available_without_nearby_actor(void) {
             s32 abs_axis_distance;
             s32 abs_axis_distance_2;
 
-            entry_coords = ((S_800A5C70_0_pre *)entry)[-1].unk_00;
+            entry_coords = NODE_HEADER(entry)->sprite;
             abs_axis_distance = abs((origin_coords->tile_position.parts.tile_x) - (entry_coords->tile_x));
             if (abs_axis_distance < 5) {
                 abs_axis_distance_2 = abs((origin_coords->tile_position.parts.tile_y) - (entry_coords->tile_y));
@@ -452,42 +430,30 @@ typedef struct S_800A5FC0_2 {
     s16 unk_0C;
 } S_800A5FC0_2;   /* arg0 in draw_expanding_screen_rectangle */
 
-typedef struct S_800A5FC0_3 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-    s32 unk_08;
-    u16 unk_0C;
-    s16 unk_0E;
-    s32 unk_10;
-    u16 unk_14;
-    s16 unk_16;
-} S_800A5FC0_3;
-
-
-
 /* Advance a rectangle's right edge toward 320 and queue it for rendering. */
 s32 draw_expanding_screen_rectangle(S_800A5FC0_2 *state) {
     u16 frames_left;
     u16 right_x;
-    void *quad;
-    void *draw_mode;
+    POLY_F4 *quad;
+    DR_MODE *draw_mode;
     GpuContext *render_ctx;
     GpuContext **render_ctx_ref;
 
     render_ctx = g_game_work.draw_buffer;
     draw_mode = render_ctx->packetCursor;
-    render_ctx->packetCursor = (draw_mode + 0xC);
+    render_ctx->packetCursor = draw_mode + 1;
     quad = g_game_work.draw_buffer->packetCursor;
-    g_game_work.draw_buffer->packetCursor = (quad + 0x18);
+    g_game_work.draw_buffer->packetCursor = quad + 1;
     render_ctx_ref = &g_game_work.draw_buffer;
     SetDrawMode(draw_mode, 0, 0, state->unk_04, 0);
-    ((S_800A5FC0_3 *)quad)->unk_04 = (s32) state->unk_00;
+    /* The color and command share a word. SetPolyF4 sets the command byte below. */
+    *(s32 *)&quad->red = state->unk_00;
     SetPolyF4(quad);
     SetSemiTrans(quad, 1);
-    ((S_800A5FC0_3 *)quad)->unk_10 = 0xE00000;
-    ((S_800A5FC0_3 *)quad)->unk_08 = 0;
-    ((S_800A5FC0_3 *)quad)->unk_0E = 0;
-    ((S_800A5FC0_3 *)quad)->unk_16 = 0xE0;
+    *(u32 *)&quad->x2 = 0xE00000;
+    *(u32 *)&quad->x0 = 0;
+    quad->y1 = 0;
+    quad->y3 = 0xE0;
     frames_left = state->unk_08 - 1;
     state->unk_08 = frames_left;
     if ((s16) frames_left > 0) {
@@ -498,8 +464,8 @@ s32 draw_expanding_screen_rectangle(S_800A5FC0_2 *state) {
         state->unk_0A = 0x140;
     }
     right_x = state->unk_0A;
-    ((S_800A5FC0_3 *)quad)->unk_14 = right_x;
-    ((S_800A5FC0_3 *)quad)->unk_0C = right_x;
+    quad->x3 = right_x;
+    quad->x1 = right_x;
     AddPrim(&(*render_ctx_ref)->orderTag[state->unk_0C], quad);
     AddPrim(&(*render_ctx_ref)->orderTag[state->unk_0C], draw_mode);
     return 0;
@@ -1031,56 +997,37 @@ void restore_marked_item_flags(void)
 }
 
 
-typedef struct S_800A6B70_0 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-} S_800A6B70_0;   /* arg0 in update_sine_pulse_color */
-
-typedef struct S_800A6B70_1 {
-    u8 pad_00[0xC];
-    s8 unk_0C;
-    s8 unk_0D;
-    s8 unk_0E;
-} S_800A6B70_1;   /* arg2 in update_sine_pulse_color */
-
 /* Advances the phase and sets all three color channels to the same intensity. */
-void update_sine_pulse_color(S_800A6B70_0 *phase_state, s32 unused, S_800A6B70_1 *color) {
+void update_sine_pulse_color(SinePulseBody *phase_state, s32 unused, SpriteFrameState *color) {
     s32 phase;
     s8 intensity;
 
-    phase = phase_state->unk_0C + 1;
-    phase_state->unk_0C = phase;
+    phase = phase_state->phase + 1;
+    phase_state->phase = phase;
     intensity = (rsin(phase << 6) >> 7) + 0x60;
-    color->unk_0E = intensity;
-    color->unk_0D = intensity;
-    color->unk_0C = intensity;
+    color->color.c.b = intensity;
+    color->color.c.g = intensity;
+    color->color.c.r = intensity;
 }
 
-typedef struct {
-    s8 state;
-    u8 pad1;
-    u8 value;
-    u8 pad3[9];
-} Record;
-
 /* Adds successive multiples of the step to record values through the terminal record. */
-void stagger_record_values_by_step(Record *record, s16 step)
+void stagger_record_values_by_step(DisplayCommand *record, s16 step)
 {
-    u8 *value;
+    s8 *value;
     s32 offset;
     s32 wide_step;
 
     wide_step = step;
-    value = &record->value;
+    value = &record->x;
     offset = 0;
 
     for (;;) {
         *value += offset;
-        if (record->state < 0) {
+        if ((s8)record->flags < 0) {
             return;
         }
         offset += wide_step;
-        value += sizeof(Record);
+        value += sizeof(*record);
         record++;
     }
 }
@@ -1089,77 +1036,39 @@ void stagger_record_values_by_step(Record *record, s16 step)
 s32 register_node(void *entry, void *registration_id);
 extern M2C_UNK D_800A6B70;
 
-typedef struct S_800A6C00_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-    u8 pad_24[0x9C];
-    s32 unk_C0;
-    u8 pad_C4[0x2C];
-    s32 unk_F0;
-    s32 unk_F4;
-} S_800A6C00_0;
-
-typedef struct S_800A6C00_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-} S_800A6C00_1;
-
-typedef struct S_800A6C00_2 {
-    u8 pad_00[0x4];
-    void * unk_04;
-    s16 unk_08;
-} S_800A6C00_2;
-
-typedef struct S_800A6C00_3 {
-    u8 pad_00[0x1C];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_800A6C00_3;
-
-typedef struct S_800A6C00_4 {
-    u8 pad_00[0x3];
-    u8 unk_03;
-} S_800A6C00_4;
-
 /* Allocate an object and initialize its sprite, position, scale, and render state. */
 void *create_pulsing_effect_object(void) {
-    S_800A6C00_3 *transform;
-    S_800A6C00_4 *sprite;
-    S_800A6C00_2 *render_state;
-    void *object;
-    S_800A6C00_1 *position;
-    union { void *pointer; s32 bits; } glyph_end; /* BYTES: retain the masked glyph-end word and pointer lifetime. */
+    SpriteFrameState *transform;
+    DisplayCommand *sprite;
+    SinePulseBody *render_state;
+    SinePulseNode *object;
+    ObjectPosition *position;
+    DisplayCommand *glyph_start;
 
     object = allocate_flagged_object_node(0x12);
     if (object != 0) {
-        position = ((S_800A6C00_0 *)object)->unk_08;
-        transform = ((S_800A6C00_0 *)object)->unk_0C;
-        render_state = object + 0x20;
-        position->unk_02 = 0x3C;
-        position->unk_06 = 0x40;
-        render_state->unk_08 = 1;
-        transform->unk_1E = 0x1800;
-        transform->unk_1C = 0x1800;
-        ((S_800A6C00_0 *)object)->unk_10 = &D_800A6B70;
+        position = object->header.position;
+        transform = object->header.sprite;
+        render_state = &object->body;
+        position->x.w.i = 0x3C;
+        position->y.w.i = 0x40;
+        render_state->draw_flags = 1;
+        transform->scale_y = 0x1800;
+        transform->scale_x = 0x1800;
+        object->header.update_callback = &D_800A6B70;
         register_node(object, &transform_linked_quad_batches);
-        sprite = object + 0x30;
-        ((S_800A6C00_0 *)object)->unk_20 = (object + 0xF0);
-        render_state->unk_04 = (object + 0xC0);
-        glyph_end.pointer = decode_fullwidth_text(sprite, D_80089074, 0);
-        ((S_800A6C00_0 *)object)->unk_F0 = glyph_end.bits & 0x7FFFFFFF;
-        offset_record_coordinates(sprite, 0xA8, (s16)((0 - (s8)sprite->unk_03) + 8));
+        sprite = object->body.glyphs;
+        object->body.commands = object->body.command_list;
+        render_state->colors = &object->body.glyph_color;
+        glyph_start = decode_fullwidth_text(sprite, D_80089074, 0);
+        object->body.command_list[0] = (DisplayCommand *)((unsigned long)glyph_start & 0x7FFFFFFF);
+        offset_record_coordinates((u8 *)sprite, 0xA8, (s16)((0 - sprite->y) + 8));
         stagger_record_values_by_step(sprite, 4);
-        set_record_flags_and_negate_x(sprite, 8);
+        set_record_flags_and_negate_x((u8 *)sprite, 8);
         or_record_list_halfword_flags(sprite, 0x20);
         or_flags_into_record_list(sprite, 2);
-        ((S_800A6C00_0 *)object)->unk_C0 = 0x808080;
-        ((S_800A6C00_0 *)object)->unk_F4 = 0;
+        object->body.glyph_color = 0x808080;
+        object->body.command_list[1] = 0;
     }
     return object;
 }

@@ -15,8 +15,6 @@ typedef struct {
     u32 value;
 } __attribute__((packed)) Unaligned32;
 
-extern void clear_actor_pending_update_markers(void *state);
-
 extern Unaligned32 ghosh_boss_script_log_data;
 
 /* Initialize shared state and update the two active entries and their header flags. */
@@ -56,7 +54,7 @@ void initialize_ghosh_boss_script(void)
     }
 
     for (entry_index = 0; entry_index < 2; entry_index++) {
-        void *entry = *(void **)((u8 *)dungeon_actor_ring_anchor + entry_index * 4 + 0xAC);
+        ActorRecord *entry = *(void **)((u8 *)dungeon_actor_ring_anchor + entry_index * 4 + 0xAC);
 
         if (entry != 0) {
             clear_actor_pending_update_markers(entry);

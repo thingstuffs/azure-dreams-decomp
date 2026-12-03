@@ -206,11 +206,6 @@ typedef struct Object {
     u8 padC[4];
     void (*callback)(void *);
 } Object;
-typedef struct {
-    u32 addr : 24;
-    u32 len : 8;
-} P_TAG;
-
 typedef struct EffectState {
     u8 pad_00[0x2C];
     s16 size_x;
@@ -267,5 +262,9 @@ typedef struct RandomizedPalettedSpriteBody {
 } RandomizedPalettedSpriteBody;
 
 void advance_colliding_particle_sprite(RandomizedPalettedSpriteBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
+
+extern Template12 staged_particle_small_sprite_source;
+extern Template12 staged_particle_square_sprite_source;
+extern Template12 staged_particle_wide_sprite_source;
 
 #endif

@@ -161,7 +161,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             }
         }
 
-        (*(u16 *)((u8 *)effect + (-2))) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
@@ -239,7 +239,7 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *posit
         sprite->scale_y = scale, sprite->scale_x = scale,
         sprite->angle_z = effect->unk_2E, advance_sprite_animation_and_textures(sprite),
         ((sprite->flags & 0x6000) != 0))) {
-        (*(u16 *)((u8 *)effect + -2)) = (u16) (((Row_8194CD5C_S_8002455C_0_pre *)effect)[-1].unk_00 | NODE_REMOVE);
+        (NODE_HEADER(effect)->flags) = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -347,7 +347,7 @@ void update_textured_offset_effect(EffectWithEndpointsBody *object) {
     next_tick = (s16)object->ticks + 1;
     object->ticks = next_tick;
     if (next_tick >= 9) {
-        (*(u16 *)((u8 *)object + -2)) |= NODE_REMOVE;
+        (NODE_HEADER(object)->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

@@ -156,7 +156,7 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
     do {
         if (slot_ptr->kind == 0x13) {
             i = 0;
-            if (slot_ptr->unk_03 & 0x20) {
+            if (slot_ptr->flags & 0x20) {
                 scratch = 0;
                 cursor = dungeon;
                 do {
@@ -193,14 +193,14 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
                                           spawned->species,
                                           slot_ptr);
                             slot_rec->unk_D0 = slot_ptr;
-                            slot_ptr->unk_03 =
-                                (u8)(slot_ptr->unk_03 | 0x20);
+                            slot_ptr->flags =
+                                (u8)(slot_ptr->flags | 0x20);
                             (&familiar_turn_counters_alias)[slot_index] = 0;
                             if (spawned->mp == 0) {
                                 spawned->flags1C =
                                     (spawned->flags1C | ACTOR_MP_EMPTY);
                             }
-                            familiar_record_slots[slot_ptr->unk_03 & 0x1F] =
+                            familiar_record_slots[slot_ptr->flags & 0x1F] =
                                 (s32)spawned;
                             update_owner_class_bits(spawned);
                             retain_spawn_resource(slot_ptr->unk_00, 3);

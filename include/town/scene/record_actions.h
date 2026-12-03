@@ -24,12 +24,8 @@ struct TownRecord *populate_records_and_normalize_kind(void);
 
 extern u8 D_800160B8[9];
 extern u8 D_80016E3C[9];
-extern s32 *D_80018868[];
-extern u8 *D_80018874[];
 extern u8 D_8001DD86[];
 extern u8 D_8001DDA1[];
-extern u8 D_8001F244[];
-extern u8 D_8001F288[];
 extern s32 D_80018EAC;
 extern s32 D_80018EC4;
 extern u8 D_8001ADE7[16];

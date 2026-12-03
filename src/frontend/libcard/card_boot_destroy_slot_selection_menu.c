@@ -5,25 +5,24 @@
 
 extern int D_800814A0;
 
-extern void func_80024EEC(s32 object);
-extern void func_80024184(s32 object);
+extern void func_80024EEC(void *object);
+extern void func_80024184(void *object);
 
 /* Processes the object's linked resources and five handles, then sets its and the global 0x8000 flags. */
 void card_boot_destroy_slot_selection_menu(ObjectNodeHeader *object)
 {
-    s32 handle;
+    ObjectNodeHeader *handle;
     s32 handle_count;
-    void *handle_cursor;
+    CardSlotMenuState *state;
 
-    handle_cursor = (u8 *)object + 0x20;
+    state = NODE_BODY(object);
     if (object != 0) {
         handle_count = 0;
-        set_object_cleanup_flag(*(unsigned short **)((u8 *)object + 0x20));
-        card_boot_destroy_command_panel(*(s32 *)((u8 *)handle_cursor + 0x18));
-        func_80024EEC(*(s32 *)((u8 *)handle_cursor + 0x1C));
+        set_object_cleanup_flag(state->backdrop);
+        card_boot_destroy_command_panel(state->command_panel);
+        func_80024EEC(state->slot_details);
         do {
-            handle = *(s32 *)((u8 *)handle_cursor + 4);
-            handle_cursor = (u8 *)handle_cursor + 4;
+            handle = state->slots[handle_count];
             handle_count += 1;
             func_80024184(handle);
         } while (handle_count < 5);

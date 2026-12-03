@@ -3,21 +3,20 @@
 #include "town/person/object.h"
 
 /* Clears object entries and flags, restores saved fields, and updates the object. */
-void reset_person_object_entries(void *object)
+void reset_person_object_entries(ActorRecord *object)
 {
-    u8 *obj = object;
     s32 entry_index;
 
     for (entry_index = 3; entry_index >= 0; entry_index--) {
-        obj[0x2C + entry_index * 2] = 0;
-        obj[0x2D + entry_index * 2] = 0;
+        object->status[entry_index].type = 0;
+        object->status[entry_index].value = 0;
     }
 
-    *(u32 *)(obj + 0x1C) &= 0xFBFFE107;
-    obj[0x24] = 0xFF;
-    obj[0x28] = obj[0x29];
-    obj[0x25] = obj[0x66];
-    obj[0x26] = obj[0x68];
-    obj[0x27] = obj[0x69];
-    apply_entity_effects(obj);
+    object->flags1C &= 0xFBFFE107;
+    object->mp_fraction = 0xFF;
+    object->hp = object->max_hp;
+    object->mp = object->max_mp;
+    object->current_attack = object->base_attack;
+    object->current_defense = object->base_defense;
+    apply_entity_effects(object);
 }

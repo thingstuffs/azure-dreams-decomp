@@ -49,12 +49,6 @@ typedef s32 R12_8017087C_M2C_UNK;
 
 
 
-typedef struct R12_80172654_S_80172654_5 {
-    u8 pad_00[0x10];
-    void * unk_10;
-    u8 pad_14[0xC];
-    u16 unk_20;
-} R12_80172654_S_80172654_5;
 
 typedef struct R12_80172AF8_S_80172AF8_7 {
     u8 pad_00[0xA];
@@ -112,46 +106,28 @@ typedef struct {
     R12_80173FDC_GridPoint points[8][8];
 } R12_80173FDC_Frame;
 typedef struct {
-    u8 *ptr;
-} R12_80173FDC_RootSlot;
-typedef struct {
     u32 tag;
     u32 color0;
     u32 xy0;
     u32 color1;
     u32 xy1;
 } R12_80173FDC_LineG2;
-typedef struct R12_80173FDC_S_80173FDC_0_pre {
-    u8 * unk_00;
-    u8 pad_04[0x4];
-} R12_80173FDC_S_80173FDC_0_pre;
 typedef struct ArachneActionEffectBody {
     union {
         R12_80173FDC_Header8 header;
         struct {
-            u8 pad_00[0x2];
-            u16 unk_02;
-            u16 unk_04;
+            u16 x;
+            u16 y;
+            u16 z;
             u8 pad_06[0x2];
         } values;
     } unk_00;
     union { s32 s32; u32 u32; u8 u8; } unk_08;
-    u8 pad_0C[0x2];
-    s16 unk_0E;
+    s16 dim_phase;
+    s16 expand_ticks_left;
     u16 facing;
     s16 ground_delta;
 } ArachneActionEffectBody;
-typedef struct R12_80173FDC_S_80173FDC_3 {
-    u8 pad_00[0x8D0];
-    union { R12_80173FDC_LineG2 * p; u8 * p2; } unk_8D0;   
-} R12_80173FDC_S_80173FDC_3;
-typedef struct R12_80173FDC_S_80173FDC_5 {
-    u32 unk_00;
-} R12_80173FDC_S_80173FDC_5;
-typedef struct R12_80173FDC_S_80173FDC_8 {
-    u8 pad_00[0x8];
-    u8 * unk_08;
-} R12_80173FDC_S_80173FDC_8;
 typedef struct R12_80174618_S_80174618_1 {
     u8 pad_00[0x2];
     s16 unk_02;
@@ -173,11 +149,6 @@ typedef struct R12_80174618_S_80174618_5 {
     u8 pad_00[0x3]; s8 unk_03;
     union { struct { s32 v; } at00; struct { u8 pad[0x3]; s8 v; } at03; } unk_04;   
 } R12_80174618_S_80174618_5;
-typedef struct {
-    s16 m[3][3];
-    s16 pad;
-    s32 t[3];
-} R12_80174618_MATRIX;
 typedef struct {
 } R12_80174618_EMPTY_ARG;
 typedef struct {

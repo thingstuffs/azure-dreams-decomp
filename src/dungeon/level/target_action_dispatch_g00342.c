@@ -6,7 +6,7 @@
 #include "dungeon/item.h"
 
 /* Selects and initializes an entry at the given position, returning its slot. */
-s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, s32 entry_value) {
+s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader *attached_node) {
     s16 slot;
     s32 free_slot;
     s32 entry_type;
@@ -26,16 +26,16 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, s32 entry_value) 
     entries = floor_objects;
     entry = &entries[slot];
     entry->kind = ITEM_KIND_TRAP;
-    entry->unk_03 = 0xC0;
+    entry->flags = 0xC0;
     entry->unk_00 = entry_type;
     entry->amount = 0;
-    dungeon_floor_object_positions[slot].field6 = (s8) x;
-    dungeon_floor_object_positions[slot].field7 = (s8) y;
+    dungeon_floor_object_positions[slot].x = (s8) x;
+    dungeon_floor_object_positions[slot].y = (s8) y;
     cycle_map_cell_flags(x, y, TILE_HAS_OBJECT);
-    dungeon_floor_object_positions[slot].field10 = z;
-    dungeon_floor_object_positions[slot].field14 = 0;
-    dungeon_floor_object_positions[slot].fieldC = entry_value;
-    dungeon_floor_object_positions[slot].field8 = *(s32 *)(((s32) (entry_type << 0x10) >> 0xE) + (u8 *)floor_object_sprite_sources);
+    dungeon_floor_object_positions[slot].height = z;
+    dungeon_floor_object_positions[slot].flags = 0;
+    dungeon_floor_object_positions[slot].attached_node = attached_node;
+    dungeon_floor_object_positions[slot].sprite_source_word = *(s32 *)(((s32) (entry_type << 0x10) >> 0xE) + (u8 *)floor_object_sprite_sources);
     return slot;
 }
 
@@ -58,7 +58,7 @@ s32 clear_confusion_status(ActorRecord *object) {
 /* Calls the selected handler and updates object and slot status on success. */
 s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *object, s32 slot_id, s8 update_state) {
     s32 result;
-    StatusEntry *status;
+    DungeonFloorObjectPosition *status;
     u8 *slot_base;
     s16 slot_index = slot_id;
 
@@ -71,7 +71,7 @@ s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *object, s32
             g_dungeon_status.flags |= 0x812;
         }
         slot_base = (u8 *) dungeon_floor_object_positions;
-        status = (StatusEntry *) (slot_base + slot_index * 0x18);
+        status = (DungeonFloorObjectPosition *) (slot_base + slot_index * 0x18);
         if (status->flags & 0x40) {
             select_record_entry_and_value(status, floor_object_sprite_sources[floor_objects[slot_index].unk_00], 0);
             status->flags &= 0xF7FF;

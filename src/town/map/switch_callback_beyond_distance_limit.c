@@ -2,37 +2,21 @@
 #include "shared/entity_objects.h"
 #include "sdk/libc.h"
 #include "town/map.h"
-#include "town/map/object.h"
-
-typedef struct Position {
-    s16 pad0;
-    s16 x;
-    s16 pad4;
-    s16 y;
-} Position;
-
-typedef struct S_800C21F8_0 {
-    void (*unk_00)(void);
-    s16 unk_04;
-    s16 unk_06;
-    u8 pad_08[0x4];
-    s16 unk_0C;
-    s16 unk_0E;
-} S_800C21F8_0;   /* arg0 in switch_callback_beyond_distance_limit */
+#include "town/map/object_callback.h"
 
 /* Switches the object callback when its distance from the global position exceeds either limit. */
-s32 switch_callback_beyond_distance_limit(S_800C21F8_0 *object) {
+s32 switch_callback_beyond_distance_limit(CallbackEntry *entry) {
     s32 y_distance;
     s32 x_distance;
     s32 axis_delta;
 
-    x_distance = abs(object->unk_04 - view_reference_entity.x.w.i);
-    y_distance = abs(object->unk_06 - view_reference_entity.y.w.i);
+    x_distance = abs(entry->x - view_reference_entity.x.w.i);
+    y_distance = abs(entry->y - view_reference_entity.y.w.i);
     x_distance = (s32)((u32)x_distance << 16);
-    if ((object->unk_0C < (x_distance >> 16)) ||
-        ((s16)y_distance > object->unk_0E)) {
+    if ((entry->outer_range_x < (x_distance >> 16)) ||
+        ((s16)y_distance > entry->outer_range_y)) {
         town_sd_sq_callagain();
-        object->unk_00 = (void (*)(void))trigger_effect_when_in_range;
+        entry->callback = trigger_effect_when_in_range;
 
         return 1;
     }

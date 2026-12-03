@@ -56,14 +56,6 @@ typedef struct CB_80170920_S_80170920_0 {
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
 
 
-typedef struct CB_80170A5C_S_80170A5C_4 {
-    u8 pad_00[0x8C];
-    void * unk_8C;
-    u8 pad_90[0xA];
-    u8 unk_9A;
-    u8 pad_9B[0x1];
-    s8 unk_9C;
-} CB_80170A5C_S_80170A5C_4;   /* result_copy in func_80170A5C */
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
 
@@ -335,27 +327,7 @@ typedef struct TimedPrimitiveFade {
 
 /* Update an effect's color phases, burst, movement, and remaining lifetime. */
 
-typedef struct CB_80174724_S_80C96F24_3 {
-    u8 pad_00[0x8];
-    u8 * unk_08;
-    u8 * unk_0C;
-    void * unk_10;
-} CB_80174724_S_80C96F24_3;   /* obj in func_80174724 */
 
-typedef struct CB_80174724_S_80C96F24_4 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    u8 unk_0C;
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 pad_0F[0x1];
-    s16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} CB_80174724_S_80C96F24_4;   /* state in func_80174724 */
 
 
 

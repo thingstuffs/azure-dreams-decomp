@@ -39,7 +39,7 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
 
     current_item = context->weapon;
     if (current_item != NULL) {
-        value = current_item->unk_03;
+        value = current_item->flags;
         if (value & 0x40) {
             play_sound_if_enabled(0x70A);
             result_value = get_unused_text_buffer();
@@ -48,7 +48,7 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
             display_text_with_fullwidth_adjustment(result_value);
             return;
         }
-        current_item->unk_03 = value & 0xDF;
+        current_item->flags = value & 0xDF;
         actor_direction_sprites = unequipped_actor_sprite_sources;
         if (current_item == selected_item) {
             selected_item = NULL;
@@ -57,22 +57,22 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
     }
 
     if (selected_item != NULL) {
-        item_b3 = selected_item->unk_03;
+        item_b3 = selected_item->flags;
         item_index = selected_item->unk_00;
-        selected_item->unk_03 = item_b3 & 0x7F;
+        selected_item->flags = item_b3 & 0x7F;
         result_value = get_unused_text_buffer();
         clear_byte_and_advance(expand_text_control_codes(weapon_equipped_suffix_text, append_item_name_with_value(selected_item, write_text_byte_and_advance(8, result_value))));
         display_text_with_fullwidth_adjustment(result_value);
         actor_direction_sprites = equipped_actor_sprite_sources;
         tail_index = 0x70A;
-        if (selected_item->unk_03 & 0x40) {
+        if (selected_item->flags & 0x40) {
             context->flags1C |= 0x800;
             play_sound_if_enabled(tail_index);
             result_value = get_unused_text_buffer();
             clear_byte_and_advance(expand_text_control_codes(weapon_cursed_equip_suffix_text, append_item_name_with_value(selected_item, result_value)));
             display_text_with_fullwidth_adjustment(result_value);
         }
-        selected_item->unk_03 |= 0x20;
+        selected_item->flags |= 0x20;
     } else {
         if (state != 0) {
             result_value = get_unused_text_buffer();
@@ -138,7 +138,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
 
     equipped_item = actor->shield.item;
     if (equipped_item != 0) {
-        item_flags = equipped_item->unk_03;
+        item_flags = equipped_item->flags;
         if (item_flags & 0x40) {
             play_sound_if_enabled(0x70A);
             state = get_unused_text_buffer();
@@ -149,7 +149,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
             display_text_with_fullwidth_adjustment(state);
             return;
         }
-        equipped_item->unk_03 = item_flags & 0xDF;
+        equipped_item->flags = item_flags & 0xDF;
         if (equipped_item == item) {
             item = 0;
         }
@@ -158,7 +158,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
 
     had_equipped = equipped;
     if (item != 0) {
-        item->unk_03 &= 0x7F;
+        item->flags &= 0x7F;
         item_id = item->unk_00;
         state = get_unused_text_buffer();
         text_end = write_text_byte_and_advance(8, state);
@@ -167,7 +167,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
         clear_byte_and_advance(text_end);
         display_text_with_fullwidth_adjustment(state);
 
-        if (item->unk_03 & 0x40) {
+        if (item->flags & 0x40) {
             actor->flags1C |= 0x800;
             play_sound_if_enabled(0x70A);
             state = get_unused_text_buffer();
@@ -177,7 +177,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
             display_text_with_fullwidth_adjustment(state);
         }
 
-        item->unk_03 |= 0x20;
+        item->flags |= 0x20;
     } else {
         item_id = 0;
         if (had_equipped != 0) {

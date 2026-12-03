@@ -402,7 +402,7 @@ secondary_object:
 
     case 12:
         effect_owner->unk_AC.parts.mode = 0x4D;
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 
     case 3:

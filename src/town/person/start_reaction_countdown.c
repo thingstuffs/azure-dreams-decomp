@@ -1,6 +1,7 @@
 #include "town/person.h"
 #include "town/person/mother_event_motion_g00670.h"
 #include "town/person/object_setup.h"
+#include "town/person/action_heading_tables.h"
 
 
 void start_reaction_countdown(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite) {

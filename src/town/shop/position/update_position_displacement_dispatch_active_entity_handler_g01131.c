@@ -122,7 +122,7 @@ void start_slot_entity_move_toward_view(Rec_func_8009EE9C_arg0 *entity, SceneCol
     entity->unk_6C = 8;
 
     if (state == 0x13) {
-        TownSlotSnapshot *records = (TownSlotSnapshot *)0x80010A80;
+        TownSlotSnapshot *records = GAME_STATE->town_monsters;
         u8 *record_map = (u8 *)0x80010000;
 
         town_slot_snapshot = records

@@ -1,87 +1,19 @@
-/* Set alternate menu entry coordinates. */
 #include "common.h"
-#include "m2c_compat.h"
 #include "town/menu.h"
-#include "engine/menu/selection_menu.h"
-typedef struct MenuDisplay {
-    void *selection_data;
-    u8 pad04[0x58];
-    struct { void *as_pv; } unk_A8;
-} MenuDisplay;
+#include "town/shop/resource_entry_initialization_g01156.h"
 
-
-typedef struct S_800AF36C_2 {
-    u8 pad_00[0x10];
-    void * unk_10;
-    void * unk_14;
-} S_800AF36C_2;
-
-typedef struct S_800AF36C_3 {
-    u8 pad_00[0x10];
-    void * unk_10;
-    void * unk_14;
-} S_800AF36C_3;
-
-typedef struct S_800AF36C_4 {
-    u8 pad_00[0x34];
-    s32 unk_18;
-} S_800AF36C_4;   
-
-
-
-
-
-
-typedef struct S_800AF36C_10 {
-    u8 pad_00[0x4];
-    void * unk_04;
-} S_800AF36C_10;   
-
-typedef struct S_800AF36C_11 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-} S_800AF36C_11;
-
-typedef struct S_800AF36C_12 {
-    u8 pad_00[0x8];
-    u16 unk_08;
-} S_800AF36C_12;
-
-typedef struct S_800AF36C_13 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-} S_800AF36C_13;
-
-typedef struct S_800AF36C_14 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-} S_800AF36C_14;
-
-typedef struct S_800AF36C_15 {
-    u8 pad_00[0x8];
-    s16 unk_08;
-    s16 unk_0A;
-} S_800AF36C_15;   
-
-
-
-/* Positions a menu entry from the last decimal digit of its index and places its companion beside it. */
-void set_alternate_menu_entry_coordinates(MenuDisplay *object) {
+/* Position the selected entry and the adjacent indicator in the storage menu. */
+void set_alternate_menu_entry_coordinates(StorageMenuObject *object) {
     s32 digit;
     s32 row;
-    S_800AF36C_2 *x_parts;
-    S_800AF36C_3 *y_parts;
+    ItemMenuPart **parts;
 
-    digit = ((S_800AF36C_4 *)object->selection_data)->unk_18 % 10;
+    digit = object->owner_body->groups[1].selection % 10;
     row = digit / 5;
-    ((S_800AF36C_15 *)(((S_800AF36C_10 *)(((MenuSelectionWidgets *)object->unk_A8.as_pv)->entries[3]))->unk_04))->unk_08 =
-        (s16) ((row << 7) - 0x38);
-    ((S_800AF36C_15 *)(((S_800AF36C_10 *)(((MenuSelectionWidgets *)object->unk_A8.as_pv)->entries[3]))->unk_04))->unk_0A =
-        (s16) (((digit - (row * 5)) << 4) + 8);
-    x_parts = object->unk_A8.as_pv;
-    ((S_800AF36C_11 *)(((MenuSelectionWidgets *)(x_parts->unk_14))->entries[0]))->unk_08 =
-        (s16) (((S_800AF36C_12 *)(((MenuSelectionWidgets *)(x_parts->unk_10))->entries[0]))->unk_08 + 0x38);
-    y_parts = object->unk_A8.as_pv;
-    ((S_800AF36C_13 *)(((MenuSelectionWidgets *)(y_parts->unk_14))->entries[0]))->unk_0A =
-        (s16) (((S_800AF36C_14 *)(((MenuSelectionWidgets *)(y_parts->unk_10))->entries[0]))->unk_0A - 9);
+    object->parts[4]->position->x = (row << 7) - 0x38;
+    object->parts[4]->position->y = ((digit - (row * 5)) << 4) + 8;
+    parts = object->parts;
+    parts[5]->position->x = parts[4]->position->x + 0x38;
+    parts = object->parts;
+    parts[5]->position->y = parts[4]->position->y - 9;
 }

@@ -173,7 +173,7 @@ void update_random_particle_field(FallingParticleFieldSpellBody *self, void *out
         }
     }
     g_dungeon_status.active_actor = 0;
-    (*(u16 *)((u8 *)self + -2)) |= NODE_REMOVE;
+    NODE_HEADER(self)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 
         return;

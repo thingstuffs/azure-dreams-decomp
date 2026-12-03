@@ -461,15 +461,17 @@ def census(root: Path):
 
 
 def retire_view_unions(root, ledger, decisions, fields=(), cast_sites=(),
-                       views_without_casts=(), fields_without_casts=()):
+                       views_without_casts=(), fields_without_casts=(), absent_fields=()):
     """Preserve history for retired views, members, and their cast sites."""
     lines = ledger.read_text().splitlines(keepends=True)
     rows = {i: json.loads(line) for i, line in enumerate(lines) if line.strip()}
     def retire(i, row, evidence, clear_casts=False):
         if row['status'] != 'retired' or (
-            clear_casts and (row.get('retired_to_cast') or row.get('evidence') != evidence)
+            clear_casts and (row.get('retired_to_cast') or row.get('hold_reason')
+                             or row.get('evidence') != evidence)
         ):
             row.update(status='retired', evidence=evidence, retired_to_cast=[])
+            row.pop('hold_reason', None)
             lines[i] = json.dumps(row, sort_keys=True) + '\n'
 
     clear_casts_for = {view for view, _ in views_without_casts}
@@ -488,6 +490,16 @@ def retire_view_unions(root, ledger, decisions, fields=(), cast_sites=(),
             retire(i, row, evidence, clear_casts=view in clear_casts_for)
 
     by_id = {row['id']: (i, row) for i, row in rows.items()}
+    if absent_fields:
+        live = {row['id'] for row in census(root)}
+        for field, evidence in absent_fields:
+            if field not in by_id:
+                raise ValueError('no tracked union history for: ' + field)
+            if field in live:
+                raise ValueError('union definition is still present: ' + field)
+            i, row = by_id[field]
+            retire(i, row, evidence, clear_casts=True)
+
     clear_field_casts_for = {field for field, _ in fields_without_casts}
     for field, evidence in (*fields, *fields_without_casts):
         if field not in by_id:
@@ -590,13 +602,16 @@ def main(argv=None):
     parser.add_argument('--retire-field-without-casts', action='append', nargs=2,
                         metavar=('FILE::VIEW.MEMBER', 'EVIDENCE'),
                         help='retire a field and clear former cast citations after a byte-identical trial')
+    parser.add_argument('--retire-absent-field', action='append', nargs=2,
+                        metavar=('FILE::VIEW.MEMBER', 'EVIDENCE'),
+                        help='retire a field after its union definition is replaced by a named field')
     parser.add_argument('--set-retired-cast', action='append', nargs=4,
                         metavar=('FILE::VIEW.MEMBER', 'SOURCE', 'CAST', 'ANCHOR'),
                         help='replace a retired row’s cast citations with all supplied source anchors')
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if (args.retire_view or args.retire_view_without_casts or args.retire_field
-            or args.retire_field_without_casts or args.set_retired_cast):
+            or args.retire_field_without_casts or args.retire_absent_field or args.set_retired_cast):
         if not args.out or args.access_sites or args.check_loads or args.refresh_field:
             parser.error('retirement requires an existing --out ledger and takes no census options')
         views = args.retire_view or []
@@ -606,11 +621,11 @@ def main(argv=None):
         fields_without_casts = args.retire_field_without_casts or []
         try:
             retire_view_unions(root, args.out, views, fields, cast_sites,
-                               views_without_casts, fields_without_casts)
+                               views_without_casts, fields_without_casts, args.retire_absent_field or [])
         except (ValueError, OSError) as exc:
             parser.exit(1, str(exc) + '\n')
         print(f'Retired union views: {len(views) + len(views_without_casts)}, '
-              f'fields: {len(fields) + len(fields_without_casts)}')
+              f'fields: {len(fields) + len(fields_without_casts) + len(args.retire_absent_field or [])}')
         if cast_sites:
             print(f'Retired cast citations: {len(cast_sites)}')
         return

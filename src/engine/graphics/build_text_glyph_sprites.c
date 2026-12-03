@@ -1,4 +1,3 @@
-#include "engine/graphics/frame_context.h"
 #include "shared/object_node.h"
 #include "engine/graphics/sprite_packet.h"
 #include "engine/text/glyph_body.h"
@@ -13,7 +12,7 @@
 s32 build_text_glyph_sprites(TextGlyphBody *first_text)
 {
     TextGlyphBody *text_record = first_text;
-    FrameDrawContextSlot *render_state = (FrameDrawContextSlot *)&g_game_work.draw_buffer;
+    GameWork *draw_work = &g_game_work;
     TextGlyphBody *text;
     int texture_page;
     ObjectNodeHeader *next_node;
@@ -27,8 +26,8 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text)
                 u8 glyph_rect[4];
                 TexturedSpritePacket *sprite;
                 func_8004E21C(glyph_rect, text->text[char_index]);
-                sprite = render_state->context->packetCursor;
-                render_state->context->packetCursor = sprite + 1;
+                sprite = draw_work->draw_buffer->packetCursor;
+                draw_work->draw_buffer->packetCursor = sprite + 1;
                 sprite->x = cursor_x;
                 sprite->y = text->y;
                 sprite->clut = text->clut;
@@ -43,21 +42,21 @@ s32 build_text_glyph_sprites(TextGlyphBody *first_text)
                     SetSemiTrans(sprite, 1);
                 }
                 if (!(text->flags & 2)) {
-                    sprite->tag.addr = ((GpuLinkTag *) (&render_state->context->orderTag[0]))->addr;
-                    ((GpuLinkTag *) (&render_state->context->orderTag[0]))->addr = (u32) sprite;
+                    sprite->tag.addr = ((GpuLinkTag *) (&draw_work->draw_buffer->orderTag[0]))->addr;
+                    ((GpuLinkTag *) (&draw_work->draw_buffer->orderTag[0]))->addr = (u32) sprite;
                 }
                 char_index++;
             }
             while (text->text[char_index] != 0);
         }
         {
-            GpuLinkTag *draw_mode = render_state->context->packetCursor;
-            render_state->context->packetCursor = ((u8 *) draw_mode) + 0xC;
+            GpuLinkTag *draw_mode = draw_work->draw_buffer->packetCursor;
+            draw_work->draw_buffer->packetCursor = ((u8 *) draw_mode) + 0xC;
             SetDrawMode(draw_mode, 0, 0, texture_page = GetTPage(0, text->blend_mode, 0x3C0, 0) & 0xFFFF, 0);
-            draw_mode->addr = ((GpuLinkTag *) (&render_state->context->orderTag[0]))->addr;
-            ((GpuLinkTag *) (&render_state->context->orderTag[0]))->addr = (u32) draw_mode;
+            draw_mode->addr = ((GpuLinkTag *) (&draw_work->draw_buffer->orderTag[0]))->addr;
+            ((GpuLinkTag *) (&draw_work->draw_buffer->orderTag[0]))->addr = (u32) draw_mode;
         }
-        next_node = ((ObjectNodeHeader *)text_record - 1)->chain_next;
+        next_node = NODE_HEADER(text_record)->chain_next;
         if (next_node == 0)
             break;
         text_record = NODE_BODY(next_node);

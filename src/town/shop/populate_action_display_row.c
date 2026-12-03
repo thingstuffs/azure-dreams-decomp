@@ -31,7 +31,7 @@ void populate_action_display_row(void *entry_data, ItemMenuPart **parts, s32 row
     ItemMenuPartPosition *position;
 
     text_y = (row_index * 0x10) + 0xD8;
-    row_data = (ItemMenuPart **)(row_index * 4 + (long)parts);
+    row_data = (ItemMenuPart **)(row_index * 4 + (unsigned long)parts);
     entry_info = (S_800B6094_2 *)((entry->unk_00 * 0x14) + ((u8 *)item_action_definitions));
     set_display_entry_text_and_position(row_data[8], entry_info->unk_00, 0, 0x58, text_y);
     set_storage_entry_text(row_data[11], build_encoded_display_sequence(entry->unk_01, text_buffer), 0, 0xA0, text_y);

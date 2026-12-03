@@ -17,7 +17,7 @@ void collect_enabled_entry_pointers(DungeonItemEntry **entries, s32 entry_count)
     output = entries;
     entry_index = 0;
     if (entry_count > 0) {
-        entry = (DungeonItemEntry *)0x80011F80;
+        entry = GAME_STATE->unk_1F80;
         do {
             if (entry->kind != 0) {
                 *output = entry;

@@ -131,7 +131,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
                 linked_object = ((S_800A94A0_0 *)((u8 *)actor - 0x18))->unk_78;
                 if (linked_object != NULL) {
                     get_tile_chebyshev_distance(NODE_HEADER(actor)->sprite,
-                        ((S_800A94A0_6 *)((u8 *)linked_object - 0x14))->unk_00);
+                        NODE_HEADER(linked_object)->sprite);
                     select_nearby_target_and_initialize_slot(effect, effect_position, 8, 0x300);
                 } else {
                     select_nearby_target_and_initialize_slot(effect, effect_position, 8, 0x300);
@@ -149,7 +149,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
                 process_nearby_object_midpoint(map_state, actor_state, dungeon_actor_ring_anchor->ground_height,
                     ((S_800A94A0_0 *)((u8 *)actor - 0x18))->unk_A0, 8, 0x300);
             } else {
-                direction_offset = ((u16) ((ActorRecord *)(((u8 *)dungeon_actor_ring_anchor)))->facing >> 8) & 0xE;
+                direction_offset = ((u16) dungeon_actor_ring_anchor->facing >> 8) & 0xE;
                 setup_object_within_planar_range(NODE_HEADER(actor), (map_state->tile_position.parts.tile_x << 6) + ((s32) (*(u16 *)((u8 *)direction_x_offsets + direction_offset)
                     << 0x10) >> 0x11) + 0x20, (map_state->tile_position.parts.tile_y << 6) + ((s32) (*(u16 *)((u8 *)direction_y_offsets
                     + direction_offset) << 0x10) >> 0x11) + 0x20, dungeon_actor_ring_anchor->ground_height, 8, 0x300);

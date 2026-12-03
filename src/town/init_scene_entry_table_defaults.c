@@ -1,5 +1,7 @@
 #include "common.h"
+#include "sdk/memory.h"
 #include "town.h"
+#include "shared/town_dispatch_data.h"
 
 typedef struct {
     s32 value;
@@ -8,17 +10,17 @@ typedef struct {
 extern PackedWord weapon_shop_registered_scene_entries_default_header[3];
 
 /* Initialize a record with the default header and field values. */
-void *init_scene_entry_table_defaults(void *record) {
-    *(PackedWord *)record = weapon_shop_registered_scene_entries_default_header[0];
-    ((u8 *)record)[5] = 15;
-    ((u8 *)record)[4] = 2;
-    ((u8 *)record)[7] = 0;
-    ((u8 *)record)[6] = 0;
-    ((u8 *)record)[8] = 1;
-    ((u8 *)record)[9] = 1;
-    ((u8 *)record)[11] = 0;
-    ((u8 *)record)[10] = 0;
-    ((u8 *)record)[13] = 0;
-    ((u8 *)record)[12] = 0;
-    return record;
+TownFlaggedSceneEntryTable *init_scene_entry_table_defaults(TownFlaggedSceneEntryTable *table) {
+    memcpy(table->header, &weapon_shop_registered_scene_entries_default_header[0], sizeof(PackedWord));
+    table->entries[0].kind = 15;
+    table->entries[0].unk_00 = 2;
+    table->entries[0].flags = 0;
+    table->entries[0].amount = 0;
+    table->entries[1].unk_00 = 1;
+    table->entries[1].kind = 1;
+    table->entries[1].flags = 0;
+    table->entries[1].amount = 0;
+    table->entries[2].kind = 0;
+    table->entries[2].unk_00 = 0;
+    return table;
 }

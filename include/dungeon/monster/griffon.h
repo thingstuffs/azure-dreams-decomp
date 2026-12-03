@@ -163,7 +163,7 @@ void create_tinted_rotated_sprite(PositionedSpriteEffectBody *unused_0, ObjectPo
 void expand_tinted_sprite_and_expire(PositionedSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);
 void create_black_sprite_effect(M2C_UNK unused, ObjectPosition *source_pos, void *unused_context);
 void wait_for_griffon_action_slot(ActorRecord *entity_data, ObjectPosition *unused_position, SpriteFrameState *unused_sprite, ActorRecord *other_data);
-void finish_griffon_effect_and_tint(MonsterTintTransition *task, void *context, u8 *input);
+void finish_griffon_effect_and_tint(MonsterTintTransition *task, ObjectPosition *context, SpriteFrameState *input);
 void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *position, SpriteFrameState *entity, ActorRecord *actor);
 void finish_griffon_floor_trap(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);
 void finish_griffon_action_flag(ActorRecord *state, ObjectPosition *motion, SpriteFrameState *position, ActorRecord *actor);

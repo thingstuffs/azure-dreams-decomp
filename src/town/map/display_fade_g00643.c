@@ -66,14 +66,14 @@ void decay_timed_display_object(TimedDisplayDecayBody *object)
             return;
         }
         object->timer.u = 12;
-        object->completion_state = 3;
+        object->panel.blend_mode = 3;
         object->state++;
         return;
 
     case 1:
-        decay_value = object->decay_value;
+        decay_value = object->panel.color;
         if (decay_value > 0) {
-            object->decay_value = decay_value + (s32)0xFFF7FBFC;
+            object->panel.color = decay_value + (s32)0xFFF7FBFC;
         }
         if (object->timer.s > 0) {
             return;
@@ -108,12 +108,12 @@ void create_two_text_display_entries(void *data_id, s32 position_offset)
         display_obj->update_callback = decay_timed_display_object;
         display_data = NODE_BODY(display_obj);
         register_node(display_obj, &display_registration_tag);
-        display_data->position_y = 0x64;
-        display_data->position_delta = 0x34;
-        display_data->width = 0x7C;
-        display_data->height = 0x18;
-        display_data->flags = 1;
-        display_data->decay_value = 0x402020;
+        display_data->panel.x = 0x64;
+        display_data->panel.y = 0x34;
+        display_data->panel.width = 0x7C;
+        display_data->panel.height = 0x18;
+        display_data->panel.flags = 1;
+        display_data->panel.color = 0x402020;
         display_data->timer.u = 0x1E;
     }
 }

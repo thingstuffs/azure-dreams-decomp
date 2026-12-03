@@ -593,7 +593,7 @@ s32 find_familiar_slot_index(DungeonSlot *targetSlot) {
     record = GAME_STATE->items;
     do {
         if (record->kind == requiredRecordType) {
-            slotIndex = record->unk_03 & 0x1F;
+            slotIndex = record->flags & 0x1F;
             if (slotTable[slotIndex] == targetSlot) {
                 return slotIndex;
             }
@@ -628,7 +628,7 @@ void select_position_data_and_update_owner(SpriteFrameState *entity, ActorRecord
         if (map_index >= 0) {
             map_base = floor_objects;
             map_entry = map_base + map_index;
-            if (!(map_entry->unk_03 & 0x40)) {
+            if (!(map_entry->flags & 0x40)) {
                 *(u32 *)&temporary_item_record = *(u32 *)map_entry;
                 ((PlayerRecord *)primary_actor_record)->selected_floor_entry = map_entry;
                 return;

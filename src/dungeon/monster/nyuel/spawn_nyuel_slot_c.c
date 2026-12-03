@@ -12,11 +12,11 @@
  * callbacks. */
 void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
 {
-    void *result;
+    ActorRecord *result;
     ObjectNodeHeader *created;
     ObjectPosition *position;
     SpriteFrameState *part_ptr;
-    u8 * actor_ptr;
+    ActorRecord *actor_ptr;
     s16 saved_flags;
     s32 saved_height;
     s32 saved_tile_y;
@@ -30,7 +30,7 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
     original_flags = saved_flags;
     if (created != 0) {
         result = NODE_BODY(created);
-        ((S_80158894_0 *)result)->unk_13 = MONSTER_NYUEL;
+        result->species = MONSTER_NYUEL;
         register_node(created, project_sprite_chain);
 
         position = created->position;
@@ -42,32 +42,32 @@ void *spawn_nyuel(s16 spawn_flags, s16 tile_x, s32 tile_y, s32 spawn_height)
         actor_ptr = result;
 
         if (tile_y == 1) {
-            ((S_80158894_0 *)result)->unk_8C = nyuel_slot_c_action_callback;
-            ((S_80158894_0 *)result)->unk_14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
-            ((S_80158894_0 *)result)->unk_1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
+            result->unk_8C.address = nyuel_slot_c_action_callback;
+            result->flags14 |= (ACTOR_CLASS_ENABLED | ACTOR_PARTY_MEMBER);
+            result->flags1C |= (ACTOR_PLAYER_SIDE | ACTOR_PARTY_MEMBER);
             (part_ptr)->frameTable = nyuel_frame_set_6;
         } else if (tile_y >= 2) {
-            ((S_80158894_0 *)result)->unk_8C = nyuel_slot_c_action_callback;
-            ((S_80158894_0 *)result)->unk_14 |= ACTOR_CLASS_ENABLED;
-            ((S_80158894_0 *)result)->unk_1C |= ACTOR_PLAYER_SIDE;
+            result->unk_8C.address = nyuel_slot_c_action_callback;
+            result->flags14 |= ACTOR_CLASS_ENABLED;
+            result->flags1C |= ACTOR_PLAYER_SIDE;
             (part_ptr)->frameTable = nyuel_frame_set_6;
         } else {
             if (((saved_flags & ~3) << 16) == 0) {
-                if (!(((S_80158894_0 *)result)->unk_14 & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
+                if (!(result->flags14 & ACTOR_RESIST_SLEEP) && (generate_random_value() & 1)) {
                     set_or_clear_actor_status_slot(result, STATUS_SLEEP, (generate_random_value() & 0x3F) | 0x20);
                     (part_ptr)->frameTable = nyuel_slot_c_sleep_direction_frames;
                 }
-                ((S_80158894_4 *)((void *)actor_ptr))->unk_8C = nyuel_slot_c_action_callback;
+                actor_ptr->unk_8C.address = nyuel_slot_c_action_callback;
             (part_ptr)->frameTable = nyuel_frame_set_6;
             } else {
-                ((S_80158894_0 *)result)->unk_8C = nyuel_slot_c_action_callback;
+                result->unk_8C.address = nyuel_slot_c_action_callback;
             (part_ptr)->frameTable = nyuel_frame_set_6;
             }
         }
         created->update_callback = func_80158A98;
         initialize_actor_sprite_and_animation(created, position, part_ptr, (s16)original_flags);
-        ((S_80158894_4 *)((void *)actor_ptr))->unk_9A = 0xFF;
-        ((S_80158894_4 *)((void *)actor_ptr))->unk_9C = -1;
+        actor_ptr->action_id = 0xFF;
+        actor_ptr->route_room = -1;
         try_move_actor_to_valid_position(actor_ptr, position, part_ptr, result);
     }
     return result;

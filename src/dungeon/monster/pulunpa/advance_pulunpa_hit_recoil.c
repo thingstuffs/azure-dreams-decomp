@@ -9,6 +9,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/player/object.h"
 #include "dungeon/monster/pulunpa.h"
+#include "dungeon/monster/pulunpa_direction_frames.h"
 
 
 /* Slows directional motion, returns the entity to its tile, and switches behavior. */

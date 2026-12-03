@@ -26,7 +26,6 @@ struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height(u16, u16, s16);                   /* extern */
-void clear_actor_action_markers(u8 *state);                         /* extern */
 extern void ghosh_action_resume_address(void);
 
 typedef struct S_8016B0E8_0 {
@@ -94,11 +93,6 @@ typedef struct S_8016B0E8_14 {
 } S_8016B0E8_14;   /* arg2 in update_ghosh_actor */
 
 
-typedef struct S_8016B0E8_16 {
-    u8 pad_00[0xAC];
-    s32 unk_AC;
-} S_8016B0E8_16;
-
 /* Caps unsigned levels of 26 or higher at 25 and returns the 16-bit result. */
 static __inline__ u16 clamp_level(u32 level)
 {
@@ -120,7 +114,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     register s16 prior_direction;
     s16 floor_height;
     s16 height_delta;
-    register s32 linked_actor;
+    register ActorRecord *linked_actor;
     register s32 animation_id;
     s32 motion_position;
     s32 motion_delta;
@@ -203,7 +197,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             entity->unk_B4.parts.mode = 0U;
             do {
                 lookup_offset = actor_index * 4;
-                linked_actor = ((S_8016B0E8_16 *)((lookup_offset + actors_page->unk_3D7C)))->unk_AC;
+                linked_actor = ((ActorRecord *)(lookup_offset + actors_page->unk_3D7C))->unk_AC.address;
                 if (linked_actor != 0) {
                     clear_actor_action_markers(linked_actor);
                     actor_slot = (void *)(lookup_offset + actors_page->unk_3D7C);

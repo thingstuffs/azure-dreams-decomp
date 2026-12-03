@@ -5,6 +5,7 @@
 #include "shared/town_object.h"
 
 #include "shared/object_index_slots.h"
+#include "town/person/action_heading_tables.h"
 
 
 

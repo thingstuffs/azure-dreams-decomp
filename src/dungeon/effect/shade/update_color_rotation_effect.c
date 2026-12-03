@@ -2,45 +2,19 @@
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/object_flags.h"
+#include "shared/object_node.h"
 #include "m2c_compat.h"
 #include "records/Rec_D_80082E80.h"
 #include "sdk/libc.h"
 #include "dungeon/effect/shade.h"
 
-typedef struct S_818C3448_0_pre {
-    u16 unk_00;
-} S_818C3448_0_pre;   /* the 0x2 bytes before arg0 in func_818C3448, addressed as arg0[-1] */
-
-typedef struct S_818C3448_0 {
-    void * unk_00;
-    u8 pad_04[0xA];
-    u16 unk_0E;
-    s16 unk_10;
-    u16 unk_12;
-    s16 unk_14;
-} S_818C3448_0;   /* arg0 in func_818C3448 */
-
-typedef struct S_818C3448_1 {
-    u8 pad_00[0xC];
-    u16 unk_0C;
-} S_818C3448_1;
-
 s32 create_random_rotation_effect();
 s32 create_dimmed_copy_effect();
 
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
-    s32 f14;
-} Func818C3448State;
-
 /* Update the effect's color, rotation, growth, motion, and phase transitions. */
 void animate_color_cycling_sprite_burst(void *effect_arg, void *motion_arg, SpriteFrameState *visual) {
-    Func818C3448State *motion = motion_arg;
-    S_818C3448_0 *effect = effect_arg;
+    ObjectPosition *motion = (ObjectPosition *)motion_arg;
+    ColorCyclingBurstEffect *effect = (ColorCyclingBurstEffect *)effect_arg;
     s16 scale;
     s32 color_bits;
     s16 color_cycle;
@@ -62,14 +36,14 @@ void animate_color_cycling_sprite_burst(void *effect_arg, void *motion_arg, Spri
     s32 random_bias;
     u16 burst_phase;
     u16 wait_phase;
-    S_818C3448_1 *owner;
+    DirectedMovementSpell *owner;
 
-    owner = effect->unk_00;
-    owner->unk_0C = (u16) (owner->unk_0C + 1);
-    next_tick = (s16) (effect->unk_12 + 1);
+    owner = effect->owner;
+    owner->active_child_count = (u16) (owner->active_child_count + 1);
+    next_tick = (s16) (effect->color_step + 1);
     color_cycle = next_tick;
-    effect->unk_10++;
-    effect->unk_12 = (u16) next_tick;
+    effect->elapsed_ticks++;
+    effect->color_step = (u16) next_tick;
     color_cycle = (color_cycle % 7) + 1;
     advance_sprite_animation_and_textures(visual);
     color_bits = (s16) color_cycle;
@@ -82,36 +56,36 @@ void animate_color_cycling_sprite_burst(void *effect_arg, void *motion_arg, Spri
     visual->color.c.r = (s8) ((color_bias >> 2) << 7);
     visual->color.c.g = (s8) ((s32) (((s16) half_color - (((s32) ((s16) half_color + ((u32) (half_color << 0x10) >> 0x1F)) >> 1) * 2)) << 0x10) >> 9);
     visual->color.c.b = (s8) ((s32) ((color_bits - (half_color * 2)) << 0x10) >> 9);
-    phase = effect->unk_0E;
-    wait_phase = effect->unk_0E;
+    phase = effect->phase;
+    wait_phase = effect->phase;
     switch (phase) {
     case 0:
         full_scale = 0x1400;
-        scale = (full_scale / (s16) effect->unk_14) * effect->unk_10;
+        scale = (full_scale / effect->duration) * effect->elapsed_ticks;
         visual->scale_y = scale;
         visual->scale_x = scale;
-        position_x = motion->f0;
-        velocity_x = motion->fC;
-        velocity_y = motion->f10;
-        velocity_z = motion->f14;
-        motion->f0 = position_x + velocity_x;
-        motion->f4 = (s32) (motion->f4 + velocity_y);
-        motion->f8 = (s32) (motion->f8 + velocity_z);
-        elapsed = effect->unk_10;
-        duration = effect->unk_14;
+        position_x = motion->x.v;
+        velocity_x = motion->velocity_x.v;
+        velocity_y = motion->velocity_y.v;
+        velocity_z = motion->velocity_z.v;
+        motion->x.v = position_x + velocity_x;
+        motion->y.v = (s32) (motion->y.v + velocity_y);
+        motion->z.v = (s32) (motion->z.v + velocity_z);
+        elapsed = effect->elapsed_ticks;
+        duration = effect->duration;
         if (elapsed < duration) {
             return;
         }
-        burst_phase = effect->unk_0E;
-        effect->unk_10 = 0U;
-        effect->unk_0E = burst_phase + 1;
+        burst_phase = effect->phase;
+        effect->elapsed_ticks = 0U;
+        effect->phase = burst_phase + 1;
         return;
     case 1:
-        if (effect->unk_10 < 0xC) {
+        if (effect->elapsed_ticks < 0xC) {
             return;
         }
-        effect->unk_0E = wait_phase + 1;
-        effect->unk_10 = 0;
+        effect->phase = wait_phase + 1;
+        effect->elapsed_ticks = 0;
         return;
     case 2:
         create_dimmed_copy_effect(effect, motion, visual);
@@ -125,16 +99,16 @@ void animate_color_cycling_sprite_burst(void *effect_arg, void *motion_arg, Spri
             opposite_bias = angle + 0x17FF;
         }
         create_random_rotation_effect(effect, motion, (s16) (opposite_angle - ((opposite_bias >> 0xC) << 0xC)));
-        if (effect->unk_10 < 0x21) {
+        if (effect->elapsed_ticks < 0x21) {
             return;
         }
-        burst_phase = effect->unk_0E;
-        effect->unk_10 = 0U;
-        effect->unk_0E = burst_phase + 1;
+        burst_phase = effect->phase;
+        effect->elapsed_ticks = 0U;
+        effect->phase = burst_phase + 1;
         return;
     case 3:
         if (visual->flags & 0x6000) {
-            ((S_818C3448_0_pre *)effect)[-1].unk_00 = (u16) (((S_818C3448_0_pre *)effect)[-1].unk_00 | 0x8000);
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         return;

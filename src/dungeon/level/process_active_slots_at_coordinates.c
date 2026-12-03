@@ -2,14 +2,7 @@
 #include "dungeon/level.h"
 
 
-typedef struct {
-    u8 unused0[6];
-    u8 x;
-    u8 y;
-    u8 unused8[0x10];
-} Status;
-
-extern Status dungeon_floor_object_positions[];
+#include "dungeon/level/floor_object_positions.h"
 
 /* Process each active slot at the given coordinates. */
 void process_active_slots_at_coordinates(s16 x, s16 y) {

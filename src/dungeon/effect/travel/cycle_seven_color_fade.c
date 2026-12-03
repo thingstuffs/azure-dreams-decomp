@@ -45,7 +45,7 @@ void lower_animated_sprite(ColoredOffsetSpriteBody *counter_state, ObjectPositio
     value_state->z.v = (s32) (value_state->z.v + 0xFFF60000);
     advance_sprite_animation_and_textures(status);
     if (status->flags & 0x6000) {
-        ((B28_818B68B8_S_818B68B8_0_pre *)counter_state)[-1].unk_00 = (u16) (((B28_818B68B8_S_818B68B8_0_pre *)counter_state)[-1].unk_00 | 0x8000);
+        NODE_HEADER(counter_state)->flags = (u16) (NODE_HEADER(counter_state)->flags | 0x8000);
         object_flag_block.flags = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
@@ -230,7 +230,7 @@ void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *rende
             color_out->rgb.at02.v = (s8) product_result;
         } else {
             effect->target->flags &= 0xEFFFFFFF;
-            ((B28_818B6AFC_FxEffectPre *)effect)[-1].flags |= 0x8000;
+            NODE_HEADER(effect)->flags |= 0x8000;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
     }
@@ -690,7 +690,7 @@ void update_seven_color_spark_effect(B28_818B78E8_S818B78E8_Obj *obj, ObjectPosi
 
     case 3:
         if (gfx->flags & 0x6000) {
-            *((u16 *)obj - 1) = (u16) (*((u16 *)obj - 1) | 0x8000);
+            NODE_HEADER(obj)->flags = (u16) (NODE_HEADER(obj)->flags | 0x8000);
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         }
     }
@@ -769,7 +769,7 @@ void advance_spinning_effect_motion(B28_818B7D3C_OwnerState *owner, ObjectPositi
     vec->z.v += vec->velocity_z.v;
 
     if ((s16)owner->counter > owner->limit) {
-        ((u16 *)owner)[-1] |= NODE_REMOVE;
+        NODE_HEADER(owner)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -1040,7 +1040,7 @@ advance_phase:
             break;
         }
         g_dungeon_status.active_actor = 0;
-        (*(u16 *)((u8 *)state + -2)) = (u16) ((*(u16 *)((u8 *)state + -2)) | NODE_REMOVE);
+        NODE_HEADER(state)->flags = (u16) ((NODE_HEADER(state)->flags) | NODE_REMOVE);
         (*&object_flag_block.flags) = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
         break;
     case 6:

@@ -32,8 +32,8 @@ typedef struct ViewColorFlashState {
 } ViewColorFlashState;
 
 void *append_value_sign(s32 value, u8 *buffer);
-struct S_800491F4;
-struct S_800491F4 *create_item_window_chain(struct S_800491F4 **context);
+struct ItemMenuPart;
+struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts);
 struct DungeonItemEntry;
 u8 *append_item_name_with_affixes(struct DungeonItemEntry *entry, u8 *value);
 void create_view_color_flash(s32 payload, s16 trigger_event);
@@ -224,8 +224,5 @@ extern u8 D_800DDC42;
 
 extern u8 egg_reversion_message[0x1E];
 extern SpriteSourceEntry scattered_particle_sprite_source;
-
-u8 *append_entity_display_text(void *record_arg, u8 *out);
-u8 *clear_byte_and_advance(u8 *byte_ptr);
 
 #endif

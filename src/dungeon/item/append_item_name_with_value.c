@@ -41,7 +41,7 @@ u8 *append_item_name_with_value(DungeonItemEntry *data, u8 *buffer) {
         kind = data->kind;
         switch (kind) {
         case ITEM_KIND_BALL:
-            if (!(data->unk_03 & 0x80)) {
+            if (!(data->flags & 0x80)) {
                 format = ball_charge_bracket_text_pointer;
                 value = data->amount;
                 *out++ = *format++;
@@ -58,7 +58,7 @@ u8 *append_item_name_with_value(DungeonItemEntry *data, u8 *buffer) {
         case ITEM_KIND_TRAP:
             break;
         default:
-            if (!(data->unk_03 & 0x80)) {
+            if (!(data->flags & 0x80)) {
                 value = data->amount;
                 if (value != 0) {
                     out = append_value_sign(value, out);

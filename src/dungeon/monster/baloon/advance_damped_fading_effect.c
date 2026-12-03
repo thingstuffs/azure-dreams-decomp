@@ -33,7 +33,7 @@ void advance_damped_fading_effect(DirectionalRandomVelocityEffectBody *effect, O
     ticks_left = *(u16 *)((u8 *)effect + 0xC) - 1;
     effect->lifetime = ticks_left;
     if ((ticks_left << 16) <= 0) {
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }

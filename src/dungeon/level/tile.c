@@ -1129,7 +1129,7 @@ void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
                     state_code = 0x14;
                 }
             }
-            held_item_record.unk_03 = (u8)state_code;
+            held_item_record.flags = (u8)state_code;
             held_item_record.amount = 0;
         }
         return spawned;

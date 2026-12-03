@@ -16,7 +16,7 @@ void confirm_selected_entry(GridMenuObject *state) {
 
     selected_entry = (DungeonItemEntry *)(state->selected_index * sizeof(*selected_entry) + (unsigned long)state->entry_base);
     if (selected_entry->kind != 0x16) {
-        if (!(selected_entry->unk_03 & 0x80)) {
+        if (!(selected_entry->flags & 0x80)) {
             if (check_entry_limit_or_combined_value(state) != 0) {
                 SD_Call(AUDIO_MENU_CONFIRM);
                 toggle_selected_entry_flag(state);

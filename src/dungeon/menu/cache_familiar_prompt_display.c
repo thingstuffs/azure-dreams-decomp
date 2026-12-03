@@ -102,9 +102,9 @@ static RECT cached_familiar_backdrop_rect = {-23, -8, 46, 16};
 
 void build_familiar_backdrop(CachedFamiliarBackdrop *backdrop)
 {
-    fill_primitive_pair(backdrop->lines, (u8 *)&cached_familiar_backdrop_rect);
-    build_tinted_gradient_rect(backdrop->gradient, (u8 *)&cached_familiar_backdrop_rect,
-                                            (u8 *)&shared_primitive_color);
+    fill_primitive_pair(backdrop->lines, &cached_familiar_backdrop_rect);
+    build_tinted_gradient_rect((u8 *)&backdrop->gradient, &cached_familiar_backdrop_rect,
+                               &shared_primitive_color);
 }
 
 CachedFamiliarPromptNode *open_familiar_prompt(ObjectNodeHeader *owner, ActorRecord *actor,

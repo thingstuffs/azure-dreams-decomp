@@ -50,10 +50,10 @@ print_message:
     }
 
     item_data = item;
-    if (item_data->unk_03 & 0x20) {
+    if (item_data->flags & 0x20) {
         message_id = get_unused_text_buffer();
         text_cursor = write_text_byte_and_advance(8, message_id);
-        if (item_data->unk_03 & 0x40) {
+        if (item_data->flags & 0x40) {
             play_sound_if_enabled(0x70A);
             text_cursor = append_item_name_with_value(item_data, text_cursor);
             message = dungeon_item_held_cursed_cannot_remove_tail_message;

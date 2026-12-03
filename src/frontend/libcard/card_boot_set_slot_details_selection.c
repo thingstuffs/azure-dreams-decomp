@@ -1,12 +1,13 @@
 #include "common.h"
 #include "m2c_compat.h"
 #include "frontend/libcard.h"
+#include "frontend/libcard/message.h"
 
 
 
 /* Stores two object values and runs the associated update routines. */
 void card_boot_set_slot_details_selection(ObjectNodeHeader *object, s32 value_7c, s32 value_80) {
-    CardSlotDetails *object_data;
+    CardFileListPanel *object_data;
 
     if (object != 0) {
         object_data = NODE_BODY(object);

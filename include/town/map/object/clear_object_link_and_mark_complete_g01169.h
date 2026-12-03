@@ -27,7 +27,5 @@ extern u8 D_800BB6C4[];
 /* Functions defined in this translation unit. */
 #include "town/map/object.h"
 void init_lit_mesh_object(void *object_id, ObjectPosition *object, struct LitMeshSprite *sprite);
-void init_static_object_long_delay(void *object, ObjectPosition *context, struct LitMeshSprite *state);
-void init_static_object_short_delay(void *object, ObjectPosition *context, struct LitMeshSprite *state);
 
 #endif

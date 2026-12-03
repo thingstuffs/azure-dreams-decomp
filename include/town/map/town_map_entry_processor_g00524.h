@@ -10,13 +10,6 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 
-typedef struct S_8008EC14_node {
-    u8 pad0[0x10];
-    void *field_0x10;
-    u8 pad14[0x20 - 0x14];
-    s32 field_0x20;
-} S_8008EC14_node;
-
 #include "town/map/position.h"
 /* extern */
 extern u8 town_map_packed_pixels[0x2000];
@@ -25,9 +18,6 @@ extern void *town_map_processor[];
 extern s32 D_8008C304[];
 
 /* Functions defined in this translation unit. */
-void upload_town_movie_pixels(void);
-struct TownMapEntryProcessorBody;
-void advance_index_and_mark_completion(struct TownMapEntryProcessorBody *processor);
 void create_town_map_entry_processor(void);
 
 #endif

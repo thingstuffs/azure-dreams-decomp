@@ -4,14 +4,15 @@
 #include "engine/audio/sequence.h"
 #include "engine/town.h"
 #include "frontend/libcard.h"
+#include "frontend/libcard/message.h"
 #include "main.h"
 
 
 /* Builds status text and assigns it to two or three display nodes. */
-void card_boot_format_empty_slot_guidance(CardSlotDetails *context)
+void card_boot_format_empty_slot_guidance(CardFileListPanel *context)
 {
-    u8 text_buf[0x40];
-    u8 number_buf[0x10];
+    char text_buf[0x40];
+    char number_buf[0x10];
     s32 mode_one;
     s32 state;
     s32 below_three;
@@ -36,25 +37,20 @@ void card_boot_format_empty_slot_guidance(CardSlotDetails *context)
         if (below_three != 0) {
             void **table;
             void *message_buffer;
-            s32 selected_entry;
 
             decode_fullwidth_text(first_buffer, card_low_space_heading_message, 1);
             message_buffer = context->text_buffers[1];
             table = card_low_space_guidance_lines;
-            selected_entry = mode_one << 2;
-            decode_fullwidth_text(message_buffer, *(void **)((u8 *)table + selected_entry), 1);
+            decode_fullwidth_text(message_buffer, table[mode_one], 1);
             decode_fullwidth_text(context->text_buffers[2], table[2], 1);
             node_count = 3;
         } else {
             {
                 void **table;
-                s32 selected_entry;
-
                 table = card_available_space_guidance_lines;
-                selected_entry = mode_one << 2;
-                decode_fullwidth_text(first_buffer, *(void **)((u8 *)table + selected_entry), 1);
+                decode_fullwidth_text(first_buffer, table[mode_one], 1);
             }
-            format_fullwidth_decimal(state / 3, number_buf);
+            format_fullwidth_decimal(state / 3, (u8 *)number_buf);
             strcpy(text_buf, number_buf);
             strcat(text_buf, card_available_slots_suffix_text);
             text_buffer = context->text_buffers[1];
@@ -74,12 +70,12 @@ void card_boot_format_empty_slot_guidance(CardSlotDetails *context)
             node_value = 0x110;
             buffer_offset = 0x84;
             do {
-                CardDetailDisplayNode *node;
+                CardFileListEntry *node;
 
-                node = context->text_nodes[text];
-                node->payload.data = (u8 *)context + buffer_offset;
-                node->block->fields.x = node_kind;
-                node->block->fields.y = node_value;
+                node = context->pointers[4 + text];
+                node->display.payload.data = (u8 *)context + buffer_offset;
+                node->display.block->fields.x = node_kind;
+                node->display.block->fields.y = node_value;
                 buffer_offset += 0x180;
                 text += 1;
                 node_value += 0x10;
@@ -89,15 +85,14 @@ void card_boot_format_empty_slot_guidance(CardSlotDetails *context)
 }
 
 /* Initialize two resource buffers and assign them to vertically spaced entries. */
-void card_boot_format_default_empty_slot_guidance(CardSlotDetails *context) {
+void card_boot_format_default_empty_slot_guidance(CardFileListPanel *context) {
     s32 entry_index;
     s16 x;
     s16 y;
     s32 buffer_offset;
     void *buffer;
-    CardDetailDisplayNode *entry;
+    CardFileListEntry *entry;
     MenuDisplayBlock *position;
-    void *entry_cursor;
 
     decode_fullwidth_text(context->text_buffers[0], card_empty_slot_guidance_lines[0], 1);
     decode_fullwidth_text(context->text_buffers[1], card_empty_slot_guidance_lines[1], 1);
@@ -105,23 +100,21 @@ void card_boot_format_default_empty_slot_guidance(CardSlotDetails *context) {
     x = 0xA9;
     y = 0x110;
     buffer_offset = 0x84;
-    entry_cursor = context;
     do {
         buffer = (u8 *)context + buffer_offset;
-        entry = ((CardSlotDetails *)entry_cursor)->text_nodes[0];
+        entry = context->pointers[4 + entry_index];
         buffer_offset += 0x180;
-        position = entry->block;
-        entry_cursor = (u8 *)entry_cursor + 4;
-        entry->payload.data = buffer;
+        position = entry->display.block;
+        entry->display.payload.data = buffer;
         position->fields.x = x;
         entry_index += 1;
-        entry->block->fields.y = y;
+        entry->display.block->fields.y = y;
         y += 0x10;
     } while (entry_index < 2);
 }
 
 /* Dispatch to a handler based on the object's table entry and state. */
-void card_boot_refresh_slot_details(CardSlotDetails *object)
+void card_boot_refresh_slot_details(CardFileListPanel *object)
 {
     CardSaveSlot *entry_table;
     register s32 state;

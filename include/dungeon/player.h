@@ -28,7 +28,7 @@ void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_po
 void begin_player_sleep_action(void *record, ObjectPosition *unused, void *object, ActorRecord *entity);
 void begin_player_wait_turn(ActorRecord *state, ObjectPosition *mode, void *sprite, ActorRecord *entity);
 s32 begin_selected_target_level_up(ActorRecord *actor_state, void *action_arg, void *sprite, ActorRecord *target);
-s32 begin_target_flagged_action(void *actor, s32 action_arg, SpriteFrameState *unused, ActorRecord *target);
+s32 begin_target_flagged_action(PlayerRecord *player, s32 action_arg, SpriteFrameState *unused, ActorRecord *target);
 void begin_wake_nearby_monsters(ActorRecord *state_ptr, void *value, SpriteFrameState *target_ptr, ActorRecord *angle_ptr);
 void begin_familiar_deployment_change(ActorRecord *obj, s32 unused, void *display, s32 mode, s16 variant);
 void clear_player_linked_action_flags(void);
@@ -48,7 +48,7 @@ void begin_player_push(struct Rec_func_8008ACDC_arg0 *action, s32 context, Sprit
     s16 move_state);
 void process_dungeon_menu_selection(PlayerRecord *state, s32 context, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
-void update_player_push(ActorRecord *actor, void *motion, SpriteFrameState *sprite, ActorRecord *model);
+void update_player_push(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *model);
 
 void update_active_nodes_and_render_frame(void);
 void queue_framebuffer_strip_quads(void);

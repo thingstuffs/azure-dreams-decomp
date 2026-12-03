@@ -38,7 +38,6 @@ typedef struct S_80173B98_2 {
 } S_80173B98_2;   /* arg2 in update_pulunpa_behavior */
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void update_pulunpa_parent_motion(void *object_arg, ObjectPosition *context, void *source_arg, ActorRecord *target_arg);
 void func_80174924(ActorRecord *action, ObjectPosition *action_id, SpriteFrameState *entity, ActorRecord *move_state);
 extern s32 select_pulunpa_action(ActorRecord *object, s32 query_x, void *query_y, s32 action_override);
 s32 select_nearby_target_and_start_action(ActorRecord *action_state, ObjectPosition *unused, SpriteFrameState *actor_pos_arg, ActorRecord *actor);

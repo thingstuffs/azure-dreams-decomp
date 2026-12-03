@@ -13,6 +13,7 @@
 
 
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "dungeon/monster/garuda/direction_frames.h"
 
 /* Advances the actor animation sequence and resets its action state on completion. */
 void complete_garuda_attack_animation(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite,

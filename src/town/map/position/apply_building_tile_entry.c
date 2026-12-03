@@ -1,6 +1,7 @@
 #include "common.h"
 #include "town/map.h"
 #include "town/map/position.h"
+#include "town/map/building_tiles.h"
 
 
 /* Apply the selected table entry at the given coordinates. */

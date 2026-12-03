@@ -8,7 +8,7 @@
 
 /*
  * Computes and publishes a position offset for a matching primary key, requiring a second key
- * match for town_position_callback_address. Clears town_overlap_origin when neither key list
+ * match for invoke_object_state_callback. Clears town_overlap_origin when neither key list
  * matches.
  */
 void dispatch_fallback_position(TownPlayerRecord *entry, ObjectPosition *forwarded_a, SpriteFrameState *sprite)

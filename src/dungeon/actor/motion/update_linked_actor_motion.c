@@ -10,15 +10,15 @@ s32 update_linked_actor_motion(void *state_data, ObjectPosition *transform, Spri
     ActorRecord *state = state_data;
 
     s16 ticks_left;
-    void *linked_transform;
+    ObjectPosition *linked_transform;
 
     if (config->flags & 0x8000) {
         state->action_timer = 0;
     }
     if (state->action_timer != 0) {
         linked_transform = NODE_HEADER(object->target)->position;
-        transform->velocity_x.v = *(s32 *)((u8 *)linked_transform + 0xC);
-        transform->velocity_y.v = *(s32 *)((u8 *)linked_transform + 0x10);
+        transform->velocity_x.v = linked_transform->velocity_x.v;
+        transform->velocity_y.v = linked_transform->velocity_y.v;
     }
     ticks_left = state->action_timer - 1;
     state->action_timer = ticks_left;

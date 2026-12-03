@@ -1334,7 +1334,7 @@ void advance_timed_attack_animation_and_damage(ActorRecord *action, ObjectPositi
     case 3:
         if (sprite->flags & 0xE000) {
             spend_actor_mp(actor, 0x100);
-            action->unk_8C.address = ((u8 *)update_snowman_behavior);
+            action->unk_8C.handler = update_snowman_behavior;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -1464,7 +1464,7 @@ use_kind:
     }
     advance_status_timers(action);
     (*(u8 *)&action->pending_turn_updates)--;
-    actor->unk_8C.address = ((u8 *)update_snowman_behavior);
+    actor->unk_8C.handler = update_snowman_behavior;
     action->target_tile_y = 0;
     action->target_tile_x = 0;
     action->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -1510,8 +1510,7 @@ case 2:
     return;
 
 case 3:
-    kind_data = ((u8 *)(&g_dungeon_status));
-    if (((R10_80173280_S_80173280_7 *)kind_data)->unk_0C == 0) {
+    if (g_dungeon_status.active_actor == 0) {
         actor->action_timer = 0;
     }
     actor->action_timer--;
@@ -1526,7 +1525,7 @@ case 3:
     motion->velocity_y.v = 0;
     motion->velocity_x.v = 0;
     set_record_integer_tile_center(motion, tile_arg->tile_x, tile_arg->tile_y);
-    if (*(u8 **)&tile_arg->frameTable != snowman_direction_frames) {
+    if (tile_arg->frameTable != snowman_direction_frames) {
         u8 *frame_table = snowman_direction_frames;
         (tile_arg->frameTable) = frame_table;
         select_sprite_entry(tile_arg,
@@ -1534,11 +1533,11 @@ case 3:
             0);
         tile_arg->flags &= 0xF7FF;
     }
-    if (((R10_80173280_S_80173280_7 *)kind_data)->unk_0C != 0) {
+    if (g_dungeon_status.active_actor != 0) {
         return;
     }
-    ((R10_80173280_S_80173280_7 *)kind_data)->unk_0A--;
-    actor->unk_8C.address = ((u8 *)update_snowman_behavior);
+    g_dungeon_status.activity_counts.parts.pending_action_count--;
+    actor->unk_8C.handler = update_snowman_behavior;
     advance_status_timers(action);
     action->target_tile_y = 0;
     action->target_tile_x = 0;
@@ -1677,7 +1676,7 @@ void advance_snowman_hit_recoil(ActorRecord *action, ObjectPosition *motion, Spr
                 g_dungeon_status.pending_display_owner = entity_ref & 0x7FFFFFFF;
             }
         }
-        action->unk_8C.address = ((void *)update_snowman_behavior);
+        action->unk_8C.handler = update_snowman_behavior;
         return;
     }
 }
@@ -1807,7 +1806,7 @@ void advance_snowman_status_action(ActorRecord *action, ObjectPosition *context,
                 snowman_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
                 0);
             if (sprite_in->flags & 0x8000) {
-                action->unk_8C.address = ((void *)update_snowman_behavior);
+                action->unk_8C.handler = update_snowman_behavior;
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1820,7 +1819,7 @@ void advance_snowman_status_action(ActorRecord *action, ObjectPosition *context,
             snowman_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor_in->facing + 0x100) >> 9) & 7],
             0);
         if (sprite_in->flags & 0x8000) {
-            action->unk_8C.address = ((void *)update_snowman_behavior);
+            action->unk_8C.handler = update_snowman_behavior;
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count++;
@@ -1834,7 +1833,7 @@ void advance_snowman_status_action(ActorRecord *action, ObjectPosition *context,
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
 
-        action->unk_8C.address = ((void *)update_snowman_behavior);
+        action->unk_8C.handler = update_snowman_behavior;
 
         return;
     }
@@ -2205,7 +2204,7 @@ void advance_directional_attack_sequence(ActorRecord *action, ObjectPosition *po
 
     case 3:
         spend_actor_mp(entity, 0x400);
-        action->unk_8C.address = ((void *)update_snowman_behavior);
+        action->unk_8C.handler = update_snowman_behavior;
         g_dungeon_status.active_actor = 0;
         (entity->action_flags) &= 0x7FFF;
         break;
@@ -2579,6 +2578,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
         }
         {
             ObjectNodeHeader *effect = object_data;
+            SpriteFrameState *sprite;
 
             effect->update_callback = ((u8 *)restore_snowman_scene_tint);
             register_node(effect, ((u8 *)project_snowman_sprite_chain));
@@ -2588,10 +2588,11 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
             effect->position->y.v = position->y.v;
             (*(s16 *)snowman_sprite_vertex_y_offset) = -2;
             effect->position->z.v = position->z.v;
-            object_data = effect->sprite;
-            ((SpriteFrameState *)object_data)->scale_y = 0x1000;
-            ((SpriteFrameState *)object_data)->scale_x = 0x1000;
-            ((SpriteFrameState *)object_data)->color.word = 0x00808080;
+            sprite = effect->sprite;
+            object_data = sprite;
+            sprite->scale_y = 0x1000;
+            sprite->scale_x = 0x1000;
+            sprite->color.word = 0x00808080;
         }
         {
             s16 resource_index = lookup_masked_byte_table(actor) - 1;
@@ -2656,15 +2657,16 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
         actor->target->facing = actor->facing;
         {
             ActorRecord *linked_state = actor->target;
+            SpriteFrameState *sprite;
             s32 direction;
             u8 *direction_frames;
 
-            object_data = NODE_HEADER(linked_state)->sprite;
+            sprite = NODE_HEADER(linked_state)->sprite;
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + linked_state->facing + 0x100) >> 9) & 7;
-            direction_frames = ((R10_80175398_S_80175398_2 *)object_data)->unk_2C;
-            select_indirect_table_entry(object_data, direction_frames[direction], ((R10_80175398_S_80175398_2 *)object_data)->unk_04);
+            direction_frames = (u8 *)sprite->frameTable;
+            select_indirect_table_entry(sprite, direction_frames[direction], sprite->unk_04);
+            sprite->flags &= 0xFFFE;
         }
-        ((R10_80175398_S_80175398_2 *)object_data)->unk_14 &= 0xFFFE;
     }
 
     case 8:

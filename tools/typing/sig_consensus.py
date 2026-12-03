@@ -21,7 +21,7 @@ Floor classes:
   return_width         a site needs a narrow return the definition cannot publish (or vice versa) and
                        the wide prototype is not neutral there either
   unprobeable          a site could not be probed (no recipe, included fragment, uncalibrated control)
-  name_hold            the planner holds the name itself (no single definition, K&R, varargs, ...)
+  name_hold            the planner holds the name itself (no single definition, K&R, varargs, no probed sites)
 """
 from __future__ import annotations
 
@@ -72,8 +72,9 @@ def decide(name, owner, definition, sites, abi=None, hold=None, candidates=('D',
     rec = dict(name=name, owner=owner, definition=definition, abi=abi or {}, sites=len(sites),
                unbuilt=sorted(s['path'] for s in sites if s.get('unbuilt')))
     sites = [s for s in sites if not s.get('unbuilt')]
-    if hold:
-        rec.update(status='refused', floor_class='name_hold', reason=hold, blocking=[], partitions=[])
+    if hold or not sites:
+        rec.update(status='refused', floor_class='name_hold', reason=hold or 'no_probed_site',
+                   blocking=[], partitions=[])
         return rec
     callee_arity = None
     if abi and abi.get('arity') and len(abi['arity']) == 1:

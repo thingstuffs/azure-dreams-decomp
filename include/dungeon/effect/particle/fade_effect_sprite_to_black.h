@@ -3,6 +3,7 @@
 #ifndef DUNGEON_OVL_184C800_H
 #define DUNGEON_OVL_184C800_H
 #include "common.h"
+#include "dungeon/effect/spell_effect.h"
 #include "m2c_compat.h"
 #include "modules/dungeon_native_abi.h"
 #include "shared/dir_step.h"
@@ -15,143 +16,34 @@
 #include "dungeon/item/actor_target.h"
 #include "sdk/rand.h"
 
-typedef struct S_8182C800_1 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x34];
-    s32 unk_60;
-    u8 pad_64[0xE];
-    s8 unk_72;
-    s8 unk_73;
-} S_8182C800_1;   /* temp_s7 in func_8002401C */
+/* Projectile state installed by the spell effect loader. */
+typedef struct DirectionalProjectileBody {
+    SpellEffectHeader spell;
+    u32 child_flags;
+    u8 pad_10[0x34];
+    s32 step_x;
+    s32 step_y;
+    s32 step_z;
+    s16 steps_left;
+    s16 initial_steps;
+} DirectionalProjectileBody;
 
-typedef struct S_8182C800_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-} S_8182C800_2;   /* sp68 in func_8002401C */
-
-typedef struct S_8182C800_3 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} S_8182C800_3;   /* temp_a1_2 in func_8002401C */
-
-
-typedef struct S_8182C800_6 {
-    void *unk_00;
-    s8 unk_04;
-    s8 unk_05;
-    u8 pad_06[0x2];
-    s32 unk_08;
-    s32 unk_0C;
-    s16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    u8 pad_16[0x6];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_8182C800_6;   /* work_s5 in func_8002401C */
-
-typedef struct S_8182C800_7 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_8182C800_7;   /* page_a in func_8002401C */
-
-typedef struct S_8182C800_8 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    M2C_UNK * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_8182C800_8;   /* temp_s4 in func_8002401C */
-
-   /* temp_a1_3 in func_8002401C */
-
-   /* temp_a1_4 in func_8002401C */
-
-   /* temp_a0_7 in func_8002401C */
-
-typedef struct S_8182C800_14 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_8182C800_14;   /* state1_tex in func_8002401C */
-
-typedef struct S_8182C800_16 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_8182C800_16;   /* page_e in func_8002401C */
-
-typedef struct S_8182C800_17 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_8182C800_17;   /* page_b in func_8002401C */
-
-   /* temp_a0_11 in func_8002401C */
-
-   /* temp_a0_12 in func_8002401C */
-
-typedef struct S_8182C800_21 {
-    u8 pad_00[0x4];
-    s32 unk_04;
-} S_8182C800_21;   /* page_d in func_8002401C */
-
-   /* D_800814A0 in func_8002401C */
-
-
-typedef struct S_8182D544_0_pre {
-    u16 unk_00;
-} S_8182D544_0_pre;   /* the 0x2 bytes before arg0 in func_80024D44, addressed as arg0[-1] */
-
-/* Owner link, countdown, and fade phase for a directional sprite effect. */
+/* Owner link, countdown, and fade phase shared by the trail and impact particles. */
 typedef struct SpriteFadeCountdownBody {
-    void *owner;
+    DirectionalProjectileBody *owner;
     u8 pad_04[0x44];
     u16 delay_ticks;
     u8 pad_4A[0x2];
-    u16 phase;
+    s16 phase;
 } SpriteFadeCountdownBody;
-
-typedef struct S_8182D544_1 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-} S_8182D544_1;   /* object in func_80024D44 */
-
-   /* arg2 in func_80024D44 */
-
-typedef struct {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 dx;
-    s32 dy;
-    s32 dz;
-} Motion;
-
-typedef struct {
-    void *child;
-    u8 pad[0x44];
-    u16 count;
-    u16 pad4a;
-    s16 kind;
-} Object;
-
-typedef struct {
-    u8 pad[0x0C];
-    u8 limit;
-    u8 value_d;
-    u8 value_e;
-    u8 pad_f[5];
-    u16 flags;
-} Effect;
 
 extern u8 directional_effect_entries[];
 #include "dungeon/effect/sprite/directional_entries.h"
 extern s32 D_800DEB70;
 void apply_attack_power_and_element_effects();
 s32 get_spell_range();
-extern u8 directional_spell_launch_sprite_frames;
-void update_directional_actor_effect(void *effect, void *motion, void *sprite);
+extern SpriteSourceEntry directional_spell_launch_sprite_frames;
+void update_directional_actor_effect(DirectionalProjectileBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);
-void update_falling_damped_sprite_effect(Object *object, ObjectPosition *motion, SpriteFrameState *effect);
+void update_falling_damped_sprite_effect(SpriteFadeCountdownBody *object, ObjectPosition *motion, SpriteFrameState *effect);
 #endif

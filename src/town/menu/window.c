@@ -762,7 +762,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
     (*(u8 *)((u8 *)object + 0x4C)) = entry->unk_00;
     (*(u8 *)((u8 *)object + 0x4D)) = entry->kind;
     (*(u8 *)((u8 *)object + 0x4E)) = entry->amount;
-    (*(u8 *)((u8 *)object + 0x4F)) = entry->unk_03;
+    (*(u8 *)((u8 *)object + 0x4F)) = entry->flags;
     type = (*(u8 *)((u8 *)object + 0x4D));
 
     if (type == 0x13) {
@@ -872,7 +872,7 @@ s32 kewn_namewin_close_check(void) {
         if (matched_item != 0) {
             strcpy(
                    (void *)(0x80010324 +
-                            ((matched_item->unk_03 & 0x1F) * 0x54)),
+                            ((matched_item->flags & 0x1F) * 0x54)),
                    (void *)0x80010AB4);
         }
     }

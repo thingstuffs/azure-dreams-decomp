@@ -96,13 +96,6 @@ void *spawn_manoeva_from_record(ActorRecord *body, ObjectPosition *unused1, Spri
 void update_manoeva_behavior(ActorRecord *actor_state_in, ObjectPosition *update_context_in, SpriteFrameState *map_object, ActorRecord *actor_data);
 void update_terrain_scaled_actor_effect(struct ManoevaTerrainEffectBody *effect, MovingPosition *out_position, SpriteFrameState *out_render);
 
-extern u8 D_801765E0[];
-extern u8 D_801765E8[9];
-extern u8 D_801765F0[];
-extern u8 D_801765F8[];
-extern u8 D_80176600[];
-extern u8 D_80176648[8];
-extern u8 D_80176660[];
 
 extern u8 dungeon_manoeva_transform_refused_period_message[];
 extern s32 D_80175C60;

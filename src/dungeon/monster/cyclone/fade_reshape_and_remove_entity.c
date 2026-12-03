@@ -70,7 +70,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         distribute_experience_and_report_gains(entity);
         detach_record_and_update_slot_state(entity);
         if (entity->carried_item.kind != 0 &&
-            (entity->carried_item.unk_03 & 0x20) == 0) {
+            (entity->carried_item.flags & 0x20) == 0) {
             create_item_drop_effect(position->x.w.i, position->y.w.i,
                           entity->ground_height, &entity->carried_item);
         }
@@ -85,7 +85,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
             update_map_cell_flags_with_item_limit(effect_color_0, effect_color_1, effect_mask);
         }
         unlink_entity_node((struct EntityLinkNode *)entity);
-        (*(u16 *)((u8 *)entity + -2)) |= NODE_REMOVE;
+        NODE_HEADER(entity)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }
@@ -106,7 +106,7 @@ void fade_reshape_and_remove_entity(ActorRecord *body, ObjectPosition *position,
         update_map_cell_flags_with_item_limit(effect_color_0, effect_color_1, effect_mask);
     }
     unlink_entity_node((struct EntityLinkNode *)entity);
-    (*(u16 *)((u8 *)entity + -2)) |= NODE_REMOVE;
+    NODE_HEADER(entity)->flags |= NODE_REMOVE;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     play_sound_if_enabled(0x609);
 }

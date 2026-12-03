@@ -10,7 +10,6 @@
 #include "shared/object_flags.h"
 #include "shared/object_node.h"
 #include "records/Rec_func_800247B8_arg0.h"
-#include "records/Rec_func_800247B8_arg1.h"
 #include "shared/slus_callbacks.h"
 #include "shared/entity_height_offsets.h"
 #include "sdk/libc.h"
@@ -174,50 +173,55 @@ typedef struct Row_81923534_S_80024D34_0 {
 
 /* Creates and initializes an effect at a random offset from the given position. */
 
-typedef struct Row_8192365C_S_80024E5C_0_pre {
-    u16 unk_00;
-} Row_8192365C_S_80024E5C_0_pre;   /* the 0x2 bytes before arg0 in func_80024E5C, addressed as arg0[-1] */
+/* Phase, caster animation flag, and directional child for the resolved item effect. */
+typedef struct ResolvedItemEffect {
+    struct ActorRecord *owner;
+    u16 *animation_flags;
+    u8 pad_08;
+    u8 kind;
+    s16 phase;
+    u8 pad_0C[0x72];
+    s16 direction;
+    u8 pad_80[4];
+    u16 frame;
+    s16 complete;
+    s16 value;
+    u8 pad_8A[0x16];
+    s8 tile_x;
+    s8 tile_y;
+    u8 pad_A2[6];
+    ObjectNodeHeader *spawned;
+    struct ObjectPosition *motion;
+} ResolvedItemEffect;
 
-typedef struct Row_8192365C_S_80024E5C_0 {
+/* Directional sprite copy allocated by process_resolved_item_value and advanced by its update slot. */
+typedef struct ResolvedItemProjectile {
     u8 pad_00[0x56];
-    u16 unk_56;
-    s16 unk_58;
-    s16 unk_5A;
-    u16 unk_5C;
-    u8 pad_5E[0x2];
-    s16 unk_60;
-    s16 unk_62;
-    u8 pad_64[0xE];
-    u16 unk_72;
-    u8 pad_74[0x14];
-    void * unk_88;
-    void * unk_8C;
-    u8 pad_90[0x8];
-    s32 unk_98;
-    s32 unk_9C;
-    s32 unk_A0;
-} Row_8192365C_S_80024E5C_0;   /* arg0 in func_80024E5C */
-
-
-typedef struct Row_8192365C_S_80024E5C_2 {
-    Fixed1616 unk_00;
-    Fixed1616 unk_04;
-    Fixed1616 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} Row_8192365C_S_80024E5C_2;   /* arg1 in func_80024E5C */
-
-
-typedef struct Row_8192365C_S_80024E5C_4 {
-    u8 pad_00[0x13];
-    u8 unk_13;
-} Row_8192365C_S_80024E5C_4;   /* ((Row_8192365C_S_80024E5C_0 *)arg0)->unk_88 in func_80024E5C */
-
-typedef struct Row_8192365C_S_80024E5C_5 {
-    u8 pad_00[0x86];
-    s16 unk_86;
-} Row_8192365C_S_80024E5C_5;   /* ((Row_8192365C_S_80024E5C_0 *)arg0)->unk_8C in func_80024E5C */
+    u16 burst_scale;
+    s16 phase;
+    s16 phase_timer;
+    s16 range;
+    u8 pad_5E[2];
+    s16 has_target;
+    s16 impact_delay;
+    u8 pad_64[6];
+    u8 kind;
+    u8 pad_6B;
+    u16 direction;
+    u8 pad_6E[4];
+    u16 color_cycle;
+    u8 pad_74[0x10];
+    struct ActorRecord *owner;
+    struct ActorRecord *target;
+    ResolvedItemEffect *controller;
+    s16 target_x;
+    s16 target_y;
+    s16 origin_x;
+    s16 origin_y;
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
+} ResolvedItemProjectile;
 
 /* Update the effect's color cycle, movement, bursts, and destruction. */
 #include "dungeon/system/project_and_queue_visible_shaded_quad.h"
@@ -237,10 +241,10 @@ extern u8 D_80024C0C[16];
 void project_and_queue_shaded_quad(Row_81922998_S_80024198_6 *quad, void *position, void *render_state, s16 depth_bias);
 s32 draw_linked_shaded_quads(void *state, void *position, void *appearance);
 void fade_four_colors_to_black(Row_81922EC4_DungeonColorWork *work);
-void create_randomized_radial_effect(Rec_func_800247B8_arg0 *source, Rec_func_800247B8_arg1 *origin, void *unused_sprite);
+void create_randomized_radial_effect(ResolvedItemProjectile *source, ObjectPosition *origin, void *unused_sprite);
 void update_effect_values_and_expire(Row_819231FC_S_800249FC_1 *object, s32 unused, Row_819231FC_S_800249FC_0 *effect);
-void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, Rec_func_800247B8_arg1 *position, void *unused_sprite);
+void create_positioned_render_effect(Row_819232EC_S_80024AEC_1 *source, ObjectPosition *position, void *unused_sprite);
 void grow_sprite_to_double_scale_and_fade(void *entity_data, s32 unused, SpriteFrameState *effect_data);
-void create_random_offset_effect(void *unused, Rec_func_800247B8_arg1 *origin, void *unused_sprite);
-void update_effect_cycle_and_bursts(Row_8192365C_S_80024E5C_0 *effect, Row_8192365C_S_80024E5C_2 *motion, SpriteFrameState *sprite);
+void create_random_offset_effect(void *unused, ObjectPosition *origin, void *unused_sprite);
+void update_effect_cycle_and_bursts(ResolvedItemProjectile *effect, ObjectPosition *motion, SpriteFrameState *sprite);
 #endif

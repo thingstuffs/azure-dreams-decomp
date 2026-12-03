@@ -92,8 +92,6 @@ void begin_golem_attack(ActorRecord *action_state, ObjectPosition *action_contex
 void advance_multi_stage_actor_effect(ActorRecord *body, void *incoming_entity, SpriteFrameState *sprite, ActorRecord *incoming_actor);
 
 extern u8 D_80175F30[];
-extern u8 D_80175F50;
-extern u8 D_80175F60;
 
 extern u8 golem_particle_update_address[];
 

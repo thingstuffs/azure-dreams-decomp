@@ -67,7 +67,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
     u16 start_x;
     u16 second_coord;
     s32 start_depth;
-    u8 * end_depth;
+    MATRIX *end_depth;
     s32 otz2;
     s32 origin_x;
     s32 origin_y;
@@ -78,7 +78,7 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
     u8 right_u;
     u8 bottom_v;
     S_800CEFB8_8 *draw_packet;
-    void *global_base;
+    GpuContext *global_base;
     S_800CEFB8_6 *part;
     GameWork *render_state;
     S_800CEFB8_8 *packet_next;
@@ -93,8 +93,8 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
     scratch->unk_084 = 0;
     scratch->unk_07C = 0;
     scratch->unk_074 = 0;
-    scratch->ordering_table = global_base + 0xB0;
-    packet_next = ((GpuContext *)global_base)->packetCursor;
+    scratch->ordering_table = &global_base->orderTag[GPU_ORDER_DEPTH_BASE];
+    packet_next = global_base->packetCursor;
     sprite->flags = (u16) (sprite->flags | 0x8000);
     scratch->endpoint_x = (u16) endpoints->x.w.i;
     scratch->endpoint_y = (u16) endpoints->y.w.i;
@@ -117,9 +117,9 @@ void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints_arg, Sp
     scratch->segment_angle = ratan2((s16)end_y - (s16)packet_code,
                                 (s16)end_x - (s16)start_x,
                                 (s16)end_x);
-    end_depth = (u8 *)&sprite_projection_matrix;
+    end_depth = &sprite_projection_matrix;
     mean_depth = scratch->sort_depth;
-    ((MATRIX *)(s32 *)end_depth)->t[2] = (s32) (mean_depth * 4);
+    end_depth->t[2] = (s32) (mean_depth * 4);
     sort_depth = mean_depth - depth_bias;
     scratch->sort_depth = sort_depth;
     draw_mode = orient_mode;

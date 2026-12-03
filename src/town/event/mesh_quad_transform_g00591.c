@@ -124,10 +124,14 @@ void transform_and_queue_mesh_quads(S_func_800AC9AC_0 *mesh, Fixed1616 origin[3]
                           (u16)GetTPage(0, 0, 0x140, 0), 0);
 
             length_mask = 0xFF000000;
-            draw_mode[0] = (draw_mode[0] & length_mask) | (OTSLOT() & address_mask);
-            OTSLOT() = (OTSLOT() & length_mask) | ((u32)draw_mode & address_mask);
-            quad->unk_00 = (quad->unk_00 & length_mask) | (OTSLOT() & address_mask);
-            OTSLOT() = (OTSLOT() & length_mask) | ((u32)quad & address_mask);
+            draw_mode[0] = (draw_mode[0] & length_mask) |
+                (scratch->ordering_table[scratch->ordering_depth] & address_mask);
+            scratch->ordering_table[scratch->ordering_depth] =
+                (scratch->ordering_table[scratch->ordering_depth] & length_mask) | ((u32)draw_mode & address_mask);
+            quad->unk_00 = (quad->unk_00 & length_mask) |
+                (scratch->ordering_table[scratch->ordering_depth] & address_mask);
+            scratch->ordering_table[scratch->ordering_depth] =
+                (scratch->ordering_table[scratch->ordering_depth] & length_mask) | ((u32)quad & address_mask);
 
             render_state = render_state_ptr->draw_buffer;
             draw_mode = render_state->packetCursor;
@@ -137,8 +141,10 @@ void transform_and_queue_mesh_quads(S_func_800AC9AC_0 *mesh, Fixed1616 origin[3]
 
             length_mask = 0xFF000000;
             quad_indices += 4;
-            draw_mode[0] = (draw_mode[0] & length_mask) | (OTSLOT() & address_mask);
-            OTSLOT() = (OTSLOT() & length_mask) | ((u32)draw_mode & address_mask);
+            draw_mode[0] = (draw_mode[0] & length_mask) |
+                (scratch->ordering_table[scratch->ordering_depth] & address_mask);
+            scratch->ordering_table[scratch->ordering_depth] =
+                (scratch->ordering_table[scratch->ordering_depth] & length_mask) | ((u32)draw_mode & address_mask);
         } while (*quad_indices != -1);
     }
 }

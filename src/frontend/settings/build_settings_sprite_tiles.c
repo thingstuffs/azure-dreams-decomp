@@ -1,4 +1,3 @@
-#include "engine/graphics/frame_context.h"
 #include "shared/object_node.h"
 #include "engine/graphics/sprite_packet.h"
 #include "shared/gpu_packets.h"
@@ -12,7 +11,6 @@
 /* Builds layered sprite tiles and texture-page commands for each linked node. */
 s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *scroll_state)
 {
-    FrameDrawContextSlot *ctx_ptr;
     s32 layer_offset;
     s32 tile_row;
     s32 tile_col;
@@ -23,11 +21,11 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *s
     s16 screen_x;
     s32 clut_x;
     TexturedSpritePacket *sprite;
-    void *draw_mode;
+    DR_MODE *draw_mode;
     ObjectNodeHeader *next_node;
     GpuContext *ctx;
 
-    ctx_ptr = (FrameDrawContextSlot *)&g_game_work.draw_buffer;
+    GameWork *draw_work = &g_game_work;
 
     do {
         layer_offset = 2;
@@ -38,8 +36,8 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *s
                 tile_y = tile_row << 8;
                 page_x = 0x280;
                 do {
-                    sprite = ctx_ptr->context->packetCursor;
-                    ctx_ptr->context->packetCursor = sprite + 1;
+                    sprite = draw_work->draw_buffer->packetCursor;
+                    draw_work->draw_buffer->packetCursor = sprite + 1;
                     sprite->color_code = 0x505050;
                     SetSprt(sprite);
                     SetSemiTrans(sprite, 1);
@@ -55,15 +53,15 @@ s32 build_settings_sprite_tiles(SettingsScreenBody *node_data, ObjectPosition *s
                     screen_y = (tile_y - scroll_y) + layer_offset;
                     sprite->y = screen_y;
                     sprite->clut = GetClut(clut_x, 0x1F0);
-                    addPrim(&ctx_ptr->context->orderTag[495], sprite);
+                    addPrim(&draw_work->draw_buffer->orderTag[495], sprite);
 
-                    ctx = ctx_ptr->context;
+                    ctx = draw_work->draw_buffer;
                     draw_mode = ctx->packetCursor;
-                    ctx->packetCursor = (u8 *)draw_mode + 0xC;
+                    ctx->packetCursor = draw_mode + 1;
                     SetDrawMode(draw_mode, 0, 0,
                                   GetTPage(1, 3, page_x, tile_y) & 0xFFFF, 0);
                     tile_col -= 1;
-                    addPrim(&ctx_ptr->context->orderTag[495], draw_mode);
+                    addPrim(&draw_work->draw_buffer->orderTag[495], draw_mode);
                     page_x -= 0x80;
                 } while (tile_col >= 0);
                 tile_row += 1;

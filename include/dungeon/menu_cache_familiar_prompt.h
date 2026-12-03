@@ -100,7 +100,7 @@ typedef struct CachedFamiliarCursorShape {
 
 typedef struct CachedFamiliarBackdrop {
     PrimitivePairEntry lines[2];
-    u8 gradient[0x44];
+    GradientRectCommands gradient;
 } CachedFamiliarBackdrop;
 
 void initialize_familiar_cursor_shape(CachedFamiliarCursorShape *shape);
@@ -131,7 +131,7 @@ struct CachedFamiliarPromptPackets {
     u8 pad_00[0x48];
     CachedFamiliarCursorShape cursor;
     CachedFamiliarBackdrop backdrop;
-    u8 pad_B0[0x10];
+    u8 pad_B4[0x0C];
     SpritePartTexture fainted_marker[1];
 };
 

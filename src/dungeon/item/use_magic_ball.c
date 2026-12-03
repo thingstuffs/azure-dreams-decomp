@@ -60,7 +60,7 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, void
     current_object = dungeon_actor_ring_anchor;
     if (object == current_object) {
         callback = &view_reference_entity;
-        data->unk_03 |= 0x20;
+        data->flags |= 0x20;
         active_object = dungeon_actor_ring_anchor;
         ((PlayerRecord *)active_object)->pending_item_action = data;
         begin_mode_selected_item_action(active_object, callback, ((&reference_tile_object)), active_object);
@@ -133,7 +133,7 @@ scan_next:
     } else if (data->amount == 0) {
         display_formatted_context_message(magic_ball_no_charge_message);
         tail_status = ((u8 *)(&g_dungeon_status));
-        data->unk_03 &= 0xDF;
+        data->flags &= 0xDF;
         ((DungeonGlobalStatus *)tail_status)->activity_counts.parts.pending_action_count--;
     } else {
         current_object->action_state_flags &= 0xFF7F;
@@ -158,13 +158,13 @@ scan_next:
         object->target_tile_x = abs(object->target_tile_x);
         object->target_tile_y = abs(object->target_tile_y);
 
-        if (data->unk_03 & 0x20) {
+        if (data->flags & 0x20) {
             if (create_actor_spell_effect(object, &object->abilities[0].id, 0,
                               ((u8 *)dungeon_actor_ring_anchor) + 0x98) == 0) {
                 return 0;
             }
             magic_ball_delay[0] = 16;
-            data->unk_03 &= 0xDF;
+            data->flags &= 0xDF;
         }
 
         delay_timer = magic_ball_delay[0] - 1;

@@ -68,7 +68,7 @@ s32 use_item_to_draw_full_recovery_circle(ActorRecord *target, DungeonItemEntry 
 }
 
 /* Updates a three-stage visual effect, restoring objects and fading the rendered effect. */
-void update_familiar_restoration_effect(DungeonState *state, RenderSource *render_source, u8 *effect_data) {
+void update_familiar_restoration_effect(DungeonState *state, RenderSource *render_source, SpriteFrameState *effect_data) {
     s32 object_index;
     s32 step_index;
     RenderSource *source = render_source;
@@ -77,16 +77,16 @@ void update_familiar_restoration_effect(DungeonState *state, RenderSource *rende
     s16 reset_marker;
     u16 grow_angle;
     u16 fade_angle;
-    void *object_entry;
-    u8 *object;
+    ActorRecord *object_entry;
+    ActorRecord *object;
 
     switch (mode) {
     case 0:
     {
-        u16 effect_scale = *(u16 *)(effect_data + 0x1c);
+        u16 effect_scale = effect_data->scale_x;
         effect_scale += (u16)((0x800 - effect_scale) / state->count);
-        *(u16 *)(effect_data + 0x1c) = effect_scale;
-        *(u16 *)(effect_data + 0x1e) = effect_scale;
+        effect_data->scale_x = effect_scale;
+        effect_data->scale_y = effect_scale;
     }
 
         frames_left = (u16)state->count - 1;
@@ -101,17 +101,17 @@ void update_familiar_restoration_effect(DungeonState *state, RenderSource *rende
             if (object_entry != NULL) {
                 object = object_entry;
                 step_index = 1;
-                *(object + 0x26) = *(object + 0x68);
-                *(object + 0x27) = *(object + 0x69);
+                object->current_attack = object->base_attack;
+                object->current_defense = object->base_defense;
                 do {
                     clear_slots_of_type(object, (s8)step_index);
                     step_index += 1;
                 } while (step_index < 0x21);
-                *(s16 *)(object + 0x64) = reset_marker;
-                *(s32 *)(object + 0x1c) &= 0xfbffe107;
+                object->hp_delta = reset_marker;
+                object->flags1C &= 0xfbffe107;
                 cap_pending_actor_value_delta(object);
-                *(s8 *)(object + 0x24) = reset_marker;
-                *(object + 0x25) = *(object + 0x66);
+                object->mp_fraction = reset_marker;
+                object->mp = object->max_mp;
                 apply_entity_effects(object);
             }
             object_index += 1;
@@ -144,12 +144,12 @@ void update_familiar_restoration_effect(DungeonState *state, RenderSource *rende
     case 2:
         state->particle_height = (s16)((u16)state->particle_height -
             (state->particle_height / state->count));
-        *(effect_data + 0xc) = (u8)(*(effect_data + 0xc) -
-            (*(effect_data + 0xc) / state->count));
-        *(effect_data + 0xd) = (u8)(*(effect_data + 0xd) -
-            (*(effect_data + 0xd) / state->count));
-        *(effect_data + 0xe) = (u8)(*(effect_data + 0xe) -
-            (*(effect_data + 0xe) / state->count));
+        effect_data->color.c.r = (u8)(effect_data->color.c.r -
+            (effect_data->color.c.r / state->count));
+        effect_data->color.c.g = (u8)(effect_data->color.c.g -
+            (effect_data->color.c.g / state->count));
+        effect_data->color.c.b = (u8)(effect_data->color.c.b -
+            (effect_data->color.c.b / state->count));
         step_index = 0;
         do {
             fade_angle = state->orbit_angle + 0x100;

@@ -16,6 +16,7 @@
 #include "shared/object_node.h"
 #include "sdk/libc.h"
 #include "slus.h"
+#include "slus/display_commands.h"
 #include "engine/text.h"
 #include "engine/node/allocation.h"
 #include "shared/dungeon_moving_views.h"
@@ -128,41 +129,47 @@ void *create_actor_status_panel(ActorRecord *owner)
                 prim += 0x30;
             *color_ptr = 0x808080;
             panel_data->commands[prim_index] = prim;
-            *((u8 *) (((s8 *) prim) + 1)) = 0x38U;
-            *((((s8 *) prim) + 2)) = -2;
-            *((((s8 *) prim) + 3)) = -2;
-            *((((s8 *) prim) + 9)) = 0;
-            *((((s8 *) prim) + 8)) = 0;
-            *((((s8 *) prim) + 0xB)) = 0x24;
-            *((((s8 *) prim) + 0xA)) = 0x24;
-            prim_flags = 0xC0;
-            *((u8 *) (((s8 *) prim) + 0)) = prim_flags;
-            count_or_color = 0x202020;
-            blue_color = 0x402020;
-            child_position = 0x204020;
-            red_color = 0x200000;
-            panel_data->box_colors[0] = count_or_color;
-            red_color |= 0x2040;
-            panel_data->box_colors[1] = blue_color;
-            panel_data->box_colors[2] = child_position;
-            panel_data->box_colors[3] = red_color;
-            vertex_color = panel_data->box_colors[0];
-            *((s32 *) (((s8 *) prim) + 4)) = vertex_color;
-            vertex_color = panel_data->box_colors[1];
-            *((s32 *) (((s8 *) prim) + 0xC)) = vertex_color;
-            vertex_color = panel_data->box_colors[2];
-            prim_index++;
-            *((s32 *) (((s8 *) prim) + 0x10)) = vertex_color;
-            red_color_2 = panel_data->box_colors[3];
-            vertex_color = (u8) ((*((u8 *) (((s8 *) prim) + 1))) | 2);
-            *((u8 *) (((s8 *) prim) + 1)) = vertex_color;
-            *((s32 *) (((s8 *) prim) + 0x14)) = red_color_2;
-            prim += 0x18;
+            {
+                ShadedQuadCommand *quad = (ShadedQuadCommand *)prim;
+                quad->command.code = 0x38U;
+                quad->command.x = -2;
+                quad->command.y = -2;
+                quad->command.pad_08[1] = 0;
+                quad->command.pad_08[0] = 0;
+                quad->command.height = 0x24;
+                quad->command.width = 0x24;
+                prim_flags = 0xC0;
+                quad->command.flags = prim_flags;
+                count_or_color = 0x202020;
+                blue_color = 0x402020;
+                child_position = 0x204020;
+                red_color = 0x200000;
+                panel_data->box_colors[0] = count_or_color;
+                red_color |= 0x2040;
+                panel_data->box_colors[1] = blue_color;
+                panel_data->box_colors[2] = child_position;
+                panel_data->box_colors[3] = red_color;
+                vertex_color = panel_data->box_colors[0];
+                quad->command.color = vertex_color;
+                vertex_color = panel_data->box_colors[1];
+                quad->colors.vertex1_color = vertex_color;
+                vertex_color = panel_data->box_colors[2];
+                prim_index++;
+                quad->colors.vertex2_color = vertex_color;
+                red_color_2 = panel_data->box_colors[3];
+                vertex_color = quad->command.code | 2;
+                quad->command.code = vertex_color;
+                quad->colors.vertex3_color = red_color_2;
+            }
+            prim += sizeof(ShadedQuadCommand);
             panel_data->commands[prim_index] = prim;
-            *((u8 *) (((s8 *) prim) + 1)) = 0x81;
-            *((s16 *) (((s8 *) prim) + 4)) = 0x40;
-            *((s16 *) (((s8 *) prim) + 6)) = 0;
-            *((u8 *) (((s8 *) prim) + 0)) = prim_flags;
+            {
+                DrawModeCommand *draw_mode = (DrawModeCommand *)prim;
+                draw_mode->opcode = 0x81;
+                draw_mode->tpage = 0x40;
+                draw_mode->dither = 0;
+                draw_mode->flags = prim_flags;
+            }
         }
     }
     return panel;
@@ -584,7 +591,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
                 tmp -= style_hold;
                 offset_x = (s16)tmp;
             }
-            offset_record_coordinates(buf, offset_x, (s16)((0 - (s8)((u8 *)buf)[3]) - 9));
+            offset_record_coordinates(buf, offset_x, (s16)((0 - ((DisplayCommand *)buf)->y) - 9));
             gap = 8;
             if (compact != 0) {
                 gap = 4;
@@ -609,7 +616,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
             base_offset = -0xA;
             *(u32 *)cursor = color2;
             *(void **)((u8 *)sub->slots + tmp) = buf;
-            ((u8 *)buf)[1] = 0x38;
+            ((ShadedQuadCommand *)buf)->command.code = 0x38;
             if (value_a == 0) {
                 base_offset = -2;
             }
@@ -621,10 +628,10 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
             tmp += value_a;
             tmp <<= 3;
             slot_x = style_hold + tmp;
-            ((s8 *)buf)[2] = y_offset;
-            ((s8 *)buf)[3] = -0xE;
-            ((s8 *)buf)[9] = 0;
-            ((s8 *)buf)[8] = 0;
+            ((ShadedQuadCommand *)buf)->command.x = y_offset;
+            ((ShadedQuadCommand *)buf)->command.y = -0xE;
+            ((ShadedQuadCommand *)buf)->command.pad_08[1] = 0;
+            ((ShadedQuadCommand *)buf)->command.pad_08[0] = 0;
             if (value_a == 0) {
                 slot_x += 4;
             }
@@ -636,55 +643,35 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
             } else {
                 color2 = 0x80000;
             }
-            ((s8 *)buf)[0xA] = slot_y;
+            ((ShadedQuadCommand *)buf)->command.width = slot_y;
             slot_y = 0x10;
             slot_x = 0xC0;
-            ((s8 *)buf)[0xB] = slot_y;
-            ((u8 *)buf)[0] = slot_x;
+            ((ShadedQuadCommand *)buf)->command.height = slot_y;
+            ((ShadedQuadCommand *)buf)->command.flags = slot_x;
             sub->box_color0 = 0;
             sub->box_color1 = 0;
             color2 |= 0x4008;
             sub->box_color2 = color2;
             sub->box_color3 = color2;
-            *(s32 *)((u8 *)buf + 4) = sub->box_color0;
-            *(s32 *)((u8 *)buf + 0xC) = sub->box_color1;
-            *(s32 *)((u8 *)buf + 0x10) = sub->box_color2;
-            tail_flags = ((u8 *)buf)[1];
+            ((ShadedQuadCommand *)buf)->command.color = sub->box_color0;
+            ((ShadedQuadCommand *)buf)->colors.vertex1_color = sub->box_color1;
+            ((ShadedQuadCommand *)buf)->colors.vertex2_color = sub->box_color2;
+            tail_flags = ((ShadedQuadCommand *)buf)->command.code;
             tail_field1c = sub->box_color3;
             tail_flags |= 2;
-            ((u8 *)buf)[1] = tail_flags;
-            *(s32 *)((u8 *)buf + 0x14) = tail_field1c;
-            buf = (u8 *)buf + 0x18;
+            ((ShadedQuadCommand *)buf)->command.code = tail_flags;
+            ((ShadedQuadCommand *)buf)->colors.vertex3_color = tail_field1c;
+            buf = (u8 *)buf + sizeof(ShadedQuadCommand);
             sub->slots[count] = buf;
-            ((u8 *)buf)[1] = 0x81;
-            *(s16 *)((u8 *)buf + 4) = 0x20;
-            *(s16 *)((u8 *)buf + 6) = 0;
-            ((u8 *)buf)[0] = slot_x;
+            ((DrawModeCommand *)buf)->opcode = 0x81;
+            ((DrawModeCommand *)buf)->tpage = 0x20;
+            ((DrawModeCommand *)buf)->dither = 0;
+            ((DrawModeCommand *)buf)->flags = slot_x;
         }
         sub->fade_steps = 4;
         sub->fade_in_delay = unused_flags;
     }
 }
-
-typedef struct S_800B1B10_5 {
-    u8 unk_00;
-    u8 unk_01;   /* accessed as both */
-    s8 unk_02;
-    s8 unk_03;
-    union {
-        struct { s32 v; } at00;
-        struct { s16 v; } at00u;
-        struct { u8 pad[0x2]; s16 v; } at02;
-    } unk_04;   /* overlapping accesses */
-    s8 unk_08;
-    s8 unk_09;
-    s8 unk_0A;
-    s8 unk_0B;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-} S_800B1B10_5;   /* (void *) b_held in build_owned_floating_number_widget */
-
 
 /* Build the floating number/icon widget for the owner: allocate it and lay out its digit sprites. */
 void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags) {
@@ -772,7 +759,7 @@ void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s
             } else {
                 offset = 0x8A;
             }
-            offset_record_coordinates(records, offset, (s16) ((0 - ((S_800B1B10_5 *)records)->unk_03)
+            offset_record_coordinates(records, offset, (s16) ((0 - ((DisplayCommand *)records)->y)
                 - 0xE));
             offset = 8;
             if ((compact_s16 << 0x10) != 0) {
@@ -802,33 +789,39 @@ void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s
             *slots = 0x80808;
             geom = 0x80000;
             sub->slots[style_held] = records;
-            ((S_800B1B10_5 *)records)->unk_01 = 0x38U;
-            ((S_800B1B10_5 *)records)->unk_02 = -0xA;
-            ((S_800B1B10_5 *)records)->unk_03 = -0x10;
-            ((S_800B1B10_5 *)records)->unk_0A = (s8) (obj_2 + 0x18);
-            ((S_800B1B10_5 *)records)->unk_09 = 0;
-            ((S_800B1B10_5 *)records)->unk_08 = 0;
-            ((S_800B1B10_5 *)records)->unk_0B = 0x14;
-            ((S_800B1B10_5 *)records)->unk_00 = 0xC0;
-            sub->box_color0 = 0;
-            sub->box_color1 = 0;
-            geom |= 0x4008;
-            sub->box_color2 = geom;
-            sub->box_color3 = geom;
-            ((S_800B1B10_5 *)records)->unk_04.at00.v = (s32) sub->box_color0;
-            ((S_800B1B10_5 *)records)->unk_0C = (s32) sub->box_color1;
-            copy_a = sub->box_color2;
-            style_held++;
-            ((S_800B1B10_5 *)records)->unk_10 = copy_a;
-            copy_b = sub->box_color3;
-            ((S_800B1B10_5 *)records)->unk_01 |= 2;
-            ((S_800B1B10_5 *)records)->unk_14 = copy_b;
-            records += 0x18;
+            {
+                ShadedQuadCommand *quad = (ShadedQuadCommand *)records;
+                quad->command.code = 0x38U;
+                quad->command.x = -0xA;
+                quad->command.y = -0x10;
+                quad->command.width = obj_2 + 0x18;
+                quad->command.pad_08[1] = 0;
+                quad->command.pad_08[0] = 0;
+                quad->command.height = 0x14;
+                quad->command.flags = 0xC0;
+                sub->box_color0 = 0;
+                sub->box_color1 = 0;
+                geom |= 0x4008;
+                sub->box_color2 = geom;
+                sub->box_color3 = geom;
+                quad->command.color = sub->box_color0;
+                quad->colors.vertex1_color = sub->box_color1;
+                copy_a = sub->box_color2;
+                style_held++;
+                quad->colors.vertex2_color = copy_a;
+                copy_b = sub->box_color3;
+                quad->command.code |= 2;
+                quad->colors.vertex3_color = copy_b;
+            }
+            records += sizeof(ShadedQuadCommand);
             sub->slots[style_held] = records;
-            ((S_800B1B10_5 *)records)->unk_01 = 0x81;
-            ((S_800B1B10_5 *)records)->unk_04.at00u.v = 0x20;
-            ((S_800B1B10_5 *)records)->unk_04.at02.v = 0;
-            ((S_800B1B10_5 *)records)->unk_00 = 0xC0;
+            {
+                DrawModeCommand *draw_mode = (DrawModeCommand *)records;
+                draw_mode->opcode = 0x81;
+                draw_mode->tpage = 0x20;
+                draw_mode->dither = 0;
+                draw_mode->flags = 0xC0;
+            }
         }
         sub->fade_steps = 4;
         flags_held = saved_flags;

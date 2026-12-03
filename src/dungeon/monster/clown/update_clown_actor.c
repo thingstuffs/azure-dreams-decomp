@@ -937,7 +937,7 @@ void finish_actor_action_animation(ActorRecord *action, ObjectPosition *motion, 
     case 3:
         if (anim->flags & 0xE000) {
             spend_actor_mp(actor, 0x100);
-            action->unk_8C.address = ((u8 *)dispatch_clown_actions);
+            action->unk_8C.handler = dispatch_clown_actions;
             g_dungeon_status.active_actor = 0;
             (actor->action_flags) &= 0x7FFF;
             advance_status_timers(actor);
@@ -1065,7 +1065,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
         primary_actor_record->unk_A4.halves.high.u--;
         advance_status_timers(object);
         object->pending_turn_updates--;
-        body->unk_8C.address = ((u8 *)dispatch_clown_actions);
+        body->unk_8C.handler = dispatch_clown_actions;
         object->target_tile_y = 0;
         object->target_tile_x = 0;
         object->action_flags &= 0x7FFF;
@@ -1111,7 +1111,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
-        body->unk_8C.address = ((u8 *)dispatch_clown_actions);
+        body->unk_8C.handler = dispatch_clown_actions;
         advance_status_timers(object);
         object->target_tile_y = 0;
         object->target_tile_x = 0;

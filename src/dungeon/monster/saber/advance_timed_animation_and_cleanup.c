@@ -13,6 +13,7 @@
 #include "dungeon/monster/saber.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/monster/saber_action_frames.h"
 
 
 

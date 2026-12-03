@@ -71,8 +71,9 @@ s32 *build_sprite_image_read_descriptor(s16 entry_id, s32 request_arg);
 s32 *build_sprite_metadata_read_descriptor(s16 record_id, s32 packed_value);
 
 /* build_tinted_gradient_rect.c */
-void *build_tinted_gradient_rect(u8 *cmd, const u8 *rect, u8 *tint);
-void *func_800499E8(u8 *cmd, const u8 *rect, u8 *tint);
+struct RECT;
+void *build_tinted_gradient_rect(u8 *cmd, const struct RECT *rect, const SpriteColor *tint);
+void *func_800499E8(u8 *cmd, const struct RECT *rect, const SpriteColor *tint);
 
 /* clear_alternate_texture_regions.c */
 void clear_alternate_texture_regions(s16 use_alt_rect);
@@ -132,7 +133,7 @@ struct DisplayCommand;
 void *emit_gpu_packets(u32 *ot, u8 *source, struct DisplayCommand **anchor, u8 *entry);
 
 /* fill_primitive_pair.c */
-void *fill_primitive_pair(struct PrimitivePairEntry *entry, u8 *template);
+void *fill_primitive_pair(struct PrimitivePairEntry *entry, const struct RECT *rect);
 
 /* fill_vram_rect.c */
 void fill_vram_rect(s16 x, s16 y, s16 width, s16 height, u8 red, u8 green, u8 blue);

@@ -1,10 +1,7 @@
 #include "common.h"
 #include "town/scene/flags.h"
 #include "town/devkit.h"
-
-typedef struct {
-    s16 value[4];
-} TestValues;
+#include "town/scene/entry_conditions.h"
 
 typedef s32 (*Callback)(s32);
 typedef struct {
@@ -16,11 +13,11 @@ extern u8 devkit_globals_page[];
 /* Call the indexed callback at the first failed value test or the end of the list. */
 s32 call_devkit_callback_at_first_failure(void)
 {
-    TestValues test_values;
+    EntryConditionValues test_values;
     CallbackTable callbacks;
     s32 choice_index;
 
-    test_values = *(TestValues *)(devkit_globals_page + 0xBD4);
+    test_values = *(EntryConditionValues *)(devkit_globals_page + 0xBD4);
     callbacks = *(CallbackTable *)(devkit_globals_page + 0xBDC);
     choice_index = 0;
     while (test_values.value[choice_index] != 0) {

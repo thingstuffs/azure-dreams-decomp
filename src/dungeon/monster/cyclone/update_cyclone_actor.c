@@ -11,7 +11,6 @@
 #include "sdk/libgte.h"
 #include "dungeon/monster/cyclone_frames.h"
 
-extern ActorActionHandler cyclone_callbacks[];
 
 struct ActorRecord;
 struct ObjectPosition;

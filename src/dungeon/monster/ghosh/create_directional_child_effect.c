@@ -12,23 +12,13 @@
 #include "dungeon/effect/screen.h"
 #include "dungeon/monster/ghosh_frames.h"
 
-typedef struct S_80172B00_0 {
-    u8 pad_00[0x2A];
-    s16 unk_2A;
-    u8 pad_2C[0x68];
-    s16 unk_94;
-    s16 unk_96;
-    u8 pad_98[0x14];
-    ObjectNodeHeader *unk_AC;
-} S_80172B00_0;
-
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 
 /* Creates a child effect with copied position and sprite data and direction-dependent appearance. */
 void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *source_pos, SpriteFrameState *sprite_template) {
     ObjectNodeHeader *parent_object;
     SpriteFrameState *sprite;
-    S_80172B00_0 *effect_data;
+    ActorRecord *effect_data;
     ObjectNodeHeader *effect_object;
     ObjectPosition *effect_pos;
     u16 template_1c;
@@ -40,12 +30,12 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
     effect_object = allocate_list_node(0x112, &parent_object->next);
     effect_data = NODE_BODY(effect_object);
     if (effect_object != NULL) {
-        effect_data->unk_96 = 0x78;
+        effect_data->action_timer = 0x78;
         effect_object->update_callback = &update_boss_actor_direction_state;
-        effect_data->unk_AC = parent_object;
+        effect_data->unk_AC.address = parent_object;
         {
-            effect_data->unk_94 = parent_data->facing;
-            effect_data->unk_2A = parent_data->facing;
+            effect_data->sprite_direction = parent_data->facing;
+            effect_data->facing = parent_data->facing;
         }
         sprite = effect_object->sprite;
         *sprite = *sprite_template;
@@ -72,6 +62,6 @@ void create_directional_child_effect(ActorRecord *parent_data, ObjectPosition *s
         direction_index &= 7;
         sprite->depth_bias = (s16) (view_direction_depth_biases[direction_index] * 4);
         parent_data->unk_B0.parts.state = (u8)(parent_data->unk_B0.parts.state + 1);
-        create_tracked_effect(effect_object, setup_mode, &sprite->frameTable, &effect_data->unk_2A);
+        create_tracked_effect(effect_object, setup_mode, &sprite->frameTable, &effect_data->facing);
     }
 }

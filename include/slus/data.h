@@ -4,6 +4,7 @@ struct ResourceTransitionBody;
 /* Imported data declarations for this image; maintained by tools/headers. */
 
 #include "common.h"
+#include "sdk/libgpu_types.h"
 #include "shared/sprite_part_command.h"
 #include "sdk/libgte_matrix.h"
 #include "m2c_compat.h"
@@ -167,8 +168,8 @@ extern s32 object_header_b_default_word_08[ ];
 extern s32 object_header_b_default_word_0c[ ];
 extern u8 object_render_rotation_angles[ ];
 extern u8 orbit_motion_sprite_source[ 12 ];
-extern char panel_gradient_primitive_template[ 4 ];
-extern char panel_primary_primitive_template[ 8 ];
+extern SpriteColor panel_gradient_primitive_template[1];
+extern RECT panel_primary_primitive_template[1];
 extern s16 pending_sound_selection_entries[ ] [ 16 ];
 extern s32 primary_mode_resource_table;
 extern u8 primary_packet_limit_indices[ 16 ];

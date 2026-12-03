@@ -13,8 +13,6 @@
 #include "engine/node/allocation.h"
 #include "dungeon/actor.h"
 
-typedef void (*Callback)(void);
-
 extern void D_8016AAA4(void);
 extern void D_8016DFB8(void);
 extern void D_8016E000(void);
@@ -42,8 +40,8 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
     s8 held_a;
     s16 held_b;
     s32 held_c;
-    void *tail_actor;
-    void *state_data;
+    ActorRecord *tail_actor;
+    ActorRecord *state_data;
     SpriteFrameState *tail_entity;
     SpriteFrameState *part_data;
     s32 value;
@@ -92,14 +90,14 @@ void *spawn_tyrant_with_slot_f_action(s16 spawn_flags, s16 param_a, s16 param_b,
         initialize_actor_sprite_and_animation(object, motion, part_data, spawn_flags);
 
         tail_actor = state_data;
-        (*((u8 *)tail_actor + 0x9A)) = 0xFF;
-        (*(s8 *)((u8 *)tail_actor + 0x9C)) = -1;
-        (*(Callback *)((u8 *)tail_actor + 0x8C)) = tyrant_slot_f_action_callback;
+        tail_actor->action_id = 0xFF;
+        tail_actor->route_room = -1;
+        tail_actor->unk_8C.address = tyrant_slot_f_action_callback;
         tail_flags = part_data->flags;
         tail_entity = part_data;
         tail_flags |= 0xC;
         tail_entity->flags = tail_flags;
-        (*(s16 *)((u8 *)tail_actor + 0xAA)) = ((S_8016A898_0 *)result)->unk_14.u16 & 7;
+        tail_actor->unk_AA = ((S_8016A898_0 *)result)->unk_14.u16 & 7;
         try_move_actor_to_valid_position(tail_actor, motion, tail_entity, result);
     }
     return result;

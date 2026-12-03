@@ -99041,7 +99041,8 @@
       "source": "src/town/scene/apply_entry_mia_bikou_start.c",
       "region": "sweep_2AB9C0",
       "headers": [
-        "include/town/scene.h"
+        "include/town/scene.h",
+        "include/town/scene/object.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -99100,7 +99101,7 @@
               "size": 64,
               "source": "src/town/scene/apply_entry_mia_bikou_start.c",
               "type": "TownSceneChoice",
-              "declaration": "include/town/scene.h",
+              "declaration": "include/town/scene/object.h",
               "owner": "town/func_8032B96C",
               "fields": [
                 {
@@ -99235,7 +99236,8 @@
       "source": "src/town/scene/apply_entry_selfy_rescued.c",
       "region": "sweep_2AB9C0",
       "headers": [
-        "include/town/scene.h"
+        "include/town/scene.h",
+        "include/town/scene/object.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -99294,7 +99296,7 @@
               "size": 96,
               "source": "src/town/scene/apply_entry_selfy_rescued.c",
               "type": "TownSceneChoice",
-              "declaration": "include/town/scene.h",
+              "declaration": "include/town/scene/object.h",
               "owner": "town/func_8032C9A0",
               "fields": [
                 {
@@ -99484,7 +99486,8 @@
       "source": "src/town/scene/apply_checked_entry_selfy_rescued.c",
       "region": "sweep_2AB9C0",
       "headers": [
-        "include/town/scene.h"
+        "include/town/scene.h",
+        "include/town/scene/object.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -99543,7 +99546,7 @@
               "size": 272,
               "source": "src/town/scene/apply_checked_entry_selfy_rescued.c",
               "type": "TownSceneChoice",
-              "declaration": "include/town/scene.h",
+              "declaration": "include/town/scene/object.h",
               "owner": "town/func_8032CEF4",
               "fields": [
                 {
@@ -99904,7 +99907,8 @@
       "source": "src/town/scene/flag_entry_if_record_eleven.c",
       "region": "sweep_2AB9C0",
       "headers": [
-        "include/town/scene.h"
+        "include/town/scene.h",
+        "include/town/scene/object.h"
       ],
       "recipe": {
         "cfg": "2.7.2-cdk-G0",
@@ -99963,7 +99967,7 @@
               "size": 64,
               "source": "src/town/scene/flag_entry_if_record_eleven.c",
               "type": "TownSceneChoice",
-              "declaration": "include/town/scene.h",
+              "declaration": "include/town/scene/object.h",
               "owner": "town/func_8032DB70",
               "fields": [
                 {

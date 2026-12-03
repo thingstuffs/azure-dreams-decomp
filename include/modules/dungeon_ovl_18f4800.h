@@ -17,15 +17,21 @@ void update_actor_effect_particles_and_cleanup(struct Actor33 *, struct Motion33
 s32 draw_actor_effect_points(struct ReturningParticleBody *object, ObjectPosition *position);
 void accelerate_particle_toward_source(struct ReturningParticleBody *motion, ObjectPosition *position);
 void create_accelerating_return_particle(ObjectNodeHeader *, s32, s32, s32, s32, s32, s32);
-void fade_and_rotate_timed_effect(void *, ObjectPosition *, SpriteFrameState *);
 extern const PackedOffsets dungeon_18f4800_offsets;
 extern s16 actor_effect_particle_update_flag[5];
+/* Body installed by the timed particle creator. */
+typedef struct TimedEffectBody {
+    u8 pad_00[2];
+    s16 ticks_left;
+    u8 pad_04[0x1C];
+    Packed12 image_data;
+} TimedEffectBody;
+
 typedef struct TimedEffectNode {
     ObjectNodeHeader header;
-    u8 pad20[2];
-    s16 ticks_left;
-    u8 pad24[0x1C];
-    Packed12 image_data;
+    TimedEffectBody body;
 } TimedEffectNode;
+
+void fade_and_rotate_timed_effect(TimedEffectBody *, ObjectPosition *, SpriteFrameState *);
 
 #endif

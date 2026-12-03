@@ -5,6 +5,7 @@ struct CardSaveImage;
 #include "frontend/libcard/save_menu.h"
 #include "frontend/libcard/message_dialog.h"
 struct ObjectNodeHeader;
+struct CardFileListPanel;
 struct CardSaveHeadingDisplayPrefix;
 struct CardHeadingDrawState;
 /* Prototypes of the functions defined in src/frontend/libcard/ (one true prototype each; maintained by tools/headers). */
@@ -55,7 +56,7 @@ void card_boot_destroy_card_chooser(CardChooser *entry);
 #include "frontend/libcard/slot_details.h"
 #include "frontend/card/save_image.h"
 
-void card_boot_refresh_slot_details(CardSlotDetails *object);
+void card_boot_refresh_slot_details(struct CardFileListPanel *object);
 
 struct Node8002BB08;
 struct Object_800128C8;
@@ -80,7 +81,6 @@ struct CardMessageDialogBody;
 struct CardChoiceOwner;
 struct S_800491F4;
 struct CardDisplayNode;
-struct CardFileListPanel;
 
 /* advance_card_boot_stream_pair.c */
 void advance_card_boot_stream_pair(struct CardChoiceOwner *state);
@@ -173,7 +173,7 @@ void card_boot_format_card_with_retry(CardFormatOperationBody *state);
 void card_boot_format_command_panel_labels(CardCommandPanelBody *panel);
 
 /* card_boot_format_saved_slot_details.c */
-void card_boot_format_saved_slot_details(CardSlotDetails *record);
+void card_boot_format_saved_slot_details(struct CardFileListPanel *record);
 
 /* card_boot_handle_format_answer.c */
 void card_boot_handle_format_answer(CardFormatOperationBody *state);
@@ -374,7 +374,7 @@ CardChooser *card_boot_open_request_at_screen_center(struct ObjectNodeHeader *re
 CardChooser *card_boot_open_request_mode_two(struct ObjectNodeHeader *request);
 
 /* card_boot_clear_slot_words.c */
-void card_boot_clear_slot_words(CardSlotDetails *object);
+void card_boot_clear_slot_words(struct CardFileListPanel *object);
 
 /* entry_card_boot_has_selected_channel.c */
 void card_boot_init_channel_record(CardChooserBody *record, ObjectNodeHeader *request, s32 value_00);
@@ -426,8 +426,8 @@ void position_paired_choice_items(struct CardChoiceOwner *state);
 void set_record_pair_to_one(CardSlotMenuState *record);
 
 /* slot_detail_refresh_g00388.c */
-void card_boot_format_empty_slot_guidance(CardSlotDetails *context);
-void card_boot_format_default_empty_slot_guidance(CardSlotDetails *context);
+void card_boot_format_empty_slot_guidance(struct CardFileListPanel *context);
+void card_boot_format_default_empty_slot_guidance(struct CardFileListPanel *context);
 
 /* link_file_list_node_pointers.c */
 void func_80024C48(struct S_800491F4 **target);

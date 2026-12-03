@@ -15,7 +15,7 @@ typedef struct {
 
 extern s32 firstfile2(void *, void *);
 extern void *nextfile(void *);
-extern void format(s32);
+extern void format(const char *device);
 
 /* Functions defined in this translation unit. */
 

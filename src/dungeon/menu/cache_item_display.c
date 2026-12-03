@@ -266,7 +266,7 @@ void populate_item_page_text(MenuPanelState *display)
         text = (char *)(unsigned long)(u32)select_item_data(display->list->entries[index], &mode);
         entry = display->list->entries[index];
         records = categories[entry->kind].records;
-        if ((records[entry->unk_00].flags & 0x800) && (entry->unk_03 & 0x40)) {
+        if ((records[entry->unk_00].flags & 0x800) && (entry->flags & 0x40)) {
             mode = 6;
         }
         index++;
@@ -301,7 +301,7 @@ void populate_item_page_indicators(ItemMenuPart **parts, MenuPanelState *display
             break;
         }
         entry = display->list->entries[index];
-        if (entry->kind == ITEM_KIND_FAMILIAR && (entry->unk_03 & 0x20)) {
+        if (entry->kind == ITEM_KIND_FAMILIAR && (entry->flags & 0x20)) {
             slot = get_menu_actor_index((ActorRecord *)(unsigned long)(u32)resolve_item_record_slot_value(entry));
             if (slot != 2) {
                 SpritePartCommand *marker = get_assigned_familiar_marker(slot);
@@ -334,7 +334,7 @@ void cancel_item_selection(MenuPanelState *display)
 
         list->script_pending = 0;
         selected = selected_item_record_alias.item;
-        selected->unk_03 &= ~0x40;
+        selected->flags &= ~0x40;
         selected_item_record_alias.item = 0;
         selected_item_record_alias.request = 0;
         refresh_item_cursor_graphics(display);
@@ -402,7 +402,7 @@ void confirm_item_selection(MenuPanelState *display)
         DungeonItemEntry *selected = selection->item;
 
         selection->secondary_item = next;
-        selected->unk_03 &= ~0x40;
+        selected->flags &= ~0x40;
         finish_menu_pair_cleanup(&display->owner->header);
     }
 }

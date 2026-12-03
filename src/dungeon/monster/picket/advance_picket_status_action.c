@@ -14,6 +14,7 @@
 #include "dungeon.h"
 #include "dungeon/level.h"
 #include "dungeon/monster/picket.h"
+#include "dungeon/monster/picket_movement_data.h"
 
    /* arg0 in advance_picket_status_action */
 

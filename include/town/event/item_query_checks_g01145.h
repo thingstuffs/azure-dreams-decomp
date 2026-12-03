@@ -67,6 +67,5 @@ extern void *D_80100E38[];
 
 /* Functions defined in this translation unit. */
 #include "town/event.h"
-s32 classify_listed_entry_type(struct DungeonItemEntry *entry);
 
 #endif

@@ -4,6 +4,7 @@
 #include "dungeon/menu_cache.h"
 #include "engine/effect.h"
 #include "shared/sprite_part_command.h"
+#include "slus/display_commands.h"
 #include "town/shop/storage_menu.h"
 
 /* Shared leading owner link in the linked-actor and familiar prompt bodies. */
@@ -61,9 +62,7 @@ ObjectNodeHeader *create_cached_elevator_notice(void);
 
 /* The rectangle builder writes a pair of primitives and a closing command. */
 typedef struct CachedStoragePanelPacket {
-    u8 commands[0x3c];
-    u8 closing_flags;
-    u8 closing_command[0x0b];
+    PanelRectangleCommands commands;
 } CachedStoragePanelPacket;
 
 typedef struct CachedStoragePanel {

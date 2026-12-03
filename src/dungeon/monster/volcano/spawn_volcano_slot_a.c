@@ -10,9 +10,9 @@
  * placement. */
 void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 {
-    u8 *work = 0;
+    ActorRecord *work = 0;
     SpriteFrameState *part_b;
-    u8 *work_copy;
+    ActorRecord *work_copy;
     ObjectNodeHeader *object;
     ObjectPosition *part_a;
     s16 flags_s16;
@@ -28,7 +28,7 @@ void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
     flags_s16 = spawn_flags;
     if (object != 0) {
         work = NODE_BODY(object);
-        *(work + 0x13) = 0x1C;
+        work->species = 0x1C;
         register_node(object, project_sprite_chain);
 
         part_a = object->position;
@@ -39,31 +39,31 @@ void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         work_copy = work;
 
         if ((spawn_flags & 3) == 1) {
-            *(ActorActionHandler *)(work + 0x8C) = func_8014CE5C;
-            *(u32 *)(work + 0x14) |= 0x6000;
-            *(u32 *)(work + 0x1C) |= 0x6000;
+            work->unk_8C.handler = func_8014CE5C;
+            work->flags14 |= 0x6000;
+            work->flags1C |= 0x6000;
             part_b->frameTable = volcano_frame_set;
         } else if ((spawn_flags & 3) >= 2) {
-            *(ActorActionHandler *)(work + 0x8C) = func_8014CE5C;
-            flags0 = *(u32 *)(work + 0x14) | 0x2000;
-            flags1 = *(u32 *)(work + 0x1C) | 0x2000;
-            *(u32 *)(work + 0x14) = flags0;
-            *(u32 *)(work + 0x1C) = flags1;
+            work->unk_8C.handler = func_8014CE5C;
+            flags0 = work->flags14 | 0x2000;
+            flags1 = work->flags1C | 0x2000;
+            work->flags14 = flags0;
+            work->flags1C = flags1;
             part_b->frameTable = volcano_frame_set;
         } else {
             spawn_flags = (s16)(spawn_flags & -4);
             if (spawn_flags == 0) {
-                if ((*(u32 *)(work + 0x14) & 0x200) == 0) {
+                if ((work->flags14 & 0x200) == 0) {
                     if ((generate_random_value() & 1) != 0) {
                         random = generate_random_value();
                         set_or_clear_actor_status_slot(work, STATUS_SLEEP, (random & 0x3F) | 0x20);
                         part_b->frameTable = volcano_slot_a_sleep_direction_frames;
                     }
                 }
-                *(ActorActionHandler *)(work_copy + 0x8C) = func_8014CE5C;
+                work_copy->unk_8C.handler = func_8014CE5C;
                 part_b->frameTable = volcano_frame_set;
             } else {
-                *(ActorActionHandler *)(work + 0x8C) = func_8014CE5C;
+                work->unk_8C.handler = func_8014CE5C;
                 part_b->frameTable = volcano_frame_set;
             }
         }
@@ -71,8 +71,8 @@ void *spawn_volcano(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
         object->update_callback = func_8014CA58;
         initialize_actor_sprite_and_animation(object, part_a, part_b, (s16)flags_s16);
 
-        *(work_copy + 0x9A) = 0xFF;
-        *(s8 *)(work_copy + 0x9C) = -1;
+        work_copy->action_id = 0xFF;
+        work_copy->route_room = -1;
         try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
     }
     return work;

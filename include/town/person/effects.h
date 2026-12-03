@@ -3,7 +3,6 @@
 
 #include "common.h"
 
-void spawn_person_offset_effect(void *source_data, u32 angle);
 void spawn_person_radial_effects(void *source);
 
 extern u8 D_800CC524;
@@ -16,10 +15,11 @@ typedef struct {
     s16 y;
     s16 unk8;
     u16 z;
-    s32 a;
-    s32 b;
+    s32 velocity_x;
+    s32 velocity_y;
     s16 unk14;
-    s16 c;
+    s16 vertical_acceleration;
 } PersonRadialEffectSource;
+void spawn_person_offset_effect(PersonRadialEffectSource *source, u32 angle);
 
 #endif

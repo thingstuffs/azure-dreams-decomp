@@ -226,8 +226,8 @@ void poll_storage_panel_input(CachedStoragePanel *panel)
 /* Build the panel for the short or tall display and mark its closing command. */
 void initialize_storage_rectangle(CachedStoragePanelPacket *packet, s32 height_index)
 {
-    build_panel_rectangle_packets(packet, (void *)&cached_storage_panel_rectangles[height_index]);
-    packet->closing_flags |= 0x80;
+    build_panel_rectangle_packets(&packet->commands, &cached_storage_panel_rectangles[height_index]);
+    packet->commands.end.flags |= 0x80;
 }
 
 void cancel_storage_selection(CachedStoragePanel *panel)
@@ -241,7 +241,7 @@ void cancel_storage_selection(CachedStoragePanel *panel)
 
         list->script_pending = 0;
         selected = selected_item_record_alias.item;
-        selected->unk_03 &= ~0x40;
+        selected->flags &= ~0x40;
         selected_item_record_alias.item = 0;
         selected_item_record_alias.request = 0;
         refresh_storage_panel(panel);
@@ -274,7 +274,7 @@ void populate_storage_panel_rows(CachedStoragePanel *panel)
             DungeonItemEntry *item = panel->extra_entries[index];
             const ItemRecord *records = categories[item->kind].records;
 
-            if ((records[item->unk_00].flags & 0x800) && (item->unk_03 & 0x40)) {
+            if ((records[item->unk_00].flags & 0x800) && (item->flags & 0x40)) {
                 mode = 6;
             }
             flag_optional_object_for_removal(panel->parts[index + 6]->handler);
@@ -385,7 +385,7 @@ void confirm_storage_selection(CachedStoragePanel *panel)
         DungeonItemEntry *selected = selection->item;
 
         selection->secondary_item = panel->extra_entries[panel->selected_extra_index];
-        selected->unk_03 &= ~0x40;
+        selected->flags &= ~0x40;
         finish_menu_pair_cleanup(panel->owner);
     }
 }

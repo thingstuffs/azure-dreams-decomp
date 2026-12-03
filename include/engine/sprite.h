@@ -7,7 +7,7 @@ struct DungeonItemEntry;
 
 struct S_800477F4_Actor;
 struct S_80048660;
-struct S_80050AF0;
+struct MenuSelectionBody;
 
 /* advance_actor_step_sequence.c */
 void advance_actor_step_sequence(struct S_800477F4_Actor *actor);
@@ -25,7 +25,7 @@ int get_item_name_with_fallback_pair(struct DungeonItemEntry *object);
 void *append_allocated_node_body(s32 *values, s32 lookup_key);
 
 /* allocate_selection_menu_entry_buffers.c */
-s32 allocate_selection_menu_entry_buffers(struct S_80050AF0 *state, s32 allocation_arg);
+s32 allocate_selection_menu_entry_buffers(struct MenuSelectionBody *state, s32 allocation_arg);
 
 /* assign_sprite_pack_position.c */
 void assign_sprite_pack_position(struct S_80048660 *state, s32 unused_mode);

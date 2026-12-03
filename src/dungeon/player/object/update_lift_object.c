@@ -126,7 +126,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
         process_unflagged_linked_entries_alt(((S_8008F428_4 *)owner)->unk_5C);
         process_unflagged_linked_entries(((S_8008F428_4 *)owner)->unk_5C);
         target = animation;
-        effect_state->actor.unk_8C.address = (u8 *)handle_player_input;
+        effect_state->actor.unk_8C.handler = handle_player_input;
         (*(u8 * *)((u8 *)target + (0x2C))) = player_wait_frames;
         set_sprite_animation_frame(target,
             player_wait_frames[((g_game_work.view.camera_rotation.parts.viewAngle + owner->actor.facing + 0x100) >> 9) & 7],
@@ -163,7 +163,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
         clear_byte_and_advance(expand_text_control_codes(dungeon_lift_object_too_heavy_tail_message, effect_result));
         display_text_with_fullwidth_adjustment(saved_effect_id);
         target = animation;
-        effect_state->actor.unk_8C.address = (u8 *)handle_player_input;
+        effect_state->actor.unk_8C.handler = handle_player_input;
         (*(u8 * *)((u8 *)target + (0x2C))) = player_wait_frames;
         set_sprite_animation_frame(target,
             player_wait_frames[((g_game_work.view.camera_rotation.parts.viewAngle + owner->actor.facing + 0x100) >> 9) & 7],

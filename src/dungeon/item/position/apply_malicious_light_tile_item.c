@@ -27,7 +27,7 @@ s32 apply_malicious_light_tile_item(void *actor, DungeonItemEntry *item, s16 act
     DungeonGlobalStatus *counter_base;
     SpriteFrameState *sprite;
     CentralChildEffectState *placed_effect;
-    D_800E39C8_entry *entries;
+    DungeonFloorObjectPosition *entries;
 
     if (actor == ((u8 *)dungeon_actor_ring_anchor)) {
         ((PlayerRecord *)user)->pending_item_action = item;
@@ -42,10 +42,10 @@ s32 apply_malicious_light_tile_item(void *actor, DungeonItemEntry *item, s16 act
         play_sound_if_enabled(0x60D);
         placed_effect = NODE_BODY(object_addr);
         entry_index = place_floor_trap_at_tile(sprite->tile_x, sprite->tile_y,
-                                    user->ground_height, 5, (s32)object_addr);
+                                    user->ground_height, 5, (ObjectNodeHeader *)object_addr);
         entries = dungeon_floor_object_positions;
         placed_effect->item_position_index = entry_index;
-        entries[entry_index].field8 = 0;
+        entries[entry_index].sprite_source_word = 0;
         message_handle = get_unused_text_buffer();
         saved_handle = message_handle;
 

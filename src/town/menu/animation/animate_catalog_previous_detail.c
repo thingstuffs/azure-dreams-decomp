@@ -24,7 +24,6 @@ typedef struct S_801260E8_4 {
 extern void initialize_linked_value_records(void);
 extern void backup_and_clear_linked_values(void *);
 extern void restore_linked_values_from_backup(void *);
-extern TownInitialPosition catalog_grid_layout[5];
 extern void *catalog_display_node_slots[];
 
 /* Initializes, updates, or clears town objects according to the current action. */

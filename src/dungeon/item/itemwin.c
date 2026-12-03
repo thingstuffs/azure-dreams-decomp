@@ -5,6 +5,7 @@
 #include "dungeon/item/itemwin.h"
 #include "records/Rec_func_80025D28_arg0.h"
 #include "shared/item_ids.h"
+#include "shared/item_menu.h"
 #include "shared/object_flags.h"
 #include "engine/graphics.h"
 #include "engine/texture.h"
@@ -21,16 +22,16 @@ void dispatch_item_window_action(void *context, s32 handler_index) {
 
     table = inventory_menu_handlers;
     handler_entry = table + handler_index;
-    (*handler_entry)(context, (void *)handler_entry);
+    (*handler_entry)(context, handler_entry);
 }
 
 /* Writes index times 16 minus 0x38 to the vertical offset of both linked entries. */
-void set_item_window_cursor_row(ovl_1830850_81810888_S_80025888_0 *pair, s32 index) {
+void set_item_window_cursor_row(struct ItemMenuPart **parts, s32 index) {
     s16 offset;
 
     offset = (index * 0x10) - 0x38;
-    ((ovl_1830850_81810888_S_80025888_3 *)(((ovl_1830850_81810888_S_80025888_1 *)(pair->unk_04))->unk_04))->unk_0A = offset;
-    ((ovl_1830850_81810888_S_80025888_4 *)(((ovl_1830850_81810888_S_80025888_2 *)(pair->unk_08))->unk_04))->unk_0A = offset;
+    parts[1]->position->y = offset;
+    parts[2]->position->y = offset;
 }
 
 /* Returns zero without reading or changing state. */
@@ -85,54 +86,54 @@ s32 is_final_action_text_empty(Rec_func_80025850_arg0 *context) {
 }
 
 /* Handles inventory cancel and activation buttons and moves among five actions with held-button repeat. */
-void handle_item_window_input(ovl_1830850_81810A0C_DungeonArg *menu) {
+void handle_item_window_input(ItemWindowBody *menu) {
     GameWork *input = &g_game_work;
     s32 selection_step;
 
-    if (input->buttons != 0 && menu->unk10 != 0) {
+    if (input->buttons != 0 && menu->enabled != 0) {
         if (input->pressed_buttons & 0x20) {
             SD_Call(AUDIO_CANCEL);
-            install_mode_gated_callback(menu->unk14);
+            install_mode_gated_callback(menu->owner);
             restore_item_text_before_edit(menu);
         } else if (input->pressed_buttons & 0x40) {
             if (inventory_menu_returns_zero(menu) != 0 || is_final_action_text_empty(menu) != 0) {
                 SD_Call(0x506);
             } else {
-                if (menu->unk8 == 4) {
+                if (menu->selected_action == 4) {
                     SD_Call(AUDIO_MENU_CONFIRM);
                 } else {
                     SD_Call(AUDIO_ACCEPT);
                 }
-                dispatch_item_window_action(menu, menu->unk8);
+                dispatch_item_window_action(menu, menu->selected_action);
             }
         } else if (input->pressed_buttons & 0x10) {
-            menu->unk8 = 4;
-            set_item_window_cursor_row(menu->unk54, menu->unk8);
+            menu->selected_action = 4;
+            set_item_window_cursor_row(menu->parts, menu->selected_action);
         } else if (input->buttons & 0x5000) {
             selection_step = 0;
             if (input->pressed_buttons & 0x5000) {
-                menu->unk4 = 0;
+                menu->repeat_ticks = 0;
                 if (input->pressed_buttons & 0x1000) {
                     selection_step = -1;
                 } else if (input->pressed_buttons & 0x4000) {
                     selection_step = 1;
                 }
             } else {
-                if (menu->unk4 >= 9) {
-                    menu->unk4 = menu->unk4 - 1;
+                if (menu->repeat_ticks >= 9) {
+                    menu->repeat_ticks = menu->repeat_ticks - 1;
                     if (input->buttons & 0x1000) {
                         selection_step = -1;
                     } else if (input->buttons & 0x4000) {
                         selection_step = 1;
                     }
                 } else {
-                    menu->unk4 = menu->unk4 + 1;
+                    menu->repeat_ticks = menu->repeat_ticks + 1;
                 }
             }
             if (selection_step != 0) {
                 SD_Call(AUDIO_CURSOR_MOVE);
-                menu->unk8 = advance_index_with_single_wrap(selection_step, menu->unk8, 5);
-                set_item_window_cursor_row(menu->unk54, menu->unk8);
+                menu->selected_action = advance_index_with_single_wrap(selection_step, menu->selected_action, 5);
+                set_item_window_cursor_row(menu->parts, menu->selected_action);
             }
         }
     }
@@ -144,29 +145,29 @@ void handle_item_window_input(ovl_1830850_81810A0C_DungeonArg *menu) {
 void update_inventory_menu(void *menu) { handle_item_window_input(menu); }
 
 /* Steps the inventory opening transform for five updates, then installs its regular menu callback. */
-void step_inventory_open_animation(ovl_1830850_81810BF4_Entity *entity) {
+void step_inventory_open_animation(ItemWindowBody *entity) {
     s32 next_state;
     s32 t;
 
-    t = entity->state;
-    *(s16 *)((u8 *)entity->object + 6) = t << 10;
-    next_state = entity->state + 1;
-    entity->state = next_state;
+    t = entity->opening_step;
+    entity->draw_root.block->fields.scale_y = t << 10;
+    next_state = entity->opening_step + 1;
+    entity->opening_step = next_state;
     if (next_state >= 5) {
-        entity->state = 0;
-        *(void **)((u8 *)entity - 0x10) = (void *)update_inventory_menu;
+        entity->opening_step = 0;
+        NODE_HEADER(entity)->update_callback = (void *)update_inventory_menu;
     }
-    handle_item_window_input((ovl_1830850_81810A0C_DungeonArg *)entity);
+    handle_item_window_input(entity);
 }
 
 /* Clears the word addressed by the entry field at offset 4. */
-void clear_item_window_entry_data(ovl_1830850_81810C4C_S_80025C4C_0 *entry) {
-    *entry->unk_04 = 0;
+void clear_item_window_entry_data(struct ItemMenuPart **parts) {
+    parts[1]->handler = 0;
 }
 
 /* Stores D_800789B8 through the destination field at offset 4. */
-void set_item_window_entry_default_data(ovl_1830850_81810C58_S_80025C58_0 *dest) {
-    *dest->unk_04 = D_800789B8;
+void set_item_window_entry_default_data(struct ItemMenuPart **parts) {
+    parts[1]->handler = D_800789B8;
 }
 
 /* Initializes five 12-byte sprite entries at 16-pixel intervals and marks the last entry as the
@@ -230,74 +231,75 @@ void init_small_editor_descriptor(Rec_func_80025D28_arg0 *packet) {
  * Calls build_reverse_indexed_chain with context, item_window_chain_indices, 13 and returns its
  * result.
  */
-S_800491F4 *create_item_window_chain(S_800491F4 **context) {
-    return build_reverse_indexed_chain(context, item_window_chain_indices, 13);
+struct ItemMenuPart *create_item_window_chain(struct ItemMenuPart **parts) {
+    return (ItemMenuPart *)build_reverse_indexed_chain((S_800491F4 **)parts,
+                                                       item_window_chain_indices, 13);
 }
 
 /* Copies default display records into the inventory widget and sets its position, depth, and flags. */
-void init_item_window_display_defaults(void *unused, ovl_1830850_81810D9C_Owner *owner, ovl_1830850_81810D9C_S_8002E5D8 *patch,
-                   ovl_1830850_81810D9C_S_8002E5E8 *state) {
+void init_item_window_display_defaults(void *unused, ItemWindowDrawRoot *owner, MenuDisplayBlock *patch,
+                                       DisplayPositionWords *state) {
     MenuDisplayBlock *patch_defaults = &display_block_defaults;
     DisplayPositionWords *state_defaults = &display_vector_defaults;
     s32 *state_first_word;
 
-    patch->unk0 = patch_defaults->words[0];
+    patch->words[0] = patch_defaults->words[0];
     state_first_word = &state_defaults->unk0;
-    patch->unk4 = patch_defaults->words[1];
-    patch->unk8 = patch_defaults->words[2];
-    patch->unkC = patch_defaults->words[3];
+    patch->words[1] = patch_defaults->words[1];
+    patch->words[2] = patch_defaults->words[2];
+    patch->words[3] = patch_defaults->words[3];
 
     state->unk0 = *state_first_word;
     state->unk4 = state_defaults->unk4;
     state->unk8 = state_defaults->unk8;
 
-    owner->unk4 = (ovl_1830850_81810D9C_PatchRecord *)patch;
-    owner->unk8 = state;
-    owner->unk0 = 0;
+    owner->block = patch;
+    owner->vector = state;
+    owner->draw_commands = 0;
 
-    owner->unk4->unk8 = 0x2C;
-    owner->unk4->unkA = -8;
-    owner->unk4->unkC = 0x200;
-    owner->unk4->unk6 = 0;
-    owner->unk4->unkF = 4;
+    owner->block->fields.x = 0x2C;
+    owner->block->fields.y = -8;
+    owner->block->fields.depth = 0x200;
+    owner->block->fields.scale_y = 0;
+    owner->block->fields.mode = 4;
 }
 
 /* Assigns inventory widget resources, text buffers, action rows, and their display offsets. */
-void initialize_item_window_layout(ovl_1830850_81810E3C_Source *source, ovl_1830850_81810E3C_Owner **owners)
+void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart **owners)
 {
     s32 owner_idx;
 
-    owners[0]->unk0 = D_80078C10;
-    owners[0]->unk4->unkA = 0;
+    owners[0]->handler = D_80078C10;
+    owners[0]->position->y = 0;
 
-    owners[1]->unk0 = D_800789B8;
-    owners[1]->unk4->unk8 = -20;
+    owners[1]->handler = D_800789B8;
+    owners[1]->position->x = -20;
 
-    owners[2]->unk0 = source->unk74 + 12;
-    owners[2]->unk4->unk8 = -20;
+    owners[2]->handler = source->commands + 12;
+    owners[2]->position->x = -20;
     set_item_window_cursor_row(owners, 0);
 
-    owners[3]->unk0 = source->unk74;
-    owners[3]->unk4->unkA = -64;
-    init_action_row_sprites(source->unk74 + 24);
+    owners[3]->handler = source->commands;
+    owners[3]->position->y = -64;
+    init_action_row_sprites(source->commands + 24);
 
-    owners[4]->unk0 = source->unk74 + 24;
-    owners[4]->unk4->unk8 = -20;
-    owners[4]->unk4->unkA = 8;
+    owners[4]->handler = source->commands + 24;
+    owners[4]->position->x = -20;
+    owners[4]->position->y = 8;
 
-    owners[5]->unk0 = func_8004DC14(item_window_editor_command_labels, 0);
-    owners[5]->unk4->unk8 = 124;
-    owners[5]->unk4->unkA = 72;
+    owners[5]->handler = func_8004DC14(item_window_editor_command_labels, 0);
+    owners[5]->position->x = 124;
+    owners[5]->position->y = 72;
 
     for (owner_idx = 6; owner_idx < 11; owner_idx++) {
-        owners[owner_idx]->unk0 = item_window_row_widget_resource;
-        owners[owner_idx]->unk4->unk8 = -12;
-        owners[owner_idx]->unk4->unkA = (owner_idx * 16) - 137;
+        owners[owner_idx]->handler = item_window_row_widget_resource;
+        owners[owner_idx]->position->x = -12;
+        owners[owner_idx]->position->y = (owner_idx * 16) - 137;
     }
 
     select_item_window_entry_data(source);
-    owners[12]->unk4->unk8 = -12;
-    owners[12]->unk4->unkA = 23;
+    owners[12]->position->x = -12;
+    owners[12]->position->y = 23;
 }
 
 /* Initializes editor sprite descriptors, stores the edit range, backs up the text, and starts its
@@ -321,29 +323,30 @@ void initialize_text_editor_context(void *object, s32 range_start, s32 initial_v
  * pointers from the linked owner state.
  */
 void init_item_window_object(void *object, s32 init_value, s32 init_value_2, s32 init_value_3) {
+    ItemWindowBody *state = (ItemWindowBody *)object;
+
     initialize_text_editor_context(object, init_value, init_value_2, init_value_3);
-    init_item_window_display_defaults(object, object + 0x44, object + 0x1C, object + 0x2C);
-    initialize_item_window_layout(
-        object, ((ovl_1830850_81811168_DungeonSub81811168 *)object)->value54);
+    init_item_window_display_defaults(object, &state->draw_root, &state->display, &state->position);
+    initialize_item_window_layout(state, state->parts);
 }
 
 /* Allocates inventory widget buffers, copies the default vector, and shares it among 13 entries. */
-s32 allocate_item_window_buffers(ovl_1830850_818110CC_Unk818110CC *state, s32 input)
+s32 allocate_item_window_buffers(ItemWindowBody *state, s32 input)
 {
     s32 success = 0;
-    s32 *buffer = state->unk58;
+    s32 *buffer = state->buffers;
     void *call_result;
 
     call_result = rebuild_pointer_pool(buffer, input, 6);
-    state->unk54 = (unsigned long)call_result;
+    state->parts = call_result;
     if (call_result != 0) {
         call_result = append_allocated_node_body(buffer, 6);
-        state->unk74 = (unsigned long)call_result;
+        state->commands = call_result;
         if (call_result != 0) {
-            state->unk38[0] = display_vector_defaults.unk0;
-            state->unk38[1] = display_vector_defaults.unk4;
-            state->unk38[2] = display_vector_defaults.unk8;
-            set_menu_part_vectors(state->unk54, state->unk38, 13);
+            state->part_vector.unk0 = display_vector_defaults.unk0;
+            state->part_vector.unk4 = display_vector_defaults.unk4;
+            state->part_vector.unk8 = display_vector_defaults.unk8;
+            set_menu_part_vectors(state->parts, &state->part_vector, 13);
             success = 1;
         }
     }
@@ -354,19 +357,19 @@ s32 allocate_item_window_buffers(ovl_1830850_818110CC_Unk818110CC *state, s32 in
 ovl_1830850_81811168_DungeonObj81811168 *create_item_window(s32 parent_obj, s32 initial_value, s32 text_addr)
 {
     ovl_1830850_81811168_DungeonObj81811168 *obj;
-    ovl_1830850_81811168_DungeonSub81811168 *state;
+    ItemWindowBody *state;
 
     obj = allocate_flagged_object_node(0);
-    state = &obj->sub20;
+    state = &obj->body;
     if (obj != 0) {
         if (allocate_item_window_buffers(state, 13) != 0) {
-            obj->field0C = (u8 *)obj + 0x64;
-            state->value50 = (s32)create_item_window_chain(state->value54);
+            obj->draw_root = &state->draw_root;
+            state->draw_root.next = create_item_window_chain(state->parts);
             init_item_window_object(state, parent_obj, initial_value, text_addr);
             register_node(obj, (void *)draw_tinted_node_sprites_scratch);
             enable_item_window(obj);
         } else {
-            release_null_terminated_entries((u8 *)obj + 0x78);
+            release_null_terminated_entries(state->buffers);
             obj->flags1E |= 0x8000;
             obj = 0;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -402,27 +405,27 @@ void close_item_window(void *object)
 
 /* Clears the data word at offset 0x10 and the referenced entry value in the object payload. */
 void disable_item_window(s32 object_addr) {
-    ovl_1830850_818112EC_S_800262EC_0 *object_data;
+    ItemWindowBody *object_data;
 
     object_data = object_addr + 0x20;
-    object_data->unk_10 = 0;
-    clear_item_window_entry_data(object_data->unk_54);
+    object_data->enabled = 0;
+    clear_item_window_entry_data(object_data->parts);
 }
 
 /* Sets the payload state to 1 and restores its destination byte pointer. */
 void enable_item_window(s32 object_addr) {
-    ovl_1830850_81811314_S_80026314_0 *state;
+    ItemWindowBody *state;
 
     state = object_addr + 0x20;
-    state->unk_10 = 1;
-    set_item_window_entry_default_data(state->unk_54);
+    state->enabled = 1;
+    set_item_window_entry_default_data(state->parts);
 }
 
 /* Sets the payload type to 4 and positions both linked entries for index 4. */
 void select_item_window_final_action(s32 object_addr) {
-    ovl_1830850_81811340_S_80026340_0 *state;
+    ItemWindowBody *state;
 
     state = object_addr + 0x20;
-    state->unk_08 = 4;
-    set_item_window_cursor_row(state->unk_54, 4);
+    state->selected_action = 4;
+    set_item_window_cursor_row(state->parts, 4);
 }

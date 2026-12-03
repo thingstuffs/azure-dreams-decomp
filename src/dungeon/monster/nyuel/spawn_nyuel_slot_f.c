@@ -7,16 +7,16 @@
 
 /* Creates a Nyuel actor at the supplied tile and height, then initializes mode flags, status, and
  * callbacks. */
-u8 *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_height)
+ActorRecord *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_height)
 {
     u8 saved_tile_x = tile_x;
     s16 saved_height = spawn_height;
     u8 saved_tile_y = tile_y;
-    u8 *result;
+    ActorRecord *result;
     ObjectNodeHeader *allocation;
     ObjectPosition *part_a;
     SpriteFrameState *part_b;
-    u8 *secondary;
+    ActorRecord *secondary;
     s16 saved_flags;
 
     saved_flags = flags;
@@ -24,7 +24,7 @@ u8 *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_height)
     allocation = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (allocation != 0) {
         result = NODE_BODY(allocation);
-        result[0x13] = 14;
+        result->species = 14;
         register_node(allocation, project_sprite_chain);
 
         part_a = allocation->position;
@@ -35,29 +35,29 @@ u8 *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_height)
         secondary = result;
 
         if ((flags & 3) == 1) {
-            *(void (**)(void))(result + 140) = func_8016AE9C;
-            *(u32 *)(result + 20) |= 0x6000;
-            *(u32 *)(result + 28) |= 0x6000;
+            result->unk_8C.address = func_8016AE9C;
+            result->flags14 |= 0x6000;
+            result->flags1C |= 0x6000;
             part_b->frameTable = func_8016EED8;
         } else {
             if ((flags & 3) >= 2) {
-                *(void (**)(void))(result + 140) = func_8016AE9C;
-                *(u32 *)(result + 20) |= 0x2000;
-                *(u32 *)(result + 28) |= 0x2000;
+                result->unk_8C.address = func_8016AE9C;
+                result->flags14 |= 0x2000;
+                result->flags1C |= 0x2000;
                 part_b->frameTable = func_8016EED8;
             } else {
                 if ((s16)(flags & -4) == 0) {
-                    if ((*(u32 *)(result + 20) & 0x200) == 0) {
+                    if ((result->flags14 & 0x200) == 0) {
                         if ((generate_random_value() & 1) != 0) {
                             set_or_clear_actor_status_slot(result, STATUS_SLEEP,
                                           (generate_random_value() & 0x3F) | 0x20);
                             part_b->frameTable = func_8016EF00;
                         }
                     }
-                    *(void (**)(void))(secondary + 140) = func_8016AE9C;
+                    secondary->unk_8C.address = func_8016AE9C;
                     part_b->frameTable = func_8016EED8;
                 } else {
-                    *(void (**)(void))(result + 140) = func_8016AE9C;
+                    result->unk_8C.address = func_8016AE9C;
                     part_b->frameTable = func_8016EED8;
                 }
             }
@@ -65,8 +65,8 @@ u8 *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_height)
         allocation->update_callback = func_8016AA98;
         initialize_actor_sprite_and_animation(allocation, part_a, part_b, saved_flags);
 
-        secondary[154] = 0xFF;
-        ((signed char *)secondary)[156] = -1;
+        secondary->action_id = 0xFF;
+        secondary->route_room = -1;
         try_move_actor_to_valid_position(secondary, part_a, part_b, result);
     }
     return result;

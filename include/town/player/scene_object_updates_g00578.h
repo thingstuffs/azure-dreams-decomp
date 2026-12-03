@@ -55,7 +55,6 @@ extern s8 bicycle_fast_update_entries[];
 extern s8 bicycle_fast_start_entries[];
 extern s32 town_movement_speed;
 extern void *D_80100E24_R;
-extern void advance_sprite_animation_and_textures(void *);
 #include "town/player/state.h"
 extern void create_colored_scaled_effect(StackRecord *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern void create_shrinking_white_fade_effect(StackRecord *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */

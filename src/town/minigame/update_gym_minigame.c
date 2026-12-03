@@ -150,13 +150,13 @@ void update_gym_minigame(GymState *state_obj) {
                     obj->update_callback = gym_object_callback;
                     register_node(obj, build_menu_line_tile_packets);
                     tile = NODE_BODY(obj);
-                    tile->x = 0xC8;
-                    tile->y = 0xA0;
-                    tile->width = 0x60;
-                    tile->height = 0x1C;
-                    tile->tpage_mode = 2;
-                    tile->flags = 1;
-                    tile->color = 0x404040;
+                    tile->panel.x = 0xC8;
+                    tile->panel.y = 0xA0;
+                    tile->panel.width = 0x60;
+                    tile->panel.height = 0x1C;
+                    tile->panel.blend_mode = 2;
+                    tile->panel.flags = 1;
+                    tile->panel.color = 0x404040;
                     tile->linked = state_obj;
                 }
 
@@ -344,13 +344,13 @@ loop_0:
                 obj->update_callback = gym_object_callback;
                 register_node(obj, build_menu_line_tile_packets);
                 tile = NODE_BODY(obj);
-                tile->x = 0x78;
-                tile->y = 0x72;
-                tile->width = 0x50;
-                tile->height = 0x10;
-                tile->tpage_mode = 2;
-                tile->flags = 1;
-                tile->color = 0x404040;
+                tile->panel.x = 0x78;
+                tile->panel.y = 0x72;
+                tile->panel.width = 0x50;
+                tile->panel.height = 0x10;
+                tile->panel.blend_mode = 2;
+                tile->panel.flags = 1;
+                tile->panel.color = 0x404040;
                 tile->linked = state_obj;
             }
 
@@ -365,9 +365,9 @@ loop_0:
 
                 obj->update_callback = D_80024070;
                 register_node(obj, text_sprite_builder_address);
-                first = tile->x + 4;
+                first = tile->panel.x + 4;
                 sprite->x = first;
-                second = tile->y + 4;
+                second = (u16)tile->panel.y + 4;
                 sprite->blend_mode = 3;
                 base = gym_finish_banner_text_pointer;
                 sprite->clut = 0x7C80;

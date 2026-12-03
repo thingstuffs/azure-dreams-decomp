@@ -66,7 +66,7 @@ void create_selected_town_object(void) {
         state_code = source->kind;
         work.bytes.unk1 = state_code;
         work.bytes.unk2 = source->amount;
-        work.bytes.unk3 = source->unk_03;
+        work.bytes.unk3 = source->flags;
         state_index = state_code - 0x12;
         state_is_12_or_13 = (u32)state_index < 2;
         is_available = is_map_state_in_special_range() == 1;

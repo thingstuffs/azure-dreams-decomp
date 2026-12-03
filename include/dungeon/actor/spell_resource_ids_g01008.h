@@ -48,14 +48,6 @@ typedef struct S_800A94A0_0 {
 /* arg0 in create_actor_spell_effect; pointer addresses record offset 0x18 */
 
 
-typedef struct S_800A94A0_6 {
-    s32 unk_00;
-} S_800A94A0_6;
-
-/* Pointer addresses record offset 0x14. */
-
-
-
 #include "dungeon/actor/spell_resource_ids_data.h"
 /* *D_800E3D7C in create_actor_spell_effect */
 extern u8 active_spell_parameters[];

@@ -295,6 +295,13 @@ class ConsensusTests(unittest.TestCase):
         d = K.decide('f', 'h', DEFN, [site('a.c', {'D': 'neutral'}), dict(path='u.c', unbuilt=True)])
         self.assertEqual(d['status'], 'unified')
 
+    def test_absence_of_probed_sites_does_not_unify_a_signature(self):
+        for sites in ([], [dict(path='u.c', unbuilt=True)]):
+            with self.subTest(sites=sites):
+                d = K.decide('f', 'h', DEFN, sites)
+                self.assertEqual((d['status'], d['floor_class'], d['reason']),
+                                 ('refused', 'name_hold', 'no_probed_site'))
+
     def test_name_hold(self):
         d = K.decide('f', None, DEFN, [], hold='knr_definition')
         self.assertEqual((d['status'], d['floor_class']), ('refused', 'name_hold'))
@@ -349,6 +356,30 @@ class SdkOwnerTests(unittest.TestCase):
         self.assertFalse(T.same_spelling('s32 rsin();', 'rsin', 's32', 's32'))
 
 
+class UnprototypedWidthTests(unittest.TestCase):
+    def test_void_call_gets_a_parameter_only_probe(self):
+        from types import SimpleNamespace as NS
+
+        solver = V.Solver.__new__(V.Solver)
+        path = 'src/caller.c'
+        solver.by_source = {path: ['caller'], 'src/callee.c': []}
+        solver.by_dep = {}
+        solver.text = lambda rel: 'extern void f();\nvoid g(s32 x) { f(x); }\n'
+        defn = NS(path='src/callee.c', static=False)
+        row = NS(proto='void f(s16 x)', definition=defn, type_headers=(), tags=())
+        info = NS(name='f', row=row, definitions=[defn], sites=[], users=[path])
+
+        definition, sites = solver.plan_name(info)
+        caller = next(site for site in sites if site['path'] == path)
+        tasks = {task['key'].rsplit('|', 1)[-1]: task['text'] for task in caller['tasks']}
+        self.assertEqual(tasks['D'], tasks['par_D'])
+        self.assertNotIn('ret_D', tasks)
+        caller.update(calibrated=True, results={'D': 'changed', 'par_D': 'changed'})
+        decision = K.decide('f', 'include/callee.h', definition, sites)
+        self.assertEqual(decision['floor_class'], 'param_width')
+        self.assertIn('argument width', T.FLOOR_TEXT[decision['floor_class']])
+
+
 class SlusCompareTests(unittest.TestCase):
     """A name declared in a header the SLUS partition recipes read is held unless --slus-compare, which solves it
     and lists those headers for the batch object compare."""
@@ -372,9 +403,9 @@ class SlusCompareTests(unittest.TestCase):
         self.assertEqual(d['status'], 'refused')
         self.assertEqual(d['reason'], 'slus_consumer_unprobed:include/modules/m.h')
 
-    def test_solved_and_listed_with_the_flag(self):
+    def test_planned_and_listed_with_the_flag(self):
         d, = self.solver(True).solve(['f'])
-        self.assertEqual(d['status'], 'unified')
+        self.assertEqual(d['reason'], 'no_probed_site')
         self.assertEqual(d['slus_compare'], ['include/modules/m.h'])
 
 

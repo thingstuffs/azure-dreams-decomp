@@ -474,7 +474,7 @@ next_edge_step:
                     while (scratch->max_x >= scratch->min_x.word) {
                         cell_index = scratch->row_base + scratch->column;
                         scratch->cell_index = cell_index;
-                        cell = (CellRec *)((cell_index * 6) + (long)cells);
+                        cell = (CellRec *)((cell_index * 6) + (unsigned long)cells);
                         packet_code = packet + 7;
                         if (cell->index != 0) {
                             /* BYTES: Preserve the full height store before the unsigned halfword reads. */
@@ -582,7 +582,7 @@ next_face:
                                         normal_index = scratch->face_normal;
                                         if (scratch->last_normal != normal_index) {
                                             scratch->last_normal = normal_index;
-                                            normal = (MapNormal *)((normal_index * 8) + (long)normals);
+                                            normal = (MapNormal *)((normal_index * 8) + (unsigned long)normals);
                                             if (normal->z >= 0) {
                                                 normal_xy = normal->xy;
                                                 if (!(normal_xy & 0x0FFF0FFF)) {
@@ -627,7 +627,7 @@ next_face:
                                                         neighbor_index = error_step;
                                                         scratch->neighbor_index = neighbor_index;
                                                     }
-                                                    neighbor = (CellRec *)((neighbor_index * 6) + (long)cells);
+                                                    neighbor = (CellRec *)((neighbor_index * 6) + (unsigned long)cells);
                                                     neighbor_flags = neighbor->flags;
                                                     if (!(neighbor_flags & 1)) {
                                                         if (neighbor_flags & 0x80) {

@@ -10,6 +10,6 @@
 void init_panel_prims(char *object)
 {
     char *base = object;
-    fill_primitive_pair(base, panel_primary_primitive_template);
+    fill_primitive_pair((struct PrimitivePairEntry *)base, panel_primary_primitive_template);
     build_tinted_gradient_rect(base + 0x18, panel_primary_primitive_template, panel_gradient_primitive_template);
 }

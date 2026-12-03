@@ -21,7 +21,7 @@ void *card_background_build_border_packets(void *buffer, s32 width, s32 height) 
         *(s32 *)(packet + 20) = 0x8C9C9C;
         packet[10] = (s8)(width / 2);
         packet[11] = (s8)(height / 2);
-        *packet = card_background_border_packet_first_bytes[packet_index];
+        *packet = card_background_border_packet_tag_bytes[packet_index];
         packet_index += 1;
         packet += 0x18;
     } while (packet_index < 4);

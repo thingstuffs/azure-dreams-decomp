@@ -5,6 +5,9 @@
 #include "modules/dungeon_ovl_bbd094.h"
 #include "common.h"
 
-u8 *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_height);
+struct ActorRecord;
+typedef struct ActorRecord *(*NyuelSpawnCallback)(s16, s16, u16, s16);
+
+struct ActorRecord *spawn_nyuel_slot_f(s16 flags, s16 tile_x, u16 tile_y, s16 spawn_height);
 
 #endif

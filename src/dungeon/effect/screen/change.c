@@ -111,7 +111,7 @@ void create_fullscreen_fade(s32 flag, s8 value) {
     }
 }
 
-#define NULL ((void *)0)
+#define NULL 0
 
 s32 generate_random_value(void);
 
@@ -797,7 +797,7 @@ void apply_attack_power_and_element_effects(void *target, s16 base_power, s16 po
     s16 requested_bonus;
     s32 affinity_shift;
     SpriteFrameState *position;
-    union { void *record; s32 flags; } source_word;
+    s32 source_bits;
     register u16 base = base_power;
     s16 element_mask = elements;
     s32 base_shift;
@@ -902,15 +902,15 @@ void apply_attack_power_and_element_effects(void *target, s16 base_power, s16 po
             pending_player_damage_kind = (u8) hit_kind;
             clear_player_linked_action_flags();
         }
-        /* BYTES: reinterpret the source word only after its pointer uses. */
-        source_word.record = source;
-        ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_74 = source_word.flags;
+        /* The saved source word also supplies the flag for choosing the hit sound. */
+        source_bits = (unsigned long)source;
+        ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_74 = source_bits;
         g_dungeon_status.pending_display_owner = target - 0x20;
         if (!(NODE_HEADER(target)->sprite->flags & 0x8000)) {
             initialize_timed_motion_step(8, 0x10);
         }
         event_id = 0x601;
-        if ((source_word.flags != 0) && !(source_word.flags & 0x20000000)) {
+        if ((source_bits != 0) && !(source_bits & 0x20000000)) {
             event_id = 0x602;
         }
         play_sound_if_enabled(event_id);
@@ -1007,7 +1007,7 @@ void update_packed_map_levels(void) {
     MapGrid *grid;
     TileObject *obj;
     DungeonRoom *room;
-    MapTile *tile;
+    DungeonGenerationCell *tile;
     u8 *cell;
     s32 index;
     s16 level;
@@ -1032,9 +1032,9 @@ void update_packed_map_levels(void) {
             for (x = room->x - 1; x < n; x++) {
                 index = (y << grid->shiftX) + x;
                 tile = &generation_cells[index];
-                if (tile->type != 0 && tile->type != 3) {
+                if (tile->kind != 0 && tile->kind != 3) {
                     cell = &packed_tile_heights[index / 2];
-                    level = (s16)(tile->height + 0x200) / 64;
+                    level = (s16)(tile->value + 0x200) / 64;
                     if (level >= 16) {
                         level = 15;
                     } else if (level <= 0) {
@@ -1056,9 +1056,9 @@ void update_packed_map_levels(void) {
             y = reference_tile_object.tile_position.parts.tile_y + dir_step_y[n];
             index = (y << grid->shiftX) + x;
             tile = &generation_cells[index];
-            if (tile->type != 0 && tile->type != 3) {
+            if (tile->kind != 0 && tile->kind != 3) {
                 cell = &packed_tile_heights[index / 2];
-                level = (s16)(tile->height + 0x200) / 64;
+                level = (s16)(tile->value + 0x200) / 64;
                 if (level >= 16) {
                     level = 15;
                 } else if (level <= 0) {
@@ -1077,11 +1077,6 @@ void update_packed_map_levels(void) {
     LoadImage(&map_params, packed_tile_heights);
 }
 
-typedef struct S_8009D6F4_1 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-} S_8009D6F4_1;   /* ((((row << shift) + col) * 6) + table) in refresh_packed_grid_nibbles */
-
 /* Refresh nonzero packed grid nibbles from clamped table values, then pass on the saved data. */
 void refresh_packed_grid_nibbles(void) {
     TransitionWords saved_data;
@@ -1090,7 +1085,7 @@ void refresh_packed_grid_nibbles(void) {
     u8 *cursor;
     GameWork *state;
     MapGrid *grid_dims;
-    register u8 *table;
+    register DungeonGenerationCell *table;
     s32 first_col;
     s32 dimension_unit;
     s16 next_row;
@@ -1114,7 +1109,7 @@ void refresh_packed_grid_nibbles(void) {
 
         first_col = 0;
         dimension_unit = 1;
-        table = (u8 *)generation_cells;
+        table = generation_cells;
         do {
             col_index = 0;
             if (first_col < (dimension_unit << grid_dims->shiftX)) {
@@ -1139,7 +1134,7 @@ void refresh_packed_grid_nibbles(void) {
 
                         col = (s16) col_index;
                         shift = grid_dims->shiftX;
-                        value_bits_2 = (s16) (((S_8009D6F4_1 *)(((((row << shift) + col) * 6) + table)))->unk_02 + 0x200) / 64;
+                        value_bits_2 = (s16) (table[(row << shift) + col].value + 0x200) / 64;
                         clamped_level = value_bits_2;
                         level = value_bits_2;
                         if (level >= 0x10) {
@@ -1185,8 +1180,8 @@ void pack_and_submit_cell_height_levels(void) {
     GameWork *dungeon_data;
     u8 *buffer;
     u8 *write_ptr;
-    u8 *cells;
-    u8 *cell;
+    DungeonGenerationCell *cells;
+    DungeonGenerationCell *cell;
     s32 zero;
     s32 one;
     s32 width_shift;
@@ -1210,7 +1205,7 @@ void pack_and_submit_cell_height_levels(void) {
     if ((1 << config->shiftY) > 0) {
         zero = 0;
         one = 1;
-        cells = (u8 *)generation_cells;
+        cells = generation_cells;
         do {
             column = 0;
             {
@@ -1224,12 +1219,12 @@ void pack_and_submit_cell_height_levels(void) {
                     row_offset = row_index << stride_shift;
                     while (1) {
                         row_offset += (s16) column;
-                        cell = (u8 *)((long)(row_offset * 6) + (long)cells);
-                        cell_type = *(u16 *)cell;
+                        cell = (DungeonGenerationCell *)((long)(row_offset * 6) + (unsigned long)cells);
+                        cell_type = cell->kind;
                         if ((cell_type != 0) && (cell_type != 3)) {
                             s16 raw_level;
 
-                            value = (s16) (*(u16 *)(cell + 2) + 0x200) / 64;
+                            value = (s16) (cell->value + 0x200) / 64;
                             stride_shift = value;
                             raw_level = value;
                             if (raw_level >= 0x10) {

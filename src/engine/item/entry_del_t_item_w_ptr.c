@@ -17,7 +17,7 @@ void delete_negative_status_familiar_items(void)
 
             if (entry->kind == target_type) {
                 s8 status = *(s8 *)(data_base + 0x333 +
-                                    (entry->unk_03 & 0x1F) * 84);
+                                    (entry->flags & 0x1F) * 84);
 
                 if (status < 0) {
                     del_t_item_w_ptr(entry);

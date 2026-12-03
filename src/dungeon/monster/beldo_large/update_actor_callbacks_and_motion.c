@@ -19,7 +19,7 @@
 #include "engine/object.h"
 
 #ifndef NULL
-#define NULL ((void *)0)
+#define NULL 0
 #endif
 
 typedef ActorActionHandler Callback;

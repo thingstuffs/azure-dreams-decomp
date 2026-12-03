@@ -3,6 +3,7 @@
 #include "town/map.h"
 #include "town/map/variant_data.h"
 #include "town/menu.h"
+#include "town/map/building_tiles.h"
 
 
 typedef struct S_800B8248_0 {
@@ -31,7 +32,7 @@ void initialize_building_region_resources(void) {
     resources = town_building_records;
     do {
         slot_index = slot_counter & 0xFF;
-        slot = (void *)((slot_index * 2) + (long)state_base);
+        slot = (void *)((slot_index * 2) + (unsigned long)state_base);
         resource_index = slot->unk_33A4;
         if (resource_index != 0) {
             resources[resource_index].marked = 1;

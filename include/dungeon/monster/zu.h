@@ -42,7 +42,7 @@ void select_zu_linked_motion_callback(ActorRecord *state, ObjectPosition *action
 void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion,struct SpriteFrameState *sprite, ActorRecord *actor);
 void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_input, SpriteFrameState *actor_input, ActorRecord *object);
 void restore_zu_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *entity);
-void update_zu_defeat_removal(ActorRecord *effect_data, void *motion_data, SpriteFrameState *sprite_data, void *object_data);
+void update_zu_defeat_removal(ActorRecord *effect_data, ObjectPosition *motion_data, SpriteFrameState *sprite_data, ActorRecord *object_data);
 void update_zu_hop_and_shrink(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target);
 void forward_actor_removal_callback(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target);
 void finish_zu_hop_and_grow(ActorRecord *state, ObjectPosition *action, struct SpriteFrameState *source, ActorRecord *target);

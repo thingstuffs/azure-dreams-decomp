@@ -373,8 +373,8 @@ s32 draw_jittered_triangle_trails(void *first_item)
     TrailChainPrefix *list_item;
     TrailRenderItem *item_data;
     GameWork *render_context;
-    u8 *draw_mode;
-    u8 *triangle;
+    DR_MODE *draw_mode;
+    TrailTriangle *triangle;
     u32 depth_index;
     s32 point_index;
     s32 blend_mode;
@@ -390,12 +390,12 @@ s32 draw_jittered_triangle_trails(void *first_item)
         point_index = 3;
         do {
             draw_mode = render_context->draw_buffer->packetCursor;
-            render_context->draw_buffer->packetCursor = draw_mode + 0xC;
+            render_context->draw_buffer->packetCursor = draw_mode + 1;
 
             triangle = render_context->draw_buffer->packetCursor;
-            render_context->draw_buffer->packetCursor = triangle + 0x14;
+            render_context->draw_buffer->packetCursor = triangle + 1;
 
-            ((TrailTriangle *)triangle)->color = item_data->color;
+            triangle->color = item_data->color;
             SetPolyF3(triangle);
             SetSemiTrans(triangle, 1);
 
@@ -410,12 +410,12 @@ s32 draw_jittered_triangle_trails(void *first_item)
             depth_index = RotTransPers((u8 *)item_data + byte_offset,
                 (s32 *)screen_coords, &screen_coords[2], &screen_coords[2]) - 8;
 
-            ((TrailTriangle *)triangle)->x0 = screen_coords[0] + (rand() & 1) + 1;
-            ((TrailTriangle *)triangle)->y0 = screen_coords[1] + (rand() & 1) + 1;
-            ((TrailTriangle *)triangle)->x1 = screen_coords[0] - (rand() & 1) - 1;
-            ((TrailTriangle *)triangle)->y1 = screen_coords[1] + (rand() & 1) + 1;
-            ((TrailTriangle *)triangle)->x2 = screen_coords[0] + (rand() & 4) - 2;
-            ((TrailTriangle *)triangle)->y2 = screen_coords[1] - (rand() & 1) - 1;
+            triangle->x0 = screen_coords[0] + (rand() & 1) + 1;
+            triangle->y0 = screen_coords[1] + (rand() & 1) + 1;
+            triangle->x1 = screen_coords[0] - (rand() & 1) - 1;
+            triangle->y1 = screen_coords[1] + (rand() & 1) + 1;
+            triangle->x2 = screen_coords[0] + (rand() & 4) - 2;
+            triangle->y2 = screen_coords[1] - (rand() & 1) - 1;
 
             if (depth_index < 0x1E0U) {
                 u32 addr_mask = 0x00FFFFFF;
@@ -428,8 +428,7 @@ s32 draw_jittered_triangle_trails(void *first_item)
                 (*(u32 *)((u8 *)ot_entry_base + 0xB0)) = (ot_tag & length_mask) |
                     ((u32)triangle & addr_mask);
 
-                (*(u32 *)(draw_mode + 0)) =
-                    (((TrailDrawMode *)draw_mode)->tag & length_mask) |
+                draw_mode->tag = (draw_mode->tag & length_mask) |
                     ((&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] & addr_mask);
                 (&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] =
                     ((&render_context->draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE])[depth_index] & length_mask) |

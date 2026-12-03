@@ -71,11 +71,6 @@ typedef struct S_8009C648_0 {
     s32 unk_04;
 } S_8009C648_0;
 
-typedef struct S_8009C648_2 {
-    u8 pad_00[0x80];
-    s32 unk_80;
-} S_8009C648_2;
-
 /* held_arg0 in spawn_randomized_effect_parts */
 typedef struct S_8009C648_3 {
     u8 pad_00[0x60];

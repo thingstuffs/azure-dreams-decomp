@@ -129,7 +129,7 @@ extern M2C_UNK card_dev_command_panel_template;
 extern s32 D_80408CB0[ ];
 extern M2C_UNK card_dev_slot_window_template;
 extern M2C_UNK card_background_dialog_template;
-extern u8 card_background_border_packet_first_bytes[ ];
+extern u8 card_background_border_packet_tag_bytes[ ];
 extern const char *card_slot_extra_detail_prefix_strings[ ];
 extern s32 card_slot_status_icon_payloads[ ];
 extern u8 card_dev_slot_pair_row_mapping[ ] [ 2 ];

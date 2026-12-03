@@ -102,12 +102,15 @@ typedef struct CardShadedPanelPackets {
     CardPanelBoundary end;
 } CardShadedPanelPackets;
 
-/* Slot-detail panel: the 0xE30-byte body of card_rotated_grid_object, built by
- * card_boot_create_or_reset_file_list_panel. A heading node with its own block and vector,
- * then 21 list nodes that share one vector (init_card_file_list_panel,
- * init_card_file_list_nodes). card_boot_set_slot_details_selection and the
- * detail formatters read the same body as CardSlotDetails, whose text_nodes
- * and icon_nodes are pointers[4..10] and pointers[11..20]. */
+/* Display entries of the card file-list panel share its position vector. */
+typedef struct CardFileListEntry {
+    CardMenuDisplayNode display;
+    DisplayPositionWords *vector;
+    s32 next;
+} CardFileListEntry;
+
+/* Body of card_rotated_grid_object. The heading holds its own display block
+ * and vector. Its chain links the four window, seven text and ten icon entries. */
 typedef struct CardFileListPanel {
     /* 0x000 */ struct ObjectNodeHeader *parent;
     /* 0x004 */ CardShadedPanelPackets panel_packets;
@@ -118,8 +121,8 @@ typedef struct CardFileListPanel {
     /* 0xB14 */ DisplayPositionWords heading_vector;
     /* 0xB20 */ DisplayPositionWords vector;
     /* 0xB2C */ CardDisplayNode list_heading;
-    /* 0xB3C */ CardDisplayNode *pointers[21];
-    /* 0xB90 */ CardDisplayNode nodes[21];
+    /* 0xB3C */ CardFileListEntry *pointers[21];
+    /* 0xB90 */ CardFileListEntry nodes[21];
     /* 0xCE0 */ CardDisplayBlock blocks[21];
 } CardFileListPanel;
 

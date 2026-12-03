@@ -38,7 +38,7 @@ void resolve_familiar_deployment_request(void *player_data, s32 unused_one, void
     s16 result;
     s32 value;
 
-    object = familiar_record_slots[selection->unk_03 & 0x1F];
+    object = familiar_record_slots[selection->flags & 0x1F];
     if (!(((ActorRecord *)object)->flags1C & 0x20000)) {
         u8 *message;
 

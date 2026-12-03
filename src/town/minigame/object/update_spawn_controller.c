@@ -217,7 +217,7 @@ void update_spawn_controller(State8081A3D8 *controller)
         break;
 
     case 5:
-        *((u16 *)controller - 1) |= 0x8000;
+        NODE_HEADER(controller)->flags |= 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     default:
         break;

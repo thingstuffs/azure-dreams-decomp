@@ -6,6 +6,7 @@
 
 #include "town/person/object/initialize_object_entries_api.h"          /* extern */
 #include "shared/object_node.h"
+#include "town/person/action_heading_tables.h"
 
 
 /* Initialize the actor, clear the shared flag, and set its handler and counter. */

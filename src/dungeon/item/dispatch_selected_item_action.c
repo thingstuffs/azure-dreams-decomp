@@ -41,7 +41,7 @@ s32 dispatch_selected_item_action(u32 target, DungeonItemEntry *action, s16 acti
     if (target == (u32)state) {
         ((PlayerRecord *)state)->pending_item_action = action;
         begin_mode_selected_item_action(state, ((&view_reference_entity)), ((&reference_tile_object)), state);
-        action->unk_03 &= (u8)~0x20;
+        action->flags &= (u8)~0x20;
         return 0;
     }
 
@@ -57,10 +57,10 @@ s32 dispatch_selected_item_action(u32 target, DungeonItemEntry *action, s16 acti
     } else {
         item = state->weapon;
         if (item != 0) {
-            if (!(action->unk_03 & 0x20)) {
+            if (!(action->flags & 0x20)) {
                 ((PlayerRecord *)state)->upgrade_effect_color = 0x202080;
                 begin_parameterized_actor_action(state, ((&view_reference_entity)), ((&reference_tile_object)), player_facing_camera_direction_frames, 2);
-                action->unk_03 |= 0x20;
+                action->flags |= 0x20;
                 return 0;
             }
 
@@ -68,7 +68,7 @@ s32 dispatch_selected_item_action(u32 target, DungeonItemEntry *action, s16 acti
             value = action_value;
             item_type = item->kind;
             if (item_type == ITEM_KIND_SWORD || (item_type == ITEM_KIND_WAND && item->unk_00 == ITEM_TRAINED_WAND)) {
-                if (!(item->unk_03 & 0x40)) {
+                if (!(item->flags & 0x40)) {
                     value = append_item_name_with_affixes(item, action_value);
                     if ((s8)item->amount < 0x63) {
                         item->amount = (u8)(item->amount + 1);

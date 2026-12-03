@@ -87,7 +87,7 @@ extern void clear_item_slot(void *, void *); /* Unprototyped: retail call passes
         if (target->carried_item.kind == 0) {
             return 0;
         }
-        if (target->carried_item.unk_03 & 0x20) {
+        if (target->carried_item.flags & 0x20) {
             return 0;
         }
         {

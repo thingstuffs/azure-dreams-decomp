@@ -39,9 +39,9 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
 
         ((PlayerRecord *)actor)->pending_item_action = item;
         begin_mode_selected_item_action(actor, ((&view_reference_entity)), ((&reference_tile_object)), actor);
-        item_flags = item->unk_03;
+        item_flags = item->flags;
         result = 0;
-        item->unk_03 = item_flags & 0xDF;
+        item->flags = item_flags & 0xDF;
         return result;
     }
 
@@ -58,15 +58,15 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
 
     linked_item = actor->shield.item;
     if (linked_item != 0) {
-        if (!(item->unk_03 & 0x20)) {
+        if (!(item->flags & 0x20)) {
             u8 item_flags;
             register s32 result;
 
             ((PlayerRecord *)actor)->upgrade_effect_color = 0x802020;
             begin_parameterized_actor_action(actor, ((&view_reference_entity)), ((&reference_tile_object)), equipment_upgrade_action_sequence, 0);
-            item_flags = item->unk_03;
+            item_flags = item->flags;
             result = 0;
-            item->unk_03 = item_flags | 0x20;
+            item->flags = item_flags | 0x20;
             return result;
         }
 
@@ -74,7 +74,7 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
             void *text_end;
             void *message_end;
 
-            if (!(linked_item->unk_03 & 0x40)) {
+            if (!(linked_item->flags & 0x40)) {
                 void *next_cursor;
 
                 text_start = get_unused_text_buffer();

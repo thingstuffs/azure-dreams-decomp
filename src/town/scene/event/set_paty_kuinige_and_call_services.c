@@ -13,6 +13,6 @@ extern M2C_UNK restaurant_patty_kuinige_map_change_input;
 void set_patty_kuinige_and_call_services(void) {
     set_script_flag_bit(F_paty_kuinige);
     clear_script_flag_bit(F_sbs14_pad13);
-    ((s32 (*) (s32))town_scene_root->services->callback_084)(0);
-    ((s32 (*) (s32 *))town_scene_root->services->change_map)(&restaurant_patty_kuinige_map_change_input);
+    town_scene_root->services->callback_084(0);
+    town_scene_root->services->change_map(&restaurant_patty_kuinige_map_change_input);
 }

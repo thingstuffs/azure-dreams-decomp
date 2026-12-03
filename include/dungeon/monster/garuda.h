@@ -22,12 +22,6 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
 
 extern u8 garuda_frame_set;
 
-extern u8 D_80174890[];
-extern u8 D_801748A0[];
-extern u8 D_801748A8[];
-extern u8 D_801748B8[];
-extern u8 D_801748C0[];
-extern u8 D_801748D8[];
 extern u8 D_801748F0[];
 extern u8 D_801748F8[];
 

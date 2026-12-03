@@ -87,7 +87,6 @@ extern s32 service_script_controller(void);
 extern void submit_object_resource_data(void *owner);
 extern void add_motion_deltas_to_position(ObjectPosition *motion);
 extern void store_position_and_compute_delta(void *owner);
-extern void set_height_and_slope_velocity(ObjectPosition *obj, s32 base_value, struct TownVec **vec_ptr);
 #include "engine/resource.h"
 #include "engine/texture.h"
 #include "engine/graphics.h"

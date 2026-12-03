@@ -410,7 +410,7 @@ void advance_item_interaction_and_save_creature(
         item_entry = GAME_STATE->item_list[actor->unk_8A];
         item_entry->kind = 0x13;
         species = (u8) action->saved_summoning_item->unk_00;
-        item_entry->unk_03 = save_slot;
+        item_entry->flags = save_slot;
         item_entry->amount = 0;
         item_entry->unk_00 = species;
         familiar_record_slots[save_slot] = save_data = (save_slot * 0x8C) + familiar_record_storage;
@@ -430,7 +430,7 @@ void advance_item_interaction_and_save_creature(
         }
         unlink_entity_node(finished_creature);
         item_entry = GAME_STATE->item_list[actor->unk_8A];
-        saved_creature = familiar_record_slots[item_entry->unk_03 & 0x1F];
+        saved_creature = familiar_record_slots[item_entry->flags & 0x1F];
         saved_creature->flags14 = (s32) (saved_creature->flags14 & ~0x4000);
         release_value = actor->target;
         NODE_HEADER(release_value)->flags =

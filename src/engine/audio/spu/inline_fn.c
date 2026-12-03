@@ -5,6 +5,7 @@
 #include "engine/audio/spu.h"
 #include "engine/audio/spu/reverb_start_address.h"
 #include "engine/audio/spu/sound_reverb.h"
+#include "slus/sound_dma_lifecycle.h"
 
 typedef struct
 {
@@ -16,22 +17,12 @@ typedef struct
     s32 unk10;
 }
 S_8005DA88;
-typedef struct
-{
-    u8 pad000[0x184];
-    u16 field_184;
-    u16 field_186;
-    u8 pad188[0x22];
-    volatile u16 field_1AA;
-}
-S_80079958;
 
 extern s32 spu_reverb_mode[];
 extern u16 spu_reverb_depth_left[];
 extern u16 spu_reverb_depth_right[];
 extern s32 spu_reverb_delay[];
 extern s32 spu_reverb_feedback[];
-extern S_80079958 *spu_registers;
 /* Return the reverb parameter buffer as bytes for copying. */
 inline u8 *inline_fn_8005DA88(SoundReverbParameters *params)
 {
@@ -167,25 +158,25 @@ s32 SpuSetReverbModeParam(S_8005DA88 *settings)
         }
     }
     if (mode_changed) {
-        reverb_enabled = (spu_registers->field_1AA >> 7) & 1;
+        reverb_enabled = (spu_registers->control >> 7) & 1;
         if (reverb_enabled) {
-            spu_control = spu_registers->field_1AA;
+            spu_control = spu_registers->control;
             spu_control &= 0xFF7F;
-            spu_registers->field_1AA = spu_control;
+            spu_registers->control = spu_control;
         }
     }
     if (!mode_changed) {
         if (update_all || (flags & 2)) {
-            spu_registers->field_184 = settings->unk08;
+            spu_registers->rvoll = settings->unk08;
             spu_reverb_depth_left[0] = settings->unk08;
         }
         if (update_all || (flags & 4)) {
-            spu_registers->field_186 = settings->unk0A;
+            spu_registers->rvolr = settings->unk0A;
             spu_reverb_depth_right[0] = settings->unk0A;
         }
     } else {
-        spu_registers->field_184 = 0;
-        spu_registers->field_186 = 0;
+        spu_registers->rvoll = 0;
+        spu_registers->rvolr = 0;
         spu_reverb_depth_left[0] = 0;
         spu_reverb_depth_right[0] = 0;
     }
@@ -198,9 +189,9 @@ s32 SpuSetReverbModeParam(S_8005DA88 *settings)
     if (mode_changed) {
         func_8005D550(0xD1, spu_reverb_start_address, 0);
         if (reverb_enabled) {
-            spu_control = spu_registers->field_1AA;
+            spu_control = spu_registers->control;
             spu_control |= 0x80;
-            spu_registers->field_1AA = spu_control;
+            spu_registers->control = spu_control;
         }
     }
     return 0;

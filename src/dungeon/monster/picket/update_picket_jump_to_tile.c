@@ -17,6 +17,7 @@
 
 
 #include "dungeon/actor/spend_actor_mp_api.h"
+#include "dungeon/monster/picket_movement_data.h"
 
 
 extern u8 picket_action_resume_address;

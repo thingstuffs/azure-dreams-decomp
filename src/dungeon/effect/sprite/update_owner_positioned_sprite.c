@@ -34,7 +34,7 @@ void update_owner_positioned_sprite(OwnerPositionedSpriteBody *body, Inner *fiel
     flags1E = outer->flags1E & 0x8000;
     sprite_effect_update_count++;
     if (flags1E != 0) {
-        ((u16 *)body)[-1] |= NODE_REMOVE;
+        NODE_HEADER(body)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

@@ -19,7 +19,7 @@ struct KeimaState;
 typedef struct TownPlayerRecord {
     /* 0x00 */ void (*action_callback)();
     /* 0x04 */ void (*sub_callback)();
-    /* 0x08 */ s16 state; /* course minigame phase (0-4); tested by the scene actions */
+    /* 0x08 */ s16 state; /* scene action state and course phase */
     /* 0x0A */ s16 timer;
     /* 0x0C */ u8 pad_0C[2];
     /* 0x0E */ u16 saved_facing;

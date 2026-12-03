@@ -41,7 +41,7 @@ void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s32 pair_index) 
             saved_pair = selected_pair << 0x10;
             pair_test = saved_pair;
             pair_offset = ((s32)pair_test >> 0xE);
-            pair_src = (s8 *)((long)pair_offset + (long)value_pairs);
+            pair_src = (s8 *)((long)pair_offset + (unsigned long)value_pairs);
             first_x = x;
             x_end = x_limit;
             while (x < x_end) {
@@ -50,7 +50,7 @@ void fill_wrapped_tile_pair(s16 start_x, s16 start_y, s16 mode, s32 pair_index) 
                 if (y < y_limit) {
                     u16 *value_src;
                     s32 y_end;
-                    value_src = (u16 *)((long)((x - first_x) * 2) + (long)pair_src);
+                    value_src = (u16 *)((long)((x - first_x) * 2) + (unsigned long)pair_src);
                     y_end = y_limit;
                     do {
                         wrapped_y = y & buffer_info->maskY;

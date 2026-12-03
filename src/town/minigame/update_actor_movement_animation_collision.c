@@ -271,7 +271,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
                 *actor->ptr98 = 0;
             }
             unlink_node_if_registered(actor);
-            ((ObjectNodeHeader *)actor - 1)->flags |= NODE_REMOVE;
+            NODE_HEADER(actor)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;

@@ -31,8 +31,8 @@ void initialize_sprite_defaults(void *body, SpriteFrameState *sprite, s32 mesh_i
 
 void create_item_category_effect(s32 index, s32 kind);
 
-struct MenuDisplay;
-void set_alternate_menu_entry_coordinates(struct MenuDisplay *object);
+struct StorageMenuObject;
+void set_alternate_menu_entry_coordinates(struct StorageMenuObject *object);
 
 #include "town/shop/storage_menu.h"
 void update_paged_menu_record(AlternateStorageOwner *record);

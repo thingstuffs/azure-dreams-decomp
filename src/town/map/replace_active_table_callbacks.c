@@ -4,8 +4,6 @@
 #include "town/map/object_callback.h"
 #include "town/map.h"
 
-extern s32 trigger_effect_when_in_range();
-
 /* Set the preceding handler pointer and replace each active table callback. */
 void replace_active_table_callbacks(TownObjectRecord *entry_data, ObjectPosition *unused_position, struct SpriteFrameState *unused_sprite) {
     CallbackEntry *p;

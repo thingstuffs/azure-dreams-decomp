@@ -95,7 +95,7 @@ void update_familiar_summoning(ActorRecord *actor, ObjectPosition *position, Spr
             (s16) (context->ground_height - 0x20));
         if (object != 0) {
             context->target = object;
-            familiar_record_slots[resource_info->unk_03 & 0x1F] = object;
+            familiar_record_slots[resource_info->flags & 0x1F] = object;
             object_scale = NODE_HEADER(object)->sprite;
             object_scale->scale_y = 0x800;
             object_scale->scale_x = 0x800;

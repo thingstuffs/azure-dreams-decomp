@@ -5,6 +5,7 @@
 #include "town/person/state.h"
 
 #include "town/person/object/initialize_object_entries_api.h"          /* extern */
+#include "town/person/action_heading_tables.h"
 
 
 /* Initialize the actor, clear its table flag, and install its handler. */

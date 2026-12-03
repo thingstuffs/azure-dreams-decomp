@@ -21,7 +21,7 @@
 #include "dungeon/effect_callbacks_api.h"
 #include "dungeon/level.h"
 
-extern u8 dungeon_floor_object_positions[];
+#include "dungeon/level/floor_object_positions.h"
 
 
 /* Apply a target effect and clear dungeon entities and tiles when requested. */
@@ -31,7 +31,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
     s32 grid_base;
     ActorRecord *entity;
     ActorRecord *first_entity;
-    u8 *entry_data;
+    DungeonFloorObjectPosition *entry_data;
     DungeonItemEntry *entry_flags;
     s32 x;
     s32 y;
@@ -79,7 +79,7 @@ s32 flatten_floor_terrain(ActorRecord *target, DungeonItemEntry *effect_arg, s16
         entry_flags = floor_objects;
         for (effect_counter = 0; effect_counter < 0x20; effect_counter++) {
             if (entry_flags[effect_counter].kind != 0) {
-                *(s16 *)(entry_data + effect_counter * 0x18 + 0x12) = 0;
+                entry_data[effect_counter].ground_height = 0;
             }
         }
         y = 1;

@@ -2,8 +2,6 @@
 #include "sdk/libc.h"
 #include "slus.h"
 
-extern u32 message_embedded_control_words[0x24];
-extern char message_conversion_buffer[0x100];
 
 /* Builds and dispatches a message with control codes and two embedded addresses. */
 void dispatch_control_coded_message(char *message)

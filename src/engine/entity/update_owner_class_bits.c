@@ -1,13 +1,8 @@
 #include "common.h"
 #include "engine/entity.h"
 
-/* Struct pointed to by the entity's "parent"/owner pointer, which sits 0x14
- * bytes before the entity struct itself. Only the field at offset 0x12
- * (a bitfield-ish u16 status word) is touched here. */
-typedef struct S_80042984 {
-    u8 pad_0x00[0x12];
-    u16 field_0x12;
-} S_80042984;
+#include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
 
 extern s32 get_entity_class(void *a0);
 
@@ -17,9 +12,9 @@ void update_owner_class_bits(void *entity)
     u8 type_id = ((u8 *)entity)[0x13];
 
     if ((u32)(type_id - 3) < 0x2B) {
-        S_80042984 *owner = *(S_80042984 **)((u8 *)entity - 0x14);
-        s32 masked_status = owner->field_0x12 & 0xFFC0;
+        SpriteFrameState *owner = NODE_HEADER(entity)->sprite;
+        s32 masked_status = owner->clut & 0xFFC0;
 
-        owner->field_0x12 = masked_status + (get_entity_class(entity) << 2);
+        owner->clut = masked_status + (get_entity_class(entity) << 2);
     }
 }

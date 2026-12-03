@@ -48,7 +48,6 @@ struct S_800A878C_2;
 struct S_800A895C_1;
 struct S_800BC764_0;
 struct YorozuMeshProp;
-struct S_800C21F8_0;
 struct S_func_800A0708_0;
 struct ScratchQuad;
 struct SpriteFrameState;
@@ -386,9 +385,6 @@ void spawn_randomized_timed_objects(struct TownMapSpawnState *source);
 /* store_normalized_building_code.c */
 void store_normalized_building_code(s32 code);
 
-/* switch_callback_beyond_distance_limit.c */
-s32 switch_callback_beyond_distance_limit(struct S_800C21F8_0 *object);
-
 /* target_interpolation_g00573.c */
 void follow_camera_target(struct TownCameraState *state);
 void interpolate_camera_to_target(struct TownCameraState *state);
@@ -466,7 +462,6 @@ extern u8 D_8008BC58[];
 extern u8 D_8008BED8[];
 extern TownFiveWords building_pair_indices;
 
-extern TownRectangle D_800D43F0;
 extern SpriteSourceEntry town_burst_particle_sprite_sources[];
 
 #endif

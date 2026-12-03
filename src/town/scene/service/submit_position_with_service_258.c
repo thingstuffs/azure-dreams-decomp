@@ -25,7 +25,7 @@ typedef struct S_8072A398_0 {
 void submit_position_with_service_258(void) {
     s32 *fixed_coords;
 
-    ((s32 (*) (s32))town_scene_root->services->callback_258)(0xC);
+    town_scene_root->services->callback_258(0xC);
     town_service_fixed_position =
         ((S_8072A398_4 *)(town_scene_root->position))->unk_04
     << 0x10;
@@ -34,8 +34,8 @@ void submit_position_with_service_258(void) {
         (s32) (((S_8072A398_5 *)((*(void **)((u8 *)(town_scene_root)
         + 0x1C))))->unk_08 << 0x10);
     ((S_8072A398_0 *)fixed_coords)->unk_08 = 0;
-    ((s32 (*) (s32 *))town_scene_root->services->callback_224)(fixed_coords);
-    ((s32 (*) (s32))town_scene_root->services->callback_208)(0);
+    town_scene_root->services->callback_224(fixed_coords);
+    town_scene_root->services->callback_208(0);
 }
 
 /* MECHANISM: Declaring D_80016000 as a wide array holds its 0x80010000 page in s0,

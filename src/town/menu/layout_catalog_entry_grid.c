@@ -5,7 +5,6 @@
 #include "town/menu.h"
 
 
-extern TownInitialPosition catalog_grid_layout[5];
 extern s8 catalog_cursor_commands[];
 
 /* Initialize town object data, grid positions, and display dimensions. */

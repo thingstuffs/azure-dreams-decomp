@@ -22,13 +22,13 @@ void fade_scene_tile_across_terminal_phase(SceneTileObject *effect) {
         if (object->state.s != 0xFF) {
             break;
         }
-        effect->flags &= 0xFFFD;
+        effect->panel.flags &= 0xFFFD;
         effect->state++;
         break;
     case 1:
-        color = effect->color;
+        color = effect->panel.color;
         if (color <= 0x40403F) {
-            effect->color = color + 0x80808;
+            effect->panel.color = color + 0x80808;
         }
         if ((object->flags & TOWN_COLLECTION_FINISHED) == 0) {
             break;
@@ -36,10 +36,10 @@ void fade_scene_tile_across_terminal_phase(SceneTileObject *effect) {
         effect->state++;
         break;
     case 2:
-        faded_color = effect->color + (s32)0xFFF7F7F8;
-        effect->color = faded_color;
+        faded_color = effect->panel.color + (s32)0xFFF7F7F8;
+        effect->panel.color = faded_color;
         if (faded_color <= 0x80808) {
-            (((ObjectNodeHeader *)effect - 1)->flags) |= NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         }
         break;

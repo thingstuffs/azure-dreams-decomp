@@ -1,6 +1,6 @@
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "dungeon/level/tile_flags.h"
-#include "sdk/libgpu_types.h"
+#include "sdk/libgpu_packets.h"
 #include "shared/audio_commands.h"
 /* Moving radial effects, their line geometry, and timed brightness changes. */
 #include "shared/entity.h"
@@ -192,7 +192,7 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
   s32 initial_z = plane_z;
   s16 phase = (s16) color_phase;
   ProjectedQuadScratch *scratch;
-  u8 *line_prim;
+  LINE_G2 *line_prim;
   GpuContext *initial_ctx;
   GameWork *render_state = &g_game_work;
   s32 depth;
@@ -219,11 +219,11 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
     wide_product.both = (s64) (s32)globals_page * div255_multiplier;
     ctx = render_state->draw_buffer;
     line_prim = ctx->packetCursor;
-    ctx->packetCursor = line_prim + 0x14;
-    line_prim[3] = 4;
+    ctx->packetCursor = line_prim + 1;
+    ((GpuLinkTag *)&line_prim->tag)->len = 4;
     line_code = 0x52;
     color_phase = (s32)globals_page >> 31;
-    line_prim[7] = (u8) line_code;
+    line_prim->code = line_code;
     phase_offset = (wide_product.word.hi - -(s32)globals_page) >> 7;
     globals_page = (u8 *)(phase_offset - color_phase);
     {
@@ -234,18 +234,18 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
       globals_page = (u8 *)saved_shade_scale;
       initial_z = color_index + 1;
       biased_index_2 = initial_z;
-      line_prim[5] = intensity;
-      line_prim[4] = (s8) phase_offset;
-      line_prim[6] = (s8) phase_offset;
+      line_prim->g0 = intensity;
+      line_prim->r0 = phase_offset;
+      line_prim->b0 = phase_offset;
       if (initial_z < 0)
       {
         biased_index_2 = color_index + 16;
       }
       globals_page = (u8 *)((s32)globals_page * (*((((u8 *) (&shaded_line_color_scale_table)) + (initial_z - ((biased_index_2 >> 4) << 4))))));
-      line_prim[0xD] = intensity;
+      line_prim->g1 = intensity;
       phase_offset = (s32)globals_page >> 18;
-      line_prim[0xC] = (s8) phase_offset;
-      line_prim[0xE] = (s8) phase_offset;
+      line_prim->r1 = phase_offset;
+      line_prim->b1 = phase_offset;
     }
     {
       ObjectPosition *origin_bytes = origin;
@@ -278,10 +278,10 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
       scratch->start_depth = RotTransPers(start_vertex, start_screen, projection_aux, projection_flags);
       scratch->end_depth = RotTransPers(end_vertex, end_screen, projection_aux, projection_flags);
     }
-    *((u16 *) (line_prim + 8)) = scratch->screen[0].x;
-    *((u16 *) (line_prim + 0xA)) = scratch->screen[0].y;
-    *((u16 *) (line_prim + 0x10)) = scratch->screen[1].x;
-    *((u16 *) (line_prim + 0x12)) = scratch->screen[1].y;
+    line_prim->x0 = scratch->screen[0].x;
+    line_prim->y0 = scratch->screen[0].y;
+    line_prim->x1 = scratch->screen[1].x;
+    line_prim->y1 = scratch->screen[1].y;
     {
       s32 depth_sum;
       depth_sum = scratch->start_depth;
@@ -292,11 +292,15 @@ s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFra
     if (((u32) depth) < 0x1E0U)
     {
       DR_MODE *draw_mode_prim;
-      ovl_18d0850_818B0E10_addPrim(scratch->ordering_table + scratch->ot_index, line_prim);
+      ((GpuLinkTag *)&line_prim->tag)->addr =
+          ((GpuLinkTag *)(scratch->ordering_table + scratch->ot_index))->addr;
+      ((GpuLinkTag *)(scratch->ordering_table + scratch->ot_index))->addr = (unsigned long)line_prim;
       draw_mode_prim = render_state->draw_buffer->packetCursor;
       render_state->draw_buffer->packetCursor = draw_mode_prim + 1;
       SetDrawMode(draw_mode_prim, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-      ovl_18d0850_818B0E10_addPrim(scratch->ordering_table + scratch->ot_index, draw_mode_prim);
+      ((GpuLinkTag *)&draw_mode_prim->tag)->addr =
+          ((GpuLinkTag *)(scratch->ordering_table + scratch->ot_index))->addr;
+      ((GpuLinkTag *)(scratch->ordering_table + scratch->ot_index))->addr = (unsigned long)draw_mode_prim;
     }
     segment -= 1;
   }
@@ -879,7 +883,7 @@ create_loop:
             break;
         }
         g_dungeon_status.active_actor = 0;
-        *(u16 *)((u8 *)state_arg - 2) |= NODE_REMOVE;
+        NODE_HEADER(state_arg)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         break;
 

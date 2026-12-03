@@ -173,7 +173,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
 
     case 6:
         unlink_scene_list_node((u8 *)pickup + 8);
-        (((ObjectNodeHeader *)pickup - 1)->flags) |= NODE_REMOVE;
+        ((NODE_HEADER(pickup))->flags) |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
 
         return;

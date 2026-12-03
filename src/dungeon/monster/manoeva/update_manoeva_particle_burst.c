@@ -15,7 +15,7 @@ void update_manoeva_particle_burst(ManoevaParticleBurstBody *effect, s32 *motion
     ticks_left = effect->lifetime - 1;
     effect->lifetime = ticks_left;
     if ((s16)ticks_left <= 0) {
-        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
+        NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
         return;
     }

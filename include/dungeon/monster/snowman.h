@@ -90,15 +90,6 @@ typedef struct R10_80170CF8_S_80AC55DC_2 {
 
 
 
-typedef struct R10_80173280_S_80173280_7 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    s32 unk_0C;
-} R10_80173280_S_80173280_7;
-
-
-
-
 typedef struct R10_8017442C_S_801745BC_0_pre {
     void * unk_00;
     void * unk_04;

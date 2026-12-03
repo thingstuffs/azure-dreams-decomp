@@ -227,12 +227,12 @@ typedef struct Row_8191CD78_S_func_80024578_12 {
     u16 flags;
 } Row_8191CD78_S_func_80024578_12;
 
-typedef struct Row_8191CD78_S_func_80024578_13 {
-    u8 pad_00[0x18];
-    s16 unk_18[3];
-} Row_8191CD78_S_func_80024578_13;
-
-#define DELTA(i) (((Row_8191CD78_S_func_80024578_13 *)scratch)->unk_18[(i)])
+/* Scratch storage for the orientation result and its movement deltas. */
+typedef struct RandomSourceMotionScratch {
+    u8 prefix[0x18];
+    s16 movement_delta[3];
+    u8 tail[2];
+} RandomSourceMotionScratch;
 
 /* Updates effect movement, target spinning, and completion across animation states. */
 void select_record_entry_and_value(void *state, void *entries, short index);

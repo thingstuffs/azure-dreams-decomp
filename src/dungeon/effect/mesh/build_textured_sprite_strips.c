@@ -1,6 +1,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/effect/sprite.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "sdk/libgpu_packets.h"
 #include "sdk/memory.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/sprite_part_command.h"
@@ -89,12 +90,12 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
     s32 origin_byte;
     s32 restore_mode;
     s32 angle_bias;
-    Blk40 *row_quad;
+    POLY_FT4 *row_quad;
     GpuContext *render_state;
     s16 strip_bottom;
     u16 base_tpage;
     SpritePartCallback draw_callback;
-    Blk40 *first_quad;
+    POLY_FT4 *first_quad;
     u32 *mode_link;
     u32 *right_row_link;
     u32 *restore_link;
@@ -102,7 +103,7 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
     u32 *second_link;
     u32 *left_row_link;
     u8 *restore_packet;
-    S_func_81904990_7 *packet;
+    POLY_FT4 *packet;
     s32 row_v_offset;
     s32 first_addr;
     s32 second_addr;
@@ -160,11 +161,11 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
         {
             s32 link_mask = 0xFFFFFF;
             matrix_arg = 0xFF000000;
-            packet->unk_00.as_s32_00 = (packet->unk_00.as_s32_00 & 0xFF000000) | (*scratch->ordering_table & link_mask);
+            packet->tag = (packet->tag & 0xFF000000) | (*scratch->ordering_table & link_mask);
         }
         mode_link = scratch->ordering_table;
         setup_arg = (void *) ((s32) packet & 0xFFFFFF);
-        packet = (S_func_81904990_7 *)((u8 *)packet + 12);
+        packet = (POLY_FT4 *)((u8 *)packet + sizeof(DR_PRIO));
         *mode_link = (*mode_link & 0xFF000000) | (s32) setup_arg;
     }
     quad_words = 9;
@@ -259,15 +260,15 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
             RotTransPers4(&scratch->vertices[0], &scratch->vertices[1], &scratch->vertices[2], &scratch->vertices[3],
                 &scratch->projected_vertices[0].x, &scratch->projected_vertices[1].x, &scratch->projected_vertices[2].x, &scratch->projected_vertices[3].x,
                 &scratch->depth_cue, &scratch->gte_flag);
-            packet->unk_08 = scratch->projected_vertices[0].x + scratch->screen_origin.x;
-            packet->unk_0A = (s16) (scratch->projected_vertices[0].y + scratch->screen_origin.y);
-            packet->unk_10 = (scratch->projected_vertices[1].x + scratch->screen_origin.x);
-            packet->unk_12 = (s16) (scratch->projected_vertices[1].y + scratch->screen_origin.y);
-            packet->unk_18 = (scratch->projected_vertices[2].x + scratch->screen_origin.x);
-            packet->unk_1A = (s16) (scratch->projected_vertices[2].y + scratch->screen_origin.y);
-            packet->unk_20 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
-            packet->unk_22 = (s16) (scratch->projected_vertices[3].y + scratch->screen_origin.y);
-            packet->unk_00.as_s8_03.unk_03 = quad_words;
+            packet->x0 = scratch->projected_vertices[0].x + scratch->screen_origin.x;
+            packet->y0 = (s16) (scratch->projected_vertices[0].y + scratch->screen_origin.y);
+            packet->x1 = (scratch->projected_vertices[1].x + scratch->screen_origin.x);
+            packet->y1 = (s16) (scratch->projected_vertices[1].y + scratch->screen_origin.y);
+            packet->x2 = (scratch->projected_vertices[2].x + scratch->screen_origin.x);
+            packet->y2 = (s16) (scratch->projected_vertices[2].y + scratch->screen_origin.y);
+            packet->x3 = scratch->projected_vertices[3].x + scratch->screen_origin.x;
+            packet->y3 = (s16) (scratch->projected_vertices[3].y + scratch->screen_origin.y);
+            ((GpuLinkTag *)&packet->tag)->len = quad_words;
             {
                 s32 width = scratch->uv_u_extent;
                 s32 u_start = scratch->uv_u_start;
@@ -302,18 +303,18 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
 
                 if (clut_override != 0) {
                     if (scratch->sprite_flags & 0x100) {
-                        packet->unk_0E = clut_override;
+                        packet->clut = clut_override;
                     } else {
                         clut_value = clut_override + part->clut;
-                        packet->unk_0E = clut_value;
+                        packet->clut = clut_value;
                     }
                 } else {
                     clut_value = (u16) part->clut;
-                    packet->unk_0E = clut_value;
+                    packet->clut = clut_value;
                 }
             }
-            packet->unk_0C.as_s16_0C = (s16) ((u16) scratch->uv_v_start + (u16) scratch->uv_u_start);
-            packet->unk_14.as_s16_14 = (s16) ((u16) scratch->uv_v_start +  scratch->uv_u_extent);
+            *(u16 *)&packet->u0 = (s16) ((u16) scratch->uv_v_start + (u16) scratch->uv_u_start);
+            *(u16 *)&packet->u1 = (s16) ((u16) scratch->uv_v_start +  scratch->uv_u_extent);
             tpage_offset = frame->tpage_abr;
             {
                 u16 tpage_value;
@@ -324,19 +325,19 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
                 } else {
                     tpage_value = (u16) part->tpage;
                 }
-                packet->unk_16 = tpage_value;
+                packet->tpage = tpage_value;
             }
-            packet->unk_1C.as_s16_1C = (s16) ((u16) scratch->uv_v_extent | (u16) scratch->uv_u_start);
-            packet->unk_24.as_s16_24 = (s16) ((u16) scratch->uv_v_extent | (u16) scratch->uv_u_extent);
-            if (packet->unk_08 > packet->unk_20) {
-                right_u = (u8) packet->unk_24.as_s16_24;
-                packet->unk_24.as_u8_24 = (u8) (right_u + 0xFF);
-                packet->unk_14.as_u8_14 = right_u;
+            *(u16 *)&packet->u2 = (s16) ((u16) scratch->uv_v_extent | (u16) scratch->uv_u_start);
+            *(u16 *)&packet->u3 = (s16) ((u16) scratch->uv_v_extent | (u16) scratch->uv_u_extent);
+            if (packet->x0 > packet->x3) {
+                right_u = packet->u3;
+                packet->u3 = (u8) (right_u + 0xFF);
+                packet->u1 = right_u;
             }
-            if (packet->unk_0A > packet->unk_22) {
-                bottom_v = packet->unk_24.as_u8_25.unk_25;
-                packet->unk_24.as_u8_25.unk_25 = (u8) (bottom_v + 0xFF);
-                packet->unk_1C.as_u8_1D.unk_1D = bottom_v;
+            if (packet->y0 > packet->y3) {
+                bottom_v = packet->v3;
+                packet->v3 = (u8) (bottom_v + 0xFF);
+                packet->v2 = bottom_v;
             }
             prim_code = part->code;
             frame->color.c.code = prim_code;
@@ -350,89 +351,89 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
                 }
                 frame->color.c.code = origin_byte;
             }
-            first_quad = (Blk40 *)packet;
-            packet->unk_04 = frame->color.word;
-            sprite->strip_top = (u16) packet->unk_0A;
-            strip_bottom = (u16) packet->unk_0A + sprite->slot_offset[0];
-            packet->unk_22 = strip_bottom;
-            packet->unk_1A = strip_bottom;
+            first_quad = packet;
+            *(s32 *)&packet->r0 = frame->color.word;
+            sprite->strip_top = (u16) packet->y0;
+            strip_bottom = (u16) packet->y0 + sprite->slot_offset[0];
+            packet->y3 = strip_bottom;
+            packet->y2 = strip_bottom;
             first_addr = (s32) packet & addr_mask;
-            packet->unk_00.as_s32_00 = (packet->unk_00.as_s32_00 & length_mask) | (*scratch->ordering_table & addr_mask);
+            packet->tag = (packet->tag & length_mask) | (*scratch->ordering_table & addr_mask);
             first_link = scratch->ordering_table;
-            packet = (S_func_81904990_7 *)((u8 *)packet + 40);
+            packet = packet + 1;
             *first_link = (*first_link & length_mask) | first_addr;
-            packet->unk_00.as_s8_03.unk_03 = quad_words;
+            ((GpuLinkTag *)&packet->tag)->len = quad_words;
 
-            *(Blk40 *)packet = *first_quad;
+            *packet = *first_quad;
             row_index = 1;
             wrapped_v_offset = -0x30;
             second_addr = (s32) packet & addr_mask;
-            packet->unk_08 = packet->unk_08 + 0x40;
-            packet->unk_10 = (packet->unk_10 + 0x40);
-            packet->unk_18 = (packet->unk_18 + 0x40);
-            packet->unk_20 = packet->unk_20 + 0x40;
-            packet->unk_00.as_s32_00 = (packet->unk_00.as_s32_00 & length_mask) | (*scratch->ordering_table & addr_mask);
+            packet->x0 = packet->x0 + 0x40;
+            packet->x1 = (packet->x1 + 0x40);
+            packet->x2 = (packet->x2 + 0x40);
+            packet->x3 = packet->x3 + 0x40;
+            packet->tag = (packet->tag & length_mask) | (*scratch->ordering_table & addr_mask);
             second_link = scratch->ordering_table;
-            packet = (S_func_81904990_7 *)((u8 *)packet + 40);
+            packet = packet + 1;
             *second_link = (*second_link & length_mask) | second_addr;
             do {
-            packet->unk_00.as_s8_03.unk_03 = quad_words;
-            *(Blk40 *)packet = *first_quad;
-            packet->unk_0A = (s16) (sprite->strip_top + sprite->slot_offset[row_index - 1]);
-            packet->unk_12 = (s16) (sprite->strip_top + sprite->slot_offset[row_index - 1]);
-            packet->unk_1A = (s16) (sprite->strip_top + sprite->slot_offset[row_index]);
-            packet->unk_22 = (s16) (sprite->strip_top + sprite->slot_offset[row_index]);
+            ((GpuLinkTag *)&packet->tag)->len = quad_words;
+            *packet = *first_quad;
+            packet->y0 = (s16) (sprite->strip_top + sprite->slot_offset[row_index - 1]);
+            packet->y1 = (s16) (sprite->strip_top + sprite->slot_offset[row_index - 1]);
+            packet->y2 = (s16) (sprite->strip_top + sprite->slot_offset[row_index]);
+            packet->y3 = (s16) (sprite->strip_top + sprite->slot_offset[row_index]);
             row_v_offset = row_index * 0x10;
             if (row_index < 4) {
-                tail_value = packet->unk_0C.as_u8_0D.unk_0D;
-                tail_uv = packet->unk_14.as_u8_15.unk_15;
+                tail_value = packet->v0;
+                tail_uv = packet->v1;
                 tail_value = tail_value + row_v_offset;
-                packet->unk_0C.as_u8_0D.unk_0D = (u8) tail_value;
-                tail_value = packet->unk_1C.as_u8_1D.unk_1D;
+                packet->v0 = (u8) tail_value;
+                tail_value = packet->v2;
                 tail_uv = tail_uv + row_v_offset;
-                packet->unk_14.as_u8_15.unk_15 = (u8) tail_uv;
-                tail_uv = packet->unk_24.as_u8_25.unk_25;
+                packet->v1 = (u8) tail_uv;
+                tail_uv = packet->v3;
                 tail_value = tail_value + row_v_offset;
                 tail_uv = tail_uv + row_v_offset;
-                packet->unk_1C.as_u8_1D.unk_1D = (u8) tail_value;
-                packet->unk_24.as_u8_25.unk_25 = (u8) tail_uv;
+                packet->v2 = (u8) tail_value;
+                packet->v3 = (u8) tail_uv;
             } else {
-                tail_value = packet->unk_0C.as_u8_0D.unk_0D;
-                tail_uv = packet->unk_14.as_u8_15.unk_15;
+                tail_value = packet->v0;
+                tail_uv = packet->v1;
                 tail_value = tail_value + wrapped_v_offset;
-                packet->unk_0C.as_u8_0D.unk_0D = (u8) tail_value;
-                tail_value = packet->unk_1C.as_u8_1D.unk_1D;
+                packet->v0 = (u8) tail_value;
+                tail_value = packet->v2;
                 tail_uv = tail_uv + wrapped_v_offset;
-                packet->unk_14.as_u8_15.unk_15 = (u8) tail_uv;
-                tail_uv = packet->unk_24.as_u8_25.unk_25;
+                packet->v1 = (u8) tail_uv;
+                tail_uv = packet->v3;
                 tail_value = tail_value + wrapped_v_offset;
                 tail_uv = tail_uv + wrapped_v_offset;
-                packet->unk_1C.as_u8_1D.unk_1D = (u8) tail_value;
-                packet->unk_24.as_u8_25.unk_25 = (u8) tail_uv;
+                packet->v2 = (u8) tail_value;
+                packet->v3 = (u8) tail_uv;
             }
-            row_quad = (Blk40 *)packet;
+            row_quad = packet;
             left_row_addr = (s32) packet & addr_mask;
-            packet->unk_00.as_s32_00 = (packet->unk_00.as_s32_00 & length_mask) | (*scratch->ordering_table & addr_mask);
+            packet->tag = (packet->tag & length_mask) | (*scratch->ordering_table & addr_mask);
             left_row_link = scratch->ordering_table;
-            packet = (S_func_81904990_7 *)((u8 *)packet + 40);
+            packet = packet + 1;
             *left_row_link = (*left_row_link & length_mask) | left_row_addr;
-            packet->unk_00.as_s8_03.unk_03 = quad_words;
-            *(Blk40 *)packet = *row_quad;
+            ((GpuLinkTag *)&packet->tag)->len = quad_words;
+            *packet = *row_quad;
             wrapped_v_offset += 0x10;
             row_index += 1;
             right_row_addr = (s32) packet & addr_mask;
-            packet->unk_08 =
-                (u16) (packet->unk_08 + 0x40);
-            packet->unk_10 =
-                (packet->unk_10 + 0x40);
-            packet->unk_18 =
-                (packet->unk_18 + 0x40);
-            packet->unk_20 =
-                (u16) (packet->unk_20 + 0x40);
-            packet->unk_00.as_s32_00 = (packet->unk_00.as_s32_00 & length_mask) | (*scratch->ordering_table & addr_mask);
+            packet->x0 =
+                packet->x0 + 0x40;
+            packet->x1 =
+                (packet->x1 + 0x40);
+            packet->x2 =
+                (packet->x2 + 0x40);
+            packet->x3 =
+                packet->x3 + 0x40;
+            packet->tag = (packet->tag & length_mask) | (*scratch->ordering_table & addr_mask);
             right_row_link = scratch->ordering_table;
             *right_row_link = (*right_row_link & length_mask) | right_row_addr;
-            packet = (S_func_81904990_7 *)((u8 *)packet + 40);
+            packet = packet + 1;
             } while (row_index < 8);
         } else {
             draw_callback = part->data.callback;
@@ -450,10 +451,10 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
     restore_packet = (u8 *)packet;
     if (restore_mode != 0) {
         SetPriority(restore_packet, 0, 1);
-        packet->unk_00.as_s32_00 = (packet->unk_00.as_s32_00 & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
+        packet->tag = (packet->tag & 0xFF000000) | (*scratch->ordering_table & 0xFFFFFF);
         restore_link = scratch->ordering_table;
         restore_packet = (u8 *) ((s32) packet & 0xFFFFFF);
-        packet = (S_func_81904990_7 *)((u8 *)packet + 12);
+        packet = (POLY_FT4 *)((u8 *)packet + sizeof(DR_PRIO));
         *restore_link = (*restore_link & 0xFF000000) | (s32) restore_packet;
     }
     PopMatrix((s32) restore_packet);

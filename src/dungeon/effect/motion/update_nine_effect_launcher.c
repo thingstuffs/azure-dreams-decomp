@@ -246,7 +246,7 @@ void move_fade_and_expand_effect(HomingEffectBody *effect, ObjectPosition *motio
     frames_left = effect->remaining_ticks - 1;
     effect->remaining_ticks = frames_left;
     if ((frames_left << 0x10) <= zero) {
-        *((u16 *) (((s8 *) effect) + (-2))) = (u16) ((*((u16 *) (((s8 *) effect) + (-2)))) | NODE_REMOVE);
+        NODE_HEADER(effect)->flags = (u16) ((NODE_HEADER(effect)->flags) | NODE_REMOVE);
         ((s32 *)(&object_flag_block))[zero] = (s32) (object_flag_block.flags | OBJECT_REMOVE_PENDING);
     }
 }
@@ -323,7 +323,7 @@ void advance_effect_motion_and_color_fade(HomingEffectBody *effect, ObjectPositi
     life_left = effect->remaining_ticks - 1;
     effect->remaining_ticks = life_left;
     if ((life_left << 0x10) <= 0) {
-        ((ovl_19a332c_81983088_S_80024888_2_pre *)effect)[-1].unk_00 = ((ovl_19a332c_81983088_S_80024888_2_pre *)effect)[-1].unk_00 | 0x8000;
+        NODE_HEADER(effect)->flags = NODE_HEADER(effect)->flags | 0x8000;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
@@ -581,7 +581,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
         switch (state) {
         case 0:
             resolve_record_orientation_or_fallback(actor_direction_sprites[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                + ((ActorPointerSlotView *) &dungeon_actor_ring_anchor)->actor->facing + 0x100) >> 9) & 7], &reference_tile_object.frame_entry, (u8 *) effect + 0x28, 0);
+                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object.frame_entry, (u8 *) effect + 0x28, 0);
             sin_x = rcos((*(ActorRecord **)&dungeon_actor_ring_anchor)->facing);
             cos_x = rcos((*(ActorRecord **)&dungeon_actor_ring_anchor)->facing - 0x400);
             state0_move = &view_reference_entity;
@@ -590,7 +590,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             cos_x >>= 4;
             state0_delta_x -= sin_x;
             state0_delta_x += cos_x;
-            state0_actor = ((ActorPointerSlotView *) &dungeon_actor_ring_anchor)->actor;
+            state0_actor = dungeon_actor_ring_anchor;
             effect->target_x += state0_delta_x;
             sin_y = rsin(state0_actor->facing);
             cos_y = rsin((*(ActorRecord **)&dungeon_actor_ring_anchor)->facing - 0x400);
@@ -600,7 +600,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             coord_delta = (u16)effect->target_y;
             step_y -= sin_y_shift;
             step_y += cos_y;
-            state0_height_actor = ((ActorPointerSlotView *) &dungeon_actor_ring_anchor)->actor;
+            state0_height_actor = dungeon_actor_ring_anchor;
             coord_delta += step_y;
             effect->target_y = (u16) coord_delta;
             coord_delta = effect->target_z;
@@ -662,7 +662,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 effect->timer = 0U;
                 motion->velocity_z.v = 0;
             }
-            state1_global = ((ActorPointerSlotView *) &primary_actor_record)->actor;
+            state1_global = primary_actor_record;
             state1_global->action_timer = 2;
             boost_speed_x = motion->x.v;
             coord_delta = motion->velocity_x.v;
@@ -695,7 +695,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 break;
             }
             resolve_record_orientation_or_fallback(actor_direction_sprites[((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-                + ((ActorPointerSlotView *) &dungeon_actor_ring_anchor)->actor->facing + 0x100) >> 9) & 7], &reference_tile_object.frame_entry, (u8 *) effect + 0x28, 0);
+                + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7], &reference_tile_object.frame_entry, (u8 *) effect + 0x28, 0);
             state1_move = &view_reference_entity;
             effect->target_x += (u16)state1_move->x.w.i;
             state1_actor = ((ActorPointerSlotView *) &primary_actor_record)->actor;
@@ -789,9 +789,9 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 break;
             }
             effect->timer = 4U;
-            state2_actor = ((ActorPointerSlotView *) &dungeon_actor_ring_anchor)->actor;
+            state2_actor = dungeon_actor_ring_anchor;
             effect->phase = (s16) ((u16) effect->phase + 1);
-            ((ActorPointerSlotView *) &primary_actor_record)->actor->action_timer = 0;
+            primary_actor_record->action_timer = 0;
             effect->heading = state2_actor->facing;
             state2_angle = (u16)state2_actor->facing;
             curved_trail_sample_count = 0;
@@ -811,7 +811,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                 spawn_effect_actor_or_curved_trail((s16) (((u16)state34_emit->x.w.i) + (u16) emit_offset.x),
                     (s16) (((u16)state34_emit->y.w.i) + (u16) emit_offset.y),
                     (s16) (((u16)state34_emit->z.w.i) + (u16) emit_offset.z),
-                    ((ActorPointerSlotView *) &dungeon_actor_ring_anchor)->actor->facing, 0);
+                    dungeon_actor_ring_anchor->facing, 0);
             }
             motion->velocity_x.v = (s32) (rcos((s16) effect->heading) << 8);
             motion->velocity_y.v = (s32) (rsin((s16) effect->heading) << 8);
@@ -823,7 +823,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             if (motion->z.w.i > ((ActorRecord *) (*(void **)((u8 *)&dungeon_actor_ring_anchor
                 + 0)))->ground_height) {
                 motion->z.w.i =
-                    ((ActorPointerSlotView *) &dungeon_actor_ring_anchor)->actor->ground_height;
+                    dungeon_actor_ring_anchor->ground_height;
             }
             launch_ticks = effect->timer - 1;
             effect->timer = launch_ticks;
@@ -864,7 +864,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                     break;
                 }
             }
-            hit_actor = ((ActorPointerSlotView *) &primary_actor_record)->actor;
+            hit_actor = primary_actor_record;
             hit_origin = hit_actor;
             /* BYTES: Preserve the address calculation used at both steps of the actor-ring walk. */
             next_actor_address = (unsigned long)hit_actor->next_actor_header;
@@ -893,7 +893,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
                     }
                     next_actor_address = (unsigned long)hit_actor->next_actor_header;
                     hit_actor = (ActorRecord *)(next_actor_address + sizeof(ObjectNodeHeader));
-                } while (hit_actor != ((ActorPointerSlotView *) &primary_actor_record)->actor);
+                } while (hit_actor != primary_actor_record);
             }
             tile_x = (u8) effect->tile_x;
             tile_counter = effect->tiles_left;
