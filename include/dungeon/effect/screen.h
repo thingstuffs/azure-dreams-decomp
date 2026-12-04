@@ -54,7 +54,7 @@ struct RectangleCopy;
 /* Callback entry points. */
 s32 queue_linked_visible_rectangle_copies(struct RectangleCopy *initial_state, ObjectPosition *input_values, struct SpriteFrameState *initial_delta);
 
-void apply_attack_power_and_element_effects(void *target, s16 base_power, s16 power_bonus, s16 elements, s16 hit_angle, void *source, u16 hit_kind);
+void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 power_bonus, s16 elements, s16 hit_angle, void *source, u16 hit_kind);
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void spawn_blinking_sprite_flash(s16 x, s16 y, s16 z);
@@ -63,7 +63,8 @@ struct SpriteQuadScratch;
 void create_fullscreen_fade(s32 flag, s8 value);
 void queue_visible_rectangle_copy(struct RectangleCopy *copy_rect, struct SpriteQuadScratch *source);
 
-void *create_item_target_selector(u8 *selection_data);
+struct DungeonItemEntry;
+void *create_item_target_selector(struct DungeonItemEntry *selection_data);
 
 void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 direction, s16 distance);
 

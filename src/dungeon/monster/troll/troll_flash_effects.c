@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
@@ -651,7 +652,7 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
         sprite->tile_y = saved_y;
         record_addr = result;
         result->carried_item.flags = record_kind;
-        result->carried_item.unk_00 = call_position;
+        result->carried_item.subtype = call_position;
         result->carried_item.kind = alternate_kind;
         mode = spawn_flags & 3;
 
@@ -662,9 +663,9 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
             result->flags1C = branch_flags | 0x6000;
             if (global_kind >= 0xA) {
                 if (global_kind < 0xD) {
-                    result->carried_item.unk_00 = alternate_kind;
+                    result->carried_item.subtype = alternate_kind;
                 } else {
-                    result->carried_item.unk_00 = 0xD;
+                    result->carried_item.subtype = 0xD;
                 }
             }
         } else {
@@ -674,11 +675,11 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
             } else {
                 global_kind = (u8)entity_spawn_variant_code;
                 if (global_kind < 0xA) {
-                    result->carried_item.unk_00 = call_position;
+                    result->carried_item.subtype = call_position;
                 } else if (global_kind < 0xD) {
-                    result->carried_item.unk_00 = alternate_kind;
+                    result->carried_item.subtype = alternate_kind;
                 } else {
-                    result->carried_item.unk_00 = 0xD;
+                    result->carried_item.subtype = 0xD;
                 }
 
                 if (((init_flags & ~3) << 16) == 0) {
@@ -687,7 +688,7 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
                         if (state_flags & 1) {
                             set_or_clear_actor_status_slot(result, STATUS_SLEEP,
                                 (generate_random_value() & 0x3F) | 0x20);
-                            kind = result->carried_item.unk_00;
+                            kind = result->carried_item.subtype;
                             switch (kind) {
                             case 0xD:
                                 current_frames = sprite->frameTable;
@@ -724,7 +725,7 @@ void *create_actor_entity(s16 spawn_flags, s32 sprite_x, s32 sprite_y, s32 initi
         record_addr->unk_8C.handler = update_troll_behavior;
         try_move_actor_to_valid_position(record_addr, position, sprite, result);
 
-        kind = result->carried_item.unk_00;
+        kind = result->carried_item.subtype;
         switch (kind) {
         case 0xD:
             current_frames = sprite->frameTable;

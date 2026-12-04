@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "shared/object_node.h"
 
 struct ObjectNodeHeader;

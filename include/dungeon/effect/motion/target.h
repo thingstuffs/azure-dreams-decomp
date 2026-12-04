@@ -92,7 +92,6 @@ typedef struct Row_818E786C_S_8002506C_2 {
 } Row_818E786C_S_8002506C_2;   /* temp_v1 in func_8002506C */
 
 /* Copy the selected pair of table values into the linked record. */
-void advance_sprite_animation_and_textures(void *visual);
 void func_80065770();
 extern u8 target_sprite_scale_pairs[24];
 void move_effect_toward_target(Rec_func_800249DC_arg0 *motion, ObjectPosition *position, SpriteFrameState *visual);

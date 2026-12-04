@@ -44,7 +44,7 @@ void update_directional_actor_effect(void *object)
     s32 *row;
     s32 *clear_row;
     s32 *clear_cell;
-    s16 rect[4];
+    GpuRect rect;
     s32 row_index;
     s32 col_index;
     s32 y;
@@ -142,21 +142,21 @@ void update_directional_actor_effect(void *object)
         break;
     }
 
-    rect[0] = 0x340;
-    rect[1] = 0x180;
-    rect[2] = 0x70;
-    rect[3] = 0x70;
-    draw_textured_ellipse(brightening_effect_ellipse_data, rect, 0, 2);
+    rect.x = 0x340;
+    rect.y = 0x180;
+    rect.data.half.z = 0x70;
+    rect.data.half.w = 0x70;
+    draw_textured_ellipse(brightening_effect_ellipse_data, &rect, 0, 2);
 
     for (row_index = 0, cell_size = 0x10, row = terrain_effect_cell_surfaces[0], y = 0x180;
          row_index < 7; row_index++) {
         for (col_index = 0; col_index < 7;) {
-            rect[0] = 0x340 + col_index * 0x10;
-            rect[1] = y;
-            rect[2] = cell_size;
-            rect[3] = cell_size;
+            rect.x = 0x340 + col_index * 0x10;
+            rect.y = y;
+            rect.data.half.z = cell_size;
+            rect.data.half.w = cell_size;
             cell_value = row[col_index];
-            draw_buffered_textured_quad_pair(rect, cell_value);
+            draw_buffered_textured_quad_pair(&rect, cell_value);
             col_index++;
         }
         row += 8;
@@ -237,7 +237,7 @@ extern struct DungeonParameters shared_effect_ellipse_parameters;
 /* Creates an object, initializes its parts, and loads its graphics. */
 void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *source_body)
 {
-    s32 rect[2];
+    GpuRectBuffer rect;
     s32 rect_size;
     ObjectNodeHeader *obj;
     ObjectPosition *motion;
@@ -247,13 +247,13 @@ void *create_brightening_fading_effect(ObjectPosition *source, ActorRecord *sour
 
     obj = allocate_flagged_object_node(2);
     if (obj != NULL) {
-        rect[0] = 0x01000340;
+        rect.words[0] = 0x01000340;
         rect_size = 0x200020;
-        rect[1] = rect_size;
-        draw_textured_ellipse(&shared_effect_ellipse_parameters, rect, 1, 0);
-        rect[0] = 0x01000360;
-        rect[1] = rect_size;
-        draw_textured_ellipse(&brightening_effect_ellipse_parameters, rect, 1, 0);
+        rect.words[1] = rect_size;
+        draw_textured_ellipse(&shared_effect_ellipse_parameters, &rect.rect, 1, 0);
+        rect.words[0] = 0x01000360;
+        rect.words[1] = rect_size;
+        draw_textured_ellipse(&brightening_effect_ellipse_parameters, &rect.rect, 1, 0);
         motion = obj->position;
         obj->update_callback = update_brightening_fading_effect;
         motion->x.w.i = source->x.w.i;
@@ -1053,8 +1053,8 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
     u32 row;
     s32 sample_x;
     s32 tile_sample;
-    void *map;
-    S_819602D8_0 *tile;
+    ActorRecord *map;
+    ActorRecord *tile;
     u32 output_row;
     s32 output_value;
 
@@ -1077,8 +1077,8 @@ void flag_nearby_seven_by_seven_tiles(s32 input_x, s32 center_y) {
             map = (dungeon_actor_ring_anchor);
             *sample_ptr = 0 - tile_sample;
             tile = find_eligible_entry_at_coordinates(map, (u16)tile_x, (u16)tile_y);
-            if ((tile != NULL) && (tile != (s32)bright_effect_source_actor)) {
-                tile->unk_14 = (s32)(tile->unk_14 | 0x100000);
+            if ((tile != NULL) && (tile != bright_effect_source_actor)) {
+                tile->flags14 |= 0x100000;
             }
             sample_x = (s16)tile_x;
             if (sample_x < 0 || sample_x >= (one << width_ref->shiftX) || signed_y < 0 ||
@@ -1772,7 +1772,7 @@ void create_terrain_tile_quad(s16 tile_x, s32 tile_y, ObjectPosition *origin) {
 }
 #include "shared/entity_objects.h"
 
-extern s32 *actor_direction_sprites;
+#include "dungeon/player/actor_sprite_sources.h"
 
 /* Moves a point
  * toward the actor's

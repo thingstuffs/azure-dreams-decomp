@@ -22,7 +22,7 @@ void update_item_target_selection(PlayerRecord *state, ObjectPosition *unused_1,
 
     switch (state->actor.action_phase) {
     case ITEM_TARGET_OPEN:
-        operation = create_item_target_selector(reference_tile_object.selected_item);
+        operation = create_item_target_selector((DungeonItemEntry *)(unsigned long)reference_tile_object.selected_item);
         state->wait_object = operation;
         if (operation == 0) {
             break;

@@ -1,4 +1,6 @@
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect.h"
+#include "dungeon/effect/screen.h"
 #include "dungeon/data.h"
 #include "shared/dungeon_height_query.h"
 #include "dungeon/effect_callbacks_api.h"
@@ -40,7 +42,6 @@
 struct Dst;
 struct Elem;
 
-void select_record_entry_and_value(void *state, void *entries, short index);
 
 typedef struct S_800CBB98_0 {
     u8 pad_00[0x8];
@@ -222,7 +223,7 @@ extern void initialize_timed_motion_step(u16 countdown, u32 amount);
 /* Creates an effect for the active entity or displays its status message. */
 s32 create_active_entity_effect_or_message(ActorRecord *entity)
 {
-    void *effect;
+    ObjectNodeHeader *effect;
     s32 status;
     register s32 effect_id;
     register s32 effect_id_half;
@@ -236,7 +237,7 @@ s32 create_active_entity_effect_or_message(ActorRecord *entity)
             if ((set_or_clear_actor_status_slot(entity, 0x1C, 0x10) << 0x10) >= 0) {
                 effect = allocate_flagged_object_node(2);
                 effect_id = 0x10;
-                *(void **)((u8 *)effect + 0x10) = &D_800CBDB4;
+                effect->update_callback = advance_timed_z_transition;
                 effect_id_half = effect_id;
                 *(s16 *)((u8 *)effect + 0x24) = effect_id_half;
                 g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
@@ -375,13 +376,12 @@ s32 attempt_confusion_trap(ActorRecord *object) {
 }
 #include "shared/dungeon_item_entries.h"
 
-extern s32 find_object_near_tile_height();
-extern void apply_attack_power_and_element_effects();
+#include "dungeon/level/tile.h"
 
 /* Advance the effect, process collisions, and mark it finished when its steps run out. */
 void advance_trap_effect_and_process_collisions(FivePartTargetEffectBody *effect)
 {
-    s32 target;
+    ActorRecord *target;
     s16 entry_index;
 
     effect->x = effect->x + dir_step_x[effect->direction];
@@ -393,7 +393,7 @@ void advance_trap_effect_and_process_collisions(FivePartTargetEffectBody *effect
     }
     entry_index = find_entry_at_tile_coordinates(effect->x, effect->y, effect->z);
     if (entry_index >= 0) {
-        if (floor_objects[entry_index].unk_00 == 7) {
+        if (floor_objects[entry_index].subtype == 7) {
             take_map_item_slot(0, entry_index);
         } else {
             ((u32 *)floor_objects)[entry_index] = 0;
@@ -447,7 +447,7 @@ void *create_tile_center_quad_effect(s16 tile_x, s16 tile_y, s16 z, s16 tail_val
     obj = allocate_flagged_object_node(0x202);
     saved_render_mode = (s16) render_mode;
     if (obj != 0) {
-        obj->update_callback = &D_800CC4F0;
+        obj->update_callback = update_directional_trap_effect;
         register_node(obj, draw_linked_segment_aligned_quads);
         packet_color = 0x00800000;
         world_x = ((tile_x << 0x10) >> 0xA) + 0x20;
@@ -547,11 +547,13 @@ typedef struct DescBlock {
     u16 mode;
 } DescBlock;
 
+typedef void (*TrapFadeCallback)(TrapFadeWork *, void *, SpriteFrameState *);
+
 typedef struct ObjectBlock {
     u8 pad0[8];
     CoordBlock *coords;
     DescBlock *desc;
-    void *resource;
+    TrapFadeCallback callback;
 } ObjectBlock;
 
 
@@ -564,7 +566,7 @@ ObjectBlock *create_grid_effect_object(s16 grid_x, s16 grid_y, s16 z, s16 value,
 
     obj = allocate_flagged_object_node(2);
     if (obj != 0) {
-        obj->resource = D_800CC744;
+        obj->callback = fade_trap_color_to_black;
         register_node(obj, draw_linked_sprites_clipped);
         coords = obj->coords;
         coords->x = (s16)(((grid_x << 16) >> 10) + 0x20);
@@ -600,8 +602,6 @@ void tick_trap_effect_timer(FivePartTargetEffectBody *effect) {
 
    /* count_base in create_five_part_target_effect */
 
-s32 find_object_near_tile_height();                   /* extern */
-void apply_attack_power_and_element_effects(); /* extern */
 
 /* Creates a five-part effect at the given position and applies its target effect. */
 void create_five_part_target_effect(u16 x, u16 y, s16 z) {
@@ -610,7 +610,7 @@ void create_five_part_target_effect(u16 x, u16 y, s16 z) {
     s32 first_angle;
     s32 base_angle;
     s32 angle;
-    s32 target;
+    ActorRecord *target;
     s32 part_index;
     u16 part_x;
     u16 part_y;
@@ -619,7 +619,7 @@ void create_five_part_target_effect(u16 x, u16 y, s16 z) {
     FivePartTargetEffectRecord *part;
 
     effect = initialize_scene_object_in_buffer(0, (trap_resource_slot * 0xC8) + dungeon_resource_buffer, 0xA);
-    effect->resource = &D_800CC9BC;
+    effect->callback = tick_trap_effect_timer;
     effect->body.x = x;
     effect->body.y = y;
     effect->body.z = z;
@@ -628,7 +628,7 @@ void create_five_part_target_effect(u16 x, u16 y, s16 z) {
     part_index = 3;
     do {
         part = initialize_scene_object_in_buffer(0, (((trap_resource_slot * 5) + part_index) * 0x28) + (dungeon_resource_buffer + 0x28), 0xA);
-        part->resource = &D_800CC370;
+        part->callback = advance_trap_effect_and_process_collisions;
         part_x = effect->body.x;
         direction = part_index * 2;
         part->body.x = part_x;
@@ -744,7 +744,6 @@ s32 take_map_item_slot(ActorRecord *object, s16 slot)
 
 
 
-extern void apply_attack_power_and_element_effects(void *, s32, s32, s32, s32, void *, s32);
 
 /* Updates a bouncing effect's motion, rotation, and fading until its lifetime expires. */
 void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite)
@@ -824,11 +823,13 @@ void update_bouncing_trap_effect(BouncingTrapEffectBody *effect, ObjectPosition 
 #define NULL 0
 #endif
 
+typedef void (*BouncingTrapCallback)(BouncingTrapEffectBody *, ObjectPosition *, SpriteFrameState *);
+
 typedef struct S_800CD004_1 {
     u8 pad_00[0x8];
     void * unk_08;
     void * unk_0C;
-    void * unk_10;
+    BouncingTrapCallback callback;
     u8 pad_14[0xC];
     void * unk_20;
 } S_800CD004_1;   /* object in spawn_source_sprite_effect */
@@ -892,7 +893,7 @@ s32 spawn_source_sprite_effect(ActorRecord *source, s32 rng_arg_1, s32 rng_arg_2
         effect = allocate_flagged_object_node(2);
         if (effect != NULL) {
             init_effect = effect;
-            effect->unk_10 = &D_800CCDA0;
+            effect->callback = update_bouncing_trap_effect;
             register_node(init_effect, project_sprite_chain);
 
             map = NODE_HEADER(source)->sprite;
@@ -1130,48 +1131,14 @@ void apply_mode_selected_trap_mask(ActorRecord *target, s32 unused_mask)
 extern s32 generate_random_value(void);
 
 
-typedef struct S_800CD6E0_2 {
-    u8 pad_00[0x10];
-    void * unk_10;
-} S_800CD6E0_2;   /* (obj = func_8003FC64(2)) in create_four_owner_sprite_effects */
-
-typedef struct S_800CD6E0_3 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    u8 pad_10[0x10];
-    void * unk_20;
-} S_800CD6E0_3;   /* obj in create_four_owner_sprite_effects */
-
-typedef struct S_800CD6E0_4 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-    u8 pad_04[0x2];
-    s16 unk_06;
-    u8 pad_08[0x2];
-    s16 unk_0A;
-} S_800CD6E0_4;   /* prim in create_four_owner_sprite_effects */
-
-typedef struct S_800CD6E0_6 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    s32 unk_0C;
-    s16 unk_10;
-    u8 pad_12[0x2];
-    u16 unk_14;
-    s16 unk_16;
-    s16 unk_18;
-    u8 pad_1A[0x2];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_800CD6E0_6;   /* spr in create_four_owner_sprite_effects */
+typedef void (*FallingTrapCallback)(FourOwnerSpriteEffectsBody *, ObjectPosition *, S_800CD474_2 *);
 
 /* Conditionally creates four sprites around the source owner. */
 s32 create_four_owner_sprite_effects(ActorRecord *source, s16 slot_index, s32 slot_bits) {
-    S_800CD6E0_3 *effect;
+    ObjectNodeHeader *effect;
     SpriteFrameState *owner;
-    S_800CD6E0_4 *position;
-    S_800CD6E0_6 *sprite;
+    ObjectPosition *position;
+    SpriteFrameState *sprite;
     FourOwnerSpriteEffectsBody *effect_link;
     s32 color;
     s16 *x_offsets;
@@ -1185,7 +1152,7 @@ s32 create_four_owner_sprite_effects(ActorRecord *source, s16 slot_index, s32 sl
     s32 y_offset;
     s32 y_table;
     s32 y_entry;
-    void *update_callback;
+    FallingTrapCallback update_callback;
 
     if (trap_request_blocked != 0) {
         roll = 0;
@@ -1209,51 +1176,51 @@ s32 create_four_owner_sprite_effects(ActorRecord *source, s16 slot_index, s32 sl
         }
 
         effect_index = 0;
-        update_callback = D_800CD474;
+        update_callback = advance_falling_trap_effect;
         effect_counts = &g_dungeon_status;
         x_offsets = dir_step_x;
         for (; effect_index < 4; x_offsets += 2) {
-            ((S_800CD6E0_2 *)((effect = allocate_flagged_object_node(2))))->unk_10 = update_callback;
+            (effect = (ObjectNodeHeader *)allocate_flagged_object_node(2))->update_callback = (void *)update_callback;
             register_node(effect, draw_linked_sprites_clipped);
             color = 0x808080;
             y_offset = effect_index << 2;
 
             owner_coord_2 = owner->tile_x << 6;
             spawn_roll = *x_offsets;
-            position = effect->unk_08;
+            position = effect->position;
             spawn_roll = (spawn_roll << 5) + 0x20;
             owner_coord_2 += spawn_roll;
             y_table = (u32)dir_step_y;
             y_entry = y_offset + y_table;
             y_table = owner_coord_2;
-            position->unk_02 = y_table;
+            position->x.w.i = y_table;
             owner_coord = owner->tile_y << 6;
             spawn_roll = *(s16 *)y_entry;
             spawn_roll = (spawn_roll << 5) + 0x20;
             owner_coord += spawn_roll;
-            position->unk_06 = owner_coord;
-            position->unk_0A = (u16)source->ground_height - 0x200;
+            position->y.w.i = owner_coord;
+            position->z.w.i = (u16)source->ground_height - 0x200;
 
-            sprite = effect->unk_0C;
+            sprite = effect->sprite;
             spawn_roll = 0x1000;
-            sprite->unk_1C = spawn_roll;
+            sprite->scale_x = spawn_roll;
             spawn_roll = 0x2000;
-            sprite->unk_1E = spawn_roll;
+            sprite->scale_y = spawn_roll;
             spawn_roll = (s32)four_owner_sprite_source;
-            sprite->unk_08 = (void *)spawn_roll;
-            sprite->unk_10 = 0x20;
-            sprite->unk_16 = 0x400;
-            sprite->unk_0C = color;
-            sprite->unk_18 = (effect_index << 10) + 0x400;
-            sprite->unk_14 |= 0xC;
+            sprite->source = (void *)spawn_roll;
+            sprite->tpage_abr = 0x20;
+            sprite->angle_x = 0x400;
+            sprite->color.word = color;
+            sprite->angle_y = (effect_index << 10) + 0x400;
+            sprite->flags |= 0xC;
 
-            effect_link = (FourOwnerSpriteEffectsBody *)((u8 *)effect + 0x20);
+            effect_link = NODE_BODY(effect);
             effect_link->threshold = (u16)source->ground_height;
-            effect->unk_20 = source;
+            effect_link->target = source;
             effect_link->timer = 0xC;
             color = effect_index;
             effect_link->mode = color;
-            effect->unk_20 = source;
+            effect_link->target = source;
             effect_index++;
             effect_counts->activity_counts.parts.pending_action_count++;
             play_sound_if_enabled(0x50D);
@@ -1358,7 +1325,7 @@ s32 trigger_step_trap_effect(ActorRecord *object) {
             result = 0;
             if (has_enough_available_nodes(2) != 0) {
                 effect = allocate_flagged_object_node(2);
-                effect->update_callback = D_800CD910;
+                effect->update_callback = tick_trap_effect_countdown;
                 effect_body = NODE_BODY(effect);
                 effect_body->owner = object;
                 effect_body->ticks_remaining = 0xC;
@@ -2217,7 +2184,7 @@ unsigned int clamp_entry_and_create_effect_node(ActorRecord *object, s16 entry_i
     DungeonItemEntry *entry;
     register DungeonItemEntry *entries;
     DungeonGlobalStatus *state;
-    void *node;
+    ObjectNodeHeader *node;
     int entry_ready;
 
     if (object->species != 0) {
@@ -2236,7 +2203,7 @@ unsigned int clamp_entry_and_create_effect_node(ActorRecord *object, s16 entry_i
         if (entry_ready) {
             node = allocate_flagged_object_node(2);
             if (node != 0) {
-                *(u8 **)((u8 *)node + 0x10) = D_800CEA44;
+                node->update_callback = advance_monster_den_sequence;
                 *(s16 *)((u8 *)node + 0x2C) = entry_index;
                 state->activity_counts.parts.pending_action_count = (u16)(state->activity_counts.parts.pending_action_count + (1));
                 SD_Call(0xB1);

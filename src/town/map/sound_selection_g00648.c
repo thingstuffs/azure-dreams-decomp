@@ -76,8 +76,8 @@ s16 *build_town_sound_selection(s32 unused, s32 index) {
 
 /* Loads a four-value record and applies the pending override to its first value. */
 void load_town_sound_selection(void) {
-    u16 *record_values;
-    u16 *current_values;
+    s16 *record_values;
+    s16 *current_values;
 
     SD_Call(0x72);
     drain_audio_commands_and_service_channels();
@@ -86,7 +86,7 @@ void load_town_sound_selection(void) {
     audio_load_sound_effect_bank(2);
     load_sound_set(0);
 
-    record_values = (u16 *)build_town_sound_selection(map_runtime_state.scene_selector, map_runtime_state.map_index);
+    record_values = build_town_sound_selection(map_runtime_state.scene_selector, map_runtime_state.map_index);
     town_sound_selection[0] = record_values[0];
     current_values = town_sound_selection;
     current_values[1] = record_values[1];

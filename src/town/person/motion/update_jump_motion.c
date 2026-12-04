@@ -2,6 +2,7 @@
 #include "town/person/position.h"
 #include "town/person/motion.h"
 #include "town/player.h"
+#include "town/person/airborne_heading_tables.h"
 
 
 typedef struct S_800CC070_1 {

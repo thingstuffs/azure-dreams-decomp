@@ -57,7 +57,7 @@ void update_boss_actor_action(ActorRecord *actor, ObjectPosition *context, Sprit
             func_8017092C(actor, context, sprite, entity);
             sprite->frameTable = ghosh_direction_frames;
             select_sprite_entry(sprite, ghosh_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7], 0);
-            actor->unk_90.value = 0;
+            actor->height_offset.value = 0;
             return;
         }
     }

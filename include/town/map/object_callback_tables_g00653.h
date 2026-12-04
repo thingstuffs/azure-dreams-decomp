@@ -8,7 +8,6 @@
 
 #include "town/map/trigger_callbacks.h"
 
-extern u8 D_800C1E50[];
 
 
 /* Functions defined in this translation unit. */

@@ -6,7 +6,6 @@
 #include "slus.h"
 #include "slus/gp_af3_pair.h"
 
-typedef struct { u32 word; } PackedLoc;
 
 /* Decode a packed ID or relative offset, synchronize, and dispatch the resolved values. */
 void file_load_com(void *packed_data_arg)

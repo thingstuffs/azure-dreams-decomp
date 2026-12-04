@@ -3,10 +3,6 @@
 #include "town/scene.h"
 #include "town/devkit/flag_test_imports.h"
 
-typedef s32 (*Callback)(s32);
-typedef struct {
-    Callback callback[4];
-} CallbackTable;
 
 #include "shared/object_node.h"
 
@@ -14,11 +10,11 @@ typedef struct {
 s32 dispatch_first_failed_entry_b(void)
 {
     EntryConditionValues test_values;
-    CallbackTable callbacks;
+    EntryConditionCallbacks callbacks;
     s32 choice_index;
 
     test_values = *(EntryConditionValues *)(D_A06FF554 + 0xBD4);
-    callbacks = *(CallbackTable *)(D_A06FF554 + 0xBDC);
+    callbacks = *(EntryConditionCallbacks *)(D_A06FF554 + 0xBDC);
     choice_index = 0;
     while (test_values.value[choice_index] != 0) {
         if (func_80700DC0(test_values.value[choice_index]) == 0) {

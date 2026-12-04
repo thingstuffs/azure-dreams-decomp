@@ -61,7 +61,7 @@ void reset_map_state_and_process_entries(void) {
     ghosh_script_cursor = ghosh_direction_action_scripts[(coord_result >> 9) & 7];
 
     for (entry_slot = 0; entry_slot < 2; entry_slot++) {
-        ActorRecord *actor = (&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot];
+        ActorRecord *actor = (ActorRecord *)(&dungeon_actor_ring_anchor->unk_AC.address)[entry_slot];
 
         if (actor != 0) {
             clear_actor_action_markers(actor);

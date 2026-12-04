@@ -63,14 +63,14 @@ void update_familiar_summoning(ActorRecord *actor, ObjectPosition *position, Spr
         actor->action_phase = (u8) (previous_state + 1);
         return;
     case 1:
-        load_resource = find_or_retain_sprite_resource_slot(resource_info->unk_00, 2);
+        load_resource = find_or_retain_sprite_resource_slot(resource_info->subtype, 2);
         if (load_resource == 0) {
             previous_state = actor->action_phase;
         actor->action_phase = (u8) (previous_state + 1);
         return;
         }
-        loaded_entity_sprite_resource = queue_cd_resource(resource_info->unk_00);
-        load_monster_code_module(resource_info->unk_00, load_resource, 0);
+        loaded_entity_sprite_resource = queue_cd_resource(resource_info->subtype);
+        load_monster_code_module(resource_info->subtype, load_resource, 0);
         entity_resource_read_complete = 0;
         Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
         previous_state = actor->action_phase;
@@ -85,12 +85,12 @@ void update_familiar_summoning(ActorRecord *actor, ObjectPosition *position, Spr
         actor->action_phase = (u8) (previous_state + 1);
         return;
     case 3:
-        spawn_resource = find_or_retain_sprite_resource_slot(resource_info->unk_00, 2);
+        spawn_resource = find_or_retain_sprite_resource_slot(resource_info->subtype, 2);
         if (spawn_resource == 0) {
             return;
         }
         map_familiar_spawn_variant_code(selected_item_record_alias.item);
-        object = load_monster_code_module(resource_info->unk_00, spawn_resource, 1)(6,
+        object = load_monster_code_module(resource_info->subtype, spawn_resource, 1)(6,
             context->target_tile_x, context->target_tile_y,
             (s16) (context->ground_height - 0x20));
         if (object != 0) {

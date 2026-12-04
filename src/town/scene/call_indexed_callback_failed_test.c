@@ -3,21 +3,17 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 
-typedef s32 (*Callback)(s32);
-typedef struct {
-    Callback callback[4];
-} CallbackTable;
 
 
 /* Call the indexed callback at the first failed value test or the end of the list. */
 s32 call_indexed_callback_failed_test(void)
 {
     EntryConditionValues test_values;
-    CallbackTable callbacks;
+    EntryConditionCallbacks callbacks;
     s32 choice_index;
 
     test_values = *(EntryConditionValues *)(D_80700018 + 0xBD4);
-    callbacks = *(CallbackTable *)(D_80700018 + 0xBDC);
+    callbacks = *(EntryConditionCallbacks *)(D_80700018 + 0xBDC);
     choice_index = 0;
     while (test_values.value[choice_index] != 0) {
         if (test_indexed_flag_bit(test_values.value[choice_index]) == 0) {

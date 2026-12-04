@@ -5,7 +5,7 @@
 #include "town/event/state.h"
 #include "town/scene.h"
 #include "shared/sprite_source.h"
-extern SpriteSourceEntry falling_object_sprite_sources[];
+#include "town/person/falling_effect_data.h"
 #include "town/data.h"
 void initialize_falling_object_sprite(FallingObjectState *object, ObjectPosition *context, SpriteFrameState *sprite) {
     select_record_entry_and_value(sprite, falling_object_sprite_sources, 0);

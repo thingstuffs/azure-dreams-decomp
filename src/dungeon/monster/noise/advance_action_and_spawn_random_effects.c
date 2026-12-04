@@ -2,6 +2,7 @@
 #include "shared/entity.h"
 #include "dungeon/monster/noise/advance_action_and_spawn_random_effects.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/monster/noise/directional_attack_frames.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/actor.h"
 #include "dungeon/monster/blume.h"

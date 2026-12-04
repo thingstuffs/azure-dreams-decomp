@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "common.h"
 #include "slus/imports.h"
 #include "shared/sprite_frame_state.h"

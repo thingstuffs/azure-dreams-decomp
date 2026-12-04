@@ -207,7 +207,7 @@ s32 decode_next_movie_frame(MovieBuffer *buffer_state) {
 
     polls_left = 0x800000;
     while (1) {
-        result = poll_movie_frame_and_update_dimensions((u8 *)buffer_state);
+        result = poll_movie_frame_and_update_dimensions(buffer_state);
         if (result != 0) {
             break;
         }
@@ -226,7 +226,7 @@ s32 decode_next_movie_frame(MovieBuffer *buffer_state) {
 }
 
 /* Polls the next movie frame, records its number and stop flag, and updates display dimensions. */
-s32 poll_movie_frame_and_update_dimensions(u8 *display) {
+s32 poll_movie_frame_and_update_dimensions(MovieBuffer *display) {
     s32 data;
     FrameInfo *info;
     s32 polls_left = 0x800000;
@@ -248,13 +248,17 @@ s32 poll_movie_frame_and_update_dimensions(u8 *display) {
     }
     if (movie_rgb24_mode & 1) width = (active_movie->width * 3) / 2;
     else width = (u16)active_movie->width;
-    *(s16 *)(display + 0x1C) = width;
-    *(s16 *)(display + 0x14) = width;
+    {
+        s16 *width_slot = &display->screen[1].w;
+        *width_slot = width;
+        width_slot = &display->screen[0].w;
+        *width_slot = width;
+    }
     dimensions = active_movie;
-    *(s16 *)(display + 0x16) = *(s16 *)(display + 0x1E) = dimensions->height;
+    display->screen[0].h = display->screen[1].h = dimensions->height;
     rounded = dimensions->height + 15;
     if (rounded < 0) rounded = dimensions->height + 30;
-    ((FrameDisplay *)display)->rounded_height = rounded & 0xFFF0;
+    display->strip.h = rounded & 0xFFF0;
     return data;
 }
 

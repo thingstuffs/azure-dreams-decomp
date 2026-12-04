@@ -55,7 +55,7 @@ void advance_weadog_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrame
 
     case 1:
         move_ticks = action->unk_9E;
-        action->unk_90.value -= action->unk_A0.value;
+        action->height_offset.value -= action->unk_A0.value;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             position_x = motion->x.w.i;
@@ -72,11 +72,11 @@ void advance_weadog_hop(ActorRecord *action, ObjectPosition *motion, SpriteFrame
                 (-rsin(action->unk_9E * 0x199)) << 10;
         }
 
-        action->unk_90.value += action->unk_A0.value;
+        action->height_offset.value += action->unk_A0.value;
         phase_timer = action->unk_9E - 1;
         action->unk_9E = phase_timer;
         if (phase_timer < 0) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
             actor->flags1C = ((actor->flags1C) | (ACTOR_GROUNDED));
             action->action_phase++;

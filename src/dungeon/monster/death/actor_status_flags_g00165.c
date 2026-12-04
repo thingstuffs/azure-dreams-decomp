@@ -79,7 +79,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 u32 packed_adjustment;
 
                 begin_actor_move_to_target_facing(body, position, sprite, actor);
-                current_amount = body->unk_90.parts.high;
+                current_amount = body->height_offset.parts.high;
                 pending_amount = body->unk_A4.halves.high.u;
                 packed_adjustment = body->unk_A4.value;
                 body->unk_A4.halves.high.u = 0;
@@ -87,7 +87,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
                 *(u16 *)&body->unk_B8 = 0;
                 body->unk_AC.value = 0;
                 body->unk_B0.value = 0;
-                body->unk_90.parts.high = current_amount - pending_amount;
+                body->height_offset.parts.high = current_amount - pending_amount;
                 /* BYTES: this action handler saves the +0xA4 scratch word in the +0xA8..+0xAB action scratch as one word (sw) over the halfword ActorRecord declares there */
                 *(u32 *)&body->unk_A8 = packed_adjustment;
                 func_801743F0(body, position, sprite, actor);
@@ -263,7 +263,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
             u32 packed_delta;
 
             begin_actor_move_to_target_facing(actor, context, animation, entity);
-            actor_value = actor->unk_90.parts.high;
+            actor_value = actor->height_offset.parts.high;
             value_delta = actor->unk_A4.halves.high.u;
             packed_delta = actor->unk_A4.value;
             actor->unk_A4.halves.high.u = 0;
@@ -271,7 +271,7 @@ void wait_death_mp_and_animate(ActorRecord *actor, ObjectPosition *context, Spri
             *(u16 *)&actor->unk_B8 = 0;
             actor->unk_AC.value = 0;
             actor->unk_B0.value = 0;
-            actor->unk_90.parts.high = actor_value - value_delta;
+            actor->height_offset.parts.high = actor_value - value_delta;
             /* BYTES: this action handler saves the +0xA4 scratch word in the +0xA8..+0xAB action scratch as one word (sw) over the halfword ActorRecord declares there */
             *(u32 *)&actor->unk_A8 = packed_delta;
             func_801743F0(actor, context, animation, entity);

@@ -67,7 +67,7 @@ s32 dispatch_selected_item_action(u32 target, DungeonItemEntry *action, s16 acti
             action_value = get_unused_text_buffer();
             value = action_value;
             item_type = item->kind;
-            if (item_type == ITEM_KIND_SWORD || (item_type == ITEM_KIND_WAND && item->unk_00 == ITEM_TRAINED_WAND)) {
+            if (item_type == ITEM_KIND_SWORD || (item_type == ITEM_KIND_WAND && item->subtype == ITEM_TRAINED_WAND)) {
                 if (!(item->flags & 0x40)) {
                     value = append_item_name_with_affixes(item, action_value);
                     if ((s8)item->amount < 0x63) {

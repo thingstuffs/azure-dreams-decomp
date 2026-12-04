@@ -24,19 +24,19 @@ s32 dispatch_sequence_event(SequenceTrack *stream)
     event_byte = input_byte;
     if (!(input_byte & 0x80)) {
         status = stream->running_status;
-        stream->unk_49 = 1;
+        stream->using_running_status = 1;
     } else {
         if (event_byte != 0xFF) {
             stream->running_status = input_byte;
         }
         status = input_byte;
-        stream->unk_49 = 0;
+        stream->using_running_status = 0;
     }
     status_group = (u32)status;
     status_group >>= 4;
     data_count = audio_event_data_counts[status_group & 0xF];
     if (data_count != 0) {
-        if (stream->unk_49 != 0) {
+        if (stream->using_running_status != 0) {
             first_data = event_byte;
         } else {
             first_data = read_sequence_byte(stream);

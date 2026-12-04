@@ -3,6 +3,7 @@
 #include "shared/town_root.h"
 #include "town/scene.h"
 #include "town/scene/motion.h"
+#include "town/scene/map_scene_data.h"
 typedef struct Vec3s { s16 x; s16 y; s16 z; s16 pad; } Vec3s;
 typedef void (*ReportValue)(const char *, const char *, s32);
 

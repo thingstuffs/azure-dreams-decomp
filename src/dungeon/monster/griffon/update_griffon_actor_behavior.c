@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "shared/object_node.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -197,7 +198,7 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         motion->velocity_z.v += (entity->fall_ticks) * 0x14000;
         entity->fall_ticks = entity->fall_ticks + 1;
     }
-    entity->unk_90.value += motion->velocity_z.v;
+    entity->height_offset.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         ground_height = ((s16)sample_terrain_surface_height((u16)motion->x.w.i,
@@ -205,10 +206,10 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                                (s16)(entity_base->ground_height - 0x20)));
         if (ground_height < 0x200) {
             base_height = entity_base->ground_height;
-            if (entity->unk_90.parts.high + base_height < ground_height) {
+            if (entity->height_offset.parts.high + base_height < ground_height) {
                 entity_base->flags1C &= 0xF7FFFFFF;
             } else if (ground_height >= base_height) {
-                entity->unk_90.value = 0;
+                entity->height_offset.value = 0;
                 motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
@@ -216,7 +217,7 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                 motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
-                entity->unk_90.parts.high = ground_height - entity_base->ground_height;
+                entity->height_offset.parts.high = ground_height - entity_base->ground_height;
             }
 
             entity_flags = entity_base->flags1C;
@@ -226,7 +227,7 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                     (sprite->tile_x << 6) | 0x20,
                     (sprite->tile_y << 6) | 0x20,
                     (s16)(entity_base->ground_height - 0x20)));
-                entity->unk_90.parts.high +=
+                entity->height_offset.parts.high +=
                     entity_base->ground_height - ground_height;
                 entity_base->ground_height = ground_height;
             }
@@ -237,7 +238,7 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         entity_base->flags1C &= 0xF7FFFFFF;
     }
 
-    motion->z.w.i = entity_base->ground_height + entity->unk_90.parts.high;
+    motion->z.w.i = entity_base->ground_height + entity->height_offset.parts.high;
     sprite->flags |= 0x40;
 
     return;
@@ -946,10 +947,10 @@ void finish_griffon_tile_move(ActorRecord *state, ObjectPosition *motion, Sprite
             return;
         }
         state->unk_8C.handler = &update_griffon_actor_behavior;
-        state->unk_90.value = 0;
+        state->height_offset.value = 0;
     }
     if (g_dungeon_status.flags & 0x80) {
-        state->unk_90.parts.high = 0;
+        state->height_offset.parts.high = 0;
     }
 }
 
@@ -988,7 +989,7 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
 
     case 1:
         move_ticks = action->unk_A8;
-        action->unk_90.value -= action->unk_A4.value;
+        action->height_offset.value -= action->unk_A4.value;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
@@ -1007,18 +1008,18 @@ void hop_griffon_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
                 (-rsin(action->unk_A8 * 0x199)) << 10;
         }
 
-        height_offset = action->unk_90.value;
+        height_offset = action->height_offset.value;
         arc_offset = action->unk_A4.value;
         next_move_ticks = (u16)action->unk_A8;
         height_offset += arc_offset;
         next_move_ticks -= 1;
         action->unk_A8 = next_move_ticks;
-        action->unk_90.value = height_offset;
+        action->height_offset.value = height_offset;
         if ((next_move_ticks << 16) >= 0) {
             break;
         }
 
-        action->unk_90.value = 0;
+        action->height_offset.value = 0;
         action->action_state_flags &= 0xFFF7;
         actor->flags1C |= 0x08000000;
         action->action_phase++;
@@ -1176,7 +1177,7 @@ void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
             vertical_speed += 0x20000;
         }
         motion->velocity_z.v = vertical_speed;
-        action->unk_90.value += vertical_speed;
+        action->height_offset.value += vertical_speed;
 
         if (action->action_timer == 0x11) {
             s32 direction_step;
@@ -1195,7 +1196,7 @@ void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
             motion->velocity_z.v = 0xFFF70000;
             motion->velocity_y.v =
                 (direction_step * 3 << 16) + ((direction_step * 3 << 16) >> 2);
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags |= 8;
         }
 

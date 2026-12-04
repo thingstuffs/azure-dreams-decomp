@@ -31,19 +31,12 @@ typedef struct {
     u32 unused1C;
 } CallRecord;
 
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-    u16 pad;
-} OutputVector;
-
 /* Update the effect trajectory and sprite, then flag completion when its animation ends. */
 void update_effect_trajectory_and_sprite(void *effect_arg, MovingPosition *position, SpriteFrameState *sprite_arg)
 {
     S_801743EC_0 *effect = effect_arg;
     CallRecord transform;
-    OutputVector transformed_position;
+    SVECTOR transformed_position;
     s16 state;
     s32 quarter_angle;
     u16 angle;
@@ -67,16 +60,16 @@ void update_effect_trajectory_and_sprite(void *effect_arg, MovingPosition *posit
         effect->unk_08 = angle;
         effect->unk_04 = (u16)(-(quarter_angle * quarter_angle) >> 4);
 
-        transform.src_vertices = (u8 *)effect + 4;
+        transform.src_vertices = &effect->unk_04;
         transform.dst_vertices = &transformed_position;
         transform.rotation = *(Unaligned8 *)((u8 *)effect + 0x14);
         transform.translation = *(Unaligned8 *)((u8 *)effect + 0xC);
         transform.vertex_count = 1;
         transform.rotation_mode = 1;
         transform_rotated_vertices(&transform);
-        position->x = transformed_position.x;
-        position->y = transformed_position.y;
-        position->z = transformed_position.z;
+        position->x = transformed_position.vx;
+        position->y = transformed_position.vy;
+        position->z = transformed_position.vz;
 
         break;
     case 1:

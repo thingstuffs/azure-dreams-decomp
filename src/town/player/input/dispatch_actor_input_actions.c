@@ -91,7 +91,7 @@ void dispatch_actor_input_actions(TownPlayerRecord *actor, ObjectPosition *posit
 
     input_flags = input_state->buttons;
     if (input_flags & 0x20) {
-        if (actor->unk_16 == 1) {
+        if (actor->sprite_mode == 1) {
             tile_id = read_map_cell_at_world_position(position->x.w.i, position->y.w.i);
             if (check_masked_value_in_current_range((u16)tile_id) != 0 &&position->z.v > 0) {
                 init_input_angle_random_timer_action(actor, (position), sprite);

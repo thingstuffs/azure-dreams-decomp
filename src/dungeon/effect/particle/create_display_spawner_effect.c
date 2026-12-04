@@ -55,14 +55,6 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
 #include "shared/slus_callbacks.h"
 
 typedef struct {
-    u32 word[4];
-} __attribute__((packed)) PackedBlock;
-
-typedef struct {
-    u32 word[4];
-} AlignedBlock;
-
-typedef struct {
     u8 pad0[6];
     s16 field6;
     void *vector;

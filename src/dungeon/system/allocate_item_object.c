@@ -7,35 +7,9 @@
 #include "m2c_compat.h"
 #include "dungeon/menu/state.h"
 #include "dungeon/system.h"
+#include "dungeon/item.h"
+#include "dungeon/menu.h"
 #include "dungeon/data.h"
-
-extern void set_item_data_from_lookup();
-
-extern void release_entity_children();
-extern s32 create_item_window(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern s32 create_selection_child_object(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-extern s32 create_menu_child_object(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
-
-typedef struct S_80025198_1 {
-    s32 unk_00;
-    s32 unk_04;
-    u8 pad_08[0x8];
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    s32 unk_20;
-    s32 unk_24;
-    s32 unk_28;
-    void *unk_2C;
-    void *unk_30;
-    void *unk_34;
-} S_80025198_1;
-
-typedef struct S_80025198_2 {
-    u8 unk_00;
-    u8 unk_01;
-} S_80025198_2;
 
 typedef struct S_80025198_3 {
     u8 pad_00[0x4];
@@ -52,40 +26,39 @@ typedef struct S_80025198_5 {
 void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, void *descriptor, s32 setup_arg) {
     s32 *display_ids;
     s32 resource_index;
-    S_80025198_2 *descriptor_data;
-    S_80025198_1 *state;
+    ItemViewDescriptor *descriptor_data;
+    ItemViewBody *state;
     s32 *globals_base;
     ObjectNodeHeader *object;
-    void *resource_cursor;
 
     object = allocate_flagged_object_node(0);
     if (object != NULL) {
-        descriptor_data = descriptor;
+        descriptor_data = (ItemViewDescriptor *)descriptor;
         state = NODE_BODY(object);
-        state->unk_00 = value_00;
-        state->unk_10 = value_10;
-        state->unk_14 = (s32) descriptor_data->unk_01;
-        state->unk_18 = value_18;
-        state->unk_1C = (s32) descriptor_data->unk_00;
-        set_item_data_from_lookup(state, descriptor_data, setup_arg);
+        state->view_context = value_00;
+        state->callback_context = value_10;
+        state->item_category = (s32) descriptor_data->category;
+        state->view_mode = value_18;
+        state->item_index = (s32) descriptor_data->index;
+        set_item_data_from_lookup(state, descriptor_data, (char *)(unsigned long)setup_arg);
         (object->update_callback) = 0;
         if (runtime_dispatch_state.mode != 1) {
             clear_dungeon_menu_flag();
         }
         display_ids = &item_panel_display_ids;
-        state->unk_2C = create_animated_menu_panel(8, 0xEC, 0x64, 0xEC, 0x64, 0x50, 1, item_panel_display_ids);
-        state->unk_30 = create_animated_menu_panel(4, 0xEC, 0x64, 0xEC, 0x74, 0x50, 1,
+        state->panels[0] = create_animated_menu_panel(8, 0xEC, 0x64, 0xEC, 0x64, 0x50, 1, item_panel_display_ids);
+        state->panels[1] = create_animated_menu_panel(4, 0xEC, 0x64, 0xEC, 0x74, 0x50, 1,
             ((S_80025198_3 *)display_ids)->unk_04);
-        state->unk_34 = create_animated_menu_panel(0x10, 0xEC, 0x64, 0xEC, 0x84, 0x50, 1,
+        state->panels[2] = create_animated_menu_panel(0x10, 0xEC, 0x64, 0xEC, 0x84, 0x50, 1,
             ((S_80025198_3 *)display_ids)->unk_08);
-        state->unk_20 = create_item_window(object, state->unk_14,
-            state->unk_04);
-        state->unk_24 = create_menu_child_object(object, state->unk_14);
-        state->unk_28 = create_selection_child_object(object, state->unk_14,
-            state->unk_04);
+        state->children[ITEM_VIEW_WINDOW] = (ObjectNodeHeader *)create_item_window((s32)(unsigned long)object, state->item_category,
+            (s32)(unsigned long)state->item_text);
+        state->children[ITEM_VIEW_MENU] = create_menu_child_object((s32)(unsigned long)object, state->item_category);
+        state->children[ITEM_VIEW_SELECTION] = create_selection_child_object(object, state->item_category,
+            (s32)(unsigned long)state->item_text);
         globals_base = (s32 *) 0x80080000;
-        for (resource_index = 0, resource_cursor = state; resource_index < 3; resource_index++, resource_cursor += 4) {
-            if (((S_80025198_1 *)resource_cursor)->unk_20 == 0) {
+        for (resource_index = 0; resource_index < ITEM_VIEW_CHILD_COUNT; resource_index++) {
+            if (state->children[resource_index] == NULL) {
                 release_entity_children(state);
                 NODE_HEADER(state)->flags = (u16) (NODE_HEADER(state)->flags | NODE_REMOVE);
                 object = NULL;

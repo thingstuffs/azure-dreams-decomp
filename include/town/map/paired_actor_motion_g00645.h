@@ -95,14 +95,11 @@ extern u8 paired_actor_sprite_entries[];
 extern s32 tori_takeoff_sprite_entries[];
 struct ObjectPosition;
 #include "town/scene.h"
-extern u8 D_800BCE78[];
 extern s32 D_800D2130;
 
-extern void advance_sprite_animation_and_textures(void *);
 struct Dst;
 struct Elem;
 struct ObjectNodeHeader;
-extern void select_record_entry_and_value(void *,void *, s16);
 extern s32 tori_ascend_sprite_entries[];
 /* Functions defined in this translation unit. */
 void update_randomized_actor_movement(TownObjectRecord *actor, ObjectPosition *motion,struct SpriteFrameState *sprite, s32 update_mode);

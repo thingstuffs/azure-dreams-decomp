@@ -6,6 +6,7 @@
 #include "dungeon/monster/mandara.h"
 #include "shared/object_node.h"
 #include "sdk/libgpu.h"
+#include "sdk/libgpu_packets.h"
 #include "sdk/libgte.h"
 #include "sdk/libc.h"
 
@@ -48,7 +49,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
     s32 row_count;
     s32 depth_offset;
     SVECTOR *vertex;
-    u8 *poly;
+    POLY_FT4 *poly;
     s32 index_or_row;
     PackedScreenPoint min_xy;
     PackedScreenPoint max_xy;
@@ -221,53 +222,53 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
                         depth_out_or_phase = advance_phase(depth_out_or_phase, scratch.outer);
                         frame = render_state->draw_buffer;
                         poly = frame->packetCursor;
-                        frame->packetCursor = poly + 40;
-                        *((s32 *) (poly + 4)) = appearance->color.word;
+                        frame->packetCursor = poly + 1;
+                        memcpy(&poly->r0, &appearance->color, sizeof(appearance->color));
                         SetPolyFT4(poly);
                         SetSemiTrans(poly, 1);
-                        *((s16 *) (poly + 0x16)) = (s16) GetTPage(2, appearance->color.c.r != 0x80,
+                        poly->tpage = GetTPage(2, appearance->color.c.r != 0x80,
                             0x340, 0x100);
-                        *((poly + 0x14)) = 0;
-                        *((poly + 0x0C)) = 0;
+                        poly->u1 = 0;
+                        poly->u0 = 0;
                         texture_width = material.texture_width;
-                        *((s16 *) (poly + 8)) = (s16) row_span;
-                        *((poly + 0x24)) = texture_width;
-                        *((poly + 0x1C)) = texture_width;
+                        poly->x0 = row_span;
+                        poly->u3 = texture_width;
+                        poly->u2 = texture_width;
                         if (((u32)row_span << 16) == 0) {
-                            *((u16 *) (poly + 8)) = (u16) row_count;
+                            poly->x0 = row_count;
                         }
                         texture_step = material.texture_height * (index_or_row - first_y);
-                        texture_step = texture_step / (*((s16 *) (poly + 8)));
-                        *((poly + 0x1D)) = (u8) texture_step;
-                        *((poly + 0x0D)) = (u8) texture_step;
-                        texture_step = material.texture_height / (*((s16 *) (poly + 8)));
-                        texture_top = *((poly + 0x0D));
-                        *((poly + 0x25)) = (u8) texture_step;
+                        texture_step = texture_step / (poly->x0);
+                        poly->v2 = texture_step;
+                        poly->v0 = texture_step;
+                        texture_step = material.texture_height / (poly->x0);
+                        texture_top = poly->v0;
+                        poly->v3 = texture_step;
                         if (((u8) texture_step) >= 2) {
-                            texture_bottom = texture_top + (*((poly + 0x25)));
+                            texture_bottom = texture_top + (poly->v3);
                         }
                         else {
                             texture_bottom = texture_top + 2;
                         }
-                        *((poly + 0x25)) = (u8) texture_bottom;
-                        *((poly + 0x15)) = (u8) texture_bottom;
+                        poly->v3 = texture_bottom;
+                        poly->v1 = texture_bottom;
                         wave_x = rsin(depth_out_or_phase);
                         wave_x = ((u16) bounds[0]) + (wave_x >> 9);
-                        *((s16 *) (poly + 0x10)) = (s16) wave_x;
-                        *((s16 *) (poly + 8)) = (s16) wave_x;
+                        poly->x1 = wave_x;
+                        poly->x0 = wave_x;
                         wave_x = wave_x + ((u16) bounds[2]);
-                        *((s16 *) (poly + 0x20)) = (s16) wave_x;
-                        *((s16 *) (poly + 0x18)) = (s16) wave_x;
+                        poly->x3 = wave_x;
+                        poly->x2 = wave_x;
                         strip_y = index_or_row - ((index_or_row / 0xE0) * 0xE0);
                         index_or_row++;
                         strip_y = strip_y - ((u16) scratch.outer);
-                        *((s16 *) (poly + 0x1A)) = (s16) strip_y;
-                        *((s16 *) (poly + 0x0A)) = (s16) strip_y;
+                        poly->y2 = strip_y;
+                        poly->y0 = strip_y;
                         strip_y += 2;
-                        *((s16 *) (poly + 0x22)) = (s16) strip_y;
-                        *((s16 *) (poly + 0x12)) = (s16) strip_y;
+                        poly->y3 = strip_y;
+                        poly->y1 = strip_y;
                         poly_link = *((s32 *) ((u8 *) (depth_offset + ((long)(render_state->draw_buffer))) + 0xB0));
-                        *((s32 *) (poly + 0)) = ((*((s32 *) (poly + 0))) & 0xFF000000)
+                        poly->tag = ((poly->tag) & 0xFF000000)
                         | (poly_link & left_bound);
                         depth_bucket = (u8 *) (depth_offset + ((long)(render_state->draw_buffer)));
                         bucket_link = *((s32 *) (depth_bucket + 0xB0));

@@ -31,8 +31,8 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChanne
     s32 pan_sum;
 
     channel = &channels[((s32)(audio_current_bank_slot[0]))];
-    pan_sum = channel->unk1B + voice->unk_16;
-    pan_sum += voice->unk_17;
+    pan_sum = channel->unk1B + voice->program_pan;
+    pan_sum += voice->tone_pan;
     pan_value_2 = sound_params->unk_04;
     pan_sum += pan_value_2;
     pan_value = pan_sum - 0xC0;
@@ -51,8 +51,8 @@ void audio_compute_voice_stereo_volumes(SoundVoiceRecord *voice_arg, AudioChanne
     product *= sound_params->unk_14;
     product *= sound_params->unk_0C;
     product = (u32)product >> 0xE;
-    product *= voice->unk_14;
-    scale = product * voice->unk_15;
+    product *= voice->program_volume;
+    scale = product * voice->tone_volume;
     {
         s32 volume;
         volume = scale >> 0xE;

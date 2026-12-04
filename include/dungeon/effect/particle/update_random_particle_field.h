@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_1954800_H
 #define DUNGEON_OVL_1954800_H
 #include "common.h"
+#include "dungeon/effect/screen.h"
 #include "m2c_compat.h"
 #include "shared/object_node.h"
 #include "shared/tile_object.h"
@@ -69,15 +70,15 @@ extern s32 D_80024740[];
 #endif
 
 typedef struct FallingParticleEffectBody {
-    void * unk_00;
+    void * owner;
     u8 pad_04[0x8];
-    u16 unk_0C;
+    u16 tail_x;
     s16 unk_0E; /* initialized by the falling-particle creator */
-    u16 unk_10;
+    u16 tail_z;
     u8 pad_12[0xA];
-    UFixed1616 unk_1C;
-    UFixed1616 unk_20;
-    Fixed1616 unk_24;
+    UFixed1616 pos_x;
+    UFixed1616 pos_y;
+    Fixed1616 pos_z;
     Fixed1616 unk_28;
     u8 pad_2C[0x4];
     Fixed1616 unk_30;
@@ -115,7 +116,6 @@ extern void (*const D_80024000)(FallingParticleFieldSpellBody *, void *);
 
 void *allocate_list_node(s32, void *);
 void register_node(void *, void *);
-void apply_attack_power_and_element_effects(void *, s32, s32, s32, s32, void *, s32);
 s16 sample_terrain_surface_height();
 s32 decrement_flagged_item_parameters(DungeonObject *object);
 void update_random_particle_field(FallingParticleFieldSpellBody *self, void *output);

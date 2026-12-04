@@ -6,14 +6,25 @@ struct DungeonItemEntry;
 #include "common.h"
 
 struct S_800477F4_Actor;
-struct S_80048660;
 struct MenuSelectionBody;
 
 /* advance_actor_step_sequence.c */
 void advance_actor_step_sequence(struct S_800477F4_Actor *actor);
 
+/* Packed tile shared by the sprite packer and texture uploader. */
+typedef struct SpritePackTile {
+    u8 flags;
+    u8 pad_01[3];
+    u16 page_bits;
+    u8 pad_06[2];
+    u8 image_x;
+    u8 image_y;
+    u8 width_minus_one;
+    u8 height_minus_one;
+} SpritePackTile;
+
 /* advance_scroll_and_upload_images.c */
-void process_sprite_scroll_and_texture_uploads(u8 *records, s32 *image_ref, s32 operation_flags);
+void process_sprite_scroll_and_texture_uploads(SpritePackTile *records, u32 *image_ref, s32 operation_flags);
 
 /* allocate_entry_slots.c */
 s32 *allocate_entry_slots(s32 *entries, u32 size, s32 skip_limit);
@@ -28,7 +39,7 @@ void *append_allocated_node_body(s32 *values, s32 lookup_key);
 s32 allocate_selection_menu_entry_buffers(struct MenuSelectionBody *state, s32 allocation_arg);
 
 /* assign_sprite_pack_position.c */
-void assign_sprite_pack_position(struct S_80048660 *state, s32 unused_mode);
+void assign_sprite_pack_position(SpritePackTile *state, s32 unused_mode);
 
 /* Data declarations. */
 #include "engine/texture/gp_split_storage.h"

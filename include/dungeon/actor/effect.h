@@ -2,6 +2,7 @@
 #define DUNGEON_ACTOR_EFFECT_H
 
 /* Function contracts owned by src/dungeon/actor/effect/ (decision 74; maintained by tools/headers). */
+#include "dungeon/actor/lifecycle.h"
 #include "common.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/object_node.h"
@@ -55,9 +56,22 @@ DroppedItemNode *create_dropped_item_object(void *owner, ObjectPosition *source_
                                  ActorRecord *source_data, DungeonItemEntry *init_data, s16 tile_id);
 void update_dropped_object_motion(DroppedObjectMotionBody *object, register ObjectPosition *motion, SpriteFrameState *tile);
 
-s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 
 /* Callback entry points. */
+/* The offset sprite allocator sets the source body and starts the pulse timer. */
+typedef struct OffsetSpritePulseBody {
+    u8 pad_00[4];
+    void *source_body;
+    u8 pad_08[0x5C];
+    s16 phase;
+    u16 ticks_left;
+    u16 frame;
+    s16 brightness;
+} OffsetSpritePulseBody;
+
+void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPosition *unused,
+                                        SpriteFrameState *output);
+
 void advance_effect_positions_and_fade(void *effect, ObjectPosition *positions, SpriteFrameState *color);
 
 void unmark_selected_item(void *selection);
@@ -104,8 +118,6 @@ extern u8 paralyzed_message[];
 void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 *payload_ptr, s32 field_aa, s32 field_ac, s32 field_ae);
 s32 select_random_eligible_item_entry(void *actor);
 
-extern u8 D_800A77AC[];
-extern u8 D_800A871C[];
 
 extern SpriteSourceEntry source_linked_fading_effect_sprite_sources[];
 

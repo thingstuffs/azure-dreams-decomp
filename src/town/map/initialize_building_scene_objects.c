@@ -6,6 +6,7 @@
 #include "town/map/variant_data.h"
 #include "town/menu.h"
 #include "town/data.h"
+#include "town/map/building_display_data.h"
 
 
 

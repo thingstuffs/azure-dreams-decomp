@@ -54,7 +54,6 @@ typedef struct S_800B06F0_6 {
 } S_800B06F0_6;
 
 extern s32 PushMatrix();
-void PopMatrix(void);
 struct MATRIX *ScaleMatrix(void *, void *);
 void SetRotMatrix(void *);
 void SetTransMatrix(void *);

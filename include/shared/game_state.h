@@ -45,16 +45,16 @@ typedef struct ActionLog {
 
 typedef struct GameOptions {
     u32 option_color;  /* options rows 4..6, three 0..255 channels in the low 24 bits */
-    u8 unk_3184;       /* options menu stores shade << 5, shade cycled 0..3; consumer not shown */
-    u8 unk_3185;       /* reset to 1; render_map_cell_mesh reads it as draw flags */
-    u8 unk_3186;       /* bit 0 = inverse of the options row-0 toggle */
+    u8 draw_mode;       /* options menu stores shade << 5, shade cycled 0..3; render_shaded_map_tiles copies it into its draw_mode local */
+    u8 blend_enabled;       /* reset to 1; render_map_cell_mesh reads it as draw flags */
+    u8 toggle_flags;       /* bit 0 = inverse of the options row-0 toggle */
     u8 pad_3187;
 } GameOptions;                        /* 0x08 */
 
 typedef struct MapViewSettings {
     s16 rect[4];       /* 0xD5, 0x38, 0x6B, 0x70 after a reset: the viewport rectangle */
-    s16 unk_08;        /* 0x100 */
-    s16 unk_0A;        /* 0x78 */
+    s16 center_x;        /* 0x100 */
+    s16 center_y;        /* 0x78 */
     s32 scale;         /* 0x4000 */
 } MapViewSettings;                    /* 0x10; +0x3630/+0x3634 are also read as words by the viewport transition */
 
@@ -97,7 +97,7 @@ typedef struct GameState {
     TownSlotSnapshot item_monsters[20]; /* 0x02F0 */
     DungeonItemEntry town_monster_entries[64]; /* 0x0980 */
     TownSlotSnapshot town_monsters[64]; /* 0x0A80 monster hut records */
-    DungeonItemEntry unk_1F80[64];      /* 0x1F80 house storage (read from function names only) */
+    DungeonItemEntry storage_items[64];      /* 0x1F80 stored item entries: find_item_by_key_pair scans them, collect_enabled_entry_pointers lists them */
     ActionLogHeader saved_log_header;   /* 0x2080 */
     s32 ending_requested;         /* 0x208C set on floor 40 while resident bit 0xA2 (F_end_ending) is clear */
     s32 dungeon_mode_state;       /* 0x2090 */
@@ -145,7 +145,7 @@ typedef struct GameState {
     s32 saved_turn_counter;       /* 0x362C */
     MapViewSettings map_view;     /* 0x3630 */
     u8 unk_3640[0x78];
-    u8 unk_36B8;                  /* 0x36B8 read-only: 0xB/0xC/0xD choose map entry lists and texture sets */
+    u8 map_variant;                  /* 0x36B8 read-only: 0xB/0xC/0xD choose map entry lists and texture sets */
     u8 unk_36B9[0x57];
     ActionLog log;                /* 0x3710 */
     u8 log_data[0x2000];          /* 0x3720 */

@@ -16,6 +16,7 @@
 #include "dungeon/actor/effect.h"
 #include "dungeon/effect/motion.h"
 #include "dungeon/effect/screen.h"
+#include "dungeon/item.h"
 #include "dungeon/system.h"
 
 /* Two child callbacks share the parent word and phase offset. The moving

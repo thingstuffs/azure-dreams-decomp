@@ -1,11 +1,11 @@
 #include "common.h"
 #include "shared/vector.h"
+#include "town/map/surface_queries.h"
 #include "sdk/libc.h"
 
 #include "town/scene/corrected_probe_samples_data.h"
 typedef struct { IntVector3 work; s32 unused[3]; s32 item; } WorkArea;
 
-s32 sign_of_q12_dot_product(s32, s32, s32);
 extern s32 find_min_qualifying_plane_height_at(); /* Unprototyped: two or three arguments; the third register argument is ignored. */
 
 /* Selects the item with the smallest corrected probe value across the offsets. */

@@ -107,8 +107,8 @@ s32 collect_ground_item(Ctx *ctx, char *text, SpriteFrameState *sprite, Unit *un
     }
     ground_items = dungeon_ground_items;
     ground_item = &ground_items[(s16) item_lookup];
-    if ((ground_item->kind == ITEM_KIND_COIN) || ((ground_item->kind == 12) && (ground_item->unk_00 == ITEM_BLUE_COLLAR))
-        || ((ground_item->kind == ITEM_KIND_EGG) && (ground_item->unk_00 == MONSTER_HIKEWNE))) {
+    if ((ground_item->kind == ITEM_KIND_COIN) || ((ground_item->kind == 12) && (ground_item->subtype == ITEM_BLUE_COLLAR))
+        || ((ground_item->kind == ITEM_KIND_EGG) && (ground_item->subtype == MONSTER_HIKEWNE))) {
         named_item = &dungeon_ground_items[(s16) item_lookup];
         message = append_item_name_with_value(named_item, message);
         if (named_item->kind == ITEM_KIND_COIN) {
@@ -141,7 +141,7 @@ s32 collect_ground_item(Ctx *ctx, char *text, SpriteFrameState *sprite, Unit *un
         consumed_item = &consumed_items[consumed_id];
         /* BYTES: Copy the four item bytes with a single word transfer. */
         *(u32 *)pickup_slot = *(u32 *)consumed_item;
-        consumed_item->unk_00 = 0;
+        consumed_item->subtype = 0;
         consumed_item->kind = ITEM_KIND_NONE;
         update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[consumed_id].x, dungeon_ground_item_positions[consumed_id].y, TILE_HAS_ITEM);
         ctx->link = pickup_slot;
@@ -160,7 +160,7 @@ s32 collect_ground_item(Ctx *ctx, char *text, SpriteFrameState *sprite, Unit *un
             *(u32 *)inventory_slot = *(u32 *)stored_item;
             GAME_STATE->item_list[entry_index] = inventory_slot;
             ctx->flags |= 0x80;
-            stored_item->unk_00 = 0;
+            stored_item->subtype = 0;
             stored_item->kind = ITEM_KIND_NONE;
             update_map_cell_flags_with_item_limit(dungeon_ground_item_positions[stored_id].x, dungeon_ground_item_positions[stored_id].y, TILE_HAS_ITEM);
             ctx->link = inventory_slot;

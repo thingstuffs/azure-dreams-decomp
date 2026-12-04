@@ -6,6 +6,8 @@ struct Rec_D_80100B70;
 
 #include "common.h"
 struct DoorTransitionEffect;
+struct SVECTOR;
+void copy_menu_point(struct SVECTOR *dst, const struct SVECTOR *src);
 
 
 /* draw_vram_glyph_text.c */
@@ -35,6 +37,7 @@ struct StorageMenuObject;
 void set_alternate_menu_entry_coordinates(struct StorageMenuObject *object);
 
 #include "town/shop/storage_menu.h"
+void arrange_ten_objects_in_menu_columns(ItemMenuPart **objects);
 void update_paged_menu_record(AlternateStorageOwner *record);
 
 struct ObjectPosition;

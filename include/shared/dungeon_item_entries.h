@@ -7,7 +7,7 @@
 /* Four-byte item descriptor in the floor item pool.
  * reset_dungeon_runtime_state clears 64 entries; the floor spawn routine fills free entries. */
 typedef struct DungeonItemEntry {
-    /* 0x00 */ unsigned char unk_00; /* item subtype within the category stored in kind */
+    /* 0x00 */ unsigned char subtype; /* item subtype within the category stored in kind */
     /* 0x01 */ unsigned char kind; /* item category; zero marks a free entry in the 64-slot floor pool */
     /* 0x02 */ signed char amount; /* signed per-item value (enhancement or charges); the item-name formatter prints it signed */
     /* 0x03 */ unsigned char flags;

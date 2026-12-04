@@ -49,7 +49,7 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
         s32 axis_pos;
         s32 x_velocity;
 
-        body->unk_90.value -= body->unk_A0.value;
+        body->height_offset.value -= body->unk_A0.value;
         move_ticks = (body->unk_9E);
         if (move_ticks != 0) {
             target_delta = sprite->tile_x << 6;
@@ -69,11 +69,11 @@ void hop_pulunpa_to_tile_and_finish_move(ActorRecord *body, ObjectPosition *moti
                 (-rsin(body->unk_9E * 409)) << 9;
         }
 
-        body->unk_90.value += body->unk_A0.value;
+        body->height_offset.value += body->unk_A0.value;
         move_ticks = body->unk_9E - 1;
         body->unk_9E = move_ticks;
         if (move_ticks < 0) {
-            body->unk_90.value = 0;
+            body->height_offset.value = 0;
             body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;

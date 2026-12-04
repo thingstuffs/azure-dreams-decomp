@@ -197,7 +197,6 @@ typedef struct {
 
 
 
-extern void advance_sprite_animation_and_textures(void *entity);
 extern s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
 extern s32 resolve_record_orientation_or_fallback(void *, void *, T_8017121C_Vec3u16 *, s32);
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);

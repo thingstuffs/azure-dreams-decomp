@@ -17,8 +17,8 @@ void handle_sequence_control_code(u8 code) {
         if (sound_playback_state.flags00 & 0x1100) {
             sound_sequence_task.fade_level = 0;
             apply_scaled_sound_slot_volume();
-            sound_reset_sequence_slot_to_idle(sound_playback_state.unk_22);
-            sound_free_sequence_slot(sound_playback_state.unk_22);
+            sound_reset_sequence_slot_to_idle(sound_playback_state.sequence_slot);
+            sound_free_sequence_slot(sound_playback_state.sequence_slot);
         }
         sound_sequence_task.fade_mode = 0;
         sound_playback_state.flags00 &= ~0x100;
@@ -30,13 +30,13 @@ void handle_sequence_control_code(u8 code) {
         break;
     case 0xE1:
         if (sound_playback_state.flags00 & 0x100) {
-            suspend_sequence_slot(sound_playback_state.unk_22);
+            suspend_sequence_slot(sound_playback_state.sequence_slot);
             sound_playback_state.flags00 = (sound_playback_state.flags00 & ~0x100) | 0x1000;
         }
         break;
     case 0xF1:
         if (sound_playback_state.flags00 & 0x1000) {
-            activate_sequence_slot(sound_playback_state.unk_22);
+            activate_sequence_slot(sound_playback_state.sequence_slot);
             sound_playback_state.flags00 = (sound_playback_state.flags00 & ~0x1000) | 0x100;
         }
         break;

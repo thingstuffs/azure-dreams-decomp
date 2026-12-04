@@ -11,7 +11,7 @@ s32 reveal_triggered_trap(PlayerRecord *actor, ObjectPosition *unused_position, 
     DungeonItemEntry *base;
     u8 flags;
 
-    slot = actor->unk_100;
+    slot = actor->trap_index;
     result = 1;
     if (slot >= 0) {
         base = floor_objects;

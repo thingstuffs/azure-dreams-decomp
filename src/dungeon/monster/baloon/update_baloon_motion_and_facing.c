@@ -78,7 +78,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
         object_arg->fall_ticks = 0;
     }
 
-    object_arg->unk_90.value += motion_arg->velocity_z.v;
+    object_arg->height_offset.value += motion_arg->velocity_z.v;
     part_flags = part_arg->flags;
 
     if (!(part_flags & 0x8000)) {
@@ -123,14 +123,14 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
             landing_offset = object_arg->unk_A0.value;
             object_arg->unk_9E = 0;
             object_arg->unk_A0.value = 0;
-            object_arg->unk_90.value -= landing_offset;
+            object_arg->height_offset.value -= landing_offset;
             if (!(object_arg->action_state_flags & 8)) {
                 landing_delta = sample_terrain_surface_height((u16)motion_arg->x.w.i,
                                       (u16)motion_arg->y.w.i,
                                       base->ground_height - 0x20) -
                         base->ground_height;
-                if (landing_delta < object_arg->unk_90.parts.high) {
-                    object_arg->unk_90.parts.high = landing_delta;
+                if (landing_delta < object_arg->height_offset.parts.high) {
+                    object_arg->height_offset.parts.high = landing_delta;
                     object_arg->fall_ticks = 0;
                     motion_arg->velocity_z.v = 0;
                     base->flags1C |= 0x08000000;
@@ -152,16 +152,16 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
             }
             if (!(object_arg->action_state_flags & 8)) {
                 height_adjust = -0x20;
-                height = object_arg->unk_90.parts.high;
-                part_flags = object_arg->unk_90.parts.high;
+                height = object_arg->height_offset.parts.high;
+                part_flags = object_arg->height_offset.parts.high;
                 if (height_adjust < height) {
                     height_adjust = part_flags - 8;
-                    object_arg->unk_90.parts.high = height_adjust;
+                    object_arg->height_offset.parts.high = height_adjust;
                 } else {
                     height_adjust = height < -0x28;
                     if (height_adjust) {
                         height_adjust = part_flags + 8;
-                        object_arg->unk_90.parts.high = height_adjust;
+                        object_arg->height_offset.parts.high = height_adjust;
                     }
                 }
             }
@@ -180,14 +180,14 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
             bob_offset = object_arg->unk_A0.value;
             object_arg->unk_9E = 0;
             object_arg->unk_A0.value = 0;
-            object_arg->unk_90.value -= bob_offset;
+            object_arg->height_offset.value -= bob_offset;
             if (!(object_arg->action_state_flags & 8)) {
                 ground_height = sample_terrain_surface_height((u16)motion_arg->x.w.i,
                                       (u16)motion_arg->y.w.i,
                                       base->ground_height - 0x20) -
                         base->ground_height;
-                if (ground_height < object_arg->unk_90.parts.high) {
-                    object_arg->unk_90.parts.high = ground_height;
+                if (ground_height < object_arg->height_offset.parts.high) {
+                    object_arg->height_offset.parts.high = ground_height;
                     object_arg->fall_ticks = 0;
                     motion_arg->velocity_z.v = 0;
                     base->flags1C |= 0x08000000;
@@ -208,16 +208,16 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
             }
             if (!(object_arg->action_state_flags & 8)) {
                 height_adjust = -0x20;
-                height = object_arg->unk_90.parts.high;
-                part_flags = object_arg->unk_90.parts.high;
+                height = object_arg->height_offset.parts.high;
+                part_flags = object_arg->height_offset.parts.high;
                 if (height_adjust < height) {
                     height_adjust = part_flags - 8;
-                    object_arg->unk_90.parts.high = height_adjust;
+                    object_arg->height_offset.parts.high = height_adjust;
                 } else {
                     height_adjust = height < -0x28;
                     if (height_adjust) {
                         height_adjust = part_flags + 8;
-                        object_arg->unk_90.parts.high = height_adjust;
+                        object_arg->height_offset.parts.high = height_adjust;
                     }
                 }
             }
@@ -232,16 +232,16 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
             (part_arg->tile_y << 6) | 0x20,
             base->ground_height - 0x20);
         if (ground_height < 0x200) {
-            object_arg->unk_90.parts.high += base->ground_height - ground_height;
+            object_arg->height_offset.parts.high += base->ground_height - ground_height;
             base->ground_height = ground_height;
         }
     }
     if (object_arg->action_id != 0x18) {
         motion_arg->z.w.i =
-            base->ground_height + object_arg->unk_90.parts.high -
+            base->ground_height + object_arg->height_offset.parts.high -
             object_arg->unk_A0.parts.high;
     } else {
-        motion_arg->z.w.i = object_arg->unk_90.parts.high - object_arg->unk_A0.parts.high;
+        motion_arg->z.w.i = object_arg->height_offset.parts.high - object_arg->unk_A0.parts.high;
     }
     part_arg->flags |= 0x40;
 }

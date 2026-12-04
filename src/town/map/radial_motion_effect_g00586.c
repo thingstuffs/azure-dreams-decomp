@@ -1,6 +1,7 @@
 /* Radial motion effect.
  * Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800AB02C.
  */
+#include "engine/graphics/sprite_animation.h"
 #include "town/map/radial_motion_effect_g00586.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"

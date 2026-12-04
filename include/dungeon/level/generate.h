@@ -269,7 +269,6 @@ void advance_generation_step_pair(void *step_state, s32 update_id);
 void retreat_generation_step_pair(void *step_state, s32 update_id);
 s16 get_minimum_stepped_cell_value(s32 x, s32 y, s32 count, s16 x_step, s16 y_step);
 void update_active_area_tiles(void);
-extern s16 current_dungeon_floor;
 extern u8 scene_geometry[];
 extern u8 gpu_scratch_buffer_base[];
 extern u8 gpu_scratch_write_pointer[];

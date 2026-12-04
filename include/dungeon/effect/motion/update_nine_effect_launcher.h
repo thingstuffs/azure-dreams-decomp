@@ -213,12 +213,12 @@ extern u8 random_motion_particle_sprite_sources[];
 extern u8 positioned_motion_sprite_data[];
 extern s16 curved_trail_sample_count;
 extern ovl_19a332c_8198332C_Coord curved_trail_position;
-void apply_attack_power_and_element_effects();
+void apply_attack_power_and_element_effects(ActorRecord *, s16, s16, s16, s16, void *, u16);
 s32 calculate_planar_heading(s16 start_x, s16 start_y, s16 end_x, s16 end_y);
 void spawn_blinking_sprite_flash();
 extern u8 linked_homing_part_animated_flags[];
 extern u8 homing_effect_frame_particle_counts[];
-extern s32 *actor_direction_sprites;
+#include "dungeon/player/actor_sprite_sources.h"
 extern LauncherAnimationSlot linked_homing_part_animation_slots[];
 extern u8 linked_homing_part_parent_indices[];
 extern u8 D_80080010[];

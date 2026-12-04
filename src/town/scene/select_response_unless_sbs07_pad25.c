@@ -1,3 +1,4 @@
+#include "town/scene/library_scene_data.h"
 #include "town/scene/record_queries.h"
 #include "script_symbols.h"
 #include "common.h"

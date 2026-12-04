@@ -168,7 +168,7 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
                 } while (i < 2);
                 if ((scratch << 0x10) != 0) {
                     scratch -= 1;
-                    kind = find_or_retain_sprite_resource_slot(slot_ptr->unk_00, 3);
+                    kind = find_or_retain_sprite_resource_slot(slot_ptr->subtype, 3);
                     if (kind != 0) {
                         if ((find_valid_nearby_position(0, (s16)spawn_x, (s16)spawn_y,
                                            &place_x, &place_y) << 0x10) == 0) {
@@ -177,7 +177,7 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
                             place_x = (s16)rand_x;
                             place_y = (s16)rand_y;
                         }
-                        spawned = load_monster_code_module(slot_ptr->unk_00, kind, 1)(
+                        spawned = load_monster_code_module(slot_ptr->subtype, kind, 1)(
                             1, place_x, place_y,
                             actor->ground_height);
                         sign_shift = scratch << 16;
@@ -203,7 +203,7 @@ void restore_inventory_and_familiars(S_80094988_1 *dungeon, ActorRecord *actor, 
                             familiar_record_slots[slot_ptr->flags & 0x1F] =
                                 (s32)spawned;
                             update_owner_class_bits(spawned);
-                            retain_spawn_resource(slot_ptr->unk_00, 3);
+                            retain_spawn_resource(slot_ptr->subtype, 3);
                             replay_actor_status_slots(spawned);
                             create_orbiting_teleport_effect(
                                 spawned,

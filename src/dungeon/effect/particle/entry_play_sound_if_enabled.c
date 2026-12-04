@@ -124,8 +124,8 @@ void emit_attached_directional_particle_chain(AttachedParticleChainSpellBody *ef
                     entry = (AttachedParticleStep *)((u8 *)point_base + index * sizeof(*point_base));
                     work->velocity_y = (s32)entry->y << 16;
                 }
-                work->unk_2C = parent;
-                work->unk_30 = parent->target;
+                work->caster = parent;
+                work->target = parent->target;
                 work->chain_index =
                     (effect->phase_timer - 1) / 2;
                 work->spell_variant = effect->spell.variant;

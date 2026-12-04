@@ -157,23 +157,23 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         motion->velocity_z.v += (body->fall_ticks) * 0x14000;
         body->fall_ticks++;
     }
-    body->unk_90.value += motion->velocity_z.v;
+    body->height_offset.value += motion->velocity_z.v;
 
     if (!(body->action_state_flags & 4) &&
         ((terrain_height = sample_terrain_surface_height(((u16) motion->x.w.i),
             ((u16) motion->y.w.i),
                            actor->ground_height - 0x20)),
          (s16)terrain_height < 0x200)) {
-        height_offset = body->unk_90.parts.high;
+        height_offset = body->height_offset.parts.high;
         signed_height = actor->ground_height;
         height = actor->ground_height;
         if (height_offset + signed_height < (s16)terrain_height) {
             actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         } else {
             if ((s16)terrain_height >= signed_height) {
-                body->unk_90.value = 0;
+                body->height_offset.value = 0;
             } else {
-                body->unk_90.parts.high = terrain_height - height;
+                body->height_offset.parts.high = terrain_height - height;
             }
             motion->velocity_z.v = 0;
             actor->flags1C |= ACTOR_GROUNDED;
@@ -185,7 +185,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
             terrain_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                    (sprite->tile_y << 6) | 0x20,
                                    actor->ground_height - 0x20);
-            body->unk_90.parts.high += actor->ground_height - terrain_height;
+            body->height_offset.parts.high += actor->ground_height - terrain_height;
             actor->ground_height = terrain_height;
         }
     } else {
@@ -194,6 +194,6 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
 
     motion->z.w.i = (*(s8 *)((u8 *)body + (0xAA))) +
                               (actor->ground_height +
-                               body->unk_90.parts.high);
+                               body->height_offset.parts.high);
     sprite->flags |= 0x40;
 }

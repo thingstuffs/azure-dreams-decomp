@@ -51,7 +51,7 @@ void *create_source_linked_fading_effect(ObjectNodeHeader *source, s16 copy_posi
 
         display->depth_bias = -1;
         state = NODE_BODY(object);
-        state->unk_A8 = source;
+        state->source_node = source;
         state->copy_position = copy_position;
         state->fade_steps_left = 8;
     }

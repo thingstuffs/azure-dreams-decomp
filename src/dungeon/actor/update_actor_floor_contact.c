@@ -52,19 +52,19 @@ void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, Sprit
         motion->velocity_z.v += (object->fall_ticks) * 0x14000;
         object->fall_ticks++;
     }
-    object->unk_90.value += motion->velocity_z.v;
+    object->height_offset.value += motion->velocity_z.v;
 
     if (!(object->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height(motion->x.w.i, motion->y.w.i,
                               (s16)((object_base->ground_height) - 0x20));
         if (floor_height < 0x200) {
-            if (object->unk_90.parts.high + object_base->ground_height < floor_height) {
+            if (object->height_offset.parts.high + object_base->ground_height < floor_height) {
                 object->action_state_flags &= 0xFFFF;   /* BYTES: +0x98 no-op write-back: retail reads the field, the unchanged store compiles away (decision 39) */
             } else {
                 if (floor_height >= object_base->ground_height) {
-                    object->unk_90.value = 0;
+                    object->height_offset.value = 0;
                 } else {
-                    object->unk_90.parts.high = floor_height - (object_base->ground_height);
+                    object->height_offset.parts.high = floor_height - (object_base->ground_height);
                 }
                 motion->velocity_z.v = 0;
                 object_base->flags1C |= 0x08000000;
@@ -77,7 +77,7 @@ void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, Sprit
                     (entity->tile_x << 6) | 0x20,
                     (entity->tile_y << 6) | 0x20,
                     (s16)((object_base->ground_height) - 0x20));
-                object->unk_90.parts.high += (object_base->ground_height) - floor_height;
+                object->height_offset.parts.high += (object_base->ground_height) - floor_height;
                 object_base->ground_height = floor_height;
             }
         } else {
@@ -88,7 +88,7 @@ void update_actor_floor_contact(ActorRecord *object_arg, void *motion_arg, Sprit
     }
 
     motion->z.w.i = (object_base->ground_height)
-        + object->unk_90.parts.high;
+        + object->height_offset.parts.high;
     entity->flags |= 0x40;
     object_base->flags1C |= 0x200;
 }

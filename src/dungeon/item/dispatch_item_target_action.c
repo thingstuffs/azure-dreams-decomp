@@ -51,7 +51,7 @@ s32 dispatch_item_target_action(ActorRecord *target, DungeonItemEntry *item, s16
     if ((u32)target <= 0x9FFFFFFFU) {
         display_actor_item_status_message(target, item);
         category_index = item->kind;
-        item_index = item->unk_00;
+        item_index = item->subtype;
         item_entries = item_category_groups[category_index].entries;
         item_flags = item_entries[item_index].flags;
         if (!(item_flags & 0x8000)) {

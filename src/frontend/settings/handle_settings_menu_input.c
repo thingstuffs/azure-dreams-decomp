@@ -185,32 +185,32 @@ void handle_settings_menu_input(SettingsScreenBody *menu)
             blue_bits = channel_or_color + 0xFF0000;
             channel_or_color = blue_bits + red_green;
         }
-        if (GAME_STATE->options.unk_3184 != delta) {
+        if (GAME_STATE->options.draw_mode != delta) {
             runtime_state_restore_requested = 1;
         }
         if (GAME_STATE->options.option_color != channel_or_color) {
             runtime_state_restore_requested = 1;
         }
         if (menu->flags & 2) {
-            if (GAME_STATE->options.unk_3186 & 1) {
+            if (GAME_STATE->options.toggle_flags & 1) {
                 runtime_state_restore_requested = 1;
             }
         }
-        else if (!(GAME_STATE->options.unk_3186 & 1)) {
+        else if (!(GAME_STATE->options.toggle_flags & 1)) {
             runtime_state_restore_requested = 1;
         }
         if (runtime_state_restore_requested == 1) {
-            GAME_STATE->options.unk_3184 = delta;
+            GAME_STATE->options.draw_mode = delta;
             object_flag_block.saved_display_shade = delta;
             GAME_STATE->options.option_color = channel_or_color;
             runtime_saved_state_word = channel_or_color;
             if (menu->flags & 2) {
-                GAME_STATE->options.unk_3186 = GAME_STATE->options.unk_3186 & 0xFE;
+                GAME_STATE->options.toggle_flags = GAME_STATE->options.toggle_flags & 0xFE;
             }
             else {
-                GAME_STATE->options.unk_3186 = GAME_STATE->options.unk_3186 | 1;
+                GAME_STATE->options.toggle_flags = GAME_STATE->options.toggle_flags | 1;
             }
-            object_flag_block.saved_display_flags = GAME_STATE->options.unk_3186;
+            object_flag_block.saved_display_flags = GAME_STATE->options.toggle_flags;
         }
         menu->flags = menu->flags | 0x8000;
         menu->state = ((u16) menu->state) + 1;

@@ -10,8 +10,8 @@
 /* Project and enqueue a shaded quad, then enqueue its draw mode packet. */
 /* C89 promotes the u16 parameter object to the shared s32 prototype. */
 void project_and_enqueue_shaded_quad(vertex_0, vertex_1, vertex_2, vertex_3, shade)
-    Coord8 vertex_0, vertex_1;
-    Packed8 vertex_2, vertex_3;
+    SVECTOR vertex_0, vertex_1;
+    SVECTOR vertex_2, vertex_3;
     u16 shade;
 {
     OutputPair screen_0;
@@ -95,14 +95,14 @@ static __inline__ s16 offset_coord(s16 base, s32 offset)
 void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 segment_arg)
 {
     SVECTOR center;
-    Coord8 prev_a;
-    Coord8 prev_b;
-    Coord8 point_a;
-    Coord8 point_b;
-    Coord8 *start_a;
-    Coord8 *start_b;
-    register Coord8 *point_a_ptr;
-    Coord8 *point_b_ptr;
+    SVECTOR prev_a;
+    SVECTOR prev_b;
+    SVECTOR point_a;
+    SVECTOR point_b;
+    SVECTOR *start_a;
+    SVECTOR *start_b;
+    register SVECTOR *point_a_ptr;
+    SVECTOR *point_b_ptr;
     register s32 angle;
     s32 segment_count;
 
@@ -111,10 +111,10 @@ void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a
     copy_menu_point(start_a, &center);
     start_b = &point_b;
     copy_menu_point(start_b, &center);
-    point_a.h[0] = offset_coord(point_a.h[0], scale_trig(rsin(0), radius_a));
-    point_a.h[1] = offset_coord(point_a.h[1], scale_trig(rcos(0), radius_a));
-    point_b.h[0] = offset_coord(point_b.h[0], scale_trig(rsin(0), radius_b));
-    point_b.h[1] = offset_coord(point_b.h[1], scale_trig(rcos(0), radius_b));
+    point_a.vx = offset_coord(point_a.vx, scale_trig(rsin(0), radius_a));
+    point_a.vy = offset_coord(point_a.vy, scale_trig(rcos(0), radius_a));
+    point_b.vx = offset_coord(point_b.vx, scale_trig(rsin(0), radius_b));
+    point_b.vy = offset_coord(point_b.vy, scale_trig(rcos(0), radius_b));
     angle = 0;
     segment_count = 0;
     point_a_ptr = start_a;
@@ -129,14 +129,14 @@ void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a
             angle += 0x100;
             copy_menu_point(point_a_ptr, &center);
             copy_menu_point(point_b_ptr, &center);
-            point_a.h[0] = offset_coord(point_a.h[0], scale_trig(rsin(angle), radius_a));
-            point_a.h[1] = offset_coord(point_a.h[1], scale_trig(rcos(angle), radius_a));
-            point_b.h[0] = offset_coord(point_b.h[0], scale_trig(rsin(angle), radius_b));
+            point_a.vx = offset_coord(point_a.vx, scale_trig(rsin(angle), radius_a));
+            point_a.vy = offset_coord(point_a.vy, scale_trig(rcos(angle), radius_a));
+            point_b.vx = offset_coord(point_b.vx, scale_trig(rsin(angle), radius_b));
             segment_count++;
-            point_b.h[1] = offset_coord(point_b.h[1], scale_trig(rcos(angle), radius_b));
+            point_b.vy = offset_coord(point_b.vy, scale_trig(rcos(angle), radius_b));
             project_and_enqueue_shaded_quad(prev_a, prev_b,
-                          *(Packed8 *)&point_a,
-                          *(Packed8 *)&point_b,
+                          point_a,
+                          point_b,
                           segment_arg);
         } while (segment_count < 0x10);
     }

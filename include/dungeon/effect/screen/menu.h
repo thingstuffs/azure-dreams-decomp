@@ -97,7 +97,7 @@ typedef struct ItemTargetMarkerBody {
     u16 spin_phase;
     u8 pad_26[2];
     ObjectNodeHeader *leader;
-    u8 *selection_data;
+    struct DungeonItemEntry *selection_data;
 } ItemTargetMarkerBody;
 
 /* Texture bounds, segment count and vertex colors for draw_textured_ellipse. */

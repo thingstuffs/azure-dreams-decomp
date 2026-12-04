@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "engine/node/registration.h"
 /* Spawns scattered particles and randomized radial bursts. */
 #include "dungeon/effect/radial_burst_g00343.h"

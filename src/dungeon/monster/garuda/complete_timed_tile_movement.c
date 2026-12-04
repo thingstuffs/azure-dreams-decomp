@@ -54,7 +54,7 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
         action->action_phase++;
         break;
     case 1:
-        action->unk_90.value += 0xC0000;
+        action->height_offset.value += 0xC0000;
         if (!(sprite->flags & 0x6000)) {
             break;
         }
@@ -65,12 +65,12 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
         entity->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_B0.halves.low.s = 5;
         action->unk_A0.value = 0;
-        action->unk_90.value -= 0x400000;
+        action->height_offset.value -= 0x400000;
         action->action_phase++;
                         /* fall through */
     case 2:
         move_ticks = action->unk_B0.halves.low.s;
-        action->unk_90.value -= action->unk_A0.value;
+        action->height_offset.value -= action->unk_A0.value;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             world_x = motion->x.w.i;
@@ -88,17 +88,17 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
             action->unk_A0.value = arc_base + (arc_base >> 1);
         }
 
-        height_offset = action->unk_90.value;
+        height_offset = action->height_offset.value;
         arc_offset = action->unk_A0.value;
         next_move_ticks = action->unk_B0.halves.low.u;
         height_offset += arc_offset;
         next_move_ticks -= 1;
         action->unk_B0.halves.low.u = next_move_ticks;
-        action->unk_90.value = height_offset;
+        action->height_offset.value = height_offset;
         if ((next_move_ticks << 16) < 0) {
 
             entity_mask = 0x08000000;
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
             entity->flags1C |= entity_mask;
             (sprite->frameTable) = garuda_frame_set_4;

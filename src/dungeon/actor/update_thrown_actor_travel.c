@@ -1,4 +1,5 @@
 #include "dungeon/actor/movement_overlap_wait_g00334.h"
+#include "dungeon/effect/screen.h"
 #include "shared/actor_status_flags.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
@@ -15,7 +16,6 @@
 
 /* cfail-repair: tf7-phase1-cache-v3 */
 struct Ent *prepare_directional_attack(); /* extern */
-void apply_attack_power_and_element_effects(); /* extern */
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 
 /* Advance tile movement, handle object contact, and finalize the stopping position. */
@@ -103,7 +103,7 @@ s32 update_thrown_actor_travel(ActorRecord *move_state, ObjectPosition *motion, 
             ground_height = sample_terrain_surface_height((tile_pos->tile_x << 6) | 0x20, (tile_pos->tile_y << 6) | 0x20,
                 ((u16)motion->z.w.i) - 0x20);
             if (ground_height < 0x200) {
-                move_state->unk_90.parts.high = 0;
+                move_state->height_offset.parts.high = 0;
                 actor->ground_height = ground_height;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);

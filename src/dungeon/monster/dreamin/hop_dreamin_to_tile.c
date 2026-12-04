@@ -50,8 +50,8 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         body->action_phase++;
     case 1:
         move_ticks = body->unk_A4.halves.low.s;
-        body->unk_90.value =
-            body->unk_90.value - body->unk_A0.value;
+        body->height_offset.value =
+            body->height_offset.value - body->unk_A0.value;
         if (move_ticks != 0) {
             target_x = sprite->tile_x << 6;
             origin_x = motion->x.w.i - 0x20;
@@ -66,14 +66,14 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             motion->velocity_z.v += (arc_ticks << 15) + (arc_ticks << 13);
             body->unk_A0.value += motion->velocity_z.v;
         }
-        height = body->unk_90.value;
+        height = body->height_offset.value;
         height_offset = body->unk_A0.value;
         next_tick = body->unk_A4.halves.low.u - 1;
         height += height_offset;
         body->unk_A4.halves.low.s = next_tick;
-        body->unk_90.value = height;
+        body->height_offset.value = height;
         if (next_tick < 0) {
-            body->unk_90.value = 0;
+            body->height_offset.value = 0;
             body->action_state_flags &= 0xFFF7;
             actor->flags1C |= 0x08000000;
             body->action_phase++;

@@ -21,7 +21,7 @@ typedef struct FamiliarItemSlotView {
 s16 get_clamped_adjusted_value(ActorRecord *actor);
 void begin_actor_turn_toward_target(PlayerRecord *player, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *motion);
 s32 begin_familiar_command_selection(PlayerRecord *player, ObjectPosition *context, SpriteFrameState *display, s32 target_index, s32 action_mode);
-s32 begin_familiar_summoning(ActorRecord *record, s32 input1, void *pointer_input, s32 value_input);
+s32 begin_familiar_summoning(ActorRecord *record, s32 input1, void *pointer_input, DungeonItemEntry *item);
 void apply_pending_byte_increase(void *unused_0, void *unused_1, void *unused_2, ActorRecord *object);
 void begin_player_damage_reaction(void *action, ObjectPosition *unused, void *sprite, ActorRecord *actor);
 void begin_player_pickup_animation(ActorRecord *actor, ObjectPosition *target_position, SpriteFrameState *target, ActorRecord *source);
@@ -77,7 +77,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, struct DungeonItemEntry
 
 void restore_player_control_callback(void *target, void *source);
 
-s16 get_item_slot_number(s32 dataAddress);
+s16 get_item_slot_number(DungeonItemEntry *item);
 
 void resolve_familiar_deployment_request(void *context_ptr, s32 unused_one, void *unused_two, void *selection_ptr);
 struct TileObject;

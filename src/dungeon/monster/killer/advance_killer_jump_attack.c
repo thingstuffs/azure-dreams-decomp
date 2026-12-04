@@ -68,7 +68,7 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
         status_record->frameTable = killer_jump_attack_leap_direction_frames;
         index = (g_game_work.view.camera_rotation.parts.viewAngle + entity_data->unk_2A + 0x100) >> 9;
         select_sprite_entry(status_record, killer_jump_attack_leap_direction_frames[index & 7], 0);
-        action_record->unk_90.value = 0;
+        action_record->height_offset.value = 0;
         action_record->action_state_flags |= 8;
         motion_data->velocity_z.v = 0xFFF00000;
         action_record->action_phase++;
@@ -76,7 +76,7 @@ void advance_killer_jump_attack(ActorRecord *action_record, ObjectPosition *moti
     case 1:
         value = motion_data->velocity_z.v + 0x20000;
         motion_data->velocity_z.v = value;
-        action_record->unk_90.value += value;
+        action_record->height_offset.value += value;
         if (!(status_record->flags & 0xE000)) {
             break;
         }

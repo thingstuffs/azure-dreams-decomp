@@ -103,7 +103,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
         u32 fall_step;
         s32 scaled_arc;
 
-        action->unk_90.value -= action->unk_A0.value;
+        action->height_offset.value -= action->unk_A0.value;
         timer = (action->action_timer);
         if (timer >= 9) {
             if (actor->target != 0) {
@@ -158,7 +158,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
             action->unk_A0.value = next_height;
         }
 
-        action->unk_90.value += action->unk_A0.value;
+        action->height_offset.value += action->unk_A0.value;
         next_timer = action->action_timer - 1;
         action->action_timer = next_timer;
         if (next_timer > 0) {
@@ -202,7 +202,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
     {
         s16 timer;
 
-        action->unk_90.value -= action->unk_A0.value;
+        action->height_offset.value -= action->unk_A0.value;
         timer = action->action_timer - 1;
         action->action_timer = timer;
         if (timer >= 0) {
@@ -261,7 +261,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
             action->unk_A0.value = 0;
         }
 
-        action->unk_90.value += action->unk_A0.value;
+        action->height_offset.value += action->unk_A0.value;
         if (record->flags & 0xE000) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;

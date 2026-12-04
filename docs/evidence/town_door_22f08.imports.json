@@ -62,7 +62,7 @@
       "vma": 2148013164,
       "view_bytes": 2,
       "owner": "resident_runtime:slus",
-      "declaration": "include/town/map/door.h",
+      "declaration": "include/shared/dungeon_floor.h",
       "evidence": "docs/evidence/town_door_22f08.imports.json"
     },
     "D_80081498": {

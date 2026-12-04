@@ -57,7 +57,6 @@ typedef struct S_func_800AC9AC_3 {
 
 /* extern */
 extern s32 mesh_transform_translation[4];
-extern void copy_menu_point(void *, void *);
 extern void add_entity_position_to_menu_vector(SVECTOR *components, Fixed1616 increments[3]);
 
 /* Functions defined in this translation unit. */

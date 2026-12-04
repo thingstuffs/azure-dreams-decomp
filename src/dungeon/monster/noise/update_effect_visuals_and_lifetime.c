@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
 

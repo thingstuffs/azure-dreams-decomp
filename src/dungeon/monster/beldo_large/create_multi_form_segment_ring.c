@@ -45,8 +45,8 @@ void create_multi_form_segment_ring(ObjectPosition *origin) {
         if (effect != 0) {
             effect_data = NODE_BODY(effect);
             initial_count = 0x32;
-            effect_data->unk_18 = initial_count;
-            effect_data->unk_1A = initial_count;
+            effect_data->phase_timer = initial_count;
+            effect_data->sound_timer = initial_count;
             effect->update_callback = effect_handler;
             register_node(effect, project_sprite_chain);
             appearance = effect->sprite;

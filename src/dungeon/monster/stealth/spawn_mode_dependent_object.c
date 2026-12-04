@@ -49,7 +49,7 @@ BODY_STORAGE void *spawn_stealth_slot_g(s16 flags, s16 kind_id, s16 variant, s16
     if (object != 0) {
         body = object + 1;
         result = body;
-        object->update_callback = D_80170A8C;
+        object->update_callback = update_entity_callbacks_and_floor;
         result->species = MONSTER_STEALTH;
         register_node(object, project_sprite_chain);
         part0 = *(void ** *)&object->position;

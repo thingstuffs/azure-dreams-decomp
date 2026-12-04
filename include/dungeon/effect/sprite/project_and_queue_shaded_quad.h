@@ -225,7 +225,6 @@ typedef struct ResolvedItemProjectile {
 
 /* Update the effect's color cycle, movement, bursts, and destruction. */
 #include "dungeon/system/project_and_queue_visible_shaded_quad.h"
-void select_record_entry_and_value(void *state, void *entries, short index);
 void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 void func_80047784(SpriteFrameState *object, s16 table_index, s16 entry_index);
 

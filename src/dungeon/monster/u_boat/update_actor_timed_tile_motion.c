@@ -50,7 +50,7 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
         s16 next_move_ticks;
 
         move_ticks = action->unk_A8;
-        action->unk_90.value -= action->unk_A4.value;
+        action->height_offset.value -= action->unk_A4.value;
         if (move_ticks != 0) {
             s32 tile_delta;
             s32 axis_pos;
@@ -71,11 +71,11 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
                 -rsin(action->unk_A8 * 0x199) << 9;
         }
 
-        action->unk_90.value += action->unk_A4.value;
+        action->height_offset.value += action->unk_A4.value;
         next_move_ticks = action->unk_A8 - 1;
         action->unk_A8 = next_move_ticks;
         if (next_move_ticks < 0) {
-            action->unk_90.parts.high = -0x10;
+            action->height_offset.parts.high = -0x10;
             action->action_state_flags &= 0xFFF7;
             actor->flags1C |= 0x08000000;
             action->action_phase++;

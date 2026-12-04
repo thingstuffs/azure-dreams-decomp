@@ -56,12 +56,10 @@ struct Rec_func_8008F074_arg0;
 extern void D_800BC6CC();
 #include "shared/sprite_source.h"
 extern SpriteSourceEntry town_directional_sprite_entries[];
-void select_record_entry_and_value(void *state,void *entries, short index);
 /* extern */
 extern void D_800BC764();
 extern s32 D_800D20E4;
 
-extern void advance_sprite_animation_and_textures(void *);
 /* Functions defined in this translation unit. */
 void move_directional_sprite_effect(void *object_data, ObjectPosition *motion,struct SpriteFrameState *status);
 void update_directional_sprite_loop(S_800BC764_0 *context, void *unused, struct SpriteFrameState *record);

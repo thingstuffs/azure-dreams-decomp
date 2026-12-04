@@ -31,7 +31,7 @@ s32 trigger_actor_floor_trap(SpriteFrameState *actor, ActorRecord *ctx)
     if ((entry_flags & 0x40) == 0) {
         entry->flags = entry_flags & 0x7F;
     }
-    result = call_slot_handler_and_update_status(entry->unk_00, ctx, entry_index, 0);
+    result = call_slot_handler_and_update_status(entry->subtype, ctx, entry_index, 0);
     if (result == 0) {
         return 0;
     }

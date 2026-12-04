@@ -71,7 +71,7 @@ s32 apply_room_holy_beam_item(ActorRecord *target, DungeonItemEntry *item, s16 a
             if (create_timed_region_flag_expiry(record_obj->unk_24,
                               record_obj->unk_25,
                               target->ground_height,
-                              item->unk_00, record_index) == 0) {
+                              item->subtype, record_index) == 0) {
                 return 0;
             }
 

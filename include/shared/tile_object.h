@@ -51,7 +51,7 @@ typedef struct TileObject {
     /* 0x027 */ unsigned char pad_027[0x1];
     /* 0x028 */ int render_attributes; /* loaded sprite-bundle attributes installed by town scene setup */
     /* 0x02C */ unsigned char *frame_table; /* direction-indexed animation frames */
-    /* 0x030 */ int selected_item; /* Item record address or the familiar slot for menu request 12. */
+    /* 0x030 */ unsigned int selected_item; /* Item record address or the familiar slot for menu request 12. */
     /* 0x034 */ struct DungeonItemEntry *secondary_item; /* optional second item record address for combined item actions; dispatch sets zero when no second ID is supplied */
     /* 0x038 */ int unk_038;              /* lhu 1, lw 1, sw 9 (5 rows) */
     /* 0x03C */ unsigned char pad_03C[0x4];

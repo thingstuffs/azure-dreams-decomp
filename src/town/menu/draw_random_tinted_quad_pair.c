@@ -11,7 +11,7 @@
 
 #define SCALE255(value) ((u32)(value) / 255)
 
-extern void copy_menu_point(void *, void *);
+#include "town/menu.h"
 
 /* Draw two translucent quads with random vertex colors scaled by the effect intensity. */
 void draw_random_tinted_quad_pair(struct DoorTransitionEffect *effect)

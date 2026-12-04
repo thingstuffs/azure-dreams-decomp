@@ -1,10 +1,10 @@
+#include "town/player/indexed_action_entries.h"
 #include "common.h"
 #include "town/player.h"
 #include "shared/object_index_slots.h"
 #include "shared/town_handler.h"
 #include "town/menu.h"
 
-extern u8 D_800D01C0[];
 
 /* Initialize the town object, clear its slot flags, and apply its coordinates. */
 void initialize_object_slot_and_position(TownPlayerRecord *object, void *ptr, void *ptr2) {

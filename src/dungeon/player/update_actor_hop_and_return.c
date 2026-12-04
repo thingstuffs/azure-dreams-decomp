@@ -49,7 +49,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         if (player->actor.action_timer != 0) {
             position->x.v = (s32) (position->x.v + (rcos(actor->facing + 0x400) << 6));
             position->y.v = (s32) (position->y.v + (rsin(actor->facing + 0x400) << 6));
-            player->actor.unk_90.parts.high = (s32) (0 - rsin(player->actor.action_timer
+            player->actor.height_offset.parts.high = (s32) (0 - rsin(player->actor.action_timer
                 << 8)) >> 8;
         }
         hop_frames_left = player->actor.action_timer - 1;
@@ -60,7 +60,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
         sprite->frameTable = player_landing_frame_set;
         set_sprite_animation_frame(sprite, player_landing_frame_set[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
             >> 9) & 7], 0, 1);
-        player->actor.unk_90.parts.high = 0;
+        player->actor.height_offset.parts.high = 0;
         player->actor.action_phase++;
         return;
     case 2:
@@ -91,7 +91,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
             }
             y_work = position->y.v + y_step;
             position->y.v = y_work;
-            player->actor.unk_90.parts.high = (s32) (0 - rsin(player->actor.action_timer
+            player->actor.height_offset.parts.high = (s32) (0 - rsin(player->actor.action_timer
                 << 8)) >> 8;
         }
         return_frames_left = player->actor.action_timer - 1;
@@ -100,7 +100,7 @@ void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position,
             return;
         }
         set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
-        player->actor.unk_90.parts.high = 0;
+        player->actor.height_offset.parts.high = 0;
         player->actor.action_phase = (u8) (player->actor.action_phase + 1);
         sprite->frameTable = player_landing_frame_set;
         set_sprite_animation_frame(sprite, player_landing_frame_set[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)

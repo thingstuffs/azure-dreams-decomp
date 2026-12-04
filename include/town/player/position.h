@@ -8,6 +8,7 @@ struct TileObject;
 
 #include "common.h"
 #include "town/player/interaction_updates.h"
+#include "town/player/coordinates.h"
 #include "shared/town_object.h"
 #include "shared/entity.h"
 #include "shared/position_views.h"
@@ -57,9 +58,6 @@ void interpolate_position_by_angle_offset(void *motion, ObjectPosition *position
 s16 query_larger_position_result(ObjectPosition *input);
 
 /* refresh_object_position_and_initialize.c */
-
-/* select_the_smaller_position_query_result_capped_writes_associated.c */
-s16 query_capped_surface_height(struct ObjectPosition *position_data, s32 *out_value);
 
 /* set_player_handler_and_position_value.c */
 void set_player_handler_and_position_value(struct TownPlayerRecord *object, ObjectPosition *position, struct SpriteFrameState *sprite);

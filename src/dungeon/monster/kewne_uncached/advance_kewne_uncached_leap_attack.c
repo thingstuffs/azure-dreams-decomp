@@ -35,7 +35,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *mot
         if ((flags & 0x6000) == 0) {
             return;
         }
-        if (action->unk_90.parts.high != 0) {
+        if (action->height_offset.parts.high != 0) {
             return;
         }
         object->frameTable = kewne_uncached_leap_attack_direction_frames;

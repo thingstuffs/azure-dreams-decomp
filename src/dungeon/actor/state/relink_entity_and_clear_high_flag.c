@@ -5,7 +5,7 @@
 #include "dungeon/actor/state.h"
 #include "dungeon/level.h"
 
-extern s16 select_creature_action_and_target(ObjectPosition *, u8 *, ActorRecord *, s16, s16, s8 *); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
+extern s16 select_creature_action_and_target(ObjectPosition *, u8 *, ActorRecord *, s16, s16, s8 *); /* Unprototyped: this call retains its local argument widths */
 
 /* Process an entity and clear its high flag when relinking it into the active list. */
 s16 relink_entity_and_clear_high_flag(void *context, void *position, ActorRecord *entity,

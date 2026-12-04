@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "shared/item_ids.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/actor_status_ids.h"
@@ -27,7 +28,7 @@ s32 place_floor_trap_at_tile(s16 x, s16 y, s16 z, s32 type_id, ObjectNodeHeader 
     entry = &entries[slot];
     entry->kind = ITEM_KIND_TRAP;
     entry->flags = 0xC0;
-    entry->unk_00 = entry_type;
+    entry->subtype = entry_type;
     entry->amount = 0;
     dungeon_floor_object_positions[slot].x = (s8) x;
     dungeon_floor_object_positions[slot].y = (s8) y;
@@ -73,7 +74,7 @@ s32 call_slot_handler_and_update_status(s32 handler_id, ActorRecord *object, s32
         slot_base = (u8 *) dungeon_floor_object_positions;
         status = (DungeonFloorObjectPosition *) (slot_base + slot_index * 0x18);
         if (status->flags & 0x40) {
-            select_record_entry_and_value(status, floor_object_sprite_sources[floor_objects[slot_index].unk_00], 0);
+            select_record_entry_and_value(status, floor_object_sprite_sources[floor_objects[slot_index].subtype], 0);
             status->flags &= 0xF7FF;
         }
     }

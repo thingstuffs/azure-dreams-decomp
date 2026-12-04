@@ -56,6 +56,8 @@ void reset_town_record_slots(void);
 /* entry_itm_mon_koyaw_set.c */
 void refresh_monster_items_from_creature_records(void);
 
+typedef struct { u32 word; } PackedLoc;
+
 /* file_load_com.c */
 void file_load_com(void *packed_data);
 

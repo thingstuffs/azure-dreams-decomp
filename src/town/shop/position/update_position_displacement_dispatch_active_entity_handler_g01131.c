@@ -55,7 +55,7 @@ void move_entity_toward_view_reference(TownObjectRecord *entity, TownObjectRecor
     if ((ticks_left << 16) <= 0) {
         slot = entity->item_slot;
         if (remove_object_if_item_found(entity, state, motion, sprite, result) != 0) {
-            if (entity->unk_4D == 0x13) {
+            if (entity->item_kind == 0x13) {
                 u8 *state_table = (u8 *)0x80010000;
                 s32 record_index = state_table[slot * 4 + 0x983] & 0x3F;
                 state_table[record_index * 0x54 + 0xAC4] = 1;
@@ -100,7 +100,7 @@ void start_entity_bob(TownObjectRecord *entity, TownObjectRecord *state, ObjectP
     entity->state_callback.as_pm = D_8009EE9C;
     entity->timer = scale_random_by_limit(0x1000);
     variant_id = 0x12;
-    if (entity->unk_4D != variant_id) {
+    if (entity->item_kind != variant_id) {
         entity->slot = 0x59;
     }
     else {
@@ -217,26 +217,26 @@ void snapshot_entity_slot_and_start_jitter(TownObjectRecord *entity, SceneCollid
     slot_state = (slot_index * 4) + 0x80010000;
     slot_state->unk_981 = 0x13;
     memset(&town_actor_scratch, 0, 0x54);
-    func_80042640(&town_actor_scratch, entity->unk_4C);
+    func_80042640(&town_actor_scratch, entity->item_subtype);
     record_index = slot_index;
-    apply_actor_template_and_direction(&town_actor_scratch, entity->unk_4C, 0);
+    apply_actor_template_and_direction(&town_actor_scratch, entity->item_subtype, 0);
     build_entity_slot_snapshot(&town_slot_snapshot, &town_actor_scratch);
     *(TownSlotSnapshot *)((u8 *)0x80010A80 + (record_index * 0x54)) = town_slot_snapshot;
     stored_entry = (void *) 0x80010AB4;
     record_offset = record_index * 0x54;
     stored_entry = (u8 *)stored_entry + record_offset;
-    source_entry = get_mode_table_entry(entity->unk_4C);
+    source_entry = get_mode_table_entry(entity->item_subtype);
     *(struct PackedTownEntry *)stored_entry = *source_entry;
     data_base = (void *) 0x80010000;
     slot_flags = (slot_index * 4) + (u8 *)data_base;
     slot_flags->unk_983 = (u8) ((slot_flags->unk_983 & 0xC0) | record_index);
     ((S_8009F4C0_3 *)((record_offset + (u8 *)data_base)))->unk_AC3 = slot_index;
-    entity->unk_4D = (u8) slot_flags->unk_981;
+    entity->item_kind = (u8) slot_flags->unk_981;
     entity->unk_4F = (u8) slot_flags->unk_983;
     record_index = (u8) (((S_8009F4C0_4 *)(((entity->item_slot * 4) + (u8 *)data_base)))->unk_983 & 0x3F);
     record_value = ((S_8009F4C0_5 *)(((record_index * 0x54) + (u8 *)data_base)))->unk_A94;
-    func_8003E188(entity->unk_4C, 1);
-    set_window_sprite_for_mode(entity, context, entity->unk_4C, record_value);
+    func_8003E188(entity->item_subtype, 1);
+    set_window_sprite_for_mode(entity, context, entity->item_subtype, record_value);
     entity->state_callback.as_pm = &jitter_and_pulse_entity_scale;
     entity->timer = 0xA;
 }

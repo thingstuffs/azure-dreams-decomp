@@ -33,7 +33,6 @@ typedef struct Object {
     void (*callback)(void);
 } Object;
 
-extern void select_record_entry_and_value(void *state, void *entries, short index);
 #include "engine/node.h"
 #include "sdk/libc.h"
 #include "sdk/libgpu.h"

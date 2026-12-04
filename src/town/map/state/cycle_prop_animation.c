@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "modules/town_map_props.h"
 #include "common.h"
 #include "shared/sprite_source.h"

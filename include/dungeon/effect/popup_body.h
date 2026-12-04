@@ -2,6 +2,7 @@
 #define DUNGEON_EFFECT_POPUP_BODY_H
 
 #include "common.h"
+#include "slus/display_commands.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 
@@ -21,5 +22,11 @@ typedef struct ActorValuePopupBody {
     u16 anchor_y;
     u16 anchor_z;
 } ActorValuePopupBody;
+
+/* The popup keeps its glyph commands between the fade state and the allocated position. */
+typedef struct ActorValuePopup {
+    ActorValuePopupBody fade;
+    TexturedCommand glyphs[14];
+} ActorValuePopup;
 
 #endif

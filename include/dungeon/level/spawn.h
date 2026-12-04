@@ -67,9 +67,8 @@ extern s16 spawn_category_weight_totals[];
 #include "dungeon/level/floor_object_positions.h"
 extern u8 *dungeon_trap_definitions_pointer[];
 #include "dungeon/level/floor_object_sprite_sources.h"
-extern void select_record_entry_and_value(void *state, void *entries, short index);
 extern void func_80042640(void *, s32);
-extern void retain_spawn_resource(s32, s32); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
+extern void retain_spawn_resource(s32, s32); /* Unprototyped: this call retains its local argument widths */
 extern u8 *find_or_retain_sprite_resource_slot(s32, s32);
 extern s32 linked_sprite_renderer_address[3];
 extern s32 D_800A5AF0[3];
@@ -87,5 +86,4 @@ void restore_spawns_and_place_floor_traps(void);
 void clear_dungeon_object_entries(void);
 extern u8 floor_special_item_selected[];
 extern u8 item_category_groups[];
-extern s16 current_dungeon_floor;
 #endif

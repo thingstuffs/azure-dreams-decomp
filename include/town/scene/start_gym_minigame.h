@@ -4,7 +4,5 @@
 #include "shared/record_ptrs.h"
 #include "shared/town_root.h"
 extern void func_8001746C(s32 bit_index);
-extern s32 D_800175E4;
-extern s32 *D_80017698;
 void start_gym_minigame(void);
 #endif

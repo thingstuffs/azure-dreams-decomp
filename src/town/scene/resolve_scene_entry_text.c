@@ -3,6 +3,7 @@
 #include "town/scene.h"
 #include "town/scene/flags.h"
 #include "town/scene/motion.h"
+#include "town/scene/gym_scene_data.h"
 
 
 /* Resolve the scene entry, using its alternate text when its flag is set. */

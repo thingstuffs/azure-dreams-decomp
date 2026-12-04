@@ -1,3 +1,4 @@
+#include "town/player/indexed_action_entries.h"
 #include "town/player/position_handlers.h"
 #include "common.h"
 #include "m2c_compat.h"
@@ -7,7 +8,6 @@
 #include "town.h"
 #include "town/player.h"
 #include "shared/sprite_frame_state.h"
-extern u8 D_800CFFF0[];
 void initialize_target_and_handler_table();    /* extern */
 
 /* Check the record, tick its countdown, and dispatch the appropriate handler. */

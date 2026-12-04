@@ -1,6 +1,7 @@
 #include "town/scene/position_entries.h"
 #include "town/scene/flags.h"
 #include "town/scene.h"
+#include "town/scene/casino_scene_data.h"
 
 extern ScenePositionEntry casino_room_response_entries[];
 

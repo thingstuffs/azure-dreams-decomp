@@ -172,10 +172,10 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
             return;
         }
         message_or_list.base = &selected_item_record_alias.item;
-        load_id = find_or_retain_sprite_resource_slot((*message_or_list.base)->unk_00, 3);
+        load_id = find_or_retain_sprite_resource_slot((*message_or_list.base)->subtype, 3);
         if (load_id != 0) {
-            loaded_entity_sprite_resource = begin_sprite_resource_load((*message_or_list.base)->unk_00, &sprite_resource_completion_flag);
-            load_monster_code_module((*message_or_list.base)->unk_00, load_id, 0);
+            loaded_entity_sprite_resource = begin_sprite_resource_load((*message_or_list.base)->subtype, &sprite_resource_completion_flag);
+            load_monster_code_module((*message_or_list.base)->subtype, load_id, 0);
             entity_resource_read_complete = 0;
             Control_CD(0xFF, set_byte_one, &entity_resource_read_complete);
         }
@@ -186,16 +186,16 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
             return;
         }
         if (loaded_entity_sprite_resource != 0) {
-            register_and_upload_sprite_resource(selected_item_record_alias.item->unk_00, loaded_entity_sprite_resource);
+            register_and_upload_sprite_resource(selected_item_record_alias.item->subtype, loaded_entity_sprite_resource);
         }
         actor->action_phase++;
         return;
     case 5:
         message_or_list.base = &selected_item_record_alias.item;
-        create_id = find_or_retain_sprite_resource_slot((*message_or_list.base)->unk_00, 3);
+        create_id = find_or_retain_sprite_resource_slot((*message_or_list.base)->subtype, 3);
         if (create_id != 0) {
             map_familiar_spawn_variant_code(*message_or_list.base);
-            new_object = load_monster_code_module((*message_or_list.base)->unk_00, create_id, 1)(1,
+            new_object = load_monster_code_module((*message_or_list.base)->subtype, create_id, 1)(1,
                 context->target_tile_x, context->target_tile_y,
                 (s16) (context->ground_height - 0x20));
             if (new_object != NULL) {
@@ -230,7 +230,7 @@ void update_familiar_deployment_change(ActorRecord *actor, ObjectPosition *map, 
                 display_text_with_fullwidth_adjustment(message_or_list.text);
                 cleanup_slot = familiar_deployment_slots.slot;
                 familiar_turn_counters_alias[cleanup_slot] = 0;
-                retain_spawn_resource(selected_item_record_alias.item->unk_00, 3);
+                retain_spawn_resource(selected_item_record_alias.item->subtype, 3);
                 replay_actor_status_slots(new_object);
                 play_sound_if_enabled(0x704);
             }

@@ -54,6 +54,7 @@ typedef struct TrapOwnedTimedEffectBody {
 } TrapOwnedTimedEffectBody;
 void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *motion_state, void *animation);
 void tick_trap_effect_countdown(TrapOwnedTimedEffectBody *effect);
+void advance_timed_z_transition(s16 *transition);
 
 /* Position and direction carried by each segment of the five-part target effect. */
 typedef struct FivePartTargetEffectBody {
@@ -64,10 +65,11 @@ typedef struct FivePartTargetEffectBody {
     u8 ticks_remaining;
 } FivePartTargetEffectBody;
 
-/* Resource-backed slot whose five-part effect payload begins at +0x20. */
+typedef void (*FivePartTargetEffectCallback)(FivePartTargetEffectBody *effect);
+
 typedef struct FivePartTargetEffectRecord {
     u8 pad_00[0x10];
-    u8 *resource;
+    FivePartTargetEffectCallback callback;
     u8 pad_14[0xC];
     FivePartTargetEffectBody body;
 } FivePartTargetEffectRecord;

@@ -1,4 +1,5 @@
 /* Target-following sprite motion, timed texture changes, and jittered strip rendering. */
+#include "engine/graphics/sprite_animation.h"
 #include "shared/gpu_packets.h"
 #include "dungeon/effect/motion/target.h"
 #include "shared/object_node.h"

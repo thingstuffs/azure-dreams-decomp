@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/actor_status_flags.h"
 /* Updates movement, facing, and contact while advancing the actor along its path. */
@@ -129,17 +130,17 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
             (entity->fall_ticks * 5) << 14;
         entity->fall_ticks++;
     }
-    entity->unk_90.value += motion->velocity_z.v;
+    entity->height_offset.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
                                      (u16)motion->y.w.i,
                                      (s16)(actor->ground_height - 0x20));
         if (floor_height < 0x200) {
-            if (entity->unk_90.parts.high + actor->ground_height < floor_height) {
+            if (entity->height_offset.parts.high + actor->ground_height < floor_height) {
                 actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             } else if (floor_height >= actor->ground_height) {
-                entity->unk_90.value = 0;
+                entity->height_offset.value = 0;
                 motion->velocity_z.v = 0;
                 actor->flags1C |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
@@ -147,7 +148,7 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
                 motion->velocity_z.v = 0;
                 actor->flags1C |= ACTOR_GROUNDED;
                 entity->fall_ticks = 0;
-                entity->unk_90.parts.high = floor_height - actor->ground_height;
+                entity->height_offset.parts.high = floor_height - actor->ground_height;
             }
 
             if (actor->flags1C & ACTOR_REFRESH_GROUND) {
@@ -155,7 +156,7 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
                 floor_height = sample_terrain_surface_height((monster->tile_x << 6) | 0x20,
                                              (monster->tile_y << 6) | 0x20,
                                              (s16)(actor->ground_height - 0x20));
-                entity->unk_90.parts.high += actor->ground_height - floor_height;
+                entity->height_offset.parts.high += actor->ground_height - floor_height;
                 actor->ground_height = floor_height;
             }
         } else {
@@ -165,7 +166,7 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
     motion->z.w.i =
-        actor->ground_height + entity->unk_90.parts.high;
+        actor->ground_height + entity->height_offset.parts.high;
     monster->flags |= 0x40;
 }
 
@@ -233,7 +234,7 @@ void update_actor_facing_animation(ActorRecord *actor, ObjectPosition *motion, S
             }
 
             if ((status->flags1C) & ACTOR_LIFTED) {
-                actor->unk_90.value = 0;
+                actor->height_offset.value = 0;
                 actor->action_state_flags &= 0xFFFE;
                 motion->velocity_z.v = 0;
                 /*

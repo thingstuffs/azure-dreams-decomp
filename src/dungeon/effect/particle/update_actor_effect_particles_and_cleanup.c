@@ -26,11 +26,6 @@
 #include "sdk/libgte.h"
 #include "dungeon/system.h"
 
-typedef struct PrimTag818D4800 {
-    u32 addr : 24;
-    u32 len : 8;
-} PrimTag818D4800;
-
 void (*const dungeon_18f4800_entry)(struct Actor33 *, struct Motion33 *, struct Render33 *) = update_actor_effect_particles_and_cleanup;
 const PackedOffsets dungeon_18f4800_offsets = { {
     {16, 0}, {16, 16}, {0, 16}, {-16, 16},
@@ -86,18 +81,19 @@ s32 draw_actor_effect_points(ReturningParticleBody *object, ObjectPosition *posi
             &scratch->xy, &scratch->depth);
 
         if (scratch->index < 0x1E0U) {
+            GpuLinkTag *tile_link = (GpuLinkTag *)&tile_prim->tag;
             *(u32 *)&tile_prim->r = object->color;
 
             tile_prim->r = (tile_prim->r * object->intensity) / 0x100;
             tile_prim->g = (tile_prim->g * object->intensity) / 0x100;
             tile_prim->b = (tile_prim->b * object->intensity) / 0x100;
 
-            ((u8 *)&tile_prim->tag)[3] = 2;
+            tile_link->len = 2;
             tile_prim->code = 0x6A;
 
-            ((PrimTag818D4800 *)tile_prim)->addr =
-                ((PrimTag818D4800 *)&scratch->ot[scratch->index])->addr;
-            ((PrimTag818D4800 *)&scratch->ot[scratch->index])->addr = (u32)tile_prim;
+            tile_link->addr =
+                ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (u32)tile_prim;
 
             prim = scratch->cursor;
             next_prim = prim + 1;
@@ -105,9 +101,8 @@ s32 draw_actor_effect_points(ReturningParticleBody *object, ObjectPosition *posi
             draw_mode = GetTPage(0, 1, 0, 0);
             SetDrawMode(prim, 0, 0, draw_mode & 0xFFFF, 0);
 
-            ((PrimTag818D4800 *)prim)->addr = ((PrimTag818D4800 *)&scratch->ot[scratch->index])->addr;
-            prim = (PointPacket *)((u32)prim & 0x00FFFFFF);
-            scratch->ot[scratch->index] = (scratch->ot[scratch->index] & 0xFF000000) | (u32)prim;
+            ((GpuLinkTag *)prim)->addr = ((GpuLinkTag *)&scratch->ot[scratch->index])->addr;
+            ((GpuLinkTag *)&scratch->ot[scratch->index])->addr = (unsigned long)prim;
         }
         next_object = NODE_HEADER(object)->chain_next;
         if (next_object == 0) {

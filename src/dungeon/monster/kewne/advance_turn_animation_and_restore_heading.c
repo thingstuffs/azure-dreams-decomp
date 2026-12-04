@@ -34,15 +34,15 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
         actor->action_phase = phase;
         return;
     case 1:
-        if (actor->unk_90.parts.high == 0) {
+        if (actor->height_offset.parts.high == 0) {
             {
                 u8 *animation_table = kewne_frame_set_4;
                 animation->frameTable = animation_table;
                 {
                     unsigned long animation_entry = (unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                         + transform->facing + 0x100) >> 9) & 7);
-                    animation_entry += (unsigned long)animation_table;
-                    select_sprite_entry(animation, *(u8 *)animation_entry, 0);
+                    u8 *frame = animation_entry + animation_table;
+                    select_sprite_entry(animation, *frame, 0);
                 }
             }
             phase = actor->action_phase + 1;
@@ -58,8 +58,8 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
             {
                 unsigned long animation_entry = (unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                     + transform->facing + 0x100) >> 9) & 7);
-                animation_entry += (unsigned long)animation_table;
-                select_sprite_entry(animation, *(u8 *)animation_entry, 0);
+                u8 *frame = animation_entry + animation_table;
+                select_sprite_entry(animation, *frame, 0);
             }
         }
         phase = actor->action_phase + 1;
@@ -74,8 +74,8 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
                 {
                     unsigned long animation_entry = (unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                         + transform->facing + 0x100) >> 9) & 7);
-                    animation_entry += (unsigned long)animation_table;
-                    select_sprite_entry(animation, *(u8 *)animation_entry, 0);
+                    u8 *frame = animation_entry + animation_table;
+                    select_sprite_entry(animation, *frame, 0);
                 }
             }
             phase = actor->action_phase + 1;
@@ -93,8 +93,8 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
                 {
                     unsigned long animation_entry = (unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                         + transform->facing + 0x100) >> 9) & 7);
-                    animation_entry += (unsigned long)animation_table;
-                    select_sprite_entry(animation, *(u8 *)animation_entry, 0);
+                    u8 *frame = animation_entry + animation_table;
+                    select_sprite_entry(animation, *frame, 0);
                 }
             }
             phase = actor->action_phase + 1;
@@ -108,8 +108,8 @@ void advance_turn_animation_and_restore_heading(ActorRecord *actor, ObjectPositi
                 {
                     unsigned long animation_entry = (unsigned long)(((s32) (g_game_work.view.camera_rotation.parts.viewAngle
                         + transform->facing + 0x100) >> 9) & 7);
-                    animation_entry += (unsigned long)animation_table;
-                    select_sprite_entry(animation, *(u8 *)animation_entry, 0);
+                    u8 *frame = animation_entry + animation_table;
+                    select_sprite_entry(animation, *frame, 0);
                 }
             }
             phase = actor->action_phase + 1;

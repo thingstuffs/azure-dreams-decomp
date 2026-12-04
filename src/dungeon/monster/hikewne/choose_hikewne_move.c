@@ -1,3 +1,4 @@
+#include "dungeon/actor/lifecycle.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level/tile_flags.h"
@@ -28,7 +29,6 @@ extern s16 check_directional_move_and_terrain(s16, void *, void *, s32);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 #include "dungeon/item/actor_target.h"
 
-extern s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 extern s16 sample_terrain_surface_height(s32, s32, s16);
 
 

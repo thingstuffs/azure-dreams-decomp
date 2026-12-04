@@ -46,7 +46,7 @@ void load_variant_texture_set(void)
     case 0:
     case 1:
     default:
-        switch (GAME_STATE->unk_36B8) {
+        switch (GAME_STATE->map_variant) {
         default:
             command = 6;
             resource = scene_variant_texture_resource_0;
@@ -70,7 +70,7 @@ void load_variant_texture_set(void)
         resource = scene_variant_texture_resource_4;
         break;
     case 3:
-        switch (GAME_STATE->unk_36B8) {
+        switch (GAME_STATE->map_variant) {
         default:
             command = 6;
             resource = scene_variant_texture_resource_5;

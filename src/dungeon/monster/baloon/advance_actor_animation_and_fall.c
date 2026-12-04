@@ -35,7 +35,7 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
             return;
         }
-        if (action->unk_90.parts.high !=
+        if (action->height_offset.parts.high !=
             (s16)(sample_terrain_surface_height(((u16) motion->x.w.i),
                                 ((u16) motion->y.w.i),
                                 actor->ground_height - 0x20) -
@@ -92,8 +92,8 @@ void advance_actor_animation_and_fall(ActorRecord *action, ObjectPosition *motio
             return;
         }
 
-        if (action->unk_90.parts.high >= -0x1F) {
-            action->unk_90.parts.high -= 4;
+        if (action->height_offset.parts.high >= -0x1F) {
+            action->height_offset.parts.high -= 4;
             return;
         }
         action->action_phase++;

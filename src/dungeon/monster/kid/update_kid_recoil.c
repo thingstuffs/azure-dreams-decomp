@@ -130,7 +130,7 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion,(u8)sprite->tile_x,(u8)sprite->tile_y);
 
-        body->unk_90.value = 0;
+        body->height_offset.value = 0;
         body->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_GROUNDED;
         actor->flags1C |= 0x00040000;

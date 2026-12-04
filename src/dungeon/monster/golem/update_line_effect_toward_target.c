@@ -55,7 +55,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
     base = *motion->owner_position;
     delta[0] = delta[1] = delta[2] = 0;
     {
-        SpriteFrameState *sprite = motion->unk_48;
+        SpriteFrameState *sprite = motion->owner_sprite;
         if ((sprite->flags & 0x9FFF) == 0 &&
             resolve_record_orientation_or_fallback(sprite->source, sprite, delta, 3) != 0) {
             ((S_81087818_4 *)&base)->unk_02 += delta[0];
@@ -87,7 +87,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
         motion->unk_34 = motion->unk_38 = motion->unk_3C = 0;
         switch (actor->unk_AC.parts.effect_state) {
         case 1:
-            source = motion->unk_4C;
+            source = motion->source_actor;
             tile_x = actor->unk_A8;
             direction_offset = (source->facing >> 8) & 0xE;
             direction_table = dir_step_x;
@@ -132,11 +132,11 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
             s32 height;
             s32 position_z;
 
-            node = motion->unk_4C->target;
+            node = motion->source_actor->target;
             x_distance = (s32)NODE_HEADER(node)->position;
             motion->unk_28.v = ((s32 *)x_distance)[0];
             motion->unk_2C.v = ((s32 *)x_distance)[1];
-            height = entity_height_offsets[motion->unk_4C->target->species];
+            height = entity_height_offsets[motion->source_actor->target->species];
             position_z = ((s32 *)x_distance)[2];
             x_distance = motion->unk_28.w.i;
             motion->unk_30.v = position_z - (height << 15);
@@ -263,8 +263,8 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
             {
                 ActorRecord *actor = motion->owner;
                 if (actor->unk_AC.parts.effect_state == 2) {
-                    ActorRecord *source = motion->unk_4C;
-                    resolve_attack_damage_and_effects(source, motion->unk_48,
+                    ActorRecord *source = motion->source_actor;
+                    resolve_attack_damage_and_effects(source, motion->owner_sprite,
                                   source->facing, actor->unk_AC.halves.low.s);
                 }
             }
@@ -295,7 +295,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
         trajectory->y = base.y;
         trajectory->z = base.z;
         {
-            SpriteFrameState *sprite = motion->unk_48;
+            SpriteFrameState *sprite = motion->owner_sprite;
             u16 flags = sprite->flags;
             if (!(flags & 0x800)) {
                 break;
@@ -308,7 +308,7 @@ void update_line_effect_toward_target(RandomizedOffsetObjectBody *motion, Vec3Wo
 
     case 4:
     {
-        SpriteFrameState *sprite = motion->unk_48;
+        SpriteFrameState *sprite = motion->owner_sprite;
         if (sprite->frameTable != golem_frame_set_1) {
             NODE_HEADER(motion)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;

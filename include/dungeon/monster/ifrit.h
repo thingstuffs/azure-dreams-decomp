@@ -3,6 +3,7 @@
 struct ActorImpactEffectBody;
 
 #include "common.h"
+#include "sdk/libgte_matrix.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
@@ -14,6 +15,18 @@ typedef struct ActorImpactEffectBody {
     s32 color_step;
 } ActorImpactEffectBody;
 
+/* The strip renderer uses the origin and the upper halves of the moving profile. */
+typedef struct IfritStripEffectBody {
+    SVECTOR origin;
+    Fixed1616 pinch_offset;
+    Fixed1616 profile_peak;
+    s32 profile_velocity;
+    s32 profile_accel;
+    s16 remaining_ticks;
+} IfritStripEffectBody;
+
+void advance_effect_with_gravity(IfritStripEffectBody *body);
+
 /* Monster-owned imports; preserve their registered declaration contracts. */
 extern u8 ifrit_direction_frames[];
 
@@ -22,7 +35,7 @@ extern u8 ifrit_direction_frames[];
 void advance_ifrit_attack_animation(ActorRecord *action, ObjectPosition *actor_id, SpriteFrameState *sprite, ActorRecord *actor);
 
 /* Callback entry points. */
-s32 render_linked_textured_strips(u8 *item_data);
+s32 render_linked_textured_strips(IfritStripEffectBody *item_data);
 void tick_object_motion_and_expire(struct ActorImpactEffectBody *object_data, void *motion_data, SpriteFrameState *work_data);
 
 void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, SpriteFrameState *in_sprite, ActorRecord *in_actor);
@@ -35,7 +48,6 @@ extern u8 ifrit_attack_direction_frames[];
 extern u8 ifrit_defeat_direction_frames[];
 extern u8 ifrit_item_use_direction_frames[];
 extern u8 D_80170A58[];
-extern u8 D_801740FC[];
 extern u8 D_801741A4[];
 extern u8 ifrit_action_resume_address[];
 extern u8 ifrit_object_callback[];

@@ -230,7 +230,6 @@ extern void pack_tagged_resource_descriptor(s32, void *, void *, s32);
 #include "modules/control_cd.h"
 extern void invalidate_four_sprite_resource_slots(void);
 extern s32 D_8001022C;
-extern s16 current_dungeon_floor;
 extern u8 dungeon_button_latch;
 extern s32 D_800E3D1C;
 extern u8 familiar_record_storage[];
@@ -252,7 +251,6 @@ extern void *create_pulsing_effect_object(void);
 extern s32 dungeon_mode_state;
 extern u8 random_pickup_enabled;
 extern s8 D_80082A3B;
-extern s32 *actor_direction_sprites;
 extern u8 D_80089AA0[];
 extern u8 player_attack_frame_groups;
 extern u8 player_attack_followup_frames;

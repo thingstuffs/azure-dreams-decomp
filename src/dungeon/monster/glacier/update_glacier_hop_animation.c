@@ -53,7 +53,7 @@ void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, S
         action->action_phase++;
                         /* fallthrough */
     case 1:
-        action->unk_90.value -= action->unk_A4.value;
+        action->height_offset.value -= action->unk_A4.value;
         sprite->scale_x = 0xC00;
         sprite->scale_y = 0x1400;
         move_frames = action->unk_9E;
@@ -72,15 +72,15 @@ void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, S
                 (-rsin(action->unk_9E * 0x199)) << 9;
         }
 
-        height = action->unk_90.value;
+        height = action->height_offset.value;
         height_offset = action->unk_A4.value;
         frame_count = (u16)action->unk_9E;
         height += height_offset;
         frame_count -= 1;
         action->unk_9E = frame_count;
-        action->unk_90.value = height;
+        action->height_offset.value = height;
         if ((frame_count << 16) < 0) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;

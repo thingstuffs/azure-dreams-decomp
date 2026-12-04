@@ -41,11 +41,11 @@ s32 select_item_data(DungeonItemEntry *item, s32 *out_mode)
                 kind = item->kind;
                 if ((((u32) (kind - ITEM_KIND_SWORD)) < 3U) || ((kind == ITEM_KIND_BALL) && ((item_flags & 0x400) == 0))) {
                     data_addr =
-                        ((S_8004AC3C_Rec20 *) itemCategoryTable[item->kind].records)[item->unk_00].f4;
+                        ((S_8004AC3C_Rec20 *) itemCategoryTable[item->kind].records)[item->subtype].f4;
                 }
                 else {
                     data_addr =
-                        ((S_8004AC3C_Rec20 *) itemCategoryTable[item->kind].records)[item->unk_00].fC;
+                        ((S_8004AC3C_Rec20 *) itemCategoryTable[item->kind].records)[item->subtype].fC;
                 }
                 *out_mode = 4;
             }
@@ -53,7 +53,7 @@ s32 select_item_data(DungeonItemEntry *item, s32 *out_mode)
                 categories = itemCategoryTable;
                 category = categories + item->kind;
                 data_addr = (category->record_format == 0)
-                    ? (((S_8004AC3C_Rec20 *) category->records)[item->unk_00].f4) : (((S_8004AC3C_Rec12 *) category->records)[item->unk_00].f4);
+                    ? (((S_8004AC3C_Rec20 *) category->records)[item->subtype].f4) : (((S_8004AC3C_Rec12 *) category->records)[item->subtype].f4);
             }
         }
     }
@@ -69,7 +69,7 @@ s32 select_item_data(DungeonItemEntry *item, s32 *out_mode)
         category_table = itemCategoryTable;
         category = category_table + item->kind;
         data_addr = (category->record_format == 0)
-            ? (((S_8004AC3C_Rec20 *) category->records)[item->unk_00].f4) : (((S_8004AC3C_Rec12 *) category->records)[item->unk_00].f4);
+            ? (((S_8004AC3C_Rec20 *) category->records)[item->subtype].f4) : (((S_8004AC3C_Rec12 *) category->records)[item->subtype].f4);
     }
     return data_addr;
 }

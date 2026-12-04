@@ -1,4 +1,5 @@
 #include "engine/scene.h"
+#include "dungeon/effect/screen.h"
 #include "shared/sprite_frame_state.h"
 #ifndef DUNGEON_OVL_184C800_H
 #define DUNGEON_OVL_184C800_H
@@ -40,7 +41,6 @@ typedef struct SpriteFadeCountdownBody {
 extern u8 directional_effect_entries[];
 #include "dungeon/effect/sprite/directional_entries.h"
 extern s32 D_800DEB70;
-void apply_attack_power_and_element_effects();
 s32 get_spell_range();
 extern SpriteSourceEntry directional_spell_launch_sprite_frames;
 void update_directional_actor_effect(DirectionalProjectileBody *effect, ObjectPosition *motion, SpriteFrameState *sprite);

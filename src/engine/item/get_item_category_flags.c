@@ -26,7 +26,7 @@ s32 get_item_category_flags(DungeonItemEntry *item)
     }
     kind = item->kind;
     if (kind == ITEM_KIND_BALL) {
-        item_flags = ((item_category_tables[0][item->unk_00].flags & 0x400) != 0) << 10;
+        item_flags = ((item_category_tables[0][item->subtype].flags & 0x400) != 0) << 10;
         if (item->flags & 0x80) {
             item_flags |= 0x80;
         }
@@ -44,7 +44,7 @@ s32 get_item_category_flags(DungeonItemEntry *item)
         return 0;
     }
     records = category->records;
-    category_index = records[item->unk_00].f0;
+    category_index = records[item->subtype].f0;
     category_index &= 0x400;
     category_index <<= 16;
     category_index >>= 16;

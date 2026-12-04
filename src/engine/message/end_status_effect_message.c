@@ -3,6 +3,7 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_status_ids.h"
 #include "shared/object_node.h"
+#include "shared/sprite_frame_state.h"
 #include "slus/jtbl_80042BDC.h"
 #include "shared/object_flags.h"
 
@@ -22,7 +23,7 @@ void end_status_effect_message(S_80042BDC *ent, s16 action) {
     S_80042BDC *spawn_result;
     S_80042BDC *spawn_result_2;
     u8 *message_ctx;
-    S_80042BDC_child *child;
+    SpriteFrameState *child;
     s32 action_index;
     action_index = (s16)(action - 1);
     switch (action_index) {
@@ -105,12 +106,12 @@ void end_status_effect_message(S_80042BDC *ent, s16 action) {
         u32 entity_flags;
 
         if (ent->x13 == MONSTER_FROG || ent->x13 == 0) {
-            create_colored_effect_with_event((u8 *)ent - 0x20, 0x20A0A0, 0x613);
+            create_colored_effect_with_event(NODE_HEADER(ent), 0x20A0A0, 0x613);
         }
         if (ent->x13 != 0) {
             spawn_mode = 1;
             if (ent->x13 == MONSTER_FROG) {
-            child = *(S_80042BDC_child * *)&((ObjectNodeHeader *)((u8 *)ent - 0x20))->sprite;
+            child = NODE_HEADER(ent)->sprite;
             entity_flags = ent->x14;
             ent->x13 = ent->xA8;
             if (entity_flags & 0x4000) {
@@ -126,8 +127,8 @@ void end_status_effect_message(S_80042BDC *ent, s16 action) {
             }
             is_registered = (ent->x14 >> 14) & 1;
             {
-                int tile_x = child->x24;
-                int tile_y = child->x25;
+                int tile_x = child->tile_x;
+                int tile_y = child->tile_y;
                 if (ent->x1C & ACTOR_PLAYER_SIDE) {
                     tile_mask = 0x300;
                 }
@@ -137,7 +138,7 @@ void end_status_effect_message(S_80042BDC *ent, s16 action) {
 
             create_entity = load_monster_code_module(ent->x13, spawn_result, 1);
             drain_cd_command_queue();
-            spawn_result_2 = create_entity(is_registered, child->x24, child->x25, ent->x88);
+            spawn_result_2 = create_entity(is_registered, child->tile_x, child->tile_y, ent->x88);
 
             spawn_result_2->x14 = 0;
             spawn_result_2->x1C = 0;
@@ -180,10 +181,10 @@ void end_status_effect_message(S_80042BDC *ent, s16 action) {
                      * Found and documented by the Azure Dreams community
                      * (adrando.com/guide/bugs.html).
                      */
-                    begin_actor_move_to_target_facing(owned_ent, ((ObjectNodeHeader *)((u8 *)spawn_result_2 - 0x20))->position,
-                        ((ObjectNodeHeader *)((u8 *)spawn_result_2 - 0x20))->sprite, spawn_result_2);
-                    update_actor_transform_from_parent(spawn_result_2, ((ObjectNodeHeader *)((u8 *)spawn_result_2 - 0x20))->position,
-                        ((ObjectNodeHeader *)((u8 *)spawn_result_2 - 0x20))->sprite, spawn_result_2);
+                    begin_actor_move_to_target_facing(owned_ent, NODE_HEADER(spawn_result_2)->position,
+                        NODE_HEADER(spawn_result_2)->sprite, spawn_result_2);
+                    update_actor_transform_from_parent(spawn_result_2, NODE_HEADER(spawn_result_2)->position,
+                        NODE_HEADER(spawn_result_2)->sprite, spawn_result_2);
                 } else {
                     if (spawn_result_2->x25 == 0) {
                         g_dungeon_status.activity_counts.parts.pending_action_count += 1;
@@ -194,7 +195,7 @@ void end_status_effect_message(S_80042BDC *ent, s16 action) {
             ent->x14 |= 0x20000000;
             detach_record_and_update_slot_state(ent);
             unlink_entity_node(ent);
-            ((ObjectNodeHeader *)((u8 *)ent - 0x20) )->flags|= NODE_REMOVE;
+            NODE_HEADER(ent)->flags|= NODE_REMOVE;
             D_800814A0 |= OBJECT_REMOVE_PENDING;
             ent = spawn_result_2;
         }
@@ -208,15 +209,15 @@ L_print4B:
         break;
     }
     case STATUS_NO_TILE_OCCUPANCY - 1:
-        child = *(S_80042BDC_child * *)&((ObjectNodeHeader *)((u8 *)ent - 0x20))->sprite;
-        cycle_map_cell_flags(child->x24, child->x25, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
-        try_move_actor_to_valid_position(ent, ((ObjectNodeHeader *)((u8 *)ent - 0x20))->position, child, ent);
+        child = NODE_HEADER(ent)->sprite;
+        cycle_map_cell_flags(child->tile_x, child->tile_y, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        try_move_actor_to_valid_position(ent, NODE_HEADER(ent)->position, child, ent);
         break;
     case STATUS_PLAYER_SIDE - 1:
-        child = *(S_80042BDC_child * *)&((ObjectNodeHeader *)((u8 *)ent - 0x20))->sprite;
-        update_map_cell_flags_with_item_limit(child->x24, child->x25, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        child = NODE_HEADER(ent)->sprite;
+        update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
         ent->x1C &= ~ACTOR_PLAYER_SIDE;
-        cycle_map_cell_flags(child->x24, child->x25, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        cycle_map_cell_flags(child->tile_x, child->tile_y, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
         break;
     case STATUS_BRAINWASH - 1:
         if (ent->x14 & ACTOR_PARTY_MEMBER) {
@@ -224,20 +225,20 @@ L_print4B:
             clear_byte_and_advance(expand_text_control_codes(status_end_action_12_text, append_entity_display_text(ent, message_ctx)));
             display_text_with_fullwidth_adjustment(message_ctx);
         }
-        child = *(S_80042BDC_child * *)&((ObjectNodeHeader *)((u8 *)ent - 0x20))->sprite;
-        update_map_cell_flags_with_item_limit(child->x24, child->x25, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        child = NODE_HEADER(ent)->sprite;
+        update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
         ent->x1C |= ACTOR_PLAYER_SIDE;
-        cycle_map_cell_flags(child->x24, child->x25, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        cycle_map_cell_flags(child->tile_x, child->tile_y, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
         break;
     case 25:
-        child = *(S_80042BDC_child * *)&((ObjectNodeHeader *)((u8 *)ent - 0x20))->sprite;
+        child = NODE_HEADER(ent)->sprite;
         ent->x98 &= 0x7FFF;
-        update_map_cell_flags_with_item_limit(child->x24, child->x25, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        update_map_cell_flags_with_item_limit(child->tile_x, child->tile_y, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
         if (ent->x98 & 0x4000) {
             ent->x1C |= ACTOR_PLAYER_SIDE;
         }
-        cycle_map_cell_flags(child->x24, child->x25, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
-        child->x12 = ent->xA6;
+        cycle_map_cell_flags(child->tile_x, child->tile_y, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
+        child->clut = ent->xA6;
         break;
     case STATUS_NO_MP_DRAIN - 1:
         if (ent->x14 & ACTOR_PARTY_MEMBER) {

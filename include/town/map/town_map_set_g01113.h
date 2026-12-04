@@ -26,7 +26,6 @@ extern void clear_word(s32 *value);
 extern void unlink_active_node(s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 extern void push_node_onto_free_list(struct ObjectNodeHeader *);
 void unlink_node_if_registered(void *block_data);
-void select_record_entry_and_value(void *, void *, s16);
 extern u8 town_map_tag;
 extern u8 D_80037714;
 extern u8 town_map_marker_sprite_source;

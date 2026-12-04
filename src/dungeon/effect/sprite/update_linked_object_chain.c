@@ -1,4 +1,5 @@
 #include "dungeon/level/tile_flags.h"
+#include "dungeon/effect/screen.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_effect_status.h"
 #include "engine/scene.h"
@@ -21,8 +22,6 @@
 s32 func_8002589C(ObjectNodeHeader *, s32, s32);        /* extern */
 void func_80026548(MATRIX *dest, LinkedSpriteFrame *source);                 /* extern */
 void func_800266D0(SpriteFrameState *sprite, s16 entry_index);                  /* extern */
-s32 find_eligible_entry_at_coordinates();                /* extern */
-void apply_attack_power_and_element_effects(); /* extern */
 #include "dungeon/effect/sprite_effect_count_data.h"
 extern s32 D_800C9034();
 
@@ -55,7 +54,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
     s32 target_x;
     struct SpriteAttachmentEntry *transform_result;
     s32 tile_object;
-    s32 found_tile;
+    ActorRecord *found_tile;
     u16 steps_left;
     u16 update_x;
     u16 update_y;
@@ -184,8 +183,9 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                 found_tile = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor, (u16) effect_in->tile_x,
                     (u16) effect_in->tile_y);
                 if (found_tile != 0) {
-                    tile_object = found_tile;
-                    apply_attack_power_and_element_effects(tile_object, 0xC, linked_effect_chain_attack_option, 9,
+                    /* BYTES: Keep the tile displacement local for the target word. */
+                    tile_object = (s32)(unsigned long)found_tile;
+                    apply_attack_power_and_element_effects((ActorRecord *)(unsigned long)tile_object, 0xC, linked_effect_chain_attack_option, 9,
                         (s32) (s16) (effect_in->direction << 9), linked_effect_chain_attack_event[0], 5);
                 }
             }

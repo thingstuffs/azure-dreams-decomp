@@ -1,3 +1,4 @@
+#include "town/scene/casino_scene_data.h"
 #include "town/scene/start_casino_scene.h"
 
 /* Select D_800174BC and invoke the state callback with zero. */

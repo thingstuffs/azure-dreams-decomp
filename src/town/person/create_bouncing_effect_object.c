@@ -13,7 +13,7 @@ struct Dst;
 struct Elem;
 #include "town/person.h"
 #include "shared/sprite_source.h"
-extern SpriteSourceEntry falling_object_sprite_sources[];
+#include "town/person/falling_effect_data.h"
 
    /* arg0 in create_bouncing_effect_object */
 

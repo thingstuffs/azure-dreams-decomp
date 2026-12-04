@@ -53,7 +53,7 @@ s32 begin_front_tile_attack(ActorRecord *body, ObjectPosition *unused, SpriteFra
         entity->unk_60 = target;
         if (!(GAME_STATE->log.head.flags & 1) && (target != 0)
             && (target->flags14 & 0x4000)
-            && (GAME_STATE->options.unk_3186 & 1) && !(entity->unk_1C & 0x410)) {
+            && (GAME_STATE->options.toggle_flags & 1) && !(entity->unk_1C & 0x410)) {
             entity->unk_60 = NULL;
             return 0;
         }

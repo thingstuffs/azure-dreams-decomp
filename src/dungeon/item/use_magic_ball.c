@@ -70,8 +70,8 @@ s32 use_magic_ball(ActorRecord *object, DungeonItemEntry *data, s16 action, void
     if ((u32)object <= 0x9FFFFFFF) {
         display_actor_item_status_message(object, data);
 
-        if (data->amount >= 10 && data->unk_00 < 16) {
-            slot = ((data->unk_00 - 1) * 3) + 1;
+        if (data->amount >= 10 && data->subtype < 16) {
+            slot = ((data->subtype - 1) * 3) + 1;
             if ((s16)find_slot_by_item_group(object, slot) >= 0) {
                 clear_item_slot(data);
                 tail_status = (u8 *)0x80080000;
@@ -82,13 +82,13 @@ scan_next:
                 if (slot_scan[8] == 0) {
                     flags = object->flags14;
                     if (flags & ACTOR_ELEMENT_FIRE) {
-                        scan_slot = ((data->unk_00 - 1) * 3) + 1;
+                        scan_slot = ((data->subtype - 1) * 3) + 1;
                         slot_scan[8] = scan_slot;
                     } else if (flags & ACTOR_ELEMENT_WATER) {
-                        scan_slot = ((data->unk_00 - 1) * 3) + 2;
+                        scan_slot = ((data->subtype - 1) * 3) + 2;
                         slot_scan[8] = scan_slot;
                     } else if (flags & ACTOR_ELEMENT_WIND) {
-                        scan_slot = ((data->unk_00 - 1) * 3) + 3;
+                        scan_slot = ((data->subtype - 1) * 3) + 3;
                         slot_scan[8] = scan_slot;
                     }
 
@@ -139,9 +139,9 @@ scan_next:
         current_object->action_state_flags &= 0xFF7F;
         object->abilities[0].effective_level = 0xFF;
 
-        slot = (data->unk_00 - 1) * 3;
+        slot = (data->subtype - 1) * 3;
         object->abilities[0].id = slot + 1;
-        flags = item_category_tables[0][data->unk_00].flags;
+        flags = item_category_tables[0][data->subtype].flags;
         if (flags & 2) {
             object->abilities[0].id = slot + 2;
         } else if (flags & 4) {

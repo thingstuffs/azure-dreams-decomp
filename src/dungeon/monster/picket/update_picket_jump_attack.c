@@ -55,7 +55,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
             play_sound_if_enabled(0x808);
-            body->unk_90.value = 0;
+            body->height_offset.value = 0;
             body->action_state_flags |= 8;
             motion->velocity_z.v = 0xFFF50000;
             body->action_timer = 4;

@@ -3,11 +3,11 @@
 
 /* Initializes object state 0x2E with the supplied word and halfword values. */
 void begin_parameterized_actor_action(void *object_data, void *unused_1, void *unused_2, void *word_value, s32 halfword_value) {
-    ActorRecord *object = object_data;
+    PlayerRecord *player = (PlayerRecord *)object_data;
 
-    object->action_id = 0x2E;
-    object->action_phase = 0;
-    object->unk_8C.word = 0;
-    *(void **)((s8 *)object + 0xCC) = word_value;
-    *(s16 *)((s8 *)object + 0x10E) = (s16) halfword_value;
+    player->actor.action_id = 0x2E;
+    player->actor.action_phase = 0;
+    player->actor.unk_8C.word = 0;
+    player->action_frames = word_value;
+    player->action_frame_index = halfword_value;
 }

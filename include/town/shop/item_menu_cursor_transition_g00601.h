@@ -36,8 +36,8 @@ typedef struct ItemMenuTransition {
     s32 progress;
     s16 start_x;
     s16 start_y;
-    struct { s16 low, high; } unk_10;
-    struct { s16 low, high; } unk_14;
+    struct { s16 low, high; } start_depth;
+    struct { s16 low, high; } delta_xy;
     s16 delta_z;
     u8 pad_1A[2];
     s32 end_row;

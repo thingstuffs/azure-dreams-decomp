@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_193C848_H
 #define DUNGEON_OVL_193C848_H
 #include "dungeon/level/tile_flags.h"
+#include "dungeon/effect/screen.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "m2c_compat.h"
@@ -235,12 +236,10 @@ typedef struct RandomSourceMotionScratch {
 } RandomSourceMotionScratch;
 
 /* Updates effect movement, target spinning, and completion across animation states. */
-void select_record_entry_and_value(void *state, void *entries, short index);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 void initialize_timed_motion_step(u16, u32);
 #include "slus.h"
 void drain_audio_commands_and_service_channels(void);
-void apply_attack_power_and_element_effects(void *, s32, u8, s32, s32, void *, s32);
 extern u8 D_80024048[];
 #include "modules/dungeon_ovl_1852800.h"
 #include "shared/entity.h"

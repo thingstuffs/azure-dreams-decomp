@@ -12,7 +12,7 @@ void advance_actor_movement_and_trap_check(ActorRecord *body, ObjectPosition *po
         advance_status_timers(actor);
         if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
             body->unk_8C.address = ghosh_action_resume_address;
-            body->unk_90.value = 0;
+            body->height_offset.value = 0;
         }
     }
 }

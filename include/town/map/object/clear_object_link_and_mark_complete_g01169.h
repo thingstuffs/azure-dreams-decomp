@@ -18,8 +18,6 @@ extern void unlink_node_if_registered(void *object);
 #include "shared/town_object.h"
 extern u8 lit_mesh_renderer_address[];
 extern u8 town_lit_mesh_collision_bounds[];
-extern u8 D_800BB640[];
-extern u8 D_800BB6C4[];
 
 /* Shared import declarations; data casts preserve each measured view. */
 

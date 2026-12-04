@@ -240,7 +240,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
                         transform_arg->y.w.i += offset.distance[1];
                         height_offset = offset.distance[2];
                         anim->unk_B0.halves.high.u = height_offset;
-                        anim->unk_90.parts.high =
+                        anim->height_offset.parts.high =
                             transform_arg->z.w.i - actor->ground_height +
                             (s16)height_offset / 2;
                     }
@@ -275,7 +275,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             scale = sprite->scale_y + 0x100;
             sprite->scale_y = scale;
             sprite->scale_x = scale;
-            anim->unk_90.parts.high += (s16)anim->unk_B0.halves.high.u >> 4;
+            anim->height_offset.parts.high += (s16)anim->unk_B0.halves.high.u >> 4;
             return;
         }
         anim->unk_AC.halves.high.u = 4;
@@ -346,7 +346,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
             pool_flags = D_800814A0;
             anim->unk_AC.halves.low.s = 0;
             anim->unk_A4.value = 0;
-            anim->unk_90.value = 0;
+            anim->height_offset.value = 0;
             active_child = ((S_80172FC0_0 *)anim)->unk_A0;
             child_flags = ~active_child->flags;
             child_flags &= 0x7FFF;

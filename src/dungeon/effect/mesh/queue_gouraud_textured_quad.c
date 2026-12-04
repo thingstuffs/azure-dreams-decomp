@@ -7,33 +7,16 @@
 #include "sdk/libgte.h"
 #include "dungeon/effect/travel/cycle_seven_color_fade.h"
 
-typedef struct {
-    u32 addr : 24;
-    u32 len : 8;
-} Tag;
-
-typedef struct {
-    u32 *ordering_table;
-} Scratch;
-
-typedef union {
-    u8 bytes[0x40];
-    u16 halfwords[0x20];
-    u32 words[0x10];
-} Poly;
-
-
-
 /*
  * Builds a four-color textured quad with CLUT 0x7DCF and texture page (0x300, 0x100), translating
  * the scratch vertices by effect_position_source before projection. Links it into the ordering
  * table only for depths below 0x1E0 and returns zero.
  */
 s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) {
-    Poly *quad;
+    POLY_GT4 *quad;
+    GpuLinkTag *tag;
     GpuContext *context;
     s16 texture_page;
-    Scratch *scratch;
     RadialBandQuadScratch *band;
     MeshEffectOrigin *offsets;
     u16 *screen0;
@@ -47,45 +30,41 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     void *vertex2;
     void *vertex3;
 
-    vertex0 = 0;
-    vertex1 = (void *)3;
     context = g_game_work.draw_buffer;
-    vertex2 = (void *)0x300;
-    scratch = (Scratch *)0x1F800000;
     band = RADIAL_BAND_SCRATCH;
-    scratch->ordering_table = &context->orderTag[GPU_ORDER_DEPTH_BASE];
+    band->ordering_table = &context->orderTag[GPU_ORDER_DEPTH_BASE];
     quad = context->packetCursor;
-    context->packetCursor = (u8 *)quad + 0x34;
-    quad->bytes[3] = 0xC;
-    quad->bytes[7] = 0x3E;
-    vertex3 = (void *)0x100;
-    texture_page = GetTPage(vertex0, vertex1, vertex2, vertex3);
+    context->packetCursor = quad + 1;
+    tag = (GpuLinkTag *)&quad->tag;
+    tag->len = 0xC;
+    quad->code = 0x3E;
+    texture_page = GetTPage(0, 3, 0x300, 0x100);
     screen0 = &band->screen[0].x;
     screen1 = &band->screen[1].x;
     screen2 = &band->screen[2].x;
     screen3 = &band->screen[3].x;
-    quad->halfwords[0x1A / 2] = texture_page;
-    quad->halfwords[0xE / 2] = 0x7DCF;
-    quad->bytes[0xC] = 0xC0;
-    quad->bytes[0xD] = 0x40;
-    quad->bytes[0x18] = 0xFF;
-    quad->bytes[0x19] = 0x40;
-    quad->bytes[0x24] = 0xC0;
-    quad->bytes[0x25] = 0x7F;
-    quad->bytes[0x30] = 0xFF;
-    quad->bytes[0x31] = 0x7F;
-    quad->bytes[4] = (u8)(color0 >> 0x10);
-    quad->bytes[5] = (u8)(color0 >> 8);
-    quad->bytes[0x10] = (u8)(color1 >> 0x10);
-    quad->bytes[0x11] = (u8)(color1 >> 8);
-    quad->bytes[0x1C] = (u8)(color2 >> 0x10);
-    quad->bytes[0x1D] = (u8)(color2 >> 8);
-    quad->bytes[0x28] = (u8)(color3 >> 0x10);
-    quad->bytes[0x29] = (u8)(color3 >> 8);
-    quad->bytes[6] = (u8)color0;
-    quad->bytes[0x12] = (u8)color1;
-    quad->bytes[0x1E] = (u8)color2;
-    quad->bytes[0x2A] = (u8)color3;
+    quad->tpage = texture_page;
+    quad->clut = 0x7DCF;
+    quad->u0 = 0xC0;
+    quad->v0 = 0x40;
+    quad->u1 = 0xFF;
+    quad->v1 = 0x40;
+    quad->u2 = 0xC0;
+    quad->v2 = 0x7F;
+    quad->u3 = 0xFF;
+    quad->v3 = 0x7F;
+    quad->r0 = (color0 >> 0x10);
+    quad->g0 = (color0 >> 8);
+    quad->r1 = (color1 >> 0x10);
+    quad->g1 = (color1 >> 8);
+    quad->r2 = (color2 >> 0x10);
+    quad->g2 = (color2 >> 8);
+    quad->r3 = (color3 >> 0x10);
+    quad->g3 = (color3 >> 8);
+    quad->b0 = color0;
+    quad->b1 = color1;
+    quad->b2 = color2;
+    quad->b3 = color3;
     offsets = effect_position_source;
     band->vertices[0].vx = (s16)((band->positions[0].vx + offsets->x.v) >> 0x10);
     band->vertices[1].vx = (s16)((band->positions[1].vx + offsets->x.v) >> 0x10);
@@ -107,17 +86,17 @@ s32 queue_gouraud_textured_quad(s32 color0, s32 color1, s32 color2, s32 color3) 
     vertex3 = &band->vertices[3];
     band->ot_index = RotAverage4(vertex0, vertex1, vertex2, vertex3, screen0, screen1, screen2, screen3,
         depth_cue, transform_flags);
-    quad->halfwords[8 / 2] = band->screen[0].x;
-    quad->halfwords[0xA / 2] = band->screen[0].y;
-    quad->halfwords[0x14 / 2] = band->screen[1].x;
-    quad->halfwords[0x16 / 2] = band->screen[1].y;
-    quad->halfwords[0x20 / 2] = band->screen[2].x;
-    quad->halfwords[0x22 / 2] = band->screen[2].y;
-    quad->halfwords[0x2C / 2] = band->screen[3].x;
-    quad->halfwords[0x2E / 2] = band->screen[3].y;
+    quad->x0 = band->screen[0].x;
+    quad->y0 = band->screen[0].y;
+    quad->x1 = band->screen[1].x;
+    quad->y1 = band->screen[1].y;
+    quad->x2 = band->screen[2].x;
+    quad->y2 = band->screen[2].y;
+    quad->x3 = band->screen[3].x;
+    quad->y3 = band->screen[3].y;
     if (band->ot_index < 0x1E0U) {
-        ((Tag *)quad)->addr = ((Tag *)(scratch->ordering_table + band->ot_index))->addr;
-        ((Tag *)(scratch->ordering_table + band->ot_index))->addr = (u32)quad;
+        tag->addr = ((GpuLinkTag *)(band->ordering_table + band->ot_index))->addr;
+        ((GpuLinkTag *)(band->ordering_table + band->ot_index))->addr = (u32)quad;
     }
     return 0;
 }

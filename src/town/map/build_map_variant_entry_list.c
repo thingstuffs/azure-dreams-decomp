@@ -26,7 +26,7 @@ void build_map_variant_entry_list(void) {
     map_records = town_map_variants;
     switch (map_records[town_map_selection_state[6]].entry_kind) {
     case 5:
-        switch ((GAME_STATE->unk_36B8)) {
+        switch ((GAME_STATE->map_variant)) {
         default: town_map_entry_list[count++] = D_800D1D54; break;
         case 0xB: town_map_entry_list[count++] = D_800D1D5C; break;
         case 0xC: town_map_entry_list[count++] = D_800D1D64; break;
@@ -35,7 +35,7 @@ void build_map_variant_entry_list(void) {
         town_map_entry_list[count++] = town_map_optional_entry;
         break;
     case 0xF:
-        switch ((GAME_STATE->unk_36B8)) {
+        switch ((GAME_STATE->map_variant)) {
         default: town_map_entry_list[count++] = D_800D1DB4; break;
         case 0xB: town_map_entry_list[count++] = D_800D1DBC; break;
         case 0xC: town_map_entry_list[count++] = D_800D1DC4; break;
@@ -44,7 +44,7 @@ void build_map_variant_entry_list(void) {
         town_map_entry_list[count++] = town_map_optional_entry;
         break;
     case 0x10:
-        switch ((GAME_STATE->unk_36B8)) {
+        switch ((GAME_STATE->map_variant)) {
         default: town_map_entry_list[count++] = D_800D1DD4; break;
         case 0xB: town_map_entry_list[count++] = D_800D1DDC; break;
         case 0xC: town_map_entry_list[count++] = D_800D1DE4; break;

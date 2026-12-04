@@ -176,7 +176,7 @@ s32 transform_linked_quad_batches(u8 *initial_batch, s32 initial_dispatch_arg, u
 
                     /* BYTES: sched1/sched2 region barrier or tie: unwrap reorders independent insns (no memory dependence) (ledger/onetrip_loadbearing.jsonl: dungeon/func_800AAF90). */
                     do {
-                        packet = emit_gpu_packets(ordering_bucket, (u8 *)params, &primitive, (u8 *)packet);
+                        packet = emit_gpu_packets(ordering_bucket, params, &primitive, (u8 *)packet);
                     } while (0);
                 }
                 if (primitive != 0) {

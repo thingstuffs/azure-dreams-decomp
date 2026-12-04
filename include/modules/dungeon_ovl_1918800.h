@@ -24,7 +24,7 @@ typedef struct {
 } __attribute__((packed)) Copy12;
 
 /* Wave body built by the projectile impact (allocate_flagged_object_node(0x212)): its 0x60 levels are the per-row
- * displacement amplitudes, rotation_angle the starting sine phase and unk_9A the phase step per strip; the node
+ * displacement amplitudes, rotation_angle the starting sine phase and phase_step the phase step per strip; the node
  * allocator clears the body, so a zero wave_axis displaces rows and a nonzero one columns. */
 typedef struct ParticleState {
     s16 phase;
@@ -41,7 +41,7 @@ typedef struct ParticleState {
     void *flash_state;
     u8 levels[0x60];
     s16 rotation_angle;
-    s16 unk_9A;
+    s16 phase_step;
     s16 wave_axis; /* draw_wave_distorted_sprite: zero displaces rows along X, nonzero columns along Y */
 } ParticleState;
 

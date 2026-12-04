@@ -1,4 +1,5 @@
 #include "dungeon/effect.h"
+#include "dungeon/effect/popup_body.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "common.h"
@@ -11,26 +12,6 @@
 
 #include "engine/text.h"
 #include "engine/util.h"
-
-typedef struct S_800B4C7C_1 {
-    u8 pad_00[0xE];
-    s16 unk_0E;
-    s16 unk_10;
-    u8 pad_12[0x2];
-    void * unk_14;
-    u16 unk_18;
-    u16 unk_1A;
-    u16 unk_1C;
-    u8 pad_1E[0x5];
-    u8 unk_23;
-} S_800B4C7C_1;
-
-
-
-typedef struct S_800B4C7C_6 {
-    u8 pad_00[0x2];
-    s8 unk_02;
-} S_800B4C7C_6;
 
 /* Creates and positions a text object showing a formatted value or preset message. */
 void *create_actor_value_popup(s32 flags, void *source_data, s16 value, u16 callback_mode) {
@@ -53,10 +34,10 @@ void *create_actor_value_popup(s32 flags, void *source_data, s16 value, u16 call
     u16 anchor_z;
     ObjectPosition *position;
     SpriteFrameState *text_link;
-    S_800B4C7C_6 *text_metrics;
+    TexturedCommand *text_metrics;
     void *text_position;
     void *text;
-    void *state;
+    ActorValuePopup *state;
     void *new_object;
     ObjectNodeHeader *source_object;
     ObjectPosition *source_position;
@@ -70,28 +51,28 @@ void *create_actor_value_popup(s32 flags, void *source_data, s16 value, u16 call
         position = object->position;
         text_link = object->sprite;
         source_object = NODE_HEADER(source_data);
-        (*(void **)NODE_BODY(object)) = source_object;
-        source_position = source_object->position;
         state = NODE_BODY(object);
-        ((S_800B4C7C_1 *)state)->unk_14 = source_position;
+        state->fade.owner = source_object;
+        source_position = source_object->position;
+        state->fade.anchor_position = source_position;
         anchor_x = source_position->x.w.i;
         position->x.w.i = anchor_x;
-        anchor = ((S_800B4C7C_1 *)state)->unk_14;
-        ((S_800B4C7C_1 *)state)->unk_18 = anchor_x;
+        anchor = state->fade.anchor_position;
+        state->fade.anchor_x = anchor_x;
         anchor_y = anchor->y.w.i;
         space = 0x20;
         position->y.w.i = anchor_y;
         text_style = flags & 0xF;
-        ((S_800B4C7C_1 *)state)->unk_1A = anchor_y;
-        anchor_z = ((ObjectPosition *)((S_800B4C7C_1 *)state)->unk_14)->z.w.i;
+        state->fade.anchor_y = anchor_y;
+        anchor_z = state->fade.anchor_position->z.w.i;
         number_style = text_style;
         position->z.w.i = anchor_z;
-        ((S_800B4C7C_1 *)state)->unk_1C = anchor_z;
-        text_link->source = ((void *)object) + 0x40;
+        state->fade.anchor_z = anchor_z;
+        text_link->source = state->glyphs;
         text = text_link->source;
         text_link->depth_bias = space;
         if (flags & 0x8000) {
-            ((S_800B4C7C_1 *)state)->unk_0E = 1;
+            state->fade.flashing = 1;
         }
         format = flags & 0xF0;
         /*
@@ -170,7 +151,7 @@ void *create_actor_value_popup(s32 flags, void *source_data, s16 value, u16 call
         } else {
             glyph_or_index = ~value;
             if (glyph_or_index > 0) {
-                ((S_800B4C7C_1 *)state)->unk_10 = 0x18;
+                state->fade.start_delay = 0x18;
             }
             build_positioned_text_glyphs(text, value_popup_label_texts[glyph_or_index], text_style);
         }
@@ -179,16 +160,16 @@ void *create_actor_value_popup(s32 flags, void *source_data, s16 value, u16 call
         if (callback_kind == 1) {
             callback = &update_attached_fading_effect;
             (object->update_callback) = callback;
-            text_metrics = find_record_list_end(text);
-            text_position = state + 0x20;
+            text_metrics = (TexturedCommand *)find_record_list_end(text);
+            text_position = state->glyphs;
         } else {
             callback = &update_anchored_fading_effect;
             (object->update_callback) = callback;
-            text_metrics = find_record_list_end(text);
-            text_position = state + 0x20;
+            text_metrics = (TexturedCommand *)find_record_list_end(text);
+            text_position = state->glyphs;
         }
-        offset_record_coordinates(text_position, 0x80 - ((s32) (text_metrics->unk_02 + 0x88) / 2),
-            (s16) ((0 - (s8) ((S_800B4C7C_1 *)state)->unk_23) - 4));
+        offset_record_coordinates(text_position, 0x80 - ((s32) (text_metrics->x + 0x88) / 2),
+            (s16) ((0 - state->glyphs[0].y) - 4));
         or_record_list_halfword_flags(text_position, 0x20);
     }
     return object;

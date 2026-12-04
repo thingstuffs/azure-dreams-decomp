@@ -74,15 +74,15 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
             - 0x20);
         height = actor->ground_height;
         height_delta -= height;
-        if (action->unk_90.parts.high >= height_delta) {
-            action->unk_90.parts.high = height_delta;
+        if (action->height_offset.parts.high >= height_delta) {
+            action->height_offset.parts.high = height_delta;
         } else {
-            action->unk_90.parts.high = action->unk_90.parts.high + 0xC;
-            if (height_delta < action->unk_90.parts.high) {
-                action->unk_90.parts.high = height_delta;
+            action->height_offset.parts.high = action->height_offset.parts.high + 0xC;
+            if (height_delta < action->height_offset.parts.high) {
+                action->height_offset.parts.high = height_delta;
             }
         }
-        if (action->unk_90.parts.high == 0) {
+        if (action->height_offset.parts.high == 0) {
             sprite->frameTable = uboat_aura_start_frames;
             select_sprite_entry(sprite, uboat_aura_start_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
             play_sound_if_enabled(0x800);

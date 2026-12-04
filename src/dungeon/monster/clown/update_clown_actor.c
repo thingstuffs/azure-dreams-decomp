@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "shared/audio_commands.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -146,7 +147,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
     } else {
         entity->fall_ticks = 0;
     }
-    entity->unk_90.value += motion->velocity_z.v;
+    entity->height_offset.value += motion->velocity_z.v;
 
     part_flags = sprite->flags;
     if (!(part_flags & 0x8000)) {
@@ -186,24 +187,24 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             if (!(entity->action_state_flags & 8)) {
                 sample_terrain_surface_height(((u16)motion->x.w.i), ((u16)motion->y.w.i),(s16)(state->ground_height - 0x20));
                 hover_limit = -0x20;
-                height_offset = entity->unk_90.parts.high;
-                height_bits = entity->unk_90.parts.high;
+                height_offset = entity->height_offset.parts.high;
+                height_bits = entity->height_offset.parts.high;
                 if (height_offset > hover_limit) {
-                    entity->unk_90.parts.high = height_bits - 8;
+                    entity->height_offset.parts.high = height_bits - 8;
                 } else if (height_offset < -0x28) {
-                    entity->unk_90.parts.high = height_bits + 8;
+                    entity->height_offset.parts.high = height_bits + 8;
                 }
             }
         } else {
             s32 bob_offset = entity->unk_A0.value;
             entity->unk_9E = 0;
             entity->unk_A0.value = 0;
-            entity->unk_90.value -= bob_offset;
+            entity->height_offset.value -= bob_offset;
             if (!(entity->action_state_flags & 8)) {
                 ground_delta = sample_terrain_surface_height(((u16)motion->x.w.i), ((u16)motion->y.w.i),(s16)(state->ground_height - 0x20)) -
                         state->ground_height;
-                if (ground_delta < entity->unk_90.parts.high) {
-                    entity->unk_90.parts.high = ground_delta;
+                if (ground_delta < entity->height_offset.parts.high) {
+                    entity->height_offset.parts.high = ground_delta;
                     entity->fall_ticks = 0;
                     motion->velocity_z.v = 0;
                     state->flags1C |= 0x8000000;
@@ -225,12 +226,12 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             s32 bob_offset = entity->unk_A0.value;
             entity->unk_9E = 0;
             entity->unk_A0.value = 0;
-            entity->unk_90.value -= bob_offset;
+            entity->height_offset.value -= bob_offset;
             if (!(entity->action_state_flags & 8)) {
                 ground_delta = sample_terrain_surface_height(((u16)motion->x.w.i), ((u16)motion->y.w.i),(s16)(state->ground_height - 0x20)) -
                         state->ground_height;
-                if (ground_delta < entity->unk_90.parts.high) {
-                    entity->unk_90.parts.high = ground_delta;
+                if (ground_delta < entity->height_offset.parts.high) {
+                    entity->height_offset.parts.high = ground_delta;
                     entity->fall_ticks = 0;
                     motion->velocity_z.v = 0;
                     state->flags1C |= 0x8000000;
@@ -247,12 +248,12 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
             if (!(entity->action_state_flags & 8)) {
                 sample_terrain_surface_height(((u16)motion->x.w.i), ((u16)motion->y.w.i),(s16)(state->ground_height - 0x20));
                 hover_limit = -0x20;
-                height_offset = entity->unk_90.parts.high;
-                height_bits = entity->unk_90.parts.high;
+                height_offset = entity->height_offset.parts.high;
+                height_bits = entity->height_offset.parts.high;
                 if (height_offset > hover_limit) {
-                    entity->unk_90.parts.high = height_bits - 8;
+                    entity->height_offset.parts.high = height_bits - 8;
                 } else if (height_offset < -0x28) {
-                    entity->unk_90.parts.high = height_bits + 8;
+                    entity->height_offset.parts.high = height_bits + 8;
                 }
             }
         }
@@ -264,13 +265,13 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         ground_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                (sprite->tile_y << 6) | 0x20,(s16)(state->ground_height - 0x20));
         if ((s16)ground_height < 0x200) {
-            entity->unk_90.parts.high =
-                entity->unk_90.parts.high + (state->ground_height - ground_height);
+            entity->height_offset.parts.high =
+                entity->height_offset.parts.high + (state->ground_height - ground_height);
             state->ground_height = ground_height;
         }
     }
 
-    motion->z.w.i = state->ground_height + entity->unk_90.parts.high -
+    motion->z.w.i = state->ground_height + entity->height_offset.parts.high -
                             entity->unk_A0.parts.high;
     sprite->flags |= 0x40;
 }
@@ -355,10 +356,10 @@ void dispatch_clown_actions(ActorRecord *actor, ObjectPosition *actor_context, S
             s16 offset_delta;
 
             begin_actor_move_to_target_facing(actor, actor_context, map_object, creature);
-            offset_delta = actor->unk_90.parts.high - actor->unk_A0.parts.high;
+            offset_delta = actor->height_offset.parts.high - actor->unk_A0.parts.high;
             actor->unk_A0.parts.high = 0;
             actor->unk_9E = 0;
-            actor->unk_90.parts.high = offset_delta;
+            actor->height_offset.parts.high = offset_delta;
             update_clown_parent_motion(actor, actor_context, map_object, creature);
             return;
         }
@@ -491,9 +492,9 @@ void advance_clown_path_step(ActorRecord *motion_state, ObjectPosition *unused, 
 
     if (entity->tile_x == path_state->path_x[path_state->unk_8A] &&
         entity->tile_y == path_state->path_y[path_state->unk_8A]) {
-        hp = motion_state->unk_90.parts.high;
+        hp = motion_state->height_offset.parts.high;
         energy = path_state->ground_height;
-        motion_state->unk_90.parts.high = hp + 0x20;
+        motion_state->height_offset.parts.high = hp + 0x20;
         step_index = path_state->unk_8A;
         path_state->ground_height = energy - 0x20;
         path_state->unk_8A = step_index + 1;
@@ -884,11 +885,11 @@ void finish_clown_tile_move(ActorRecord *state, ObjectPosition *motion, SpriteFr
         if ((check_actor_floor_trap(source, target) << 16) > 0) {
             state->unk_8C.handler = dispatch_clown_actions;
             if (g_dungeon_status.flags & 0x80) {
-                state->unk_90.parts.high = -0x20;
+                state->height_offset.parts.high = -0x20;
             }
         }
     } else if (g_dungeon_status.flags & 0x80) {
-        state->unk_90.parts.high = -0x20;
+        state->height_offset.parts.high = -0x20;
     }
 }
 
@@ -1318,11 +1319,11 @@ void advance_clown_status_action(ActorRecord *actor, ObjectPosition *context, Sp
             }
             if (actor_flags & 0x80000) {
                 begin_actor_move_to_target_facing(actor, context, render_record, actor_state);
-                value = actor->unk_90.parts.high;
+                value = actor->height_offset.parts.high;
                 value_offset = actor->unk_A0.parts.high;
                 actor->unk_A0.parts.high = 0;
                 actor->unk_9E = 0;
-                actor->unk_90.parts.high = value - value_offset;
+                actor->height_offset.parts.high = value - value_offset;
                 update_clown_parent_motion(actor, context, render_record, actor_state);
                 return;
             }
@@ -1451,11 +1452,11 @@ void advance_clown_mp_action(ActorRecord *actor, ObjectPosition *context, Sprite
             u16 pending_decrement;
 
             begin_actor_move_to_target_facing(actor, context, animation, entity);
-            stored_value = actor->unk_90.parts.high;
+            stored_value = actor->height_offset.parts.high;
             pending_decrement = actor->unk_A0.parts.high;
             actor->unk_A0.parts.high = 0;
             actor->unk_9E = 0;
-            actor->unk_90.parts.high = stored_value - pending_decrement;
+            actor->height_offset.parts.high = stored_value - pending_decrement;
             update_clown_parent_motion(actor, context, animation, entity);
             return;
         }

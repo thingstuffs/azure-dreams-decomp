@@ -83,7 +83,7 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         }
     }
 
-    (body->unk_90.value) += motion->velocity_z.v;
+    (body->height_offset.value) += motion->velocity_z.v;
     part_flags = sprite->flags;
     if (!(part_flags & 0x8000)) {
         value_bits = *(s16 *)(((u8 *)(&g_dungeon_status)) - 0x238) +
@@ -124,14 +124,14 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             landing_offset = (body->unk_A4.value);
             (body->unk_B0.halves.high.u) = 0;
             (body->unk_A4.value) = 0;
-            (body->unk_90.value) -= landing_offset;
+            (body->height_offset.value) -= landing_offset;
             if (!((body->action_state_flags) & 8)) {
                 landing_delta = sample_terrain_surface_height((u16)motion->x.w.i,
                     (u16)motion->y.w.i,
                             state->ground_height - 0x20) -
                         state->ground_height;
-                if (landing_delta < (body->unk_90.parts.high)) {
-                    (body->unk_90.parts.high) = landing_delta;
+                if (landing_delta < (body->height_offset.parts.high)) {
+                    (body->height_offset.parts.high) = landing_delta;
                     (body->fall_ticks) = 0;
                     motion->velocity_z.v = 0;
                     state->flags1C |= 0x08000000;
@@ -150,13 +150,13 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                     (u16)motion->y.w.i,
                             state->ground_height - 0x20) -
                         state->ground_height;
-                height_offset = (body->unk_90.parts.high);
+                height_offset = (body->height_offset.parts.high);
                 if (height_offset > floor_delta - 0x18) {
-                    (body->unk_90.parts.high) =
-                        (body->unk_90.parts.high) - 8;
+                    (body->height_offset.parts.high) =
+                        (body->height_offset.parts.high) - 8;
                 } else if (height_offset < floor_delta - 0x20) {
-                    (body->unk_90.parts.high) =
-                        (body->unk_90.parts.high) + 8;
+                    (body->height_offset.parts.high) =
+                        (body->height_offset.parts.high) + 8;
                 }
             }
         }
@@ -172,14 +172,14 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             bob_offset = (body->unk_A4.value);
             (body->unk_B0.halves.high.u) = 0;
             (body->unk_A4.value) = 0;
-            (body->unk_90.value) -= bob_offset;
+            (body->height_offset.value) -= bob_offset;
             if (!((body->action_state_flags) & 8)) {
                 floor_delta = sample_terrain_surface_height((u16)motion->x.w.i,
                     (u16)motion->y.w.i,
                             state->ground_height - 0x20) -
                         state->ground_height;
-                if (floor_delta < (body->unk_90.parts.high)) {
-                    (body->unk_90.parts.high) = floor_delta;
+                if (floor_delta < (body->height_offset.parts.high)) {
+                    (body->height_offset.parts.high) = floor_delta;
                     (body->fall_ticks) = 0;
                     motion->velocity_z.v = 0;
                     state->flags1C |= 0x08000000;
@@ -198,13 +198,13 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                     (u16)motion->y.w.i,
                             state->ground_height - 0x20) -
                         state->ground_height;
-                height_offset = (body->unk_90.parts.high);
+                height_offset = (body->height_offset.parts.high);
                 if (height_offset > floor_delta - 0x18) {
-                    (body->unk_90.parts.high) =
-                        (body->unk_90.parts.high) - 8;
+                    (body->height_offset.parts.high) =
+                        (body->height_offset.parts.high) - 8;
                 } else if (height_offset < floor_delta - 0x20) {
-                    (body->unk_90.parts.high) =
-                        (body->unk_90.parts.high) + 8;
+                    (body->height_offset.parts.high) =
+                        (body->height_offset.parts.high) + 8;
                 }
             }
         }
@@ -216,12 +216,12 @@ void update_garuda_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             (sprite->tile_y << 6) | 0x20,
             state->ground_height - 0x20);
         if ((s16)floor_delta < 0x200) {
-            (body->unk_90.parts.high) += state->ground_height - floor_delta;
+            (body->height_offset.parts.high) += state->ground_height - floor_delta;
             state->ground_height = floor_delta;
         }
     }
     motion->z.w.i = state->ground_height +
-        (body->unk_90.parts.high)
+        (body->height_offset.parts.high)
             - (body->unk_A4.halves.high.u);
     sprite->flags |= 0x40;
 }

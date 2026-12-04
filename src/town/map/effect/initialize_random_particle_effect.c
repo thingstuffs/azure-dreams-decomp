@@ -59,7 +59,7 @@ void initialize_random_particle_effect(TownObjectRecord *parent_core, ObjectPosi
     do {
         parent_core->unk_66 = quotient;
     } while (0);
-    parent_core->effect_radius = 0;
+    parent_core->angle_step = 0;
     child_index = 0;
     do {
         child_obj = allocate_list_node(0x136, &NODE_HEADER(parent_core)->next);

@@ -71,8 +71,6 @@ void update_spin_vertical_motion_and_bounces(TownObjectRecord *entity, ObjectPos
 /* update_turning_motion_and_timer.c */
 void update_turning_motion_and_timer(struct TownObjectRecord *actor, ObjectPosition *position, void *update_param, s32 check_param);
 
-extern s32 D_800D6ABC;
-extern s32 D_800D6AD0;
 
 extern s32 halfway_motion_heading_entries[];
 extern s32 bounce_launch_z_velocities[];

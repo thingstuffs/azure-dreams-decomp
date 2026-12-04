@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/dungeon_floor.h"
 #include "shared/game_state.h"
@@ -55,7 +56,7 @@ void populate_floor_item_records(void)
         saved_record = dungeon_ground_item_positions;
         item_state = (DungeonItemEntry *)((u8 *)dungeon_ground_items);
         do {
-            if (item_state->unk_00 != 0) {
+            if (item_state->subtype != 0) {
                 cycle_map_cell_flags(saved_record->x, saved_record->y, TILE_HAS_ITEM);
             }
             saved_record++;
@@ -166,7 +167,7 @@ main_loop:
             }
 
             item_state->kind = item_category;
-            item_state->unk_00 = item_subtype;
+            item_state->subtype = item_subtype;
             init_random_floor_item_parameters(item_state);
 
             do {
@@ -211,7 +212,7 @@ cleanup:
         cleanup_state = cleanup_base + count;
 cleanup_loop:
             cleanup_state->kind = ITEM_KIND_NONE;
-            (cleanup_state++)->unk_00 = 0;
+            (cleanup_state++)->subtype = 0;
             count++;
         if (count < 0x40) {
             goto cleanup_loop;
@@ -282,13 +283,13 @@ void init_random_floor_item_parameters(DungeonItemEntry *entity_data) {
     switch (case_value) {
     case ITEM_KIND_BALL:
         output_value = 1;
-        if (entity->unk_00 != ITEM_ACID_RAIN_BALL) {
+        if (entity->subtype != ITEM_ACID_RAIN_BALL) {
             output_value = (generate_random_value() & 7) | 4;
         }
         output_flags = -0x80;
         break;
     case ITEM_KIND_SWORD:
-        if (entity->unk_00 == ITEM_DARK_SWORD) {
+        if (entity->subtype == ITEM_DARK_SWORD) {
             output_flags |= 0x40;
         }
     case ITEM_KIND_SHIELD:
@@ -582,7 +583,7 @@ void generate_random_dungeon_item_drops(void)
         if (index == 64) {
             entry = (DungeonItemEntry *)((cell_index << 2) + (unsigned long)entry_base);
             cell_base = (floor_spawns_isolated_8028BC54_DungeonCell *)(cell_page + 0x36C8);
-            entry->unk_00 = type;
+            entry->subtype = type;
             entry->kind = ITEM_KIND_COIN;
             entry->flags = flag;
             entry->amount = amount;
@@ -638,7 +639,7 @@ void restore_spawns_and_place_floor_traps(void) {
     position = dungeon_floor_object_positions;
     do {
         if (meta[slot].kind == 0x13) {
-            existing_type = meta[slot].unk_00;
+            existing_type = meta[slot].subtype;
             availability = find_or_retain_sprite_resource_slot(existing_type, 1);
             if (availability != 0) {
                 object = load_monster_code_module(existing_type, availability, 1)
@@ -687,14 +688,14 @@ void restore_spawns_and_place_floor_traps(void) {
         if (meta[slot].kind == trap_state) {
             x = position[slot].x;
             y = position[slot].y;
-            trap_type = meta[slot].unk_00;
+            trap_type = meta[slot].subtype;
             spawn_variant = meta[slot].amount;
             spawn_marker = meta[slot].flags;
             spawn_height = -0x400;
         } else {
             if ((floor_loaded_content_flags[0] & 8) || slot >= spawn_limit) continue;
             meta[slot].kind = 0;
-            meta[slot].unk_00 = 0;
+            meta[slot].subtype = 0;
             trap_budget += generate_random_value() & 0xF;
             store_type = random_dungeon_range_16(1, 0x13);
             trap_type = store_type;
@@ -707,7 +708,7 @@ void restore_spawns_and_place_floor_traps(void) {
             trap_budget -= trap_cost;
             if (!((dungeon_floor_flags & 0x20000000) || ((u8)(trap_type - 0xF) >= 2))) continue;
             meta[slot].kind = trap_state;
-            meta[slot].unk_00 = store_type;
+            meta[slot].subtype = store_type;
             do {
             } while ((s16)select_dungeon_spawn_tile(&x, &y) < 0);
             position[slot].x = x;

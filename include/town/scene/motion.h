@@ -102,11 +102,8 @@ void apply_collider_z_response(struct MovingCollider *collider, ObjectPosition *
 
 void shift_scene_position_left_down(void);
 
-extern char D_8001610C[8];
 extern s32 D_80017954;
 extern s32 D_800190C0[3];
-extern s32 D_800CFD58;
-extern s32 D_800CFD98[];
 extern u8 D_800D756C[];
 extern u8 D_800D7574[];
 extern u8 D_800D759C[];

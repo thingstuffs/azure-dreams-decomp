@@ -77,13 +77,13 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
             select_sprite_entry(sprite, animation_table[direction_index], 0);
             body->action_state_flags |= 8;
             actor->flags1C &= 0xFFFBFFFF;
-            body->unk_90.parts.high += actor->ground_height;
+            body->height_offset.parts.high += actor->ground_height;
             actor->ground_height = 0;
         }
         {
             u16 next_state = body->action_phase;
             u16 state_or_height;
-            s32 height_offset = (u16)body->unk_90.parts.high;
+            s32 height_offset = (u16)body->height_offset.parts.high;
             s32 *sound_flags = &dungeon_floor_flags;
             body->unk_A0.value = 0;
             body->action_phase = next_state + 1;
@@ -173,7 +173,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
                     ((actor->facing - 0x400) >> 7) & 0x1C;
                 direction.y = (*(u16 *)(direction_entry + (2)));
 
-                body->unk_90.value += scaled_speed << 4;
+                body->height_offset.value += scaled_speed << 4;
                 motion->velocity_x.v = (direction.x * radial_speed) >> 4;
                 motion->velocity_y.v = (direction.y * radial_speed) >> 4;
             }
@@ -193,7 +193,7 @@ void update_monster_staged_motion(ActorRecord *body, ObjectPosition *motion, Spr
         motion->z.w.i = body->unk_B4.halves.high.u;
         motion->velocity_z.v = 0x280000;
         body->unk_A0.value = 0;
-        body->unk_90.parts.high = body->unk_B4.halves.high.u - 0x12C;
+        body->height_offset.parts.high = body->unk_B4.halves.high.u - 0x12C;
         sprite->scale_x = 0x600;
 
         for (attempt = 0; attempt < 0xA; attempt++) {

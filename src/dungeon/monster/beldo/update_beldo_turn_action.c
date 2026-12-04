@@ -95,11 +95,11 @@ void update_beldo_turn_action(ActorRecord *obj, ObjectPosition *motion, SpriteFr
             u16 pending_amount;
 
             begin_actor_move_to_target_facing(obj, motion, part, state);
-            previous_amount = obj->unk_90.parts.high;
+            previous_amount = obj->height_offset.parts.high;
             pending_amount = obj->unk_A0.parts.high;
             obj->unk_A0.parts.high = 0;
             obj->unk_9E = 0;
-            obj->unk_90.parts.high = previous_amount - pending_amount;
+            obj->height_offset.parts.high = previous_amount - pending_amount;
             func_801736B8(obj, motion, part, state);
             return;
         }

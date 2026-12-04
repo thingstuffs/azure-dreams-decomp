@@ -76,7 +76,7 @@ s32 advance_staged_entity_load(s32 unused, ActorRecord *entity);
 void advance_status_timers(ActorRecord *record);
 void begin_actor_display_action(void *actor, ObjectPosition *unused, SpriteFrameState *display, u8 *facing_variants);
 void begin_actor_spell_action(void *actor, void *effect_param, SpriteFrameState *target, u8 *direction_table, void *next_state);
-s32 cap_pending_actor_value_delta(void *entry);
+s32 cap_pending_actor_value_delta(ActorRecord *entry);
 s16 check_adjacent_tile_height_clearance(u16 x, u16 y, s32 z, void *skip_check);
 s32 check_entity_flag_20000000(u8 *entity);
 ActorRecord *choose_best_eligible_entry(SpriteFrameState *owner_arg, ActorRecord *start, s32 score_limit);

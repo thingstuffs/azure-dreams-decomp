@@ -6,7 +6,7 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-extern M2C_UNK restaurant_patty_kuinige_map_change_input;
+extern struct InputRecord restaurant_patty_kuinige_map_change_input;
 
 
 /* Dispatches IDs 0x3EB and 0x631, then invokes object callbacks with 0 and &restaurant_patty_kuinige_map_change_input. */

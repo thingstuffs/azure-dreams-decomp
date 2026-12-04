@@ -10,7 +10,6 @@
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 extern void func_80047784(SpriteFrameState *object, s16 table_index, s16 entry_index);
 extern void * get_unused_text_buffer(void);
-extern u8 * expand_text_control_codes();
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 #include "dungeon/player/object/action_state.h"
 #include "shared/sprite_frame_state.h"

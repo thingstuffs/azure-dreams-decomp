@@ -329,8 +329,8 @@ void render_map_cell_mesh(void) {
             }
         }
         {
-            void *coord_offset;
-            void *edge_count;
+            ScanEdge *edges;
+            u16 *edge_count;
             s32 base_color;
             void *ordering_table;
             s32 width_shift;
@@ -344,7 +344,7 @@ void render_map_cell_mesh(void) {
             u8 *render_buffer;
 
             render_input = packet + 8;
-            coord_offset = &scratch->edges[0].x;
+            edges = scratch->edges;
             base_color = *(s32 *)&((GameView *)packet)->tint.parts.tint_r;
             edge_count = &scratch->active_edges;
             scratch->color = base_color;
@@ -356,8 +356,8 @@ void render_map_cell_mesh(void) {
             {
 
                 flat_color = GAME_STATE->options.option_color;
-                draw_mode = GAME_STATE->options.unk_3184;
-                draw_flags = GAME_STATE->options.unk_3185;
+                draw_mode = GAME_STATE->options.draw_mode;
+                draw_flags = GAME_STATE->options.blend_enabled;
             }
             ordering_table = (u8 *)ordering_table + 0xB8;
             scratch->width_shift = width_shift;
@@ -378,7 +378,7 @@ void render_map_cell_mesh(void) {
             scratch->last_normal = 0xFFFF;
             scratch->packet_end = render_buffer;
             scratch->active_edges = 4U;
-            scratch->cur_y = (s16)init_polygon_edges(render_input, coord_offset, edge_count);
+            scratch->cur_y = (s16)init_polygon_edges(render_input, edges, edge_count);
         }
         if (scratch->active_edges != 0) {
             s32 tag_mask;

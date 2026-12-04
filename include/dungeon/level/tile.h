@@ -17,4 +17,6 @@
 #include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 #include "dungeon/level.h"
 
+ActorRecord *find_object_near_tile_height(s32 tile_x, s32 tile_y, s32 target_height);
+
 #endif

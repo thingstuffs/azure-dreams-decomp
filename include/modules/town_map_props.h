@@ -48,10 +48,8 @@ void *create_positioned_visual_object(TownPropPosition *position, void (*update)
 void cycle_prop_output_values(struct YorozuMeshProp *record, struct ObjectPosition *unused_position, struct LitMeshSprite *output, s32 unused_value2);
 #include "town/map/effect.h"
 void advance_actor_animation_pose(struct YorozuPoseProp *actor, struct ObjectPosition *pose, SpriteFrameState *animation);
-void select_record_entry_and_value(void *destination, void *animation, s16 mode);
 void *allocate_list_node(s32 object_type, void *list);
 s32 register_node(void *entry, void *registration_id);
-void advance_sprite_animation_and_textures(void *animation);
 #include "town/person.h"
 s32 service_script_controller(void);
 int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);

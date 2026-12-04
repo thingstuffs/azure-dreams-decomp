@@ -186,7 +186,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
                               (sprite->tile_y << 6) | 0x20,
                               actor->ground_height - 0x20);
         if (floor_height < 0x200) {
-            body->unk_90.parts.high += actor->ground_height - floor_height;
+            body->height_offset.parts.high += actor->ground_height - floor_height;
             actor->ground_height = floor_height;
         }
     }

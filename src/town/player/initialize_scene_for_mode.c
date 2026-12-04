@@ -135,7 +135,7 @@ void synchronize_mode_and_pending_callback(void) {
 
     if ((s32)NODE_HEADER(handler_state)->update_callback != (s32)noop_at_8008_ffc_0) {
         if (test_resident_bitmap_bit(F_player_mizugi) == 0) {
-            handler_state->unk_16 = 0;
+            handler_state->sprite_mode = 0;
             disabled_flag = test_resident_bitmap_bit(F_player_mizugi);
             if (disabled_flag != test_resident_bitmap_bit(F_player_mizugi_old)) {
                 mode_result = load_town_sprite_bundle();
@@ -143,7 +143,7 @@ void synchronize_mode_and_pending_callback(void) {
                 update_state->animation_resource = mode_result;
             }
         } else {
-            handler_state->unk_16 = 1;
+            handler_state->sprite_mode = 1;
             enabled_flag = test_resident_bitmap_bit(F_player_mizugi);
             if (enabled_flag != test_resident_bitmap_bit(F_player_mizugi_old)) {
                 s32 selected_mode;

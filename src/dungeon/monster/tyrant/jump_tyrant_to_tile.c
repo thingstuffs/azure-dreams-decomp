@@ -49,7 +49,7 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
 
     case 1:
         frames_left = jump->action_timer;
-        jump->unk_90.value -= jump->unk_A0.value;
+        jump->height_offset.value -= jump->unk_A0.value;
         if (frames_left != 0) {
             {
                 s32 target_x = sprite->tile_x << 6;
@@ -67,9 +67,9 @@ void jump_tyrant_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             jump->unk_A0.value += motion->velocity_z.v;
             motion->velocity_z.v += 0x60000;
         }
-        jump->unk_90.value += jump->unk_A0.value;
+        jump->height_offset.value += jump->unk_A0.value;
         if ((jump->action_timer) < 2) {
-            jump->unk_90.value = 0;
+            jump->height_offset.value = 0;
             jump->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             jump->action_phase++;

@@ -12,8 +12,6 @@ s32 check_record_flag_if_global_clear(void *record);
 extern s16 D_80017938;
 extern s16 D_80017944;
 extern s16 D_80017968;
-extern s32 *D_80017A98;
-extern s32 D_80017D64;
 extern u8 D_80019950[];
 extern s8 cherrl_house_scene02_default_script;
 extern s8 hospital_first_nurse_event_default_script[];

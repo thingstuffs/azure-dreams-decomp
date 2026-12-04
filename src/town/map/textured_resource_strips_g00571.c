@@ -59,11 +59,11 @@ s32 emit_bidirectional_angular_segments(MenuAnimationPhaseObject *object, Object
     global_base = &g_game_work;
     town = g_game_work.draw_buffer;
     output = town->packetCursor;
-    scratch->unk_20 = (u8 *)town + 0x8B0;
+    scratch->order_table = (u8 *)town + 0x8B0;
     origin_y = town_display_offset_y;
     origin_x = (u16)town_display_offset;
     context_data = sprite->source;
-    scratch->unk_118 = sprite->source;
+    scratch->texture_table = sprite->source;
     sprite->color.c.code = context_data->unk_01;
 
     angle_or_coord = (u8)object->phase;
@@ -428,7 +428,7 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     shade_view->unk_04 = (s8) shade;
                     shade_view->unk_2C = (s8) shade;
                 }
-                texture_entry = draw_state->unk_118 + ((((strip_index & 1) * 2) + ((s32) (texture_id
+                texture_entry = draw_state->texture_table + ((((strip_index & 1) * 2) + ((s32) (texture_id
                     << 0x10) >> 0xE)) * 0xC);
                 do {
                     POLY_FT4 *quad_view = (POLY_FT4 *)prim_buffer;
@@ -472,17 +472,17 @@ void *project_visible_textured_strips(MenuAnimationPhaseObject *origin, SpriteFr
                     quad_view->v2 =
                         (u8) (quad_view->v2 - 1);
                     quad_view->v3 = (u8) (quad_view->v3 - 1);
-                    AddPrim(draw_state->unk_20
-                        + (((u32) ((s32) (0 - ((texture_entry - draw_state->unk_118) * 0x55555555))
+                    AddPrim(draw_state->order_table
+                        + (((u32) ((s32) (0 - ((texture_entry - draw_state->texture_table) * 0x55555555))
                         >> 2) / 12U) * 4), prim_buffer);
                     bucket_index = (u32) ((s32) (0 - ((texture_entry
-                        - draw_state->unk_118) * 0x55555555)) >> 2) / 12U;
+                        - draw_state->texture_table) * 0x55555555)) >> 2) / 12U;
                     prim_buffer += 0x28;
                     bucket_offset = half_index * 4;
                     half_index += 1;
                     bucket_slot = (u8 **)(bucket_offset + (unsigned long)bucket_list);
                     texture_entry += 0xC;
-                    bucket_addr = draw_state->unk_20;
+                    bucket_addr = draw_state->order_table;
                     bucket_addr += bucket_index * 4;
                     *bucket_slot = bucket_addr;
                 } while (half_index < 2);

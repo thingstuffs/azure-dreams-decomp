@@ -92,7 +92,7 @@ finish:
                 return 1;
             }
             player->wait_object = NULL;
-            reference_tile_object.selected_item = (s32)(unsigned long)item;
+            reference_tile_object.selected_item = (u32)(unsigned long)item;
             begin_familiar_deployment_change(&player->actor, context, display, out_a, (s32) out_b);
             clear_player_linked_action_flags();
         }

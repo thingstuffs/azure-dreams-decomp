@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "dungeon/player/object/experience.h"
 #include "shared/object_node.h"
@@ -268,7 +269,7 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
         entity->fall_ticks++;
     }
 
-    entity->unk_90.value += motion->velocity_z.v;
+    entity->height_offset.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
@@ -276,13 +277,13 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
                               (s16)(actor->ground_height - 0x20));
         if (floor_height < 0x200) {
             actor_height = actor->ground_height;
-            if (entity->unk_90.parts.high + actor_height < floor_height) {
+            if (entity->height_offset.parts.high + actor_height < floor_height) {
                 actor->flags1C &= 0xF7FFFFFF;
             } else {
                 if (floor_height >= actor_height) {
-                    entity->unk_90.value = 0;
+                    entity->height_offset.value = 0;
                 } else {
-                    entity->unk_90.parts.high = floor_height - actor->ground_height;
+                    entity->height_offset.parts.high = floor_height - actor->ground_height;
                 }
 
                 motion->velocity_z.v = 0;
@@ -294,7 +295,7 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
                 floor_height = sample_terrain_surface_height(((u8)monster->tile_x << 6) | 0x20,
                                       (monster->tile_y << 6) | 0x20,
                                       (s16)(actor->ground_height - 0x20));
-                entity->unk_90.parts.high += actor->ground_height - floor_height;
+                entity->height_offset.parts.high += actor->ground_height - floor_height;
                 actor->ground_height = floor_height;
             }
         } else {
@@ -305,7 +306,7 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
     }
 
     motion->z.w.i =
-        actor->ground_height + entity->unk_90.parts.high;
+        actor->ground_height + entity->height_offset.parts.high;
     monster->flags |= 0x40;
 
 }
@@ -895,7 +896,7 @@ void finish_actor_step_and_status(ActorRecord *state_arg, ObjectPosition *positi
         advance_status_timers(entity);
         if ((check_actor_floor_trap(render_state, entity) << 0x10) > 0) {
             state->unk_8C.handler = dispatch_actor_turn_and_motion;
-            state->unk_90.value = 0;
+            state->height_offset.value = 0;
         }
     }
 }
@@ -934,7 +935,7 @@ void update_tile_movement_and_height(ActorRecord *action, ObjectPosition *motion
                         /* fall through */
     case 1:
         move_frames = action->unk_9E;
-        action->unk_90.value = (s32) (action->unk_90.value - action->unk_A0.value);
+        action->height_offset.value = (s32) (action->height_offset.value - action->unk_A0.value);
         if (move_frames != 0) {
             move_value = map_entry->tile_x;
             move_operand = motion->x.w.i;
@@ -953,21 +954,21 @@ void update_tile_movement_and_height(ActorRecord *action, ObjectPosition *motion
             if (action->unk_A4.halves.low.s == 3) {
                 action->unk_A0.value = (s32) ((0 - rsin(action->unk_9E * 0x155))
                     << 9);
-                action->unk_90.value += action->unk_A0.value;
+                action->height_offset.value += action->unk_A0.value;
             } else {
                 motion->velocity_z.v = 0;
                 height_frame = (action->unk_9E);
                 switch (height_frame) {
                 case 6:
                     flags_mask = 0xF7FF0000;
-                    action->unk_90.value = (s32) (0xFFFE0000 - ((action->unk_A4.halves.high.s
+                    action->height_offset.value = (s32) (0xFFFE0000 - ((action->unk_A4.halves.high.s
                         - action->unk_A8) << 0x10));
                     flags_mask |= 0xFFFF;
                     actor->flags1C = (actor->flags1C & flags_mask);
                     break;
                 case 5:
                     flags_mask = 0xF7FF0000;
-                    action->unk_90.value = (s32) (0 - ((action->unk_A4.halves.high.s
+                    action->height_offset.value = (s32) (0 - ((action->unk_A4.halves.high.s
                         - action->unk_A8) << 0x10));
                     flags_mask |= 0xFFFF;
                     actor->flags1C = (actor->flags1C & flags_mask);
@@ -975,15 +976,15 @@ void update_tile_movement_and_height(ActorRecord *action, ObjectPosition *motion
                 case 4:
                     scaled_height_delta = (action->unk_A4.halves.high.s
                         - action->unk_A8) * 3;
-                    action->unk_90.value = (s32) (0 - ((scaled_height_delta / 4) << 0x10));
+                    action->height_offset.value = (s32) (0 - ((scaled_height_delta / 4) << 0x10));
                     actor->flags1C = (actor->flags1C & ACTOR_GROUNDED_CLEAR_MASK);
                     break;
                 case 3:
-                    action->unk_90.value = (s32) (0 - ((((action->unk_A4.halves.high.s
+                    action->height_offset.value = (s32) (0 - ((((action->unk_A4.halves.high.s
                         - action->unk_A8) * 2) / 5) << 0x10));
                     break;
                 default:
-                    action->unk_90.value = 0;
+                    action->height_offset.value = 0;
                     break;
                 }
             }
@@ -991,7 +992,7 @@ void update_tile_movement_and_height(ActorRecord *action, ObjectPosition *motion
         next_move_frame = action->unk_9E - 1;
         action->unk_9E = next_move_frame;
         if (next_move_frame < 0) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags = (u16) (action->action_state_flags & 0xFFF7);
             actor->flags1C = (actor->flags1C | ACTOR_GROUNDED);
             action->action_phase = (u8) (action->action_phase + 1);
@@ -2153,7 +2154,7 @@ void create_radial_effect_bands(CB_80174D14_S_80C97514_0 *owner, ObjectPosition 
                 {
                     u8 *template_data;
                     template_data = block_radial_band_sprite_source_template;
-                    *(CB_80174724_Copy12 *)body->sprite_source = *(CB_80174724_Copy12 *)template_data;
+                    __builtin_memcpy(body->sprite_source, template_data, sizeof(body->sprite_source));
                 }
 
                 {

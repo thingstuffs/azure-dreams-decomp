@@ -112,7 +112,6 @@ typedef struct S_func_800241A8_6 {
 
 extern void CompMatrix(void *, void *, void *);
 extern void PushMatrix(void);
-extern void PopMatrix(void);
 extern void ReadRotMatrix(void *);
 extern void ScaleMatrix(void *, void *);
 extern void SetRotMatrix(void *);
@@ -396,14 +395,8 @@ s32 draw_chained_mesh_records(void *record, ObjectPosition *context, SpriteFrame
 }
 #include "shared/position_views.h"
 
-typedef struct GlobalState {
-    u8 pad[0x8D0];
-    u8 *next;
-} GlobalState;
-
 extern void CompMatrix(void *, void *, void *);
 extern void PushMatrix(void);
-extern void PopMatrix(void);
 extern void ReadRotMatrix(void *);
 extern void ScaleMatrix(void *, void *);
 extern void SetRotMatrix(void *);
@@ -411,20 +404,16 @@ extern void SetTransMatrix(void *);
 extern u32 RotTransPers(void *, void *, void *, void *);
 extern void RotMatrix(void *, void *);
 
-typedef struct GlobalRef {
-    GlobalState *cur;
-} GlobalRef;
-
 /* Projects points and adds brightness-scaled pixel primitives to the ordering table. */
 s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 view_matrix[8];
     void *model_matrix;
     ShadedQuadScratch *scratch;
     MATRIX *transform_matrix;
-    GlobalRef *global;
-    register GlobalState *state;
-    GlobalState *cur_state;
-    GlobalState *tag_state;
+    GameWork *global;
+    register void *cursor;
+    GpuContext *cur_state;
+    GpuLinkTag *tag;
     u8 *ordering_table;
     TILE_1 *point_packet;
     DR_MODE *draw_mode_packet;
@@ -440,7 +429,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
     u8 *tail;
     ObjectNodeHeader *tail_2;
 
-    global = (GlobalRef *)((GlobalState * *)(&g_game_work));
+    global = &g_game_work;
     scratch = SHADED_QUAD_SCRATCH;
     model_matrix = &scratch->local_matrix;
     transform_matrix = &scratch->composed_matrix;
@@ -462,12 +451,12 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
         ScaleMatrix(transform_matrix, &scratch->scale);
         SetTransMatrix(transform_matrix);
         SetRotMatrix(transform_matrix);
-        state = global->cur;
-        ordering_table = (u8 *)state;
-        state = (GlobalState *)state->next;
+        cursor = global->draw_buffer;
+        ordering_table = (u8 *)cursor;
+        cursor = ((GpuContext *)cursor)->packetCursor;
         ordering_table += 0xB0;
         scratch->ordering_table = (u32 *)ordering_table;
-        scratch->packet_cursor = state;
+        scratch->packet_cursor = cursor;
         point_index = 0;
         if (points->point_count > 0) {
             do {
@@ -475,12 +464,12 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                 scratch->position.vy = points->point_y[point_index];
                 vertex = &scratch->position;
                 component = (u16)points->point_z[point_index];
-                cur_state = global->cur;
+                cur_state = global->draw_buffer;
                 depth_cue = &scratch->depth_cue;
                 scratch->position.vz = component;
-                point_packet = (TILE_1 *)cur_state->next;
+                point_packet = (TILE_1 *)cur_state->packetCursor;
                 projection_flags = &scratch->gte_flag;
-                cur_state->next = (u8 *)(point_packet + 1);
+                cur_state->packetCursor = point_packet + 1;
                 depth = RotTransPers(vertex, &point_packet->x0,
                                       depth_cue, projection_flags);
                 scratch->ot_index = depth;
@@ -504,17 +493,17 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
                     tail = (u8 *)((u32)scratch->ot_index * 4);
                     tail += (u32)scratch->ordering_table;
                     ((GpuLinkTag *)tail)->addr = (u32)point_packet;
-                    draw_mode_packet = (DR_MODE *)global->cur->next;
-                    global->cur->next = (u8 *)(draw_mode_packet + 1);
+                    draw_mode_packet = (DR_MODE *)global->draw_buffer->packetCursor;
+                    global->draw_buffer->packetCursor = draw_mode_packet + 1;
                     SetDrawMode(draw_mode_packet, 0, 0,
                                   GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
                     ((GpuLinkTag *)draw_mode_packet)->addr =
                         ((GpuLinkTag *)((u8 *)scratch->ordering_table +
                                (u32)scratch->ot_index * 4))->addr;
-                    tag_state = (GlobalState *)((u32)scratch->ot_index * 4);
-                    tag_state = (GlobalState *)((u8 *)tag_state +
+                    tag = (GpuLinkTag *)((u32)scratch->ot_index * 4);
+                    tag = (GpuLinkTag *)((u8 *)tag +
                                                 (u32)scratch->ordering_table);
-                    ((GpuLinkTag *)tag_state)->addr = (u32)draw_mode_packet;
+                    tag->addr = (u32)draw_mode_packet;
                     point_count = points->point_count;
                 } else {
                     point_count = points->point_count;

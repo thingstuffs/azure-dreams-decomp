@@ -83,7 +83,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
     ObjectNodeHeader *effect;
     ActorImpactEffectBody *effect_state;
     struct SpriteFrameState *target_sprite;
-    void (*callback)(void);
+    void (*callback)(ActorImpactEffectBody *, void *, SpriteFrameState *);
     ActorRecord *player_state;
     ActorRecord *special_target;
     s32 offset_x;
@@ -245,7 +245,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
 
         if (body->action_state_flags & 0x8000) {
             particle_count = 7;
-            callback = (void *)D_801740FC;
+            callback = tick_object_motion_and_expire;
             do {
                 effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
                 if (effect != 0) {

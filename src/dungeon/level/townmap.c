@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 /* Map resource loading, linked display objects, marker updates, and building selection input. */
 
 struct ObjectNodeHeader;

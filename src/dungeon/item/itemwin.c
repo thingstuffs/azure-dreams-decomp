@@ -3,6 +3,7 @@
 #include "shared/object_node.h"
 #include "dungeon/item.h"
 #include "dungeon/item/itemwin.h"
+#include "dungeon/menu/state.h"
 #include "records/Rec_func_80025D28_arg0.h"
 #include "shared/item_ids.h"
 #include "shared/item_menu.h"
@@ -10,6 +11,7 @@
 #include "engine/graphics.h"
 #include "engine/texture.h"
 #include "engine/util/field_buffer.h"
+#include "sdk/strcpy.h"
 
 
 /*
@@ -41,23 +43,21 @@ s32 inventory_menu_returns_zero(void *menu) { return 0; }
 void restore_item_text_before_edit(void *item_object)
 {
     s32 category;
-    s32 subobject_base;
-    ovl_1830850_818108B8_S_800258B8_0 *object = item_object;
-    ovl_1830850_818108B8_S_800258B8_1 *subobject;
+    ItemWindowBody *object = (ItemWindowBody *)item_object;
+    ItemViewBody *subobject;
 
-    subobject_base = object->unk_14;
-    category = object->unk_0C;
-    subobject = (void *)(subobject_base + 0x20);
+    category = object->item_kind;
+    subobject = NODE_BODY(object->owner);
     if (category != ITEM_KIND_FAMILIAR) {
-        if (subobject->unk_08 != 0) {
-            free_item_data_slot(category, subobject->unk_1C);
-            item_category_groups[object->unk_0C]
-            .records[subobject->unk_1C].value =
-                subobject->unk_08;
+        if (subobject->fallback_text != 0) {
+            free_item_data_slot(category, subobject->item_index);
+            item_category_groups[object->item_kind]
+            .records[subobject->item_index].value =
+                (s32)(unsigned long)subobject->fallback_text;
             return;
         }
     }
-    strcpy(object->unk_88, (u8 *)object + 0x78);
+    strcpy(object->item_text, object->text_backup);
 }
 
 /*
@@ -307,15 +307,16 @@ void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart *
 void initialize_text_editor_context(void *object, s32 range_start, s32 initial_value, s32 text_addr)
 {
     u8 *data = object;
+    ItemWindowBody *window = (ItemWindowBody *)object;
 
     init_large_editor_descriptor(*(s32 *)(data + 0x74));
     init_small_editor_descriptor(*(s32 *)(data + 0x74) + 0xC);
-    *(s32 *)(data + 0x0C) = initial_value;
+    window->item_kind = initial_value;
     *(s32 *)(data + 0x14) = range_start;
     *(s32 *)(data + 0x18) = range_start + 0x20;
-    *(s32 *)(data + 0x88) = text_addr;
-    strcpy(data + 0x78, text_addr);
-    *(s32 **)(data - 0x10) = (void *)step_inventory_open_animation;
+    window->item_text = (char *)(unsigned long)text_addr;
+    strcpy(window->text_backup, window->item_text);
+    NODE_HEADER(window)->update_callback = step_inventory_open_animation;
 }
 
 /*

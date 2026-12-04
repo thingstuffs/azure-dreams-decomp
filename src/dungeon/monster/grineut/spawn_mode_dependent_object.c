@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
@@ -192,7 +193,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks = entity->fall_ticks + 1;
     }
-    entity->unk_90.value += motion->velocity_z.v;
+    entity->height_offset.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         ground_height = ((s16)sample_terrain_surface_height((u16)motion->x.w.i,
@@ -200,10 +201,10 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                                (s16)(entity_base->ground_height - 0x20)));
         if (ground_height < 0x200) {
             base_height = entity_base->ground_height;
-            if (entity->unk_90.parts.high + base_height < ground_height) {
+            if (entity->height_offset.parts.high + base_height < ground_height) {
                 entity_base->flags1C &= 0xF7FFFFFF;
             } else if (ground_height >= base_height) {
-                entity->unk_90.value = 0;
+                entity->height_offset.value = 0;
                 motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
@@ -211,7 +212,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                 motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
-                entity->unk_90.parts.high = ground_height - entity_base->ground_height;
+                entity->height_offset.parts.high = ground_height - entity_base->ground_height;
             }
 
             entity_flags = entity_base->flags1C;
@@ -221,7 +222,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                     (part->tile_x << 6) | 0x20,
                     (part->tile_y << 6) | 0x20,
                     (s16)(entity_base->ground_height - 0x20)));
-                entity->unk_90.parts.high +=
+                entity->height_offset.parts.high +=
                     entity_base->ground_height - ground_height;
                 entity_base->ground_height = ground_height;
             }
@@ -232,7 +233,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         entity_base->flags1C &= 0xF7FFFFFF;
     }
 
-    motion->z.w.i = entity_base->ground_height + entity->unk_90.parts.high;
+    motion->z.w.i = entity_base->ground_height + entity->height_offset.parts.high;
     part->flags |= 0x40;
 
     return;
@@ -930,10 +931,10 @@ void move_grineut_to_tile(ActorRecord *state, ObjectPosition *motion, SpriteFram
             return;
         }
         state->unk_8C.handler = &dispatch_grineut_actions;
-        state->unk_90.value = 0;
+        state->height_offset.value = 0;
     }
     if (g_dungeon_status.flags & 0x80) {
-        state->unk_90.parts.high = 0;
+        state->height_offset.parts.high = 0;
     }
 }
 
@@ -972,7 +973,7 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     case 1:
         move_ticks = body->unk_A8;
-        body->unk_90.value -= body->unk_A4.value;
+        body->height_offset.value -= body->unk_A4.value;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
@@ -991,18 +992,18 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                 (-rsin(body->unk_A8 * 0x199)) << 10;
         }
 
-        height_offset = body->unk_90.value;
+        height_offset = body->height_offset.value;
         arc_offset = body->unk_A4.value;
         next_move_ticks = (u16)body->unk_A8;
         height_offset += arc_offset;
         next_move_ticks -= 1;
         body->unk_A8 = next_move_ticks;
-        body->unk_90.value = height_offset;
+        body->height_offset.value = height_offset;
         if ((next_move_ticks << 16) >= 0) {
             break;
         }
 
-        body->unk_90.value = 0;
+        body->height_offset.value = 0;
         body->action_state_flags &= 0xFFF7;
         actor->flags1C |= 0x08000000;
         body->action_phase++;
@@ -1140,7 +1141,7 @@ void advance_grineut_attack_step(ActorRecord *action, ObjectPosition *motion, Sp
             z_velocity += 0x20000;
         }
         motion->velocity_z.v = z_velocity;
-        action->unk_90.value += z_velocity;
+        action->height_offset.value += z_velocity;
 
         if (action->action_timer == 0x11) {
             play_sound_if_enabled(0x808);

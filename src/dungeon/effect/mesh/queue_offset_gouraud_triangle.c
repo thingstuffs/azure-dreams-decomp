@@ -3,39 +3,7 @@
 #include "shared/game_work.h"
 #include "dungeon/effect/mesh.h"
 #include "sdk/libgpu.h"
-
-typedef struct Packet81976CB0 {
-    u8 link_bytes[3];
-    u8 type;
-    u8 x0_hi;
-    u8 x0_mid;
-    u8 x0_lo;
-    u8 unk7;
-    u16 u8;
-    u16 uA;
-    u8 color0;
-    u8 color1;
-    u16 clut;
-    u8 x1_hi;
-    u8 x1_mid;
-    u8 x1_lo;
-    u8 pad13;
-    u16 u14;
-    u16 u16;
-    u8 color2;
-    u8 color3;
-    u16 random;
-    u8 x2_hi;
-    u8 x2_mid;
-    u8 x2_lo;
-    u8 pad1F;
-    u16 u20;
-    u16 u22;
-    u8 color4;
-    u8 color5;
-    u8 pad26[2];
-} Packet81976CB0;
-
+#include "sdk/libgpu_packets.h"
 
 extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *, void *);
 
@@ -47,7 +15,7 @@ extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *,
 s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vertex_color2)
 {
     GpuContext *state;
-    Packet81976CB0 *packet;
+    POLY_GT3 *packet;
     RadialBandQuadScratch *scratch = RADIAL_BAND_SCRATCH;
     MeshEffectOrigin *vertex_offset;
     void *screen_xy1;
@@ -60,29 +28,29 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
     packet = state->packetCursor;
     state->packetCursor = packet + 1;
 
-    packet->type = 9;
-    packet->unk7 = 0x36;
-    packet->random = GetTPage(0, 3, 0x300, 0x100);
+    ((GpuLinkTag *)&packet->tag)->len = 9;
+    packet->code = 0x36;
+    packet->tpage = GetTPage(0, 3, 0x300, 0x100);
     screen_xy1 = &scratch->screen[1];
     screen_xy2 = &scratch->screen[2];
     depth_cue = &scratch->depth_cue;
     transform_flags = scratch;
     packet->clut = 0x7DCF;
-    packet->color0 = 0xC0;
-    packet->color1 = 0x7F;
-    packet->color2 = 0xFF;
-    packet->color3 = 0x40;
-    packet->color4 = 0xFF;
-    packet->color5 = 0x7F;
-    packet->x0_hi = vertex_color0 >> 16;
-    packet->x0_mid = vertex_color0 >> 8;
-    packet->x0_lo = vertex_color0;
-    packet->x1_hi = vertex_color1 >> 16;
-    packet->x1_mid = vertex_color1 >> 8;
-    packet->x1_lo = vertex_color1;
-    packet->x2_hi = vertex_color2 >> 16;
-    packet->x2_mid = vertex_color2 >> 8;
-    packet->x2_lo = vertex_color2;
+    packet->u0 = 0xC0;
+    packet->v0 = 0x7F;
+    packet->u1 = 0xFF;
+    packet->v1 = 0x40;
+    packet->u2 = 0xFF;
+    packet->v2 = 0x7F;
+    packet->r0 = vertex_color0 >> 16;
+    packet->g0 = vertex_color0 >> 8;
+    packet->b0 = vertex_color0;
+    packet->r1 = vertex_color1 >> 16;
+    packet->g1 = vertex_color1 >> 8;
+    packet->b1 = vertex_color1;
+    packet->r2 = vertex_color2 >> 16;
+    packet->g2 = vertex_color2 >> 8;
+    packet->b2 = vertex_color2;
 
     vertex_offset = effect_position_source;
     scratch->vertices[0].vx = (scratch->positions[0].vx + vertex_offset->x.v) >> 16;
@@ -101,16 +69,16 @@ s32 queue_offset_gouraud_triangle(s32 vertex_color0, s32 vertex_color1, s32 vert
         &scratch->vertices[2], &scratch->screen[0],
         screen_xy1, screen_xy2, depth_cue, transform_flags);
 
-    packet->u8 = scratch->screen[0].x;
-    packet->uA = scratch->screen[0].y;
-    packet->u14 = scratch->screen[1].x;
-    packet->u16 = scratch->screen[1].y;
-    packet->u20 = scratch->screen[2].x;
-    packet->u22 = scratch->screen[2].y;
+    packet->x0 = scratch->screen[0].x;
+    packet->y0 = scratch->screen[0].y;
+    packet->x1 = scratch->screen[1].x;
+    packet->y1 = scratch->screen[1].y;
+    packet->x2 = scratch->screen[2].x;
+    packet->y2 = scratch->screen[2].y;
 
     if (scratch->ot_index < 0x1E0U) {
         u32 ordering_link = scratch->ordering_table[scratch->ot_index];
-        *(u32 *)packet = (*(u32 *)packet & 0xFF000000) | (ordering_link & 0x00FFFFFF);
+        packet->tag = (packet->tag & 0xFF000000) | (ordering_link & 0x00FFFFFF);
         scratch->ordering_table[scratch->ot_index] =
             (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
             ((u32)packet & 0x00FFFFFF);

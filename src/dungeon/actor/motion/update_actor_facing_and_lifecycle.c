@@ -65,7 +65,7 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
 
     motion->x.v += motion->velocity_x.v;
     motion->y.v += motion->velocity_y.v;
-    body->unk_90.value += motion->velocity_z.v;
+    body->height_offset.value += motion->velocity_z.v;
 
     part_flags = part->flags;
     adjusted_flags = part_flags & 0x8000;
@@ -111,32 +111,32 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
                 s16 height;
                 sample_terrain_surface_height(((u16) motion->x.w.i), ((u16) motion->y.w.i),
                     secondary->ground_height - 0x20);
-                height = body->unk_90.parts.high;
+                height = body->height_offset.parts.high;
                 if (min_height < height) {
-                    body->unk_90.parts.high -= 8;
+                    body->height_offset.parts.high -= 8;
                 }
                 else if (height < -0x28) {
-                    body->unk_90.parts.high += 8;
+                    body->height_offset.parts.high += 8;
                 }
             }
         } else {
             s32 height_adjustment = body->unk_A0.value;
             body->unk_9E = 0;
             body->unk_A0.value = 0;
-            body->unk_90.value -= height_adjustment;
+            body->height_offset.value -= height_adjustment;
             if (!(body->action_state_flags & 8)) {
                 target_height = sample_terrain_surface_height(((u16) motion->x.w.i),
                     ((u16) motion->y.w.i),
                     secondary->ground_height - 0x20) -
                     secondary->ground_height;
-                old_height = body->unk_90.parts.high;
-                if (body->unk_90.parts.high < target_height) {
-                    body->unk_90.parts.high = old_height + 8;
-                    if (target_height < body->unk_90.parts.high) {
-                        body->unk_90.parts.high = target_height;
+                old_height = body->height_offset.parts.high;
+                if (body->height_offset.parts.high < target_height) {
+                    body->height_offset.parts.high = old_height + 8;
+                    if (target_height < body->height_offset.parts.high) {
+                        body->height_offset.parts.high = target_height;
                     }
                 } else {
-                    body->unk_90.parts.high = target_height;
+                    body->height_offset.parts.high = target_height;
                 }
             }
         }
@@ -161,13 +161,13 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
                 (part->tile_y << 6) | 0x20,
                 secondary->ground_height - 0x20);
             if (target_height < 0x200) {
-                body->unk_90.parts.high += secondary->ground_height - target_height;
+                body->height_offset.parts.high += secondary->ground_height - target_height;
                 secondary->ground_height = target_height;
             }
         }
     }
 
     motion->z.w.i = secondary->ground_height +
-        body->unk_90.parts.high - body->unk_A0.parts.high;
+        body->height_offset.parts.high - body->unk_A0.parts.high;
     part->flags |= 0x40;
 }

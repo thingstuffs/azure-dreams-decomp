@@ -62,10 +62,9 @@ typedef union TrailCoord {
     struct { u16 fraction; TrailHalf whole; } parts;
 } TrailCoord;
 typedef struct TrailVector { TrailCoord x, y, z; } TrailVector;
-typedef struct TrailMotion { TrailVector position, velocity; } TrailMotion;
 typedef struct TrailPoint { u16 x, y, z, pad; } TrailPoint;
 typedef struct ActorTrailWork {
-    /* 0x00 */ TrailMotion *target;
+    /* 0x00 */ TrailVector *target;
     /* 0x04 */ ActorRecord *owner;
     /* 0x08 */ ObjectNodeHeader *follow;
     /* 0x0C */ TrailVector position;
@@ -78,7 +77,14 @@ typedef struct ActorTrailWork {
     /* 0x6E */ TrailHalf shade_offset;
 } ActorTrailWork;
 
-void update_position_history_and_shading(ActorTrailWork *obj, TrailMotion *coords_out, SpriteFrameState *rgb);
+/* The linked graphic chain shares the trail history and stores its own effect option. */
+typedef struct LinkedGraphicTrailBody {
+    ActorTrailWork trail;
+    u8 pad_70[2];
+    s16 effect_option;
+} LinkedGraphicTrailBody;
+
+void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source);
 
 void update_actor_commands_and_facing(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_data);
 

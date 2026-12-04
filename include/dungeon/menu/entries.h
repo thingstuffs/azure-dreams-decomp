@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_1831CD8_H
 struct ItemMenuPart;
 struct DisplayPositionWords;
+struct ItemViewBody;
 #include "common.h"
 #include "shared/gpu_packets.h"
 #include "slus/display_commands.h"
@@ -21,49 +22,6 @@ typedef struct ovl_1831cd8_818123E4_S_800273E4_0 {
     s32 unk_04;
     s32 unk_08;
 } ovl_1831cd8_818123E4_S_800273E4_0;
-typedef struct ovl_1831cd8_818124F0_S_800274F0_Nested {
-    u8 pad[0x28];
-    void *unk28;
-} ovl_1831cd8_818124F0_S_800274F0_Nested;
-typedef struct ovl_1831cd8_818124F0_S_800274F0_Arg {
-    s32 unk0;
-    s32 unk4;
-    s32 unk8;
-    s32 unkC;
-    s32 unk10;
-    s32 unk14;
-    u8 pad18[0x10];
-    void *unk28;
-    u8 pad2C[0x0C];
-    u8 unk38;
-    u8 pad39[3];
-    s32 unk3C;
-    u8 *unk40;
-    void *unk44;
-    ovl_1831cd8_818124F0_S_800274F0_Nested *unk48;
-    u8 pad4C[0x3C];
-    struct MenuPanelParts *entries;
-} ovl_1831cd8_818124F0_S_800274F0_Arg;
-typedef struct ovl_1831cd8_818127A8_S_800277A8_1_pre {
-    void (*unk_00)(s32 *);
-    u8 pad_04[0xC];
-} ovl_1831cd8_818127A8_S_800277A8_1_pre;
-typedef struct ovl_1831cd8_818127A8_S_800277A8_1 {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    u8 pad_10[0x4];
-    s32 unk_14;
-    u8 pad_18[0x10];
-    s32 unk_28;
-    u8 pad_2C[0x10];
-    s32 unk_3C;
-    s32 unk_40;
-    s32 unk_44;
-    u8 pad_48[0x40];
-    struct MenuPanelParts *entries;
-} ovl_1831cd8_818127A8_S_800277A8_1;
 /* The resource name combines a shared prefix and a row-specific suffix. */
 typedef struct MenuRowName {
     s32 prefix;
@@ -119,7 +77,8 @@ typedef struct MenuProgressState {
     s32 current;
     s32 maximum;
     s32 cell_index;
-    u8 pad0C[8];
+    s32 repeat_ticks;
+    u8 pad10[4];
     s32 mode;
     s32 initial_resource_kind;
     u8 pad1C[4];
@@ -129,7 +88,7 @@ typedef struct MenuProgressState {
     FrameState cursor;
     MenuPanelResource resource;
     ObjectNodeHeader *parent;
-    void *parent_body;
+    struct ItemViewBody *parent_body;
     MenuProgressCommands *commands;
     u8 pad50[0x10];
     MenuFadeTransform fade_storage;
@@ -161,10 +120,6 @@ typedef struct MenuPanelBody {
     MenuProgressState progress;
     s32 buffers[7];
 } MenuPanelBody;
-typedef struct ovl_1831cd8_818133B4_S_800283B4_2 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-} ovl_1831cd8_818133B4_S_800283B4_2;
 /* The pooled object passes its embedded menu display through the header's sprite slot. */
 typedef struct MenuPanelNode {
     ObjectNodeHeader header;
@@ -197,10 +152,11 @@ short SD_Call(int flags);
 extern void *get_second_work_value(void *);
 extern void set_item_state_from_object(void *);
 extern u32 has_available_object(void *);
-extern void (*menu_enabled_callbacks[2])(void *);
-extern void (*menu_update_callbacks[2])(void *);
-extern void (*menu_countdown_callbacks[2])(void *);
-extern void (*menu_page_countdown_callbacks[2])(void *);
+typedef void (*MenuProgressCallback)(MenuProgressState *state);
+extern MenuProgressCallback menu_enabled_callbacks[2];
+extern MenuProgressCallback menu_update_callbacks[2];
+extern MenuProgressCallback menu_countdown_callbacks[2];
+extern MenuProgressCallback menu_page_countdown_callbacks[2];
 s32 advance_timed_tagged_stream(FrameState *state);
 union SpriteColor;
 void *func_800499E8(u8 *cmd, const RECT *rect, const union SpriteColor *tint);
@@ -242,8 +198,8 @@ void *rebuild_menu_resource(Rec_func_80027328_arg0 *record, s32 resource_arg);
 void *refresh_menu_derived_value(ovl_1831cd8_818123E4_S_800273E4_0 *state, s32 replacementInput, s32 calculationInput);
 void dispatch_menu_state_update(s32 *state, s32 mode, s32 value, s32 extra_value);
 void reset_menu_countdown_object(void *record);
-void handle_menu_grid_input(ovl_1831cd8_818124F0_S_800274F0_Arg *menu);
-void handle_menu_button_input(void *menu);
+void handle_menu_grid_input(MenuProgressState *menu);
+void handle_menu_button_input(MenuProgressState *menu);
 void invoke_enabled_menu_callback(MenuProgressState *record);
 void update_enabled_menu_callback(MenuProgressState *record);
 void advance_enabled_menu_stream(MenuProgressState *record);

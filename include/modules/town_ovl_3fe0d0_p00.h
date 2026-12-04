@@ -40,7 +40,6 @@ typedef union { PointerRecord record; s32 *pointers[3]; s32 *pointer; } ScenePoi
 extern u8 D_80016178[3];
 extern s32 D_80017720[3];
 extern ScenePointerStorage birth_step_data_slot;
-extern s32 D_80017B88[3];
 
 extern u8 scene_mode_event_data[];
 extern s32 D_80017E66[3];

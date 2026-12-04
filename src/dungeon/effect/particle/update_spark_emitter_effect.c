@@ -1,4 +1,5 @@
 #include "slus.h"
+#include "dungeon/effect/screen.h"
 #include "shared/object_node.h"
 #include "dungeon/effect/particle.h"
 #include "shared/sprite_frame_state.h"
@@ -16,7 +17,6 @@
    /* source in update_spark_emitter_effect */
 
 M2C_UNK func_800245BC();
-void apply_attack_power_and_element_effects();
 extern M2C_UNK spark_particle_update_address;
 
 /* Spawns particles, moves the effect, and restores its owner after the fade. */
@@ -118,7 +118,7 @@ loop_effects:
                         s32 coordinate;
 
                         spark->remaining_ticks = 0xD;
-                        owner_position = NODE_HEADER(effect->unk_30)->position;
+                        owner_position = NODE_HEADER(effect->target)->position;
                         particle->update_callback = &spark_particle_update_address;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
@@ -160,7 +160,7 @@ loop_effects:
 
                         spark = NODE_BODY(particle);
                         spark->remaining_ticks = random_offset;
-                        owner_position = NODE_HEADER(effect->unk_30)->position;
+                        owner_position = NODE_HEADER(effect->target)->position;
                         particle->update_callback = &spark_particle_update_address;
                         register_node(particle, project_sprite_chain);
                         sprite = particle->sprite;
@@ -196,10 +196,10 @@ loop_effects:
                 } while (effect_index < 2);
                 effect_type = effect->chain_index;
                 if (effect_type == 4) {
-                    apply_attack_power_and_element_effects(effect->unk_30, 0x10, effect->spell_variant, 1,
-                        (s32) (s16) (effect->direction << 9), effect->unk_2C, 2);
+                    apply_attack_power_and_element_effects(effect->target, 0x10, effect->spell_variant, 1,
+                        (s32) (s16) (effect->direction << 9), effect->caster, 2);
                     if (effect->chain_index == effect_type) {
-                        owner = effect->unk_30;
+                        owner = effect->target;
                         effect->state = 1;
                         owner_sprite = NODE_HEADER(owner)->sprite;
                         owner->flags1C = (owner->flags1C | 0x10000000);
@@ -225,7 +225,7 @@ loop_effects:
         {
 
             if ((check_adjacent_tile_height_clearance(((u16) position->x.w.i), ((u16) position->y.w.i),
-                (s16) ((u16) position->z.w.i), effect->unk_30) << 0x10) == 0) {
+                (s16) ((u16) position->z.w.i), effect->target) << 0x10) == 0) {
                 {
                     s32 velocity = effect->velocity_x;
                     position->x.v = (s32) (position->x.v
@@ -248,9 +248,9 @@ loop_effects:
         effect->timer = fade_ticks;
         if ((s16) fade_ticks >= 0x15) {
             if ((effect->chain_index == 4) && (effect->has_target == state)) {
-                owner_flags = effect->unk_30;
+                owner_flags = effect->target;
                 owner_flags->flags1C = (owner_flags->flags1C & 0xEFFFFFFF);
-                owner_sprite = NODE_HEADER(effect->unk_30)->sprite;
+                owner_sprite = NODE_HEADER(effect->target)->sprite;
                 owner_sprite->color.c.b = 0x80;
                 owner_sprite->color.c.g = 0x80;
                 owner_sprite->color.c.r = 0x80;

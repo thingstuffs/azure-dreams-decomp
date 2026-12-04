@@ -18,7 +18,7 @@ struct ObjectNodeHeader;
 
 extern void copy_entity_record(void *, void *);
 extern void insert_node_before_primary_actor(struct ObjectNodeHeader *);
-extern u8 *find_monster_entry_by_type_and_id(s32, s32); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
+extern u8 *find_monster_entry_by_type_and_id(s32, s32); /* Unprototyped: this call retains its local argument widths */
 
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 #include "dungeon/player/object/action_state.h"

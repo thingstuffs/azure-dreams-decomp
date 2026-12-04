@@ -33,7 +33,7 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
         body->action_phase++;
 
     case 1:
-        body->unk_90.value -= body->unk_A0.value;
+        body->height_offset.value -= body->unk_A0.value;
         if (body->unk_A4.halves.low.s != 0) {
             {
                 s32 target_x = sprite->tile_x << 6;
@@ -53,11 +53,11 @@ void advance_actor_hop_to_tile(ActorRecord *body, ObjectPosition *position, Spri
                 (-rsin(body->unk_A4.halves.low.s * 292)) << 9;
         }
 
-        body->unk_90.value += body->unk_A0.value;
+        body->height_offset.value += body->unk_A0.value;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         body->unk_A4.halves.low.s--;
         if (body->unk_A4.halves.low.s < 0) {
-            body->unk_90.value = 0;
+            body->height_offset.value = 0;
             body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;

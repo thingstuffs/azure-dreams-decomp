@@ -1,4 +1,5 @@
 #include "dungeon/effect/sprite.h"
+#include "dungeon/effect/screen.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "sdk/libc.h"
@@ -59,7 +60,6 @@ typedef struct S_func_819A6800_6 {
 
 extern u32 D_800814A0[];
 
-extern void apply_attack_power_and_element_effects(void *, s32, s32, s32, s32, void *, s32);
 
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The state table of the switch below follows

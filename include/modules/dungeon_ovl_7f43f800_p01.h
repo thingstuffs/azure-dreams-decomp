@@ -27,6 +27,5 @@ typedef struct T_80170AD0_S_80170AD0_4 {
 
 
 
-extern void advance_sprite_animation_and_textures(void *entity);
 extern s8 view_direction_depth_biases[8];
 #endif

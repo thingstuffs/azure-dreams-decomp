@@ -20,9 +20,9 @@ void finish_maximum_tile_move(ActorRecord *body, ObjectPosition *position, Sprit
             return;
         }
         body->unk_8C.handler = &dispatch_dragon_actions;
-        body->unk_90.value = 0;
+        body->height_offset.value = 0;
     }
     if (g_dungeon_status.flags & 0x80) {
-        body->unk_90.parts.high = 0;
+        body->height_offset.parts.high = 0;
     }
 }

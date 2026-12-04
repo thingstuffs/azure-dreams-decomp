@@ -47,8 +47,8 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
                         /* fall through */
     case 1:
         move_ticks = action->unk_9E;
-        action->unk_90.value =
-            action->unk_90.value - action->unk_A0.value;
+        action->height_offset.value =
+            action->height_offset.value - action->unk_A0.value;
         if (move_ticks != 0) {
             x_delta = sprite->tile_x;
             axis_pos = motion->x.w.i;
@@ -64,10 +64,10 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
             action->unk_A0.value =
                 (-rsin(action->unk_9E * 0x155)) << 9;
         }
-        action->unk_90.value += action->unk_A0.value;
+        action->height_offset.value += action->unk_A0.value;
         next_move_ticks = --action->unk_9E;
         if (next_move_ticks < 0) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
             actor->flags1C = ((actor->flags1C) | (ACTOR_GROUNDED));
             action->action_phase++;

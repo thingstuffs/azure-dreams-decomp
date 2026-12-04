@@ -274,7 +274,7 @@ void populate_storage_panel_rows(CachedStoragePanel *panel)
             DungeonItemEntry *item = panel->extra_entries[index];
             const ItemRecord *records = categories[item->kind].records;
 
-            if ((records[item->unk_00].flags & 0x800) && (item->flags & 0x40)) {
+            if ((records[item->subtype].flags & 0x800) && (item->flags & 0x40)) {
                 mode = 6;
             }
             flag_optional_object_for_removal(panel->parts[index + 6]->handler);
@@ -316,7 +316,7 @@ void initialize_storage_parts(CachedStoragePanel *panel)
             char *text;
 
             panel->parts[index + 4]->handler = (void *)(unsigned long)(u32)lookup_item_category_mapped_value(
-                panel->extra_entries[index]->kind, panel->extra_entries[index]->unk_00);
+                panel->extra_entries[index]->kind, panel->extra_entries[index]->subtype);
             text = (char *)(unsigned long)(u32)select_item_data(panel->extra_entries[index], &glyph_style);
             panel->parts[index + 6]->handler = create_label_glyph_entries(text, glyph_style);
             if (panel->extra_entries[index]->kind != ITEM_KIND_FAMILIAR &&

@@ -38,7 +38,6 @@ struct ObjectNodeHeader;
 
 
 
-void select_record_entry_and_value(void *state,void *entries, short index);
 void * allocate_list_node(s32, struct ObjectNodeHeader * *);
 extern s32 emote_initial_xy_velocity;
 extern void D_800A7360(EmoteCallbackObject *, ObjectPosition *, struct SpriteFrameState *);

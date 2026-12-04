@@ -1,4 +1,5 @@
 #include "engine/scene.h"
+#include "dungeon/effect/screen.h"
 #include "slus.h"
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
@@ -21,7 +22,6 @@
 #include "sdk/libgpu.h"
 #include "sdk/libc.h"
 /* cfail-repair: tf7-phase1-cache-v3 */
-void apply_attack_power_and_element_effects(); /* extern */
 
 typedef struct S_func_819B2800_0 {
     void *unk_00;

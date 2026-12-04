@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "common.h"
 #include "slus/imports.h"
 #include "dungeon/monster/glacier/projected_depth.h"

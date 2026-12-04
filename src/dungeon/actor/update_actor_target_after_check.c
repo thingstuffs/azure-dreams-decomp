@@ -18,9 +18,9 @@ void update_actor_target_after_check(ActorRecord *state, ObjectPosition *motion,
             return;
         }
         state->unk_8C.handler = &update_actor_facing_animation;
-        state->unk_90.value = 0;
+        state->height_offset.value = 0;
     }
     if (g_dungeon_status.flags & 0x80) {
-        state->unk_90.parts.high = 0;
+        state->height_offset.parts.high = 0;
     }
 }

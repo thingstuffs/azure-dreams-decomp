@@ -5,6 +5,7 @@
 #include "town/event/mesh_quad_transform_g00591.h"
 #include "shared/gpu_packets.h"
 #include "town/event.h"
+#include "town/menu.h"
 
 /* Copies three spaced halfwords into contiguous fields. */
 void narrow_vector_to_svector(SVECTOR *dst, VECTOR *src) {

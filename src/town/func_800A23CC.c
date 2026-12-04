@@ -31,14 +31,14 @@ void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entr
     void *slot_base;
 
     entry = find_unused_default_pool_slot();
-    entry->unk_00 = source_entry->unk_00;
+    entry->subtype = source_entry->unk_00;
     entry->kind = source_entry->unk_01;
     entry->amount = source_entry->unk_02;
     entry->flags = source_entry->unk_03;
     if (entry->kind == 0x13) {
         memset(&town_actor_scratch, 0, 0x54);
-        func_80042640(&town_actor_scratch, entry->unk_00);
-        apply_actor_template_and_direction(&town_actor_scratch, entry->unk_00, 0);
+        func_80042640(&town_actor_scratch, entry->subtype);
+        apply_actor_template_and_direction(&town_actor_scratch, entry->subtype, 0);
         {
             TownSlotSnapshot *record_buffer;
             record_buffer = &town_slot_snapshot;
@@ -49,7 +49,7 @@ void *copy_item_entry_to_slot(s32 slot_index, TownItemSlotCopyInput *source_entr
         copy_dst = (record_index * 0x54) + (u8 *)0x800102F0;
         *(TownSlotSnapshot *)copy_dst = *copy_src;
         detail_dst = (record_index * 0x54) + (u8 *)0x80010324;
-        detail_src = get_mode_table_entry(entry->unk_00);
+        detail_src = get_mode_table_entry(entry->subtype);
         *(TownSlotModeDetails *)detail_dst = *(TownSlotModeDetails *)detail_src;
         entry->flags = (u8) ((entry->flags & 0xC0) | record_index);
     }

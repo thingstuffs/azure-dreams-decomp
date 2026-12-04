@@ -12,7 +12,7 @@
  */
 int resolve_item_record_slot_value(DungeonItemEntry *record)
 {
-    if (record->unk_00 != 0) {
+    if (record->subtype != 0) {
         return resolve_familiar_slot_value(record->flags & 0x1F);
     }
     return ((int)primary_actor_record);

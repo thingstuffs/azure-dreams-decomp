@@ -51,7 +51,7 @@ void build_item_action_options(CachedPagedMenu *menu)
             menu->entry_ids[index++] = OPTION_REGISTER_SOURCE_ONE;
         }
         records = itemCategoryTable[menu->item->kind].records;
-        if (records[menu->item->unk_00].flags & 0x800) {
+        if (records[menu->item->subtype].flags & 0x800) {
             menu->entry_ids[index++] = OPTION_USE_MARKED;
         } else {
             menu->entry_ids[index++] = OPTION_USE;

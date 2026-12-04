@@ -39,10 +39,10 @@ typedef struct ConditionalSourceEffectBody {
     u8 pad_1C[0x8];
     void *owner;
     u8 pad_28[0x1C];
-    u8 unk_44;
-    u8 unk_45;
-    u8 unk_46;
-    u8 unk_47;
+    u8 item_subtype;
+    u8 item_kind;
+    u8 item_amount;
+    u8 item_flags;
     s8 tile_x;
     s8 tile_y;
     u8 pad_4A[0x2];

@@ -194,7 +194,7 @@ case 2:
         spawned->unk_14 &= ~0x4000;
 
         tail_dst->unk_8C = base->unk_8C.word;
-        tail_dst->unk_90 = base->unk_90.value;
+        tail_dst->unk_90 = base->height_offset.value;
         tail_dst->unk_94 = base->sprite_direction;
         tail_dst->unk_98 = base->action_state_flags;
         tail_dst->unk_9A = base->action_id;
@@ -314,7 +314,7 @@ case 2:
             status->activity_counts.parts.pending_action_count = (s16)(remaining_count - 1);
             (*(u16 *)((u8 *)entity + -2)) |= 0x8000;
             global_flags = object_flag_block.flags;
-            entity->unk_90.value = 0;
+            entity->height_offset.value = 0;
             object_flag_block.flags = global_flags | 0x8000;
         }
         break;

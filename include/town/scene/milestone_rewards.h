@@ -24,7 +24,6 @@ extern char D_800225DB[];
 extern char D_800225F5[];
 extern char D_8002264A[];
 extern s32 bar_milestone_award_levels[];
-extern s32 *D_80018E50;
 extern u8 D_80020934[];
 extern char D_80021386[];
 extern char D_80021484[];

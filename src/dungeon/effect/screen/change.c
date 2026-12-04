@@ -123,24 +123,24 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
     s16 signed_amount;
     void *message_start;
     void *message_end;
-    u8 *type_data;
-    void *source_entity;
-    void *target_entity;
+    DungeonItemEntry *shield;
+    SpriteFrameState *source_sprite;
+    SpriteFrameState *target_sprite;
 
-    type_data = *(u8 **)((s8 *)body + 0x50);
-    if (type_data != NULL && *type_data == 0xB && !(generate_random_value() & 3)) {
+    shield = body->shield.item;
+    if (shield != NULL && shield->subtype == 0xB && !(generate_random_value() & 3)) {
         amount = ((s32)((u16)body->hp_delta << 0x10)) >> 0x12;
         signed_amount = amount;
         target->hp_delta += amount;
         if (signed_amount != 0) {
-            source_entity = *(void **)((s8 *)body - 0x14);
-            target_entity = *(void **)((s8 *)target - 0x14);
+            source_sprite = NODE_HEADER(body)->sprite;
+            target_sprite = NODE_HEADER(target)->sprite;
             target->target = body;
             target->movement_facing = get_rounded_facing_and_rounding_flag(
-                *(u8 *)((s8 *)source_entity + 0x24),
-                *(u8 *)((s8 *)source_entity + 0x25),
-                *(u8 *)((s8 *)target_entity + 0x24),
-                *(u8 *)((s8 *)target_entity + 0x25),
+                source_sprite->tile_x,
+                source_sprite->tile_y,
+                target_sprite->tile_x,
+                target_sprite->tile_y,
                 &direction_aux[0]
                 );
             create_actor_value_popup(3, target, -amount, 0);
@@ -314,7 +314,7 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
         target->defense_power = (u16) (target->current_defense + get_shield_defense_bonus(target));
     }
     if ((get_entity_effect_value(target, STATUS_FROG) << 0x10) != 0) {
-        target->defense_power = (u16) ((s32) (target->defense_power << 0x10) >> 0x11);
+        target->defense_power = (u16) ((s32) ((u16)target->defense_power << 0x10) >> 0x11);
     }
     {
         s16 defense = target->defense_power;
@@ -401,12 +401,12 @@ void *resolve_attack_damage_and_effects(void *attacker_in, void *tile_in, s16 di
         ((S_8009C12C_0 *)attacker_in)->unk_20 = (u16)(bonus_base + ((s16)bonus_base >> 3) * attack_bonus);
     }
     if (((S_8009C12C_0 *)attacker_in)->unk_1C & 0x01000000) {
-        half_delta = (s32) ((s16) target->defense_power
+        half_delta = (s32) (target->defense_power
             - (s16) ((S_8009C12C_0 *)attacker_in)->unk_20) / 2;
         quarter_delta = (s32) ((s16) half_delta + ((u32) (half_delta << 0x10) >> 0x1F)) >> 1;
         target->hp_delta = (s16) (half_delta + quarter_delta);
     } else {
-        target->hp_delta = (s16) ((s32) ((s16) target->defense_power
+        target->hp_delta = (s16) ((s32) (target->defense_power
             - (s16) ((S_8009C12C_0 *)attacker_in)->unk_20) / 2);
     }
     if (target->hp_delta >= 0) {
@@ -708,7 +708,7 @@ s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode) {
         detail = record->weapon;
         if (detail != NULL) {
             if (detail->kind == 15) {
-                kind = detail->unk_00;
+                kind = detail->subtype;
                 if (kind == 5) {
                     third_kind = mask & 1;
                 } else if (kind == 6) {
@@ -721,7 +721,7 @@ s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode) {
                     third_kind = mask & 4;
                 }
             } else {
-                kind = detail->unk_00;
+                kind = detail->subtype;
                 if (kind == 6) {
                     third_kind = mask & 1;
                 } else if (kind == 7) {
@@ -758,31 +758,8 @@ s32 get_masked_record_flags(ActorRecord *record, s32 mask, s32 mode) {
 }
 #include "records/Rec_D_800287A4.h"
 
-typedef struct S_8009CE1C_1 {
-    void * unk_00;
-    u8 pad_04[0x23];
-    u8 unk_27;
-    u8 pad_28[0x8];
-    s32 unk_30;
-    u8 pad_34[0x2];
-    s16 unk_36;   /* accessed as both */
-    u8 pad_38[0x3];
-    u8 unk_3B;
-    u8 pad_3C[0x2];
-    u16 unk_3E;
-    u8 pad_40[0x1A];
-    u16 unk_5A;
-    u8 pad_5C[0x18];
-    s32 unk_74;
-    s16 unk_78;
-    u8 pad_7A[0x4];
-    u16 unk_7E;
-    u8 pad_80[0x1C];
-    u16 unk_9C;
-} S_8009CE1C_1;   /* arg0 in apply_attack_power_and_element_effects; pointer addresses record offset 0x14 */
-
 /* Compute elemental damage for a target and trigger its hit response. */
-void apply_attack_power_and_element_effects(void *target, s16 base_power, s16 power_bonus, s16 elements,
+void apply_attack_power_and_element_effects(ActorRecord *target, s16 base_power, s16 power_bonus, s16 elements,
                    s16 hit_angle, void *source, u16 hit_kind) {
     s32 event_id;
     s16 affinity_product;
@@ -822,20 +799,19 @@ void apply_attack_power_and_element_effects(void *target, s16 base_power, s16 po
             base_shift = fixed_base_shift;
         }
         power = ((base_shift >> 0x10) + bonus) * 2;
-        ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_7E = hit_angle;
-        if ((((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_27 != 0)
-            && !(((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_30 & 0x238)
-            && !(((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_5A & 0x8000)) {
-            ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_3E = (u16) (hit_angle + 0x800);
+        target->movement_facing = hit_angle;
+        if ((target->species != 0)
+            && !(target->flags1C & 0x238)
+            && !(target->action_flags & 0x8000)) {
+            target->facing = (u16) (hit_angle + 0x800);
         }
-        ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 = (u16) (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_3B
+        target->defense_power = (u16) (target->current_defense
             + get_shield_defense_bonus(target));
         if ((get_entity_effect_value(target, STATUS_FROG) << 0x10) != 0) {
-            ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 = (u16) ((s32) ((u16)((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 << 0x10) >> 0x11);
+            target->defense_power = (u16) ((s32) ((u16)target->defense_power << 0x10) >> 0x11);
         }
-        if (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 == 0) {
-            ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 = (u16) (((S_8009CE1C_1 *)((u8 *)target
-                - 0x14))->unk_36 + 1);
+        if (target->defense_power == 0) {
+            target->defense_power = (u16) (target->defense_power + 1);
         }
         target_elements = get_masked_record_flags(target, 7, 0);
         if (element_mask & 1) {
@@ -885,15 +861,15 @@ void apply_attack_power_and_element_effects(void *target, s16 base_power, s16 po
             affinity_adjust = (s16) ((u32) (affinity_product + 3) >> 2);
         }
         power += affinity_adjust;
-        damage_delta = (s32) (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_36 - power) / 2;
-        ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_78 = damage_delta;
+        damage_delta = (s32) (target->defense_power - power) / 2;
+        target->hp_delta = damage_delta;
         if ((s16) damage_delta >= 0) {
-            ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_78 = -1;
+            target->hp_delta = -1;
         }
-        ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_30 = (s32) (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_30
+        target->flags1C = (s32) (target->flags1C
             | 0x20000000);
         if ((get_entity_effect_value(target, STATUS_DAMAGE_GUARD) << 0x10) == 0) {
-            shown_damage = (s16) (0 - ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_78);
+            shown_damage = (s16) (0 - target->hp_delta);
         } else {
             shown_damage = 0;
         }
@@ -904,8 +880,8 @@ void apply_attack_power_and_element_effects(void *target, s16 base_power, s16 po
         }
         /* The saved source word also supplies the flag for choosing the hit sound. */
         source_bits = (unsigned long)source;
-        ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_74 = source_bits;
-        g_dungeon_status.pending_display_owner = target - 0x20;
+        target->target = (ActorRecord *)source;
+        g_dungeon_status.pending_display_owner = NODE_HEADER(target);
         if (!(NODE_HEADER(target)->sprite->flags & 0x8000)) {
             initialize_timed_motion_step(8, 0x10);
         }
@@ -915,11 +891,11 @@ void apply_attack_power_and_element_effects(void *target, s16 base_power, s16 po
         }
         play_sound_if_enabled(event_id);
         position = NODE_HEADER(target)->sprite;
-        direction_offset = ((u16) ((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_3E >> 8) & 0xE;
+        direction_offset = (target->facing >> 8) & 0xE;
         transition_effect_halfwords(
             (u16) ((position->tile_x << 6) + ((dir_step_x[(u32) direction_offset >> 1] * 0x20) + 0x20)),
             (u16) ((position->tile_y << 6) + ((dir_step_y[(u32) direction_offset >> 1] * 0x20) + 0x20)),
-            (s16) (((S_8009CE1C_1 *)((u8 *)target - 0x14))->unk_9C - 0x30),
+            (s16) (target->ground_height - 0x30),
             element_mask, hit_angle);
     }
 }

@@ -13,9 +13,9 @@ void store_step_count_and_advance_state(s32 step_count) {
 
     root = town_scene_root;
     state = root->event_data;
-    counter = state->unk_110;
+    counter = state->running_total;
     scene_progress_step = step_count;
     counter = counter + 1;
     counter = counter + (step_count * 2);
-    state->unk_110 = counter;
+    state->running_total = counter;
 }

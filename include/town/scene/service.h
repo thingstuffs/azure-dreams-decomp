@@ -14,7 +14,8 @@ void run_service_callback_1(s32 unused_value, s32 unused_context);
 
 void call_scene_service_2f4_fixed(void);
 
-extern u8 sbs11_pad29_service_record[];
+struct InputRecord;
+extern struct InputRecord sbs11_pad29_service_record;
 
 extern u8 square_scene_service_050_record[];
 
@@ -24,17 +25,19 @@ void call_service_2cc_with_zero(void);
 
 extern u8 D_80017AD0;
 extern u8 D_80018348[];
-extern u8 town_overlay_map_change_input[];
+extern struct InputRecord town_overlay_map_change_input;
 
-typedef struct TownServiceSlot2D8 {
-    u8 pad_000[0x2D8];
-    int (*callback_2D8)();
-} TownServiceSlot2D8;
 typedef struct TownServiceSlot2DC {
     u8 pad_000[0x2DC];
     int (*callback_2DC)();
 } TownServiceSlot2DC;
 
-extern u8 town_scene_map_change_input[];
+typedef struct SceneCommandWords {
+    s32 values[3];
+} SceneCommandWords;
+
+extern SceneCommandWords D_80019158;
+
+extern struct InputRecord town_scene_map_change_input;
 
 #endif

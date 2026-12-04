@@ -349,14 +349,10 @@ extern u8 D_80017B10[];
 extern u8 D_800181F7[];
 extern s32 D_800189D4;
 extern u8 D_80018FD0[];
-extern u8 D_800190B8[];
-extern s32 D_800190D4;
 extern s32 D_80019544;
 extern s32 hospital_cherrl_scene_default_script;
 extern s8 D_8001C921[];
 extern s32 hospital_cherrl_first_visit_default_script;
-extern u8 D_8001F2DC[];
-extern u8 D_8001F2F4[];
 extern u8 D_800D3C00[];
 extern u32 item_panel_state_sprite_sources[];
 

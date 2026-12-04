@@ -4,6 +4,7 @@
 #include "shared/object_node.h"
 #include "dungeon/menu.h"
 #include "dungeon/menu/entries.h"
+#include "dungeon/menu/state.h"
 #include "shared/object_flags.h"
 #include "engine/graphics.h"
 #include "engine/resource.h"
@@ -351,7 +352,7 @@ void reset_menu_countdown_object(void *record) {
 }
 
 /* Handles grid movement with button repeat, selection and cancel actions, and page changes. */
-void handle_menu_grid_input(ovl_1831cd8_818124F0_S_800274F0_Arg *menu) {
+void handle_menu_grid_input(MenuProgressState *menu) {
     GameWork *input;
     s32 held_buttons;
     s32 pressed_buttons;
@@ -376,26 +377,26 @@ void handle_menu_grid_input(ovl_1831cd8_818124F0_S_800274F0_Arg *menu) {
     if (pressed_buttons & 0x10) {
         SD_Call(AUDIO_MENU_CONFIRM);
         reset_menu_countdown_object(menu);
-        set_item_state_from_object(menu->unk44);
+        set_item_state_from_object(menu->parent);
         return;
     }
     if (pressed_buttons & 0x40) {
         SD_Call(AUDIO_MENU_CONFIRM);
-        dispatch_menu_state_update(&menu->unk38, menu->unk14,
-                      (menu->unk8 / 72) * 72, menu->unk28);
-        write_text_and_advance_selection(get_second_work_value(menu->unk44),
-                      menu->unk40 + ((menu->unk8 % 72) * 2));
-        if (menu->unk14 == 1 ||
-            has_available_object(menu->unk48->unk28) != 0) {
+        dispatch_menu_state_update(&menu->resource.kind, menu->mode,
+                      (menu->cell_index / 72) * 72, menu->resource_argument);
+        write_text_and_advance_selection(get_second_work_value(menu->parent),
+                      (u8 *)menu->resource.names + ((menu->cell_index % 72) * 2));
+        if (menu->mode == 1 ||
+            has_available_object(menu->parent_body->children[ITEM_VIEW_SELECTION]) != 0) {
             reset_menu_countdown_object(menu);
-            set_item_state_from_object(menu->unk44);
+            set_item_state_from_object(menu->parent);
         }
         return;
     }
 
     if (held_buttons & 0xF000) {
         if (pressed_buttons & 0xF000) {
-            menu->unkC = 0;
+            menu->repeat_ticks = 0;
             pressed_buttons = (input->pressed_buttons);
             if (pressed_buttons & 0x8000) {
                 index_step = -1;
@@ -407,9 +408,9 @@ void handle_menu_grid_input(ovl_1831cd8_818124F0_S_800274F0_Arg *menu) {
                 index_step = 9;
             }
         } else {
-            repeat_ticks = menu->unkC;
+            repeat_ticks = menu->repeat_ticks;
             if (repeat_ticks >= 9) {
-                menu->unkC = repeat_ticks - 1;
+                menu->repeat_ticks = repeat_ticks - 1;
                 repeat_buttons = input->buttons;
                 if (repeat_buttons & 0x8000) {
                     index_step = -1;
@@ -421,7 +422,7 @@ void handle_menu_grid_input(ovl_1831cd8_818124F0_S_800274F0_Arg *menu) {
                     index_step = 9;
                 }
             } else {
-                menu->unkC = repeat_ticks + 1;
+                menu->repeat_ticks = repeat_ticks + 1;
             }
         }
     }
@@ -429,27 +430,26 @@ void handle_menu_grid_input(ovl_1831cd8_818124F0_S_800274F0_Arg *menu) {
     if (index_step == 0)
         return;
     SD_Call(AUDIO_CURSOR_MOVE);
-    selected_index = menu->unk8;
-    item_count = menu->unk3C;
+    selected_index = menu->cell_index;
+    item_count = menu->resource.count;
     next_index = selected_index + index_step;
     remaining_items = item_count - next_index;
     if (!(remaining_items > 0 && item_count >= remaining_items))
         return;
-    menu->unk8 = next_index;
+    menu->cell_index = next_index;
     if ((next_index - index_step) / 72 == next_index / 72) {
         position_menu_grid_entries(menu->entries, next_index);
         return;
     }
     clear_menu_state_values(menu->entries);
-    *(void **)((u8 *)menu - 0x10) = (void *)run_menu_countdown_callback;
-    menu->unk0 = menu->unk4;
+    NODE_HEADER(menu)->update_callback = (void *)run_menu_countdown_callback;
+    menu->current = menu->maximum;
 
     return;
 }
 
 /* Handles vertical menu movement with button repeat, text selection, and close or cancel actions. */
-void handle_menu_button_input(void *menu_arg) {
-    ovl_1831cd8_818127A8_S_800277A8_1 *menu = menu_arg;
+void handle_menu_button_input(MenuProgressState *menu) {
     GameWork *input = &g_game_work;
     s32 held_buttons;
     s32 buttons;
@@ -468,34 +468,34 @@ void handle_menu_button_input(void *menu_arg) {
     buttons = (input->pressed_buttons);
     if (buttons & 0x20) {
         SD_Call(AUDIO_CANCEL);
-        ((ovl_1831cd8_818127A8_S_800277A8_1_pre *)menu)[-1].unk_00 = (void *)tick_menu_countdown;
-        menu->unk_00 = menu->unk_04;
+        NODE_HEADER(menu)->update_callback = (void *)tick_menu_countdown;
+        menu->current = menu->maximum;
         clear_menu_embedded_state(NODE_HEADER(menu));
-        reset_object_to_default_data(menu->unk_44);
+        reset_object_to_default_data(menu->parent);
         return;
     }
 
     if (buttons & 0x10) {
         SD_Call(AUDIO_MENU_CONFIRM);
         reset_menu_countdown_object(menu);
-        set_item_state_from_object(menu->unk_44);
+        set_item_state_from_object(menu->parent);
         return;
     }
 
     if (buttons & 0x40) {
         SD_Call(AUDIO_MENU_CONFIRM);
-        dispatch_menu_state_update((u8 *)menu + 0x38, menu->unk_14,
-                      (menu->unk_08 / 72) * 72,
-                      menu->unk_28);
-        copy_string_to_object_buffer(get_second_work_value(menu->unk_44),
-                      menu->unk_40 +
-                      (menu->unk_08 % 72) * 2);
+        dispatch_menu_state_update(&menu->resource.kind, menu->mode,
+                      (menu->cell_index / 72) * 72,
+                      menu->resource_argument);
+        copy_string_to_object_buffer(get_second_work_value(menu->parent),
+                      (s32)(unsigned long)menu->resource.names +
+                      (menu->cell_index % 72) * 2);
         return;
     }
 
     if (held_buttons & 0x5000) {
         if (buttons & 0x5000) {
-            menu->unk_0C = 0;
+            menu->repeat_ticks = 0;
             buttons = (input->pressed_buttons);
             if (buttons & 0x1000) {
                 cursor_step = -9;
@@ -503,9 +503,9 @@ void handle_menu_button_input(void *menu_arg) {
                 cursor_step = 9;
             }
         } else {
-            repeat_count = menu->unk_0C;
+            repeat_count = menu->repeat_ticks;
             if (repeat_count >= 9) {
-                menu->unk_0C = repeat_count - 1;
+                menu->repeat_ticks = repeat_count - 1;
                 buttons = input->buttons;
                 if (buttons & 0x1000) {
                     cursor_step = -9;
@@ -513,7 +513,7 @@ void handle_menu_button_input(void *menu_arg) {
                     cursor_step = 9;
                 }
             } else {
-                menu->unk_0C = repeat_count + 1;
+                menu->repeat_ticks = repeat_count + 1;
             }
         }
     }
@@ -523,19 +523,19 @@ void handle_menu_button_input(void *menu_arg) {
     }
 
     SD_Call(AUDIO_CURSOR_MOVE);
-    new_offset = menu->unk_08 + cursor_step;
-    row_count = menu->unk_3C;
+    new_offset = menu->cell_index + cursor_step;
+    row_count = menu->resource.count;
     rows_left = row_count - new_offset / 9;
     if (rows_left <= 0 || row_count < rows_left) {
         return;
     }
 
     old_offset = new_offset - cursor_step;
-    menu->unk_08 = new_offset;
+    menu->cell_index = new_offset;
     if (new_offset / 72 != old_offset / 72) {
         clear_menu_state_values(menu->entries);
-        ((ovl_1831cd8_818127A8_S_800277A8_1_pre *)menu)[-1].unk_00 = (void *)run_menu_countdown_callback;
-        menu->unk_00 = menu->unk_04;
+        NODE_HEADER(menu)->update_callback = (void *)run_menu_countdown_callback;
+        menu->current = menu->maximum;
         return;
     }
 
@@ -830,7 +830,7 @@ void initialize_menu_record_range(void *record, s32 range_start, s32 value) {
     progress->parent = (ObjectNodeHeader *)(unsigned long)range_start;
     range_start += sizeof(ObjectNodeHeader);
     progress->maximum = 4;
-    progress->parent_body = (void *)(unsigned long)range_start;
+    progress->parent_body = (ItemViewBody *)(unsigned long)range_start;
     progress->initial_resource_kind = value;
     progress->current = 0;
     NODE_HEADER(progress)->update_callback = (void *)advance_menu_value_fade;
@@ -898,7 +898,7 @@ void install_menu_object_handler(s32 object_addr) {
     object_state->mode = 1;
     object_state->display_binding.fade->fade_value = 0;
     object_state->cell_index = 0;
-    object_state->resource_argument = ((ovl_1831cd8_818133B4_S_800283B4_2 *)(object_state->parent_body))->unk_1C;
+    object_state->resource_argument = object_state->parent_body->item_index;
     object_state->resource.kind = object_state->initial_resource_kind;
     dispatch_menu_state_update(&object_state->resource.kind, object_state->mode, 0,
         object_state->resource_argument);

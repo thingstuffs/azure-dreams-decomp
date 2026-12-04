@@ -1,4 +1,5 @@
 #include "shared/object_node_flags.h"
+#include "dungeon/effect/screen.h"
 #include "slus/imports.h"
 #include "shared/audio_commands.h"
 /* Ground-following attack particles, delayed fades, and target impact bursts. */
@@ -18,7 +19,6 @@
 #include "dungeon/data.h"
 #include "engine/node.h"
 
-extern void apply_attack_power_and_element_effects();
 
 typedef struct S_81850800_0 {
     void * unk_00;

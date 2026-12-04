@@ -1,3 +1,4 @@
+#include "dungeon/effect/particle/display_copy_records.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/entity.h"
 #include "engine/node/registration.h"
@@ -13,12 +14,6 @@
 #include "engine/node.h"
 #include "dungeon/data.h"
 
-typedef struct {
-    s32 word0;
-    s32 word1;
-    s32 word2;
-    s32 word3;
-} Block16;
 
 extern M2C_UNK D_80170D44;
 
@@ -29,10 +24,10 @@ void create_beldo_expanding_fade(void *unused, ObjectPosition *source_transform,
     ObjectNodeHeader *effect;
     BeldoExpandingFadeBody *effect_state;
     ObjectPosition *transform;
-    Block16 *sprite_data;
-    Block16 *src;
-    Block16 *dst;
-    Block16 *end;
+    AlignedBlock *sprite_data;
+    AlignedBlock *src;
+    AlignedBlock *dst;
+    AlignedBlock *end;
 
     effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
     sprite_data = sprite_template;
@@ -44,7 +39,7 @@ void create_beldo_expanding_fade(void *unused, ObjectPosition *source_transform,
         effect_state->source_position = source_transform;
         sprite = effect->sprite;
         src = sprite_data;
-        dst = (Block16 *)sprite;
+        dst = (AlignedBlock *)sprite;
         end = src + 3;
         do {
             *dst = *src;

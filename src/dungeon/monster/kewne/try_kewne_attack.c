@@ -106,11 +106,11 @@ s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, Sp
             }
             actor->pending_turn_updates--;
             prepare_directional_attack(actor, visual_data, actor->facing, 1, 0);
-            stored_amount = action_state->unk_90.parts.high;
+            stored_amount = action_state->height_offset.parts.high;
             pending_amount = action_state->unk_A0.parts.high;
             action_state->unk_A0.parts.high = 0;
             action_state->unk_9E = 0;
-            action_state->unk_90.parts.high = stored_amount - pending_amount;
+            action_state->height_offset.parts.high = stored_amount - pending_amount;
             return action_mode;
         }
     }

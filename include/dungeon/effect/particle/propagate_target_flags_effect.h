@@ -10,20 +10,20 @@ struct ObjectPosition;
 /* Motion and lifetime fields shared by lingering terrain-colliding sprites. */
 typedef struct LingeringBallisticSpriteBody {
     u8 pad_00[0x2C];
-    u16 unk_2C;
+    u16 ticks_left;
     u8 pad_2E[0x5E];
-    s32 unk_8C;
-    s32 unk_90;
-    s32 unk_94;
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
     s32 unk_98;
     s32 unk_9C;
-    s32 unk_A0;
+    s32 accel_z;
 } LingeringBallisticSpriteBody;
 
 /* Timed rectangle body: slot state, packed sprite seed, and source pointer. */
 typedef struct StagedRectangleSpriteBody {
     u8 pad_00[0x2C];
-    u16 unk_2C;
+    u16 ticks_left;
     u8 pad_2E[0x0A];
     u32 unk_38[3];
     u8 pad_44[0x20];
@@ -35,19 +35,19 @@ typedef struct StagedRectangleSpriteBody {
 /* Shared motion, lifetime, and packed sprite data for the staged projectiles. */
 typedef struct StagedParticleEffectBody {
     u8 pad_00[0x2C];
-    u16 unk_2C;
+    u16 ticks_left;
     u16 unk_2E;
     u8 pad_30[0x8];
     u8 template_data[0xC];
     u8 pad_44[0xC];
-    u16 unk_50;
+    u16 elapsed_ticks;
     u8 pad_52[0x3A];
-    s32 unk_8C;
-    s32 unk_90;
-    s32 unk_94;
-    s32 unk_98;
-    s32 unk_9C;
-    s32 unk_A0;
+    s32 velocity_x;
+    s32 velocity_y;
+    s32 velocity_z;
+    s32 accel_x;
+    s32 accel_y;
+    s32 accel_z;
 } StagedParticleEffectBody;
 
 /* Promoted Layer-2 record names and layouts are shared without changing the bodies. */
@@ -87,9 +87,7 @@ typedef struct S_8196BD3C_2_pre {
     void * unk_00;
     u8 pad_04[0x14];
 } S_8196BD3C_2_pre;
-typedef struct {
-    u32 word[3];
-} __attribute__((packed)) PackedVec3;
+#include "dungeon/effect/particle/display_copy_records.h"
 typedef struct {
     u8 pad0[6];
     s16 field6;
@@ -107,13 +105,13 @@ typedef struct {
 } Display;
 typedef struct TimedRectangleChildBody {
     u8 pad_00[0x2C];
-    s16 unk_2C;
-    s16 unk_2E;
+    s16 ticks_left;
+    s16 total_ticks;
     u8 pad_30[0x10];
     u8 unk_40;
     u8 unk_41;
     u8 pad_42[0xE];
-    s16 unk_50;
+    s16 slot_index;
     u8 pad_52[0x2A];
     StagedRectangleSpriteBody *owner;
 } TimedRectangleChildBody;
@@ -126,12 +124,6 @@ typedef struct {
 typedef struct {
     Rect16 rect[8];
 } RectTable;
-typedef struct {
-    u32 word[4];
-} __attribute__((packed)) PackedBlock;
-typedef struct {
-    u32 word[4];
-} AlignedBlock;
 typedef struct {
     s16 x;
     s16 y;
@@ -226,7 +218,6 @@ extern const NativeOffsets58 target_effect_direction_steps;
 extern const RectTable target_particle_texture_rects;
 extern s16 particle_activity;
 extern PackedVec3 staged_particle_sprite_data;
-void select_record_entry_and_value(void *state, void *entries, short index);
 void create_lingering_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16 offset_x, s16 offset_y, s16 offset_z);
 void shrink_effect_and_step_texture(void *effect, s32 unused, SpriteFrameState *transform);
 void advance_particle_emitting_projectile(StagedParticleEffectBody *object, struct ObjectPosition *position, void *render_state);

@@ -11,7 +11,7 @@ void install_slot_record_with_extra_data(s32 entry_index, void *source) {
     s32 data_slot;
 
     record = find_unused_default_pool_slot();
-    record->unk_00 = source_bytes[0];
+    record->subtype = source_bytes[0];
     record->kind = source_bytes[1];
     record->amount = source_bytes[2];
     tag = record->kind;

@@ -410,7 +410,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         first_object = allocate_flagged_object_node(0x212);
         child_effect = NODE_BODY(first_object);
         if (first_object != NULL) {
-            child_effect->unk_02 = 0x78;
+            child_effect->timer = 0x78;
             (first_object->update_callback) = expire_effect_at_unit_scale;
             register_node(first_object, project_sprite_chain);
             first_sprite = first_object->sprite;
@@ -444,7 +444,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         second_object = allocate_flagged_object_node(0x212);
         child_effect = NODE_BODY(second_object);
         if (second_object != NULL) {
-            child_effect->unk_02 = 0x78;
+            child_effect->timer = 0x78;
             (second_object->update_callback) = &advance_timed_visual_effect;
             register_node(second_object, project_sprite_chain);
             second_sprite = second_object->sprite;
@@ -476,7 +476,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         third_object = allocate_flagged_object_node(0x212);
         child_effect = NODE_BODY(third_object);
         if (third_object != NULL) {
-            child_effect->unk_02 = 0x78;
+            child_effect->timer = 0x78;
             (third_object->update_callback) = &D_800245EC;
             register_node(third_object, project_sprite_chain);
             second_sprite = third_object->sprite;

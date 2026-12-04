@@ -2,6 +2,7 @@
 #define DUNGEON_OVL_197E800_H
 struct SpriteFrameState;
 #include "common.h"
+#include "dungeon/effect/screen.h"
 #include "shared/scratchpad.h"
 #include "engine/graphics/sprite_scratch.h"
 #include "m2c_compat.h"
@@ -259,10 +260,6 @@ typedef struct {
     u8 pad04[0x10];
     s16 row_shift;
 } DungeonMap;
-typedef struct S_819602D8_0 {
-    u8 pad_00[0x14];
-    s32 unk_14;
-} S_819602D8_0;
 typedef struct S_8195FD40_0 {
     u8 pad_00[0x20];
     u32 *ordering_table;
@@ -449,10 +446,9 @@ extern u8 bright_effect_center_row[9];
 struct ObjectPosition;
 s32 draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
-void draw_textured_ellipse(s32, void *, u16, u16);
 void CompMatrix(void *, void *, void *);
 void PushMatrix();
-void PopMatrix(void);
+#include "sdk/libgte_matrix.h"
 void ReadRotMatrix(void *);
 void ScaleMatrix(void *, void *);
 void SetRotMatrix(void *);
@@ -464,12 +460,11 @@ void AddPrim(void *, void *);
 void SetPolyFT4(void *);
 s32 rsin(s32);
 s32 rcos(s32);
-void *find_eligible_entry_at_coordinates(void *, s32, s32);
+#include "dungeon/level/tile_flags.h"
 s32 is_point_in_quad(void *);
 void initialize_timed_motion_step(s32, s32);
 s32 func_80069EF8(void);
 s16 calculate_planar_heading(s32, s32, s32, s32);
-void apply_attack_power_and_element_effects(void *, s32, s32, s32, s32, s32, s32);
 void SetDrawArea(void *, void *, ...);
 void spawn_blinking_sprite_flash(s16, s16, s16);
 #endif

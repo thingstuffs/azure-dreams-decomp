@@ -32,9 +32,9 @@ void update_actor_movement_state(ActorRecord *body, ObjectPosition *motion, Spri
     }
 
     if (g_dungeon_status.flags & 0x80) {
-        body->unk_90.parts.high = -0x20;
+        body->height_offset.parts.high = -0x20;
         if (body->unk_B4.parts.aura_active != 0) {
-            body->unk_90.parts.high = 0;
+            body->height_offset.parts.high = 0;
         }
     }
 }

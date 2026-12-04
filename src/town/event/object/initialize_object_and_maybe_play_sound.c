@@ -13,7 +13,7 @@ void initialize_object_and_maybe_play_sound(TownObjectRecord *object, struct Mov
     motion->velocity_y.v = 0;
     motion->velocity_z.v = 0;
     object->state_callback.as_pm = resolve_owner_position_and_dispatch;
-    if (check_object_type_and_data_tag(&object->unk_4C) != 0) {
+    if (check_object_type_and_data_tag(&object->item_subtype) != 0) {
         select_sound_stream(0x26, 0);
         SD_Call(0x200);
     }

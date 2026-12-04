@@ -54,24 +54,24 @@ void advance_tyrant_hop_sequence(ActorRecord *work, ObjectPosition *part_a, Spri
         return;
     case 1:
     case 5:
-        accum = work->unk_90.value;
+        accum = work->height_offset.value;
         value = work->unk_A0.value;
         timer = work->action_timer;
-        work->unk_90.value = accum - value;
+        work->height_offset.value = accum - value;
         if (timer != 0) {
             accum = value;
             value = part_a->velocity_z.v;
             work->unk_A0.value = (s32) (accum + value);
             part_a->velocity_z.v = (part_a->velocity_z.v + 0x30000);
         }
-        accum = work->unk_90.value;
+        accum = work->height_offset.value;
         value = work->unk_A0.value;
         timer = work->action_timer;
-        work->unk_90.value = accum + value;
+        work->height_offset.value = accum + value;
         if (timer > 0) {
             return;
         }
-        work->unk_90.value = 0;
+        work->height_offset.value = 0;
         work->action_state_flags = (u16) (work->action_state_flags & 0xFFF7);
         actor->flags1C = (actor->flags1C | ACTOR_GROUNDED);
         work->action_phase++;

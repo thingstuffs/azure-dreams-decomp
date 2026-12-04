@@ -48,7 +48,7 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
 
     case 1:
         jump_ticks = jump->action_timer;
-        jump->unk_90.value -= jump->unk_A4.value;
+        jump->height_offset.value -= jump->unk_A4.value;
         if (jump_ticks != 0) {
             {
                 s32 target_x = map_entity->tile_x << 6;
@@ -66,9 +66,9 @@ void hop_naplass_to_tile(ActorRecord *jump, ObjectPosition *motion, SpriteFrameS
             jump->unk_A4.value += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
         }
-        jump->unk_90.value += jump->unk_A4.value;
+        jump->height_offset.value += jump->unk_A4.value;
         if (jump->action_timer < 2) {
-            jump->unk_90.value = 0;
+            jump->height_offset.value = 0;
             jump->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             jump->action_phase++;

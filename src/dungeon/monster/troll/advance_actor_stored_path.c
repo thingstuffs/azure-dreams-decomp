@@ -1,3 +1,4 @@
+#include "dungeon/actor/lifecycle.h"
 #include "dungeon/monster/troll.h"
 #include "shared/entity.h"
 /* Troll path movement, move eligibility checks, and directional animation setup. */
@@ -21,6 +22,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
     s32 move_kind;
     s32 path_length;
     unsigned long direction_addr;
+    u8 *frame;
     u8 *direction_table;
     u8 *current_table;
     s32 path_index;
@@ -33,7 +35,7 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
         return;
     }
 
-    move_kind = state->carried_item.unk_00;
+    move_kind = state->carried_item.subtype;
     switch (move_kind) {
     case 0xD:
         current_table = actor->frameTable;
@@ -42,8 +44,8 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
         actor->frameTable = direction_table;
         direction_addr =
             ((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7;
-        direction_addr += (unsigned long)direction_table;
-        select_sprite_entry(actor, *(u8 *)direction_addr, 0);
+        frame = direction_addr + direction_table;
+        select_sprite_entry(actor, *frame, 0);
     }
         break;
     case 0xE:
@@ -53,8 +55,8 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
         actor->frameTable = direction_table;
         direction_addr =
             ((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7;
-        direction_addr += (unsigned long)direction_table;
-        select_sprite_entry(actor, *(u8 *)direction_addr, 0);
+        frame = direction_addr + direction_table;
+        select_sprite_entry(actor, *frame, 0);
     }
         break;
     case 0xF:
@@ -64,8 +66,8 @@ void advance_troll_stored_path(ActorRecord *movement, ObjectPosition *actor_inde
         actor->frameTable = direction_table;
         direction_addr =
             ((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7;
-        direction_addr += (unsigned long)direction_table;
-        select_sprite_entry(actor, *(u8 *)direction_addr, 0);
+        frame = direction_addr + direction_table;
+        select_sprite_entry(actor, *frame, 0);
     }
         break;
     default:
@@ -382,7 +384,7 @@ void reset_troll_facing_animation(ActorRecord *state, ObjectPosition *unused, Sp
 
     state->action_id = 0x10;
     state->action_phase = 0;
-    kind = entity->carried_item.unk_00;
+    kind = entity->carried_item.subtype;
     switch (kind) {
     case 0xD:
         direction_table = D_80175E9C;
@@ -464,7 +466,7 @@ s32 try_begin_troll_attack(ActorRecord *action_state, ObjectPosition *facing, Sp
     action_state->unk_8C.word = 0;
     action_state->action_id = 0x11;
 
-    switch (actor->carried_item.unk_00) {
+    switch (actor->carried_item.subtype) {
     case 13:
         actor->accuracy = 0x78;
         actor->attack_bonus = 8;
@@ -480,7 +482,7 @@ s32 try_begin_troll_attack(ActorRecord *action_state, ObjectPosition *facing, Sp
     }
 
     actor->pending_turn_updates = actor->pending_turn_updates - 1;
-    if (actor->carried_item.unk_00 == 15) {
+    if (actor->carried_item.subtype == 15) {
 
         actor->target =
             scan_actor_along_heading(actor, origin->tile_x,
@@ -587,7 +589,7 @@ void begin_troll_attack(ActorRecord *action_input, ObjectPosition *x_offset_inpu
     action_input->action_phase = 0;
     actor->pending_turn_updates--;
 
-    if (actor->carried_item.unk_00 == 15) {
+    if (actor->carried_item.subtype == 15) {
         actor->target =
             scan_actor_along_heading(actor, position_input->tile_x,
                           position_input->tile_y, actor->facing, 10);
@@ -661,7 +663,7 @@ loop:
         action_input->unk_AA = 1;
     }
 
-    action_state = actor->carried_item.unk_00;
+    action_state = actor->carried_item.subtype;
     switch (action_state) {
     case 13:
         actor->accuracy = 0x78;

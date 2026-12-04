@@ -121,8 +121,8 @@ typedef struct ArachneActionEffectBody {
             u16 z;
             u8 pad_06[0x2];
         } values;
-    } unk_00;
-    union { s32 s32; u32 u32; u8 u8; } unk_08;
+    } origin;
+    union { s32 s32; u32 u32; u8 u8; } color;
     s16 dim_phase;
     s16 expand_ticks_left;
     u16 facing;
@@ -242,12 +242,10 @@ typedef struct R12_80175470_S_80175470_2 {
 s32 Control_CD();
 s32 generate_random_value(void);
 void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
-void advance_sprite_animation_and_textures(void *entity);
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 void func_80047784(void *object_data, s16 table_index, s16 entry_index);
-s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 void update_actor_status_and_mp(ActorRecord *entity);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
@@ -279,7 +277,6 @@ s32 get_tile_chebyshev_distance();
 
 s32 update_actor_transform_from_parent();
 s32 interpolate_actor_to_terrain_tile();
-s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 s32 rsin(s32);
 s32 rcos(s32);
 void func_80065770();
@@ -287,7 +284,7 @@ s32 ratan2(s32, s32);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 struct MATRIX *CompMatrix(void *, void *, void *);
 void PushMatrix(void);
-void PopMatrix(void);
+#include "sdk/libgte_matrix.h"
 struct MATRIX *ReadRotMatrix(void *);
 struct MATRIX *ScaleMatrix(void *, void *);
 void SetRotMatrix(void *);
@@ -295,7 +292,6 @@ void SetTransMatrix(void *);
 s32 RotAverage4();
 struct MATRIX *RotMatrix(void *, void *);
 void unlink_node();
-void select_record_entry_and_value(void *state, void *entries, short index);
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 #include "engine/graphics.h"
 s32 lookup_masked_byte_table(ActorRecord *actor);

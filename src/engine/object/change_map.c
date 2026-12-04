@@ -11,20 +11,8 @@
 #include "town/map.h"
 #include "town/shop/position_object_initialization_g01134.h"
 
-typedef struct InputRecord {
-    s16 scene_selector;
-    s16 map_index;
-    u16 x_offset;
-    u16 y_offset;
-    void *descriptor;
-    MapChangeCallback callback;
-    u16 facing_index;
-    u16 alternate;
-} InputRecord;
-
-
 /* Updates the runtime state from an input record and invokes its callback. */
-void change_map(InputRecord *input)
+void change_map(struct InputRecord *input)
 {
     TownRectangle *entry;
     s16 *sound_selection;

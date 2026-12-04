@@ -58,7 +58,7 @@ void update_actor_animation_timers_and_transitions(ActorRecord *entity, ObjectPo
     part_anim = body + 0x28;
     switch (state) {
     case 0:
-        entity->unk_90.value += 0x80000;
+        entity->height_offset.value += 0x80000;
         if (!(sprite->flags & 0xE000)) {
             return;
         }

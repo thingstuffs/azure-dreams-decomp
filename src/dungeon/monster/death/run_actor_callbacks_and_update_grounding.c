@@ -91,7 +91,7 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
     } else {
         body->fall_ticks = 0;
     }
-    body->unk_90.value += motion->velocity_z.v;
+    body->height_offset.value += motion->velocity_z.v;
     initial_flags = sprite->flags;
 
     if (!(initial_flags & 0x8000)) {
@@ -152,35 +152,35 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
 
             height_work = body->action_state_flags & 8;
             if (height_work == 0) {
-                height_offset = body->unk_90.parts.high;
-                height_bits = body->unk_90.parts.high;
+                height_offset = body->height_offset.parts.high;
+                height_bits = body->height_offset.parts.high;
                 if (height_work < height_offset) {
                     height_work = height_bits - 8;
-                    body->unk_90.parts.high = height_work;
+                    body->height_offset.parts.high = height_work;
                 } else {
                     height_work = height_offset < -8;
                     if (height_work != 0) {
                         height_work = height_bits + 8;
-                        body->unk_90.parts.high = height_work;
+                        body->height_offset.parts.high = height_work;
                     }
                 }
             }
         } else {
             height_work = body->unk_A4.value;
-            height_accum = body->unk_90.value;
+            height_accum = body->height_offset.value;
             motion_flags = body->action_state_flags;
             (*(s16 *)((u8 *)body + 0xB8)) = 0;
             body->unk_A4.value = 0;
             height_accum += height_work;
-            body->unk_90.value = height_accum;
+            body->height_offset.value = height_accum;
             height_offset = motion_flags & 8;
             if (height_offset == 0) {
                 ground_height = sample_terrain_surface_height(((u16)motion->x.w.i),
                                               ((u16)motion->y.w.i),
                                               entity_base->ground_height - 0x20) -
                             entity_base->ground_height;
-                if (ground_height < body->unk_90.parts.high) {
-                    body->unk_90.parts.high = ground_height;
+                if (ground_height < body->height_offset.parts.high) {
+                    body->height_offset.parts.high = ground_height;
                     body->fall_ticks = 0;
                     motion->velocity_z.v = 0;
                     entity_base->flags1C |= 0x08000000;
@@ -198,20 +198,20 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
 
         if (!(entity_flags & 0x40000)) {
             height_work = body->unk_A4.value;
-            height_accum = body->unk_90.value;
+            height_accum = body->height_offset.value;
             motion_flags = body->action_state_flags;
             (*(s16 *)((u8 *)body + 0xB8)) = 0;
             body->unk_A4.value = 0;
             height_accum -= height_work;
-            body->unk_90.value = height_accum;
+            body->height_offset.value = height_accum;
             height_offset = motion_flags & 8;
             if (height_offset == 0) {
                 ground_height = sample_terrain_surface_height(((u16)motion->x.w.i),
                                               ((u16)motion->y.w.i),
                                               entity_base->ground_height - 0x20) -
                             entity_base->ground_height;
-                if (ground_height < body->unk_90.parts.high) {
-                    body->unk_90.parts.high = ground_height;
+                if (ground_height < body->height_offset.parts.high) {
+                    body->height_offset.parts.high = ground_height;
                     body->fall_ticks = 0;
                     motion->velocity_z.v = 0;
                     entity_base->flags1C |= 0x08000000;
@@ -237,16 +237,16 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
 
             height_work = body->action_state_flags & 8;
             if (height_work == 0) {
-                height_offset_2 = body->unk_90.parts.high;
-                height_bits = body->unk_90.parts.high;
+                height_offset_2 = body->height_offset.parts.high;
+                height_bits = body->height_offset.parts.high;
                 if (height_work < height_offset_2) {
                     height_work = height_bits - 8;
-                    body->unk_90.parts.high = height_work;
+                    body->height_offset.parts.high = height_work;
                 } else {
                     height_work = height_offset_2 < -8;
                     if (height_work != 0) {
                         height_work = height_bits + 8;
-                        body->unk_90.parts.high = height_work;
+                        body->height_offset.parts.high = height_work;
                     }
                 }
             }
@@ -259,14 +259,14 @@ void run_actor_callbacks_and_update_grounding(ActorRecord *body, ObjectPosition 
                               (sprite->tile_y << 6) | 0x20,
                               entity_base->ground_height - 0x20);
         if (ground_height < 0x200) {
-            body->unk_90.parts.high =
-                body->unk_90.parts.high +
+            body->height_offset.parts.high =
+                body->height_offset.parts.high +
                 (entity_base->ground_height - ground_height);
             entity_base->ground_height = ground_height;
         }
     }
     motion->z.w.i = entity_base->ground_height +
-                             body->unk_90.parts.high -
+                             body->height_offset.parts.high -
                              body->unk_A4.halves.high.u;
     sprite->flags |= 0x40;
 }

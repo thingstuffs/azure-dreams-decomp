@@ -622,7 +622,7 @@ merge_donor_primary:
             unlink_entity_node((struct EntityLinkNode *)donor);
             if (owner_action == 1) {
 
-                GAME_STATE->town_monster_entries[donor->unk_43].unk_00 = result->unk_13;
+                GAME_STATE->town_monster_entries[donor->unk_43].subtype = result->unk_13;
                 donor->unk_43 = 0xFF;
             } else if (owner_action == 2) {
                 u32 room_base = 0x80010000;

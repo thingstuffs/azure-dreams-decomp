@@ -22,7 +22,7 @@
 
 
 
-struct ActorRecord; s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);                     /* extern */
+struct ActorRecord;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"             /* extern */
 s32 check_movement_clearance_and_height();    /* extern */
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);                  /* extern */

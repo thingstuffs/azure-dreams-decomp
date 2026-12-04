@@ -108,7 +108,7 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
     } else {
         input_actor->fall_ticks = 0;
     }
-    input_actor->unk_90.value += input_motion->velocity_z.v;
+    input_actor->height_offset.value += input_motion->velocity_z.v;
 
     if (!(input_entity->flags & 0x8000)) {
         actor_flags = subject->flags1C;
@@ -123,16 +123,16 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             }
             if (!(input_actor->action_state_flags & 8)) {
                 height_adjust = -0x18;
-                height_offset = input_actor->unk_90.parts.high;
-                entity_flags = input_actor->unk_90.parts.high;
+                height_offset = input_actor->height_offset.parts.high;
+                entity_flags = input_actor->height_offset.parts.high;
                 if (height_adjust < height_offset) {
                     height_adjust = entity_flags - 8;
-                    input_actor->unk_90.parts.high = height_adjust;
+                    input_actor->height_offset.parts.high = height_adjust;
                 } else {
                     height_adjust = height_offset < -0x20;
                     if (height_adjust) {
                         height_adjust = entity_flags + 8;
-                        input_actor->unk_90.parts.high = height_adjust;
+                        input_actor->height_offset.parts.high = height_adjust;
                     }
                 }
             }
@@ -142,14 +142,14 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             reset_correction = input_actor->unk_A4.value;
             input_actor->unk_AC.halves.low.u = 0;
             input_actor->unk_A4.value = 0;
-            input_actor->unk_90.value -= reset_correction;
+            input_actor->height_offset.value -= reset_correction;
             if (!(input_actor->action_state_flags & 8)) {
                 ground = (s16)(sample_terrain_surface_height(
                     (u16)input_motion->x.w.i,
                     (u16)input_motion->y.w.i,
                     subject->ground_height - 0x20) - subject->ground_height);
-                if (ground < input_actor->unk_90.parts.high) {
-                    input_actor->unk_90.parts.high = ground;
+                if (ground < input_actor->height_offset.parts.high) {
+                    input_actor->height_offset.parts.high = ground;
                     input_actor->fall_ticks = 0;
                     input_motion->velocity_z.v = 0;
                     subject->flags1C |= 0x08000000;
@@ -165,14 +165,14 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             correction = input_actor->unk_A4.value;
             input_actor->unk_AC.halves.low.u = 0;
             input_actor->unk_A4.value = 0;
-            input_actor->unk_90.value -= correction;
+            input_actor->height_offset.value -= correction;
             if (!(input_actor->action_state_flags & 8)) {
                 ground = (s16)(sample_terrain_surface_height(
                     (u16)input_motion->x.w.i,
                     (u16)input_motion->y.w.i,
                     subject->ground_height - 0x20) - subject->ground_height);
-                if (ground < input_actor->unk_90.parts.high) {
-                    input_actor->unk_90.parts.high = ground;
+                if (ground < input_actor->height_offset.parts.high) {
+                    input_actor->height_offset.parts.high = ground;
                     input_actor->fall_ticks = 0;
                     input_motion->velocity_z.v = 0;
                     subject->flags1C |= 0x08000000;
@@ -186,16 +186,16 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
             }
             if (!(input_actor->action_state_flags & 8)) {
                 height_adjust = -0x18;
-                height_offset = input_actor->unk_90.parts.high;
-                entity_flags = input_actor->unk_90.parts.high;
+                height_offset = input_actor->height_offset.parts.high;
+                entity_flags = input_actor->height_offset.parts.high;
                 if (height_adjust < height_offset) {
                     height_adjust = entity_flags - 8;
-                    input_actor->unk_90.parts.high = height_adjust;
+                    input_actor->height_offset.parts.high = height_adjust;
                 } else {
                     height_adjust = height_offset < -0x20;
                     if (height_adjust) {
                         height_adjust = entity_flags + 8;
-                        input_actor->unk_90.parts.high = height_adjust;
+                        input_actor->height_offset.parts.high = height_adjust;
                     }
                 }
             }
@@ -209,13 +209,13 @@ void update_cyclone_actor(ActorRecord *input_actor, ObjectPosition *input_motion
                                (input_entity->tile_y << 6) | 0x20,
                                subject->ground_height - 0x20);
         if (ground < 0x200) {
-            input_actor->unk_90.parts.high += subject->ground_height - ground;
+            input_actor->height_offset.parts.high += subject->ground_height - ground;
             subject->ground_height = ground;
         }
     }
 
     input_motion->z.w.i = subject->ground_height +
-                       input_actor->unk_90.parts.high -
+                       input_actor->height_offset.parts.high -
                        input_actor->unk_A4.halves.high.u;
     input_entity->flags |= 0x40;
 

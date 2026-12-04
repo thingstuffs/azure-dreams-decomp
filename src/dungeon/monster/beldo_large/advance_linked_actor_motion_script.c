@@ -293,7 +293,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
                 target_state->unk_2A)->x * 0x28));
             motion_in->y.w.i = (s16) ((u16)target_pos->y.w.i + ((s16) script_direction_at(offset_base,
                 target_state->unk_2A)->y * 0x28));
-            state_in->unk_90.parts.high = -0x18;
+            state_in->height_offset.parts.high = -0x18;
             state_in->unk_9E = 0;
             state_in->unk_A0.value = 0;
             angle_input_m = target_state->unk_2A;
@@ -391,13 +391,13 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         {
             s32 height_offset;
             u16 next_frame;
-            height_offset = (u16)state_in->unk_90.parts.high;
+            height_offset = (u16)state_in->height_offset.parts.high;
             next_frame = state_in->action_timer;
             height_offset = height_offset - 2;
             next_frame = next_frame + 1;
             arc_frame = next_frame;
             state_in->action_timer = arc_frame;
-            state_in->unk_90.parts.high = height_offset;
+            state_in->height_offset.parts.high = height_offset;
         }
         if ((s16) arc_frame >= 0x28) {
             state_in->action_timer = 0U;
@@ -497,7 +497,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         }
         if (state_in->action_timer >= 0x2D) {
             state_in->action_timer = 0U;
-            state_in->unk_90.parts.high = -0x18;
+            state_in->height_offset.parts.high = -0x18;
             state_in->unk_9E = 0;
             state_in->unk_A0.value = 0;
             state_in->action_id = (u8) (state_in->action_id + 1);
@@ -629,7 +629,7 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
             owner_height = owner_state->ground_height;
             state_in->unk_9E = 0;
             state_in->unk_A0.value = 0;
-            state_in->unk_90.parts.high = frame_or_height - owner_height;
+            state_in->height_offset.parts.high = frame_or_height - owner_height;
             facing_angle = owner_state->facing;
             quarter_turn = facing_angle + 0x400;
             facing_angle = quarter_turn;

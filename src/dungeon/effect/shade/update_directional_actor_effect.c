@@ -44,23 +44,23 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
     u16 offset[3];
     s32 state;
 
-    state = (s16)effect->unk_0C;
+    state = (s16)effect->phase;
     switch (state) {
     case 0:
         register_node((u8 *)effect - 0x20, project_sprite_chain);
-        effect->unk_0C = effect->unk_0C + 1;
+        effect->phase = effect->phase + 1;
                         /* fall through */
 
     case 1:
     {
         Row_8194C8F0_S_800240F0_1 *source;
-        source = ((Row_8194C8F0_S_800240F0_6 *)(effect->unk_00))->unk_0C;
+        source = ((Row_8194C8F0_S_800240F0_6 *)(effect->source_node))->unk_0C;
         if ((source->unk_14 & 0x8000) ||
             resolve_record_orientation_or_fallback(source->unk_08, source, offset, 0) != 0) {
             Row_8194C8F0_S_800240F0_3 *position;
             u16 source_z;
 
-            position = ((Row_8194C8F0_S_800240F0_6 *)(effect->unk_00))->unk_08;
+            position = ((Row_8194C8F0_S_800240F0_6 *)(effect->source_node))->unk_08;
             motion->unk_00.w.i = position->unk_00.w.i;
             motion->unk_04.w.i = position->unk_04.w.i;
             source_z = position->unk_0A;
@@ -79,12 +79,12 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         }
     }
 
-        if (((Row_8194C8F0_S_800240F0_7 *)(effect->unk_08))->unk_00 & 0x80) {
+        if (((Row_8194C8F0_S_800240F0_7 *)(effect->spell_context))->unk_00 & 0x80) {
             u16 travel_frames;
 
             travel_frames = 10;
             effect->unk_10 = travel_frames;
-            effect->unk_0C += 1;
+            effect->phase += 1;
         }
         break;
 
@@ -97,7 +97,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
     }
         {
             Row_8194C8F0_S_800240F0_3 *position;
-            position = ((Row_8194C8F0_S_800240F0_8 *)(effect->unk_04))->unk_08;
+            position = ((Row_8194C8F0_S_800240F0_8 *)(effect->target_node))->unk_08;
             motion->unk_0C = position->unk_00.v;
             motion->unk_10 = position->unk_04.v;
         }
@@ -137,7 +137,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         motion->unk_04.v = motion->unk_10;
         motion->unk_08.v = motion->unk_14;
         effect->unk_10 = state;
-        effect->unk_0C += 1;
+        effect->phase += 1;
         break;
 
     case 3:
@@ -182,11 +182,11 @@ void allocate_effect_and_initialize_sprite(ObjectNodeHeader *effect_data, u16 *e
         effect->update_callback = &D_800240F0;
         color = 0x80;
         state = NODE_BODY(effect);
-        state->unk_0C = 0;
+        state->phase = 0;
         *((s16 *) (((s8 *) state) + 0xE)) = 0;
-        state->unk_00 = effect_data;
-        state->unk_04 = &scene_object_list_anchor.next;
-        state->unk_08 = effect_param;
+        state->source_node = effect_data;
+        state->target_node = &scene_object_list_anchor.next;
+        state->spell_context = effect_param;
         sprite = effect->sprite;
         sprite->color.c.b = color;
         sprite->color.c.g = color;
@@ -211,15 +211,15 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *posit
     u8 brightness;
     ThreeWayTargetSpellBody *counter_state;
 
-    counter_state = effect->unk_00;
+    counter_state = effect->owner;
     counter_state->active_children = (u16) (counter_state->active_children + 1);
-    effect->unk_2E = effect->unk_2E + 0x100;
+    effect->angle = effect->angle + 0x100;
     position->unk_00.v = (s32) position->unk_0C;
     position->unk_04.v = (s32) position->unk_10;
     position->unk_08.v = (s32) position->unk_14;
-    local_offset.x = (s16) ((s32) ((rsin(effect->unk_2E)
-        >> 4) * effect->unk_2C) >> 8);
-    y_product = (rcos(effect->unk_2E) >> 4) * effect->unk_2C;
+    local_offset.x = (s16) ((s32) ((rsin(effect->angle)
+        >> 4) * effect->radius) >> 8);
+    y_product = (rcos(effect->angle) >> 4) * effect->radius;
     local_offset.z = 0;
     local_offset.y = (s16) (y_product >> 8);
     PushMatrix();
@@ -237,7 +237,7 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *posit
     sprite->color.c.r = brightness;
     if (!(brightness & 0xFF) || (scale = sprite->scale_y - 0x100,
         sprite->scale_y = scale, sprite->scale_x = scale,
-        sprite->angle_z = effect->unk_2E, advance_sprite_animation_and_textures(sprite),
+        sprite->angle_z = effect->angle, advance_sprite_animation_and_textures(sprite),
         ((sprite->flags & 0x6000) != 0))) {
         (NODE_HEADER(effect)->flags) = (u16) (NODE_HEADER(effect)->flags | NODE_REMOVE);
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -269,16 +269,16 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
         link = D_8002455C;
         (object->update_callback) = link;
         data = NODE_BODY(object);
-        data->unk_00 = source->unk_00;
+        data->owner = source->owner;
         data->transform = source->transform;
         data->source_offset = source->source_offset;
 
         offset_length = (u16)source->angle;
         angle_or_zero = 0;
-        data->unk_2C = offset_length;
+        data->radius = offset_length;
         offset_angle = (u16)source->phase;
         data->unk_30 = 1;
-        data->unk_2E = offset_angle;
+        data->angle = offset_angle;
 
         primitive = object->sprite;
         primitive->color.c.b = 0x40;
@@ -293,7 +293,7 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
         primitive->angle_x = scale_component >> 12;
         scale_component = data->unk_26;
         primitive->angle_y = scale_component >> 12;
-        angle_or_zero = (u16)data->unk_2E;
+        angle_or_zero = (u16)data->angle;
         primitive->tpage_abr |= 0x20;
         primitive->flags |= 0xC;
         primitive->angle_z = angle_or_zero;
@@ -310,10 +310,10 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
         primitive_2->velocity_z.v = word_z;
         primitive_2->z.v = word_z;
 
-        local_offset[0] = ((rsin(data->unk_2E) >> 4) *
-            data->unk_2C) >> 8;
-        local_offset[1] = ((rcos(data->unk_2E) >> 4) *
-            data->unk_2C) >> 8;
+        local_offset[0] = ((rsin(data->angle) >> 4) *
+            data->radius) >> 8;
+        local_offset[1] = ((rcos(data->angle) >> 4) *
+            data->radius) >> 8;
         local_offset[2] = 0;
         PushMatrix();
         ApplyMatrixSV(&data->transform, local_offset, world_offset);
@@ -334,7 +334,7 @@ void update_textured_offset_effect(EffectWithEndpointsBody *object) {
     s32 position_y;
     ThreeWayTargetSpellBody *state;
 
-    state = object->unk_00;
+    state = object->owner;
     state->active_children = state->active_children + 1;
     object->angle = ((u32)rsin(object->ticks << 8)) >> 6;
     velocity_y = object->step_y;
@@ -370,7 +370,7 @@ void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, Objec
     if (object != 0) {
         state = NODE_BODY(object);
         (object->update_callback) = &D_80024918;
-        state->unk_00 = object_value;
+        state->owner = object_value;
         state->ticks = 0;
         state->phase = setting;
         start_x = start_pos->x.v;
@@ -616,7 +616,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         }
         if (effect_arg->target != NULL) {
             apply_attack_power_and_element_effects(effect_arg->target, 0xA, effect_arg->spell.variant, 9,
-                (s32)(s16)((effect_arg->launch_facing << 9) + 0x800), (s32)effect_arg->spell.caster, 1);
+                (s32)(s16)((effect_arg->launch_facing << 9) + 0x800), effect_arg->spell.caster, 1);
             clear_tint_mask = 0xEFFFFFFF;
             neutral_color = 0x00808080;
             actor_value_2 = effect_arg->target;

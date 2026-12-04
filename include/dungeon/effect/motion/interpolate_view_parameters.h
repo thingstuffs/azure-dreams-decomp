@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_1936800_H
 #define DUNGEON_OVL_1936800_H
 #include "dungeon/level/tile_flags.h"
+#include "dungeon/effect/screen.h"
 #include "sdk/libc.h"
 #include "dungeon/globals.h"
 #include "sdk/libgte.h"
@@ -292,7 +293,7 @@ typedef struct Row_81917A70_S_80025270_0 {
 /* State shared by the orbiting sprite and the directed effect it creates on expiry. */
 typedef struct AttachedRandomAngleEffectBody {
     void *owner;
-    s16 unk_04;
+    s16 phase;
     s16 timer;
     s16 launch_delay;
     u16 radius;
@@ -330,7 +331,6 @@ void AddPrim(void *, void *);
 #include "sdk/abs.h"
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
 s32 sample_terrain_surface_height(u16, u16, s16);
-void apply_attack_power_and_element_effects(void *, s32, s32, s32, s16, void *, s32);
 extern u8 camera_z_ease_pending_flag[16];
 
 extern Row_81916AEC_unk32 D_800241E4;

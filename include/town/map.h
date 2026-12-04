@@ -175,9 +175,6 @@ void tick_door_countdown(TownObjectRecord *object, TownObjectRecord *source, Obj
 void into_dn_door_jobs(void);
 s32 check_door_input_and_angle(TownObjectRecord *object, TownObjectRecord *collision_body);
 
-/* dot_sign_with_truncated_q_coefficients.c */
-s32 sign_of_q12_dot_product(s32 recordTableAddress, s32 recordIndexOrCoefficient, s32 componentsOrSum);
-
 /* draw_randomized_white_points.c */
 s32 draw_randomized_white_points(TownMapPhaseObject *object, ObjectPosition *coords);
 

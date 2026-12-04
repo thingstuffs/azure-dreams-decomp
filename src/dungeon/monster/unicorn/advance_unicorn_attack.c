@@ -51,7 +51,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         return;
 
     case 1:
-        body->unk_90.value += motion->velocity_z.v;
+        body->height_offset.value += motion->velocity_z.v;
         motion->velocity_z.v += motion->velocity_z.v >> 2;
         if (body->action_timer > 0) {
             return;
@@ -94,7 +94,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         return;
 
     case 3:
-        body->unk_90.value += 0xC0000;
+        body->height_offset.value += 0xC0000;
         motion->velocity_x.v += direction_x << 18;
         motion->velocity_y.v += direction_y << 18;
         if (body->action_timer > 0) {
@@ -105,7 +105,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
         return;
 
     case 4:
-        body->unk_90.value += 0xC0000;
+        body->height_offset.value += 0xC0000;
         if (!(sprite->flags & 0xE000)) {
             return;
         }
@@ -116,7 +116,7 @@ void advance_unicorn_attack(ActorRecord *body, ObjectPosition *motion, SpriteFra
               (((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)),
             0);
         motion->velocity_z.v = 0;
-        body->unk_90.value = 0;
+        body->height_offset.value = 0;
         body->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_GROUNDED;
         body->action_phase = 0xFF;

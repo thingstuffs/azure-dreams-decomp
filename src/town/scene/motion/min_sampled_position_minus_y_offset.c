@@ -1,6 +1,7 @@
 #include "common.h"
 #include "town/scene/motion/offset_queries.h"
 #include "town/scene/motion.h"
+#include "town/scene/motion/offset_sample_data.h"
 
 typedef struct {
     s32 x;

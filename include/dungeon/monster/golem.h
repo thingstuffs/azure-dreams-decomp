@@ -56,8 +56,8 @@ typedef struct RandomizedOffsetObjectBody {
     s32 unk_3C;
     ActorRecord *owner;
     RandomizedOffsetVector *owner_position;
-    SpriteFrameState *unk_48;
-    ActorRecord *unk_4C;
+    SpriteFrameState *owner_sprite;
+    ActorRecord *source_actor;
 } RandomizedOffsetObjectBody;
 
 s32 attempt_actor_action_and_display(ActorRecord *action_out, ObjectPosition *action_param, SpriteFrameState *actor_info, ActorRecord *acting_actor);

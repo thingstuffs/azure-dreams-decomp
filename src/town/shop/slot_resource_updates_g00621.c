@@ -2,20 +2,21 @@
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - CL:town/func_800B6384, CL:town/func_800B63B8, CL:town/func_800B64A4. */
 #include "town/shop/slot_resource_updates_g00621.h"
 #include "town/shop.h"
+#include "shared/item_menu.h"
 
 /* Move three channel values a quarter of the way toward 0x80, snapping when within four. */
-void move_color_channels_toward_neutral(u8 *channels)
+void move_color_channels_toward_neutral(SpriteColor *channels)
 {
     s32 delta;
     s32 magnitude;
     s32 adjusted_delta;
     u8 value;
 
-    if ((*(u32 *)channels << 8) == 0x80808000) {
+    if ((channels->word << 8) == 0x80808000) {
         return;
     }
 
-    value = channels[0];
+    value = channels->c.r;
     delta = 0x80 - value;
     magnitude = (s16)delta;
     if (delta < 0) {
@@ -26,12 +27,12 @@ void move_color_channels_toward_neutral(u8 *channels)
         if (adjusted_delta < 0) {
             adjusted_delta += 3;
         }
-        channels[0] = value + (adjusted_delta >> 2);
+        channels->c.r = value + (adjusted_delta >> 2);
     } else {
-        channels[0] = 0x80;
+        channels->c.r = 0x80;
     }
 
-    value = channels[1];
+    value = channels->c.g;
     delta = 0x80 - value;
     magnitude = delta;
     magnitude = abs(magnitude);
@@ -40,20 +41,20 @@ void move_color_channels_toward_neutral(u8 *channels)
         if (adjusted_delta < 0) {
             adjusted_delta += 3;
         }
-        channels[1] = value + (adjusted_delta >> 2);
+        channels->c.g = value + (adjusted_delta >> 2);
     } else {
-        channels[1] = 0x80;
+        channels->c.g = 0x80;
     }
 
-    value = channels[2];
+    value = channels->c.b;
     delta = 0x80 - value;
     magnitude = delta;
     magnitude = abs(magnitude);
     if (magnitude >= 5) {
         adjusted_delta = delta;
-        channels[2] = value + (adjusted_delta / 4);
+        channels->c.b = value + (adjusted_delta / 4);
     } else {
-        channels[2] = 0x80;
+        channels->c.b = 0x80;
     }
 }
 
@@ -85,7 +86,7 @@ s32 select_choice_from_input_flags(s32 *choice_values)
 /* Decrement countdowns for slots 2 through 4, processing resources whose countdown is zero. */
 void fade_choice_slot_colors(void *state) {
     s32 countdown;
-    s32 resource_addr;
+    ItemMenuPart *part;
     u32 slot_offset;
     s32 *table;
     s32 *entry;
@@ -102,9 +103,9 @@ void fade_choice_slot_colors(void *state) {
         if (countdown == 0) {
             table = ((S_800B3C74_1 *)owner)->unk_5C;
             entry = (s32 *)(slot_offset + (unsigned long)table);
-            resource_addr = *entry;
+            part = (ItemMenuPart *)(unsigned long)*entry;
             count_cursor += 4;
-            move_color_channels_toward_neutral(((S_800B3C74_2 *)((s32 *)resource_addr))->unk_04);
+            move_color_channels_toward_neutral(&part->position->color);
         } else {
             countdown--;
             ((S_800B3C74_0 *)count_cursor)->unk_0C = countdown;

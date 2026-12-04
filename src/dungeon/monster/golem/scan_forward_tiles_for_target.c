@@ -15,7 +15,6 @@ struct ObjectPosition;
 #include "dungeon/player/object/action_state.h"
 
 
-extern void *find_eligible_entry_at_coordinates();
 extern struct Ent *prepare_directional_attack();
 
 /* Scan up to eight tiles ahead for a valid target and update the entity action state. */

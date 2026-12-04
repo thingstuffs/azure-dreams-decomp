@@ -20,7 +20,7 @@ typedef struct SaveImage {
     u8 suffix[0x3F6C];
 } SaveImage;
 
-extern s16 current_dungeon_floor;
+#include "shared/dungeon_floor.h"
 extern u8 level_module_read_descriptor_a[];
 #include "engine/cd.h"
 extern char level_module_read_descriptor_b[];

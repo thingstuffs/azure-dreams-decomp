@@ -38,7 +38,7 @@ typedef struct SourceLinkedFadeEffectBody {
     u8 pad_00[0x96];
     s16 fade_steps_left;
     u8 pad_98[0x10];
-    void *unk_A8;
+    void *source_node;
     u8 pad_AC[0x8];
     s16 copy_position;
 } SourceLinkedFadeEffectBody;
@@ -57,7 +57,7 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 sprite_data, u16 
 
 
 
-void advance_actor_attack_sequence(ActorRecord *action_state, ObjectPosition *motion, void *animation, ActorRecord *actor);
+void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, void *animation, ActorRecord *actor);
 void advance_effect_fade_and_remove(VariantEffectWithRandomMotionBody *effect, ObjectPosition *motion, SpriteFrameState *primitive);
 
 struct PointRecord;
@@ -159,15 +159,6 @@ extern u8 egg_bomb_spawn_prefix_text[20];
 extern u8 egg_bomb_spawn_suffix_text[12];
 extern u8 *value_popup_label_texts[];
 extern SpriteFrameState D_80082E80;
-extern s32 D_800CBDB4;
-extern u8 D_800CC370;
-extern s32 D_800CC4F0;
-extern u8 D_800CC744[];
-extern u8 D_800CC9BC;
-extern u8 D_800CCDA0;
-extern u8 D_800CD474[];
-extern u8 D_800CD910[];
-extern u8 D_800CEA44[];
 extern u8 D_800D0774[];
 
 extern SpritePartTexture D_80025970;

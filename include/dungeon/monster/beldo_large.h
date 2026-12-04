@@ -35,8 +35,8 @@ typedef struct MultiFormSegmentRingBody {
     u8 pad_03[0x0F];
     s16 unk_12;
     u8 pad_14[0x4];
-    s16 unk_18;
-    u16 unk_1A;
+    s16 phase_timer;
+    u16 sound_timer;
     s16 unk_1C;
     u16 frame_count;
     u8 pad_20[0x54];

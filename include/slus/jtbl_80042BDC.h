@@ -32,15 +32,6 @@ typedef struct S_80042BDC {
     /* 0xA8 */ u8   xA8;
 } S_80042BDC;
 
-/* child object at *(ent - 0x14) */
-typedef struct S_80042BDC_child {
-    /* 0x00 */ u8  pad00[0x12];
-    /* 0x12 */ s16 x12;
-    /* 0x14 */ u8  pad14[0x24 - 0x14];
-    /* 0x24 */ u8  x24;
-    /* 0x25 */ u8  x25;
-} S_80042BDC_child;
-
 
 extern void *familiar_record_slots[32];
 

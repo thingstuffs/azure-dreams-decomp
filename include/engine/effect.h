@@ -168,7 +168,7 @@ void mark_group_for_removal(struct Main *main);
 void *ensure_selection_menu_and_register_draw(struct ObjectNodeHeader *object);
 
 /* init_polygon_edges.c */
-s32 init_polygon_edges(void *vertex_data, s32 *edges, u16 *edge_count);
+s32 init_polygon_edges(void *vertex_data, ScanEdge *edges, u16 *edge_count);
 
 /* shallow.c */
 s16 intersect_view_ray_with_depth_plane(SVECTOR *start, SVECTOR *end, SVECTOR *result, s16 target_z);

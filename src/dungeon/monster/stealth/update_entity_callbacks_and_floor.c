@@ -146,17 +146,17 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
             body->fall_ticks++;
         }
 
-        body->unk_90.value += motion->velocity_z.v;
+        body->height_offset.value += motion->velocity_z.v;
         if (!(body->action_state_flags & 4)) {
             sample_height = sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,
                                           state_alias->ground_height - 0x20);
             if ((s16)sample_height < 0x200) {
                 base_height = state_alias->ground_height;
-                if ((body->unk_90.parts.high + base_height) < (s16)sample_height) {
+                if ((body->height_offset.parts.high + base_height) < (s16)sample_height) {
                     state_alias->flags1C &= 0xF7FFFFFF;
                 } else {
                     if ((s16)sample_height >= base_height) {
-                        body->unk_90.value = 0;
+                        body->height_offset.value = 0;
                         motion->velocity_z.v = 0;
                         state_alias->flags1C |= 0x08000000;
                         body->fall_ticks = 0;
@@ -164,7 +164,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
                         motion->velocity_z.v = 0;
                         state_alias->flags1C |= 0x08000000;
                         body->fall_ticks = 0;
-                        body->unk_90.parts.high = (s16)sample_height - state_alias->ground_height;
+                        body->height_offset.parts.high = (s16)sample_height - state_alias->ground_height;
                     }
                 }
                 state_flags = state_alias->flags1C;
@@ -173,17 +173,17 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
                     sample_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                                  (sprite->tile_y << 6) | 0x20,
                                                  state_alias->ground_height - 0x20);
-                    body->unk_90.parts.high += state_alias->ground_height - sample_height;
+                    body->height_offset.parts.high += state_alias->ground_height - sample_height;
                     state_alias->ground_height = sample_height;
                 }
-                motion->z.w.i = state_alias->ground_height + body->unk_90.parts.high;
+                motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
                 sprite->flags |= 0x40;
                 return;
             }
         }
         state_alias->flags1C &= 0xF7FFFFFF;
 
-        motion->z.w.i = state_alias->ground_height + body->unk_90.parts.high;
+        motion->z.w.i = state_alias->ground_height + body->height_offset.parts.high;
         sprite->flags |= 0x40;
     }
 

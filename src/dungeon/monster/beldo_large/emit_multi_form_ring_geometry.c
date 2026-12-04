@@ -84,41 +84,41 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, s32 *ori
     switch ((u32)state) {
     case 0:
         color->color.c.r =
-            (animation->unk_00 * (50 - animation->unk_18)) / 10;
+            (animation->unk_00 * (50 - animation->phase_timer)) / 10;
         color->color.c.g =
-            (animation->base_g * (50 - animation->unk_18)) / 10;
+            (animation->base_g * (50 - animation->phase_timer)) / 10;
         color->color.c.b =
-            (animation->base_b * (50 - animation->unk_18)) / 10;
-        animation->unk_18--;
-        if (animation->unk_18 >= 41) {
+            (animation->base_b * (50 - animation->phase_timer)) / 10;
+        animation->phase_timer--;
+        if (animation->phase_timer >= 41) {
             break;
         }
         animation->unk_12++;
         break;
 
     case 2:
-        animation->unk_18++;
-        if (animation->unk_18 < 20) {
+        animation->phase_timer++;
+        if (animation->phase_timer < 20) {
             break;
         }
-        animation->unk_18 = 0;
+        animation->phase_timer = 0;
         animation->unk_12++;
         break;
 
     case 3:
-        animation->unk_18 = 20;
+        animation->phase_timer = 20;
         animation->unk_12++;
         break;
 
     case 4:
-        animation->unk_18--;
+        animation->phase_timer--;
         color->color.c.r =
-            (animation->unk_00 * animation->unk_18) / 20;
+            (animation->unk_00 * animation->phase_timer) / 20;
         color->color.c.g =
-            (animation->base_g * animation->unk_18) / 20;
+            (animation->base_g * animation->phase_timer) / 20;
         color->color.c.b =
-            (animation->base_b * animation->unk_18) / 20;
-        if (animation->unk_18 > 0) {
+            (animation->base_b * animation->phase_timer) / 20;
+        if (animation->phase_timer > 0) {
             break;
         }
         animation->unk_12++;
@@ -218,8 +218,8 @@ void emit_multi_form_ring_geometry(MultiFormSegmentRingBody *animation, s32 *ori
         }
 
         if (animation->unk_12 < 5) {
-            tick_count = animation->unk_1A;
-            animation->unk_1A = tick_count + 1;
+            tick_count = animation->sound_timer;
+            animation->sound_timer = tick_count + 1;
             if ((tick_count & 0xF) == 1) {
                 play_sound_if_enabled(0x60E);
             }

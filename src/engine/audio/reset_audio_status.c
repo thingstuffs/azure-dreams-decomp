@@ -36,8 +36,8 @@ void reset_audio_status(void) {
     sound_playback_state.pending_xa_channel = 0;
     sound_playback_state.pending_xa_file = 0;
     sound_playback_state.paused_sector = 0;
-    sound_playback_state.unk_22 = 0;
-    sound_playback_state.unk_20 = 0;
+    sound_playback_state.sequence_slot = 0;
+    sound_playback_state.bank_index = 0;
 
     g_volume_scale[0] = 0x7FFF;
     g_volume_scale[1] = 0x7FFF;

@@ -33,7 +33,7 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
     }
 
     if (body->action_id != 0xF) {
-        body->unk_90.value = 0;
+        body->height_offset.value = 0;
         motion->velocity_z.v = 0;
         body->fall_ticks = 0;
     }

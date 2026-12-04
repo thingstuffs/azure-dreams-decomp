@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "common.h"
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/sprite_frame_state.h"
@@ -42,7 +43,6 @@ typedef struct {
     u32 words[8];
 } __attribute__((packed)) PackedTable;
 
-void select_record_entry_and_value(void *state_data, void *entry_data, short index);
 extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, Vec3u *, s32);
 
 extern u8 blume_slot_g_direction_steps[];

@@ -125,10 +125,10 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
             s16 adjusted_angle;
 
             begin_actor_move_to_target_facing(actor, actor_aux, sprite, entity);
-            adjusted_angle = actor->unk_90.parts.high - actor->unk_A0.parts.high;
+            adjusted_angle = actor->height_offset.parts.high - actor->unk_A0.parts.high;
             actor->unk_A0.parts.high = 0;
             actor->unk_9E = 0;
-            actor->unk_90.parts.high = adjusted_angle;
+            actor->height_offset.parts.high = adjusted_angle;
             update_kewne_uncached_parent_motion(actor, actor_aux, sprite, entity);
             return;
         }

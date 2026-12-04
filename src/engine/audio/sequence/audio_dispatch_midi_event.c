@@ -45,35 +45,35 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
             if ((second_data & 0xFF) == 0x14) {
                 if (audio_sequence_multitrack_mode[0] != 0) {
                     for (track_index = 0; track_index < *(u32 *)&audio_sequence_track_count; track_index++) {
-                        audio_sequence_tracks[track_index].unk_04 = audio_sequence_tracks[track_index].position;
-                        audio_sequence_tracks[track_index].unk_08 = 0x14;
-                        audio_sequence_tracks[track_index].unk_14 = audio_sequence_tracks[track_index].unk_10;
-                        audio_sequence_tracks[track_index].unk_44 = audio_sequence_tracks[track_index].unk_40;
+                        audio_sequence_tracks[track_index].loop_position = audio_sequence_tracks[track_index].position;
+                        audio_sequence_tracks[track_index].loop_count = 0x14;
+                        audio_sequence_tracks[track_index].unk_14 = audio_sequence_tracks[track_index].delay_ticks;
+                        audio_sequence_tracks[track_index].unk_44 = audio_sequence_tracks[track_index].delay_remainder;
                         audio_sequence_tracks[track_index].unk_30 = audio_sequence_tracks[track_index].track_finished;
                         audio_sequence_tracks[track_index].unk_4B = audio_sequence_tracks[track_index].running_status;
                     }
                 }
                 else {
-                    track_arg->unk_08 = 0x7F;
-                    track_arg->unk_04 = track_arg->position;
+                    track_arg->loop_count = 0x7F;
+                    track_arg->loop_position = track_arg->position;
                 }
             }
             else if ((second_data & 0xFF) == 0x1E) {
-                if (track_arg->unk_08 != 0) {
-                    if (track_arg->unk_08 < 0x7FU) {
-                        track_arg->unk_08 = track_arg->unk_08 - 1;
+                if (track_arg->loop_count != 0) {
+                    if (track_arg->loop_count < 0x7FU) {
+                        track_arg->loop_count = track_arg->loop_count - 1;
                     }
                     if (audio_sequence_multitrack_mode[0] != 0) {
                         for (track_index = 0; track_index < *(u32 *)&audio_sequence_track_count; track_index++) {
-                            audio_sequence_tracks[track_index].position = audio_sequence_tracks[track_index].unk_04;
-                            audio_sequence_tracks[track_index].unk_10 = audio_sequence_tracks[track_index].unk_14;
-                            audio_sequence_tracks[track_index].unk_40 = audio_sequence_tracks[track_index].unk_44;
+                            audio_sequence_tracks[track_index].position = audio_sequence_tracks[track_index].loop_position;
+                            audio_sequence_tracks[track_index].delay_ticks = audio_sequence_tracks[track_index].unk_14;
+                            audio_sequence_tracks[track_index].delay_remainder = audio_sequence_tracks[track_index].unk_44;
                             audio_sequence_tracks[track_index].track_finished = audio_sequence_tracks[track_index].unk_30;
                             audio_sequence_tracks[track_index].running_status = audio_sequence_tracks[track_index].unk_4B;
                         }
                     }
                     else {
-                        track_arg->position = track_arg->unk_04;
+                        track_arg->position = track_arg->loop_position;
                     }
                 }
             }
@@ -87,14 +87,14 @@ void audio_dispatch_midi_event(SequenceTrack *track_arg, s32 status, s32 first_d
                         repeat_count = second_data & 0xFF;
                         track_count = audio_sequence_track_count[0];
                         do {
-                            audio_sequence_tracks[track_index].unk_08 = repeat_count;
+                            audio_sequence_tracks[track_index].loop_count = repeat_count;
                             track_index++;
                         }
                         while (track_index < ((u32) track_count));
                     }
                 }
                 else {
-                    track_arg->unk_08 = second_data & 0xFF;
+                    track_arg->loop_count = second_data & 0xFF;
                     return;
                 }
             }

@@ -52,7 +52,7 @@ s32 apply_genus_change_item(ActorRecord *target, DungeonItemEntry *event, s32 va
             s32 color_mask;
             s32 effect_code;
             s32 event_type;
-            event_type = event->unk_00;
+            event_type = event->subtype;
             if (event_type == ITEM_LIGHT_SEED) {
                 message = genus_change_fire_text;
                 effect_target = NODE_HEADER(target);

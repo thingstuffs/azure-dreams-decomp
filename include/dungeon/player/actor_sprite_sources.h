@@ -7,6 +7,7 @@
 /* Direction-indexed source words filled by dungeon level setup. */
 extern s32 unequipped_actor_sprite_sources[];
 extern s32 equipped_actor_sprite_sources[];
+extern s32 *actor_direction_sprites;
 
 /* Eight camera-relative directions for movement and for the pending action. */
 extern SpriteSourceEntry *actor_movement_frames[8];

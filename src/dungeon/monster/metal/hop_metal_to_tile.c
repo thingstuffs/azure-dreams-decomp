@@ -86,7 +86,7 @@ void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameS
         action->action_phase++;
                         /* fallthrough */
     case 1:
-        action->unk_90.value -= action->unk_A0.value;
+        action->height_offset.value -= action->unk_A0.value;
         if (action->unk_9E != 0) {
             s32 target_x;
             s32 current_x;
@@ -103,11 +103,11 @@ void hop_metal_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFrameS
                          action->unk_9E;
             action->unk_A0.value = -rsin(action->unk_9E * 0x199) << 10;
         }
-        action->unk_90.value += action->unk_A0.value;
+        action->height_offset.value += action->unk_A0.value;
         action->unk_9E--;
         if (action->unk_9E < 0) {
             action->action_state_flags &= 0xFFF7;
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             entity->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;
         }

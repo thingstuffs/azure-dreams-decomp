@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "shared/audio_commands.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 /* Expanding moving sprites and staged attachment, particle emission, and cleanup effects. */

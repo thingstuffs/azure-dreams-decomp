@@ -66,7 +66,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
     s16 *x_step;
     s16 *y_step;
     s16 floor_height;
-    s32 target;
+    ActorRecord *target;
 
     actor->movement_queue_state &= 0x7F;
     if (g_dungeon_status.flags & 0x2000) {
@@ -129,7 +129,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
     if (attempt >= 4) {
         return 3;
     }
-    if ((check_entity_interaction_compatibility(actor, (void *)target) << 16) == 0) {
+    if ((check_entity_interaction_compatibility(actor, target) << 16) == 0) {
         return 0;
     }
     if (g_dungeon_status.flags & 0x2000) {

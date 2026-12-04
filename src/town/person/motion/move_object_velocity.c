@@ -4,6 +4,7 @@
 #include "town/person/motion.h"
 
 #include "town/data.h"
+#include "town/person/falling_effect_data.h"
 
 /* Moves the object by its velocity and switches callbacks when vertical velocity is nonnegative. */
 void move_object_velocity(OwnerCallbackObject *owner, ObjectPosition *position, SpriteFrameState *unused_output)

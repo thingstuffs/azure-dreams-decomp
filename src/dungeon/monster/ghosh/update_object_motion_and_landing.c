@@ -134,10 +134,10 @@ repeat_settling:
             - position->unk_08.at02.v) / (s16) motion->phase_timer));
     }
     if ((s16) motion->phase_timer <= 0) {
-        item_data[0] = motion->unk_44;
-        item_data[1] = motion->unk_45;
-        item_data[2] = motion->unk_46;
-        item_data[3] = motion->unk_47;
+        item_data[0] = motion->item_subtype;
+        item_data[1] = motion->item_kind;
+        item_data[2] = motion->item_amount;
+        item_data[3] = motion->item_flags;
         place_item_at_valid_floor_position(position->unk_0E, position->unk_12,
             position->unk_16, (s32)(unsigned long)object->source, item_data);
         goto mark_removed;

@@ -295,7 +295,6 @@ extern u8 volcano_spell_direction_frames[];
 extern E_80170A58_Callback volcano_callbacks[];
 extern u8 volcano_rock_spawn_suffix_text[];
 extern u8 D_801745F8[];
-extern void select_record_entry_and_value(void *state, void *entries, short index);
 #include "engine/cd.h"
 extern void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head);
 extern void func_80042640(void *, s32);
@@ -305,14 +304,11 @@ extern void func_80042B68(ActorRecord *owner, s8 match_type);
 
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 
-extern void advance_sprite_animation_and_textures(void *arg);
 void *get_unused_text_buffer(void);
-extern s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
 extern s32 check_movement_clearance_and_height(s16,void *,void *,s32);
-extern s32 find_eligible_entry_at_coordinates();
 extern struct Ent *prepare_directional_attack();
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern s16 get_tile_chebyshev_distance(void *, void *);
@@ -341,11 +337,10 @@ extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPositio
 
 extern s32 interpolate_actor_to_terrain_tile(void *,void *,void *,void *);
 extern s32 update_actor_transform_from_parent(void *, void *, void *, void *);
-extern s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 extern s16 sample_terrain_surface_height(s32,s32,s16);
-extern void *create_actor_with_tile_flags(s32, s16, s16, s16); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
+extern void *create_actor_with_tile_flags(s32, s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 
 void *spawn_mode_dependent_112_object(s16 flags,s16 attr_x,s16 attr_y,s16 attr_height);
 void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motion, SpriteFrameState *monster);

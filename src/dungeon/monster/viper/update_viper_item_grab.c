@@ -46,7 +46,7 @@ typedef struct {
 } Object;
 
 
-extern s32 find_floor_item_at_world_position(s16, s16, s16); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
+extern s32 find_floor_item_at_world_position(s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 extern void *create_item_render_object(void *parent, void *sprite_source, s16 x, s32 y, s16 z);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 

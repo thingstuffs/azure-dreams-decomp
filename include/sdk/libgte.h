@@ -15,7 +15,7 @@ struct SVECTOR * ApplyMatrixSV(struct MATRIX *, struct SVECTOR *, struct SVECTOR
 struct MATRIX * CompMatrix(struct MATRIX *, struct MATRIX *, struct MATRIX *);
 void InitGeom(void);
 s32 NormalClip(s32, s32, s32);
-void PopMatrix(void);
+#include "sdk/libgte_matrix.h"
 void PushMatrix(void);
 struct MATRIX * ReadRotMatrix(struct MATRIX *);
 s32 RotAverage4(struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, struct SVECTOR *, s32 *, s32 *, s32 *, s32 *, s32 *, s32 *);

@@ -43,7 +43,7 @@ s32 dispatch_dungeon_category_action(void *actor, void *action, s16 dispatch_mod
         if (result < 0) {
             return -1;
         }
-        call_slot_handler_and_update_status(floor_objects[result].unk_00, actor, result, 1);
+        call_slot_handler_and_update_status(floor_objects[result].subtype, actor, result, 1);
         return;
     }
     g_dungeon_status.activity_counts.parts.pending_action_count += 1;

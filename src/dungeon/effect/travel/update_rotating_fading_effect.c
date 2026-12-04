@@ -145,7 +145,7 @@ void *create_randomized_target_effect(TargetTravelStatusBody *source, ObjectPosi
         data->owner = source;
         data->phase = 0;
         data->elapsed_ticks = 0;
-        data->quarter_turn_ticks = source->unk_12;
+        data->quarter_turn_ticks = source->travel_ticks;
 
         amplitude = rand() % 48;
         angle_x = rand() % 0x1000;
@@ -298,26 +298,26 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             axis_dist = destination->z.w.i - origin_coord;
             axis_dist = abs(axis_dist);
             scratch.offset.distance[2] = (u16) axis_dist;
-            effect->unk_12 = target_x_dist;
+            effect->travel_ticks = target_x_dist;
             do {
-                if (target_dist_cursor[12] > effect->unk_12) {
-                    effect->unk_12 = (s16) (u16) target_dist_cursor[12];
+                if (target_dist_cursor[12] > effect->travel_ticks) {
+                    effect->travel_ticks = (s16) (u16) target_dist_cursor[12];
                 }
                 index += 1;
                 target_dist_cursor += 1;
             } while (index < 3);
-            target_dist_fixed = (u16)effect->unk_12 << 0x10;
+            target_dist_fixed = (u16)effect->travel_ticks << 0x10;
             target_frames = (target_dist_fixed >> 0x14) + (target_dist_fixed >> 0x15);
-            effect->unk_12 = target_frames;
+            effect->travel_ticks = target_frames;
             if (target_frames == 0) {
-                effect->unk_12 = 1;
+                effect->travel_ticks = 1;
             }
             motion->velocity_x.v = ((s32) (destination->x.v
-                - motion->x.v) / effect->unk_12);
+                - motion->x.v) / effect->travel_ticks);
             motion->velocity_y.v = ((s32) (destination->y.v
-                - motion->y.v) / effect->unk_12);
+                - motion->y.v) / effect->travel_ticks);
             motion->velocity_z.v = ((s32) (destination->z.v
-                - motion->z.v) / effect->unk_12);
+                - motion->z.v) / effect->travel_ticks);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             effect->spell.phase += 1;
         } else {
@@ -375,26 +375,26 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             scratch.offset.distance[0] = abs(destination->x.w.i - motion->x.w.i);
             scratch.offset.distance[1] = abs(destination->y.w.i - motion->y.w.i);
             scratch.offset.distance[2] = abs(destination->z.w.i - motion->z.w.i);
-            effect->unk_12 = scratch.offset.distance[0];
+            effect->travel_ticks = scratch.offset.distance[0];
             do {
-                if (path_dist_cursor[12] > effect->unk_12) {
-                    effect->unk_12 = (s16) (u16) path_dist_cursor[12];
+                if (path_dist_cursor[12] > effect->travel_ticks) {
+                    effect->travel_ticks = (s16) (u16) path_dist_cursor[12];
                 }
                 index += 1;
                 path_dist_cursor += 1;
             } while (index < 3);
-            path_dist_fixed = (u16)effect->unk_12 << 0x10;
+            path_dist_fixed = (u16)effect->travel_ticks << 0x10;
             path_frames = (path_dist_fixed >> 0x14) + (path_dist_fixed >> 0x15);
-            effect->unk_12 = path_frames;
+            effect->travel_ticks = path_frames;
             if (path_frames == 0) {
-                effect->unk_12 = 1;
+                effect->travel_ticks = 1;
             }
             motion->velocity_x.v = ((s32) (destination->x.v
-                - motion->x.v) / effect->unk_12);
+                - motion->x.v) / effect->travel_ticks);
             motion->velocity_y.v = ((s32) (destination->y.v
-                - motion->y.v) / effect->unk_12);
+                - motion->y.v) / effect->travel_ticks);
             motion->velocity_z.v = ((s32) (destination->z.v
-                - motion->z.v) / effect->unk_12);
+                - motion->z.v) / effect->travel_ticks);
             effect->spell.phase = 5;
         }
         index = 0x1F;
@@ -429,7 +429,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             + motion->velocity_y.v);
         motion->z.v = (s32) (motion->z.v
             + motion->velocity_z.v);
-        if ((s16) effect->phase_ticks < effect->unk_12) {
+        if ((s16) effect->phase_ticks < effect->travel_ticks) {
             break;
         }
         effect->phase_ticks = 0U;
@@ -442,7 +442,7 @@ void advance_target_travel_effect(TargetTravelStatusBody *effect, ObjectPosition
             + motion->velocity_y.v);
         motion->z.v = (s32) (motion->z.v
             + motion->velocity_z.v);
-        if ((s16) effect->phase_ticks < effect->unk_12) {
+        if ((s16) effect->phase_ticks < effect->travel_ticks) {
             break;
         }
         effect->phase_ticks = 0U;

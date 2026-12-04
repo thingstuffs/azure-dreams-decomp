@@ -14,8 +14,8 @@ DungeonItemEntry *find_item_by_key_pair(s32 first_key, s32 second_key) {
     memcpy(last_indices, home_rank_item_last_indices, 4);
     last_index = last_indices[get_player_homerank()];
     for (index = 0; index <= last_index; index++) {
-        if (GAME_STATE->unk_1F80[index].unk_00 == first_key && GAME_STATE->unk_1F80[index].kind == second_key) {
-            return &GAME_STATE->unk_1F80[index];
+        if (GAME_STATE->storage_items[index].subtype == first_key && GAME_STATE->storage_items[index].kind == second_key) {
+            return &GAME_STATE->storage_items[index];
         }
     }
     return 0;

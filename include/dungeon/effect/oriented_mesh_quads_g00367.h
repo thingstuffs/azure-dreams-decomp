@@ -116,7 +116,6 @@ typedef struct S_800CEFB8_8 {
 
 s32 CompMatrix(void *, void *, void *);
 s32 PushMatrix(void);
-s32 PopMatrix(void);
 s32 ScaleMatrix(void *, void *);
 s32 SetRotMatrix(void *);
 s32 SetTransMatrix(void *);

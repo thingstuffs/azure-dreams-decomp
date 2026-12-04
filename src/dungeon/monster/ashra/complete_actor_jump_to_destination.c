@@ -47,7 +47,7 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
     case 1:
         frames_left = jump->action_timer;
         /* BYTES: ashra's jump keeps a 16.16 vertical accumulator in the +0xA8..+0xAB action scratch as one word (lw/sw) over the halfword ActorRecord declares there */
-        jump->unk_90.value -= *(s32 *)&jump->unk_A8;
+        jump->height_offset.value -= *(s32 *)&jump->unk_A8;
         if (frames_left != 0) {
             {
                 s32 target_x = sprite->tile_x << 6;
@@ -67,9 +67,9 @@ void complete_actor_jump_to_destination(ActorRecord *jump, ObjectPosition *motio
             motion->velocity_z.v += 0x40000;
         }
         /* BYTES: ashra's jump keeps a 16.16 vertical accumulator in the +0xA8..+0xAB action scratch as one word (lw/sw) over the halfword ActorRecord declares there */
-        jump->unk_90.value += *(s32 *)&jump->unk_A8;
+        jump->height_offset.value += *(s32 *)&jump->unk_A8;
         if (jump->action_timer < 2) {
-            jump->unk_90.value = 0;
+            jump->height_offset.value = 0;
             jump->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             jump->action_phase++;

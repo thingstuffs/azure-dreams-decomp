@@ -7,7 +7,7 @@
 
 
 /* Emit GPU packets, link them into the ordering table, and optionally clear the anchor. */
-void *emit_gpu_packets(u32 *ot, u8 *source, DisplayCommand **anchor, u8 *entry) {
+void *emit_gpu_packets(u32 *ot, SpriteFrameState *source, DisplayCommand **anchor, u8 *entry) {
     DisplayCommand descriptor;
     s32 packets_left;
     DisplayCommand *anchor_value;
@@ -18,7 +18,7 @@ void *emit_gpu_packets(u32 *ot, u8 *source, DisplayCommand **anchor, u8 *entry) 
 
     packets_left = 1;
     memcpy(&descriptor, *anchor, 12);
-    *anchor = apply_command_colors(source + 0xC, &shared_primitive_color, entry, *anchor, &descriptor, &packets_left);
+    *anchor = apply_command_colors(&source->color, &shared_primitive_color, entry, *anchor, &descriptor, &packets_left);
 
     empty_count = -1;
     packets_left = packets_left - 1;

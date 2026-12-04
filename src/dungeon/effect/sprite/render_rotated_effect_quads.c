@@ -342,7 +342,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         packet = (POLY_FT4 *) ((u32 *) packet + 3);
         *end_tag = ((*end_tag) & 0xFF000000) | ((s32) restore_arg);
     }
-    PopMatrix((s32) restore_arg);
+    PopMatrix();
     packet_low = (s32) ((u16) ((s32) packet));
     context_addr = (u8 *) render_state + (packet_low & 0x10000);
     final_context = *(GpuContext **) context_addr;

@@ -89,7 +89,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
     } else {
         entity->fall_ticks = 0;
     }
-    entity->unk_90.value += motion->velocity_z.v;
+    entity->height_offset.value += motion->velocity_z.v;
     initial_flags = sprite->flags;
 
     if (!(initial_flags & 0x8000)) {
@@ -120,7 +120,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
         if (flags & 0x40000) {
             sprite_flags = sprite->flags;
             if (!(sprite_flags & 0x40)) {
-                u8 *direction_frames = sprite->frameTable;
+                u8 *direction_frames = (u8 *)sprite->frameTable;
 
                 if (direction_frames == death_slot_d_direction_frames) {
                     if (sprite->unk_04 == 3 && (sprite_flags & 0x1000)) {
@@ -145,31 +145,31 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
 
             height_step = entity->action_state_flags & 8;
             if (height_step == 0) {
-                flags = (u16)entity->unk_90.parts.high;
-                height_offset = entity->unk_90.parts.high;
+                flags = (u16)entity->height_offset.parts.high;
+                height_offset = entity->height_offset.parts.high;
                 if (height_step >= height_offset) {
                     height_step = height_offset < -8;
                     if (height_step != 0) {
                         height_step = flags + 8;
-                        entity->unk_90.parts.high = height_step;
+                        entity->height_offset.parts.high = height_step;
                     }
                 } else {
                     height_step = flags - 8;
-                    entity->unk_90.parts.high = height_step;
+                    entity->height_offset.parts.high = height_step;
                 }
             }
         } else {
             state_check_2 = entity->unk_A4.value;
             *(s16 *)&entity->unk_B8 = 0;
             entity->unk_A4.value = 0;
-            entity->unk_90.value += state_check_2;
+            entity->height_offset.value += state_check_2;
             if (!(entity->action_state_flags & 8)) {
                 ground_height = sample_terrain_surface_height(((u16)motion->x.w.i),
                                               ((u16)motion->y.w.i),
                                               entity_base->ground_height - 0x20) -
                                 entity_base->ground_height;
-                if (ground_height < entity->unk_90.parts.high) {
-                    entity->unk_90.parts.high = ground_height;
+                if (ground_height < entity->height_offset.parts.high) {
+                    entity->height_offset.parts.high = ground_height;
                     entity->fall_ticks = 0;
                     motion->velocity_z.v = 0;
                     entity_base->flags1C |= 0x08000000;
@@ -191,14 +191,14 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
             landing_step = entity->unk_A4.value;
             *(s16 *)&entity->unk_B8 = 0;
             entity->unk_A4.value = 0;
-            entity->unk_90.value -= landing_step;
+            entity->height_offset.value -= landing_step;
             if (!(entity->action_state_flags & 8)) {
                 ground_height = sample_terrain_surface_height(((u16)motion->x.w.i),
                                               ((u16)motion->y.w.i),
                                               entity_base->ground_height - 0x20) -
                                 entity_base->ground_height;
-                if (ground_height < entity->unk_90.parts.high) {
-                    entity->unk_90.parts.high = ground_height;
+                if (ground_height < entity->height_offset.parts.high) {
+                    entity->height_offset.parts.high = ground_height;
                     entity->fall_ticks = 0;
                     motion->velocity_z.v = 0;
                     entity_base->flags1C |= 0x08000000;
@@ -206,7 +206,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
             }
         } else {
             if (!(sprite->flags & 0x40)) {
-                u8 *direction_frames = sprite->frameTable;
+                u8 *direction_frames = (u8 *)sprite->frameTable;
 
                 if (direction_frames == death_slot_d_direction_frames) {
                     entity->unk_AC.value = 0;
@@ -224,16 +224,16 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
 
             height_step = entity->action_state_flags & 8;
             if (height_step == 0) {
-                flags = (u16)entity->unk_90.parts.high;
-                height_offset = entity->unk_90.parts.high;
+                flags = (u16)entity->height_offset.parts.high;
+                height_offset = entity->height_offset.parts.high;
                 if (height_step < height_offset) {
                     height_step = flags - 8;
-                    entity->unk_90.parts.high = height_step;
+                    entity->height_offset.parts.high = height_step;
                 } else {
                     height_step = height_offset < -8;
                     if (height_step != 0) {
                         height_step = flags + 8;
-                        entity->unk_90.parts.high = height_step;
+                        entity->height_offset.parts.high = height_step;
                     }
                 }
             }
@@ -246,14 +246,14 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
                                       (sprite->tile_y << 6) | 0x20,
                                       entity_base->ground_height - 0x20);
         if (ground_height < 0x200) {
-            entity->unk_90.parts.high =
-                entity->unk_90.parts.high +
+            entity->height_offset.parts.high =
+                entity->height_offset.parts.high +
                 (entity_base->ground_height - ground_height);
             entity_base->ground_height = ground_height;
         }
     }
     motion->z.w.i = entity_base->ground_height +
-                     entity->unk_90.parts.high -
+                     entity->height_offset.parts.high -
                      entity->unk_A4.halves.high.s;
     sprite->flags |= 0x40;
 }

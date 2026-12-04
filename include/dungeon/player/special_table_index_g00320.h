@@ -8,7 +8,7 @@
 
 
 /* Functions defined in this translation unit. */
-s32 find_item_slot_index(s32 entry_address);
+s32 find_item_slot_index(DungeonItemEntry *item);
 #include "dungeon/player.h"
 
 #endif

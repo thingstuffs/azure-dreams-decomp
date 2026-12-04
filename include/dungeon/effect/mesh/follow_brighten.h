@@ -157,15 +157,11 @@ typedef struct ovl_18d0850_818B1664_EntityHeader {
     ovl_18d0850_818B1664_Motion *position;
     ovl_18d0850_818B1664_TargetInfo *info;
 } ovl_18d0850_818B1664_EntityHeader;
-typedef struct ovl_18d0850_818B1664_Child {
-    u8 pad0[0x1C];
-    u32 flags;
-} ovl_18d0850_818B1664_Child;
 typedef struct ovl_18d0850_818B1664_Entity {
     u8 pad0[0x2A];
     u16 flags2A;
     u8 pad2C[0x34];
-    ovl_18d0850_818B1664_Child *child;
+    ActorRecord *child;
     u8 pad64[0x24];
     s16 height;
 } ovl_18d0850_818B1664_Entity;
@@ -207,9 +203,7 @@ typedef struct ovl_18d0850_818B1664_DrawInfo {
 #include "sdk/abs.h"
 #include "sdk/libgpu.h"
 #include "dungeon/system.h"
-extern void advance_sprite_animation_and_textures(void *);
 extern s32 D_800814A0;
-void select_record_entry_and_value(void *state_data, void *entry_data, short index);
 extern void register_node(ovl_18d0850_818B09F8_MainObj *, void *);
 #include "dungeon/effect/sprite/shared_entries.h"
 extern unsigned char resident_globals_page[];
@@ -217,7 +211,7 @@ extern unsigned char resident_globals_page[];
 #include "shared/scratchpad.h"
 extern M2C_UNK shaded_line_color_scale_table;
 extern s32 resolve_record_orientation_or_fallback(void *, void *, s16 *, s32);
-void apply_random_actor_value_gain(EntityRec *entity, s32 value_id, void *record);
+void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, void *record);
 void write_fixed_palette_pixels(void *unused0, void *unused1, void *unused2);
 void advance_owner_effect_counter(ovl_18d0850_818B097C_EffectOwner *owner, void *unused, SpriteFrameState *state);
 ovl_18d0850_818B09F8_MainObj *create_owner_counter_sprite_effect(s32 object_value, ovl_18d0850_818B09F8_VecObj *source_vec);

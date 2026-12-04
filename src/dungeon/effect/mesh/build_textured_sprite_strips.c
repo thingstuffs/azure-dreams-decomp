@@ -457,7 +457,7 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
         packet = (POLY_FT4 *)((u8 *)packet + sizeof(DR_PRIO));
         *restore_link = (*restore_link & 0xFF000000) | (s32) restore_packet;
     }
-    PopMatrix((s32) restore_packet);
+    PopMatrix();
     {
         GameWork *state_slot = state_page;
         u64 state_bits = *(u64 *)state_slot;

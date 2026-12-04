@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "shared/audio_commands.h"
 /* Launched tile effects, randomized rotating particles, and actor creation at the destination. */
 #include "shared/entity.h"

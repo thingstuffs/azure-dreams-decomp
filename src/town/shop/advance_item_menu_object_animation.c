@@ -13,14 +13,14 @@ void advance_item_menu_object_animation(ItemMenuTransition *object) {
     ItemMenuDisplayBlock *display;
 
     display = object->position_links.display;
-    scaled_x = object->unk_14.low * object->animation_step;
+    scaled_x = object->delta_xy.low * object->animation_step;
     display->x = (s16) (object->start_x + (scaled_x / 4));
     display = object->position_links.display;
-    scaled_y = object->unk_14.high * object->animation_step;
+    scaled_y = object->delta_xy.high * object->animation_step;
     display->y = (s16) (object->start_y + (scaled_y / 4));
     display = object->position_links.display;
     scaled_z = object->delta_z * object->animation_step;
-    display->depth = (s16) (object->unk_10.low + (scaled_z / 4));
+    display->depth = (s16) (object->start_depth.low + (scaled_z / 4));
     object->position_links.position->position.rotation_y =
         (s16) ((object->animation_step * 256) - 0x400);
     next_step = object->animation_step + 1;

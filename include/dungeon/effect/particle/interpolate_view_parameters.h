@@ -116,7 +116,6 @@ void interpolate_view_parameters(B31_818C8824_EffectState *state, struct ObjectP
 void advance_accelerating_particle(B31_818C8924_EffectState *effect, struct ObjectPosition *position, SpriteFrameState *object);
 void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, struct ObjectPosition *position);
 void update_attached_effect_motion(B31_818C8FD0_S_func_818C8FD0_1 *state, B31_818C8FD0_S_func_818C8FD0_4 *output_pos, B31_818C8FD0_S_func_818C8FD0_5 *part);
-void select_record_entry_and_value(void *state, void *entries, short index);
 extern const B31_818C8FD0_OffsetTable interpolation_direction_offsets;
 extern s16 moving_particle_effect_updated;
 s32 try_apply_confusion_status(struct ActorRecord *ptr, s32 threshold_input, s32 kind_input);        /* extern */

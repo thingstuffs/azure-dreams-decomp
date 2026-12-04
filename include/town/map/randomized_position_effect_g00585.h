@@ -21,7 +21,6 @@ struct Dst;
 
 struct Elem;
 
-void select_record_entry_and_value(void *state,void *entries, short index);
 
 void fade_timed_primitive(struct TimedPrimitiveBody *body, struct ObjectPosition *unused_position, SpriteFrameState *primitive);
 #include "town/data.h"

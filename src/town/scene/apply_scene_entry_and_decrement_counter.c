@@ -1,3 +1,4 @@
+#include "town/scene/library_scene_data.h"
 #include "common.h"
 #include "m2c_compat.h"
 #include "town/player/script_flags.h"
@@ -6,7 +7,6 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-void decrement_entry_counter_if_flag(void);                            /* extern */
 extern ScenePositionEntry D_80018B28;
 #include "town/data.h"
 

@@ -6,6 +6,7 @@
 #include "town/scene/flags.h"
 #include "town/scene/position_entries.h"
 #include "town/scene.h"
+#include "town/scene/map_scene_data.h"
 
 
 /* Selects context data and overrides it when both event flags are set. */

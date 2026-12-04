@@ -89,11 +89,11 @@ void wait_for_kewne_mp(ActorRecord *actor, ObjectPosition *context, SpriteFrameS
             u16 stat_delta;
 
             begin_actor_move_to_target_facing(actor, context, animation, entity);
-            stat_value = actor->unk_90.parts.high;
+            stat_value = actor->height_offset.parts.high;
             stat_delta = actor->unk_A0.parts.high;
             actor->unk_A0.parts.high = 0;
             actor->unk_9E = 0;
-            actor->unk_90.parts.high = stat_value - stat_delta;
+            actor->height_offset.parts.high = stat_value - stat_delta;
             update_kewne_parent_motion(actor, context, animation, entity);
             return;
         }

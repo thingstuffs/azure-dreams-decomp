@@ -87,8 +87,6 @@ typedef struct Row_818A4E74_S_func_818A4E74_0 {
 #include "dungeon/effect/screen.h"
 #include "sdk/rand.h"
 #include "dungeon/system.h"
-void select_record_entry_and_value(void *state, void *entries, short index);
-void advance_sprite_animation_and_textures(void *);
 s32 register_node(ObjectNodeHeader *, void *);
 extern u8 coordinate_effect_sprite_data[];
 #include "shared/sprite_source.h"

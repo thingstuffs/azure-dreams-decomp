@@ -734,7 +734,7 @@ void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s
             sub->text_buffers[0] = text_buffer;
             records = text_buffer;
             widget->sub.slots[0] = records;
-            part = lookup_item_category_mapped_value(item->kind, item->unk_00);
+            part = lookup_item_category_mapped_value(item->kind, item->subtype);
             style_held = 2;
             records = copy_record_list(records, part);
             or_record_list_halfword_flags(text_buffer, 0x20);

@@ -31,7 +31,7 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
         action->action_phase++;
     case 1:
         frames_left = action->action_timer;
-        action->unk_90.value -= action->unk_A0.value;
+        action->height_offset.value -= action->unk_A0.value;
         if (frames_left != 0) {
             {
                 s32 target_x = destination->tile_x << 6;
@@ -50,9 +50,9 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
             motion->velocity_z.v += 0x40000;
         }
 
-        action->unk_90.value += action->unk_A0.value;
+        action->height_offset.value += action->unk_A0.value;
         if (action->action_timer < 2) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
             entity->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;

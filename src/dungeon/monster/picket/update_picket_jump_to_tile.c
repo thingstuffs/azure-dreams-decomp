@@ -48,7 +48,7 @@ void update_picket_jump_to_tile(ActorRecord *jump_state, ObjectPosition *motion,
         jump_state->action_phase++;
     case 1:
         frames_left = jump_state->action_timer;
-        jump_state->unk_90.value -= jump_state->unk_A0.value;
+        jump_state->height_offset.value -= jump_state->unk_A0.value;
         if (frames_left != 0) {
             {
                 s32 target_x = map_entity->tile_x << 6;
@@ -66,9 +66,9 @@ void update_picket_jump_to_tile(ActorRecord *jump_state, ObjectPosition *motion,
             jump_state->unk_A0.value += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
         }
-        jump_state->unk_90.value += jump_state->unk_A0.value;
+        jump_state->height_offset.value += jump_state->unk_A0.value;
         if (jump_state->action_timer < 2) {
-            jump_state->unk_90.value = 0;
+            jump_state->height_offset.value = 0;
             jump_state->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             jump_state->action_phase++;

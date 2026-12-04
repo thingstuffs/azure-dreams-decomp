@@ -34,14 +34,14 @@ void audio_update_voice_pitch(SoundVoiceRecord *state, s32 force_update) {
     s32 *voice_entry;
     s32 *voice_table;
     channel = audio_channel_controls + state->channel;
-    if ((state->unk_4C != 0) || (state->vibrato_target_depth != 0) ||
+    if ((state->tremolo_target_depth != 0) || (state->vibrato_target_depth != 0) ||
         (channel->unk_08 != 0) || (channel->unk_50 != 0) ||
-        (channel->unk_1C != state->unk_70) || (force_update != 0)) {
-        state->unk_70 = (s32) channel->unk_1C;
-        pitch_offset = (*(u16 *)&state->unk_3C) + (channel->unk_3A + channel->unk_52);
+        (channel->unk_1C != state->last_pitch_bend) || (force_update != 0)) {
+        state->last_pitch_bend = (s32) channel->unk_1C;
+        pitch_offset = (*(u16 *)&state->vibrato_offset) + (channel->unk_3A + channel->unk_52);
         pitch_adjustment = audio_compute_pitch_bend_offset(state, channel->unk_1C);
         voice_table = audio_voice_masks;
-        base_pitch = (state->unk_0C << 7) + pitch_adjustment;
+        base_pitch = (state->base_note << 7) + pitch_adjustment;
         audio_voice_request.mask = 0x60;
         voice_entry = voice_table + state->index;
         packed_pitch = pitch_offset + base_pitch;
@@ -50,10 +50,10 @@ void audio_update_voice_pitch(SoundVoiceRecord *state, s32 force_update) {
         audio_voice_request.voice = *voice_entry;
         coarse_pitch <<= 8;
         packed_pitch |= coarse_pitch;
-        if (state->unk_23 != 0) {
-            audio_voice_request.sample_note = (s16) (((state->unk_22 - 1) << 8) | (0x7F - state->unk_23));
+        if (state->center_fine != 0) {
+            audio_voice_request.sample_note = (s16) (((state->center_note - 1) << 8) | (0x7F - state->center_fine));
         } else {
-            audio_voice_request.sample_note = (s16) (state->unk_23 | (state->unk_22 << 8));
+            audio_voice_request.sample_note = (s16) (state->center_fine | (state->center_note << 8));
         }
         audio_voice_request.note = (s16) packed_pitch;
         apply_spu_voice_attributes(&audio_voice_request);
@@ -62,6 +62,6 @@ void audio_update_voice_pitch(SoundVoiceRecord *state, s32 force_update) {
         voice_entry = audio_voice_masks;
         if (SpuGetKeyStatus(voice_entry[state->index]) != 0) return;
         state->vibrato_target_depth = 0;
-        state->unk_3C = 0;
+        state->vibrato_offset = 0;
     }
 }

@@ -10,7 +10,6 @@
 
 
 
-extern void *find_eligible_entry_at_coordinates(void *, u16, u16);
 
 /* Scans along a heading for an object within the height range and records the stopping coordinates. */
 void *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 start_y, s16 heading, s16 max_steps)

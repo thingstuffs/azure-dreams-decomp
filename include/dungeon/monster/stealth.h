@@ -10,7 +10,7 @@ extern u8 stealth_behavior_entry[];
 extern u8 stealth_attack_direction_frames[];
 extern u8 stealth_defeat_direction_frames[];
 extern u8 stealth_fade_out_direction_frames[9];
-extern u8 D_80170A8C[];
+void update_entity_callbacks_and_floor(struct ActorRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 extern u8 stealth_sleep_direction_frames[];
 
 extern ActorCallback stealth_callbacks[];

@@ -53,7 +53,7 @@ void initialize_effect_with_random_angle(TownObjectRecord *effect, ObjectPositio
 
     child_index = 0;
     effect->unk_66 = random_angle - ((biased_angle >> 12) << 12);
-    effect->effect_radius = 0;
+    effect->angle_step = 0;
     do {
         child_obj = allocate_list_node(0x136, &NODE_HEADER(effect)->next);
         if (child_obj != NULL) {

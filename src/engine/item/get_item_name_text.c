@@ -29,10 +29,10 @@ s32 get_item_name_text(DungeonItemEntry *item, char *const *fallbacks) {
         category_id = item->kind;
         category = category_table + category_id;
         if (category->record_format == 0) {
-            item_id = item->unk_00;
+            item_id = item->subtype;
             record_words = item_id * 4;
         } else {
-            item_id = item->unk_00;
+            item_id = item->subtype;
             record_words = item_id * 2;
         }
         record_words = record_words + item_id;

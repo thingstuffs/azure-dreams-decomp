@@ -10,7 +10,7 @@ void stamp_first_matching_entry_ranks(u8 *marks, DungeonItemEntry **entries, s32
     while (*entries != 0) {
         entry = *entries;
         if (entry->kind == match_key) {
-            u8 *mark_slot = &marks[entry->unk_00];
+            u8 *mark_slot = &marks[entry->subtype];
             if (*mark_slot == 0) {
                 *mark_slot = entry_index + 1;
             }

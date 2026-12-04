@@ -90,7 +90,7 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
         body->action_phase++;
                 /* fallthrough */
     case 1:
-        body->unk_90.value -= body->unk_A0.value;
+        body->height_offset.value -= body->unk_A0.value;
         if (body->unk_9E != 0) {
             s32 target_x;
             s32 x_origin;
@@ -107,11 +107,11 @@ void update_timed_tile_approach(ActorRecord *body, ObjectPosition *motion, Sprit
                          body->unk_9E;
             body->unk_A0.value = -rsin(body->unk_9E * 0x199) << 9;
         }
-        body->unk_90.value += body->unk_A0.value;
+        body->height_offset.value += body->unk_A0.value;
         body->unk_9E--;
         if (body->unk_9E < 0) {
             body->action_state_flags &= 0xFFF7;
-            body->unk_90.value = 0;
+            body->height_offset.value = 0;
             entity->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }

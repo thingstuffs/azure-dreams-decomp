@@ -28,12 +28,12 @@ void init_item_menu_list_position(ItemMenuTransition *vectors, ItemMenuDisplayLi
     config->display->mode = 4;
     vectors->start_x = x;
     vectors->start_y = y;
-    vectors->unk_10.low = 0x400;
+    vectors->start_depth.low = 0x400;
     if (x < 0) {
-        vectors->unk_14.low = 0x30 - x;
+        vectors->delta_xy.low = 0x30 - x;
     } else {
-        vectors->unk_14.low = -0x60 - x;
+        vectors->delta_xy.low = -0x60 - x;
     }
-    vectors->unk_14.high = -0x40 - y;
+    vectors->delta_xy.high = -0x40 - y;
     vectors->delta_z = -0x200;
 }

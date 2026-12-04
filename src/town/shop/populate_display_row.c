@@ -27,7 +27,7 @@ void populate_display_row(DungeonItemEntry *entry, ItemMenuPart **parts, s32 row
     set_storage_entry_text(widgets[11],
                   format_optional_signed_value(entry, detail_info), 0, 0xA0, text_y);
     widgets[14]->handler = (void *)(long)lookup_item_category_mapped_value(
-        entry->kind, entry->unk_00);
+        entry->kind, entry->subtype);
     widgets[14]->position->x = -0x30;
     widgets[14]->position->y =
         (s16)(row_offset + 0x66);

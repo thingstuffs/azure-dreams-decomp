@@ -41,17 +41,17 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
         motion->velocity_z.v += (body->fall_ticks) * 0x14000;
         body->fall_ticks = body->fall_ticks + 1;
     }
-    body->unk_90.value += motion->velocity_z.v;
+    body->height_offset.value += motion->velocity_z.v;
     if (!(body->action_state_flags & 4) &&
         (ground_height = (s16)(ground_height_raw = sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,
                         (entity_ref->ground_height) - 0x20))) < 0x200) {
-        if (body->unk_90.parts.high + entity_ref->ground_height < ground_height) {
+        if (body->height_offset.parts.high + entity_ref->ground_height < ground_height) {
             body->action_state_flags &= 0xF7FFFFFF;
         } else {
             if (ground_height >= entity_ref->ground_height) {
-                body->unk_90.value = 0;
+                body->height_offset.value = 0;
             } else {
-                body->unk_90.parts.high = ground_height_raw - (entity_ref->ground_height);
+                body->height_offset.parts.high = ground_height_raw - (entity_ref->ground_height);
             }
             motion->velocity_z.v = 0;
             entity_ref->flags1C |= 0x08000000;
@@ -64,14 +64,14 @@ void update_actor_motion_and_brightness(ActorRecord *body, ObjectPosition *motio
                 (sprite->tile_x << 6) | 0x20,
                 (sprite->tile_y << 6) | 0x20,
                 (entity_ref->ground_height) - 0x20);
-            body->unk_90.parts.high += (entity_ref->ground_height) - ground_height_raw;
+            body->height_offset.parts.high += (entity_ref->ground_height) - ground_height_raw;
             entity_ref->ground_height = ground_height_raw;
         }
     } else {
         entity_ref->flags1C &= 0xf7ffffff;
     }
     motion->z.w.i = (entity_ref->ground_height) +
-                                   body->unk_90.parts.high;
+                                   body->height_offset.parts.high;
     pulse_phase = body->unk_9E;
     pulse_phase++;
     pulse_phase %= 96;

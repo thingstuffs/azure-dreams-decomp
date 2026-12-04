@@ -49,7 +49,7 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
         action->action_phase++;
     case 1:
         frames_left = action->unk_9E;
-        action->unk_90.value -= action->unk_A4.value;
+        action->height_offset.value -= action->unk_A4.value;
         if (frames_left != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
@@ -64,15 +64,15 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
             action->unk_A4.value =
                 (-rsin(action->unk_9E * 0x199)) << 10;
         }
-        height = action->unk_90.value;
+        height = action->height_offset.value;
         height_offset = action->unk_A4.value;
         next_frame = (u16)action->unk_9E;
         height += height_offset;
         next_frame -= 1;
         action->unk_9E = next_frame;
-        action->unk_90.value = height;
+        action->height_offset.value = height;
         if ((next_frame << 16) < 0) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
             entity->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;

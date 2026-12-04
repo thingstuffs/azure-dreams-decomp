@@ -19,7 +19,7 @@ void fill_ten_paged_output_slots(void *part_table, StoragePage *page_info, Dunge
     for (; slot < 10 && record_index < page_info->count; record_index++) {
         slot++;
         record = record_table[record_index];
-        (*output_ptr)->handler = (void *)(long)lookup_item_category_mapped_value(record->kind, record->unk_00);
+        (*output_ptr)->handler = (void *)(long)lookup_item_category_mapped_value(record->kind, record->subtype);
         output_ptr++;
     }
     outputs = part_table;

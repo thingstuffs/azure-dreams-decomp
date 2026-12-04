@@ -17,7 +17,7 @@ void draw_item_map_markers(void) {
     entry_position = dungeon_ground_item_positions;
     entry_state = dungeon_ground_items;
     do {
-        if ((entry_state->kind != 0) && (entry_state->unk_00 != 0)) {
+        if ((entry_state->kind != 0) && (entry_state->subtype != 0)) {
             create_map_marker(entry_position->x, entry_position->y, 0x802020,
                 FLOOR_ITEMS_VISIBLE, entry_index);
         }

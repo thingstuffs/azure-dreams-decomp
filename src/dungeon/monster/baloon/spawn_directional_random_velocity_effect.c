@@ -19,7 +19,7 @@ void spawn_directional_random_velocity_effect(ObjectNodeHeader *source, s32 angl
 
     node = allocate_flagged_object_node(0x212);
     if (node != 0) {
-        node->update_callback = D_80171384;
+        node->update_callback = advance_damped_fading_effect;
 
         node->position->x.w.i =
             source->position->x.w.i;

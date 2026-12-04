@@ -156,21 +156,21 @@ flags_done:
         (body->fall_ticks)++;
     }
 
-    (body->unk_90.value) += motion->velocity_z.v;
+    (body->height_offset.value) += motion->velocity_z.v;
 
     if (!((body->action_state_flags) & 4) && (floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
                               (u16)motion->y.w.i,
                               (s16)(actor->ground_height - 0x20))) < 0x200) {
         actor_height = actor->ground_height;
-        if ((body->unk_90.parts.high) + actor_height < floor_height) {
+        if ((body->height_offset.parts.high) + actor_height < floor_height) {
             actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         } else if (floor_height >= actor_height) {
-            (body->unk_90.value) = 0;
+            (body->height_offset.value) = 0;
             motion->velocity_z.v = 0;
             actor->flags1C |= ACTOR_GROUNDED;
             (body->fall_ticks) = 0;
         } else {
-            (body->unk_90.parts.high) = floor_height - actor->ground_height;
+            (body->height_offset.parts.high) = floor_height - actor->ground_height;
             motion->velocity_z.v = 0;
             actor->flags1C |= ACTOR_GROUNDED;
             (body->fall_ticks) = 0;
@@ -181,7 +181,7 @@ flags_done:
                 (monster->tile_x << 6) | 0x20,
                 (monster->tile_y << 6) | 0x20,
                 (s16)(actor->ground_height - 0x20));
-            (body->unk_90.parts.high) +=
+            (body->height_offset.parts.high) +=
                 actor->ground_height - floor_height;
             actor->ground_height = floor_height;
         }
@@ -189,7 +189,7 @@ flags_done:
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
     }
     motion->z.w.i =
-        actor->ground_height + (body->unk_90.parts.high);
+        actor->ground_height + (body->height_offset.parts.high);
     monster->flags |= 0x40;
 
 }

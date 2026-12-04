@@ -2,6 +2,7 @@
 #include "town/scene/state_data.h"
 #include "town/scene.h"
 #include "town/player/state.h"
+#include "town/scene/restaurant_mode_responses.h"
 
 
 /* Return the cached blob when the cue is already playing, otherwise start it and return the state's row. */

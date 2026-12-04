@@ -1,3 +1,4 @@
+#include "town/scene/library_scene_data.h"
 #include "common.h"
 #include "town/scene/position_entries.h"
 #include "shared/record_ptrs.h"
@@ -22,9 +23,7 @@ typedef struct TownState {
     u8 *entries;
 } TownState;
 
-extern void decrement_entry_counter_if_flag(void);
 
-extern ScenePositionEntry library_active_entry_response_entries[];
 #include "town/data.h"
 
 /* Refresh the active entry value and apply its corresponding table record. */

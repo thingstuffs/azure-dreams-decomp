@@ -6,7 +6,7 @@
 
 
 /* Update a trailing effect's position, brightness, and animation frame. */
-void update_trailing_effect_animation(ActorTrailWork *effect, TrailMotion *transform, SpriteFrameState *render_data)
+void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *transform, SpriteFrameState *render_data)
 {
     s32 history_index;
     s16 brightness;
@@ -32,23 +32,23 @@ void update_trailing_effect_animation(ActorTrailWork *effect, TrailMotion *trans
         effect->history[history_index].z = effect->history[history_index - 1].z;
     }
 
-    effect->history[0].x = transform->position.x.parts.whole.u;
-    effect->history[0].y = transform->position.y.parts.whole.u;
-    effect->history[0].z = transform->position.z.parts.whole.u;
+    effect->history[0].x = transform->x.w.i;
+    effect->history[0].y = transform->y.w.i;
+    effect->history[0].z = transform->z.w.i;
 
     related = effect->follow;
     if (related == 0) {
         phase = effect->state.s;
         switch (phase) {
         case 0:
-            transform->position.x.parts.whole.u += ((effect->target->position.x.parts.whole.s - transform->position.x.parts.whole.s) * 4) /
+            transform->x.w.i += ((effect->target->x.parts.whole.s - transform->x.w.i) * 4) /
                                effect->timer.s;
-            transform->position.y.parts.whole.u += ((effect->target->position.y.parts.whole.s - transform->position.y.parts.whole.s) * 4) /
+            transform->y.w.i += ((effect->target->y.parts.whole.s - transform->y.w.i) * 4) /
                                effect->timer.s;
-            transform->position.z.value +=
-                (effect->target->position.z.value -
+            transform->z.v +=
+                (effect->target->z.value -
                  (rsin(effect->timer.s * 42) << 12) -
-                 transform->position.z.value) /
+                 transform->z.v) /
                 effect->timer.s;
 
             if (effect->brightness.s < 0xC0) {
@@ -62,9 +62,9 @@ void update_trailing_effect_animation(ActorTrailWork *effect, TrailMotion *trans
             frames_left = effect->timer.u - 1;
             effect->timer.s = frames_left;
             if (frames_left <= 0) {
-                transform->position.x.parts.whole.u = effect->target->position.x.parts.whole.u;
-                transform->position.y.parts.whole.u = effect->target->position.y.parts.whole.u;
-                transform->position.z.parts.whole.u = effect->target->position.z.parts.whole.u;
+                transform->x.w.i = effect->target->x.parts.whole.u;
+                transform->y.w.i = effect->target->y.parts.whole.u;
+                transform->z.w.i = effect->target->z.parts.whole.u;
                 effect->state.u++;
             }
             break;
@@ -94,9 +94,9 @@ void update_trailing_effect_animation(ActorTrailWork *effect, TrailMotion *trans
     } else {
         related = NODE_BODY(related);
         linked_data = related;
-        transform->position.x.parts.whole.u = linked_data->history[2].x;
-        transform->position.y.parts.whole.u = linked_data->history[2].y;
-        transform->position.z.parts.whole.u = linked_data->history[2].z;
+        transform->x.w.i = linked_data->history[2].x;
+        transform->y.w.i = linked_data->history[2].y;
+        transform->z.w.i = linked_data->history[2].z;
 
         parent = effect->follow;
         related = parent->sprite;
@@ -120,9 +120,9 @@ void update_trailing_effect_animation(ActorTrailWork *effect, TrailMotion *trans
         render_data->color.c.r = brightness;
     }
 
-    transform->velocity.x.parts.whole.s = effect->history[4].x + (rand() & 0xF) - 8;
-    transform->velocity.y.parts.whole.s = effect->history[4].y + (rand() & 0xF) - 8;
-    transform->velocity.z.parts.whole.s = effect->history[4].z + (rand() & 0xF) - 8;
+    transform->velocity_x.w.i = effect->history[4].x + (rand() & 0xF) - 8;
+    transform->velocity_y.w.i = effect->history[4].y + (rand() & 0xF) - 8;
+    transform->velocity_z.w.i = effect->history[4].z + (rand() & 0xF) - 8;
 
     next_frame = (u8 *)render_data->source + 0xC;
     render_data->source = next_frame;

@@ -14,15 +14,6 @@ extern s16 particle_quad_count;
 
 
 
-typedef struct ParticleState {
-    u8 pad_00[0x16];
-    s16 angle;
-    s16 radius;
-    u8 pad_1A[0x2];
-    s16 height_offset;
-    u8 pad_1E[0x4];
-    u16 slot_index;
-} ParticleState;   
 
 /* Create the moving particle with display color 0x40E020 and paired trail positions. */
 void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radius, s16 height_offset, ObjectNodeHeader **allocation_head) {
@@ -36,11 +27,11 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
     ObjectPosition *positions;
     ObjectNodeHeader *object;
     SVECTOR *paired_slot;
-    ParticleState *object_data;
+    GradientLineParticleBody *object_data;
 
     object = allocate_list_node(0x202, allocation_head);
     if (object != 0) {
-        object->update_callback = (void *)emit_particle_then_wait_for_path_release;
+        object->update_callback = emit_particle_then_wait_for_path_release;
         register_node(object, queue_shaded_line_chain);
         positions = object->position;
         positions->x.w.i = (s16) (((u16)(origin->x.w.i)) + ((s32) (rcos(angle) * radius) >> 0xF));
@@ -60,7 +51,7 @@ void *create_moving_fading_particle(ObjectPosition *origin, s16 angle, s16 radiu
         object_data->angle = angle;
         object_data->height_offset = height_offset;
         object_data->radius = radius;
-        object_data->slot_index = slot_index;
+        object_data->slot = slot_index;
         if ((s16) slot_index < 0x71) {
             position_table = particle_quad_vertices;
             position_slot = &position_table[(s16) slot_index];

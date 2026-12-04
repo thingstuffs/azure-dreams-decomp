@@ -151,7 +151,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
             sprite->flags &= 0xF7FF;
             play_sound_if_enabled(0x703);
             create_two_effect_groups(motion, sprite, actor, 10);
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_timer = 2;
             action->action_state_flags |= 8;
             {

@@ -1165,7 +1165,7 @@ void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
 }
 
 extern void PushMatrix(s32);
-extern void PopMatrix(void);
+#include "sdk/libgte_matrix.h"
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
 extern void func_80065320(void *, void *, void *);

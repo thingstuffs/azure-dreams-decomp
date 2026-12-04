@@ -2,6 +2,7 @@
 #include "shared/gpu_packets.h"
 #include "common.h"
 #include "shared/game_work.h"
+#include "shared/object_node.h"
 #include "sdk/libgpu.h"
 #include "dungeon/monster/ifrit.h"
 #include "sdk/libgte.h"
@@ -30,26 +31,6 @@ typedef struct IfritStripWork {
     s32 scratch;
 } IfritStripWork;
 
-typedef struct S_func_80174228_2 {
-    void *unk_00;
-    u8 pad_04[0xC4];
-    u16 unk_C8;
-} S_func_80174228_2;
-
-typedef struct S_func_80174228_3 {
-    u8 pad_00[0xA];
-    s16 unk_0A;
-    u8 pad_0C[2];
-    u16 unk_0E;
-    u8 pad_10[8];
-    s16 unk_18;
-} S_func_80174228_3;
-
-
-
-typedef struct S_func_80174228_6 {
-    s16 unk_00;
-} S_func_80174228_6;
 
 typedef struct S_func_80174228_7 {
     u8 pad_00[0x48];
@@ -60,14 +41,6 @@ typedef struct S_func_80174228_8 {
     u8 pad_00[0x58];
     s16 unk_58;
 } S_func_80174228_8;
-
-typedef struct S_func_80174228_9 {
-    void *unk_00;
-} S_func_80174228_9;
-
-typedef struct S_func_80174228_10 {
-    u32 unk_00;
-} S_func_80174228_10;
 
 /* Returns the signed input divided by 23 with integer truncation. */
 static __inline__ s16 divide_tex(s16 n) { return n / 23; }
@@ -83,7 +56,7 @@ typedef union {
     struct { u16 x; u16 y; } parts;
 } PackedScreenPoint;
 
-s32 render_linked_textured_strips(u8 *item_data)
+s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
 {
     IfritStripWork storage;
     s32 depth;
@@ -102,7 +75,7 @@ s32 render_linked_textured_strips(u8 *item_data)
     s32 screen_width;
     s32 strip_offset;
     u8 tex_coord;
-    u8 *next_node;
+    ObjectNodeHeader *next_node;
     s32 render_arg;
     s32 uv_arg;
     register s32 top_y;
@@ -117,7 +90,7 @@ s32 render_linked_textured_strips(u8 *item_data)
     u8 tex_height;
     GpuContext *context;
     GpuContext *context2;
-    S_func_80174228_6 *profile_dst;
+    u16 *profile_dst;
     S_func_80174228_7 *profile_mirror;
     s32 brightness;
     s32 shade_bias;
@@ -129,7 +102,7 @@ s32 render_linked_textured_strips(u8 *item_data)
     u16 bits_y;
     u16 profile_peak;
     s32 half_height;
-    S_func_80174228_3 *item;
+    IfritStripEffectBody *item;
     s32 render_term;
     GameWork *render_state;
 
@@ -139,7 +112,7 @@ s32 render_linked_textured_strips(u8 *item_data)
     vertices = storage.vertices;
 
     do {
-        item = (S_func_80174228_3 *)item_data;
+        item = item_data;
         i = 3;
         vertex_depth = -0xA0;
         prev_depth = 0x10;
@@ -163,15 +136,14 @@ s32 render_linked_textured_strips(u8 *item_data)
         } while (i >= 0);
 
         render_arg = (s32)&storage.transform_source;
-        setup_source = (u8 *)render_state;
-        render_term = ((S_func_80174228_2 *)setup_source)->unk_C8;
+        render_term = (u16)render_state->view.camera_rotation.parts.viewAngle;
         storage.rotation.vy = 0;
         storage.rotation.vx = 0;
         setup_source = (u8 *)vertices;
         storage.transform_source = setup_source;
         storage.transform_destination = setup_source;
         storage.rotation.vz = -render_term;
-        __builtin_memcpy(&storage.translation, item, 8);
+        storage.translation = item->origin;
         storage.vertex_count = 4;
         storage.rotation_mode = 0;
         transform_rotated_vertices((void *)render_arg, left_x, prev_depth, vertex_depth);
@@ -220,14 +192,14 @@ s32 render_linked_textured_strips(u8 *item_data)
 
         i = 1;
         depth >>= 2;
-        profile_peak = item->unk_0E;
-        profile_dst = (S_func_80174228_6 *)((u8 *)&storage + 0x5E);
-        profile_dst->unk_00 = profile_peak;
+        profile_peak = item->profile_peak.w.i;
+        profile_dst = &storage.strip_heights[0xB];
+        *profile_dst = profile_peak;
         do {
             profile_mirror = (S_func_80174228_7 *)((0xB - i) * 2 + (unsigned long)&storage);
             profile_raw = storage.strip_heights[0xC - i];
             half_height = (profile_raw << 16) >> 17;
-            profile_dst[i].unk_00 = half_height;
+            profile_dst[i] = half_height;
             i++;
             profile_mirror->unk_48 = half_height;
         } while (i < 0xC);
@@ -249,7 +221,7 @@ s32 render_linked_textured_strips(u8 *item_data)
                     render_term = -render_term;
                 }
                 brightness -= render_term;
-                shade_bias = item->unk_18;
+                shade_bias = item->remaining_ticks;
                 brightness *= 2;
                 shade_bias *= 4;
                 shade_bias += 0x5C;
@@ -288,12 +260,12 @@ s32 render_linked_textured_strips(u8 *item_data)
                 strip_offset = (screen_width * i) / 23;
                 storage.scratch = strip_offset;
                 if (i < 0xB) {
-                    storage.scratch = strip_offset + item->unk_0A;
+                    storage.scratch = strip_offset + item->pinch_offset.w.i;
                     if ((screen_width >> 1) < storage.scratch) {
                         storage.scratch = screen_width >> 1;
                     }
                 } else if (i >= 0xC) {
-                    storage.scratch = strip_offset - item->unk_0A;
+                    storage.scratch = strip_offset - item->pinch_offset.w.i;
                     if (storage.scratch < (screen_width >> 1)) {
                         storage.scratch = screen_width >> 1;
                     }
@@ -320,21 +292,21 @@ s32 render_linked_textured_strips(u8 *item_data)
                 tag_mask = 0xFF000000;
                 context = render_state->draw_buffer;
                 prim->tag = (prim->tag & tag_mask) |
-                    (((S_func_80174228_10 *)((u8 *)context + (0xB0 + ot_offset)))->unk_00 & addr_mask);
+                    (*(u32 *)((u8 *)&context->orderTag[16] + ot_offset) & addr_mask);
                 context2 = render_state->draw_buffer;
-                ((S_func_80174228_10 *)((u8 *)context2 + (0xB0 + ot_offset)))->unk_00 =
-                    (((S_func_80174228_10 *)((u8 *)context2 + (0xB0 + ot_offset)))->unk_00 & tag_mask) |
+                *(u32 *)((u8 *)&context2->orderTag[16] + ot_offset) =
+                    (*(u32 *)((u8 *)&context2->orderTag[16] + ot_offset) & tag_mask) |
                     ((u32)prim & addr_mask);
 
                 i++;
             } while (i < 0x17);
         }
 
-        next_node = ((S_func_80174228_9 *)(item_data - 8))->unk_00;
+        next_node = NODE_HEADER(item_data)->chain_next;
         if (next_node == 0) {
             break;
         }
-        item_data = next_node + 0x20;
+        item_data = NODE_BODY(next_node);
     } while (1);
     return 0;
 }

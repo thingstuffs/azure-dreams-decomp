@@ -54,7 +54,7 @@ void initialize_ghosh_boss_script(void)
     }
 
     for (entry_index = 0; entry_index < 2; entry_index++) {
-        ActorRecord *entry = *(void **)((u8 *)dungeon_actor_ring_anchor + entry_index * 4 + 0xAC);
+        ActorRecord *entry = (ActorRecord *)*(void **)((u8 *)dungeon_actor_ring_anchor + entry_index * 4 + 0xAC);
 
         if (entry != 0) {
             clear_actor_pending_update_markers(entry);

@@ -26,7 +26,6 @@ struct ObjectPosition;
 
 extern u8 cyclone_frame_set_2[];
 /* arg0 in search_ahead_and_start_action */
-extern s32 find_eligible_entry_at_coordinates(void *, u16, u16);
 extern s32 check_entity_interaction_compatibility(void *, void *);
 
 /* Shared import declarations; data casts preserve each measured view. */

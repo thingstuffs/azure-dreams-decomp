@@ -78,7 +78,7 @@ ObjectNodeHeader *create_item_action_dialog(ObjectNodeHeader *owner, s32 unused_
             set_message_mode(0);
             call_message_mode_handler();
             records = itemCategoryTable[ITEM_KIND_ELEVATOR].records;
-            dispatch_control_string_with_suffix(records[menu->selected_item->unk_00].script);
+            dispatch_control_string_with_suffix(records[menu->selected_item->subtype].script);
             callback = poll_item_action_confirmation;
         } else {
             set_message_mode(1);
@@ -122,7 +122,7 @@ ObjectNodeHeader *create_cached_elevator_notice(void)
         set_message_mode(0);
         call_message_mode_handler();
         records = itemCategoryTable[ITEM_KIND_ELEVATOR].records;
-        dispatch_control_string_with_suffix(records[item->unk_00].script);
+        dispatch_control_string_with_suffix(records[item->subtype].script);
         node->update_callback = poll_item_action_notice;
     }
     return node;

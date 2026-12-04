@@ -2,6 +2,7 @@
 #include "shared/entity.h"
 #include "dungeon/monster/noise/start_directional_action_and_record_tile.h"
 #include "shared/actor_action_flags.h"
+#include "dungeon/monster/noise/directional_attack_frames.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/actor.h"

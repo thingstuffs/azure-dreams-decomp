@@ -48,7 +48,7 @@ void move_boss_actor_to_tile(ActorRecord *action, ObjectPosition *motion, Sprite
                         /* fall through */
     case 1:
         frames_left = action->unk_9E;
-        action->unk_90.value = (s32) (action->unk_90.value - action->unk_A4.value);
+        action->height_offset.value = (s32) (action->height_offset.value - action->unk_A4.value);
         if (frames_left != 0) {
             s32 x_offset;
             x_step = tile->tile_x;
@@ -63,14 +63,14 @@ void move_boss_actor_to_tile(ActorRecord *action, ObjectPosition *motion, Sprite
             motion->velocity_y.v = ((s32) (((tile->tile_y << 6) - y_offset) << 0x10) / action->unk_9E);
             action->unk_A4.value = (s32) ((0 - rsin(action->unk_9E * 0x199)) << 0xA);
         }
-        height = action->unk_90.value;
+        height = action->height_offset.value;
         height += action->unk_A4.value;
         next_frame = (u16)action->unk_9E - 1;
 
         action->unk_9E = next_frame;
-        action->unk_90.value = height;
+        action->height_offset.value = height;
         if ((next_frame << 0x10) < 0) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags = (u16) (action->action_state_flags & 0xFFF7);
             entity->flags1C = (entity->flags1C | ACTOR_GROUNDED);
             action->action_phase = (u8) (action->action_phase + 1);

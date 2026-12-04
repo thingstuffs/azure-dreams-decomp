@@ -82,7 +82,7 @@ void *spawn_kewne_actor(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 height)
         actor->route_room = -1;
         actor->unk_8C.address = update_actor_animation_and_behavior;
         entity_data->flags1C |= 0x40000;
-        actor->unk_90.parts.high = -0x20;
+        actor->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(actor, position, placement, entity_data);
     }
     return entity_data;

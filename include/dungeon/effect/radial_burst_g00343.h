@@ -30,7 +30,6 @@ typedef struct DungeonEffect {
 } DungeonEffect;
 
 /* sub in spawn_randomized_radial_burst */
-extern void select_record_entry_and_value(void *state, void *entries, short index);
 
 #include "dungeon/effect/sprite/directional_entries.h"
 

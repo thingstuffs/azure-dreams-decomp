@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu.h"

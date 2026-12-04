@@ -7,6 +7,7 @@
 #include "town/scene/dialogue.h"
 #include "town/player.h"
 #include "town/player/state.h"
+#include "town/scene/event/home_responses.h"
 
 
 

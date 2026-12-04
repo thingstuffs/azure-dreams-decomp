@@ -6,6 +6,7 @@
 #include "town/scene/motion.h"
 
 #include "town/data.h"
+#include "town/scene/library_scene_data.h"
 
 /* Returns the entry's generated result or a fallback selected by condition 0x50F. */
 void *get_scene_result_or_fallback(TownObjectSet *entry, s32 unused, s32 result_arg) {

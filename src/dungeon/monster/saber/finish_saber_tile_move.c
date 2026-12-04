@@ -23,7 +23,7 @@ void finish_saber_tile_move(ActorRecord *entity_arg, ObjectPosition *motion, Spr
             do {
                 entity->unk_8C.word_ptr = &saber_behavior_entry;
             } while (0);
-            entity->unk_90.value = 0;
+            entity->height_offset.value = 0;
         }
     }
 }

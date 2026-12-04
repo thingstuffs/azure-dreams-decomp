@@ -135,7 +135,7 @@ s32 render_active_sprite_parts_and_shadows(void *unused_0, ObjectPosition *unuse
 
     entry_flags = entry_index + entry_table;
     if ((((!(entry_flags->flags & 0x80)) || (dungeon_floor_flags & FLOOR_TRAPS_VISIBLE))
-         && (entry_flags->kind != 0)) && (entry_flags->unk_00 != 0)) {
+         && (entry_flags->kind != 0)) && (entry_flags->subtype != 0)) {
         u8 *frame_table;
         frame_table = (u8 *)dungeon_floor_object_positions;
         sprite_entry = (DungeonFloorObjectPosition *)((entry_index * 0x18) + frame_table);

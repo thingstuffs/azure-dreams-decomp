@@ -56,7 +56,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
 
     case 1:
         move_ticks = body->unk_9E;
-        body->unk_90.value -= body->unk_A4.value;
+        body->height_offset.value -= body->unk_A4.value;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
@@ -75,15 +75,15 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
                 (-rsin(body->unk_9E * 0x199)) << 10;
         }
 
-        height = body->unk_90.value;
+        height = body->height_offset.value;
         arc_offset = body->unk_A4.value;
         next_move_ticks = (u16)body->unk_9E;
         height += arc_offset;
         next_move_ticks -= 1;
         body->unk_9E = next_move_ticks;
-        body->unk_90.value = height;
+        body->height_offset.value = height;
         if ((next_move_ticks << 16) < 0) {
-            body->unk_90.value = 0;
+            body->height_offset.value = 0;
             body->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;

@@ -40,7 +40,7 @@ s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *m
         target_height = sample_terrain_surface_height((target_tile->tile_x << 6) | 0x20, (target_tile->tile_y << 6) | 0x20,
             height_state->ground_height - 0x20);
         if (target_height < 0x200) {
-            move_state->unk_90.parts.high = (u16) (move_state->unk_90.parts.high + (height_state->ground_height - target_height));
+            move_state->height_offset.parts.high = (u16) (move_state->height_offset.parts.high + (height_state->ground_height - target_height));
             height_state->ground_height = (u16) target_height;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count - 1);

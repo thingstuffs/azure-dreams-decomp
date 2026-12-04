@@ -1,5 +1,6 @@
 /* Directional sprite effect. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800F15E4. */
+#include "engine/graphics/sprite_animation.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"
 #include "town/map/directional_sprite_effect_g00644.h"

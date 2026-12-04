@@ -54,8 +54,8 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
 
     case 1:
         hop_frames = action->unk_9E;
-        action->unk_90.value =
-            action->unk_90.value - action->unk_A0.value;
+        action->height_offset.value =
+            action->height_offset.value - action->unk_A0.value;
         if (hop_frames != 0) {
             motion->velocity_x.v =
                 (((sprite->tile_x << 6) -
@@ -70,12 +70,12 @@ void animate_hop_to_actor_tile(ActorRecord *action, ObjectPosition *motion, Spri
             action->unk_A0.value =
                 (-rsin(action->unk_9E * 0x199)) << 9;
         }
-        action->unk_90.value =
-            action->unk_90.value + action->unk_A0.value;
+        action->height_offset.value =
+            action->height_offset.value + action->unk_A0.value;
         next_hop_frame = (u16)action->unk_9E - 1;
         action->unk_9E = next_hop_frame;
         if ((s16)next_hop_frame < 0) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;

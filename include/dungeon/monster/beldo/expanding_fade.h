@@ -15,4 +15,10 @@ typedef struct BeldoExpandingFadeBody {
     struct ObjectPosition *source_position;
 } BeldoExpandingFadeBody;
 
+struct ActorRecord;
+struct ObjectPosition;
+
+void create_beldo_expanding_fade(void *unused, struct ObjectPosition *source_transform,
+                                 void *sprite_template, struct ActorRecord *facing_source);
+
 #endif

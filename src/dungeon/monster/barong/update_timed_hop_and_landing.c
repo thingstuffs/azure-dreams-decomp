@@ -57,7 +57,7 @@ void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, S
                         /* fallthrough */
     case 1:
         move_ticks = action->unk_9E;
-        action->unk_90.value -= action->unk_A4.value;
+        action->height_offset.value -= action->unk_A4.value;
         if (move_ticks != 0) {
             target_x = sprite->tile_x;
             pos_x = motion->x.w.i;
@@ -75,15 +75,15 @@ void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, S
                 (-rsin(action->unk_9E * 0x199)) << 10;
         }
 
-        height_offset = action->unk_90.value;
+        height_offset = action->height_offset.value;
         arc_offset = action->unk_A4.value;
         next_move_ticks = (u16)action->unk_9E;
         height_offset += arc_offset;
         next_move_ticks -= 1;
         action->unk_9E = next_move_ticks;
-        action->unk_90.value = height_offset;
+        action->height_offset.value = height_offset;
         if ((next_move_ticks << 16) < 0) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;

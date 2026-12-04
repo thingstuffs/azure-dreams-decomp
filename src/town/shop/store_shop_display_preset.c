@@ -2,6 +2,7 @@
 #include "town/shop/resource_entry_initialization_g01156.h"
 #include "town/shop.h"
 #include "town/data.h"
+#include "town/shop/display_preset_data.h"
 
 /* Store the table index and its two byte values in the object. */
 void store_shop_display_preset(ItemMenuInputObject *object, s32 index) {

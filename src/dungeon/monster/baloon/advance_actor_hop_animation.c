@@ -45,7 +45,7 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
         body->action_phase++;
                         /* fallthrough */
     case 1:
-        body->unk_90.value -= body->unk_A4.value;
+        body->height_offset.value -= body->unk_A4.value;
         if (body->unk_AA != 0) {
             position->velocity_x.v =
                 (((sprite->tile_x << 6) -
@@ -58,11 +58,11 @@ void advance_actor_hop_animation(ActorRecord *body, ObjectPosition *position, Sp
             body->unk_A4.value =
                 (-rsin(body->unk_AA * 0x199)) << 10;
         }
-        body->unk_90.value += body->unk_A4.value;
+        body->height_offset.value += body->unk_A4.value;
         timer_value = body->unk_AA - 1;
         body->unk_AA = timer_value;
         if ((s16)timer_value < 0) {
-            body->unk_90.parts.high = -0x10;
+            body->height_offset.parts.high = -0x10;
             body->action_state_flags &= 0xFFF7;
             actor->flags1C |= 0x08000000;
             body->action_phase++;

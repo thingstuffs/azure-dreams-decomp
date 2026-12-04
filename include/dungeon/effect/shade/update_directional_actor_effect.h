@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_7E6B7800_H
 #define DUNGEON_OVL_7E6B7800_H
 #include "sdk/libc.h"
+#include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 #include "dungeon/system.h"
 #include "engine/node/allocation.h"
@@ -25,10 +26,10 @@ struct SpriteFrameState;
 /* State installed by allocate_effect_and_initialize_sprite and advanced by its callback. */
 
 typedef struct EffectAndInitializeSpriteBody {
-    void *unk_00;
-    void *unk_04;
-    void *unk_08;
-    u16 unk_0C;
+    void *source_node;
+    void *target_node;
+    void *spell_context;
+    u16 phase;
     u8 pad_0E[0x2];
     u16 unk_10;
     u16 unk_12;
@@ -124,14 +125,14 @@ typedef struct {
 } Row_8194CF00_WordQuad;
 
 typedef struct TexturedOffsetObjectBody {
-    struct ThreeWayTargetSpellBody *unk_00;
+    struct ThreeWayTargetSpellBody *owner;
     Row_8194CF00_WordQuad transform;
     Row_8194CF00_WordQuad source_offset;
     u16 unk_24;
     u16 unk_26;
     u8 pad_28[0x4];
-    s16 unk_2C;
-    s16 unk_2E;
+    s16 radius;
+    s16 angle;
     u8 unk_30;
 } TexturedOffsetObjectBody;
 typedef TexturedOffsetObjectBody Row_8194CD5C_S_8002455C_0;
@@ -139,7 +140,7 @@ typedef TexturedOffsetObjectBody Row_8194CF00_S_80024700_0;
 
 /* Creates a textured object from the source and applies a transformed positional offset. */
 typedef struct EffectWithEndpointsBody {
-    struct ThreeWayTargetSpellBody *unk_00;
+    struct ThreeWayTargetSpellBody *owner;
     u8 pad_04[0x30];
     s32 pos_x;
     s32 pos_y;
@@ -235,11 +236,8 @@ typedef struct Row_8194D354_S_80024B54_11 {
 /* Updates a three-way effect, selects its target, and animates the target color. */
 void register_node(void *, void *);
 s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);
-void advance_sprite_animation_and_textures(void *entity);
-void select_record_entry_and_value(void *state, void *entries, short index);
 
 #include "slus.h"
-void apply_attack_power_and_element_effects();
 #include "dungeon/item/actor_target.h"
 s16 get_surface_height_at_record();
 
@@ -259,5 +257,5 @@ void update_textured_offset_effect(EffectWithEndpointsBody *object);
 void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, ObjectPosition *start_pos, void *end_pos, s16 setting, Row_8194D1E4_FourWords params_a,
     Row_8194D1E4_FourWords params_b, Row_8194D1E4_Packed8 packed_params);
 void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectPosition *position);
-extern s32 *actor_direction_sprites;
+#include "dungeon/player/actor_sprite_sources.h"
 #endif

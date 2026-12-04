@@ -203,15 +203,12 @@ extern s32 Control_CD();
 typedef struct { s16 x; u16 y; } Resource10DirectionOffset;
 extern const Resource10DirectionOffset snowman_attack_direction_offsets[8];
 extern const Resource10DirectionOffset oscillating_effect_directions[8];
-void advance_sprite_animation_and_textures(void *entity);
-void select_record_entry_and_value(void *state, void *entries, short index);
 s32 generate_random_value(); /* Callers pass zero or one argument. The function replaces the argument value before reading it. */
 void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
 void func_80047784(void *object_data, s16 table_index, s16 entry_index);
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
-s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 void update_actor_status_and_mp(ActorRecord *entity);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
@@ -237,7 +234,6 @@ void func_80042B68(ActorRecord *owner, s8 match_type);
 s32 get_tile_chebyshev_distance();
 
 s32 interpolate_actor_to_terrain_tile(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *target_tile, ActorRecord *height_state);
-s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 void initialize_timed_motion_step(unsigned short countdown, unsigned int amount);
 void project_sprite_commands(void *context, struct ObjectPosition *position, struct SpriteFrameState *sprite, s16 depth_bias);
 void unlink_node();

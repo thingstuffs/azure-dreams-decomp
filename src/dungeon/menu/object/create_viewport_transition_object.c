@@ -50,10 +50,10 @@ void create_viewport_transition_object(void) {
                 field_value_2 = GAME_STATE->map_view.scale;
                 object_state = NODE_BODY(object);
                 object_state->target_scale = field_value_2;
-                field_value = GAME_STATE->map_view.unk_08;
+                field_value = GAME_STATE->map_view.center_x;
                 child->x.w.i = field_value;
                 object_state->target_center_x = field_value;
-                field_z = GAME_STATE->map_view.unk_0A;
+                field_z = GAME_STATE->map_view.center_y;
                 child->y.w.i = field_z;
                 object_state->target_center_y = field_z;
                 object_state->state = 0x10;

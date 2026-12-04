@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "engine/node/registration.h"
 #include "dungeon/actor/spell_resource_ids_data.h"
 #include "shared/audio_commands.h"

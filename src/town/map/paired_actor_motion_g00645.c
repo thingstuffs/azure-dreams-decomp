@@ -1,5 +1,6 @@
 /* Paired actor motion. */
 /* Original-file evidence: inferred (adjacency/recipe/locality), inferred-strong - PD:town/engine:800D20CC, PD:town/engine:800E9E14, PD:town/engine:800E9E34, PD:town/engine:800E9E7C. */
+#include "engine/graphics/sprite_animation.h"
 #include "town/map/paired_actor_motion_g00645.h"
 #include "shared/object_flags.h"
 #include "town/map.h"
@@ -349,7 +350,7 @@ case 0xFF:
 void init_paired_actor_motion(TownObjectRecord *object, ObjectPosition *params, SpriteFrameState *dispatch_context) {
     u8 state;
 
-    NODE_HEADER(object)->update_callback = D_800BCE78;
+    NODE_HEADER(object)->update_callback = update_randomized_actor_movement;
     object->state_callback.as_s32 = 0;
     register_node(NODE_HEADER(object), project_sprite_chain);
 

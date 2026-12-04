@@ -264,7 +264,7 @@ typedef struct ShortVec {
     s16 z;
 } ShortVec;
 
-extern s32 *actor_direction_sprites;
+#include "dungeon/player/actor_sprite_sources.h"
 
 extern void *resolve_record_orientation_or_fallback(void *, void *, ShortVec *, s16);
 
@@ -655,7 +655,7 @@ void draw_transformed_sprite_with_clip_rect(void *sprite, Position *clip_rect, P
 
 
 void PushMatrix(void);
-extern void PopMatrix(void);
+#include "sdk/libgte_matrix.h"
 extern void TransMatrix(void *, void *, s32, s32);
 extern struct MATRIX *ScaleMatrix(void *, void *);
 extern void SetRotMatrix(void *);
@@ -1262,7 +1262,7 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
                     s32 action;
                     s32 amount;
                     ActorRecord *object;
-                    result = get_item_slot_number((s32)(unsigned long)work->selection_data);
+                    result = get_item_slot_number(work->selection_data);
                     action = 0x48;
                     result = (s32)((u32)result << 16);
                     amount = result >> 16;
@@ -1271,7 +1271,7 @@ void update_item_target_marker(ItemTargetMarkerBody *work, ObjectPosition *out, 
                 } else {
                     s32 amount;
                     ActorRecord *object;
-                    result = get_item_slot_number((s32)(unsigned long)work->selection_data);
+                    result = get_item_slot_number(work->selection_data);
                     amount = (s16)result;
                     object = dungeon_actor_ring_anchor;
                     append_packed_action_record(object, 0x50,
@@ -1342,12 +1342,12 @@ extern s32 has_enough_available_nodes(s32 limit);
 
 typedef struct S_800BA074_1 {
     u8 pad_00[0x3D7C];
-    u8 * unk_3D7C;
+    ActorRecord *ring_anchor;
 } S_800BA074_1;   /* page in create_item_target_selector */
 
 
 /* Creates three linked display objects for the selection and initializes their appearance. */
-void *create_item_target_selector(u8 *selection_data) {
+void *create_item_target_selector(DungeonItemEntry *selection_data) {
     ObjectNodeHeader *objects[3];
     ObjectPosition *layout;
     ObjectNodeHeader **object_slot;
@@ -1391,7 +1391,7 @@ void *create_item_target_selector(u8 *selection_data) {
 
             if (part_index == 0) {
                 select_nearby_target_and_initialize_slot(objects[0], transform, 8, camera_depth_target[0]);
-                sprite->source = (void *)(unsigned long)lookup_item_category_mapped_value(selection_data[1], selection_data[0]);
+                sprite->source = (void *)(unsigned long)lookup_item_category_mapped_value(selection_data->kind, selection_data->subtype);
             } else if (part_index == 1) {
                 sprite->source = item_target_selector_sprite_commands;
             } else {
@@ -1414,15 +1414,15 @@ void *create_item_target_selector(u8 *selection_data) {
                 } else {
                     part_state->selection_data = selection_data;
                 }
-                if (is_selectable_menu_target(((ActorRecord *)(global_page->unk_3D7C))->unk_AC.address) != 0) {
+                if (is_selectable_menu_target(global_page->ring_anchor->unk_AC.address) != 0) {
                     part_state->timer = 8;
-                    part_state->target = (ActorRecord **)&((ActorRecord *)global_page->unk_3D7C)->unk_AC.address;
+                    part_state->target = (ActorRecord **)&global_page->ring_anchor->unk_AC.address;
                     if (part_state->mode == last_part) {
                         sprite->color.word = 0x101080;
                     }
-                } else if (is_selectable_menu_target(((ActorRecord *)(global_page->unk_3D7C))->unk_B0.address) != 0) {
+                } else if (is_selectable_menu_target(global_page->ring_anchor->unk_B0.address) != 0) {
                     part_state->timer = 8;
-                    part_state->target = (ActorRecord **)&((ActorRecord *)global_page->unk_3D7C)->unk_B0.address;
+                    part_state->target = (ActorRecord **)&global_page->ring_anchor->unk_B0.address;
                     if (part_state->mode == last_part) {
                         sprite->color.word = 0x801010;
                     }
@@ -1499,7 +1499,6 @@ s32 draw_linked_quad_chain(PulsingTileSpriteBody *node_payload, ObjectPosition *
 
 extern struct MATRIX *CompMatrix(void *, void *, void *);
 void PushMatrix(void);
-extern void PopMatrix(void);
 extern void ReadRotMatrix(void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
@@ -1741,7 +1740,7 @@ void update_selection_tile_markers(ActorRecord *entity, s32 selection) {
         mode_index = mode;
         if (mode_index == 8) {
             forward_steps = 1;
-            if ((entity->species == 0x16) && (entity->carried_item.unk_00 == 0xF)) {
+            if ((entity->species == 0x16) && (entity->carried_item.subtype == 0xF)) {
                 forward_steps = 0xA;
             }
             if (forward_steps > 0) {
@@ -2532,7 +2531,6 @@ void update_orbiting_color_particle(OrbitingColorParticleBody *state, ObjectPosi
     }
 }
 
-#include "sdk/libgte_matrix.h"
 
 
    /* arg1 in draw_shaded_vertical_quad */
@@ -2544,7 +2542,6 @@ void update_orbiting_color_particle(OrbitingColorParticleBody *state, ObjectPosi
 
 extern struct MATRIX *CompMatrix(void *, void *, void *);
 void PushMatrix(void);
-extern void PopMatrix(void);
 extern void ReadRotMatrix(void *);
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);

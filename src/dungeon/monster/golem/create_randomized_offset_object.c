@@ -46,8 +46,8 @@ void *create_randomized_offset_object(ActorRecord *allocation_param, Copy24 *ini
 
         work->owner = allocation_param;
         work->owner_position = initial_data;
-        work->unk_48 = sprite;
-        work->unk_4C = allocation_param;
+        work->owner_sprite = sprite;
+        work->source_actor = allocation_param;
 
         node = object->sprite;
         node->animation_resource = sprite->animation_resource;
@@ -66,7 +66,7 @@ void *create_randomized_offset_object(ActorRecord *allocation_param, Copy24 *ini
         delta.distance[2] = 0;
         delta.distance[1] = 0;
         delta.distance[0] = 0;
-        source = work->unk_48;
+        source = work->owner_sprite;
         if (resolve_record_orientation_or_fallback(source->source, source, &delta.orientation, 3) != 0) {
             ((ObjectPosition *)copy)->x.w.i += delta.distance[0];
             ((ObjectPosition *)copy)->y.w.i += delta.distance[1];

@@ -132,7 +132,7 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
         motion->velocity_z.v += (body->fall_ticks) * 0x14000;
         body->fall_ticks = body->fall_ticks + 1;
     }
-    body->unk_90.value += motion->velocity_z.v;
+    body->height_offset.value += motion->velocity_z.v;
 
     if (!(body->action_state_flags & 4)) {
         ground_height = sample_terrain_surface_height((u16)motion->x.w.i,
@@ -140,11 +140,11 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                                entity->ground_height - 0x20);
         if ((s16)ground_height < 0x200) {
             base_height = entity->ground_height;
-            if (body->unk_90.parts.high + base_height < (s16)ground_height) {
+            if (body->height_offset.parts.high + base_height < (s16)ground_height) {
                 entity->flags1C &= 0xF7FFFFFF;
             } else {
                 if ((s16)ground_height >= base_height) {
-                    body->unk_90.value = 0;
+                    body->height_offset.value = 0;
                     motion->velocity_z.v = 0;
                     entity->flags1C |= 0x08000000;
                     body->fall_ticks = 0;
@@ -152,7 +152,7 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                     motion->velocity_z.v = 0;
                     entity->flags1C |= 0x08000000;
                     body->fall_ticks = 0;
-                    body->unk_90.parts.high = ground_height - entity->ground_height;
+                    body->height_offset.parts.high = ground_height - entity->ground_height;
                 }
             }
             entity_flags = entity->flags1C;
@@ -162,7 +162,7 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
                     (sprite->tile_x << 6) | 0x20,
                     (sprite->tile_y << 6) | 0x20,
                     entity->ground_height - 0x20);
-                body->unk_90.parts.high +=
+                body->height_offset.parts.high +=
                     entity->ground_height - ground_height;
                 entity->ground_height = ground_height;
             }
@@ -174,7 +174,7 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
     }
 
     motion->z.w.i =
-        entity->ground_height + body->unk_90.parts.high;
+        entity->ground_height + body->height_offset.parts.high;
     sprite->flags |= 0x40;
 
     return;

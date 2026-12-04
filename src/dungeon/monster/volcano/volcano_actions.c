@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/player/object/experience.h"
 #include "dungeon/level/tile_flags.h"
 #include "shared/object_node.h"
@@ -170,7 +171,7 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         entity->fall_ticks++;
     }
 
-    entity->unk_90.value += motion->velocity_z.v;
+    entity->height_offset.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height((u16)motion->x.w.i,
@@ -178,13 +179,13 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                               (s16)(actor->ground_height - 0x20));
         if (floor_height < 0x200) {
             actor_height = actor->ground_height;
-            if (entity->unk_90.parts.high + actor_height < floor_height) {
+            if (entity->height_offset.parts.high + actor_height < floor_height) {
                 entity->action_state_flags &= 0xF7FFFFFF;
             } else {
                 if (floor_height >= actor_height) {
-                    entity->unk_90.value = 0;
+                    entity->height_offset.value = 0;
                 } else {
-                    entity->unk_90.parts.high = floor_height - actor->ground_height;
+                    entity->height_offset.parts.high = floor_height - actor->ground_height;
                 }
 
                 motion->velocity_z.v = 0;
@@ -196,7 +197,7 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                 floor_height = sample_terrain_surface_height((monster->tile_x << 6) | 0x20,
                                       (monster->tile_y << 6) | 0x20,
                                       (s16)(actor->ground_height - 0x20));
-                entity->unk_90.parts.high += actor->ground_height - floor_height;
+                entity->height_offset.parts.high += actor->ground_height - floor_height;
                 actor->ground_height = floor_height;
             }
         } else {
@@ -207,7 +208,7 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
     }
 
     motion->z.w.i =
-        actor->ground_height + entity->unk_90.parts.high;
+        actor->ground_height + entity->height_offset.parts.high;
     monster->flags |= 0x40;
 
 }
@@ -986,7 +987,7 @@ void move_volcano_to_tile_and_check_trap(ActorRecord *state, ObjectPosition *mot
   advance_status_timers(actor);
   if((check_actor_floor_trap(sprite,actor)<<16)>0) {
    state->unk_8C.handler=update_volcano_turn_action;
-   state->unk_90.value=0;
+   state->height_offset.value=0;
   }
  }
 }
@@ -1020,7 +1021,7 @@ void update_actor_hop_to_tile(ActorRecord *anim, ObjectPosition *motion, SpriteF
                         /* fall through */
     case 1:
         hop_frames = anim->unk_9E;
-        anim->unk_90.value -= anim->unk_A0.value;
+        anim->height_offset.value -= anim->unk_A0.value;
         if (hop_frames != 0) {
             motion->velocity_x.v =
                 (((actor->tile_x << 6) - ({ motion->x.w.i - 0x20; })) << 16) / hop_frames;
@@ -1031,11 +1032,11 @@ void update_actor_hop_to_tile(ActorRecord *anim, ObjectPosition *motion, SpriteF
                 (-rsin(anim->unk_9E * 0x199)) << 9;
         }
 
-        anim->unk_90.value += anim->unk_A0.value;
+        anim->height_offset.value += anim->unk_A0.value;
         next_hop_frames = anim->unk_9E - 1;
         anim->unk_9E = next_hop_frames;
         if (next_hop_frames < 0) {
-            anim->unk_90.value = 0;
+            anim->height_offset.value = 0;
             anim->action_state_flags &= 0xFFF7;
             actor_state->flags1C = ((actor_state->flags1C) | (ACTOR_GROUNDED));
             anim->action_phase++;
@@ -1562,7 +1563,7 @@ void wait_for_volcano_mp(ActorRecord *controller, ObjectPosition *context, Sprit
 
         initial_effect = volcano_frame_set_2;
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        (((SpriteFrameState *)sprite)->frameTable) = initial_effect;
+        sprite->frameTable = initial_effect;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, initial_effect[direction & 7], 0);
         controller->action_phase++;
@@ -1631,7 +1632,7 @@ void wait_for_volcano_mp(ActorRecord *controller, ObjectPosition *context, Sprit
         }
 
         effect = volcano_frame_set_1;
-        (((SpriteFrameState *)sprite)->frameTable) = effect;
+        sprite->frameTable = effect;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
         select_sprite_entry(sprite, effect[direction & 7], 0);
         controller->unk_8C.address = update_volcano_turn_action;

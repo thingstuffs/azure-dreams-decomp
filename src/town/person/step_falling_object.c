@@ -8,6 +8,7 @@
 
 #include "town/person.h"
 #include "town/data.h"
+#include "town/person/falling_effect_data.h"
 
 
 /* Advance motion and handle ground contact or continued movement. */

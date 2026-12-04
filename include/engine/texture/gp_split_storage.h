@@ -16,17 +16,6 @@ struct S_80083164 {
 
 
 
-/* S_80048660: per-caller animation/scroll state passed by reference.
- * field_8/field_9 are outputs (written each call); field_A/field_B are
- * inputs (read-only counters used to derive step sizes). */
-struct S_80048660 {
-    char pad0[8];
-    s8 field_8;
-    u8 field_9;
-    u8 field_A;
-    u8 field_B;
-};
-
 /* Advances shared scroll coordinates, resetting them when the session generation changes. */
 
 extern u16 sprite_pack_row_cursor;

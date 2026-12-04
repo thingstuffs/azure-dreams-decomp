@@ -1,3 +1,5 @@
+#include "engine/graphics/sprite_animation.h"
+#include "dungeon/effect/particle/display_copy_records.h"
 #include "shared/entity.h"
 /* Hikewne effect intensity, transformed effect animation, and directional effect creation. */
 #include "shared/object_node.h"
@@ -64,10 +66,10 @@ void create_tracking_fade_sprite(void *unused, ObjectPosition *source_pos, void 
     ObjectNodeHeader *effect;
     HikewneExpandingFadeBody *effect_state;
     ObjectPosition *effect_pos;
-    Block16 *template_data;
-    Block16 *src;
-    Block16 *dst;
-    Block16 *end;
+    AlignedBlock *template_data;
+    AlignedBlock *src;
+    AlignedBlock *dst;
+    AlignedBlock *end;
 
     effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
     template_data = sprite_template;
@@ -79,7 +81,7 @@ void create_tracking_fade_sprite(void *unused, ObjectPosition *source_pos, void 
         effect_state->source_position = source_pos;
         sprite = effect->sprite;
         src = template_data;
-        dst = (Block16 *)sprite;
+        dst = (AlignedBlock *)sprite;
         end = src + 3;
         do {
             *dst = *src;

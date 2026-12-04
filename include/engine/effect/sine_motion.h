@@ -9,6 +9,5 @@ typedef struct SineMotionEffectNode {
     EffectState800517CC body;
 } SineMotionEffectNode;
 /* Imported descriptor selector, with its established resident signature. */
-void select_record_entry_and_value(void *record, void *source, s16 slot);
 void init_orbit_motion_sprite(SineMotionEffectNode *object, struct Controller *owner);
 #endif

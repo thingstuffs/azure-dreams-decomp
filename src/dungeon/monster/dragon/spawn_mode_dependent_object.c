@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/object_node.h"
 #include "shared/entity.h"
@@ -192,7 +193,7 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
         motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks = entity->fall_ticks + 1;
     }
-    entity->unk_90.value += motion->velocity_z.v;
+    entity->height_offset.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         ground_height = ((s16)sample_terrain_surface_height((u16)motion->x.w.i,
@@ -200,10 +201,10 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
                                (s16)(entity_base->ground_height - 0x20)));
         if (ground_height < 0x200) {
             base_height = entity_base->ground_height;
-            if (entity->unk_90.parts.high + base_height < ground_height) {
+            if (entity->height_offset.parts.high + base_height < ground_height) {
                 entity_base->flags1C &= 0xF7FFFFFF;
             } else if (ground_height >= base_height) {
-                entity->unk_90.value = 0;
+                entity->height_offset.value = 0;
                 motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
@@ -211,7 +212,7 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
                 motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
-                entity->unk_90.parts.high = ground_height - entity_base->ground_height;
+                entity->height_offset.parts.high = ground_height - entity_base->ground_height;
             }
 
             entity_flags = entity_base->flags1C;
@@ -221,7 +222,7 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
                     (part->tile_x << 6) | 0x20,
                     (part->tile_y << 6) | 0x20,
                     (s16)(entity_base->ground_height - 0x20)));
-                entity->unk_90.parts.high +=
+                entity->height_offset.parts.high +=
                     entity_base->ground_height - ground_height;
                 entity_base->ground_height = ground_height;
             }
@@ -232,7 +233,7 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
         entity_base->flags1C &= 0xF7FFFFFF;
     }
 
-    motion->z.w.i = entity_base->ground_height + entity->unk_90.parts.high;
+    motion->z.w.i = entity_base->ground_height + entity->height_offset.parts.high;
     part->flags |= 0x40;
 
     return;
@@ -872,14 +873,14 @@ void finish_dragon_tile_move(ActorRecord *body, ObjectPosition *motion, SpriteFr
         if ((check_actor_floor_trap(sprite, actor) << 0x10) > 0) {
             body->unk_8C.handler = ((void *)dispatch_dragon_actions);
             if (g_dungeon_status.flags & 0x80) {
-                body->unk_90.parts.high = 0;
-                body->unk_90.value = 0;
+                body->height_offset.parts.high = 0;
+                body->height_offset.value = 0;
             }
         }
     } else {
         if (g_dungeon_status.flags & 0x80) {
-            body->unk_90.parts.high = 0;
-            body->unk_90.value = 0;
+            body->height_offset.parts.high = 0;
+            body->height_offset.value = 0;
         }
     }
 }
@@ -911,7 +912,7 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
 
     case 1:
         frames_left = jump->action_timer;
-        jump->unk_90.value -= jump->unk_A0.value;
+        jump->height_offset.value -= jump->unk_A0.value;
         if (frames_left != 0) {
             {
                 s32 target_x = map_entity->tile_x << 6;
@@ -929,9 +930,9 @@ void complete_dragon_jump_to_destination(ActorRecord *jump, ObjectPosition *moti
             jump->unk_A0.value += motion->velocity_z.v;
             motion->velocity_z.v += 0x38000;
         }
-        jump->unk_90.value += jump->unk_A0.value;
+        jump->height_offset.value += jump->unk_A0.value;
         if (jump->action_timer < 2) {
-            jump->unk_90.value = 0;
+            jump->height_offset.value = 0;
             jump->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             jump->action_phase++;

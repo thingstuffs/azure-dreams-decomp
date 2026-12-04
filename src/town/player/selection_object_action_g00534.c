@@ -62,7 +62,7 @@ void create_selected_town_object(void) {
     if (item_menu_scene_state.unk8 == 3) {
         DungeonItemEntry *source = (DungeonItemEntry *)(unsigned long)(u32)item_menu_scene_state.unk0;
 
-        work.bytes.unk0 = source->unk_00;
+        work.bytes.unk0 = source->subtype;
         state_code = source->kind;
         work.bytes.unk1 = state_code;
         work.bytes.unk2 = source->amount;

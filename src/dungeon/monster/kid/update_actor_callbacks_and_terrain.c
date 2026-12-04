@@ -60,7 +60,8 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
     s32 actor_flags;
     s32 hidden_actor_flags;
     s32 display_height;
-    u32 frame_addr;
+    u32 frame_index;
+    u8 *frame;
     u32 facing_flags;
     u16 motion_flags;
     u16 object_flags;
@@ -101,7 +102,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
         } else {
             actor_arg->fall_ticks = 0;
         }
-        actor_arg->unk_90.value = (s32) (actor_arg->unk_90.value
+        actor_arg->height_offset.value = (s32) (actor_arg->height_offset.value
             + motion_arg->velocity_z.v);
         object_flags = object_arg->flags;
         if (!(object_flags & 0x8000)) {
@@ -140,28 +141,28 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                         anim_table = ((SpriteAnimationTableView *)object_arg)->frame_table;
                         if (anim_table == kid_alt_direction_frames) {
                             object_arg->frameTable = kid_direction_frames;
-                            frame_addr = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
+                            frame_index = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
                                 + 0x100) >> 9) & 7));
-                            frame_addr += (u32) kid_direction_frames;
-                            select_sprite_entry(object_arg, *(u8 *) frame_addr, 0);
+                            frame = frame_index + kid_direction_frames;
+                            select_sprite_entry(object_arg, *frame, 0);
                         } else if (anim_table == kid_direction_frames) {
                             object_arg->frameTable = kid_alt_direction_frames;
-                            frame_addr = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
+                            frame_index = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
                                 + 0x100) >> 9) & 7));
-                            frame_addr += (u32) kid_alt_direction_frames;
-                            select_sprite_entry(object_arg, *(u8 *) frame_addr, 0);
+                            frame = frame_index + kid_alt_direction_frames;
+                            select_sprite_entry(object_arg, *frame, 0);
                         } else if (anim_table == kid_frame_set_1) {
                             object_arg->frameTable = kid_frame_set_2;
-                            frame_addr = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
+                            frame_index = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
                                 + 0x100) >> 9) & 7));
-                            frame_addr += (u32) kid_frame_set_2;
-                            select_sprite_entry(object_arg, *(u8 *) frame_addr, 0);
+                            frame = frame_index + kid_frame_set_2;
+                            select_sprite_entry(object_arg, *frame, 0);
                         } else if (anim_table == kid_frame_set_2) {
                             object_arg->frameTable = kid_frame_set_1;
-                            frame_addr = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
+                            frame_index = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
                                 + 0x100) >> 9) & 7));
-                            frame_addr += (u32) kid_frame_set_1;
-                            select_sprite_entry(object_arg, *(u8 *) frame_addr, 0);
+                            frame = frame_index + kid_frame_set_1;
+                            select_sprite_entry(object_arg, *frame, 0);
                         }
                     }
                     if (object_arg->flags & 0x6000) {
@@ -178,12 +179,12 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                         (u16)motion_arg->y.w.i,
                         actor_base->ground_height - 0x20)
                         - actor_base->ground_height);
-                    if (actor_arg->unk_90.parts.high > (hover_ground_offset - 0x20)) {
-                        actor_arg->unk_90.parts.high =
-                            (actor_arg->unk_90.parts.high) - 8;
-                    } else if (actor_arg->unk_90.parts.high < (hover_ground_offset - 0x2A)) {
-                        actor_arg->unk_90.parts.high =
-                            (actor_arg->unk_90.parts.high) + 8;
+                    if (actor_arg->height_offset.parts.high > (hover_ground_offset - 0x20)) {
+                        actor_arg->height_offset.parts.high =
+                            (actor_arg->height_offset.parts.high) - 8;
+                    } else if (actor_arg->height_offset.parts.high < (hover_ground_offset - 0x2A)) {
+                        actor_arg->height_offset.parts.high =
+                            (actor_arg->height_offset.parts.high) + 8;
                     }
                 }
             } else {
@@ -197,8 +198,8 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     ground_height = (s16) ground_offset;
                     base_height = actor_base->ground_height;
                     ground_offset_2 = (s32) ground_height - base_height;
-                    if (ground_offset_2 < actor_arg->unk_90.parts.high) {
-                        actor_arg->unk_90.parts.high = ground_offset_2;
+                    if (ground_offset_2 < actor_arg->height_offset.parts.high) {
+                        actor_arg->height_offset.parts.high = ground_offset_2;
                         actor_arg->fall_ticks = 0;
                         motion_arg->velocity_z.v = 0;
                         actor_base->flags1C = actor_base->flags1C | 0x08000000;
@@ -212,7 +213,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
             actor_base->flags1C = hidden_actor_flags;
             if (!(hidden_actor_flags & 0x40000)) {
                 actor_arg->unk_A8 = 0;
-                actor_arg->unk_90.parts.high = actor_arg->unk_90.parts.high
+                actor_arg->height_offset.parts.high = actor_arg->height_offset.parts.high
                     - bob_offset;
                 bob_offset = 0;
                 if (!(actor_arg->action_state_flags & 8)) {
@@ -222,8 +223,8 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     hidden_ground_height = (s16) ground_offset_3;
                     hidden_base_height = actor_base->ground_height;
                     ground_offset_4 = (s32) hidden_ground_height - hidden_base_height;
-                    if (ground_offset_4 < actor_arg->unk_90.parts.high) {
-                        actor_arg->unk_90.parts.high = ground_offset_4;
+                    if (ground_offset_4 < actor_arg->height_offset.parts.high) {
+                        actor_arg->height_offset.parts.high = ground_offset_4;
                         actor_arg->fall_ticks = 0;
                         motion_arg->velocity_z.v = 0;
                         actor_base->flags1C = actor_base->flags1C | 0x08000000;
@@ -237,28 +238,28 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                         hidden_anim_table = ((SpriteAnimationTableView *)object_arg)->frame_table;
                         if (hidden_anim_table == kid_alt_direction_frames) {
                             object_arg->frameTable = kid_direction_frames;
-                            frame_addr = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
+                            frame_index = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
                                 + 0x100) >> 9) & 7));
-                            frame_addr += (u32) kid_direction_frames;
-                            select_sprite_entry(object_arg, *(u8 *) frame_addr, 0);
+                            frame = frame_index + kid_direction_frames;
+                            select_sprite_entry(object_arg, *frame, 0);
                         } else if (hidden_anim_table == kid_direction_frames) {
                             object_arg->frameTable = kid_alt_direction_frames;
-                            frame_addr = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
+                            frame_index = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
                                 + 0x100) >> 9) & 7));
-                            frame_addr += (u32) kid_alt_direction_frames;
-                            select_sprite_entry(object_arg, *(u8 *) frame_addr, 0);
+                            frame = frame_index + kid_alt_direction_frames;
+                            select_sprite_entry(object_arg, *frame, 0);
                         } else if (hidden_anim_table == kid_frame_set_1) {
                             object_arg->frameTable = kid_frame_set_2;
-                            frame_addr = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
+                            frame_index = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
                                 + 0x100) >> 9) & 7));
-                            frame_addr += (u32) kid_frame_set_2;
-                            select_sprite_entry(object_arg, *(u8 *) frame_addr, 0);
+                            frame = frame_index + kid_frame_set_2;
+                            select_sprite_entry(object_arg, *frame, 0);
                         } else if (hidden_anim_table == kid_frame_set_2) {
                             object_arg->frameTable = kid_frame_set_1;
-                            frame_addr = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
+                            frame_index = (u32) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor_base->facing
                                 + 0x100) >> 9) & 7));
-                            frame_addr += (u32) kid_frame_set_1;
-                            select_sprite_entry(object_arg, *(u8 *) frame_addr, 0);
+                            frame = frame_index + kid_frame_set_1;
+                            select_sprite_entry(object_arg, *frame, 0);
                         }
                     }
                     if (object_arg->flags & 0x6000) {
@@ -274,13 +275,13 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                     hidden_hover_offset = sample_terrain_surface_height((u16)motion_arg->x.w.i,
                         (u16)motion_arg->y.w.i,
                         actor_base->ground_height - 0x20) - actor_base->ground_height;
-                    height_offset = actor_arg->unk_90.parts.high;
+                    height_offset = actor_arg->height_offset.parts.high;
                     if (height_offset > (hidden_hover_offset - 0x20)) {
-                        actor_arg->unk_90.parts.high =
-                            (actor_arg->unk_90.parts.high) - 8;
+                        actor_arg->height_offset.parts.high =
+                            (actor_arg->height_offset.parts.high) - 8;
                     } else if (height_offset < (hidden_hover_offset - 0x2A)) {
-                        actor_arg->unk_90.parts.high =
-                            (actor_arg->unk_90.parts.high) + 8;
+                        actor_arg->height_offset.parts.high =
+                            (actor_arg->height_offset.parts.high) + 8;
                     }
                 }
             }
@@ -294,13 +295,13 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
                 (object_arg->tile_y << 6) | 0x20,
                 actor_base->ground_height - 0x20);
             if (tile_height < 0x200) {
-                actor_arg->unk_90.parts.high = actor_arg->unk_90.parts.high
+                actor_arg->height_offset.parts.high = actor_arg->height_offset.parts.high
                     + (actor_base->ground_height - tile_height);
                 actor_base->ground_height = tile_height;
             }
         }
         display_height = (s32) (((u16)actor_base->ground_height)
-            + (u16) actor_arg->unk_90.parts.high + bob_offset);
+            + (u16) actor_arg->height_offset.parts.high + bob_offset);
         motion_arg->z.w.i = (s16) display_height;
         object_arg->flags = (u16) (object_arg->flags | 0x40);
     }

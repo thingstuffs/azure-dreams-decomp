@@ -9,6 +9,7 @@
 #include "town/map/position.h"
 #include "town/map/variant_data.h"
 #include "town/menu/window.h"
+#include "town/map/building_display_data.h"
 
 
 typedef struct S_800B98B4_3 {

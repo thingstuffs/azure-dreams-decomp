@@ -501,7 +501,6 @@ void spawn_vertical_particle_burst(s16 x, s16 y, s16 z, s32 sprite_id, s16 play_
 #include "shared/record_ptrs.h"
 #include "shared/entity.h"
 
-extern s16 current_dungeon_floor;
 
 s32 get_entity_class();
 struct EntityLinkNode;

@@ -39,11 +39,11 @@ void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *u
             return;
         }
     } else {
-        primitive->color.word = ((S_800CB374_3 *)(effect->unk_A8))->unk_CC;
-        source_primitive = ((S_800CB374_3 *)(effect->unk_A8))->unk_0C;
+        primitive->color.word = ((S_800CB374_3 *)(effect->source_node))->unk_CC;
+        source_primitive = ((S_800CB374_3 *)(effect->source_node))->unk_0C;
         primitive->scale_x = (u16) source_primitive->scale_x;
         primitive->scale_y = (u16) source_primitive->scale_y;
-        if (!(((S_800CB374_3 *)(effect->unk_A8))->unk_1E & 0x8000)) {
+        if (!(((S_800CB374_3 *)(effect->source_node))->unk_1E & 0x8000)) {
             return;
         }
     }

@@ -14,7 +14,6 @@
 #include "dungeon/item/message.h"
 #include "dungeon/item.h"
 
-extern s16 current_dungeon_floor;
 #include "shared/dungeon_floor.h"
 extern volatile u8 *dungeon_actor_ring_anchor[];
 /* Applies secondary spell and event-record effects, updating actor status, values, and displayed messages. */
@@ -82,7 +81,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
     if (equipped_item->kind != 0x10) {
         return 0;
     }
-    value = equipped_item->unk_00;
+    value = equipped_item->subtype;
     switch (value) {
     case 3:
     {
@@ -120,7 +119,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
         if (!blocked) {
             return 0;
         }
-        saved = &target->carried_item.unk_00;
+        saved = &target->carried_item.subtype;
         if (saved[1] != 0) {
             return 0;
         }
@@ -143,7 +142,7 @@ s32 update_attached_effect_state(s16 tile_index, ActorRecord *target, ActorRecor
             saved[3] = 0;
         }
         else {
-            target->carried_item.unk_00 = 3;
+            target->carried_item.subtype = 3;
             saved[2] = random_dungeon_range_16(0x10, 0x18);
             saved[3] = 1;
         }

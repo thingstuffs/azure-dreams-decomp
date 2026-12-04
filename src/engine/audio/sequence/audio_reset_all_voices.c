@@ -44,7 +44,7 @@ void audio_reset_all_voices(void) {
         audio_voice_records[slot].index = slot;
         audio_voice_records[slot].active = 0;
         audio_voice_records[slot].unk_18 = 0x40;
-        audio_voice_records[slot].unk_70 = 0x40;
+        audio_voice_records[slot].last_pitch_bend = 0x40;
         audio_voice_records[slot].unk_74 = 0x40;
         slot_flags = audio_voice_masks[slot];
         sound_reset_indexed_voice_envelope(slot);

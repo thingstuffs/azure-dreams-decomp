@@ -16,31 +16,7 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 
-typedef struct S_801733BC_2 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void * unk_10;
-    u8 pad_14[0xC];
-    u16 unk_20;
-} S_801733BC_2;   /* object in update_ifrit_defeat */
-
    /* arg1 in update_ifrit_defeat */
-
-
-typedef struct S_801733BC_8 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u16 unk_04;
-    u8 pad_06[0x2];
-    u32 unk_08;
-    u32 unk_0C;
-    u32 unk_10;
-    u32 unk_14;
-    u16 unk_18;
-} S_801733BC_8;   /* projectilePart in update_ifrit_defeat */
-
-   /* ((S_801733BC_2 *)object)->unk_08 in update_ifrit_defeat */
 
 typedef struct {
     u16 x;
@@ -74,7 +50,7 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
     void *particle_callback;
     ActorImpactEffectBody *particle_state;
     SpriteFrameState *particle_render;
-    S_801733BC_8 *projectile_state;
+    IfritStripEffectBody *projectile_state;
 
     DungeonGlobalStatus *effect_list;
     s32 random_offset;
@@ -191,17 +167,17 @@ void update_ifrit_defeat(ActorRecord *body, MovingPosition *position, SpriteFram
         register_node(spawned_object, render_linked_textured_strips);
         frames_left = (u32)D_801741A4;
         spawned_object->update_callback = (void *)frames_left;
-        ((S_801733BC_2 *)spawned_object)->unk_20 = position->x;
-        projectile_y = position->y;
         projectile_state = NODE_BODY(spawned_object);
-        projectile_state->unk_02 = projectile_y;
+        projectile_state->origin.vx = position->x;
+        projectile_y = position->y;
+        projectile_state->origin.vy = projectile_y;
         projectile_z = position->z;
-        projectile_state->unk_10 = 0xFFFC0000;
-        projectile_state->unk_0C = 0;
-        projectile_state->unk_14 = 0xFFFE8000;
-        projectile_state->unk_18 = 0x14;
-        projectile_state->unk_08 = 0;
-        projectile_state->unk_04 = projectile_z;
+        projectile_state->profile_velocity = 0xFFFC0000;
+        projectile_state->profile_peak.v = 0;
+        projectile_state->profile_accel = 0xFFFE8000;
+        projectile_state->remaining_ticks = 0x14;
+        projectile_state->pinch_offset.v = 0;
+        projectile_state->origin.vz = projectile_z;
         break;
 
     case 2:

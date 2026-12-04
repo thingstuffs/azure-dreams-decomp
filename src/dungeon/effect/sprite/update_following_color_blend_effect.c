@@ -51,7 +51,7 @@ extern void compute_direction_angles_between_points(s16 from_x, s16 from_y, s16 
 extern s32 create_random_spin_effect(s16, s16, s16, s16);
 
 #include "dungeon/effect/sprite_effect_count_data.h"
-extern s32 *actor_direction_sprites;
+#include "dungeon/player/actor_sprite_sources.h"
 
 /* Per-frame update for a following color effect: blend its position and shade toward a target node or a palette color, then fade it out over its lifetime. */
 void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosition *pos, SpriteFrameState *tint) {
@@ -189,15 +189,14 @@ void update_following_color_blend_effect(FollowingColorEffect *state, ObjectPosi
                 state->steps--;
                 if (state->steps <= 0) {
                     ObjectPosition *base = &view_reference_entity;
-                    s32 tableAddress;
+                    s32 direction;
                     color.x = ((u16)(base->x.w.i));
                     color.y = ((u16)(base->y.w.i));
                     color.z = dungeon_actor_ring_anchor->ground_height - 0x50;
-                    tableAddress =
-                        ((g_game_work.view.camera_rotation.parts.viewAngle + dungeon_actor_ring_anchor->facing + 0x100) >> 7) & 0x1C;
-                    tableAddress += (s32)actor_direction_sprites;
+                    direction =
+                        ((g_game_work.view.camera_rotation.parts.viewAngle + dungeon_actor_ring_anchor->facing + 0x100) >> 9) & 7;
                     resolve_record_orientation_or_fallback(
-                        *(s32 *)tableAddress,
+                        actor_direction_sprites[direction],
                         ((u8 *)(&reference_tile_object)),
                         &effect,
                         0);

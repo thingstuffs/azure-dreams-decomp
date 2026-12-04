@@ -68,10 +68,10 @@ void spawn_ghosh_item_sometimes(void) {
             sprite->color.c.r = 0x80;
             sprite->source = &ghosh_conditional_item_sprite_source;
             sprite->flags = (u16) (sprite->flags | 0x80);
-            effect_state->unk_44 = 3;
-            effect_state->unk_45 = 6;
-            effect_state->unk_46 = 0;
-            effect_state->unk_47 = 0;
+            effect_state->item_subtype = 3;
+            effect_state->item_kind = 6;
+            effect_state->item_amount = 0;
+            effect_state->item_flags = 0;
         }
     }
 }

@@ -74,10 +74,10 @@ void initialize_hardware_and_game_state(void)
         GAME_STATE->options.option_color = config_word; /* D_80013180 */
         *(u32 *)0x80081494 = config_word;
         config_byte4 = 0x20;
-        GAME_STATE->options.unk_3184 = config_byte4; /* D_80013184 */
+        GAME_STATE->options.draw_mode = config_byte4; /* D_80013184 */
         *(u8 *)0x800814AC = config_byte4;
         config_byte6 = 3;
-        GAME_STATE->options.unk_3186 = config_byte6; /* D_80013186 */
+        GAME_STATE->options.toggle_flags = config_byte6; /* D_80013186 */
         *(u8 *)0x800814A4 = config_byte6;
         GAME_STATE->familiar_direction[0] = 5;   /* D_80012094 */
         GAME_STATE->message_speed = 0;    /* D_80012D6E */

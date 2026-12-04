@@ -85,8 +85,8 @@ typedef struct DirectionalParticleChainBody {
     u8 spell_variant;
     u16 direction;
     u8 pad_18[0x14];
-    ActorRecord *unk_2C;
-    ActorRecord *unk_30;
+    ActorRecord *caster;
+    ActorRecord *target;
     u8 pad_34[0x24];
     s32 velocity_x;
     s32 velocity_y;
@@ -173,7 +173,7 @@ typedef struct DisplaySpawnerEffectBody {
 /* Shared countdown, phase, position toggle, and linked child records for staged effects. */
 typedef struct ParticleCleanupEffectBody {
     s16 unk_00;
-    s16 unk_02;
+    s16 timer;
     u8 pad_04[0x6];
     s16 bob_phase;
     s16 unk_0C;
@@ -224,14 +224,13 @@ struct JitteredGroupEffectBody;
 struct S_func_81856800_1;
 struct S_func_81856800_2;
 struct S_func_818DA800_1;
-struct S_func_818DA800_2;
 void advance_jittered_effect_modes(struct JitteredGroupEffectBody *state, ObjectPosition *position, SpriteFrameState *effect);
 s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first_position);
 void fade_linked_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_context, SpriteFrameState *effect_params);
 void fade_packed_object_color_to_zero(void *object);
 void fade_tinted_display_sprite(struct FreeSlotDisplayEffectBody *effect, ObjectPosition *unused, SpriteFrameState *primitive);
 void run_fading_sprite_projectile(struct S_func_81856800_1 *action, struct S_func_81856800_2 *motion_arg);
-void run_growing_target_effect(struct S_func_818DA800_1 *effect_state, struct S_func_818DA800_2 *motion);
+void run_growing_target_effect(struct S_func_818DA800_1 *effect_state, struct ObjectPosition *motion);
 struct ScatteredObjectSpawnerBody;
 void spawn_scattered_timed_objects(struct ScatteredObjectSpawnerBody *owner, ObjectPosition *position);
 void update_animated_textured_ribbon(EightPartTexturedRibbonBody *effect, ObjectPosition *origin, SpriteFrameState *sprite);

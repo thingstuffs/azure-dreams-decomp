@@ -72,7 +72,7 @@ typedef struct ActorStatusPanelNode {
 void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *position, SpriteFrameState *anim_state);
 
 /* update_position_history_and_shading.c */
-void update_position_history_and_shading(struct ActorTrailWork *obj, TrailMotion *coords_out, SpriteFrameState *rgb);
+void update_position_history_and_shading(struct ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *rgb);
 
 extern u8 D_800D20D8[];
 extern u8 D_800D4158;

@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/sprite/fading_entries.h"
 #include "shared/audio_commands.h"
@@ -42,19 +43,19 @@ void fade_sprite_toward_blue(TimedRectangleChildBody *state, ObjectPosition *unu
     s32 remaining_ratio;
     u16 ticks_left;
 
-    ticks_left = state->unk_2C - 1;
+    ticks_left = state->ticks_left - 1;
     remaining_ratio = (s32)((s32)(ticks_left << 16) >> 9) /
-               state->unk_2E;
+               state->total_ticks;
     particle_activity = 1;
-    state->unk_2C = ticks_left;
+    state->ticks_left = ticks_left;
     sprite->color.c.b += 4;
     sprite->color.c.g = remaining_ratio;
     sprite->color.c.r = remaining_ratio;
     if (sprite->depth_bias >= -6) {
         sprite->depth_bias -= 2;
     }
-    if (state->unk_2C <= 0) {
-        state->owner->occupied_slots[state->unk_50] = 0;
+    if (state->ticks_left <= 0) {
+        state->owner->occupied_slots[state->slot_index] = 0;
         NODE_HEADER(state)->flags |= NODE_REMOVE;
         object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
     }
@@ -287,41 +288,41 @@ void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion_arg, 
     s32 height;
     u16 remaining_ticks;
 
-    remaining_ticks = motion->unk_2C;
+    remaining_ticks = motion->ticks_left;
     particle_activity = 1;
-    motion->unk_2C = remaining_ticks - 1;
+    motion->ticks_left = remaining_ticks - 1;
     advance_sprite_animation_and_textures(update_id);
-    position->x.v += motion->unk_8C;
-    motion->unk_8C += motion->unk_98;
+    position->x.v += motion->velocity_x;
+    motion->velocity_x += motion->unk_98;
     if ((check_left_tile_and_center_height(position->x.w.i & 0xFFFF, position->y.w.i & 0xFFFF,
         position->z.w.i) << 16) != 0) {
-        position->x.v -= motion->unk_8C;
-        motion->unk_8C = 0;
+        position->x.v -= motion->velocity_x;
+        motion->velocity_x = 0;
         motion->unk_98 = 0;
     }
-    position->y.v += motion->unk_90;
-    motion->unk_90 += motion->unk_9C;
+    position->y.v += motion->velocity_y;
+    motion->velocity_y += motion->unk_9C;
     if ((check_left_tile_and_center_height(position->x.w.i & 0xFFFF, position->y.w.i & 0xFFFF,
         position->z.w.i) << 16) != 0) {
-        position->y.v -= motion->unk_90;
-        motion->unk_90 = 0;
+        position->y.v -= motion->velocity_y;
+        motion->velocity_y = 0;
         motion->unk_9C = 0;
     }
-    position->z.v += motion->unk_94;
-    motion->unk_94 += motion->unk_A0;
+    position->z.v += motion->velocity_z;
+    motion->velocity_z += motion->accel_z;
     height = position->z.w.i;
     if (((s16)sample_terrain_surface_height(position->x.w.i & 0xFFFF, position->y.w.i & 0xFFFF,
                        position->z.w.i - 4) - 0x10) < height) {
-        motion->unk_94 = 0;
-        motion->unk_90 = 0;
-        motion->unk_8C = 0;
+        motion->velocity_z = 0;
+        motion->velocity_y = 0;
+        motion->velocity_x = 0;
         position->z.w.i = (s16)sample_terrain_surface_height(position->x.w.i & 0xFFFF,
             position->y.w.i & 0xFFFF,
                                                position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
-        motion->unk_2C = 0;
+        motion->ticks_left = 0;
     }
-    if ((s16)motion->unk_2C <= 0) {
+    if ((s16)motion->ticks_left <= 0) {
         NODE_HEADER(motion)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -329,11 +330,11 @@ void advance_terrain_colliding_sprite(LingeringBallisticSpriteBody *motion_arg, 
 
 /* Dim the effect's color and flag completion when its countdown expires. */
 void draw_effect_and_restore_clip(StagedRectangleSpriteBody *effect, s32 unused, u8 *primitive) {
-    u16 ticks_left = effect->unk_2C;
+    u16 ticks_left = effect->ticks_left;
 
     particle_activity = 1;
     ticks_left -= 1;
-    effect->unk_2C = ticks_left;
+    effect->ticks_left = ticks_left;
 
     if (primitive[12] >= 65) {
         primitive[14] = 64;
@@ -349,7 +350,7 @@ void draw_effect_and_restore_clip(StagedRectangleSpriteBody *effect, s32 unused,
         primitive[12] = shade;
     }
 
-    if ((s16)effect->unk_2C <= 0) {
+    if ((s16)effect->ticks_left <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -439,7 +440,7 @@ void create_lingering_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2,
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         motion = NODE_BODY(effect);
-        motion->unk_2C = 0xF;
+        motion->ticks_left = 0xF;
         effect->update_callback = advance_terrain_colliding_sprite;
         register_node(effect, project_sprite_chain);
 
@@ -461,22 +462,22 @@ void create_lingering_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2,
         position->y.w.i += (((s16)rand()) & 0x3F) - 0x20;
         position->z.w.i += (((s16)rand()) & 0x3F) - 0x40;
 
-        motion->unk_94 = -0x60000;
-        motion->unk_A0 = 0x20000;
+        motion->velocity_z = -0x60000;
+        motion->accel_z = 0x20000;
         direction = directions;
         direction_index = source->table_index;
         direction += direction_index;
-        motion->unk_8C = direction->x << 18;
+        motion->velocity_x = direction->x << 18;
         direction = directions;
         direction_index = source->table_index;
         direction += direction_index;
-        motion->unk_90 = direction->y << 18;
+        motion->velocity_y = direction->y << 18;
 
-        motion->unk_8C +=
+        motion->velocity_x +=
             -0x80000 + ((((s16)rand()) & 0x3FFF) << 6);
-        motion->unk_90 +=
+        motion->velocity_y +=
             -0x80000 + ((((s16)rand()) & 0x3FFF) << 6);
-        motion->unk_94 +=
+        motion->velocity_z +=
             -0x80000 + ((((s16)rand()) & 0x3FFF) << 6);
 
         sprite = effect->sprite;
@@ -522,7 +523,7 @@ void create_brief_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16
     effect = allocate_flagged_object_node(0x212);
     if (effect != 0) {
         motion = NODE_BODY(effect);
-        motion->unk_2C = 0x4;
+        motion->ticks_left = 0x4;
         effect->update_callback = advance_terrain_colliding_sprite;
         register_node(effect, project_sprite_chain);
 
@@ -544,22 +545,22 @@ void create_brief_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16
         position->y.w.i += (((s16)rand()) & 0x3F) - 0x20;
         position->z.w.i += (((s16)rand()) & 0x3F) - 0x40;
 
-        motion->unk_94 = -0x60000;
-        motion->unk_A0 = 0x20000;
+        motion->velocity_z = -0x60000;
+        motion->accel_z = 0x20000;
         point = point_base;
         point_index = source->table_index;
         point += point_index;
-        motion->unk_8C = point->x << 18;
+        motion->velocity_x = point->x << 18;
         point = point_base;
         point_index = source->table_index;
         point += point_index;
-        motion->unk_90 = point->y << 18;
+        motion->velocity_y = point->y << 18;
 
-        motion->unk_8C +=
+        motion->velocity_x +=
             -0x80000 + ((((s16)rand()) & 0x3FFF) << 6);
-        motion->unk_90 +=
+        motion->velocity_y +=
             -0x80000 + ((((s16)rand()) & 0x3FFF) << 6);
-        motion->unk_94 +=
+        motion->velocity_z +=
             -0x80000 + ((((s16)rand()) & 0x3FFF) << 6);
 
         sprite = effect->sprite;
@@ -632,9 +633,9 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
         child = allocate_flagged_object_node(0x212);
         if (child != 0) {
             child_work = NODE_BODY(child);
-            child_work->unk_2C = 7;
-            child_work->unk_2E = 7;
-            child_work->unk_50 = slot;
+            child_work->ticks_left = 7;
+            child_work->total_ticks = 7;
+            child_work->slot_index = slot;
             child_work->owner = owner;
             child->update_callback = fade_sprite_toward_blue;
             register_node(child, project_sprite_chain);
@@ -663,8 +664,8 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
         }
     }
 
-    ticks_left = owner->unk_2C - 1;
-    owner->unk_2C = ticks_left;
+    ticks_left = owner->ticks_left - 1;
+    owner->ticks_left = ticks_left;
     if ((s16)ticks_left <= 0) {
         NODE_HEADER(owner)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
@@ -689,7 +690,7 @@ void create_staged_rectangle_sprite(void *source, s32 unused_position, s32 unuse
     object = allocate_flagged_object_node(0x212);
     if (object != 0) {
         object_state = NODE_BODY(object);
-        object_state->unk_2C = 0xB;
+        object_state->ticks_left = 0xB;
         object_state->unk_7C = source;
         object->update_callback = create_timed_rectangle_effect;
         register_node(object, project_sprite_chain);
@@ -781,47 +782,47 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *object, Obje
     s32 collide_y;
     s32 collide_z;
 
-    position->x.v += object->unk_8C;
-    object->unk_8C += object->unk_98;
+    position->x.v += object->velocity_x;
+    object->velocity_x += object->accel_x;
     collide_x = (u16)position->x.w.i;
     collide_y = (u16)position->y.w.i;
     collide_z = position->z.w.i;
     particle_activity = 1;
     if ((s16)check_left_tile_and_center_height(collide_x, collide_y, collide_z) != 0) {
-        position->x.v -= object->unk_8C;
-        object->unk_8C = 0;
-        object->unk_98 = 0;
+        position->x.v -= object->velocity_x;
+        object->velocity_x = 0;
+        object->accel_x = 0;
     }
 
-    position->y.v += object->unk_90;
-    object->unk_90 += object->unk_9C;
+    position->y.v += object->velocity_y;
+    object->velocity_y += object->accel_y;
     if ((s16)check_left_tile_and_center_height((u16)position->x.w.i,
                            (u16)position->y.w.i,
                            position->z.w.i) != 0) {
-        position->y.v -= object->unk_90;
-        object->unk_90 = 0;
-        object->unk_9C = 0;
+        position->y.v -= object->velocity_y;
+        object->velocity_y = 0;
+        object->accel_y = 0;
     }
 
-    position->z.v += object->unk_94;
-    object->unk_94 += object->unk_A0;
+    position->z.v += object->velocity_z;
+    object->velocity_z += object->accel_z;
 
     height = position->z.w.i;
     if ((s16)(s16)sample_terrain_surface_height((u16)position->x.w.i,
                            (u16)position->y.w.i,
                            position->z.w.i - 4) - 0x10 < height) {
-        object->unk_94 = 0;
-        object->unk_90 = 0;
-        object->unk_8C = 0;
+        object->velocity_z = 0;
+        object->velocity_y = 0;
+        object->velocity_x = 0;
         position->z.w.i =
             (s16)sample_terrain_surface_height((u16)position->x.w.i,
                           (u16)position->y.w.i,
                           position->z.w.i - 4) - 0x11;
         position->z.w.frac = 0;
-        object->unk_2C = 0;
+        object->ticks_left = 0;
     }
 
-    if ((s16)object->unk_50++ >= 3) {
+    if ((s16)object->elapsed_ticks++ >= 3) {
         scale_x = render_state->scale_x;
         scale_y = render_state->scale_y;
         scale_x = scale_x - 0x100;
@@ -841,7 +842,7 @@ void advance_particle_emitting_projectile(StagedParticleEffectBody *object, Obje
                   (s16)(position->y.w.i - ((u16)view_reference_entity.y.w.i)),
                   (s16)(position->z.w.i - ((u16)view_reference_entity.z.w.i)));
 
-    if ((s16)--object->unk_2C <= 0) {
+    if ((s16)--object->ticks_left <= 0) {
         NODE_HEADER(object)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
@@ -861,8 +862,8 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
     u16 scale_x;
     u16 next_scale_y;
 
-    position->x.v += effect->unk_8C;
-    effect->unk_8C += effect->unk_98;
+    position->x.v += effect->velocity_x;
+    effect->velocity_x += effect->accel_x;
     {
         u16 check_x;
         u16 check_y;
@@ -873,39 +874,39 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
         check_z = position->z.w.i;
         particle_activity = 1;
         if ((check_left_tile_and_center_height(check_x, check_y, check_z) << 0x10) != 0) {
-            position->x.v -= effect->unk_8C;
-            effect->unk_8C = 0;
-            effect->unk_98 = 0;
+            position->x.v -= effect->velocity_x;
+            effect->velocity_x = 0;
+            effect->accel_x = 0;
         }
     }
-    position->y.v += effect->unk_90;
-    effect->unk_90 += effect->unk_9C;
+    position->y.v += effect->velocity_y;
+    effect->velocity_y += effect->accel_y;
     if ((check_left_tile_and_center_height((u16)position->x.w.i, (u16)position->y.w.i,
         position->z.w.i) << 0x10) != 0) {
-        position->y.v -= effect->unk_90;
-        effect->unk_90 = 0;
-        effect->unk_9C = 0;
+        position->y.v -= effect->velocity_y;
+        effect->velocity_y = 0;
+        effect->accel_y = 0;
     }
-    position->z.v += effect->unk_94;
-    effect->unk_94 += effect->unk_A0;
+    position->z.v += effect->velocity_z;
+    effect->velocity_z += effect->accel_z;
     {
         s32 height;
 
         height = position->z.w.i;
         if (((s16)sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
             position->z.w.i - 4) - 0x10) < height) {
-            effect->unk_94 = 0;
-            effect->unk_90 = 0;
-            effect->unk_8C = 0;
+            effect->velocity_z = 0;
+            effect->velocity_y = 0;
+            effect->velocity_x = 0;
             position->z.w.i = (s16)sample_terrain_surface_height((u16)position->x.w.i,
                 (u16)position->y.w.i, position->z.w.i - 4)
             - 0x11;
             position->z.w.frac = 0;
-            effect->unk_2C = 0;
+            effect->ticks_left = 0;
         }
     }
-    age = effect->unk_50;
-    effect->unk_50 = age + 1;
+    age = effect->elapsed_ticks;
+    effect->elapsed_ticks = age + 1;
     if ((s16)age >= 3) {
         scale_x = sprite->scale_x;
         next_scale_y = sprite->scale_y;
@@ -920,7 +921,7 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
             next_scale_y = 0;
         }
         if (((next_scale_y << 0x10) == 0) || ((scale_x << 0x10) == 0)) {
-            effect->unk_2C = 0;
+            effect->ticks_left = 0;
         }
         sprite->scale_x = scale_x;
         sprite->scale_y = next_scale_y;
@@ -929,8 +930,8 @@ void shrink_particle_emitting_projectile(StagedParticleEffectBody *effect, Objec
         (s16)(position->x.w.i - ((u16)view_reference_entity.x.w.i)),
         (s16)(position->y.w.i - ((u16)view_reference_entity.y.w.i)),
         (s16)(position->z.w.i - ((u16)view_reference_entity.z.w.i)));
-    life_left = effect->unk_2C - 1;
-    effect->unk_2C = life_left;
+    life_left = effect->ticks_left - 1;
+    effect->ticks_left = life_left;
     if ((life_left << 0x10) <= 0) {
         NODE_HEADER(effect)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;

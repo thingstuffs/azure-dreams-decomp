@@ -733,7 +733,7 @@ void load_dungeon_layout(s16 layout_number)
         data++;
         dungeon_ground_item_positions[entry_index].x = x_or_marker;
         dungeon_ground_item_positions[entry_index].y = *data++;
-        dungeon_ground_items[entry_index].unk_00 = *data++;
+        dungeon_ground_items[entry_index].subtype = *data++;
         dungeon_ground_items[entry_index].kind = *data++;
         dungeon_ground_items[entry_index].flags = *data++;
         dungeon_ground_items[entry_index].amount = *data++;
@@ -742,7 +742,7 @@ void load_dungeon_layout(s16 layout_number)
     }
     while (entry_index < 64) {
         dungeon_ground_items[entry_index].kind = ITEM_KIND_NONE;
-        dungeon_ground_items[entry_index].unk_00 = 0;
+        dungeon_ground_items[entry_index].subtype = 0;
         entry_index++;
     }
 
@@ -757,11 +757,11 @@ void load_dungeon_layout(s16 layout_number)
         data++;
         dungeon_floor_object_positions[entry_index].x = x_or_marker;
         dungeon_floor_object_positions[entry_index].y = *data++;
-        floor_objects[entry_index].unk_00 = *data++;
+        floor_objects[entry_index].subtype = *data++;
         floor_objects[entry_index].kind = *data++;
         floor_objects[entry_index].flags = *data++;
         floor_objects[entry_index].amount = *data++;
-        dungeon_floor_object_positions[entry_index].sprite_source_word = floor_object_sprite_sources[floor_objects[entry_index].unk_00];
+        dungeon_floor_object_positions[entry_index].sprite_source_word = floor_object_sprite_sources[floor_objects[entry_index].subtype];
         cycle_map_cell_flags(dungeon_floor_object_positions[entry_index].x,
                              dungeon_floor_object_positions[entry_index].y,
                              TILE_HAS_OBJECT);
@@ -773,7 +773,7 @@ void load_dungeon_layout(s16 layout_number)
         dungeon_floor_flags |= 0x10000000;
         dungeon_floor_object_positions[entry_index].x = *data++;
         dungeon_floor_object_positions[entry_index].y = *data++;
-        floor_objects[entry_index].unk_00 = *data++;
+        floor_objects[entry_index].subtype = *data++;
         floor_objects[entry_index].kind = *data++;
         floor_objects[entry_index].flags = *data++;
         floor_objects[entry_index].amount = *data++;
@@ -782,7 +782,7 @@ void load_dungeon_layout(s16 layout_number)
     data += 2;
     while (entry_index < 32) {
         floor_objects[entry_index].kind = 0;
-        floor_objects[entry_index].unk_00 = 0;
+        floor_objects[entry_index].subtype = 0;
         entry_index++;
     }
 
@@ -988,7 +988,7 @@ s32 setup_dungeon_floor_encounters(void)
             } else if (current_dungeon_floor == 0x1F && test_resident_bit(0x1389) == 0) {
                 dungeon_floor_object_positions[0].x = 1;
                 dungeon_floor_object_positions[0].y = 1;
-                floor_objects[0].unk_00 = MONSTER_BELDO;
+                floor_objects[0].subtype = MONSTER_BELDO;
                 floor_objects[0].kind = 0x13;
                 floor_objects[0].flags = 0;
                 floor_objects[0].amount = 0x63;
@@ -2613,7 +2613,7 @@ void initialize_random_room_slot(DungeonRoom *room, s32 unused)
                 y_offset = y_roll & 0xFFFF;
                 slot_data->x = (s8) (room->x + x_offset);
                 slot_data->y = (s8) (room->y + y_offset);
-                slot_info->unk_00 = 0x13;
+                slot_info->subtype = 0x13;
                 slot_info->kind = 0x15U;
                 slot_info->flags = (u8) 0xC0;
                 slot_info->amount = (s8) size;
@@ -2667,7 +2667,7 @@ void place_room_trap_records(DungeonRoom *rect, s32 update_id)
                 dungeon_floor_object_positions[slot_index].x = (u8)rect->x + x_offset;
                 dungeon_floor_object_positions[slot_index].y = (u8)rect->y + y_offset;
                 if (special_roll == 0) {
-                    floor_objects[slot_index].unk_00 = 7;
+                    floor_objects[slot_index].subtype = 7;
                 } else {
                     kind_roll = generate_random_value() & 0xFFFF;
                     item_kind = (kind_roll % 19) + 1;
@@ -2677,7 +2677,7 @@ void place_room_trap_records(DungeonRoom *rect, s32 update_id)
                     if ((item_flags & 0x3000) == 0x3000) {
                         continue;
                     }
-                    floor_objects[slot_index].unk_00 = stored_kind;
+                    floor_objects[slot_index].subtype = stored_kind;
                 }
                 floor_objects[slot_index].kind = 0x15;
                 floor_objects[slot_index].flags = 0x80;

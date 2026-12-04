@@ -1,3 +1,4 @@
+#include "town/scene/gym_scene_data.h"
 #include "script_symbols.h"
 #include "town/scene/start_gym_minigame.h"
 #include "town/player/state.h"

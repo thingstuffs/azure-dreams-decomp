@@ -153,7 +153,7 @@ void apply_entity_effects(void *entity)
     }
 
     effect_flags = actor->status_flags;
-    if ((effect_flags & 0x800000) && ((u32)(actor->species - 3) < 0x2B) && (actor->carried_item.unk_00 != 4)) {
+    if ((effect_flags & 0x800000) && ((u32)(actor->species - 3) < 0x2B) && (actor->carried_item.subtype != 4)) {
         actor->status_flags = effect_flags & 0xFF7FFFFF;
     }
 }

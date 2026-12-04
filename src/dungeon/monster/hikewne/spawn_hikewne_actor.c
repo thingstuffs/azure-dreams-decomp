@@ -76,7 +76,7 @@ void *spawn_hikewne_actor(s16 mask, s16 value_at_24, s16 value_at_25, s32 value_
         actor2->route_room = -1;
         actor2->unk_8C.address = update_hikewne_actor_behavior;
         actor->flags1C |= 0x40000;
-        actor2->unk_90.parts.high = -0x20;
+        actor2->height_offset.parts.high = -0x20;
         part_b->tpage_abr = 0x20;
         part_b->flags |= 0xC;
         try_move_actor_to_valid_position(actor2, part_a, part_b, actor);

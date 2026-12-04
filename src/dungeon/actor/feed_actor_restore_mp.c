@@ -32,9 +32,9 @@ s32 feed_actor_restore_mp(ActorRecord *state, s32 mode, DungeonItemEntry *item) 
     }
 
     if ((mode == 3) && (item != 0)) {
-        if ((item->kind == ITEM_KIND_FRUIT) && (item->unk_00 == ITEM_PITA_FRUIT)) {
+        if ((item->kind == ITEM_KIND_FRUIT) && (item->subtype == ITEM_PITA_FRUIT)) {
             mode = 2;
-        } else if ((item->kind == 0xC) && (item->unk_00 == ITEM_MEAT)) {
+        } else if ((item->kind == 0xC) && (item->subtype == ITEM_MEAT)) {
             mode = 2;
         }
     }
@@ -54,7 +54,7 @@ s32 feed_actor_restore_mp(ActorRecord *state, s32 mode, DungeonItemEntry *item) 
         break;
     case 2:
         message = expand_text_control_codes(feed_medium_mp_gain_text, append_entity_display_text(state, message));
-        if ((item != 0) && (item->kind == 0xC) && (item->unk_00 == ITEM_MEAT)) {
+        if ((item != 0) && (item->kind == 0xC) && (item->subtype == ITEM_MEAT)) {
             meter += 0xA00;
         } else {
             meter += 0x3200;

@@ -23,6 +23,6 @@ void spin_object_until_outside_bounds(void *object, ObjectPosition *position)
         return;
     }
 
-    effect->unk_66 = effect->unk_66 + effect->effect_radius;
+    effect->unk_66 = effect->unk_66 + effect->angle_step;
     effect->unk_66 %= 0x1000;
 }

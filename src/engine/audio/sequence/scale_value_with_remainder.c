@@ -12,48 +12,48 @@ void scale_value_with_remainder(SequenceTrack *state) {
     switch (audio_sequence_timing_division[0]) {
     case 0x30:
     {
-        state->unk_10 *= 10;
-        state->unk_10 += state->unk_40;
-        state->unk_40 = state->unk_10 & 3;
-        state->unk_10 /= 4;
+        state->delay_ticks *= 10;
+        state->delay_ticks += state->delay_remainder;
+        state->delay_remainder = state->delay_ticks & 3;
+        state->delay_ticks /= 4;
         break;
     }
     case 0x60:
     {
-        state->unk_10 *= 5;
-        state->unk_10 += state->unk_40;
-        state->unk_40 = state->unk_10 & 3;
-        state->unk_10 /= 4;
+        state->delay_ticks *= 5;
+        state->delay_ticks += state->delay_remainder;
+        state->delay_remainder = state->delay_ticks & 3;
+        state->delay_ticks /= 4;
         break;
     }
     case 0xC0:
     case 0xF0:
     {
-        state->unk_10 += state->unk_40;
-        state->unk_40 = state->unk_10 & 1;
-        state->unk_10 /= 2;
+        state->delay_ticks += state->delay_remainder;
+        state->delay_remainder = state->delay_ticks & 1;
+        state->delay_ticks /= 2;
         break;
     }
     case 0x120:
     case 0x168:
     {
-        state->unk_10 /= 3;
+        state->delay_ticks /= 3;
         return;
     }
     case 0x1E0:
     case 0x180:
     {
-        state->unk_10 += state->unk_40;
-        state->unk_40 = state->unk_10 & 3;
-        state->unk_10 /= 4;
+        state->delay_ticks += state->delay_remainder;
+        state->delay_remainder = state->delay_ticks & 3;
+        state->delay_ticks /= 4;
         break;
     }
     case 0x300:
     case 0x3C0:
     {
-        state->unk_10 += state->unk_40;
-        state->unk_40 = state->unk_10 & 7;
-        state->unk_10 /= 8;
+        state->delay_ticks += state->delay_remainder;
+        state->delay_remainder = state->delay_ticks & 7;
+        state->delay_ticks /= 8;
         break;
     }
     }

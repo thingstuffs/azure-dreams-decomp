@@ -18,7 +18,7 @@ void initialize_actor_facing_sprite(ActorRecord *body, ObjectPosition *position,
     sprite->frameTable = &D_80174E04;
     select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + orientation->facing + 0x100)
         >> 9) & 7) + &D_80174E04), 0);
-    body->unk_90.value = 0;
+    body->height_offset.value = 0;
     position->velocity_z.v = 0;
     body->fall_ticks = 0;
 }

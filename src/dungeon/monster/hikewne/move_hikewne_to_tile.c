@@ -19,10 +19,10 @@ void move_hikewne_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrame
         if ((check_actor_floor_trap(sprite, actor) << 16) > 0) {
             body->unk_8C.address = hikewne_action_resume_address;
             if (g_dungeon_status.flags & 0x80) {
-                body->unk_90.parts.high = -0x20;
+                body->height_offset.parts.high = -0x20;
             }
         }
     } else if (g_dungeon_status.flags & 0x80) {
-        body->unk_90.parts.high = -0x20;
+        body->height_offset.parts.high = -0x20;
     }
 }

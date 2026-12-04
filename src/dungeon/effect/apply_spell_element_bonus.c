@@ -60,7 +60,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
         type6_data = record->weapon;
         record->flags14 = (s32) (record->flags14 | (ACTOR_ELEMENT_FIRE));
         if (type6_data->kind == ITEM_KIND_WAND) {
-            if (type6_data->unk_00 == (ITEM_SCARLET_WAND)) {
+            if (type6_data->subtype == (ITEM_SCARLET_WAND)) {
                 record->attack_power = (s16) ((u16) record->attack_power
                     + ((s32) (record->attack_power * current_spell_effect_variant * 2) / (s32) (current_spell_effect_variant
                     + 1)));
@@ -76,7 +76,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
         }
         {
             DungeonItemEntry *weapon = record->weapon;
-            if (weapon->unk_00 == (5)) {
+            if (weapon->subtype == (5)) {
                 record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
                     + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
                     + 1)));
@@ -91,7 +91,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
         type7_data = record->weapon;
         record->flags14 = (s32) (record->flags14 | (ACTOR_ELEMENT_WATER));
         if (type7_data->kind == ITEM_KIND_WAND) {
-            if (type7_data->unk_00 == (ITEM_STREAM_WAND)) {
+            if (type7_data->subtype == (ITEM_STREAM_WAND)) {
                 record->attack_power = (s16) ((u16) record->attack_power
                     + ((s32) (record->attack_power * current_spell_effect_variant * 2) / (s32) (current_spell_effect_variant
                     + 1)));
@@ -107,7 +107,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
         }
         {
             DungeonItemEntry *weapon = record->weapon;
-            if (weapon->unk_00 == (6)) {
+            if (weapon->subtype == (6)) {
                 record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
                     + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
                     + 1)));
@@ -122,7 +122,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
         type8_data = record->weapon;
         record->flags14 = (s32) (record->flags14 | (ACTOR_ELEMENT_WIND));
         if (type8_data->kind == ITEM_KIND_WAND) {
-            if (type8_data->unk_00 == (ITEM_GULF_WAND)) {
+            if (type8_data->subtype == (ITEM_GULF_WAND)) {
                 record->attack_power = (s16) ((u16) record->attack_power
                     + ((s32) (record->attack_power * current_spell_effect_variant * 2) / (s32) (current_spell_effect_variant
                     + 1)));
@@ -138,7 +138,7 @@ void apply_spell_element_bonus(s16 effect_id, ActorRecord *unused_arg, ActorReco
         }
         {
             DungeonItemEntry *weapon = record->weapon;
-            if (weapon->unk_00 == (7)) {
+            if (weapon->subtype == (7)) {
                 record->attack_power = (s16) ((u16) record->attack_power + ((bonus_base * (current_spell_effect_variant
                     + (current_spell_effect_variant >> 1))) / (s32) (current_spell_effect_variant
                     + 1)));

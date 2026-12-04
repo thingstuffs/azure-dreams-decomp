@@ -37,7 +37,7 @@ s32 apply_malicious_light_tile_item(void *actor, DungeonItemEntry *item, s16 act
 
     sprite = NODE_HEADER(actor)->sprite;
     object_addr = create_central_and_child_effects(sprite->tile_x, sprite->tile_y,
-                                user->ground_height, -1, item->unk_00);
+                                user->ground_height, -1, item->subtype);
     if (object_addr != 0) {
         play_sound_if_enabled(0x60D);
         placed_effect = NODE_BODY(object_addr);

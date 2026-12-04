@@ -1,6 +1,7 @@
 #include "common.h"
 #include "town/scene/position_entries.h"
 #include "town/scene.h"
+#include "town/scene/theater_scene_entries.h"
 
 
 /* Look up a key in D_80018D78 and return the entry value. */

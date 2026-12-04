@@ -1,3 +1,4 @@
+#include "town/scene/library_scene_data.h"
 #include "script_symbols.h"
 #include "common.h"
 #include "m2c_compat.h"
@@ -8,8 +9,6 @@
 #include "town/scene/flags.h"
 #include "town/scene.h"
 
-void decrement_entry_counter_if_flag(void);                            /* extern */
-extern ScenePositionEntry library_mia_bikou_position_entries;
 #include "town/data.h"
 
 /* Runs the town interaction handler and returns its saved result. */

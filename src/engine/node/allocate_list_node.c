@@ -33,7 +33,7 @@ void *allocate_list_node(s32 flags, ObjectNodeHeader **list_head)
         *list_head = node;
         node->pprev = list_head;
         if (node->next != 0) {
-            node->next->pprev = (ObjectNodeHeader **)node;
+            node->next->pprev = &node->next;
         }
 
         node->flags = (u16)(flags | NODE_ACTIVE);

@@ -25,19 +25,11 @@ typedef struct OutputPair {
     u32 pad;
 } OutputPair;
 
-typedef struct {
-    u16 h[4];
-} Coord8;
 
-typedef struct {
-    u32 w0;
-    u32 w1;
-} __attribute__((packed)) Packed8;
 
-extern void copy_menu_point();
 
 /* Functions defined in this translation unit. */
-void project_and_enqueue_shaded_quad(Coord8 vertex_0, Coord8 vertex_1, Packed8 vertex_2, Packed8 vertex_3, s32 shade);
+void project_and_enqueue_shaded_quad(SVECTOR vertex_0, SVECTOR vertex_1, SVECTOR vertex_2, SVECTOR vertex_3, s32 shade);
 void draw_segmented_menu_ring(struct ObjectPosition *center_source, s32 radius_a, s32 radius_b, s16 segment_arg);
 
 #endif

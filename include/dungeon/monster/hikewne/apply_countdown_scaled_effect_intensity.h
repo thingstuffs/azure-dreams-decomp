@@ -39,7 +39,6 @@ typedef struct HikewneExpandingFadeBody {
 
    /* src in func_80170970 */
 
-extern void advance_sprite_animation_and_textures(void *render_state);
 
 /* Copy the source transform, advance and fade the effect, and flag completion when its timer expires. */
 #include "shared/object_node.h"
@@ -48,12 +47,6 @@ extern void advance_sprite_animation_and_textures(void *render_state);
 #include "shared/object_links.h"
 #include "shared/entity.h"
 
-typedef struct {
-    s32 word0;
-    s32 word1;
-    s32 word2;
-    s32 word3;
-} Block16;
 
 extern void select_sprite_entry(void *, u8, s32);
 extern void func_80047784(void *, u8, s32);

@@ -6,7 +6,7 @@
 #include "town/player/state.h"
 #include "town/scene/motion.h"
 #include "town/scene.h"
-#include "town/scene/event/cheril_entry_positions.h"
+#include "town/scene/event/cherrl_entry_positions.h"
 
 
 /* Run func_80018C74, then forward the inputs if either queried condition is nonzero. */

@@ -43,7 +43,7 @@ void animate_and_schedule_dungeon_spawn(EntityRec *state) {
     }
     if ((test_resident_bit(0xA2) != 0) && ((has_saved_entry_key(6, 3) << 0x10) == 0) && ((has_active_dungeon_cell_key(6, 3) << 0x10) == 0)) {
         DungeonItemEntry *item = &held_item_record;
-        if ((item->unk_00 != 3) || (item->kind != 6)) {
+        if ((item->subtype != 3) || (item->kind != 6)) {
             if ((*(s16 *)&state->z) == 0) {
                 state->z.w.frac = 0x40;
             }
@@ -53,7 +53,7 @@ void animate_and_schedule_dungeon_spawn(EntityRec *state) {
         spawn_delay = (u16) (*(s16 *)&state->z) - 1;
         state->z.w.frac = spawn_delay;
         if ((spawn_delay << 0x10) == 0) {
-            spawn_data.unk_00 = 3;
+            spawn_data.subtype = 3;
             spawn_data.kind = 6;
             spawn_data.amount = 0;
             spawn_data.flags = 0;

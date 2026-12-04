@@ -91,7 +91,7 @@ void initialize_settings_screen(void) {
         settings = NODE_BODY(screen_object);
         screen_object->position->y.w.i = 0xF0;
         settings->fade.param = 0x20;
-        settings->shade = (s16) ((u8) GAME_STATE->options.unk_3184 >> 5);
+        settings->shade = (s16) ((u8) GAME_STATE->options.draw_mode >> 5);
         index = 2;
         (*(s16 *)((u8 *)settings + 0xE)) = (u8)GAME_STATE->options.option_color;
         (*(s16 *)((u8 *)settings + 0x10)) = ((const u8 *)&GAME_STATE->options.option_color)[1];
@@ -102,7 +102,7 @@ void initialize_settings_screen(void) {
             }
             index -= 1;
         } while (index >= 0);
-        if ((GAME_STATE->options.unk_3186 & 1) == 0) {
+        if ((GAME_STATE->options.toggle_flags & 1) == 0) {
             settings->flags = (u16) (settings->flags | 2);
         } else {
             settings->flags = (u16) (settings->flags & 0xFFFD);

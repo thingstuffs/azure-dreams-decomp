@@ -124,8 +124,8 @@ void render_shaded_map_tiles(void) {
         GameState *state;
         state = GAME_STATE;
         flat_color = state->options.option_color;
-        draw_mode = state->options.unk_3184;
-        draw_flags = state->options.unk_3185;
+        draw_mode = state->options.draw_mode;
+        draw_flags = state->options.blend_enabled;
     }
     ordering_table += 0xB0;
     scratch.ptr->unk_124 = (s32) width_shift;
@@ -143,7 +143,7 @@ void render_shaded_map_tiles(void) {
     scratch.ptr->unk_14C = 0xFFFF;
     scratch.ptr->unk_174 = 4;
     scratch.ptr->unk_164 = (u8 *) packet + 0xCCCC;
-    scratch.ptr->unk_0C = (s16) init_polygon_edges(view_bounds, coord_offset, edge_count);
+    scratch.ptr->unk_0C = (s16) init_polygon_edges(view_bounds, (ScanEdge *)coord_offset, edge_count);
     if (scratch.ptr->unk_174 != 0) {
         one = 1;
         vertex_input = &scratch.ptr->v[0].xy;
@@ -721,7 +721,7 @@ void draw_empty_map_cell_quads(u32 packet_limit)
     edge_count_addr |= 0x170;
     scratch->scan_y =
         (s16)init_polygon_edges(clip_vertices,
-                      (s32 *)edge_buffer,
+                      (ScanEdge *)edge_buffer,
                       (u16 *)edge_count_addr);
 
     if (scratch->edge_count != 0) {

@@ -59,7 +59,7 @@ void update_spinning_object(TownObjectRecord *object, ObjectPosition *position, 
 void init_spinning_object_long_delay(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite) {
     LitMeshSprite *state = (LitMeshSprite *)sprite;
 
-    NODE_HEADER(object)->update_callback = D_800BB640;
+    NODE_HEADER(object)->update_callback = update_spinning_object;
     init_lit_mesh_object(object, context, state);
     state->mesh_index = 30;
 }
@@ -71,7 +71,7 @@ void update_static_object(TownObjectRecord *object, ObjectPosition *position) {
 
 /* Install the update handler and select mesh 30. */
 void init_static_object_long_delay(void *object, ObjectPosition *context, LitMeshSprite *state) {
-    NODE_HEADER(object)->update_callback = D_800BB6C4;
+    NODE_HEADER(object)->update_callback = update_static_object;
     init_lit_mesh_object(object, context, state);
     state->mesh_index = 30;
 }
@@ -80,14 +80,14 @@ void init_static_object_long_delay(void *object, ObjectPosition *context, LitMes
 void init_spinning_object_short_delay(TownObjectRecord *object, ObjectPosition *context, SpriteFrameState *sprite) {
     LitMeshSprite *state = (LitMeshSprite *)sprite;
 
-    NODE_HEADER(object)->update_callback = D_800BB640;
+    NODE_HEADER(object)->update_callback = update_spinning_object;
     init_lit_mesh_object(object, context, state);
     state->mesh_index = 14;
 }
 
 /* Install the update handler and select mesh 14. */
 void init_static_object_short_delay(void *object, ObjectPosition *context, LitMeshSprite *state) {
-    NODE_HEADER(object)->update_callback = D_800BB6C4;
+    NODE_HEADER(object)->update_callback = update_static_object;
     init_lit_mesh_object(object, context, state);
     state->mesh_index = 14;
 }

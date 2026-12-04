@@ -136,7 +136,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         motion->velocity_x.v = 0;
         actor->unk_9E = 0U;
         actor->unk_A0.parts.high = 0U;
-        actor->unk_90.parts.high = -0x20;
+        actor->height_offset.parts.high = -0x20;
         break;
     case 9:
         path_start_timer = actor->action_timer;
@@ -263,7 +263,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         actor->unk_9E = bob_phase + 1;
         actor->unk_A0.value = (s32) (actor->unk_A0.value + (rsin((s16) bob_phase * 0x55) * 0x10));
         motion->z.w.i = (u16) (scripted_actor->ground_height
-            + actor->unk_90.parts.high - actor->unk_A0.parts.high);
+            + actor->height_offset.parts.high - actor->unk_A0.parts.high);
         break;
     case 14:
         animation_timer = actor->action_timer + 1;

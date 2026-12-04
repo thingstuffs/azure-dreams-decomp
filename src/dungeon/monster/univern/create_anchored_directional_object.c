@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "shared/entity.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/audio_commands.h"
@@ -240,7 +241,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
     } else {
         actor->fall_ticks = 0;
     }
-    actor->unk_90.value += motion->velocity_z.v;
+    actor->height_offset.value += motion->velocity_z.v;
     status_flags = object->flags;
 
     if (!(status_flags & 0x8000)) {
@@ -314,10 +315,10 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
                     (u16)motion->y.w.i,
                     (s16)(actor_state->ground_height - 0x20))) -
                     actor_state->ground_height);
-                if (actor->unk_90.parts.high > ground - 0x30) {
-                    actor->unk_90.parts.high = actor->unk_90.parts.high - 8;
-                } else if (ground - 0x3A > actor->unk_90.parts.high) {
-                    actor->unk_90.parts.high = actor->unk_90.parts.high + 8;
+                if (actor->height_offset.parts.high > ground - 0x30) {
+                    actor->height_offset.parts.high = actor->height_offset.parts.high - 8;
+                } else if (ground - 0x3A > actor->height_offset.parts.high) {
+                    actor->height_offset.parts.high = actor->height_offset.parts.high + 8;
                 }
             }
         } else {
@@ -329,8 +330,8 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
                     (u16)motion->y.w.i,
                     (s16)(actor_state->ground_height - 0x20))) -
                     actor_state->ground_height;
-                if (ground_offset < actor->unk_90.parts.high) {
-                    actor->unk_90.parts.high = ground_offset;
+                if (ground_offset < actor->height_offset.parts.high) {
+                    actor->height_offset.parts.high = ground_offset;
                     actor->fall_ticks = 0;
                     motion->velocity_z.v = 0;
                     actor_state->flags1C |= 0x08000000;
@@ -347,15 +348,15 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
 
         if (!(((u32)(actor_state->flags1C & 0xF7FFFFFF)) & 0x40000)) {
             actor->unk_A8 = 0;
-            actor->unk_90.parts.high -= bob;
+            actor->height_offset.parts.high -= bob;
             bob = 0;
             if (!(actor->action_state_flags & 8)) {
                 ground_offset = ((s16)sample_terrain_surface_height((u16)motion->x.w.i,
                     (u16)motion->y.w.i,
                     (s16)(actor_state->ground_height - 0x20))) -
                     actor_state->ground_height;
-                if (ground_offset < actor->unk_90.parts.high) {
-                    actor->unk_90.parts.high = ground_offset;
+                if (ground_offset < actor->height_offset.parts.high) {
+                    actor->height_offset.parts.high = ground_offset;
                     actor->fall_ticks = 0;
                     motion->velocity_z.v = 0;
                     actor_state->flags1C |= 0x08000000;
@@ -400,10 +401,10 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
                     (u16)motion->y.w.i,
                     (s16)(actor_state->ground_height - 0x20))) -
                     actor_state->ground_height);
-                if (actor->unk_90.parts.high > ground - 0x30) {
-                    actor->unk_90.parts.high = actor->unk_90.parts.high - 8;
-                } else if (ground - 0x3A > actor->unk_90.parts.high) {
-                    actor->unk_90.parts.high = actor->unk_90.parts.high + 8;
+                if (actor->height_offset.parts.high > ground - 0x30) {
+                    actor->height_offset.parts.high = actor->height_offset.parts.high - 8;
+                } else if (ground - 0x3A > actor->height_offset.parts.high) {
+                    actor->height_offset.parts.high = actor->height_offset.parts.high + 8;
                 }
             }
         }
@@ -418,12 +419,12 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
             (object->tile_y << 6) | 0x20,
             (s16)(actor_state->ground_height - 0x20)));
         if (ground < 0x200) {
-            actor->unk_90.parts.high += actor_state->ground_height - ground;
+            actor->height_offset.parts.high += actor_state->ground_height - ground;
             actor_state->ground_height = ground;
         }
     }
     height = (u16)actor_state->ground_height +
-        (u16)actor->unk_90.parts.high;
+        (u16)actor->height_offset.parts.high;
     height += bob;
     motion->z.w.i = height;
     object->flags |= 0x40;
@@ -1035,11 +1036,11 @@ void finish_univern_tile_move(ActorRecord *state, ObjectPosition *motion, Sprite
         if ((check_actor_floor_trap(source, target) << 16) > 0) {
             state->unk_8C.handler = dispatch_univern_actions;
             if (g_dungeon_status.flags & 0x80) {
-                state->unk_90.parts.high = -0x20;
+                state->height_offset.parts.high = -0x20;
             }
         }
     } else if (g_dungeon_status.flags & 0x80) {
-        state->unk_90.parts.high = -0x20;
+        state->height_offset.parts.high = -0x20;
     }
 }
 #include "dungeon/monster/univern.h"
@@ -1137,7 +1138,7 @@ void update_staged_movement_and_direction(ActorRecord *action, ObjectPosition *m
         return;
 
     case 3:
-        action->unk_90.value += 0x80000;
+        action->height_offset.value += 0x80000;
         motion->velocity_x.v += step_x << 18;
         motion->velocity_y.v += step_y << 18;
         if (action->action_timer == 2) {
@@ -1152,13 +1153,13 @@ void update_staged_movement_and_direction(ActorRecord *action, ObjectPosition *m
         return;
 
     case 4:
-        action->unk_90.value += 0x80000;
+        action->height_offset.value += 0x80000;
         if (!(sprite->flags & 0xE000))
             return;
         sprite->frameTable = univern_attack_landing_direction_frames;
         select_sprite_entry(sprite, univern_attack_landing_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
         motion->velocity_z.v = 0;
-        action->unk_90.value = 0;
+        action->height_offset.value = 0;
         action->action_state_flags &= 0xFFF7;
         actor->flags1C |= 0x08000000;
         action->action_phase = 0xFF;
@@ -1539,7 +1540,7 @@ void advance_univern_flight(ActorRecord *body, ObjectPosition *motion, SpriteFra
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion,(u8)sprite->tile_x,(u8)sprite->tile_y);
 
-        body->unk_90.value = 0;
+        body->height_offset.value = 0;
         body->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_GROUNDED;
         actor->flags1C |= 0x00040000;
@@ -1707,7 +1708,7 @@ void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg,
     switch (state) {
     case 0:
         if (sprite->flags & 0x8000) {
-            actor->unk_90.value = 0;
+            actor->height_offset.value = 0;
             (sprite->frameTable) = univern_alt_spawn_direction_frames;
             select_sprite_entry(
                 sprite,(u8)(univern_alt_spawn_direction_frames[
@@ -1740,10 +1741,10 @@ void update_sleeping_univern(ActorRecord *actor_arg, ObjectPosition *motion_arg,
         if (motion->velocity_z.v <= 0xFFFFF) {
             motion->velocity_z.v += 0x20000;
         }
-        if (actor->unk_90.value < 0) {
+        if (actor->height_offset.value < 0) {
             return;
         }
-        actor->unk_90.value = 0;
+        actor->height_offset.value = 0;
         motion->velocity_z.v = 0;
         (sprite->frameTable) = univern_alt_spawn_direction_frames;
         select_sprite_entry(

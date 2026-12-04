@@ -149,11 +149,10 @@ void emit_animated_transform_copies(AnimatedSpriteBurstBody *state, ObjectPositi
 void step_sprite_height_and_animation(AnimatedSpriteBurstBody *entry, B22_818931B8_S_818931B8_2 *source, SpriteFrameState *target);
 void create_animated_sprite_burst(struct B22_81893474_EffectState *source, ObjectPosition *initial_data, s16 status_param);
 void update_launched_projectile_effect(struct B22_81893474_EffectState *effect_state, ObjectPosition *effect_motion, B22_81893474_ColorPart *color_part);
-void select_record_entry_and_value(void *state, void *entries, short index);
 extern s32 func_80065530(void *, void *, void *, void *, void *, void *, void *, void *);
 extern s32 generate_random_value(void);
 extern void func_80042640(void *, s32);
-extern void *create_actor_at_tile(u8, s16, s16, s16); /* Unprototyped: retail call narrows its arguments to this declaration; no shared prototype keeps it */
+extern void *create_actor_at_tile(u8, s16, s16, s16); /* Unprototyped: this call retains its local argument widths */
 extern void initialize_timed_motion_step(s32, s32);
 extern s16 get_surface_height_at_record(void *);
 extern s32 resolve_record_orientation_or_fallback(void *, void *, void *, s32);

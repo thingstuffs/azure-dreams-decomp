@@ -75,7 +75,6 @@ extern s32 resolve_record_orientation_or_fallback(s32, void *, s16 *, s16);
 
 
 u32 try_apply_magic_bind_scaled(ActorRecord *record, ActorRecord *target);
-extern u8 D_80174EC8;
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 #include "dungeon/monster/noise_frames.h"
 extern u8 noise_frame_set_2[];

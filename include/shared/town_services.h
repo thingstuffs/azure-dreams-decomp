@@ -14,8 +14,11 @@
  * the entry of the town script call table at 0x800D3CC8 (+0x280 play_sound is entry 160, SD_Call), so a
  * slot named after a developer symbol is that table entry (+0x04C entry 19, +0x228 entry 138). */
 struct DungeonItemEntry;
+struct InputRecord;
 struct Node;
 struct TownListEntry;
+
+typedef void (*TownChangeMapCallback)(struct InputRecord *input);
 
 typedef struct TownServiceTable {
     /* 0x000 */ unsigned char pad_000[0x44];
@@ -48,7 +51,7 @@ typedef struct TownServiceTable {
     /* 0x1F8 */ unsigned char pad_1F8[0x10];
     /* 0x208 */ int (*callback_208)();
     /* 0x20C */ unsigned char pad_20C[0xC];
-    /* 0x218 */ int (*change_map)();
+    /* 0x218 */ TownChangeMapCallback change_map;
     /* 0x21C */ int (*callback_21C)();
     /* 0x220 */ void *(*set_item_w0)(signed char, signed char, signed char, signed char);
     /* 0x224 */ int (*callback_224)();

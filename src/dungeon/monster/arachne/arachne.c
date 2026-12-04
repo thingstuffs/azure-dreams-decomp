@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "shared/object_node.h"
@@ -206,7 +207,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         motion->velocity_z.v += entity->fall_ticks * 0x14000;
         entity->fall_ticks = entity->fall_ticks + 1;
     }
-    entity->unk_90.value += motion->velocity_z.v;
+    entity->height_offset.value += motion->velocity_z.v;
 
     if (!(entity->action_state_flags & 4)) {
         ground_height = ((s16)sample_terrain_surface_height((u16)motion->x.w.i,
@@ -214,10 +215,10 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                                (s16)(entity_base->ground_height - 0x20)));
         if (ground_height < 0x200) {
             base_height = entity_base->ground_height;
-            if (entity->unk_90.parts.high + base_height < ground_height) {
+            if (entity->height_offset.parts.high + base_height < ground_height) {
                 entity_base->flags1C &= 0xF7FFFFFF;
             } else if (ground_height >= base_height) {
-                entity->unk_90.value = 0;
+                entity->height_offset.value = 0;
                 motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
@@ -225,7 +226,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                 motion->velocity_z.v = 0;
                 entity_base->flags1C |= 0x08000000;
                 entity->fall_ticks = 0;
-                entity->unk_90.parts.high = ground_height - entity_base->ground_height;
+                entity->height_offset.parts.high = ground_height - entity_base->ground_height;
             }
 
             entity_flags = entity_base->flags1C;
@@ -235,7 +236,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
                     ((u8)part->tile_x << 6) | 0x20,
                     (part->tile_y << 6) | 0x20,
                     (s16)(entity_base->ground_height - 0x20)));
-                entity->unk_90.parts.high +=
+                entity->height_offset.parts.high +=
                     entity_base->ground_height - ground_height;
                 entity_base->ground_height = ground_height;
             }
@@ -246,7 +247,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         entity_base->flags1C &= 0xF7FFFFFF;
     }
 
-    motion->z.w.i = entity_base->ground_height + entity->unk_90.parts.high;
+    motion->z.w.i = entity_base->ground_height + entity->height_offset.parts.high;
     part->flags |= 0x40;
 
     return;
@@ -895,10 +896,10 @@ void finish_arachne_tile_move(ActorRecord *state, ObjectPosition *context, Sprit
             return;
         }
         state->unk_8C.handler = update_arachne_turn_action;
-        state->unk_90.value = 0;
+        state->height_offset.value = 0;
     }
     if (g_dungeon_status.flags & 0x80) {
-        state->unk_90.parts.high = 0;
+        state->height_offset.parts.high = 0;
     }
 }
 
@@ -929,7 +930,7 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
                         /* fallthrough */
     case 1:
         frames_left = action->action_timer;
-        action->unk_90.value -= action->unk_A0.value;
+        action->height_offset.value -= action->unk_A0.value;
         if (frames_left != 0) {
             {
                 s32 target_x = sprite->tile_x << 6;
@@ -947,9 +948,9 @@ void complete_arachne_arc_movement(ActorRecord *action, ObjectPosition *motion, 
             action->unk_A0.value += motion->velocity_z.v;
             motion->velocity_z.v += 0x40000;
         }
-        action->unk_90.value += action->unk_A0.value;
+        action->height_offset.value += action->unk_A0.value;
         if ((action->action_timer) < 0) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;
@@ -1097,10 +1098,10 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
                 register_node(effect, build_linked_curved_wireframe_grid);
                 effect->update_callback = dim_effect_after_delay;
                 effect_data = NODE_BODY(effect);
-                effect_data->unk_00.values.x = position->x.w.i + effect_offset[0];
-                effect_data->unk_00.values.y = position->y.w.i + effect_offset[1];
-                effect_data->unk_00.values.z = position->z.w.i + effect_offset[2];
-                effect_data->unk_08.s32 = 0xC0C0C0;
+                effect_data->origin.values.x = position->x.w.i + effect_offset[0];
+                effect_data->origin.values.y = position->y.w.i + effect_offset[1];
+                effect_data->origin.values.z = position->z.w.i + effect_offset[2];
+                effect_data->color.s32 = 0xC0C0C0;
                 effect_data->expand_ticks_left = 8;
                 effect_data->ground_delta =
                     sample_terrain_surface_height(((sprite->tile_x + dir_x) << 6) & 0xFFC0,
@@ -1860,14 +1861,14 @@ void dim_effect_after_delay(ArachneActionEffectBody *effect) {
         return;
 
     case 1:
-        if (effect->unk_08.u8 < 0x11) {
+        if (effect->color.u8 < 0x11) {
             ObjectFlagBlock *flags = &object_flag_block;
 
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
             flags->flags |= 0x8000;
             return;
         } else {
-            effect->unk_08.s32 += 0xFFEFEFF0;
+            effect->color.s32 += 0xFFEFEFF0;
             return;
         }
     }
@@ -1965,7 +1966,7 @@ grid_loop:
         }
 
         (frame.desc).count = 0x40;
-        (frame.desc).header = effect->unk_00.header;
+        (frame.desc).header = effect->origin.header;
         (frame.desc).one = 1;
         transform_rotated_vertices(&(frame.desc));
 
@@ -1995,8 +1996,8 @@ grid_loop:
 
                         SetDrawMode(tpage, 0, 0,(u16)(((u16)GetTPage(0, 1, 0, 0))), 0);
 
-                        line->color0 = effect->unk_08.u32;
-                        line->color1 = effect->unk_08.u32;
+                        line->color0 = effect->color.u32;
+                        line->color1 = effect->color.u32;
                         SetLineG2(line);
                         SetSemiTrans(line, 1);
 
@@ -2052,8 +2053,8 @@ grid_loop:
 
                         SetDrawMode(tpage, 0, 0,(u16)(((u16)GetTPage(0, 1, 0, 0))), 0);
 
-                        line->color0 = effect->unk_08.u32;
-                        line->color1 = effect->unk_08.u32;
+                        line->color0 = effect->color.u32;
+                        line->color1 = effect->color.u32;
                         SetLineG2(line);
                         SetSemiTrans(line, 1);
 

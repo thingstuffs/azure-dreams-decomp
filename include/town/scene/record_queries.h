@@ -16,7 +16,6 @@ extern s32 D_00000F4C[3];
 extern s32 D_00001028[3];
 extern s32 D_80018974;
 extern u8 D_800189AC[16];
-extern u8 D_80018B10[];
 extern u8 D_80018FFC[16];
 extern s32 weapon_shop_gym_build_response;
 extern s32 D_8001A0A1;

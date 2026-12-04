@@ -37,9 +37,9 @@ void advance_entity_path_state(ActorRecord *motion_state, ObjectPosition *unused
 
     if (entity->tile_x == path_state->path_x[path_state->unk_8A] &&
         entity->tile_y == path_state->path_y[path_state->unk_8A]) {
-        hp = motion_state->unk_90.parts.high;
+        hp = motion_state->height_offset.parts.high;
         energy = path_state->ground_height;
-        motion_state->unk_90.parts.high = hp + 0x20;
+        motion_state->height_offset.parts.high = hp + 0x20;
         step_index = path_state->unk_8A;
         path_state->ground_height = energy - 0x20;
         path_state->unk_8A = step_index + 1;

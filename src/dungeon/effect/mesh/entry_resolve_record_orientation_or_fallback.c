@@ -58,7 +58,7 @@ typedef struct Vec16 {
     s16 z;
 } Vec16;
 
-extern s32 *actor_direction_sprites;
+#include "dungeon/player/actor_sprite_sources.h"
 
 /* Follow the source, then brighten and move to the target over ten frames. */
 void follow_source_then_seek_target(S_81976850_0 *effect, ObjectPosition *motion, void *visual_arg)

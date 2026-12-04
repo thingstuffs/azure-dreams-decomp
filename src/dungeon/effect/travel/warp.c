@@ -1,4 +1,5 @@
 #include "modules/dungeon_ovl_19cc800.h"
+#include "dungeon/effect/screen.h"
 #include "dungeon/effect/travel.h"
 #include "m2c_compat.h"
 #include "shared/gpu_packets.h"
@@ -343,7 +344,7 @@ typedef struct Vec3u {
     u16 z;
 } Vec3u;
 
-extern s32 *actor_direction_sprites;
+#include "dungeon/player/actor_sprite_sources.h"
 
 extern void spawn_blinking_sprite_flash(s16, s16, s16);
 
@@ -734,9 +735,8 @@ typedef struct S_819AD81C_3 {
 s32 rsin();
 s32 rcos();
 void PushMatrix();
-void PopMatrix(void);
+#include "sdk/libgte_matrix.h"
 void RotTrans(void *, void *, s32 *);
-void apply_attack_power_and_element_effects();
 
 /* Per-frame homing-projectile step: fade in/out, fly toward the target tile, wake anything it passes and expire. */
 void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -1102,7 +1102,6 @@ void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index) {
 
 
 
-#include "sdk/libgte_matrix.h"
 
 extern void CompMatrix(void *, void *, void *);
 extern void ReadRotMatrix(void *);

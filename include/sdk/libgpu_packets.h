@@ -103,6 +103,23 @@ typedef struct POLY_FT4 {
     u16 pad3;
 } POLY_FT4;
 
+/* Gouraud-shaded textured triangle. */
+typedef struct POLY_GT3 {
+    u32 tag;
+    u8 r0, g0, b0, code;
+    u16 x0, y0;
+    u8 u0, v0;
+    u16 clut;
+    u8 r1, g1, b1, p1;
+    u16 x1, y1;
+    u8 u1, v1;
+    u16 tpage;
+    u8 r2, g2, b2, p2;
+    u16 x2, y2;
+    u8 u2, v2;
+    u16 pad2;
+} POLY_GT3;
+
 /* Psy-Q POLY_GT4: Gouraud-shaded textured quad (SetPolyGT4 sets its 0xC-word tag length and code).
  * The screen coordinates are unsigned like POLY_G4's: an opposite-sign trial in
  * transform_sprite_parts_to_quads needs 4 value casts that way (the two signed seam compares) and 8 signed. */

@@ -88,7 +88,7 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
         body->action_phase++;
                         /* fallthrough */
     case 1:
-        body->unk_90.value -= body->unk_A0.value;
+        body->height_offset.value -= body->unk_A0.value;
         if (body->unk_A4.halves.low.s != 0) {
             s32 target_x;
             s32 x_origin;
@@ -105,11 +105,11 @@ void move_toward_actor_tile_center(ActorRecord *body, ObjectPosition *motion, Sp
                          body->unk_A4.halves.low.s;
             body->unk_A0.value = -rsin(body->unk_A4.halves.low.s * 0x199) << 10;
         }
-        body->unk_90.value += body->unk_A0.value;
+        body->height_offset.value += body->unk_A0.value;
         body->unk_A4.halves.low.s--;
         if (body->unk_A4.halves.low.s < 0) {
             body->action_state_flags &= 0xFFF7;
-            body->unk_90.value = 0;
+            body->height_offset.value = 0;
             entity->flags1C |= ACTOR_GROUNDED;
             body->action_phase++;
         }

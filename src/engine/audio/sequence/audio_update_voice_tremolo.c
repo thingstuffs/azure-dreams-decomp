@@ -10,26 +10,26 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
     s32 scaled_offset;
     s8 phase;
     s32 volume;
-    if (voice->unk_4C != 0) {
-        if (voice->unk_42 != voice->unk_50) {
-            voice->unk_42 = voice->unk_42 + 1;
+    if (voice->tremolo_target_depth != 0) {
+        if (voice->tremolo_delay_ticks != voice->tremolo_delay) {
+            voice->tremolo_delay_ticks = voice->tremolo_delay_ticks + 1;
         }
         else {
-            if (voice->unk_44 >= voice->unk_51) {
-                voice->unk_48 = voice->unk_4C;
+            if (voice->tremolo_ramp_ticks >= voice->tremolo_ramp_length) {
+                voice->tremolo_depth = voice->tremolo_target_depth;
             }
             else {
-                if (voice->unk_44 != 0) {
-                    voice->unk_48 = voice->unk_48 + voice->unk_54;
+                if (voice->tremolo_ramp_ticks != 0) {
+                    voice->tremolo_depth = voice->tremolo_depth + voice->tremolo_depth_step;
                 }
                 else {
-                    voice->unk_48 = voice->unk_54;
+                    voice->tremolo_depth = voice->tremolo_depth_step;
                 }
-                voice->unk_44 = voice->unk_44 + 1;
+                voice->tremolo_ramp_ticks = voice->tremolo_ramp_ticks + 1;
             }
-            voice->unk_43 = voice->unk_43 + voice->unk_52;
+            voice->tremolo_phase = voice->tremolo_phase + voice->tremolo_rate;
             voice->unk_41 = 0;
-            phase = voice->unk_43;
+            phase = voice->tremolo_phase;
             if (phase < 0) {
                 s8 double_phase;
                 s8 wave;
@@ -39,7 +39,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
                 if ((phase_mag << 25) < 0) {
                     wave = -double_phase;
                 }
-                scaled_offset = voice->unk_48 * (s8) wave;
+                scaled_offset = voice->tremolo_depth * (s8) wave;
                 if (scaled_offset > 0) {
                     scaled_offset = -scaled_offset;
                 }
@@ -53,23 +53,23 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
                 if ((phase_mag << 25) < 0) {
                     wave = -double_phase;
                 }
-                scaled_offset = voice->unk_48 * (s8) wave;
+                scaled_offset = voice->tremolo_depth * (s8) wave;
                 if (scaled_offset < 0) {
                     scaled_offset = -scaled_offset;
                 }
             }
             if (scaled_offset != 0) {
-                voice->unk_58 = (scaled_offset / 256);
+                voice->tremolo_offset = (scaled_offset / 256);
             }
             else {
-                voice->unk_58 = 0;
+                voice->tremolo_offset = 0;
             }
         }
-        if (voice->unk_6C != voice->unk_58) {
-            voice->unk_6C = (u16) voice->unk_58;
+        if (voice->applied_tremolo_offset != voice->tremolo_offset) {
+            voice->applied_tremolo_offset = (u16) voice->tremolo_offset;
             audio_voice_request.mask = 0xF;
             audio_voice_request.voice = audio_voice_masks[voice->index];
-            volume = voice->left_volume + voice->unk_58;
+            volume = voice->left_volume + voice->tremolo_offset;
             if (volume < 0) {
                 volume = 0;
             }
@@ -77,7 +77,7 @@ void audio_update_voice_tremolo(SoundVoiceRecord *voice)
                 volume = 0x3FFF;
             }
             voice_tremolo_left_volume_alias[0] = volume;
-            volume = voice->right_volume + voice->unk_58;
+            volume = voice->right_volume + voice->tremolo_offset;
             if (volume < 0) {
                 volume = 0;
             }

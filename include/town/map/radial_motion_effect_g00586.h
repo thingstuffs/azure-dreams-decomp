@@ -40,7 +40,6 @@ typedef struct ReverseMotionSource {
 } ReverseMotionSource;
 
 /* extern */
-void select_record_entry_and_value(void *state,void *entries, short index);
 
 /* extern */
 

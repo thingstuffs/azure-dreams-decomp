@@ -9,7 +9,7 @@
 
 
 extern void PushMatrix(void);
-extern void PopMatrix(void);
+#include "sdk/libgte_matrix.h"
 extern void TransMatrix(void *m, void *v, s32 z);
 extern void RotMatrix(void *r, void *m);
 extern void ScaleMatrix(void *m, void *v);

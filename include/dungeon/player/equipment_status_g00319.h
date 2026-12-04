@@ -19,7 +19,6 @@ typedef struct S_80098614_0 {
 
 extern u8 equip_bag_full_lead_text[];
 extern u8 equip_bag_full_suffix_text[];
-extern s32 *actor_direction_sprites;
 /* Retail sets a3 to 10 at 0x80099114 before reading it; no incoming argument. */
 extern void *get_unused_text_buffer(void);
 #include "dungeon/system.h"

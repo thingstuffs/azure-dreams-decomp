@@ -17,13 +17,13 @@
 #include "sdk/libc.h"
 #include "dungeon/system.h"
 #include "dungeon/monster/beldo.h"
+#include "dungeon/monster/beldo/expanding_fade.h"
 #include "dungeon/data.h"
 
 struct S_80170E18_3;
 
 /* Sparse views for fields not covered by the existing record types. */
 
-extern void create_beldo_expanding_fade(void *unused, ObjectPosition *source_transform, void *sprite_template, ActorRecord *facing_source);
 
 
 /* Advances an actor's action state, updating its target, animation, and completion. */
@@ -239,7 +239,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
             beldo_frame_set_1[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         action->unk_9E = 0;
-        action->unk_90.parts.high = -0x20;
+        action->height_offset.parts.high = -0x20;
         return;
 
     case 8:

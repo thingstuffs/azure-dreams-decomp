@@ -70,7 +70,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         return;
 
     case 1:
-        action->unk_90.parts.high +=
+        action->height_offset.parts.high +=
             (action->unk_A4.halves.high.s - motion->z.w.i) / 3;
         if (action->action_timer > 0) {
             return;
@@ -78,7 +78,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
 
         action->action_state_flags |= 8;
         actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
-        action->unk_90.parts.high = -0x18;
+        action->height_offset.parts.high = -0x18;
         action->action_timer = 4;
         motion->velocity_x.v =
             (x_step << 22) / (action->action_timer);
@@ -87,7 +87,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         return;
 
     case 2:
-        action->unk_90.value +=
+        action->height_offset.value +=
             ((action->unk_A4.halves.high.s - motion->z.w.i) / 3) << 16;
         if (action->action_timer > 0) {
             return;
@@ -100,7 +100,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
 
     case 3:
         height_delta = ((s32)(ticks_left << 16) >> 4) + 0x2000;
-        action->unk_90.value -= height_delta;
+        action->height_offset.value -= height_delta;
         if (action->action_timer == 6) {
             play_sound_if_enabled(0x808);
         }
@@ -126,7 +126,7 @@ void advance_battnel_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
         motion->velocity_x.v = 0;
         action->action_state_flags &= 0xFFF7;
         actor->flags1C |= ACTOR_GROUNDED;
-        action->unk_90.value = 0;
+        action->height_offset.value = 0;
         sprite->frameTable = battnel_attack_recover_direction_frames;
         select_sprite_entry(
             sprite,

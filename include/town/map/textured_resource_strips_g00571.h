@@ -56,7 +56,7 @@ typedef struct TownStripScratch {
     s32 uv_right;
     s32 unk_14;
     u8 pad_18[0x8];
-    u8 *unk_20;
+    u8 *order_table;
     u8 pad_24[0x4C];
     s16 data70;
     s16 data72;
@@ -97,7 +97,7 @@ typedef struct TownStripScratch {
         struct { u8 pad[0x2]; u16 v; } at02;
     } unk_FC;   /* overlapping accesses */
     u8 pad_100[0x18];
-    u8 *unk_118;
+    u8 *texture_table;
 } TownStripScratch;
 
 /* state in project_visible_textured_strips */

@@ -26,7 +26,7 @@ typedef struct TownPlayerRecord {
     /* 0x10 */ s16 facing;
     /* 0x12 */ s16 facing_sector;
     /* 0x14 */ u8 pad_14[2];
-    /* 0x16 */ s16 unk_16;
+    /* 0x16 */ s16 sprite_mode;
     /* 0x18 */ s16 display_facing;
     /* 0x1A */ u8 pad_1A[2];
     /* 0x1C */ u8 *direction_frames; /* per-sector frame bytes chosen by dispatch_selected_entry_if_nonzero */

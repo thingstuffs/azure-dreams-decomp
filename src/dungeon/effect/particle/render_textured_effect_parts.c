@@ -1,4 +1,5 @@
 #include "engine/graphics/sprite_list.h"
+#include "dungeon/effect/screen.h"
 #include "dungeon/effect.h"
 #include "slus/imports.h"
 #include "slus.h"
@@ -416,7 +417,6 @@ void grow_timed_sprite_effect(TimedSpriteImpactBody *state, ObjectPosition *unus
 }
 
 extern struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, s16 *, s32);
-extern void apply_attack_power_and_element_effects(void *, s32, u8, s32, s32, void *, s32);
 
 extern s32 D_800814A0[3];
 

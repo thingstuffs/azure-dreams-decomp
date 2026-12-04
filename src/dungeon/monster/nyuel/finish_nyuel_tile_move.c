@@ -23,7 +23,7 @@ void finish_nyuel_tile_move(ActorRecord *body, ObjectPosition *position, SpriteF
         advance_status_timers(actor);
         if ((check_actor_floor_trap(check_value, actor) << 16) > 0) {
             entity->unk_8C.address = nyuel_action_resume_address;
-            entity->unk_90.value = 0;
+            entity->height_offset.value = 0;
         }
     }
 }

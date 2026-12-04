@@ -51,7 +51,6 @@ struct ObjectNodeHeader;
 typedef void (*unicorn_orbit_update_fn)(void *effect, ObjectPosition *position, SpriteFrameState *primitive);
 
 
-extern void select_record_entry_and_value(void *state, void *entries, short index);
 #include "dungeon/effect/sprite/shared_entries.h"
 #include "dungeon/effect/sprite/directional_entries.h"
 void update_tinted_sprite_effect(TintedSpriteEffectBody *effect, ObjectPosition *position, SpriteFrameState *sprite);

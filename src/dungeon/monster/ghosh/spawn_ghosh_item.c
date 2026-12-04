@@ -65,9 +65,9 @@ void spawn_ghosh_item(void)
         render_part->color.c.g = 0x80;
         render_part->color.c.r = 0x80;
         render_part->source = &ghosh_dropped_item_sprite_source;
-        object_state->unk_44 = 0xF;
-        object_state->unk_45 = 1;
-        object_state->unk_46 = 0;
-        object_state->unk_47 = 0;
+        object_state->item_subtype = 0xF;
+        object_state->item_kind = 1;
+        object_state->item_amount = 0;
+        object_state->item_flags = 0;
     }
 }

@@ -106,7 +106,7 @@ void update_hikewne_actor_behavior(ActorRecord *actor_arg, ObjectPosition *conte
 
         if ((stats->flags1C) & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(actor_arg, context_arg, sprite, stats);
-            actor_arg->unk_90.parts.high -= actor_arg->unk_A0.parts.high;
+            actor_arg->height_offset.parts.high -= actor_arg->unk_A0.parts.high;
             actor_arg->unk_A0.parts.high = 0;
             actor_arg->unk_9E = 0;
             update_directional_sprite_state_and_signals(actor_arg, context_arg, sprite, stats);

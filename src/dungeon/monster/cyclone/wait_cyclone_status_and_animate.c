@@ -102,11 +102,11 @@ void wait_cyclone_status_and_animate(ActorRecord *body, ObjectPosition *position
             }
             if (actor_flags & 0x80000) {
                 begin_actor_move_to_target_facing(body, position, sprite, actor);
-                current_value = body->unk_90.parts.high;
+                current_value = body->height_offset.parts.high;
                 value_adjustment = body->unk_A4.halves.high.u;
                 body->unk_A4.halves.high.u = 0;
                 body->unk_AC.halves.low.s = 0;
-                body->unk_90.parts.high = current_value - value_adjustment;
+                body->height_offset.parts.high = current_value - value_adjustment;
                 func_80174520(body, position, sprite, actor);
                 break;
             }

@@ -103,7 +103,7 @@ void *spawn_univern_actor(s32 kind, s32 part_value_24, s32 part_value_25, s32 co
         stable_object->route_room = -1;
         stable_object->unk_8C.address = D_801593A8;
         object->flags1C |= 0x40000;
-        stable_object->unk_90.parts.high = -48;
+        stable_object->height_offset.parts.high = -48;
         stable_object->unk_A8 = 0;
         stable_object->unk_9E = 1;
         stable_object->action_state_flags |= 0x4000;

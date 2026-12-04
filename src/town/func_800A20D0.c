@@ -17,7 +17,7 @@ DungeonItemEntry *find_item_by_kind_and_type(s32 item_kind, s32 item_type) {
     table = (TownStateRecord *)0x80010000;
     for (i = 0; table->entries[i] != NULL; i++) {
         item = table->entries[i];
-        if ((item->unk_00 == item_kind) && (item->kind == item_type)) {
+        if ((item->subtype == item_kind) && (item->kind == item_type)) {
             return item;
         }
     }

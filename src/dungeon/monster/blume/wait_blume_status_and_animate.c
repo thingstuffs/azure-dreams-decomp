@@ -14,6 +14,7 @@
 #include "dungeon.h"
 #include "dungeon/level.h"
 #include "engine/entity.h"
+#include "dungeon/monster/blume/directional_action_frames.h"
 
 /* Sparse views for fields not covered by the existing record types. */
 

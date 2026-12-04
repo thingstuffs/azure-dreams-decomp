@@ -161,7 +161,7 @@ void draw_nearby_map_markers(void *ordering_table, InactiveTypeTwelveObjectBody 
     colour[0] = brightness;
     do {
         if (info[playerAndIndex].kind != 0 &&
-            info[playerAndIndex].unk_00 != 0 &&
+            info[playerAndIndex].subtype != 0 &&
             !(info[playerAndIndex].flags & 0x40)) {
             if ((dungeon_floor_flags & FLOOR_TRAPS_VISIBLE) ||
                 (!(info[playerAndIndex].flags & 0x80) &&

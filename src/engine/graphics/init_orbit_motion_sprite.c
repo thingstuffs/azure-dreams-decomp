@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "engine/effect/sine_motion.h"
 #include "shared/sprite_frame_state.h"
 #include "shared/entity.h"

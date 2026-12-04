@@ -6,25 +6,12 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/effect.h"
 #include "dungeon/effect/shade.h"
+#include "dungeon/effect/sprite.h"
 #include "dungeon/effect/shade/staged_fade_data.h"
-
-typedef struct S_80024CD4_0 {
-    u8 pad_00[0xA];
-    u16 unk_0A;
-    u8 pad_0C[0xA];
-    s16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-    u16 unk_1C;
-    u8 pad_1E[0x4];
-    s16 unk_22;
-} S_80024CD4_0;   /* arg0 in emit_particle_then_wait_for_path_release */
-
-
 
 
 /* Advance the effect state, update its ramp and color, and apply its transform. */
-void emit_particle_then_wait_for_path_release(void *effect, ObjectPosition *transform, SpriteFrameState *visual) {
+void emit_particle_then_wait_for_path_release(GradientLineParticleBody *effect, ObjectPosition *transform, SpriteFrameState *visual) {
     s16 state;
     u16 rising_value;
     u16 ramp_or_red;
@@ -35,7 +22,7 @@ void emit_particle_then_wait_for_path_release(void *effect, ObjectPosition *tran
     s32 base_value;
 
     staged_fade_count++;
-    state = ((S_80024CD4_0 *)effect)->unk_0A;
+    state = effect->phase;
     switch (state) {
     case 0:
         ramp_or_red = (u16) visual->depth_bias + 0x80;
@@ -44,38 +31,38 @@ void emit_particle_then_wait_for_path_release(void *effect, ObjectPosition *tran
             break;
         }
         visual->depth_bias = 0x100U;
-        if (((S_80024CD4_0 *)effect)->unk_22 < 0x61) {
+        if (effect->slot < 0x61) {
             call_transform = transform;
-            base_value = ((S_80024CD4_0 *)effect)->unk_16;
-            decaying_value = ((S_80024CD4_0 *)effect)->unk_18;
+            base_value = effect->angle;
+            decaying_value = effect->radius;
             decaying_value = (u16) (decaying_value - ((s32) (decaying_value << 0x10) >> 0x13));
-            ((S_80024CD4_0 *)effect)->unk_18 = decaying_value;
-            rising_value = ((S_80024CD4_0 *)effect)->unk_1C;
+            effect->radius = decaying_value;
+            rising_value = effect->height_offset;
             rising_value += 0x80;
-            ((S_80024CD4_0 *)effect)->unk_1C = rising_value;
+            effect->height_offset = rising_value;
             create_moving_fading_particle(call_transform, base_value,
-                ((S_80024CD4_0 *)effect)->unk_18, (s16) rising_value,
+                effect->radius, (s16) rising_value,
                 &NODE_HEADER(effect)->next);
         }
-        ((S_80024CD4_0 *)effect)->unk_0A++;
-        if (((S_80024CD4_0 *)effect)->unk_22 == 0x6F) {
+        effect->phase++;
+        if (effect->slot == 0x6F) {
             path_effect_release_flag.value = 1;
         }
         break;
     case 1:
         if (path_effect_release_flag.value != 0) {
             visual->depth_bias = -0x100;
-            ((S_80024CD4_0 *)effect)->unk_1A = 0x10U;
-            ((S_80024CD4_0 *)effect)->unk_0A++;
+            effect->delay = 0x10U;
+            effect->phase++;
         }
         break;
     case 2:
-        delay_left = ((S_80024CD4_0 *)effect)->unk_1A - 1;
-        ((S_80024CD4_0 *)effect)->unk_1A = delay_left;
+        delay_left = effect->delay - 1;
+        effect->delay = delay_left;
         if ((delay_left << 0x10) > 0) {
             break;
         }
-        ((S_80024CD4_0 *)effect)->unk_0A++;
+        effect->phase++;
     case 3:
         final_ramp = (u16) visual->depth_bias + 0x80;
         visual->depth_bias = final_ramp;

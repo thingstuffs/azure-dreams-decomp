@@ -64,7 +64,7 @@ void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, S_800D6C18_2
     S_800D6C18_1 *size_source;
     s32 *global_base;
 
-    size_source = effect->unk_14;
+    size_source = effect->origin_position;
     if (effect->ticks_remaining >= 0xF) {
         size_step = size_source->unk_14;
         size_state->unk_14.v = (s32) (size_state->unk_14.v + ((s32) (size_step + (size_step >> 0x1F)) >> 1));

@@ -1,4 +1,5 @@
 #include "shared/audio_commands.h"
+#include "dungeon/effect/screen.h"
 #include "common.h"
 #include "dungeon/actor/ability_eligibility.h"
 #include "shared/tile_object.h"
@@ -77,7 +78,6 @@ extern void func_800243C0(void *, void *);
 
 extern s16 get_surface_height_at_record(void *);
 extern void func_80025508(void *, void *);
-extern void apply_attack_power_and_element_effects(void *, s32, u8, s32, s16, void *, s32);
 
 /* Advances the object effect through placement, animation, and cleanup states. */
 void update_placed_effect_animation(State81978428 *state, s32 *position_out)

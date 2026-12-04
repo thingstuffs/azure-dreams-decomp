@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "engine/entity/effect_slots.h"
 #include "engine/graphics/sprite_scratch.h"
@@ -366,7 +367,7 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
                     snowman_frame_set[((g_game_work.view.camera_rotation.parts.viewAngle + actor_copy->facing + 0x100) >> 9) & 7], 0);
                 advance_sprite_animation_and_textures(sprite);
                 actor->unk_A0.parts.low = 6;
-                actor->unk_90.value += 0xFFE00000;
+                actor->height_offset.value += 0xFFE00000;
                 motion->velocity_z.v = 0;
                 actor->fall_ticks = 0;
             }
@@ -454,20 +455,20 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
         motion->velocity_z.v += actor->fall_ticks * 0x14000;
         actor->fall_ticks++;
     }
-    actor->unk_90.value += motion->velocity_z.v;
+    actor->height_offset.value += motion->velocity_z.v;
 
     if (!(actor->action_state_flags & 4)) {
         floor_height = ((s16)sample_terrain_surface_height((u16)motion->x.w.i, (u16)motion->y.w.i,(s16)(actor_copy->ground_height - 0x20)));
         if (floor_height < 0x200) {
             actor_height = actor_copy->ground_height;
-            if (actor->unk_90.parts.high + actor_height < floor_height) {
+            if (actor->height_offset.parts.high + actor_height < floor_height) {
                 actor_copy->flags1C &= 0xF7FFFFFF;
             } else {
                 if (floor_height >= actor_height) {
-                    actor->unk_90.value = 0;
+                    actor->height_offset.value = 0;
                 } else {
                     height_delta = floor_height - actor_copy->ground_height;
-                    actor->unk_90.parts.high = height_delta;
+                    actor->height_offset.parts.high = height_delta;
                 }
                 motion->velocity_z.v = 0;
                 actor_copy->flags1C |= 0x08000000;
@@ -478,7 +479,7 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
                 actor_copy->flags1C &= 0xBFFFFFFF;
                 floor_height = ((s16)sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                                        (sprite->tile_y << 6) | 0x20,(s16)(actor_copy->ground_height - 0x20)));
-                actor->unk_90.parts.high += actor_copy->ground_height - floor_height;
+                actor->height_offset.parts.high += actor_copy->ground_height - floor_height;
                 actor_copy->ground_height = floor_height;
             }
         } else {
@@ -488,7 +489,7 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
         actor_copy->flags1C &= 0xF7FFFFFF;
     }
 
-    motion->z.w.i = actor_copy->ground_height + actor->unk_90.parts.high;
+    motion->z.w.i = actor_copy->ground_height + actor->height_offset.parts.high;
     sprite->flags |= 0x40;
 
     return;
@@ -576,7 +577,7 @@ void update_snowman_behavior(ActorRecord *actor_arg, ObjectPosition *context_arg
             select_sprite_entry(sprite_arg,
                 snowman_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + entity_arg->facing + 0x100) >> 9) & 7],
                 0);
-            actor_arg->unk_90.value = 0;
+            actor_arg->height_offset.value = 0;
             return;
         }
 
@@ -693,7 +694,7 @@ void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *motion, Spri
     }
 
     if (body->action_id != 0xF) {
-        body->unk_90.value = 0;
+        body->height_offset.value = 0;
         motion->velocity_z.v = 0;
         body->fall_ticks = 0;
     }
@@ -1001,7 +1002,7 @@ void begin_snowman_step_animation(ActorRecord *actor_state, ObjectPosition *acti
     sprite->frameTable = snowman_frame_set_2;
     select_sprite_entry(sprite, *((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + orientation->facing + 0x100)
         >> 9) & 7) + snowman_frame_set_2), 0);
-    actor_state->unk_90.value = 0;
+    actor_state->height_offset.value = 0;
     action_state->velocity_z.v = 0;
     actor_state->fall_ticks = 0;
 }
@@ -1135,7 +1136,7 @@ void move_snowman_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrame
             do {
                 entity->unk_8C.word_ptr = ((void *)update_snowman_behavior);
             } while (0);
-            entity->unk_90.value = 0;
+            entity->height_offset.value = 0;
         }
     }
 }
@@ -1174,7 +1175,7 @@ void hop_snowman_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
 
     case 1:
         move_ticks = action->unk_9E;
-        action->unk_90.value -= action->unk_A4.value;
+        action->height_offset.value -= action->unk_A4.value;
         if (move_ticks != 0) {
             target_x = map_entity->tile_x;
             pos_x = motion->x.w.i;
@@ -1193,15 +1194,15 @@ void hop_snowman_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
                 (-rsin(action->unk_9E * 0x199)) << 10;
         }
 
-        height = action->unk_90.value;
+        height = action->height_offset.value;
         arc_offset = action->unk_A4.value;
         next_move_ticks = (u16)action->unk_9E;
         height += arc_offset;
         next_move_ticks -= 1;
         action->unk_9E = next_move_ticks;
-        action->unk_90.value = height;
+        action->height_offset.value = height;
         if ((next_move_ticks << 16) < 0) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;

@@ -24,7 +24,6 @@ typedef struct {
     s32 width, height;
 } MovieState;
 typedef struct { u8 pad00[8]; u32 frame; u8 pad0C[4]; u16 width, height; } FrameInfo;
-typedef struct { u8 pad00[0x14]; s16 w0, h0; u8 pad18[4]; s16 w1, h1; u8 pad20[10]; s16 rounded_height; } FrameDisplay;
 typedef struct { MovieRect viewport, screen; u8 interlaced, rgb24, pad[6]; } MovieDisplayEnv;
 typedef struct { u8 bytes[96]; } MovieDrawEnv;
 

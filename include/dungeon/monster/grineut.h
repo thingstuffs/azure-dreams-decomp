@@ -86,13 +86,11 @@ s32 generate_random_value(void);
 s16 set_or_clear_actor_status_slot(ActorRecord *owner, s8 id, s8 value);
 void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
 
-void advance_sprite_animation_and_textures(void *entity);
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 s32 resolve_record_orientation_or_fallback();
 void func_80047784(void *object_data, s16 table_index, s16 entry_index);
-s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 void update_actor_status_and_mp(ActorRecord *entity);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);
@@ -122,7 +120,6 @@ s32 get_tile_chebyshev_distance();
 
 s32 update_actor_transform_from_parent();
 s32 interpolate_actor_to_terrain_tile();
-s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 extern u8 grineut_frame_set_1[];
 extern u8 grineut_alt_direction_frames[];
 extern ActorActionHandler grineut_callbacks[];

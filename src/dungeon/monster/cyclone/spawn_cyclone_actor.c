@@ -86,7 +86,7 @@ void *spawn_cyclone_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         actor->route_room = -1;
         actor->unk_8C.address = dispatch_cyclone_actions;
         work->flags1C |= 0x00040000;
-        actor->unk_90.parts.high = -32;
+        actor->height_offset.parts.high = -32;
 
         {
             u8 *cursor = (part_b->source);

@@ -574,7 +574,7 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func
     advance_sprite_animation_and_textures(visual);
     effect->timer++;
     visual->angle_z = (u16) (visual->angle_z + 0x200);
-    phase = effect->unk_04;
+    phase = effect->phase;
 
     switch (phase) {
     case 0:
@@ -600,8 +600,8 @@ void update_growing_orbit_sprite(AttachedRandomAngleEffectBody *effect, Rec_func
     case 1:
         if (effect->timer >= 0x20) {
             effect->timer = 0U;
-            effect->unk_04 =
-                effect->unk_04 + 1;
+            effect->phase =
+                effect->phase + 1;
         }
         break;
     case 2:
@@ -644,7 +644,7 @@ void * create_growing_orbit_sprite(void *object, ObjectPosition *src_transform, 
         effect->update_callback = &D_80025094;
         ((Row_81917A70_S_80025270_0 *)effect)->unk_20 = (s32)object;
         state->launch_delay = (s16) (saved_index * 7);
-        state->unk_04 = 0;
+        state->phase = 0;
         state->timer = 0;
         state->radius = 0;
         state->orbit_angle = (s16) (saved_index * 0x600);

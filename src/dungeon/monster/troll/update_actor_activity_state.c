@@ -27,7 +27,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
         if (!(sprite_in->flags & 0xE000)) {
             return;
         }
-        kind = actor->carried_item.unk_00;
+        kind = actor->carried_item.subtype;
         switch (kind) {
         case 13:
             sprite_in->frameTable = troll_kind13_direction_frames;
@@ -52,7 +52,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
         return;
 
     case 1:
-        kind = actor->carried_item.unk_00;
+        kind = actor->carried_item.subtype;
         switch (kind) {
         case 13:
             old_anim_table = sprite_in->frameTable;
@@ -84,7 +84,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
         }
 
         if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) == 0) {
-            kind = actor->carried_item.unk_00;
+            kind = actor->carried_item.subtype;
             switch (kind) {
             case 13:
                 sprite_in->frameTable = troll_kind13_recovery_frames;
@@ -153,7 +153,7 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
                 return;
             }
-            kind = actor->carried_item.unk_00;
+            kind = actor->carried_item.subtype;
             switch (kind) {
             case 13:
                 sprite_in->frameTable = troll_kind13_recovery_frames;
@@ -199,7 +199,8 @@ void update_actor_activity_state(ActorRecord *task, ObjectPosition *task_id, Spr
 /* Updates the actor's directional animation and advances its action state. */
 void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosition *context, SpriteFrameState *animation, T_80175574_Obj3 *actor)
 {
-    unsigned long table_entry;
+    unsigned long frame_index;
+    u8 *frame;
 
     switch (controller->state9b) {
     case 0:
@@ -218,26 +219,26 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
                 break;
             case 13:
                 (animation->frameTable) = troll_kind13_direction_frames;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)troll_kind13_direction_frames;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + troll_kind13_direction_frames;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
                 break;
             case 14:
                 (animation->frameTable) = troll_kind14_direction_frames;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)troll_kind14_direction_frames;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + troll_kind14_direction_frames;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
                 break;
             case 15:
                 (animation->frameTable) = troll_kind15_direction_frames;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)troll_kind15_direction_frames;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + troll_kind15_direction_frames;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
                 break;
             }
@@ -258,10 +259,10 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
             dir_table = troll_kind13_direction_frames;
             if (current_table != dir_table) {
                 (animation->frameTable) = dir_table;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)dir_table;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + dir_table;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
             }
             break;
@@ -270,10 +271,10 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
             dir_table = troll_kind14_direction_frames;
             if (current_table != dir_table) {
                 (animation->frameTable) = dir_table;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)dir_table;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + dir_table;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
             }
             break;
@@ -282,10 +283,10 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
             dir_table = troll_kind15_direction_frames;
             if (current_table != dir_table) {
                 (animation->frameTable) = dir_table;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)dir_table;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + dir_table;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
             }
             break;
@@ -296,26 +297,26 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
             switch (actor->kind48) {
             case 13:
                 (animation->frameTable) = troll_kind13_recovery_frames;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)troll_kind13_recovery_frames;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + troll_kind13_recovery_frames;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
                 break;
             case 14:
                 (animation->frameTable) = troll_kind14_recovery_frames;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)troll_kind14_recovery_frames;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + troll_kind14_recovery_frames;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
                 break;
             case 15:
                 (animation->frameTable) = troll_kind15_recovery_frames;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)troll_kind15_recovery_frames;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + troll_kind15_recovery_frames;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
                 break;
             }
@@ -361,26 +362,26 @@ void update_actor_action_animation_state(T_80175574_Obj0 *controller, ObjectPosi
             switch (actor->kind48) {
             case 13:
                 (animation->frameTable) = troll_kind13_recovery_frames;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)troll_kind13_recovery_frames;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + troll_kind13_recovery_frames;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
                 break;
             case 14:
                 (animation ->frameTable) = troll_kind14_recovery_frames;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)troll_kind14_recovery_frames;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + troll_kind14_recovery_frames;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
                 break;
             case 15:
                 (animation ->frameTable) = troll_kind15_recovery_frames;
-                table_entry = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
-                table_entry += (unsigned long)troll_kind15_recovery_frames;
+                frame_index = ((g_game_work.view.camera_rotation.parts.viewAngle + actor->value2a + 0x100) >> 9) & 7;
+                frame = frame_index + troll_kind15_recovery_frames;
                 select_sprite_entry(animation,
-                    *(u8 *)table_entry,
+                    *frame,
                     0);
                 break;
             }
@@ -426,7 +427,7 @@ void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *c
     u8 kind;
     s32 direction_index;
 
-    kind = state->carried_item.unk_00;
+    kind = state->carried_item.subtype;
     switch (kind) {
     case 13:
         if ((state->flags1C & ACTOR_ASLEEP) != 0 || state->mp == 0) {
@@ -484,7 +485,7 @@ void update_directional_action_display(T_801759A0_Obj0 *actor, ObjectPosition *c
         return;
     }
 
-    switch (state->carried_item.unk_00) {
+    switch (state->carried_item.subtype) {
     case 13:
         if (display->frameTable != troll_kind13_direction_frames ||
             (state->flags1C & (ACTOR_MP_EMPTY | ACTOR_ASLEEP)) != 0) {

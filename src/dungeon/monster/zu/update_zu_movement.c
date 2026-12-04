@@ -117,7 +117,7 @@ void *spawn_zu_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         actor->unk_8C.handler = update_zu_behavior;
         work->flags1C |= 0x40000;
         actor->unk_A0.parts.low = 0;
-        actor->unk_90.parts.high = -0x30;
+        actor->height_offset.parts.high = -0x30;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;
@@ -191,7 +191,7 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
     } else {
         entity->fall_ticks = 0;
     }
-    entity->unk_90.value += motion_arg->velocity_z.v;
+    entity->height_offset.value += motion_arg->velocity_z.v;
     sprite_flags = sprite_arg->flags;
 
     if (!(sprite_flags & 0x8000)) {
@@ -246,12 +246,12 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
                     (u16)motion_arg->x.w.i, (u16)motion_arg->y.w.i,
                     (s16)(object->ground_height - 0x20)) -
                     object->ground_height);
-                if (entity->unk_90.parts.high > ground_height - 0x30) {
-                    entity->unk_90.parts.high =
-                        entity->unk_90.parts.high - 8;
-                } else if (ground_height - 0x3A > entity->unk_90.parts.high) {
-                    entity->unk_90.parts.high =
-                        entity->unk_90.parts.high + 8;
+                if (entity->height_offset.parts.high > ground_height - 0x30) {
+                    entity->height_offset.parts.high =
+                        entity->height_offset.parts.high - 8;
+                } else if (ground_height - 0x3A > entity->height_offset.parts.high) {
+                    entity->height_offset.parts.high =
+                        entity->height_offset.parts.high + 8;
                 }
             }
         } else {
@@ -262,8 +262,8 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
                 ground_delta = (s16)sample_terrain_surface_height(
                     (u16)motion_arg->x.w.i, (u16)motion_arg->y.w.i,
                     (s16)(object->ground_height - 0x20)) - object->ground_height;
-                if (entity->unk_90.parts.high > ground_delta) {
-                    entity->unk_90.parts.high = ground_delta;
+                if (entity->height_offset.parts.high > ground_delta) {
+                    entity->height_offset.parts.high = ground_delta;
                     entity->fall_ticks = 0;
                     motion_arg->velocity_z.v = 0;
                     object->flags1C |= 0x08000000;
@@ -280,15 +280,15 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
 
         if (!(object->flags1C & 0x40000)) {
             entity->unk_A0.parts.low = 0;
-            entity->unk_90.parts.high = entity->unk_90.parts.high - bob_offset;
+            entity->height_offset.parts.high = entity->height_offset.parts.high - bob_offset;
             bob_offset = 0;
             if (!(entity->action_state_flags & 8)) {
 
                 ground_delta = (s16)sample_terrain_surface_height(
                     (u16)motion_arg->x.w.i, (u16)motion_arg->y.w.i,
                     (s16)(object->ground_height - 0x20)) - object->ground_height;
-                if (entity->unk_90.parts.high > ground_delta) {
-                    entity->unk_90.parts.high = ground_delta;
+                if (entity->height_offset.parts.high > ground_delta) {
+                    entity->height_offset.parts.high = ground_delta;
                     entity->fall_ticks = 0;
                     motion_arg->velocity_z.v = 0;
                     object->flags1C |= 0x08000000;
@@ -313,12 +313,12 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
                     (u16)motion_arg->x.w.i, (u16)motion_arg->y.w.i,
                     (s16)(object->ground_height - 0x20)) -
                     object->ground_height);
-                if (entity->unk_90.parts.high > ground_height - 0x30) {
-                    entity->unk_90.parts.high =
-                        entity->unk_90.parts.high - 8;
-                } else if (ground_height - 0x3A > entity->unk_90.parts.high) {
-                    entity->unk_90.parts.high =
-                        entity->unk_90.parts.high + 8;
+                if (entity->height_offset.parts.high > ground_height - 0x30) {
+                    entity->height_offset.parts.high =
+                        entity->height_offset.parts.high - 8;
+                } else if (ground_height - 0x3A > entity->height_offset.parts.high) {
+                    entity->height_offset.parts.high =
+                        entity->height_offset.parts.high + 8;
                 }
             }
         }
@@ -333,15 +333,15 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
             (sprite_arg->tile_y << 6) | 0x20,
             (s16)(object->ground_height - 0x20));
         if (ground_height < 0x200) {
-            entity->unk_90.parts.high =
-                entity->unk_90.parts.high +
+            entity->height_offset.parts.high =
+                entity->height_offset.parts.high +
                 (object->ground_height - ground_height);
             object->ground_height = ground_height;
         }
     }
 
     motion_arg->z.w.i =
-        object->ground_height + entity->unk_90.parts.high + bob_offset;
+        object->ground_height + entity->height_offset.parts.high + bob_offset;
     sprite_arg->flags |= 0x40;
 }
 
@@ -1040,11 +1040,11 @@ void select_zu_tile_movement_callback(ActorRecord *state, ObjectPosition *motion
         if ((check_actor_floor_trap(source, target) << 16) > 0) {
             state->unk_8C.handler = update_zu_behavior;
             if (g_dungeon_status.flags & 0x80) {
-                state->unk_90.parts.high = -0x20;
+                state->height_offset.parts.high = -0x20;
             }
         }
     } else if (g_dungeon_status.flags & 0x80) {
-        state->unk_90.parts.high = -0x20;
+        state->height_offset.parts.high = -0x20;
     }
 }
 
@@ -1194,7 +1194,7 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         return;
 
     case 3:
-        body->unk_90.value += 0x80000;
+        body->height_offset.value += 0x80000;
         motion->velocity_x.v += direction_x << 18;
         motion->velocity_y.v += direction_y << 18;
         if (body->action_timer > 0) {
@@ -1207,7 +1207,7 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
         return;
 
     case 4:
-        body->unk_90.value += 0x80000;
+        body->height_offset.value += 0x80000;
         if (!(sprite->flags & 0xE000)) {
             return;
         }
@@ -1451,8 +1451,8 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
                         /* fall through */
 
     case 2:
-        owner_input->unk_90.parts.high +=
-            (-0x30 - owner_input->unk_90.parts.high) >> 3;
+        owner_input->height_offset.parts.high +=
+            (-0x30 - owner_input->height_offset.parts.high) >> 3;
         owner_input->action_timer--;
         if (owner_input->action_timer > 0) {
             if ((actor_input->flags & 0xE000) == 0) {
@@ -2159,7 +2159,6 @@ void restore_after_spinning_fall(ActorRecord *state, ObjectPosition *action, Spr
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
-extern s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 /* Restore the bank actor callback after the resident state check succeeds. */
 void restore_after_fade_in(ActorRecord *state, ObjectPosition *action, SpriteFrameState *source, ActorRecord *target) {
     if (update_actor_fade_in(state, action, source) != 0) {
@@ -2174,20 +2173,13 @@ void restore_after_fade_in(ActorRecord *state, ObjectPosition *action, SpriteFra
 #include "shared/dungeon_moving_views.h"
 
 
-typedef struct {
-    u16 x;
-    u16 y;
-    u16 z;
-    u16 pad;
-} OutputVector;
-
 
 /* Updates the effect's motion and fade, then marks it for removal. */
 void update_zu_effect_fade(void *effect_arg, ObjectPosition *position, SpriteFrameState *visual)
 {
     BankEffectFadeBody *effect = effect_arg;
     VertexTransformRequest transform;
-    OutputVector transformed_pos;
+    SVECTOR transformed_pos;
     s16 state;
     s32 quarter_angle;
     u16 angle;
@@ -2234,9 +2226,9 @@ void update_zu_effect_fade(void *effect_arg, ObjectPosition *position, SpriteFra
         transform.count = 1;
         transform.rotation_mode = 1;
         transform_rotated_vertices(&transform);
-        position->x.w.i = transformed_pos.x;
-        position->y.w.i = transformed_pos.y;
-        position->z.w.i = transformed_pos.z;
+        position->x.w.i = transformed_pos.vx;
+        position->y.w.i = transformed_pos.vy;
+        position->z.w.i = transformed_pos.vz;
         effect->countdown--;
         break;
     case 1:
@@ -2312,18 +2304,10 @@ void begin_zu_action_with_message(ActorRecord *work, ObjectPosition *part_a, Spr
 #define NULL 0
 #endif
 
-typedef struct {
-    u16 value[5];
-} Record10;
+#include "dungeon/actor/timed_visual_scale_steps.h"
 
 extern s32 resolve_record_orientation_or_fallback();
 
-/* Retail stores each five-halfword record in a word-aligned 12-byte slot.
- * Keep the local copies at ten bytes; the storage wrapper owns the two zero
- * tail bytes that genuine ASPSX does not add implicitly at section end. */
-typedef struct {
-    Record10 values;
-} __attribute__((aligned(4))) ParameterRecord5;
 const ParameterRecord5 zu_timed_effect_scale_x_steps = {{4096,3072,4096,6144,5120}};
 const ParameterRecord5 zu_timed_effect_scale_y_steps = {{4096,6144,4096,2048,3072}};
 

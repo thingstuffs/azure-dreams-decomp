@@ -5,6 +5,7 @@
 #include "shared/town_root.h"
 #include "town/scene/event.h"
 #include "town/player/state.h"
+#include "town/scene/cherrl_outing_scene_data.h"
 
 
 /* Run operation 0xFE5 and attach D_80017D64 to the state object. */

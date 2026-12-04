@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "engine/graphics/sprite_list.h"
 #include "sdk/libetc.h"
 #include "engine/graphics/select_sprite_entry_api.h"

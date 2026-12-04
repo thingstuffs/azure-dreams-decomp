@@ -10,6 +10,7 @@
 #include "dungeon/effect.h"
 #include "dungeon/monster/blume.h"
 #include "dungeon/player/object.h"
+#include "dungeon/monster/blume/directional_action_frames.h"
 
 typedef struct S_80047784 S_80047784;
 

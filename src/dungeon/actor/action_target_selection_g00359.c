@@ -1,3 +1,4 @@
+#include "dungeon/actor/lifecycle.h"
 #include "dungeon/level/room_flags.h"
 #include "shared/sprite_frame_state.h"
 /* Checks adjacent tiles, advances routes, and selects eligible targets. */
@@ -136,7 +137,7 @@ void step_actor_along_route(ActorRecord *body, s32 unused, S_800CA444_0 *tile, A
 /* Attempt an action toward the target and decrement the actor counter on success. */
 s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, SpriteFrameState *target_ptr, ActorRecord *actor_ptr)
 {
-    s32 target_direction;
+    ActorRecord *target_actor;
     s32 clear_action_flag;
     ActorRecord *object;
     ActorRecord *actor;
@@ -153,7 +154,7 @@ s32 try_attack_target_tile(ActorRecord *object_ptr, void *action_context, Sprite
 
         actor->flags14 |= 0x2000;
         actor->flags1C |= 0x2000;
-        target_direction = find_eligible_entry_at_coordinates((u8 *)actor, target->tile_x, target->tile_y);
+        target_actor = find_eligible_entry_at_coordinates(actor, target->tile_x, target->tile_y);
         clear_action_flag = ~0x2000;
         actor->flags14 &= clear_action_flag;
         actor->flags1C &= clear_action_flag;
@@ -169,7 +170,7 @@ check_flag_8:
         goto fail;
     }
 
-    if ((u32)((-get_actor_height_difference(target_direction, actor) + 0x40) & 0xFFFF) >= 0x81U) {
+    if ((u32)((-get_actor_height_difference((s32)(unsigned long)target_actor, actor) + 0x40) & 0xFFFF) >= 0x81U) {
         return 0;
     }
     if ((try_claim_dungeon_action_slot(actor) << 16) != 0) {
@@ -211,7 +212,7 @@ s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg,
     ActorRecord *actor;
     s32 clear_flag_mask;
     SpriteFrameState *target;
-    s32 found_entry;
+    ActorRecord *found_entry;
     ActorRecord *target_entry;
 
     actor = actor_arg;
@@ -228,12 +229,12 @@ s32 choose_best_eligible_entry_for_actor(ActorRecord *actor_arg, s32 action_arg,
         actor->flags14 |= 0x2000;
         actor->flags1C |= 0x2000;
         found_entry = find_eligible_entry_at_coordinates(
-            (u8 *)actor,
+            actor,
             origin->tile_x,
             origin->tile_y);
         actor->flags14 &= clear_flag_mask;
         actor->flags1C &= clear_flag_mask;
-        if (found_entry == (s32)actor->target) {
+        if (found_entry == actor->target) {
             try_attack_target_tile(actor, action_arg, origin, actor);
             return 0;
         }

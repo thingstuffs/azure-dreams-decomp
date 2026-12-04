@@ -1,3 +1,4 @@
+#include "dungeon/actor/lifecycle.h"
 #include "shared/dungeon_height_query.h"
 #include "common.h"
 #include "dungeon/level/tile_flags.h"
@@ -20,7 +21,6 @@
 #include "sdk/libc.h"
 
 #include "dungeon/monster/dragon/transition_effect.h"
-extern s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 extern s16 check_movement_clearance_and_height(s16, void *, void *, s32);

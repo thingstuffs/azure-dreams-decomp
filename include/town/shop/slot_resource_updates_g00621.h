@@ -25,14 +25,10 @@ typedef struct S_800B3C74_1 {
     s32 * unk_5C;
 } S_800B3C74_1;
 
-typedef struct S_800B3C74_2 {
-    u8 pad_00[0x4];
-    u8 * unk_04;
-} S_800B3C74_2;
-
 
 /* Functions defined in this translation unit. */
-void move_color_channels_toward_neutral(u8 *channels);
+union SpriteColor;
+void move_color_channels_toward_neutral(union SpriteColor *channels);
 #include "town/shop.h"
 void fade_choice_slot_colors(void *state);
 

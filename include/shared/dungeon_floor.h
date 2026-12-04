@@ -1,5 +1,6 @@
 #ifndef SHARED_DUNGEON_FLOOR_H
 #define SHARED_DUNGEON_FLOOR_H
+#include "common.h"
 
 /* Dungeon-overlay .bss floor state (r78 type consolidation phase 7).  Two SEPARATE objects: every row that uses
  * both forms its own lui for each (census/c800E29.jsonl), so they are not fields of one struct. */
@@ -46,5 +47,6 @@ typedef struct DungeonFloorGenerationState {
 } DungeonFloorGenerationState;
 
 extern DungeonFloorGenerationState floor_generation_state;
+extern s16 current_dungeon_floor;
 
 #endif

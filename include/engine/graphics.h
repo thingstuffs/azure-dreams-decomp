@@ -130,7 +130,7 @@ int func_8004CAA0(void *forwarded_ptr, int unused_arg, void *second_ptr);
 
 /* emit_gpu_packets.c */
 struct DisplayCommand;
-void *emit_gpu_packets(u32 *ot, u8 *source, struct DisplayCommand **anchor, u8 *entry);
+void *emit_gpu_packets(u32 *ot, SpriteFrameState *source, struct DisplayCommand **anchor, u8 *entry);
 
 /* fill_primitive_pair.c */
 void *fill_primitive_pair(struct PrimitivePairEntry *entry, const struct RECT *rect);

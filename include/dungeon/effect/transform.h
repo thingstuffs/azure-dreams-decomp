@@ -51,8 +51,6 @@ typedef struct Row_8189EBBC_S_800243BC_1 {
 
 
 /* Creates an object with a random sprite variant and copies its transform. */
-void advance_sprite_animation_and_textures(void *record);
-void select_record_entry_and_value(void *state, void *entries, short index);
 extern u8 D_80024020[];
 extern u8 transform_effect_sprite_source[];
 extern s32 D_80024264;

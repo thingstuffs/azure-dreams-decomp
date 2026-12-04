@@ -46,7 +46,7 @@ void advance_troll_attack_animation(ActorRecord *action, ObjectPosition *motion,
         }
         action->action_timer = 0;
         action->action_phase++;
-        switch (entity->carried_item.unk_00) {
+        switch (entity->carried_item.subtype) {
         case 13:
             sprite->frameTable = D_8016FDDC;
             select_sprite_entry(sprite,

@@ -63,7 +63,6 @@ extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
 #include "modules/dungeon_ovl_7f43f800_p01.h"
 extern Packed32 noise_attack_direction_steps;
-extern u8 noise_attack_followup_direction_frames[];
 extern u8 noise_frame_set_1[];
 extern u8 noise_particle_frames;
 void advance_action_and_spawn_random_effects(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor);

@@ -101,7 +101,7 @@ extern u8 D_80175660[];
 
 extern u8 D_8016B6F4[];
 extern u8 D_80171030[];
-extern u8 D_801712A8[];
+void update_barong_motion_and_facing(ActorRecord *, ObjectPosition *, SpriteFrameState *);
 extern u8 barong_action_resume_address[];
 
 extern ActorCallback barong_callbacks[];

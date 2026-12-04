@@ -51,8 +51,8 @@ typedef struct TownObjectRecord {
     /* 0x40 */ s32 index_slot;
     /* 0x44 */ s32 **handler_entries; /* town_player_handler_entries: pointers to indexed handler tables */
     /* 0x48 */ s32 creation_argument; /* creation argument word stored by spawn_town_entry_object */
-    /* 0x4C */ u8 unk_4C;
-    /* 0x4D */ u8 unk_4D;
+    /* 0x4C */ u8 item_subtype;
+    /* 0x4D */ u8 item_kind;
     /* 0x4E */ u8 unk_4E;
     /* 0x4F */ u8 unk_4F;
     /* 0x50 */ union { void * as_pm; void * as_pv; s32 as_s32; } state_callback;   /* opaque handler address and alternate pointer/word views; callable views retain their contracts */
@@ -85,7 +85,7 @@ typedef struct TownObjectRecord {
     /* 0x94 */ s8 state_index;
     /* 0x95 */ u8 item_slot;
     /* 0x96 */ u8 variant;
-    /* 0x97 */ s8 effect_radius;
+    /* 0x97 */ s8 angle_step;
     /* 0x98 */ u8 *spawn_active; /* Scene spawns retain the entry at its active byte. Door and particle children borrow that byte. */
     /* 0x9C */ s32 parent;
     /* 0xA0 */ s32 unk_A0;

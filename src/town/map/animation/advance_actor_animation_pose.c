@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "modules/town_map_props.h"
 #include "shared/sprite_frame_state.h"
 #include "m2c_compat.h"

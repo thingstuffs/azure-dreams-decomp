@@ -234,7 +234,7 @@ typedef struct SlidingGroundSpriteBody {
 /* Body for the jittered point and its linked shaded-point renderer. */
 typedef struct JitteredTerrainSeekingPointBody {
     u8 pad_00[0x8];
-    s32 unk_08;
+    s32 color;
     u8 pad_0C[0x4];
     s32 unk_10;
     s16 unk_14;
@@ -257,9 +257,7 @@ void update_chasing_star_effect(B32_818CF0E8_S_818CF0E8_0 *entity, ObjectPositio
 void follow_entity_effect_and_cleanup(B32_818CFB74_State *state, B32_818CFB74_Vec12 *position, B32_818CFB74_Graphic *graphic);
 void *allocate_list_node(s32, ObjectNodeHeader **);
 s32 register_node(void *, void *, ...);
-void advance_sprite_animation_and_textures(void *);
 s16 sample_terrain_surface_height(s32, s32, s16);
-void select_record_entry_and_value(void *state, void *entries, short index);
 extern const B32_818CFB74_PackedOffsets sprite_route_direction_offsets;
 extern s16 linked_point_effect_updated[5];
 struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s32);

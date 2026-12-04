@@ -54,7 +54,6 @@ typedef struct {
     s32 unk8;
 } __attribute__((packed)) UnalignedCopy3;
 
-extern s16 current_dungeon_floor;
 extern void *dungeon_menu_action_state[];
 
 /* Advances the dungeon transition through its delay, setup, and completion phases. */

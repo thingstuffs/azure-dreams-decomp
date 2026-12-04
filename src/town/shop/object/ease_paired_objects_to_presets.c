@@ -2,6 +2,7 @@
 #include "town/shop/resource_entry_initialization_g01156.h"
 #include "town/shop/object.h"
 #include "town/data.h"
+#include "town/shop/display_preset_data.h"
 
 struct ObjectNodeHeader; void link_typed_list_node(struct ObjectNodeHeader *, struct ObjectNodeHeader *);
 

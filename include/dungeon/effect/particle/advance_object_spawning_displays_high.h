@@ -23,15 +23,7 @@ typedef struct {
 typedef struct {
     Rect16 rect[8];
 } RectTable;
-typedef struct {
-    u32 word[3];
-} __attribute__((packed)) PackedVec3;
-typedef struct {
-    u32 word[4];
-} __attribute__((packed)) PackedBlock;
-typedef struct {
-    u32 word[4];
-} AlignedBlock;
+#include "dungeon/effect/particle/display_copy_records.h"
 typedef struct {
     u8 pad0[6];
     s16 field6;
@@ -98,7 +90,6 @@ typedef struct S_800249F0_2_pre {
 typedef struct {
     u8 bytes[12];
 } __attribute__((packed)) EffectPacked12;
-void select_record_entry_and_value(void *state, void *entries, short index);
 void draw_transformed_sprite_with_clip_rect(void *, void *, void *, s32, s32);
 extern s16 tint_particle_effect_updated;
 extern PackedVec3 tint_particle_sprite_data;

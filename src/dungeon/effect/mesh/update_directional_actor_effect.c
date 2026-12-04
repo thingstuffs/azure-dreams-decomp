@@ -171,7 +171,7 @@ typedef struct Vec3s {
     s16 z;
 } Vec3s;
 
-extern s32 *actor_direction_sprites;
+#include "dungeon/player/actor_sprite_sources.h"
 
 /* Ordinary declaration: the private selector authenticates this one
  * returning tail by qid/geometry/context instead of using an asm symbol alias. */

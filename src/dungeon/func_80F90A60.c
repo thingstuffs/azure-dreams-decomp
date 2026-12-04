@@ -20,18 +20,10 @@ extern void func_8016B138(void *, void *, void *, void *);
 #endif
 
 
-typedef struct {
-    u16 value[5];
-} Record10;
+#include "dungeon/actor/timed_visual_scale_steps.h"
 
 #include "engine/scene.h"
 
-/* Retail stores each five-halfword record in a word-aligned 12-byte slot.
- * Keep the local copies at ten bytes; the storage wrapper owns the two zero
- * tail bytes that genuine ASPSX does not add implicitly at section end. */
-typedef struct {
-    Record10 values;
-} __attribute__((aligned(4))) ParameterRecord5;
 extern const ParameterRecord5 zu_slot_f_timed_effect_scale_x_steps;
 extern const ParameterRecord5 zu_slot_f_timed_effect_scale_y_steps;
 extern u8 D_8016E688[];

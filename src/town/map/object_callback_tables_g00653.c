@@ -12,7 +12,7 @@ void install_map_trigger_handlers(void) {
     ObjectNodeHeader *object = allocate_flagged_object_node(0x11);
 
     if (object != 0) {
-        object->update_callback = D_800C1E50;
+        object->update_callback = run_map_trigger_callbacks;
         if (entry->handler != 0) {
             do {
                 entry->handler = trigger_entity_action_when_allowed;

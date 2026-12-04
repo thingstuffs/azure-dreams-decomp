@@ -145,28 +145,28 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
                     - motion->x.v) / (approach_ticks - 9);
                 motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 9);
-                motion->velocity_z.v = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->height_offset.value) /
                     (action->action_timer - 9);
             } else if (approach_ticks >= 0xB) {
                 motion->velocity_x.v = (target_x
                     - motion->x.v) / (approach_ticks - 7);
                 motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 7);
-                motion->velocity_z.v = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->height_offset.value) /
                     (action->action_timer - 7);
             } else if (approach_ticks >= 5) {
                 motion->velocity_x.v = (target_x
                     - motion->x.v) / (approach_ticks - 2);
                 motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 2);
-                motion->velocity_z.v = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->height_offset.value) /
                     (action->action_timer - 2);
             } else {
                 motion->velocity_x.v = (target_x
                     - motion->x.v) / approach_ticks;
                 motion->velocity_y.v = (target_y - motion->y.v) /
                     action->action_timer;
-                motion->velocity_z.v = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->height_offset.value) /
                     action->action_timer;
             }
             ticks_left = (u16)action->action_timer - 1;
@@ -291,7 +291,7 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             scene = (S_80175CD8_5 *)(NODE_BODY(scene_base));
             player->flags14 = player_flags;
             height = ((u16)view_reference_entity.z.w.i) - ((u16)scene->unk_88);
-            player->unk_90.parts.high = height;
+            player->height_offset.parts.high = height;
             scene->unk_88 = height;
             scene->unk_1C |= 0x40000000;
         }
@@ -324,27 +324,27 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
                     - 9);
                 motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 9);
-                motion->velocity_z.v = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->height_offset.value) /
                     (action->action_timer - 9);
             } else if (return_ticks >= 0xB) {
                 motion->velocity_x.v = (target_x - motion->x.v) / (return_ticks
                     - 7);
                 motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 7);
-                motion->velocity_z.v = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->height_offset.value) /
                     (action->action_timer - 7);
             } else if (return_ticks >= 5) {
                 motion->velocity_x.v = (target_x - motion->x.v) / (return_ticks
                     - 2);
                 motion->velocity_y.v = (target_y - motion->y.v) /
                     (action->action_timer - 2);
-                motion->velocity_z.v = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->height_offset.value) /
                     (action->action_timer - 2);
             } else {
                 motion->velocity_x.v = (target_x - motion->x.v) / return_ticks;
                 motion->velocity_y.v = (target_y - motion->y.v) /
                     action->action_timer;
-                motion->velocity_z.v = (target_z - action->unk_90.value) /
+                motion->velocity_z.v = (target_z - action->height_offset.value) /
                     action->action_timer;
             }
 
@@ -375,12 +375,12 @@ void update_actor_approach_descent_return(ActorRecord *action, ObjectPosition *m
             sprite->frame_ticks = 1;
             action->unk_A0.parts.high = 0;
             action->unk_9E = 0;
-            action->unk_90.parts.high = -0x20;
+            action->height_offset.parts.high = -0x20;
             actor->ground_height = action->unk_B4.halves.low.u;
             motion->x.w.i = (sprite->tile_x << 6) + 0x20;
             motion->y.w.i = (sprite->tile_y << 6) + 0x20;
             motion->z.w.i = actor->ground_height +
-                action->unk_90.parts.high - action->unk_A0.parts.high;
+                action->height_offset.parts.high - action->unk_A0.parts.high;
 
             actor->action_flags &= 0x7FFF;
 

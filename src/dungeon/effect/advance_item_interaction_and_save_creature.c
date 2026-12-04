@@ -303,8 +303,8 @@ void advance_item_interaction_and_save_creature(
     case 7:
         spawn_item = action->saved_summoning_item;
         entity_spawn_variant_code = 1;
-        creature_variant = find_or_retain_sprite_resource_slot(spawn_item->unk_00, 2);
-        creature = load_monster_code_module(action->saved_summoning_item->unk_00, creature_variant, 1)(2, sprite->tile_x, sprite->tile_y,
+        creature_variant = find_or_retain_sprite_resource_slot(spawn_item->subtype, 2);
+        creature = load_monster_code_module(action->saved_summoning_item->subtype, creature_variant, 1)(2, sprite->tile_x, sprite->tile_y,
             (s16) (actor->ground_height - 0x20));
         if (creature == NULL) {
             return;
@@ -409,10 +409,10 @@ void advance_item_interaction_and_save_creature(
         save_slot = find_free_familiar_record_slot();
         item_entry = GAME_STATE->item_list[actor->unk_8A];
         item_entry->kind = 0x13;
-        species = (u8) action->saved_summoning_item->unk_00;
+        species = (u8) action->saved_summoning_item->subtype;
         item_entry->flags = save_slot;
         item_entry->amount = 0;
-        item_entry->unk_00 = species;
+        item_entry->subtype = species;
         familiar_record_slots[save_slot] = save_data = (save_slot * 0x8C) + familiar_record_storage;
         *(CreatureSave *)save_data = *(CreatureSave *)actor->target;
         stored_creature = actor->target;

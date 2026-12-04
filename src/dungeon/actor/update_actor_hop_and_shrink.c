@@ -76,7 +76,7 @@ s32 update_actor_hop_and_shrink(ActorRecord *animation, ObjectPosition *motion, 
             (*(s32 *)((u8 *)motion + 0x14)) = 0;
             render->ground_height = actor_hop_target_height;
             motion->z.w.i = (u16)actor_hop_target_height;
-            animation->unk_90.parts.high = 0;
+            animation->height_offset.parts.high = 0;
             next_state = animation->action_phase + 1;
             animation->action_phase = next_state;
             break;

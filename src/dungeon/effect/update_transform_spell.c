@@ -1,4 +1,5 @@
 /* Moves the spell to its target, creates the replacement actor and retires its visual. */
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/transform.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/dungeon_status.h"

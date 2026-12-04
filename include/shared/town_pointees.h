@@ -18,7 +18,7 @@ typedef struct TownPositionState {
     /* 0x18 */ int script_var_6;
     /* 0x1C */ int script_var_7;
     /* 0x20 */ unsigned char pad_20[0x14];
-    /* 0x34 */ int unk_34;
+    /* 0x34 */ int row_index;
     /* 0x38 */ int script_var_14;
     /* 0x3C */ int unk_3C;
     /* 0x40 */ void *default_script;
@@ -53,8 +53,8 @@ typedef struct TownProgressState {
     /* 0x070 */ unsigned char pad_070[0x40];
     /* 0x0B0 */ int unk_B0;
     /* 0x0B4 */ unsigned char pad_0B4[0x5C];
-    /* 0x110 */ int unk_110;
-    /* 0x114 */ signed char unk_114;
+    /* 0x110 */ int running_total;
+    /* 0x114 */ signed char active_flag;
     /* 0x115 */ unsigned char pad_115[3];
 } TownProgressState;
 

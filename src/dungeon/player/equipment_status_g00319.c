@@ -23,7 +23,7 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
     result_value = 0;
     state = 0;
     if (selected_item != NULL) {
-        if (selected_item->kind == 0xF && selected_item->unk_00 >= 0xD) {
+        if (selected_item->kind == 0xF && selected_item->subtype >= 0xD) {
             play_sound_if_enabled(0x506);
             result_value = get_unused_text_buffer();
             text_end = append_item_name_with_value(selected_item, expand_text_control_codes(weapon_cannot_equip_mid_text, append_entity_display_text(context, write_text_byte_and_advance(8, result_value))));
@@ -58,7 +58,7 @@ void equip_item_and_update_status(ActorRecord *context, DungeonItemEntry *item) 
 
     if (selected_item != NULL) {
         item_b3 = selected_item->flags;
-        item_index = selected_item->unk_00;
+        item_index = selected_item->subtype;
         selected_item->flags = item_b3 & 0x7F;
         result_value = get_unused_text_buffer();
         clear_byte_and_advance(expand_text_control_codes(weapon_equipped_suffix_text, append_item_name_with_value(selected_item, write_text_byte_and_advance(8, result_value))));
@@ -159,7 +159,7 @@ void change_equipped_item_and_notify(ActorRecord *actor, DungeonItemEntry *reque
     had_equipped = equipped;
     if (item != 0) {
         item->flags &= 0x7F;
-        item_id = item->unk_00;
+        item_id = item->subtype;
         state = get_unused_text_buffer();
         text_end = write_text_byte_and_advance(8, state);
         text_end = append_item_name_with_value(item, text_end);

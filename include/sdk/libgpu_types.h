@@ -56,6 +56,12 @@ typedef struct DR_MODE {
     u32 code[2];
 } DR_MODE;
 
+/* Psy-Q DR_AREA: a DMA tag followed by the two drawing area commands. */
+typedef struct DR_AREA {
+    u32 tag;
+    u32 code[2];
+} DR_AREA;
+
 /* Psy-Q DR_PRIO: the mask-bit packet SetPriority fills (a tag word, the GP0(E6) command word and a zero word). */
 typedef struct DR_PRIO {
     u32 tag;

@@ -27,7 +27,8 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 /* Animates Hikewne's status-slot-1 entry and recovery, updates MP and turns while active, then restores
  * its normal callback. */
 void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, SpriteFrameState *entity, ActorRecord *actor) {
-    s32 effect_entry;
+    s32 frame_index;
+    u8 *frame;
     s32 next_state;
     u8 state;
 
@@ -45,10 +46,10 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
             local_table_0 = hikewne_sleep_transition_direction_frames;
 
             entity->frameTable = local_table_0;
-            effect_entry = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-            effect_entry &= 7;
-            effect_entry += (s32)local_table_0;
-            select_sprite_entry(entity, *(u8 *)effect_entry, 0);
+            frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
+            frame_index &= 7;
+            frame = frame_index + local_table_0;
+            select_sprite_entry(entity, *frame, 0);
             dungeon_state = &g_dungeon_status;
             (*(u16 *)&dungeon_state->activity_counts.parts.pending_action_count)--;
             next_state = action->action_phase + 1;
@@ -61,16 +62,16 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
     case 1:
     {
         u8 *local_table_1;
-        if (action->unk_90.parts.high != 0) {
+        if (action->height_offset.parts.high != 0) {
             return;
         }
         local_table_1 = hikewne_frame_set_1;
 
         entity->frameTable = local_table_1;
-        effect_entry = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        effect_entry &= 7;
-        effect_entry += (s32)local_table_1;
-        select_sprite_entry(entity, *(u8 *)effect_entry, 0);
+        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
+        frame_index &= 7;
+        frame = frame_index + local_table_1;
+        select_sprite_entry(entity, *frame, 0);
         action->action_timer = 0;
         next_state = action->action_phase + 1;
         action->action_phase = next_state;
@@ -87,10 +88,10 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
         local_table_2 = hikewne_frame_set_2;
 
         entity->frameTable = local_table_2;
-        effect_entry = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        effect_entry &= 7;
-        effect_entry += (s32)local_table_2;
-        select_sprite_entry(entity, *(u8 *)effect_entry, 0);
+        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
+        frame_index &= 7;
+        frame = frame_index + local_table_2;
+        select_sprite_entry(entity, *frame, 0);
         action->action_timer = 0;
         next_state = action->action_phase + 1;
         action->action_phase = next_state;
@@ -138,11 +139,11 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
                     u16 remaining_amount;
 
                     begin_actor_move_to_target_facing(action, context, entity, actor);
-                    remaining_amount = action->unk_90.parts.high;
+                    remaining_amount = action->height_offset.parts.high;
                     remaining_amount -= action->unk_A0.parts.high;
                     action->unk_A0.parts.high = 0;
                     action->unk_9E = 0;
-                    action->unk_90.parts.high = remaining_amount;
+                    action->height_offset.parts.high = remaining_amount;
                     update_directional_sprite_state_and_signals(action, context, entity, actor);
                     return;
                 }
@@ -181,10 +182,10 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
         local_table_3 = hikewne_frame_set_3;
 
         entity->frameTable = local_table_3;
-        effect_entry = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        effect_entry &= 7;
-        effect_entry += (s32)local_table_3;
-        select_sprite_entry(entity, *(u8 *)effect_entry, 0);
+        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
+        frame_index &= 7;
+        frame = frame_index + local_table_3;
+        select_sprite_entry(entity, *frame, 0);
         if ((entity->flags & 0x8000) != 0) {
             break;
         }
@@ -213,10 +214,10 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
         phase_flags |= phase_flag;
         actor->flags1C = phase_flags;
         entity->frameTable = local_table_4;
-        effect_entry = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        effect_entry &= 7;
-        effect_entry += (s32)local_table_4;
-        select_sprite_entry(entity, *(u8 *)effect_entry, 0);
+        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
+        frame_index &= 7;
+        frame = frame_index + local_table_4;
+        select_sprite_entry(entity, *frame, 0);
         action->action_timer = 0;
         next_state = action->action_phase + 1;
         action->action_phase = next_state;
@@ -233,10 +234,10 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
         local_table_5 = hikewne_frame_set;
 
         entity->frameTable = local_table_5;
-        effect_entry = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
-        effect_entry &= 7;
-        effect_entry += (s32)local_table_5;
-        select_sprite_entry(entity, *(u8 *)effect_entry, 0);
+        frame_index = (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9;
+        frame_index &= 7;
+        frame = frame_index + local_table_5;
+        select_sprite_entry(entity, *frame, 0);
         {
             DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
             (*(u16 *)&dungeon_state->activity_counts.parts.pending_action_count)--;

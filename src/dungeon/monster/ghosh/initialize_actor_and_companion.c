@@ -82,7 +82,7 @@ void *initialize_actor_and_companion(s16 mode_flags, s32 config_24, s32 config_2
             try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
         }
         work->carried_item.kind = 0xE;
-        work->carried_item.unk_00 = 3;
+        work->carried_item.subtype = 3;
         work->carried_item.amount = random_dungeon_range_16(0x10, 0x18);
         work->carried_item.flags = 1;
     }

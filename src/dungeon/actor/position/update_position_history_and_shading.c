@@ -1,4 +1,5 @@
 #include "dungeon/actor/motion.h"
+#include "dungeon/actor/position.h"
 #include "common.h"
 #include "shared/tile_object.h"
 #include "shared/entity_objects.h"
@@ -9,7 +10,7 @@
 extern s32 rsin(s32, s32);
 
 /* Updates position history, motion and shading, and flags objects whose positions have settled. */
-void update_position_history_and_shading(ActorTrailWork *obj, TrailMotion *coords_out, SpriteFrameState *rgb)
+void update_position_history_and_shading(ActorTrailWork *obj, ObjectPosition *coords_out, SpriteFrameState *rgb)
 {
     ObjectNodeHeader *linked_obj;
     ActorTrailWork *linked_data;
@@ -147,12 +148,12 @@ void update_position_history_and_shading(ActorTrailWork *obj, TrailMotion *coord
         }
     }
 copy_out:
-    coords_out->position.x.parts.whole.u = obj->previous.x.parts.whole.u;
-    coords_out->position.y.parts.whole.u = obj->previous.y.parts.whole.u;
-    coords_out->position.z.parts.whole.u = obj->previous.z.parts.whole.u;
-    coords_out->velocity.x.parts.whole.u = obj->position.x.parts.whole.u;
-    coords_out->velocity.y.parts.whole.u = obj->position.y.parts.whole.u;
-    coords_out->velocity.z.parts.whole.u = obj->position.z.parts.whole.u;
+    coords_out->x.w.i = obj->previous.x.parts.whole.u;
+    coords_out->y.w.i = obj->previous.y.parts.whole.u;
+    coords_out->z.w.i = obj->previous.z.parts.whole.u;
+    coords_out->velocity_x.w.i = obj->position.x.parts.whole.u;
+    coords_out->velocity_y.w.i = obj->position.y.parts.whole.u;
+    coords_out->velocity_z.w.i = obj->position.z.parts.whole.u;
     obj->ticks++;
 
     return;

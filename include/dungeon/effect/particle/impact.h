@@ -36,7 +36,6 @@ void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index);
 void create_impact_particle_at_offset(s32,s32,s32,s32,s32,s32,s32,s32,s32,s32);
 void advance_particle_fade_and_cleanup(struct S_func_80026418_0 *effect);
 s32 register_node(void *, void *, ...);
-void select_record_entry_and_value(void *state, void *entries, short index);
 extern s16 impact_effect_update_flag;
 extern void *D_80028630;
 /* Pooled particle callback work shared by the shrinking and rotating variants.

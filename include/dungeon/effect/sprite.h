@@ -401,7 +401,7 @@ typedef struct TimedTargetHitSpellBody {
     SpellEffectHeader spell;
     u8 pad_0C[0x44];
     s16 ticks_left;
-    s16 unk_52; /* Fragment activity flags. */
+    s16 child_active_flags; /* Fragment activity flags. */
 } TimedTargetHitSpellBody;
 
 /* Moving target visual that emits fragments as its sprite grows. */

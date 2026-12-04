@@ -31,4 +31,6 @@ typedef struct CVECTOR {
     unsigned char cd;
 } CVECTOR;
 
+void PopMatrix(void);
+
 #endif

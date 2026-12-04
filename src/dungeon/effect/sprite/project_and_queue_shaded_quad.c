@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "slus/imports.h"
 #include "shared/audio_commands.h"
 /* Shaded effect quad rendering and randomized radial effect creation. */

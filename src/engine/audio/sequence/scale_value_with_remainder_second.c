@@ -52,13 +52,13 @@ s32 initialize_audio_sequence_tracks(void)
                     seek_sequence_tag_and_schedule_step(entity);
                     offset = entity->position;
                 }
-                entity->unk_04 = entity->position;
-                entity->unk_10 = read_base_128_vlq(entity);
+                entity->loop_position = entity->position;
+                entity->delay_ticks = read_base_128_vlq(entity);
                 entity->unk_48 = 0;
                 entity->running_status = 0;
-                entity->unk_49 = 0;
+                entity->using_running_status = 0;
                 entity->track_finished = 0;
-                entity->unk_40 = 0;
+                entity->delay_remainder = 0;
                 if (*(s32 *)&audio_sequence_timing_word != 0) {
                     scale_value_with_remainder(entity);
                 }
@@ -81,16 +81,16 @@ s32 initialize_audio_sequence_tracks(void)
             entity->tick_step = packed_default;
             entity->tempo = packed_default;
             start = entity->position;
-            entity->unk_04 = start;
+            entity->loop_position = start;
             entity->previous_position = start;
             offset += length;
             entity->next_position = entity->position + entity->step;
-            entity->unk_10 = read_base_128_vlq(entity);
+            entity->delay_ticks = read_base_128_vlq(entity);
             entity->unk_48 = 0;
             entity->running_status = 0;
-            entity->unk_49 = 0;
+            entity->using_running_status = 0;
             entity->track_finished = 0;
-            entity->unk_40 = 0;
+            entity->delay_remainder = 0;
             if (*(s32 *)&audio_sequence_timing_word != 0) {
                 scale_value_with_remainder(entity);
             }

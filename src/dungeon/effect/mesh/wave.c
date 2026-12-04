@@ -253,7 +253,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                     packet->x0 = packet->x0
                         + ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
                     packet->x1 = packet->x1 + ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
-                    row_phase = phase + wave->unk_9A;
+                    row_phase = phase + wave->phase_step;
                     if (row_phase >= 0x1001) {
                         row_phase -= 0x1000;
                     }
@@ -278,7 +278,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                     next_y = strip_quad.y0 + 1;
                     strip_quad.y0 = next_y;
                     strip_quad.v0 += 1;
-                    phase = row_phase + wave->unk_9A;
+                    phase = row_phase + wave->phase_step;
                     packet += 1;
                     if (phase >= 0x1001) {
                         phase -= 0x1000;
@@ -293,7 +293,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                     packet->y0 = packet->y0
                         + ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
                     packet->y2 = packet->y2 + ((rsin(phase) * wave->levels[wave_index]) >> 0x10);
-                    column_phase = phase + wave->unk_9A;
+                    column_phase = phase + wave->phase_step;
                     if (column_phase >= 0x1001) {
                         column_phase -= 0x1000;
                         packet->y1 = packet->y1 + ((rsin(column_phase) * wave->levels[wave_index]) >> 0x10);
@@ -326,7 +326,7 @@ void draw_wave_distorted_sprite(WaveScreenOrigin *screen_pos, ParticleState *wav
                                 next_x = strip_quad.x0 + 1;
                                 strip_quad.x0 = next_x;
                                 strip_quad.u0 += 1;
-                                phase = column_phase + wave->unk_9A;
+                                phase = column_phase + wave->phase_step;
                                 packet += 1;
                             } while (0);
                         } while (0);
@@ -380,7 +380,7 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
     u16 clear_enabled;
     GpuContext *state;
     GpuContext **state_ptr;
-    u8 *packet;
+    DR_AREA *packet;
     u32 *ordering_table;
     s16 offset_y;
     s32 y;
@@ -390,11 +390,11 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
     state_ptr = &g_game_work.draw_buffer;
     packet = state->packetCursor;
     offset_y = state != upper_draw_context;
-    state->packetCursor = packet + 12;
+    state->packetCursor = packet + 1;
     clear_enabled = clear_area;
 
     SetDrawArea(packet, &g_game_work.draw_buffer->draw.clip);
-    *(u32 *)packet = (*(u32 *)packet & 0xFF000000) |
+    packet->tag = (packet->tag & 0xFF000000) |
                      (state->orderTag[528] & 0x00FFFFFF);
     state->orderTag[528] = (state->orderTag[528] & 0xFF000000) |
                             ((u32)packet & 0x00FFFFFF);
@@ -439,10 +439,10 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
 
         tail_state = state_ptr[0];
         packet = tail_state->packetCursor;
-        tail_state->packetCursor = packet + 12;
+        tail_state->packetCursor = packet + 1;
         SetDrawArea(packet, restore_area);
     }
-    *(u32 *)packet = (*(u32 *)packet & 0xFF000000) |
+    packet->tag = (packet->tag & 0xFF000000) |
                      (*ordering_table & 0x00FFFFFF);
     *ordering_table = (*ordering_table & 0xFF000000) |
                       ((u32)packet & 0x00FFFFFF);
@@ -727,10 +727,10 @@ void update_expanding_wave_impact_effect(ParticleState *effect, void *unused, Sp
             shade_cursor = (u8 *)shade_cursor - 1;
         } while (shade_index >= 0);
         state = effect->phase;
-        effect->unk_9A = 0x64;
+        effect->phase_step = 0x64;
     } else {
         state = effect->phase;
-        effect->unk_9A = 0x64;
+        effect->phase_step = 0x64;
     }
     next_state = (u16)effect->phase + 1;
     switch (state) {
@@ -875,7 +875,7 @@ void update_timed(ParticleState *state, ObjectPosition *position_out, SpriteFram
         effect_arg->color.c.r = intensity;
     }
 
-    state->unk_9A += 4;
+    state->phase_step += 4;
     owner = state->target;
     owner_position = NODE_HEADER(owner)->position;
     motion = NODE_HEADER(owner)->sprite;
@@ -1310,7 +1310,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                         clear_cursor--;
                     }
                     index = 96;
-                    particle_state->unk_9A = 0;
+                    particle_state->phase_step = 0;
                     impact->callback = update_expanding_wave_impact_effect;
                     register_node(impact, project_sprite_chain);
                     impact_data = impact->render;
@@ -1373,7 +1373,7 @@ void update_wave_projectile_effect(ProjectileSelf *self, ObjectPosition *positio
                 ((CursorView *)clear_cursor)->wave_amplitude = 0;
                 clear_cursor--;
             }
-            particle_state->unk_9A = 0;
+            particle_state->phase_step = 0;
             impact->callback = update_timed;
             register_node(impact, project_sprite_chain);
             flash_data = impact->render;

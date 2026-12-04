@@ -8,7 +8,7 @@
 #include "town/player/state.h"
 #include "town/scene/motion.h"
 #include "town/scene.h"
-#include "town/scene/event/cheril_entry_positions.h"
+#include "town/scene/event/cherrl_entry_positions.h"
 
 
 /* Selects a table entry from flag 0xFCB or callback 4 and passes it to func_800182E4. */

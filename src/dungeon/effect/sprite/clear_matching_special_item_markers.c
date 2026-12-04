@@ -17,7 +17,7 @@ void clear_matching_special_item_markers(void) {
     match_byte0 = 2;
     entry = (u32 *)(table_base | 0xA7C);
     do {
-        if (GAME_STATE->town_monster_entries[slot_index].kind == match_byte1 && GAME_STATE->town_monster_entries[slot_index].unk_00 == match_byte0) {
+        if (GAME_STATE->town_monster_entries[slot_index].kind == match_byte1 && GAME_STATE->town_monster_entries[slot_index].subtype == match_byte0) {
             record_index = GAME_STATE->town_monster_entries[slot_index].flags & 0x3F;
             ((u8 *)table_base)[record_index * 0x54 + 0xA93] = 0;
             *entry = 0;

@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect.h"
 #include "shared/dungeon_effect_views.h"
 #include "shared/audio_commands.h"
@@ -75,7 +76,7 @@ s32 project_linked_shaded_points(JitteredTerrainSeekingPointBody *start_node, vo
             s32 opcode;
             PointPacket *mode_packet;
 
-            *(u32 *)&packet->r = node->unk_08;
+            *(u32 *)&packet->r = node->color;
             color_or_tpage = packet->r * node->brightness;
             if (color_or_tpage < 0) {
                 color_or_tpage += 0xFF;
@@ -253,7 +254,7 @@ void create_jittered_terrain_seeking_point(
         fields->unk_14 = field_34;
         fields->brightness = saved_field_52;
         register_node(object_cursor, init_data);
-        fields->unk_08 = saved_field_28;
+        fields->color = saved_field_28;
     }
 }
 

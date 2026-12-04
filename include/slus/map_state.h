@@ -8,6 +8,17 @@ typedef void (*MapChangeCallback)(struct MapRuntimeState *, void *);
 
 struct TownRectangle;
 
+struct InputRecord {
+    s16 scene_selector;
+    s16 map_index;
+    u16 x_offset;
+    u16 y_offset;
+    void *descriptor;
+    MapChangeCallback callback;
+    u16 facing_index;
+    u16 alternate;
+};
+
 /* Map transitions copy the entire pending record to the active one (0x30 bytes on PS1). */
 typedef struct MapRuntimeState {
     void *loaded_descriptor;

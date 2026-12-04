@@ -48,7 +48,7 @@ void *spawn_baloon(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
     obj = allocate_list_node(0x112, &scene_object_list_anchor.next);
     if (obj != 0) {
         work = NODE_BODY(obj);
-        obj->update_callback = D_80171964;
+        obj->update_callback = update_baloon_motion_and_facing;
         work->species = MONSTER_BALOON;
         register_node(obj, project_sprite_chain);
 
@@ -90,7 +90,7 @@ void *spawn_baloon(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         actor->route_room = -1;
         actor->unk_8C.handler = update_baloon_turn_action;
         work->flags1C |= 0x40000;
-        actor->unk_90.parts.high = -0x20;
+        actor->height_offset.parts.high = -0x20;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

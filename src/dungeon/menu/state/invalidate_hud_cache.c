@@ -32,7 +32,7 @@ typedef struct S_800DC988_2 {
 
 extern void slide_menu_cursor_to_index();
 extern void update_state_activity_flags();
-extern s16 current_dungeon_floor;
+#include "shared/dungeon_floor.h"
 
 /* Initializes state with complemented global values and updates it until completion. */
 #include "dungeon/menu/object_table_initialization_g00375.h"

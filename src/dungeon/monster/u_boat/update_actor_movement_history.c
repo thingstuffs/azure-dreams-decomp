@@ -367,7 +367,7 @@ state1_minus_angle:
         object->facing = (object->facing & (0xFC00));
         motion->action_phase++;
         record->flags |= 0x80;
-        motion->unk_90.parts.high = 0;
+        motion->height_offset.parts.high = 0;
         motion->unk_B0.parts.step = 0;
         motion->action_timer = 0;
         motion->unk_A0.parts.high = 0;
@@ -432,7 +432,7 @@ state3_test:
             object->facing = (object->facing & (0xFC00));
             motion->action_phase++;
             record->flags |= 0x80;
-            motion->unk_90.parts.high = 0;
+            motion->height_offset.parts.high = 0;
             motion->unk_B0.parts.step = 0;
             motion->action_timer = 0;
             motion->unk_A0.parts.high = 0;

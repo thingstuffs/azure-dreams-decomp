@@ -70,7 +70,7 @@ u32 find_nearest_floor_item_in_room(Entity *entity, s32 filter, s16 *out_x, s16 
     id = filter & 0xFF;
     type = (s16)filter >> 8;
     for (; i >= 0; i--) {
-        if (dungeon_ground_items[i].kind == id && (type == 0 || dungeon_ground_items[i].unk_00 == type)) {
+        if (dungeon_ground_items[i].kind == id && (type == 0 || dungeon_ground_items[i].subtype == type)) {
             x = dungeon_ground_item_positions[i].x;
             y = dungeon_ground_item_positions[i].y;
             if ((s16)find_active_rect_containing_point(x, y) == entity->kind) {
@@ -453,7 +453,7 @@ void * create_tile_centered_item_effect(s32 tile_x, s32 tile_y, s32 height, s32 
     if (object == 0) {
         return 0;
     }
-    object->update_callback = D_800A77AC;
+    object->update_callback = update_floor_object_motion;
     position = object->position;
     position->x.w.i = (s16)((tile_x << 6) + 0x20);
     position->y.w.i = (s16)((tile_y << 6) + 0x20);
@@ -1176,7 +1176,7 @@ DroppedItemNode *create_dropped_item_object(void *owner, ObjectPosition *source_
     object = allocate_list_node(0x110, &NODE_HEADER(owner)->next);
     if (object != NULL) {
         data = &object->body;
-        object->header.update_callback = D_800A871C;
+        object->header.update_callback = update_dropped_object_motion;
         coords = object->header.position;
         state = object->header.sprite;
         data->source_actor = source_data;

@@ -83,11 +83,11 @@ void wait_for_hikewne_mp_recovery(ActorRecord *actor, ObjectPosition *context, S
             u16 pending_decrement;
 
             begin_actor_move_to_target_facing(actor, context, animation, entity);
-            stored_value = actor->unk_90.parts.high;
+            stored_value = actor->height_offset.parts.high;
             pending_decrement = actor->unk_A0.parts.high;
             actor->unk_A0.parts.high = 0;
             actor->unk_9E = 0;
-            actor->unk_90.parts.high = stored_value - pending_decrement;
+            actor->height_offset.parts.high = stored_value - pending_decrement;
             update_directional_sprite_state_and_signals(actor, context, animation, entity);
             return;
         }

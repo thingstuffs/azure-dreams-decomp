@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "shared/object_node.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/sprite_frame_state.h"
@@ -18,7 +19,6 @@
 #include "sdk/libc.h"
 #include "dungeon/data.h"
 
-void select_record_entry_and_value(void *state_data, void *entry_data, short index);
 
 
 

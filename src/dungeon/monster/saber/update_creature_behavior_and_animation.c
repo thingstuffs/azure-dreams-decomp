@@ -108,7 +108,7 @@ void update_saber_behavior(ActorRecord *actor_in, ObjectPosition *context_in, Sp
             select_sprite_entry(sprite,
                 saber_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + creature_in->facing + 0x100) >> 9) & 7],
                 0);
-            actor_in->unk_90.value = 0;
+            actor_in->height_offset.value = 0;
             return;
         }
 

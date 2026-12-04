@@ -90,7 +90,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         }
         sprite->frameTable = D_80174A94;
         select_sprite_entry(sprite, D_80174A94[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
-        body->unk_90.value = 0;
+        body->height_offset.value = 0;
         body->action_state_flags = (u16) (body->action_state_flags | 8);
         motion->velocity_z.v = 0xFFF40000;
         previous_state = body->action_phase;
@@ -99,7 +99,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
     case 2:
         vertical_speed = motion->velocity_z.v + 0x20000;
         motion->velocity_z.v = vertical_speed;
-        body->unk_90.value = (s32) (body->unk_90.value + vertical_speed);
+        body->height_offset.value = (s32) (body->height_offset.value + vertical_speed);
         if (!(sprite->flags & 0xE000)) {
             return;
         }

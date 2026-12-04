@@ -10,7 +10,7 @@
 #include "town/data.h"
 
 
-/* Copy the linked record's unk_34 value into carpenter_cached_row_index. */
+/* Copy the scene root position's row_index into carpenter_cached_row_index. */
 void cache_player_lookup_index(void) {
-    carpenter_cached_row_index = town_scene_root->position->unk_34;
+    carpenter_cached_row_index = town_scene_root->position->row_index;
 }

@@ -53,7 +53,7 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
                         /* fallthrough */
 
     case 1:
-        action->unk_90.value -= action->unk_A0.value;
+        action->height_offset.value -= action->unk_A0.value;
         move_ticks = (action->unk_9E);
         if (move_ticks != 0) {
             tile_delta = sprite->tile_x << 6;
@@ -72,11 +72,11 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
                 (-rsin(action->unk_9E * 0x199)) << 9;
         }
 
-        action->unk_90.value += action->unk_A0.value;
+        action->height_offset.value += action->unk_A0.value;
         timer_next = action->unk_9E - 1;
         action->unk_9E = timer_next;
         if ((s16)timer_next < 0) {
-            action->unk_90.value = 0;
+            action->height_offset.value = 0;
             action->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             action->action_phase++;

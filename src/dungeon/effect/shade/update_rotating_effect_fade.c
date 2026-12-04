@@ -12,7 +12,7 @@
 
 
 extern void PushMatrix(s32);
-extern void PopMatrix(void);
+#include "sdk/libgte_matrix.h"
 extern void SetRotMatrix(void *);
 extern void SetTransMatrix(void *);
 extern void RotTransSV(void *, void *, void *);

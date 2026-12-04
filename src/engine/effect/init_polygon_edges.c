@@ -3,7 +3,7 @@
 #include "engine/effect.h"
 
 /* Initialize four polygon edges for rasterization and return the aligned minimum y. */
-s32 init_polygon_edges(void *vertex_data, s32 *edges, u16 *edge_count) {
+s32 init_polygon_edges(void *vertex_data, ScanEdge *edges, u16 *edge_count) {
     long bottom_vertex = (long)vertex_data;
     s32 min_y;
     s32 edge_index;      /* t1 */
@@ -18,11 +18,11 @@ s32 init_polygon_edges(void *vertex_data, s32 *edges, u16 *edge_count) {
     s32 edge_scratch;
     s32 signed_dx;
 
-    edge_x = edges;
+    edge_x = &edges->x;
     min_y = 0x7FFF;
     edge_index = 0;
     grid_mask = -0x40;
-    edge_state = (s32 *)((char *)edges + 0x1C);
+    edge_state = &edges->state;
     vertex = vertices;
 
 loop_0:

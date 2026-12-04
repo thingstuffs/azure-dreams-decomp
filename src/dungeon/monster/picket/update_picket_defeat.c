@@ -27,7 +27,7 @@ void update_picket_defeat(ActorRecord *action, ObjectPosition *context, Rec_func
     case 1:
         if (entity->carried_item.kind != 0) {
             create_picket_held_item_sprite(context, visual, entity);
-            entity->carried_item.unk_00 = 0;
+            entity->carried_item.subtype = 0;
             entity->carried_item.kind = 0U;
         }
 

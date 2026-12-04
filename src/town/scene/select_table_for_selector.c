@@ -3,6 +3,7 @@
 #include "town/scene/mode_data.h"
 #include "town/player/state.h"
 #include "town/scene.h"
+#include "town/scene/restaurant_mode_responses.h"
 
 extern u8 scene_selector_one_mode_three_data[];
 extern u8 scene_selector_one_default_data[];

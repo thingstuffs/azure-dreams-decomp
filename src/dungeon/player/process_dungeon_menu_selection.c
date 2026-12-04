@@ -141,7 +141,7 @@ void process_dungeon_menu_selection(PlayerRecord *state, s32 context, SpriteFram
         break;
     case 2:
         if (selected_item_record_alias.item->kind == ITEM_KIND_SHIELD) {
-            append_packed_action_record(actor, 0x48, get_item_slot_number(actor->shield.address), 0);
+            append_packed_action_record(actor, 0x48, get_item_slot_number(actor->shield.item), 0);
             change_equipped_item_and_notify(actor, NULL);
             selected_item_action_alias = 0;
             break;

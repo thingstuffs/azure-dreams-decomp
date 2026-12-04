@@ -1,106 +1,79 @@
+#include "dungeon/actor/effect.h"
 #include "common.h"
 #include "shared/game_work.h"
 #include "shared/object_flags.h"
 #include "sdk/libgte.h"
 
-typedef union {
-    s16 s;
-    u16 u;
-    u8 b;
-} S16U16;
-
-typedef struct {
-    u8 unk0[4];
-    void *link;
-    u8 unk8[0x5c];
-    s16 state;
-    u16 count;
-    u16 frame;
-    S16U16 value;
-} Effect;
-
-typedef struct {
-    u8 unk0[0xc];
-    u8 color[3];
-    u8 unk0f[0xb];
-    u16 phase;
-    s16 scale_y;
-    s16 scale_x;
-} Output;
-
-typedef struct {
-    Output *output;
-} Link;
-
 /* Advance the effect fades, animate its scale and phase, and pulse the linked output brightness. */
-void advance_effect_fade_scale_and_pulse(Effect *effect, void *unused, Output *output) {
+void advance_effect_fade_scale_and_pulse(OffsetSpritePulseBody *effect, ObjectPosition *unused,
+                                        SpriteFrameState *output) {
     u16 tick;
     u16 brightness;
     u16 state;
     u16 duration;
     s16 scale;
-    Output *linked_output;
+    SpriteFrameState *linked_output;
     GameWork *dungeon = &g_game_work;
 
-    if (effect->state == 0) {
-        tick = effect->count - 1;
-        effect->count = tick;
+    if (effect->phase == 0) {
+        tick = effect->ticks_left - 1;
+        effect->ticks_left = tick;
         if ((tick << 0x10) <= 0) {
             duration = 0x38;
-            effect->count = duration;
-            state = effect->state;
-            effect->state = state + 1;
+            effect->ticks_left = duration;
+            state = effect->phase;
+            effect->phase = state + 1;
         }
-    } else if (effect->state == 1) {
+    } else if (effect->phase == 1) {
         if (dungeon->frame_counter & 1) {
-            brightness = (u16)((s32)(effect->value.u << 0x10) >> 0x11);
+            brightness = (u16)((s32)((u16)effect->brightness << 0x10) >> 0x11);
         } else {
-            if (effect->value.s < 0xc0) {
-                effect->value.u = effect->value.u + 8;
+            if (effect->brightness < 0xc0) {
+                effect->brightness = effect->brightness + 8;
             }
-            brightness = effect->value.b;
+            brightness = (u8)effect->brightness;
         }
-        output->color[2] = (u8)brightness;
-        output->color[1] = (u8)brightness;
-        output->color[0] = (u8)brightness;
-        tick = effect->count - 1;
-        effect->count = tick;
+        output->color.c.b = (u8)brightness;
+        output->color.c.g = (u8)brightness;
+        output->color.c.r = (u8)brightness;
+        tick = effect->ticks_left - 1;
+        effect->ticks_left = tick;
         if ((tick << 0x10) <= 0) {
             duration = 0x1c;
-            effect->count = duration;
-            state = effect->state;
-            effect->state = state + 1;
+            effect->ticks_left = duration;
+            state = effect->phase;
+            effect->phase = state + 1;
         }
     } else {
         if (dungeon->frame_counter & 1) {
-            *(u32 *)&output->color[0] = 0;
+            output->color.word = 0;
         } else {
-            if (effect->value.s > 0) {
-                effect->value.u = effect->value.u - 8;
+            if (effect->brightness > 0) {
+                effect->brightness = effect->brightness - 8;
             }
-            brightness = effect->value.b;
-            output->color[2] = (u8)brightness;
-            output->color[1] = (u8)brightness;
-            output->color[0] = (u8)brightness;
+            brightness = (u8)effect->brightness;
+            output->color.c.b = (u8)brightness;
+            output->color.c.g = (u8)brightness;
+            output->color.c.r = (u8)brightness;
         }
-        tick = effect->count - 1;
-        effect->count = tick;
+        tick = effect->ticks_left - 1;
+        effect->ticks_left = tick;
         if ((tick << 0x10) <= 0) {
-            ((u16 *)effect)[-1] = ((u16 *)effect)[-1] | NODE_REMOVE;
+            NODE_HEADER(effect)->flags |= NODE_REMOVE;
             object_flag_block.flags = object_flag_block.flags | OBJECT_REMOVE_PENDING;
         }
     }
 
     tick = effect->frame + 1;
     effect->frame = tick;
-    if (effect->state != 0) {
+    if (effect->phase != 0) {
         scale = (rsin((s32)(tick << 0x10) >> 7) >> 4) + 0x1000;
-        output->scale_y = scale;
         output->scale_x = scale;
-        output->phase = output->phase + 0x555;
-        linked_output = ((Link *)((u8 *)effect->link - 0x14))->output;
-        linked_output->color[0] = (u8)(((effect->frame % 4) << 4) + 0x40);
-        linked_output->color[1] = (u8)(((effect->frame % 4) << 4) + 0x40);
-        linked_output->color[2] = (u8)(((effect->frame % 4) << 4) + 0x40);
+        output->scale_y = scale;
+        output->angle_z = output->angle_z + 0x555;
+        linked_output = NODE_HEADER(effect->source_body)->sprite;
+        linked_output->color.c.r = (u8)(((effect->frame % 4) << 4) + 0x40);
+        linked_output->color.c.g = (u8)(((effect->frame % 4) << 4) + 0x40);
+        linked_output->color.c.b = (u8)(((effect->frame % 4) << 4) + 0x40);
     }
 }

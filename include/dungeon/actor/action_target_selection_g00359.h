@@ -40,9 +40,8 @@ s32 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 s32 update_actor_proximity_flag(void *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 void update_actor_status_and_mp(ActorRecord *entity);
-s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 /* object in try_attack_target_tile */
-extern s32 find_eligible_entry_at_coordinates(u8 *entry, s16 x, s16 y);
+#include "dungeon/level/tile_flags.h"
 extern struct Ent *prepare_directional_attack(void *, void *, s32, s32, void *);
 extern s32 get_actor_height_difference(s32, void *);
 extern s16 try_claim_dungeon_action_slot(void *);

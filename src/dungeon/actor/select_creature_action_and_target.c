@@ -530,7 +530,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
     return 6;
 
     case MONSTER_TROLL:
-    if (creature->carried_item.unk_00 != 0xF) {
+    if (creature->carried_item.subtype != 0xF) {
         break;
     }
     if (!(creature->flags1C & ACTOR_PLAYER_AWARE)) {

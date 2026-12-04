@@ -58,7 +58,7 @@ s32 fix_monster_fusion_appearance(ActorRecord *entity, DungeonItemEntry *data, s
                     }
                     /* BYTES: Copy the complete carried item as a word before setting its fields. */
                     *(s32 *)&entity->carried_item = *(s32 *)data;
-                    entity->carried_item.unk_00 = data->unk_00;
+                    entity->carried_item.subtype = data->subtype;
                     entity->carried_item.kind = data->kind;
                     entity->carried_item.amount = data->amount;
                     entity->carried_item.flags = data->flags;

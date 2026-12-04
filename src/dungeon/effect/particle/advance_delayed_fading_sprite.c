@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "modules/dungeon_ovl_185e800.h"
 #include "shared/sprite_source.h"
 #include "shared/dungeon_sprite_data.h"

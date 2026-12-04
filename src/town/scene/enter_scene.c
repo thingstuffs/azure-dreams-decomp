@@ -4,9 +4,9 @@
 #include "town/player/script_flags.h"
 #include "town/scene.h"
 #include "town/scene/flags.h"
+#include "town/scene/theater_scene_entries.h"
 
 typedef void (*TownCall0)(s32);
-typedef void (*TownCall1)(void *);
 
 extern u8 D_80010000[];
 
@@ -22,5 +22,5 @@ void enter_scene(void) {
     ((TownCall0)dispatch->callback_340)(0);
 
     dispatch = *(TownServiceTable **)(*(u8 **)(D_80010000 + 0x6000) + 0x20);
-    ((TownCall1)dispatch->change_map)(D_800190B8);
+    dispatch->change_map(&D_800190B8);
 }

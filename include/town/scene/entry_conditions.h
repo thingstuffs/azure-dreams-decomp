@@ -7,6 +7,11 @@ typedef struct {
     s16 value[4];
 } EntryConditionValues;
 
+typedef s32 (*EntryConditionCallback)(s32);
+typedef struct {
+    EntryConditionCallback callback[4];
+} EntryConditionCallbacks;
+
 s32 scene_condition_false_b(void);
 s32 scene_condition_false_c(void);
 s32 scene_condition_false_d(void);

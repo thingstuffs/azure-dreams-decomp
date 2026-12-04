@@ -116,7 +116,7 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
         actor->fall_ticks++;
     }
 
-    actor->unk_90.value += motion->velocity_z.v;
+    actor->height_offset.value += motion->velocity_z.v;
 
     if (!(actor->action_state_flags & 4) &&
         (ground_height = sample_terrain_surface_height(
@@ -124,13 +124,13 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
              (u16)motion->y.w.i,
              (s16)((u16)actor_alias->ground_height - 0x20))) < 0x200) {
         old_height = actor_alias->ground_height;
-        if ((actor->unk_90.parts.high + actor_alias->ground_height) < (s16)ground_height) {
+        if ((actor->height_offset.parts.high + actor_alias->ground_height) < (s16)ground_height) {
             actor_alias->flags1C &= 0xF7FFFFFF;
         } else {
             if ((s16)ground_height >= actor_alias->ground_height) {
-                actor->unk_90.value = 0;
+                actor->height_offset.value = 0;
             } else {
-                actor->unk_90.parts.high = (s16)ground_height - old_height;
+                actor->height_offset.parts.high = (s16)ground_height - old_height;
             }
             actor->fall_ticks = 0;
             motion->velocity_z.v = 0;
@@ -142,13 +142,13 @@ void update_actor_motion_and_rendering(ActorRecord *actor, ObjectPosition *motio
                 (render->tile_x << 6) | 0x20,
                 (render->tile_y << 6) | 0x20,
                 (s16)((u16)actor_alias->ground_height - 0x20));
-            actor->unk_90.parts.high += (u16)actor_alias->ground_height - (s16)ground_height;
+            actor->height_offset.parts.high += (u16)actor_alias->ground_height - (s16)ground_height;
             actor_alias->ground_height = ground_height;
         }
     } else {
         actor_alias->flags1C &= 0xF7FFFFFF;
     }
 
-    motion->z.w.i = (u16)actor_alias->ground_height + (u16)actor->unk_90.parts.high;
+    motion->z.w.i = (u16)actor_alias->ground_height + (u16)actor->height_offset.parts.high;
     render->flags |= 0x40;
 }

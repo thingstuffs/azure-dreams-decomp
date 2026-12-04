@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_1864800_H
 #define DUNGEON_OVL_1864800_H
 #include "dungeon/effect/sprite/fading_entries.h"
+#include "dungeon/effect/screen.h"
 #include "common.h"
 #include "shared/sprite_frame_state.h"
 #include "modules/dungeon_native_abi.h"
@@ -128,7 +129,6 @@ typedef struct {
 } VecState;
 
 extern s32 get_spell_range(s16 entry_index);
-extern void apply_attack_power_and_element_effects(void *, s32, s32, s32, s32, void *, s32);
 extern void *resolve_record_orientation_or_fallback(void *, void *, Vec3 *, s32);
 void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosition *motion, SpriteFrameState *source_render);
 void update_staged_color_flash_effect(s32 effect_or_count);

@@ -47,7 +47,7 @@ void create_radial_effect_segments(ActorRecord *unused, ObjectPosition *origin, 
             copy_src = render_template;
             effect_state->ticks_remaining = 0x1E;
             effect_state->total_ticks = 0x1E;
-            effect_state->unk_14 = origin;
+            effect_state->origin_position = origin;
             effect_state->segment_index = segment;
             render_data = effect->sprite;
             effect->update_callback = &update_expiring_sprite_effect;

@@ -23,9 +23,9 @@ void move_picket_to_tile_and_check_trap(ActorRecord *body, ObjectPosition *posit
             return;
         }
         body->unk_8C.handler = &update_picket_behavior;
-        body->unk_90.value = 0;
+        body->height_offset.value = 0;
     }
     if (g_dungeon_status.flags & 0x80) {
-        body->unk_90.parts.high = 0;
+        body->height_offset.parts.high = 0;
     }
 }

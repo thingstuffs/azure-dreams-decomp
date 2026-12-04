@@ -3,6 +3,7 @@
 
 #include "common.h"
 
+struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 s32 check_neighbor_tile_blocking(u32 direction_bits, struct ObjectPosition *motion, struct SpriteFrameState *sprite);
@@ -19,5 +20,9 @@ void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 
 /* Coordinates and height are passed in words and narrowed by the callee. */
 s32 check_layer_offset_height(s32 x, s32 y, s32 height, u32 flags);
+
+/* Finds an eligible actor at a map tile. */
+struct ActorRecord *find_eligible_entry_at_coordinates(struct ActorRecord *entry,
+                                                      s32 input_x, s32 input_y);
 
 #endif

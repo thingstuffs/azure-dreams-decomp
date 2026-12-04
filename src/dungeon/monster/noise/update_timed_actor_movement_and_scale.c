@@ -40,7 +40,7 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
         s16 scale_frame;
         u16 next_count;
 
-        state->unk_90.value -= state->unk_A4.value;
+        state->height_offset.value -= state->unk_A4.value;
         frames_left = (state->unk_9E);
         if (frames_left != 0) {
             target_x = sprite->tile_x << 6;
@@ -53,7 +53,7 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
             state->unk_A4.value = (-rsin(frames_left * 0x199)) << 9;
         }
 
-        state->unk_90.value += state->unk_A4.value;
+        state->height_offset.value += state->unk_A4.value;
         scale_frame = (state->unk_9E);
         switch (scale_frame) {
         case 5:
@@ -76,7 +76,7 @@ void update_timed_actor_movement_and_scale(ActorRecord *state, ObjectPosition *m
         next_count = state->unk_9E - 1;
         state->unk_9E = next_count;
         if ((next_count << 16) < 0) {
-            state->unk_90.value = 0;
+            state->height_offset.value = 0;
             state->action_state_flags &= 0xfff7;
             actor->flags1C |= ACTOR_GROUNDED;
             state->action_phase += 1;

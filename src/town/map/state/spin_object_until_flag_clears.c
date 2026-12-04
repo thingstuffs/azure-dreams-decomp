@@ -18,7 +18,7 @@ void spin_object_until_flag_clears(MapParticleEffect *effect, ObjectPosition *un
         return;
     }
 
-    sprite->angle_z += effect->parent->effect_radius;
+    sprite->angle_z += effect->parent->angle_step;
     t = sprite->angle_z;
     sprite->angle_z = t & 0xFFF;
 }

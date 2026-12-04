@@ -68,23 +68,23 @@ typedef struct SoundVoiceRecord {
     /* 0x06 */ u16 channel; /* audio_channel_controls index; 0x10 and above means no sequence channel */
     /* 0x08 */ s16 unk_08;
     /* 0x0A */ u16 note;
-    /* 0x0C */ u16 unk_0C; /* pitch base: shifted left by seven before the channel offsets are added */
+    /* 0x0C */ u16 base_note; /* pitch base: shifted left by seven before the channel offsets are added */
     /* 0x0E */ u8 pad_0E[0x2];
     /* 0x10 */ u16 left_volume; /* passed to sound_set_indexed_voice_volumes */
     /* 0x12 */ u16 right_volume;
-    /* 0x14 */ u8 unk_14;
-    /* 0x15 */ u8 unk_15;
-    /* 0x16 */ u8 unk_16;
-    /* 0x17 */ u8 unk_17;
+    /* 0x14 */ u8 program_volume;
+    /* 0x15 */ u8 tone_volume;
+    /* 0x16 */ u8 program_pan;
+    /* 0x17 */ u8 tone_pan;
     /* 0x18 */ s16 unk_18;
     /* 0x1A */ u16 active; /* nonzero while the voice sounds; the key-off counter counts it up */
     /* 0x1C */ u8 velocity_flags;
     /* 0x1D */ u8 sustain_hold;
     /* 0x1E */ u8 pad_1E[0x2];
-    /* 0x20 */ u8 unk_20;
-    /* 0x21 */ u8 unk_21;
-    /* 0x22 */ u8 unk_22;
-    /* 0x23 */ u8 unk_23;
+    /* 0x20 */ u8 pitch_bend_up;
+    /* 0x21 */ u8 pitch_bend_down;
+    /* 0x22 */ u8 center_note;
+    /* 0x23 */ u8 center_fine;
     /* 0x24 */ u8 unk_24;
     /* 0x25 */ s8 vibrato_restart; /* cleared on each vibrato step */
     /* 0x26 */ u8 vibrato_delay_ticks; /* counts up to vibrato_delay before the vibrato starts */
@@ -98,29 +98,29 @@ typedef struct SoundVoiceRecord {
     /* 0x36 */ u8 vibrato_rate;
     /* 0x37 */ u8 pad_37;
     /* 0x38 */ s32 vibrato_depth_step;
-    /* 0x3C */ s32 unk_3C;
+    /* 0x3C */ s32 vibrato_offset;
     /* 0x40 */ u8 unk_40;
     /* 0x41 */ u8 unk_41;
-    /* 0x42 */ u8 unk_42;
-    /* 0x43 */ s8 unk_43;
-    /* 0x44 */ u8 unk_44;
+    /* 0x42 */ u8 tremolo_delay_ticks;
+    /* 0x43 */ s8 tremolo_phase;
+    /* 0x44 */ u8 tremolo_ramp_ticks;
     /* 0x45 */ u8 pad_45[0x3];
-    /* 0x48 */ s32 unk_48;
-    /* 0x4C */ s32 unk_4C;
-    /* 0x50 */ u8 unk_50;
-    /* 0x51 */ u8 unk_51;
-    /* 0x52 */ u8 unk_52;
+    /* 0x48 */ s32 tremolo_depth;
+    /* 0x4C */ s32 tremolo_target_depth;
+    /* 0x50 */ u8 tremolo_delay;
+    /* 0x51 */ u8 tremolo_ramp_length;
+    /* 0x52 */ u8 tremolo_rate;
     /* 0x53 */ u8 pad_53;
-    /* 0x54 */ s32 unk_54;
-    /* 0x58 */ s32 unk_58;
+    /* 0x54 */ s32 tremolo_depth_step;
+    /* 0x58 */ s32 tremolo_offset;
     /* 0x5C */ u16 bank_id;
     /* 0x5E */ u8 pad_5E[0x2];
     /* 0x60 */ s32 adsr1; /* SPU ADSR words kept for the envelope restart */
     /* 0x64 */ s32 adsr2;
     /* 0x68 */ s32 attack_mode;
-    /* 0x6C */ s16 unk_6C;
+    /* 0x6C */ s16 applied_tremolo_offset;
     /* 0x6E */ u8 pad_6E[0x2];
-    /* 0x70 */ s32 unk_70;
+    /* 0x70 */ s32 last_pitch_bend;
     /* 0x74 */ s32 unk_74;
 } SoundVoiceRecord;
 
@@ -131,10 +131,10 @@ extern SoundVoiceRecord audio_voice_records[24];
  * handler sets the tempo and marks the end of a track, and the tick loop steps each active track. */
 typedef struct SequenceTrack {
     /* 0x00 */ s32 position; /* sequence read position */
-    /* 0x04 */ s32 unk_04;
-    /* 0x08 */ s32 unk_08; /* loop repeat count; 0x7F repeats without end */
+    /* 0x04 */ s32 loop_position;
+    /* 0x08 */ s32 loop_count; /* loop repeat count; 0x7F repeats without end */
     /* 0x0C */ s32 unk_0C;
-    /* 0x10 */ u32 unk_10; /* event delay in ticks; the timing-division scaler divides it unsigned */
+    /* 0x10 */ u32 delay_ticks; /* event delay in ticks; the timing-division scaler divides it unsigned */
     /* 0x14 */ s32 unk_14;
     /* 0x18 */ s32 step;
     /* 0x1C */ s32 next_position;
@@ -145,11 +145,11 @@ typedef struct SequenceTrack {
     /* 0x30 */ s32 unk_30;
     /* 0x34 */ s32 unk_34;
     /* 0x38 */ s32 previous_position;
-    /* 0x3C */ s32 unk_3C;
-    /* 0x40 */ s32 unk_40;
+    /* 0x3C */ s32 tick_accumulator;
+    /* 0x40 */ s32 delay_remainder;
     /* 0x44 */ s32 unk_44;
     /* 0x48 */ u8 unk_48;
-    /* 0x49 */ u8 unk_49; /* set while a running status byte is being reused */
+    /* 0x49 */ u8 using_running_status; /* set while a running status byte is being reused */
     /* 0x4A */ u8 running_status; /* last MIDI status byte; compact sequences keep the last note here */
     /* 0x4B */ u8 unk_4B;
     /* 0x4C */ u8 channel; /* channel the track's events address */

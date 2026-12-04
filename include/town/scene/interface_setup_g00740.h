@@ -14,18 +14,6 @@ struct TownObjectSet;
 
 #define FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
 
-typedef struct S_func_80016D74_0 {
-    void *unk_00;
-} S_func_80016D74_0;
-
-
-typedef struct S_func_80016D74_2 {
-    u8 pad_00[0x54];
-    s32 (*unk_54)(s32);
-    u8 pad_58[0x2A0];
-    void (*unk_2F8)(s32, s32);
-} S_func_80016D74_2;
-
 extern s32 hospital_random_entry_index;
 extern ScenePositionEntry hospital_random_response_entries[];
 #include "town/data.h"

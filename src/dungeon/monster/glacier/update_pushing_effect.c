@@ -1,4 +1,5 @@
 #include "dungeon/level.h"
+#include "dungeon/effect/screen.h"
 #include "shared/dungeon_height_query.h"
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level/tile_flags.h"
@@ -59,7 +60,6 @@ typedef struct S_func_810332A4_8 {
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern void apply_attack_power_and_element_effects();
 extern void * find_species_actor_on_tile(ActorRecord *node, u16 key_a, u16 key_b, s16 range_center);
 
 
@@ -285,8 +285,8 @@ void update_pushing_effect(S_func_810332A4_1 *effect, ObjectPosition *motion, Sp
                         (*(s16 *)&effect->unk_1E) = 0;
                         motion->velocity_y.v = 0;
                         motion->velocity_x.v = 0;
-                        apply_attack_power_and_element_effects(object_data, 7, owner->level, 10,
-                                      owner->facing, (u32)owner | 0xA0000000, 2);
+                        apply_attack_power_and_element_effects((ActorRecord *)object_data, 7, owner->level, 10,
+                                      owner->facing, (void *)((unsigned long)owner | 0xA0000000), 2);
 
                         new_object = effect->unk_30;
                         if (new_object == 0) {

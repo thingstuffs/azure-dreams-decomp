@@ -268,7 +268,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
                 0);
         }
         action->unk_9E = 0;
-        action->unk_90.parts.high = -0x20;
+        action->height_offset.parts.high = -0x20;
         return;
 
     case 8:

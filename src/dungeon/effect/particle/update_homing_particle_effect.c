@@ -1,4 +1,5 @@
 #include "shared/audio_commands.h"
+#include "dungeon/effect/screen.h"
 #include "slus/imports.h"
 #include "shared/actor_status_ids.h"
 #include "sdk/abs.h"
@@ -28,7 +29,6 @@
 /* cfail-repair: tf7-phase1-cache-v3 */
 s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */                /* extern */
 s32 rand();                /* extern */
-void apply_attack_power_and_element_effects(); /* extern */
 
 typedef struct S_func_81832800_1 {
     void *unk_00;
@@ -50,32 +50,6 @@ typedef struct S_func_81832800_3 {
     void *unk_20;
 } S_func_81832800_3;
 
-typedef struct S_func_81832800_4 {
-    union {
-        s32 as_s32;
-        struct {
-            u8 pad_00[2];
-            u16 unk_02;
-        } parts;
-    } unk_00;
-    union {
-        s32 as_s32;
-        struct {
-            u8 pad_04[2];
-            u16 unk_06;
-        } parts;
-    } unk_04;
-    union {
-        s32 as_s32;
-        struct {
-            u8 pad_08[2];
-            u16 unk_0A;
-        } parts;
-    } unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-} S_func_81832800_4;
-
 
 typedef struct S_func_81832800_6 {
     void *unk_00;
@@ -92,16 +66,16 @@ typedef struct S_func_81832800_7 {
     s32 unk_04;
 } S_func_81832800_7;
 
-void (*const dungeon_1852800_entry)(S_func_81832800_1 *, S_func_81832800_4 *, void *) = decrement_flagged_item_parameters;
+void (*const dungeon_1852800_entry)(S_func_81832800_1 *, ObjectPosition *, SpriteFrameState *) = decrement_flagged_item_parameters;
 
-void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_81832800_4 *position, void *effect_sprite);
+void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition *position, SpriteFrameState *effect_sprite);
 /* Advance the effect state, move toward its target, and animate spawned particles. */
 s32 rand();                             /* extern */
 
 /* Moves a particle trail to a directional target, distorts its sprite, applies the attack, and
    restores its scale. */
-void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_81832800_4 *position, void *effect_sprite) {
-    S_func_81832800_3 *source_object;
+void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition *position, SpriteFrameState *effect_sprite) {
+    ObjectNodeHeader *source_object;
     s32 step_x;
     s32 step_y;
     s32 ground_height;
@@ -147,13 +121,13 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
     S_func_81832800_7 *particle_texture;
 
     source = effect->unk_00;
-    source_sprite = ((S_func_81832800_3 *)NODE_HEADER(source))->unk_0C;
+    source_sprite = NODE_HEADER(source)->sprite;
     count = (source->facing >> 9) & 7;
     step_x = dir_step_x[count];
     step_y = dir_step_y[count];
     spawn_state = effect->unk_0A;
     effect->unk_50 = (u16) (effect->unk_50 - 1);
-    source_object = (S_func_81832800_3 *) ((u8 *) source - 0x20);
+    source_object = NODE_HEADER(source);
     if ((u32) (spawn_state - 1) < 3U) {
         count = 3;
         if ((s16) spawn_state < 3) {
@@ -171,10 +145,10 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
                 spawn_position = object->unk_08;
                 callback = particle_callback;
                 object->unk_10 = callback;
-                spawn_position->x.v = (s32) position->unk_00.as_s32;
+                spawn_position->x.v = (s32) position->x.v;
                 particle_data = (S_func_81832800_6 *) ((u8 *) object + 0x20);
                 jitter_count = 1;
-                (((ObjectPosition *)object->unk_08))->y.v = (s32) position->unk_04.as_s32;
+                (((ObjectPosition *)object->unk_08))->y.v = (s32) position->y.v;
                 do {
                     spawn_value = rand();
                     jitter_position_x = object->unk_08;
@@ -197,12 +171,12 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
                 particle_position = object->unk_08;
                 (((ObjectPosition *)object->unk_08))->z.w.i =
                     sample_terrain_surface_height(((u16)(particle_position->x.w.i)),
-                    ((u16)(particle_position->y.w.i)), position->unk_08.parts.unk_0A - 0x30);
+                    ((u16)(particle_position->y.w.i)), position->z.w.i - 0x30);
                 height_position = object->unk_08;
                 if (height_position->z.w.i >= 0x200) {
-                    height_position->z.w.i = (s16) position->unk_08.parts.unk_0A;
+                    height_position->z.w.i = position->z.w.i;
                 }
-                position->unk_08.parts.unk_0A =
+                position->z.w.i =
                     (u16) (((ObjectPosition *)object->unk_08))->z.w.i;
                 color = 0xC0C0C0;
                 {
@@ -238,7 +212,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
                 source->target_tile_y = source_sprite->tile_y;
             } else {
                 sprite = NODE_HEADER(found_target)->sprite;
-                if (!(sprite->flags & 0x8000) || !(((SpriteFrameState *) effect_sprite)->flags & 0x8000)) {
+                if (!(sprite->flags & 0x8000) || !(effect_sprite->flags & 0x8000)) {
                     source->target_tile_x = sprite->tile_x;
                     source->target_tile_y = sprite->tile_y;
                 } else {
@@ -246,17 +220,17 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
                     return;
                 }
             }
-            position->unk_00.as_s32 = (s32) ((S_func_81832800_4 *) source_object->unk_08)->unk_00.as_s32;
-            position->unk_04.as_s32 = (s32) ((S_func_81832800_4 *) source_object->unk_08)->unk_04.as_s32;
-            position->unk_08.as_s32 = (s32) ((S_func_81832800_4 *) source_object->unk_08)->unk_08.as_s32;
+            position->x.v = (s32) source_object->position->x.v;
+            position->y.v = (s32) source_object->position->y.v;
+            position->z.v = (s32) source_object->position->z.v;
             count = abs(source->target_tile_x - source_sprite->tile_x);
             jitter_count = abs(source->target_tile_y - source_sprite->tile_y);
             if (count < jitter_count) {
                 count = jitter_count;
             }
             effect->unk_50 = count * 4;
-            position->unk_0C = (s32) (step_x << 0x14);
-            position->unk_10 = (s32) (step_y << 0x14);
+            position->velocity_x.v = (s32) (step_x << 0x14);
+            position->velocity_y.v = (s32) (step_y << 0x14);
             play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
             effect->unk_0A += 1;
             return;
@@ -265,8 +239,8 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
 
     case 1:
         if ((s16) effect->unk_50 >= 0) {
-            position->unk_00.as_s32 += position->unk_0C;
-            position->unk_04.as_s32 += position->unk_10;
+            position->x.v += position->velocity_x.v;
+            position->y.v += position->velocity_y.v;
             return;
         }
         effect->unk_50 = 6;
@@ -290,8 +264,8 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
 
     case 3:
         count = 3;
-        ground_height = (s16) sample_terrain_surface_height(position->unk_00.parts.unk_02, position->unk_04.parts.unk_06,
-            position->unk_08.parts.unk_0A - 0x30);
+        ground_height = (s16) sample_terrain_surface_height((u16)position->x.w.i, (u16)position->y.w.i,
+            position->z.w.i - 0x30);
         do {
             object = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (object != NULL) {
@@ -304,7 +278,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
                 rounded_x = rand();
                 random_x = rounded_x;
                 burst_position = object->unk_08;
-                origin_x = position->unk_00.parts.unk_02;
+                origin_x = (u16)position->x.w.i;
                 particle_data->unk_0C = origin_x;
                 if (random_x < 0) {
                     rounded_x = random_x + 0x7F;
@@ -314,7 +288,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, S_func_8183280
                 rounded_y = rand((s32) origin_x, burst_position);
                 random_y = rounded_y;
                 burst_position_y = object->unk_08;
-                origin_y = position->unk_04.parts.unk_06;
+                origin_y = (u16)position->y.w.i;
                 particle_data->unk_0E = origin_y;
                 if (random_y < 0) {
                     rounded_y = random_y + 0x7F;

@@ -1,3 +1,4 @@
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/projected_quad_scratch.h"
 #include "dungeon/level/tile_flags.h"
 #include "sdk/libgpu_packets.h"
@@ -16,23 +17,23 @@ void (*const dungeon_ovl_18d0850_entry)(ovl_18d0850_818B1664_State *state_arg, o
 
 /* Adds a random actor value delta with an optional quarter bonus, clamps it, displays a popup, and
    applies it. */
-void apply_random_actor_value_gain(EntityRec *entity, s32 value_id, void *record) {
+void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, void *record) {
     if (try_trigger_target_record_effect(entity, 4, record) == 0) {
         s32 base_gain;
         s16 bonus;
         s32 gain;
 
         base_gain = get_random_scaled_value(value_id & 0xFF) + 8;
-        bonus = entity->unk_28 & 4;
+        bonus = entity->hp & 4;
         gain = base_gain;
         if (bonus) {
             bonus = (s32) (base_gain << 16) >> 18;
             gain = base_gain + bonus;
         }
-        entity->unk_64 = (u16) (((u16)entity->unk_64) + gain);
+        entity->hp_delta = (u16) (((u16)entity->hp_delta) + gain);
         cap_pending_actor_value_delta(entity);
         base_gain = 0x8004;
-        create_actor_value_popup(base_gain, entity, (s16) ((u16)entity->unk_64), 1);
+        create_actor_value_popup(base_gain, entity, (s16) ((u16)entity->hp_delta), 1);
         apply_clamped_actor_value_delta(entity);
     }
 }
@@ -625,7 +626,7 @@ loop_0:
             color = motion_arg->x.w.i;
             work.distance[0] = abs(cleanup_base->x.w.i - color);
             work.distance[1] = abs(cleanup_base->y.w.i - motion_arg->y.w.i);
-            if (entity->child->flags & 0x40000) {
+            if (entity->child->flags1C & 0x40000) {
                 color = motion_arg->z.w.i;
                 color -= 16;
                 work.distance[2] = abs(cleanup_base->z.w.i - color);
@@ -652,7 +653,7 @@ loop_0:
                 (cleanup_base->x.w.i - motion_arg->x.w.i) / state_arg->duration;
             motion_arg->dy.w.i =
                 (cleanup_base->y.w.i - motion_arg->y.w.i) / state_arg->duration;
-            if (entity->child->flags & 0x40000) {
+            if (entity->child->flags1C & 0x40000) {
                 s32 coord;
                 coord = motion_arg->z.w.i - 16;
                 motion_arg->dz.w.i =
@@ -761,7 +762,7 @@ loop_0:
         cleanup_base = (*(ovl_18d0850_818B1664_Motion **)((u8 *)entity->child - 0x18));
         motion_arg->x.w.i = cleanup_base->x.w.i;
         motion_arg->y.w.i = cleanup_base->y.w.i;
-        if (entity->child->flags & 0x40000) {
+        if (entity->child->flags1C & 0x40000) {
             motion_arg->z.w.i = cleanup_base->z.w.i + 16;
         } else {
             motion_arg->z.w.i = cleanup_base->z.w.i;

@@ -78,7 +78,7 @@ s32 update_spinning_actor_fall(ActorRecord *animation, ObjectPosition *position,
             return 0;
         }
 
-        animation->unk_90.value = 0;
+        animation->height_offset.value = 0;
         tile_x = tile->tile_x;
         tile_y = tile->tile_y;
         if (((Rec_D_80082E80 *)object)->unk_1C.at00_s32.v & 0x2000) {

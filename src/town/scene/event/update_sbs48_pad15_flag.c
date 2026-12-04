@@ -6,6 +6,7 @@
 #include "m2c_compat.h"
 #include "town/scene/event.h"
 #include "town/player/state.h"
+#include "town/scene/cherrl_outing_scene_data.h"
 
 extern M2C_UNK D_80017A00;
 

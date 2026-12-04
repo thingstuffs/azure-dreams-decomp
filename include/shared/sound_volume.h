@@ -37,8 +37,8 @@ typedef struct SoundPlaybackState {
     /* 0x18 */ unsigned int paused_sector;
     /* 0x1C */ short stream_attenuation_mode;
     /* 0x1E */ short unk_1E;
-    /* 0x20 */ short unk_20;
-    /* 0x22 */ short unk_22;
+    /* 0x20 */ short bank_index;
+    /* 0x22 */ short sequence_slot;
     /* 0x24 */ unsigned char pad_24[2];
     /* 0x26 */ short pending_selection;
     /* 0x28 */ unsigned char cd_mode;

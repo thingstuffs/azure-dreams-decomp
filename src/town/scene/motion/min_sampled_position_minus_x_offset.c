@@ -2,6 +2,7 @@
 #include "town/scene/motion/offset_queries.h"
 #include "town/map.h"
 #include "town/scene/motion.h"
+#include "town/scene/motion/offset_sample_data.h"
 
 
 

@@ -1,4 +1,5 @@
 #include "dungeon/effect/particle.h"
+#include "dungeon/effect/screen.h"
 #include "shared/game_work.h"
 #include "shared/gpu_packets.h"
 #include "sdk/libc.h"
@@ -124,7 +125,6 @@ typedef union SignedProduct {
     } words;
 } SignedProduct;
 
-extern void apply_attack_power_and_element_effects(void *, s32, u8, s32, s32, void *, s32);
 
 #include "dungeon/effect/sprite/shared_entries.h"
 

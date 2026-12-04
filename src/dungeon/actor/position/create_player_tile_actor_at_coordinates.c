@@ -99,7 +99,7 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
             tail->unk_8C.address = &actor_motion_resume_address;
             tail->unk_B4.halves.high.s = 0x10;
             state->flags1C |= 0x40000;
-            tail->unk_90.parts.high = -0x20;
+            tail->height_offset.parts.high = -0x20;
             tail->unk_AC.value = tint;
         }
         create_source_linked_fading_effect(result_word4, tint_arg);

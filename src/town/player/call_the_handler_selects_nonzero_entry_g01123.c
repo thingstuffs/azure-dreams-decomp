@@ -7,7 +7,7 @@
 
 /* Call the handler when the record selects a nonzero entry. */
 void dispatch_selected_entry_if_nonzero(s32 *entries, TownPlayerRecord *record, void *ptr2) {
-    if (entries[record->unk_16] != 0) {
+    if (entries[record->sprite_mode] != 0) {
         forward_selected_entry_value(entries, record, ptr2);
     }
 }
@@ -34,7 +34,7 @@ void store_entry_and_set_frame(s32 value, TownPlayerRecord *record, void *destin
 
 /* Passes the selected nonzero table value to store_entry_and_set_frame. */
 void forward_selected_entry_value(s32 *values, TownPlayerRecord *selector, void *ptr2) {
-    s32 value = values[selector->unk_16];
+    s32 value = values[selector->sprite_mode];
     if (value != 0) {
         store_entry_and_set_frame(value, selector, ptr2);
     }

@@ -36,7 +36,7 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
     state = controller_in->action_phase;
     switch (state) {
     case 0:
-        controller_in->unk_90.value += 0x100000;
+        controller_in->height_offset.value += 0x100000;
         if (!(sprite->flags & 0xE000)) {
             return;
         }

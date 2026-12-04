@@ -193,7 +193,7 @@ typedef struct ActorRecord {
     /* 0x018 */ int experience; /* accumulated experience, compared with the next-level requirement */
     /* 0x01C */ unsigned int flags1C; /* current side, attachment, movement and active-status bits; see shared/actor_status_flags.h; unsigned by opposite-sign compile trial (every function identical, 7 value casts drop) */
     /* 0x020 */ short attack_power; /* the attacker's power for one attack, not a base stat: prepare_directional_attack stores (current_attack + the weapon bonus) * 2 plus a random 0..2, damage resolution scales it for element and height before deriving the target HP delta, apply_spell_element_bonus takes the weapon part out again */
-    /* 0x022 */ unsigned short defense_power; /* the target's defence for one hit, derived per hit: its current_defense plus the shield bonus, halved under the frog status and raised to 1 when zero; both damage functions read it signed (copy_entity_record also copies the halfword with the actor snapshot) */
+    /* 0x022 */ short defense_power; /* the target's defence for one hit, derived per hit: its current_defense plus the shield bonus, halved under the frog status and raised to 1 when zero; both damage functions read it signed and use an unsigned halfword before the frog-status shift (copy_entity_record also copies the halfword with the actor snapshot) */
     /* 0x024 */ unsigned char mp_fraction; /* low byte of the 8.8 current MP; spending, draining and feeding read and write mp_fraction..mp as one halfword, and a clamp to max_mp sets it to 0xFF */
     /* 0x025 */ unsigned char mp; /* current MP in whole points: the byte displays, max_mp clamps and empty-MP tests read */
     /* 0x026 */ unsigned char current_attack; /* current attack stat; restored from base_attack after temporary changes */
@@ -255,7 +255,7 @@ typedef struct ActorRecord {
     /* 0x090 */ union {
         int value;
         struct { unsigned short low; short high; } parts;
-    } unk_90; /* callback scratch word; its high half is signed (unsigned reads take value casts) */
+    } height_offset; /* height above ground_height: gravity and movement add velocity_z to the word and its high half to ground_height for motion z; the high half is signed (unsigned reads take value casts) */
     /* 0x094 */ short sprite_direction; /* the sprite direction frame shown, ((view angle + facing + 0x100) >> 9) & 7; the frame is reselected when it changes */
     /* 0x096 */ short action_timer; /* timed movement uses -1 to wait for animation flags and zero when the wait ends */
     /* 0x098 */ unsigned short action_state_flags;
@@ -342,7 +342,8 @@ typedef struct PlayerRecord {
     /* 0x0C0 */ struct DungeonItemEntry *saved_summoning_item; /* retained across the creature-save animation */
     unsigned char pad_C4[4];
     /* 0x0C8 */ void * wait_object; /* borrowed menu/selection/transition node; waiters test its header flag 0x8000, then clear this pointer */
-    /* 0x0CC */ unsigned char pad_CC[6];
+    /* 0x0CC */ unsigned char *action_frames;
+    unsigned char pad_D0[2];
     /* 0x0D2 */ unsigned char unk_D2;
     /* 0x0D3 */ unsigned char pad_D3[5];
     /* 0x0D8 */ int unk_D8;
@@ -354,13 +355,13 @@ typedef struct PlayerRecord {
     /* 0x0F8 */ unsigned char pad_F8[2];
     /* 0x0FA */ unsigned char familiar_slot_state[2]; /* the blue collar unlocks slot one, deployment checks the slot state */
     /* 0x0FC */ int dungeon_money; /* gold collected during this dungeon visit */
-    /* 0x100 */ short unk_100; /* signed: the destination-move handlers start the trap trigger when it is zero or more */
+    /* 0x100 */ short trap_index; /* signed: the destination-move handlers start the trap trigger when it is zero or more */
     /* 0x102 */ unsigned char special_attack;            /* player transition flag */
     /* 0x103 */ unsigned char pad_103[1];
     /* 0x104 */ ActorRecord *selected_familiar; /* selected familiar actor address during command selection; cleared when player input starts a new selection */
     /* 0x108 */ unsigned char pad_108[4];
     /* 0x10C */ unsigned short damage_reaction_flags;           /* completion/status bits of the timed sequence */
-    /* 0x10E */ unsigned char pad_10E[2];
+    /* 0x10E */ short action_frame_index;
     /* 0x110 */ struct DungeonItemEntry *pending_item_action; /* item whose use is deferred until the player's action runs; stored only when the owner is the player */
     /* 0x114 */ int upgrade_effect_color;                      /* word stores 0x202080 / 0x802020 before item-effect dispatch */
     /* 0x118 */ unsigned char pad_118[2];

@@ -164,9 +164,7 @@ typedef struct Row_819A1654_Blob24 {
 } __attribute__((packed)) Row_819A1654_Blob24;
 
 /* Advance the entity effect sequence, spawning particles and trails before cleanup. */
-void advance_sprite_animation_and_textures(void *);
 s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
-void select_record_entry_and_value(void *state, void *entries, short index);
 struct SpriteAttachmentEntry *get_sprite_attachment_vector(void *, void *, void *, s32);
 s32 func_8003DF74(void *, void *, void *, s32);
 s32 func_80069EF8(void);

@@ -33,7 +33,6 @@ void adjust_gpu_scratch_ring_size(int amount)
     gpu_scratch_ring_size = gpu_scratch_ring_size + amount;
 }
 
-typedef struct { u32 word; } PackedLoc;
 extern PackedLoc scene_texture_data_resource;
 
 /* Passes the global buffer to file_load_com. */

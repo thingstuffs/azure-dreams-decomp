@@ -1002,8 +1002,11 @@ void *find_eligible_actor_at_tile_and_height(Node *node, s32 x, s32 y_in, s16 va
 
 
 /* Find an eligible object at the tile within 64 units of the target height. */
-void *find_object_near_tile_height(s16 tile_x, s16 tile_y, s16 target_height)
+ActorRecord *find_object_near_tile_height(s32 tile_x_in, s32 tile_y_in, s32 target_height_in)
 {
+    s16 tile_x = tile_x_in;
+    s16 tile_y = tile_y_in;
+    s16 target_height = target_height_in;
     u16 flags;
     s32 height_delta;
     ActorRecord *first_object;
@@ -1039,8 +1042,10 @@ void *find_object_near_tile_height(s16 tile_x, s16 tile_y, s16 target_height)
 #include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 
 /* Finds an eligible entry at the requested coordinates after checking the tile to the left. */
-void *find_eligible_entry_at_coordinates(ActorRecord *entry, s16 x, s16 y)
+ActorRecord *find_eligible_entry_at_coordinates(ActorRecord *entry, s32 input_x, s32 input_y)
 {
+    s16 x = input_x;
+    s16 y = input_y;
     u16 tile_flags;
     ActorRecord *list_head;
     u16 tile_x;
@@ -1120,7 +1125,7 @@ void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
                             source->ground_height);
     if (spawned != (void *)0) {
         if ((spawned->flags & 0x80000) && source == *active_source) {
-            held_item_record.unk_00 = spawned->kind;
+            held_item_record.subtype = spawned->kind;
             held_item_record.kind = ITEM_KIND_FAMILIAR;
             state_code = 0x14;
             if (spawned->flags & 0x4000) {
@@ -1154,7 +1159,7 @@ void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
             *(s32 *)&held_item_record = entry_value;
         }
         entry->kind = 0;
-        entry->unk_00 = 0;
+        entry->subtype = 0;
         update_map_cell_flags_with_item_limit(x, y, TILE_HAS_ITEM);
         result = &created->body;
         flags34 = created->body.property_flags;

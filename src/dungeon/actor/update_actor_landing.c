@@ -39,7 +39,7 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
         motion_state->action_phase = (u8) (motion_state->action_phase + 1);
     case 1:
         frames_left = motion_state->action_timer;
-        motion_state->unk_90.value = (s32) (motion_state->unk_90.value
+        motion_state->height_offset.value = (s32) (motion_state->height_offset.value
             - motion_state->unk_A4.value);
         if (frames_left != 0) {
             target_x = map_entity->tile_x << 6;
@@ -54,10 +54,10 @@ void update_actor_landing(ActorRecord *motion_state, ObjectPosition *transform, 
                 + transform->velocity_z.v);
             transform->velocity_z.v = (transform->velocity_z.v + 0x48000);
         }
-        motion_state->unk_90.value = (s32) (motion_state->unk_90.value
+        motion_state->height_offset.value = (s32) (motion_state->height_offset.value
             + motion_state->unk_A4.value);
         if (motion_state->action_timer < 2) {
-            motion_state->unk_90.value = 0;
+            motion_state->height_offset.value = 0;
             motion_state->action_state_flags = (u16) (motion_state->action_state_flags & 0xFFF7);
             actor->flags1C = (actor->flags1C | ACTOR_GROUNDED);
             motion_state->action_phase = (u8) (motion_state->action_phase + 1);

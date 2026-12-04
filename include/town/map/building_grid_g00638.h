@@ -7,8 +7,6 @@
 #include "m2c_compat.h"
 #include "town/map/variant_data.h"
 
-/* Image IDs used by the building grid exceed four; the full table bound is unknown. */
-extern u16 *D_800D1868[];
 /* 128-by-128 tile IDs shared by the town map and building grid. */
 extern u16 town_tile_grid[];
 
@@ -43,6 +41,5 @@ typedef struct {
 } TownFourWords;
 
 extern TownFourWords D_800895F0;
-extern Event6 D_800D1910[];
 
 #endif

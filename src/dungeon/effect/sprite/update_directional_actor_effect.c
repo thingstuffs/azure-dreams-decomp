@@ -1,5 +1,6 @@
 /* Timed target effects, textured quad rendering, scattered fragments, and segment animation. */
 #include "dungeon/effect/sprite/update_directional_actor_effect.h"
+#include "dungeon/effect/screen.h"
 #include "shared/gpu_packets.h"
 #include "slus.h"
 #include "shared/sprite_frame_state.h"
@@ -29,7 +30,6 @@ typedef struct S_81988800_4 {
 
 extern M2C_UNK D_80024D58;
 
-extern void apply_attack_power_and_element_effects();
 
 void update_directional_actor_effect(TimedTargetHitSpellBody *state_data, ObjectPosition *position_data);
 
@@ -170,8 +170,8 @@ loop:
         }
 
         if ((reference_tile_object.sprite_flags & 0x8000) || state_data->ticks_left < 0) {
-            if (state_data->unk_52 & 0x8000) {
-                state_data->unk_52 &= 0x7FFF;
+            if (state_data->child_active_flags & 0x8000) {
+                state_data->child_active_flags &= 0x7FFF;
             } else {
                 g_dungeon_status.active_actor = 0;
                 g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -331,7 +331,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
     s32 state;
 
     obj->age++;
-    obj->spell->unk_52 |= 0x8000;
+    obj->spell->child_active_flags |= 0x8000;
     state_count = -1;
 
     state = obj->phase;
@@ -431,8 +431,8 @@ void mark_referenced_object_and_update_flags(FragmentSpawningEffectBody *entry, 
     TimedTargetHitSpellBody *object;
 
     object = entry->spell;
-    object->unk_52 =
-        (u16)(object->unk_52 | 0x8000);
+    object->child_active_flags =
+        (u16)(object->child_active_flags | 0x8000);
     advance_sprite_animation_and_textures(target);
     if (target->flags & 0x6000) {
         NODE_HEADER(entry)->flags |= NODE_REMOVE;

@@ -41,6 +41,7 @@ s32 run_beldo_large_action_script(ActorRecord *entity, ObjectPosition *action_va
     s32 next_phase;
     s32 opcode;
     long sequence_index;
+    u8 *frame;
     u8 *sequence;
     u8 *start_sequence;
     u8 *old_sequence;
@@ -151,8 +152,8 @@ top:
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                 (*(u8 **)&aux->frameTable) = start_sequence;
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                sequence_index += (long)start_sequence;
-                select_sprite_entry(aux, *(u8 *)sequence_index, aux->unk_04);
+                frame = sequence_index + start_sequence;
+                select_sprite_entry(aux, *frame, aux->unk_04);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
@@ -170,8 +171,8 @@ top:
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                 sequence = ((*(u8 **)&aux->frameTable) = beldo_large_frame_set_1);
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                sequence_index += (long)sequence;
-                select_sprite_entry(aux, *(u8 *)sequence_index, 0);
+                frame = sequence_index + sequence;
+                select_sprite_entry(aux, *frame, 0);
                 entity->action_phase++;
                 break;
             }
@@ -196,8 +197,8 @@ top:
                 angle_base = &g_game_work.view.camera_rotation.parts.viewAngle;
                 (*(u8 **)&aux->frameTable) = event_sequence;
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
-                sequence_index += (long)event_sequence;
-                select_sprite_entry(aux, *(u8 *)sequence_index, aux->unk_04);
+                frame = sequence_index + event_sequence;
+                select_sprite_entry(aux, *frame, aux->unk_04);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;

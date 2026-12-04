@@ -111,7 +111,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
         body->fall_ticks++;
     }
 
-    body->unk_90.value += position->velocity_z.v;
+    body->height_offset.value += position->velocity_z.v;
 
     if (!(body->action_state_flags & 4)) {
         floor_height = sample_terrain_surface_height(position->x.w.i,
@@ -119,13 +119,13 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
                               (s16)(actor->ground_height - 0x20));
         if (floor_height < 0x200) {
             actor_height = actor->ground_height;
-            if (body->unk_90.parts.high + actor_height < floor_height) {
+            if (body->height_offset.parts.high + actor_height < floor_height) {
                 actor->flags1C &= 0xF7FFFFFF;
             } else {
                 if (floor_height >= actor_height) {
-                    body->unk_90.value = 0;
+                    body->height_offset.value = 0;
                 } else {
-                    body->unk_90.parts.high = floor_height - actor->ground_height;
+                    body->height_offset.parts.high = floor_height - actor->ground_height;
                 }
 
                 position->velocity_z.v = 0;
@@ -139,7 +139,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
                     (sprite->tile_x << 6) | 0x20,
                     (sprite->tile_y << 6) | 0x20,
                     (s16)(actor->ground_height - 0x20));
-                body->unk_90.parts.high +=
+                body->height_offset.parts.high +=
                     actor->ground_height - floor_height;
                 actor->ground_height = floor_height;
             }
@@ -151,7 +151,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
     }
 
     position->z.w.i =
-        actor->ground_height + body->unk_90.parts.high;
+        actor->ground_height + body->height_offset.parts.high;
     sprite->flags |= 0x40;
 
 }

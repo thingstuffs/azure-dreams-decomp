@@ -42,7 +42,7 @@ void *create_kewne_actor_at_tile(s16 entity_id, s16 tile_x, u16 tile_y, u16 heig
         entity->action_id = 0xFF;
         entity->route_room = -1;
         entity->unk_8C.address = kewne_uncached_action_resume_address;
-        entity->unk_90.parts.high = -0x20;
+        entity->height_offset.parts.high = -0x20;
         entity->species = 0x39;
         entity->flags1C |= 0x40000;
         try_move_actor_to_valid_position(entity, position, tile_state, entity);
@@ -362,7 +362,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                     scan_group = 2;
                                                     scan_10 = GAME_STATE;
                                                     do {
-                                                        if ((scan_10->items[scan_index_10].kind == scan_kind) && (scan_10->items[scan_index_10].unk_00 == scan_group)) {
+                                                        if ((scan_10->items[scan_index_10].kind == scan_kind) && (scan_10->items[scan_index_10].subtype == scan_group)) {
                                                             queue_pool_service_script(&D_8006F6B9);
                                                             entity->pending_turn_updates = 0U;
                                                             actor_in->action_phase = 0;
@@ -382,7 +382,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                         scan_group = 0x15;
                                                         scan_80 = GAME_STATE;
                                                         do {
-                                                            if ((scan_80->items[scan_index_80].kind == scan_kind) && (scan_80->items[scan_index_80].unk_00 == scan_group)) {
+                                                            if ((scan_80->items[scan_index_80].kind == scan_kind) && (scan_80->items[scan_index_80].subtype == scan_group)) {
                                                                 queue_pool_service_script(&D_8006FFB7);
                                                                 entity->pending_turn_updates = 0U;
                                                                 actor_in->action_phase = 0;
@@ -402,7 +402,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                                                             scan_group = 1;
                                                             scan_100 = GAME_STATE;
                                                             do {
-                                                                if ((scan_100->items[scan_index_100].kind == scan_kind) && ((scan_type = scan_100->items[scan_index_100].unk_00) == scan_group)) {
+                                                                if ((scan_100->items[scan_index_100].kind == scan_kind) && ((scan_type = scan_100->items[scan_index_100].subtype) == scan_group)) {
                                                                     queue_pool_service_script(&D_800703D9);
                                                                     entity->pending_turn_updates = 0U;
                                                                     actor_in->action_phase = 0;
@@ -629,7 +629,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         } else {
             actor_in->fall_ticks = 0;
         }
-        actor_in->unk_90.value = (s32) (actor_in->unk_90.value
+        actor_in->height_offset.value = (s32) (actor_in->height_offset.value
             + motion_in->velocity_z.v);
         facing = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
         sprite_facing = facing;
@@ -682,14 +682,14 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                     }
                 }
                 if (!(actor_in->action_state_flags & 8)) {
-                    tail_acc = (u16)actor_in->unk_90.parts.high;
-                    height = actor_in->unk_90.parts.high;
+                    tail_acc = (u16)actor_in->height_offset.parts.high;
+                    height = actor_in->height_offset.parts.high;
                     if (height >= -0x1F) {
                         final_tail_value = tail_acc - 8;
-                        actor_in->unk_90.parts.high = final_tail_value;
+                        actor_in->height_offset.parts.high = final_tail_value;
                     } else if (height < -0x28) {
                         final_tail_value = tail_acc + 8;
-                        actor_in->unk_90.parts.high = final_tail_value;
+                        actor_in->height_offset.parts.high = final_tail_value;
                     }
                 }
             } else {
@@ -699,14 +699,14 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                 landing_offset = actor_in->unk_A0.value;
                 actor_in->unk_9E = 0U;
                 actor_in->unk_A0.value = 0;
-                actor_in->unk_90.value = (s32) (actor_in->unk_90.value
+                actor_in->height_offset.value = (s32) (actor_in->height_offset.value
                     - landing_offset);
                 if (!(actor_in->action_state_flags & 8)) {
                     landing_delta = sample_terrain_surface_height(((u16) motion_in->x.w.i),
                         ((u16) motion_in->y.w.i), entity->ground_height - 0x20)
                         - (u16)entity->ground_height;
-                    if ((s16) landing_delta < actor_in->unk_90.parts.high) {
-                        actor_in->unk_90.parts.high = landing_delta;
+                    if ((s16) landing_delta < actor_in->height_offset.parts.high) {
+                        actor_in->height_offset.parts.high = landing_delta;
                         actor_in->fall_ticks = 0;
                         motion_in->velocity_z.v = 0;
                         entity->flags1C |= 0x08000000;
@@ -729,14 +729,14 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                 bob_offset = actor_in->unk_A0.value;
                 actor_in->unk_9E = 0U;
                 actor_in->unk_A0.value = 0;
-                actor_in->unk_90.value = (s32) (actor_in->unk_90.value
+                actor_in->height_offset.value = (s32) (actor_in->height_offset.value
                     - bob_offset);
                 if (!(actor_in->action_state_flags & 8)) {
                     ground_delta = sample_terrain_surface_height(((u16) motion_in->x.w.i),
                         ((u16) motion_in->y.w.i), entity->ground_height - 0x20)
                         - (u16)entity->ground_height;
-                    if ((s16) ground_delta < actor_in->unk_90.parts.high) {
-                        actor_in->unk_90.parts.high = ground_delta;
+                    if ((s16) ground_delta < actor_in->height_offset.parts.high) {
+                        actor_in->height_offset.parts.high = ground_delta;
                         actor_in->fall_ticks = 0;
                         motion_in->velocity_z.v = 0;
                         entity->flags1C |= 0x08000000;
@@ -764,14 +764,14 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
                     }
                 }
                 if (!(actor_in->action_state_flags & 8)) {
-                    tail_acc = (u16)actor_in->unk_90.parts.high;
-                    height = actor_in->unk_90.parts.high;
+                    tail_acc = (u16)actor_in->height_offset.parts.high;
+                    height = actor_in->height_offset.parts.high;
                     if (height >= -0x1F) {
                         final_tail_value = tail_acc - 8;
-                        actor_in->unk_90.parts.high = final_tail_value;
+                        actor_in->height_offset.parts.high = final_tail_value;
                     } else if (height < -0x28) {
                         final_tail_value = tail_acc + 8;
-                        actor_in->unk_90.parts.high = final_tail_value;
+                        actor_in->height_offset.parts.high = final_tail_value;
                     }
                 }
             }
@@ -782,13 +782,13 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
             ground_height = sample_terrain_surface_height((sprite->tile_x << 6) | 0x20,
                 (sprite->tile_y << 6) | 0x20, entity->ground_height - 0x20);
             if (ground_height < 0x200) {
-                actor_in->unk_90.parts.high = actor_in->unk_90.parts.high
+                actor_in->height_offset.parts.high = actor_in->height_offset.parts.high
                     + (entity->ground_height - ground_height);
                 entity->ground_height = ground_height;
             }
         }
         motion_in->z.w.i = (s16) ((entity->ground_height
-            + actor_in->unk_90.parts.high) - actor_in->unk_A0.parts.high);
+            + actor_in->height_offset.parts.high) - actor_in->unk_A0.parts.high);
         sprite->flags = (u16) (sprite->flags | 0x40);
     }
     return;

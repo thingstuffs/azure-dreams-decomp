@@ -45,6 +45,15 @@ typedef struct TownEntryStatus {
     u8 pad_05[3];
 } TownEntryStatus;
 
+/* The theater event starts the current entry's countdown before changing maps. */
+typedef struct TownTheaterEntry {
+    u8 pad_00;
+    u8 countdown;
+    u8 pad_02[6];
+} TownTheaterEntry;
+
+void decrement_entry_counter_if_flag(void);
+
 typedef struct TownSceneCopiedState {
     u8 pad0[0x20];
     s32 unk20;
@@ -61,6 +70,5 @@ extern s32 scene_saved_choice_index;
 /* The library scene names the middle halfword of its three dependency flag IDs here. */
 extern s16 scene_request_flag_id;
 
-extern u8 D_80019A6C[];
 extern s32 D_80019A70[];
 #endif

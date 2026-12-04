@@ -1,0 +1,10 @@
+#ifndef TOWN_PERSON_AIRBORNE_HEADING_TABLES_H
+#define TOWN_PERSON_AIRBORNE_HEADING_TABLES_H
+
+#include "common.h"
+
+extern s32 D_800D6290[];
+extern s32 D_800D6ABC;
+extern s32 D_800D6AD0;
+
+#endif

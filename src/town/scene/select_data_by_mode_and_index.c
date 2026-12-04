@@ -5,6 +5,7 @@
 #include "town/scene.h"
 
 #include "shared/object_node.h"
+#include "town/scene/restaurant_mode_responses.h"
 extern u8 scene_selector_one_mode_three_data[];
 extern u8 scene_selector_one_default_data[];
 

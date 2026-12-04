@@ -13,10 +13,10 @@ void expire_effect_at_unit_scale(ParticleCleanupEffectBody *state, ObjectPositio
     s32 remaining_ticks;
     SpriteFrameState *scale = scale_data;
 
-    state->unk_02 -= 1;
+    state->timer -= 1;
     scale->scale_x = 0x1000;
     scale->scale_y = 0x1000;
-    remaining_ticks = state->unk_02;
+    remaining_ticks = state->timer;
     particle_update_flag = 1;
     if (remaining_ticks <= 0) {
         NODE_HEADER(state)->flags |= NODE_REMOVE;
@@ -51,7 +51,7 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *state, void *positio
         return;
     }
 
-    state->unk_02--;
+    state->timer--;
     if (state->bob_phase == 0) {
         state->bob_phase = 1;
         position->z.v += -0x20000;
@@ -64,18 +64,18 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *state, void *positio
     visual->flags &= 0xFF7F;
     linked_visual->unk_14 |= 0x80;
 
-    ticks_left = state->unk_02;
+    ticks_left = state->timer;
     if (ticks_left < 0x3C) {
         visual->color.c.b = (((0x3C - ticks_left) << 6) / 60) + 0x40;
-        visual->color.c.g = (((0x3C - state->unk_02) << 6) / 60) + 0x40;
-        visual->color.c.r = (((0x3C - state->unk_02) << 6) / 60) + 0x40;
+        visual->color.c.g = (((0x3C - state->timer) << 6) / 60) + 0x40;
+        visual->color.c.r = (((0x3C - state->timer) << 6) / 60) + 0x40;
     } else {
         visual->color.c.b = (((ticks_left - 0x3C) << 6) / 60) + 0x40;
-        visual->color.c.g = (((state->unk_02 - 0x3C) << 6) / 60) + 0x40;
-        visual->color.c.r = (((state->unk_02 - 0x3C) << 6) / 60) + 0x40;
+        visual->color.c.g = (((state->timer - 0x3C) << 6) / 60) + 0x40;
+        visual->color.c.r = (((state->timer - 0x3C) << 6) / 60) + 0x40;
     }
 
-    if (state->unk_02 <= 0) {
+    if (state->timer <= 0) {
         u16 linked_flags;
 
         ((Row_818FEF80_S_818FEF80_0_pre *)state)[-1].unk_00 |= 0x8000;
@@ -172,27 +172,27 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
         draw_transformed_sprite_with_clip_rect(effect->still_child, &tile_rect, draw_pos, 0, 1);
 
         draw_pos[0] = moving_rect.x + (moving_rect.w >> 1) - 6;
-        rounded_frame = effect->unk_02;
+        rounded_frame = effect->timer;
         y_offset = (rounded_frame / 4) - 0x4E;
         draw_pos[1] = moving_rect.y - y_offset;
         draw_transformed_sprite_with_clip_rect(effect->animated_child, &moving_rect, draw_pos, 1, 1);
 
-        frame = effect->unk_02;
+        frame = effect->timer;
         if (frame < 0x15) {
             ((SpriteFrameState *)render_state)->color.c.b = (frame << 7) / 20;
-            ((SpriteFrameState *)render_state)->color.c.g = (effect->unk_02 << 7) / 20;
-            ((SpriteFrameState *)render_state)->color.c.r = (effect->unk_02 << 7) / 20;
+            ((SpriteFrameState *)render_state)->color.c.g = (effect->timer << 7) / 20;
+            ((SpriteFrameState *)render_state)->color.c.r = (effect->timer << 7) / 20;
         }
-        if (effect->unk_02 >= 0x51) {
-            ((SpriteFrameState *)render_state)->color.c.b = ((0x64 - effect->unk_02) << 7) / 20;
-            ((SpriteFrameState *)render_state)->color.c.g = ((0x64 - effect->unk_02) << 7) / 20;
-            ((SpriteFrameState *)render_state)->color.c.r = ((0x64 - effect->unk_02) << 7) / 20;
+        if (effect->timer >= 0x51) {
+            ((SpriteFrameState *)render_state)->color.c.b = ((0x64 - effect->timer) << 7) / 20;
+            ((SpriteFrameState *)render_state)->color.c.g = ((0x64 - effect->timer) << 7) / 20;
+            ((SpriteFrameState *)render_state)->color.c.r = ((0x64 - effect->timer) << 7) / 20;
         }
 
-        next_frame = (u16)effect->unk_02 + 1;
-        effect->unk_02 = next_frame;
+        next_frame = (u16)effect->timer + 1;
+        effect->timer = next_frame;
         if (next_frame >= 0x65) {
-            effect->unk_02 = 0;
+            effect->timer = 0;
             effect->unk_00++;
             ((Row_818FF19C_S_818FF19C_3 *)effect->spawner)->unk_90 = 1;
             NODE_HEADER(effect)->flags |= NODE_REMOVE;
@@ -222,7 +222,7 @@ void create_owner_linked_mirrored_sprite(void *effect, ObjectPosition *source_po
         body->actor = owner->actor;
         body->target = owner->actor->target;
         body->owner = owner;
-        node->header.update_callback = &D_80024750;
+        node->header.update_callback = &finish_timed_visual_effect;
         register_node(&node->header, project_sprite_chain);
         sprite = node->header.sprite;
         sprite->tpage_abr = 0x20;

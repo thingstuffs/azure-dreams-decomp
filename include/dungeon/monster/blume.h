@@ -68,14 +68,12 @@ void resume_blume_actions_after_fade_in(ActorRecord *actor, ObjectPosition *moti
 
 void resume_blume_actions_after_terrain_interpolation(ActorRecord *actor, ObjectPosition *motion, SpriteFrameState *tile, ActorRecord *height);
 
-extern u8 D_8017540C[];
 
 extern u8 blume_hop_direction_frames[];
 extern u8 blume_landing_direction_frames[];
 extern u8 blume_particle_frames[];
 extern u8 blume_spell_effect_commands[12];
 extern u8 blume_strike_direction_frames[];
-extern u8 blume_target_action_direction_frames;
 extern u8 blume_hurt_direction_frames[];
 extern u8 blume_spell_direction_frames[];
 extern u8 blume_wait_direction_frames[];

@@ -119,7 +119,7 @@ extern s32 town_door_collision_bounds;
 extern ListHead active_node_list_head;
 extern s32 dungeon_entrance_door_key;
 extern DoorTransitionEffect door_transition_state;
-extern s16 current_dungeon_floor;
+#include "shared/dungeon_floor.h"
 
 
 

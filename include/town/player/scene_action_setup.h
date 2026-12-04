@@ -27,5 +27,4 @@ struct TownObjectRecord;
 void initialize_player_linked_record(struct TownPlayerRecord *object, struct ObjectPosition *unused_position, struct SpriteFrameState *sprite);
 void advance_player_state(struct TownObjectRecord *actor, struct ObjectPosition *position, struct SpriteFrameState *output);
 
-extern u8 stopped_target_action_direction_frames[];
 #endif

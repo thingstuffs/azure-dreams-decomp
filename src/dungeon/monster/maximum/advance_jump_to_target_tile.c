@@ -38,7 +38,7 @@ void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, 
                         /* fall through */
     case 1:
         frames_left = motion->action_timer;
-        motion->unk_90.value -= motion->unk_A4.value;
+        motion->height_offset.value -= motion->unk_A4.value;
         if (frames_left != 0) {
             s32 coord;
             s32 axis_origin;
@@ -54,9 +54,9 @@ void advance_jump_to_target_tile(ActorRecord *motion, ObjectPosition *position, 
             motion->unk_A4.value += position->velocity_z.v;
             position->velocity_z.v += 0x40000;
         }
-        motion->unk_90.value += motion->unk_A4.value;
+        motion->height_offset.value += motion->unk_A4.value;
         if (motion->action_timer < 3) {
-            motion->unk_90.value = 0;
+            motion->height_offset.value = 0;
             motion->action_state_flags &= 0xFFF7;
             entity->flags1C |= ACTOR_GROUNDED;
             motion->action_phase++;

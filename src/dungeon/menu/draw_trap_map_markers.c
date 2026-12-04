@@ -13,7 +13,7 @@ void draw_trap_map_markers(void) {
 
     begin_map_marker_draw();
     for (i = 0; i < 0x20; i++) {
-        if ((floor_objects[i].kind != 0) && (floor_objects[i].unk_00 != 0) &&
+        if ((floor_objects[i].kind != 0) && (floor_objects[i].subtype != 0) &&
             !(floor_objects[i].flags & 0x40)) {
             create_map_marker(dungeon_floor_object_positions[i].x, dungeon_floor_object_positions[i].y,
                           0x802080, FLOOR_TRAPS_VISIBLE, i);

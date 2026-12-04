@@ -393,10 +393,6 @@ typedef struct CL_CC5000_80174724_S_80C96F24_0 {
 
 
 
-typedef struct {
-    u8 bytes[12];
-} CL_CC5000_80174724_Copy12;
-
 extern void *memcpy(void *, const void *, u32);
 
 /* Create three bands of eight effect segments around the supplied position. */
@@ -495,7 +491,6 @@ extern CL_CC5000_80172BCC_Copy12 block_slot_d_spell_sprite_source;
 extern u8 block_slot_d_image_load_done;
 extern u8 block_slot_d_effect_load_done;
 extern s32 block_slot_d_replacement_source_word;
-extern void select_record_entry_and_value(void *state_data, void *entry_data, short index);
 extern void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 extern void *allocate_list_node(s32, void *);
 #include "engine/graphics.h"
@@ -507,10 +502,8 @@ extern s32 register_node(ObjectNodeHeader *, void *);
 extern void unlink_node(void *node);
 extern void select_sprite_entry(void *, s16, s16);
 extern void func_80047784(void *, s16, s16);
-extern void advance_sprite_animation_and_textures(void *entity);
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
 extern void unlink_entity_node(struct EntityLinkNode *node);
-extern s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern s16 check_diagonal_side_height(s32 direction, s16 tile_x, s16 tile_y, s16 height);
@@ -545,7 +538,6 @@ extern s32 update_actor_hop_and_shrink(struct ActorRecord *,struct ObjectPositio
 extern s32 interpolate_actor_to_terrain_tile(void *,void *,void *,void *);
 extern s32 propagate_actor_action_flag(void *,void *,void *,void *);
 extern s32 update_actor_transform_from_parent(void *, void *, void *, void *);
-extern s32 update_actor_fade_in(ActorRecord *object, ObjectPosition *unused, SpriteFrameState *effect);
 extern void spend_actor_mp(void *, s32);
 
 extern void * create_status_linked_render_effect(struct ObjectPosition *source_pos, s32 render_param, s16 initial_state, s8 *status);

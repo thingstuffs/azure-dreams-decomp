@@ -1,5 +1,6 @@
 #ifndef SLUS_H
 #define SLUS_H
+#include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "sdk/libspu.h"
 
@@ -28,7 +29,6 @@ struct VtableObj;
 void initialize_memory_card_services(s32 enable_pad);
 void zero_words(void *dst, s32 count);
 void copy_words_forward(int *dst, int *src, int count);
-void select_record_entry_and_value(void *state, void *entries, short index);
 void swap_int_values(int *left, int *right);
 #include "shared/slus_cd_callback.h"
 int identity_int(int value);
@@ -44,7 +44,6 @@ void append_terminated_runtime_word(void (*value)(void));
 void apply_actor_template_and_class(void *entity, int value, void *source);
 int draw_linked_lit_meshes(void *body, struct ObjectPosition *position, struct SpriteFrameState *sprite);
 short draw_linked_sprites_and_narrow_result(void *payload, struct ObjectPosition *coords, struct SpriteFrameState *record);
-void advance_sprite_animation_and_textures(void *entity);
 void clear_sprite_work_table(void);
 void *get_sprite_resource_slot_buffer(s32 index);
 int get_image_palette_address(int value);

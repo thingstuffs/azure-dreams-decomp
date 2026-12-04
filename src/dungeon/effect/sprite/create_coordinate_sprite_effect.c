@@ -1,4 +1,5 @@
 /* Positioned sprite creation, radial height cycling, randomized rotation, and actor value changes. */
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/effect/sprite.h"
 #include "dungeon/effect/sprite/create_coordinate_sprite_effect.h"
 #include "shared/entity.h"

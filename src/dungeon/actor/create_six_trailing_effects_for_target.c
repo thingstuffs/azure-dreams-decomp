@@ -25,39 +25,11 @@ extern void * create_offset_sprite_object_with_z();
 
 extern TableEntry linked_effect_direction_entries[];
 
-typedef struct S_80026A84_1 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    s32 * unk_10;
-    u8 pad_14[0xC];
-    void * unk_20;
-} S_80026A84_1;
-
-   /* arg0 in create_six_trailing_effects_for_target */
-
-typedef struct S_80026A84_5 {
-    u8 pad_00[0x4];
-    void *unk_04; /* owner body read by update_trailing_effect_animation */
-    void * unk_08;
-    u8 pad_0C[0x5A];
-    s16 unk_66;
-    u8 pad_68[0x6];
-    s16 unk_6E;
-} S_80026A84_5;
-
-typedef struct S_80026A84_6 {
-    u8 pad_00[0x24];
-    u16 unk_24;
-    u16 unk_26;
-    u16 unk_28;
-} S_80026A84_6;
-
 /* Creates six linked effects at an offset from the origin and initializes their points. */
 void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, void *effect_param, SpriteFrameState *source)
 {
     SVECTOR offset;
-    void (*callback)(ActorTrailWork *, TrailMotion *, SpriteFrameState *);
+    void (*callback)(ActorTrailWork *, ObjectPosition *, SpriteFrameState *);
     TableEntry *effect_entry;
     s32 effect_index;
     s32 point_index;
@@ -65,9 +37,9 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
     u16 coord_y;
     SpriteFrameState *render_data;
     ObjectPosition *effect_pos;
-    S_80026A84_5 *effect_data;
+    ActorTrailWork *effect_data;
     ObjectNodeHeader *effect;
-    void *chain_head;
+    ObjectNodeHeader *chain_head;
 
     chain_head = NULL;
     offset.vx = offset.vy = 0;
@@ -99,17 +71,17 @@ void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosit
             render_data->scale_y = 0x1000;
             render_data->scale_x = 0x1000;
             render_data->flags = render_data->flags | 0xC;
-            ((S_80026A84_1 *)effect)->unk_20 = target_pos;
-            effect_data->unk_04 = effect_param;
-            effect_data->unk_66 = 0x20;
-            effect_data->unk_6E = effect_index;
+            effect_data->target = (TrailVector *)target_pos;
+            effect_data->owner = (ActorRecord *)effect_param;
+            effect_data->timer.s = 0x20;
+            effect_data->shade_offset.s = effect_index;
             do {
-                ((S_80026A84_6 *)((u8 *)effect_data + point_index * 8))->unk_24 = ((u16)(effect_pos->x.w.i));
-                ((S_80026A84_6 *)((u8 *)effect_data + point_index * 8))->unk_26 = ((u16)(effect_pos->y.w.i));
-                ((S_80026A84_6 *)((u8 *)effect_data + point_index * 8))->unk_28 = ((u16)(effect_pos->z.w.i));
+                effect_data->history[point_index].x = ((u16)(effect_pos->x.w.i));
+                effect_data->history[point_index].y = ((u16)(effect_pos->y.w.i));
+                effect_data->history[point_index].z = ((u16)(effect_pos->z.w.i));
                 point_index += 1;
             } while (point_index < 8);
-            effect_data->unk_08 = chain_head;
+            effect_data->follow = chain_head;
             chain_head = effect;
         }
         effect_index += 1;

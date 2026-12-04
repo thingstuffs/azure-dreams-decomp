@@ -8,7 +8,7 @@
       "view_bytes": 2,
       "owner": "resident_runtime:slus",
       "evidence": "docs/evidence/dungeon_actor_action_control_dispatch_g00352.imports.json",
-      "declaration": "include/dungeon/actor/action_control_dispatch_g00352.h"
+      "declaration": "include/shared/dungeon_floor.h"
     },
     "D_80082E6B": {
       "symbol": "D_80082E6B",

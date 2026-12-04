@@ -110,7 +110,6 @@ extern void copy_window_params(void *, u32); /* Unprototyped: uses the value as 
 struct Container;
 struct Source;
 extern void func_800375C0(struct Container *container, struct Source *source);
-extern void select_record_entry_and_value(void *state, void *entries, short index);
 extern void unlink_node_if_registered(void *);
 extern u8 town_map_tag;
 extern u8 D_80037714;
@@ -120,7 +119,6 @@ extern u8 town_map_countdown_ticks[];
 extern TownMapUpdate D_800CFC44[];
 
 extern s32 town_map_state_values[];
-extern void advance_sprite_animation_and_textures(void *entity);
 extern u8 town_map_cancel_script[];
 extern u8 town_map_confirm_script[];
 void process_pending_resource_load(void);

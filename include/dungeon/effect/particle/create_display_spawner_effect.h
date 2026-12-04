@@ -7,7 +7,7 @@
 struct TransitionState;
 typedef struct { u16 x, y, w, h; } Rect16;
 typedef struct { Rect16 rect[8]; } RectTable;
-typedef struct { u32 word[3]; } __attribute__((packed)) PackedVec3;
+#include "dungeon/effect/particle/display_copy_records.h"
 struct FreeSlotDisplayEffectBody;
 struct DisplaySpawnerEffectBody;
 struct SpriteFrameState;

@@ -41,7 +41,7 @@ void *allocate_flagged_object_node(s32 flags)
         active_node_list_head = node;
         node->next = active_head;
         if (active_head != 0) {
-            active_head->pprev = (ObjectNodeHeader **)node;
+            active_head->pprev = &node->next;
         }
 
         node->flags = flags | 0x4000;

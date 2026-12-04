@@ -114,7 +114,7 @@ void update_barong_turn_action(ActorRecord *body, ObjectPosition *position, Spri
             anim_sprite = sprite;
             anim_entry = event_table + direction_index;
             select_sprite_entry(anim_sprite, anim_entry[0], 0);
-            body->unk_90.value = 0;
+            body->height_offset.value = 0;
             return;
         }
 

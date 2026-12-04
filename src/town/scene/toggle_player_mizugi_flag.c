@@ -4,6 +4,7 @@
 #include "town/scene.h"
 #include "shared/town_root.h"
 #include "town/player/state.h"
+#include "town/scene/pool_scene_data.h"
 
 typedef struct TownCallback {
     u8 pad_00[0x218];

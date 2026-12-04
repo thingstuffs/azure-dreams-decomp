@@ -781,7 +781,7 @@ s32 draw_fading_linked_quads(ViperTrailBody *item)
 }
 
 extern void PushMatrix(void);
-extern void PopMatrix(void);
+#include "sdk/libgte_matrix.h"
 extern void SetRotMatrix(void *matrix);
 extern void SetTransMatrix(void *values);
 extern void RotTrans(void *vertex, void *coordinates, s32 *result);

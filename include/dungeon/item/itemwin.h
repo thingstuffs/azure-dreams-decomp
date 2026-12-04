@@ -20,20 +20,6 @@ typedef struct {
     ovl_1830850_818108B8_ItemRecord *records;
     u8 pad10[4];
 } ovl_1830850_818108B8_ItemCategory;
-typedef struct ovl_1830850_818108B8_S_800258B8_0 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    u8 pad_10[0x4];
-    s32 unk_14;
-    u8 pad_18[0x70];
-    s32 unk_88;
-} ovl_1830850_818108B8_S_800258B8_0;
-typedef struct ovl_1830850_818108B8_S_800258B8_1 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-    u8 pad_0C[0x10];
-    s32 unk_1C;
-} ovl_1830850_818108B8_S_800258B8_1;
 typedef struct ovl_1830850_818109CC_S_800259CC_2 {
     u8 pad_00[0x28];
     s32 unk_28;
@@ -84,6 +70,8 @@ typedef struct ItemWindowBody {
     struct ItemMenuPart **parts;
     s32 buffers[7];
     u8 *commands;
+    char text_backup[16];
+    char *item_text;
 } ItemWindowBody;
 typedef struct ovl_1830850_81811168_DungeonObj81811168 {
     u8 pad00[0xC];
@@ -99,7 +87,6 @@ typedef struct ovl_1830850_81811250_S_80026250_0 {
 extern DispatchFunc inventory_menu_handlers[];
 extern ovl_1830850_818108B8_ItemCategory item_category_groups[];
 extern void free_item_data_slot(int first_value, int second_value);
-extern void strcpy();
 extern s32 has_text_editor_content(s32);
 extern u8 inventory_default_entry_data[];
 extern void SD_Call(s32 value);
@@ -124,6 +111,7 @@ void dispatch_item_window_action(void *context, s32 handler_index);
 void set_item_window_cursor_row(struct ItemMenuPart **parts, s32 index);
 s32 inventory_menu_returns_zero(void *menu);
 void restore_item_text_before_edit(void *item_object);
+s32 store_item_text_if_changed(ItemWindowBody *window);
 void select_item_window_entry_data(void *object);
 s32 is_final_action_text_empty(Rec_func_80025850_arg0 *context);
 void handle_item_window_input(ItemWindowBody *menu);

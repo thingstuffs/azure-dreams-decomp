@@ -161,9 +161,9 @@ u16 right_gain_arg;
                 voice_request.f24 = 1;
             }
             voice_request.f20 = voice_request.f1c;
-            audio_voice_records[channel].unk_22 = tone_data->f04;
-            audio_voice_records[channel].unk_23 = tone_data->f05;
-            audio_voice_records[channel].unk_21 = tone_data->f0c;
+            audio_voice_records[channel].center_note = tone_data->f04;
+            audio_voice_records[channel].center_fine = tone_data->f05;
+            audio_voice_records[channel].pitch_bend_down = tone_data->f0c;
             tone_param = tone_data->f0d;
             audio_voice_records[channel].index = channel;
             audio_voice_records[channel].program_id = program;
@@ -171,13 +171,13 @@ u16 right_gain_arg;
             audio_voice_records[channel].note = (s16) (note_pitch >> 8);
             audio_voice_records[channel].channel = 0x11;
             audio_voice_records[channel].active = 1;
-            audio_voice_records[channel].unk_20 = tone_param;
-            audio_voice_records[channel].unk_14 = program_data[1];
-            audio_voice_records[channel].unk_16 = program_data[4];
-            audio_voice_records[channel].unk_15 = tone_data->f02;
-            audio_voice_records[channel].unk_17 = tone_data->f03;
+            audio_voice_records[channel].pitch_bend_up = tone_param;
+            audio_voice_records[channel].program_volume = program_data[1];
+            audio_voice_records[channel].program_pan = program_data[4];
+            audio_voice_records[channel].tone_volume = tone_data->f02;
+            audio_voice_records[channel].tone_pan = tone_data->f03;
             audio_voice_records[channel].bank_id = bank;
-            pan_total = (audio_bank_slots[(s16) bank].f1b + audio_voice_records[channel].unk_16) + audio_voice_records[channel].unk_17;
+            pan_total = (audio_bank_slots[(s16) bank].f1b + audio_voice_records[channel].program_pan) + audio_voice_records[channel].tone_pan;
             pan = pan_total - 0x80;
             if (pan < 0) {
                 pan = 0;
@@ -187,7 +187,7 @@ u16 right_gain_arg;
             }
             audio_voice_records[channel].unk_18 = pan;
             volume = audio_bank_slots[(s16) bank].f18;
-            volume = ((s32) ((volume * audio_voice_records[channel].unk_14) * audio_voice_records[channel].unk_15)) >> 7;
+            volume = ((s32) ((volume * audio_voice_records[channel].program_volume) * audio_voice_records[channel].tone_volume)) >> 7;
             if (pan >= 0x40) {
                 right_volume = volume;
                 left_volume = ((s32) ((0x40 - (pan & 0x3F)) * (right_volume << 1))) >> 7;

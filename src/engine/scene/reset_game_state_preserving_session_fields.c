@@ -19,9 +19,9 @@ void reset_game_state_preserving_session_fields(void)
     u16 saved_2098;
 
 
-    saved_3186 = GAME_STATE->options.unk_3186;
+    saved_3186 = GAME_STATE->options.toggle_flags;
     saved_3180 = GAME_STATE->options.option_color;
-    saved_3184 = GAME_STATE->options.unk_3184;
+    saved_3184 = GAME_STATE->options.draw_mode;
     saved_2d6e = GAME_STATE->message_speed;
     saved_2094 = GAME_STATE->familiar_direction[0];
     saved_2098 = GAME_STATE->familiar_ai_mode[0];
@@ -32,9 +32,9 @@ void reset_game_state_preserving_session_fields(void)
     *(SessionResetDefaultPair *)0x8001020C = *(SessionResetDefaultPair *)session_reset_default_pair;
     *(SessionResetDefaults *)0x80010238 = *(SessionResetDefaults *)session_reset_default_block;
 
-    GAME_STATE->options.unk_3186 = saved_3186;
+    GAME_STATE->options.toggle_flags = saved_3186;
     GAME_STATE->options.option_color = saved_3180;
-    GAME_STATE->options.unk_3184 = saved_3184;
+    GAME_STATE->options.draw_mode = saved_3184;
     GAME_STATE->message_speed = saved_2d6e;
     GAME_STATE->familiar_direction[0] = saved_2094;
     GAME_STATE->familiar_ai_mode[0] = saved_2098;

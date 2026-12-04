@@ -64,9 +64,9 @@ void audio_update_voice_vibrato(SoundVoiceRecord *envelope) {
             }
         }
         if (scaled_wave != 0) {
-            envelope->unk_3C = (scaled_wave / 1024);
+            envelope->vibrato_offset = (scaled_wave / 1024);
             return;
         }
-        envelope->unk_3C = 0;
+        envelope->vibrato_offset = 0;
     }
 }

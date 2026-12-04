@@ -27,32 +27,6 @@ typedef struct S_func_818DA800_1 {
     u16 unk_52;
 } S_func_818DA800_1;
 
-typedef struct S_func_818DA800_2 {
-    union {
-        s32 as_s32;
-        struct {
-            u8 pad_00[2];
-            u16 unk_02;
-        } half;
-    } unk_00;
-    union {
-        s32 as_s32;
-        struct {
-            u8 pad_04[2];
-            u16 unk_06;
-        } half;
-    } unk_04;
-    union {
-        s32 as_s32;
-        struct {
-            u8 pad_08[2];
-            u16 unk_0A;
-        } half;
-    } unk_08;
-    Fixed1616 unk_0C;
-    Fixed1616 unk_10;
-    Fixed1616 unk_14;
-} S_func_818DA800_2;
 
 typedef struct S_func_818DA800_5 {
     u8 pad_00[8];
@@ -92,10 +66,10 @@ typedef struct S_func_818DA800_11 {
 /* The module's entry pointer: the first word of its read-only data, at the row's own address
  * (retail 0x80024000, the row symbol add_flag_adjusted_target_value).  The phase table of the switch below follows
  * it at 0x80024008 (gcc's .align 3 for jump tables), and the code starts after the table. */
-void (*const dungeon_18fa800_entry)(S_func_818DA800_1 *, S_func_818DA800_2 *) = run_growing_target_effect;
+void (*const dungeon_18fa800_entry)(S_func_818DA800_1 *, ObjectPosition *) = run_growing_target_effect;
 
 /* Advances a targeted effect through movement, particle spawning, target interaction, and cleanup. */
-void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_2 *motion)
+void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *motion)
 {
     ActorRecord *actor;
     SpriteFrameState *actor_data;
@@ -103,7 +77,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
     void *resource_base;
     s32 actor_or_corner;
     SpriteFrameState *prim;
-    u8 * actor_header;
+    ObjectNodeHeader *actor_header;
     S_func_818DA800_8 *child_state;
     s16 timer;
     s32 phase;
@@ -113,10 +87,10 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
     timer = effect_state->unk_50;
     timer -= 1;
     phase = (s16)effect_state->unk_0A;
-    actor_data = ((S_func_818DA800_5 *)NODE_HEADER(actor))->unk_0C;
+    actor_data = NODE_HEADER(actor)->sprite;
     effect_state->unk_50 = timer;
 
-    actor_header = ((u8 *)actor - 0x20);
+    actor_header = NODE_HEADER(actor);
     switch (phase) {
     case 0:
     if ((((u16 *)effect_state->unk_04)[0] & 0x80) == 0) {
@@ -142,37 +116,33 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
         }
     }
 
-    motion->unk_00.half.unk_02 =
-        ((S_func_818DA800_2 *)((S_func_818DA800_5 *)(void *)actor_header)->unk_08)->unk_00.half.unk_02;
-    motion->unk_04.half.unk_06 =
-        ((S_func_818DA800_2 *)((S_func_818DA800_5 *)(void *)actor_header)->unk_08)->unk_04.half.unk_06;
-    motion->unk_08.half.unk_0A =
-        ((S_func_818DA800_2 *)((S_func_818DA800_5 *)(void *)actor_header)->unk_08)->unk_08.half.unk_0A;
+    motion->x.w.i = actor_header->position->x.w.i;
+    motion->y.w.i = actor_header->position->y.w.i;
+    motion->z.w.i = actor_header->position->z.w.i;
     effect_state->unk_50 = 8;
     tile_coord = actor->target_tile_x;
-    motion->unk_0C.w.i =
-        (tile_coord << 6) - (motion->unk_00.half.unk_02 - 0x20);
-    motion->unk_0C.v = motion->unk_0C.v /
+    motion->velocity_x.w.i =
+        (tile_coord << 6) - ((u16)motion->x.w.i - 0x20);
+    motion->velocity_x.v = motion->velocity_x.v /
         effect_state->unk_50;
     tile_coord = actor->target_tile_y;
-    motion->unk_10.w.i =
-        (tile_coord << 6) - (motion->unk_04.half.unk_06 - 0x20);
-    motion->unk_10.v = motion->unk_10.v /
+    motion->velocity_y.w.i =
+        (tile_coord << 6) - ((u16)motion->y.w.i - 0x20);
+    motion->velocity_y.v = motion->velocity_y.v /
         effect_state->unk_50;
-    motion->unk_14.w.i = sample_terrain_surface_height(
-        motion->unk_00.half.unk_02, motion->unk_04.half.unk_06,
-        ((S_func_818DA800_2 *)((S_func_818DA800_5 *)(void *)actor_header)->unk_08)->unk_08.half.unk_0A -
-              0x30) - (s16)motion->unk_08.half.unk_0A;
-    motion->unk_14.v = motion->unk_14.v /
+    motion->velocity_z.w.i = sample_terrain_surface_height(
+        (u16)motion->x.w.i, (u16)motion->y.w.i,
+        actor_header->position->z.w.i - 0x30) - motion->z.w.i;
+    motion->velocity_z.v = motion->velocity_z.v /
         effect_state->unk_50;
     play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
     effect_state->unk_0A++;
     break;
 
     case 1:
-    motion->unk_00.as_s32 += motion->unk_0C.v;
-    motion->unk_04.as_s32 += motion->unk_10.v;
-    motion->unk_08.as_s32 += motion->unk_14.v;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
     if (effect_state->unk_50 > 0) {
         break;
     }
@@ -184,35 +154,36 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
             ObjectNodeHeader *burst_obj;
             s32 center_coord;
             s32 corner_coord;
-            s32 position_or_z_offset;
+            long texture_or_z_offset;
+            ObjectPosition *burst_position;
             s32 prim_color;
 
             burst_obj = allocate_list_node(0x312, &scene_object_list_anchor.next);
             if (burst_obj != 0) {
                 register_node(burst_obj, project_sprite_chain);
                 prim = burst_obj->sprite;
-                position_or_z_offset = (s32)burst_obj->position;
+                burst_position = burst_obj->position;
                 burst_obj->update_callback = image_base;
-                center_coord = (s16)motion->unk_00.half.unk_02;
+                center_coord = motion->x.w.i;
                 child_state = NODE_BODY(burst_obj);
                 if (actor_or_corner >> 1) {
                     corner_coord = center_coord - 16;
                 } else {
                     corner_coord = center_coord + 16;
                 }
-                ((S_func_818DA800_2 *)(void *)position_or_z_offset)->unk_00.half.unk_02 = corner_coord;
-                position_or_z_offset = (s32)burst_obj->position;
-                center_coord = (s16)motion->unk_04.half.unk_06;
+                burst_position->x.w.i = corner_coord;
+                burst_position = burst_obj->position;
+                center_coord = motion->y.w.i;
                 if ((actor_or_corner & 1) == 0) {
-                    ((S_func_818DA800_2 *)(void *)position_or_z_offset)->unk_04.half.unk_06 = center_coord + 16;
+                    burst_position->y.w.i = center_coord + 16;
                     prim_color = 0xC00000;
                 } else {
-                    ((S_func_818DA800_2 *)(void *)position_or_z_offset)->unk_04.half.unk_06 = center_coord - 16;
+                    burst_position->y.w.i = center_coord - 16;
                     prim_color = 0xC00000;
                 }
-                position_or_z_offset = -0x100000;
+                texture_or_z_offset = -0x100000;
                 burst_obj->position->z.v =
-                    motion->unk_08.as_s32 + position_or_z_offset;
+                    motion->z.v + texture_or_z_offset;
                 prim->scale_y = 0xC00;
                 prim->tpage_abr = 0x60;
                 {
@@ -221,8 +192,9 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
                     prim_flags = prim->flags;
                     prim_color |= 0xC000;
                     prim_color |= 0xC0;
-                    position_or_z_offset = resource_base;
-                    prim->frame_entry = position_or_z_offset;
+                    /* BYTES: A separate texture pointer changes the particle setup. */
+                    texture_or_z_offset = (long)resource_base;
+                    prim->frame_entry = (void *)texture_or_z_offset;
                     prim->scale_x = 0;
                     prim->color.word = prim_color;
                     prim_flags |= 0xC;
@@ -249,10 +221,10 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, S_func_818DA800_
             register_node(impact_obj, draw_rippled_screen_strips);
             impact_obj->unk_10 = ramp_progress_value_over_countdown;
             child_state = (S_func_818DA800_8 *)((u8 *)impact_obj + 0x20);
-            child_state->unk_04 = motion->unk_00.half.unk_02;
-            effect_y = motion->unk_04.half.unk_06;
+            child_state->unk_04 = motion->x.w.i;
+            effect_y = motion->y.w.i;
             child_state->unk_06 = effect_y;
-            effect_z = motion->unk_08.half.unk_0A;
+            effect_z = motion->z.w.i;
             child_state->unk_12 = 1;
             child_state->unk_0C = -64;
             duration = 40;

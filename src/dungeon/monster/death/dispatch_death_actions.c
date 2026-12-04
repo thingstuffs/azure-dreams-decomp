@@ -119,7 +119,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
             s32 motion_value;
 
             begin_actor_move_to_target_facing(motion_in, context_in, entity_in, actor_in);
-            base_offset = motion_in->unk_90.parts.high;
+            base_offset = motion_in->height_offset.parts.high;
             offset_delta = motion_in->unk_A4.halves.high.u;
             motion_value = motion_in->unk_A4.value;
             motion_in->unk_A4.halves.high.s = 0;
@@ -127,7 +127,7 @@ void dispatch_death_actions(ActorRecord *motion_in, ObjectPosition *context_in, 
             *(u16 *)&motion_in->unk_B8 = 0;
             motion_in->unk_AC.value = 0;
             motion_in->unk_B0.value = 0;
-            motion_in->unk_90.parts.high = base_offset - offset_delta;
+            motion_in->height_offset.parts.high = base_offset - offset_delta;
             /* BYTES: this action handler saves the +0xA4 scratch word in the +0xA8..+0xAB action scratch as one word (sw) over the halfword ActorRecord declares there */
             *(s32 *)&motion_in->unk_A8 = motion_value;
             func_801743F0(motion_in, context_in, entity_in, actor_in);

@@ -43,7 +43,6 @@ typedef struct {
     u8 padE[6];
 } DungeonEntry;
 
-extern void advance_sprite_animation_and_textures(void *entity);
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
@@ -56,12 +55,10 @@ extern Callback actor_contact_callbacks[];
 /* Load-bearing second view of D_80082E80: the asm label gives cc1 a distinct SYMBOL_REF ("*D_80082E80") so cse
  * does not share the base register with the plain D_80082E80 uses (retail rebuilds the address after the calls). */
 extern TileObject D_80082E80_initial __asm__("D_80082E80");
-s16 check_entity_relation(ActorRecord *entry, ActorRecord *anchor);
 s32 update_actor_proximity_flag(void *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
 s32 generate_random_value(void);
 
 struct Dst; struct Elem;
-extern void select_record_entry_and_value(void *state, void *entries, short index);
 extern s16 sample_terrain_surface_height(s32, s32, s16);
 extern void update_actor_status_and_mp(ActorRecord *);
 extern void cycle_map_cell_flags(s16, s16, u16);

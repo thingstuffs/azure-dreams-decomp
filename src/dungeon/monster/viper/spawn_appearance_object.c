@@ -80,7 +80,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, stru
                     spawned_render->source = render_asset;
                 } else {
                     render_asset = (void *)lookup_item_category_mapped_value(
-                        actor_data->carried_item.kind, actor_data->carried_item.unk_00);
+                        actor_data->carried_item.kind, actor_data->carried_item.subtype);
                     spawned_render->source = render_asset;
                 }
                 work_data->unk_A8 = render->tile_x;
@@ -90,7 +90,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, stru
                 create_tracked_effect(spawned_obj, 0, 0, 0);
                 spawned_obj->update_callback = &func_80173770;
             }
-            actor_data->carried_item.unk_00 = 0;
+            actor_data->carried_item.subtype = 0;
             actor_data->carried_item.kind = 0;
         }
 

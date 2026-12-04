@@ -1,4 +1,5 @@
 /* Unicorn effect completion, tinted sprite creation, orbiting, and fading. */
+#include "engine/graphics/sprite_animation.h"
 #include "shared/entity.h"
 #include "shared/object_node.h"
 #include "dungeon/monster/unicorn/update_tinted_sprite_effect.h"

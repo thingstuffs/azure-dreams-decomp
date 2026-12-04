@@ -2,6 +2,7 @@
 #include "town/player/script_flags.h"
 #include "town/scene/position_entries.h"
 #include "town/scene.h"
+#include "town/scene/clinic_scene_data.h"
 
 
 s32 resolve_hospital_entry_by_flags(TownObjectSet *context, s32 unused, s32 selection) {

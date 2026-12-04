@@ -43,6 +43,7 @@ void update_multi_form_actor_control(ActorRecord *actor, ObjectPosition *context
     u8 *pose2_table;
     u8 *pose3_table;
     unsigned long table_index;
+    u8 *frame;
     u8 *next_table;
     u8 *current_table;
     s32 entity_flags;
@@ -367,8 +368,8 @@ block_37:
         }
         (sprite->frameTable) = next_table;
         table_index = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-        table_index += (unsigned long)next_table;
-        select_sprite_entry(sprite, *(u8 *)table_index, 0);
+        frame = table_index + next_table;
+        select_sprite_entry(sprite, *frame, 0);
         return;
     case 1:
         current_table = sprite->frameTable;
@@ -378,8 +379,8 @@ block_37:
         }
         (sprite->frameTable) = next_table;
         table_index = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-        table_index += (unsigned long)next_table;
-        select_sprite_entry(sprite, *(u8 *)table_index, 0);
+        frame = table_index + next_table;
+        select_sprite_entry(sprite, *frame, 0);
         return;
     case 2:
         pose2_table = sprite->frameTable;
@@ -411,8 +412,8 @@ block_37:
         }
         (sprite->frameTable) = beldo_large_frame_set_1;
         table_index = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-        table_index += (unsigned long)beldo_large_frame_set_1;
-        select_sprite_entry(sprite, *(u8 *)table_index, 0);
+        frame = table_index + beldo_large_frame_set_1;
+        select_sprite_entry(sprite, *frame, 0);
         pose_actor->unk_9E = 0U;
         pose_actor->unk_A0.parts.low = (s16) ((rand() & 0x3F) + 0x3C);
         return;
@@ -447,8 +448,8 @@ block_37:
         }
         (sprite->frameTable) = beldo_large_frame_set_3;
         table_index = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
-        table_index += (unsigned long)beldo_large_frame_set_3;
-        select_sprite_entry(sprite, *(u8 *)table_index, 0);
+        frame = table_index + beldo_large_frame_set_3;
+        select_sprite_entry(sprite, *frame, 0);
         pose_actor->unk_9E = 0U;
         pose_actor->unk_A0.parts.low = (s16) ((rand() & 0x3F) + 0x3C);
         return;

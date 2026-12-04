@@ -60,22 +60,13 @@ typedef struct {
     u8 field3;
 } DialogueTextCell;
 
-extern s8 D_8001602A[];
 extern u8 D_80016300[];
-extern s8 D_80016359[];
-extern s8 D_800164CC[];
 extern u8 D_800164EB[];
 extern s8 D_8001688A[];
 extern s8 D_80016BCF[];
 extern s8 D_80016C24[];
 extern s8 D_80016C77[];
 extern s8 D_80016CCE[];
-extern s8 D_80016D77[];
-extern s8 D_80016E0C[];
-extern s8 D_80017152[];
-extern s8 D_800172A3[];
-extern s8 D_800173E4[];
-extern s8 D_80017501[];
 extern u8 D_80018AE5[9];
 extern char D_8001BA48[];
 extern char D_8001D6B5[];

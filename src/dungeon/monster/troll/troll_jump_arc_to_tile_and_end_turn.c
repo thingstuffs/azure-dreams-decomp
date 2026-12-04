@@ -30,7 +30,7 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *animation, ObjectPosition 
                         /* fall through */
     case 1:
         arc_ticks = animation->unk_9E;
-        animation->unk_90.value -= animation->unk_A0.value;
+        animation->height_offset.value -= animation->unk_A0.value;
         if (arc_ticks != 0) {
             target_x = tile->tile_x;
             world_x = motion->x.w.i;
@@ -50,15 +50,15 @@ void troll_jump_arc_to_tile_and_end_turn(ActorRecord *animation, ObjectPosition 
                 (-rsin(animation->unk_9E * 0x199)) << 10;
         }
 
-        height = animation->unk_90.value;
+        height = animation->height_offset.value;
         arc_offset = animation->unk_A0.value;
         next_arc_ticks = (u16)animation->unk_9E;
         height += arc_offset;
         next_arc_ticks -= 1;
         animation->unk_9E = next_arc_ticks;
-        animation->unk_90.value = height;
+        animation->height_offset.value = height;
         if ((next_arc_ticks << 16) < 0) {
-            animation->unk_90.value = 0;
+            animation->height_offset.value = 0;
             animation->action_state_flags &= 0xFFF7;
             actor->flags1C |= ACTOR_GROUNDED;
             animation->action_phase++;
