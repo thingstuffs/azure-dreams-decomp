@@ -115,7 +115,7 @@ void finish_saber_tile_hop(ActorRecord *action, ObjectPosition *motion, SpriteFr
     advance_status_timers(entity);
     shared_state = &g_dungeon_status;
     if (shared_state->activity_counts.parts.pending_movement_count != 0) {
-        (*(u16 *)&shared_state->activity_counts.parts.pending_movement_count)--;
+        shared_state->activity_counts.parts.pending_movement_count--;
     }
     entity_flags = entity->flags1C;
     if (entity_flags & 0x2000) {

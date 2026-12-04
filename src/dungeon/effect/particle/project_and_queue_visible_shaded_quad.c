@@ -258,6 +258,9 @@ s32 project_scaled_colored_point(RisingPointEffectBody *record, ObjectPosition *
 #include "shared/object_flags.h"
 #include "modules/dungeon_native_abi.h"
 
+/* Bank flag: scalar declaration matches retail scheduling. */
+extern s16 fading_quad_effect_updated;
+
 /* Adjust height conditionally and set flags when the countdown reaches zero or below. */
 void advance_rising_quad_countdown(RisingPointEffectBody *state, ObjectPosition *position)
 {
@@ -697,6 +700,9 @@ typedef struct S_8197192C_12 {
     u8 pad_00[0x2E94];
     u16 unk_2E94;
 } S_8197192C_12;   /* status_page in run_fading_sprite_sequence */
+
+extern SpritePartTexture fading_sprite_sequence_source;
+extern SpritePartTexture visible_quad_payload_template;
 
 extern s32 rand(void);
 

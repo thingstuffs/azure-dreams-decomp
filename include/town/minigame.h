@@ -183,13 +183,12 @@ void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused
 s32 initialize_mole_minigame(void *unused_arg0, void *unused_arg1, void *unused_arg2, void *unused_arg3);
 
 struct EffectPhaseTimer16;
-struct Motion;
 void create_eight_linked_scene_sprites(struct TownCollectionSequence *owner);
 void create_rotating_layered_line_cage(struct TownCollectionSequence *effect);
 void load_race_track_resource(void);
 void load_town_resource(void);
 void load_minigame_module(void);
-void update_motion_spawn_particles(struct EffectPhaseTimer16 *state, struct Motion *motion, SpriteFrameState *sprite_data);
+void update_motion_spawn_particles(struct EffectPhaseTimer16 *state, ObjectPosition *motion, SpriteFrameState *sprite_data);
 
 /* The retail dispatch wrappers initialize all four incoming argument registers. */
 s32 initialize_tako_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s32 unused_arg3);

@@ -9,8 +9,8 @@
 extern ScenePositionEntry town_map_free_slot_check_response_entries[];
 
 /* Processes a request by mode, returning a fallback pointer if the mode 7 check fails. */
-s32 select_response_checking_free_slots(void *request, s32 unused, s32 mode) {
-    void *saved_request = request;
+s32 select_response_checking_free_slots(struct TownObjectSet *request, s32 unused, s32 mode) {
+    struct TownObjectSet *saved_request = request;
     s32 saved_mode;
     ScenePositionEntry *data_base;
     s32 result;

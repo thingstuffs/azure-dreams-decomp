@@ -342,8 +342,8 @@ s32 draw_linked_shaded_tiles(JitteredCountdownParticleBody *first_point, ObjectP
 void randomize_counted_sprite_angle(void **object_ref, s32 unused, SpriteFrameState *target);
 
 struct ParticleCleanupEffectBody;
-void advance_timed_visual_effect(struct ParticleCleanupEffectBody *state, void *position_arg, void *visual_arg);
-void update_tiled_fade_effect(struct ParticleCleanupEffectBody *effect, void *offset_state_arg, void *render_state);
+void advance_timed_visual_effect(struct ParticleCleanupEffectBody *state, ObjectPosition *position, SpriteFrameState *visual);
+void update_tiled_fade_effect(struct ParticleCleanupEffectBody *effect, ObjectPosition *offset_state, SpriteFrameState *render_state);
 
 void *create_linked_object_chain(s16 x, s16 y, s16 z, s16 angle);
 void create_random_offset_sprite_effect(s32 effect_param, ObjectPosition *source_pos);

@@ -85,7 +85,7 @@ u8 *create_multi_form_actor(s16 init_flags, s32 value24, s32 value25, s32 value0
             child->unk_8C = beldo_large_action_resume_address;
             child->unk_AA = 0;
             second->flags = second->flags | 0x80;
-            try_move_actor_to_valid_position(child, first, second, result);
+            try_move_actor_to_valid_position((ActorRecord *)child, first, second, (ActorRecord *)result);
         }
     }
     return result;

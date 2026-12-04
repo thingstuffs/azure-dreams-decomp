@@ -156,7 +156,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
             coords[1] = ((u16) position->y.w.i);
             coords[2] = ((u16) position->z.w.i);
             if (create_actor_spell_effect(actor, move_slot, is_special,
-                              (u8 *)action + 0x98) == 0) {
+                              &action->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= 0xF7FF;

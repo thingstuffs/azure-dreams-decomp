@@ -141,7 +141,7 @@ void complete_timed_tile_movement(ActorRecord *action, ObjectPosition *motion, S
 
     global_base = &g_dungeon_status;
     if (global_base->activity_counts.parts.pending_movement_count != 0) {
-        (*(u16 *)&global_base->activity_counts.parts.pending_movement_count)--;
+        global_base->activity_counts.parts.pending_movement_count--;
     }
 
     entity_flags = entity->flags1C;

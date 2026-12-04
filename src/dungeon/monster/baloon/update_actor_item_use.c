@@ -126,7 +126,7 @@ void update_actor_item_use(ActorRecord *body, ObjectPosition *motion, SpriteFram
             }
 
             if (create_actor_spell_effect(actor, item_slot, flag,
-                              (u8 *)body + 0x98) == 0) {
+                              &body->action_state_flags) == 0) {
                 return;
             }
             body->action_phase++;

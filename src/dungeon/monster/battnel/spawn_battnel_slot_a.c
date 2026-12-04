@@ -72,7 +72,7 @@ void *spawn_battnel_slot_a(s16 flags, s16 value_24, s16 value_25, s16 value_0A)
         actor->unk_9C = -1;
         actor->unk_8C = &D_8014CE5C;
         actor->unk_A4 = -1;
-        try_move_actor_to_valid_position(actor, part_a, part_b, work);
+        try_move_actor_to_valid_position((ActorRecord *)actor, part_a, part_b, work);
     }
     return work;
 }

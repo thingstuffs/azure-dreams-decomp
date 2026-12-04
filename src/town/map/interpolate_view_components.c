@@ -1,26 +1,10 @@
 #include "common.h"
 #include "shared/game_work.h"
 #include "town/map.h"
-
-typedef struct S_800A526C_1 {
-    s16 unk_00;
-    s16 unk_02;
-    s16 unk_04;
-    u8 pad_06[0xA];
-    u16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x2];
-    s32 unk_18;
-    u8 pad_1C[0x4];
-    void * unk_20;
-} S_800A526C_1;   /* arg0 in interpolate_view_components */
-
-
-
+#include "town/data.h"
 
 /* Interpolate three state components toward their targets and advance the transition when complete. */
-void interpolate_view_components(S_800A526C_1 *transition)
+void interpolate_view_components(MapSecondaryCallbackState *transition)
 {
     GameWork *state_base;
     s32 ticks_left;
@@ -29,32 +13,32 @@ void interpolate_view_components(S_800A526C_1 *transition)
     state_base = &g_game_work;
     state_base->view.view_offset.parts.view_offset_x =
         ((u16)state_base->view.view_offset.parts.view_offset_x) +
-        ((transition->unk_00 - state_base->view.view_offset.parts.view_offset_x) /
-         transition->unk_18);
+        ((transition->current_x - state_base->view.view_offset.parts.view_offset_x) /
+         transition->transition_ticks);
     state_base->view.view_offset.parts.view_offset_y =
         ((u16)state_base->view.view_offset.parts.view_offset_y) +
-        ((transition->unk_02 - state_base->view.view_offset.parts.view_offset_y) /
-         transition->unk_18);
+        ((transition->current_y - state_base->view.view_offset.parts.view_offset_y) /
+         transition->transition_ticks);
     state_base->view.view_offset.parts.view_offset_z =
         ((u16)state_base->view.view_offset.parts.view_offset_z) +
-        ((transition->unk_04 - state_base->view.view_offset.parts.view_offset_z) /
-         transition->unk_18);
+        ((transition->current_z - state_base->view.view_offset.parts.view_offset_z) /
+         transition->transition_ticks);
 
-    ticks_left = transition->unk_18 - 1;
-    transition->unk_18 = ticks_left;
+    ticks_left = transition->transition_ticks - 1;
+    transition->transition_ticks = ticks_left;
     if (ticks_left <= 0) {
-        target_component = (u16)transition->unk_00;
-        transition->unk_10 = target_component;
+        target_component = transition->current_x;
+        transition->saved_x = target_component;
         state_base->view.view_offset.parts.view_offset_x = target_component;
 
-        target_component = (u16)transition->unk_02;
-        transition->unk_12 = target_component;
+        target_component = transition->current_y;
+        transition->saved_y = target_component;
         state_base->view.view_offset.parts.view_offset_y = target_component;
 
-        target_component = (u16)transition->unk_04;
-        transition->unk_14 = target_component;
+        target_component = transition->current_z;
+        transition->saved_z = target_component;
         state_base->view.view_offset.parts.view_offset_z = target_component;
 
-        transition->unk_20 = update_current_and_saved_coordinates;
+        transition->update_coordinates = update_current_and_saved_coordinates;
     }
 }

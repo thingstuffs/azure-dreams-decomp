@@ -147,7 +147,7 @@ void cast_cyclone_targeted_spell(ActorRecord *anim, ObjectPosition *transform_ar
                 actor->target_tile_y =
                     abs(actor->target_tile_y);
             }
-            if (create_actor_spell_effect(actor, effect_id, is_special, (u8 *)anim + 0x98) == 0) {
+            if (create_actor_spell_effect(actor, effect_id, is_special, &anim->action_state_flags) == 0) {
                 return;
             }
             create_actor_linked_effect(actor);

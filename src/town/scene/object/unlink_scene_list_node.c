@@ -15,7 +15,7 @@ void unlink_scene_list_node(TownObjectRecord *node) {
 
     prev_node = node->unk_00;
     if (prev_node != NULL) {
-        prev_node->unk_04 = (void **)node->unk_04;
+        prev_node->unk_04 = node->unk_04;
         *(void **)node->unk_04 = node->unk_00;
         node->unk_00 = NULL;
         node->unk_04 = NULL;

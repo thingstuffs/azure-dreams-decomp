@@ -5,7 +5,7 @@
 #include "town/player/state.h"
 
 /* Applies the slot value while flag 0x799 is clear; otherwise dispatches by the helper threshold of 26. */
-s32 pass_entry_unless_pad29_set(void *slot_index, s32 slot_value) {
+s32 pass_entry_unless_pad29_set(struct TownObjectSet *slot_index, s32 slot_value) {
     s32 result;
 
     if (get_script_flag_mask(F_sbs22_pad29) == 0) {

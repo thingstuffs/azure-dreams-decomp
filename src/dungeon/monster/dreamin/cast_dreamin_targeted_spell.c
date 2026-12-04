@@ -111,7 +111,7 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
             saved_position[0] = ((u16)position->x.w.i);
             saved_position[1] = ((u16)position->y.w.i);
             saved_position[2] = ((u16)position->z.w.i);
-            position = create_actor_spell_effect(actor, motion, special_mode, (u8 *)action_state + 0x98);
+            position = create_actor_spell_effect(actor, motion, special_mode, &action_state->action_state_flags);
             if (position == 0) {
                 return;
             }

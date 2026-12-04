@@ -170,7 +170,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                         return;
                     }
                 } else {
-                    select_actor_route_target((u8 *)position, motion->route_room, actor, &motion->action_state_flags);
+                    select_actor_route_target(position, motion->route_room, actor, &motion->action_state_flags);
                 }
             }
         } else {
@@ -205,7 +205,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                             } else {
                             }
                         } else {
-                            select_actor_route_target((u8 *)position, motion->route_room, actor, &motion->action_state_flags);
+                            select_actor_route_target(position, motion->route_room, actor, &motion->action_state_flags);
                         }
                     } else {
                         actor->movement_queue_state &= 0x7F;
@@ -213,7 +213,7 @@ void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFram
                     }
                 }
             } else {
-                select_actor_route_target((u8 *)position, motion->route_room, actor, &motion->action_state_flags);
+                select_actor_route_target(position, motion->route_room, actor, &motion->action_state_flags);
             }
         }
         turn_index = 0;

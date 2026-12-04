@@ -342,7 +342,7 @@ case 0xFF:
 
     advance_sprite_animation_and_textures(sprite);
     if (sequence != 0) {
-        select_record_entry_and_value((struct Dst *)(sprite), (struct Elem *)(sequence), 0);
+        select_record_entry_and_value((sprite), (sequence), 0);
     }
 }
 
@@ -364,13 +364,13 @@ void init_paired_actor_motion(TownObjectRecord *object, ObjectPosition *params, 
 
     case 0:
         init_scene_node_mode_1(object, params, town_map_motion_defaults);
-        select_record_entry_and_value((struct Dst *)(dispatch_context), (struct Elem *)(paired_actor_sprite_entries), 0);
+        select_record_entry_and_value((dispatch_context), (paired_actor_sprite_entries), 0);
         object->phase = 0;
         object->creation_argument = D_800D2130;
         return;
 
     case 1:
-        select_record_entry_and_value((struct Dst *)(dispatch_context), (struct Elem *)(paired_actor_sprite_entries), 0);
+        select_record_entry_and_value((dispatch_context), (paired_actor_sprite_entries), 0);
         object->phase = 0;
         break;
     }
@@ -484,9 +484,9 @@ void update_tori_child_sprite(EventToriChildBody *actor, ObjectPosition *motion,
     actor->counter = tick;
     if (tick == 0) {
         if (motion->velocity_z.v < 0) {
-            select_record_entry_and_value(actor_id, (struct Elem *)(tori_descend_sprite_entries), 0);
+            select_record_entry_and_value(actor_id, (tori_descend_sprite_entries), 0);
         } else {
-            select_record_entry_and_value(actor_id, (struct Elem *)(tori_ascend_sprite_entries), 0);
+            select_record_entry_and_value(actor_id, (tori_ascend_sprite_entries), 0);
         }
     }
     if (motion->velocity_x.v == 0) {

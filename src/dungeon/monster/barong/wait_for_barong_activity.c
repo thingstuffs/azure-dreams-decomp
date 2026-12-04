@@ -42,7 +42,7 @@ void wait_for_barong_activity(ActorRecord *body, ObjectPosition *unused, SpriteF
             select_sprite_entry(animation, direction_table[data_page & 7], 0);
             advance_status_timers(actor);
             actor->pending_turn_updates = actor->pending_turn_updates - (1);
-            *(u16 *)&action_data->activity_counts.parts.pending_action_count += 1; /* the counter is signed; this site counts it as unsigned */
+            action_data->activity_counts.parts.pending_action_count += 1;
         }
     }
 }

@@ -239,7 +239,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
 
                 effect_node = (ObjectNodeHeader *)actor->unk_A8;
                 effect_sprite = effect_node->sprite;
-                animations = (u8 *)effect_sprite->frameTable;
+                animations = effect_sprite->frameTable;
                 direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
                 select_sprite_entry(effect_sprite, animations[direction], 0);
             }

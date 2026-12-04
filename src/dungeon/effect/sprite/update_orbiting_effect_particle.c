@@ -69,7 +69,7 @@ void update_orbiting_effect_particle(OrbitingEffectParticleBody *effect, ObjectP
         break;
     case 3:
         motion->z.v = (s32) (motion->z.v - ((s32) motion->velocity_z.v >> 1));
-        effect->radius.v = (s32) (effect->radius.v - ((s32) effect->radius_step >> 1));
+        effect->radius.v = (s32) (effect->radius.v - (effect->radius_step >> 1));
         primitive->color.word = (s32) (primitive->color.word + 0x30303);
         effect->angle = (s16) (effect->angle + ((((0x1C - effect->ticks) * 8) + 0x140) * effect->turn_direction));
         if (effect->ticks > 0) {

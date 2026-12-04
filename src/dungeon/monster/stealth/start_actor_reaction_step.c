@@ -28,7 +28,7 @@ void start_actor_reaction_step(ActorRecord *owner, ObjectPosition *unused, Sprit
             if (!(link & 0x80000000)) {
                 link |= 0x80000000;
                 actor->flags14 = link;
-                (*(u16 *)&actor->facing) +=
+                actor->facing +=
                     (generate_random_value() & 7) << 9;
             }
         }
@@ -42,7 +42,7 @@ void start_actor_reaction_step(ActorRecord *owner, ObjectPosition *unused, Sprit
         part->flags |= 0xC;
         part->clut -= 0x80;
         g_dungeon_status.activity_counts.parts.pending_action_count++;
-        (*(u8 *)&actor->pending_turn_updates)--;
+        actor->pending_turn_updates--;
         part->frameTable = stealth_fade_out_direction_frames;
         part->color.word = 0xFFFFFF;
         part->tpage_abr = 0x60;

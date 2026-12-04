@@ -60,7 +60,7 @@ void update_directional_actor_effect(TimedModelTintSpellBody *effect, void *colo
         actor_counters = *actor_slot;
         effect->countdown = 0x12;
         actor_counters->unk_A4.halves.high.u = (u16) (actor_counters->unk_A4.halves.high.u - 1);
-        (*(u8 *)&actor_counters->unk_A8) = (u8) effect->spell.spell_id;
+        (*(u8 *)&actor_counters->unk_A8) = effect->spell.spell_id;
         actor_state = *actor_slot;
         ((u8 *)&actor_state->unk_A8)[1] = (u8)effect->spell.variant;
         actor_state = *actor_slot;

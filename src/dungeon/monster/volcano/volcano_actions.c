@@ -651,7 +651,7 @@ void update_actor_targeting_and_movement(ActorRecord *object, ObjectPosition *en
 
     actor->action_flags &= 0x7FFF;
     object->route_room = tile->room_index;
-    (*(u8 *)&actor->pending_turn_updates)--;
+    actor->pending_turn_updates--;
     {
         DungeonGlobalStatus *move_state = &g_dungeon_status;
         move_state->activity_counts.parts.pending_movement_count++;
@@ -1014,7 +1014,7 @@ void update_actor_hop_to_tile(ActorRecord *anim, ObjectPosition *motion, SpriteF
             break;
         }
         anim->action_state_flags |= 8;
-        (*(u32 *)&actor_state->flags1C) &= ACTOR_GROUNDED_CLEAR_MASK;
+        actor_state->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         anim->unk_9E = 5;
         anim->unk_A0.value = 0;
         anim->action_phase++;
@@ -1900,7 +1900,7 @@ s32 select_actor_relation_state(ActorRecord *actor, ObjectPosition *primary_cont
 
 /* Grows and animates the sprite, damps horizontal motion, accelerates vertically, and removes finished
  * effects. */
-void update_gray_sprite_burst_effect(void *state_data, s32 *motion, SpriteFrameState *object) {
+void update_gray_sprite_burst_effect(void *state_data, ObjectPosition *motion, SpriteFrameState *object) {
     advance_sprite_animation_and_textures(object);
     if (object->flags & 0x6000) {
         *(u16 *)((u8 *)state_data - 2) |= NODE_REMOVE;
@@ -1910,12 +1910,12 @@ void update_gray_sprite_burst_effect(void *state_data, s32 *motion, SpriteFrameS
 
     object->scale_y += 0x200;
     object->scale_x = object->scale_y;
-    motion[3] /= 2;
-    motion[4] /= 2;
-    motion[5] -= 20000;
-    motion[0] += motion[3];
-    motion[1] += motion[4];
-    motion[2] += motion[5];
+    motion->velocity_x.v /= 2;
+    motion->velocity_y.v /= 2;
+    motion->velocity_z.v -= 20000;
+    motion->x.v += motion->velocity_x.v;
+    motion->y.v += motion->velocity_y.v;
+    motion->z.v += motion->velocity_z.v;
 }
 #include "dungeon/monster/volcano.h"
 #include "shared/sprite_frame_state.h"

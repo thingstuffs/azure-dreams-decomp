@@ -12,28 +12,27 @@ typedef struct {
 
 
 /* Update actor state and dungeon count, or dispatch special handling. */
-s32 advance_actor_pending_action(void *actor_state, ObjectPosition *action, void *status, void *actor) {
+s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *action, SpriteFrameState *status, ActorRecord *actor) {
 
-    *((u8 *)actor + 0x71) &= 0x7F;
+    actor->movement_queue_state &= 0x7F;
     if (g_dungeon_status.flags & 0x2008) {
-        *(s8 *)((u8 *)actor_state + 0x9A) = 0xE;
+        actor_state->action_id = 0xE;
         return 0;
     }
-    if (*(s32 *)((u8 *)actor + 0x14) & 0x20000000) {
-        begin_actor_flagged_action(actor_state, action, status, actor);
+    if (actor->flags14 & 0x20000000) {
+        begin_actor_flagged_action(actor_state, action, status, (EntityRec *)actor);
         return 1;
     }
-    if (!(*(s32 *)((u8 *)actor + 0x1C) & 8)) {
+    if (!(actor->flags1C & 8)) {
         g_dungeon_status.activity_counts.parts.pending_action_count--;
     }
-    *(s8 *)((u8 *)actor_state + 0x9A) = 5;
-    *(s8 *)((u8 *)actor_state + 0x9B) = 0;
-    *(s32 *)((u8 *)actor_state + 0x8C) = 0;
-    *(u16 *)((u8 *)actor_state + 0x98) &= 0xFFF7;
-    *(s16 *)((u8 *)actor + 0x24) = 0;
+    actor_state->action_id = 5;
+    actor_state->action_phase = 0;
+    actor_state->unk_8C.word = 0;
+    actor_state->action_state_flags &= 0xFFF7;
+    *(s16 *)&actor->mp_fraction = 0;
     g_dungeon_status.activity_counts.parts.pending_action_count++;
-    *(s32 *)((u8 *)actor + 0x1C) =
-        (*(s32 *)((u8 *)actor + 0x1C) | 8) & 0xFFFBFFFF;
-    *(u16 *)((u8 *)status + 0x14) |= 0x6000;
+    actor->flags1C = (actor->flags1C | 8) & 0xFFFBFFFF;
+    status->flags |= 0x6000;
     return 1;
 }

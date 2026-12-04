@@ -49,7 +49,7 @@ struct DungeonItemEntry;
 
 /* Applies an entity action to a target and updates the pending count. */
 s32 apply_monster_equipment_item(u8 *entity, DungeonItemEntry *target, s16 action, void *context) {
-    void *entity_value;
+    u8 *entity_value;
     void *event_value;
     void *external_entity_value;
     void *external_event_value;
@@ -95,17 +95,17 @@ s32 apply_monster_equipment_item(u8 *entity, DungeonItemEntry *target, s16 actio
         entity_value = append_entity_display_text(entity, script);
         event_value = expand_text_control_codes(monster_equipment_lead_text, entity_value);
         {
-            void *node_offset;
+            u8 *node_offset;
             void *result;
 
             external_entity_value = append_value_seven_suffix(event_value);
             result = expand_text_control_codes(monster_equipment_space_text, external_entity_value);
-            node_offset = external_entity_value - 2;
+            node_offset = (u8 *)(external_entity_value - 2);
             external_entity_value = result;
             result = append_item_name_with_value(target, external_entity_value);
             {
 
-                entity_value = external_entity_value;
+                entity_value = (u8 *)external_entity_value;
                 external_entity_value = result;
                 copy_fullwidth_vowel_bytes(node_offset, entity_value);
             }
@@ -118,7 +118,7 @@ s32 apply_monster_equipment_item(u8 *entity, DungeonItemEntry *target, s16 actio
         external_entity_value = append_entity_display_text(entity, script);
         external_event_value = expand_text_control_codes(monster_equipment_other_target_lead_text, external_entity_value);
         {
-            void *node_offset;
+            u8 *node_offset;
             void *result;
 
             external_entity_value = append_value_seven_suffix(external_event_value);

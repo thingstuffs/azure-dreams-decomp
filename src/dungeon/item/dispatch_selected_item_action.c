@@ -29,7 +29,7 @@ s32 dispatch_selected_item_action(u32 target, DungeonItemEntry *action, s16 acti
     register void *value;
     u8 *text_patch;
     void *call_context = context;
-    void *value_arg;
+    u8 *value_arg;
     void *result_value;
     u8 item_type;
 
@@ -77,7 +77,7 @@ s32 dispatch_selected_item_action(u32 target, DungeonItemEntry *action, s16 acti
                     text_patch = value - 2;
                     value = expand_text_control_codes(weapon_upgrade_space_text, value);
                     result_value = append_item_name_with_value(item, value);
-                    value_arg = value;
+                    value_arg = (u8 *)value;
                     value = result_value;
                     copy_fullwidth_vowel_bytes(text_patch, value_arg);
                     value = expand_text_control_codes(weapon_upgrade_period, value);

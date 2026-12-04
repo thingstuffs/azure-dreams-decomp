@@ -1945,11 +1945,11 @@ s32 draw_particle_effect_primitives(DungeonObject *object, u16 *position) {
                 quad->code = 58;
             }
             AddPrim(&scratch->ordering_table[scratch->length],
-                (void *)packet_cursor);
+                packet_cursor);
             packet_cursor += sizeof(POLY_G4);
             SetDrawMode((void *)packet_cursor, 0, 0, 96, 0);
             AddPrim(&scratch->ordering_table[scratch->length],
-                (void *)packet_cursor);
+                packet_cursor);
             {
                 u8 drawn_count = object->count;
                 packet_cursor += 12;
@@ -2415,7 +2415,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
             color->c.g = (u8) (green - ((s32) green / (s16) effect->phase_timer));
             blue = color->c.b;
             color->c.b = (u8) (blue - ((s32) blue / (s16) effect->phase_timer));
-            radius_decay = (s16) effect->particle_height / (s16) effect->phase_timer;
+            radius_decay = effect->particle_height / (s16) effect->phase_timer;
             effect->particle_height = (s16) ((u16) effect->particle_height - radius_decay);
             fade_ticks = effect->phase_timer - 1;
             effect->phase_timer = fade_ticks;

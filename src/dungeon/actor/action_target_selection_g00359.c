@@ -79,9 +79,9 @@ void step_actor_along_route(ActorRecord *body, s32 unused, S_800CA444_0 *tile, A
     update_actor_proximity_flag(tile, actor, 3, 6, &body->route_room);
     tile_type = tile->unk_26;
     if (tile_type >= 0 && (dungeon_rooms[tile_type].flags & ROOM_HOLY_BEAM)) {
-        select_actor_route_target(tile, body->route_room, actor, &body->action_state_flags);
+        select_actor_route_target((SpriteFrameState *)tile, body->route_room, actor, &body->action_state_flags);
     } else if (!(actor->action_flags & 0x8000)) {
-        select_actor_route_target(tile, body->route_room, actor, &body->action_state_flags);
+        select_actor_route_target((SpriteFrameState *)tile, body->route_room, actor, &body->action_state_flags);
     }
     scan_result = 0;
     heading_offsets = actor_turn_angle_offsets;

@@ -127,7 +127,7 @@ void tick_counter_and_enter_state_three(TownObjectRecord *object, void *context_
 void update_object_state_and_lookup(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *sprite);
 
 /* update_person_global_state.c */
-void update_person_global_state(void *object, s32 call_arg, ObjectPosition *values);
+void update_person_global_state(TownObjectRecord *object, s32 call_arg, ObjectPosition *values);
 
 void step_heading_turn_sequence_reversed(TownObjectRecord *sequence);
 

@@ -130,14 +130,14 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
                     near_target = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_in, move_ctx_in->route_room, actor_in,
+                select_actor_route_target(position_in, move_ctx_in->route_room, actor_in,
                               &move_ctx_in->action_state_flags);
             }
         }
     } else {
         if (position_in->room_index >= 0 &&
             (dungeon_rooms[position_in->room_index].flags & ROOM_HOLY_BEAM)) {
-            select_actor_route_target((u8 *)position_in, move_ctx_in->route_room, actor_in,
+            select_actor_route_target(position_in, move_ctx_in->route_room, actor_in,
                           &move_ctx_in->action_state_flags);
         } else if (!(actor_in->action_flags & ACTOR_ACTION_PENDING) &&
                    !(move_ctx_in->action_state_flags & 0x8000)) {
@@ -177,7 +177,7 @@ void update_path_with_alternate_directions(ActorRecord *move_ctx_in, ObjectPosit
                     }
                 }
             } else {
-                select_actor_route_target((u8 *)position_in, move_ctx_in->route_room, actor_in,
+                select_actor_route_target(position_in, move_ctx_in->route_room, actor_in,
                               &move_ctx_in->action_state_flags);
             }
         }

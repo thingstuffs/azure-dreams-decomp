@@ -111,7 +111,7 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
         actor->unk_9A = 0xFF;
         actor->unk_9C = -1;
         actor->unk_8C = &killer_slot_b_action_resume_address;
-        try_move_actor_to_valid_position(actor, part_a, part_b, work);
+        try_move_actor_to_valid_position((ActorRecord *)actor, part_a, part_b, work);
     }
     return work;
 }

@@ -68,7 +68,7 @@ void select_item_window_entry_data(void *object)
 {
     ItemWindowBody *window = (ItemWindowBody *)object;
 
-    if (has_text_editor_content((s32)(unsigned long)window->owner_body->children[ITEM_VIEW_SELECTION])) {
+    if (has_text_editor_content(window->owner_body->children[ITEM_VIEW_SELECTION])) {
         **(void ***)((u8 *)*(void **)((u8 *)object + 0x54) + 0x30) = 0;
         return;
     }

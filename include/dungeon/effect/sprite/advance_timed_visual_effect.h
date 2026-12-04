@@ -89,8 +89,8 @@ extern Row_818FF19C_Rect8 tiled_fade_initial_tile_rect;
 extern Row_818FF5B8_Copy12 mirrored_sprite_commands_template;
 void expire_effect_at_unit_scale(ParticleCleanupEffectBody *state_data, struct ObjectPosition *unused, SpriteFrameState *scale_data);
 void finish_timed_visual_effect(void *object);
-void advance_timed_visual_effect(ParticleCleanupEffectBody *state, void *position, void *visual);
-void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_state, void *render_state);
+void advance_timed_visual_effect(ParticleCleanupEffectBody *state, struct ObjectPosition *position, SpriteFrameState *visual);
+void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, struct ObjectPosition *offset_state, SpriteFrameState *render_state);
 #include "dungeon/effect/particle/particle_update_flag.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"

@@ -13,7 +13,7 @@ s32 select_pulunpa_action(ActorRecord *object, s32 query_x, void *query_y, s32 a
     s32 override_bits;
 
     action_result = relink_entity_and_clear_high_flag(query_x, query_y, saved_object, 3, 6,
-                           (u8 *)saved_object + 0x9C);
+                           &saved_object->route_room);
     if (action_result < 0) {
         return 0;
     }

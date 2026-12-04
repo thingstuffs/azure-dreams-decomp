@@ -113,7 +113,7 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
             position[1] = ((u16)motion->y.w.i);
             position[2] = ((u16)motion->z.w.i);
             if (create_actor_spell_effect(actor, action_data, is_special,
-                              ((u8 *)action_state + 0x98)) == 0) {
+                              &action_state->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= 0xF7FF;
@@ -130,7 +130,7 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
         advance_status_timers(actor);
-        (*(u8 *)&actor->pending_turn_updates)--;
+        actor->pending_turn_updates--;
         action_state->unk_8C.address = update_creature_animation_action;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
@@ -177,7 +177,7 @@ void cast_garuda_targeted_spell(ActorRecord *action_state, ObjectPosition *motio
         action_state->unk_8C.address = update_creature_animation_action;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
-            (*(u8 *)&actor->pending_turn_updates)--;
+            actor->pending_turn_updates--;
         }
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;

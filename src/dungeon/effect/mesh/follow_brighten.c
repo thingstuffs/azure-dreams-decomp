@@ -507,8 +507,6 @@ void update_radial_effect_toward_target(ovl_18d0850_818B1664_State *state_arg, o
     ovl_18d0850_818B1664_Motion *step_x;
     u8 *angle_update;
     u8 *angle_clear;
-    u8 *angle_build;
-    u8 *effect_clear;
     ObjectNodeHeader **effect_create;
     s32 index;
     s32 next_state;
@@ -577,11 +575,9 @@ loop_0:
             angle_clear -= 2;
         } while (index >= 0);
         index = 9;
-        effect_clear = (u8 *)state_arg + 36;
         do {
-            *(ObjectNodeHeader **)(effect_clear + 44) = 0;
+            state_arg->effects[index] = 0;
             index--;
-            effect_clear -= 4;
         } while (index >= 0);
         write_fixed_palette_pixels(angle_clear, angle_update, draw_info);
         color = 0x00808080;
@@ -771,12 +767,10 @@ loop_0:
 
         index = 7;
         angle = 16;
-        angle_build = (u8 *)state_arg + 14;
         do {
-            *(s16 *)(angle_build + 26) = angle;
+            state_arg->angles[index] = angle;
             angle += 16;
             index--;
-            angle_build -= 2;
         } while (index > 0);
         state_arg->angles[0] = 0;
 

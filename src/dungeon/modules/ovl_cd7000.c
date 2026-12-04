@@ -496,7 +496,7 @@ void advance_block_path_slot_a(ActorRecord *motion, ObjectPosition *update_param
     }
 
     motion->unk_8C.word = 0;
-    (*(u32 *)((u8 *)state + 0x1C)) |= 0x40000000;
+    state->flags1C |= 0x40000000;
     if (g_dungeon_status.flags & 0x80) {
         motion->action_timer = 0;
         return;
@@ -607,13 +607,13 @@ void choose_block_move_slot_a(ActorRecord *move_data, ObjectPosition *context, S
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+                select_actor_route_target(position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if ((s8)position_data->room_index >= 0 &&
                dungeon_rooms[(s8)position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+        select_actor_route_target(position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (long)probe_directional_neighbor(actor_data, position_data->tile_x, position_data->tile_y, actor_data->facing);
@@ -650,7 +650,7 @@ void choose_block_move_slot_a(ActorRecord *move_data, ObjectPosition *context, S
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+            select_actor_route_target(position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -826,7 +826,7 @@ s32 check_block_action_ready_slot_a(void *entity_arg, ObjectPosition *primary_co
     s32 result;
     ActorRecord *entity = entity_arg;
 
-    state_type = (s16)relink_entity_and_clear_high_flag(primary_context_arg, secondary_context_arg, entity, 3, 6, (void *)entity + 0x9C);
+    state_type = (s16)relink_entity_and_clear_high_flag(primary_context_arg, secondary_context_arg, entity, 3, 6, &entity->route_room);
     if (state_type < 0) return 0;
     if ((force_state_arg << 0x10) != 0) {
         choose_block_move_slot_a(entity, primary_context_arg, secondary_context_arg, entity);

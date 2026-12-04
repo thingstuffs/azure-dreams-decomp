@@ -53,7 +53,7 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
                 anim_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             system_state = &g_dungeon_status;
-            (*(u16 *)&system_state->activity_counts.parts.pending_action_count)--;
+            system_state->activity_counts.parts.pending_action_count--;
             in_action->action_phase++;
             return;
         }
@@ -87,7 +87,7 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             {
                 DungeonGlobalStatus *system_state = &g_dungeon_status;
 
-                (*(u16 *)&system_state->activity_counts.parts.pending_action_count)++;
+                system_state->activity_counts.parts.pending_action_count++;
             }
             in_action->action_phase++;
             return;
@@ -218,7 +218,7 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
             DungeonGlobalStatus *system_state;
 
             system_state = &g_dungeon_status;
-            (*(u16 *)&system_state->activity_counts.parts.pending_action_count)--;
+            system_state->activity_counts.parts.pending_action_count--;
         }
         break;
     default:

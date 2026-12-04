@@ -160,7 +160,7 @@ void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
         actor->byte9a = 0xFF;
         actor->byte9c = -1;
         actor->ptr8c = &update_noise_behavior;
-        try_move_actor_to_valid_position(actor, part_a, part_b, work);
+        try_move_actor_to_valid_position((ActorRecord *)actor, part_a, part_b, work);
     }
     return work;
 }

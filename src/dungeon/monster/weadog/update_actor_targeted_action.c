@@ -141,7 +141,7 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
                 actor->target_tile_y = abs(actor->target_tile_y);
             }
 
-            if (create_actor_spell_effect(actor, action_data, use_player_target, (u8 *)action + 0x98) == 0) {
+            if (create_actor_spell_effect(actor, action_data, use_player_target, &action->action_state_flags) == 0) {
                 return;
             }
             action->action_phase++;

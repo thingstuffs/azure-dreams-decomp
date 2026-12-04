@@ -13,7 +13,7 @@
 extern u8 player_damage_frames_2[];
 
 /* Initialize directional animation and reset the actor action state. */
-void begin_player_damage_reaction(void *action, ObjectPosition *unused, void *sprite, ActorRecord *actor) {
+void begin_player_damage_reaction(void *action, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor) {
     u8 *direction_table;
     ((Rec_func_8008ACDC_arg0 *)action)->unk_10C = (s16) (((Rec_func_8008ACDC_arg0 *)action)->unk_10C & 0xFFFE);
     {
@@ -24,7 +24,7 @@ void begin_player_damage_reaction(void *action, ObjectPosition *unused, void *sp
             direction_table = player_damage_frames;
         }
     }
-    (*(u8 **)((u8 *)sprite + 0x2C)) = direction_table;
+    sprite->frameTable = direction_table;
     {
         u8 *direction_entry;
         direction_entry = direction_table + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7);

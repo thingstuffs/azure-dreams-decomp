@@ -65,7 +65,7 @@ void update_orbiting_teleport_effect(OrbitingTeleportEffectBody *anim, ObjectPos
             grow_target->scale_y = next_scale;
             grow_target->scale_x = next_scale;
             state->shade_offset = (s16) ((u16) state->shade_offset
-                - ((s16) state->shade_offset / (s16) state->phase_ticks));
+                - (state->shade_offset / (s16) state->phase_ticks));
         }
         grow_left = (u16) setup_state->phase_ticks - 1;
         setup_state->phase_ticks = grow_left;

@@ -100,7 +100,7 @@ extern M2C_UNK tyrant_slot_c_sleep_direction_frames;
         behavior->unk_8C = &update_a_dungeon_actor_s_behavior_facing_animation_state;
         placement->flags = (u16) (placement->flags | 0xC);
         behavior->unk_AA = (s16) ((u16) object_state->flags14 & 7);
-        try_move_actor_to_valid_position(behavior, config, placement, object_state);
+        try_move_actor_to_valid_position((ActorRecord *)behavior, config, placement, object_state);
     }
     return object_state;
 }

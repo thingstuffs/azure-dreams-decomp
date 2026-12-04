@@ -14,7 +14,7 @@ extern ScenePositionEntry town_map_selfi_talk_response_entries;
 #include "town/data.h"
 
 /* Resolve a table result and apply the conditional override or fallback action. */
-s32 select_response_setting_slefy_talk(void *context, s32 unused, s32 entry_key) {
+s32 select_response_setting_slefy_talk(struct TownObjectSet *context, s32 unused, s32 entry_key) {
     s32 result;
 
     result = apply_entry_position(&town_map_selfi_talk_response_entries, active_scene_dispatch_context, context, entry_key);

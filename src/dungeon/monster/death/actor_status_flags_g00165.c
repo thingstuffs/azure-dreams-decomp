@@ -33,7 +33,7 @@ void wait_death_status_and_animate(ActorRecord *body, ObjectPosition *position, 
             direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         world_counters = &g_dungeon_status;
-        (*(u16 *)&world_counters->activity_counts.parts.pending_action_count)--;
+        world_counters->activity_counts.parts.pending_action_count--;
     }
         body->action_phase++;
         return;

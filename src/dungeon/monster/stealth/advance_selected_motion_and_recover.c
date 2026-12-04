@@ -117,7 +117,7 @@ void advance_selected_motion_and_recover(ActorRecord *motion_state, ObjectPositi
             saved_position[0] = ((u16)transform->x.w.i);
             saved_position[1] = ((u16)transform->y.w.i);
             saved_position[2] = ((u16)transform->z.w.i);
-            transform = create_actor_spell_effect(actor, motion, use_player_target, (u8 *)motion_state + 0x98);
+            transform = create_actor_spell_effect(actor, motion, use_player_target, &motion_state->action_state_flags);
             if (transform == 0) {
                 return;
             }

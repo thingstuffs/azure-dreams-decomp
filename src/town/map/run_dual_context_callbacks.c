@@ -28,13 +28,13 @@ void run_dual_context_callbacks(void)
         callback(primary_context);
     }
     if (secondary_context->select_title != NULL) {
-        secondary_context->select_title((s32 *)secondary_context);
+        secondary_context->select_title(secondary_context);
     }
     if (primary_context->track_target != NULL) {
         primary_context->track_target(primary_context);
     }
     if (secondary_context->update_coordinates != NULL) {
-        secondary_context->update_coordinates((s32 *)secondary_context);
+        secondary_context->update_coordinates(secondary_context);
     }
 
     update_view_gray_level();

@@ -602,13 +602,13 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+                select_actor_route_target(position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+        select_actor_route_target(position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data,(u8)(position_data->tile_x),(u8)(position_data->tile_y),actor_data->facing);
@@ -638,7 +638,7 @@ void choose_dragon_move(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+            select_actor_route_target(position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1216,7 +1216,7 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
             position[0] = ((u16)transform->x.w.i);
             position[1] = ((u16)transform->y.w.i);
             position[2] = ((u16)transform->z.w.i);
-            transform = create_actor_spell_effect(actor, motion,(s16)(use_player_target), (u8 *)body + 0x98);
+            transform = create_actor_spell_effect(actor, motion,(s16)(use_player_target), &body->action_state_flags);
             if (transform == 0) {
                 return;
             }
@@ -1497,7 +1497,7 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
                 direction_anims[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             system_base = &g_dungeon_status;
-            (*(u16 *)&system_base->activity_counts.parts.pending_action_count)--;
+            system_base->activity_counts.parts.pending_action_count--;
             in_controller->action_phase++;
         }
         return;
@@ -1588,7 +1588,7 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
         if (!(*(u16 *)sprite & 0x8000)) {
             DungeonGlobalStatus *system_base = &g_dungeon_status;
 
-            (*(u16 *)&system_base->activity_counts.parts.pending_action_count)++;
+            system_base->activity_counts.parts.pending_action_count++;
             in_controller->action_phase++;
             return;
         }
@@ -1600,7 +1600,7 @@ void wait_dragon_status_and_animate(ActorRecord *in_controller, ObjectPosition *
         }
         {
             DungeonGlobalStatus *system_base = &g_dungeon_status;
-            (*(u16 *)&system_base->activity_counts.parts.pending_action_count)--;
+            system_base->activity_counts.parts.pending_action_count--;
         }
 
         break;

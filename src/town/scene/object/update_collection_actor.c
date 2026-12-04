@@ -408,7 +408,7 @@ void update_collection_actor(TownCollectionActor *in0, ObjectPosition *motion, S
         primitive->color.word = count_sum_or_color;
         primitive_flags |= 0xC;
         primitive->flags = primitive_flags;
-        x_limit_flags_or_phase = (u16) in0->state.u;
+        x_limit_flags_or_phase = in0->state.u;
         animation_descriptor = collection_actor_fadeout_frames;
         x_limit_flags_or_phase += 1;
         in0->state.s = (s16) x_limit_flags_or_phase;

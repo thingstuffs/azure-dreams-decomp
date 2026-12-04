@@ -151,9 +151,9 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         *((line_packet + 0xC)) = effect_data->red;
         *((line_packet + 0xD)) = effect_data->green;
         *((line_packet + 0xE)) = effect_data->blue;
-        /* BYTES: Reading the component by member changes the call and packet setup. */
+        /* BYTES: the origin pointer is stored before each component read. */
         origin_ptr = origin;
-        origin_coord = *((u16 *) (((u8 *) origin_ptr) + 2));
+        origin_coord = (u16)origin->x.w.i;
         projection->vertices[1].vx = origin_coord;
         projection->vertices[0].vx = origin_coord;
         radial_x = ((rsin(angle + effect_data->angle)
@@ -164,7 +164,7 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         end_step_offset = projection->step_x / scale;
         projection->vertices[1].vx += (end_step_offset * step) >> 16;
         origin_ptr = origin;
-        origin_coord = *((u16 *) (((u8 *) origin_ptr) + 6));
+        origin_coord = (u16)origin->y.w.i;
         projection->vertices[1].vy = origin_coord;
         projection->vertices[0].vy = origin_coord;
         start_vertex = &projection->vertices[0];
@@ -180,10 +180,10 @@ void queue_radial_line_burst(FivePointOrbitBody *effect_data, ObjectPosition *or
         render_ptr = (void **)&projection->depth_cue;
         projection->vertices[1].vy += (end_step_offset * step) >> 16;
         origin_ptr = origin;
-        origin_coord = *((u16 *) (((u8 *) origin_ptr) + 0xA));
+        origin_coord = (u16)origin->z.w.i;
         projection->vertices[1].vz = origin_coord;
         projection->vertices[0].vz = origin_coord;
-        z_delta = (((s32) effect_data->ground_height) << 16) - (*((s32 *) (((u8 *) origin_ptr) + 8)));
+        z_delta = (((s32) effect_data->ground_height) << 16) - origin->z.v;
         projection->step_z = z_delta;
         z_step = z_delta >> scale;
         projection->vertices[0].vz += (z_step << prev_step) >> 16;

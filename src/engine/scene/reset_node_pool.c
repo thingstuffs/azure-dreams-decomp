@@ -32,7 +32,7 @@ void reset_node_pool(s32 unused_mode)
     free_node = scene_node_pool;
 
     for (index = 0, clear_node = free_node; index < 0x100; index++) {
-        zero_words((s32 *)clear_node, 0x49);
+        zero_words(clear_node, 0x49);
         clear_node = (S_801EAFE8 *)(((u8 *)clear_node) + 0x124);
     }
 

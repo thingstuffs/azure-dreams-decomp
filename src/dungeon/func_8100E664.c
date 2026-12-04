@@ -110,7 +110,6 @@ void restore_bank_actor_callback(PairAction *actor, ActorMotion *motion, SpriteF
     s16 landing_height;
     s16 rise_ticks;
     s16 return_ticks;
-    s32 step_offset;
     s32 direction;
     s32 tile_blocked;
     s32 reverse_angle;
@@ -130,9 +129,6 @@ void restore_bank_actor_callback(PairAction *actor, ActorMotion *motion, SpriteF
     s32 launch_duration;
     s32 x_velocity;
     s32 y_velocity;
-    u8 *x_step_table;
-    u8 *y_step_table;
-    s16 *y_step_ptr;
     u32 final_x;
     u32 final_y;
     void *reset_entity;
@@ -227,17 +223,12 @@ void restore_bank_actor_callback(PairAction *actor, ActorMotion *motion, SpriteF
             actor->phase = 2;
             return;
         }
-        x_step_table = ((u8 *)dir_step_x);
-        step_offset = direction * 2;
-        x_step_table =  (step_offset +  x_step_table);
-        x_velocity = * (s16 *) x_step_table;
+        x_velocity = dir_step_x[direction];
         launch_duration = 0xC;
         x_velocity <<= 0x16;
         x_velocity = x_velocity / launch_duration;
         motion->dx = x_velocity;
-        y_step_table = ((u8 *)dir_step_y);
-        y_step_ptr = (s16 *) (step_offset +  y_step_table);
-        y_velocity = *y_step_ptr;
+        y_velocity = dir_step_y[direction];
         y_velocity <<= 0x16;
         y_velocity = y_velocity / (s16) actor->ticks;
         motion->dz = 0;

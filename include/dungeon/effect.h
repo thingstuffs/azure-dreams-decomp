@@ -57,7 +57,7 @@ void *spawn_randomized_particle_burst(s16 x, s16 y, s16 z, s32 sprite_data, u16 
 
 
 
-void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, void *animation, ActorRecord *actor);
+void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor);
 void advance_effect_fade_and_remove(VariantEffectWithRandomMotionBody *effect, ObjectPosition *motion, SpriteFrameState *primitive);
 
 struct PointRecord;

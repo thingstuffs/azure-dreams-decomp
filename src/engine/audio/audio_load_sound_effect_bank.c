@@ -29,7 +29,7 @@ void audio_load_sound_effect_bank(s16 record_id)
         s32 record_offset = (s32)record_id * sizeof(S_8006E61C);
         record = (S_8006E61C *)((char *)sound_effect_bank_descriptors + record_offset);
     }
-    slot = (s16)((u16)record->bank_slot - 1);
+    slot = (s16)(record->bank_slot - 1);
     processed_id = &sound_effect_loaded_record_ids[slot];
     if (*processed_id != record_id + 1) {
         drain_audio_commands_and_service_channels();

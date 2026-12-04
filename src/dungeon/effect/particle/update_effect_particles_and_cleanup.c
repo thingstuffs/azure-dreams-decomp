@@ -273,7 +273,7 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         motion->velocity_y.v = (direction_steps.pair[effect->direction].second
             << 0x10);
         motion->velocity_z.v = ((s32) ((effect->target_height << 0x10)
-            - motion->z.v) / (s8) effect->flight_ticks);
+            - motion->z.v) / effect->flight_ticks);
         flight_ticks = (u8) effect->flight_ticks;
         effect->timer = 0U;
         effect->state = (s16) ((u16) effect->state + 1);
@@ -303,13 +303,13 @@ void update_effect_particles_and_cleanup(ParticleCleanupWork *effect, ObjectPosi
         }
         red_tick = (effect->initial_ticks - effect->flight_ticks) + 1;
         sprite->color.c.r =
-            (s8) (((s32) (red_tick * red_tick * 0x6C) / (s16) effect->ticks_squared) + 0x14);
+            (s8) (((s32) (red_tick * red_tick * 0x6C) / effect->ticks_squared) + 0x14);
         green_tick = (effect->initial_ticks - effect->flight_ticks) + 1;
         sprite->color.c.g =
-            (s8) (((s32) (green_tick * green_tick * 0x6C) / (s16) effect->ticks_squared) + 0x14);
+            (s8) (((s32) (green_tick * green_tick * 0x6C) / effect->ticks_squared) + 0x14);
         blue_tick = (effect->initial_ticks - effect->flight_ticks) + 1;
         sprite->color.c.b =
-            (s8) (((s32) (blue_tick * blue_tick * 0x6C) / (s16) effect->ticks_squared) + 0x14);
+            (s8) (((s32) (blue_tick * blue_tick * 0x6C) / effect->ticks_squared) + 0x14);
         if ((check_adjacent_tile_height_clearance(motion->x.w.i, motion->y.w.i,
             motion->z.w.i, parent->unk_60) << 0x10) != 0) {
             effect->state = 8;

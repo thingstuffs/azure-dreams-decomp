@@ -41,7 +41,7 @@ void advance_damped_effect_motion_and_color(SpriteDecayState *state, ObjectPosit
     state->color.channel[0] = state->source_red * state->life / state->initial_life;
     state->color.channel[1] = state->source_green * state->life / state->initial_life;
     state->color.channel[2] = state->source_blue * state->life / state->initial_life;
-    remaining = (u16)state->life - 1;
+    remaining = state->life - 1;
     state->life = remaining;
     state->displayed_color = state->color.word;
     if ((s16)remaining <= 0) {

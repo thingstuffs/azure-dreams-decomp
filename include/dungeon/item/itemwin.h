@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_1830850_H
 #define DUNGEON_OVL_1830850_H
 struct ItemMenuPart;
+struct ObjectNodeHeader;
 struct ItemViewBody;
 struct DisplayPositionWords;
 #include "common.h"
@@ -23,7 +24,7 @@ typedef struct {
 } ovl_1830850_818108B8_ItemCategory;
 typedef struct ovl_1830850_818109CC_S_800259CC_2 {
     u8 pad_00[0x28];
-    s32 unk_28;
+    struct ObjectNodeHeader *unk_28;
 } ovl_1830850_818109CC_S_800259CC_2;
 typedef struct {
     u8 f0;
@@ -83,7 +84,7 @@ typedef struct ovl_1830850_81811168_DungeonObj81811168 {
 extern DispatchFunc inventory_menu_handlers[];
 extern ovl_1830850_818108B8_ItemCategory item_category_groups[];
 extern void free_item_data_slot(int first_value, int second_value);
-extern s32 has_text_editor_content(s32);
+extern s32 has_text_editor_content(struct ObjectNodeHeader *);
 extern u8 inventory_default_entry_data[];
 extern void SD_Call(s32 value);
 extern void install_mode_gated_callback(void *object);

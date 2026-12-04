@@ -159,7 +159,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
                     }
                 }
             } else {
-                select_actor_route_target((u8 *)position, movement_in->route_room, actor, &movement_in->action_state_flags);
+                select_actor_route_target(position, movement_in->route_room, actor, &movement_in->action_state_flags);
             }
         }
     } else {
@@ -167,7 +167,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
 
         kind = position->room_index;
         if ((kind >= 0) && (dungeon_rooms[kind].flags & ROOM_HOLY_BEAM)) {
-            select_actor_route_target((u8 *)position, movement_in->route_room, actor, &movement_in->action_state_flags);
+            select_actor_route_target(position, movement_in->route_room, actor, &movement_in->action_state_flags);
         } else if (!(actor->action_flags & ACTOR_ACTION_PENDING)) {
             found = probe_directional_neighbor(actor, position->tile_x,
                 position->tile_y,
@@ -199,7 +199,7 @@ void advance_actor_movement_step(ActorRecord *movement_in, ObjectPosition *actio
                     }
                 }
             } else {
-                select_actor_route_target((u8 *)position, movement_in->route_room, actor, &movement_in->action_state_flags);
+                select_actor_route_target(position, movement_in->route_room, actor, &movement_in->action_state_flags);
             }
         }
     }

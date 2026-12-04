@@ -115,7 +115,7 @@ void hop_manoeva_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
 
         action_counter = &g_dungeon_status;
         if (action_counter->activity_counts.parts.pending_movement_count != 0) {
-            (*(u16 *)&action_counter->activity_counts.parts.pending_movement_count)--;
+            action_counter->activity_counts.parts.pending_movement_count--;
         }
 
         actor_flags = actor->flags1C;

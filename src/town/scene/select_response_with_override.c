@@ -9,7 +9,7 @@ extern ScenePositionEntry town_map_override_response_entries;
 #include "town/data.h"
 
 /* Process the selected entry and return its result or the override pointer. */
-s32 select_response_with_override(void *context, s32 unused, s32 entry_id) {
+s32 select_response_with_override(struct TownObjectSet *context, s32 unused, s32 entry_id) {
     s32 entry_result;
 
     entry_result = apply_entry_position(&town_map_override_response_entries, active_scene_dispatch_context, context, entry_id);

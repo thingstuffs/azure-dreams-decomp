@@ -134,7 +134,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
             }
 
             if (create_actor_spell_effect(actor, item_id, use_player,
-                              ((u8 *)actor_state + 0x98)) == 0) {
+                              &actor_state->action_state_flags) == 0) {
                 return;
             }
             actor_state->action_timer = 0;

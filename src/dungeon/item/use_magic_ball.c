@@ -160,7 +160,7 @@ scan_next:
 
         if (data->flags & 0x20) {
             if (create_actor_spell_effect(object, &object->abilities[0].id, 0,
-                              ((u8 *)dungeon_actor_ring_anchor) + 0x98) == 0) {
+                              &dungeon_actor_ring_anchor->action_state_flags) == 0) {
                 return 0;
             }
             magic_ball_delay[0] = 16;
@@ -189,7 +189,7 @@ scan_next:
         message_end = expand_text_control_codes(magic_ball_use_message, message_end);
         clear_byte_and_advance(message_end);
         display_text_with_fullwidth_adjustment(message_start);
-        (*(u16 *)&status->activity_counts.parts.pending_action_count)--;
+        status->activity_counts.parts.pending_action_count--;
     }
     return 1;
 }

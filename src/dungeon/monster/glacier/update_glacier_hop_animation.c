@@ -127,7 +127,7 @@ void update_glacier_hop_animation(ActorRecord *action, ObjectPosition *motion, S
 
     global_base = &g_dungeon_status;
     if (global_base->activity_counts.parts.pending_movement_count != 0) {
-        (*(u16 *)&global_base->activity_counts.parts.pending_movement_count)--;
+        global_base->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->flags1C;

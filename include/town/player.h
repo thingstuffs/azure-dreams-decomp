@@ -18,11 +18,10 @@ void approach_target_tile_until_timeout(struct TownPlayerRecord *target, struct 
 /* get_linked_record_field.c */
 s32 get_town_state_count(void);
 
-struct S_8009A18C_0;
 struct S_8009A18C_1;
 
-void tick_player_countdown(void *object, struct ObjectPosition *position);
-void initialize_player_data_reference(struct S_8009A18C_0 *data_ref, struct ObjectPosition *position);
+void tick_player_countdown(struct TownPlayerRecord *object, struct ObjectPosition *position);
+void initialize_player_data_reference(struct TownPlayerRecord *record, struct ObjectPosition *position);
 
 /* Phase-specific names of the existing linked-value and flag helpers. */
 

@@ -166,7 +166,7 @@ void *spawn_flame_slot_g(s16 kind_flags, s16 tile_x, s16 tile_y, s16 part_id)
             slot += 4;
         } while (++child_index < slot_base->unk_9E);
         slot_base->unk_98 = slot_base->unk_98 | 0x2000;
-        try_move_actor_to_valid_position(slot_base, part_a, part_b, work);
+        try_move_actor_to_valid_position((ActorRecord *)slot_base, part_a, part_b, work);
     }
     return work;
 }
@@ -853,13 +853,13 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+                select_actor_route_target(position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+        select_actor_route_target(position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data,position_data->tile_x,position_data->tile_y,actor_data->facing);
@@ -889,7 +889,7 @@ void choose_flame_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+            select_actor_route_target(position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1276,7 +1276,7 @@ void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, Sp
 
             action->action_state_flags |= 0x1000;
             if (create_actor_spell_effect(actor, move_data,(s16)(is_special),
-                ((u8 *)action + 0x98)) == 0) {
+                &action->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= 0xF7FF;
@@ -1293,7 +1293,7 @@ void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, Sp
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
         advance_status_timers(actor);
-        (*(u8 *)&actor->pending_turn_updates)--;
+        actor->pending_turn_updates--;
         action->unk_8C.handler = dispatch_flame_actions;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
@@ -1342,7 +1342,7 @@ void cast_flame_targeted_spell(ActorRecord *action, ObjectPosition *position, Sp
         action->unk_8C.handler = dispatch_flame_actions;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
-            (*(u8 *)&actor->pending_turn_updates)--;
+            actor->pending_turn_updates--;
         }
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
@@ -2202,8 +2202,8 @@ void project_and_queue_textured_quad(FlameStripPiece *quad, ObjectPosition *posi
     scratch->render_flags = draw_state->flags;
     scratch->uv_u_start = texture[8];
     scratch->uv_v_start = texture[9];
-    /* BYTES: this raw word store keeps the following draw-buffer load in order. */
-    (*(s32 *)((u8 *)scratch + 0x14)) = texture[0xA];
+    /* BYTES: the extent is stored as a full word (s32 member), which keeps the following draw-buffer load in order. */
+    scratch->uv_u_extent = texture[0xA];
     scratch->uv_v_extent = texture[0xB];
     {
         GpuContext *packet_context = g_game_work.draw_buffer;

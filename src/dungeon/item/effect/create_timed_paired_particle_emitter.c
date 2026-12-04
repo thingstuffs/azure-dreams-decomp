@@ -66,5 +66,5 @@ void create_timed_paired_particle_emitter(ObjectPosition *source, s32 effect_par
     state->meta = state_param;
     play_sound_if_enabled(0x702);
     status = &g_dungeon_status;
-    (*(u16 *)&status->activity_counts.parts.pending_action_count)++;
+    status->activity_counts.parts.pending_action_count++;
 }

@@ -117,7 +117,7 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
                 }
             }
 
-                if (create_actor_spell_effect(actor, item_slot, special, (u8 *)action + 0x98) == 0) {
+                if (create_actor_spell_effect(actor, item_slot, special, &action->action_state_flags) == 0) {
                 return;
         }
         next_state = action->action_phase + 1;

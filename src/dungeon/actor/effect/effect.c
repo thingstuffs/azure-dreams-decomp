@@ -1074,7 +1074,7 @@ check_completion:
             axis_origin -= 0x20;
             axis_target <<= 6;
             motion->velocity_y.v = (((axis_target - axis_origin)
-                << 0x10) / (s16) object->step_ticks);
+                << 0x10) / object->step_ticks);
         }
         ticks_left = (u16) object->step_ticks - 1;
         object->step_ticks = ticks_left;

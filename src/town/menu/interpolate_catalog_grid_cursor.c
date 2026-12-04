@@ -50,7 +50,7 @@ void interpolate_catalog_grid_cursor(TownObject *obj) {
     if (is_catalog_entry_available((u8)entry_id) != 0) {
         s32 entry_number = entry_id + 1;
 
-        *obj->town->slots[sprite_slot] = (void *)catalog_number_marker;
+        *obj->town->slots[sprite_slot] = catalog_number_marker;
         sprite_slot = slot_offset + 34;
         *obj->town->slots[sprite_slot] = catalog_normal_digits[entry_number / 10];
         sprite_slot = slot_offset + 35;

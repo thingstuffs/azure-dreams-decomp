@@ -130,7 +130,7 @@ void finish_snowman_tile_hop(ActorRecord *body, ObjectPosition *motion, SpriteFr
 
     global_state = &g_dungeon_status;
     if (global_state->activity_counts.parts.pending_movement_count != 0) {
-        (*(u16 *)&global_state->activity_counts.parts.pending_movement_count)--;
+        global_state->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->flags1C;

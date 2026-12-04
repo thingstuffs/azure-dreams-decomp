@@ -131,7 +131,7 @@ void run_selected_item_action(ActorRecord *body, ObjectPosition *motion, SpriteF
             }
 
             if (create_actor_spell_effect(actor, item_slot, is_special,
-                (u8 *)body + 0x98) == 0) {
+                &body->action_state_flags) == 0) {
                 return;
             }
             create_actor_linked_effect(actor);

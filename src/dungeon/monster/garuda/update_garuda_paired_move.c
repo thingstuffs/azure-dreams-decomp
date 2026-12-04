@@ -234,7 +234,7 @@ void update_garuda_paired_move(ActorRecord *actor, S_func_81008664_5 *motion, Sp
         actor->action_timer = launch_ticks;
         if (launch_ticks == 8) {
             height_offset = entity_height_offsets[partner->unk_13];
-            height_value = ((S_func_81008664_12 *) partner_motion)->unk_0A;
+            height_value = partner_motion->unk_08.w.i;
             entity_height = (entity->ground_height);
             motion->unk_14 = (s32) ((s32) ((((height_value - entity_height) - height_offset) + 0x10)
                 << 0x10) / launch_ticks);

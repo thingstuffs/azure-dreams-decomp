@@ -110,7 +110,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
         return;
     }
 
-    update_actor_proximity_flag(actor, movement, 3, 6, (u8 *)body + 0x9C);
+    update_actor_proximity_flag(actor, movement, 3, 6, &body->route_room);
     flags = movement->flags1C;
     if (flags & 0x410) {
         if (flags & 0x400) {
@@ -119,7 +119,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
                 S_8017405C_3 *target_pos = ((S_8017405C_2_pre *)target)[-1].unk_00;
                 movement->facing = get_rounded_facing_and_rounding_flag(actor->unk_24.at00.v, actor->unk_24.at01.v,
                                                     target_pos->unk_24, target_pos->unk_25,
-                                                    (u8 *)body + 0x98);
+                                                    &body->action_state_flags);
                 movement->movement_queue_state &= 0x7F;
                 return;
             }
@@ -139,7 +139,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
     } else if (flags & 0x2000) {
         if (!(movement->action_flags & 0x8000)) {
             if (!(flags & 0x20000)) {
-                select_actor_route_target(actor, body->route_room, movement, (u8 *)body + 0x98);
+                select_actor_route_target((SpriteFrameState *)actor, body->route_room, movement, &body->action_state_flags);
             } else {
                 {
                     s32 dir;
@@ -152,7 +152,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
                     }
                 }
                 {
-                    void *path_state = (u8 *)body + 0x98;
+                    void *path_state = &body->action_state_flags;
                     u16 target_heading = get_rounded_facing_and_rounding_flag(actor->unk_24.at00.v, actor->unk_24.at01.v, (s16)heading,
                         (s16)target_y, path_state);
                     movement->facing = target_heading;
@@ -167,7 +167,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
     } else {
         s32 mode = actor->unk_26;
         if (mode >= 0 && (dungeon_rooms[mode].flags & 2)) {
-            select_actor_route_target(actor, body->route_room, movement, (u8 *)body + 0x98);
+            select_actor_route_target((SpriteFrameState *)actor, body->route_room, movement, &body->action_state_flags);
         } else {
             if (!(movement->action_flags & 0x8000)) {
                 target = probe_directional_neighbor(movement, actor->unk_24.at00.v, actor->unk_24.at01.v,
@@ -209,7 +209,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
                         heading = reference_tile_object[0x24] + dir_step_x[dir];
                         target_y = reference_tile_object[0x25] + dir_step_y[dir];
                         movement->facing = get_rounded_facing_and_rounding_flag(actor->unk_24.at00.v, actor->unk_24.at01.v,
-                                                            heading, target_y, (u8 *)body + 0x98);
+                                                            heading, target_y, &body->action_state_flags);
                         if (actor->unk_24.at00.v == (u16)heading && actor->unk_24.at01.v == (u16)target_y) {
                             movement->movement_queue_state &= 0x7F;
                             return;
@@ -223,7 +223,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
                         movement->facing = get_rounded_facing_and_rounding_flag(actor->unk_24.at00.v, actor->unk_24.at01.v,
                                                             first_pos->unk_24,
                                                                 first_pos->unk_25,
-                                                            (u8 *)body + 0x98);
+                                                            &body->action_state_flags);
                         if (test_neighbor_position_relation(actor->unk_24.at00.v, actor->unk_24.at01.v,
                                           first_pos->unk_24, first_pos->unk_25)
                                               != 0) {
@@ -234,7 +234,7 @@ void choose_heading_and_advance_actor(ActorRecord *body, s32 action, S_8017405C_
                         movement->facing = get_rounded_facing_and_rounding_flag(actor->unk_24.at00.v, actor->unk_24.at01.v,
                                                             second_pos->unk_24,
                                                                 second_pos->unk_25,
-                                                            (u8 *)body + 0x98);
+                                                            &body->action_state_flags);
                         if (test_neighbor_position_relation(actor->unk_24.at00.v, actor->unk_24.at01.v,
                                           first_pos->unk_24, first_pos->unk_25)
                                               != 0) {

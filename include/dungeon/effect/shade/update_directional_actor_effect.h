@@ -141,7 +141,14 @@ typedef TexturedOffsetObjectBody Row_8194CF00_S_80024700_0;
 /* Creates a textured object from the source and applies a transformed positional offset. */
 typedef struct EffectWithEndpointsBody {
     struct ThreeWayTargetSpellBody *owner;
-    u8 pad_04[0x30];
+    s32 end_x;
+    s32 end_y;
+    s32 end_z;
+    u8 pad_10[0xC];
+    s32 start_x;
+    s32 start_y;
+    s32 start_z;
+    u8 pad_28[0xC];
     s32 pos_x;
     s32 pos_y;
     s32 pos_z;

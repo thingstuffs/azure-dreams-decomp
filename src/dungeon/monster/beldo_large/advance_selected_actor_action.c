@@ -126,7 +126,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
             }
 
             if (create_actor_spell_effect(actor, action_slot, target_mode,
-                              ((u8 *)action + 0x98)) != 0) {
+                              &action->action_state_flags) != 0) {
                 action->action_timer = 8;
                 action->action_phase++;
             }
@@ -140,7 +140,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
         advance_status_timers(actor);
-        (*(u8 *)&actor->pending_turn_updates)--;
+        actor->pending_turn_updates--;
         action->unk_8C.address = beldo_large_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
@@ -224,7 +224,7 @@ void advance_selected_actor_action(ActorRecord *action, ObjectPosition *transfor
         ((DungeonGlobalStatus *)action_control)->activity_counts.parts.pending_action_count--;
         action->unk_8C.address = beldo_large_action_resume_address;
         advance_status_timers(actor);
-        (*(u8 *)&actor->pending_turn_updates)--;
+        actor->pending_turn_updates--;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

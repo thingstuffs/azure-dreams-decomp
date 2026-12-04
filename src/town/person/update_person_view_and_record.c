@@ -49,7 +49,7 @@ void update_person_view_and_record(TownObjectRecord *object, ObjectPosition *pos
     if ((*(s16 *)((u8 *)object + (0x74))) != index) {
         clear_object_status_and_dispatch_target(object, record, object->direction_animations[index],
                       record->frame_index);
-        (*(s16 *)((u8 *)object + (0x74))) = index;
+        object->direction_index.as_u16 = index;
     }
 
     if ((object->flip_inverted & 1) == 0) {

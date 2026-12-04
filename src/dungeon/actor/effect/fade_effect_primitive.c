@@ -27,10 +27,10 @@ void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *u
     advance_sprite_animation_and_textures(primitive);
     if (effect->copy_position != 0) {
         primitive->color.c.r = (u8) (primitive->color.c.r
-            - ((s32) primitive->color.c.r / (s16) effect->fade_steps_left));
+            - ((s32) primitive->color.c.r / effect->fade_steps_left));
         primitive->color.c.g = (u8) (primitive->color.c.g
-            - ((s32) primitive->color.c.g / (s16) effect->fade_steps_left));
-        blue = primitive->color.c.b - ((s32) primitive->color.c.b / (s16) effect->fade_steps_left);
+            - ((s32) primitive->color.c.g / effect->fade_steps_left));
+        blue = primitive->color.c.b - ((s32) primitive->color.c.b / effect->fade_steps_left);
         primitive->color.c.b = blue;
         primitive->depth_bias = (u16) (((u16)(primitive->depth_bias)) - 1);
         fade_steps = (u16) effect->fade_steps_left - 1;

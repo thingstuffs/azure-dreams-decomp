@@ -2048,7 +2048,7 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
                     monster_level = monster_entry[1];
                     spawn_availability = find_or_retain_sprite_resource_slot(monster_type, 1);
                     if (spawn_availability != 0) {
-                        u8 * area_calc;
+                        u32 *area_calc;
                         retries_left = 0xF;
                         areas = dungeon_rooms;
                         area = (&areas[area_index]);
@@ -2086,18 +2086,18 @@ void advance_monster_den_sequence(ClampEntryAndCreateEffectNodeBody *den_event) 
 
                                 {
 
-                                    area_calc = (u8 *)(level_experience_table);
-                                    entry_y = ((u32 *)area_calc)[monster_level];
-                                    area_calc = (u8 *)((((u32 *)area_calc) + 1));
+                                    area_calc = level_experience_table;
+                                    entry_y = area_calc[monster_level];
+                                    area_calc = area_calc + 1;
                                     monster->experience = entry_y;
                                     entry_y = (u32)entry_y <
-                                        ((u32 *)area_calc)[monster->level];
+                                        area_calc[monster->level];
                                     if (entry_y == 0) {
-                                        level_thresholds = (u32 *)area_calc;
+                                        level_thresholds = area_calc;
                                         do {
                                             raise_entity_level(monster, 0);
                                         } while (level_thresholds[monster->level] <=
-                                                 *(u32 *)((u8 *)monster + 0x18));
+                                                 monster->experience);
                                     }
                                 }
                                 monster->action_id = 0x16;

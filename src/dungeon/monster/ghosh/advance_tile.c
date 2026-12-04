@@ -21,7 +21,7 @@ s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 void *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 s32 probe_directional_neighbor(void *, s32, s32, s32); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 #include "dungeon/item/position.h"
-s32 select_actor_route_target(u8 *actor_held, s32 kind, struct ActorRecord *actor, u16 *out);
+s32 select_actor_route_target(struct SpriteFrameState *sprite, s32 kind, struct ActorRecord *actor, u16 *out);
 #include "dungeon/actor/state.h"
 
 extern TileObject D_80082E80_b __asm__("D_80082E80");

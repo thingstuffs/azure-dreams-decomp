@@ -36,7 +36,7 @@ void advance_ifrit_attack_animation(ActorRecord *action, ObjectPosition *actor_i
 
 /* Callback entry points. */
 s32 render_linked_textured_strips(IfritStripEffectBody *item_data);
-void tick_object_motion_and_expire(struct ActorImpactEffectBody *object_data, void *motion_data, SpriteFrameState *work_data);
+void tick_object_motion_and_expire(struct ActorImpactEffectBody *object_data, ObjectPosition *motion, SpriteFrameState *work_data);
 
 void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, SpriteFrameState *in_sprite, ActorRecord *in_actor);
 

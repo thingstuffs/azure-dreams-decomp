@@ -150,7 +150,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
                 limit_turn = 1;
             }
             } else {
-                select_actor_route_target(position, work_data->route_room, actor, (u8 *)work_data + 0x98);
+                select_actor_route_target(position, work_data->route_room, actor, &work_data->action_state_flags);
             }
         }
     } else {
@@ -160,7 +160,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
         tile_type = position->room_index;
         if (tile_type >= 0 && (tile_records = dungeon_rooms, tile_record = tile_records + tile_type,
             tile_record->flags & 2)) {
-            select_actor_route_target(position, work_data->route_room, actor, (u8 *)work_data + 0x98);
+            select_actor_route_target(position, work_data->route_room, actor, &work_data->action_state_flags);
         } else if (!(actor->action_flags & 0x8000)) {
             node = probe_directional_neighbor(actor, position->tile_x, position->tile_y,
                                  actor->facing);
@@ -181,7 +181,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
                 actor->facing = get_rounded_facing_and_rounding_flag(
                     position->tile_x, position->tile_y,
                     move_center->tile_position.parts.tile_x, move_center->tile_position.parts.tile_y,
-                    (u8 *)work_data + 0x98);
+                    &work_data->action_state_flags);
 
                 if ((test_neighbor_position_relation(
                         position->tile_x, position->tile_y,
@@ -197,7 +197,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
                     }
                 }
             } else {
-                select_actor_route_target(position, work_data->route_room, actor, (u8 *)work_data + 0x98);
+                select_actor_route_target(position, work_data->route_room, actor, &work_data->action_state_flags);
             }
         }
     }
@@ -296,7 +296,7 @@ void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *actio
     {
         DungeonGlobalStatus *turn_state_tail = &g_dungeon_status;
 
-        (*(u16 *)&turn_state_tail->activity_counts.parts.pending_movement_count)++;
+        turn_state_tail->activity_counts.parts.pending_movement_count++;
     }
     if (actor->pending_turn_updates == 0) {
         actor->movement_queue_state &= 0x7F;

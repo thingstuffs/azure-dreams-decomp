@@ -137,7 +137,7 @@ void update_timed_hop_and_landing(ActorRecord *action, ObjectPosition *motion, S
 
     action_globals = &g_dungeon_status;
     if (action_globals->activity_counts.parts.pending_movement_count != 0) {
-        (*(u16 *)&action_globals->activity_counts.parts.pending_movement_count)--;
+        action_globals->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->flags1C;

@@ -54,7 +54,7 @@ void spawn_randomized_timed_objects(TownMapSpawnState *source)
                 coords->tail_x.s = random_coord;
                 coords->motion.fixed.x.w.i = random_coord;
                 coord_term = rand()
-                % (s16)source->span_y;
+                % source->span_y;
                 base_coord = source->base_y;
                 fixed_coord = -0x180;
                 coords->tail_z.s = fixed_coord;

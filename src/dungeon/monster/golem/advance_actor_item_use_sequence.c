@@ -130,7 +130,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
             set_record_integer_tile_center(position, sprite->tile_x, sprite->tile_y);
             active_object = primary_actor_record;
             g_dungeon_status.active_actor = 0;
-            (*(u16 *)((u8 *)active_object + 0xA6))--;
+            active_object->unk_A4.halves.high.u--;
             advance_status_timers(actor);
             actor->pending_turn_updates = actor->pending_turn_updates - 1;
             body->unk_8C.run = &golem_action_continuation_address;

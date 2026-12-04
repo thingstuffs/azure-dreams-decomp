@@ -6,15 +6,6 @@
 #include "shared/dungeon_effect_views.h"
 #include "shared/vector.h"
 
-typedef struct Motion {
-    s32 x;
-    s32 y;
-    s32 z;
-    s32 dx;
-    s32 unk10;
-    s32 dz;
-} Motion;
-
 typedef struct Sprite {
     u8 pad0[0xC];
     u32 color;
@@ -44,7 +35,7 @@ extern void set_linked_object_and_global_flags(void);
 
 
 /* Update motion, spawn particles, and flash then restore the palette. */
-void update_motion_spawn_particles(EffectPhaseTimer16 *state, Motion *motion, SpriteFrameState *sprite_data)
+void update_motion_spawn_particles(EffectPhaseTimer16 *state, ObjectPosition *motion, SpriteFrameState *sprite_data)
 {
     u16 colors[16];
     s32 index;
@@ -61,9 +52,9 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, Motion *motion, Sp
 
     gravity = 0x38000;
     state->timer--;
-    motion->x += motion->dx;
-    motion->z += motion->dz;
-    motion->dz += gravity;
+    motion->x.v += motion->velocity_x.v;
+    motion->z.v += motion->velocity_z.v;
+    motion->velocity_z.v += gravity;
 
     switch (state->state) {
     case 0:
@@ -79,9 +70,9 @@ void update_motion_spawn_particles(EffectPhaseTimer16 *state, Motion *motion, Sp
                 particle->update_callback = set_linked_object_and_global_flags;
                 register_node(particle, project_sprite_chain);
                 sprite = particle->sprite;
-                (*(IntVector3 * *)&particle->position)->x = motion->x + ((rand() & 0x1FF) - 0x100) * 0x2000;
-                (*(IntVector3 * *)&particle->position)->y = motion->y + ((rand() & 0x1FF) - 0x100) * 0x2000;
-                (*(IntVector3 * *)&particle->position)->z = motion->z;
+                (*(IntVector3 * *)&particle->position)->x = motion->x.v + ((rand() & 0x1FF) - 0x100) * 0x2000;
+                (*(IntVector3 * *)&particle->position)->y = motion->y.v + ((rand() & 0x1FF) - 0x100) * 0x2000;
+                (*(IntVector3 * *)&particle->position)->z = motion->z.v;
                 sprite->tpage_abr = 0x60;
                 sprite->scale_y = 0x1000;
                 sprite->scale_x = 0x1000;

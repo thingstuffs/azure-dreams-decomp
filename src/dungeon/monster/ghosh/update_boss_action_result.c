@@ -15,7 +15,7 @@ s32 update_boss_action_result(ActorRecord *body, ObjectPosition *position, Sprit
     s16 action_result;
 
     if (entity_data->unk_B0.halves.low.u != 0) {
-        action_result = relink_entity_and_clear_high_flag(position, sprite, entity_data, 3, 6, (u8 *)entity_data + 0x9C);
+        action_result = relink_entity_and_clear_high_flag(position, sprite, entity_data, 3, 6, &entity_data->route_room);
         if (action_result < 0) {
             return 0;
         }

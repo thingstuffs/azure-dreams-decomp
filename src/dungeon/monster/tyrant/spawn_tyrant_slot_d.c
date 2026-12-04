@@ -102,7 +102,7 @@ void *spawn_tyrant_in_slot_d(s16 input0, s16 input1, s16 input2, s16 input3) {
         record_alias->unk_8C = &D_8015EF68;
         child_0C->flags = (u16) (child_0C->flags | 0xC);
         record_alias->unk_AA = (s16) ((u16) record->flags14 & ACTOR_ELEMENT_MASK);
-        try_move_actor_to_valid_position(record_alias, child_08, child_0C, record);
+        try_move_actor_to_valid_position((ActorRecord *)record_alias, child_08, child_0C, record);
     }
     return record;
 }

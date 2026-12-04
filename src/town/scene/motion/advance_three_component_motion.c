@@ -14,8 +14,7 @@ typedef struct S_8081508C_1 {
 } S_8081508C_1;   /* arg0 in advance_three_component_motion */
 
 /* Advance the three motion components and set completion flags when the countdown expires. */
-void advance_three_component_motion(void *timer_state_arg, void *motion_arg) {
-    ObjectPosition *motion = motion_arg;
+void advance_three_component_motion(void *timer_state_arg, ObjectPosition *motion) {
     S_8081508C_1 *timer_state = timer_state_arg;
     u16 ticks_left;
 

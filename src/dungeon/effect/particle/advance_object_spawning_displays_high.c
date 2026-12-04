@@ -730,7 +730,7 @@ void advance_actor_tint_particle_sequence(TintParticleSequence *effect, ObjectPo
                 ObjectPosition *actor_pos = actor_position;
                 position->x.v = actor_pos->x.v;
                 position->y.v = actor_pos->y.v;
-                *(s32 *)&position->z.v = actor_pos->z.v;
+                position->z.v = actor_pos->z.v;
             }
         }
         {

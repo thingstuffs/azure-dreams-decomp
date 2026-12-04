@@ -64,7 +64,7 @@ void update_actor_position_and_interaction(TownPlayerRecord *actor, ObjectPositi
 
     input_flags = (input_state->pressed_buttons);
     if (input_flags & 0x10) {
-        initialize_input_driven_scene_object((s32 * *)(actor), (body), context);
+        initialize_input_driven_scene_object((actor), (body), context);
         return;
     }
     if (input_flags & 0x40) {

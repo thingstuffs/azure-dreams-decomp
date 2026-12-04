@@ -5,7 +5,6 @@
 #include "town/scene.h"
 #include "town/scene/entry_requests.h"
 #include "town/player/state.h"
-struct S_8046C8C4_0;
 
 extern u8 *scene_progress_event_entry;
 

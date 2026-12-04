@@ -55,7 +55,7 @@ s32 count_free_item_slots(void);
 
 #include "shared/entity.h"
 struct TownObject;
-void advance_five_step_fixed_point_ramp(void *sub_object);
+void advance_five_step_fixed_point_ramp(ShopRecordResetObject *object);
 void *build_encoded_display_sequence(s32 source, u8 *outputBuffer);
 void collect_selected_record_values(s32 *output, ActorRecord *record);
 void close_twin_shop(ObjectNodeHeader *shop);
@@ -96,12 +96,11 @@ void apply_linked_record_defaults(AlternateStorageOwner *record);
 
 struct MotionVector;
 struct ObjectPosition;
-struct S_8009ECF0_0;
 struct TownActor;
 struct TownObjectRecord;
 struct SpriteFrameState;
 void move_toward_view_reference(struct TownObjectRecord *actor, void *context, struct ObjectPosition *motion, struct SpriteFrameState *extra);
-void update_entity_until_countdown_ends(struct S_8009ECF0_0 *state, struct MovingCollider *update_ctx, struct ObjectPosition *position, s32 finish_ctx);
+void update_entity_until_countdown_ends(struct TownObjectRecord *state, struct MovingCollider *update_ctx, struct ObjectPosition *position, s32 finish_ctx);
 
 void advance_item_menu_object_animation(struct ItemMenuTransition *object);
 s8 *clear_bytes(s8 *buffer, s32 length);

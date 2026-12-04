@@ -5,20 +5,19 @@
 #include "shared/object_node.h"
 
 /* Copies two bytes from indefinite_article_n_suffix_text to the output for a full-width Latin vowel. */
-void *copy_fullwidth_vowel_bytes(void *dst, void *character) {
+u8 *copy_fullwidth_vowel_bytes(u8 *dst, const u8 *character) {
     u8 second_byte;
-    u8 *out = dst;
     u8 *src = indefinite_article_n_suffix_text;
 
-    if ((*(u8 *)character == 0x82) &&
-        ((second_byte = *((u8 *)character + 1), (second_byte == 0x81)) ||
+    if ((character[0] == 0x82) &&
+        ((second_byte = character[1], (second_byte == 0x81)) ||
          (second_byte == 0x89) || (second_byte == 0x95) ||
          (second_byte == 0x85) || (second_byte == 0x8F) ||
          (second_byte == 0x60) || (second_byte == 0x68) ||
          (second_byte == 0x74) || (second_byte == 0x64) ||
          (second_byte == 0x6E))) {
-        *out++ = src[0];
-        *out++ = src[1];
+        *dst++ = src[0];
+        *dst++ = src[1];
     }
-    return out;
+    return dst;
 }

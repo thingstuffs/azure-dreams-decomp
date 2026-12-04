@@ -506,7 +506,7 @@ void move_to_linked_object(LinkedTargetEffectBody *ctrl, ObjectPosition *motion,
             delta.vz = __builtin_abs(linked_root->ground_height - start_coord);
 
             linked_root = root->target;
-            lookup = (SpriteFrameState *)NODE_HEADER(linked_root)->sprite;
+            lookup = NODE_HEADER(linked_root)->sprite;
             ctrl->cell_x = lookup->tile_x;
             ctrl->cell_y = lookup->tile_y;
 

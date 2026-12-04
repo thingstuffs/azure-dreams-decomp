@@ -36,9 +36,7 @@ void finish_timed_visual_effect(void *object) {
 
 /* Bobs and pulses a substitute sprite while hiding the linked sprite, restoring the linked sprite when
    time expires. */
-void advance_timed_visual_effect(ParticleCleanupEffectBody *state, void *position_arg, void *visual_arg) {
-    SpriteFrameState *visual = visual_arg;
-    ObjectPosition *position = position_arg;
+void advance_timed_visual_effect(ParticleCleanupEffectBody *state, ObjectPosition *position, SpriteFrameState *visual) {
     void *object;
     Row_818FEF80_S_818FEF80_4 *linked_visual;
     s16 ticks_left;
@@ -86,8 +84,7 @@ void advance_timed_visual_effect(ParticleCleanupEffectBody *state, void *positio
 }
 
 /* Inverts a tiled texture mask, draws clipped moving sprites, and fades them in and out before completion. */
-void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_state_arg, void *render_state) {
-    ObjectPosition *offset_state = offset_state_arg;
+void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, ObjectPosition *offset_state, SpriteFrameState *render_state) {
     Row_818FF19C_Rect8 moving_rect;
     Row_818FF19C_Rect8 tile_rect;
     s16 draw_pos[2];
@@ -160,7 +157,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
         } while (tile_col < 4);
 
         effect->unk_00++;
-        ((SpriteFrameState *)render_state)->flags &= 0xFF7F;
+        render_state->flags &= 0xFF7F;
 
     case 1:
         tile_rect.x = 0x340;
@@ -179,14 +176,14 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
 
         frame = effect->timer;
         if (frame < 0x15) {
-            ((SpriteFrameState *)render_state)->color.c.b = (frame << 7) / 20;
-            ((SpriteFrameState *)render_state)->color.c.g = (effect->timer << 7) / 20;
-            ((SpriteFrameState *)render_state)->color.c.r = (effect->timer << 7) / 20;
+            render_state->color.c.b = (frame << 7) / 20;
+            render_state->color.c.g = (effect->timer << 7) / 20;
+            render_state->color.c.r = (effect->timer << 7) / 20;
         }
         if (effect->timer >= 0x51) {
-            ((SpriteFrameState *)render_state)->color.c.b = ((0x64 - effect->timer) << 7) / 20;
-            ((SpriteFrameState *)render_state)->color.c.g = ((0x64 - effect->timer) << 7) / 20;
-            ((SpriteFrameState *)render_state)->color.c.r = ((0x64 - effect->timer) << 7) / 20;
+            render_state->color.c.b = ((0x64 - effect->timer) << 7) / 20;
+            render_state->color.c.g = ((0x64 - effect->timer) << 7) / 20;
+            render_state->color.c.r = ((0x64 - effect->timer) << 7) / 20;
         }
 
         next_frame = (u16)effect->timer + 1;
@@ -202,7 +199,7 @@ void update_tiled_fade_effect(ParticleCleanupEffectBody *effect, void *offset_st
     }
 
     if ((u32)(((Row_818FF19C_S_818FF19C_4 *)effect->target)->unk_13 - 0x33) < 4U) {
-        ((SpriteFrameState *)render_state)->flags |= 0x80;
+        render_state->flags |= 0x80;
     }
 }
 

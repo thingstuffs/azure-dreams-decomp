@@ -161,11 +161,11 @@ interpolate:
                 interp_goal = position->unk_16;
                 position->unk_04.parts.unk_06 = interp_current;
                 interp_goal -= countdown;
-                interp_goal /= (s16)motion->travel_frames;
+                interp_goal /= motion->travel_frames;
                 position->unk_08.parts.unk_0A += interp_goal;
             }
         }
-        if ((s16)motion->travel_frames <= 0) {
+        if (motion->travel_frames <= 0) {
             command[0] = 6;
             command[1] = 12;
             command[2] = 0;

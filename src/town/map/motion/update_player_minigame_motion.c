@@ -85,8 +85,8 @@ void update_player_minigame_motion(TownPlayerRecord *actor, ObjectPosition *moti
     add_motion_deltas_to_position(motion);
     motion->x.v = (s32) (motion->x.v + actor->impulse_x);
     motion->y.v = (s32) (motion->y.v + actor->impulse_y);
-    actor->impulse_x = (s32) ((s32) actor->impulse_x >> 1);
-    actor->impulse_y = (s32) ((s32) actor->impulse_y >> 1);
+    actor->impulse_x = (s32) (actor->impulse_x >> 1);
+    actor->impulse_y = (s32) (actor->impulse_y >> 1);
     ground_probe = *(Blk24 *) motion;
     course_type = course->runner_zone[0];
     if ((course_type == 2) || (course_type == 6)) {

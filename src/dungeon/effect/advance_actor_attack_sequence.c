@@ -24,7 +24,7 @@ extern u8 player_attack_followup_frames[];
 extern u8 player_attack_frame_groups_alt[];
 
 /* Advances the attack and mixing sequence, resetting element flags at its start and finish. */
-void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, void *animation, ActorRecord *actor) {
+void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion, SpriteFrameState *animation, ActorRecord *actor) {
     u8 *windup_animations;
     u8 *attack_animations;
     u8 *mix_animations;
@@ -49,7 +49,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         return;
     case 1:
         if (player->actor.unk_A4.halves.high.u != 0) {
-            (*(u8 **)((u8 *)animation + 0x2C)) = actor_attack_frames;
+            animation->frameTable = actor_attack_frames;
             set_sprite_animation_frame(animation, actor_attack_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
             player->action_frames = 0;
@@ -64,7 +64,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
     case 2:
         if (player->actor.unk_A4.halves.high.u == 0) {
             select_nearby_target_and_initialize_slot(NODE_HEADER(actor), motion, 8, 0x300);
-            (*(u8 **)((u8 *)animation + 0x2C)) = player_attack_target_select_direction_frames;
+            animation->frameTable = player_attack_target_select_direction_frames;
             set_sprite_animation_frame(animation, player_attack_target_select_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
             player->action_frames = 0;
@@ -73,12 +73,12 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         }
         break;
     case 3:
-        if (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0xE000) {
+        if (animation->flags & 0xE000) {
             launch_direction_offset = (actor->facing >> 8) & 0xE;
             motion->velocity_x.v = (dir_step_x[launch_direction_offset >> 1] << 0x11);
             motion->velocity_y.v = (dir_step_y[launch_direction_offset >> 1] << 0x11);
             motion->velocity_z.v = 0xFFEBC000;
-            (*(u8 **)((u8 *)animation + 0x2C)) = player_attack_leap_direction_frames;
+            animation->frameTable = player_attack_leap_direction_frames;
             set_sprite_animation_frame(animation, player_attack_leap_direction_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
             {
@@ -97,9 +97,9 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         }
         break;
     case 4:
-        if (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0xE000) {
+        if (animation->flags & 0xE000) {
             windup_animations = player->action_frames;
-            (*(u8 **)((u8 *)animation + 0x2C)) = windup_animations;
+            animation->frameTable = windup_animations;
             set_sprite_animation_frame(animation, *(windup_animations + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
                 >> 9) & 7)), 0, 1);
             {
@@ -117,7 +117,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         }
         break;
     case 5:
-        if (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0xE000) {
+        if (animation->flags & 0xE000) {
             if ((u8)(player->actor.unk_A8) != 0) {
                 attack_spell_used_flag[0] = 1;
                 player->actor.action_phase = (u8) (player->actor.action_phase + 1);
@@ -131,14 +131,14 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
     case 15:
         attack_delay = player->actor.action_timer - 1;
         player->actor.action_timer = attack_delay;
-        if (((attack_delay << 0x10) <= 0) || (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0x8000)) {
+        if (((attack_delay << 0x10) <= 0) || (animation->flags & 0x8000)) {
             sound_id = 0x606;
             if ((actor->weapon) != 0) {
                 sound_id = 0x605;
             }
             play_sound_if_enabled(sound_id);
             attack_animations = player->action_frames;
-            (*(u8 **)((u8 *)animation + 0x2C)) = attack_animations;
+            animation->frameTable = attack_animations;
             set_sprite_animation_frame(animation, *(attack_animations + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
                 >> 9) & 7)), 0, 1);
             player->action_frames = player_attack_start_frames;
@@ -148,7 +148,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         }
         break;
     case 6:
-        ((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v = (u16) (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v
+        animation->flags = (u16) (animation->flags
             | 0x800);
         player->actor.action_state_flags = (u16) (player->actor.action_state_flags | 8);
         vertical_velocity = motion->velocity_z.v;
@@ -163,14 +163,14 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             motion->velocity_x.v = (dir_step_x[resume_direction_offset >> 1] << 0x11);
             motion->velocity_y.v = (dir_step_y[resume_direction_offset >> 1] << 0x11);
             motion->velocity_z.v = vertical_velocity;
-            ((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v =
-                (u16) (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0xF7FF);
+            animation->flags =
+                (u16) (animation->flags & 0xF7FF);
             player->actor.action_timer = 4U;
             player->actor.action_state_flags = (u16) (player->actor.action_state_flags & 0xFFF7);
             player->actor.action_phase = (u8) (player->actor.action_phase + 1);
             create_oriented_offset_effect(NODE_HEADER(player), player->trail_sprite_source, 0x40);
             mix_animations = player->action_frames;
-            (*(u8 **)((u8 *)animation + 0x2C)) = mix_animations;
+            animation->frameTable = mix_animations;
             set_sprite_animation_frame(animation, *(mix_animations + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
                 >> 9) & 7)), 0, 1);
             player->action_frames = player_attack_start_frames;
@@ -179,7 +179,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         }
         break;
     case 7:
-        if (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0x8000) {
+        if (animation->flags & 0x8000) {
             player->actor.action_timer = 0U;
         } else {
             player->actor.action_timer = player->actor.action_timer - 1;
@@ -210,8 +210,8 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
             }
         }
         if ((player->actor.action_timer <= 0)
-            && (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0xE000)) {
-            (*(u8 **)((u8 *)animation + 0x2C)) = player_attack_start_frames;
+            && (animation->flags & 0xE000)) {
+            animation->frameTable = player_attack_start_frames;
             set_sprite_animation_frame(animation, player_attack_start_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
             player->action_frames = player_attack_followup_frames;
@@ -227,7 +227,7 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
                 (*(u8 *)&player->actor.unk_A8) = 0U;
             }
             if (player->actor.action_timer <= 0) {
-                (*(u8 **)((u8 *)animation + 0x2C)) = player_attack_followup_frames;
+                animation->frameTable = player_attack_followup_frames;
                 set_sprite_animation_frame(animation, player_attack_followup_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
                     >> 9) & 7], 0, 1);
                 player->action_frames = player_attack_frames;
@@ -241,19 +241,19 @@ void advance_actor_attack_sequence(PlayerRecord *player, ObjectPosition *motion,
         s32 delta_x;
         s32 delta_y;
 
-        if (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0xE000) {
+        if (animation->flags & 0xE000) {
             motion->velocity_z.v = 0;
-            (*(u8 **)((u8 *)animation + 0x2C)) = player_attack_frames;
+            animation->frameTable = player_attack_frames;
             set_sprite_animation_frame(animation, player_attack_frames[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0,
                 1);
             player->actor.action_timer = 2U;
-            delta_x = ((Rec_D_80082E80 *)animation)->unk_24 << 6;
+            delta_x = animation->tile_x << 6;
             delta_y = motion->x.w.i;
             delta_y -= 0x20;
             delta_x -= delta_y;
             motion->velocity_x.v = ((delta_x << 0x10) / player->actor.action_timer);
             delta_y = motion->y.w.i - 0x20;
-            motion->velocity_y.v = ((s32) (((((Rec_D_80082E80 *)animation)->unk_25 << 6) - delta_y)
+            motion->velocity_y.v = ((s32) (((animation->tile_y << 6) - delta_y)
                 << 0x10) / player->actor.action_timer);
 load_state_9b:
 bump_state_9b:
@@ -269,11 +269,11 @@ bump_state_9b:
         s32 end_timer_state;
         return_delay = player->actor.action_timer - 1;
         player->actor.action_timer = return_delay;
-        if (((return_delay << 0x10) <= 0) || (((Rec_D_80082E80 *)animation)->unk_14.at00_u16.v & 0x8000)) {
+        if (((return_delay << 0x10) <= 0) || (animation->flags & 0x8000)) {
             motion->velocity_z.v = 0;
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
-            set_record_integer_tile_center(motion, ((Rec_D_80082E80 *)animation)->unk_24, ((Rec_D_80082E80 *)animation)->unk_25);
+            set_record_integer_tile_center(motion, animation->tile_x, animation->tile_y);
             {
                 SpriteFrameState *case10_animation;
                 case10_animation = animation;

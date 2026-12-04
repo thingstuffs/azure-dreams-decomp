@@ -150,7 +150,7 @@ void *spawn_mandara_slot_a(s16 spawn_flags, s16 tile_x, s16 tile_y, s32 heading)
             palette_strip.x += 0x40;
         } while (palette_strip.x < 0x100);
 
-        try_move_actor_to_valid_position(actor, position, monster, actor_state);
+        try_move_actor_to_valid_position((ActorRecord *)actor, position, monster, actor_state);
     }
 
     return actor_state;

@@ -109,7 +109,7 @@ void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *
             saved_position[0] = ((u16)transform->x.w.i);
             saved_position[1] = ((u16)transform->y.w.i);
             saved_position[2] = ((u16)transform->z.w.i);
-            if (create_actor_spell_effect(actor, motion, use_global_target, (u8 *)action_state + 0x98) == 0) {
+            if (create_actor_spell_effect(actor, motion, use_global_target, &action_state->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= 0xF7FF;

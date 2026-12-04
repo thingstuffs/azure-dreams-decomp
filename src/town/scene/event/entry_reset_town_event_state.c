@@ -26,7 +26,7 @@ void restore_pending_town_event(void) {
     }
     reset_town_event_state();
     state = ((TownResidentPage *)D_80010000)->scene_root;
-    new_value = (s32 *)&D_80010000[0xD07C];
+    new_value = &D_80010000[0xD07C];
     state->position->default_script = new_value;
     pending = *(s32 **)((s8 *)state->event_data + (state->entry_index * 8));
     if (pending != NULL) {

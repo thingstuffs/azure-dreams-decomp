@@ -106,7 +106,7 @@ void hop_dreamin_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
         counter_base = &g_dungeon_status;
         if (counter_base->activity_counts.parts.pending_movement_count != 0) {
-            (*(u16 *)&counter_base->activity_counts.parts.pending_movement_count)--;
+            counter_base->activity_counts.parts.pending_movement_count--;
         }
 
         actor_flags = actor->flags1C;

@@ -73,7 +73,7 @@ void create_town_hud(void) {
         {
             union { s8 *v; } state = { *(s8 **)((s8 *)object + 0xC) };
 
-            *(u8 **)((s8 *)object + 0x10) = D_8052DE94;
+            object->update_callback = D_8052DE94;
             *(SlotMachineBody **)((s8 *)object + 0x20) = parent;
             *(s16 *)(state.v + 0x1C) = 0x1000;
             *(s16 *)(state.v + 0x1E) = 0x1000;
@@ -104,7 +104,7 @@ void create_town_hud(void) {
         if (object != NULL) {
             func_8003BC18(object, D_8052E1E0);
             *(SlotMachineBody **)((s8 *)object + 0x20) = parent;
-            *(u8 **)((s8 *)object + 0x10) = D_8052DF68;
+            object->update_callback = D_8052DF68;
             *(s16 *)((s8 *)object + 0x42) = (s16)i;
             object = NODE_BODY(object);
             switch (i) {

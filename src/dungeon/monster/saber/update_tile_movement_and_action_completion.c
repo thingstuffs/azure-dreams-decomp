@@ -127,7 +127,7 @@ void update_tile_movement_and_action_completion(ActorRecord *action, ObjectPosit
 
     globals = &g_dungeon_status;
     if (globals->activity_counts.parts.pending_movement_count != 0) {
-        (*(u16 *)&globals->activity_counts.parts.pending_movement_count)--;
+        globals->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->flags1C;

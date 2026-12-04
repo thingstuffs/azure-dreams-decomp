@@ -204,7 +204,7 @@ void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrame
         }
         if (selection_blink_timer[0] == 0) {
             S_8002520C_6 *cell;
-            input_angle = resolve_player_input_facing(((u16) appearance->angle_z >> 9) & 7,
+            input_angle = resolve_player_input_facing((appearance->angle_z >> 9) & 7,
                 &dungeon_actor_ring_anchor->unk_A0.parts.high, 0) & 0xFFFF;
             if ((input_angle != 0xFFF) && ((state_base->pressed_buttons) & 0xF000)) {
                 s32 step_or_cell;
@@ -475,12 +475,11 @@ void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrame
 }
 
 /* Fades a directional actor sprite in and out with the selection menu while updating its facing animation. */
-void update_directional_object_fade(void *state_arg, void *buffer_arg, void *obj_arg)
+void update_directional_object_fade(void *state_arg, ObjectPosition *buffer, SpriteFrameState *obj)
 {
     S_80025A14_0 *state;
     u16 update_count;
     s32 fade_ticks;
-    ObjectPosition *buffer = buffer_arg;
     u16 render_flags;
     s8 phase;
     u8 fade_in_value;
@@ -502,33 +501,33 @@ void update_directional_object_fade(void *state_arg, void *buffer_arg, void *obj
         buffer->x.w.i = 0;
         buffer->y.w.i = 0;
         buffer->z.w.i = 0;
-        ((SpriteFrameState *)obj_arg)->scale_y = unit_scale;
-        ((SpriteFrameState *)obj_arg)->scale_x = unit_scale;
-        ((SpriteFrameState *)obj_arg)->color.c.b = 0;
-        ((SpriteFrameState *)obj_arg)->color.c.g = 0;
-        ((SpriteFrameState *)obj_arg)->color.c.r = 0;
-        ((SpriteFrameState *)obj_arg)->animation_resource = reference_tile_object.render_attributes;
-        ((SpriteFrameState *)obj_arg)->flags = reference_tile_object.sprite_flags & 0xFFFC;
-        ((SpriteFrameState *)obj_arg)->frameTable = player_camera_reset_frames;
-        ((SpriteFrameState *)obj_arg)->flags |= 0x200;
+        obj->scale_y = unit_scale;
+        obj->scale_x = unit_scale;
+        obj->color.c.b = 0;
+        obj->color.c.g = 0;
+        obj->color.c.r = 0;
+        obj->animation_resource = reference_tile_object.render_attributes;
+        obj->flags = reference_tile_object.sprite_flags & 0xFFFC;
+        obj->frameTable = player_camera_reset_frames;
+        obj->flags |= 0x200;
         state->unk_73 = 8;
         state->unk_72 = state->unk_72 + 1;
                         /* fall through */
     case PREVIEW_FADE_IN:
         fade_ticks = (s32)state->unk_73;
         if (fade_ticks != 0) {
-            fade_in_value = ((SpriteFrameState *)obj_arg)->color.c.b;
+            fade_in_value = obj->color.c.b;
             fade_in_value += (0x40 - fade_in_value) / fade_ticks;
-            ((SpriteFrameState *)obj_arg)->color.c.b = fade_in_value;
-            ((SpriteFrameState *)obj_arg)->color.c.g = fade_in_value;
-            ((SpriteFrameState *)obj_arg)->color.c.r = fade_in_value;
+            obj->color.c.b = fade_in_value;
+            obj->color.c.g = fade_in_value;
+            obj->color.c.r = fade_in_value;
         }
         fade_in_value_2 = state->unk_73 - 1;
         state->unk_73 = fade_in_value_2;
         if ((s8)fade_in_value_2 <= 0) {
-            ((SpriteFrameState *)obj_arg)->color.c.b = 0x40;
-            ((SpriteFrameState *)obj_arg)->color.c.g = 0x40;
-            ((SpriteFrameState *)obj_arg)->color.c.r = 0x40;
+            obj->color.c.b = 0x40;
+            obj->color.c.g = 0x40;
+            obj->color.c.r = 0x40;
             current_phase = state->unk_72;
             state->unk_73 = 0;
             state->unk_72 = current_phase + 1;
@@ -545,11 +544,11 @@ void update_directional_object_fade(void *state_arg, void *buffer_arg, void *obj
     case PREVIEW_FADE_OUT:
         fade_ticks = (s32)state->unk_73;
         if (fade_ticks != 0) {
-            fade_out_value = ((SpriteFrameState *)obj_arg)->color.c.b;
+            fade_out_value = obj->color.c.b;
             fade_out_value += (0 - fade_out_value) / fade_ticks;
-            ((SpriteFrameState *)obj_arg)->color.c.b = fade_out_value;
-            ((SpriteFrameState *)obj_arg)->color.c.g = fade_out_value;
-            ((SpriteFrameState *)obj_arg)->color.c.r = fade_out_value;
+            obj->color.c.b = fade_out_value;
+            obj->color.c.g = fade_out_value;
+            obj->color.c.r = fade_out_value;
         }
         fade_out_value = state->unk_73 - 1;
         state->unk_73 = fade_out_value;
@@ -567,16 +566,16 @@ void update_directional_object_fade(void *state_arg, void *buffer_arg, void *obj
     direction = ((((S_80025A14_4 *)owner)->unk_1A + 0x500) >> 9) & 7;
     if (state->unk_46 != direction) {
         state->unk_46 = direction;
-        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(obj_arg, ((u8 *)((SpriteFrameState *)obj_arg)->frameTable)[direction],
-                      ((SpriteFrameState *)obj_arg)->frame_index, 2);
+        texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags((struct S_800489F4_Obj *)obj, ((u8 *)obj->frameTable)[direction],
+                      obj->frame_index, 2);
     }
-    step_actor_animation(obj_arg, 2);
+    step_actor_animation(obj, 2);
     if (dir_sprite_flag[direction] != 0) {
-        render_flags = ((SpriteFrameState *)obj_arg)->flags | 1;
+        render_flags = obj->flags | 1;
     } else {
-        render_flags = ((SpriteFrameState *)obj_arg)->flags & 0xFFFE;
+        render_flags = obj->flags & 0xFFFE;
     }
-    ((SpriteFrameState *)obj_arg)->flags = render_flags;
+    obj->flags = render_flags;
     return;
 }
 

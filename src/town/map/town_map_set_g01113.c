@@ -117,7 +117,7 @@ void initialize_town_map_object_state(s32 type_id, s32 *init_value_ptr, ObjectNo
         s32 context_mode;
         context_mode = 2;
         type_table = D_800CFB74;
-        ((TownMapBody *)(object + 1))->context = context;
+        state->context = context;
         context->unk_60 = context_mode;
     }
     state->unk_04 = 0;

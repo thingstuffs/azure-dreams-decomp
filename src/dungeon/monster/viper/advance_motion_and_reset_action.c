@@ -118,7 +118,7 @@ void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transfo
             saved_pos[0] = ((u16)transform->x.w.i);
             saved_pos[1] = ((u16)transform->y.w.i);
             saved_pos[2] = ((u16)transform->z.w.i);
-            if (create_actor_spell_effect(actor, motion, use_player, (u8 *)state + 0x98) == 0) {
+            if (create_actor_spell_effect(actor, motion, use_player, &state->action_state_flags) == 0) {
                 return;
             }
             sprite->flags &= 0xF7FF;

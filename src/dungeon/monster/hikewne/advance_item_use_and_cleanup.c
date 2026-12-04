@@ -43,7 +43,7 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
     state = action->action_phase;
     switch (state) {
     case 0:
-        if ((*(u32 *)((u8 *)item + 0x1C)) & ACTOR_PLAYER_SIDE) {
+        if (item->flags1C & ACTOR_PLAYER_SIDE) {
             u32 kind_index;
 
             kind_index = (item->action_flags & 0x3FFF) - 1;
@@ -51,17 +51,17 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
             case 6:
                 is_special = 1;
             case 2:
-                effect_slot = (u8 *)item + 0xE;
+                effect_slot = &item->abilities[2].id;
                 break;
             case 5:
                 is_special = 1;
             case 1:
-                effect_slot = (u8 *)item + 0xB;
+                effect_slot = &item->abilities[1].id;
                 break;
             case 4:
                 is_special = 1;
             case 0:
-                effect_slot = (u8 *)item + 8;
+                effect_slot = &item->abilities[0].id;
                 break;
             default:
                 effect_slot = 0;
@@ -73,13 +73,13 @@ void advance_item_use_and_cleanup(ActorRecord *action, ObjectPosition *motion, S
             item_kind = item->action_flags & 0x3FFF;
             switch (item_kind) {
             case 3:
-                effect_slot = (u8 *)item + 0xE;
+                effect_slot = &item->abilities[2].id;
                 break;
             case 2:
-                effect_slot = (u8 *)item + 0xB;
+                effect_slot = &item->abilities[1].id;
                 break;
             case 1:
-                effect_slot = (u8 *)item + 8;
+                effect_slot = &item->abilities[0].id;
                 break;
             default:
                 effect_slot = 0;

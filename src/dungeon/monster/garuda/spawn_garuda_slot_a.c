@@ -100,7 +100,7 @@ void *spawn_garuda_slot_a(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c) {
         actor->unk_8C = &update_creature_animation_and_action;
         work->flags1C |= 0x40000;
         actor->unk_92 = -0x18;
-        try_move_actor_to_valid_position(actor, part_a, part_b, work);
+        try_move_actor_to_valid_position((ActorRecord *)actor, part_a, part_b, work);
     }
     return work;
 }

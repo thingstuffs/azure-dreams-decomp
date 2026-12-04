@@ -42,10 +42,10 @@ class DebtCheckTest(unittest.TestCase):
         self.assertEqual(source['errors'], [])
         self.assertEqual(source['scopes']['<global>']['counts'], dict(
             local_externs=2, generated_layouts=1, m2c_macros=1,
-            goto=0, volatile=0, pointer_casts=0))
+            goto=0, volatile=0, pointer_casts=0, sign_views=0))
         self.assertEqual(source['scopes']['f#1']['counts'], dict(
             local_externs=1, generated_layouts=1, m2c_macros=1,
-            goto=1, volatile=1, pointer_casts=1))
+            goto=1, volatile=1, pointer_casts=1, sign_views=0))
 
     def test_extern_definitions_are_excluded_but_mixed_declarations_count(self):
         text = ('extern int defined = 1, also_defined = 2;\n'
@@ -65,16 +65,17 @@ class DebtCheckTest(unittest.TestCase):
         self.assertEqual(source['scopes']['f#1']['counts']['local_externs'], 0)
         self.assertEqual(source['scopes']['f#2']['counts']['local_externs'], 1)
 
-    def test_bytes_exempts_only_adjacent_site_not_entire_function(self):
+    def test_bytes_marker_on_if_exempts_only_its_condition(self):
         text = ('void f(void *p) {\n'
                 ' /* BYTES: recorded dead arm. */\n'
-                ' if (p) { volatile int *v = (int *)p; goto exit; }\n'
+                ' if ((int *)p) { volatile int *v = (int *)p; goto exit; }\n'
                 ' volatile int *w = (int *)p;\n'
                 ' goto exit; exit:;\n}\n')
         counts = self.counts(text)
-        self.assertEqual(counts['volatile'], 1)
-        self.assertEqual(counts['goto'], 1)
-        self.assertEqual(counts['pointer_casts'], 1)
+        # The condition's cast is exempt (three casts, two counted); the arm's sites count like the later ones.
+        self.assertEqual(counts['pointer_casts'], 2)
+        self.assertEqual(counts['volatile'], 2)
+        self.assertEqual(counts['goto'], 2)
         self.assertEqual(D.analyze('src/a.c', text)['markers'], 1)
 
     def test_trailing_marker_applies_to_previous_statement_and_do_body_remains_checked(self):

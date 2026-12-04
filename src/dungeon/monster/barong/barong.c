@@ -135,7 +135,7 @@ void hop_actor_and_restore_scale(ActorRecord *action, ObjectPosition *motion, Sp
 
     global_state = &g_dungeon_status;
     if (global_state->activity_counts.parts.pending_movement_count != 0) {
-        (*(u16 *)&global_state->activity_counts.parts.pending_movement_count)--;
+        global_state->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->flags1C;

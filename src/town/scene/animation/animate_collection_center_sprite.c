@@ -158,7 +158,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
             ctrl->phase_value = step;
             ctrl->phase = 2;
         }
-        view->angle_z += (u16)ctrl->phase_value;
+        view->angle_z += ctrl->phase_value;
         break;
 
     case 2:
@@ -201,7 +201,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
         value -= value >> dx;
         ctrl->phase_value = value;
         view->angle_z += value;
-        work->unk_1A += (u16)ctrl->phase_value;
+        work->unk_1A += ctrl->phase_value;
         if ((s16)ctrl->phase_value < (1 << dx)) {
             ctrl->stop_ticks = 0;
             ctrl->phase = 5;
@@ -210,8 +210,8 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
         break;
 
     case 5:
-        view->angle_z += (u16)ctrl->phase_value;
-        work->unk_1A += (u16)ctrl->phase_value;
+        view->angle_z += ctrl->phase_value;
+        work->unk_1A += ctrl->phase_value;
         case_value_3 = ctrl->stop_ticks + 1;
         ctrl->stop_ticks = case_value_3;
         if ((case_value_3 & 3) == 0) {
@@ -232,7 +232,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
         do {
             local.rect.natural.x = dy;
             local.rect.natural.w = 6;
-            x = ((s16)(u16)ctrl->phase_value >> 1) + dx;
+            x = ((s16)ctrl->phase_value >> 1) + dx;
             func_8006E854(&local, D_8053067C + ((x % 3) << 5));
             dy += 0x10;
             dx++;
@@ -240,7 +240,7 @@ void animate_collection_center_sprite(CollectionCenterControlBody *ctrl, ObjectP
                 break;
             }
         } while (1);
-        case5_old = (u16)ctrl->phase_value;
+        case5_old = ctrl->phase_value;
         case5_next = case5_old + 1;
         ctrl->phase_value = (u16)case5_next;
         if ((s16)case5_old >= 0xC6) {

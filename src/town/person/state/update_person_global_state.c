@@ -7,11 +7,11 @@
 
 
 /* Copy global state into the object and values, then conditionally call set_person_velocity_from_angle. */
-void update_person_global_state(void *object, s32 call_arg, ObjectPosition *values) {
+void update_person_global_state(TownObjectRecord *object, s32 call_arg, ObjectPosition *values) {
     u16 saved_value = D_80100D62;
     IntVector3 *saved_values = town_saved_motion_pointer;
 
-    *(u16 *)((u8 *)object + 0x72) = saved_value;
+    object->heading = saved_value;
     if (saved_values != 0) {
         values->x.v = saved_values->x;
         values->y.v = saved_values->y;

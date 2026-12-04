@@ -799,7 +799,7 @@ s32 select_creature_action_and_target(ObjectPosition *unused, SpriteFrameState *
         return 2;
     }
     if ((s8)position->room_index >= 0) {
-        select_actor_route_target((u8 *)position, creature->route_room, creature, &creature->action_state_flags);
+        select_actor_route_target(position, creature->route_room, creature, &creature->action_state_flags);
     } else {
         flee_player_pos = &reference_tile_object;
         if ((s16)get_tile_chebyshev_distance(position, flee_player_pos) == 1) {

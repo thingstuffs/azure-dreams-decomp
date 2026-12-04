@@ -72,7 +72,7 @@ void *spawn_stealth(s16 mode, s16 value24, s16 value25, s16 value0A)
             unlink_node(objectBaseForCallbacks);
             retire_tracked_effect_by_id(objectBaseForCallbacks);
         }
-        try_move_actor_to_valid_position(objectState, data08, data0C, result);
+        try_move_actor_to_valid_position((ActorRecord *)objectState, data08, data0C, result);
     }
     return result;
 }

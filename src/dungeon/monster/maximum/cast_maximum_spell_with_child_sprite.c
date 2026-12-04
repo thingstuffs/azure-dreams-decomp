@@ -145,7 +145,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
             saved_pos[0] = ((u16)motion->x.w.i);
             saved_pos[1] = ((u16)motion->y.w.i);
             saved_pos[2] = ((u16)motion->z.w.i);
-            if (create_actor_spell_effect(action, slot_or_effect, use_player, ((u8 *)actor + 0x98)) == 0) {
+            if (create_actor_spell_effect(action, slot_or_effect, use_player, &actor->action_state_flags) == 0) {
                 return;
             }
             sprite->flags = (u16) (sprite->flags & 0xF7FF);

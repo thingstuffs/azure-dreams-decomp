@@ -113,7 +113,7 @@ void hop_ifrit_to_tile(ActorRecord *motion, ObjectPosition *position, SpriteFram
 
         global_counter = &g_dungeon_status;
         if (global_counter->activity_counts.parts.pending_movement_count != 0) {
-            (*(u16 *)&global_counter->activity_counts.parts.pending_movement_count)--;
+            global_counter->activity_counts.parts.pending_movement_count--;
         }
 
         actor_flags = actor->flags1C;

@@ -32,7 +32,7 @@ void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelec
     s32 cursor_offset;
 
     start_index = anim->previous_selection;
-    cursor_offset = (s32) ((anim->selected_entry - start_index) * (anim->animation_tick << 4)) / (s32) anim->animation_frames;
+    cursor_offset = (s32) ((anim->selected_entry - start_index) * (anim->animation_tick << 4)) / anim->animation_frames;
     cursor_offset = cursor_offset - 0x28;
     (widgets->cursor->block)->fields.y =
         (s16) ((start_index << 4) + cursor_offset);
@@ -44,7 +44,7 @@ void animate_six_entry_selection_cursor(MenuSelectionWidgets *widgets, MenuSelec
     highlight_base = (u8 *) anim;
     ((S_800500B4_18 *)(widgets->cursor->vector))->unk_04 =
         (s16) (-(target_index << 9) - ((s32) ((target_index - anim->previous_selection) * -(anim->animation_tick
-        << 9)) / (s32) anim->animation_frames));
+        << 9)) / anim->animation_frames));
     for (entry_index = 0; entry_index < 6; entry_index++) {
         highlight_ptr = highlight_base + entry_index + 0xA4;
         old_highlight = *highlight_ptr;

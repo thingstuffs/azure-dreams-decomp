@@ -359,7 +359,7 @@ void update_player_and_actor_turns(ActorRecord *in_actor, void *in_motion, void 
 
             (&g_dungeon_status)->flags =
                 (u16)((&g_dungeon_status)->flags & 0xBFFB);
-            (*(u32 *)((u8 *)actor + 0x14)) &= 0x7FFE7FFF;
+            actor->flags14 &= 0x7FFE7FFF;
         } else {
             g_dungeon_status.flags = (u16) (g_dungeon_status.flags | 4);
         }

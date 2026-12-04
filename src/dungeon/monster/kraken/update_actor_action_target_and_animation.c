@@ -146,7 +146,7 @@ void update_actor_action_target_and_animation(ActorRecord *action, ObjectPositio
             (effect_sprite->frameTable) = anim_table;
             select_sprite_entry(effect_sprite, *((u8 *) ((((s32) (g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7)
                 + (s32) anim_table)), 0);
-            if (create_actor_spell_effect(actor, entry, is_special, ((u8 *)action + 0x98)) == 0) {
+            if (create_actor_spell_effect(actor, entry, is_special, &action->action_state_flags) == 0) {
                 return;
             }
             sprite->flags = (u16) (sprite->flags & 0xF7FF);

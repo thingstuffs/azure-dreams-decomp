@@ -510,7 +510,7 @@ typedef struct {
 
 void *create_selection_blink_sprite(s32 user_data);
 void update_selection_menu_animation(void *menu_in, void *motion_in, SpriteFrameState *appearance_in);
-void update_directional_object_fade(void *state_arg, void *buffer_arg, void *obj_arg);
+void update_directional_object_fade(void *state_arg, ObjectPosition *buffer, SpriteFrameState *obj);
 void update_preview_monster_fade(void *object_arg, void *position_arg, SpriteFrameState *sprite_arg);
 void switch_selected_preview(void *object, s16 new_index);
 void update_selection_menu_controller(S_80026190_0 *owner);

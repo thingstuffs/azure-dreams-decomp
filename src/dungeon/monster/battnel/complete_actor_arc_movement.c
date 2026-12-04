@@ -80,7 +80,7 @@ void complete_actor_arc_movement(ActorRecord *action, ObjectPosition *motion, Sp
             DungeonGlobalStatus *global_state = &g_dungeon_status;
 
             if (global_state->activity_counts.parts.pending_movement_count != 0) {
-                (*(u16 *)&global_state->activity_counts.parts.pending_movement_count)--;
+                global_state->activity_counts.parts.pending_movement_count--;
             }
         }
 

@@ -138,7 +138,7 @@ void advance_arcing_actor_move(ActorRecord *action, ObjectPosition *motion, Spri
 
     action_globals = &g_dungeon_status;
     if (action_globals->activity_counts.parts.pending_movement_count != 0) {
-        (*(u16 *)&action_globals->activity_counts.parts.pending_movement_count)--;
+        action_globals->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->flags1C;

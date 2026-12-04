@@ -70,7 +70,7 @@ struct S_800C2824_3;
 void update_return_magic_sacrifice(struct S_800C2824_0 *effect, struct S_800C2824_3 *vertices, SpriteFrameState *sprite);
 
 
-void *copy_fullwidth_vowel_bytes(void *dst, void *character);
+u8 *copy_fullwidth_vowel_bytes(u8 *dst, const u8 *character);
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 void *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
 

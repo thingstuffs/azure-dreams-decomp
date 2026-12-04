@@ -125,7 +125,7 @@ void update_ability_action_and_completion(ActorRecord *body, ObjectPosition *mot
                     }
                 }
             }
-            if (create_actor_spell_effect(actor, ability, use_player, ((void *)body) + 0x98) == 0) {
+            if (create_actor_spell_effect(actor, ability, use_player, &body->action_state_flags) == 0) {
                 return;
             }
             body->action_timer = 0x13U;

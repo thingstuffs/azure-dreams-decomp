@@ -5,11 +5,12 @@
 
 struct ActorRecord;
 struct DungeonItemEntry;
+struct SpriteFrameState;
 
 /* Actor searches and route-point selection. */
 s32 find_linked_object_slot_index(void *target_value);
 void *find_adjacent_actor(struct ActorRecord *entity, u16 x, u16 y);
-s32 select_actor_route_target(u8 *actor_held, s32 kind, struct ActorRecord *actor, u16 *out);
+s32 select_actor_route_target(struct SpriteFrameState *sprite, s32 kind, struct ActorRecord *actor, u16 *out);
 /* The input command handler forwards an extra argument in one mode. */
 struct DungeonItemEntry *select_item_record_pointer();
 

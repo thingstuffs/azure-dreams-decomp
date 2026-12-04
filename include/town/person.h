@@ -119,10 +119,9 @@ s32 map_angle_to_cardinal_direction(s16 angle);
 s32 quantize_heading_to_sector(s32 referenceAngle, s16 sectorCount);
 void push_position_history(void);
 
-struct S_800AAE30_1;
 void fill_position_history(void);
 void initialize_mother_event_defaults(TownObjectRecord *object);
-void set_person_velocity_from_angle(struct S_800AAE30_1 *object, void *unusedContext, ObjectPosition *outputVector);
+void set_person_velocity_from_angle(TownObjectRecord *object, void *unusedContext, ObjectPosition *outputVector);
 void apply_town_motion_step(void *unused_first, void *unused_second, ObjectPosition *object);
 
 void anyone_now_pos_get(s32 actor_id);
@@ -140,7 +139,8 @@ void set_record_data_pointer(TownObjectRecord *record);
 void update_person_coordinates(TownObjectRecord *state, ObjectPosition *coords);
 
 void install_actor_response_tables(TownObjectRecord *actor, ObjectPosition *context, SpriteFrameState *input);
-void update_person_effect_fade(void *effect_record, ObjectPosition *motion, SpriteFrameState *primitive);
+struct PersonOffsetEffectBody;
+void update_person_effect_fade(struct PersonOffsetEffectBody *effect_record, ObjectPosition *motion, SpriteFrameState *primitive);
 
 void clear_mother_event_record_field(TownObjectRecord *record, ObjectPosition *unused_position, SpriteFrameState *unused_update_arg);
 

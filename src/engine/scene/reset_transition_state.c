@@ -12,7 +12,7 @@ void reset_transition_state(void)
 {
     s32 word_index;
 
-    zero_words((int *)runtime_transition_slots, 0x10);
+    zero_words(runtime_transition_slots, 0x10);
     zero_words(vram_row_upload_cache, 0x80);
 
     {

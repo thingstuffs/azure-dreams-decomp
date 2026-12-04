@@ -46,7 +46,7 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
                 direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             system_base = &g_dungeon_status;
-            (*(u16 *)&system_base->activity_counts.parts.pending_action_count)--;
+            system_base->activity_counts.parts.pending_action_count--;
             in_action->action_phase++;
         }
         return;
@@ -135,7 +135,7 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
         if (!(in_sprite->flags & 0x8000)) {
             DungeonGlobalStatus *system_base = &g_dungeon_status;
 
-            (*(u16 *)&system_base->activity_counts.parts.pending_action_count)++;
+            system_base->activity_counts.parts.pending_action_count++;
             in_action->action_phase++;
             return;
         }
@@ -147,7 +147,7 @@ void update_sleeping_ifrit(ActorRecord *in_action, ObjectPosition *in_context, S
         }
         {
             DungeonGlobalStatus *system_base = &g_dungeon_status;
-            (*(u16 *)&system_base->activity_counts.parts.pending_action_count)--;
+            system_base->activity_counts.parts.pending_action_count--;
         }
 
         break;

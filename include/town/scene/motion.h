@@ -26,7 +26,7 @@ s32 nudge_scene_y_in_state_two(void);
 s32 shift_scene_position_in_state_three(void);
 
 /* advance_three_component_motion.c */
-void advance_three_component_motion(void *timer_state, void *motion);
+void advance_three_component_motion(void *timer_state, ObjectPosition *motion);
 
 /* apply_entry_position.c */
 s32 apply_entry_position(struct ScenePositionEntry *entries, void *object, struct TownObjectSet *context, s32 selection);

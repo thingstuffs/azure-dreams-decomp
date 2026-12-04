@@ -37,7 +37,7 @@ void update_actor_with_controlled_motion(TownObjectRecord *actor, struct MovingC
 void update_input_motion_and_action(struct TownPlayerRecord *controller, ObjectPosition *object, s32 update_arg);
 
 /* update_motion_and_handle_terrain_contact.c */
-void update_motion_and_handle_terrain_contact(void *object, struct MovingCollider *collision, ObjectPosition *motion, s32 callback_arg);
+void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct MovingCollider *collision, ObjectPosition *motion, s32 callback_arg);
 
 /* update_motion_toward_shared_target.c */
 void update_motion_toward_shared_target(TownObjectRecord *state, struct MovingCollider *context, ObjectPosition *motion, struct SpriteFrameState *sprite);

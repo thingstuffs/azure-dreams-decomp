@@ -43,7 +43,7 @@ s32 use_return_magic(Entity *entity, DungeonItemEntry *item, s16 action_type) {
                 DungeonGlobalStatus *counter;
                 display_formatted_context_message(familiar_return_magic_floor_restriction_message);
                 counter = &g_dungeon_status;
-                (*(u16 *)&counter->activity_counts.parts.pending_action_count)--;
+                counter->activity_counts.parts.pending_action_count--;
                 clear_item_slot(item);
                 return 1;
             }
@@ -51,7 +51,7 @@ s32 use_return_magic(Entity *entity, DungeonItemEntry *item, s16 action_type) {
                 DungeonGlobalStatus *counter;
                 clear_item_slot(item);
                 counter = &g_dungeon_status;
-                (*(u16 *)&counter->activity_counts.parts.pending_action_count)--;
+                counter->activity_counts.parts.pending_action_count--;
                 return 1;
             }
             return 0;
@@ -73,7 +73,7 @@ s32 use_return_magic(Entity *entity, DungeonItemEntry *item, s16 action_type) {
     if ((u32)(entity->species - 3) < 0x2B) {
         if (create_return_magic_effect(entity) != 0) {
             DungeonGlobalStatus *counter = &g_dungeon_status;
-            (*(u16 *)&counter->activity_counts.parts.pending_action_count)--;
+            counter->activity_counts.parts.pending_action_count--;
             return 1;
         }
         return 0;
@@ -81,7 +81,7 @@ s32 use_return_magic(Entity *entity, DungeonItemEntry *item, s16 action_type) {
     display_item_status_message(entity, item, action_type);
     {
         DungeonGlobalStatus *counter = &g_dungeon_status;
-        (*(u16 *)&counter->activity_counts.parts.pending_action_count)--;
+        counter->activity_counts.parts.pending_action_count--;
     }
     return 1;
 }

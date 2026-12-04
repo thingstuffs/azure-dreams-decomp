@@ -55,7 +55,7 @@ void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1,
 
         if (mode == 0) {
             DungeonGlobalStatus *state = &g_dungeon_status;
-            (*(u16 *)&state->activity_counts.parts.pending_action_count)++;
+            state->activity_counts.parts.pending_action_count++;
         }
         entity->unk_8C.word = 0;
         entity->action_id = 0x19;

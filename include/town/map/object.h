@@ -10,7 +10,7 @@ struct LitMeshSprite;
 #include "shared/town_object.h"
 
 struct S_8008BA44_0;
-struct S_800A54FC_0;
+struct MapSecondaryCallbackState;
 struct S_800BB798_0;
 struct TownCameraState;
 struct TownPlayerRecord;
@@ -60,7 +60,7 @@ void lower_town_map_object_value_to_input(struct S_8008BA44_0 *obj);
 void init_minigame_player_actor(struct TownPlayerRecord *object_data, struct ObjectPosition *unused_position, SpriteFrameState *render_data);
 
 /* select_title_handler_when_script_idle.c */
-void select_title_handler_when_script_idle(struct S_800A54FC_0 *object, struct ObjectNodeHeader *value_1, s32 value_2, s32 value_3);
+void select_title_handler_when_script_idle(struct MapSecondaryCallbackState *object, struct ObjectNodeHeader *value_1, s32 value_2, s32 value_3);
 
 /* init_default_sprite_object.c */
 void init_default_sprite_object(void *object, ObjectPosition *init_arg, SpriteFrameState *state);

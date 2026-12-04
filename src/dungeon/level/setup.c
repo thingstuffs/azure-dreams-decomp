@@ -31,37 +31,37 @@ static __inline__ void set_light_vectors(u8 *view_state, s16 x, s16 y)
 
 /* Initialize projection, lighting, colors, and view bounds. */
 void init_dungeon_view(void) {
-    u8 *render_data;
-    u8 *view_state;
+    GameWork *render_data;
+    GameView *view_state;
     s32 default_scale;
     void *light_matrix;
 
-    render_data = ((u8 *)(&g_game_work));
-    view_state = render_data + 0x18;
+    render_data = &g_game_work;
+    view_state = &render_data->view;
     default_scale = 0x200;
-    *(s32 *)(view_state + 0x88) = default_scale;
+    view_state->projection_distance = default_scale;
     SetGeomScreen(default_scale);
-    *(s32 *)(view_state + 0x78) = 0;
-    *(s32 *)(view_state + 0x7C) = 0;
-    *(s32 *)(view_state + 0x80) = 0;
+    view_state->far_color_r = 0;
+    view_state->far_color_g = 0;
+    view_state->far_color_b = 0;
     SetFarColor(0, 0, 0);
-    *(s16 *)(view_state + 0x58) = default_scale;
-    *(s16 *)(view_state + 0x5E) = default_scale;
-    *(s16 *)(view_state + 0x64) = default_scale;
-    *(s16 *)(view_state + 0x5A) = -0x100;
-    *(s16 *)(view_state + 0x60) = -0x100;
-    *(s16 *)(view_state + 0x66) = -0x100;
-    *(s16 *)(view_state + 0x5C) = 0;
-    *(s16 *)(view_state + 0x62) = 0;
-    *(s16 *)(view_state + 0x68) = 0;
-    SetColorMatrix(render_data + 0x70);
+    view_state->color_matrix.m[0][0] = default_scale;
+    view_state->color_matrix.m[1][0] = default_scale;
+    view_state->color_matrix.m[2][0] = default_scale;
+    view_state->color_matrix.m[0][1] = -0x100;
+    view_state->color_matrix.m[1][1] = -0x100;
+    view_state->color_matrix.m[2][1] = -0x100;
+    view_state->color_matrix.m[0][2] = 0;
+    view_state->color_matrix.m[1][2] = 0;
+    view_state->color_matrix.m[2][2] = 0;
+    SetColorMatrix(&view_state->color_matrix);
 
-    light_matrix = render_data + 0x50;
-    set_light_vectors(view_state, -0x800, 0x800);
+    light_matrix = &view_state->light_matrix;
+    set_light_vectors((u8 *)view_state, -0x800, 0x800);
     SetLightMatrix(light_matrix);
 
-    *(s32 *)(view_state + 0x84) = 0x1000;
-    SetFogFar(0x1000, *(s32 *)(view_state + 0x88));
+    view_state->fog_far = 0x1000;
+    SetFogFar(0x1000, view_state->projection_distance);
     SetBackColor(0xA0, 0xA0, 0xA0);
     upper_draw_context[0].draw.r0 = 0;
     upper_draw_context[0].draw.g0 = 0;
@@ -70,10 +70,10 @@ void init_dungeon_view(void) {
     lower_draw_context.green = 0;
     lower_draw_context.blue = 0;
     SetGeomOffset(0xA0, 0x78);
-    *(s16 *)(render_data + 0x18) = -0xBC;
-    *(s16 *)(render_data + 0x1A) = -0x88;
-    *(s16 *)(render_data + 0x1C) = 0x172;
-    *(s16 *)(render_data + 0x1E) = 0x19A;
+    render_data->view.clip_x = -0xBC;
+    render_data->view.clip_y = -0x88;
+    render_data->view.clip_width = 0x172;
+    render_data->view.clip_height = 0x19A;
     g_dungeon_status.monster_spawn_table = &monster_spawn_records;
 }
 

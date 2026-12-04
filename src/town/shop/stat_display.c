@@ -177,7 +177,7 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
     ItemMenuPart **row_display;
 
     row_display = display;
-    bzero((void **) &scratch[0], 0xC);
+    bzero( &scratch[0], 0xC);
     collect_selected_record_values(scratch, actor);
     row_index = 0;
     icon_y = 0x66;

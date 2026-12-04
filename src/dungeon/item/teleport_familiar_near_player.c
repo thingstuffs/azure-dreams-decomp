@@ -27,7 +27,7 @@ void *teleport_familiar_near_player(void *object, s16 action_arg) {
     u16 source_height;
     u8 source_y;
     ActorRecord *task_object;
-    u8 *position;
+    SpriteFrameState *position;
     HeightRestoreTask *task_data;
     ObjectNodeHeader *task;
     s32 object_index;
@@ -40,18 +40,18 @@ void *teleport_familiar_near_player(void *object, s16 action_arg) {
         create_orbiting_teleport_effect(object, actor_event_values[object_index], action_arg, 3);
         tile_mask = 0x3000;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);
-        position = *(u8 **)((u8 *)object - 0x14);
+        position = NODE_HEADER(object)->sprite;
         task_data = NODE_BODY(task);
-        old_x = position[0x24];
-        old_y = position[0x25];
+        old_x = position->tile_x;
+        old_y = position->tile_y;
         if (((Rec_D_80082E80 *)object)->unk_1C.at00_u32.v & 0x2000) {
             tile_mask = 0x300;
         }
         update_map_cell_flags_with_item_limit(old_x, old_y, tile_mask);
         if ((find_valid_nearby_position(0, reference_tile_object.tile_position.parts.tile_x, reference_tile_object.tile_position.parts.tile_y, &tile_x, &tile_y) << 16) == 0) {
-            tile_x = ((SpriteFrameState *)position)->tile_x;
+            tile_x = position->tile_x;
             source_height = ((ActorRecord *)object)->ground_height;
-            source_y = ((SpriteFrameState *)position)->tile_y;
+            source_y = position->tile_y;
             tile_y = source_y;
             task_data->height = source_height;
         } else {
@@ -65,16 +65,16 @@ void *teleport_familiar_near_player(void *object, s16 action_arg) {
                                                         -0x400);
             }
         }
-        position[0x24] = (u8)tile_x;
-        position[0x25] = (u8)tile_y;
+        position->tile_x = (u8)tile_x;
+        position->tile_y = (u8)tile_y;
         ((Rec_D_80082E80 *)object)->unk_88 = task_data->height;
         task->update_callback = tick_height_restore_effect;
         task_data->target = object;
         task_data->remaining_ticks = 0x20;
-        task_data->tile_x = position[0x24];
+        task_data->tile_x = position->tile_x;
         task_object = task_data->target;
-        task_data->tile_y = position[0x25];
-        cycle_map_cell_flags(position[0x24], position[0x25],
+        task_data->tile_y = position->tile_y;
+        cycle_map_cell_flags(position->tile_x, position->tile_y,
                       (task_object->flags1C & 0x2000) ? 0x300 : 0x3000);
     }
     return task;

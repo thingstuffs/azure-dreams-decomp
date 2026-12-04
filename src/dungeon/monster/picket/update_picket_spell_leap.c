@@ -142,7 +142,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
                 position[1] = ((u16)motion->y.w.i);
                 position[2] = ((u16)motion->z.w.i);
                 move_result = create_actor_spell_effect(move_actor, selector, special,
-                                            (u8 *)action + 0x98);
+                                            &action->action_state_flags);
             }
             if (!move_result) {
                 return;
@@ -185,7 +185,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
             owner->unk_A4.halves.high.u--;
         }
         advance_status_timers(actor);
-        (*(u8 *)&actor->pending_turn_updates)--;
+        actor->pending_turn_updates--;
         action->unk_8C.handler = update_picket_behavior;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
@@ -344,7 +344,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         action->unk_8C.handler = update_picket_behavior;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
-            (*(u8 *)&actor->pending_turn_updates)--;
+            actor->pending_turn_updates--;
         }
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;

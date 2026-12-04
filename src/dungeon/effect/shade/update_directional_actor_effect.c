@@ -41,7 +41,7 @@ void compute_direction_angles_between_points(s16 start_x, s16 start_y, s16 start
 void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect, Row_8194C8F0_S_800240F0_2 *motion, void *sprite_arg)
 {
     Row_8194C8F0_S_800240F0_4 *sprite = sprite_arg;
-    u16 offset[3];
+    SVECTOR offset;
     s32 state;
 
     state = (s16)effect->phase;
@@ -56,7 +56,7 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
         Row_8194C8F0_S_800240F0_1 *source;
         source = ((Row_8194C8F0_S_800240F0_6 *)(effect->source_node))->unk_0C;
         if ((source->unk_14 & 0x8000) ||
-            resolve_record_orientation_or_fallback(source->unk_08, source, offset, 0) != 0) {
+            resolve_record_orientation_or_fallback(source->unk_08, source, &offset, 0) != 0) {
             Row_8194C8F0_S_800240F0_3 *position;
             u16 source_z;
 
@@ -69,9 +69,9 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             if (!(source->unk_14 & 0x8000)) {
                 u16 offset_z;
 
-                motion->unk_00.w.i += offset[0];
-                motion->unk_04.w.i += offset[1];
-                offset_z = motion->unk_08.w.i + offset[2];
+                motion->unk_00.w.i += offset.vx;
+                motion->unk_04.w.i += offset.vy;
+                offset_z = motion->unk_08.w.i + offset.vz;
                 motion->unk_08.w.i = offset_z;
             } else {
                 motion->unk_08.w.i = source_z - 0x20;
@@ -107,10 +107,10 @@ void update_homing_arc_and_brighten_effect(EffectAndInitializeSpriteBody *effect
             s32 angle_index;
             angle_index = (g_game_work.view.camera_rotation.parts.viewAngle + primary_actor_record->facing + 0x100) >> 7;
             if (resolve_record_orientation_or_fallback(*(void **)((angle_index & 0x1C) + (long)actor_direction_sprites),
-                              ((&reference_tile_object)), offset, 0) != 0) {
-                motion->unk_0C += ((s16 *)offset)[0] << 16;
-                motion->unk_10 += ((s16 *)offset)[1] << 16;
-                motion->unk_14 += ((s16 *)offset)[2] << 16;
+                              ((&reference_tile_object)), &offset, 0) != 0) {
+                motion->unk_0C += offset.vx << 16;
+                motion->unk_10 += offset.vy << 16;
+                motion->unk_14 += offset.vz << 16;
             }
         }
 
@@ -247,8 +247,8 @@ void update_circling_offset_effect(TexturedOffsetObjectBody *effect, void *posit
 /* Creates a gray sprite at a rotated radial offset using the source's saved position and transform. */
 void create_textured_offset_object(EffectWithEndpointsBody *source_object)
 {
-    s16 local_offset[4];
-    u16 world_offset[3];
+    SVECTOR local_offset;
+    SVECTOR world_offset;
     s16 scale_component;
     s32 value;
     s32 word_x;
@@ -310,18 +310,18 @@ void create_textured_offset_object(EffectWithEndpointsBody *source_object)
         primitive_2->velocity_z.v = word_z;
         primitive_2->z.v = word_z;
 
-        local_offset[0] = ((rsin(data->angle) >> 4) *
+        local_offset.vx = ((rsin(data->angle) >> 4) *
             data->radius) >> 8;
-        local_offset[1] = ((rcos(data->angle) >> 4) *
+        local_offset.vy = ((rcos(data->angle) >> 4) *
             data->radius) >> 8;
-        local_offset[2] = 0;
+        local_offset.vz = 0;
         PushMatrix();
-        ApplyMatrixSV(&data->transform, local_offset, world_offset);
+        ApplyMatrixSV(&data->transform, &local_offset, &world_offset);
         PopMatrix();
 
-        primitive_2->x.w.i = (u16)((u16)(primitive_2->x.w.i) + (world_offset[0]));
-        primitive_2->y.w.i = (u16)((u16)(primitive_2->y.w.i) + (world_offset[1]));
-        primitive_2->z.w.i = (u16)((u16)(primitive_2->z.w.i) + (world_offset[2]));
+        primitive_2->x.w.i = (u16)((u16)(primitive_2->x.w.i) + (world_offset.vx));
+        primitive_2->y.w.i = (u16)((u16)(primitive_2->y.w.i) + (world_offset.vy));
+        primitive_2->z.w.i = (u16)((u16)(primitive_2->z.w.i) + (world_offset.vz));
     }
 }
 
@@ -374,17 +374,17 @@ void allocate_effect_with_endpoints(ThreeWayTargetSpellBody *object_value, Objec
         state->ticks = 0;
         state->phase = setting;
         start_x = start_pos->x.v;
-        (*(s32 *)((u8 *)state + 0x1C)) = start_x;
+        state->start_x = start_x;
         state->pos_x = start_x;
         start_y = start_pos->y.v;
-        (*(s32 *)((u8 *)state + 0x20)) = start_y;
+        state->start_y = start_y;
         state->pos_y = start_y;
         start_z = start_pos->z.v;
-        (*(s32 *)((u8 *)state + 0x24)) = start_z;
+        state->start_z = start_z;
         state->pos_z = start_z;
-        (*(s32 *)((u8 *)state + 4)) = ((ObjectPosition *)end_pos)->x.v;
-        (*(s32 *)((u8 *)state + 8)) = ((ObjectPosition *)end_pos)->y.v;
-        (*(s32 *)((u8 *)state + 0xC)) = ((ObjectPosition *)end_pos)->z.v;
+        state->end_x = ((ObjectPosition *)end_pos)->x.v;
+        state->end_y = ((ObjectPosition *)end_pos)->y.v;
+        state->end_z = ((ObjectPosition *)end_pos)->z.v;
         state->step_x = (s32) ((s32) (((ObjectPosition *)end_pos)->x.v - start_pos->x.v)
             >> 3);
         state->step_y = (s32) ((s32) (((ObjectPosition *)end_pos)->y.v - start_pos->y.v)
@@ -416,7 +416,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     s32 fallback_pos[6];
     Row_8194D1E4_Packed8 direction;
     Row_8194D1E4_FourWords transform[2];
-    s16 offset[3];
+    SVECTOR offset;
     Row_8194D354_S_80024B54_7 *target_pos;
     TileObject *tile_or_y_steps;
     s32 *effect_pool;
@@ -496,7 +496,6 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         actor_value = primary_actor_record;
         tile_or_y_steps = &reference_tile_object;
         shifted_height = ((actor_value->ground_height) - 0x50) << 0x10;
-        effect_data = offset;
         position->z.v = shifted_height;
         view_heading = g_game_work.view.camera_rotation.parts.viewAngle;
         state_or_heading = actor_value->facing;
@@ -506,10 +505,10 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
         view_heading >>= 7;
         view_heading &= 0x1C;
         actor_or_frame = (void *)(s32)*(s32 *)(view_heading + (long)actor_direction_sprites);
-        if (resolve_record_orientation_or_fallback(actor_or_frame, tile_or_y_steps, effect_data, offset_mode) != 0) {
-            position->x.v = (s32)(position->x.v + (offset[0] << 0x10));
-            position->y.v = (s32)(position->y.v + (offset[1] << 0x10));
-            position->z.v = (s32)(position->z.v + (offset[2] << 0x10));
+        if (resolve_record_orientation_or_fallback(actor_or_frame, tile_or_y_steps, &offset, offset_mode) != 0) {
+            position->x.v = (s32)(position->x.v + (offset.vx << 0x10));
+            position->y.v = (s32)(position->y.v + (offset.vy << 0x10));
+            position->z.v = (s32)(position->z.v + (offset.vz << 0x10));
         }
         actor_or_frame = primary_actor_record;
         target = scan_actor_along_heading(primary_actor_record, tile_or_y_steps->tile_position.parts.tile_x,
@@ -572,7 +571,7 @@ void update_three_way_target_effect(ThreeWayTargetSpellBody *effect_arg, ObjectP
     case 3:
         actor_or_frame = effect_arg->target;
         if (actor_or_frame != NULL) {
-            (*(s32 *)((u8 *)actor_or_frame + 0x1C)) = (s32)((*(s32 *)((u8 *)actor_or_frame + 0x1C)) | 0x10000000);
+            actor_or_frame->flags1C = actor_or_frame->flags1C | 0x10000000;
             effect_data = NODE_HEADER(effect_arg->target)->sprite;
             if ((s16)effect_arg->ticks_left >= 0xC) {
                 ((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C = (u8)(((Row_8194D354_S_80024B54_9 *)effect_data)->unk_0C + 8);

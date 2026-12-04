@@ -127,7 +127,7 @@ void advance_timed_entity_hop(ActorRecord *action, ObjectPosition *motion, Sprit
 
     globals = &g_dungeon_status;
     if (globals->activity_counts.parts.pending_movement_count != 0) {
-        (*(u16 *)&globals->activity_counts.parts.pending_movement_count)--;
+        globals->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->flags1C;

@@ -159,7 +159,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                 }
             }
 
-            if (create_actor_spell_effect(actor, ability, special_or_effect, (u8 *)body + 0x98) == 0) {
+            if (create_actor_spell_effect(actor, ability, special_or_effect, &body->action_state_flags) == 0) {
                 return;
             }
             body->action_timer = 0x11;
@@ -216,7 +216,7 @@ void advance_item_use_and_recovery(ActorRecord *body, ObjectPosition *motion, Sp
                     item_slot->unk_0E = 0x80;
                     item_slot->unk_0D = 0x80;
                     item_slot->unk_0C = 0x80;
-                    register_node((void *)effect_handle, project_sprite_chain);
+                    register_node(effect_handle, project_sprite_chain);
                     animation_id = D_80174E34[0];
                     item_slot->unk_2C = D_80174E34;
                     select_sprite_entry(item_slot, animation_id, 0);

@@ -425,7 +425,7 @@ void initialize_town_resource_context(TownRectangle **entries) {
         state->field18 = GAME_STATE->event_flags;
         state->field40 = GAME_STATE->unk_3188;
         state->field3C = town_building_slot_rectangles;
-        TOWN_SYSTEM_SCRATCH->state = (void *)state;
+        TOWN_SYSTEM_SCRATCH->state = state;
         set_script_text_pointer(controller, TOWN_SYSTEM_SCRATCH->payload);
         controller->variables[15] = 0;
         init_object = window_node_list_storage;
@@ -739,7 +739,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
     ObjectNodeHeader *created;
     SpriteFrameState *render_state;
     ObjectPosition *position;
-    void *object;
+    TownObjectRecord *object;
     u8 type;
 
     created = allocate_list_node(0x136, &scene_object_list_anchor.next);
@@ -757,21 +757,21 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
     render_state->scale_y = 0x1000;
     render_state->scale_x = 0x1000;
     render_state->color.word = 0x00808080;
-    (*(s32 *)((u8 *)object + 0x48)) = 0;
-    (*(s32 *)((u8 *)object + 0x98)) = 0;
-    (*(u8 *)((u8 *)object + 0x93)) = 0;
+    object->creation_argument = 0;
+    object->spawn_active = 0;
+    object->shared_animation = 0;
 
-    (*(u8 *)((u8 *)object + 0x4C)) = entry->subtype;
-    (*(u8 *)((u8 *)object + 0x4D)) = entry->kind;
-    (*(u8 *)((u8 *)object + 0x4E)) = entry->amount;
-    (*(u8 *)((u8 *)object + 0x4F)) = entry->flags;
-    type = (*(u8 *)((u8 *)object + 0x4D));
+    object->item_subtype = entry->subtype;
+    object->item_kind = entry->kind;
+    object->unk_4E = entry->amount;
+    object->unk_4F = entry->flags;
+    type = object->item_kind;
 
     if (type == 0x13) {
         TownSlotSnapshot *copy_table = GAME_STATE->item_monsters;
         TownSlotSnapshot *copy_src;
 
-        copy_src = (TownSlotSnapshot *)((u32)((*(u8 *)((u8 *)object + 0x4F)) & 0x1F) * 84U
+        copy_src = (TownSlotSnapshot *)((u32)(object->unk_4F & 0x1F) * 84U
                               + (u8 *)copy_table);
         town_slot_snapshot = *copy_src;
     }
@@ -783,22 +783,22 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
         initialize_optional_object_state(object, position, render_state, item_object_state_handlers);
     }
 
-    if ((u32)((*(u8 *)((u8 *)object + 0x4D)) - 0x12) < 2) {
+    if ((u32)(object->item_kind - 0x12) < 2) {
         (*(void **)((u8 *)object + 0xC)) = tall_item_object_bounds;
     }
-    type = (*(u8 *)((u8 *)object + 0x4D));
+    type = object->item_kind;
 
     if (type == 0x12) {
         render_state->source = &item_effect_descriptor;
     } else if (type == 0x13) {
-        set_window_sprite_for_mode(object, render_state, (*(u8 *)((u8 *)object + 0x4C)), D_80100B0C);
+        set_window_sprite_for_mode(object, render_state, object->item_subtype, D_80100B0C);
     } else {
         render_state->source = lookup_item_category_mapped_value(
-            (*(u8 *)((u8 *)object + 0x4D)), (*(u8 *)((u8 *)object + 0x4C)));
+            object->item_kind, object->item_subtype);
     }
 
     created->update_callback = dispatch_object_or_switch_alternate_state;
-    initialize_object_and_maybe_play_sound(object, object, position, render_state);
+    initialize_object_and_maybe_play_sound(object, (struct MovingCollider *)object, position, render_state);
     del_t_item_w_ptr(entry);
     return created;
 }

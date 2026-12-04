@@ -344,7 +344,7 @@ void advance_actor_queued_path(ActorRecord *body, ObjectPosition *position, Spri
         direction = (s16)get_rounded_facing_and_rounding_flag(old_x, old_y,
                                   state->path_x[state->unk_8A],
                                   state->path_y[state->unk_8A],
-                                  (u8 *)body + 0x98);
+                                  &body->action_state_flags);
         move_result = (s16)check_movement_clearance_and_height(direction, sprite, state, 0x20);
 
         sprite->tile_x = state->path_x[state->unk_8A];
@@ -410,7 +410,7 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *contex
         return;
     }
     if (g_dungeon_status.flags & 0x2000) {
-        room_cache = ((void *)body) + 0x9C;
+        room_cache = &body->route_room;
         update_actor_proximity_flag(position, actor, 3, 6, room_cache);
         flags_or_heading = actor->flags1C;
         movement_bits = flags_or_heading & 0x410;
@@ -471,7 +471,7 @@ void advance_actor_traversable_heading(ActorRecord *body, ObjectPosition *contex
                     }
                 }
             }
-            select_actor_route_target(position, body->route_room, actor, ((void *)body) + 0x98);
+            select_actor_route_target(position, body->route_room, actor, &body->action_state_flags);
 init_loop:
             turn_index = 0;
 loop_entry:

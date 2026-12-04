@@ -18,7 +18,7 @@ void move_player_toward_target_with_timer(TownPlayerRecord *motion, ObjectPositi
     if ((s16) steps_left <= 0) {
         position->x.w.i = (u16) motion->move_target_x;
         position->y.w.i = (u16) motion->move_target_y;
-        motion->facing = (u16) motion->saved_facing;
+        motion->facing = motion->saved_facing;
         initialize_record_with_handler_table(motion, (position), sprite);
         return;
     }

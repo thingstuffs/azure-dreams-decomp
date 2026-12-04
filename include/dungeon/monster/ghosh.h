@@ -112,7 +112,8 @@ void install_boss_action_handler(ActorRecord *object, ObjectPosition *unused_1, 
 void advance_boss_actor_movement_state(ActorRecord *move_state, void *unused, SpriteFrameState *sprite, ActorRecord *actor);
 void create_scene_brighten_effect(void);
 void spawn_rising_trail_emitter(void);
-void update_rising_trail_emitter(void *record_data, ObjectPosition *state);
+struct GhoshTrailEmitterBody;
+void update_rising_trail_emitter(struct GhoshTrailEmitterBody *record_data, ObjectPosition *state);
 
 void advance_actor_path(ActorRecord *motion, ObjectPosition *context, SpriteFrameState *position, ActorRecord *actor);
 void begin_ghosh_directional_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *effect_context, ActorRecord *actor);

@@ -3,6 +3,7 @@
 #include "common.h"
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
-void update_falling_motion(void *owner, void *actor, void *motion, s32 callback_arg);
+struct ObjectPosition;
+void update_falling_motion(void *owner, void *actor, struct ObjectPosition *motion, s32 callback_arg);
 
 #endif

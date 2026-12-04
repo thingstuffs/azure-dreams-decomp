@@ -66,7 +66,7 @@ void *spawn_clown_slot_c(s16 init_flags, s16 pos_x, s16 pos_y, s16 init_value)
         extended_state->unk_8C = &D_80159014;
         state->unk_1C = (s32)(state->unk_1C | 0x40000);
         extended_state->unk_92 = -0x20;
-        try_move_actor_to_valid_position(extended_state, config_data, placement_data, state);
+        try_move_actor_to_valid_position((ActorRecord *)extended_state, config_data, placement_data, (ActorRecord *)state);
     }
     return state;
 }

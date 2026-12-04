@@ -40,7 +40,7 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
             break;
         }
         action->action_state_flags |= 8;
-        (*(u32 *)&actor->flags1C) &= ACTOR_GROUNDED_CLEAR_MASK;
+        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_9E = 6;
         action->unk_A0.value = 0;
         action->action_phase++;
@@ -105,7 +105,7 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
 
         counter_base = &g_dungeon_status;
         if (counter_base->activity_counts.parts.pending_movement_count != 0) {
-            (*(u16 *)&counter_base->activity_counts.parts.pending_movement_count)--;
+            counter_base->activity_counts.parts.pending_movement_count--;
         }
 
         actor_flags = actor->flags1C;

@@ -374,7 +374,7 @@ void finish_volcano_flag_propagation(ActorRecord *state, ObjectPosition *motion,
 void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *creature);
 void advance_actor_state_when_allowed(ActorRecord *state_ctx, ObjectPosition *entity_id, SpriteFrameState *action, ActorRecord *entity);
 s32 select_actor_relation_state(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, s32 force_state_arg);
-void update_gray_sprite_burst_effect(void *state_data, s32 *motion, SpriteFrameState *object);
+void update_gray_sprite_burst_effect(void *state_data, ObjectPosition *motion, SpriteFrameState *object);
 void create_four_gray_sprite_effects(ActorRecord *owner_arg, ObjectPosition *motion_arg, SpriteFrameState *origin_arg);
 void update_growing_gray_sprite_effect(u16 *counter, ObjectPosition *unused_position, SpriteFrameState *record);
 void * create_gray_sprite_ahead(ActorRecord *source, ObjectPosition *initial_position, SpriteFrameState *tile_origin);

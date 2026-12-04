@@ -183,7 +183,7 @@ void *spawn_univern_actor(s32 kind, s32 tile_x, s32 tile_y, s32 copy_value)
             }
         } while (1);
 
-        try_move_actor_to_valid_position(stable_object, copy, part, object);
+        try_move_actor_to_valid_position((ActorRecord *)stable_object, copy, part, object);
     }
     return object;
 }
@@ -664,7 +664,7 @@ void advance_univern_stored_path(ActorRecord *motion, ObjectPosition *unused, Sp
 
     path_state->facing = ((s16)get_rounded_facing_and_rounding_flag(
         old_x, old_y, entity->tile_x, entity->tile_y,
-        (u8 *)motion + 0x98));
+        &motion->action_state_flags));
     path_state->flags1C = (path_state->flags1C | (0x40000000));
     motion->action_id = 0xF;
     motion->unk_8C.word = 0;
@@ -776,13 +776,13 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+                select_actor_route_target(position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+        select_actor_route_target(position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data,(u8)(position_data->tile_x),(u8)(position_data->tile_y),actor_data->facing);
@@ -812,7 +812,7 @@ void choose_univern_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+            select_actor_route_target(position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1959,7 +1959,7 @@ void advance_univern_status_action(ActorRecord *action, ObjectPosition *context,
             (sprite->frameTable) = univern_frame_set_1;
             direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
             select_sprite_entry(sprite,(u8)(univern_frame_set_1[direction & 7]), 0);
-            (*(u32 *)&entity->flags1C) |= 0x40000;
+            entity->flags1C |= 0x40000;
             counter_state = (R17_80173F10_S_80173ED8_2 *)&g_dungeon_status.turn_scale;
             counter_state->unk_0A++;
             action->action_phase++;

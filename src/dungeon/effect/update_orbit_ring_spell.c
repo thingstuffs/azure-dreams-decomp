@@ -146,7 +146,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
             motion->velocity_z.v = (target_position->z.v - motion->z.v) / spell->duration;
             spell->effect.phase = 7;
         }
-        spell->trail = create_coordinate_sprite_effect(spell, (ObjectPosition *)motion);
+        spell->trail = create_coordinate_sprite_effect(spell, motion);
         spell->timer = 0;
         break;
     case 2:
@@ -154,7 +154,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         motion->y.w.i += motion->velocity_y.w.i;
         motion->z.w.i += motion->velocity_z.w.i;
         if (spell->trail) {
-            *spell->trail->position = *(ObjectPosition *)motion;
+            *spell->trail->position = *motion;
         }
         if (spell->timer >= spell->duration) {
             spell->timer = 0;
@@ -168,9 +168,9 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
                 ActorRecord *target = caster->target;
                 motion->z.w.i = target_position->z.w.i - (entity_height_offsets[target->species] >> 1);
             }
-            spell->ring = create_randomly_rotated_effect(spell, (ObjectPosition *)motion);
+            spell->ring = create_randomly_rotated_effect(spell, motion);
             for (i = 9; i >= 0; i--) {
-                spell->orbs[i] = create_random_radial_effect(spell, (ObjectPosition *)motion, i * -25, i);
+                spell->orbs[i] = create_random_radial_effect(spell, motion, i * -25, i);
             }
             play_sound_if_enabled(0x300);
         }
@@ -225,7 +225,7 @@ void update_orbit_ring_spell(OrbitRingSpell *spell, ObjectPosition *motion, Spri
         motion->y.w.i += motion->velocity_y.w.i;
         motion->z.w.i += motion->velocity_z.w.i;
         if (spell->trail) {
-            *spell->trail->position = *(ObjectPosition *)motion;
+            *spell->trail->position = *motion;
         }
         if (spell->timer > spell->duration) {
             if (spell->trail) {

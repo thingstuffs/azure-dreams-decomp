@@ -83,7 +83,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
     ObjectNodeHeader *effect;
     ActorImpactEffectBody *effect_state;
     struct SpriteFrameState *target_sprite;
-    void (*callback)(ActorImpactEffectBody *, void *, SpriteFrameState *);
+    void (*callback)(ActorImpactEffectBody *, ObjectPosition *, SpriteFrameState *);
     ActorRecord *player_state;
     ActorRecord *special_target;
     s32 offset_x;
@@ -166,7 +166,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             pos[0] = ((u16)motion->x.w.i);
             pos[1] = ((u16)motion->y.w.i);
             pos[2] = ((u16)motion->z.w.i);
-            if (create_actor_spell_effect(actor, anim, special_mode, (u8 *)body + 0x98) != 0) {
+            if (create_actor_spell_effect(actor, anim, special_mode, &body->action_state_flags) != 0) {
                 sprite->flags &= 0xF7FF;
                 play_sound_if_enabled(0x703);
                 create_two_row_object_group(pos, (s16)((*anim - 1) % 3));
@@ -185,7 +185,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             g_dungeon_status.active_actor = 0;
             player_state->unk_A4.halves.high.u--;
             advance_status_timers(actor);
-            (*(u8 *)&actor->pending_turn_updates)--;
+            actor->pending_turn_updates--;
             body->unk_8C.address = ifrit_action_resume_address;
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;
@@ -313,7 +313,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
             body->unk_8C.address = ifrit_action_resume_address;
             advance_status_timers(actor);
             if (actor->pending_turn_updates > 0) {
-                (*(u8 *)&actor->pending_turn_updates)--;
+                actor->pending_turn_updates--;
             }
             actor->target_tile_y = 0;
             actor->target_tile_x = 0;

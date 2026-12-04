@@ -408,12 +408,12 @@ void apply_poison_damage(ActorRecord *entity, ObjectPosition *effect_pos) {
 
 /* Processes a target using the linked object's position, then decrements the shared count. */
 void place_actor_item(void *object_context, struct DungeonItemEntry *target) {
-    void *object;
+    ObjectPosition *object;
 
-    object = *(void **)((s8 *)object_context - 0x18);
-    place_item_at_valid_floor_position(*(u16 *)((s8 *)object + 2) >> 6,
-                  *(u16 *)((s8 *)object + 6) >> 6,
-                  *(s16 *)((s8 *)object + 0xA),
+    object = NODE_HEADER(object_context)->position;
+    place_item_at_valid_floor_position((u16)object->x.w.i >> 6,
+                  (u16)object->y.w.i >> 6,
+                  object->z.w.i,
                   (s32)(unsigned long)lookup_item_category_mapped_value(target->kind, target->subtype), (s32 *)target);
     play_sound_if_enabled(0x50C);
     clear_item_slot(target);
@@ -734,7 +734,7 @@ typedef struct S_800A6620_2 {
 extern void *familiar_record_slots[];
 
 /* Removes the object from its slot, performs flagged cleanup, and releases its handle. */
-s32 release_entity_slot_and_update_flags(void *handle, s32 extra_cleanup)
+s32 release_entity_slot_and_update_flags(DungeonItemEntry *handle, s32 extra_cleanup)
 {
     s32 sound_mode;
     s32 index;
@@ -747,7 +747,7 @@ s32 release_entity_slot_and_update_flags(void *handle, s32 extra_cleanup)
     u8 sound_y;
 
     object_table = familiar_record_slots;
-    index = ((u8 *)handle)[3] & 0x1F;
+    index = handle->flags & 0x1F;
     object_slot = &object_table[index];
     object = *object_slot;
     *object_slot = 0;
@@ -758,7 +758,7 @@ s32 release_entity_slot_and_update_flags(void *handle, s32 extra_cleanup)
         build_entity_slot_snapshot((void *)(0x80010A80 + index * 0x54), object);
     }
 
-    if (((u8 *)handle)[3] & 0x20) {
+    if (handle->flags & 0x20) {
         index = (s16)find_linked_object_slot_index(object);
         if (index >= 0) {
             state_entry = (void *)(index * 4 + ((long)dungeon_actor_ring_anchor));

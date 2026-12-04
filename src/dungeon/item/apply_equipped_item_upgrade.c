@@ -72,7 +72,7 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
 
         {
             void *text_end;
-            void *message_end;
+            u8 *message_end;
 
             if (!(linked_item->flags & 0x40)) {
                 void *next_cursor;
@@ -87,7 +87,7 @@ s32 apply_equipped_item_upgrade(ActorRecord *target_addr, DungeonItemEntry *item
                 text_target = text_cursor - 2;
                 text_cursor = next_cursor;
                 next_cursor = append_item_name_with_value(linked_item, text_cursor);
-                message_end = text_cursor;
+                message_end = (u8 *)text_cursor;
                 text_cursor = next_cursor;
                 copy_fullwidth_vowel_bytes(text_target, message_end);
                 clear_byte_and_advance(expand_text_control_codes(equipment_upgrade_period, text_cursor));

@@ -53,7 +53,7 @@ void apply_pending_actor_updates(ActorRecord *controller, ObjectPosition *move_s
 void fade_color_toward_half_and_complete(void *effect, s32 unused, SpriteFrameState *color);
 
 /* dungeon/actor/movement_overlap_wait_g00334.c */
-s32 try_move_actor_to_valid_position(void *action, void *context, void *position, void *entity);
+s32 try_move_actor_to_valid_position(ActorRecord *action, ObjectPosition *context, SpriteFrameState *position, ActorRecord *entity);
 
 /* dungeon/actor/apply_clamped_actor_value_delta.c */
 void apply_clamped_actor_value_delta(void *entity);
@@ -71,7 +71,7 @@ s32 select_dungeon_spawn_tile(u8 *x_out, u8 *y_out);
 s32 lookup_definition_pair_value(s16 firstKey, s16 secondKey);
 
 struct DungeonSlot;
-s32 advance_actor_pending_action(void *actor_state, ObjectPosition *action, void *status, void *actor);
+s32 advance_actor_pending_action(ActorRecord *actor_state, ObjectPosition *action, SpriteFrameState *status, ActorRecord *actor);
 s32 advance_staged_entity_load(s32 unused, ActorRecord *entity);
 void advance_status_timers(ActorRecord *record);
 void begin_actor_display_action(void *actor, ObjectPosition *unused, SpriteFrameState *display, u8 *facing_variants);

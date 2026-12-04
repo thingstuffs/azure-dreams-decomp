@@ -46,7 +46,7 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
         {
             DungeonGlobalStatus *counter_base = &g_dungeon_status;
 
-            (*(u16 *)&counter_base->activity_counts.parts.pending_action_count)--;
+            counter_base->activity_counts.parts.pending_action_count--;
         }
         action->action_phase++;
         return;
@@ -134,7 +134,7 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
             DungeonGlobalStatus *counter_base = &g_dungeon_status;
 
             action->action_phase++;
-            (*(u16 *)&counter_base->activity_counts.parts.pending_action_count)++;
+            counter_base->activity_counts.parts.pending_action_count++;
         }
         return;
     case 2:

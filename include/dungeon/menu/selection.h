@@ -206,6 +206,6 @@ s32 allocate_menu_part_handle(void *object);
 void release_menu_part_handle(ovl_1831370_81811B44_S_80026B44_0 *owner);
 void remove_selection_child_object(ovl_1831370_81811B94_CleanupObject *object);
 u32 has_available_object(void *object);
-s32 has_text_editor_content(s32 object_addr);
+s32 has_text_editor_content(ObjectNodeHeader *object);
 void update_text_editor_selection(ovl_1831370_8181140C_MenuState *menu);
 #endif

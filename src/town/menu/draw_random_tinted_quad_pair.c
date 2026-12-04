@@ -32,7 +32,7 @@ void draw_random_tinted_quad_pair(struct DoorTransitionEffect *effect)
         DR_MODE *draw_mode;
 
         quad = render_ctx->packetCursor;
-        render_ctx->packetCursor = (u8 *)(quad + 1);
+        render_ctx->packetCursor = (quad + 1);
         random_value = rand();
         quad->vertices[0].color.word = (random_value * rand()) & rgb_mask;
         random_value = rand();

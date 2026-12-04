@@ -51,7 +51,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
             frame = frame_index + local_table_0;
             select_sprite_entry(entity, *frame, 0);
             dungeon_state = &g_dungeon_status;
-            (*(u16 *)&dungeon_state->activity_counts.parts.pending_action_count)--;
+            dungeon_state->activity_counts.parts.pending_action_count--;
             next_state = action->action_phase + 1;
             action->action_phase = next_state;
             return;
@@ -192,7 +192,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
         action->action_phase++;
         {
             DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
-            (*(u16 *)&dungeon_state->activity_counts.parts.pending_action_count)++;
+            dungeon_state->activity_counts.parts.pending_action_count++;
         }
         return;
 
@@ -240,7 +240,7 @@ void update_sleeping_hikewne(ActorRecord *action, ObjectPosition *context, Sprit
         select_sprite_entry(entity, *frame, 0);
         {
             DungeonGlobalStatus *dungeon_state = &g_dungeon_status;
-            (*(u16 *)&dungeon_state->activity_counts.parts.pending_action_count)--;
+            dungeon_state->activity_counts.parts.pending_action_count--;
         }
         break;
 

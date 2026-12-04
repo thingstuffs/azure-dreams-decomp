@@ -155,7 +155,7 @@ s32 search_ahead_and_start_action(ActorRecord *action_state, ObjectPosition *act
                   cyclone_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                   0);
     advance_status_timers(actor);
-    (*(u8 *)&actor->pending_turn_updates)--;
+    actor->pending_turn_updates--;
     return 1;
 }
 

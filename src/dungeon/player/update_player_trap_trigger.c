@@ -45,14 +45,14 @@ void update_player_trap_trigger(PlayerRecord *actor, ObjectPosition *context_a, 
 
             void *cursor;
             void *buffer_start;
-            s32 patch_pos;
-            void *entry_pos;
+            u8 *patch_pos;
+            u8 *entry_pos;
             cursor = get_unused_text_buffer();
             buffer_start = cursor;
             cursor = append_value_seven_suffix(expand_text_control_codes(dungeon_trap_stepped_on_lead_message, write_text_byte_and_advance(8, cursor)));
             patch_pos = cursor - 2;
             cursor = expand_text_control_codes(dungeon_trap_stepped_on_mid_text, cursor);
-            entry_pos = cursor;
+            entry_pos = (u8 *)cursor;
             cursor = append_item_name_with_value(&floor_objects[actor->trap_index], entry_pos);
             copy_fullwidth_vowel_bytes(patch_pos, entry_pos);
             clear_byte_and_advance(write_status_prefix_bytes(expand_text_control_codes(dungeon_trap_stepped_on_tail_message, write_text_byte_and_advance(10, cursor))));

@@ -529,5 +529,35 @@ class IntegerPointerCasts(unittest.TestCase):
             self.assertEqual(rows[1].split('\t')[:3], ['src/a.c', '1', 'a#1'])
 
 
+class FixedWidthCopies(unittest.TestCase):
+    TEXT = ('void f(u8 *d, u32 *s)\n{\n    memcpy(d, s, 4);\n    /* memcpy(d, s, 8); */\n'
+            '    __builtin_memcpy(&d[4], s, 4); // memcpy(\n    copy_memcpy(d);\n}\n')
+
+    def test_code_lines_only(self):
+        self.assertEqual(D.fixed_width_copy_lines(self.TEXT), [3, 5])
+        self.assertEqual(D.fixed_width_copy_lines('#define C(d, s) memcpy(d, s, 4)\n/*\nmemcpy(a, b, 2);\n*/\n'), [])
+
+    def test_report_is_not_a_ratcheted_class(self):
+        self.assertNotIn('fixed_width_copies', D.CLASSES)
+
+    def test_census_counts_sources_and_headers_per_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / 'src').mkdir()
+            (root / 'include').mkdir()
+            (root / 'src/a.c').write_text(self.TEXT)
+            (root / 'src/b.c').write_text('void b(void) {}\n')
+            (root / 'include/c.h').write_text('void *memcpy(void *, const void *, unsigned int);\n')
+            summary = D.census(root)
+            report = summary['fixed_width_copies_report']
+            self.assertEqual((report['count'], report['files']), (3, 2))
+            self.assertEqual(summary['by_class']['pointer_casts'], 0)
+            self.assertNotIn('fixed_width_copies', D.baseline_record(summary)['by_class'])
+            out = root / 'out'
+            D.write_outputs(out, summary)
+            rows = (out / 'debt_fixed_width_copies.tsv').read_text().splitlines()
+            self.assertEqual(rows, ['file\tfixed_width_copies\tlines', 'include/c.h\t1\t1', 'src/a.c\t2\t3,5'])
+
+
 if __name__ == '__main__':
     unittest.main()

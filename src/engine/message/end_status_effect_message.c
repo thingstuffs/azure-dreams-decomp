@@ -211,7 +211,7 @@ L_print4B:
     case STATUS_NO_TILE_OCCUPANCY - 1:
         child = NODE_HEADER(ent)->sprite;
         cycle_map_cell_flags(child->tile_x, child->tile_y, (ent->x1C & ACTOR_PLAYER_SIDE) ? 0x300 : 0x3000);
-        try_move_actor_to_valid_position(ent, NODE_HEADER(ent)->position, child, ent);
+        try_move_actor_to_valid_position((ActorRecord *)ent, NODE_HEADER(ent)->position, child, (ActorRecord *)ent);
         break;
     case STATUS_PLAYER_SIDE - 1:
         child = NODE_HEADER(ent)->sprite;

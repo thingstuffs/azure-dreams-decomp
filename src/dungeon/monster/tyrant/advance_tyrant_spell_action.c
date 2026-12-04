@@ -107,7 +107,7 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
             position[0] = ((u16)motion->x.w.i);
             position[1] = ((u16)motion->y.w.i);
             position[2] = ((u16)motion->z.w.i);
-            if (create_actor_spell_effect(actor, animation, reuse_target, (u8 *)action + 0x98) != 0) {
+            if (create_actor_spell_effect(actor, animation, reuse_target, &action->action_state_flags) != 0) {
                 sprite->flags &= 0xF7FF;
                 play_sound_if_enabled(0x703);
                 create_two_row_object_group(position, (s16)((*animation - 1) % 3));
@@ -123,7 +123,7 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
         advance_status_timers(actor);
-        (*(u8 *)&actor->pending_turn_updates)--;
+        actor->pending_turn_updates--;
         action->unk_8C.address = &tyrant_action_resume_address;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
@@ -170,7 +170,7 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
                 action->unk_8C.address = &tyrant_action_resume_address;
                 advance_status_timers(actor);
                 if (actor->pending_turn_updates > 0) {
-                    (*(u8 *)&actor->pending_turn_updates)--;
+                    actor->pending_turn_updates--;
                 }
                 actor->target_tile_y = 0;
                 actor->target_tile_x = 0;

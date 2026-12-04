@@ -9,8 +9,7 @@
 #include "slus.h"
 
 /* Advance effect motion and animation, and flag completion when its lifetime ends. */
-void update_accelerating_growing_particle(void *effect_arg, ObjectPosition *position, SpriteFrameState *animation) {
-    GhoshGrowingParticleBody *effect = effect_arg;
+void update_accelerating_growing_particle(GhoshGrowingParticleBody *effect, ObjectPosition *position, SpriteFrameState *animation) {
     u16 frame_count;
     u16 remaining_ticks;
 

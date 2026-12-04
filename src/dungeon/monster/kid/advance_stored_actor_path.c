@@ -65,7 +65,7 @@ void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused, Sprite
 
     actor->facing = get_rounded_facing_and_rounding_flag(
         old_x, old_y, sprite->tile_x, sprite->tile_y,
-        (u8 *)body + 0x98);
+        &body->action_state_flags);
     actor->flags1C |= 0x40000000;
     body->action_id = 0xF;
     body->unk_8C.word = 0;

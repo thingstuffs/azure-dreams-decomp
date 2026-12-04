@@ -6,7 +6,7 @@
  * Applies the signed indexed entry value and returns one while F_sbs22_pad28 is set; otherwise
  * calls func_80019928.
  */
-s32 process_entry_unless_sbs22_pad28(void *handler_arg_a, s32 handler_arg_b) {
+s32 process_entry_unless_sbs22_pad28(struct TownObjectSet *handler_arg_a, s32 handler_arg_b) {
     s32 result;
 
     if (get_script_flag_mask(F_sbs22_pad28) == 0) {

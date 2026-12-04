@@ -1,6 +1,7 @@
 #ifndef TOWN_MAP_H
 #define TOWN_MAP_H
 struct TimedPrimitiveBody;
+struct MapSecondaryCallbackState;
 struct TownWanderBody;
 
 #include "town/map/body.h"
@@ -42,8 +43,6 @@ struct S_8008BA00_0;
 struct S_800A0C30_0;
 struct S_800A0CC0_0;
 struct S_800A3B80_3;
-struct S_800A51CC_0;
-struct S_800A526C_1;
 struct S_800A878C_2;
 struct S_800A895C_1;
 struct S_800BC764_0;
@@ -238,7 +237,7 @@ void init_town_camera_chase_state(struct TownCameraState *control);
 void initialize_record_with_defaults(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite);
 
 /* interpolate_view_components.c */
-void interpolate_view_components(struct S_800A526C_1 *transition);
+void interpolate_view_components(struct MapSecondaryCallbackState *transition);
 
 /* map_cursor_input_g00641.c */
 void select_building_and_request_scene(s32 state);
@@ -338,10 +337,10 @@ void run_map_object_callback(TownMapBody *object, ObjectPosition *position, Spri
 void initialize_building_scene_assets(void);
 
 /* set_fallback_record_handler.c */
-void set_fallback_record_handler(void *record);
+void set_fallback_record_handler(struct MapSecondaryCallbackState *record);
 
 /* set_record_handler_below_threshold.c */
-void set_record_handler_below_threshold(void *record);
+void set_record_handler_below_threshold(struct MapSecondaryCallbackState *record);
 
 /* start_raised_position_pair.c */
 void start_raised_position_pair(TownObjectRecord *record_data, ObjectPosition *placement, struct SpriteFrameState *unused_sprite);
@@ -438,7 +437,7 @@ s32 tw_seq_end_chk(void);
 void update_angle_driven_offset(void *object, ObjectPosition *offset_state);
 
 /* update_current_and_saved_coordinates.c */
-void update_current_and_saved_coordinates(struct S_800A51CC_0 *object);
+void update_current_and_saved_coordinates(struct MapSecondaryCallbackState *object);
 
 /* update_random_idle_wander.c */
 void update_random_idle_wander(struct TownWanderBody *actor, ObjectPosition *motion, SpriteFrameState *sprite, s32 update_context);

@@ -399,7 +399,7 @@ s32 project_shaded_points_to_ordering_table(RandomRadialVectorEffectBody *points
         SetTransMatrix(transform_matrix);
         SetRotMatrix(transform_matrix);
         cursor = global->draw_buffer;
-        ordering_table = (u8 *)cursor;
+        ordering_table = cursor;
         cursor = ((GpuContext *)cursor)->packetCursor;
         ordering_table += 0xB0;
         scratch->ordering_table = (u32 *)ordering_table;

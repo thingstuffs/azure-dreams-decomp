@@ -53,7 +53,7 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
                 blume_direction_frames_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             counter = &g_dungeon_status;
-            (*(u16 *)&counter->activity_counts.parts.pending_action_count)--;
+            counter->activity_counts.parts.pending_action_count--;
             controller->action_phase++;
             break;
         }

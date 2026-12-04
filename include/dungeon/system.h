@@ -39,7 +39,7 @@ s32 check_action_boundary_and_set_flag(void);
 void *create_item_view(s32 context, s32 related_context, s32 mode, void *descriptor, s32 item_data);
 s32 find_table_value_index(s32 target_value);
 s16 has_recorded_value_pair(s32 highByte, s32 lowByte);
-s32 release_entity_slot_and_update_flags(void *handle, s32 extra_cleanup);
+s32 release_entity_slot_and_update_flags(struct DungeonItemEntry *handle, s32 extra_cleanup);
 void load_indexed_item_module(s32 entry_index);
 
 #include "shared/entity.h"

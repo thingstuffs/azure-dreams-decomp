@@ -20,18 +20,8 @@
 typedef void (*Callback)(void *, void *, void *, s32);
 
 
-   /* the 0x2 bytes before arg0 in update_motion_and_handle_terrain_contact, addressed as arg0[-1] */
-
-typedef struct S_8009B6B4_2 {
-    u8 pad_00[0x50];
-    void * unk_50;
-} S_8009B6B4_2;   /* arg0 in update_motion_and_handle_terrain_contact */
-
-
-
-
 /* Update object motion, handle contact, and play the tile height sound. */
-void update_motion_and_handle_terrain_contact(void *object, struct MovingCollider *collision, ObjectPosition *motion, s32 callback_arg) {
+void update_motion_and_handle_terrain_contact(TownObjectRecord *object, struct MovingCollider *collision, ObjectPosition *motion, s32 callback_arg) {
     s16 contact_height;
     s32 contact_height_ext;
 
@@ -46,13 +36,13 @@ void update_motion_and_handle_terrain_contact(void *object, struct MovingCollide
     contact_height_ext = contact_height;
     if (motion->z.w.i >= contact_height_ext) {
         stop_at_max_z(collision, motion, contact_height_ext);
-        ((Callback *)(*(void **)((u8 *)object + 0x58)))[1](object, collision, motion, callback_arg);
+        ((Callback *)object->state_handlers)[1](object, collision, motion, callback_arg);
     } else if (collision->pending_flags[1] != 0) {
         motion->velocity_z.v = 0;
-        ((Callback *)(*(void **)((u8 *)object + 0x58)))[1](object, collision, motion, callback_arg);
+        ((Callback *)object->state_handlers)[1](object, collision, motion, callback_arg);
     }
-    if ((((ObjectRetirementFlags *)object)[-1].flags & 0x8000) == 0 &&
-        update_actor_surface_motion == ((S_8009B6B4_2 *)object)->unk_50) {
+    if ((NODE_HEADER(object)->flags & 0x8000) == 0 &&
+        update_actor_surface_motion == object->state_callback.as_pm) {
         s32 tile_type;
 
         tile_type = check_masked_value_in_current_range((u16)read_map_cell_at_world_position(

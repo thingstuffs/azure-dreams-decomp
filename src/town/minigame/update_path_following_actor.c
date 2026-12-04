@@ -247,7 +247,7 @@ void update_path_following_actor(KeimaPathActor *actor, ObjectPosition *motion, 
     if (abs_bias < 0) {
         abs_bias = 0 - abs_bias;
     }
-    if ((abs_bias >= 6) && (((u16) actor->path_ticks >> 1) & 1)) {
+    if ((abs_bias >= 6) && ((actor->path_ticks >> 1) & 1)) {
         spawn_person_radial_effects(motion);
     }
     {

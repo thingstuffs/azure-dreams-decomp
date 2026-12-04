@@ -149,7 +149,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
                 }
             }
 
-            if (create_actor_spell_effect(actor, item_slot, special, (u8 *)body + 0x98) == 0) {
+            if (create_actor_spell_effect(actor, item_slot, special, &body->action_state_flags) == 0) {
                 return;
             }
             next_state = body->action_phase;

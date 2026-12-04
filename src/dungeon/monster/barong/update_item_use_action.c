@@ -154,7 +154,7 @@ void update_item_use_action(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 }
             }
 
-            if (create_actor_spell_effect(actor, item_slot, is_special, (u8 *)body + 0x98) == 0) {
+            if (create_actor_spell_effect(actor, item_slot, is_special, &body->action_state_flags) == 0) {
                 return;
             }
             body->action_timer = 0x11;

@@ -70,7 +70,7 @@ void *spawn_stealth(s16 flags, s16 tile_x, s16 tile_y, s16 spawn_height)
             unlink_node(object_base);
             retire_tracked_effect_by_id(object_base);
         }
-        try_move_actor_to_valid_position(actor, part0, part1, result);
+        try_move_actor_to_valid_position((ActorRecord *)actor, part0, part1, (ActorRecord *)result);
     }
 
     return result;

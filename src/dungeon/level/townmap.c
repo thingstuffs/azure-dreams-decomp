@@ -114,7 +114,7 @@ s32 town_map_set(s32 value_7c, s32 value_78) {
                     s32 field_74;
                     s32 field_78;
                     s32 field_7c;
-                } *payload = (struct object_data *)NODE_BODY(*object_cursor);
+                } *payload = NODE_BODY(*object_cursor);
                 payload->field_74 = 0;
                 payload->field_78 = value_78;
                 payload->field_7c = value_7c;

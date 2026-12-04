@@ -115,7 +115,7 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
             effect_pos[0] = ((u16)position->x.w.i);
             effect_pos[1] = ((u16)position->y.w.i);
             effect_pos[2] = ((u16)position->z.w.i);
-            position = create_actor_spell_effect(actor, motion, special_motion, (u8 *)state + 0x98);
+            position = create_actor_spell_effect(actor, motion, special_motion, &state->action_state_flags);
             if (position == 0) {
                 return;
             }

@@ -6,7 +6,7 @@
  * When F_sbs22_pad29 is set, clears D_8001B208 and returns func_80019928; otherwise applies the
  * signed indexed value and returns one.
  */
-s32 process_entry_if_sbs22_pad29(void *context, s32 entryIndex) {
+s32 process_entry_if_sbs22_pad29(struct TownObjectSet *context, s32 entryIndex) {
     s32 result;
 
     if (get_script_flag_mask(F_sbs22_pad29) != 0) {

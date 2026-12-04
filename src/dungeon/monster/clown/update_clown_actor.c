@@ -93,7 +93,7 @@ void *spawn_clown_actor(s16 spawn_flags, s32 attr_a, s32 attr_b, s32 attr_c)
         actor->unk_8C = ((u8 *)dispatch_clown_actions);
         result->flags1C |= 0x40000;
         actor->unk_92 = -0x20;
-        try_move_actor_to_valid_position(actor, position, part_b, result);
+        try_move_actor_to_valid_position((ActorRecord *)actor, position, part_b, result);
     }
     return result;
 }
@@ -631,13 +631,13 @@ void choose_clown_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+                select_actor_route_target(position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+        select_actor_route_target(position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data,(u8)(position_data->tile_x),(u8)(position_data->tile_y),actor_data->facing);
@@ -667,7 +667,7 @@ void choose_clown_move(ActorRecord *move_data, ObjectPosition *context, SpriteFr
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+            select_actor_route_target(position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1051,7 +1051,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
             }
 
             if (create_actor_spell_effect(object, action_data, is_special,
-                              ((u8 *)body + 0x98)) == 0) {
+                              &body->action_state_flags) == 0) {
                 return;
             }
             create_actor_linked_effect(object);

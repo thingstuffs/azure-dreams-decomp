@@ -13,13 +13,12 @@ void spawn_jittered_trail_particle(ObjectNodeHeader *, s32, s16, s16); /* extern
 /* Advance the countdown, update every other tick, and flag completion when it expires. */
 #include "dungeon/monster/ghosh.h"
 
-void update_rising_trail_emitter(void *record_data, ObjectPosition *state) {
-    GhoshTrailEmitterBody *body = record_data;
+void update_rising_trail_emitter(GhoshTrailEmitterBody *body, ObjectPosition *state) {
     u16 ticks_left;
 
     state->z.w.i = (u16) (state->z.w.i - 4);
     if (!(body->remaining_ticks & 1)) {
-        spawn_jittered_trail_particle(NODE_HEADER(record_data), 0x8080, 8, 0);
+        spawn_jittered_trail_particle(NODE_HEADER(body), 0x8080, 8, 0);
     }
     ticks_left = body->remaining_ticks - 1;
     body->remaining_ticks = ticks_left;

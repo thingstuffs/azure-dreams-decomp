@@ -15,7 +15,7 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
     BlockSpriteBody *sprite;
     POLY_FT4 *packet;
     SpriteFrameState *part;
-    u8 *quad;
+    SpritePartCommand *quad;
     s32 bottom_y;
 
     sprite = 0;
@@ -40,20 +40,20 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
     if (sprite->entry_count > 0) {
         do {
             part = &sprite->entries[index];
-            quad = part->source;
+            quad = (SpritePartCommand *)part->source;
             for (;;) {
-                if (!(quad[0] & 0x20)) {
-                    scratch->uv_u_start = quad[8];
-                    scratch->uv_v_start = quad[9];
-                    scratch->uv_u_extent = quad[10];
-                    scratch->uv_v_extent = quad[11];
+                if (!(quad->flags & 0x20)) {
+                    scratch->uv_u_start = quad->data.texture.u0;
+                    scratch->uv_v_start = quad->data.texture.v0;
+                    scratch->uv_u_extent = quad->data.texture.width;
+                    scratch->uv_v_extent = quad->data.texture.height;
                     {
                         s16 x;
                         u8 quad_flags;
-                        quad_flags = quad[0];
+                        quad_flags = quad->flags;
                         if ((quad_flags ^ scratch->sprite_flags) & 1) {
                             s32 width;
-                            x = -(s8)quad[2] - scratch->extent_x;
+                            x = -quad->offset_x - scratch->extent_x;
                             width = (u16)scratch->uv_u_extent;
                             scratch->vertices[2].vx = x;
                             scratch->vertices[0].vx = x;
@@ -64,7 +64,7 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                         else {
                             s32 width;
                             width = (u16)scratch->uv_u_extent;
-                            x = (s8)quad[2] + scratch->extent_x;
+                            x = quad->offset_x + scratch->extent_x;
                             scratch->vertices[2].vx = x;
                             scratch->vertices[0].vx = x;
                             x += width;
@@ -94,10 +94,10 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                     {
                         s16 y;
                         u8 quad_flags;
-                        quad_flags = quad[0];
+                        quad_flags = quad->flags;
                         if ((quad_flags ^ scratch->sprite_flags) & 2) {
                             s32 width;
-                            y = -(s8)quad[3] - scratch->extent_y;
+                            y = -quad->offset_y - scratch->extent_y;
                             width = (u16)scratch->uv_v_extent;
                             scratch->vertices[1].vy = y;
                             scratch->vertices[0].vy = y;
@@ -108,7 +108,7 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                         else {
                             s32 width;
                             width = (u16)scratch->uv_v_extent;
-                            y = (s8)quad[3] - scratch->extent_y;
+                            y = quad->offset_y - scratch->extent_y;
                             scratch->vertices[1].vy = y;
                             scratch->vertices[0].vy = y;
                             y += width;
@@ -191,7 +191,7 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                             /* BYTES: The first UV pair and palette selector are stored together. Separate members generate two byte stores and one halfword store. */
                             *(s32 *)&packet->u0 = (scratch->uv_v_start + scratch->uv_u_start)
                                 + ((render_state_addr->clut
-                                + (*((u16 *) (quad + 0x6)))) << 16);
+                                + quad->clut) << 16);
                             /* BYTES: The packed UV pair is stored together. Separate members generate two byte stores. */
                             *(s16 *)&packet->u1 =
                                 ((u16)scratch->uv_v_start) + ((u16)scratch->uv_u_extent);
@@ -200,10 +200,10 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                                 u16 tpage;
                                 blend_mode = render_state_addr->tpage_abr;
                                 if (blend_mode != 0) {
-                                    tpage = blend_mode + ((*((u16 *) (quad + 0x4))) & 0xFF9F);
+                                    tpage = blend_mode + (quad->tpage & 0xFF9F);
                                 }
                                 else {
-                                    tpage = *((u16 *) (quad + 0x4));
+                                    tpage = quad->tpage;
                                 }
                                 packet->tpage = tpage;
                             }
@@ -233,7 +233,7 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                                 u16 part_flags;
                                 u8 flags;
                                 part_flags = part->flags;
-                                flags = quad[1];
+                                flags = quad->code;
                                 part->color.c.code = flags;
                                 if (part_flags & 8) {
                                     u8 draw_flags;
@@ -266,10 +266,10 @@ void *draw_sprite_effect_quads(u8 *sprite_list, ObjectPosition *position, Sprite
                         }
                     }
                 }
-                if (((s8) quad[0]) < 0) {
+                if (((s8) quad->flags) < 0) {
                     break;
                 }
-                quad += 0xC;
+                quad++;
             }
             index += 1;
         } while (index < sprite->entry_count);

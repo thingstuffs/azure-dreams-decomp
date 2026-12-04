@@ -96,10 +96,10 @@ void update_collection_cutscene_step(TownCollectionSequence *scene)
         t6 = motion->y.w.i;
         scene->timer_or_angle.u = 4;
         scene->state.s = 1;
-        (*(u16 *)((u8 *)scene + 0x32)) = t6;
+        scene->saved_y.u = t6;
         motion->velocity_z.v = 0xFFE00000;
-        (*(s32 *)((u8 *)motion + 0x10)) = 0;
-        (*(s32 *)((u8 *)motion + 0x0C)) = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         scene_object_payload_alias.action_callback = invoke_object_state_callback;
         global->sub_callback = D_80022C2C;
         t10 = global->facing;

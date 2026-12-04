@@ -339,7 +339,7 @@ u32 has_available_object(void *object) {
 }
 
 /* Checks whether six or nine byte pairs contain text other than the default pair or two spaces. */
-s32 has_text_editor_content(s32 object_addr) {
+s32 has_text_editor_content(ObjectNodeHeader *object) {
     s32 byte_count;
     s32 loop_bound;
     u8 compare_space;
@@ -354,8 +354,8 @@ s32 has_text_editor_content(s32 object_addr) {
     u8 *default_pair;
 
     has_content = 0;
-    if (object_addr != 0) {
-        editor = NODE_BODY((unsigned long)object_addr);
+    if (object != 0) {
+        editor = NODE_BODY(object);
         pair_count = 9;
         if (editor->item_category == 0x13) {
             pair_count = 6;

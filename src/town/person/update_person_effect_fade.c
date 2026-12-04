@@ -11,8 +11,7 @@
 
 
 /* Update effect motion, fade its brightness, and mark it expired when its timer ends. */
-void update_person_effect_fade(void *effect_record, ObjectPosition *motion, SpriteFrameState *primitive) {
-    PersonOffsetEffectBody *body = effect_record;
+void update_person_effect_fade(PersonOffsetEffectBody *body, ObjectPosition *motion, SpriteFrameState *primitive) {
     u16 ticks_left;
     u8 brightness;
 

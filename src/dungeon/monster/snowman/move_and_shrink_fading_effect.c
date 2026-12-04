@@ -421,7 +421,7 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
         view_index = saved_direction;
         view_index_copy = saved_direction;
         if (actor->sprite_direction != view_index) {
-            animation = (u8 *)sprite->frameTable;
+            animation = sprite->frameTable;
             if (animation != 0) {
                 select_indirect_table_entry(sprite, animation[view_index], sprite->frame_index);
             }
@@ -864,13 +864,13 @@ void choose_snowman_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+                select_actor_route_target(position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+        select_actor_route_target(position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data,position_data->tile_x,position_data->tile_y,actor_data->facing);
@@ -900,7 +900,7 @@ void choose_snowman_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+            select_actor_route_target(position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1251,7 +1251,7 @@ void hop_snowman_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
 
     globals = &g_dungeon_status;
     if (globals->activity_counts.parts.pending_movement_count != 0) {
-        (*(u16 *)&globals->activity_counts.parts.pending_movement_count)--;
+        globals->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->flags1C;
@@ -1446,7 +1446,7 @@ use_kind:
                 action->target_tile_y = y;
             }
         }
-        if (create_actor_spell_effect(action, kind_data,(s16)(effect_flags), (u8 *)actor + 0x98)) {
+        if (create_actor_spell_effect(action, kind_data,(s16)(effect_flags), &actor->action_state_flags)) {
             actor->action_timer = 0x18;
             actor->unk_9E = 4;
             actor->action_phase++;
@@ -1465,7 +1465,7 @@ use_kind:
         active_actor->unk_A4.halves.high.u--;
     }
     advance_status_timers(action);
-    (*(u8 *)&action->pending_turn_updates)--;
+    action->pending_turn_updates--;
     actor->unk_8C.handler = update_snowman_behavior;
     action->target_tile_y = 0;
     action->target_tile_x = 0;
@@ -1543,7 +1543,7 @@ case 3:
     advance_status_timers(action);
     action->target_tile_y = 0;
     action->target_tile_x = 0;
-    (*(u8 *)&action->pending_turn_updates)--;
+    action->pending_turn_updates--;
     action->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
     play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         return;
@@ -2665,7 +2665,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
 
             sprite = NODE_HEADER(linked_state)->sprite;
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + linked_state->facing + 0x100) >> 9) & 7;
-            direction_frames = (u8 *)sprite->frameTable;
+            direction_frames = sprite->frameTable;
             select_indirect_table_entry(sprite, direction_frames[direction], sprite->frame_index);
             sprite->flags &= 0xFFFE;
         }

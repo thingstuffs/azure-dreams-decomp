@@ -253,7 +253,7 @@ void choose_tyrant_move_direction(ActorRecord *move_work, ObjectPosition *entry_
     {
         DungeonGlobalStatus *move_state = &g_dungeon_status;
 
-        (*(u16 *)&move_state->activity_counts.parts.pending_movement_count)++;
+        move_state->activity_counts.parts.pending_movement_count++;
     }
     if (actor->pending_turn_updates == 0) {
         actor->movement_queue_state &= 0x7F;

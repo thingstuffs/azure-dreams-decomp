@@ -64,7 +64,7 @@ s32 apply_malicious_light_tile_item(void *actor, DungeonItemEntry *item, s16 act
         cycle_map_cell_flags(sprite->tile_x, sprite->tile_y, 0x10);
         clear_item_slot(item);
         counter_base = &g_dungeon_status;
-        (*(u16 *)&counter_base->activity_counts.parts.pending_action_count)--;
+        counter_base->activity_counts.parts.pending_action_count--;
         return 1;
     }
     return 0;

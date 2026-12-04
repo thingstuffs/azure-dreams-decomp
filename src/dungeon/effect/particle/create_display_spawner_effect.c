@@ -36,7 +36,7 @@ void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPositio
     u16 ticks_left;
 
     ticks_left = effect->remaining - 1;
-    scale = (s32)((s32)(ticks_left << 0x10) >> 9) / (s16)effect->fade_step;
+    scale = (s32)((s32)(ticks_left << 0x10) >> 9) / effect->fade_step;
     parent_effect_update_flag = 1;
     effect->remaining = ticks_left;
     effect_params->color.c.g = (u8)(effect_params->color.c.g - 4);
@@ -378,7 +378,7 @@ void update_palette_particle_transition(TransitionState *state, void *context, v
             actor = primary_actor_record;
             state->countdown = 0x14;
             actor->unk_A4.halves.high.u -= 1; /* halfword counter at +0xA6 (high half of unk_A4) */
-            (*(u8 *)&actor->unk_A8) = (u8) state->event_id;
+            (*(u8 *)&actor->unk_A8) = state->event_id;
             actor_facing = primary_actor_record->facing;
             state->phase++;
             state->ticks = 0;

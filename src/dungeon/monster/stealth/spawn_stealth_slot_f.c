@@ -72,7 +72,7 @@ void *spawn_stealth(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
             unlink_node(obj_alt);
             retire_tracked_effect_by_id(obj_alt);
         }
-        try_move_actor_to_valid_position(work_copy, part_a, part_b, work);
+        try_move_actor_to_valid_position((ActorRecord *)work_copy, part_a, part_b, work);
     }
 
     return work;

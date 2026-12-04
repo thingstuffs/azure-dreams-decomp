@@ -118,7 +118,7 @@ void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_
         init_state->action_id = 0xff;
         init_state->field9c = -1;
         init_state->action_handler = &killer_slot_d_action_resume_address;
-        try_move_actor_to_valid_position(init_state, node_data, placement, state);
+        try_move_actor_to_valid_position((ActorRecord *)init_state, node_data, placement, state);
     }
     return state;
 }

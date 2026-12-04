@@ -124,7 +124,7 @@ void advance_actor_action_and_target(ActorRecord *action, ObjectPosition *motion
                     actor->target_tile_y = abs_y;
                 }
             }
-            if (create_actor_spell_effect(actor, action_entry, is_special, (u8 *)action + 0x98) == 0) {
+            if (create_actor_spell_effect(actor, action_entry, is_special, &action->action_state_flags) == 0) {
                 return;
             }
             action->action_timer = 0;

@@ -43,7 +43,7 @@ void advance_actor_action_controller(ActorRecord *controller, void *action_conte
                 direction_table[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
             system_base = &g_dungeon_status;
-            (*(u16 *)&system_base->activity_counts.parts.pending_action_count)--;
+            system_base->activity_counts.parts.pending_action_count--;
             controller->action_phase++;
         }
         return;
@@ -130,7 +130,7 @@ void advance_actor_action_controller(ActorRecord *controller, void *action_conte
         if (!(sprite->flags & 0x8000)) {
             DungeonGlobalStatus *system_base = &g_dungeon_status;
 
-            (*(u16 *)&system_base->activity_counts.parts.pending_action_count)++;
+            system_base->activity_counts.parts.pending_action_count++;
             controller->action_phase++;
             return;
         }
@@ -141,7 +141,7 @@ void advance_actor_action_controller(ActorRecord *controller, void *action_conte
         }
         {
             DungeonGlobalStatus *system_base = &g_dungeon_status;
-            (*(u16 *)&system_base->activity_counts.parts.pending_action_count)--;
+            system_base->activity_counts.parts.pending_action_count--;
         }
         break;
     default:

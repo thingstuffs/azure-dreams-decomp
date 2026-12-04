@@ -228,7 +228,7 @@ void update_actor_movement_and_tile_position(ActorRecord *object, ObjectPosition
 
     actor->action_flags &= 0x7FFF;
     object->route_room = tile->room_index;
-    (*(u8 *)&actor->pending_turn_updates)--;
+    actor->pending_turn_updates--;
     {
         DungeonGlobalStatus *move_state = &g_dungeon_status;
         move_state->activity_counts.parts.pending_movement_count++;

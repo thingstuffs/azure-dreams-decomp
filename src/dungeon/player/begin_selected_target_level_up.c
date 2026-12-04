@@ -17,7 +17,7 @@ struct ObjectPosition;
 extern s8  D_80080AA0;
 
 /* Starts the selected target's action when ready and reports whether a target is active. */
-s32 begin_selected_target_level_up(ActorRecord *actor_state, void *action_arg, void *sprite, ActorRecord *target) {
+s32 begin_selected_target_level_up(ActorRecord *actor_state, void *action_arg, SpriteFrameState *sprite, ActorRecord *target) {
     if (!(dungeon_floor_flags & 0x100000) || g_dungeon_status.active_actor == 0) {
         return 0;
     }
@@ -27,7 +27,7 @@ s32 begin_selected_target_level_up(ActorRecord *actor_state, void *action_arg, v
         actor_state->unk_8C.word = 0;
         select_nearby_target_and_initialize_slot((char *)actor_state - 0x20, action_arg, 8, 0x300);
         if (!(target->flags1C & 0x100000)) {
-            *(u8 **)((char *)sprite + 0x2C) = return_magic_frames;
+            sprite->frameTable = return_magic_frames;
             set_sprite_animation_frame(sprite, return_magic_frames[((g_game_work.view.camera_rotation.parts.viewAngle + target->facing + 0x100)
                 >> 9) & 7], 1, 1);
         }

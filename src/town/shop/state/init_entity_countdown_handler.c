@@ -8,7 +8,6 @@
 #include "shared/position_views.h"
 #include "town/shop.h"
 #include "town/shop/state.h"
-typedef struct S_8009ECF0_0 S_8009ECF0_0;
 
 /* Clear the state fields and initialize the record handlers and mode. */
 void init_entity_countdown_handler(TownObjectRecord *record_data, TownObjectRecord *state, ObjectPosition *values) {

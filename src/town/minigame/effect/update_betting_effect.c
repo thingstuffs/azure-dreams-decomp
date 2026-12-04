@@ -281,7 +281,7 @@ void update_betting_effect(TownEffect *input)
         }
         motion->z.v = (s32)0xFF000000;
         effect->state = 4;
-        initialize_scene_action_record(primitive, motion, ((u8 *)(&reference_tile_object)));
+        initialize_scene_action_record(primitive, motion, ((&reference_tile_object)));
         stop_scene_player_and_defer_action_setup();
         break;
     }
@@ -604,7 +604,7 @@ void update_betting_effect(TownEffect *input)
         effect->ticks = 0;
         effect->state = 0;
         effect->flags |= 0xA;
-        initialize_scene_action_record(primitive, ((u8 *)(&view_reference_entity)), ((u8 *)(&reference_tile_object)));
+        initialize_scene_action_record(primitive, ((&view_reference_entity)), ((&reference_tile_object)));
     }
     }
 

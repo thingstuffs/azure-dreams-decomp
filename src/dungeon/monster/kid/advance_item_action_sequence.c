@@ -138,7 +138,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
             select_sprite_entry(owner_sprite,
                 kid_child_display_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
                 0);
-            if (!create_actor_spell_effect(actor, item_slot, special_item, (u8 *)action + 0x98)) {
+            if (!create_actor_spell_effect(actor, item_slot, special_item, &action->action_state_flags)) {
                 return;
             }
             sprite->flags &= 0xF7FF;
@@ -157,10 +157,10 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
             ActorRecord *player = primary_actor_record;
 
             g_dungeon_status.active_actor = 0;
-            (*(u16 *)((u8 *)player + 0xA6))--;
+            player->unk_A4.halves.high.u--;
         }
         advance_status_timers(actor);
-        (*(u8 *)&actor->pending_turn_updates)--;
+        actor->pending_turn_updates--;
         action->unk_8C.handler = update_kid_behavior;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
@@ -256,7 +256,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
         action->unk_8C.handler = update_kid_behavior;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
-            (*(u8 *)&actor->pending_turn_updates)--;
+            actor->pending_turn_updates--;
         }
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;

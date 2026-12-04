@@ -122,7 +122,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
             }
 
             if (create_actor_spell_effect(actor, move, use_player_target,
-                (u8 *)action + 0x98) == 0) {
+                &action->action_state_flags) == 0) {
                 return;
             }
             action->action_timer = 0x16;
@@ -138,7 +138,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
         dungeon_status_active_actor_alias = 0;
         (*(u16 *)((u8 *)primary_actor_record + 0xA6))--;
         advance_status_timers(actor);
-        (*(u8 *)&actor->pending_turn_updates)--;
+        actor->pending_turn_updates--;
         action->unk_8C.handler = update_troll_behavior;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
@@ -238,7 +238,7 @@ void advance_actor_targeted_action(ActorRecord *action, ObjectPosition *transfor
         advance_status_timers(actor);
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
-        (*(u8 *)&actor->pending_turn_updates)--;
+        actor->pending_turn_updates--;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
         play_sound_if_enabled(AUDIO_FADE_CD_FAST);
         break;

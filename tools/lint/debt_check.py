@@ -22,8 +22,8 @@ SCHEMA = 3
 CLASSES = ('local_externs', 'generated_layouts', 'm2c_macros', 'goto',
            'volatile', 'pointer_casts', 'sign_views')
 GENERATED = re.compile(r'^S_(?:func_)?[0-9A-Fa-f]{8}(?:_\w+)?$')
-# A marker annotates one adjacent statement, declaration or braced control arm.
-# It never exempts the enclosing function just because it contains a marker.
+# A marker annotates one adjacent statement or declaration; on a control statement it exempts only the
+# condition, not the braced arm. It never exempts the enclosing function just because it contains a marker.
 MARKER = re.compile(r'^/\* BYTES: [^\n]+ \*/$')
 OTHER_VIEW = {'whole', 'halves', 'signed_bytes'}
 GENERIC_INDEX = re.compile(r'(?:(?:->|\.)\s*(?:b|sb|h|sh|w|sw|bytes|signed_bytes|signed_halves|Ints)|\bInts)\s*\[')
@@ -33,6 +33,21 @@ ADDRESS_NAME = re.compile(r'[0-9A-Fa-f]{8}')
 # Report-only split of local_externs (--summary): what waits on naming (address-named D_/func_ symbols) and
 # what waits on headers (named data and functions).
 ADDRESS_SYMBOL = re.compile(r'^(?:D|func)_[0-9A-Fa-f]{8}')
+# Fixed-width copy lines (report only): the lines of code (comments and preprocessor lines blanked) in src/ and
+# include/ that name memcpy or __builtin_memcpy before a parenthesis, calls and declarations alike. A fixed-width copy
+# between objects of different declared types is a pun carrier (ruling of 4 Dec); the declared types are not resolved,
+# so the count is an upper bound of pun carriers.
+FIXED_WIDTH_COPY = re.compile(r'\b(?:__builtin_)?memcpy\s*\(')
+
+
+def fixed_width_copy_lines(text):
+    """Line numbers of code lines that call or declare memcpy/__builtin_memcpy (comments and # lines blanked, lines kept)."""
+    code = re.sub(r'/\*.*?\*/', lambda m: '\n' * m.group(0).count('\n'), text, flags=re.S)
+    code = re.sub(r'//[^\n]*', '', code)
+    return [n for n, line in enumerate(code.splitlines(), 1)
+            if not line.lstrip().startswith('#') and FIXED_WIDTH_COPY.search(line)]
+
+
 EXTERN_SPLIT = ('named_data', 'named_functions', 'D_data', 'func_functions', 'mixed')
 INTEGER_TYPES = {
     's8': ('signed', 8), 'u8': ('unsigned', 8),
@@ -1043,6 +1058,7 @@ def census(root, only=None, macro_casts=False, cache_dir=None, readcounts=False)
     typedef_views, address_names = [], set()
     extern_split = Counter()
     integer_pointer_casts = []
+    fixed_width_copies = []
     header_cache = {}
     tool_hash, headers_hash = report_cache_keys(root) if cache_dir is not None else ('', '')
     for rel in selected:
@@ -1075,6 +1091,7 @@ def census(root, only=None, macro_casts=False, cache_dir=None, readcounts=False)
         typedef_views.extend(source['typedef_views'])
         extern_split.update(source.get('extern_split', {}))
         integer_pointer_casts.extend(dict(row, file=rel) for row in source.get('integer_pointer_casts', []))
+        fixed_width_copies.extend((rel, line) for line in fixed_width_copy_lines(text))
         address_names.update(row['name'] for row in source['typedef_views']
                              if ADDRESS_NAME.search(row['name']) and not row['name'].startswith('S_'))
     if not only:
@@ -1084,6 +1101,7 @@ def census(root, only=None, macro_casts=False, cache_dir=None, readcounts=False)
                 if path.is_symlink() or path.stat().st_size > 4 * 1024 * 1024:
                     raise ValueError('unsupported symlink or header over 4 MiB: ' + rel)
                 header_text = path.read_text()
+                fixed_width_copies.extend((rel, line) for line in fixed_width_copy_lines(header_text))
                 def analyze_header():
                     tokens = c.lex(header_text)
                     pairs = c.pairs_of(tokens)[0]
@@ -1141,6 +1159,12 @@ def census(root, only=None, macro_casts=False, cache_dir=None, readcounts=False)
                     note='report only; (unsigned long)/(u32)/(s32)... applied to a pointer expression, lexical per file; '
                          'member, call and macro operands are not seen, so this is a lower bound'),
                 integer_pointer_cast_sites=integer_pointer_casts,
+                fixed_width_copies_report=dict(
+                    count=len(fixed_width_copies), files=len({rel for rel, _ in fixed_width_copies}),
+                    note='report only; fixed-width copy lines: calls and declarations of memcpy/__builtin_memcpy in '
+                         'src/ and include/ (headers only without --only); types are not resolved, so this is an '
+                         'upper bound of pun carriers'),
+                fixed_width_copy_sites=fixed_width_copies,
                 signedness_union_sites=signedness_unions,
                 bad_label_unions=bad_label_unions,
                 view_inventory_report=dict(address_named_types=len(address_names),
@@ -1355,6 +1379,14 @@ def write_outputs(out, summary, baseline=None):
         writer.writerow(['file', 'line', 'function', 'cast', 'operand'])
         for row in summary['integer_pointer_cast_sites']:
             writer.writerow([row['file'], row['line'], row['function'], row['cast'], row['operand']])
+    with (out / 'debt_fixed_width_copies.tsv').open('w', newline='') as stream:
+        writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
+        writer.writerow(['file', 'fixed_width_copies', 'lines'])
+        per_file = {}
+        for rel, line in summary['fixed_width_copy_sites']:
+            per_file.setdefault(rel, []).append(line)
+        for rel, lines in sorted(per_file.items()):
+            writer.writerow([rel, len(lines), ','.join(map(str, lines))])
     with (out / 'debt_view_inventory.tsv').open('w', newline='') as stream:
         writer = csv.writer(stream, delimiter='\t', lineterminator='\n')
         writer.writerow(['file', 'line', 'kind', 'typedef', 'function_users', 'users'])
@@ -1541,6 +1573,9 @@ def main(argv=None):
         report = summary['integer_pointer_casts_report']
         print(f'integer_pointer_casts (report only)\t{report["count"]}\tin {report["files"]} files; '
               f'(unsigned long)/(u32)/(s32) applied to a pointer expression, a lower bound')
+        report = summary['fixed_width_copies_report']
+        print(f'fixed_width_copies (report only)\t{report["count"]}\tin {report["files"]} files; '
+              f'fixed-width copy lines: calls and declarations, an upper bound of pun carriers')
         for key, value in summary['view_inventory_report'].items():
             if key != 'note':
                 print(f'{key} (report only)\t{value}')

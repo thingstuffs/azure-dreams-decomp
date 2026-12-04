@@ -615,7 +615,7 @@ void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameSta
 
     actor->facing = (s16)get_rounded_facing_and_rounding_flag(
         old_x, old_y, entity_view->tile_x, entity_view->tile_y,
-        (u8 *)body + 0x98);
+        &body->action_state_flags);
     actor->flags1C |= 0x40000000;
     body->action_id = 0xF;
     body->unk_8C.word = 0;
@@ -748,13 +748,13 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+                select_actor_route_target(position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+        select_actor_route_target(position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data, position_data->tile_x, position_data->tile_y, actor_data->facing);
@@ -791,7 +791,7 @@ void select_zu_movement(ActorRecord *move_data, ObjectPosition *context, SpriteF
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+            select_actor_route_target(position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1413,7 +1413,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
             }
 
             if (create_actor_spell_effect(object, item_slot, special,
-                              ((u8 *)owner_input + 0x98)) == 0) {
+                              &owner_input->action_state_flags) == 0) {
                 return;
             }
             actor_input->flags &= 0xF7FF;
@@ -1422,7 +1422,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
             owner_input->action_timer = 4;
             owner_input->action_phase++;
             owner_input->action_state_flags |= 8;
-            (*(u32 *)&object->flags1C) &= ACTOR_GROUNDED_CLEAR_MASK;
+            object->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
             object->flags1C = (object->flags1C & (0xFFFBFFFF));
             return;
         }
@@ -1434,7 +1434,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
         advance_status_timers(object);
-        (*(u8 *)&object->pending_turn_updates)--;
+        object->pending_turn_updates--;
         owner_input->unk_8C.address = update_zu_behavior;
         object->target_tile_y = 0;
         object->target_tile_x = 0;
@@ -1488,7 +1488,7 @@ void update_zu_spell_action(ActorRecord *owner_input, ObjectPosition *motion_inp
         owner_input->unk_8C.address = update_zu_behavior;
         advance_status_timers(object);
         if (object->pending_turn_updates > 0) {
-            (*(u8 *)&object->pending_turn_updates)--;
+            object->pending_turn_updates--;
         }
         object->target_tile_y = 0;
         object->target_tile_x = 0;
@@ -1995,7 +1995,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
         }
 
         activity_counts = &g_dungeon_status;
-        (*(u16 *)&activity_counts->activity_counts.parts.pending_action_count)--;
+        activity_counts->activity_counts.parts.pending_action_count--;
         (*(void **)((u8 *)sprite + 0x2C)) = zu_frame_set_1;
         direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
         select_sprite_entry(sprite, zu_frame_set_1[direction & 7], 0);
@@ -2010,9 +2010,9 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
             (*(void **)((u8 *)sprite + 0x2C)) = zu_action_direction_frames;
             direction = (g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9;
             select_sprite_entry(sprite, zu_action_direction_frames[direction & 7], 0);
-            (*(u32 *)&entity->flags1C) |= 0x40000;
+            entity->flags1C |= 0x40000;
             activity_counts = &g_dungeon_status;
-            (*(u16 *)&activity_counts->activity_counts.parts.pending_action_count)++;
+            activity_counts->activity_counts.parts.pending_action_count++;
             controller->action_phase++;
             return;
         }
@@ -2038,7 +2038,7 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
 
         if (entity->flags1C & ACTOR_LIFTED) {
             begin_actor_move_to_target_facing(controller, context, sprite, entity);
-            ((ActorRecord *)controller)->unk_A0.parts.low = 0;
+            controller->unk_A0.parts.low = 0;
             update_zu_sprite_state(controller, context, sprite, entity);
             return;
         }
@@ -2080,9 +2080,9 @@ void advance_zu_animation(ActorRecord *controller, ObjectPosition *context, Spri
         }
 
         activity_counts = &g_dungeon_status;
-        (*(u16 *)&activity_counts->activity_counts.parts.pending_action_count)--;
+        activity_counts->activity_counts.parts.pending_action_count--;
         entity->flags1C &= ~(ACTOR_MP_EMPTY | ACTOR_ASLEEP);
-        ((ActorRecord *)controller)->unk_8C.address = update_zu_behavior;
+        controller->unk_8C.address = update_zu_behavior;
         return;
     }
 
@@ -2175,9 +2175,8 @@ void restore_after_fade_in(ActorRecord *state, ObjectPosition *action, SpriteFra
 
 
 /* Updates the effect's motion and fade, then marks it for removal. */
-void update_zu_effect_fade(void *effect_arg, ObjectPosition *position, SpriteFrameState *visual)
+void update_zu_effect_fade(BankEffectFadeBody *effect, ObjectPosition *position, SpriteFrameState *visual)
 {
-    BankEffectFadeBody *effect = effect_arg;
     VertexTransformRequest transform;
     SVECTOR transformed_pos;
     s16 state;

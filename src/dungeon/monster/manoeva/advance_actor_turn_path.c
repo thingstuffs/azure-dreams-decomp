@@ -130,14 +130,14 @@ void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context,
                     stop_on_wide_turn = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)tile_in, move_data_in->route_room, actor_in,
+                select_actor_route_target(tile_in, move_data_in->route_room, actor_in,
                               &move_data_in->action_state_flags);
             }
         }
     } else {
         if (tile_in->room_index >= 0 &&
             (dungeon_rooms[tile_in->room_index].flags & ROOM_HOLY_BEAM)) {
-            select_actor_route_target((u8 *)tile_in, move_data_in->route_room, actor_in,
+            select_actor_route_target(tile_in, move_data_in->route_room, actor_in,
                           &move_data_in->action_state_flags);
         } else if (!(actor_in->action_flags & ACTOR_ACTION_PENDING)) {
             current_angle = (s32)probe_directional_neighbor(actor_in, tile_in->tile_x,
@@ -173,7 +173,7 @@ void advance_actor_turn_path(ActorRecord *move_data_in, ObjectPosition *context,
                     }
                 }
             } else {
-                select_actor_route_target((u8 *)tile_in, move_data_in->route_room, actor_in,
+                select_actor_route_target(tile_in, move_data_in->route_room, actor_in,
                               &move_data_in->action_state_flags);
             }
         }

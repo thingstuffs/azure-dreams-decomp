@@ -180,7 +180,7 @@ void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *posi
         }
         position->z.w.i = countdown;
         if (state->shake_timer == 0) {
-            position->z.w.i = (s16) state->base_z;
+            position->z.w.i = state->base_z;
         }
     }
     if ((s16)state->state != 0) {
@@ -745,12 +745,12 @@ s32 draw_linked_particle_effect_primitives(DungeonObject *object, u16 *origin) {
             }
             {
                 AddPrim(scratch->ordering_table + scratch->length,
-                    (void *)packet_cursor);
+                    packet_cursor);
                 packet_cursor += sizeof(POLY_G4);
             }
             SetDrawMode((void *)packet_cursor, 0, 0, 96, 0);
             AddPrim(scratch->ordering_table + scratch->length,
-                (void *)packet_cursor);
+                packet_cursor);
             {
                 u8 particle_count = object->count;
                 packet_cursor += 12;

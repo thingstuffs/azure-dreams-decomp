@@ -661,13 +661,13 @@ void choose_grineut_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                     limit_detour = 1;
                 }
             } else {
-                select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+                select_actor_route_target(position_data, move_data->route_room, actor_data,
                               &move_data->action_state_flags);
             }
         }
     } else if (position_data->room_index >= 0 &&
                dungeon_rooms[position_data->room_index].flags & ROOM_HOLY_BEAM) {
-        select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+        select_actor_route_target(position_data, move_data->route_room, actor_data,
                       &move_data->action_state_flags);
     } else if (!(actor_data->action_flags & ACTOR_ACTION_PENDING)) {
         current_angle = (s32)probe_directional_neighbor(actor_data,position_data->tile_x,position_data->tile_y,actor_data->facing);
@@ -697,7 +697,7 @@ void choose_grineut_move(ActorRecord *move_data, ObjectPosition *context, Sprite
                 }
             }
         } else {
-            select_actor_route_target((u8 *)position_data, move_data->route_room, actor_data,
+            select_actor_route_target(position_data, move_data->route_room, actor_data,
                           &move_data->action_state_flags);
         }
     }
@@ -1043,7 +1043,7 @@ void hop_grineut_to_tile(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
 
     global_base = &g_dungeon_status;
     if (global_base->activity_counts.parts.pending_movement_count != 0) {
-        (*(u16 *)&global_base->activity_counts.parts.pending_movement_count)--;
+        global_base->activity_counts.parts.pending_movement_count--;
     }
 
     actor_flags = actor->flags1C;
@@ -1278,7 +1278,7 @@ void cast_grineut_targeted_spell(ActorRecord *body, ObjectPosition *motion, Spri
 copy_existing:
                         {
 
-                            state = (SpriteFrameState *)NODE_HEADER(node)->sprite;
+                            state = NODE_HEADER(node)->sprite;
                             actor->target_tile_x = state->tile_x;
                             actor->target_tile_y = state->tile_y;
                         }
@@ -1306,7 +1306,7 @@ copy_existing:
             pos[0] = ((u16)motion->x.w.i);
             pos[1] = ((u16)motion->y.w.i);
             pos[2] = ((u16)motion->z.w.i);
-            if (create_actor_spell_effect(actor, item, is_special, (u8 *)body + 0x98)) {
+            if (create_actor_spell_effect(actor, item, is_special, &body->action_state_flags)) {
                 sprite->flags &= 0xF7FF;
                 play_sound_if_enabled(0x703);
                 create_two_row_object_group(pos, (s16)((*item - 1) % 3));
@@ -1323,7 +1323,7 @@ copy_existing:
         g_dungeon_status.active_actor = 0;
         {
             ActorRecord *active_entity = primary_actor_record;
-            (*(u16 *)((u8 *)active_entity + 0xA6))--;
+            active_entity->unk_A4.halves.high.u--;
         }
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
@@ -1598,7 +1598,7 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
         {
             DungeonGlobalStatus *dungeon_counters;
             dungeon_counters = &g_dungeon_status;
-            (*(u16 *)&dungeon_counters->activity_counts.parts.pending_action_count)--;
+            dungeon_counters->activity_counts.parts.pending_action_count--;
         }
         controller->action_phase++;
         return;
@@ -1633,7 +1633,7 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
             }
             {
                 DungeonGlobalStatus *dungeon_counters = &g_dungeon_status;
-                (*(u16 *)&dungeon_counters->activity_counts.parts.pending_action_count)++;
+                dungeon_counters->activity_counts.parts.pending_action_count++;
             }
             controller->action_phase++;
             return;
@@ -1708,7 +1708,7 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
                 }
                 {
                     DungeonGlobalStatus *dungeon_counters = &g_dungeon_status;
-                    (*(u16 *)&dungeon_counters->activity_counts.parts.pending_action_count)++;
+                    dungeon_counters->activity_counts.parts.pending_action_count++;
                 }
                 controller->action_phase++;
                 return;
@@ -1723,10 +1723,10 @@ void update_sleeping_grineut(ActorRecord *controller, ObjectPosition *actor_inde
         {
             DungeonGlobalStatus *dungeon_counters;
             dungeon_counters = &g_dungeon_status;
-            (*(u16 *)&dungeon_counters->activity_counts.parts.pending_action_count)--;
+            dungeon_counters->activity_counts.parts.pending_action_count--;
         }
         actor->flags1C &= ~ACTOR_ASLEEP;
-        (*(void * *)((u8 *)sprite + 0x2C)) = grineut_frame_set_2;
+        sprite->frameTable = grineut_frame_set_2;
         select_sprite_entry(
             sprite,(u8)(grineut_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100)
                         >> 9) & 7]),

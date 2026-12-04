@@ -103,7 +103,7 @@ s32 update_actor_transform_from_parent(ActorRecord *state, ObjectPosition *posit
             return 1;
         }
         set_record_integer_tile_center(position, tile->unk_24, tile->unk_25);
-        try_move_actor_to_valid_position(state, position, tile, actor);
+        try_move_actor_to_valid_position(state, position, (SpriteFrameState *)tile, actor);
         return 0;
     }
     if (resolve_record_orientation_or_fallback(parent_data->source, parent_data, &offset, 0) != 0) {

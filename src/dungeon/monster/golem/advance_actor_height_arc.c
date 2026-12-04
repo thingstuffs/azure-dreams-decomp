@@ -88,7 +88,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
                 (dir_step_y[direction >> 1] << 22) / 8;
         }
         action->action_state_flags |= 0xC;
-        (*(u32 *)&actor->flags1C) &= ACTOR_GROUNDED_CLEAR_MASK;
+        actor->flags1C &= ACTOR_GROUNDED_CLEAR_MASK;
         action->unk_A0.value = 0;
         action->action_timer = 0x10;
         action->action_phase++;

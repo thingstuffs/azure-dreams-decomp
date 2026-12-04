@@ -14,7 +14,7 @@ void update_all_actor_proximity_flags(s16 near_limit, s16 far_limit) {
     if (actor != dungeon_actor_ring_anchor) {
         do {
             update_actor_proximity_flag(NODE_HEADER(actor)->sprite, actor, near_limit, far_limit,
-                (void *) ((u8 *) actor + 0x9C));
+                &actor->route_room);
             actor = NODE_BODY(actor->next_actor_header);
         } while (actor != dungeon_actor_ring_anchor);
     }

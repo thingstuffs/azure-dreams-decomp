@@ -51,7 +51,8 @@ void finish_zu_thrown_travel(ActorRecord *state, ObjectPosition *action, struct 
 void finish_zu_terrain_move(ActorRecord *state, ObjectPosition *action, struct SpriteFrameState *source, ActorRecord *target);
 void restore_after_spinning_fall(ActorRecord *state, ObjectPosition *action, struct SpriteFrameState *source, ActorRecord *target);
 void restore_after_fade_in(ActorRecord *state, ObjectPosition *action, struct SpriteFrameState *source, ActorRecord *target);
-void update_zu_effect_fade(void *effect, ObjectPosition *position, struct SpriteFrameState *visual);
+struct BankEffectFadeBody;
+void update_zu_effect_fade(struct BankEffectFadeBody *effect, ObjectPosition *position, struct SpriteFrameState *visual);
 struct CylindricalEffectWork;
 
 /* Spin, height drift, and fade phase for a bank effect particle. */
