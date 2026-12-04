@@ -23225,15 +23225,10 @@
           "declaration": "include/shared/entity_objects.h"
         },
         {
-          "symbol": "D_800D0774",
-          "kind": "data",
+          "symbol": "func_800D0774",
+          "kind": "function",
           "vma": 2148337524,
-          "foff": 962580,
-          "view_bytes": 4,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "dungeon_resident",
-          "evidence": "docs/evidence/dungeon_engine_effect_dispatch.imports.json"
+          "basis": "respelled callback address: draw_linked_sprite_parts_as_quads, the C function linked at this address (config/names.tsv); formerly the address-only data view D_800D0774"
         },
         {
           "symbol": "D_800DCE66",
@@ -35799,15 +35794,10 @@
           "evidence": "docs/evidence/dungeon_ovl_12c50ac.imports.json"
         },
         {
-          "symbol": "D_80171FA4",
-          "kind": "data",
+          "symbol": "func_80171FA4",
+          "kind": "function",
           "vma": 2148999076,
-          "foff": 19687332,
-          "view_bytes": 16,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "w4d1_12c5000_bank",
-          "evidence": "docs/evidence/dungeon_ovl_12c50ac.imports.json"
+          "basis": "The Kewne actor compares its installed action to the dispatcher in this bank before forwarding the four actor arguments."
         },
         {
           "symbol": "D_80175C30",
@@ -49189,15 +49179,10 @@
           "evidence": "docs/evidence/dungeon_ovl_a130dc.imports.json"
         },
         {
-          "symbol": "D_80171400",
-          "kind": "data",
+          "symbol": "func_80171400",
+          "kind": "function",
           "vma": 2148996096,
-          "foff": 10566656,
-          "view_bytes": 1,
-          "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-          "map": "native_resource_04_slot_0",
-          "evidence": "docs/evidence/dungeon_ovl_a130dc.imports.json"
+          "basis": "The Kid spawner installs update_kid_behavior in the actor action slot."
         },
         {
           "symbol": "D_80175140",

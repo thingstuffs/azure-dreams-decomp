@@ -79,7 +79,7 @@ void spawn_appearance_object(ActorRecord *actor, ObjectPosition *transform, stru
                     render_asset = &item_effect_descriptor;
                     spawned_render->source = render_asset;
                 } else {
-                    render_asset = (void *)lookup_item_category_mapped_value(
+                    render_asset = lookup_item_category_mapped_value(
                         actor_data->carried_item.kind, actor_data->carried_item.subtype);
                     spawned_render->source = render_asset;
                 }

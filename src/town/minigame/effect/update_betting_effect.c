@@ -137,7 +137,7 @@ void update_betting_effect(TownEffect *input)
                     object_child->scale_y = 0x1000;
                 object_child->flags |= 0x000C;
                 object_child->source = *(u32 *)(betting_column_sprite_sources + (column << 2));
-                object_child->unk_04 = 0;
+                object_child->frame_index = 0;
                 object_child->frame_ticks = 0;
                 object_child->color.word = 0x00808080;
                 object_link->owner = effect;

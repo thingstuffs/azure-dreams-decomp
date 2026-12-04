@@ -666,13 +666,6 @@ s32 check_directional_move_and_terrain(u32 move_flags, FuncArg1 *actor, ActorRec
     return result;
 }
 
-typedef struct {
-    u8 pad0[2];
-    u16 x;
-    u8 pad4[2];
-    u16 y;
-} Func95440Input;
-
 
 typedef struct {
     u8 pad0[0x14];
@@ -685,7 +678,7 @@ typedef struct {
 } Func95440Object;
 
 /* Checks the adjacent tile and classifies its height relative to the source height. */
-s32 classify_adjacent_tile_height(u32 direction_bits, Func95440Input *position, SpriteFrameState *actor, u32 source_height,
+s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, SpriteFrameState *actor, u32 source_height,
     s32 height_offset) {
     u16 tile_flags;
     s32 target_height;
@@ -701,8 +694,8 @@ s32 classify_adjacent_tile_height(u32 direction_bits, Func95440Input *position, 
     Func95440Object *object;
 
     direction = (direction_bits >> 9) & 7;
-    x = position->x;
-    y = position->y;
+    x = (u16)position->x.w.i;
+    y = (u16)position->y.w.i;
     initial_height = (s16)(source_height - height_offset);
     saved_height = source_height;
     if ((check_diagonal_side_height(direction, x >> 6, y >> 6, initial_height) << 16) == 0) {
@@ -769,40 +762,23 @@ s32 classify_adjacent_tile_height(u32 direction_bits, Func95440Input *position, 
 
 typedef unsigned long uptr;
 
-typedef struct S_8009ADB8_0 {
-    u8 pad_00[0x2A];
-    u16 unk_2A;
-} S_8009ADB8_0;   /* arg0 in can_push_adjacent_actor */
-
-typedef struct S_8009ADB8_2 {
-    u8 pad_00[0x14];
-    s16 unk_14;
-} S_8009ADB8_2;   /* map_state in can_push_adjacent_actor */
-
-typedef struct {
-    u16 type;
-    u16 unk2;
-    u16 flags;
-} FacingMapCell;
-
-
 /* Checks the facing cell for valid terrain flags and an acceptable height. */
-s32 can_push_adjacent_actor(S_8009ADB8_0 *facing_state, ActorRecord *actor, s16 tile_x, s16 tile_y,
+s32 can_push_adjacent_actor(ActorRecord *facing_state, ActorRecord *actor, s16 tile_x, s16 tile_y,
     s16 initial_height)
 {
-    FacingMapCell *map;
-    S_8009ADB8_2 *map_state;
+    TerrainMapCell *map;
+    MapGrid *map_state;
     s16 height;
     s32 next_height;
     s32 direction;
     s16 next_x;
     s16 next_y_sum;
     s16 next_y;
-    FacingMapCell *next_cell;
+    TerrainMapCell *next_cell;
 
     map = g_game_work.map.cells;
-    map_state = (S_8009ADB8_2 *)((FacingMapCell **)&g_game_work.map.cells);
-    direction = (facing_state->unk_2A >> 9) & 7;
+    map_state = &g_game_work.map;
+    direction = (facing_state->facing >> 9) & 7;
     if (!(actor->flags14 & 0x100) ||
         (height = sample_terrain_surface_height(
              (((tile_x << 16) >> 10) + 0x20) & 0xFFE0,
@@ -815,11 +791,11 @@ s32 can_push_adjacent_actor(S_8009ADB8_0 *facing_state, ActorRecord *actor, s16 
     next_x = tile_x + dir_step_x[direction];
     next_y_sum = tile_y + dir_step_y[direction];
     next_y = (s16)next_y_sum;
-    next_cell = (FacingMapCell *)((uptr)((s16)(next_x +
-        (next_y << map_state->unk_14)) * 6) + (uptr)map);
+    next_cell = (TerrainMapCell *)((uptr)((s16)(next_x +
+        (next_y << map_state->shiftX)) * 6) + (uptr)map);
 
     if (!(next_cell->flags & 0xB300)) {
-        if (next_cell->type != 0) {
+        if (next_cell->face_index != 0) {
             next_height = sample_terrain_surface_height(
                 (((next_x << 16) >> 10) + 0x20) & 0xFFE0,
                 ((next_y << 6) + 0x20) & 0xFFE0,
@@ -835,7 +811,7 @@ s32 can_push_adjacent_actor(S_8009ADB8_0 *facing_state, ActorRecord *actor, s16 
 }
 #include "m2c_compat.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 struct Node;
 s32 is_map_coordinate_out_of_bounds(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */                        /* extern */
@@ -857,12 +833,12 @@ typedef struct S_8009AF18_2 {
 typedef struct S_8009AF18_3 {
     u8 pad_00[0x124];
     void * unk_124;
-} S_8009AF18_3;   /* *(void **)(page + 0x3D7C) in measure_directional_stopping_distance */
+} S_8009AF18_3;   /* dungeon_actor_ring_anchor in measure_directional_stopping_distance */
 
 typedef struct S_8009AF18_4 {
     u8 pad_00[0x13];
     s8 unk_13;
-} S_8009AF18_4;   /* ((S_8009AF18_3 *)(*(void **)(page + 0x3D7C)))->unk_124 in measure_directional_stopping_distance */
+} S_8009AF18_4;   /* ((S_8009AF18_3 *)dungeon_actor_ring_anchor)->unk_124 in measure_directional_stopping_distance */
 
 /* Checks successive tiles in a direction and returns the stopping distance. */
 s32 measure_directional_stopping_distance(u32 direction_flags, ObjectPosition *origin, S_8009AF18_0 *start_tile, u16 max_steps) {
@@ -1041,7 +1017,7 @@ ActorRecord *find_object_near_tile_height(s32 tile_x_in, s32 tile_y_in, s32 targ
 }
 #include "modules/dungeon_engine_tile_map_fragment_b5d50.h"
 
-/* Finds an eligible entry at the requested coordinates after checking the tile to the left. */
+/* Finds an eligible entry at the requested coordinates after checking that tile's cell flags. */
 ActorRecord *find_eligible_entry_at_coordinates(ActorRecord *entry, s32 input_x, s32 input_y)
 {
     s16 x = input_x;
@@ -1174,23 +1150,21 @@ void *get_lift_target_at_tile(ActorRecord *source, s16 target_x, s16 target_y) {
 }
 #include "records/Rec_D_80082E80.h"
 
-typedef union { s16 coordinate; struct { u8 low; u8 high; } bytes; } CoordinateOutput;
-typedef struct { CoordinateOutput first; CoordinateOutput second; } LocalBytes;
 
-/* cfail-repair: tf7-phase1-cache-v3 */
 
 /* Updates the object's coordinates when a target passes the checks and new coordinates are found. */
 s32 update_object_coordinates_if_valid(SpriteFrameState *object, ActorRecord *context) {
-    LocalBytes next_coords;
+    s16 next_x;
+    s16 next_y;
     void *target;
 
     target = find_eligible_actor_at_tile_and_height(context, object->tile_x, object->tile_y, context->ground_height);
     if (target != 0) {
         if ((get_entity_effect_value(target, STATUS_NO_TILE_OCCUPANCY) << 0x10) == 0) {
-            if ((find_valid_nearby_position(context, object->tile_x, object->tile_y, &next_coords.first.coordinate, &next_coords.second.coordinate)
-                << 0x10) != 0) {
-                object->tile_x = next_coords.first.bytes.low;
-                object->tile_y = next_coords.second.bytes.low;
+            if ((find_valid_nearby_position(context, object->tile_x, object->tile_y,
+                                            &next_x, &next_y) << 0x10) != 0) {
+                object->tile_x = next_x;
+                object->tile_y = next_y;
                 return 1;
             }
             return 2;

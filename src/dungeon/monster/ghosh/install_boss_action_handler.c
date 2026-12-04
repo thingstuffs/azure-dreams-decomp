@@ -8,7 +8,7 @@
 
 
 
-/* Set the object's data pointer and clear the flag owner's high flag bit. */
+/* Install the boss action handler and clear the flag owner's high action bit. */
 void install_boss_action_handler(ActorRecord *object, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *flag_owner) {
     object->unk_8C.handler = &update_boss_actor_action;
     flag_owner->action_flags = (u16) (flag_owner->action_flags & 0x7FFF);

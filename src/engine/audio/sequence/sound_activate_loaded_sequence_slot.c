@@ -2,9 +2,10 @@
 #include "engine/audio/sequence.h"
 #include "slus/data.h"
 
-/* S_80086C00: 12-byte-stride entry table (8 entries), indexed by the "slot
- * index" arg0. field_0/field_2 are s16, field_4 is a s32 buffer/base
- * pointer value, field_8/field_A are u16 (not accessed here). */
+/*
+ * audio_sequence_slots contains eight twelve-byte entries. Activation reads the entry's sequence ID
+ * and data address.
+ */
  /* size 0xC (12) */
 
 extern s32 audio_sequence_active[4];  /* forced hi/lo access via size > 8 */

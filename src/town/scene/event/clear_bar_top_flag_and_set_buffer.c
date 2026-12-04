@@ -6,7 +6,7 @@
 #include "town/player/state.h"
 extern M2C_UNK D_8001AFB8;
 
-/* Calls func_8001A5CC with 0x118A and points D_8001B170 at D_8001AFB8. */
+/* Clears F_bar_top and points the response slot at the fixed buffer. */
 void clear_bar_top_flag_and_set_buffer(void) {
     clear_script_flag_bit(F_bar_top);
     D_8001B170 = &D_8001AFB8;

@@ -4,7 +4,8 @@
 #include "common.h"
 
 extern u16 scene_sprite_fade_ticks;
-extern void *scene_sprite_list_base;
+struct TexturedCommand;
+extern struct TexturedCommand *scene_sprite_list_base;
 extern s16 scene_sprite_list_initialized;
 extern s16 scene_sprite_wave_tick;
 

@@ -16,14 +16,12 @@
 #include "dungeon/data.h"
 extern u8 actor_default_frames[];
 
-extern s32 classify_adjacent_tile_height();
-
 /* Moves the actor and updates its animation, movement state, and map flags. */
 void update_actor_movement_and_map_flags(ActorRecord *obj, ObjectPosition *move_mode, SpriteFrameState *actor, ActorRecord *map)
 {
     GameWork *globals;
     register s16 movement_kind;
-    register s32 move_result;
+    register s16 move_result;
     register u16 *move_state;
     DungeonGlobalStatus *updated_state;
     register u8 *anim_table;

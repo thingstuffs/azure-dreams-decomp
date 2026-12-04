@@ -214,7 +214,7 @@ void update_mandara_behavior(ActorRecord *self_object, ObjectPosition *aux_entit
                     part->flags |= 0xC;
                     texture_word = secondary_sprite.source;
                     color |= 0x8080;
-                    part->unk_04 = 0;
+                    part->frame_index = 0;
                     part->frame_ticks = 0;
                     part->color.word = color;
                     part->source = texture_word;

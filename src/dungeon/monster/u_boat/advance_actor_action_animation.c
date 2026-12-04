@@ -109,7 +109,7 @@ void advance_actor_action_animation(ActorRecord *action, ObjectPosition *actor_i
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         actor->flags1C &= ~ACTOR_MP_EMPTY;
-        action->unk_8C.address = uboat_behavior_entry;
+        action->unk_8C.handler = update_actor_turn_and_action;
 
         return;
     }

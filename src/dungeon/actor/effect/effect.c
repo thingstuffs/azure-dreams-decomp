@@ -168,9 +168,9 @@ s32 find_floor_item_at_world_position(s32 input_x, s32 input_y, s32 input_z) {
 
 }
 
-/* The two early return paths skip the scan. The
- * coordinates used by the scan retain their original
- * argument widths, and the map tables are loaded separately. */
+/* No arguments: the scan reads dungeon_ground_items directly and
+ * treats an entry whose second byte is zero as an empty slot, then
+ * gives up after the last entry. */
 
 /* Returns the first entry index with a zero second byte among 64 entries, or -1. */
 s32 find_first_empty_floor_item_slot(void) {
@@ -481,7 +481,7 @@ s32 get_item_sprite_source(void *item_data)
 
         result = item_effect_descriptor;
     } else {
-        result = lookup_item_category_mapped_value(item[1], item[0]);
+        result = (s32)(unsigned long)lookup_item_category_mapped_value(item[1], item[0]);
     }
     return result;
 }
@@ -873,7 +873,7 @@ void compact_item_entry_table(s32 entry_index) {
     }
 }
 #include "modules/dungeon_engine_entity_effects_fragment_c2fbc.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "shared/entity.h"
 #include "shared/dungeon_moving_views.h"
 

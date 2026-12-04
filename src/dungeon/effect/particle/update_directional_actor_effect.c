@@ -120,7 +120,7 @@ void update_directional_actor_effect(DirectionalEffectWork *effect, ObjectPositi
                     render_data->flags = flags | 0xc;
                     tpl = render_data->frame_entry;
                     render_data->source = tpl->source;
-                    render_data->unk_04 = 0;
+                    render_data->frame_index = 0;
                     render_data->frame_ticks = 0;
                 }
                 particle->work.owner = effect;

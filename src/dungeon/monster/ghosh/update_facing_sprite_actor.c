@@ -31,7 +31,7 @@ void update_facing_sprite_actor(S_801714B0_1 *state, void *unused, SpriteFrameSt
         if (state->unk_94 != direction) {
             select_indirect_table_entry(record,
                 (*(u8 * *)&record->frameTable)[direction],
-                record->unk_04);
+                record->frame_index);
             state->unk_94 = calculated_direction;
         }
 

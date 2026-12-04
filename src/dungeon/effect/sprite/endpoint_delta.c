@@ -66,7 +66,7 @@ typedef struct S_800247D4_3 {
 
 typedef struct S_800247D4_4 {
     u32 unk_00;
-} S_800247D4_4;   /* (void *)scaled_index in draw_animated_shaded_lines */
+} S_800247D4_4;   /* Ordering-table word read through bucket_addr in draw_animated_shaded_lines. */
 
 /* Returns the end-minus-start difference shifted into the high halfword. */
 static __inline__ s32 endpoint_delta(u16 end, u16 start)

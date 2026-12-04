@@ -15,8 +15,7 @@ extern u8 D_80151E54[8];
 extern u8 D_80151E5C[8];
 extern u8 troll_slot_a_ranged_form_dormant_direction_frames[8];
 
-extern void select_sprite_entry(void *, u8, s32);
-extern void func_80047784(void *, u8, s32);
+#include "engine/graphics/select_sprite_entry_api.h"
 extern s32 update_actor_transform_from_parent(void *, void *, void *, void *);
 
 

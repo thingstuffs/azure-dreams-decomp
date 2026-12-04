@@ -36,7 +36,6 @@ typedef struct ovl_d54c_7FFEDADC_S_8008B23C_0 {
     u32 unk_00;
     s32 unk_04;
 } ovl_d54c_7FFEDADC_S_8008B23C_0;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 typedef struct {
     s32 value0, value4, value8, valueC, value10, value14;
     u8 pad18[0x14];

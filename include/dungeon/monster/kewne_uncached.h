@@ -14,6 +14,7 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
 void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosition *velocity, SpriteFrameState *sprite, ActorRecord *actor);
 
 void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *object, ActorRecord *actor);
+void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_aux, SpriteFrameState *sprite, ActorRecord *entity);
 
 extern u8 kewne_uncached_slot_a_reset_direction_frames[];
 extern u8 kewne_uncached_slot_f_reset_direction_frames[];

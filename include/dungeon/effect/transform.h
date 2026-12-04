@@ -30,7 +30,7 @@ typedef struct Row_8189EA64_S_80024264_0 {
     s16 unk_04;
     u8 pad_06[0x2];
     void * unk_08;
-} Row_8189EA64_S_80024264_0;   /* arg0 in func_80024264 */
+} Row_8189EA64_S_80024264_0;
 
 typedef struct Row_8189EA64_S_80024264_1 {
     u8 pad_00[0x14];

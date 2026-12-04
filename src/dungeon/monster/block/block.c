@@ -231,7 +231,7 @@ void update_block_motion_and_facing(ActorRecord *entity, ObjectPosition *motion,
         if (entity->sprite_direction != direction_index) {
             u8 *tile_map = monster->frameTable;
             if (tile_map != 0) {
-                select_indirect_table_entry(monster, tile_map[direction_index], monster->unk_04);
+                select_indirect_table_entry(monster, tile_map[direction_index], monster->frame_index);
             }
             entity->sprite_direction = direction;
         }
@@ -1262,7 +1262,7 @@ void advance_actor_item_action_effect(ActorRecord *work, ObjectPosition *positio
         break;
 
     case 2:
-        if ((entity->unk_04 == 5 &&
+        if ((entity->frame_index == 5 &&
              (entity->flags & 0x1000)) ||
             (entity->flags & 0xE000)) {
             work->action_timer = 0x20;

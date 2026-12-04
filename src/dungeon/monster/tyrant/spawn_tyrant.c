@@ -1,7 +1,7 @@
 #include "shared/entity.h"
 #include "dungeon/system/random.h"
 #include "shared/actor_property_flags.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "dungeon/monster/tyrant/spawn.h"
 #include "shared/monster_ids.h"
 #include "shared/sprite_frame_state.h"

@@ -10,7 +10,7 @@
 
 typedef struct Ent Ent;
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Clear the actor flag and update its action state when both checks pass. */
 void begin_ghosh_directional_attack(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *effect_context, ActorRecord *actor) {

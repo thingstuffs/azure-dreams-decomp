@@ -1,3 +1,4 @@
+#include "engine/message/data.h"
 #include "common.h"
 #include "shared/object_index_slots.h"
 #include "town/player/record.h"
@@ -6,8 +7,6 @@
 #include "engine/message.h"
 #include "shared/object_node.h"
 
-extern u8 message_motion_type_a[];
-extern u8 message_motion_type_b[];
 
 /* Activates an unused entry and stores its pair of values according to the block type. */
 s32 accept_message_motion_request(s32 entry_value, s32 first_value, s32 second_value, s32 packed_index) {

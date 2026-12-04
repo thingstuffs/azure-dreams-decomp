@@ -144,7 +144,7 @@ void cast_dreamin_targeted_spell(ActorRecord *action_state, ObjectPosition *posi
         action_state->action_phase = action_state->action_phase + 1;
                         /* fallthrough */
     case 2:
-        if ((sprite->unk_04 == 5 && (sprite->flags & 0x1000)) ||
+        if ((sprite->frame_index == 5 && (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;
             action_state->action_timer = 0x20;

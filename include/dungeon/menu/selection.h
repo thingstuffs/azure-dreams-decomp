@@ -69,6 +69,26 @@ typedef struct {
     s8 unkA;
     s8 unkB;
 } ovl_1831370_81811708_Packet;
+
+/* The selection editor embeds its display head and owns a separate four-part pool. */
+typedef struct TextEditorChild {
+    s32 open_step;
+    s32 repeat_ticks;
+    s32 selection;
+    s32 item_category;
+    s32 list_index;
+    char *text;
+    u8 pad_18[4];
+    ObjectNodeHeader *parent;
+    ovl_1831370_81811708_Packet variant_marker;
+    ovl_1831370_81811708_Packet selection_marker;
+    MenuDisplayBlock block;
+    DisplayPositionWords vector;
+    DisplayPositionWords part_vector;
+    MenuDisplayNode display;
+    struct ItemMenuPart **parts;
+    struct ItemMenuPart **part_pool;
+} TextEditorChild;
 typedef struct S_800491F4 S_800491F4;
 typedef struct {
     s32 unk0;
@@ -113,7 +133,7 @@ typedef struct {
     s32 unk8;
     s32 unkC;
     s32 word10;
-    s32 word14;
+    char *text;
     s32 unk18;
     s32 unk1C;
     s32 word20;
@@ -131,7 +151,7 @@ typedef struct ovl_1831370_818119A0_S_800269A0_0 {
     u8 pad_00[0xC];
     s32 unk_0C;
     s32 unk_10;
-    s32 unk_14;
+    char *text;
     u8 pad_18[0x4];
     ObjectNodeHeader *unk_1C;
     u8 pad_20[0x50];
@@ -151,17 +171,6 @@ typedef struct {
     u16 flags;
     ovl_1831370_81811B94_CleanupData cleanup;
 } ovl_1831370_81811B94_CleanupObject;
-typedef struct ovl_1831370_81811C20_S_80026C20_0 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    u8 pad_10[0x4];
-    void * unk_14;
-} ovl_1831370_81811C20_S_80026C20_0;
-typedef struct ovl_1831370_81811C20_S_80026C20_1 {
-    u8 unk_00;
-    u8 ovl_1831370_81811C20_unk_01;
-} ovl_1831370_81811C20_S_80026C20_1;
-#define M2C_FIELD(expr, type_ptr, offset)  (*(type_ptr)((s8 *)(expr) + (offset)))
 #include "slus.h"
 extern u8 text_editor_pair_limits[9];
 s32 func_8004DC14();
@@ -191,8 +200,8 @@ S_800491F4 *build_menu_selection_chain(S_800491F4 **value);
 void copy_display_defaults_to_menu_parts(void *unused, ovl_1831370_818117D8_Owner *owner, ovl_1831370_818117D8_S_8002E5D8 *patch_data,
                    ovl_1831370_818117D8_S_8002E5E8 *aux_data);
 void initialize_object_destination_fields(ovl_1831370_81811878_Source *src, ovl_1831370_81811878_Destinations *dst);
-void initialize_selection_child_type(void *recordFields, ObjectNodeHeader *recordValue2C, s32 typeCode, s32 recordValue24);
-void initialize_selection_child_state(void *state, ObjectNodeHeader *parent, s32 type, s32 config);
+void initialize_selection_child_type(void *recordFields, ObjectNodeHeader *recordValue2C, s32 typeCode, char *text);
+void initialize_selection_child_state(void *state, ObjectNodeHeader *parent, s32 type, char *text);
 s32 allocate_menu_part_handle(void *object);
 void release_menu_part_handle(ovl_1831370_81811B44_S_80026B44_0 *owner);
 void remove_selection_child_object(ovl_1831370_81811B94_CleanupObject *object);

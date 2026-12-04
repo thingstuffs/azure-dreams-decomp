@@ -8,7 +8,7 @@
 #include "dungeon/effect/state.h"
 #include "dungeon/level.h"
 
-/* Emits scattered effects at evenly spaced angles unless the tile to the left blocks them. */
+/* Emits scattered effects at evenly spaced angles, or a randomized burst when the source tile is flagged. */
 void emit_scattered_effects_unless_blocked(ObjectPosition *source)
 {
     DungeonEffect effect;

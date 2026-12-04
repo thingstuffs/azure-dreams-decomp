@@ -17,7 +17,7 @@ struct SpriteFrameState;
 typedef s32 M2C_UNK;
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void set_record_integer_tile_center(void *, u8, u8);
+#include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern void insert_node_before_primary_actor(struct ObjectNodeHeader *);
 #include "dungeon/effect/tracked_sprite.h"
 /* (void *)reg_s3 in create_actor_node_at_tile */

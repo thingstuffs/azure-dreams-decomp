@@ -42,7 +42,7 @@ void advance_entity_along_stored_path(ActorRecord *body, ObjectPosition *motion,
         return;
     }
 
-    if (*(u8 **)&sprite->frameTable != saber_frame_set_9) {
+    if (sprite->frameTable != saber_frame_set_9) {
         (sprite->frameTable) = saber_frame_set_9;
         select_sprite_entry(
             sprite,

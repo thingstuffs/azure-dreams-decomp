@@ -19,7 +19,7 @@
 
 
 /* Create an entity at the given grid position and initialize its behavior and spawn flags. */
-/* Creates Kewne with default frames at D_80175E40, applies spawn flags, and attempts valid tile placement. */
+/* Creates Kewne with default frames at kewne_direction_frames, applies spawn flags, and attempts valid tile placement. */
 void *spawn_kewne_actor(s16 spawn_flags, s16 grid_x, s16 grid_y, s16 height)
 {
     ObjectNodeHeader *entity;

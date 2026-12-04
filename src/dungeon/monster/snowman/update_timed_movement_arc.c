@@ -105,7 +105,7 @@ void update_timed_movement_arc(ActorRecord *action, ObjectPosition *motion, Spri
         break;
 
     case 3:
-        if (*(u8 * *)&map_entity->frameTable == snowman_frame_set_5) {
+        if (map_entity->frameTable == snowman_frame_set_5) {
             break;
         }
         map_entity->frameTable = snowman_frame_set_5;

@@ -29,7 +29,7 @@ typedef union SpriteColor {
  * allocate_list_node reserves it; sprite constructors and set_sprite_animation_frame initialize its contents. */
 typedef struct SpriteFrameState {
     /* 0x00 */ void *frame_entry; /* selected frame/source entry; set_sprite_animation_frame reads its leading halfword for the rate */
-    /* 0x04 */ signed char unk_04; /* current source/frame entry index, stored by the selection helpers */
+    /* 0x04 */ signed char frame_index; /* current source/frame entry index, stored by the selection helpers */
     /* 0x05 */ unsigned char frame_ticks; /* animation rate byte; frame selection divides by animation_tick_scale, source selection copies the table-base byte */
     /* 0x06 */ short depth_bias; /* signed depth-sort bias subtracted from projected depth before ordering-table selection */
     /* 0x08 */ void *source; /* sprite command/attachment source referenced by the renderer */
@@ -47,7 +47,7 @@ typedef struct SpriteFrameState {
     /* 0x24 */ unsigned char tile_x; /* current map column, in tiles; distinct from ActorRecord MP at +0x24 */
     /* 0x25 */ unsigned char tile_y; /* current map row, in tiles; distinct from ActorRecord MP at +0x25 */
     /* 0x26 */ signed char room_index; /* room lookup result for the sprite tile; signed by opposite-sign compile trial (every function identical, 75 signed value casts drop) */
-    /* 0x27 */ unsigned char pad_27;
+    /* 0x27 */ unsigned char movement_index; /* room route entry or defeat orbit step */
     /* 0x28 */ int animation_resource; /* animation/resource table handle; frame selection follows it to the frame-group tables */
     /* 0x2C */ void *frameTable; /* borrowed action/direction table; handlers index it with ((viewAngle + facing + 0x100) >> 9) & 7 */
 } SpriteFrameState;

@@ -15,7 +15,7 @@ typedef struct TownStateEntryTable {
 
 extern s32 prepare_selected_entry_buffer(); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */
 
-/* In event state 3, store func_8001A664(D_8001E950->unk_03) in the indexed entry and return 0; otherwise return 1. */
+/* In selection mode three, stores the buffer prepared for town_event_state->saved_entry in the indexed entry and returns zero. Otherwise returns one. */
 s32 store_prepared_buffer_if_mode_three(TownStateEntryTable *table, s32 index) {
     if (town_event_state->selection_mode == 3) {
         table->entries[index].choice_data = prepare_selected_entry_buffer(town_event_state->saved_entry);

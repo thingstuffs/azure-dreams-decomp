@@ -46,7 +46,7 @@ void move_effect_toward_target(Rec_func_800249DC_arg0 *motion, ObjectPosition *p
 
     advance_sprite_animation_and_textures(visual);
     if (visual->flags & 0x6000) {
-        visual->unk_04 = 0;
+        visual->frame_index = 0;
         visual->frame_ticks = 0;
     }
 

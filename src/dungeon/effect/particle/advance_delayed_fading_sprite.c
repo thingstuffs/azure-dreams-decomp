@@ -69,7 +69,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
                 child_data->frame_entry = particle_texture;
                 child_data->source = particle_texture->source;
                 color |= 0x8080;
-                child_data->unk_04 = 0;
+                child_data->frame_index = 0;
                 child_data->frame_ticks = 0;
                 child_data->color.word = color;
                 particle_data->owner = self;
@@ -196,7 +196,7 @@ void run_delayed_sprite_projectile(DelayedTargetEffect *self, ObjectPosition *mo
                 child_data->flags |= 0xe;
                 child_data->source = landing_sprite_entries[0].source;
                 particle_data = NODE_BODY(particle);
-                child_data->unk_04 = 0;
+                child_data->frame_index = 0;
                 child_data->frame_ticks = 0;
                 child_data->color.word = 0;
                 particle_data->owner = self;
@@ -271,7 +271,7 @@ void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion
         advance_sprite_animation_and_textures(sprite);
 
         if (sprite->flags & 0x6000) {
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
 
@@ -291,7 +291,7 @@ void advance_delayed_fading_sprite(DelayParticle *effect, ObjectPosition *motion
 }
 #include "m2c_compat.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Brightens and accelerates an effect, spawns particles, then fades it out. */
 void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -362,7 +362,7 @@ void brighten_accelerate_and_fade_effect(DelayParticle *effect, ObjectPosition *
                     particle_sprite->flags = (u16) (particle_sprite->flags | 0xC);
                     particle_source = fading_sprite_entries->source;
                     color |= 0x8080;
-                    particle_sprite->unk_04 = 0;
+                    particle_sprite->frame_index = 0;
                     particle_sprite->frame_ticks = 0;
                     particle_sprite->color.word = color;
                     particle_sprite->source = particle_source;

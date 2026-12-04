@@ -52,17 +52,6 @@
       "map": "native_bank_row_191e800_80024000",
       "evidence": "docs/evidence/dungeon_ovl_191eef8.imports.json"
     },
-    "D_80024750": {
-      "symbol": "D_80024750",
-      "kind": "data",
-      "vma": 2147632976,
-      "foff": 26341200,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_bank_jtbl_191EDEC",
-      "evidence": "docs/evidence/dungeon_ovl_191eef8.imports.json"
-    },
     "D_80025E64": {
       "symbol": "D_80025E64",
       "kind": "data",

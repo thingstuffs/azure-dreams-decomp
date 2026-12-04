@@ -79,7 +79,8 @@ void render_shaded_map_tiles(void) {
     u32 packed_xy;
     S_func_800AED64_11 *work_ptr;
     void *coord_offset;
-    void *edge_count;
+    ScanEdge *edges;
+    u16 *edge_count;
     GpuContext *render_buffer;
     u32 tag_low_mask;
     u32 tag_high_mask;
@@ -111,9 +112,9 @@ void render_shaded_map_tiles(void) {
     }
     view_bounds = render_state->view.outline;
     build_screen_outline(&render_state->view, view_bounds, 0);
-    coord_offset = (void *) (scratch.address | 0x1C);
+    edges = (ScanEdge *)(scratch.address | 0x1C);
     base_color = ((s32)(render_state->view.tint.word));
-    edge_count = (void *) (scratch.address | 0x174);
+    edge_count = (u16 *)(scratch.address | 0x174);
     scratch.ptr->unk_00 = base_color;
     ordering_table = render_state->draw_buffer;
     width_shift = map_data->shiftX;
@@ -143,7 +144,7 @@ void render_shaded_map_tiles(void) {
     scratch.ptr->unk_14C = 0xFFFF;
     scratch.ptr->unk_174 = 4;
     scratch.ptr->unk_164 = (u8 *) packet + 0xCCCC;
-    scratch.ptr->unk_0C = (s16) init_polygon_edges(view_bounds, (ScanEdge *)coord_offset, edge_count);
+    scratch.ptr->unk_0C = (s16) init_polygon_edges(view_bounds, edges, edge_count);
     if (scratch.ptr->unk_174 != 0) {
         one = 1;
         vertex_input = &scratch.ptr->v[0].xy;

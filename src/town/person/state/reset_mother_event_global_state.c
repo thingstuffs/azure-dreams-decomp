@@ -5,7 +5,7 @@
 #include "town/data.h"
 
 
-/* Clear D_80082680 and pass the object to initialize_mother_event_defaults. */
+/* Clear mother_event_reset_byte and pass the object to initialize_mother_event_defaults. */
 void reset_mother_event_global_state(TownObjectRecord *object) {
     mother_event_reset_byte = 0;
     initialize_mother_event_defaults(object);

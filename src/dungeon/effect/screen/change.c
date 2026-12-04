@@ -36,7 +36,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/data.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 struct S_8003E2D8;
 typedef struct S_8003E2D8 S_8003E2D8;
 extern s32 AddPrim(void *, void *);              /* extern */
@@ -59,7 +59,7 @@ void draw_fullscreen_fade(void *effect, ObjectPosition *unused, SpriteFrameState
     intensity = (0xC0 / fade->depth_bias) * (s8)fade->frame_ticks;
     color_value = intensity;
     render_context = &g_game_work;
-    if (fade->unk_04 != 0) {
+    if (fade->frame_index != 0) {
         packet->b0 = color_value;
         packet->g0 = color_value;
         packet->r0 = color_value;
@@ -107,7 +107,7 @@ void create_fullscreen_fade(s32 flag, s8 value) {
         object->update_callback = &draw_fullscreen_fade;
         state->frame_ticks = value;
         state->depth_bias = (s16) value;
-        object->sprite->unk_04 = (s8) ((flag << 0x10) != 0);
+        object->sprite->frame_index = (s8) ((flag << 0x10) != 0);
     }
 }
 
@@ -157,7 +157,7 @@ void pass_quarter_damage_to_target(ActorRecord *body, ActorRecord *target) {
     }
 }
 #include "modules/dungeon_engine_transition_effects_abi_views.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "shared/dungeon_status.h"
 #include "shared/dir_step.h"
 

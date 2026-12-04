@@ -27,7 +27,7 @@ void initialize_randomized_motion_vector(RandomizedEffectMotionBody *obj, Object
     record->scale_x = unit_scale;
     record->source = randomized_effect_sprite_sources[obj->variant];
     record->frame_entry = 0;
-    record->unk_04 = 0;
+    record->frame_index = 0;
     record->frame_ticks = 0;
 
     init_entry = randomized_effect_animation_lists[obj->variant];

@@ -10,7 +10,7 @@ extern void *create_player_tile_actor_at_coordinates();
 
 
 
-/* Looks up an entry, clears its linked state, and processes it if found. */
+/* Creates an actor at the player's tile, clears its sprite colour and initializes its stats; returns whether one was made. */
 s32 create_and_initialize_player_tile_actor(void) {
     s32 found;
     ActorRecord *entry;

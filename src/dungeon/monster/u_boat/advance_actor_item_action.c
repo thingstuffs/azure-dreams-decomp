@@ -150,7 +150,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
         primary_actor_record->unk_A4.halves.high.u--;
         advance_status_timers(actor);
         actor->pending_turn_updates = actor->pending_turn_updates - 1;
-        actor_state->unk_8C.address = uboat_behavior_entry;
+        actor_state->unk_8C.handler = update_actor_turn_and_action;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= 0x7FFF;
@@ -261,7 +261,7 @@ void advance_actor_item_action(ActorRecord *actor_state, ObjectPosition *motion,
             return;
         }
         action_status->unk_0A--;
-        actor_state->unk_8C.address = uboat_behavior_entry;
+        actor_state->unk_8C.handler = update_actor_turn_and_action;
         advance_status_timers(actor);
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;

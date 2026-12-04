@@ -1,4 +1,4 @@
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "dungeon/system/random.h"
 #include "shared/monster_ids.h"

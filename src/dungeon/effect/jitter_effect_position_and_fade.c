@@ -24,9 +24,9 @@ void jitter_effect_position_and_fade(JitterEffectBody *effect, ObjectPosition *p
     anchor = effect->anchor;
     child_effects_alive_count++;
     if (anchor != 0) {
-        ((Fixed1616 *)&position->velocity_x.v)->w.i = anchor->x.w.i;
-        ((Fixed1616 *)&position->velocity_y.v)->w.i = effect->anchor->y.w.i;
-        ((Fixed1616 *)&position->velocity_z.v)->w.i = effect->anchor->z.w.i;
+        position->velocity_x.w.i = anchor->x.w.i;
+        position->velocity_y.w.i = effect->anchor->y.w.i;
+        position->velocity_z.w.i = effect->anchor->z.w.i;
     }
     motion_axis = &position->x;
     base_coord = effect->base_position;

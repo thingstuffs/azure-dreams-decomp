@@ -543,7 +543,7 @@ case2_spawn_loop:
 }
 #include "shared/slus_callbacks.h"
 
-/* Retail 81857050 (advance_motion_and_fade_sprite): updates the effect's motion, waits for its timer, then fades its sprite to
+/* Updates the effect's motion, waits for its timer, then fades its sprite to
  * black and marks the effect (header and global flags) finished. */
 void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
     EffectOwner *owner = effect->owner;
@@ -577,7 +577,7 @@ void advance_motion_and_fade_sprite(EffectRecord *effect, ObjectPosition *motion
     case 1:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & 0x6000) {
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
         if (sprite->color.c.r <= effect->fade_step) {

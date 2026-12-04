@@ -31,7 +31,6 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 
 extern void func_80174060(void *, void *, void *, void *);
 
-extern u8 picket_action_resume_address[];
 extern u8 picket_frame_set_3[];
 
 /* Advances an actor's action state, updating directional animations and status transitions. */
@@ -227,5 +226,5 @@ void advance_picket_status_action(ActorRecord *in_action, ObjectPosition *in_con
     }
 
     actor->flags1C &= ~0x200;
-    in_action->unk_8C.address = picket_action_resume_address;
+    in_action->unk_8C.handler = update_picket_behavior;
 }

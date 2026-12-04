@@ -188,11 +188,11 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
         sprite->flags &= 0xF7FF;
         action->action_phase++;
     case 2:
-        if (sprite->unk_04 == 1 &&
+        if (sprite->frame_index == 1 &&
             (sprite->flags & 0x1000)) {
             action->unk_A8 = 4;
         }
-        if ((u32)(((u8)(sprite->unk_04)) - 1) < 2U &&
+        if ((u32)(((u8)(sprite->frame_index)) - 1) < 2U &&
             sprite->frameTable != naplass_frame_set_1) {
             if (resolve_record_orientation_or_fallback(
                     (s32)sprite->source, sprite, &coords[4], 1) == 0) {
@@ -255,7 +255,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
                         particle_data->flags |= 0xC;
                         effect_value = effect_base->source;
                         color |= 0x7070;
-                        particle_data->unk_04 = 0;
+                        particle_data->frame_index = 0;
                         particle_data->frame_ticks = 0;
                         particle_data->color.word = color;
                         particle_data->source = effect_value;
@@ -264,7 +264,7 @@ void advance_move_action_particles(ActorRecord *action, ObjectPosition *position
                 }
             }
         }
-        if ((sprite->unk_04 == 6 &&
+        if ((sprite->frame_index == 6 &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;

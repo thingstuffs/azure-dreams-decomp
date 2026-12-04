@@ -122,7 +122,7 @@ void update_volcano_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
         if (entity->sprite_direction != direction_index) {
             u8 *tile_map = ((E_80170A58_S_80170A58_0 *)monster)->unk_2C;
             if (tile_map != 0) {
-                select_indirect_table_entry(monster, tile_map[direction_index], monster->unk_04);
+                select_indirect_table_entry(monster, tile_map[direction_index], monster->frame_index);
             }
             entity->sprite_direction = direction;
         }
@@ -1008,7 +1008,7 @@ void update_actor_hop_to_tile(ActorRecord *anim, ObjectPosition *motion, SpriteF
     phase = anim->action_phase;
     switch (phase) {
     case 0:
-        if (!((actor->unk_04 == 2 &&
+        if (!((actor->frame_index == 2 &&
                (actor->flags & 0x1000)) ||
               (actor->flags & 0xE000))) {
             break;
@@ -1131,11 +1131,11 @@ void resolve_actor_attack_damage(ActorRecord *body, ObjectPosition *position, Sp
         return;
 
     case 1:
-        if ((sprite->unk_04 == 7) &&
+        if ((sprite->frame_index == 7) &&
             (sprite->flags & 0x1000)) {
             play_sound_if_enabled(0x808);
         }
-        if (((sprite->unk_04 == 9) &&
+        if (((sprite->frame_index == 9) &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
@@ -1729,7 +1729,7 @@ void advance_actor_state_with_child(ActorRecord *actor, ObjectPosition *context,
     }
                         /* fall through */
     case 1:
-        if (((sprite->unk_04 == 8) &&
+        if (((sprite->frame_index == 8) &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             display_formatted_actor_message(creature);
@@ -1830,7 +1830,7 @@ void advance_actor_state_when_allowed(ActorRecord *state_ctx, ObjectPosition *en
         state_ctx->action_phase = 1;
 
     case 1:
-        if (!((action->unk_04 == 8) &&
+        if (!((action->frame_index == 8) &&
               (action->flags & 0x1000)) &&
             !(action->flags & 0xE000)) {
             return;

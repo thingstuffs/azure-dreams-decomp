@@ -19,7 +19,7 @@ typedef struct S_8182718C_0 {
     u8 pad_4A[0x2];
     u16 unk_4C;
     u16 unk_4E;
-} S_8182718C_0;   /* arg0 in func_8182718C */
+} S_8182718C_0;
 
 typedef struct S_8182718C_1 {
     u8 pad_00[0x52];

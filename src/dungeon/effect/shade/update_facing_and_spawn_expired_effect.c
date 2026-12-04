@@ -54,7 +54,7 @@ void update_facing_and_spawn_expired_effect(ActorItemActionEffectBody *state, Ob
     if (state->direction_index != facing) {
         direction_frames = sprite->frameTable;
         if (direction_frames != 0) {
-            select_indirect_table_entry(sprite, *((u8 *)direction_frames + facing), sprite->unk_04);
+            select_indirect_table_entry(sprite, *((u8 *)direction_frames + facing), sprite->frame_index);
         }
         state->direction_index = facing;
     }

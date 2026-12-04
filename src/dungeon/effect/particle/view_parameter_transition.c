@@ -86,7 +86,7 @@ void try_apply_fire_protect_status(ActorRecord *entity, s32 effect_param, void *
 }
 
 
-/* Retail 8186E96C (draw_linked_brightness_points): projects each linked point and queues a brightness-scaled shaded point
+/* Projects each linked point and queues a brightness-scaled shaded point
  * followed by a draw-mode packet for it. */
 s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start_coords)
 {
@@ -103,7 +103,7 @@ s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start
 
     node = start_node;
     coords = start_coords;
-    state_ptr = (GpuContext **)&g_game_work;
+    state_ptr = &g_game_work.draw_buffer;
     render_state = *state_ptr;
     scratch = (LinkedPointScratch *)0x1F800000;
 
@@ -199,7 +199,7 @@ void lift_attached_particle_above_terrain_and_age(PointRecord *state, ObjectPosi
 }
 
 
-/* Retail 8186EC88 (spawn_parent_attached_effect): spawn an effect object under the parent node, placed at the parent's
+/* Spawn an effect object under the parent node, placed at the parent's
  * position plus a random jitter (0..31 per axis) and the given offsets (minus half the jitter range). */
 void spawn_parent_attached_effect(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
                    s16 offset_y, s16 offset_z) {
@@ -257,18 +257,16 @@ void spawn_parent_attached_effect(ObjectNodeHeader *parent, s16 field_34, s32 fi
     }
 }
 
-   /* arg1 in func_8186EDA8 */
+
 
    /* arg0 in func_8186EDA8; pointer addresses record offset 0x2 */
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
 
 
 
 
 
-typedef struct RotatingStatusPrefix { u16 flags; } RotatingStatusPrefix;
 
 /* Updates a rotating dungeon effect through delay, contraction, fade, and completion. */
 void advance_rotating_fading_effect(DungeonState *anim, ObjectPosition *position, DungeonEffect *input_effect) {
@@ -785,7 +783,7 @@ void update_moving_effect_particles_and_cleanup(MovingColorWork *effect_data, Ob
                 effect_data->timer = old_frame;
                 if (effect_active == 0) {
                     g_dungeon_status.active_actor = 0;
-                    ((RotatingStatusPrefix *)effect_data)[-1].flags |= NODE_REMOVE;
+                    NODE_HEADER(effect_data)->flags |= NODE_REMOVE;
                     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
                 } else {
                     attached_particles_alive = 0;

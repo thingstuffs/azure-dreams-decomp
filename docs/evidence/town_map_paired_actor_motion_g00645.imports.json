@@ -29,7 +29,6 @@
   "view_bytes_method": {
     "D_800814A0": "word_default",
     "D_80083498": "sizeof",
-    "D_800BCE78": "retail_string",
     "D_800D20CC": "word_default",
     "D_800D2130": "sizeof",
     "D_800E9E14": "retail_string",

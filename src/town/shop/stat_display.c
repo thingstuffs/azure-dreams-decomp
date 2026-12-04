@@ -193,8 +193,7 @@ void populate_display_rows(struct ActorRecord *actor, ItemMenuPart **display) {
             text_y);
         set_storage_entry_text(row_display[9], format_optional_signed_value(*entry_slot, &scratch[4]), 0, 0xA0, text_y);
         entry_info = *entry_slot;
-        row_display[12]->handler = (void *)(long)
-            lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);
+        row_display[12]->handler = lookup_item_category_mapped_value(entry_info->kind, entry_info->subtype);
         row_display[12]->position->x = -0x30;
         text_y += 0x10;
         icon = row_display[12]->position;

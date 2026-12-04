@@ -77,7 +77,7 @@ void update_manoeva_actor_callbacks_and_floor_motion(ActorRecord *body, ObjectPo
         if (body->sprite_direction != direction_index) {
             u8 *direction_tiles = *(unsigned char **)&sprite->frameTable;
             select_indirect_table_entry(sprite, direction_tiles[direction_index],
-                          sprite->unk_04);
+                          sprite->frame_index);
             body->sprite_direction = direction;
         }
 

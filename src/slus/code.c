@@ -500,7 +500,7 @@ s32 get_item_sell_money(struct DungeonItemEntry *item)
     return calc_item_value(item, 1);
 }
 
-/* func_koya_mon_talk_pal_ld: process the item with mode zero. */
+/* Computes the item purchase value with mode zero. */
 s32 get_item_buy_money(struct DungeonItemEntry *item)
 {
     return calc_item_value(item, 0);
@@ -591,7 +591,7 @@ void submit_global_cd_command_six(void)
     Control_CD(6, &global_cd_command_six_payload, 0);
 }
 
-/* jyotyu_set_reserve_nyul: process the fixed reserve record. */
+/* Submits CD command six using the global command state. */
 void load_bin_nametwin(void)
 {
     submit_global_cd_command_six();

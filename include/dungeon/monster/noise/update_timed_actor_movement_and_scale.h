@@ -21,8 +21,6 @@
 
 
 struct SpriteFrameState;
-extern void select_sprite_entry(void *, s16, s16);
-extern void func_80047784(void *sprite, u8 value, s32 zero);
 void spend_actor_mp(ActorRecord *entity, s32 base_reduction);
 
 void on_actor_status_updated(void *actor);

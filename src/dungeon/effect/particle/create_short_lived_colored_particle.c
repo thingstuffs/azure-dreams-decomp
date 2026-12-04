@@ -8,7 +8,7 @@
 #include "engine/node.h"
 #include "sdk/libc.h"
 
-   /* ((S_8016583C_0 *)arg0)->unk_08 in create_short_lived_colored_particle */
+
 
 /* Spawn an effect at an offset from the source with randomized horizontal velocity. */
 void create_short_lived_colored_particle(ObjectNodeHeader *source, s16 duration, s32 scale, s16 offset_x, s16 offset_y, s16 offset_z,

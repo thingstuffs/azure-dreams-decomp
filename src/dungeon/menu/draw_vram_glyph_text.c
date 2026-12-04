@@ -5,7 +5,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_types.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 typedef struct S_80123928_0 {
     u8 unk_00;

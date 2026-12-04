@@ -70,7 +70,7 @@ typedef struct E_80170E5C_S_80170E5C_2 {
     u8 unk_26;
     u8 pad_27[0x5];
     void * unk_2C;
-} E_80170E5C_S_80170E5C_2;   /* arg2 in func_80170E5C */
+} E_80170E5C_S_80170E5C_2;
 
 /* Update actor actions, facing, and animation according to dungeon state. */
 
@@ -143,7 +143,7 @@ typedef struct E_80172A58_S_80172A58_0 {
     u16 unk_98;
     u8 pad_9A[0x1];
     u8 unk_9B;
-} E_80172A58_S_80172A58_0;   /* arg0 in func_80172A58 */
+} E_80172A58_S_80172A58_0;
 
 
 typedef struct E_80172A58_S_80172A58_5 {
@@ -156,7 +156,7 @@ typedef struct E_80172A58_S_80172A58_5 {
     u8 unk_25;
     u8 pad_26[0x6];
     u8 * unk_2C;
-} E_80172A58_S_80172A58_5;   /* arg2 in func_80172A58 */
+} E_80172A58_S_80172A58_5;
 
 
 
@@ -317,7 +317,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
  * performs modulo-16-bit arithmetic. One whole-bank declaration is used. */
 extern s32 get_actor_height_difference(void *,void *);
 extern s32 update_actor_proximity_flag(void *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
-extern void set_record_integer_tile_center(ObjectPosition *, s32, s32);
+#include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot();
 s32 has_pending_dungeon_activity(void *unused_actor);
 s32 has_pending_actor_or_turn_action(void *unused_actor);

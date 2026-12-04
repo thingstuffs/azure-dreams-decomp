@@ -85,7 +85,7 @@ void animate_bouncing_score_object(BouncingScoreBody *st, ObjectPosition *mot, S
     case 1:
     act->frame_entry = score_sprite_handler_address;
     act->source = score_sprite_initial_value[0];
-    act->unk_04 = 0;
+    act->frame_index = 0;
     act->frame_ticks = func_80071494() & 3;
     act->flags &= 0xff7f;
 
@@ -151,7 +151,7 @@ case 2:
         st->state = 4;
         act->source = score_object_images[st->kind];
         act->clut = 0;
-        act->unk_04 = 0;
+        act->frame_index = 0;
         act->frame_ticks = 0;
         mot->z.v = floor;
         return;

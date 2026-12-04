@@ -13,7 +13,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 #include "dungeon/actor/state.h"
 
 
-/* Process an eligible dungeon entry and apply its state updates. */
+/* Trigger the flagged floor object at the actor's tile when the actor is near the reference tile and has MP; returns zero when it does. */
 s32 check_actor_floor_trap(SpriteFrameState *actor, ActorRecord *target)
 {
     TileObject *player;

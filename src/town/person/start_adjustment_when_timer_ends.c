@@ -5,7 +5,7 @@
 
 #include "town/person/object_setup.h"
 #include "town/person.h"
-/* Decrement the countdown, then call func_800C5864 and clear unk_72 when it expires. */
+/* Decrements the countdown, then calls initialize_two_value_adjustment_action and clears the heading when it expires. */
 void start_adjustment_when_timer_ends(TownObjectRecord *object, struct ObjectPosition *position, struct SpriteFrameState *sprite) {
     u16 countdown;
 

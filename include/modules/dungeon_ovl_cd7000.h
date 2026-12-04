@@ -1,5 +1,6 @@
 #ifndef MODULE_DUNGEON_OVL_CD7000_H
 #define MODULE_DUNGEON_OVL_CD7000_H
+#include "engine/graphics/select_sprite_entry_api.h"
 struct ActorRecord;
 #include "shared/dungeon_effect_status.h"
 #include "shared/sound_state.h"
@@ -214,7 +215,7 @@ typedef struct CL_CD7000_801729A8_S_801729A8_3 {
     s32 unk_0C;
     s32 unk_10;
     s32 unk_14;
-} CL_CD7000_801729A8_S_801729A8_3;   /* arg1 in func_8014E9A8 */
+} CL_CD7000_801729A8_S_801729A8_3;
 
 /* Advances a timed actor animation and performs its completion cleanup. */
 
@@ -433,7 +434,7 @@ typedef struct CL_CD7000_80174D14_S_80C97514_7 {
     u8 * unk_2C;
 } CL_CD7000_80174D14_S_80C97514_7;   /* temp_s0 in update_block_replacement_slot_a */
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
      /* extern */
 s32 Control_CD(); /* extern */
  /* extern */
@@ -498,7 +499,6 @@ extern void func_80042B68(void *, s32);
 extern s32 register_node(ObjectNodeHeader *, void *);
 extern void unlink_node(void *node);
 extern void select_sprite_entry(void *, s16, s16);
-extern void func_80047784(void *, s16, s16);
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
 extern void unlink_entity_node(struct EntityLinkNode *node);
 extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
@@ -514,7 +514,7 @@ extern void apply_monster_koyaw_data(s32 flags, s8 *dst);
 extern void *scan_actor_along_heading(ActorRecord *source, s32 start_x, s32 start_y, s16 heading, s16 max_steps);
 #include "dungeon/item/position.h"
 extern void update_actor_proximity_flag(void *source, void *state, s32 lower_limit, s32 upper_limit, s8 *result);
-extern void set_record_integer_tile_center(ObjectPosition *, s32, s32);
+#include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/item/actor_target.h"

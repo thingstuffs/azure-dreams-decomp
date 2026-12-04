@@ -217,7 +217,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
         sprite->flags |= 0xC;
         sprite->source = rising_sprite_entries->source;
         random_value |= 0x8080u;
-        sprite->unk_04 = 0;
+        sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = (void *)random_value;
         ((S_FUNC_8197C800_BODY_5 *)particle)->unk_20 = input;
@@ -314,7 +314,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
                         sprite->flags = flags;
                         sprite->source = ((SpriteSourceEntry *)sprite_template)->source;
                     }
-                    sprite->unk_04 = 0;
+                    sprite->frame_index = 0;
                     sprite->frame_ticks = 0;
                     sprite->color.word = (void *)(color | 0x6060u);
                     ((S_FUNC_8197C800_BODY_5 *)particle)->unk_20 = input;
@@ -392,7 +392,7 @@ void update_directional_actor_effect(S_FUNC_8197C800_BODY_0 *input, S_FUNC_8197C
                         sprite->flags = flags;
                         sprite->source = ((SpriteSourceEntry *)sprite_template)->source;
                     }
-                    sprite->unk_04 = 0;
+                    sprite->frame_index = 0;
                     sprite->frame_ticks = 0;
                     sprite->color.word = (void *)(color | 0x1010u);
                     ((S_FUNC_8197C800_BODY_5 *)particle)->unk_20 = input;
@@ -608,7 +608,7 @@ void update_homing_trail_particle(Actor *actor, ObjectPosition *target, SpriteFr
                     state->frame_entry = particle_data;
                     state->flags = state->flags | 0xC;
                     data_word = particle_data->source;
-                    state->unk_04 = 0;
+                    state->frame_index = 0;
                     state->frame_ticks = 0;
                     state->color.word = (0xC00000 | 0x6060);
                     state->source = data_word;
@@ -664,7 +664,7 @@ typedef struct S_8197D468_1 {
 
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Update a rising, expanding, and falling effect, spawning particles on landing. */
 void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPosition *motion, SpriteFrameState *sprite) {
@@ -689,7 +689,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
     owner = effect->owner;
     owner->unk_52 = (u16) (owner->unk_52 | 0x8000);
     if (sprite->flags & 0x6000) {
-        sprite->unk_04 = 0;
+        sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->flags = (u16) (sprite->flags & 0x9FFF);
     }
@@ -710,7 +710,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
             sprite->frame_entry = &landing_sprite_entries;
             sprite_frames = ((SpriteSourceEntry *)(&landing_sprite_entries))->source;
             sprite_flags = sprite->flags;
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->scale_y = 0x400U;
             sprite->scale_x = 0x400U;
@@ -737,7 +737,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
         if (sprite->flags & 0x6000) {
             sprite->frame_entry = &landing_sprite_entries;
             effect_data = ((SpriteSourceEntry *)(&landing_sprite_entries))->source;
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->source = effect_data;
         }
@@ -781,7 +781,7 @@ void update_rising_landing_effect(RisingLandingEffectBody *effect, ObjectPositio
                     particle_sprite->flags = (u16) (particle_sprite->flags | 0xC);
                     particle_frames = ((SpriteSourceEntry *)homing_particle_sprite_entries)->source;
                     particle_color |= 0x6060;
-                    particle_sprite->unk_04 = 0;
+                    particle_sprite->frame_index = 0;
                     particle_sprite->frame_ticks = 0;
                     particle_sprite->color.word = particle_color;
                     particle_sprite->source = particle_frames;

@@ -26,5 +26,5 @@ void project_position_to_screen(ObjectPosition *sourceValues, SpriteFrameState *
     destinationState->unk_2A = (u16) sourceValues->y.w.i;
     destinationState->unk_2C = (u16) sourceValues->z.w.i;
     destinationState->unk_C0 = (s32) (RotTransPers(destinationState_arg + 0x28, destinationState_arg + 0xB8,
-        destinationState_arg + 0x90, destinationState_arg + 0x94) + resultAdjustment->unk_04);
+        destinationState_arg + 0x90, destinationState_arg + 0x94) + resultAdjustment->frame_index);
 }

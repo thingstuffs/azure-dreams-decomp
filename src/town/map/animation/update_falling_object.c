@@ -61,7 +61,7 @@ void update_falling_object(TownMapFallingObject *object)
             effect_sprite->frame_entry = map_animation_sprite_entries;
             effect_sprite->flags |= 0xC;
             effect_sprite->source = map_animation_sprite_entries[0].source;
-            effect_sprite->unk_04 = 0;
+            effect_sprite->frame_index = 0;
             effect_sprite->frame_ticks = 0;
         }
         object->timer.u = 4;

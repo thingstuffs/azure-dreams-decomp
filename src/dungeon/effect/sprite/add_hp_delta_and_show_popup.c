@@ -4,7 +4,7 @@
 #include "shared/entity.h"
 #include "dungeon/effect/screen.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 /* extern */
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"

@@ -413,7 +413,8 @@ void update_shaking_tile_mesh(SettlingTileMeshBody *state, ObjectPosition *motio
 void *create_settling_tile_object(s16 world_x, s16 world_y, s16 world_z, s16 coord_60);
 void animate_tile_heights_and_transition(DungeonState *state, ObjectPosition *origin);
 void project_height_grid_object_quad(void *unused, ObjectPosition *origin, struct SpriteFrameState *object, s16 tile_x, s16 tile_y);
-s32 draw_seven_by_seven_tile_grid(void *tile_data, ObjectPosition *draw_arg_1, struct SpriteFrameState *draw_arg_2);
+struct TexturedCommand;
+s32 draw_seven_by_seven_tile_grid(struct TexturedCommand *tile_data, ObjectPosition *draw_arg_1, struct SpriteFrameState *draw_arg_2);
 void create_animated_tile_grid(s16 x, s16 y, s16 z);
 struct BallisticTileFragmentBody;
 void advance_ballistic_fading_effect(struct BallisticTileFragmentBody *state, ObjectPosition *motion, SpriteFrameState *effect);

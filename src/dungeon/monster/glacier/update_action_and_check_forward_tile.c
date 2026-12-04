@@ -134,7 +134,7 @@ void update_action_and_check_forward_tile(ActorRecord *actor, ObjectPosition *mo
         return;
 
     case 2:
-        if ((animation->unk_04 == 2 &&
+        if ((animation->frame_index == 2 &&
              (animation->flags & 0x1000)) ||
             (animation->flags & 0x8000)) {
             animation->flags |= 0x800;

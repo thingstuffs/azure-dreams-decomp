@@ -103,7 +103,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
     u16 profile_peak;
     s32 half_height;
     IfritStripEffectBody *item;
-    s32 render_term;
+    long render_term;
     GameWork *render_state;
 
     render_state = &g_game_work;
@@ -209,7 +209,7 @@ s32 render_linked_textured_strips(IfritStripEffectBody *item_data)
             do {
                 context = render_state->draw_buffer;
                 prim = context->packetCursor;
-                render_term = (s32)((u8 *)prim + 0x28);
+                render_term = (long)(prim + 1);
                 context->packetCursor = (void *)render_term;
 
                 /* BYTES: this local holds the frame context, then a profile row read as S_func_80174228_8; a separate local changes the code */

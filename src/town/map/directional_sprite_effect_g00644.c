@@ -55,7 +55,7 @@ s32 create_directional_sprite_effect(void *position, s16 angle) {
             sprite_table = (IntVector3 *)&town_directional_sprite_entries;
             sprite->frame_entry = sprite_table;
             table_word = sprite_table->y;
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = 0x808080;
             sprite->source = table_word;

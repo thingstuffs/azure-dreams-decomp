@@ -135,7 +135,7 @@ void update_actor_movement_and_height(ActorRecord *body, ObjectPosition *positio
     if (body->sprite_direction != state_direction) {
         select_indirect_table_entry(sprite,
                       *((u8 *)sprite->frameTable + state_direction),
-                      sprite->unk_04);
+                      sprite->frame_index);
         body->sprite_direction = state_direction;
     }
 

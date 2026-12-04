@@ -149,12 +149,12 @@ void advance_motion_and_reset_action(ActorRecord *state, ObjectPosition *transfo
         sprite->flags &= 0xF7FF;
         state->action_phase = state->action_phase + 1;
     case 2:
-        if ((sprite->unk_04 == 6 && (sprite->flags & 0x1000)) ||
+        if ((sprite->frame_index == 6 && (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;
             state->action_state_flags |= 0x80;
         }
-        if ((sprite->unk_04 == 7 && (sprite->flags & 0x1000)) ||
+        if ((sprite->frame_index == 7 && (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
             sprite->flags |= 0x800;
             state->action_timer = 8;

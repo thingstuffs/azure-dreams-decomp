@@ -85,7 +85,7 @@ void update_directional_actor_effect(EntityRec *effect_arg, Row_818E0800_S_818E0
                 render_state->frame_entry = sprite_set;
                 render_state->flags |= 0xC;
                 render_state->source = ((Row_818E0800_S_818E0800_7 *)sprite_set)->unk_04;
-                render_state->unk_04 = 0;
+                render_state->frame_index = 0;
                 render_state->frame_ticks = 0;
                 particle->parent = effect_arg;
                 particle->unk_4C = 0;
@@ -282,7 +282,7 @@ void shrink_spiraling_sprite_effect(SpiralingSpriteEffectBody *effect, ObjectPos
     advance_sprite_animation_and_textures(sprite);
 
     if (sprite->flags & 0x6000) {
-        sprite->unk_04 = 0;
+        sprite->frame_index = 0;
         sprite->frame_ticks = 0;
     }
 

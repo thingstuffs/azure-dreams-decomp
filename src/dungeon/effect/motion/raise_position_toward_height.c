@@ -67,8 +67,7 @@ void try_lower_actor_level(void *target, s32 threshold_arg, void *owner_context)
     create_actor_value_popup(0x53, target, -1, 1);
 }
 
-/* Retail 8190A954 (func_80024154): projects each linked point and queues a brightness-scaled shaded tile
- * followed by a draw-mode packet for it. */
+/* Projects each linked point and queues a brightness-scaled shaded tile followed by a draw-mode packet for it. */
 s32 draw_dimmed_height_effect_points(PointRecord *first_point, ObjectPosition *first_position)
 {
     PointRecord *point = first_point;
@@ -182,7 +181,7 @@ void raise_effect_toward_terrain_height(EffectRecord *state, ObjectPosition *pos
     }
 }
 
-/* Retail 8190AC70 (spawn_rising_effect_under_parent): spawn an effect object under the parent node, placed at the parent's
+/* Spawn an effect object under the parent node, placed at the parent's
  * position plus a random jitter (0..31 per axis) and the given offsets (minus half the jitter range). */
 void spawn_rising_effect_under_parent(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
                    s16 offset_y, s16 offset_z) {
@@ -518,38 +517,6 @@ typedef struct S_func_8190B2D0_1 {
     u16 unk_88;
 } S_func_8190B2D0_1;
 
-typedef struct S_func_8190B2D0_2 {
-    u8 pad_0[0x8];
-    void * unk_8;
-    SpriteFrameState *unk_C;
-    u8 pad_10[0xE];
-    u16 unk_1E;
-} S_func_8190B2D0_2;
-
-typedef struct S_func_8190B2D0_3 {
-    union {
-        u32 u32;
-        struct {
-            u8 pad_0[0x2];
-            u16 unk_2;
-        } at_2_u16;
-    } unk_0;
-    union {
-        u32 u32;
-        struct {
-            u8 pad_4[0x2];
-            u16 unk_6;
-        } at_6_u16;
-    } unk_4;
-    union {
-        u32 u32;
-        struct {
-            u8 pad_8[0x2];
-            u16 unk_A;
-        } at_A_u16;
-    } unk_8;
-} S_func_8190B2D0_3;
-
 typedef struct S_func_8190B2D0_4 {
     Fixed1616 unk_0;
     Fixed1616 unk_4;
@@ -601,18 +568,18 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
     Point capture_point;
     CoordTable directions;
     S_func_8190B2D0_1 *owner;
-    S_func_8190B2D0_2 *owner_base;
-    register S_func_8190B2D0_3 *source_pos;
+    ObjectNodeHeader *owner_base;
+    register ObjectPosition *source_pos;
     s32 state;
-    S_func_8190B2D0_3 *target_pos;
+    ObjectPosition *target_pos;
     S_func_8190B2D0_4 *motion_or_child = motion_arg;
     SpriteFrameState *sprite = sprite_arg;
 
     owner = effect->unk_0;
     capture_rect = rising_capture_clip_rect;
     directions = rising_effect_octant_offsets;
-    owner_base = ((S_func_8190B2D0_2 *)((u8 *)owner - 32));
-    source_pos = owner_base->unk_8;
+    owner_base = NODE_HEADER(owner);
+    source_pos = owner_base->position;
     state = (s16)effect->unk_A;
 
     switch (state) {
@@ -643,17 +610,17 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
         s32 height_or_steps;
         s32 coordinate_steps;
         s32 target_coord;
-        offset_ready = get_sprite_attachment_vector(owner_base->unk_C->source,
-                           owner_base->unk_C, start_offset, 0);
+        offset_ready = get_sprite_attachment_vector(owner_base->sprite->source,
+                           owner_base->sprite, start_offset, 0);
         if (offset_ready == 0 &&
-            !(owner_base->unk_C->flags & 0x8000)) {
+            !(owner_base->sprite->flags & 0x8000)) {
             return;
         }
-        motion_or_child->unk_0.w.i = source_pos->unk_0.at_2_u16.unk_2;
-        motion_or_child->unk_4.w.i = source_pos->unk_4.at_6_u16.unk_6;
-        base_z = source_pos->unk_8.at_A_u16.unk_A;
+        motion_or_child->unk_0.w.i = source_pos->x.w.i;
+        motion_or_child->unk_4.w.i = source_pos->y.w.i;
+        base_z = source_pos->z.w.i;
         motion_or_child->unk_8.at_A_u16.unk_A = base_z;
-        if (!(owner_base->unk_C->flags & 0x8000)) {
+        if (!(owner_base->sprite->flags & 0x8000)) {
             motion_or_child->unk_0.w.i += start_offset[0];
             motion_or_child->unk_4.w.i += start_offset[1];
             motion_or_child->unk_8.at_A_u16.unk_A += start_offset[2];
@@ -664,7 +631,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
 
         if (((u16 *)effect->unk_4)[0] & 0x80) {
             if (!(effect->unk_7A & 4)) {
-                register_node((u8 *)effect - 32, project_sprite_chain);
+                register_node(NODE_HEADER(effect), project_sprite_chain);
                 sprite->color.c.b = 20;
                 sprite->color.c.g = 20;
                 sprite->color.c.r = 20;
@@ -680,11 +647,11 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
 
         target = owner->unk_60;
         if (target != 0) {
-            target_pos = ((S_func_8190B2D0_2 *)((u8 *)target - 32))->unk_8;
+            target_pos = NODE_HEADER(target)->position;
             height_or_steps = entity_height_offsets[target->unk_13] + 32;
-            target_z = target_pos->unk_8.at_A_u16.unk_A - height_or_steps;
+            target_z = (u16)target_pos->z.w.i - height_or_steps;
             effect->unk_78 = (u16)target_z;
-            owner_sprite = ((S_func_8190B2D0_2 *)((u8 *)owner - 32))->unk_C;
+            owner_sprite = NODE_HEADER(owner)->sprite;
             effect->unk_A2 =
                 owner_sprite->tile_x +
                 dir_step_x[effect->unk_7E];
@@ -739,7 +706,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             s32 particle_shade;
             s32 random_bits = rand();
             particle_shade = (random_bits & 0xFF) | 0x80;
-            spawn_rising_effect_under_parent((u8 *)effect - 32, effect->unk_7E,
+            spawn_rising_effect_under_parent(NODE_HEADER(effect), effect->unk_7E,
                           0x00202020, particle_shade, 0, 0, 0);
             particle_index++;
         } while ((s32)particle_index < 4);
@@ -780,9 +747,9 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
                 effect->unk_82 = 0;
                 play_sound_if_enabled(AUDIO_PLAY_CD_CUE);
                 ((S_func_8190B2D0_6 *)owner->unk_60)->unk_14 |= 0x100000;
-                target_pos = ((S_func_8190B2D0_2 *)((u8 *)owner->unk_60 - 32))->unk_8;
-                motion_or_child->unk_0.w.i = target_pos->unk_0.at_2_u16.unk_2;
-                motion_or_child->unk_4.w.i = target_pos->unk_4.at_6_u16.unk_6;
+                target_pos = NODE_HEADER(owner->unk_60)->position;
+                motion_or_child->unk_0.w.i = target_pos->x.w.i;
+                motion_or_child->unk_4.w.i = target_pos->y.w.i;
                 motion_or_child->unk_8.at_A_u16.unk_A = effect->unk_78;
                 return;
             }
@@ -848,10 +815,10 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
                 child_data->unk_0A = 0;
                 child_data->unk_0C = 0;
                 target = owner->unk_60;
-                target_pos = ((S_func_8190B2D0_2 *)((u8 *)target - 32))->unk_8;
-                child_pos->x.v = target_pos->unk_0.u32;
-                child_pos->y.v = target_pos->unk_4.u32;
-                child_pos->z.v = target_pos->unk_8.u32;
+                target_pos = NODE_HEADER(target)->position;
+                child_pos->x.v = target_pos->x.v;
+                child_pos->y.v = target_pos->y.v;
+                child_pos->z.v = target_pos->z.v;
                 sprite = motion_or_child->unk_C.ptr;
                 sprite->scale_y = 0x1000;
                 sprite->scale_x = 0x1000;
@@ -909,7 +876,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
         if (effect->unk_82 >= 0) {
             target = owner->unk_60;
             target->unk_1C |= 0x10000000;
-            target_sprite = ((S_func_8190B2D0_2 *)((u8 *)target - 32))->unk_C;
+            target_sprite = NODE_HEADER(target)->sprite;
             if (effect->unk_82 >= 43) {
                 if (effect->unk_82 < 64) {
                     target_sprite->color.c.b += 3;
@@ -930,7 +897,7 @@ void update_rising_capture_effect(S_func_8190B2D0_0 *effect, void *motion_arg, v
             clear_tint_mask = 0xEFFFFFFF;
             finished_target = owner->unk_60;
             finished_target->unk_1C &= clear_tint_mask;
-            target_sprite = ((S_func_8190B2D0_2 *)((u8 *)finished_target - 32))->unk_C;
+            target_sprite = NODE_HEADER(finished_target)->sprite;
             target_sprite->color.c.b = 128;
             target_sprite->color.c.g = 128;
             target_sprite->color.c.r = 128;

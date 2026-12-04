@@ -7,11 +7,7 @@ extern void func_80003BCC(s32 flag);
 extern void func_80003C1C(s32 flag);
 
 /*
- * Tests the indexed entry flag and sends its value to func_80003BCC or func_80003C1C, then sends
- * the test flag to func_80003BCC.
- *
- * Link-at-0 devkit image copy of shop_dispatch_entry_value (retail row 0x8070207C; original batch
- * key 0x8087807C).
+ * Sets or clears the entry's value flag according to its test flag, then sets the test flag.
  */
 void update_entry_value_flag_from_test_flag(s32 entry_index) {
     if (test_indexed_flag_treating_indices(D_00003F58[entry_index].test_flag) != 0) {

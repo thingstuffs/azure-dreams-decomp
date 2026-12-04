@@ -1,4 +1,5 @@
 #include "dungeon/effect.h"
+#include "dungeon/effect/mesh.h"
 #include "dungeon/data.h"
 #include "shared/scratchpad.h"
 #include "shared/game_state.h"
@@ -67,7 +68,7 @@ typedef struct S_800C55F4_1 {
 
    /* root in transform_mesh_and_append_draw_packets */
 
-   /* ((S_800C55F4_9 *)global_base)->unk_00 in transform_mesh_and_append_draw_packets */
+   /* The mesh renderer gets its draw buffer from g_game_work. */
 
 /* Sign-extends the low 16 bits of the input to a 32-bit depth value. */
 static __inline__ s32 narrow_depth(s32 value)
@@ -921,7 +922,7 @@ s32 process_linked_states_mode_zero(ActorRecord *initial_state, ObjectPosition *
         data = next_node->data;
     }
 }
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 typedef struct ScratchDepth {
     u8 pad0[0xC0];
@@ -1341,11 +1342,11 @@ CentralChildEffectObject *create_central_and_child_effects(s16 tile_x, s16 tile_
             child = allocate_list_node(0x12, &parent->next);
             if (child != NULL) {
                 CentralChildEffectObject *init_child;
-                void *child_resource;
+                s32 (*child_draw)(void *, ObjectPosition *, SpriteFrameState *);
                 init_child = child;
-                child_resource = D_800D0774;
+                child_draw = draw_linked_sprite_parts_as_quads;
                 child->callback = callback_fn;
-                register_node(init_child, child_resource);
+                register_node(init_child, child_draw);
                 child_coord = child->coord;
                 child_coord->x.w.i = (s16) (center->x.w.i + (rcos(angle) >> 7));
                 child_coord->y.w.i = (s16) (center->y.w.i + (rsin(angle) >> 7));
@@ -1606,32 +1607,9 @@ void process_nearby_object_midpoint(u8 *start_obj, u8 *end_obj, s16 start_height
     }
 }
 
-/* Entity transition state */
-typedef struct Entity {
-    u8    pad0[0xC];
-    void *target_position;      /* 0x0C -> Sub */
-    s32   depth_offset;     /* 0x10 */
-    u8    pad14[4];
-    s32   phase;     /* 0x18 state selector */
-    u8    pad1C[8];
-    s16   remaining_ticks;     /* 0x24 countdown */
-    u16   target_depth;     /* 0x26 */
-} Entity;
-
-typedef struct Sub {
-    u8  pad0[2];
-    s16 f2;   /* 0x02 */
-    u8  pad4[2];
-    s16 f6;   /* 0x06 */
-    u8  pad8[2];
-    s16 fA;   /* 0x0A */
-} Sub;
-
-/* View over the D_80083178 dispatch/blend record (fields not in game.h struct) */
-
 /* Blend toward the entity target, then dispatch the next state. */
 void blend_entity_toward_target_state(void *entity_data) {
-    Entity *entity = entity_data;
+    DungeonOpeningCameraWork *entity = (DungeonOpeningCameraWork *)entity_data;
     GameView *blend = &g_game_work.view;
     s32 state = entity->phase;
 
@@ -1644,11 +1622,11 @@ void blend_entity_toward_target_state(void *entity_data) {
             blend->view_offset.parts.view_offset_z = entity->target_depth + (u16)entity->depth_offset;
             blend->camera_rotation.parts.camera_rotation_x = (u16)blend->camera_rotation.parts.camera_rotation_x + (table[camera_pitch_index] - blend->camera_rotation.parts.camera_rotation_x) / entity->remaining_ticks;
             blend->camera_rotation.parts.viewAngle = (u16)blend->camera_rotation.parts.viewAngle + (0 - blend->camera_rotation.parts.viewAngle) / entity->remaining_ticks;
-            blend->camera_position.camera_position_x = (u16)blend->camera_position.camera_position_x + (((Sub *)entity->target_position)->f2 - blend->camera_position.camera_position_x) / entity->remaining_ticks;
-            blend->camera_position.camera_position_y = (u16)blend->camera_position.camera_position_y + (((Sub *)entity->target_position)->f6 - blend->camera_position.camera_position_y) / entity->remaining_ticks;
+            blend->camera_position.camera_position_x = (u16)blend->camera_position.camera_position_x + (entity->target_position->x.w.i - blend->camera_position.camera_position_x) / entity->remaining_ticks;
+            blend->camera_position.camera_position_y = (u16)blend->camera_position.camera_position_y + (entity->target_position->y.w.i - blend->camera_position.camera_position_y) / entity->remaining_ticks;
             half_ticks = (s16)(u16)entity->remaining_ticks / 2;
             if (half_ticks != 0) {
-                blend->camera_position.camera_position_z = (u16)blend->camera_position.camera_position_z + (((Sub *)entity->target_position)->fA - blend->camera_position.camera_position_z) / half_ticks;
+                blend->camera_position.camera_position_z = (u16)blend->camera_position.camera_position_z + (entity->target_position->z.w.i - blend->camera_position.camera_position_z) / half_ticks;
             }
             {
                 s16 ticks_left = (u16)entity->remaining_ticks - 1;

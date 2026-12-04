@@ -27,7 +27,7 @@ typedef struct Row_81922998_S_80024198_1 {
     s16 unk_06;
     u8 pad_08[0x2];
     s16 unk_0A;
-} Row_81922998_S_80024198_1;   /* arg1 in func_80024198 */
+} Row_81922998_S_80024198_1;
 
 typedef struct Row_81922998_S_80024198_2 {
     u8 pad_00[0xF];
@@ -37,7 +37,7 @@ typedef struct Row_81922998_S_80024198_2 {
     u16 unk_16;
     u16 unk_18;
     u16 unk_1A;
-} Row_81922998_S_80024198_2;   /* arg2 in func_80024198 */
+} Row_81922998_S_80024198_2;
 
 typedef struct Row_81922998_S_80024198_6 {
     u32 unk_00;
@@ -57,7 +57,7 @@ typedef struct Row_81922998_S_80024198_6 {
     u16 unk_32;
     u16 unk_34;
     u16 unk_36;
-} Row_81922998_S_80024198_6;   /* arg0 in func_80024198 */
+} Row_81922998_S_80024198_6;
 
 /* Projects a shaded quad and adds it to the ordering table when visible. */
 typedef struct Row_81922E70_GapNode { u8 pad[8]; void *position; void *appearance; } Row_81922E70_GapNode;
@@ -130,7 +130,7 @@ typedef struct Row_819231FC_S_800249FC_0 {
     u16 unk_1A;
     u16 unk_1C;
     u16 unk_1E;
-} Row_819231FC_S_800249FC_0;   /* arg2 in func_800249FC */
+} Row_819231FC_S_800249FC_0;
 
 typedef struct Row_819231FC_S_800249FC_1_pre {
     u16 unk_00;
@@ -139,14 +139,14 @@ typedef struct Row_819231FC_S_800249FC_1_pre {
 typedef struct Row_819231FC_S_800249FC_1 {
     u8 pad_00[0x5A];
     s16 unk_5A;
-} Row_819231FC_S_800249FC_1;   /* arg0 in func_800249FC */
+} Row_819231FC_S_800249FC_1;
 
 /* Update effect values and flags, then mark the object when its countdown expires. */
 typedef struct {
     u8 bytes[12];
 } Row_819232EC_U12;
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 typedef struct Row_819232EC_S_80024AEC_0 {
     u8 pad_00[0x5A];
@@ -159,7 +159,7 @@ typedef struct Row_819232EC_S_80024AEC_0 {
 typedef struct Row_819232EC_S_80024AEC_1 {
     u8 pad_00[0x88];
     s32 unk_88;
-} Row_819232EC_S_80024AEC_1;   /* arg0 in func_80024AEC */
+} Row_819232EC_S_80024AEC_1;
 
 
 /* Create an effect at the supplied position and initialize its rendering state. */
@@ -225,8 +225,6 @@ typedef struct ResolvedItemProjectile {
 
 /* Update the effect's color cycle, movement, bursts, and destruction. */
 #include "dungeon/system/project_and_queue_visible_shaded_quad.h"
-void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
-void func_80047784(SpriteFrameState *object, s16 table_index, s16 entry_index);
 
 extern s32 D_80024670[];
 extern s32 D_800246C4[];

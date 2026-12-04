@@ -3,7 +3,7 @@
 #include "m2c_compat.h"
 #include "dungeon/system.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 typedef struct S_8008C6B8_0 {
     s32 unk_00;

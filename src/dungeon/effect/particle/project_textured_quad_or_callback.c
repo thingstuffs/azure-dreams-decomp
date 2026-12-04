@@ -256,9 +256,9 @@ void project_textured_quad_or_callback(void *quad_arg, ObjectPosition *position,
 }
 #include "shared/object_node.h"
 
-/* Retail 81874F04 (project_linked_quad_record).
- * Draw the record and then every record chained through the previous header's unk_18 link (node + 0x20 is the
- * next record); each node supplies the context and data pointers for its record. */
+/* Draw the record and then every record chained through each header's chain_next link (the record
+ * follows its node header); each node supplies the position and sprite pointers for its record.
+ * The chain ends at a null link. */
 s32 project_linked_quad_record(void *record, ObjectPosition *context, SpriteFrameState *data) {
     ObjectNodeHeader *node;
 
@@ -502,9 +502,9 @@ void draw_textured_sphere_mesh(TexturedSparkSphereBody *mesh, ObjectPosition *po
     PopMatrix();
 }
 
-/* Retail 818757D4 (draw_chained_object_records).
- * Draw the record and then every record chained through the previous header's unk_18 link (node + 0x20 is the
- * next record); each node supplies the context and data pointers for its record. */
+/* Draw the record and then every record chained through each header's chain_next link (the record
+ * follows its node header); each node supplies the position and sprite pointers for its record.
+ * The chain ends at a null link. */
 s32 draw_chained_object_records(TexturedSparkSphereBody *record, ObjectPosition *context, SpriteFrameState *data) {
     ObjectNodeHeader *node;
 

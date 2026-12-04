@@ -105,7 +105,7 @@ void update_hop_movement_and_animation(ActorRecord *action, ObjectPosition *moti
         break;
 
     case 3:
-        if (*(u8 * *)&map_entity->frameTable == snowman_frame_set_9) {
+        if (map_entity->frameTable == snowman_frame_set_9) {
             break;
         }
         map_entity->frameTable = snowman_frame_set_9;

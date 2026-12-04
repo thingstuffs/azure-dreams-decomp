@@ -5,7 +5,7 @@
 
 #include "slus/data.h"
 
-/* Set the object's function pointer to func_80035AF8. */
+/* Set the object's function pointer to display_speaker_name_plate. */
 void install_speaker_name_plate_handler(Rec_func_80036210_arg0 *object) {
     object->unk_68 = &display_speaker_name_plate;
 }

@@ -1,3 +1,4 @@
+#include "engine/message/data.h"
 #include "common.h"
 #include "engine/object.h"
 #include "town/person.h"
@@ -17,8 +18,6 @@ extern struct {
     Node *head;
     s32 pad[2];
 } active_node_list_head;
-extern u8 message_motion_type_a[];
-extern u8 message_motion_type_b[];
 
 /* psn_lookable_get: find the first eligible person node with the requested ID. */
 Node *psn_lookable_get(s16 target_id)

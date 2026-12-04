@@ -1,6 +1,7 @@
 #ifndef DUNGEON_OVL_1830850_H
 #define DUNGEON_OVL_1830850_H
 struct ItemMenuPart;
+struct ItemViewBody;
 struct DisplayPositionWords;
 #include "common.h"
 #include "shared/menu_display.h"
@@ -44,7 +45,6 @@ typedef struct ovl_1830850_81810CD8_S_80025CD8_0 {
     s8 unk_0A;
     s8 unk_0B;
 } ovl_1830850_81810CD8_S_80025CD8_0;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 typedef struct S_800491F4 S_800491F4;
 /* The head places the whole chain. The linked parts each supply their own position. */
 typedef struct ItemWindowDrawRoot {
@@ -62,7 +62,7 @@ typedef struct ItemWindowBody {
     s32 item_kind;
     s32 enabled;
     ObjectNodeHeader *owner;
-    u8 pad_18[4];
+    struct ItemViewBody *owner_body;
     MenuDisplayBlock display;
     DisplayPositionWords position;
     DisplayPositionWords part_vector;
@@ -80,10 +80,6 @@ typedef struct ovl_1830850_81811168_DungeonObj81811168 {
     u16 flags1E;
     ItemWindowBody body;
 } ovl_1830850_81811168_DungeonObj81811168;
-typedef struct ovl_1830850_81811250_S_80026250_0 {
-    u8 pad_00[0x14];
-    void **unk_14; /* handle slot of an object later flagged by flag_optional_object_for_removal */
-} ovl_1830850_81811250_S_80026250_0;
 extern DispatchFunc inventory_menu_handlers[];
 extern ovl_1830850_818108B8_ItemCategory item_category_groups[];
 extern void free_item_data_slot(int first_value, int second_value);
@@ -124,9 +120,9 @@ void init_large_editor_descriptor(ovl_1830850_81810CD8_S_80025CD8_0 *packet);
 void init_item_window_display_defaults(void *unused, ItemWindowDrawRoot *owner, MenuDisplayBlock *patch,
                                        DisplayPositionWords *state);
 void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart **owners);
-void initialize_text_editor_context(void *object, s32 range_start, s32 initial_value, s32 text_addr);
-void init_item_window_object(void *object, s32 init_value, s32 init_value_2, s32 init_value_3);
+void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 initial_value, char *text);
+void init_item_window_object(ItemWindowBody *state, ObjectNodeHeader *owner, s32 initial_value, char *text);
 s32 allocate_item_window_buffers(ItemWindowBody *state, s32 input);
-void release_item_window_handle(ovl_1830850_81811250_S_80026250_0 *context);
+void release_item_window_handle(struct ItemMenuPart **parts);
 void enable_item_window(s32 object_addr);
 #endif

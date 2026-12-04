@@ -33,8 +33,7 @@ typedef struct ovl_188298c_818632E4_RootPrefix {
 extern s32 check_entity_interaction_compatibility(void *kind, void *actor);
 extern s32 generate_random_value(void);
 #include "dungeon/effect/sprite/rising_entries.h"
-extern void advance_sprite_animation_and_textures(void *a0);
-extern void select_record_entry_and_value(void *state, void *entries, short index);
+#include "engine/graphics/sprite_animation.h"
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
 extern s16 get_surface_height_at_record(void *);
 extern u8 countdown_sprite_entries[];

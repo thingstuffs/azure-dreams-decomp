@@ -3,7 +3,7 @@
 #include "common.h"
 #include "m2c_compat.h"
 #include "dungeon/effect.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 
 

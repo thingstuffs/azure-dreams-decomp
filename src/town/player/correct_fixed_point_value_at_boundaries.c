@@ -8,7 +8,7 @@
 void set_global_800_cfcec_initialize_call_callee_800954_dc(ObjectPosition *, s32);                  /* extern */
 #include "town/player/probe_offset_data.h"
 
-/* Applies fixed-point boundary corrections according to D_800FE5D0. */
+/* Applies fixed-point boundary corrections according to town_secondary_probe_offset. */
 void correct_fixed_point_value_at_boundaries(ObjectPosition *position) {
     s32 upper_bound;
     s32 neutral_upper_bound;

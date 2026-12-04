@@ -159,7 +159,7 @@ void update_actor_item_use_animation(ActorRecord *action, void *item, SpriteFram
         return;
 
     case 3:
-        if (sprite->unk_04 == 6 && (sprite->flags & 0x1000)) {
+        if (sprite->frame_index == 6 && (sprite->flags & 0x1000)) {
             action->action_state_flags |= 0x80;
         } else if (sprite->flags & 0xE000) {
             action->action_state_flags |= 0x80;

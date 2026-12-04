@@ -94,7 +94,7 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion_arg, SpriteF
 
             if (tile_map != 0) {
                 select_indirect_table_entry(monster, tile_map[direction_index],
-                              monster->unk_04);
+                              monster->frame_index);
             }
             (body->sprite_direction) = direction;
         }
@@ -115,7 +115,7 @@ void update_glacier_actor(ActorRecord *body, ObjectPosition *motion_arg, SpriteF
 
         if (!((actor->flags1C) & 0x10000000)) {
             if ((get_entity_effect_value(actor, STATUS_SLEEP) << 16) != 0) {
-                s32 monster_state = monster->unk_04;
+                s32 monster_state = monster->frame_index;
                 s32 shade;
                 if (monster_state == 0) {
                     monster->color.c.b = 0x80;

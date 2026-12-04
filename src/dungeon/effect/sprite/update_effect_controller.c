@@ -52,7 +52,7 @@ void update_effect_controller(RotatingEffectBody *controller) {
                 sub_data->frame_entry = directional_sprite_entries;
                 sub_data->flags = (u16)(sub_data->flags | 0xC);
                 resource_word = directional_sprite_entries[0].source;
-                sub_data->unk_04 = 0;
+                sub_data->frame_index = 0;
                 sub_data->frame_ticks = 0;
                 sub_data->color.word = 0;
                 sub_data->source = resource_word;

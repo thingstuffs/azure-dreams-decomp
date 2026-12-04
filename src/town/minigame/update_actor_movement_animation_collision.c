@@ -176,7 +176,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
             motion->y.v += -0x40000;
             anim->frame_entry = minigame_sprite_entries;
             anim->source = ((AnimData *)minigame_sprite_entries)->data4;
-            anim->unk_04 = 0;
+            anim->frame_index = 0;
             anim->frame_ticks = 0;
             if (rand() & 7) {
                 actor->timerA2 = 16;
@@ -206,7 +206,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
         if (actor->timerA2 == 3) {
             anim->frame_entry = minigame_sprite_entries;
             anim->source = ((AnimData *)minigame_sprite_entries)->data4;
-            anim->unk_04 = 0;
+            anim->frame_index = 0;
             anim->frame_ticks = 0;
         }
         if (actor->timerA2 <= 0) {
@@ -299,7 +299,7 @@ void update_actor_movement_animation_collision(Actor *actor, ObjectPosition *mot
         actor->flagsA4 &= ~2;
         anim->frame_entry = minigame_sprite_entries;
         anim->source = ((AnimData *)minigame_sprite_entries)->data4;
-        anim->unk_04 = 0;
+        anim->frame_index = 0;
         anim->frame_ticks = 0;
         actor->timerA2 = 14;
         actor->state68 = 9;

@@ -15,7 +15,7 @@ typedef struct S_8014C8E8_0 {
 } S_8014C8E8_0;   /* arg0 in fade_countdown_color; pointer addresses record offset 0x2 */
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Scale the color by the remaining countdown, then decrement it and flag completion. */
 void fade_countdown_color(void *record_data, void *unused, SpriteFrameState *color)

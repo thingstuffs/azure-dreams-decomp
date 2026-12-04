@@ -35,7 +35,7 @@ extern u8 picket_frame_set_3;
 
 /* Updates dungeon actor behavior, facing, and animation from its current state. */
 /* Selects Picket's movement, attacks, spells, and turn processing; suppresses its special action while
- * D_800DCF5B is set. */
+ * scripted_boundary_active is set. */
 void update_picket_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity) {
     u8 *anim_table;
     u16 distance;

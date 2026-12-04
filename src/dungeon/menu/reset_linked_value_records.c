@@ -3,38 +3,28 @@
 #include "dungeon/menu.h"
 #include "town/menu/catalog_parts.h"
 
-typedef struct S_80123754_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_80123754_0;
-
-typedef struct S_80123754_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-} S_80123754_1;
-
-extern s32 menu_initial_value_pairs;
+#include "shared/menu_values.h"
 
 /* Copy 14 initial values into the referenced records and clear their linked counters. */
 void reset_linked_value_records(void) {
-    s8 *initial_values;
-    s32 initial_value;
-    s32 *record_value;
+    CatalogInitialHandler *initial_values;
+    void *initial_value;
+    ItemMenuPart *record_value;
     s32 record_index;
-    s8 *table_base;
-    void **record_slot;
+    ItemMenuPart **table_base;
+    ItemMenuPart **record_slot;
 
     record_index = 0;
-    table_base = (s8 *)catalog_display_node_slots;
-    record_slot = (void **)(table_base + 0x38);
-    initial_values = (s8 *)&menu_initial_value_pairs;
+    table_base = catalog_display_node_slots;
+    record_slot = table_base + 14;
+    initial_values = menu_initial_value_pairs;
     do {
-        record_value = *(s32 **)record_slot;
-        initial_value = *(s32 *)initial_values;
-        initial_values += 8;
-        *record_value = initial_value;
+        record_value = *record_slot;
+        initial_value = initial_values->handler;
+        initial_values++;
+        record_value->handler = initial_value;
         record_index += 1;
-        ((S_80123754_1 *)(((S_80123754_0 *)(*record_slot))->unk_08))->unk_02 = 0;
-        record_slot = (void **)((s8 *)((void **)((s8 *)record_slot + 4)));
+        ((CatalogDisplayVector *)(*record_slot)->vector)->unsigned_halves.unk_02 = 0;
+        record_slot++;
     } while (record_index < 0xE);
 }

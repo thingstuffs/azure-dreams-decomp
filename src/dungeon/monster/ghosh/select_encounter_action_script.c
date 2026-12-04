@@ -4,11 +4,11 @@
 
 /* Select a table entry, reset its counter, and mark the object state active. */
 void select_encounter_action_script(s32 table_index) {
-    s8 *state;
+    ActorRecord *state;
 
     ghosh_script_repeat_count = 0;
-    state = NODE_BODY(ghosh_actor_node);
+    state = (ActorRecord *)NODE_BODY(ghosh_actor_node);
     ghosh_script_cursor = ghosh_encounter_action_scripts[table_index];
-    state[0xB2] = 1;
-    *(s16 *)(state + 0xAC) = table_index;
+    state->unk_B0.parts.substep = 1;
+    state->unk_AC.halves.low.s = table_index;
 }

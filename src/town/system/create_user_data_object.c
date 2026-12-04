@@ -40,7 +40,7 @@ void create_user_data_object(s32 user_data) {
         render_state->scale_x = 0x1000;
         render_state->depth_bias = 0x10;
         render_state->source = &user_data_object_sprite_source;
-        render_state->unk_04 = 0;
+        render_state->frame_index = 0;
         render_state->frame_ticks = 0;
         color |= 0x8080;
         render_state->color.word = color;

@@ -11,14 +11,12 @@
 typedef struct S_80016844_2 {
     u8 pad_00[0x4];
     s8 unk_04;
-} S_80016844_2;   /* ((((S_80016844_1 *)(D_80016000[0]))->unk_08 * 8) +
-                   ((S_80016844_1 *)(D_80016000[0]))->unk_40) in run_object_handler_and_clear_entry */
+} S_80016844_2;   /* The current event entry is selected by town_scene_root->entry_index in its event data. */
 
 typedef struct S_80016844_3 {
     u8 pad_00[0x4];
     s8 unk_04;
-} S_80016844_3;   /* ((((S_80016844_1 *)(D_80016000[0]))->unk_08 * 8) +
-                       ((S_80016844_1 *)(D_80016000[0]))->unk_40) in run_object_handler_and_clear_entry */
+} S_80016844_3;   /* The current event entry is selected by town_scene_root->entry_index in its event data. */
 
 /* Runs the selected object handler and clears the current entry status. */
 s32 run_object_handler_and_clear_entry(TownObjectSet *object, s32 context) {

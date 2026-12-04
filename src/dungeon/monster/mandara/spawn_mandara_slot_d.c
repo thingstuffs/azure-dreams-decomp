@@ -1,6 +1,6 @@
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "shared/entity.h"
 #include "dungeon/system/random.h"
 #include "dungeon/monster/mandara/spawn_api_slot_d.h"

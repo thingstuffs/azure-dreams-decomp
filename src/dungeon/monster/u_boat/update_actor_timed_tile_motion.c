@@ -158,6 +158,6 @@ void update_actor_timed_tile_motion(ActorRecord *action, ObjectPosition *motion,
     if ((check_actor_floor_trap(sprite, actor) << 16) <= 0) {
         return;
     }
-    action->unk_8C.address = uboat_behavior_entry;
+    action->unk_8C.handler = update_actor_turn_and_action;
     on_actor_status_updated(actor);
 }

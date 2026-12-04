@@ -84,7 +84,7 @@ void update_bouncing_pickup_after_hit(BouncingPickupAfterHitObject *object, Obje
             if (object->timer < 0) {
                 sprite_data = pickup_denomination_sprites[object->denomination];
                 sprite->clut = 0;
-                sprite->unk_04 = 0;
+                sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->source = sprite_data;
                 motion->velocity_z.v = 0;

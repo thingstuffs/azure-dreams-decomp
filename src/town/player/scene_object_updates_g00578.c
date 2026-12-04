@@ -82,7 +82,7 @@ void update_entity_sprite_and_effects(TownObjectRecord *entity, ObjectPosition *
 
         frame_index = quantize_heading_to_sector(entity->heading, (s16)entity->direction_count);
         if ((s16)entity->direction_index.as_u16 != frame_index) {
-            select_record_entry_and_value(sprite, ((void **)entity->direction_animations)[frame_index], sprite->unk_04);
+            select_record_entry_and_value(sprite, ((void **)entity->direction_animations)[frame_index], sprite->frame_index);
             entity->direction_index.as_u16 = frame_index;
         }
 

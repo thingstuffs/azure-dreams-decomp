@@ -37,58 +37,19 @@ struct S_func_81886800_1 {
     s16 unk_16;
     u16 unk_18;
     u8 pad_1A[0x2];
-    union {
-        u32 u32;
-        struct {
-            u8 pad_1C[0x2];
-            union {
-                s16 s16;
-                struct {
-                    union {
-                        s8 s8;
-                        u8 u8;
-                    } unk_1E;
-                    union {
-                        s8 s8;
-                        u8 u8;
-                    } unk_1F;
-                } parts;
-            } unk_1E;
-        } parts;
-    } unk_1C;
-    union {
-        s16 s16;
-        struct {
-            u8 unk_20;
-            u8 unk_21;
-        } parts;
-    } unk_20;
+    u16 pad_1C;
+    u8 tile_x;
+    u8 tile_y;
+    u8 last_tile_x;
+    u8 last_tile_y;
     u8 pad_22[0x6];
     void *unk_28;
-    union {
-        s32 s32;
-        struct {
-            u8 pad_2C[0x2];
-            s16 unk_2E;
-        } parts;
-    } unk_2C;
+    Fixed1616 height;
     u8 pad_30[0x28];
     s16 unk_58;
 };
 
 
-
-typedef struct S_func_81886800_4 {
-    u16 unk_00;
-} S_func_81886800_4;
-
-typedef struct S_func_81886800_5 {
-    u16 unk_00;
-} S_func_81886800_5;
-
-typedef struct S_func_81886800_6 {
-    u16 unk_00;
-} S_func_81886800_6;
 
 typedef struct S_func_81886800_7 {
     s32 unk_00;
@@ -109,10 +70,6 @@ typedef struct S_func_81886800_12 {
 typedef struct S_func_81886800_15 {
     u16 unk_00;
 } S_func_81886800_15;
-
-typedef struct S_func_81886800_17 {
-    u16 unk_00;
-} S_func_81886800_17;
 
 #include "dungeon/effect/screen.h"
 #include "dungeon/system.h"
@@ -154,9 +111,9 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     sprite->scale_y = 0x555;
     sprite->scale_x = 0x555;
     sprite->source = radial_sequence_sprite_commands;
-    ((S_func_81886800_4 *)(radial_ring_active_effect_count))->unk_00 = 0;
-    ((S_func_81886800_5 *)(radial_emitter_ring_ready_flag))->unk_00 = 0;
-    ((S_func_81886800_6 *)(&radial_glow_quad_count))->unk_00 = 0;
+    radial_ring_active_effect_count[0] = 0;
+    radial_emitter_ring_ready_flag[0] = 0;
+    radial_glow_quad_count = 0;
     ((S_func_81886800_7 *)(radial_effect_colors))->unk_00 = 0;
     owner_flags = owner->facing;
     ((S_func_81886800_9 *)(D_80026474))->unk_00 = 0;
@@ -176,10 +133,10 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     motion->y.w.i = owner_motion->y.w.i;
     if (owner_base->sprite->flags & 0x8000) {
         motion->z.w.i = owner_motion->z.w.i - 64;
-        effect->unk_2C.parts.unk_2E = motion->z.w.i;
+        effect->height.w.i = motion->z.w.i;
     } else {
         motion->z.w.i = owner_motion->z.w.i + surface_pos[2];
-        effect->unk_2C.parts.unk_2E = motion->z.w.i;
+        effect->height.w.i = motion->z.w.i;
     }
 
     {
@@ -223,8 +180,8 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
                 owner_sprite = NODE_HEADER(owner)->sprite;
                 tile_coord = owner_sprite->tile_x +
                         dir_step_x[(s32)direction];
-                effect->unk_1C.parts.unk_1E.parts.unk_1E.u8 = tile_coord;
-                effect->unk_20.parts.unk_20 = tile_coord;
+                effect->tile_x = tile_coord;
+                effect->last_tile_x = tile_coord;
             }
             {
                 s16 direction;
@@ -232,8 +189,8 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
                 direction = effect->unk_16;
                 tile_coord = owner_sprite->tile_y +
                         dir_step_y[(s32)direction];
-                effect->unk_1C.parts.unk_1E.parts.unk_1F.u8 = tile_coord;
-                effect->unk_20.parts.unk_21 = tile_coord;
+                effect->tile_y = tile_coord;
+                effect->last_tile_y = tile_coord;
             }
             {
                 s32 owner_tile;
@@ -259,11 +216,11 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     }
     {
         s16 direction = effect->unk_16;
-        ((Fixed1616 *)&motion->velocity_x.v)->w.i =
+        motion->velocity_x.w.i =
             dir_step_x[direction] * 8;
         {
             s16 y_direction = effect->unk_16;
-            ((Fixed1616 *)&motion->velocity_y.v)->w.i =
+            motion->velocity_y.w.i =
                 dir_step_y[y_direction] * 8;
         }
     }
@@ -292,9 +249,9 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         }
     }
     {
-        s32 height = effect->unk_2C.s32;
+        s32 height = effect->height.v;
         height += (((s32)effect->unk_10 << 16) - height) >> 4;
-        effect->unk_2C.s32 = height;
+        effect->height.v = height;
         height = motion->z.v;
         height += (((s32)effect->unk_10 << 16) - height) >> 4;
         motion->z.v = height;
@@ -309,18 +266,19 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         if (tile_coord < 0) {
             tile_coord += 63;
         }
-        effect->unk_1C.parts.unk_1E.parts.unk_1E.u8 = tile_coord >> 6;
+        effect->tile_x = tile_coord >> 6;
         tile_coord = motion->y.w.i;
-        effect->unk_1C.parts.unk_1E.parts.unk_1F.u8 = (tile_coord / 64);
+        effect->tile_y = (tile_coord / 64);
     }
-    if (effect->unk_20.s16 == effect->unk_1C.parts.unk_1E.s16) {
+    /* BYTES: Each halfword read compares two packed tile coordinates. */
+    if (*(s16 *)&effect->last_tile_x == *(s16 *)&effect->tile_x) {
         break;
     }
     if (owner->target != 0) {
         if (effect->unk_58 == 0) {
             s32 target_distance = get_byte_coordinate_chebyshev_distance(
-                (effect)->unk_1C.parts.unk_1E.parts.unk_1E.u8,
-                (effect)->unk_1C.parts.unk_1E.parts.unk_1F.u8,
+                effect->tile_x,
+                effect->tile_y,
                 (u8)owner->target_tile_x,
                 (u8)owner->target_tile_y);
             target_distance = (s16)target_distance;
@@ -331,8 +289,9 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
         }
     }
     if (owner->target != 0) {
+        /* BYTES: Compare the packed tile bytes in the high half of each word. */
         if ((*(u32 *)&owner->unk_70 & 0xFFFF0000) ==
-            ((effect)->unk_1C.u32 & 0xFFFF0000)) {
+            (*(u32 *)&effect->pad_1C & 0xFFFF0000)) {
             ObjectPosition *snapped_motion;
 
             snapped_motion = motion;
@@ -360,17 +319,17 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     }
 
     {
-        u8 x = effect->unk_1C.parts.unk_1E.parts.unk_1E.u8;
-        u8 y = effect->unk_1C.parts.unk_1E.parts.unk_1F.u8;
+        u8 x = effect->tile_x;
+        u8 y = effect->tile_y;
         s32 timer = effect->unk_14 - 1;
         s32 collision;
         effect->unk_14 = timer;
-        effect->unk_20.parts.unk_20 = x;
-        effect->unk_20.parts.unk_21 = y;
+        effect->last_tile_x = x;
+        effect->last_tile_y = y;
         if ((timer << 16) != 0) {
-            s32 world_x = (((s32)effect->unk_1C.parts.unk_1E.parts.unk_1E.s8 << 6) + 0x20) & 0xFFE0;
-            s32 world_y = (((s32)effect->unk_1C.parts.unk_1E.parts.unk_1F.s8 << 6) + 0x20) & 0xFFE0;
-            collision = check_left_tile_and_center_height(world_x, world_y, effect->unk_2C.parts.unk_2E);
+            s32 world_x = (((s8)effect->tile_x << 6) + 0x20) & 0xFFE0;
+            s32 world_y = (((s8)effect->tile_y << 6) + 0x20) & 0xFFE0;
+            collision = check_left_tile_and_center_height(world_x, world_y, effect->height.w.i);
             if ((collision << 16) == 0) {
                 break;
             }
@@ -380,7 +339,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     }
 
     case 3:
-    ratan2(((Fixed1616 *)&motion->velocity_x.v)->w.i, ((Fixed1616 *)&motion->velocity_y.v)->w.i);
+    ratan2(motion->velocity_x.w.i, motion->velocity_y.w.i);
     target_object = owner->target;
     effect->unk_28 = create_object_ring_effect(
         effect, motion, target_object->ground_height, target_object);
@@ -425,7 +384,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     }
 
     case 17:
-    if ((s16)((S_func_81886800_17 *)(&radial_sequence_frame_activity_count))->unk_00 != 0) {
+    if (*(s16 *)&radial_sequence_frame_activity_count != 0) {
         break;
     }
     g_dungeon_status.active_actor = 0;
@@ -435,7 +394,7 @@ void run_radial_sprite_sequence(RadialSequenceBody *effect, ObjectPosition *moti
     }
     {
         u16 frame_count = effect->unk_18;
-        ((S_func_81886800_17 *)(&radial_sequence_frame_activity_count))->unk_00 = 0;
+        radial_sequence_frame_activity_count = 0;
         effect->unk_18 = frame_count + 1;
     }
 }
@@ -621,7 +580,7 @@ void *create_object_ring_effect(RadialSequenceBody *controller, ObjectPosition *
 #include "shared/object_node.h"
 
 
-/* Retail 81887570 (update_mesh_fade_color): fade the colour by 1/8 per call and mark the effect (header and global
+/* Fade the colour by 1/8 per call and mark the effect (header and global
  * flags) finished once red falls below eight.  effect is the effect's record; its header precedes it. */
 void update_mesh_fade_color(void *effect, ObjectPosition *unused, SpriteFrameState *color) {
     u8 red;
@@ -646,8 +605,8 @@ void update_mesh_fade_color(void *effect, ObjectPosition *unused, SpriteFrameSta
 
 extern u8 linked_mesh_processor_address[];
 
-/* Retail 818875E8 (create_mesh_fade_effect): creates a fade object (updated each frame by update_mesh_fade_color) with its start
- * values, per-channel start - end differences and a copy of the settings. */
+/* Creates a fade object (updated each frame by update_mesh_fade_color) whose start point is the position
+ * and whose end point is the position minus its velocity, with a copy of the sprite settings. */
 ObjectNodeHeader *create_mesh_fade_effect(ObjectPosition *position, SpriteFrameState *settings) {
     LineEndpoints *transition;
     ObjectNodeHeader *object;
@@ -1136,7 +1095,7 @@ struct Elem;
 
 #include "shared/sprite_source.h"
 
-/* Create a sprite effect at the given position with a randomized rotation. */
+/* Create a falling, fading sprite effect at the given position with a small random initial vertical speed. */
 void create_falling_fading_sprite(s16 x, s16 y, s16 z) {
     ObjectPosition *transform;
     SpriteFrameState *sprite;

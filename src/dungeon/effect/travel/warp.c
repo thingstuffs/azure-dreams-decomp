@@ -196,7 +196,7 @@ typedef struct FlagsView {
     s32 pad[2];
 } FlagsView;
 
-/* Follows the source sprite's offset, waits for target movement to finish, then brightens and fades
+/* Follows the source sprite's offset and spawns the nine warp trail sprites, then brightens and fades
    the effect. */
 void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, SpriteFrameState *sprite)
 {
@@ -256,7 +256,7 @@ void advance_effect_phases(WarpPhaseEffectBody *object, ObjectPosition *record, 
 
 /* Position block (three 4-byte slots, only the second halfword of each is used). */
 
-/* The render data the header's unk_0C points at. */
+/* Render data the node's sprite member points at. */
 
 void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, u16 draw_mode);
 
@@ -348,7 +348,7 @@ typedef struct Vec3u {
 
 extern void spawn_blinking_sprite_flash(s16, s16, s16);
 
-/* Run the warp cutscene: pick the exit point, ease the camera to it, fade out and fire the arrival effects. */
+/* Per trail sprite: pick a point by the player's facing, ease this sprite to it, fade out and fire the arrival effects. */
 void run_warp_cutscene(Motion *motion, Position *position, u8 *color)
 {
     Vec3u delta;
@@ -583,7 +583,7 @@ extern s32 queue_linked_visible_rectangle_copies(RectangleCopy *, ObjectPosition
 
 /* The effect record (the object header precedes it). */
 
-/* Render data the header's unk_0C points at. */
+/* Render data the header's sprite member points at. */
 
 /* Spawn two pairs of effects at random offsets around the source. */
 void update_effect_position_and_color(ObjectNodeHeader *source, s16 effect_param, s32 render_param)
@@ -639,14 +639,14 @@ void update_effect_position_and_color(ObjectNodeHeader *source, s16 effect_param
 
 /* Position block (three 4-byte slots, only the second halfword of each is used). */
 
-/* Render data (the header's unk_0C); only the colour word is used here. */
+/* The follower copies only the colour word from the owner's sprite. */
 typedef struct RenderData {
     u8 pad_00[0xC];
     s32 color;
 } RenderData;
 
 /*
- * Copy the owner's position and colour; flag completion once the owner is finished.
+ * Copy the owner's position and colour; flag the follower for removal once the owner is marked for removal.
  *
  * The follower's record (the object header precedes it): it tracks the object stored at +8.
  */
@@ -674,7 +674,7 @@ void copy_follower_owner_position_and_color(FollowerRecord *record, ObjectPositi
 
 /* Position block (three 4-byte slots, only the second halfword of each is used). */
 
-/* Render data the header's unk_0C points at. */
+/* Render data the node's sprite member points at. */
 
 /* The follower's record (the object header precedes it). */
 
@@ -738,7 +738,7 @@ void PushMatrix();
 #include "sdk/libgte_matrix.h"
 void RotTrans(void *, void *, s32 *);
 
-/* Per-frame homing-projectile step: fade in/out, fly toward the target tile, wake anything it passes and expire. */
+/* Per-frame projectile step: fade in/out, fly along its heading, attack actors on each tile it enters and expire. */
 void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosition *motion, SpriteFrameState *sprite) {
     typedef struct Local20 {
         s16 unk0;
@@ -817,12 +817,12 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
         }
         motion->velocity_x.v = rcos(entity->heading) << 8;
         motion->velocity_y.v = rsin(entity->heading) << 8;
-        level = sprite->unk_04;
+        level = sprite->frame_index;
         if (level < 3) {
             component = motion->velocity_x.v;
             component -= component >> (level + 1);
             motion->velocity_x.v = component;
-            motion->velocity_y.v -= motion->velocity_y.v >> (sprite->unk_04 + 1);
+            motion->velocity_y.v -= motion->velocity_y.v >> (sprite->frame_index + 1);
         }
         motion->z.v = motion->z.v - motion->velocity_z.v;
         motion->x.v = motion->x.v + motion->velocity_x.v;
@@ -834,7 +834,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
         advance_animation_index_within_bounds(sprite, &entity->animation_index, entity->animation_start, entity->animation_end);
         copy_anim_entry_and_widen_fields(&entity->animation_state, sprite->frame_entry);
         if (sprite->flags & 0x4000) {
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
         }
         if (entity->hits_left > 0) {
             entity->current_tile.tile.x = (s16) ((s16) motion->x.w.i / 64);
@@ -916,7 +916,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
         sprite->color.word = info->color.word;
         want_kind = warp_piece_attachment_kinds[entity->piece_index];
         node = NODE_BODY(attached);
-        if ((want_kind >= 0) && (info->unk_04 == want_kind)) {
+        if ((want_kind >= 0) && (info->frame_index == want_kind)) {
             PushMatrix(attached);
             set_effect_gte_matrix(&entity->animation_state, motion, sprite);
             zero_vec.unk0 = 0;
@@ -932,7 +932,7 @@ void update_warp_camera_and_effects(LinkedWarpProjectileBody *entity, ObjectPosi
             warp_params.unk14 = 0;
             spawn_opposite_offset_effect(&warp_params, ((S_819AD81C_3 *)node)->unk_34);
         }
-        set_animation_entry_address(sprite, info->unk_04);
+        set_animation_entry_address(sprite, info->frame_index);
         copy_anim_entry_and_widen_fields(&entity->animation_state, sprite->frame_entry);
     }
 }
@@ -1059,26 +1059,26 @@ void advance_animation_index_within_bounds(SpriteFrameState *sprite, s16 *index_
     s16 step;
     u32 clamp_flags;
     s8 index;
-    s32 initial_index = sprite->unk_04;
+    s32 initial_index = sprite->frame_index;
     WarpPieceSlot *source = sprite->source;
 
     sprite->frame_entry = &source->entries[initial_index];
     step = *index_step;
     if (step > 0) {
-        sprite->unk_04 = sprite->unk_04 + 1;
+        sprite->frame_index = sprite->frame_index + 1;
     } else if (step < 0) {
-        sprite->unk_04 = sprite->unk_04 - 1;
+        sprite->frame_index = sprite->frame_index - 1;
     }
-    index = sprite->unk_04;
+    index = sprite->frame_index;
     if (index < (s16)min_index) {
         clamp_flags = sprite->flags | 0x4000;
-        sprite->unk_04 = min_index;
+        sprite->frame_index = min_index;
         sprite->flags = clamp_flags;
         return;
     }
     if (index > (s16)max_index) {
         clamp_flags = sprite->flags | 0x4000;
-        sprite->unk_04 = max_index;
+        sprite->frame_index = max_index;
         sprite->flags = clamp_flags;
         return;
     }
@@ -1178,7 +1178,7 @@ s32 draw_warp_pieces(AnimFrame *frame, ObjectPosition *position, SpriteFrameStat
         entry_or_link = sprite;
         do {
             sprite->source = slot++;
-            set_animation_entry_address(entry_or_link, sprite->unk_04);
+            set_animation_entry_address(entry_or_link, sprite->frame_index);
             slot_index++;
             copy_anim_entry_and_widen_fields(frame, sprite->frame_entry);
             transform_shade_and_queue_model_quads(frame, position, sprite, sprite->depth_bias);
@@ -1236,7 +1236,7 @@ void *create_fading_copy_effect(AnimFrame *source_frame, ObjectPosition *source_
         state->frame_entry = source_state->frame_entry;
         state->source = source_state->source;
         state->tpage_abr = source_state->tpage_abr;
-        state->unk_04 = source_state->unk_04;
+        state->frame_index = source_state->frame_index;
         *(Block32 *)NODE_BODY(object) = *(Block32 *)source_frame;
     }
     return object;

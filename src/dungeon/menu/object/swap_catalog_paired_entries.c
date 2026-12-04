@@ -3,7 +3,7 @@
 #include "records/Rec_func_801237A4_arg0.h"
 #include "dungeon/menu.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 typedef struct HalfValue {
     s32 pad[2];
     u16 value;

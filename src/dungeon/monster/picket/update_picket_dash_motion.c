@@ -13,7 +13,6 @@
 
    /* arg0 in update_picket_dash_motion */
 
-extern u8 picket_action_resume_address[];
 
 /* Update directional motion, then settle the entity at its grid position. */
 void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *grid_pos, ActorRecord *entity) {
@@ -123,7 +122,7 @@ void update_picket_dash_motion(ActorRecord *action, ObjectPosition *motion, Spri
         if (tracked_entity == (s32)((u8 *)entity - 0x20)) {
             g_dungeon_status.pending_display_owner = tracked_entity & 0x7FFFFFFF;
         }
-        action->unk_8C.address = picket_action_resume_address;
+        action->unk_8C.handler = update_picket_behavior;
         break;
     default:
         return;

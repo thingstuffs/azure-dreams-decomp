@@ -51,7 +51,7 @@ struct SpriteFrameState;
 extern void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
 
 /* Spawn this overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
-/* Creates Zu with default frames at D_80174AD4, applies spawn flags, and attempts valid tile placement. */
+/* Creates Zu with default frames at zu_default_frames, applies spawn flags, and attempts valid tile placement. */
 void *spawn_zu_actor(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
 {
     s32 kind;
@@ -200,7 +200,7 @@ void update_zu_movement(ActorRecord *entity, ObjectPosition *motion_arg, SpriteF
         if (entity->sprite_direction != state_or_facing) {
             select_indirect_table_entry(sprite_arg,
                 ((u8 *)sprite_arg->frameTable)[state_or_facing],
-                sprite_arg->unk_04);
+                sprite_arg->frame_index);
             entity->sprite_direction = facing;
         }
 
@@ -561,7 +561,7 @@ void update_zu_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrame
 
    /* arg2 in advance_zu_path */
 
-   /* (u8 *)arg3 + ((S_80171670_0 *)arg3)->unk_8A.s in advance_zu_path */
+   /* The movement queue index selects the next stored X and Y path entries. */
 
 /* Advance the entity along its stored path and update its movement state. */
 void advance_zu_path(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor)
@@ -1261,7 +1261,7 @@ void update_zu_windup_strike(ActorRecord *body, ObjectPosition *motion, SpriteFr
                     particle_sprite->flags = operand_4 | 0xC;
                     texture_word = ((S_80172494_7 *)directional_effect_entries)->unk_04;
                     setup_value |= 0xC0C0;
-                    particle_sprite->unk_04 = 0;
+                    particle_sprite->frame_index = 0;
                     particle_sprite->frame_ticks = 0;
                     particle_sprite->color.word = setup_value;
                     particle_sprite->source = texture_word;
@@ -2189,7 +2189,7 @@ void update_zu_effect_fade(void *effect_arg, ObjectPosition *position, SpriteFra
     case 0:
         advance_sprite_animation_and_textures(visual);
         if (visual->flags & 0x6000) {
-            visual->unk_04 = 0;
+            visual->frame_index = 0;
             visual->frame_ticks = 0;
         }
         visual->color.word += 0xFFE7E7E8;

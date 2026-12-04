@@ -13,11 +13,6 @@
 #include "sdk/abs.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgte.h"
-#define S8(p, o)  (*(s8 *)((u8 *)(p) + (o)))
-#define U8(p, o)  (*(u8 *)((u8 *)(p) + (o)))
-#define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
-#define U16(p, o) (*(u16 *)((u8 *)(p) + (o)))
-#define S32(p, o) (*(s32 *)((u8 *)(p) + (o)))
 
 /* Advance the effect through target selection, movement, impact, and cleanup. */
 typedef struct Row_818E6F98_Primitive {

@@ -3,8 +3,7 @@
 #include "engine/graphics.h"
 #include "engine/sprite.h"
 
-/* Struct with a 16-bit flags field at offset 0x14, matching the sibling
- * func_80048374's Struct_80048374 layout. */
+/* The step uses the flags in SpriteFrameState, also used by select_sprite_entry_with_flag. */
 
 /* Updates the entity, then dispatches and clears bit 0x20 if any flags in 0x1220 are set. */
 void step_actor_animation(SpriteFrameState *entity, s32 slot_index)

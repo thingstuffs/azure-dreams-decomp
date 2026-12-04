@@ -4,16 +4,9 @@
 #include "shared/town_root.h"
 
 typedef struct S_func_8001A854_0 {
-    void *unk_00;
+    Rec_D_80016000 *root;
 } S_func_8001A854_0;
 
-
-typedef struct S_func_8001A854_3 {
-    u8 pad_00[4];
-    u16 unk_04;
-    u8 pad_06[2];
-    u16 unk_08;
-} S_func_8001A854_3;
 
 typedef struct S_func_8001A854_4 {
     u16 unk_00;
@@ -24,8 +17,6 @@ typedef struct S_func_8001A854_4 {
 /* Calls the state handler and copies two state values to the output. */
 void fetch_scene_position_xy(S_func_8001A854_4 *output, s32 handler_arg) {
     town_scene_root->services->callback_258(handler_arg);
-    output->unk_00 =
-        ((S_func_8001A854_3 *)((Rec_D_80016000 *)((S_func_8001A854_0 *)((s8 *)(&town_scene_root)))->unk_00)->position)->unk_04;
-    output->unk_02 =
-        ((S_func_8001A854_3 *)((Rec_D_80016000 *)((S_func_8001A854_0 *)((s8 *)(&town_scene_root)))->unk_00)->position)->unk_08;
+    output->unk_00 = ((S_func_8001A854_0 *)&town_scene_root)->root->position->x;
+    output->unk_02 = town_scene_root->position->y;
 }

@@ -4,7 +4,7 @@
 #include "town/player.h"
 
 
-/* Initialize the record and set its first pointer to D_80093638. */
+/* Dispatches the selected scene record handler and installs dispatch_fallback_request. */
 void initialize_scene_record(TownPlayerRecord *record, void *ptr, void *ptr2) {
     dispatch_selected_entry_if_nonzero(town_scene_record_handlers, record, ptr2);
     record->action_callback = &dispatch_fallback_request;

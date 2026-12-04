@@ -102,7 +102,7 @@ void advance_timed_entity_hop(ActorRecord *action, ObjectPosition *motion, Sprit
         break;
 
     case 3:
-        if (*(u8 * *)&map_entity->frameTable == saber_frame_set_7) {
+        if (map_entity->frameTable == saber_frame_set_7) {
             break;
         }
         map_entity->frameTable = saber_frame_set_7;

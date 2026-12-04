@@ -207,7 +207,7 @@ void cast_maximum_spell_with_child_sprite(ActorRecord *actor, ObjectPosition *mo
                 ((S_801728B4_0 *)actor)->unk_A0 = NULL;
             }
         }
-        if ((sprite->unk_04 == 4 && (sprite->flags & 0x1000)) ||
+        if ((sprite->frame_index == 4 && (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags = (u16) (sprite->flags | 0x800);
             actor->action_timer = 3U;

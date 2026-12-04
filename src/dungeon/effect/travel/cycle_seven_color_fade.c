@@ -244,7 +244,7 @@ void cycle_seven_color_fade(B28_818B6AFC_FxEffect *effect, ObjectPosition *rende
 
    /* packet in func_80024790 */
 
-   /* arg1 in func_80024790 */
+
 
 /* Projects a textured color-gradient quad and links it into the ordering table if its depth is in range. */
 s32 draw_indexed_shaded_quad(s32 texture_index, SpriteFrameState *color_source_arg)
@@ -587,7 +587,7 @@ void create_randomized_radial_band_effect(B28_818B77D4_Arg0818B77D4 *source, B28
     }
 }
 
-/* Per-frame update for the four-phase spark effect: drift, tint ramp, hold, then mark the owner finished. */
+/* Per-frame update for the four-phase spark effect: drift, tint ramp, hold, then flag itself for removal once its animation ends. */
 void update_seven_color_spark_effect(B28_818B78E8_S818B78E8_Obj *obj, ObjectPosition *motion, SpriteFrameState *gfx) {
     s32 variant_index;
     s16 fade;

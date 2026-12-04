@@ -342,6 +342,7 @@ void render_rotated_effect_quads(SignedPair16 *screen_pos, OrbChildEffect *effec
         packet = (POLY_FT4 *) ((u32 *) packet + 3);
         *end_tag = ((*end_tag) & 0xFF000000) | ((s32) restore_arg);
     }
+    /* The preceding packet link leaves restore_arg available. The SDK PopMatrix takes no arguments. */
     PopMatrix();
     packet_low = (s32) ((u16) ((s32) packet));
     context_addr = (u8 *) render_state + (packet_low & 0x10000);

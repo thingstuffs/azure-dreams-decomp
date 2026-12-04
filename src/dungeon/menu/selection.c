@@ -169,18 +169,19 @@ void *initialize_variant_packet(ovl_1831370_81811708_Packet *packet, s32 variant
    its end bit. */
 void set_descriptor_fields_and_flag(void *descriptor)
 {
+    ovl_1831370_81811708_Packet *packet = (ovl_1831370_81811708_Packet *)descriptor;
     s32 saved_settings;
     s32 settings;
 
     saved_settings = 0x8040F0;
-    *(s8 *)((u8 *)descriptor + 1) = 0x28;
+    packet->unk1 = 0x28;
     settings = *&saved_settings;
-    *(s8 *)((u8 *)descriptor + 3) = 0x18;
-    *(s8 *)((u8 *)descriptor + 0xA) = 7;
-    *(s8 *)((u8 *)descriptor + 2) = 0;
-    *(s8 *)((u8 *)descriptor + 0xB) = 2;
-    *(s32 *)((u8 *)descriptor + 4) = settings;
-    *(u8 *)descriptor |= 0x80;
+    packet->unk3 = 0x18;
+    packet->unkA = 7;
+    packet->unk2 = 0;
+    packet->unkB = 2;
+    packet->unk4 = settings;
+    packet->unk0 |= 0x80;
 }
 
 /*
@@ -229,13 +230,13 @@ void initialize_object_destination_fields(ovl_1831370_81811878_Source *src, ovl_
     *dst->dst4 = &src->word2C;
     position_text_editor_cursor(dst, 0);
     *dst->dst8 = &src->word20;
-    dst->dstC->unk0 = func_8004DC14(src->word14, 0);
+    dst->dstC->unk0 = func_8004DC14(src->text, 0);
     dst->dstC->unk4->unk8 = 0x68;
     dst->dstC->unk4->unkA = 0x88;
 }
 
 /* Stores the selected type and values, initializes both descriptors, and starts the opening animation. */
-void initialize_selection_child_type(void *recordFields, ObjectNodeHeader *recordValue2C, s32 typeCode, s32 recordValue24) {
+void initialize_selection_child_type(void *recordFields, ObjectNodeHeader *recordValue2C, s32 typeCode, char *text) {
     ovl_1831370_818119A0_S_800269A0_0 *record = recordFields;
     s32 isType13;
 
@@ -244,7 +245,7 @@ void initialize_selection_child_type(void *recordFields, ObjectNodeHeader *recor
     record->unk_10 = isType13;
     initialize_variant_packet(recordFields + 0x20, isType13);
     set_descriptor_fields_and_flag(recordFields + 0x2C);
-    record->unk_14 = recordValue24;
+    record->text = text;
     record->unk_1C = recordValue2C;
     NODE_HEADER(recordFields)->update_callback = step_menu_open_animation;
 }
@@ -253,8 +254,8 @@ void initialize_selection_child_type(void *recordFields, ObjectNodeHeader *recor
  * Initializes object phase data, binds its three embedded owner blocks, and fills the linked
  * destination fields.
  */
-void initialize_selection_child_state(void *state, ObjectNodeHeader *parent, s32 type, s32 config) {
-    initialize_selection_child_type(state, parent, type, config);
+void initialize_selection_child_state(void *state, ObjectNodeHeader *parent, s32 type, char *text) {
+    initialize_selection_child_type(state, parent, type, text);
     copy_display_defaults_to_menu_parts(state, state + 0x60, state + 0x38, state + 0x48);
     initialize_object_destination_fields(state, ((ovl_1831370_818119A0_S_800269A0_0 *)state)->unk_70);
 }
@@ -277,7 +278,7 @@ s32 allocate_menu_part_handle(void *object)
 }
 
 /* Creates a selection menu child with widget data and drawing, marking failed allocations for removal. */
-void *create_selection_child_object(ObjectNodeHeader *parent_object, s32 type_code, s32 config_value) {
+void *create_selection_child_object(ObjectNodeHeader *parent_object, s32 type_code, char *text) {
     ObjectNodeHeader *object;
     u8 *state;
 
@@ -287,7 +288,7 @@ void *create_selection_child_object(ObjectNodeHeader *parent_object, s32 type_co
         if (allocate_menu_part_handle(state) != 0) {
             object->sprite =((u8*)object )  + 0x80;
             *(s32 *)(state + 0x6C) = (s32)build_menu_selection_chain(*(S_800491F4 ***)(state + 0x70));
-            initialize_selection_child_state(state, parent_object, type_code, config_value);
+            initialize_selection_child_state(state, parent_object, type_code, text);
             register_node(object, draw_tinted_node_sprites_scratch);
         } else {
             flag_object_for_removal(*(unsigned short **)(state + 0x74));
@@ -347,16 +348,16 @@ s32 has_text_editor_content(s32 object_addr) {
     s32 has_content;
     u8 first_byte;
     u8 default_first;
-    ovl_1831370_81811C20_S_80026C20_0 *pair_info;
-    void *pair_data;
-    ovl_1831370_81811C20_S_80026C20_1 *pair;
+    TextEditorChild *editor;
+    const u8 *pair_data;
+    const u8 *pair;
     u8 *default_pair;
 
     has_content = 0;
     if (object_addr != 0) {
-        pair_info = object_addr + 0x20;
+        editor = NODE_BODY((unsigned long)object_addr);
         pair_count = 9;
-        if (pair_info->unk_0C == 0x13) {
+        if (editor->item_category == 0x13) {
             pair_count = 6;
         }
         byte_count = pair_count * 2;
@@ -365,17 +366,17 @@ s32 has_text_editor_content(s32 object_addr) {
             default_pair = text_editor_empty_pair;
             compare_space = 0x20;
             loop_bound = byte_count;
-            pair_data = pair_info->unk_14;
+            pair_data = (const u8 *)editor->text;
             default_first = text_editor_empty_pair[0];
 next_pair:
             pair = pair_data + byte_offset;
-            first_byte = pair->unk_00;
+            first_byte = pair[0];
             if (first_byte != 0) {
                 if (((first_byte != default_first) ||
-                     (pair->ovl_1831370_81811C20_unk_01 !=
+                     (pair[1] !=
                       default_pair[1])) &&
                     ((first_byte != compare_space) ||
-                     (pair->ovl_1831370_81811C20_unk_01 != first_byte))) {
+                     (pair[1] != first_byte))) {
                     has_content = 1;
                 }
                 byte_offset += 2;

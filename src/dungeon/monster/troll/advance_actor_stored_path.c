@@ -1,3 +1,4 @@
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "dungeon/actor/lifecycle.h"
 #include "dungeon/monster/troll.h"
 #include "shared/entity.h"

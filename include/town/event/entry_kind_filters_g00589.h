@@ -8,7 +8,6 @@ struct DungeonItemEntry;
 #include "script_symbols.h"
 #include "engine/object/test_resident_bitmap_bit_api.h"
 
-#define FIELD_U8(p, off) (*(u8 *)((u8 *)(p) + (off)))
 
 #include "slus.h"
 extern s8 town_query_item_types[];

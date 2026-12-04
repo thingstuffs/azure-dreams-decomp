@@ -4,7 +4,7 @@
 #include "town/data.h"
 
 
-/* Clears D_80082688 and initializes the object's unk_6E field to 0x400. */
+/* Clears person_slot_reset_byte and sets origin_heading to 0x400. */
 void reset_person_slot_flag_and_angle(TownObjectRecord *object) {
     person_slot_reset_byte = 0;
     object->origin_heading = 0x400;

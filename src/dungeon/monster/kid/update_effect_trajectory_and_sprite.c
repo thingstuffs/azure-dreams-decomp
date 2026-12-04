@@ -47,7 +47,7 @@ void update_effect_trajectory_and_sprite(void *effect_arg, MovingPosition *posit
     case 0:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & 0x6000) {
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
         sprite->color.word += 0xFFE7E7E8;

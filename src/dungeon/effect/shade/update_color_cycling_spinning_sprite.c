@@ -10,7 +10,7 @@
 
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 /* Advance effect motion, color, rotation, and size, and flag lifetime expiration. */
 void update_color_cycling_spinning_sprite(ScaledRotationEffectBody *effect, void *motion_data, SpriteFrameState *sprite) {
     s16 size;

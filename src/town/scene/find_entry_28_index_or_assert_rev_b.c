@@ -7,11 +7,11 @@
 
 
 
-   /* arg0 in func_806D2AB0 */
+
 
    /* ptr in func_806D2AB0 */
 
-   /* (offset - index) * 4 + (u8 *)arg0 in func_806D2AB0 */
+
 
 
 #include "shared/object_node.h"

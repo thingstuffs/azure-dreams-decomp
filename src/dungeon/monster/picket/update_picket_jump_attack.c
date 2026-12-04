@@ -19,7 +19,6 @@
 
 typedef struct Node Node;
 
-extern u8 picket_action_resume_address[];
 
 /* Updates movement animation and settles the actor at its target tile. */
 void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor)
@@ -51,7 +50,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         body->action_phase++;
         return;
     case 1:
-        if ((sprite->unk_04 == state &&
+        if ((sprite->frame_index == state &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
             play_sound_if_enabled(0x808);
@@ -104,7 +103,7 @@ void update_picket_jump_attack(ActorRecord *body, ObjectPosition *motion, Sprite
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        body->unk_8C.address = picket_action_resume_address;
+        body->unk_8C.handler = update_picket_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         if (actor->pending_turn_updates == 0) {

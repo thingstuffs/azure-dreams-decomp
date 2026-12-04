@@ -17,20 +17,15 @@
 #define NULL 0
 #endif
 
-typedef struct {
-    s32 words[3];
-} TableEntry;
-
 extern void * create_offset_sprite_object_with_z();
 
-extern TableEntry linked_effect_direction_entries[];
 
 /* Creates six linked effects at an offset from the origin and initializes their points. */
 void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos, void *effect_param, SpriteFrameState *source)
 {
     SVECTOR offset;
     void (*callback)(ActorTrailWork *, ObjectPosition *, SpriteFrameState *);
-    TableEntry *effect_entry;
+    SpritePartTexture *effect_entry;
     s32 effect_index;
     s32 point_index;
     u16 coord_xz;

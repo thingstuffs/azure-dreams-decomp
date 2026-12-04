@@ -298,7 +298,7 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
             work->frame_entry = countdown_sprite_entries;
             copy_value = ((S_81850800_10 *)countdown_sprite_entries)->unk_04;
             spawn_color |= 0x8080;
-            work->unk_04 = 0;
+            work->frame_index = 0;
             work->frame_ticks = 0;
             work->color.word = spawn_color;
             work->source = copy_value;
@@ -340,7 +340,7 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
                     work->frame_entry = countdown_sprite_entries;
                     copy_value = ((S_81850800_10 *)countdown_sprite_entries)->unk_04;
                     spawn_color |= 0x6060;
-                    work->unk_04 = 0;
+                    work->frame_index = 0;
                     work->frame_ticks = 0;
                     work->color.word = spawn_color;
                     work->source = copy_value;
@@ -373,7 +373,7 @@ void decrement_flagged_item_parameters(S_81850800_0 *owner, S_81850800_7 *motion
                         work->flags |= 0xC;
                         copy_value = particle_anim->unk_04;
                         color |= 0x8080;
-                        work->unk_04 = 0;
+                        work->frame_index = 0;
                         work->frame_ticks = 0;
                         work->color.word = color;
                         work->source = copy_value;
@@ -468,7 +468,7 @@ void delay_and_fade_particle(void *effect, void *position, void *primitive)
     case 1:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & 0x6000) {
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
         motion->x.v += motion->velocity_x.v;

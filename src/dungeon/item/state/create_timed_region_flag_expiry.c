@@ -5,7 +5,7 @@
 
 
 
-/* Creates an object with the D_800C4E00 table and initializes its payload fields. */
+/* Allocates a scene-list node, installs tick_region_flag_expiry and initializes its payload. */
 void *create_timed_region_flag_expiry(s32 unused0, s32 unused1, s32 unused2, s16 payloadValueA, s16 payloadValueC) {
     ObjectNodeHeader *object;
     RegionFlagExpiryBody *payload;

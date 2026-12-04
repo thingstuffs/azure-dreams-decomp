@@ -91,7 +91,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
             sprite->color.c.r = work->view.tint.parts.tint_r;
             sprite->color.c.g = work->view.tint.parts.tint_g;
             blue = work->view.tint.parts.tint_b;
-            sprite->source = (void *)(unsigned long)(part_index + 0xA);
+            ((LitMeshSprite *)sprite)->mesh_index = (part_index + 0xA);
             sprite->color.c.b = blue;
             motion = node->position;
             motion->x.v = position->x.v;
@@ -204,7 +204,7 @@ void create_map_particle_effect(TownObjectRecord *parent, ObjectPosition *positi
         palette_blue = g_game_work.view.tint.parts.tint_b;
         sprite->color.c.b = palette_blue;
         motion = node->position;
-        sprite->source = (void *)(unsigned long)9;
+        ((LitMeshSprite *)sprite)->mesh_index = 9;
         motion->x.v = position->x.v;
         position_y = position->y.v;
         motion->z.v = 0;

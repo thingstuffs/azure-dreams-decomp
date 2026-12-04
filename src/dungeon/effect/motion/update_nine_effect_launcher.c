@@ -117,7 +117,7 @@ update_dimming:
     image_tint_update_count = 0;
     return;
 }
-/* Warning: struct S_8003E2D8 is not defined (only forward-declared) */
+/* Places the launcher on its owner, brightens it, spawns nine linked effects, then fades out. */
 
 void update_nine_effect_launcher(EllipseEffectBody *entity, ObjectPosition *position, SpriteFrameState *sprite)
 {
@@ -1096,10 +1096,10 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             visual->color.c.g = visual->color.c.g + 8;
             visual->color.c.b = visual->color.c.b + 8;
         }
-        set_camera_track_target((u8 *) effect - 0x20, motion, 8, 0x300);
+        set_camera_track_target(NODE_HEADER(effect), motion, 8, 0x300);
         step_and_clamp_entry_index(visual, &effect->frame_step, effect->min_frame, effect->max_frame);
         copy_anim_entry_and_widen_fields(&effect->frame, visual->frame_entry);
-        frame = visual->unk_04;
+        frame = visual->frame_index;
         if ((s8) frame == effect->max_frame) {
             frame_step = -1;
             effect->frame_step = frame_step;
@@ -1108,7 +1108,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
             effect->frame_step = frame_step;
         }
         spawn_random_motion_particles(motion->x.w.i, motion->y.w.i,
-            motion->z.w.i, (s16) effect->heading, homing_effect_frame_particle_counts[visual->unk_04]);
+            motion->z.w.i, (s16) effect->heading, homing_effect_frame_particle_counts[visual->frame_index]);
         effect->update_count = (u16) (effect->update_count + 1);
         return;
     }
@@ -1153,7 +1153,7 @@ void update_homing_effect_and_attached_copies(LinkedHomingEffectBody *effect, Ob
     visual->offset_x = actor_sprite->offset_x;
     visual->color.word = actor_sprite->color.word;
     if (linked_homing_part_animated_flags[effect->part_index] != 0) {
-        set_animation_entry_address(visual, actor_sprite->unk_04);
+        set_animation_entry_address(visual, actor_sprite->frame_index);
         copy_anim_entry_and_widen_fields(&effect->frame, visual->frame_entry);
     }
     effect->update_count = (u16) (effect->update_count + 1);
@@ -1319,7 +1319,7 @@ void select_sprite_entry_and_clear_flags(SpriteFrameState *sprite, s16 entry_ind
     LauncherAnimationSlot *slot;
     AnimEntry *entries;
 
-    sprite->unk_04 = entry_index;
+    sprite->frame_index = entry_index;
     sprite->frame_ticks = 0;
     slot = sprite->source;
     entries = slot->entries;
@@ -1333,26 +1333,26 @@ void step_and_clamp_entry_index(SpriteFrameState *sprite, s16 *index_step, s32 m
     s16 step;
     u32 clamp_flags;
     s8 index;
-    s32 initial_index = sprite->unk_04;
+    s32 initial_index = sprite->frame_index;
     LauncherAnimationSlot *slot = sprite->source;
 
     sprite->frame_entry = &slot->entries[initial_index];
     step = *index_step;
     if (step > 0) {
-        sprite->unk_04++;
+        sprite->frame_index++;
     } else if (step < 0) {
-        sprite->unk_04--;
+        sprite->frame_index--;
     }
-    index = sprite->unk_04;
+    index = sprite->frame_index;
     if (index < (s16)min_index) {
         clamp_flags = sprite->flags | 0x4000;
-        sprite->unk_04 = min_index;
+        sprite->frame_index = min_index;
         sprite->flags = clamp_flags;
         return;
     }
     if (index > (s16)max_index) {
         clamp_flags = sprite->flags | 0x4000;
-        sprite->unk_04 = max_index;
+        sprite->frame_index = max_index;
         sprite->flags = clamp_flags;
         return;
     }
@@ -1439,68 +1439,66 @@ ActorRecord *find_eligible_nearby_entity(TileObject *source_entity)
 
 /* Eases the camera toward its tracked object, blends the vertical view offset, and damps horizontal
    view offsets. */
-void ease_launcher_camera(void *tracker) {
+void ease_launcher_camera(TrackedCameraWork *tracker) {
     s16 blend_ticks;
     s16 next_ticks;
-    ovl_19a332c_81984D4C_S_81984D4C_2 *target;
+    ObjectPosition *target;
     GameView *state;
-    ovl_19a332c_81984D4C_S_81984D4C_3 *z_pending;
 
-    blend_ticks = (*(s16 *)((u8 *)tracker + 0x24));
+    blend_ticks = tracker->transition_frames_left;
     state = &g_game_work.view;
     if (blend_ticks > 0) {
-        state->view_offset.parts.view_offset_z = (u16) ((u16)state->view_offset.parts.view_offset_z) + ((s32) ((*(s16 *)((u8 *)tracker + 0x26))
+        state->view_offset.parts.view_offset_z = (u16) ((u16)state->view_offset.parts.view_offset_z) + ((s32) (tracker->target_view_offset_z
             - state->view_offset.parts.view_offset_z) / blend_ticks);
     }
-    next_ticks = (u16) (*(s16 *)((u8 *)tracker + 0x24)) - 1;
-    (*(s16 *)((u8 *)tracker + 0x24)) = next_ticks;
+    next_ticks = (u16) tracker->transition_frames_left - 1;
+    tracker->transition_frames_left = next_ticks;
     if (next_ticks < -0x80) {
-        (*(s16 *)((u8 *)tracker + 0x24)) = -0x80;
+        tracker->transition_frames_left = -0x80;
     }
     if (camera_transition_timer != 0) {
         camera_transition_timer--;
     }
-    (*(u16 *)((u8 *)tracker + 4)) = (u16) ((ovl_19a332c_81984D4C_S_81984D4C_4 *)((*(void **)((u8 *)tracker + 0xC))))->unk_02;
-    target = (*(void **)((u8 *)tracker + 0xC));
-    (*(u16 *)((u8 *)tracker + 6)) = (u16) target->unk_06;
-    (*(u16 *)((u8 *)tracker + 8)) = (u16) target->unk_0A;
-    state->camera_position.camera_position_x = (u16) ((u16)state->camera_position.camera_position_x) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 4)) - state->camera_position.camera_position_x) >> 2);
-    state->camera_position.camera_position_y = (u16) ((u16)state->camera_position.camera_position_y) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 6)) - state->camera_position.camera_position_y) >> 2);
-    z_pending = (ovl_19a332c_81984D4C_S_81984D4C_3 *)launcher_camera_z_ease_pending_flag;
-    if (z_pending->unk_00 != 0) {
-        state->camera_position.camera_position_z = (u16) ((u16)state->camera_position.camera_position_z) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 8)) - state->camera_position.camera_position_z)
+    tracker->target_x = tracker->target->x.w.i;
+    target = tracker->target;
+    tracker->target_y = target->y.w.i;
+    tracker->target_z = target->z.w.i;
+    state->camera_position.camera_position_x = (u16) ((u16)state->camera_position.camera_position_x) + ((s32) (tracker->target_x - state->camera_position.camera_position_x) >> 2);
+    state->camera_position.camera_position_y = (u16) ((u16)state->camera_position.camera_position_y) + ((s32) (tracker->target_y - state->camera_position.camera_position_y) >> 2);
+    if (launcher_camera_z_ease_pending_flag[0] != 0) {
+        state->camera_position.camera_position_z = (u16) ((u16)state->camera_position.camera_position_z) + ((s32) (tracker->target_z - state->camera_position.camera_position_z)
             >> 2);
     }
-    z_pending->unk_00 = state->camera_position.camera_position_z != (s16) (*(u16 *)((u8 *)tracker + 8));
+    launcher_camera_z_ease_pending_flag[0] = state->camera_position.camera_position_z != tracker->target_z;
     state->view_offset.parts.view_offset_x = (u16) ((s32) (((u16)state->view_offset.parts.view_offset_x) << 0x10) >> 0x12);
     state->view_offset.parts.view_offset_y = (u16) ((s32) (((u16)state->view_offset.parts.view_offset_y) << 0x10) >> 0x12);
 }
 
 /* Sets camera tracking mode 13, its target and timing, installs the tracking callback, and returns change flags. */
-s32 set_camera_track_target(s32 unused, s32 state_key, s32 value, s16 secondary_value) {
+s32 set_camera_track_target(ObjectNodeHeader *unused, ObjectPosition *state_key, s32 value, s16 secondary_value) {
     GameView *state = &g_game_work.view;
-    ovl_19a332c_81984E94_S_8191696C_state *substate = (ovl_19a332c_81984E94_S_8191696C_state *)&state->slot[0].unk_04;
+    TrackedCameraWork *substate = (TrackedCameraWork *)&state->slot[0].unk_04;
     void *next_field = ((u8 *)&state->slot[0].unk_04 + 4);
     s16 saved_value;
-    s32 previous_key;
+    ObjectPosition *previous_key;
     s32 change_flags;
 
-    previous_key = substate->unkC4;
-    substate->unkC4 = state_key;
-    substate->unkE0 = 0;
-    substate->field_B8 = next_field;
+    previous_key = substate->target;
+    substate->target = state_key;
+    substate->unk_28 = 0;
+    substate->payload_start = next_field;
     saved_value = value;
     change_flags = previous_key != state_key;
-    if (substate->unkCC != 9) {
+    if (substate->mode != 9) {
         change_flags |= 2;
     }
-    substate->unkCC = 0xD;
-    substate->unkD0 = 0;
-    substate->unkDE = secondary_value;
+    substate->mode = 0xD;
+    substate->unk_18 = 0;
+    substate->target_view_offset_z = secondary_value;
     state->slot[0].callback = (void *)ease_launcher_camera;
     if (change_flags & 1) {
         camera_transition_timer = saved_value;
     }
-    substate->unkDC = value;
+    substate->transition_frames_left = value;
     return change_flags;
 }

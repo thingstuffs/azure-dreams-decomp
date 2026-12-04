@@ -1,6 +1,6 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "slus.h"
-/* cfail-repair: recovered external dispatch table */
+/* The blink updater uses the external dispatch table. */
 #include "common.h"
 #include "dungeon/monster/beldo_large.h"
 #include "shared/object_flags.h"

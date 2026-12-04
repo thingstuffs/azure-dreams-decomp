@@ -10,7 +10,7 @@
 #include "shared/entity.h"
 #include "records/Rec_D_80082E80.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "dungeon/player/object/action_state.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/actor.h"

@@ -305,7 +305,7 @@ case 2:
             ((ActorRecord *)replacement)->facing = angle;
             offset = ((g_game_work.view.camera_rotation.parts.viewAngle + (s16)angle + 0x100) >> 9) & 7;
             select_indirect_table_entry(entity_data, ((u8 *)entity_data->frameTable)[offset],
-                          entity_data->unk_04);
+                          entity_data->frame_index);
             data_flags = entity_data->flags;
             sprite_resource_base = dungeon_resource_buffer;
             entity_data->flags = data_flags & 0xFFFE;

@@ -19,7 +19,7 @@ void update_transform_motion_page(TownObjectRecord *object_data, ObjectPosition 
     }
     init_scene_node_mode_1(object_data, motion, get_transform_entry_by_index(0));
     object_data->state_callback.as_pv = &D_800C2A10;
-    object_data->unk_16 = (s16) ((((u16)object_data->heading) - 0x800) & 0xFFF);
+    object_data->angle = (s16) ((((u16)object_data->heading) - 0x800) & 0xFFF);
 }
 
 /* Update the object's state value according to whether the pair check returns zero. */
@@ -27,7 +27,7 @@ void update_transform_state_value(TownObjectRecord *object) {
     CollisionBounds *bounds;
     s32 result;
 
-    result = is_angle_within_tolerance(D_800FE4A6, object->unk_16);
+    result = is_angle_within_tolerance(D_800FE4A6, object->angle);
     if (result != 0) {
         bounds = get_transform_entry_by_index(0);
     } else {

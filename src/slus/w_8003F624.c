@@ -3,9 +3,10 @@
 #include "sdk/libcd.h"
 #include "slus.h"
 
-/* D_800814D4 uses a GP-relative scalar store. CdControlB's parameter
- * address uses D_800814D3[1], an external address view of the
- * adjacent byte within the observed two-byte D3 access span. */
+/*
+ * cd_command_mode_byte is stored separately. CdControlB takes the address of that byte through
+ * cd_command_phase[1] to preserve the placed address calculation.
+ */
 
 /* Tries CD mode 0x84 up to 16 times, increments retry counters on failure, then waits. */
 void cd_set_mode_with_retry(void) {

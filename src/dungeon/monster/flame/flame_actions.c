@@ -203,7 +203,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
     sprite_data = ((R06_80170BB8_S_80170BB8_2 *)(part_base + 0x28));
     if (global_flags & 0x2000) {
         callback = actor->unk_8C.run;
-        if (callback == (R06_80170BB8_Callback)((u8 *)dispatch_flame_actions)) {
+        if (callback == (R06_80170BB8_Callback)dispatch_flame_actions) {
             callback(actor, motion, entity, actor);
         } else {
             actor->movement_queue_state &= 0x7F;
@@ -326,7 +326,7 @@ void update_flame_motion_and_facing(ActorRecord *actor, ObjectPosition *motion, 
                     if (actor->sprite_direction != (view_dir = (s16)state_index)) {
                         select_indirect_table_entry(entity,
                                       (*((((u8 *)entity->frameTable)) + view_dir)),
-                                      entity->unk_04);
+                                      entity->frame_index);
                         actor->sprite_direction = state_index;
                     }
 
@@ -2844,7 +2844,7 @@ void advance_flame_transition(ActorRecord *action, ObjectPosition *position, Spr
             replacement_sprite = NODE_HEADER(replacement)->sprite;
             heading = (g_game_work.view.camera_rotation.parts.viewAngle + replacement->facing + 0x100) >> 9;
             heading &= 7;
-            select_indirect_table_entry(replacement_sprite, ((u8 *)replacement_sprite->frameTable)[heading], replacement_sprite->unk_04);
+            select_indirect_table_entry(replacement_sprite, ((u8 *)replacement_sprite->frameTable)[heading], replacement_sprite->frame_index);
             replacement_sprite->flags &= 0xFFFE;
         }
 

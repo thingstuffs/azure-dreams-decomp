@@ -5,11 +5,11 @@
 #include "slus.h"
 #include "slus/data.h"
 
-/* D_80073828: short flag array (established in code.c: index 0 set by func_8005ACD0). */
+/* audio_voice_drain_suppressed: short flag array (established in code.c: index 0 set by set_sound_flag_update_suppression). */
 
-/* D_80073734: s32 count array (established elsewhere; index 0 = active-entry count). */
+/* audio_voice_count: s32 count array (established elsewhere; index 0 = active-entry count). */
 
-/* D_80073740: s32 flag-value array, one entry per D_80085458 slot. */
+/* audio_voice_masks: s32 flag-value array, one entry per audio_voice_records slot. */
 
 /* Advance active entry counters, drain ready flags, and apply the combined flags unless suppressed. */
 void drain_ready_sound_voice_flags(void)

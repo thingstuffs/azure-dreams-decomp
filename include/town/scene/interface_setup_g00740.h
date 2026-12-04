@@ -12,7 +12,6 @@
 
 struct TownObjectSet;
 
-#define FIELD(expr, type_ptr, offset) (*(type_ptr)((u8 *)(expr) + (offset)))
 
 extern s32 hospital_random_entry_index;
 extern ScenePositionEntry hospital_random_response_entries[];

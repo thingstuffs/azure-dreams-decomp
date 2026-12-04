@@ -14,7 +14,6 @@
 #include "dungeon/monster/picket.h"
 #include "dungeon/monster/picket_frames.h"
 
-extern u8 picket_action_resume_address[];
 
    /*
  * Plays sound 0x50C, creates the display effect, and waits for the countdown or animation
@@ -56,7 +55,7 @@ void show_picket_held_item(ActorRecord *action, ObjectPosition *context, SpriteF
     select_sprite_entry(animation,
         (*(u8 **)&animation->frameTable)[((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7],
         0);
-    action->unk_8C.address = picket_action_resume_address;
+    action->unk_8C.handler = update_picket_behavior;
     advance_status_timers(entity);
     entity->pending_turn_updates = 0;
     entity->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

@@ -27,9 +27,9 @@ typedef struct S_81809800_0 {
 typedef struct S_81809800_1 {
     u8 pad_00[0xC];
     void * unk_0C;
-} S_81809800_1;   /* ((index * 4) + temp_v1) in func_80025014 */
+} S_81809800_1;
 
-   /* arg1 in func_80025014 */
+
 
 typedef struct S_81809800_3 {
     u8 pad_00[0x8];
@@ -41,9 +41,9 @@ typedef struct S_81809800_4 {
     Fixed1616 unk_04;
 } S_81809800_4;   /* temp_a2 in func_80025014 */
 
-   /* arg2 in func_80025014 */
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
+
 
 /* Move the position toward the selected target and update the blink flag. */
 
@@ -57,22 +57,22 @@ typedef struct S_80025170_0 {
 
 /* Allocates an object and initializes its sprite and user data. */
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 typedef struct S_8002520C_23 {
     u8 pad_00[0x2094];
     u16 unk_2094;
-} S_8002520C_23;   /* ((temp_a0_8 * 2) + counter_page) in func_8002520C */
+} S_8002520C_23;
 
 typedef struct S_8002520C_24 {
     u8 pad_00[0xC];
     void * unk_0C;
-} S_8002520C_24;   /* ((((S_8002520C_0 *)arg0)->unk_26 * 4) + arg0) in func_8002520C */
+} S_8002520C_24;
 
 typedef struct S_8002520C_25 {
     u8 pad_00[0xB6];
     s16 unk_B6;
-} S_8002520C_25;   /* ((S_8002520C_24 *)(((((S_8002520C_0 *)arg0)->unk_26 * 4) + arg0)))->unk_0C in func_8002520C */
+} S_8002520C_25;
 
 typedef struct S_8002520C_0_pre {
     u16 unk_00;
@@ -90,7 +90,7 @@ typedef struct S_8002520C_0 {
     s16 unk_22;
     s16 unk_24;
     s16 unk_26;
-} S_8002520C_0;   /* arg0 in func_8002520C */
+} S_8002520C_0;
 
 
 
@@ -256,7 +256,7 @@ typedef struct S_80025C94_5 {
 typedef struct S_80025C94_6 {
     u8 pad_00[0x2094];
     u16 unk_2094;
-} S_80025C94_6;   /* (s8 *)temp_table + (((S_80025C94_0 *)temp_s0)->unk_6A * 2) in func_80025C94 */
+} S_80025C94_6;
 
 typedef struct S_80025C94_7_pre {
     void * unk_00;
@@ -266,29 +266,29 @@ typedef struct S_80025C94_7_pre {
 typedef struct S_80025C94_7 {
     u8 pad_00[0x26];
     s16 unk_26;
-} S_80025C94_7;   /* ((S_80025C94_0 *)temp_s0)->unk_58 in func_80025C94 */
+} S_80025C94_7;
 
 /* Updates an object's fade and position, draws it, and restores its color. */
 
 typedef struct S_800260C8_4 {
     u8 pad_00[0xC];
     void * unk_0C;
-} S_800260C8_4;   /* ((temp_a0 * 4) + temp_v1) in func_800260C8 */
+} S_800260C8_4;
 
 typedef struct S_800260C8_5 {
     u8 pad_00[0xC];
     void * unk_0C;
-} S_800260C8_5;   /* ((temp_v0 * 4) + ((S_800260C8_1 *)arg0)->unk_20) in func_800260C8 */
+} S_800260C8_5;
 
 typedef struct S_800260C8_6 {
     u8 pad_00[0xB6];
     s16 unk_B6;
-} S_800260C8_6;   /* ((S_800260C8_4 *)(((temp_a0 * 4) + temp_v1)))->unk_0C in func_800260C8 */
+} S_800260C8_6;
 
 typedef struct S_800260C8_7 {
     u8 pad_00[0xC];
     void * unk_0C;
-} S_800260C8_7;   /* ((S_800260C8_5 *)(((temp_v0 * 4) + ((S_800260C8_1 *)arg0)->unk_20)))->unk_0C in func_800260C8 */
+} S_800260C8_7;
 
 typedef struct ResidentPage {
     u8 pad0[0x2094];
@@ -303,7 +303,7 @@ typedef struct S_800260C8_0 {
 typedef struct S_800260C8_1 {
     u8 pad_00[0x20];
     void * unk_20;
-} S_800260C8_1;   /* arg0 in func_800260C8 */
+} S_800260C8_1;
 
 typedef struct S_800260C8_2 {
     u8 pad_00[0x24];
@@ -471,13 +471,6 @@ typedef struct {
 } MenuMeshCell;
 
 typedef struct {
-    u8 pad0[4];
-    Face **faces;
-    Vert *vertices;
-    SVECTOR *materials; /* face normals, one per face tex index (NormalColorCol input) */
-} Geometry;
-
-typedef struct {
     u8 pad0[8];
     ObjectNodeHeader *main;
     ObjectNodeHeader *extra[2];
@@ -539,7 +532,7 @@ void render_camera_facing_sprite(ObjectPosition *position, SpriteFrameState *spr
 s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *owner_arg);
 
 extern void advance_sprite_animation_and_textures(void *, s16, void *, void *);
-void select_record_entry_and_value(void *state, void *entries, short index);  /* extern */
+#include "shared/sprite_source.h"
 #include "slus/menu_effect_sprite_entries.h"
 #include "sdk/libgpu.h"
 void append_packed_action_record(void *object_ptr, s32 action_code, s32 payload, s32 extra_byte);      /* extern */

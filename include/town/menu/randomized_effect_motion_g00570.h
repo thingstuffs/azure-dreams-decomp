@@ -25,11 +25,9 @@ typedef struct RandomizedEffectMotionBody {
     /* 0x34 */ s32 velocity_z;
 } RandomizedEffectMotionBody;
 
-extern void select_record_entry_and_value(void *,void *, s32);
+#include "engine/graphics/sprite_animation.h"
 extern s16 randomized_effect_base_angles[];
 extern u8 *randomized_effect_sprite_sources[];
-/* extern */
-void advance_sprite_animation_and_textures(void *entity);
 /* extern */
 extern void decrease_primitive_brightness_and_mark_cleanup(RandomizedEffectMotionBody *state,
                                                  ObjectPosition *unused_context, SpriteFrameState *appearance);

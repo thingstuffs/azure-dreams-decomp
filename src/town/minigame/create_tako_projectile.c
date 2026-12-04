@@ -38,7 +38,7 @@ void create_tako_projectile(TakoProjectileBody *init_data, s32 pos_y, s32 unused
         entity->scale_y = 0x1000;
         entity->scale_x = 0x1000;
         entity->source = tako_particle_sprite_data;
-        entity->unk_04 = 0;
+        entity->frame_index = 0;
         entity->frame_ticks = 0;
         entity->color.word = 0x00808080;
         entity->flags |= 0x80;

@@ -25,9 +25,9 @@
 
 
 
-   /* the 0x14 bytes before arg0 in apply_holy_beam_tile_item, addressed as arg0[-1] */
+   /* The entity sprite comes from the node before its body. */
 
-   /* entity in apply_holy_beam_tile_item */
+   /* The effect receives an ActorRecord body. */
 
 /* Creates an object at the entity position, updates its state, and decrements the global count. */
 s32 apply_holy_beam_tile_item(ActorRecord *body, DungeonItemEntry *object_data, s16 action_type) {

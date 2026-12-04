@@ -9,6 +9,7 @@
 #include "shared/game_work.h"
 #include "shared/dungeon_status.h"
 #include "engine/cd.h"
+#include "dungeon/monster/killer.h"
 #include "dungeon/actor/status.h"
 #include "dungeon/item.h"
 #include "dungeon/actor.h"
@@ -17,15 +18,6 @@
 
 #include "sdk/abs.h"
 #include "dungeon/monster/killer_frames.h"
-
-typedef struct {
-    u32 x;
-    u32 y;
-    u32 z;
-    s32 dx;
-    s32 dy;
-    s32 dz;
-} VecData;
 
 
 typedef struct {
@@ -36,7 +28,7 @@ typedef struct {
 
 typedef struct ActionState {
     u8 pad_00[0x8C];
-    void *handler;
+    ActorActionHandler handler;
     u8 pad_90[0x08];
     u16 flags;
     u8 pad_9A[0x01];
@@ -89,7 +81,7 @@ typedef struct CreatureState {
 
 typedef struct EffectObject {
     u8 pad_00[0x08];
-    VecData *motion;
+    ObjectPosition *motion;
     void *sprite;
     void *updateData;
     u8 pad_14[0x36];
@@ -104,15 +96,14 @@ typedef struct ObjectHeaderTail {
 
 
 extern void register_node(void *, void *);
-extern void set_record_integer_tile_center(void *, u8, u8);
+#include "dungeon/player/object/set_record_integer_tile_center_api.h"
 #include "dungeon/effect/particle.h"
 
 extern u8 effect_update_tag[];
-extern u8 dungeon_action_resume_address;
 #include "dungeon/data.h"
 
 /* Updates item use, its visual effect, and the actor's return to idle. */
-void update_item_use_effect_and_idle_return(ActionState *actor, VecData *motion, SpriteFrameState *sprite, CreatureState *actor_data)
+void update_item_use_effect_and_idle_return(ActionState *actor, ObjectPosition *motion, SpriteFrameState *sprite, CreatureState *actor_data)
 {
     s16 use_player = 0;
     EffectObject *effect = 0;
@@ -217,9 +208,9 @@ void update_item_use_effect_and_idle_return(ActionState *actor, VecData *motion,
                 }
             }
 
-            sound_pos.x = motion->x >> 16;
-            sound_pos.y = motion->y >> 16;
-            sound_pos.z = motion->z >> 16;
+            sound_pos.x = (u32)motion->x.v >> 16;
+            sound_pos.y = (u32)motion->y.v >> 16;
+            sound_pos.z = (u32)motion->z.v >> 16;
 
             if (!(actor->flags & 0x2000)) {
                 void *new_effect;
@@ -228,7 +219,7 @@ void update_item_use_effect_and_idle_return(ActionState *actor, VecData *motion,
                 actor->effect = new_effect;
                 effect = new_effect;
                 if (effect != 0) {
-                    VecData *effect_motion;
+                    ObjectPosition *effect_motion;
 
                     register_node(effect, project_sprite_chain);
                     effect->updateData = effect_update_tag;
@@ -277,15 +268,15 @@ void update_item_use_effect_and_idle_return(ActionState *actor, VecData *motion,
             actor->phase++;
             return;
         }
-        motion->dz = 0;
-        motion->dy = 0;
-        motion->dx = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         g_dungeon_status.active_actor = 0;
         primary_actor_record->unk_A4.halves.high.u--;
         advance_status_timers(actor_data);
         actor_data->actionsLeft--;
-        actor->handler = &dungeon_action_resume_address;
+        actor->handler = update_dungeon_entity_action_and_facing;
         actor_data->targetY = 0;
         actor_data->targetX = 0;
         actor_data->action &= 0x7FFF;
@@ -305,7 +296,7 @@ void update_item_use_effect_and_idle_return(ActionState *actor, VecData *motion,
             effect = actor->effect;
             *effect->motion = *motion;
         }
-        if ((sprite->unk_04 != 4 ||
+        if ((sprite->frame_index != 4 ||
              !(sprite->flags & 0x1000)) &&
             !(sprite->flags & 0xE000)) {
             return;
@@ -323,16 +314,16 @@ void update_item_use_effect_and_idle_return(ActionState *actor, VecData *motion,
             sprite,
             killer_slot_f_default_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7],
             0);
-        motion->dz = 0;
-        motion->dy = 0;
-        motion->dx = 0;
+        motion->velocity_z.v = 0;
+        motion->velocity_y.v = 0;
+        motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         if ((g_dungeon_status.active_actor) != 0) {
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
-        actor->handler = &dungeon_action_resume_address;
+        actor->handler = update_dungeon_entity_action_and_facing;
         advance_status_timers(actor_data);
         if (((s8)actor_data->actionsLeft) > 0) {
             actor_data->actionsLeft--;

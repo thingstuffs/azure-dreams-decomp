@@ -21,7 +21,7 @@ typedef struct S_800B2FAC_0 {
 struct EntityLinkNode;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-/* Update a flagged target and its tile state, then mark it dirty. */
+/* Award experience for a flagged target, detach it, update its tile flags, then unlink it and flag it for removal. */
 void update_flagged_target_tile(void *unused_0, void *unused_1, void *source_arg, ActorRecord *target) {
     S_800B2FAC_0 *source = source_arg;
     void *target_body;

@@ -49,7 +49,7 @@ typedef struct S_8008FA7C_6 {
 typedef struct S_8008FA7C_7 {
     u8 pad_00[0x1484];
     s32 unk_1484;
-} S_8008FA7C_7;   /* (u8 *)state1_a1 in update_throw_carried_object */
+} S_8008FA7C_7;   /* State one saves and clears the word reached through mask_or_base. */
 
    /* call_arg in update_throw_carried_object */
 

@@ -13,7 +13,7 @@
 #include "engine/graphics.h"
 #include "dungeon/effect/particle/entry_play_sound_if_enabled.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 extern AttachedParticleSteps attached_particle_points;
 #include "dungeon/effect/sprite/directional_entries.h"
 #include "dungeon/effect/motion.h"

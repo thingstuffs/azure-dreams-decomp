@@ -23,6 +23,7 @@ void *spawn_killer_slot_b(s16 spawn_flags, s32 grid_x, s32 grid_y, s16 part_valu
 void *spawn_killer_slot_c(s16 init_flags, s32 pos_x, s32 pos_y, s16 init_value);
 void *spawn_killer_slot_d(s16 setup_bits, s32 grid_x, s32 grid_y, s16 placement_value);
 void *spawn_killer_slot_f(s16 kind_flags, s32 part_value_24, s32 part_value_25, s16 part_value_0a);
+void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_killer_attack_action(ActorRecord *action_state, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor);
 void update_killer_behavior(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *entity);
 s32 validate_direction_and_initialize_action(ActorRecord *action_state, ObjectPosition *action_id, SpriteFrameState *sprite, ActorRecord *actor);
@@ -42,7 +43,6 @@ extern u8 killer_jump_attack_recover_direction_frames[];
 extern u8 killer_jump_attack_strike_direction_frames[];
 extern u8 killer_landing_direction_frames[];
 extern u8 killer_hurt_direction_frames[];
-extern u8 killer_slot_f_action_address[];
 extern u8 killer_spell_direction_frames[];
 
 extern u8 D_80170A7C[];

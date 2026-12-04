@@ -25,7 +25,6 @@ extern u8 garuda_frame_set_1[];
 
 typedef struct S_80047784 S_80047784;
 struct SpriteFrameState;
-extern void select_sprite_entry(void *, s16, s16);
 extern u8 garuda_action_resume_address[];
 
 /* Functions defined in this translation unit. */

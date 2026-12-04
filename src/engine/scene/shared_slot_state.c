@@ -8,6 +8,7 @@
 #include "shared/gpu_packets.h"
 #include "sdk/libgpu_packets.h"
 #include "engine/graphics/sprite_scratch.h"
+#include "slus/display_commands.h"
 
 
 
@@ -113,6 +114,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     s32 path_offset;
     s32 shade;
     s32 colour;
+    long glyph_address;
 
     scratch = SPRITE_SCRATCH;
     render_state = (GpuContext **)g_game_work;
@@ -120,6 +122,7 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     if (scene_sprite_list_initialized == 0) {
         u8 *sprite_slot;
         s32 origin_offset;
+        TexturedCommand *glyph;
         u8 *sprite_ids;
         sprite_index = 0;
         sprite_ids = scene_sprite_glyph_ids;
@@ -129,11 +132,12 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
         sprite_key[1] = 0;
         do {
             sprite_key[0] = *(u8 *)(sprite_index + (unsigned long)sprite_ids);
-            colour = (s32)((u8 *)build_positioned_text_glyphs(sprite_slot, sprite_key, 0));
-            ((s8 *)colour)[3] = origin_offset;
-            ((s8 *)colour)[2] = origin_offset;
+            glyph_address = (long)build_positioned_text_glyphs(sprite_slot, sprite_key, 0);
+            glyph = (TexturedCommand *)glyph_address;
+            glyph->y = origin_offset;
+            glyph->x = origin_offset;
             if (sprite_index == 0) {
-                scene_sprite_list_base = (u8 *)colour;
+                scene_sprite_list_base = glyph;
             }
             sprite_index++;
             sprite_slot += 0xC;
@@ -150,8 +154,8 @@ void draw_cd_wait_sprite_trail(s32 blend_step)
     scratch->vertices[0].vz = 0;
     PushMatrix();
     {
-        colour = (s32)((u8 *)scene_sprite_list_base);
-        sprite_base = ((u8 *)colour) + 4;
+        glyph_address = (long)scene_sprite_list_base;
+        sprite_base = ((u8 *)glyph_address) + 4;
     }
     scratch->rotation.vx = 0;
     scratch->rotation.vy = 0;
@@ -280,4 +284,4 @@ u16 scene_sprite_cached_mode = 0;
 u16 scene_sprite_fade_ticks = 0;
 u8 scene_sprite_last_field = 0;
 s16 scene_sprite_list_initialized = 0;
-void * scene_sprite_list_base = 0;
+struct TexturedCommand *scene_sprite_list_base = 0;

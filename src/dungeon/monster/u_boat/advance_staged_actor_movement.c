@@ -116,7 +116,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
                   ((actor->facing >> 8) & 0xE)) << 19;
         }
 
-        entity_kind = record->unk_04;
+        entity_kind = record->frame_index;
         if (entity_kind == 4 || entity_kind == eight) {
             s32 particles_left;
 
@@ -224,7 +224,7 @@ void advance_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, 
         }
 
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.address = uboat_behavior_entry;
+        action->unk_8C.handler = update_actor_turn_and_action;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         motion->velocity_x.v = 0;

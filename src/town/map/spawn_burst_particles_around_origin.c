@@ -67,7 +67,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 motion->ticks_left = 6;
                 sprite->frame_entry = sprite_type;
                 sprite->source = sprite_type->source;
-                sprite->unk_04 = 0;
+                sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = 0x101010;
             }
@@ -123,7 +123,7 @@ void spawn_burst_particles_around_origin(BurstParticleSpawnerObject *self, Objec
                 motion->phase = 1;
                 sprite->frame_entry = sprite_type;
                 sprite->source = sprite_type->source;
-                sprite->unk_04 = 0;
+                sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->color.word = 0x808080;
             }

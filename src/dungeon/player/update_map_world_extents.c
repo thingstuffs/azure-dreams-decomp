@@ -31,7 +31,7 @@ typedef struct S_800927E4_0 {
     u8 unk_9B;
     u8 pad_9C[0x74];
     void * unk_110;
-} S_800927E4_0;   /* arg0 in func_800927E4 */
+} S_800927E4_0;
 
    /* callArg in func_800927E4 */
 

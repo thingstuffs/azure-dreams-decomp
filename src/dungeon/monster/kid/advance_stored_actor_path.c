@@ -12,7 +12,7 @@
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
 
-   /* (u8 *)arg3 + ((S_80171960_0 *)arg3)->unk_8A.s in advance_stored_actor_path */
+   /* The movement queue index selects the next stored X and Y path entries. */
 
 /* Advance the actor along its stored path and update movement direction and timing. */
 void advance_stored_actor_path(ActorRecord *body, ObjectPosition *unused, SpriteFrameState *sprite, ActorRecord *actor)

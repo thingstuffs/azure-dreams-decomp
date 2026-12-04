@@ -149,7 +149,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         body->action_phase++;
 
     case 2:
-        if ((sprite->unk_04 == 3 &&
+        if ((sprite->frame_index == 3 &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             create_actor_animation_effect(body, position, sprite);
@@ -157,7 +157,7 @@ void advance_actor_item_use_sequence(ActorRecord *body, ObjectPosition *position
         }
 
     case 3:
-        if ((sprite->unk_04 == 4 &&
+        if ((sprite->frame_index == 4 &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x0800;

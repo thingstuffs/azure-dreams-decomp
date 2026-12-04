@@ -11,7 +11,8 @@
 
 #include "dungeon/player/object/action_state.h"
 #include "dungeon.h"
-extern void select_record_entry_and_value(void *state, s32 entries, s8 index);
+#include "engine/graphics/sprite_animation.h"
+#include "shared/sprite_source.h"
 
 #include "dungeon/actor/lifecycle.h"
 
@@ -28,14 +29,14 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
         direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
         if (anim->sprite_direction != direction) {
             if (has_direct_actor_sprite_frames(entity) != 0) {
-                s32 *frames = sprite->frameTable;
+                SpriteSourceEntry **frames = sprite->frameTable;
                 select_record_entry_and_value(sprite, frames[direction],
-                              sprite->unk_04);
+                              sprite->frame_index);
                 anim->sprite_direction = direction;
             } else {
                 u8 *frames = sprite->frameTable;
                 select_indirect_table_entry(sprite, frames[direction],
-                              sprite->unk_04);
+                              sprite->frame_index);
                 anim->sprite_direction = direction;
             }
         }
@@ -64,13 +65,13 @@ s32 refresh_actor_facing_and_lifecycle(ActorRecord *anim, ObjectPosition *positi
         if (anim->action_state_flags & 0x400) {
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + entity->facing + 0x100) >> 9) & 7;
             if (has_direct_actor_sprite_frames(entity) != 0) {
-                s32 *frames = sprite->frameTable;
+                SpriteSourceEntry **frames = sprite->frameTable;
                 select_record_entry_and_value(sprite, frames[direction],
-                              sprite->unk_04);
+                              sprite->frame_index);
             } else {
                 u8 *frames = sprite->frameTable;
                 select_indirect_table_entry(sprite, frames[direction],
-                              sprite->unk_04);
+                              sprite->frame_index);
             }
             anim->action_state_flags &= 0xFBFF;
         }

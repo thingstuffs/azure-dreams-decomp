@@ -11,7 +11,7 @@
 /* Stack work area of draw_tinted_node_sprites; draw_tinted_node_sprites_scratch places it on the scratchpad stack.
  * The GTE calls take its matrices and vectors, apply_command_colors its command, tint and block copies. */
 typedef struct TintedSpriteWork {
-    /* 0x000 */ SpritePartCommand command; /* copy of the display command being drawn */
+    /* 0x000 */ SpritePartTexture command; /* copy of the display command being drawn */
     /* 0x00C */ u8 pad_00C[0xC];
     /* 0x018 */ u32 *ordering_table; /* current frame context's ordering table */
     /* 0x01C */ u8 pad_01C[4];
@@ -24,14 +24,7 @@ typedef struct TintedSpriteWork {
     /* 0x07C */ MATRIX sprite_matrix; /* parent matrix composed with the child matrix and both scales */
     /* 0x09C */ u8 pad_09C[0xC];
     /* 0x0A8 */ MenuDisplayBlock block; /* copy of the child node's block; its colour word is the second tint */
-    /* 0x0B8 */ struct {
-        s16 rot_x;
-        s16 rot_y;
-        s16 rot_z;
-        s16 x;
-        s16 y;
-        s16 z;
-    } parent_vector; /* copy of the parent node's vector */
+    /* 0x0B8 */ DisplayPositionWords parent_vector;
     /* 0x0C4 */ MATRIX parent_matrix;
     /* 0x0E4 */ MATRIX node_matrix;
     /* 0x104 */ u8 pad_104[8];
@@ -50,7 +43,7 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
     s32 opcode;
     u32 addr_mask;
     u32 size_mask;
-    SpritePartCommand *cmd;
+    SpritePartTexture *cmd;
     MATRIX *parent_matrix = 0;
     SVECTOR *rotation;
     GpuContext *render_ctx;
@@ -75,21 +68,18 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
     for (;;) {
         if (node != 0) {
             rotation = &work->rotation;
-            /* BYTES: 3-word copy from DisplayPositionWords into parent_vector halfwords. */
-            ((DisplayPositionWords *)&work->parent_vector)->unk0 = node->vector->unk0;
-            /* BYTES: 3-word copy from DisplayPositionWords into parent_vector halfwords. */
-            ((DisplayPositionWords *)&work->parent_vector)->unk4 = node->vector->unk4;
+            work->parent_vector.unk0 = node->vector->unk0;
+            work->parent_vector.unk4 = node->vector->unk4;
             parent_matrix = &work->parent_matrix;
-            /* BYTES: 3-word copy from DisplayPositionWords into parent_vector halfwords. */
-            ((DisplayPositionWords *)&work->parent_vector)->unk8 = node->vector->unk8;
-            work->translation.vx = node->block->fields.x + work->parent_vector.x;
-            work->translation.vy = node->block->fields.y + work->parent_vector.y;
+            work->parent_vector.unk8 = node->vector->unk8;
+            work->translation.vx = node->block->fields.x + (work->parent_vector.unk4 >> 16);
+            work->translation.vy = node->block->fields.y + (s16)work->parent_vector.unk8;
             {
-                s32 trans_z = node->block->fields.depth + work->parent_vector.z;
+                s32 trans_z = node->block->fields.depth + (work->parent_vector.unk8 >> 16);
                 /* BYTES: 2-word packed rotation copy into SVECTOR. */
-                *(u32 *)&work->rotation.vx = ((DisplayPositionWords *)&work->parent_vector)->unk0;
+                *(u32 *)&work->rotation.vx = work->parent_vector.unk0;
                 /* BYTES: 2-word packed rotation copy into SVECTOR. */
-                *(u32 *)&work->rotation.vz = ((DisplayPositionWords *)&work->parent_vector)->unk4;
+                *(u32 *)&work->rotation.vz = work->parent_vector.unk4;
                 work->translation.vz = trans_z;
             }
             RotMatrix(rotation, parent_matrix);
@@ -104,7 +94,7 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                 if (node == 0) {
                     break;
                 }
-                cmd = *(SpritePartCommand **)node;
+                cmd = *(SpritePartTexture **)node;
                 if (cmd == 0) {
                     continue;
                 }
@@ -118,9 +108,9 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                 /* BYTES: 2-word packed rotation copy from DisplayPositionWords into SVECTOR. */
                 *(u32 *)&work->rotation.vz = node->vector->unk4;
                 RotMatrix(rotation, node_matrix);
-                work->translation.vx = ((s16 *)node->vector)[3];
-                work->translation.vy = ((s16 *)node->vector)[4];
-                work->translation.vz = ((s16 *)node->vector)[5] + work->block.fields.depth;
+                work->translation.vx = (node->vector->unk4 >> 16);
+                work->translation.vy = (s16)node->vector->unk8;
+                work->translation.vz = (node->vector->unk8 >> 16) + work->block.fields.depth;
                 TransMatrix(node_matrix, &work->translation);
                 CompMatrix(&work->parent_matrix, node_matrix, sprite_matrix);
                 work->block_scale.vx = work->block.fields.scale_x;
@@ -131,41 +121,42 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                 SetTransMatrix(sprite_matrix);
 
                 do {
+                    u32 command_payload;
                     /* BYTES: 3-word copy preserves load/store schedule; struct assignment changes bytes. */
                     ((u32 *)&work->command)[0] = ((u32 *)cmd)[0];
                     /* BYTES: 3-word copy preserves load/store schedule; struct assignment changes bytes. */
                     ((u32 *)&work->command)[1] = ((u32 *)cmd)[1];
                     /* BYTES: 3-word copy preserves load/store schedule; struct assignment changes bytes. */
-                    ((u32 *)&work->command)[2] = ((u32 *)cmd)[2];
-                    if (work->command.data.callback != 0) {
+                    command_payload = ((u32 *)&work->command)[2] = ((u32 *)cmd)[2];
+                    if (command_payload != 0) {
                         if (work->command.flags & 1) {
-                            s16 cx = work->block.fields.x - work->command.offset_x - work->translation.vx - (u16)work->parent_vector.x;
+                            s16 cx = work->block.fields.x - work->command.offset_x - work->translation.vx - ((u32)work->parent_vector.unk4 >> 16);
                             work->corners[2].vx = cx;
                             work->corners[0].vx = cx;
-                            cx = cx - work->command.data.texture.width;
+                            cx = cx - work->command.width;
                             work->corners[3].vx = cx;
                             work->corners[1].vx = cx;
                         } else {
-                            s16 cx = work->block.fields.x + work->command.offset_x - work->translation.vx - (u16)work->parent_vector.x;
+                            s16 cx = work->block.fields.x + work->command.offset_x - work->translation.vx - ((u32)work->parent_vector.unk4 >> 16);
                             work->corners[2].vx = cx;
                             work->corners[0].vx = cx;
-                            cx = cx + work->command.data.texture.width;
+                            cx = cx + work->command.width;
                             work->corners[3].vx = cx;
                             work->corners[1].vx = cx;
                         }
 
                         if (work->command.flags & 2) {
-                            s16 cy = work->block.fields.y - work->command.offset_y - work->translation.vy - (u16)work->parent_vector.y;
+                            s16 cy = work->block.fields.y - work->command.offset_y - work->translation.vy - (u16)work->parent_vector.unk8;
                             work->corners[1].vy = cy;
                             work->corners[0].vy = cy;
-                            cy = cy - work->command.data.texture.height;
+                            cy = cy - work->command.height;
                             work->corners[3].vy = cy;
                             work->corners[2].vy = cy;
                         } else {
-                            s16 cy = work->block.fields.y + work->command.offset_y - work->translation.vy - (u16)work->parent_vector.y;
+                            s16 cy = work->block.fields.y + work->command.offset_y - work->translation.vy - (u16)work->parent_vector.unk8;
                             work->corners[1].vy = cy;
                             work->corners[0].vy = cy;
-                            cy = cy + work->command.data.texture.height;
+                            cy = cy + work->command.height;
                             work->corners[3].vy = cy;
                             work->corners[2].vy = cy;
                         }
@@ -181,11 +172,11 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                     opcode = work->command.code;
                     opcode &= 0xFC;
                     if (opcode == 0x2C) {
-                        if (work->command.data.texture.u0 + work->command.data.texture.width >= 0x100) {
-                            work->command.data.texture.width = work->command.data.texture.width - 1;
+                        if (work->command.u0 + work->command.width >= 0x100) {
+                            work->command.width = work->command.width - 1;
                         }
-                        if (work->command.data.texture.v0 + work->command.data.texture.height >= 0x100) {
-                            work->command.data.texture.height = work->command.data.texture.height - 1;
+                        if (work->command.v0 + work->command.height >= 0x100) {
+                            work->command.height = work->command.height - 1;
                         }
                         ((GpuLinkTag *)&packet->tag)->len = 9;
                         /* BYTES: packed RGB+code word store into POLY_FT4. */
@@ -196,25 +187,25 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                             s32 screen_x0;
                             s32 screen_x1;
                             opcode = work->command.code;
-                            tex_u = work->command.data.texture.u0;
+                            tex_u = work->command.u0;
                             screen_x0 = packet->x0;
                             screen_x1 = packet->x1;
                             packet->code = opcode;
                             packet->u0 = tex_u;
                             {
                                 opcode = work->command.clut;
-                                tex_u = work->command.data.texture.v0;
+                                tex_u = work->command.v0;
                                 packet->clut = opcode;
                                 packet->v0 = tex_u;
                                 if (screen_x1 < screen_x0 || screen_x0 != packet->x2) {
-                                    work->command.data.texture.width = work->command.data.texture.width - 1;
+                                    work->command.width = work->command.width - 1;
                                 }
                             }
                         }
                         {
-                            u8 tex_u = work->command.data.texture.u0;
-                            u8 tex_width = work->command.data.texture.width;
-                            u8 tex_v = work->command.data.texture.v0;
+                            u8 tex_u = work->command.u0;
+                            u8 tex_width = work->command.width;
+                            u8 tex_v = work->command.v0;
                             s32 screen_y0 = packet->y0;
                             opcode = tex_u + tex_width;
                             packet->u3 = opcode;
@@ -223,19 +214,19 @@ void draw_tinted_node_sprites(u8 *parent, struct CardDisplayNode *node)
                             {
                                 s32 screen_y2;
                                 u16 tex_page;
-                                tex_v = work->command.data.texture.u0;
+                                tex_v = work->command.u0;
                                 screen_y2 = packet->y2;
                                 tex_page = work->command.tpage;
                                 packet->tpage = tex_page;
                                 packet->u2 = tex_v;
                                 if (screen_y2 < screen_y0 || screen_y0 != packet->y1) {
-                                    work->command.data.texture.height = work->command.data.texture.height - 1;
+                                    work->command.height = work->command.height - 1;
                                 }
                             }
                         }
                         {
-                            u8 tex_v = work->command.data.texture.v0;
-                            u8 tex_height = work->command.data.texture.height;
+                            u8 tex_v = work->command.v0;
+                            u8 tex_height = work->command.height;
                             opcode = tex_v + tex_height;
                             packet->v3 = opcode;
                             packet->v2 = opcode;

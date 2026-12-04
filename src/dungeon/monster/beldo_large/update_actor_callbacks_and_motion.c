@@ -128,7 +128,7 @@ void update_actor_callbacks_and_motion(ActorRecord *body, ObjectPosition *motion
         if (body->sprite_direction != direction) {
             u8 *facing_steps = sprite->frameTable;
             if (facing_steps != NULL) {
-                select_indirect_table_entry(sprite, facing_steps[direction], sprite->unk_04);
+                select_indirect_table_entry(sprite, facing_steps[direction], sprite->frame_index);
             }
             body->sprite_direction = direction;
         }

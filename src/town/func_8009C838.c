@@ -12,7 +12,7 @@
 
 
 /*
- * Selects the linked handler table, clears the indexed object slot, and installs D_80099894 with
+ * Selects the linked handler table, clears the indexed object slot, and installs update_object_and_countdown with
  * count 0x20.
  */
 void init_object_countdown_action(TownPlayerRecord *object, void *unused, void *handler_context) {

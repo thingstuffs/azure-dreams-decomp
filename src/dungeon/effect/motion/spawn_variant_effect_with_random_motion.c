@@ -14,7 +14,7 @@
 #include "slus.h"
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 struct S_80083178__jr {
     /* 0x00 */ char pad0[0xB0];
     /* 0xB0 */ s16 unkB0;                           /* inferred */

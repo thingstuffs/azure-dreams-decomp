@@ -40,7 +40,7 @@ typedef struct {
 extern M2C_UNK D_80170D60[3];
 
 /* Creates a node at an offset from the origin and configures its display variant. */
-/* Creates an offset gray sprite at scale 0x1400, choosing effect_sprite_sources or D_800DEDB0 from the
+/* Creates an offset gray sprite at scale 0x1400, choosing effect_sprite_sources or rising_sprite_entries from the
  * variant. */
 void create_offset_sprite_by_variant(ObjectPosition *origin, s16 x_offset, s16 y_offset, s16 z_offset, s16 variant) {
     SpriteFrameState *setup_sub;

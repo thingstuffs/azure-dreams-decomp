@@ -65,7 +65,7 @@ void update_actor_movement_and_contact(ActorRecord *entity, ObjectPosition *moti
                 s32 direction_offset = (s16)compare_direction * 4;
                 select_record_entry_and_value(monster,
                               *(void **)(direction_offset + (unsigned long)direction_table),
-                              monster->unk_04);
+                              monster->frame_index);
             }
             entity->sprite_direction = state_direction;
         }

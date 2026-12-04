@@ -25,7 +25,7 @@ void advance_golem_attack_animation(ActorRecord *body, ObjectPosition *motion, S
         motion->velocity_x.v = 0;
         body->action_phase = (u8) (body->action_phase + 1);
     }
-    if (((sprite->unk_04 == 5) && (sprite->flags & 0x1000)) || (sprite->flags & 0x8000)) {
+    if (((sprite->frame_index == 5) && (sprite->flags & 0x1000)) || (sprite->flags & 0x8000)) {
         play_sound_if_enabled(0x803);
     }
     if (sprite->flags & 0xE000) {

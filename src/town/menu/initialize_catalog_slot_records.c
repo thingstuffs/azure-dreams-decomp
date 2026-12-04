@@ -7,14 +7,14 @@
 void initialize_catalog_slot_records(void) {
     {
         CatalogFrameEntry *source_entry;
-        u8 *address_base;
+        ItemMenuPart **address_base;
         ItemMenuPart **object_slot;
         s32 entry_index = 0;
         s16 default_first = 0x10;
         s16 default_second = 0xE0;
 
-        address_base = (u8 *)&catalog_display_node_slots;
-        object_slot = (ItemMenuPart **)(address_base + 0x38);
+        address_base = catalog_display_node_slots;
+        object_slot = address_base + 14;
         source_entry = catalog_frame_layout;
         do {
             object_slot[entry_index]->handler = 0;

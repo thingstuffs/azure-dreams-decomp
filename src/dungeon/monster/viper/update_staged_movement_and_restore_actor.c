@@ -111,7 +111,7 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
         body->action_phase = (u8) (body->action_phase + 1);
         return;
     case 3:
-        if (sprite->unk_04 < 3) {
+        if (sprite->frame_index < 3) {
             if (resolve_record_orientation_or_fallback(sprite->source, sprite, ((void *)body) + 0xAC, 0) == 0) {
                 body->unk_B0.halves.low.u = 0U;
                 body->unk_AC.halves.high.u = 0U;
@@ -158,11 +158,11 @@ void update_staged_movement_and_restore_actor(ActorRecord *body, ObjectPosition 
                     /* BYTES: A copy through the byte field adds a temporary for the packed texture extents. */
                     *(s32 *)&effect_data->du = texture_span;
                     effect_data->color = light_gray;
-                    fade_steps = 6 - sprite->unk_04;
+                    fade_steps = 6 - sprite->frame_index;
                     base_gray = 0x141414;
                     effect_data->color_step = (s32) ((fade_steps * 0x30303) + base_gray);
-                    effect_data->vertical = effect_vectors_a.item[sprite->unk_04 - 3];
-                    effect_data->horizontal = effect_vectors_b.item[sprite->unk_04 - 3];
+                    effect_data->vertical = effect_vectors_a.item[sprite->frame_index - 3];
+                    effect_data->horizontal = effect_vectors_b.item[sprite->frame_index - 3];
                     effect_data->tpage = GetTPage(0, 1, 0x2C0, 0x100);
                     effect_data->clut = GetClut(0, 0x1F8);
                 }

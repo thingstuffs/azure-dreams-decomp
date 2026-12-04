@@ -180,7 +180,7 @@ void *create_actor_spell_effect(void *actor, void *record_data, s16 mode, void *
     return effect;
 }
 
-/* Updates selection data and starts a message when the selection changes. */
+/* Caches the selection and, when it changes, queues a CD read of the new spell-effect code. */
 /* Requests changed spell-effect code from CD, sets its sound cue, and returns the loaded entry when ready. */
 s32 load_spell_effect_code(selection_id, alternate_table, unused)
     s16 selection_id, alternate_table;

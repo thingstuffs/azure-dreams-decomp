@@ -5,7 +5,7 @@
 
 /* Slot 0x2DC of the town service table (still padding in shared/town_services.h). */
 
-/* Run town service callback 0x2DC with zero (this TOWN module's copy of the town/func_8035A5E4 wrapper shape). */
+/* Runs town service callback_2DC with zero. */
 void run_scene_service_2dc_zero(void) {
     ((TownServiceSlot2DC *)town_scene_root->services)->callback_2DC(0);
 }

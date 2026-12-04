@@ -27,7 +27,6 @@ typedef struct S_80172D74_5 {
     u16 unk_04;
 } S_80172D74_5;   /* part20 in advance_item_action_sequence */
 
-extern u8 kid_action_resume_address[];
 #include "shared/dungeon_floor.h"
 #include "shared/gpu_packets.h"
 
@@ -162,7 +161,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
         }
         advance_status_timers(actor);
         (*(u8 *)&actor->pending_turn_updates)--;
-        action->unk_8C.address = kid_action_resume_address;
+        action->unk_8C.handler = update_kid_behavior;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -254,7 +253,7 @@ void advance_item_action_sequence(ActorRecord *action, ObjectPosition *motion, S
             g_dungeon_status.activity_counts.parts.pending_action_count--;
         }
         sprite->flags &= 0xF7FF;
-        action->unk_8C.address = kid_action_resume_address;
+        action->unk_8C.handler = update_kid_behavior;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             (*(u8 *)&actor->pending_turn_updates)--;

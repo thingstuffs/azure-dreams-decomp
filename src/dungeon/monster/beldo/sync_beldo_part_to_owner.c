@@ -73,7 +73,7 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
     pos_data->unk_01 &= 0xFE;
 
     if (root->offset_id == 1) {
-        phase = position_data->unk_04;
+        phase = position_data->frame_index;
         if (phase < 8) {
             shade_a = (phase * 14) + 0x20;
             target_part->color.c.b = shade_a;
@@ -86,13 +86,13 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
             target_part->color.c.r = shade_a;
         }
         if (!(position_data->flags & 0x8000) &&
-            position_data->unk_04 == 0xC && position_data->frame_ticks == 1) {
+            position_data->frame_index == 0xC && position_data->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     if (root->offset_id == 2) {
-        phase = position_data->unk_04;
+        phase = position_data->frame_index;
         if (phase < 8) {
             reverse_phase = 7;
             reverse_phase -= phase;
@@ -108,7 +108,7 @@ void sync_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosition
             target_part->color.c.r = shade;
         }
         if (!(position_data->flags & 0x8000) &&
-            position_data->unk_04 == 0x4 && position_data->frame_ticks == 1) {
+            position_data->frame_index == 0x4 && position_data->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }

@@ -18,7 +18,7 @@
 /* arg1 in draw_mesh_quads_with_orientation_mode */
 
 /* (s32 *)end_depth in draw_mesh_quads_with_orientation_mode */
-typedef struct S_SCRATCH {
+typedef struct OrientedMeshScratch {
     u16 endpoint_x;
     u16 endpoint_y;
     u16 endpoint_z;
@@ -28,7 +28,7 @@ typedef struct S_SCRATCH {
     s32 texture_width;
     s32 texture_height;
     u8 pad_018[0x8];
-    s32 ordering_table;
+    u32 *ordering_table;
     u16 sprite_flags;
     u8 pad_026[0xA];
     s32 scale_x;
@@ -73,7 +73,7 @@ typedef struct S_SCRATCH {
     u16 sprite_offset_y;
     u8 pad_10C[0x2];
     u16 segment_angle;
-} S_SCRATCH;
+} OrientedMeshScratch;
 
 typedef struct S_800CEFB8_6 {
     u8 unk_00;
@@ -88,32 +88,6 @@ typedef struct S_800CEFB8_6 {
     u8 unk_0B;
 } S_800CEFB8_6;
 
-/* part in draw_mesh_quads_with_orientation_mode */
-typedef struct S_800CEFB8_8 {
-    u8 pad_00[0x3];
-    s8 unk_03;
-    s32 unk_04;
-    s16 unk_08;
-    u16 unk_0A;
-    s16 unk_0C;
-    u16 unk_0E;
-    u16 unk_10;
-    u16 unk_12;
-    union { s16 s16; u8 u8; } unk_14;   /* accessed as both */
-    u16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-    union { struct { s16 v; } at00; struct { u8 pad[0x1]; u8 v; } at01; } unk_1C;   /* overlapping accesses */
-    u8 pad_1E[0x2];
-    s16 unk_20;
-    u16 unk_22;
-    union {
-        struct { s16 v; } at00;
-        struct { u8 v; } at00u;
-        struct { u8 pad[0x1]; u8 v; } at01;
-    } unk_24;   /* overlapping accesses */
-} S_800CEFB8_8;
-
 s32 CompMatrix(void *, void *, void *);
 s32 PushMatrix(void);
 s32 ScaleMatrix(void *, void *);
@@ -127,6 +101,6 @@ u16 ratan2();
 /* Functions defined in this translation unit. */
 struct ObjectPosition;
 s32 draw_linked_oriented_mesh_quads(void *initial_state, struct ObjectPosition *position, SpriteFrameState *data);
-void draw_mesh_quads_with_orientation_mode(void *unused, void *endpoints, SpriteFrameState *sprite, s16 depth_bias, s16 orient_mode);
+void draw_mesh_quads_with_orientation_mode(void *unused, ObjectPosition *endpoints, SpriteFrameState *sprite, s16 depth_bias, s16 orient_mode);
 
 #endif

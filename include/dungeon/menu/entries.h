@@ -114,7 +114,6 @@ typedef struct {
     s32 unk4;
     s32 unk8;
 } ovl_1831cd8_81813050_Template1;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 /* The allocated panel adds its buffer list after the shared progress work. */
 typedef struct MenuPanelBody {
     MenuProgressState progress;
@@ -219,7 +218,7 @@ void *initialize_menu_record_for_mode(MenuProgressCommands *object, s32 mode);
 void initialize_menu_header_records(void *unused, MenuDisplayBinding *header, ovl_1831cd8_81813050_Template0 *record_a, MenuFadeTransform *record_b);
 void initialize_menu_panel_rows(MenuProgressState *panel, MenuPanelParts *parts);
 void initialize_menu_record_range(void *record, s32 range_start, s32 value);
-void initialize_menu_object_from_data(void *object, s32 init_value, s32 init_value_2);
+void initialize_menu_object_from_data(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind);
 s32 allocate_menu_object_buffers(MenuPanelBody *object, s32 buffer_param);
 void install_menu_object_handler(s32 object_addr);
 void clear_menu_value_objects(void *state);

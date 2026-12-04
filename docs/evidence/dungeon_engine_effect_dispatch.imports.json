@@ -75,17 +75,6 @@
       "map": "slus_load",
       "evidence": "docs/evidence/dungeon_engine_effect_dispatch.imports.json"
     },
-    "D_800D0774": {
-      "symbol": "D_800D0774",
-      "kind": "data",
-      "vma": 2148337524,
-      "foff": 962580,
-      "view_bytes": 4,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "dungeon_resident",
-      "evidence": "docs/evidence/dungeon_engine_effect_dispatch.imports.json"
-    },
     "D_800DCE66": {
       "symbol": "D_800DCE66",
       "kind": "data",

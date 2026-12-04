@@ -93,7 +93,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
         if (object_arg->sprite_direction != (s16)page_index) {
             select_indirect_table_entry(part_arg,
                 (*((*(u8 **)&part_arg->frameTable) + (page_index))),
-                part_arg->unk_04);
+                part_arg->frame_index);
             object_arg->sprite_direction = direction_index;
         }
         page_table = dir_sprite_flag;
@@ -140,7 +140,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
 
             if (!(part_arg->flags & 0x40) &&
                 *(u8 **)&part_arg->frameTable == baloon_default_frames) {
-                if (*(u16 *)&part_arg->unk_04 == 0x400) {
+                if (*(u16 *)&part_arg->frame_index == 0x400) {
                     object_arg->unk_9E = 0;
                 }
                 {
@@ -196,7 +196,7 @@ void update_baloon_motion_and_facing(ActorRecord *object_arg, ObjectPosition *mo
         } else {
             if (!(part_arg->flags & 0x40) &&
                 *(u8 **)&part_arg->frameTable == baloon_default_frames) {
-                if (*(u16 *)&part_arg->unk_04 == 0x400) {
+                if (*(u16 *)&part_arg->frame_index == 0x400) {
                     object_arg->unk_9E = 0;
                 }
                 {

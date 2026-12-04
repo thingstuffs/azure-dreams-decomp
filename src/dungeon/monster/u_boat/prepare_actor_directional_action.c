@@ -51,7 +51,7 @@ typedef struct S_801717D0_5 {
 
 
 /* Prepares an entity action, updates its directional animation, and advances the counter. */
-void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *action_param, SpriteFrameState *action_sprite, u8 *frame_table, s32 fallback_state)
+void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *action_param, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler)
 {
     S_801717D0_0 *self;
     S_801717D0_3 *player;
@@ -87,7 +87,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
         } else {
             advance_status_timers((ActorRecord *)self);
             self->unk_6D--;
-            entity->unk_8C.word = fallback_state;
+            entity->unk_8C.handler = fallback_handler;
             return;
         }
     } else {
@@ -138,7 +138,7 @@ void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *actio
     }
 
     entity->action_phase = 0;
-    entity->unk_8C.word = 0;
+    entity->unk_8C.handler = 0;
 
     if (frame_table != 0) {
         (action_sprite->frameTable) = frame_table;

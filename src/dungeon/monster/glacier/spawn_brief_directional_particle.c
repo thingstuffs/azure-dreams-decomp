@@ -4,6 +4,7 @@
 #include "dungeon/data.h"
 #include "shared/object_node.h"
 #include "shared/sprite_frame_state.h"
+#include "shared/sprite_source.h"
 #include "common.h"
 #include "shared/slus_callbacks.h"
 #include "dungeon/monster/glacier/advance_particle_with_collision.h"
@@ -15,7 +16,6 @@
 
    /* coords in spawn_brief_directional_particle */
 
-extern void select_record_entry_and_value(void *, void *, s32);
 
 /* Spawn an effect with randomized position and velocity based on the source direction. */
 void spawn_brief_directional_particle(Rec_func_801744DC_arg0 *source, ObjectPosition *origin, void *unused)

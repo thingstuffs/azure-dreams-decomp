@@ -203,7 +203,6 @@ typedef struct FlameRingSegment {
 extern s32 Control_CD();
 s32 generate_random_value(void);
 s32 select_sprite_entry();
-void func_80047784(void *object_data, s16 table_index, s16 entry_index);
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();

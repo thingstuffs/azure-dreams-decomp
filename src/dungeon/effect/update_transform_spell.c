@@ -20,8 +20,10 @@ s16 get_surface_height_at_record(ObjectPosition *);
 void *create_actor_graphics_at_tile(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
 
 void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, SpriteFrameState *sprite) {
-    union { struct { ObjectPosition target; TransformHalf distances[3]; } fields; TransformHalf halves[15]; } travel;
-    TransformHalf *axis;
+    struct {
+        ObjectPosition target;
+        TransformHalf distances[3];
+    } travel;
     ObjectPosition *target;
     u16 result_flags[2];
     ActorRecord *source_actor;
@@ -65,21 +67,21 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
     case 1:
         source_node = NODE_HEADER(source_actor);
         attachment_sprite = source_node->sprite;
-        if ((resolve_record_orientation_or_fallback(attachment_sprite->source, attachment_sprite, &travel.fields.distances[0], 0) != 0) || (source_node->sprite->flags & 0x8000)) {
+        if ((resolve_record_orientation_or_fallback(attachment_sprite->source, attachment_sprite, &travel.distances[0], 0) != 0) || (source_node->sprite->flags & 0x8000)) {
             source_position = source_node->position;
             motion->x.w.i = source_position->x.w.i;
             motion->y.w.i = source_position->y.w.i;
             source_height = source_position->z.w.i;
             motion->z.w.i = source_height;
             if (!(source_node->sprite->flags & 0x8000)) {
-                motion->x.w.i = motion->x.w.i + (u16)travel.fields.distances[0];
-                motion->y.w.i = motion->y.w.i + (u16)travel.fields.distances[1];
-                motion->z.w.i = (u16)motion->z.w.i + (u16)travel.fields.distances[2];
+                motion->x.w.i = motion->x.w.i + (u16)travel.distances[0];
+                motion->y.w.i = motion->y.w.i + (u16)travel.distances[1];
+                motion->z.w.i = (u16)motion->z.w.i + (u16)travel.distances[2];
             } else {
                 motion->z.w.i = source_height - 0x40;
             }
             if (*spell->request_flags & 0x80) {
-                target = &travel.fields.target;
+                target = &travel.target;
                 if ((source_node->flags | 0x2000) != 0) {
                     spell->tile_x = D_80082E80.tile_x + dir_step_x[(primary_actor_record->facing >> 9) & 7];
                     spell->tile_y = D_80082E80.tile_y + dir_step_y[(primary_actor_record->facing >> 9) & 7];
@@ -122,22 +124,20 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                     }
                 }
                 axis_count = 1;
-                axis = &travel.halves[1];
                 x_distance = abs((s16)(u16)target->x.w.i - motion->x.w.i);
-                travel.fields.distances[0] = x_distance;
+                travel.distances[0] = x_distance;
                 y_distance = (s16)(u16)target->y.w.i - motion->y.w.i;
                 y_distance = abs(y_distance);
-                travel.fields.distances[1] = y_distance;
+                travel.distances[1] = y_distance;
                 z_distance = target->z.w.i - motion->z.w.i;
                 z_distance = abs(z_distance);
-                travel.fields.distances[2] = z_distance;
+                travel.distances[2] = z_distance;
                 spell->duration = x_distance;
                 do {
-                    if (axis[12] > spell->duration) {
-                        spell->duration = (u16)axis[12];
+                    if (travel.distances[axis_count] > spell->duration) {
+                        spell->duration = (u16)travel.distances[axis_count];
                     }
                     axis_count++;
-                    axis++;
                 } while (axis_count < 3);
                 duration_fixed = (u16)spell->duration << 0x10;
                 duration_steps = (duration_fixed >> 0x14) + (duration_fixed >> 0x15);
@@ -179,7 +179,7 @@ void update_transform_spell(TransformSpellState *spell, ObjectPosition *motion, 
                 }
                 created_actor->hp = stored_hp;
                 created_actor->max_hp = stored_hp;
-                select_record_entry_and_value(NODE_HEADER(created_actor)->sprite, ice_wall_sprite_source, spell->visual->sprite->unk_04);
+                select_record_entry_and_value(NODE_HEADER(created_actor)->sprite, ice_wall_sprite_source, spell->visual->sprite->frame_index);
             }
             visual = spell->visual;
             if (visual != 0) {

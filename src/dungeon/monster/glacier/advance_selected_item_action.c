@@ -224,7 +224,7 @@ void advance_glacier_spell_action(ActorRecord *body, ObjectPosition *position, S
         return;
 
     case 3:
-        if ((sprite->unk_04 == 2 &&
+        if ((sprite->frame_index == 2 &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
             sprite->flags |= 0x800;

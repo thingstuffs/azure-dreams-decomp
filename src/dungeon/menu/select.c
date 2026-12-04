@@ -48,7 +48,6 @@ void follow_selection_and_blink_sprite(void *motion_state, ObjectPosition *posit
     s32 node_index;
     s16 *update_counts;
     s16 blink_ticks;
-    u16 blink_remaining;
 
     owner = (*(void **)((u8 *)motion_state + 0));
     node_index = ((S_81809800_0 *)owner)->unk_26;
@@ -79,12 +78,11 @@ void follow_selection_and_blink_sprite(void *motion_state, ObjectPosition *posit
         }
     }
     advance_sprite_animation_and_textures(draw_state, target_y, target_pos, position);
-    blink_ticks = (*selection_blink_timer);
-    blink_remaining = *(u16 *)&(*selection_blink_timer);
+    blink_ticks = selection_blink_timer[0];
     if (blink_ticks != 0) {
-        *(u16 *)&(*selection_blink_timer) = (u16) (blink_remaining - 1);
+        selection_blink_timer[0] = blink_ticks - 1;
     }
-    if ((*(u16 *)&(*selection_blink_timer)) & 1) {
+    if (selection_blink_timer[0] & 1) {
         draw_state->flags = (u16) (draw_state->flags | 0x80);
     } else {
         draw_state->flags = (u16) (draw_state->flags & 0xFF7F);
@@ -570,7 +568,7 @@ void update_directional_object_fade(void *state_arg, void *buffer_arg, void *obj
     if (state->unk_46 != direction) {
         state->unk_46 = direction;
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags(obj_arg, ((u8 *)((SpriteFrameState *)obj_arg)->frameTable)[direction],
-                      ((SpriteFrameState *)obj_arg)->unk_04, 2);
+                      ((SpriteFrameState *)obj_arg)->frame_index, 2);
     }
     step_actor_animation(obj_arg, 2);
     if (dir_sprite_flag[direction] != 0) {
@@ -1096,7 +1094,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
     s32 col;
     s32 row;
     s32 cell_index;
-    Geometry *geometry;
+    MapGrid *geometry;
     Vert *vertices;
     RenderState *render_state;
     MenuMeshCell *cells;
@@ -1136,9 +1134,9 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
     u32 height_bias;
     s32 vert3_y;
 
-    geometry = (Geometry *)&scene_geometry[0];
+    geometry = (MapGrid *)scene_geometry;
     vertices = geometry->vertices;
-    materials = geometry->materials;
+    materials = (SVECTOR *)geometry->surface_planes;
     PushMatrix();
     {
         union { s32 value; } cell_y = {0};
@@ -1186,7 +1184,7 @@ s32 render_three_by_three_terrain_grid(Objects *objects, ViewPosition *view_posi
             do {
                 mesh_index.value = menu_mesh_cells[cell_index].idx;
                 if (mesh_index.value != 0) {
-                    face = geometry->faces[mesh_index.value];
+                    face = (Face *)geometry->cell_faces[mesh_index.value];
                     for (;;) {
                         vert0_addr.value = face->i0 * 8 + (u32)vertices;
                         packed0.value = ((Vert *)vert0_addr.value)->x;
@@ -1388,7 +1386,7 @@ s32 queue_four_shaded_quadrants(MenuFadeRect *rect_arg, ObjectPosition *owner_ar
 
     rect_data = rect_arg;
     owner = owner_arg;
-    render_state_ptr = (GpuContext **)&g_game_work;
+    render_state_ptr = &g_game_work.draw_buffer;
     for (;;) {
         quadrant = 3;
         do {

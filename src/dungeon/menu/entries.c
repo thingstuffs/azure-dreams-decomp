@@ -840,11 +840,10 @@ void initialize_menu_record_range(void *record, s32 range_start, s32 value) {
  * Initializes the range and fade state, binds the three embedded header records, and initializes
  * panel rows through the linked entry pointer.
  */
-void initialize_menu_object_from_data(void *object, s32 init_value, s32 init_value_2) {
-    MenuProgressState *panel = (MenuProgressState *)object;
-
-    initialize_menu_record_range(object, init_value, init_value_2);
-    initialize_menu_header_records(object, &panel->display_binding, object + 0x50, &panel->fade_storage);
+void initialize_menu_object_from_data(MenuProgressState *panel, ObjectNodeHeader *parent, s32 initial_resource_kind) {
+    initialize_menu_record_range(panel, (s32)(unsigned long)parent, initial_resource_kind);
+    initialize_menu_header_records(panel, &panel->display_binding,
+        (ovl_1831cd8_81813050_Template0 *)((u8 *)panel + 0x50), &panel->fade_storage);
     initialize_menu_panel_rows(panel, panel->entries);
 }
 
@@ -911,7 +910,7 @@ void install_menu_object_handler(s32 object_addr) {
 
 /* Allocates a menu child and its buffers, initializes its data and drawing, and retires failed
    allocations. */
-void *create_menu_child_object(s32 parent_obj, s32 descriptor_value)
+void *create_menu_child_object(ObjectNodeHeader *parent, s32 descriptor_value)
 {
     MenuPanelNode *obj;
     MenuPanelBody *sub;
@@ -922,7 +921,7 @@ void *create_menu_child_object(s32 parent_obj, s32 descriptor_value)
         if (allocate_menu_object_buffers(sub, 15) != 0) {
             obj->header.sprite = (struct SpriteFrameState *)((u8 *)obj + 0x98);
             sub->progress.linked_parts = build_menu_entry_chain((S_800491F4 **)sub->progress.entries);
-            initialize_menu_object_from_data(&sub->progress, parent_obj, descriptor_value);
+            initialize_menu_object_from_data(&sub->progress, parent, descriptor_value);
             register_node(obj, (void *)draw_tinted_node_sprites_scratch);
             clear_menu_embedded_state(&obj->header);
         } else {

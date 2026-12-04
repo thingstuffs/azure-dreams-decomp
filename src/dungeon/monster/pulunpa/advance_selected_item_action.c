@@ -150,7 +150,7 @@ void advance_selected_item_action(ActorRecord *body, ObjectPosition *motion, Spr
         body->action_phase++;
 
     case 2:
-        if ((sprite->unk_04 == 7 &&
+        if ((sprite->frame_index == 7 &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;

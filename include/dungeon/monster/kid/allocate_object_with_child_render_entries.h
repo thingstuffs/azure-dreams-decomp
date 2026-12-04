@@ -19,10 +19,9 @@ typedef unsigned long uptr;
 
 
 extern s32 generate_random_value(void);
-extern void select_sprite_entry(void *, s32, s32);
-extern void func_80047784(void *, s32, s32);
+#include "engine/graphics/select_sprite_entry_api.h"
 struct SpriteFrameState;
-extern void set_animation_child_source(struct SpriteFrameState *, void *, s32);
+#include "engine/texture.h"
 
 extern u8 child_texture_entries[];
 extern u8 child_object_update_address[];

@@ -18,6 +18,7 @@
 #include "shared/dir_step.h"
 #include "sdk/libgpu_packets.h"
 #include "dungeon/system.h"
+#include "slus/display_commands.h"
 
    /* obj in update_directional_actor_effect */
 
@@ -227,7 +228,7 @@ void update_brightening_fading_effect(BrighteningFadeBody *effect, ObjectPositio
 
    /* part in func_8002453C */
 
-   /* arg0 in func_8002453C */
+
 
 #define NULL 0
 
@@ -498,7 +499,7 @@ void project_height_grid_object_quad(void *unused, ObjectPosition *origin, Sprit
     u8 *height_grid = ((u8 *)terrain_effect_height_grid);
     GpuContext *render_ctx;
     POLY_FT4 *packet;
-    S_8195F43C_6 *texture;
+    TexturedCommand *texture;
     S_8195F43C_2 *height_row;
     S_8195F43C_3 *next_height_row;
     u32 depth;
@@ -558,16 +559,16 @@ void project_height_grid_object_quad(void *unused, ObjectPosition *origin, Sprit
     SetRotMatrix(&scratch->composed_matrix);
 
     texture = object->source;
-    left = (s8)texture->unk_02;
+    left = texture->x;
     scratch->vertices[2].vx = left;
     scratch->vertices[0].vx = left;
-    right = left + texture->unk_0A;
+    right = left + texture->width;
     scratch->vertices[3].vx = right;
     scratch->vertices[1].vx = right;
-    top = (s8)texture->unk_03;
+    top = texture->y;
     scratch->vertices[1].vy = top;
     scratch->vertices[0].vy = top;
-    bottom = top + texture->unk_0B;
+    bottom = top + texture->height;
     scratch->vertices[3].vy = bottom;
     scratch->vertices[2].vy = bottom;
 
@@ -599,17 +600,17 @@ void project_height_grid_object_quad(void *unused, ObjectPosition *origin, Sprit
         }
 
         if ((visible_012 | visible_3) != 0) {
-            scratch->texture_u = texture->unk_08;
-            scratch->texture_width = texture->unk_0A;
-            scratch->texture_v = texture->unk_09;
-            scratch->texture_height = texture->unk_0B;
+            scratch->texture_u = texture->u0;
+            scratch->texture_width = texture->width;
+            scratch->texture_v = texture->v0;
+            scratch->texture_height = texture->height;
 
-            packet->clut = object->clut + (*(u16 *)((u8 *)texture + 6));
+            packet->clut = object->clut + texture->clut;
             page_offset = object->tpage_abr;
             if (page_offset != 0) {
-                packet->tpage = page_offset + (texture->unk_04 & 0xFF9F);
+                packet->tpage = page_offset + (texture->tpage & 0xFF9F);
             } else {
-                packet->tpage = texture->unk_04;
+                packet->tpage = texture->tpage;
             }
 
             {
@@ -722,7 +723,7 @@ void project_height_grid_object_quad(void *unused, ObjectPosition *origin, Sprit
 }
 
 /* Sets tile bounds and dispatches tiles for a seven-by-seven grid. */
-s32 draw_seven_by_seven_tile_grid(void *tile_data, ObjectPosition *draw_arg_1, SpriteFrameState *draw_arg_2) {
+s32 draw_seven_by_seven_tile_grid(TexturedCommand *tile_data, ObjectPosition *draw_arg_1, SpriteFrameState *draw_arg_2) {
     s32 column;
     s32 row;
     s32 tile_y;
@@ -740,17 +741,17 @@ s32 draw_seven_by_seven_tile_grid(void *tile_data, ObjectPosition *draw_arg_1, S
         column = 0;
         row_arg = (s16)row;
         do {
-            *((s8 *)tile_data + 8) = column * 0x10;
-            *((s8 *)tile_data + 9) = tile_y;
+            tile_data->u0 = column * 0x10;
+            tile_data->v0 = tile_y;
             if (column == last_tile) {
-                *((s8 *)tile_data + 0xA) = edge_size;
+                tile_data->width = edge_size;
             } else {
-                *((s8 *)tile_data + 0xA) = tile_size;
+                tile_data->width = tile_size;
             }
             if (row == last_tile) {
-                *((s8 *)tile_data + 0xB) = edge_size;
+                tile_data->height = edge_size;
             } else {
-                *((s8 *)tile_data + 0xB) = tile_size;
+                tile_data->height = tile_size;
             }
             project_height_grid_object_quad(tile_data, draw_arg_1, draw_arg_2, (s16)column, row_arg);
             column += 1;

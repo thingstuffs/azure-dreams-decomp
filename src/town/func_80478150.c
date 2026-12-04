@@ -4,7 +4,7 @@
 #include "town/data.h"
 
 
-/* Set the D_80019BC4 flag. */
+/* Set the scene_handler_ready flag. */
 void request_scene_rescan_a(void) {
     scene_handler_ready = 1;
 }

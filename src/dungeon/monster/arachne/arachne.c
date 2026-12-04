@@ -1,3 +1,4 @@
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
@@ -170,7 +171,7 @@ void update_arachne_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
             if (((u8 *)part->frameTable) != 0) {
                 select_indirect_table_entry(part,
                               ((u8 *)part->frameTable)[direction_copy],
-                              part->unk_04);
+                              part->frame_index);
             }
             entity->sprite_direction = state_or_direction;
         }
@@ -1083,7 +1084,7 @@ void advance_arachne_attack(ActorRecord *body, ObjectPosition *position, SpriteF
         body->action_phase = next_state;
         return;
     case 2:
-        if (((sprite->unk_04 == 4) &&
+        if (((sprite->frame_index == 4) &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
             sprite->flags |= 0x800;
@@ -1282,7 +1283,7 @@ void advance_actor_motion_and_wait(ActorRecord *action, ObjectPosition *transfor
         action->action_phase = action->action_phase + 1;
                                 /* fallthrough */
     case 2:
-        if ((sprite->unk_04 == 4 && (sprite->flags & 0x1000)) ||
+        if ((sprite->frame_index == 4 && (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;
             action->action_timer = 0x20;
@@ -2784,7 +2785,7 @@ store_next_state:
         model = NODE_HEADER((actor->target))->sprite;
         select_indirect_table_entry(model, ((u8 *)model->frameTable)[
                       ((g_game_work.view.camera_rotation.parts.viewAngle + actor->target->facing + 0x100) >> 9) & 7],
-                      model->unk_04);
+                      model->frame_index);
         model->flags &= 0xFFFE;
 
     case 8:

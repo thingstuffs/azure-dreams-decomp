@@ -75,7 +75,7 @@ void animate_paired_threshold_indicators(PairedIndicators *hud) {
                 part->scale_y = 0x800;
                 part->scale_x = 0x800;
                 part->source = paired_indicator_sprite_source;
-                part->unk_04 = 0;
+                part->frame_index = 0;
                 part->frame_ticks = 0;
                 part->color.word = 0x00808080;
                 obj->work.source = hud;

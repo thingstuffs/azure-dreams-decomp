@@ -11,7 +11,6 @@ struct ObjectNodeHeader;
 #include "sdk/libgpu_types.h"
 #include "engine/menu/animated_panel.h"
 
-struct ObjA464;
 struct ColorCommand;
 struct AnimatedMenuPanelBody;
 struct S_800506BC_Ctx;
@@ -103,7 +102,7 @@ void destroy_animated_selection_menu_owner(AnimatedSelectionMenuOwnerBody *objec
 s32 find_resolved_selection_menu_index(AnimatedSelectionMenuBody *menu, void *object);
 
 /* flag_object_and_release_inner.c */
-void flag_object_and_release_inner(struct ObjA464 *obj, s32 unused);
+void flag_object_and_release_inner(AnimatedMenuPanelNode *obj, s32 unused);
 
 /* handle_animated_selection_menu_cancel.c */
 void handle_animated_selection_menu_cancel(AnimatedSelectionMenuOwnerBody *payload);
@@ -142,7 +141,7 @@ void interpolate_selection_menu_entry_shade(AnimatedSelectionMenuBody *state);
 s32 lookup_menu_value_for_flags(s32 flags);
 
 /* lookup_item_category_mapped_value.c */
-s32 lookup_item_category_mapped_value(s32 category_index, s32 record_index);
+void *lookup_item_category_mapped_value(s32 category_index, s32 record_index);
 
 /* reset_menu_slot_leaf_records.c */
 void reset_menu_slot_leaf_records(void *slots);

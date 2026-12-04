@@ -5,7 +5,6 @@
 
 #include "common.h"
 
-#define F(p,t,o) (*(t *)((u8 *)(p) + (o)))
 
 extern u8 monster_resource_cache_slots[];
 extern s32 retain_sprite_resource_in_cache(s16 slot_id);

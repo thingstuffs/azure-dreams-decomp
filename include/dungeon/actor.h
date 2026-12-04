@@ -133,7 +133,7 @@ u32 advance_eligible_actor_or_perform_action(ActorRecord *actor, s16 action_arg_
 
 void *create_six_trailing_effects_for_target(ObjectPosition *origin, ObjectPosition *target_pos,
                                              void *effect_param, SpriteFrameState *source);
-void *create_linked_graphic_chain(ObjectPosition *source_pos, void *effect_value, s32 sprite_id, s16 effect_option);
+void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner, s32 sprite_id, s16 effect_option);
 
 extern u8 angular_effect_ellipse_source[9];
 extern u8 angular_effect_sprite_source[9];

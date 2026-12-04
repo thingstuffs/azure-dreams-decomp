@@ -180,7 +180,7 @@ void update_unicorn_spell_hop(ActorRecord *body, ObjectPosition *motion, SpriteF
         body->action_phase++;
 
     case 4:
-        if (!(((sprite->unk_04 == 1) &&
+        if (!(((sprite->frame_index == 1) &&
                (sprite->flags & 0x1000)) ||
               (sprite->flags & 0xE000))) {
             return;

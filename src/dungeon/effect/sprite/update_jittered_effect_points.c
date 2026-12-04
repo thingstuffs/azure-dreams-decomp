@@ -2,6 +2,7 @@
 #include "dungeon/effect/screen.h"
 #include "shared/gpu_packets.h"
 #include "common.h"
+#include "shared/vector.h"
 #include "sdk/libc.h"
 /* Timed target effects, jittered intermediate points, and linked trail quad rendering. */
 #include "modules/dungeon_ovl_19c6800.h"
@@ -159,7 +160,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
             sprite->flags |= 0x0C;
             sprite->frame_entry = moving_sprite_entries;
             sprite->source = moving_sprite_entries[0].source;
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = 0x00606060;
             effect_data->owner = sequence;
@@ -275,7 +276,7 @@ void run_jittered_point_sequence(AttackSequenceController *sequence, void *out_p
 
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 s32 rsin(s32, s16 *); /* extern */
 
 /* Move toward the target while spawning effects, then mark the sequence complete. */
@@ -287,10 +288,11 @@ void advance_target_chasing_emitter(void *object, ObjectPosition *position, Spri
     ObjectNodeHeader *effect;
     AttackSequenceController *owner;
 
-    owner = ((JitteredPointSequenceBody *)object)->owner;
-    ((JitteredPointSequenceBody *)object)->stage_ticks = (u16) (((JitteredPointSequenceBody *)object)->stage_ticks - 1);
+    JitteredPointSequenceBody *emitter = (JitteredPointSequenceBody *)object;
+    owner = emitter->owner;
+    emitter->stage_ticks = (u16) (emitter->stage_ticks - 1);
     owner->child_activity = (u16) (owner->child_activity | 0x8000);
-    phase = ((JitteredPointSequenceBody *)object)->stage;
+    phase = emitter->stage;
     switch (phase) {
     case 0:
         ((JitteredPointSequenceBody *)object)->stage_ticks = 0xAU;
@@ -438,12 +440,6 @@ typedef struct
     u16 pad;
 }
 E_SVEC;
-typedef union
-{
-    s32 word;
-    struct { u16 x; u16 y; } half;
-}
-E_DVEC;
 typedef struct
 {
     void *p0;
@@ -466,7 +462,7 @@ s32 draw_chained_trail_quads(SpriteTrailBody *node)
 {
     E_SVEC scratch;
     s32 otz[6];
-    E_DVEC sxy[6];
+    ScreenPoint16 sxy[6] __attribute__((aligned(4))); /* RotTransPers writes whole words. */
     E_PRIM prim;
     s32 p;
     s32 i;
@@ -485,14 +481,14 @@ s32 draw_chained_trail_quads(SpriteTrailBody *node)
         obj = node;
         i = 4;
         do {
-            otz[i] = (s32) (RotTransPers(&obj->points[i], &sxy[i].word, &p, &p) - 8);
+            otz[i] = (s32) (RotTransPers(&obj->points[i], (s32 *)&sxy[i], &p, &p) - 8);
             i -= 1;
         }
         while (i >= 0);
         scratch.x = (u16)obj->points[0].vx;
         scratch.y = (u16)obj->points[0].vy;
         scratch.z = (u16)((u16)obj->points[0].vz + 0x30);
-        RotTransPers(&scratch, &sxy[5].word, &p, &p);
+        RotTransPers(&scratch, (s32 *)&sxy[5], &p, &p);
         scratch.x = 0;
         scratch.z = 0;
         prim.p1 = &scratch;
@@ -504,27 +500,27 @@ s32 draw_chained_trail_quads(SpriteTrailBody *node)
         prim.f10 = 0;
         prim.f1A = 0;
         prim.f18 = 1;
-        dy = (s16) sxy[0].half.y;
-        dy = dy - ((s16) sxy[5].half.y);
+        dy = sxy[0].vy;
+        dy = dy - (sxy[5].vy);
         scratch.y = (u16) abs((s32) dy);
         prim.f0C = ((u16)(base->view.camera_rotation.parts.viewAngle));
-        transform_rotated_vertices(&prim, (s16) sxy[5].half.y);
+        transform_rotated_vertices(&prim, sxy[5].vy);
         for (i = 0; i < 4; i++) {
             poly = base->draw_buffer->packetCursor;
             base->draw_buffer->packetCursor = poly + 1;
-            *(u32 *)&poly->r0 = obj->color;
+            memcpy(&poly->r0, &obj->color, sizeof(obj->color));
             SetPolyFT4(poly);
             SetSemiTrans(poly, 1);
             poly->tpage = obj->tpage;
             poly->clut = obj->clut;
-            poly->x0 = (s16) (sxy[i].half.x - scratch.x);
-            poly->x1 = (s16) (sxy[i + 1].half.x - scratch.x);
-            poly->x2 = (s16) (sxy[i].half.x + scratch.x);
-            poly->x3 = (s16) (sxy[i + 1].half.x + scratch.x);
-            poly->y0 = (s16) (sxy[i].half.y - scratch.y);
-            poly->y2 = (s16) (sxy[i].half.y + scratch.y);
-            poly->y1 = (s16) (sxy[i + 1].half.y - scratch.y);
-            poly->y3 = (s16) (sxy[i + 1].half.y + scratch.y);
+            poly->x0 = (s16) (sxy[i].vx - scratch.x);
+            poly->x1 = (s16) (sxy[i + 1].vx - scratch.x);
+            poly->x2 = (s16) (sxy[i].vx + scratch.x);
+            poly->x3 = (s16) (sxy[i + 1].vx + scratch.x);
+            poly->y0 = (s16) (sxy[i].vy - scratch.y);
+            poly->y2 = (s16) (sxy[i].vy + scratch.y);
+            poly->y1 = (s16) (sxy[i + 1].vy - scratch.y);
+            poly->y3 = (s16) (sxy[i + 1].vy + scratch.y);
             colour_a = (u8)obj->tex_u;
             poly->u2 = colour_a;
             poly->u0 = colour_a;

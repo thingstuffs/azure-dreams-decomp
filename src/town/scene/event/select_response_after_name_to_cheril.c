@@ -9,7 +9,7 @@
 #include "town/scene/event/cherrl_entry_positions.h"
 
 
-/* Run func_80018C74, then forward the inputs if either queried condition is nonzero. */
+/* Sets F_s24_door_open and applies the entry position if either response flag is set. */
 s32 select_response_after_name_to_cherrl(TownObjectSet *primary_input, s32 unused, s32 secondary_input)
 {
     set_script_flag_bit(F_s24_door_open);

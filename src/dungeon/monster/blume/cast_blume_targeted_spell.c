@@ -152,7 +152,7 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
         primary_actor_record->unk_A4.halves.high.u--;
         advance_status_timers(actor_body);
         (*((u8 *)actor_body + 0x6D))--;
-        controller->unk_8C.address = blume_action_resume_address;
+        controller->unk_8C.handler = dispatch_blume_actions;
         actor_body->target_tile_y = 0;
         actor_body->target_tile_x = 0;
         actor_body->action_flags &= 0x7FFF;
@@ -236,12 +236,12 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
             }
         }
 
-        if ((action_sprite->unk_04 == 6 &&
+        if ((action_sprite->frame_index == 6 &&
              (action_sprite->flags & 0x1000)) ||
             (action_sprite->flags & 0xE000)) {
             controller->action_state_flags |= 0x80;
         }
-        if ((action_sprite->unk_04 == 9 &&
+        if ((action_sprite->frame_index == 9 &&
              (action_sprite->flags & 0x1000)) ||
             (action_sprite->flags & 0xE000)) {
             action_sprite->flags |= 0x800;
@@ -285,7 +285,7 @@ void cast_blume_targeted_spell(ActorRecord *controller, ObjectPosition *motion, 
                 return;
             }
             g_dungeon_status.activity_counts.parts.pending_action_count--;
-            controller->unk_8C.address = blume_action_resume_address;
+            controller->unk_8C.handler = dispatch_blume_actions;
             advance_status_timers(actor_body);
             actor_body->target_tile_y = 0;
             actor_body->target_tile_x = 0;

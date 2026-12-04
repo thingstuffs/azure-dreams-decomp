@@ -61,8 +61,7 @@ void fade_sprite_toward_blue(TimedRectangleChildBody *state, ObjectPosition *unu
     }
 }
 
-/* Retail 8196A924 (func_80024124): projects each linked point and queues a brightness-scaled shaded tile
- * followed by a draw-mode packet for it. */
+/* Projects each linked point and queues a brightness-scaled shaded tile followed by a draw-mode packet for it. */
 s32 draw_flagged_particle_points(PointRecord *first_point, ObjectPosition *first_position)
 {
     PointRecord *point = first_point;
@@ -156,8 +155,7 @@ void count_down_effect_by_eight(PointRecord *point)
     }
 }
 
-/* Retail 8196ABC4 (func_800243C4): spawn an effect object under the parent node, placed at the parent's
- * position plus a random jitter (0..15 in x/y, 0..31 in z) and the given offsets (minus half the jitter range). */
+/* Spawns an effect under its parent with random offsets of up to 15 in X and Y and 31 in Z. The supplied offsets subtract half the jitter range. */
 void spawn_jittered_point_child(ObjectNodeHeader *parent, s32 direction, s32 color, s32 brightness,
                    s16 x_offset, s16 y_offset, s16 z_offset) {
     ObjectNodeHeader *spawned;
@@ -418,7 +416,7 @@ void create_randomized_paletted_sprite(void *unused_0, void *unused_1, void *unu
 
    /* coord_base in func_8196B4A4 */
 
-   /* arg0 in func_8196B4A4 */
+
 
 /* Spawns a sprite effect with randomized position and motion based on the source direction. */
 void create_lingering_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16 offset_x, s16 offset_y,
@@ -501,7 +499,7 @@ void create_lingering_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2,
 
    /* coord_base in func_8196B780 */
 
-   /* arg0 in func_8196B780 */
+
 
 /* Spawns an effect with randomized position and direction-based motion. */
 void create_brief_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16 x, s16 y,
@@ -578,7 +576,7 @@ void create_brief_ballistic_sprite(Work *source, s32 unused_1, s32 unused_2, s16
 
    /* obj in func_8196BA5C */
 
-   /* the 0x18 bytes before D_800814A8 in func_8196BA5C, addressed as D_800814A8[-1] */
+   /* The timed rectangle effect reads the player position from the primary actor's node header. */
 
 /* Creates an object in the first free rectangle slot and marks completion when the timer expires. */
 void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
@@ -677,7 +675,7 @@ void create_timed_rectangle_effect(StagedRectangleSpriteBody *owner) {
 
    /* obj in func_8196BD3C */
 
-   /* the 0x18 bytes before arg0 in func_8196BD3C, addressed as arg0[-1] */
+   /* The staged rectangle reads its source position pointer from the header preceding the source body. */
 
 /* Creates a display object at the source position with zero scale and color. */
 void create_staged_rectangle_sprite(void *source, s32 unused_position, s32 unused_render) {

@@ -116,7 +116,7 @@ void update_radial_effect(RadialEffectState *effect) {
                     object_inner->frame_entry = object_template;
                     object_inner->flags = saved_flags | 0xC;
                     object_inner->source = object_template->unk4;
-                    object_inner->unk_04 = 0;
+                    object_inner->frame_index = 0;
                     object_inner->frame_ticks = 0;
                     object_inner->color.word = effect->color;
                     ((ObjectPositionView *)object)->position = ((StatePositionView *)effect)->position;

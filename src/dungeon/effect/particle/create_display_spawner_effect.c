@@ -27,7 +27,7 @@ const RectTable linked_particle_texture_rects = {{
 typedef struct S_81994800_2 {
     u8 pad_00[0x46];
     s16 unk_46;
-} S_81994800_2;   /* ((((Rec_D_800E3D7C *)arg0)->unk_32 * 2) + ((Rec_D_800E3D7C *)arg0)->unk_60.as_s32) in func_8002405C */
+} S_81994800_2;   /* The fade clears its owner's slot when the timer expires. */
 
 /* Advance the effect countdown, update its parameters, and flag completion. */
 void fade_linked_display_sprite(FreeSlotDisplayEffectBody *effect, ObjectPosition *unused_context, SpriteFrameState *effect_params_arg) {
@@ -181,7 +181,7 @@ typedef struct {
     s16 field1E;
 } Part;
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 typedef struct S_800243E4_1_pre {
     void * unk_00;
@@ -324,14 +324,10 @@ extern AnimationState reference_tile_object;
 
 #include "dungeon/effect/screen.h"
 
-/* Five-stage palette/particle transition, reconstructed from the complete
- * retail instruction span. The object views cover only fields used here.
- *
- * Each player (D_800814A8) tint write is preceded by a write-back of the
- * actor's +0x98 halfword (REVIEWER CALL, see MECHANISM.md). Retail reads the
- * field at all five sites and never uses the value; the write-back stores the
- * unchanged value, which gcc's post-reload CSE (reload_cse_regs) deletes as a
- * redundant store after flow has already kept the load alive.
+/*
+ * Five-stage palette and particle transition. Before each player tint write, the actor's
+ * action_state_flags halfword is loaded through a self-assignment to preserve the read without an
+ * extra store.
  */
 void update_palette_particle_transition(TransitionState *state, void *context, void *parameters) {
     GameWork *transition_flags = &g_game_work;

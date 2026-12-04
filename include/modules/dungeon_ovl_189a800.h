@@ -13,32 +13,16 @@ struct ObjectPosition;
 
 
 
-typedef struct S_func_800241A8_4 {
-    u8 pad_00[0x4E];
-    u8 unk_4E;
-    u8 pad_4F[0x9];
-    s16 unk_58;
-    s16 unk_5A;
-    s16 unk_5C;
-    s16 unk_5E;
-    s16 unk_60;
-    s16 unk_62;
-    s16 unk_64;
-    s16 unk_66;
-    s16 unk_68;
-    s16 unk_6A;
-    s16 unk_6C;
-    s16 unk_6E;
-} S_func_800241A8_4;
 
-void transform_and_queue_mesh_primitives(S_func_800241A8_4 *,struct ObjectPosition *,struct SpriteFrameState *, s32);
+struct StarEdgeEffectBody;
+void transform_and_queue_mesh_primitives(struct StarEdgeEffectBody *mesh, struct ObjectPosition *position,
+                                         struct SpriteFrameState *sprite, s32 depth_bias);
 /* Bank callbacks whose definitions precede their users in the native TU. */
 void rotate_point_cloud_until_expired(struct RandomRadialVectorEffectBody *object, struct ObjectPosition *unused, SpriteFrameState *target);
-struct StarEdgeEffectBody;
 void advance_fading_effect_animation(struct StarEdgeEffectBody *effect_data, struct ObjectPosition *unused_arg, SpriteFrameState *color_data);
 struct ProjectileTrailFlashBody;
 void update_projectile_trail_flash(struct ProjectileTrailFlashBody *effect, s32 unused, SpriteFrameState *primitive);
-s32 draw_chained_mesh_records(void *record, ObjectPosition *context, SpriteFrameState *data);
+s32 draw_chained_mesh_records(struct StarEdgeEffectBody *record, ObjectPosition *context, SpriteFrameState *data);
 struct RandomRadialVectorEffectBody;
 struct SignedPositionView;
 s32 project_shaded_points_to_ordering_table(struct RandomRadialVectorEffectBody *points, ObjectPosition *position, struct SpriteFrameState *sprite);

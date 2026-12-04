@@ -21,42 +21,13 @@ struct SpriteFrameState;
 #include "shared/entity.h"
 #include "dungeon/effect/spell_effect.h"
 #include "shared/dir_step.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
 
 
-typedef struct Row_81916800_S_81916800_2 {
-    u8 pad_00[0x6];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} Row_81916800_S_81916800_2;   /* temp_v1 in func_80024024 */
 
-typedef struct Row_81916800_S_81916800_3 {
-    u8 unk_00;
-} Row_81916800_S_81916800_3;   /* flag in func_80024024 */
 
-typedef struct Row_81916800_S_81916800_4 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-} Row_81916800_S_81916800_4;   /* (*(void **)((u8 *)arg0 + 0xC)) in func_80024024 */
+
 
 /* Smooth shared state toward tracked target values and advance countdowns. */
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-
-typedef struct {
-    void *field_B8;
-    s32 unkBC;
-    char padC0[4];
-    s32 unkC4;
-    char padC8[4];
-    s32 unkCC;
-    s32 unkD0;
-    char padD4[4];
-    void *ptr;
-    s16 unkDC;
-    s16 unkDE;
-    s32 unkE0;
-} Row_8191696C_S_8191696C_state;
 
 /* Initializes a dispatch request and reports changes to its identifier and prior mode. */
 /* Advance motion counters and position, and set completion flags past the lifetime. */
@@ -68,6 +39,11 @@ extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *mot
 #endif
 
 struct TargetedDamageSpell;
+
+/* The flash reports each rendered frame to the spell that created it. */
+typedef struct ScreenFlashBody {
+    struct TargetedDamageSpell *owner;
+} ScreenFlashBody;
 
 /* The blue sprite follows its copied launch path until its lifetime expires. */
 typedef struct DeceleratingSpriteEffect {
@@ -92,26 +68,6 @@ typedef struct Row_81916C1C_Prim81916C1C {
 } Row_81916C1C_Prim81916C1C;
 
 
-typedef struct Row_81916C1C_Inner81916C1C {
-    u8 pad0[0x14];
-    u16 counter;
-} Row_81916C1C_Inner81916C1C;
-
-typedef struct Row_81916C1C_Arg81916C1C {
-    u8 pad0[5];
-    s8 count;
-} Row_81916C1C_Arg81916C1C;
-
-/* Queue a full-screen primitive and mark completion when the countdown expires. */
-
-typedef struct Row_81916D2C_S_8002452C_0 {
-    u8 pad_00[0x10];
-    M2C_UNK * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} Row_81916D2C_S_8002452C_0;   /* temp_v0 in func_8002452C */
-
-/* Creates a type 0x212 object and initializes its handler, mode, and value. */
 /* Updates the target and records object counts and flags from its status. */
 typedef struct Row_81916E00_Copy24 {
     s32 words[6];
@@ -122,7 +78,6 @@ typedef struct Row_81916E00_Copy24 {
 extern void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, SpriteFrameState *visual);
 #endif
 
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 
 typedef struct Row_81916E00_S_80024600_0 {
     u8 pad_00[0x8];
@@ -148,7 +103,7 @@ typedef struct Row_81916F10_S_80024710_0 {
     u8 pad_04[0xA];
     s16 unk_0E;
     s16 unk_10;
-} Row_81916F10_S_80024710_0;   /* arg0 in func_80024710 */
+} Row_81916F10_S_80024710_0;
 
 typedef struct Row_81916F10_S_80024710_1 {
     u8 pad_00[0x14];
@@ -159,7 +114,7 @@ typedef struct Row_81916F10_S_80024710_2 {
     s32 unk_00;
     s32 unk_04;
     s32 unk_08;
-} Row_81916F10_S_80024710_2;   /* arg1 in func_80024710 */
+} Row_81916F10_S_80024710_2;
 
 /* Advance the object counter and offset the position using its two angles. */
 #ifndef NULL
@@ -207,7 +162,7 @@ typedef struct Row_8191740C_S_80024C0C_0 {
     s16 unk_0E;
     s16 unk_10;
     s16 unk_12;
-} Row_8191740C_S_80024C0C_0;   /* arg0 in func_80024C0C */
+} Row_8191740C_S_80024C0C_0;
 
 typedef struct Row_8191740C_S_80024C0C_1 {
     u8 pad_00[0x14];
@@ -231,7 +186,7 @@ typedef struct Row_81917680_S_80024E80_1 {
     s32 unk_20;
     s32 unk_24;
     s32 unk_28;
-} Row_81917680_S_80024E80_1;   /* arg0 in func_80024E80 */
+} Row_81917680_S_80024E80_1;
 
 typedef struct Row_81917680_S_80024E80_2 {
     u8 pad_00[0x4];
@@ -345,12 +300,13 @@ extern u8 orbit_projectile_sprite_source[];
 extern s32 D_800DEB70;
 extern M2C_UNK D_80025094;
 extern u8 entity_height_offsets[];
-void interpolate_view_parameters(void *tracker);
-s32 begin_view_parameter_transition(s32 unused, s32 request_id, s32 request_value, s16 request_param);
+struct TrackedCameraWork;
+void interpolate_view_parameters(struct TrackedCameraWork *tracker);
+s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *request_id, s32 request_value, s16 request_param);
 void update_decelerating_sprite_effect(DeceleratingSpriteEffect *effect, ObjectPosition *transform, SpriteFrameState *update_context);
 void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition *initial_data, EntityRec *source);
-void queue_screen_flash_tile(void *context, s32 unused, Row_81916C1C_Arg81916C1C *countdown);
-void create_translucent_screen_quad(s32 initial_value);
+void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, SpriteFrameState *sprite);
+void create_translucent_screen_quad(TargetedDamageSpell *owner);
 void update_completion_counting_particle(TargetCompletionEffectBody *object_slot, void *unused, struct SpriteFrameState *target);
 void *create_rotating_particle_sprite(s32 *owner_data, Row_81916E00_Copy24 *initial_data);
 void *create_radial_effect_from_source(void *source, Row_81917004_Copy24 *origin, s16 size_step);

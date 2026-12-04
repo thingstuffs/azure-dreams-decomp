@@ -29,9 +29,12 @@ HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
 sys.path[:0] = [str(TOOLS), str(HERE)]
 
+from headers.cscan import mask
+
 
 def header_field_span(text, struct, field):
     """(start, end) of the field's declarator token inside the struct definition, or None."""
+    text = mask(text)
     ends = [m for m in re.finditer(r"\}\s*" + re.escape(struct) + r"\s*;", text)]
     starts = [m for m in re.finditer(r"\bstruct\s+" + re.escape(struct) + r"\s*\{", text)]
     spans = []
@@ -45,7 +48,7 @@ def header_field_span(text, struct, field):
             spans.append((m.end(), e))
     for lo, hi in spans:
         body = text[lo:hi]
-        # the declarator token only (a field name inside a comment is not the field)
+        # Match the declarator within the comment-masked struct body.
         hits = list(re.finditer(r"\b" + re.escape(field) + r"\b(?=\s*(\[[^\]]*\]\s*)*(:\s*\d+\s*)?;)", body))
         if len(hits) == 1:
             return lo + hits[0].start(), lo + hits[0].end()
@@ -57,7 +60,8 @@ def header_field_span(text, struct, field):
 def _diag(args):
     root, rel, field, struct = args
     res = subprocess.run(['clang', '--target=mipsel-unknown-none', '-w', '-fsyntax-only', '-ferror-limit=0',
-                          '-I', 'include', rel], cwd=root, capture_output=True, text=True)
+                          '-Xclang', '-fno-diagnostics-use-presumed-location', '-I', 'include', rel],
+                         cwd=root, capture_output=True, text=True)
     sites, other = [], []
     pat = re.compile(r"^(?P<file>[^:\n]+):(?P<line>\d+):(?P<col>\d+): error: no member named '" + re.escape(field)
                      + r"' in '(?:struct )?(?P<type>[^']+)'", re.M)
@@ -76,11 +80,11 @@ def _on_site_line(diag, site_lines):
     return bool(m) and (m.group('file'), int(m.group('line'))) in site_lines
 
 
-def consumers(root, header):
+def consumers(root, header, workers=4):
     import layout_compile_identity as LCI
     from tu_identity import proof_set
     physical, _ = LCI.recipes(root)
-    tus, _ = proof_set(root, [header], physical, workers=6)
+    tus, _ = proof_set(root, [header], physical, workers=workers)
     return tus, physical
 
 
@@ -107,7 +111,7 @@ def main(argv=None):
     if span is None:
         print(json.dumps({'state': 'refused', 'reason': 'struct %s has no field %s in %s' % (args.struct, args.field, args.header)}))
         return 2
-    tus = args.tu if args.tu is not None else consumers(root, args.header)[0]
+    tus = args.tu if args.tu is not None else consumers(root, args.header, args.workers)[0]
     tus = [t for t in tus if (root / t).is_file()]
     with ProcessPoolExecutor(max_workers=args.workers) as ex:
         base = {rel: set(oo) for rel, _, oo in ex.map(_diag, [(str(root), t, args.field, args.struct) for t in tus])}

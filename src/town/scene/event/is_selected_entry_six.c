@@ -5,7 +5,7 @@
 
 
 
-/* Checks whether D_8001E950's unk_04 field equals 6. */
+/* Tests whether town_event_state->selected_entry is six. */
 s32 is_selected_entry_six(void) {
     return town_event_state->selected_entry == 6;
 }

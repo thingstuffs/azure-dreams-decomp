@@ -16,7 +16,6 @@
 #include "dungeon/effect/screen.h"
 #include "sdk/libgte.h"
 
-extern s32 kewne_uncached_action_resume_address;
 
 
 /* Updates jump movement, animation, and landing across five states. */
@@ -179,7 +178,7 @@ void update_jump_movement_and_landing(ActorRecord *jump, ObjectPosition *motion,
         motion->velocity_x.v = 0;
         set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        jump->unk_8C.word_ptr = &kewne_uncached_action_resume_address;
+        jump->unk_8C.handler = dispatch_kewne_uncached_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         actor->action_flags &= 0x7FFF;

@@ -11,7 +11,6 @@
 #include "frontend/libcard/message_dialog.h"
 
 /* body in card_boot_create_or_reset_message_dialog */
-#define FIELD(base, type, offset) (*(type *)((u8 *)(base) + (offset)))
 
 /* out in set_handler */
 

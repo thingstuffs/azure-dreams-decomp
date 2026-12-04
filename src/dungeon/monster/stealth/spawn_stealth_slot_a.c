@@ -16,7 +16,7 @@
 #include "dungeon/effect/screen.h"
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 extern M2C_UNK D_8014CA8C;
 extern M2C_UNK D_8014CF74;
 extern M2C_UNK stealth_slot_a_direction_frames;

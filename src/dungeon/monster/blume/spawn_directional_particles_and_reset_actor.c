@@ -299,7 +299,7 @@ void spawn_directional_particles_and_reset_actor(ActorRecord *state, ObjectPosit
             state->action_timer = timer - 1;
             if ((s16)timer <= 0 || (source_render->flags & 0xE000)) {
                 spend_actor_mp(actor, 0x1000);
-                state->unk_8C.address = blume_action_resume_address;
+                state->unk_8C.handler = dispatch_blume_actions;
                 g_dungeon_status.active_actor = 0;
                 (actor->action_flags) &= 0x7FFF;
             }

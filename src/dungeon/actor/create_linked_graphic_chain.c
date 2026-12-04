@@ -15,7 +15,7 @@
 
 /* Creates six linked objects at the source position and initializes their position histories. */
 
-void *create_linked_graphic_chain(ObjectPosition *source_pos, void *effect_value, s32 sprite_id, s16 effect_option) {
+void *create_linked_graphic_chain(ObjectPosition *source_pos, ActorRecord *owner, s32 sprite_id, s16 effect_option) {
     s32 object_index;
     s32 sprite_index;
     s32 fixed_x;
@@ -63,7 +63,7 @@ create_object:
         new_flags |= 0xC;
         sprite->flags = new_flags;
         effect_state = NODE_BODY(object);
-        effect_state->trail.owner = (ActorRecord *)effect_value;
+        effect_state->trail.owner = owner;
         effect_state->trail.target = (TrailVector *)source_pos;
         effect_state->trail.timer.s = 0x20;
         effect_state->trail.shade_offset.s = object_index;

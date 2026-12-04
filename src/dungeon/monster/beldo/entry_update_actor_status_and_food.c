@@ -55,7 +55,7 @@ s32 replay_actor_direction_commands(ActorRecord *actor, ObjectPosition *action_c
                 select_sprite_entry(sprite,
                               beldo_frame_set_2[((g_game_work.view.camera_rotation.parts.viewAngle +
                                            saved_actor->facing + 0x100) >> 9) & 7],
-                              sprite->unk_04);
+                              sprite->frame_index);
             }
             break;
         }

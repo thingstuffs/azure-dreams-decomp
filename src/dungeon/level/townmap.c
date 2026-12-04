@@ -42,7 +42,7 @@ void write_resource_command(s32 value, s32 command) {
     call_script(town_resource_command);
 }
 
-/* Calls write_resource_command with D_800CFBA0[entry_index], 0x23. */
+/* Calls write_resource_command with town_map_resource_ids[entry_index], 0x23. */
 void write_town_map_resource_command(s32 entry_index) {
     write_resource_command(town_map_resource_ids[entry_index], 0x23);
 }

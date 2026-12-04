@@ -24,7 +24,6 @@ extern u8 golem_frame_set[];
 typedef struct S_80047784 S_80047784;
 typedef struct { u8 pad0[0x24]; u8 unk24; u8 unk25; } Pos;
 struct SpriteFrameState;
-extern void select_sprite_entry(void *, s16, s16);
 extern Ent *prepare_directional_attack(Ent *, Pos *, u32, s32, Ent *);
 
 /* Functions defined in this translation unit. */

@@ -14,11 +14,10 @@ struct ActorRecord;
 #include "engine/node/allocation.h"
 #include "engine/node.h"
 #include "dungeon/actor/status.h"
+#include "engine/graphics/select_sprite_entry_api.h"
 struct ObjectNodeHeader;
 struct SpriteFrameState;
 extern u8 zu_default_frames[];
-void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
-void func_80047784(void *object_data, s16 table_index, s16 entry_index);
 s16 test_neighbor_position_relation(s32 src_x, s32 src_y, s32 dst_x, s32 dst_y);
 /* This retail bank used the signed-halfword declaration. */
 s16 sample_terrain_surface_height();

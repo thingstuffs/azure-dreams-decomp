@@ -98,7 +98,7 @@ void step_falling_town_object(FallingTownWork *obj, ObjectPosition *motion, Spri
             if (((s16)obj->timer) < 0) {
                 object_value = falling_object_settled_sprite_sources[obj->kind];
                 part->clut = 0;
-                part->unk_04 = 0;
+                part->frame_index = 0;
                 part->frame_ticks = 0;
                 part->source = object_value;
                 motion->velocity_z.v = 0;

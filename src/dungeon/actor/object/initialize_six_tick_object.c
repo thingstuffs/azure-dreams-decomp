@@ -4,7 +4,7 @@
 #include "dungeon/actor/object.h"
 #include "town/person/object/initialize_object_entries_api.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "shared/object_index_slots.h"
 
 

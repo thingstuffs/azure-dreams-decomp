@@ -468,44 +468,8 @@
       "vma": 2148317660,
       "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
     },
-    "D_800CBDB4": {
-      "vma": 2148318644,
-      "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
-    },
-    "D_800CC370": {
-      "vma": 2148320112,
-      "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
-    },
-    "D_800CC4F0": {
-      "vma": 2148320496,
-      "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
-    },
-    "D_800CC744": {
-      "vma": 2148321092,
-      "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
-    },
-    "D_800CC9BC": {
-      "vma": 2148321724,
-      "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
-    },
-    "D_800CCDA0": {
-      "vma": 2148322720,
-      "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
-    },
-    "D_800CD474": {
-      "vma": 2148324468,
-      "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
-    },
-    "D_800CD910": {
-      "vma": 2148325648,
-      "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
-    },
     "D_800CE028": {
       "vma": 2148327464,
-      "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
-    },
-    "D_800CEA44": {
-      "vma": 2148330052,
       "basis": "Canonical named code import; all actual relocation operands independently reproduce retail."
     },
     "D_800CEEFC": {

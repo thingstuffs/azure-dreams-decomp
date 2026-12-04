@@ -43,8 +43,7 @@ void update_player_height_step(ActorRecord *actor, ObjectPosition *motion, Sprit
 
 
 struct Rec_func_8008ACDC_arg0;
-struct S_8008CD4C_2;
-void begin_player_push(struct Rec_func_8008ACDC_arg0 *action, s32 context, SpriteFrameState *sprite, struct S_8008CD4C_2 *actor,
+void begin_player_push(struct Rec_func_8008ACDC_arg0 *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor,
     s16 move_state);
 void process_dungeon_menu_selection(PlayerRecord *state, s32 context, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_hop_and_return(PlayerRecord *player, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);

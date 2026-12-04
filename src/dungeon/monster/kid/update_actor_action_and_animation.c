@@ -25,7 +25,6 @@ extern s32 get_tile_chebyshev_distance(void *, void *);
 
 extern void func_80174218(void *, void *, void *, void *);
 
-extern u8 kid_action_resume_address[];
 
 /* Updates an actor's action state and animation before restoring its default callback. */
 void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -63,7 +62,7 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
             if (sprite->flags & 0x8000) {
                 actor->flags1C = actor_flags & ~0x200;
                 controller_in = (ActorRecord *)((u8 *)controller_in + 0x8C);
-                *(void **)controller_in = kid_action_resume_address;
+                *(ActorActionHandler *)controller_in = update_kid_behavior;
                 return;
             }
         } else {
@@ -145,7 +144,7 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
             if (sprite->flags & 0x8000) {
                 actor->flags1C = actor_flags & ~0x200;
                 controller_in = (ActorRecord *)((u8 *)controller_in + 0x8C);
-                *(void **)controller_in = kid_action_resume_address;
+                *(ActorActionHandler *)controller_in = update_kid_behavior;
                 return;
             }
         }
@@ -181,7 +180,7 @@ void update_actor_action_and_animation(ActorRecord *controller_in, ObjectPositio
         actor->flags1C &= ~ACTOR_ASLEEP;
 
         controller_in = (ActorRecord *)((u8 *)controller_in + 0x8C);
-        *(void **)controller_in = kid_action_resume_address;
+        *(ActorActionHandler *)controller_in = update_kid_behavior;
 
         return;
     }

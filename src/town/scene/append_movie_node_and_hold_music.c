@@ -7,7 +7,7 @@
 #include "town/scene.h"
 
 extern MovieListNode town_movie_music_hold_node;
-/* Pass the town data pair to append_town_movie_list_node and set the shared flag. */
+/* Appends the scene node to town_movie_callback_list and sets scene_music_hold. */
 void append_movie_node_and_hold_music(void)
 {
     long enabled;

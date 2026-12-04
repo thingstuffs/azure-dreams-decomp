@@ -26,7 +26,6 @@
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 #include "sdk/libgpu_packets.h"
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define ovl_1930844_81910EC0_GFX_ROOT_SLOT (&g_game_work)
 typedef struct ovl_1930844_819112CC_S_819112CC_3 {
     u8 pad_00[0x18];

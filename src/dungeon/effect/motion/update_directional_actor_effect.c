@@ -350,7 +350,7 @@ void update_spiral_spawner(void *state)
     }
 }
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Allocate an object and initialize its handler and state fields. */
 void create_spiral_spawner(ObjectNodeHeader *alloc_arg, s16 value_26, s16 value_30, ActorRecord *value_0c) {

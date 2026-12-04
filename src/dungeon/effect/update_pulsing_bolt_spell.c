@@ -127,8 +127,8 @@ void update_pulsing_bolt_spell(TravelingSpellBody *spell, ObjectPosition *positi
         break;
     case 2:
         for (i = 0; i < 16; i++) {
-            /* The effect's definition still takes the stand-in actor record and an untyped payload: it is given the
-               spell's node and the colour word. */
+            /* Each particle starts at the spell's node with the spell's direction, a fixed colour word and a
+   random value. */
             create_jittered_countdown_effect(NODE_HEADER(spell), spell->direction, 0xFF4040, (rand() & 63) | 64, 0, 0, 0);
         }
         if (check_adjacent_tile_height_clearance(position->x.w.i, position->y.w.i, position->z.w.i, caster->target)) {

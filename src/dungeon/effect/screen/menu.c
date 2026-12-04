@@ -523,7 +523,7 @@ void attenuate_effect_scale_and_brightness(AttenuatingTrailBody *object, ObjectP
     }
 }
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 typedef struct {
     u8 pad0[2];
@@ -1391,7 +1391,7 @@ void *create_item_target_selector(DungeonItemEntry *selection_data) {
 
             if (part_index == 0) {
                 select_nearby_target_and_initialize_slot(objects[0], transform, 8, camera_depth_target[0]);
-                sprite->source = (void *)(unsigned long)lookup_item_category_mapped_value(selection_data->kind, selection_data->subtype);
+                sprite->source = lookup_item_category_mapped_value(selection_data->kind, selection_data->subtype);
             } else if (part_index == 1) {
                 sprite->source = item_target_selector_sprite_commands;
             } else {
@@ -1688,7 +1688,7 @@ void *create_pulsing_tile_sprite(u16 tile_x, u16 tile_y, s16 coord_z, s32 user_d
 #include "shared/def_table.h"
 #include "shared/dir_step.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 void flag_nodes_with_callback_for_removal(s32 *); /* Unprototyped: uses the value as a pointer where the definition has an integer (or the reverse) */                  /* extern */
 typedef struct S_8006DE24_Entry {
     u8 pad[0x12];
@@ -2428,7 +2428,7 @@ void update_five_point_effect(FivePointEffectBody *effect, ObjectPosition *posit
     }
 }
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Render the linked menu nodes starting at this body, position and sprite. */
 s32 draw_linked_menu_sprites(u8 *buffer, ObjectPosition *position, SpriteFrameState *data) {
@@ -2720,7 +2720,7 @@ void update_wrapped_texture_scroll(WrappedTextureScrollBody *scroll_state) {
     MoveImage(sourceRect, 0x270, 0x120);
 }
 
-/* Create an object with update_wrapped_texture_scroll as its data pointer and store the supplied value. */
+/* Create an object with update_wrapped_texture_scroll as its update callback and store the supplied scroll step. */
 void create_wrapped_texture_scroll(s16 value) {
     ObjectNodeHeader *object;
     WrappedTextureScrollBody *scroll;

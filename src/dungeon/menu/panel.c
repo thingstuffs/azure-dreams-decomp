@@ -336,7 +336,7 @@ s8 *find_record_list_end(s8 *record) {
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"
 
-/* Returns whether the global record's unk_104 field is zero. */
+/* Returns whether the player record's selected_familiar is zero. */
 s32 check_global_record_field_zero(void) {
     return ((PlayerRecord *)dungeon_actor_ring_anchor)->selected_familiar == 0;
 }
@@ -347,7 +347,7 @@ s32 is_no_item_held(void) {
     return held_item_kind_alias == 0;
 }
 
-/* Return whether the current record's unk_9A value differs from 0x29. */
+/* Return whether the player record's action_id differs from 0x29. */
 s32 check_current_record_value_not_29(void) {
     return dungeon_actor_ring_anchor->action_id != 0x29;
 }
@@ -505,7 +505,7 @@ void update_fading_effect_scale(FloatingNumberWidget *effect, ObjectPosition *un
 
 
 
-/* Build the floating number/icon widget: allocate it and lay out its digit sprites for the given style. */
+/* Build the floating label widget with an optional icon, label text, its shadow, and a shaded box. */
 void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style, s16 compact, u16 unused_flags) {
     s32 tmp;
     s32 tmp2;
@@ -673,7 +673,7 @@ void build_floating_number_widget(s16 icon, s32 value_a, s32 value_b, s32 style,
     }
 }
 
-/* Build the floating number/icon widget for the owner: allocate it and lay out its digit sprites. */
+/* Build the floating item widget for the owner item: allocate it and lay out its icon, name text, shadow and box. */
 void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags) {
     u16 saved_flags;
     DungeonItemEntry *item = owner;
@@ -847,7 +847,7 @@ void cycle_dungeon_palette_row(EntityPanelObjectBody *state) {
     }
 }
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 /* Install the palette-row callback on a new active node. */
 void create_palette_cycle_object(void) {
     ObjectNodeHeader *object;
@@ -911,15 +911,11 @@ void advance_timed_panel_motion(TimedPanelMotionBody *animation, ObjectPosition 
 }
 #include "shared/game_work.h"
 
-typedef struct S_800B2074_4 {
-    s16 unk_00;
-    u16 unk_02;
-    u16 unk_04;
-} S_800B2074_4;
+#include "dungeon/level/generation_cell.h"
 
 /* Creates an object at the given map position and updates its tile record. */
 s32 create_map_position_object(s32 world_x, s32 world_z) {
-    s32 tile_addr;
+    DungeonGenerationCell *tile;
     ObjectNodeHeader *object;
     s32 pos_x;
     s32 pos_z;
@@ -929,11 +925,11 @@ s32 create_map_position_object(s32 world_x, s32 world_z) {
     TimedPanelMotionBody *state_fields;
     u16 inherited_value;
     ObjectPosition *transform;
-    SpriteFrameState *render_state;
+    LitMeshSprite *render_state;
 
     pos_x = world_x;
     pos_z = world_z;
-    tile_addr = g_game_work.map.cells;
+    tile = (DungeonGenerationCell *)g_game_work.map.cells;
     object = allocate_flagged_object_node(0x12);
     if (object != 0) {
         init_object = object;
@@ -943,23 +939,23 @@ s32 create_map_position_object(s32 world_x, s32 world_z) {
             object->update_callback = slot;
             register_node(init_object, init_data);
         }
-        render_state = object->sprite;
-        render_state->offset_x = 0x1000;
-        render_state->scale_y = 0x1000;
-        render_state->scale_x = 0x1000;
-        render_state->source = 2;
+        render_state = (LitMeshSprite *)object->sprite;
+        render_state->scale[2] = 0x1000;
+        render_state->scale[1] = 0x1000;
+        render_state->scale[0] = 0x1000;
+        render_state->mesh_index = 2;
         render_state->color.word = 0x808080;
         transform = object->position;
         transform->velocity_z.w.i = 6;
         transform->x.w.i = pos_x;
         transform->y.w.i = pos_z;
-        tile_addr += (((s32) (pos_x << 0xA) >> 0x10) + (((s32) (pos_z << 0xA) >> 0x10) << g_game_work.map.shiftX)) * 6;
+        tile += ((pos_x << 0xA) >> 0x10) + (((pos_z << 0xA) >> 0x10) << g_game_work.map.shiftX);
         state_fields = NODE_BODY(object);
-        state_fields->tile_height = (u16 *)(tile_addr + 2);
-        ((S_800B2074_4 *)tile_addr)->unk_00 = 3;
-        transform->z.w.i = (s16) (0 - *state_fields->tile_height);
-        ((S_800B2074_4 *)tile_addr)->unk_02 = (u16) (((S_800B2074_4 *)tile_addr)->unk_02 + 0x20);
-        ((S_800B2074_4 *)tile_addr)->unk_04 = (u16) (((S_800B2074_4 *)tile_addr)->unk_04 | 1);
+        state_fields->tile_height = &tile->value;
+        tile->kind = 3;
+        transform->z.w.i = -*state_fields->tile_height;
+        tile->value += 0x20;
+        tile->flags |= 1;
         play_sound_if_enabled(0x603);
         inherited_value = primary_actor_record->facing;
         state_fields->heading = inherited_value;

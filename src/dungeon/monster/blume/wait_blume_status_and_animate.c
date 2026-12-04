@@ -153,7 +153,7 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
             D_8017540C[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
             0);
         if (sprite->flags & 0x8000) {
-            controller->unk_8C.address = blume_action_resume_address;
+            controller->unk_8C.handler = dispatch_blume_actions;
             break;
         } else {
             DungeonGlobalStatus *counter_m = &g_dungeon_status;
@@ -169,7 +169,7 @@ void wait_blume_status_and_animate(ActorRecord *controller, ObjectPosition *cont
             DungeonGlobalStatus *counter_m = &g_dungeon_status;
             counter_m->activity_counts.parts.pending_action_count--;
 
-            controller->unk_8C.address = blume_action_resume_address;
+            controller->unk_8C.handler = dispatch_blume_actions;
         }
         break;
 

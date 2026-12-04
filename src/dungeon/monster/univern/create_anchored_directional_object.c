@@ -251,7 +251,7 @@ void update_univern_motion_and_facing(ActorRecord *actor, ObjectPosition *motion
         }
         if (actor->sprite_direction != direction) {
             select_indirect_table_entry(object, (*(u8 **)&object->frameTable)[direction],
-                          object->unk_04);
+                          object->frame_index);
             actor->sprite_direction = direction;
         }
         {
@@ -1555,7 +1555,7 @@ void advance_univern_flight(ActorRecord *body, ObjectPosition *motion, SpriteFra
                 (*(u32 *)&global_state->pending_display_owner) &= 0x7FFFFFFF;
             }
         }
-        body->unk_8C.address = ((u8 *)dispatch_univern_actions);
+        body->unk_8C.handler = dispatch_univern_actions;
         return;
 
     default:

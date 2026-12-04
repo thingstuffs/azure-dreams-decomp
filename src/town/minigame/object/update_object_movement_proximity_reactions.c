@@ -150,7 +150,7 @@ loop_0:
                     effect_sprite->source = proximity_reaction_negative_y_sprite_source;
                     effect_position->velocity_y.v = 0xFFF80000;
                 }
-                effect_sprite->unk_04 = 0;
+                effect_sprite->frame_index = 0;
                 effect_sprite->frame_ticks = 0;
                 effect_sprite->color.word = 0x00808080;
             }

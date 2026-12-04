@@ -72,7 +72,7 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
     transform->unk_01 &= 0xFE;
 
     if (root_data->offset_id == 1) {
-        phase = source_pos->unk_04;
+        phase = source_pos->frame_index;
         {
             s32 intensity;
 
@@ -86,13 +86,13 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
             render_part->color.c.r = intensity;
         }
         if (!(source_pos->flags & 0x8000) &&
-            source_pos->unk_04 == 0xC && source_pos->frame_ticks == 1) {
+            source_pos->frame_index == 0xC && source_pos->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     if (root_data->offset_id == 2) {
-        phase = source_pos->unk_04;
+        phase = source_pos->frame_index;
         {
             s32 intensity;
 
@@ -106,7 +106,7 @@ void update_beldo_attached_part(AttachedSpriteWithOffsetBody *root_data, ObjectP
             render_part->color.c.r = intensity;
         }
         if (!(source_pos->flags & 0x8000) &&
-            source_pos->unk_04 == 0x4 && source_pos->frame_ticks == 1) {
+            source_pos->frame_index == 0x4 && source_pos->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }

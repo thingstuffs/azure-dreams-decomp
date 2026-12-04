@@ -62,7 +62,7 @@ void advance_kewne_leap_attack(ActorRecord *action, ObjectPosition *motion, Spri
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
         }
-        if ((sprite->unk_04 == 5 && (sprite->flags & 0x1000)) || (sprite->flags & 0x8000)) {
+        if ((sprite->frame_index == 5 && (sprite->flags & 0x1000)) || (sprite->flags & 0x8000)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
         if ((sprite->flags & 0xE000) == 0) {

@@ -14,7 +14,7 @@ typedef struct TownStateEntryTable {
     TownStateEntry *entries;
 } TownStateEntryTable;
 
-/* In event state 4, store func_8001A79C() in the indexed entry and return 0; otherwise return 1. */
+/* In event state 4, store prepare_stored_value_pair() in the indexed entry and return 0; otherwise return 1. */
 s32 store_value_pair_if_mode_four(TownStateEntryTable *table, s32 index) {
     if (town_event_state->selection_mode == 4) {
         table->entries[index].value = prepare_stored_value_pair();

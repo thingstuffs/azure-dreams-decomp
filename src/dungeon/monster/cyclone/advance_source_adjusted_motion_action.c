@@ -8,7 +8,7 @@
 #include "dungeon/system.h"
 #include "dungeon/monster/cyclone_frames.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 typedef struct Obj0 {
     u8 pad04[4];
@@ -71,7 +71,7 @@ void advance_source_adjusted_motion_action(Obj0 *controller, ObjectPosition *con
             controller->state9b = 2;
             return;
         }
-        if (object->unk_04 != actor_selector) {
+        if (object->frame_index != actor_selector) {
             if ((object_flags & 0x6000) == 0) {
                 break;
             }

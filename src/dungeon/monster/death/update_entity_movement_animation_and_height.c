@@ -99,7 +99,7 @@ void update_entity_movement_animation_and_height(ActorRecord *body, ObjectPositi
         if (body->sprite_direction != direction) {
             select_indirect_table_entry(sprite,
                 *(*(u8 * *)&sprite->frameTable + direction),
-                sprite->unk_04);
+                sprite->frame_index);
             body->sprite_direction = direction;
         }
         {
@@ -130,7 +130,7 @@ void update_entity_movement_animation_and_height(ActorRecord *body, ObjectPositi
                 u8 *frame_table = *(u8 * *)&sprite->frameTable;
 
                 if (frame_table == death_slot_c_direction_frames) {
-                    if (sprite->unk_04 == 3 && (sprite_flags & 0x1000)) {
+                    if (sprite->frame_index == 3 && (sprite_flags & 0x1000)) {
                         body->unk_AC.value = 0x60000;
                         body->unk_B0.value = (s32)0xFFFF3000;
                     }

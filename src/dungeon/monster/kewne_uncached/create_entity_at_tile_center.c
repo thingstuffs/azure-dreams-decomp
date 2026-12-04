@@ -41,7 +41,7 @@ void *create_kewne_actor_at_tile(s16 entity_id, s16 tile_x, u16 tile_y, u16 heig
         initialize_actor_sprite_and_animation(parent, position, tile_state, entity_id);
         entity->action_id = 0xFF;
         entity->route_room = -1;
-        entity->unk_8C.address = kewne_uncached_action_resume_address;
+        entity->unk_8C.handler = dispatch_kewne_uncached_actions;
         entity->height_offset.parts.high = -0x20;
         entity->species = 0x39;
         entity->flags1C |= 0x40000;
@@ -81,7 +81,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
     TileObject *event_11;
     ObjectPosition *position_11;
     void (*update_actor)(void *, void *, void *, void *);
-    void (*update_special)(void *, void *, void *, void *);
+    ActorActionHandler update_special;
     TileObject *nearby_event;
     GameState *scan_10;
     GameState *scan_80;
@@ -598,8 +598,8 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         ((S_812A524C_36 *)(&dungeon_floor_flags))->unk_00 = clear_flags;
     }
     if (g_dungeon_status.flags & 0x2000) {
-        update_special = actor_in->unk_8C.run;
-        if (update_special == &kewne_uncached_action_resume_address) {
+        update_special = actor_in->unk_8C.handler;
+        if (update_special == dispatch_kewne_uncached_actions) {
             update_special(actor_in, motion_in, sprite, entity);
             return;
         }
@@ -635,7 +635,7 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
         sprite_facing = facing;
         if (actor_in->sprite_direction != sprite_facing) {
             select_indirect_table_entry(sprite, ((u8 *)sprite->frameTable)[sprite_facing],
-                sprite->unk_04);
+                sprite->frame_index);
             actor_in->sprite_direction = facing;
         }
         if (dir_sprite_flag[sprite_facing] != 0) {
@@ -663,11 +663,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
             if (moving_flags & 0x40000) {
                 if (!(sprite->flags & 0x40)
                     && (sprite->frameTable == &kewne_uncached_frame_set_1)) {
-                    if ((*(u16 *)&sprite->unk_04) == 0x100) {
+                    if ((*(u16 *)&sprite->frame_index) == 0x100) {
                         actor_in->unk_9E = 0U;
                         actor_in->unk_A0.value = 0;
                     }
-                    if ((u32) ((u8) sprite->unk_04 - 1) < 4U) {
+                    if ((u32) ((u8) sprite->frame_index - 1) < 4U) {
                         bob_phase = actor_in->unk_9E;
                         actor_in->unk_9E = bob_phase + 1;
                         actor_in->unk_A0.value =
@@ -745,11 +745,11 @@ void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *moti
             } else {
                 if (!(sprite->flags & 0x40)
                     && (sprite->frameTable == &kewne_uncached_frame_set_1)) {
-                    if ((*(u16 *)&sprite->unk_04) == 0x100) {
+                    if ((*(u16 *)&sprite->frame_index) == 0x100) {
                         actor_in->unk_9E = 0U;
                         actor_in->unk_A0.value = 0;
                     }
-                    if ((u32) ((u8) sprite->unk_04 - 1) < 4U) {
+                    if ((u32) ((u8) sprite->frame_index - 1) < 4U) {
                         fixed_bob_phase = actor_in->unk_9E;
                         actor_in->unk_9E = fixed_bob_phase + 1;
                         actor_in->unk_A0.value =

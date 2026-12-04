@@ -54,7 +54,7 @@ void advance_target_interaction(ActorRecord *action, ObjectPosition *scene, Spri
             return;
         }
 
-        if (sprite->unk_04 == 1) {
+        if (sprite->frame_index == 1) {
             if (!(sprite_flags & 0x1000)) {
                 if (!(sprite_flags & 0x6000)) {
                     break;

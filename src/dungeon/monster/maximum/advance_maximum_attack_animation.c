@@ -39,7 +39,7 @@ void advance_maximum_attack_animation(ActorRecord *action, ObjectPosition *actor
         return;
 
     case 1:
-        if (((animation->unk_04 == 6) &&
+        if (((animation->frame_index == 6) &&
              (animation->flags & 0x1000)) ||
             (animation->flags & 0x8000)) {
             play_sound_if_enabled(0x808);

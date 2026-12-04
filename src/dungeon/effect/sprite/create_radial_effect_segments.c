@@ -14,7 +14,7 @@
 
 typedef struct S_800D6C18_2 S_800D6C18_2;
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 extern void update_expiring_sprite_effect(RadialEffectSegmentBody *effect, S_800D6C18_2 *size_state);
 
    /* arg3 in create_radial_effect_segments */

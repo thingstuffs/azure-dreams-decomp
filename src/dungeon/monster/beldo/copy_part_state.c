@@ -72,7 +72,7 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
     part_data->unk_01 &= 0xFE;
 
     if (root->offset_id == 1) {
-        phase = owner_sprite->unk_04;
+        phase = owner_sprite->frame_index;
         if (phase < 8) {
             s32 brightness = (phase * 14) + 0x20;
 
@@ -87,13 +87,13 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
             dst_part->color.c.r = brightness;
         }
         if (!(owner_sprite->flags & 0x8000) &&
-            owner_sprite->unk_04 == 0xC && owner_sprite->frame_ticks == 1) {
+            owner_sprite->frame_index == 0xC && owner_sprite->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     if (root->offset_id == 2) {
-        phase = owner_sprite->unk_04;
+        phase = owner_sprite->frame_index;
         if (phase < 8) {
             s32 brightness = ((7 - phase) * 14) + 0x20;
 
@@ -108,7 +108,7 @@ void copy_part_state(AttachedSpriteWithOffsetBody *root, ObjectPosition *out_pos
             dst_part->color.c.r = brightness;
         }
         if (!(owner_sprite->flags & 0x8000) &&
-            owner_sprite->unk_04 == 0x4 && owner_sprite->frame_ticks == 1) {
+            owner_sprite->frame_index == 0x4 && owner_sprite->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }

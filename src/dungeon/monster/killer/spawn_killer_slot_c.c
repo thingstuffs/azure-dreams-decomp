@@ -1,7 +1,7 @@
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_ids.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "dungeon/system/random.h"
 #include "shared/monster_ids.h"

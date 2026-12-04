@@ -54,7 +54,7 @@ void advance_actor_transition_state(void *owner_data, ObjectPosition *unused, Sp
     case 0:
         {
             type_check = 3;
-            if ((entry_data->unk_04 == type_check) &&
+            if ((entry_data->frame_index == type_check) &&
                 (entry_data->flags & 0x1000)) {
                 play_sound_if_enabled(0x808);
             }

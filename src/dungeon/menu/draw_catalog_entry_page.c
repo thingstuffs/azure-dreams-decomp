@@ -6,7 +6,7 @@
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_types.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 extern M2C_UNK D_8011ACD8;
 
 typedef struct S_80123A60_0 {

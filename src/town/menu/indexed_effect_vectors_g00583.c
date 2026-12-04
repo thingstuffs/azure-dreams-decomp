@@ -31,10 +31,10 @@ void create_item_category_effect(s32 index, s32 kind) {
         state->record_index = index;
         state->category = saved_kind;
         {
-            s32 dispatch_result;
+            void *dispatch_result;
 
             if ((saved_kind & 0xFF) == 0x12) {
-                dispatch_result = (s32)&item_effect_descriptor;
+                dispatch_result = &item_effect_descriptor;
             } else {
                 dispatch_result = lookup_item_category_mapped_value(state->category, state->record_index);
             }

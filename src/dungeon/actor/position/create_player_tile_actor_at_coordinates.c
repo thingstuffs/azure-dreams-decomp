@@ -1,4 +1,5 @@
 #include "engine/node/allocation.h"
+#include "sdk/memory.h"
 #include "shared/actor_status_ids.h"
 #include "engine/node/registration.h"
 #include "dungeon/actor/motion.h"
@@ -16,23 +17,16 @@ struct ObjectNodeHeader;
 #include "dungeon/actor/effect.h"
 #include "dungeon/player/object.h"
 
-extern s32 salam_tile_actor_frames[];
+#include "shared/sprite_source.h"
+
+extern SpriteSourceEntry *salam_tile_actor_frames[8];
 
 extern u8 actor_motion_resume_address;
 
-typedef struct {
-    s32 f0;
-    s32 f4;
-    s16 f8;
-    s8 fA;
-} D80089430_t;
-extern D80089430_t salam_actor_name;
-/* Eleven copied bytes; the source and destination are word aligned. */
-typedef struct { u8 bytes[11]; } ResultCopy __attribute__((aligned(4)));
+extern const u8 salam_actor_name[11] __attribute__((aligned(4)));
 
 
 #include "dungeon/item/find_active_rect_containing_point_api.h"
-extern void select_record_entry_and_value(void *a0, s32 a1, s32 a2);
 
 /* Creates an entity at the given tile and height and initializes its sprite state. */
 void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height) {
@@ -45,7 +39,6 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
     /* BYTES: Reusing one pointer local for entity->position and state preserves allocation. */
     void *state_tail;
     s32 direction_entry;
-    D80089430_t *result_base;
     ObjectNodeHeader *result_word4;
     s32 tint;
     register s32 tint_arg;
@@ -76,9 +69,9 @@ void *create_player_tile_actor_at_coordinates(u16 tile_x, u16 tile_z, u16 height
         camera = &g_game_work;
         direction_entry = ((camera->view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 7) & 0x1C;
         direction_entry += (s32)state->unk_A4.address;
-        select_record_entry_and_value(sprite, *(s32 *)direction_entry, 0);
+        select_record_entry_and_value(sprite, *(SpriteSourceEntry **)direction_entry, 0);
         insert_node_before_primary_actor(entity);
-        *(ResultCopy *)((u8 *)entity + 0x54) = *(ResultCopy *)&salam_actor_name;
+        memcpy(state->name, salam_actor_name, sizeof(salam_actor_name));
         state->flags1C |= ACTOR_REFRESH_GROUND;
         state->movement_queue_state = 0;
         state_tail = state;

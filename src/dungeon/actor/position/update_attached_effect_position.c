@@ -66,7 +66,7 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
             object->actor) {
             object->mode++;
         }
-        anim_state->unk_04 = 0;
+        anim_state->frame_index = 0;
     }
         break;
     case 1:
@@ -75,7 +75,7 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
         u16 anim_offset = anim_state->angle_y;
         if (signed_offset >= -0x3FF) {
             anim_state->angle_y = anim_offset - 0x100;
-            anim_state->unk_04 = 0;
+            anim_state->frame_index = 0;
         } else {
             func_8004E994(object->commands[3]);
             {
@@ -97,7 +97,7 @@ void update_attached_effect_position(ActorStatusPanel *object, ObjectPosition *p
     }
         break;
     default:
-        anim_state->unk_04 = 0;
+        anim_state->frame_index = 0;
     }
     {
         ObjectPosition *source = NODE_HEADER(info)->position;

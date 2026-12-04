@@ -17,7 +17,6 @@ struct ObjectNodeHeader;
 #include "town/map/state_ids_data.h"
 #include "town/map/link_slots_data.h"
 #include "town/scene/resource_request_data.h"
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 typedef void (*Callback)(void *);
 typedef struct town_map_7FFEE2A0_Struct_7FFEE2A0 {
     char pad0[0x64];

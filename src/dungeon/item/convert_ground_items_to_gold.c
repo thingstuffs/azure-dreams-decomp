@@ -86,7 +86,7 @@ s32 convert_ground_items_to_gold(ActorRecord *target, s32 action, s16 action_typ
             if (slot_state->kind != 0) {
                 slot_state->kind = ITEM_KIND_COIN;
                 slot_state->subtype = ITEM_GOLD_COIN;
-                slot_data->sprite_source_word = lookup_item_category_mapped_value(ITEM_KIND_COIN, ITEM_GOLD_COIN);
+                slot_data->sprite_source_word = (s32)(unsigned long)lookup_item_category_mapped_value(ITEM_KIND_COIN, ITEM_GOLD_COIN);
                 slot_state->amount = random_dungeon_range_16(0x10, 0x18);
                 slot_state->flags = 1;
             }

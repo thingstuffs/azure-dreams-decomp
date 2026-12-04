@@ -24,11 +24,6 @@
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 extern void func_8016DA84(void *, void *, void *, void *);
 
-extern u8 dungeon_action_resume_address;
-extern u8 killer_slot_f_ready_action_direction_frames[];
-extern u8 killer_slot_f_spell_direction_frames[];
-extern u8 bank_actor_default_frames[];
-extern u8 bank_actor_action_frames[];
 
 typedef struct ActionState {
     u8 pad_00[0x8C];
@@ -174,7 +169,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
                 global_actor = primary_actor_record;
                 actor->facing = direction;
                 if (global_actor->action_id == 0x11) {
-                    begin_actor_spell_action(body, position, sprite, killer_slot_f_spell_direction_frames, &dungeon_action_resume_address);
+                    begin_actor_spell_action(body, position, sprite, killer_slot_f_spell_direction_frames, update_dungeon_entity_action_and_facing);
                     return;
                 }
             }
@@ -185,7 +180,7 @@ void update_dungeon_entity_action_and_facing(ActorRecord *body, ObjectPosition *
         case 1:
         case 2:
         case 3:
-            begin_actor_spell_action(body, position, sprite, killer_slot_f_spell_direction_frames, &dungeon_action_resume_address);
+            begin_actor_spell_action(body, position, sprite, killer_slot_f_spell_direction_frames, update_dungeon_entity_action_and_facing);
             return;
         default:
             choose_block_move_slot_a(body, position, sprite, actor);

@@ -40,7 +40,7 @@ typedef struct S_80090C10_11 {
 
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "dungeon/actor/state.h"
 #include "dungeon/item.h"
 #include "dungeon/system.h"

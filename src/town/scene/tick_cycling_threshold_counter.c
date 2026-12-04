@@ -4,8 +4,8 @@
 #include "town/player/state.h"
 
 /*
- * Increments scene_threshold_counter and wraps 21 to 9; calls func_80017320 for F_sbs12_pad13 at
- * counts 8 and 20, or func_80017398 otherwise.
+ * Increments scene_threshold_counter and wraps 21 to nine. Sets F_sbs12_pad13 at counts eight and
+ * 20 and clears it at other counts.
  */
 void tick_cycling_threshold_counter(void) {
     scene_threshold_counter++;

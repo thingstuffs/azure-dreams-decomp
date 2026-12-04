@@ -9,8 +9,7 @@
  * on the global 32-bit flags word, when the node pointer is non-NULL. */
 extern int D_800814A0;
 
-/* Linked-list-style node with a 16-bit flags/state field at offset 0x1E
- * (same layout used by func_80040418's Node type in code.c). */
+/* The node flags are the same ones updated by flag_all_active_nodes. */
 
 /* Sets bit 0x8000 in the node and global flags when the node exists. */
 void flag_node_for_removal(ObjectNodeHeader *node)

@@ -1,3 +1,4 @@
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
 #include "shared/dungeon_item_entries.h"
 #include "shared/game_state.h"
@@ -792,7 +793,7 @@ ObjectNodeHeader *create_selection_entry_object(DungeonItemEntry *entry, Fixed16
     } else if (type == 0x13) {
         set_window_sprite_for_mode(object, render_state, (*(u8 *)((u8 *)object + 0x4C)), D_80100B0C);
     } else {
-        render_state->source = (void *)lookup_item_category_mapped_value(
+        render_state->source = lookup_item_category_mapped_value(
             (*(u8 *)((u8 *)object + 0x4D)), (*(u8 *)((u8 *)object + 0x4C)));
     }
 
@@ -951,7 +952,7 @@ void initialize_town_object_by_mode(TownObjectRecord *object, ObjectPosition *po
                     + 0xA94]);
         return;
     } else {
-        resource = (void *)(long)lookup_item_category_mapped_value(object->item_kind, object->item_subtype);
+        resource = lookup_item_category_mapped_value(object->item_kind, object->item_subtype);
     }
     output->source = resource;
 }

@@ -9,8 +9,8 @@
 
 
 /*
- * Initializes entries from offset_town_position_heading_entries, clears the indexed object slot, and installs func_800CC8AC
- * with count 300.
+ * Initializes offset_town_position_heading_entries, clears the indexed object slot and installs
+ * move_toward_offset_town_position with count 300.
  */
 void initialize_offset_town_position_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *output)
 {

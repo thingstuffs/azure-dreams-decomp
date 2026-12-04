@@ -5,8 +5,8 @@
 #include "town/player/state.h"
 #include "town/scene.h"
 /*
- * Initializes the request entry pointers from flag_18 while F_niko_selro_asa is set, then
- * processes the request and parameter through func_800177CC.
+ * Sets the request's entry_flag when F_niko_selro_asa is set, then forwards the request and
+ * parameter to process_checked_entry.
  */
 void process_niko_selro_asa_request(TownObjectSet *request, s32 parameter)
 {

@@ -18,10 +18,10 @@ typedef void (*T_80170AA4_EntityCallback)(void *, void *, void *, void *);
 
 
 
-   /* arg1 in func_80170AA4 */
+
 
 extern void func_80042984(void *entity);
-extern void advance_sprite_animation_and_textures(void *entity);
+#include "engine/graphics/sprite_animation.h"
 struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;

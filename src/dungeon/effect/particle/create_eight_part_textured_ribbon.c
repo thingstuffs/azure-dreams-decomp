@@ -2,12 +2,13 @@
 #include "dungeon/effect/sprite/ribbon_entries.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-/* cfail-repair: true-name warm-start */
+
 #include "common.h"
 #include "shared/slus_callbacks.h"
 #include "engine/node.h"
 #include "dungeon/effect/particle.h"
 #include "slus.h"
+#include "sdk/memory.h"
 
 
 typedef struct S_801690D8_6 {
@@ -15,11 +16,6 @@ typedef struct S_801690D8_6 {
     u16 unk_2A;
 } S_801690D8_6;   /* arg0_work in create_eight_part_textured_ribbon */
 
-typedef struct {
-    u8 bytes[32];
-} Copy32;
-
-extern Copy32 eight_part_ribbon_direction_offsets;
 extern u8 ribbon_vertices[96];
 
 typedef struct S_801690D8_8 {
@@ -63,7 +59,7 @@ void create_eight_part_textured_ribbon(ActorRecord *source, ObjectPosition *orig
     u8 *vertex_table;
 
     heading_source = source;
-    *(Copy32 *)direction_pairs = eight_part_ribbon_direction_offsets;
+    memcpy(direction_pairs, eight_part_ribbon_direction_offsets, sizeof(direction_pairs));
     segment = 0;
     directions = direction_pairs;
     trunc_bias = 0xFFFF;

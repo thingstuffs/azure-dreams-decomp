@@ -46,7 +46,7 @@ typedef struct T_80172FFC_S_80172FFC_9 {
 typedef struct T_80172FFC_S_80172FFC_10 {
     s16 unk_00;
     u16 unk_02;
-} T_80172FFC_S_80172FFC_10;   /* &sp60[((u16) ((T_80172FFC_S_80172FFC_4 *)temp_s2)->unk_94 >> 7) & 0x1C] in func_80172FFC */
+} T_80172FFC_S_80172FFC_10;
 
 typedef struct {
     u8 bytes[32];

@@ -3,7 +3,7 @@
 
 s32 set_script_flag_bit();                         /* extern */
 
-/* Calls initialize_state_two_entries_pointer with ID 0x98F and returns its result. */
+/* Calls set_script_flag_bit with ID 0x98F and returns its result. */
 s32 set_script_flag_sbs34_pad15(void) {
     return set_script_flag_bit(F_sbs34_pad15);
 }

@@ -156,7 +156,7 @@ void update_grineut_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
             if (((R07_80170A28_S_80170A28_0 *)part)->unk_2C != 0) {
                 select_indirect_table_entry(part,
                               ((R07_80170A28_S_80170A28_0 *)part)->unk_2C[direction_copy],
-                              part->unk_04);
+                              part->frame_index);
             }
             entity->sprite_direction = state_or_direction;
         }
@@ -268,7 +268,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
         }
         object->frameTable = high_table;
         select_sprite_entry(object,
-            *((u8 *)(((g_game_work.view.camera_rotation.parts.viewAngle + other_entity->facing + 0x100) >> 9) & 7) + (u32)high_table),
+            high_table[((g_game_work.view.camera_rotation.parts.viewAngle + other_entity->facing + 0x100) >> 9) & 7],
             0);
         return;
     }
@@ -315,7 +315,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
             update_grineut_parent_motion(record, entity, object, other_entity);
             object->frameTable = grineut_frame_set_3;
             select_sprite_entry(object,
-                *((u8 *)(((g_game_work.view.camera_rotation.parts.viewAngle + other_entity->facing + 0x100) >> 9) & 7) + (u32)grineut_frame_set_3),
+                grineut_frame_set_3[((g_game_work.view.camera_rotation.parts.viewAngle + other_entity->facing + 0x100) >> 9) & 7],
                 0);
             return;
         }
@@ -333,7 +333,8 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
             update_actor_status_and_mp(other_entity);
             return;
         }
-        if (((R07_80170E54_S_80170E54_2 *)object)->unk_24 == *(u16 *)(&reference_tile_object.tile_position.parts.tile_x)) {
+        if (object->tile_x == reference_tile_object.tile_position.parts.tile_x &&
+            object->tile_y == reference_tile_object.tile_position.parts.tile_y) {
             choose_grineut_move(record, entity, object, other_entity);
             return;
         }
@@ -458,6 +459,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
     {
         void *created;
         SpriteFrameState *sub;
+        ObjectNodeHeader *effect_node;
         s32 color;
         SpriteSourceEntry *base;
         void *base_word;
@@ -470,12 +472,13 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
         }
         register_node(created, project_sprite_chain);
         color = 0x00808080;
-        ((R07_80170E54_S_80170E54_2 *)object)->unk_10 = griffon_object_callback;
-        ((R07_80170E54_S_80170E54_9 *)object->source)->unk_02 =
+        effect_node = (ObjectNodeHeader *)created;
+        effect_node->update_callback = griffon_object_callback;
+        effect_node->position->x.w.i =
             ((u16)entity->x.w.i) + offset[0];
-        ((R07_80170E54_S_80170E54_9 *)object->source)->unk_06 =
+        effect_node->position->y.w.i =
             ((u16)entity->y.w.i) + offset[1];
-        ((R07_80170E54_S_80170E54_9 *)object->source)->unk_0A =
+        effect_node->position->z.w.i =
             ((u16)entity->z.w.i) + offset[2];
         sub = ((ObjectNodeHeader *)created)->sprite;
         base = &secondary_sprite;
@@ -486,7 +489,7 @@ void dispatch_grineut_actions(ActorRecord *record, ObjectPosition *entity, Sprit
         sub->frame_entry = base;
         sub->flags |= 0xC;
         base_word = base->source;
-        sub->unk_04 = 0;
+        sub->frame_index = 0;
         sub->frame_ticks = 0;
         sub->source = base_word;
     }
@@ -1152,13 +1155,13 @@ void advance_grineut_attack_step(ActorRecord *action, ObjectPosition *motion, Sp
             motion->velocity_y.v = speed_component + (speed_component >> 2);
         }
 
-        if (((sprite->unk_04 == 3) &&
+        if (((sprite->frame_index == 3) &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
             resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
         }
 
-        if (((sprite->unk_04 == 5) &&
+        if (((sprite->frame_index == 5) &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
             motion->velocity_x.v =
@@ -1361,7 +1364,7 @@ copy_existing:
             }
         }
 
-        if ((sprite->unk_04 == 12 &&
+        if ((sprite->frame_index == 12 &&
             (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;

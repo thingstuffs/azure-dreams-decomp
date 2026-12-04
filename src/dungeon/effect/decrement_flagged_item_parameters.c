@@ -1,3 +1,4 @@
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/node/registration.h"
 /* Tinted actor sprite copies and their timed effect completion. */
 #include "shared/entity.h"

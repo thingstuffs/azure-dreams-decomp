@@ -90,9 +90,9 @@ s32 count_flagged_cells_in_opposite_directions(s32 dir, s16 start_x, s16 start_y
     fwd_dir_offset = ((dir + 2) & 7) << 1;
     fwd_step_offset = fwd_dir_offset;
     fwd_x_step = (u16 *)(x_steps + fwd_dir_offset);
-        /* Dead pre-set (removed by flow): gives `rev_step_dir`'s real definition a
-       non-first regno_first_uid so loop.c refuses to hoist the invariant
-       reverse_dir read+shift out of the loop, as retail keeps it in-loop. */
+        /*
+       * The initial assignment keeps the reverse direction read and shift inside the loop.
+       */
     rev_step_dir = dir;
     do {
         fwd_x_test = fwd_x << 0x10;

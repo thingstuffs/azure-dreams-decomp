@@ -145,7 +145,7 @@ void spawn_free_slot_display_effect(DisplaySpawnerEffectBody *owner) {
     }
 }
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Creates an object linked to the source with its position and default part data. */
 void create_free_slot_display_spawner(void *source, void *unused_position, void *unused_sprite) {

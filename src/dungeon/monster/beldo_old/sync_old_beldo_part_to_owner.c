@@ -65,7 +65,7 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
     part_transform->unk_01 &= 0xFE;
 
     if (root->offset_id == 1) {
-        phase = owner_part->unk_04;
+        phase = owner_part->frame_index;
         if (phase < 8) {
             s32 brightness =
                 (phase * 14) + 0x20;
@@ -82,13 +82,13 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
             render_part->color.c.r = brightness;
         }
         if (!(owner_part->flags & 0x8000) &&
-            owner_part->unk_04 == 0xC && owner_part->frame_ticks == 1) {
+            owner_part->frame_index == 0xC && owner_part->frame_ticks == 1) {
             func_800A4398(0x709);
         }
     }
 
     if (root->offset_id == 2) {
-        phase = owner_part->unk_04;
+        phase = owner_part->frame_index;
         if (phase < 8) {
             s32 brightness =
                 ((7 - phase) * 14) + 0x20;
@@ -105,7 +105,7 @@ void sync_old_beldo_part_to_owner(AttachedSpriteWithOffsetBody *root, ObjectPosi
             render_part->color.c.r = brightness;
         }
         if (!(owner_part->flags & 0x8000) &&
-            owner_part->unk_04 == 0x4 && owner_part->frame_ticks == 1) {
+            owner_part->frame_index == 0x4 && owner_part->frame_ticks == 1) {
             func_800A4398(0x709);
         }
     }

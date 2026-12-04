@@ -27,13 +27,13 @@ typedef struct FlagsView {
 typedef struct S_800243C4_4 {
     u8 pad_00[0xC];
     u32 unk_0C;
-} S_800243C4_4;   /* arg2 in func_800243C4 */
+} S_800243C4_4;
 
 typedef struct S_800243C4_5 {
     u8 pad_00[0x8];
     void * unk_08;
     void * unk_0C;
-} S_800243C4_5;   /* ((S_800243C4_0 *)arg0)->unk_08 in func_800243C4 */
+} S_800243C4_5;   /* advance_linked_segment_flash reads the owner's position and sprite through effect->owner. */
 
 /* Updates the effect's position, then brightens and fades its color. */
 void advance_linked_segment_flash(ScreenTransitionEffectBody *effect, ObjectPosition *position, S_800243C4_4 *color)

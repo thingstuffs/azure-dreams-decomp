@@ -19,7 +19,7 @@ typedef struct S_81976850_0 {
     u16 unk_0C;
     s16 unk_0E;
     u16 unk_10;
-} S_81976850_0;   /* arg0 in func_81976850 */
+} S_81976850_0;
 
 
 
@@ -32,7 +32,7 @@ typedef struct S_81976850_4 {
     u8 unk_0E;
     u8 pad_0F[0xB];
     u16 unk_1A;
-} S_81976850_4;   /* arg2 in func_81976850 */
+} S_81976850_4;
 
 typedef struct S_81976850_5 {
     s32 unk_00;
@@ -47,7 +47,7 @@ typedef struct S_81976850_8 {
     u8 pad_00[0x8];
     void * unk_08;
     void * unk_0C;
-} S_81976850_8;   /* ((S_81976850_0 *)arg0)->unk_00 in func_81976850 */
+} S_81976850_8;
 
 
 

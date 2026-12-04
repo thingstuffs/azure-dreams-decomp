@@ -12,7 +12,7 @@ typedef struct S_80094270_4 {
     void * unk_AC;
 } S_80094270_4;
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 extern void *familiar_record_slots[];
 s16 check_familiar_deployment_placement(); /* extern */
 extern u8 dungeon_familiar_red_collar_label_message[15];

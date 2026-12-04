@@ -1,4 +1,4 @@
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "shared/game_state.h"
 #include "dungeon/system/random.h"
@@ -39,7 +39,6 @@ typedef struct S_8008ACDC_9 {
     u8 unk_03;
 } S_8008ACDC_9;
 
-void try_move_player(); /* extern */
 s32 request_familiar_deployment_change(); /* extern */
 #include "dungeon/player/input.h"
 #include "dungeon/player/menu_action_data.h"

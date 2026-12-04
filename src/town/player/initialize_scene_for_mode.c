@@ -338,7 +338,7 @@ void process_scene_record_update(TownPlayerRecord *context, ObjectPosition *inpu
     if (context->facing_sector != index) {
         texture_handle_installs_selected_animation_frame_secondary_pointer_updates_animation_flags((void *)sprite,
                       context->direction_frames[index],
-                      sprite->unk_04, 0);
+                      sprite->frame_index, 0);
         context->facing_sector = index;
     }
 

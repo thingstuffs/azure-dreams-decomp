@@ -58,7 +58,7 @@ void advance_multi_stage_actor_effect(ActorRecord *body, void *incoming_entity, 
             resolve_attack_damage_and_effects(actor, object, actor->facing, 1);
             return;
         }
-        if (object->unk_04 != 2) {
+        if (object->frame_index != 2) {
             return;
         }
         if (!(flags & 0x1000)) {

@@ -118,7 +118,7 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
         }
 
         animation_input->frameTable = timed_visual_slot_f_wait_frames;
-        func_80047784(animation_input,
+        select_sprite_entry(animation_input,
             timed_visual_slot_f_wait_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_input->facing + 0x100) >> 9) & 7],
             0);
         next_state = state_input->action_phase;
@@ -131,7 +131,7 @@ void update_actor_timed_visual(ActorRecord *state_input, ObjectPosition *motion_
             motion->velocity_x.v = 0;
             spend_actor_mp(actor_input, 0x800);
             animation_input->frameTable = timed_visual_slot_f_return_frames;
-            func_80047784(animation_input,
+            select_sprite_entry(animation_input,
                 timed_visual_slot_f_return_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor_input->facing + 0x100) >> 9) & 7],
                 0);
             g_dungeon_status.activity_counts.parts.pending_action_count--;

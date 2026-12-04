@@ -2,7 +2,7 @@
 #include "engine/graphics.h"
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "sdk/libgte.h"
 #include "dungeon/effect/sprite.h"

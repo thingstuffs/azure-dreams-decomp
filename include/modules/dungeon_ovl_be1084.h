@@ -24,11 +24,11 @@
 #include "dungeon/effect/depth_projection_work.h"
 struct ObjectNodeHeader;
 
-   /* arg1 in func_80170A64 */
+
 
    /* the 0x2 bytes before arg0 in func_80170A64, addressed as arg0[-1] */
 
-   /* arg0 in func_80170A64 */
+
 
 #define M2C_BREAK() ((void)0)
 #define M2C_SYNC() ((void)0)
@@ -42,9 +42,9 @@ struct ObjectNodeHeader;
 
    /* tail in func_80170D28 */
 
-   /* ((S_80BC1528_0 *)obj)->unk_08 in func_80170D28 */
 
-   /* ((S_80BC1528_1 *)saved_arg0)->unk_08 in func_80170D28 */
+
+
 
 extern void *allocate_list_node(s32, void *);
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */
@@ -59,11 +59,11 @@ typedef struct S_80BC172C_3 {
     void * unk_0C;
 } S_80BC172C_3;   /* temp_v0 in func_80170F2C */
 
-   /* ((S_80BC172C_2 *)held_arg0)->unk_08 in func_80170F2C */
 
-   /* ((S_80BC172C_3 *)temp_v0)->unk_08 in func_80170F2C */
 
-   /* ((S_80BC172C_3 *)temp_v0)->unk_0C in func_80170F2C */
+
+
+
 
 
 typedef struct S_80BC172C_0 {
@@ -96,7 +96,7 @@ typedef struct S_80BC1880_0 {
     u16 unk_1A;
     u16 unk_1C;
     u16 unk_1E;
-} S_80BC1880_0;   /* arg2 in func_80171080 */
+} S_80BC1880_0;
 
    /* the 0x2 bytes before arg0 in func_80171080, addressed as arg0[-1] */
 
@@ -108,9 +108,9 @@ typedef struct S_80BC1880_1 {
     u8 pad_05[0x15];
     s16 unk_1A;
     s16 unk_1C;
-} S_80BC1880_1;   /* arg0 in func_80171080 */
+} S_80BC1880_1;
 
-   /* arg1 in func_80171080 */
+
 
 /* Update the effect's transform, color, and depth, and flag it when its lifetime expires. */
 s32 build_projected_tile_packets(u8 *,u16 *);

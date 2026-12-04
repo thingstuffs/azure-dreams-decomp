@@ -193,11 +193,11 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
             body->action_phase = next_state;
             return;
         }
-        if (sprite->unk_04 == 2 && (flags & 0x1000)) {
+        if (sprite->frame_index == 2 && (flags & 0x1000)) {
             sprite->flags = flags | 0x800;
             body->action_timer = 0x16;
         }
-        if (sprite->unk_04 < 2) {
+        if (sprite->frame_index < 2) {
             return;
         }
         timer = body->action_timer - 1;
@@ -268,7 +268,7 @@ void cast_death_targeted_spell(ActorRecord *body, ObjectPosition *motion, Sprite
         return;
 
     case 3:
-        if ((sprite->unk_04 == 5 &&
+        if ((sprite->frame_index == 5 &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;

@@ -49,7 +49,7 @@ void clear_town_overlap_origin(void) {
 }
 
 /*
- * Looks up the flagged resource record and computes a rotated scale/height offset from D_800D0AE4
+ * Looks up the flagged resource record and computes a rotated scale/height offset from town_fallback_origin
  * plus the supplied vector, publishing computed_position through town_overlap_origin. Clears the
  * published pointer when no record is found.
  */
@@ -79,7 +79,7 @@ void compute_fallback_position_offset(TownPlayerRecord *object, ObjectPosition *
 
 /* Passes an indexed byte and the object's signed field to get_nested_table_entry_data. */
 void *lookup_entry_by_byte_index(SpriteFrameState *object, u8 *values, s32 index) {
-    return get_nested_table_entry_data(object, values[index], object->unk_04, 0);
+    return get_nested_table_entry_data(object, values[index], object->frame_index, 0);
 }
 
 /* Return the second word of an indexed entry in the record's nested table. */

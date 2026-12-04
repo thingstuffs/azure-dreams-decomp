@@ -22,7 +22,7 @@
 #include "dungeon/actor/spell_resource_ids_g01008.h"
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 extern u8 clipped_sprite_renderer_address[];
 #include "dungeon/monster/u_boat.h"
 
@@ -174,7 +174,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
                 saved_angle = action->unk_A4.halves.high.u;
                 actor->facing = saved_angle;
                 view_dir = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + (s16) saved_angle + 0x100) >> 9) & 7;
-                select_indirect_table_entry(sprite, (*(u8 * *)&sprite->frameTable)[view_dir], sprite->unk_04);
+                select_indirect_table_entry(sprite, (*(u8 * *)&sprite->frameTable)[view_dir], sprite->frame_index);
                 action->sprite_direction = view_dir;
             }
             if (action->action_timer < 0x10) {
@@ -229,7 +229,7 @@ void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *posit
         }
         sprite->depth_bias = 0;
         spend_actor_mp(actor, 0x1000);
-        action->unk_8C.byte_ptr = uboat_behavior_entry;
+        action->unk_8C.handler = update_actor_turn_and_action;
         g_dungeon_status.active_actor = 0;
         actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);
         return;

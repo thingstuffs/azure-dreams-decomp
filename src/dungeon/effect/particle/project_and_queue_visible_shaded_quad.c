@@ -13,7 +13,7 @@
 #include "dungeon/system.h"
 
 void (* const dungeon_1990800_entry)(FadingSpriteSequenceBody *, void *, void *) = run_fading_sprite_sequence;
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "dungeon/effect/particle.h"
 #include "shared/game_work.h"
 #include "sdk/libgte_matrix.h"
@@ -22,10 +22,6 @@ void (* const dungeon_1990800_entry)(FadingSpriteSequenceBody *, void *, void *)
 #include "sdk/libgpu_types.h"
 #include "dungeon/effect/shaded_quad_scratch.h"
 #include "engine/graphics/sprite_scratch.h"
-
-typedef struct {
-    u8 bytes[12];
-} Data12;
 
 /* The pulse and shaded-quad children share the countdown and inline sprite source.
  * The shaded-quad renderer also consumes all four vertex colors and coordinates. */
@@ -39,8 +35,11 @@ typedef struct FadingSequenceChildBody {
     u8 pad_3C[0x10];
     struct { s16 x; s16 y; s16 z; } vertices[4];
     u8 pad_64[0x1E];
-    Data12 sprite_source;
+    SpritePartTexture sprite_source;
 } FadingSequenceChildBody;
+
+typedef s32 (*FadingSequenceDrawCallback)(FadingSequenceChildBody *record, ObjectPosition *transform,
+                                         SpriteFrameState *object);
 
 /* Project and enqueue a shaded quad if its depth and screen bounds are visible. */
 void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, ObjectPosition *position, SpriteFrameState *object, s16 depth_bias)
@@ -48,7 +47,7 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
     DR_MODE *mode;
     POLY_G4 *packet;
-    u8 *texture;
+    SpritePartTexture *texture;
     s32 depth;
     u16 draw_flags;
     u8 tex_flags;
@@ -76,7 +75,7 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
     SetTransMatrix(&scratch->composed_matrix);
     SetRotMatrix(&scratch->composed_matrix);
 
-    texture = object->source;
+    texture = (SpritePartTexture *)object->source;
     scratch->render_flags = object->flags;
 
     mode = g_game_work.draw_buffer->packetCursor;
@@ -126,7 +125,7 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
             (((u16)(packet->x3 + 0x20) < 0x181) &&
              ((u16)(packet->y3 + 0x20) < 0x121))) {
             object->flags &= 0x7FFF;
-            tex_flags = texture[1];
+            tex_flags = texture->code;
             object->color.c.code = tex_flags;
             draw_flags = scratch->render_flags;
             if (draw_flags & 8) {
@@ -165,11 +164,11 @@ void project_and_queue_visible_shaded_quad(FadingSequenceChildBody *quad, Object
     PopMatrix();
 }
 
-/* Selector 59, retail file [0x1990D44, 0x1990D98); complete callable clone. */
+/* Complete callable clone in selector 59. */
 #include "shared/object_node.h"
 
-/* Draw each linked record with zero depth bias; the next record is chained through the previous header's
- * unk_18 link, and its node supplies the transform and object pointers. */
+/* Draw each linked record with zero depth bias; the next record is chained through each header's
+ * chain_next link, and its node supplies the transform and object pointers. */
 s32 draw_linked_records_zero_depth_bias(FadingSequenceChildBody *record, ObjectPosition *transform, SpriteFrameState *object) {
     ObjectNodeHeader *node;
 
@@ -186,7 +185,7 @@ s32 draw_linked_records_zero_depth_bias(FadingSequenceChildBody *record, ObjectP
 }
 
 #include "shared/entity.h"
-/* Selector 59, retail file [0x1990D98, 0x1990FE8); complete callable clone. */
+/* Complete callable clone in selector 59. */
 
 /* Position the point is projected from: three 4-byte slots, only the second halfword of each is used. */
 
@@ -255,7 +254,7 @@ s32 project_scaled_colored_point(RisingPointEffectBody *record, ObjectPosition *
     return 0;
 }
 
-/* Selector 59, retail file [0x1990FE8, 0x19910A8); complete callable clone. */
+/* Complete callable clone in selector 59. */
 #include "shared/object_flags.h"
 #include "modules/dungeon_native_abi.h"
 
@@ -278,7 +277,7 @@ void advance_rising_quad_countdown(RisingPointEffectBody *state, ObjectPosition 
     }
 }
 
-/* Selector 59, retail file [0x19910A8, 0x19911E0); complete callable clone. */
+/* Complete callable clone in selector 59. */
 
 #ifndef NULL
 #define NULL 0
@@ -332,7 +331,7 @@ void spawn_jittered_rising_quad(
 
 #include "shared/dungeon_moving_views.h"
 
-/* Decrement the timer, update scale and position, and flag completion at zero. */
+/* Decrement the timer, fade the sprite colour, follow the base position, and flag removal at zero. */
 void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite) {
     s32 scale_factor;
     s16 ticks_left;
@@ -699,16 +698,6 @@ typedef struct S_8197192C_12 {
     u16 unk_2E94;
 } S_8197192C_12;   /* status_page in run_fading_sprite_sequence */
 
-
-
-
-/* These data objects are present in the retail image but are not in the
- * current symbol catalog.  Keep the bindings narrow: they are not local
- * definitions, only names for the linked overlay data. */
-
-extern Data12 fading_sprite_sequence_source;
-extern Data12 visible_quad_payload_template;
-
 extern s32 rand(void);
 
 /* Advance the effect sequence, spawning sprites and particles along its sampled path. */
@@ -828,7 +817,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                         sprite->color.c.g = 0x20;
                         sprite->color.c.r = 0x20;
                         effect_data_m->sprite_source = fading_sprite_sequence_source;
-                        sprite->source = effect_data_m->sprite_source.bytes;
+                        sprite->source = &effect_data_m->sprite_source;
                     }
                 }
             }
@@ -906,10 +895,10 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                 if (effect_obj != 0) {
 
                     SpriteFrameState *sprite;
-                    void *init_data;
+                    FadingSequenceDrawCallback draw;
                     light_color_2 = 0x00E0E0E0;
                     dark_color = 0x00804020;
-                    init_data = (void *)draw_linked_records_zero_depth_bias;
+                    draw = draw_linked_records_zero_depth_bias;
                     effect_data->initial_colors[0].word = light_color_2;
                     effect_data->initial_colors[2].word = dark_color;
                     effect_data->initial_colors[3].word = dark_color;
@@ -921,7 +910,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                     effect_data->colors[2].word = effect_data->initial_colors[2].word;
                     effect_data->colors[3].word = effect_data->initial_colors[3].word;
                     effect_obj->update_callback = (void *)fade_timed_quad_vertices;
-                    register_node(effect_obj, init_data);
+                    register_node(effect_obj, (void *)draw);
                     sprite = effect_obj->sprite;
                     sprite->tpage_abr = 0x20;
                     sprite->flags = sprite->flags | 0x0C;
@@ -948,7 +937,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                     sprite->color.c.g = 0x80;
                     sprite->color.c.r = 0x80;
                     effect_data->sprite_source = visible_quad_payload_template;
-                    sprite->source = effect_data->sprite_source.bytes;
+                    sprite->source = &effect_data->sprite_source;
                 }
             }
             if ((s16)effect->countdown == 2) {
@@ -958,10 +947,10 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                 if (effect_obj != 0) {
 
                     SpriteFrameState *sprite;
-                    void *init_data;
+                    FadingSequenceDrawCallback draw;
                     light_color = 0x00E0E0E0;
                     dark_color = 0x00804020;
-                    init_data = (void *)draw_linked_records_zero_depth_bias;
+                    draw = draw_linked_records_zero_depth_bias;
                     effect_data->initial_colors[0].word = light_color;
                     effect_data->initial_colors[2].word = dark_color;
                     effect_data->initial_colors[3].word = dark_color;
@@ -973,7 +962,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                     effect_data->colors[2].word = effect_data->initial_colors[2].word;
                     effect_data->colors[3].word = effect_data->initial_colors[3].word;
                     effect_obj->update_callback = (void *)fade_timed_quad_vertices;
-                    register_node(effect_obj, init_data);
+                    register_node(effect_obj, (void *)draw);
                     sprite = effect_obj->sprite;
                     sprite->tpage_abr = 0x20;
                     sprite->flags = sprite->flags | 0x0C;
@@ -1000,18 +989,18 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                     sprite->color.c.g = 0x80;
                     sprite->color.c.r = 0x80;
                     effect_data->sprite_source = visible_quad_payload_template;
-                    sprite->source = effect_data->sprite_source.bytes;
+                    sprite->source = &effect_data->sprite_source;
                 }
             }
             if ((s16)effect->countdown == 1) {
                 effect_obj = allocate_flagged_object_node(0x212);
                 if (effect_obj != 0) {
                     SpriteFrameState *sprite;
-                    void *init_data;
+                    FadingSequenceDrawCallback draw;
                     effect_data_m = NODE_BODY(effect_obj);
                     light_color = 0x00E0E0E0;
                     dark_color = 0x00804020;
-                    init_data = (void *)draw_linked_records_zero_depth_bias;
+                    draw = draw_linked_records_zero_depth_bias;
                     effect_data_m->initial_colors[0].word = light_color;
                     effect_data_m->initial_colors[2].word = dark_color;
                     effect_data_m->initial_colors[3].word = dark_color;
@@ -1023,7 +1012,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                     effect_data_m->colors[2].word = effect_data_m->initial_colors[2].word;
                     effect_data_m->colors[3].word = effect_data_m->initial_colors[3].word;
                     effect_obj->update_callback = (void *)fade_timed_quad_vertices;
-                    register_node(effect_obj, init_data);
+                    register_node(effect_obj, (void *)draw);
                     sprite = effect_obj->sprite;
                     sprite->tpage_abr = 0x20;
                     sprite->flags = sprite->flags | 0x0C;
@@ -1050,7 +1039,7 @@ void run_fading_sprite_sequence(FadingSpriteSequenceBody *effect, void *owner, v
                     sprite->color.c.g = 0x80;
                     sprite->color.c.r = 0x80;
                     effect_data_m->sprite_source = visible_quad_payload_template;
-                    sprite->source = effect_data_m->sprite_source.bytes;
+                    sprite->source = &effect_data_m->sprite_source;
                 }
             }
 

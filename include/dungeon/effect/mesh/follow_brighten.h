@@ -16,72 +16,24 @@
 #include "sdk/libc.h"
 #include "dungeon/level.h"
 #include "dungeon/effect.h"
-typedef struct { u8 pad00[0x14]; u16 flags; } ovl_18d0850_818B097C_EffectCounter;
-typedef struct { ovl_18d0850_818B097C_EffectCounter *parent; } ovl_18d0850_818B097C_EffectOwner;
-typedef struct ovl_18d0850_818B09F8_SubObj {
-    u8 pad0[0xC];
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 padF[3];
-    s16 unk12;
-    u16 unk14;
-    u8 pad16[6];
-    s16 unk1C;
-    s16 unk1E;
-} ovl_18d0850_818B09F8_SubObj;
-typedef struct ovl_18d0850_818B09F8_VecObj {
-    u16 pad0;
-    u16 unk2;
-    u16 pad4;
-    u16 unk6;
-    u16 pad8;
-    u16 unkA;
-} ovl_18d0850_818B09F8_VecObj;
-typedef struct ovl_18d0850_818B09F8_MainObj {
-    u8 pad0[8];
-    ovl_18d0850_818B09F8_VecObj *vec;
-    ovl_18d0850_818B09F8_SubObj *sub;
-    void *callback;
-    u8 pad14[0xC];
-    s32 source_state;
-} ovl_18d0850_818B09F8_MainObj;
-typedef struct ovl_18d0850_818B0AE0_S_800242E0_0 {
-    void * unk_00;
-    u16 unk_04;
-    u16 unk_06;
-    u16 unk_08;
-    u16 unk_0A;
-    u16 unk_0C;
-} ovl_18d0850_818B0AE0_S_800242E0_0;
-typedef struct ovl_18d0850_818B0AE0_S_800242E0_1 {
-    u8 pad_00[0x14];
-    u16 unk_14;
-} ovl_18d0850_818B0AE0_S_800242E0_1;
-typedef struct ovl_18d0850_818B0C3C_S_8002443C_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    M2C_UNK * unk_10;
-    u8 pad_14[0xC];
-    s32 unk_20;
-} ovl_18d0850_818B0C3C_S_8002443C_0;
-typedef struct ovl_18d0850_818B0C3C_S_8002443C_1 {
-    u8 pad_00[0x4];
-    s16 unk_04;
-    s16 unk_06;
-    u16 unk_08;
-    u16 unk_0A;
-    u16 unk_0C;
-} ovl_18d0850_818B0C3C_S_8002443C_1;
-typedef struct ovl_18d0850_818B0C3C_S_8002443C_2 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-    u8 pad_04[0x2];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} ovl_18d0850_818B0C3C_S_8002443C_2;
+struct ovl_18d0850_818B1664_State;
+
+typedef struct OwnerCounterSpriteBody {
+    struct ovl_18d0850_818B1664_State *owner;
+} OwnerCounterSpriteBody;
+
+typedef struct RadialHeightSpriteBody {
+    struct ovl_18d0850_818B1664_State *owner;
+    s16 height_offset;
+    s16 height_step;
+    u16 origin_x, origin_y, origin_z;
+} RadialHeightSpriteBody;
+
+typedef struct RadialHeightSpriteNode {
+    ObjectNodeHeader header;
+    RadialHeightSpriteBody body;
+} RadialHeightSpriteNode;
+
 typedef struct ovl_18d0850_818B11B4_S_818B11B4_0 {
     u8 pad_00[0x10];
     s16 unk_10;
@@ -165,16 +117,6 @@ typedef struct ovl_18d0850_818B1664_Entity {
     u8 pad64[0x24];
     s16 height;
 } ovl_18d0850_818B1664_Entity;
-typedef struct ovl_18d0850_818B1664_EffectInner {
-    u8 pad0[0xC];
-    s32 value;
-} ovl_18d0850_818B1664_EffectInner;
-typedef struct ovl_18d0850_818B1664_Effect {
-    u8 pad0[0xC];
-    ovl_18d0850_818B1664_EffectInner *inner;
-    u8 pad10[0xE];
-    u16 flags;
-} ovl_18d0850_818B1664_Effect;
 typedef struct ovl_18d0850_818B1664_Resource {
     u16 flags;
 } ovl_18d0850_818B1664_Resource;
@@ -188,12 +130,12 @@ typedef struct ovl_18d0850_818B1664_State {
     s16 direction;
     s16 timer;
     s16 duration;
-    s16 field14;
+    s16 child_updates;
     s16 timer2;
     s16 angleStep;
     s16 angles[8];
     s16 pad2A;
-    ovl_18d0850_818B1664_Effect *effects[10];
+    ObjectNodeHeader *effects[10];
 } ovl_18d0850_818B1664_State;
 typedef struct ovl_18d0850_818B1664_DrawInfo {
     u8 pad0[0xC];
@@ -204,7 +146,7 @@ typedef struct ovl_18d0850_818B1664_DrawInfo {
 #include "sdk/libgpu.h"
 #include "dungeon/system.h"
 extern s32 D_800814A0;
-extern void register_node(ovl_18d0850_818B09F8_MainObj *, void *);
+#include "engine/node/registration.h"
 #include "dungeon/effect/sprite/shared_entries.h"
 extern unsigned char resident_globals_page[];
 #include "sdk/libgte.h"
@@ -213,10 +155,10 @@ extern M2C_UNK shaded_line_color_scale_table;
 extern s32 resolve_record_orientation_or_fallback(void *, void *, s16 *, s32);
 void apply_random_actor_value_gain(ActorRecord *entity, s32 value_id, void *record);
 void write_fixed_palette_pixels(void *unused0, void *unused1, void *unused2);
-void advance_owner_effect_counter(ovl_18d0850_818B097C_EffectOwner *owner, void *unused, SpriteFrameState *state);
-ovl_18d0850_818B09F8_MainObj *create_owner_counter_sprite_effect(s32 object_value, ovl_18d0850_818B09F8_VecObj *source_vec);
-void advance_height_offset_and_placement(ovl_18d0850_818B0AE0_S_800242E0_0 *state, ObjectPosition *position, SpriteFrameState *object);
-s32 create_radial_height_offset_effect(s32 owner, void *origin, s16 motion, s16 frame);
+void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, void *unused, SpriteFrameState *state);
+ObjectNodeHeader *create_owner_counter_sprite_effect(ovl_18d0850_818B1664_State *owner, ovl_18d0850_818B1664_Motion *source);
+void advance_height_offset_and_placement(RadialHeightSpriteBody *state, ObjectPosition *position, SpriteFrameState *object);
+ObjectNodeHeader *create_radial_height_offset_effect(ovl_18d0850_818B1664_State *owner, ovl_18d0850_818B1664_Motion *origin, s16 motion, s16 frame);
 s32 queue_shaded_line_segments(void *unused_0, ObjectPosition *origin, SpriteFrameState *unused_2, s32 point_scale, s32 plane_z, s32 *points_addr, u8 intensity, s32 color_phase);
 s32 queue_height_offset_rings(ovl_18d0850_818B11B4_S_818B11B4_0 *source, ObjectPosition *height_ref, void *context);
 s32 queue_phase_shifted_rings(ovl_18d0850_818B1334_S_818B1334_1 *source, ObjectPosition *target, SpriteFrameState *context);

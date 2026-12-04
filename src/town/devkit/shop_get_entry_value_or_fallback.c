@@ -6,7 +6,7 @@
 
 extern s32 devkit_globals_page[];
 
-/* Returns the current entry value or fallback address after calling shop_set_entry_step_flag. */
+/* Returns the current entry value or fallback address after calling set_entry_bit_flag. */
 s32 read_flag_row_fallback(void) {
     s32 selected_value;
     if (devkit_shop_selection == 0) {

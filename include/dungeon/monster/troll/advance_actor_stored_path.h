@@ -65,7 +65,7 @@ typedef struct T_80173734_S_80173734_0 {
     u8 unk_85;
     u8 pad_86[0x2];
     s16 unk_88;
-} T_80173734_S_80173734_0;   /* arg3 in func_80173734 */
+} T_80173734_S_80173734_0;
 
 
 
@@ -96,14 +96,12 @@ typedef struct T_80173B48_S_80173B48_0 {
     u8 unk_85;
     u8 pad_86[0x2];
     s16 unk_88;
-} T_80173B48_S_80173B48_0;   /* arg3 in func_80173B48 */
+} T_80173B48_S_80173B48_0;
 
 
 
 
 
-extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
-extern void func_80047784(SpriteFrameState *object, s16 table_index, s16 entry_index);
 extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
 extern void update_map_cell_flags_with_item_limit(s32 x, s32 y, u16 flags);
 extern s32 check_movement_clearance_and_height();

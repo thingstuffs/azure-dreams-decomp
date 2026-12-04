@@ -198,7 +198,7 @@ typedef struct S_81988C1C_5 {
 typedef struct S_81988C1C_7 {
     u8 pad_00[0xB0];
     u32 unk_B0;
-} S_81988C1C_7;   /* (u8 *)(index + ((S_81988C1C_2 *)base)->unk_00.u) in draw_linked_sprite_effect_quads */
+} S_81988C1C_7;   /* Depth-indexed ordering-table entry in the active draw buffer. */
 
 /* Projects linked items into textured quads and adds them to the ordering table. */
 s32 draw_linked_sprite_effect_quads(TargetFragmentEmitterBody *first_item) {
@@ -417,7 +417,7 @@ void update_effect_and_spawn_fragments(TargetFragmentEmitterBody *obj)
             child->frame_entry = resource;
             child->flags |= 0xC;
             child->source = resource->source;
-            child->unk_04 = 0;
+            child->frame_index = 0;
             child->frame_ticks = 0;
             child->color.word = 0x00808080;
             fragment->spell = obj->spell;

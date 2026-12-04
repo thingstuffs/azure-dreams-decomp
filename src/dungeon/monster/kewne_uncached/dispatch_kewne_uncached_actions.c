@@ -25,7 +25,6 @@
 extern s32 try_kewne_attack(ActorRecord *action_state, ObjectPosition *action_param, SpriteFrameState *visual_data, ActorRecord *actor);
 extern void update_kewne_uncached_parent_motion(void *, void *, void *, void *);
 
-extern u8 kewne_uncached_action_resume_address[];
 extern u8 kewne_uncached_frame_set_1[];
 #include "dungeon/monster/kewne_uncached.h"
 
@@ -198,7 +197,8 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
                 player = primary_actor_record;
                 entity->facing = heading;
                 if (player->action_id == 0x11) {
-                    begin_actor_spell_action(actor, actor_aux, sprite, kewne_uncached_spell_direction_frames, kewne_uncached_action_resume_address);
+                    begin_actor_spell_action(actor, actor_aux, sprite, kewne_uncached_spell_direction_frames,
+                                             (void *)dispatch_kewne_uncached_actions);
                     return;
                 }
             }
@@ -210,7 +210,8 @@ void dispatch_kewne_uncached_actions(ActorRecord *actor, ObjectPosition *actor_a
             case 0:
             case 1:
             case 2:
-                begin_actor_spell_action(actor, actor_aux, sprite, kewne_uncached_spell_direction_frames, kewne_uncached_action_resume_address);
+                begin_actor_spell_action(actor, actor_aux, sprite, kewne_uncached_spell_direction_frames,
+                                         (void *)dispatch_kewne_uncached_actions);
                 return;
 
             case 3:

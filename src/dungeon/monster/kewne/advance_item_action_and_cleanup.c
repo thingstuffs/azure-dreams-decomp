@@ -179,7 +179,7 @@ void advance_item_action_and_cleanup(ActorRecord *body, ObjectPosition *motion, 
         sprite->frame_ticks--;
     }
 
-    if (!((sprite->unk_04 == 4 && (sprite->flags & 0x1000)) ||
+    if (!((sprite->frame_index == 4 && (sprite->flags & 0x1000)) ||
           (sprite->flags & 0xE000))) {
         return;
     }

@@ -64,26 +64,29 @@ void write_fixed_palette_pixels(void *unused0, void *unused1, void *unused2) {
  * Increments the parent counter, advances sprite animation, and flags the owner for removal when
  * animation flags 0x6000 are set.
  */
-void advance_owner_effect_counter(ovl_18d0850_818B097C_EffectOwner *owner, void *unused, SpriteFrameState *state) {
-    owner->parent->flags++;
+void advance_owner_effect_counter(OwnerCounterSpriteBody *effect, void *unused, SpriteFrameState *state) {
+    effect->owner->child_updates++;
     advance_sprite_animation_and_textures(state);
     if (state->flags & 0x6000) {
-        *(u16 *)((u8 *)owner - 2) |= NODE_REMOVE;
+        /* BYTES: keep the flag access before updating the removal word. */
+        *(u16 *)((u8 *)effect - 2) |= NODE_REMOVE;
         D_800814A0 |= OBJECT_REMOVE_PENDING;
     }
 }
 
 /* Creates a gray sprite at the supplied coordinates and links its update counter to the owner. */
-ovl_18d0850_818B09F8_MainObj *create_owner_counter_sprite_effect(s32 object_value, ovl_18d0850_818B09F8_VecObj *source_vec) {
-    ovl_18d0850_818B09F8_MainObj *obj = allocate_flagged_object_node(530);
+ObjectNodeHeader *create_owner_counter_sprite_effect(ovl_18d0850_818B1664_State *owner, ovl_18d0850_818B1664_Motion *source) {
+    ObjectNodeHeader *obj = (ObjectNodeHeader *)allocate_flagged_object_node(530);
+    OwnerCounterSpriteBody *effect;
     SpriteFrameState *sub;
     ObjectPosition *vec;
-    ovl_18d0850_818B09F8_MainObj *result;
+    ObjectNodeHeader *result;
 
     if (obj != 0) {
-        obj->callback = (void *)advance_owner_effect_counter;
-        sub = obj->sub;
-        obj->source_state = object_value;
+        obj->update_callback = (void *)advance_owner_effect_counter;
+        sub = obj->sprite;
+        effect = (OwnerCounterSpriteBody *)NODE_BODY(obj);
+        effect->owner = owner;
         sub->color.c.b = 128;
         sub->color.c.g = 128;
         sub->color.c.r = 128;
@@ -95,10 +98,10 @@ ovl_18d0850_818B09F8_MainObj *create_owner_counter_sprite_effect(s32 object_valu
         sub->flags |= 0x100;
         register_node(obj, project_sprite_chain);
 
-        vec = obj->vec;
-        vec->x.w.i = source_vec->unk2;
-        vec->y.w.i = source_vec->unk6;
-        vec->z.w.i = source_vec->unkA;
+        vec = obj->position;
+        vec->x.w.i = source->x.w.i;
+        vec->y.w.i = source->y.w.i;
+        vec->z.w.i = source->z.w.i;
 
         result = obj;
         return result;
@@ -110,23 +113,23 @@ ovl_18d0850_818B09F8_MainObj *create_owner_counter_sprite_effect(s32 object_valu
 
 /* Steps a sprite's height, resets its radial position at the height limit, and restarts its completed
    animation. */
-void advance_height_offset_and_placement(ovl_18d0850_818B0AE0_S_800242E0_0 *state, ObjectPosition *position, SpriteFrameState *object) {
+void advance_height_offset_and_placement(RadialHeightSpriteBody *state, ObjectPosition *position, SpriteFrameState *object) {
     s32 angle;
-    u16 height_offset;
-    ovl_18d0850_818B0AE0_S_800242E0_1 *counter;
+    s16 height_offset;
+    ovl_18d0850_818B1664_State *owner;
 
-    counter = state->unk_00;
-    counter->unk_14 = (u16)(counter->unk_14 + 1);
-    height_offset = state->unk_04 + state->unk_06;
-    state->unk_04 = height_offset;
-    if ((s16)height_offset < -0x80) {
+    owner = state->owner;
+    owner->child_updates++;
+    height_offset = state->height_offset + state->height_step;
+    state->height_offset = height_offset;
+    if (height_offset < -0x80) {
         angle = rand() % 0x1000;
-        position->x.w.i = (s16)(state->unk_08 + ((rsin(angle) * 2) >> 8));
-        position->y.w.i = (s16)(state->unk_0A + ((rcos(angle) * 2) >> 8));
-        state->unk_04 = (u16)(state->unk_04 + 0x80);
-        state->unk_06 = (u16)(-6 - (rand() % 5));
+        position->x.w.i = (s16)(state->origin_x + ((rsin(angle) * 2) >> 8));
+        position->y.w.i = (s16)(state->origin_y + ((rcos(angle) * 2) >> 8));
+        state->height_offset += 0x80;
+        state->height_step = -6 - (rand() % 5);
     }
-    position->z.w.i = (s16)(state->unk_0C + state->unk_04);
+    position->z.w.i = (s16)(state->origin_z + state->height_offset);
     advance_sprite_animation_and_textures(object);
     if (object->flags & 0x6000) {
         select_record_entry_and_value(object, shared_sprite_entries, 0);
@@ -134,32 +137,33 @@ void advance_height_offset_and_placement(ovl_18d0850_818B0AE0_S_800242E0_0 *stat
 }
 
 /* Creates a black sprite at a random radial offset, saving its origin and a randomized vertical step. */
-s32 create_radial_height_offset_effect(s32 owner, void *origin_arg, s16 motion, s16 frame) {
-    ovl_18d0850_818B0C3C_S_8002443C_2 *origin = origin_arg;
-    s32 *node_type;
+ObjectNodeHeader *create_radial_height_offset_effect(ovl_18d0850_818B1664_State *owner, ovl_18d0850_818B1664_Motion *origin, s16 motion, s16 frame) {
+    RadialHeightSpriteBody *state;
+    unsigned long node_word;
     u16 position_z;
     s32 angle;
     SpriteFrameState *sprite;
-    s32 result;
+    ObjectNodeHeader *result;
     ObjectPosition *position;
-    ObjectNodeHeader *node;
+    RadialHeightSpriteNode *node;
     s16 frame_index = frame;
     s32 sprite_mode;
 
-    node = allocate_flagged_object_node(0x212);
+    node = (RadialHeightSpriteNode *)allocate_flagged_object_node(0x212);
     if (node != 0) {
-        node_type = (void *)advance_height_offset_and_placement;
-        ((ovl_18d0850_818B0C3C_S_8002443C_0 *)node)->unk_20 = owner;
-        owner = (s32)NODE_BODY(node);
-        node->update_callback = node_type;
-        ((ovl_18d0850_818B0C3C_S_8002443C_1 *)owner)->unk_04 = motion;
-        ((ovl_18d0850_818B0C3C_S_8002443C_1 *)owner)->unk_06 = (s16) (-6 - (rand() % 5));
-        ((ovl_18d0850_818B0C3C_S_8002443C_1 *)owner)->unk_08 = (u16) origin->unk_02;
-        ((ovl_18d0850_818B0C3C_S_8002443C_1 *)owner)->unk_0A = (u16) origin->unk_06;
-        node_type = (s32 *)(origin->unk_0A);
+        node_word = (unsigned long)advance_height_offset_and_placement;
+        node->body.owner = owner;
+        state = &node->body;
+        node->header.update_callback = (void *)node_word;
+        state->height_offset = motion;
+        state->height_step = -6 - (rand() % 5);
+        state->origin_x = origin->x.w.i;
+        state->origin_y = origin->y.w.i;
+        /* BYTES: reuse of the installer temporary preserves the origin load. */
+        node_word = (u16)origin->z.w.i;
         sprite_mode = 0x7E09;
-        ((ovl_18d0850_818B0C3C_S_8002443C_1 *)owner)->unk_0C = (u16)node_type;
-        sprite = node->sprite;
+        state->origin_z = node_word;
+        sprite = node->header.sprite;
         sprite->color.c.b = 0;
         sprite->color.c.g = 0;
         sprite->color.c.r = 0;
@@ -170,13 +174,13 @@ s32 create_radial_height_offset_effect(s32 owner, void *origin_arg, s16 motion, 
         select_record_entry_and_value(sprite, &shared_sprite_entries, (s16)frame_index % 16);
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
-        register_node(node, project_sprite_chain);
-        position = node->position;
+        register_node(&node->header, project_sprite_chain);
+        position = node->header.position;
         angle = rand() % 0x1000;
-        position->x.w.i = (s16) (((ovl_18d0850_818B0C3C_S_8002443C_1 *)owner)->unk_08 + ((s32) (rsin(angle) * 2) >> 8));
-        position->y.w.i = (s16) (((ovl_18d0850_818B0C3C_S_8002443C_1 *)owner)->unk_0A + ((s32) (rcos(angle) * 2) >> 8));
-        position_z = ((ovl_18d0850_818B0C3C_S_8002443C_1 *)owner)->unk_0C;
-        result = (s32)node;
+        position->x.w.i = (s16) (state->origin_x + ((s32) (rsin(angle) * 2) >> 8));
+        position->y.w.i = (s16) (state->origin_y + ((s32) (rcos(angle) * 2) >> 8));
+        position_z = state->origin_z;
+        result = &node->header;
         position->z.w.i = (s16)position_z;
         return result;
     }
@@ -461,8 +465,8 @@ s32 draw_remaining_shaded_rings(ovl_18d0850_818B1484_S_818B1484_1 *effect, Objec
 }
 
 /*
- * Dispatches effect states 4 and 5 to their circular segment builders and state 6 to fading; other
- * states do nothing, and the result is always zero.
+ * Dispatches effect states 4 and 5 to their ring builders and state 6, the fade-out phase, to the
+ * remaining-ring drawer; other states do nothing, and the result is always zero.
  */
 s32 dispatch_effect_state_handler(void *state_ptr, ObjectPosition *second_ptr, SpriteFrameState *third_ptr)
 {
@@ -505,10 +509,7 @@ void update_radial_effect_toward_target(ovl_18d0850_818B1664_State *state_arg, o
     u8 *angle_clear;
     u8 *angle_build;
     u8 *effect_clear;
-    ovl_18d0850_818B1664_Effect **effect_create;
-    ovl_18d0850_818B1664_Effect **effect_grow;
-    ovl_18d0850_818B1664_Effect **effect_shrink;
-    ovl_18d0850_818B1664_Effect **effect_cleanup;
+    ObjectNodeHeader **effect_create;
     s32 index;
     s32 next_state;
     s32 angle;
@@ -578,7 +579,7 @@ loop_0:
         index = 9;
         effect_clear = (u8 *)state_arg + 36;
         do {
-            *(ovl_18d0850_818B1664_Effect **)(effect_clear + 44) = 0;
+            *(ObjectNodeHeader **)(effect_clear + 44) = 0;
             index--;
             effect_clear -= 4;
         } while (index >= 0);
@@ -612,7 +613,7 @@ loop_0:
         }
 
         if (!(state_arg->flags & 1)) {
-            register_node((u8 *)state_arg - 0x20, dispatch_effect_state_handler);
+            register_node(NODE_HEADER(state_arg), dispatch_effect_state_handler);
             state_arg->flags |= 1;
         }
         if (!(state_arg->resource->flags & 0x80)) {
@@ -780,7 +781,7 @@ loop_0:
         state_arg->angles[0] = 0;
 
         index = 9;
-        effect_create = (ovl_18d0850_818B1664_Effect **)((u8 *)state_arg + 36);
+        effect_create = (ObjectNodeHeader **)((u8 *)state_arg + 36);
         effect_angle = (s32)0xFF1F0000;
 create_loop:
         {
@@ -793,23 +794,21 @@ create_loop:
         }
         if (index >= 0)
             goto create_loop;
-        state_arg->field14 = 0;
+        state_arg->child_updates = 0;
         return;
 
     case 4:
     {
-        ovl_18d0850_818B1664_Effect *effect;
-        ovl_18d0850_818B1664_EffectInner *inner;
+        ObjectNodeHeader *effect;
+        SpriteFrameState *sprite;
         s32 effect_delta;
 
         index = 9;
         effect_delta = 0x40404;
-        effect_grow = (ovl_18d0850_818B1664_Effect **)((u8 *)state_arg + 36);
         do {
-            effect = effect_grow[11];
-            inner = effect->inner;
-            inner->value += effect_delta;
-            effect_grow--;
+            effect = state_arg->effects[index];
+            sprite = effect->sprite;
+            sprite->color.word += effect_delta;
             index--;
         } while (index >= 0);
         if (state_arg->timer2 < 32) {
@@ -834,21 +833,19 @@ create_loop:
 
     case 6:
     {
-        ovl_18d0850_818B1664_Effect *effect;
-        ovl_18d0850_818B1664_EffectInner *inner;
-        ovl_18d0850_818B1664_Effect *cleanup_effect;
+        ObjectNodeHeader *effect;
+        SpriteFrameState *sprite;
+        ObjectNodeHeader *cleanup_effect;
         s32 cleanup_flags;
         s32 global_flags;
         s32 effect_delta;
 
         index = 9;
         effect_delta = -0x40404;
-        effect_shrink = (ovl_18d0850_818B1664_Effect **)((u8 *)state_arg + 36);
         do {
-            effect = effect_shrink[11];
-            inner = effect->inner;
-            inner->value += effect_delta;
-            effect_shrink--;
+            effect = state_arg->effects[index];
+            sprite = effect->sprite;
+            sprite->color.word += effect_delta;
             index--;
         } while (index >= 0);
         if (state_arg->timer2 < 32) {
@@ -862,8 +859,7 @@ create_loop:
         next_state++;
         state_arg->state = next_state;
         do {
-            effect_cleanup = (ovl_18d0850_818B1664_Effect **)((u8 *)state_arg + index * 4);
-            cleanup_effect = effect_cleanup[11];
+            cleanup_effect = state_arg->effects[index];
             if (cleanup_effect != 0) {
                 cleanup_flags = cleanup_effect->flags;
                 global_flags = *(s32 *)((u8 *)cleanup_base + 0x14A0);
@@ -871,16 +867,16 @@ create_loop:
                 global_flags |= 0x8000;
                 cleanup_effect->flags = cleanup_flags;
                 *(s32 *)((u8 *)cleanup_base + 0x14A0) = global_flags;
-                effect_cleanup[11] = 0;
+                state_arg->effects[index] = 0;
             }
             index--;
         } while (index >= 0);
-        state_arg->field14 = 0;
+        state_arg->child_updates = 0;
         return;
     }
 
     case 7:
-        if (state_arg->field14 != 0) {
+        if (state_arg->child_updates != 0) {
             break;
         }
         g_dungeon_status.active_actor = 0;
@@ -916,6 +912,6 @@ reset_state:
         state_arg->timer2 = 0;
 
     }
-    state_arg->field14 = 0;
+    state_arg->child_updates = 0;
     return;
 }

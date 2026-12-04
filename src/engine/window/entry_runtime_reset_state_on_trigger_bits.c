@@ -10,7 +10,7 @@
 typedef struct S_80036210_2 {
     u8 pad_00[0x80];
     void *unk_80;
-} S_80036210_2;   /* ((Rec_func_80036210_arg0 *)arg0)->unk_74.as_pv in func_80036210 */
+} S_80036210_2;   /* create_window_cursor_and_install_reset uses the message object's linked state to initialize the cursor. */
 
 /* Initialize the object's runtime state and set its next handler. */
 void create_window_cursor_and_install_reset(Rec_func_80036210_arg0 *object) {

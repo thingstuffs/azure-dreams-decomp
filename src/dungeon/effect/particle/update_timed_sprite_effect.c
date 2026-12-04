@@ -426,7 +426,7 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
     case 1:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & 0x6000) {
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
         if (sprite->color.c.r <= effect->fade_step) {
@@ -443,7 +443,7 @@ void update_timed_sprite_effect(ProjectileParticle *effect, ObjectPosition *moti
                 sprite->frame_entry = &timed_projectile_sprite_entries;
                 sprite_word = timed_projectile_sprite_entries.source;
             }
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->source = sprite_word;
             effect->phase = effect->phase + 1;

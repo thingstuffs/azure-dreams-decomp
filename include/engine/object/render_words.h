@@ -23,7 +23,7 @@ struct ObjectPosition;
 typedef struct S_80035888_6 {
     u8 pad_00[0x2];
     u8 unk_02;
-} S_80035888_6;   /* ((S_80035888_1 *)object)->unk_74 in func_80035888 */
+} S_80035888_6;
 
 
 extern void prepend_embedded_object_node(void *, void *);

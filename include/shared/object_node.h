@@ -2,7 +2,7 @@
 #define SHARED_OBJECT_NODE_H
 
 /* ObjectNodeHeader: the 0x20-byte object-list node header that precedes an object's record (EntityRec's "0x20-byte
- * header before the record"), r78 phase 6.  From slus/w_8003FD64 func_8003FD64(flags, head), which takes a free
+ * header before the record"). allocate_list_node(flags, head) takes a free
  * node, clears it (0x49 words), links it at *head (node->next = *head; *head = node; node->pprev = head;
  * next->pprev = node), sets +0x1E = flags | 0x4000 and points +0x0C / +0x08 into the node's payload.
  *

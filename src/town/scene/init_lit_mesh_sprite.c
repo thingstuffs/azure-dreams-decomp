@@ -10,10 +10,8 @@
 #include "town/scene.h"
 
 void init_lit_mesh_sprite(TownObjectRecord *state, ObjectPosition *position, LitMeshSprite *mesh) {
-    SpriteSixNodeView node;
-    node.state = state;
-    node.header[-1].update_callback = update_player_spun_object;
-    register_node(node.header - 1, lit_mesh_renderer_address);
+    NODE_HEADER(state)->update_callback = update_player_spun_object;
+    register_node(NODE_HEADER(state), lit_mesh_renderer_address);
     state->unk_66 = 0;
     mesh->scale[0] = 0x1000;
     mesh->scale[1] = 0x1000;

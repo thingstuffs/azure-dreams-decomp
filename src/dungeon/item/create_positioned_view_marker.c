@@ -39,7 +39,7 @@ void animate_view_marker_sprite(ObjectNodeHeader *unused_first, ObjectPosition *
 #include "shared/slus_callbacks.h"
 #include "shared/game_work.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 /* Creates and initializes an object at the given coordinates with adjusted height. */
 void create_positioned_view_marker(s16 x, s16 y) {
     SpriteFrameState *render_state;
@@ -84,7 +84,7 @@ typedef struct S_807AE960_6 {
 void sound_set_cd_cue_parameters(int value_0, int value_1, int value_2, int value_3);
 s32 read_sound_mode_blocking_status(s32 mode);
 
-/* Dispatch the CD-audio fade state machine, then step the actor's shake counter and raise the finished flag. */
+/* Step the marker's turn state machine with its CD cues and shake its height; when it rests off its rest angle, restart the turn and flag a map cell. */
 void update_view_marker_rotation(SlotViewMarkerBody *state, ObjectPosition *position, LitMeshSprite *target) {
     s16 steps;
     s32 dispatch_index;
@@ -413,7 +413,7 @@ typedef struct {
 extern DungeonState scene_geometry;
 extern Packed8 map_boundary_lift_timed_sequence;
 
-/* Reveal the fixed-map cheat: set the map mode from the item used, clear the hidden bit on every listed tile and finish the owner. */
+/* Lift the scripted boundary: pick the mode from the reference tile position, clear the hidden bit on every listed tile and finish the owner. */
 void lift_scripted_map_boundary(void *owner) {
     DungeonState *state;
     s32 base;
@@ -514,7 +514,7 @@ void lift_scripted_map_boundary(void *owner) {
     scripted_boundary_active = 0;
 }
 
-/* Set the returned object's data pointer to lift_scripted_map_boundary. */
+/* Set the new object's update callback to lift_scripted_map_boundary. */
 void create_boundary_lift_updater(void) {
     ObjectNodeHeader *node = allocate_flagged_object_node(0);
     node->update_callback = lift_scripted_map_boundary;
@@ -833,7 +833,7 @@ typedef struct S_807AFAE4_1 {
     s32 unk_00;
     u8 pad_04[0x3E];
     u16 unk_42;
-} S_807AFAE4_1;   /* arg0 in func_800F72E4; pointer addresses record offset 0x18 */
+} S_807AFAE4_1;   /* The source parameter points at the body of the source record. */
 
 /* Initializes a linked object from the source record and invokes play_sound_if_enabled on success. */
 void create_linked_particle_controller(void *sourceData) {
@@ -902,12 +902,12 @@ void converge_particle_position_and_color(ConvergingColorParticleBody *transitio
 extern M2C_UNK view_marker_sprite_data;
 
 
-   /* arg1 in func_800F749C */
+
 
 typedef struct S_807AFC9C_4 {
     u8 pad_00[0x14];
     s32 unk_14;
-} S_807AFC9C_4;   /* arg2 in func_800F749C */
+} S_807AFC9C_4;
 
 
 /* Spawns an effect near the origin with color channels selected by the source flags. */
@@ -1050,7 +1050,7 @@ typedef struct Bank7ce_18_Pair {
 typedef struct S_807B004C_3 {
     u8 pad_00[0x2A];
     u16 unk_2A;
-} S_807B004C_3;   /* arg0 in func_800F784C */
+} S_807B004C_3;
 
 /* Creates a child object, initializes its state, and loads its graphics. */
 void create_owner_attached_color_effect(void *parent_data) {
@@ -1103,7 +1103,7 @@ void advance_reverse_direction_particle(ReverseDirectionParticleBody *motion, Ob
 }
 #include "shared/entity.h"
 
-   /* ((Rec_D_800E3D7C *)arg0)->unk_08.at00_pv.v in func_800F7A38 */
+
 
 extern M2C_UNK view_marker_sprite_data;
 
@@ -1472,7 +1472,7 @@ void emit_scattered_animated_particles(TerrainParticleEmitterBody *emitter) {
             sprite->frame_entry = &scattered_particle_sprite_source;
             sprite->flags = (u16) (sprite->flags | 0xC);
             sprite_config = scattered_particle_sprite_source.source;
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = 0xA0A0A0;
             sprite->source = sprite_config;

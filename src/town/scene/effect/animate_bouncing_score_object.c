@@ -29,7 +29,7 @@ void create_bouncing_score_sprite(BouncingScoreBody *source_data, ObjectPosition
         part->scale_y = 0x1000;
         part->scale_x = 0x1000;
         part->source = score_object_images[source_data->kind];
-        part->unk_04 = 0;
+        part->frame_index = 0;
         part->frame_ticks = 0;
         part->color.word = 0x808080;
         part->flags |= 0x80;

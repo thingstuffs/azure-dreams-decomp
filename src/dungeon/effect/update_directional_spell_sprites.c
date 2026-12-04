@@ -130,7 +130,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                         particle->frame_entry = entry;
                         command = entry->source;
                         particle->color.word = 0x808080;
-                        particle->unk_04 = 0;
+                        particle->frame_index = 0;
                         particle->frame_ticks = 0;
                         particle->source = command;
                     }
@@ -158,7 +158,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                     void *command;
                     particle->frame_entry = entry;
                     command = entry->source;
-                    particle->unk_04 = 0;
+                    particle->frame_index = 0;
                     particle->frame_ticks = 0;
                     particle->color.word = 0x808080;
                     particle->source = command;
@@ -185,7 +185,7 @@ void update_directional_spell_sprites(DirectionalSpell *spell, ObjectPosition *p
                         void *command;
                         particle->frame_entry = entry;
                         command = entry->source;
-                        particle->unk_04 = 0;
+                        particle->frame_index = 0;
                         particle->frame_ticks = 0;
                         particle->color.word = 0x606060;
                         particle->source = command;

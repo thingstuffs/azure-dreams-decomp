@@ -145,7 +145,7 @@ void accelerate_particle_toward_source(ReturningParticleBody *motion, ObjectPosi
     }
 }
 
-   /* ((Rec_D_800E3D7C *)arg0)->color.at00_pv.v in func_80024394 */
+   /* The return particle derives its starting point from the source node's position. */
 
 /* Creates an offset effect with velocity directed back toward the source position. */
 void create_accelerating_return_particle(ObjectNodeHeader *source, s32 setting_14, s32 setting_08, s32 duration, s32 offset_x, s32 offset_y, s32 offset_z) {

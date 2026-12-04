@@ -87,7 +87,7 @@ s32 apply_monster_equipment_item(u8 *entity, DungeonItemEntry *target, s16 actio
         position = ((S_800C08A4_0 *)(entity - 0x18))->unk_00;
         ((S_800C08A4_0 *)(entity - 0x18))->unk_63 = (u8) (((S_800C08A4_0 *)(entity - 0x18))->unk_63 & 0xDF);
         place_item_at_valid_floor_position((u16) position->unk_02 >> 6, (u16) position->unk_06 >> 6, position->unk_0A,
-            lookup_item_category_mapped_value(((S_800C08A4_0 *)(entity - 0x18))->unk_61,
+            (s32)(unsigned long)lookup_item_category_mapped_value(((S_800C08A4_0 *)(entity - 0x18))->unk_61,
             ((S_800C08A4_0 *)(entity - 0x18))->unk_60), entity + 0x48);
         ((S_800C08A4_0 *)(entity - 0x18))->unk_60 = (u8) target->subtype;
         ((S_800C08A4_0 *)(entity - 0x18))->unk_63 = (u8) (((S_800C08A4_0 *)(entity - 0x18))->unk_63 | 0x20);

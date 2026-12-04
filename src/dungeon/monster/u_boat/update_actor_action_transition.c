@@ -15,7 +15,7 @@ void update_actor_action_transition(ActorRecord *state, ObjectPosition *update_m
 {
     if (update_actor_transform_from_parent(state, update_mode, sprite, entity) != 0) {
         if ((check_actor_floor_trap(sprite, entity) << 16) > 0) {
-            state->unk_8C.address = uboat_behavior_entry;
+            state->unk_8C.handler = update_actor_turn_and_action;
             return;
         }
     } else if (sprite->frameTable == uboat_action_frames &&

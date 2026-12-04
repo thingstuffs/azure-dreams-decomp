@@ -79,7 +79,7 @@ void populate_item_icons(MenuPanelState *display)
             break;
         }
         entry = display->list->entries[entry_index];
-        icon = (void *)(unsigned long)(u32)lookup_item_category_mapped_value(entry->kind, entry->subtype);
+        icon = lookup_item_category_mapped_value(entry->kind, entry->subtype);
         entry_index++;
         display->parts[slot_index]->handler = icon;
         slot_index++;

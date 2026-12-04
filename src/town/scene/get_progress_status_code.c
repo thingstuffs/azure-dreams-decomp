@@ -3,7 +3,7 @@
 #include "town/scene/object.h"
 #include "town/data.h"
 
-/* Returns zero for an empty D_8001E954 entry, two when the callback test succeeds, or one otherwise. */
+/* Returns zero for an empty town_selected_valid_entry entry, two when the callback test succeeds, or one otherwise. */
 s32 get_progress_status_code(void) {
     s32 value;
     if (town_selected_valid_entry[0] == 0) {

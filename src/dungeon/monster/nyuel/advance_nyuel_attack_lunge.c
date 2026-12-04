@@ -65,7 +65,7 @@ void advance_nyuel_attack_lunge(ActorRecord *action, ObjectPosition *motion, Spr
         action->action_phase++;
         return;
     case 3:
-        if (sprite->unk_04 == 2) {
+        if (sprite->frame_index == 2) {
             if (sprite->flags & 0x1000) {
                 resolve_attack_damage_and_effects(actor, sprite, actor->facing, 1);
                 {

@@ -77,8 +77,9 @@ void *apply_command_colors(void *tint0, void *tint1,
         packet->unk_04.at00.v = command->unk_04.at00.v;
         multiply_rgb_tint_saturated(packet_color, tint0);
         multiply_rgb_tint_saturated(packet_color, tint1);
-        record = (u8 *)record + 0xC;
         vertex_colors = record;
+        vertex_colors++;
+        record = vertex_colors;
         length_or_code = 8;
         packet_color = packet_bytes + 0xC;
         packet->unk_03 = length_or_code;
@@ -114,9 +115,9 @@ void *apply_command_colors(void *tint0, void *tint1,
                 SetDrawMode(packet, 1, command->unk_04.at02.v,
                             command->unk_04.at00u.v, 0);
             } else if (extended_type == 0x30) {
-                record = build_elliptical_triangle_fan(tint0, tint1, packet, record, (struct EllipseFanCommand *)command, count, 1);
+                record = build_elliptical_triangle_fan(tint0, tint1, packet, record, (struct EllipseFanCommand *)command_arg, count, 1);
             } else if (extended_type == 0x20) {
-                record = build_elliptical_triangle_fan(tint0, tint1, packet, record, (struct EllipseFanCommand *)command, count, 0);
+                record = build_elliptical_triangle_fan(tint0, tint1, packet, record, (struct EllipseFanCommand *)command_arg, count, 0);
             }
         }
     }

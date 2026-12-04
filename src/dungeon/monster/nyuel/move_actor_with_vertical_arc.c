@@ -34,7 +34,7 @@ void move_actor_with_vertical_arc(ActorRecord *action, ObjectPosition *motion, S
     phase = action->action_phase;
     switch (phase) {
     case 0:
-        if (!((sprite->unk_04 == 1 &&
+        if (!((sprite->frame_index == 1 &&
                (sprite->flags & 0x1000)) ||
               (sprite->flags & 0xE000))) {
             break;

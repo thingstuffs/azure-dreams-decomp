@@ -1,4 +1,5 @@
 #include "dungeon/effect/particle/create_two_row_object_group.h"
+#include "shared/vector.h"
 #include "dungeon/effect/motion.h"
 #include "common.h"
 #include "shared/game_work.h"
@@ -48,10 +49,7 @@ typedef struct {
 } TransformRec;
 
 typedef struct {
-    union {
-        s32 word;
-        struct { s16 x; s16 y; } parts;
-    } xy;
+    ScreenPoint16 xy;
     s32 z;
 } ScreenPoint;
 
@@ -151,10 +149,11 @@ loop_0:
     max_xy &= hi_mask;
     max_xy |= 0x8AD0;
 loop_1:
-    depth = RotTransPers(&points[side], &screen.xy.word, z_ptr, z_ptr);
+    /* RotTransPers writes both screen coordinates through one word output. */
+    depth = RotTransPers(&points[side], (s32 *)&screen.xy, z_ptr, z_ptr);
     depth -= 4;
-    coord = screen.xy.parts.x;
-    coord_bits = (u16) screen.xy.parts.x;
+    coord = screen.xy.vx;
+    coord_bits = (u16) screen.xy.vx;
     if ((s16) max_xy < coord) {
         max_xy &= hi_mask;
         merged = coord_bits | max_xy;
@@ -165,8 +164,8 @@ loop_1:
         merged = coord_bits | min_xy;
         min_xy = merged;
     }
-    coord = screen.xy.parts.y;
-    coord_bits = (u16) screen.xy.parts.y;
+    coord = screen.xy.vy;
+    coord_bits = (u16) screen.xy.vy;
     if ((max_xy >> 0x10) < coord) {
         upper = coord_bits << 0x10;
         max_xy &= 0xFFFF;

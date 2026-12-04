@@ -31,7 +31,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
     case 0:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & 0x6000) {
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
 
@@ -64,7 +64,7 @@ void update_spiral_effect(RadialEffectBody *effect, ObjectPosition *motion, Spri
         blue = sprite->color.c.b;
         sprite->color.c.b = blue - (blue >> 4);
         if (sprite->flags & 0x6000) {
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
 

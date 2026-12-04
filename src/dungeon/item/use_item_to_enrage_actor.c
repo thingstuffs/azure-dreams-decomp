@@ -23,7 +23,7 @@
 #include "dungeon/item.h"
 
 
-/* Processes an object action, dispatching the player case and reporting failure. */
+/* Defer the item for the player or try feeding it; otherwise anger the target and show the enrage message. */
 s32 use_item_to_enrage_actor(ActorRecord *object, DungeonItemEntry *action, s16 action_type) {
     void *message;
     void *message_end;

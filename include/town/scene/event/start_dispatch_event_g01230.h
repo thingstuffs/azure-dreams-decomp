@@ -10,7 +10,6 @@
 #include "m2c_compat.h"
 #include "script_symbols.h"
 
-#define FIELD(expr, type, offset) (*(type)((u8 *)(expr) + (offset)))
 
 
 extern s32 func_8001E670(s32 id);

@@ -18,26 +18,6 @@ struct EntityLinkNode;
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-typedef struct S_800AD058_1 {
-    u8 pad_00[0xC];
-    u8 pad_0C[0x4];
-    s16 unk_10;
-    u16 unk_12;
-    u16 unk_14;
-    u8 pad_16[0x6];
-    u16 unk_1C;
-    u16 unk_1E;
-    u8 pad_20[0x4];
-    u8 unk_24;
-    u8 unk_25;
-    u8 pad_26[0x1];
-    u8 unk_27;
-} S_800AD058_1;   /* arg2 in update_actor_defeat_removal */
-
-typedef struct S_800AD058_2_pre {
-    u16 unk_00;
-} S_800AD058_2_pre;   /* the 0x2 bytes before arg3_local in update_actor_defeat_removal, addressed as arg3_local[-1] */
-
 
 
 
@@ -129,7 +109,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
                 update_map_cell_flags_with_item_limit(tile_x, tile_y, special_tile_mask);
             }
             unlink_entity_node((struct EntityLinkNode *)entity);
-            ((S_800AD058_2_pre *)entity)[-1].unk_00 = (u16) (((S_800AD058_2_pre *)entity)[-1].unk_00 | 0x8000);
+            NODE_HEADER(entity)->flags |= NODE_REMOVE;
             object_flag_block.flags |= OBJECT_REMOVE_PENDING;
             play_sound_if_enabled(0x609);
             return 1;
@@ -137,12 +117,10 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
         return finished;
 
     case 3:
-        orbit_offset = ((state->action_timer) * rcos(((S_800AD058_1 *)sprite)->unk_27
-            << 7)) << 5;
+        orbit_offset = ((state->action_timer) * rcos(sprite->movement_index << 7)) << 5;
         position->x.v += (s32) ((view_reference_entity.x.v + orbit_offset
             - position->x.v) >> 2);
-        orbit_offset = ((state->action_timer) * rsin(((S_800AD058_1 *)sprite)->unk_27
-            << 7)) << 5;
+        orbit_offset = ((state->action_timer) * rsin(sprite->movement_index << 7)) << 5;
         position->y.v += (s32) ((view_reference_entity.y.v + orbit_offset
             - position->y.v) >> 2);
         {
@@ -159,7 +137,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
             - ((s32) scale_x / state->action_timer));
         sprite->scale_y = (u16) (scale_y
             - ((s32) scale_y / state->action_timer));
-        ((S_800AD058_1 *)sprite)->unk_27 = (u8) (((S_800AD058_1 *)sprite)->unk_27 + 1);
+        sprite->movement_index++;
         spiral_ticks = state->action_timer - 1;
         state->action_timer = spiral_ticks;
         finished = 0;
@@ -189,7 +167,7 @@ s32 update_actor_defeat_removal(ActorRecord *state, ObjectPosition *position, st
         update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
     }
     unlink_entity_node((struct EntityLinkNode *)entity);
-    ((S_800AD058_2_pre *)entity)[-1].unk_00 = (u16) (((S_800AD058_2_pre *)entity)[-1].unk_00 | 0x8000);
+    NODE_HEADER(entity)->flags |= NODE_REMOVE;
     finished = 1;
     object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     return finished;

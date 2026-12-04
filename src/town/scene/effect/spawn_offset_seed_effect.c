@@ -36,7 +36,7 @@ void spawn_offset_seed_effect(ObjectPosition *seed) {
         sprite->flags = flags | 0xD;
         global_word = D_802843EC[0];
         page |= 0x80F0;
-        sprite->unk_04 = 0;
+        sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = page;
         *(s32 *)&sprite->source = global_word;

@@ -25,7 +25,6 @@
 
 
 
-extern u8 picket_action_resume_address[];
 
 /* Updates the actor action sequence, including movement, landing, and recovery. */
 /* Starts a targeted spell with two effect groups, animates a backward leap and landing squash, then
@@ -187,7 +186,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         }
         advance_status_timers(actor);
         (*(u8 *)&actor->pending_turn_updates)--;
-        action->unk_8C.address = picket_action_resume_address;
+        action->unk_8C.handler = update_picket_behavior;
         actor->target_tile_y = 0;
         actor->target_tile_x = 0;
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;
@@ -225,7 +224,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
 
     case 3:
         motion->velocity_z.v += 0x30000;
-        if (!((sprite->unk_04 == 4 && (sprite->flags & 0x1000)) ||
+        if (!((sprite->frame_index == 4 && (sprite->flags & 0x1000)) ||
               (sprite->flags & 0xE000))) {
             return;
         }
@@ -342,7 +341,7 @@ void update_picket_spell_leap(ActorRecord *action, ObjectPosition *motion, Sprit
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
         sprite->flags &= 0xF7FF;
-        action->unk_8C.address = picket_action_resume_address;
+        action->unk_8C.handler = update_picket_behavior;
         advance_status_timers(actor);
         if (actor->pending_turn_updates > 0) {
             (*(u8 *)&actor->pending_turn_updates)--;

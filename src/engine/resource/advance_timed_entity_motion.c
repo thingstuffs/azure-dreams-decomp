@@ -20,9 +20,10 @@ typedef struct {
 
 extern S_80041900_D80083CA8 timed_entity_motion_state;
 
-/* Same address as D_80083CA8.u.h.field6 (0x80083CA8+6 == 0x80083CAE), but
- * retail refetches it via a fresh hi/lo instead of reusing the already
- * -materialized D_80083CA8 base register, so it must be its own symbol. */
+/*
+ * timed_entity_motion_delta_alias shares the integer half of timed_entity_motion_state.u.
+ * The horizontal shake reloads it through the separate symbol.
+ */
 
 /* While the shake countdown runs, push the camera matrix's translation up or down by half the shake
  * amplitude and sideways by a quarter (directions from the frame word's low bits), then tick the

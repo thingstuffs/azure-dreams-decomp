@@ -20,7 +20,6 @@
 #include "dungeon/monster/picket_movement_data.h"
 
 
-extern u8 picket_action_resume_address;
 
 /* Updates a jump toward the target tile and restores the actor when it finishes. */
 void update_picket_jump_to_tile(ActorRecord *jump_state, ObjectPosition *motion, SpriteFrameState *map_entity, ActorRecord *actor) {
@@ -120,7 +119,7 @@ void update_picket_jump_to_tile(ActorRecord *jump_state, ObjectPosition *motion,
         }
 
         if ((check_actor_floor_trap(map_entity, actor) << 16) > 0) {
-            jump_state->unk_8C.address = &picket_action_resume_address;
+            jump_state->unk_8C.handler = update_picket_behavior;
             on_actor_status_updated(actor);
         }
     }

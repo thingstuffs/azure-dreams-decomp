@@ -1,3 +1,4 @@
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "shared/audio_commands.h"
@@ -154,7 +155,7 @@ void update_clown_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
         view_dir = ((g_game_work.view.camera_rotation.parts.viewAngle + state->facing + 0x100) >> 9) & 7;
         dir_index = view_dir;
         if (entity->sprite_direction != dir_index) {
-            select_indirect_table_entry(sprite,(u8)((*(u8 * *)&sprite->frameTable)[dir_index]),(s8)sprite->unk_04);
+            select_indirect_table_entry(sprite,(u8)((*(u8 * *)&sprite->frameTable)[dir_index]),(s8)sprite->frame_index);
             entity->sprite_direction = view_dir;
         }
         if (dir_sprite_flag[dir_index] != 0) {
@@ -1081,7 +1082,7 @@ void update_overlay_object_action(ActorRecord *body, ObjectPosition *position, S
         body->action_phase++;
 
     case 2:
-        if (sprite->unk_04 != 4 || !(sprite->flags & 0x1000)) {
+        if (sprite->frame_index != 4 || !(sprite->flags & 0x1000)) {
             if ((sprite->flags & 0xE000) == 0) {
                 return;
             }

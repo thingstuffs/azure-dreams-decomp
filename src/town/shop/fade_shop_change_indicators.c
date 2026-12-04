@@ -8,7 +8,7 @@ typedef struct S_800B07D0_2 {
     u8 pad_00[0x74];
     ItemMenuPart *unk_74;
     ItemMenuPart *unk_78;
-} S_800B07D0_2;   /* ((S_800B07D0_1 *)arg0)->unk_CC in fade_shop_change_indicators */
+} S_800B07D0_2;   /* Advances the embedded stream and fades the two linked indicators according to the record flags. */
 
    /* Process the embedded data and pass the record flag bits to its two linked handles. */
 void fade_shop_change_indicators(ShopEmbeddedDataObject *record) {

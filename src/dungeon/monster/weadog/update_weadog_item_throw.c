@@ -86,7 +86,7 @@ extern FlagBlock D_800814A0;
 
 
 /* Advance motion through travel, landing interpolation, and falling. */
-/* Animates a moving item with directions from D_80158808; places it on the floor or shrinks its falling
+/* Animates a moving item with directions from weadog_slot_c_direction_steps; places it on the floor or shrinks its falling
  * sprite. */
 void update_weadog_item_throw(S_func_80EF7000_1 *motion, S_func_80EF7000_2 *position, S_func_80EF7000_3 *animation)
 {

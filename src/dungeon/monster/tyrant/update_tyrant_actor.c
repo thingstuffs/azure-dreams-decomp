@@ -96,7 +96,7 @@ void update_tyrant_actor(ActorRecord *body, ObjectPosition *motion, SpriteFrameS
             if (*(u8 **)&sprite->frameTable != 0) {
                 select_indirect_table_entry(sprite,
                               (*(u8 **)&sprite->frameTable)[state_direction],
-                              sprite->unk_04);
+                              sprite->frame_index);
             }
             body->sprite_direction = state_direction;
         }

@@ -2,7 +2,7 @@
 #include "dungeon/monster/beldo_large_data.h"
 #include "shared/runtime_dispatch.h"
 #include "shared/sprite_frame_state.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "shared/dir_step.h"
 #include "shared/entity_objects.h"
@@ -461,14 +461,14 @@ void advance_linked_actor_motion_script(ActorRecord *state_in, ObjectPosition *m
         }
         break;
     case 21:
-        if (sprite_in->unk_04 == 0) {
+        if (sprite_in->frame_index == 0) {
             sprite_in->flags = (u16) (sprite_in->flags | 0x800);
         }
         break;
     case 22:
         {
             u16 next_frame;
-            if (sprite_in->unk_04 == 0) {
+            if (sprite_in->frame_index == 0) {
                 sprite_in->flags = (u16) (sprite_in->flags | 0x800);
                 bounce_frame = state_in->action_timer;
                 next_frame = bounce_frame + 1;
@@ -747,7 +747,7 @@ shared_tail:
             + owner_state->facing + 0x100) >> 9) & 7;
         if (state_in->sprite_direction != sprite_dir) {
             select_indirect_table_entry(sprite_in, *(*(u8 **)&sprite_in->frameTable + sprite_dir),
-                sprite_in->unk_04);
+                sprite_in->frame_index);
             state_in->sprite_direction = sprite_dir;
         }
         {

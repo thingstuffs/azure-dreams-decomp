@@ -1,3 +1,4 @@
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/entity/effect_slots.h"
 #include "shared/entity.h"
 #include "shared/actor_status_flags.h"

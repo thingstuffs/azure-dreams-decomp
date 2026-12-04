@@ -315,7 +315,7 @@ void initialize_storage_parts(CachedStoragePanel *panel)
             s32 glyph_style;
             char *text;
 
-            panel->parts[index + 4]->handler = (void *)(unsigned long)(u32)lookup_item_category_mapped_value(
+            panel->parts[index + 4]->handler = lookup_item_category_mapped_value(
                 panel->extra_entries[index]->kind, panel->extra_entries[index]->subtype);
             text = (char *)(unsigned long)(u32)select_item_data(panel->extra_entries[index], &glyph_style);
             panel->parts[index + 6]->handler = create_label_glyph_entries(text, glyph_style);

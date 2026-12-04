@@ -23,7 +23,7 @@ typedef struct S_80175814_1 {
     u16 unk_42;
 } S_80175814_1;   /* arg0 in create_linked_source_object; pointer addresses record offset 0x18 */
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 extern void func_801756D4(S807AF9A4 *data);
 
 /* Creates an object linked to the source record and copies its initialization fields. */

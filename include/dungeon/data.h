@@ -90,7 +90,6 @@ extern M2C_UNK radial_effect_frames;
 extern u8 ring_effect_work[ ];
 extern u8 staged_glow_data[ ];
 
-extern u8 mesh_edge_payload_template[ 12 ];
 extern s16 point_cloud_update_flag[ 5 ];
 
 extern u8 shaded_quad_frame_set[ 9 ];

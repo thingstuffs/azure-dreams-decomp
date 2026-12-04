@@ -203,7 +203,7 @@ loop_0:
                     image->scale_y = 0x1000;
                     image->scale_x = 0x1000;
                     image->source = &gym_sprite_source;
-                    image->unk_04 = 0;
+                    image->frame_index = 0;
                     image->frame_ticks = 0;
                     image->color.word = 0x808080;
                     position = obj->position;
@@ -269,7 +269,7 @@ loop_0:
                 image->scale_y = 0x1000;
                 image->scale_x = 0x1000;
                 image->source = &gym_sprite_source;
-                image->unk_04 = 0;
+                image->frame_index = 0;
                 image->frame_ticks = 0;
                 image->color.word = 0x808080;
                 random = rand();
@@ -320,7 +320,7 @@ loop_0:
                 image->scale_y = 0x1000;
                 image->scale_x = 0x1000;
                 image->source = &gym_sprite_source;
-                image->unk_04 = 0;
+                image->frame_index = 0;
                 image->frame_ticks = 0;
                 image->color.word = 0x808080;
                 score->target = 1;

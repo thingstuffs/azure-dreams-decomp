@@ -86,13 +86,13 @@ void advance_accelerating_particle(B31_818C8924_EffectState *effect, ObjectPosit
 
    /* the 0x2 bytes before arg0 in update_particle_spawning_effect, addressed as arg0[-1] */
 
-   /* arg0 in update_particle_spawning_effect */
 
-   /* arg1 in update_particle_spawning_effect */
 
-   /* the 0x18 bytes before ((B31_818C8A70_S_818C8A70_0 *)arg0)->unk_30 in update_particle_spawning_effect, addressed as ((B31_818C8A70_S_818C8A70_0 *)arg0)->unk_30[-1] */
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
+   /* The updater takes its effect body directly. */
+
+
 
 /* Updates a moving effect, spawns particles, and advances its timed phases. */
 void update_particle_spawning_effect(ParticleSpawningEffectBody *effect, ObjectPosition *position) {

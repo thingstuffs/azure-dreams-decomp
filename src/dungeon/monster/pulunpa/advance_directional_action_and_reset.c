@@ -41,10 +41,10 @@ void advance_directional_action_and_reset(ActorRecord *action, ObjectPosition *m
         return;
 
     case 1:
-        if (anim->unk_04 == 3 && (anim->flags & 0x1000)) {
+        if (anim->frame_index == 3 && (anim->flags & 0x1000)) {
             play_sound_if_enabled(0x808);
         }
-        if (!((anim->unk_04 == 6 && (anim->flags & 0x1000)) ||
+        if (!((anim->frame_index == 6 && (anim->flags & 0x1000)) ||
               (anim->flags & 0xE000))) {
             return;
         }

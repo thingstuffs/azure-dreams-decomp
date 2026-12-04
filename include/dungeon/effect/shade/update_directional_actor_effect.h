@@ -49,7 +49,7 @@ typedef struct Row_8194C8F0_S_800240F0_2 {
     s32 unk_0C;
     s32 unk_10;
     s32 unk_14;
-} Row_8194C8F0_S_800240F0_2;   /* arg1 in func_800240F0 */
+} Row_8194C8F0_S_800240F0_2;
 
 typedef struct Row_8194C8F0_S_800240F0_3 {
     Fixed1616 unk_00;
@@ -66,22 +66,22 @@ typedef struct Row_8194C8F0_S_800240F0_4 {
     u8 pad_0F[0xD];
     u16 unk_1C;
     u16 unk_1E;
-} Row_8194C8F0_S_800240F0_4;   /* arg2 in func_800240F0 */
+} Row_8194C8F0_S_800240F0_4;
 
 typedef struct Row_8194C8F0_S_800240F0_6 {
     u8 pad_00[0x8];
     void * unk_08;
     void * unk_0C;
-} Row_8194C8F0_S_800240F0_6;   /* ((Row_8194C8F0_S_800240F0_0 *)arg0)->unk_00 in func_800240F0 */
+} Row_8194C8F0_S_800240F0_6;
 
 typedef struct Row_8194C8F0_S_800240F0_7 {
     u16 unk_00;
-} Row_8194C8F0_S_800240F0_7;   /* ((Row_8194C8F0_S_800240F0_0 *)arg0)->unk_08 in func_800240F0 */
+} Row_8194C8F0_S_800240F0_7;
 
 typedef struct Row_8194C8F0_S_800240F0_8 {
     u8 pad_00[0x8];
     void * unk_08;
-} Row_8194C8F0_S_800240F0_8;   /* ((Row_8194C8F0_S_800240F0_0 *)arg0)->unk_04 in func_800240F0 */
+} Row_8194C8F0_S_800240F0_8;
 
 /* Updates an effect that follows its source, arcs to a target, then grows and brightens. */
 /* Allocate an effect and initialize its state and sprite. */
@@ -96,7 +96,7 @@ typedef struct Row_8194CD5C_S_8002455C_2 {
     s32 unk_0C;
     s32 unk_10;
     s32 unk_14;
-} Row_8194CD5C_S_8002455C_2;   /* arg1 in func_8002455C */
+} Row_8194CD5C_S_8002455C_2;
 
 
 typedef struct {

@@ -27,7 +27,7 @@ void start_tako_func(void) {
 }
 
 
-/* Run func_sn_ball initialization and reset the four control values. */
+/* Loads the minigame module and initializes the snowball game with four zero arguments. */
 void scr_func_sn_ball(void) {
     load_minigame_module();
     initialize_snowball_minigame(0, 0, 0, 0);
@@ -74,7 +74,7 @@ void scr_func_sn_casino(void) {
 }
 
 
-/* func_sn_casino_slot: prepare and run the casino slot event. */
+/* Loads the town resource and creates the slot machine display objects. */
 void scr_func_sn_casino_slot(void) {
     load_town_resource();
     create_minigame_display_objects();

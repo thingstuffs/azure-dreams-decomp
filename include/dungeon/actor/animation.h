@@ -4,6 +4,7 @@
 /* Function contracts owned by src/dungeon/actor/animation/ (decision 74; maintained by tools/headers). */
 #include "common.h"
 #include "dungeon/actor/motion.h"
+#include "shared/sprite_part_command.h"
 void *reset_actor_animation_state(ActorRecord *body);
 void finish_paralyzed_actor_action(ActorRecord *entity, void *unused_1, SpriteFrameState *unused_2, ActorRecord *context);
 
@@ -15,6 +16,7 @@ void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteF
 
 extern u8 D_800D8728[];
 extern u8 spawn_animation_vram_rows[];
-extern u8 trailing_effect_frame_limit[];
+extern SpritePartTexture linked_effect_direction_entries[];
+extern SpritePartTexture trailing_effect_frame_limit[];
 
 #endif

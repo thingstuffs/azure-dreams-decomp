@@ -14,7 +14,7 @@
 #include "dungeon/item/state.h"
 #include "dungeon/player/object.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 struct Ent *prepare_directional_attack(); /* extern */
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 

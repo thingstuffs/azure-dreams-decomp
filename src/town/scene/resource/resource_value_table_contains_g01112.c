@@ -49,7 +49,7 @@ s32 find_slot_for_resource_entry(void) {
     return -1;
 }
 
-/* reserve_twch_load: reserve a town character load in an available character_slot and process it. */
+/* Queues the town character load in an available slot. */
 void reserve_twch_load(s32 character_id) {
 
 

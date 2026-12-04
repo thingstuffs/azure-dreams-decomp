@@ -209,7 +209,7 @@ s32 spawn_owner_random_variant_effect(ReachableTileTravelBody *owner, ObjectPosi
 void advance_spinning_effect_motion(B28_818B7D3C_OwnerState *owner, ObjectPosition *vec, SpriteFrameState *entity);
 s32 spawn_owned_random_spin_effect(ReachableTileTravelBody *owner, ObjectPosition *source);
 void advance_movement_toward_reachable_tile(ReachableTileTravelBody *state, ObjectPosition *motion_in, SpriteFrameState *render);
-void select_record_entry_and_value(void *state, void *entries, short index);
+#include "engine/graphics/sprite_animation.h"
 extern u8 seven_color_sprite_data[];
 extern s32 get_random_scaled_value(s16 input_value);
 #include "dungeon/effect/screen.h"

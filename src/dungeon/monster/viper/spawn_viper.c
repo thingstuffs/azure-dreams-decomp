@@ -23,7 +23,7 @@
 
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
-/* Creates Viper with default frames at D_80174A7C, applies spawn flags, and attempts valid tile placement. */
+/* Creates Viper with default frames at viper_frame_set_2, applies spawn flags, and attempts valid tile placement. */
 void *spawn_viper(s16 spawn_flags, s16 tile_x, s16 tile_y, s16 spawn_height)
 {
     s32 kind;

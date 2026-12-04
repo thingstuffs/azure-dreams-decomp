@@ -192,8 +192,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
                     prim_flags = prim->flags;
                     prim_color |= 0xC000;
                     prim_color |= 0xC0;
-                    /* BYTES: A separate texture pointer changes the particle setup. */
-                    texture_or_z_offset = (long)resource_base;
+                    texture_or_z_offset = (unsigned long)resource_base;
                     prim->frame_entry = (void *)texture_or_z_offset;
                     prim->scale_x = 0;
                     prim->color.word = prim_color;
@@ -201,7 +200,7 @@ void run_growing_target_effect(S_func_818DA800_1 *effect_state, ObjectPosition *
                     prim->flags = prim_flags;
                 }
                 prim->source = ((S_func_818DA800_9 *)prim->frame_entry)->unk_04;
-                prim->unk_04 = 0;
+                prim->frame_index = 0;
                 prim->frame_ticks = 0;
                 child_state->unk_00 = effect_state;
                 child_state->unk_48 =
@@ -322,7 +321,7 @@ void advance_target_growth_and_fade(Unk818DAD38Owner *owner, ObjectPosition *unu
     advance_sprite_animation_and_textures(target);
 
     if (target->flags & 0x6000) {
-        target->unk_04 = 0;
+        target->frame_index = 0;
         target->frame_ticks = 0;
     }
 

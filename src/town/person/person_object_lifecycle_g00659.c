@@ -52,7 +52,7 @@ void update_object_motion_and_flags(TownObjectRecord *obj, ObjectPosition *callb
         table_index = quantize_heading_to_sector(obj->heading, obj->direction_count);
         movement = (TargetObj *)obj;
         if (movement->facing_sector != table_index) {
-            clear_object_status_and_dispatch_target(obj, motion, obj->direction_animations[table_index], motion->unk_04);
+            clear_object_status_and_dispatch_target(obj, motion, obj->direction_animations[table_index], motion->frame_index);
             movement->facing_sector = table_index;
         }
         if (!(obj->flip_inverted & 1)) {

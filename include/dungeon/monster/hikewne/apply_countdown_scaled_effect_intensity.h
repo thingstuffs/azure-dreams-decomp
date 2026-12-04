@@ -35,7 +35,7 @@ typedef struct HikewneExpandingFadeBody {
     ObjectPosition *source_position;
 } HikewneExpandingFadeBody;
 
-   /* arg1 in func_80170970 */
+
 
    /* src in func_80170970 */
 
@@ -48,15 +48,14 @@ typedef struct HikewneExpandingFadeBody {
 #include "shared/entity.h"
 
 
-extern void select_sprite_entry(void *, u8, s32);
-extern void func_80047784(void *, u8, s32);
+#include "engine/graphics/select_sprite_entry_api.h"
 void grow_and_fade_tracking_sprite(HikewneExpandingFadeBody *effect, ObjectPosition *transform, SpriteFrameState *render_state);
 extern u8 hikewne_tracking_fade_direction_frames[8];
 
 
    /* temp_v1_2 in func_80170A44 */
 
-   /* arg1 in func_80170A44 */
+
 
 /* Creates an effect from a sprite template and sets its directional frame and position. */
 #endif

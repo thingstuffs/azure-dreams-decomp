@@ -13,7 +13,7 @@
 #include "dungeon/data.h"
 #include "dungeon/monster/ghosh_effect_direction_vectors_data.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Updates Beldo's scripted movement, idle animation, and particle effects. */
 /* Runs Beldo's stored flight path, timed turns and particle bursts, then releases the secondary overlay
@@ -184,7 +184,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
             motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
             motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
         }
-        if (sprite->unk_04 == 5) {
+        if (sprite->frame_index == 5) {
             particle_a0 = sprite;
             sprite->frameTable = ghosh_frame_set_2;
             select_sprite_entry(particle_a0, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100)
@@ -203,7 +203,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     case 11:
         motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
         motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
-        if (sprite->unk_04 == 5) {
+        if (sprite->frame_index == 5) {
             sprite->frameTable = ghosh_frame_set_2;
             select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
             end_particle_count = 0;
@@ -277,7 +277,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         select_sprite_entry(sprite, ghosh_frame_set_2[((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7], 0);
         break;
     case 15:
-        if (sprite->unk_04 == 5) {
+        if (sprite->frame_index == 5) {
             particle_a0 = sprite;
             particle_color = 0;
             sprite->frameTable = ghosh_frame_set_2;
@@ -326,7 +326,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
         }
         motion->x.v = (s32) (motion->x.v + motion->velocity_x.v);
         motion->y.v = (s32) (motion->y.v + motion->velocity_y.v);
-        if (sprite->unk_04 == 5) {
+        if (sprite->frame_index == 5) {
             particle_a0 = sprite;
             particle_color = 0;
             sprite->frameTable = ghosh_frame_set_2;
@@ -414,7 +414,7 @@ void advance_scripted_actor_motion(ActorRecord *actor, ObjectPosition *motion, S
     final_direction = ((s32) (g_game_work.view.camera_rotation.parts.viewAngle + scripted_actor->facing + 0x100) >> 9) & 7;
     sprite_direction = final_direction;
     if (actor->sprite_direction != sprite_direction) {
-        select_indirect_table_entry(sprite, ((u8 *)sprite->frameTable)[sprite_direction], sprite->unk_04);
+        select_indirect_table_entry(sprite, ((u8 *)sprite->frameTable)[sprite_direction], sprite->frame_index);
         actor->sprite_direction = sprite_direction;
     }
     if (dir_sprite_flag[sprite_direction] != 0) {

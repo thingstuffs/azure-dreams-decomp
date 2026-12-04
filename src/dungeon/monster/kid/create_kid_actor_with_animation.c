@@ -103,7 +103,7 @@ void *spawn_kid(s32 kind, s32 part_x, s32 part_y, s32 copy_value)
         outer_index = 0;
         stable_object->action_id = 0xFF;
         stable_object->route_room = -1;
-        stable_object->unk_8C.address = kid_action_resume_address;
+        stable_object->unk_8C.handler = update_kid_behavior;
         object->flags1C |= 0x40000;
         stable_object->height_offset.parts.high = -0x20;
         stable_object->unk_A8 = 0;

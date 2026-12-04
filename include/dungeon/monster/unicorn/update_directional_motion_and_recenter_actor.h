@@ -12,7 +12,7 @@ struct SpriteFrameState;
 #include "records/Rec_D_80082E80.h"
 
 
-   /* arg0 in func_8017314C */
+
 
 
 

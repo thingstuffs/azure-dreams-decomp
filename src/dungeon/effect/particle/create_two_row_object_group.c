@@ -379,7 +379,7 @@ void spawn_scattered_timed_objects(ScatteredObjectSpawnerBody *owner, ObjectPosi
             node->color.word = 0xC06060;
             node->frame_entry = link;
             link_value = link->source;
-            node->unk_04 = 0;
+            node->frame_index = 0;
             node->frame_ticks = 0;
             node->source = link_value;
             target_height = position->z.w.i;

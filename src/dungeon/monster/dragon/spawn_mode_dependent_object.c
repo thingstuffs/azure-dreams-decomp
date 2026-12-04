@@ -156,7 +156,7 @@ void update_dragon_motion_and_facing(ActorRecord *entity, ObjectPosition *motion
             if (((SpriteAnimationTableView *)part)->frame_table != 0) {
                 select_indirect_table_entry(part,
                               ((SpriteAnimationTableView *)part)->frame_table[direction_copy],
-                              part->unk_04);
+                              part->frame_index);
             }
             entity->sprite_direction = state_or_direction;
         }
@@ -1048,7 +1048,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         return;
 
     case 1:
-        if ((sprite->unk_04 == 2) &&
+        if ((sprite->frame_index == 2) &&
             (sprite->flags & 0x1000)) {
             allocated_effect = allocate_list_node(0x112, &scene_object_list_anchor.next);
             body->unk_A4.address = allocated_effect;
@@ -1107,7 +1107,7 @@ void advance_dragon_attack(ActorRecord *body, ObjectPosition *position, SpriteFr
         }
 
     case 3:
-        if (((sprite->unk_04 == 2) &&
+        if (((sprite->frame_index == 2) &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
             play_sound_if_enabled(0x808);
@@ -1250,7 +1250,7 @@ void cast_dragon_targeted_spell(ActorRecord *body, ObjectPosition *transform, Sp
         body->action_phase = body->action_phase + 1;
                                 /* fallthrough */
     case 2:
-        if ((sprite->unk_04 == 4 && (sprite->flags & 0x1000))
+        if ((sprite->frame_index == 4 && (sprite->flags & 0x1000))
             ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;

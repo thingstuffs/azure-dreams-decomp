@@ -76,7 +76,7 @@ void update_actor_facing_and_lifecycle(ActorRecord *body, ObjectPosition *motion
         if (body->sprite_direction != direction_index) {
             select_record_entry_and_value(part,
                 ((void **)body->unk_A4.address)[direction_index],
-                part->unk_04);
+                part->frame_index);
             body->sprite_direction = direction;
         }
 

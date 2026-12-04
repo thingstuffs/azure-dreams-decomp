@@ -8,7 +8,7 @@ extern s32 D_8001691C;
 extern s32 *D_80019BB8;
 extern u8 *scene_progress_event_entry;
 
-/* Call func_800182A8, then set the global pointer and base-derived value. */
+/* Call process_history_entries_by_mode, then set the global pointer and base-derived value. */
 void process_history_and_bind_pointers(s32 first_input, s32 second_input, s32 third_input) {
     Rec_D_80016000 *base;
 

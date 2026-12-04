@@ -32,13 +32,11 @@ typedef struct Row_8191C848_S_8191C848_3 {
     u16 unk_06;
     u8 pad_08[0x2];
     u16 unk_0A;
-} Row_8191C848_S_8191C848_3;   /* arg1 in func_80024048 */
+} Row_8191C848_S_8191C848_3;
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Advance the motion counter, update status flags, and move the position. */
-#define M2C_FIELD(expr, type_ptr, offset) \
-(*(type_ptr)((u8 *)(expr) + (offset)))
 #ifndef NULL
 #define NULL 0
 #endif
@@ -60,7 +58,7 @@ typedef struct Row_8191C938_S_8191C938_3 {
     u16 unk_16;
     u8 pad_18[0x8];
     Row_8191C938_CopyBlock * unk_20;
-} Row_8191C938_S_8191C938_3;   /* arg0 in func_80024138 */
+} Row_8191C938_S_8191C938_3;
 
 typedef struct Row_8191C938_S_8191C938_4 {
     u8 pad_00[0xA];

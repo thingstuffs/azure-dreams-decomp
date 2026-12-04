@@ -39,7 +39,7 @@ typedef struct Row_818E0800_S_818E0800_2 {
     Fixed1616 unk_0C;
     Fixed1616 unk_10;
     Fixed1616 unk_14;
-} Row_818E0800_S_818E0800_2;   /* arg1 in func_8002401C */
+} Row_818E0800_S_818E0800_2;
 
 typedef struct Row_818E0800_S_818E0800_3 {
     u8 pad_00[0x8];
@@ -65,29 +65,29 @@ typedef struct Row_818E0800_S_818E0800_9_pre {
 typedef struct Row_818E0800_S_818E0800_10 {
     u8 pad_00[0x14];
     u16 unk_14;
-} Row_818E0800_S_818E0800_10;   /* arg2 in func_8002401C */
+} Row_818E0800_S_818E0800_10;
 
 typedef struct Row_818E0800_S_818E0800_12 {
     Fixed1616 unk_00;
     Fixed1616 unk_04;
     u8 pad_08[0x2];
     u16 unk_0A;
-} Row_818E0800_S_818E0800_12;   /* ((Row_818E0800_S_818E0800_3 *)base)->unk_08 in func_8002401C */
+} Row_818E0800_S_818E0800_12;
 
 typedef struct Row_818E0800_S_818E0800_13 {
     s32 unk_00;
     s32 unk_04;
     s32 unk_08;
-} Row_818E0800_S_818E0800_13;   /* ((Row_818E0800_S_818E0800_4 *)alternate)->unk_08 in func_8002401C */
+} Row_818E0800_S_818E0800_13;
 
 typedef struct Row_818E0800_S_818E0800_14 {
     u16 unk_00;
-} Row_818E0800_S_818E0800_14;   /* ((S_818E0800_0 *)arg0)->unk_04 in func_8002401C */
+} Row_818E0800_S_818E0800_14;
 
 typedef struct Row_818E0800_S_818E0800_15 {
     u8 pad_00[0x14];
     s32 unk_14;
-} Row_818E0800_S_818E0800_15;   /* ((Row_818E0800_S_818E0800_1 *)object)->unk_60 in func_8002401C */
+} Row_818E0800_S_818E0800_15;
 
 /* Updates target-directed movement, spawns particles, and advances the effect state. */
 

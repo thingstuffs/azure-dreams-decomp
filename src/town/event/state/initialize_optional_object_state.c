@@ -18,7 +18,7 @@ void initialize_optional_object_state(void *object_arg, ObjectPosition *context,
     object->roam_range_x = 0;
     object->roam_range_y = 0;
     state->frame_entry = 0;
-    state->unk_04 = 0;
+    state->frame_index = 0;
     state->frame_ticks = 0;
     if (init_value != 0) {
         object->state_handlers = init_value;

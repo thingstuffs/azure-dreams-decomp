@@ -53,7 +53,8 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
     s32 index_or_row;
     PackedScreenPoint min_xy;
     PackedScreenPoint max_xy;
-    s32 depth_out_or_phase;
+    s32 layer_phase;
+    s32 *depth_output;
     s32 last_y;
     register s32 row_span;
     register s32 crop_y;
@@ -121,7 +122,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
         max_xy.parts.y = 0x8AD0;
         max_xy.parts.x = 0x8AD0;
         index_or_row = 3;
-        depth_out_or_phase = (s32) (&scratch.outer);
+        depth_output = &scratch.outer;
         do {
             s32 vertex_depth;
             s32 screen_x;
@@ -129,8 +130,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
             s32 screen_y;
             u16 y_bits;
             vertex = &vertex_base[index_or_row];
-            vertex_depth = RotTransPers(vertex, (s32 *)scratch.screen, (void *) depth_out_or_phase,
-                (void *) depth_out_or_phase);
+            vertex_depth = RotTransPers(vertex, (s32 *)scratch.screen, depth_output, depth_output);
             depth += vertex_depth - 8;
             x_bits = (u16) scratch.screen[0];
             screen_x = scratch.screen[0];
@@ -198,9 +198,9 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
                 s32 phase_or_y;
                 layer = scratch.outer;
                 phase_or_y = object->ticks_remaining + layer;
-                depth_out_or_phase = phase_or_y << 7;
+                layer_phase = phase_or_y << 7;
                 if (!(layer & 1)) {
-                    depth_out_or_phase += 0x800;
+                    layer_phase += 0x800;
                 }
                 phase_or_y = bounds[1];
                 index_or_row = phase_or_y + crop_y;
@@ -219,7 +219,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
                         s32 wave_x;
                         s32 poly_link;
                         s32 bucket_link;
-                        depth_out_or_phase = advance_phase(depth_out_or_phase, scratch.outer);
+                        layer_phase = advance_phase(layer_phase, scratch.outer);
                         frame = render_state->draw_buffer;
                         poly = frame->packetCursor;
                         frame->packetCursor = poly + 1;
@@ -252,7 +252,7 @@ s32 draw_layered_wavy_object_strips(MandaraWavyStripBody *object_data, ObjectPos
                         }
                         poly->v3 = texture_bottom;
                         poly->v1 = texture_bottom;
-                        wave_x = rsin(depth_out_or_phase);
+                        wave_x = rsin(layer_phase);
                         wave_x = ((u16) bounds[0]) + (wave_x >> 9);
                         poly->x1 = wave_x;
                         poly->x0 = wave_x;

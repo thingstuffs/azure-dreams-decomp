@@ -1,3 +1,4 @@
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
 #include "slus/stream_cue.h"
 #include "engine/entity/effect_slots.h"
@@ -334,10 +335,10 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
         (actor->flags1C & 0x20)) {
         shifted_direction = (s32)old_direction << 16;
     } else {
-        if (((SpriteAnimationTableView *)sprite)->frame_table != snowman_direction_frames &&
-            ((SpriteAnimationTableView *)sprite)->frame_table != snowman_frame_set_2 &&
-            ((SpriteAnimationTableView *)sprite)->frame_table != snowman_frame_set &&
-            ((SpriteAnimationTableView *)sprite)->frame_table != snowman_frame_set_3) {
+        if (sprite->frameTable != snowman_direction_frames &&
+            sprite->frameTable != snowman_frame_set_2 &&
+            sprite->frameTable != snowman_frame_set &&
+            sprite->frameTable != snowman_frame_set_3) {
             sprite->frameTable = snowman_direction_frames;
             select_sprite_entry(sprite,
                 snowman_direction_frames[((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7], 0);
@@ -345,7 +346,7 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
             actor->unk_A0.parts.low = 10;
         }
 
-        if (((SpriteAnimationTableView *)sprite)->frame_table == snowman_direction_frames) {
+        if (sprite->frameTable == snowman_direction_frames) {
             timer = actor->unk_9E;
             actor->unk_9E = timer + 1;
             if (timer >= actor->unk_A0.parts.low) {
@@ -357,7 +358,7 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
             }
         }
 
-        if (((SpriteAnimationTableView *)sprite)->frame_table == snowman_frame_set_2) {
+        if (sprite->frameTable == snowman_frame_set_2) {
             timer = actor->unk_A0.parts.low - 1;
             actor->unk_A0.parts.low = timer;
             if ((timer << 16) <= 0 &&
@@ -373,7 +374,7 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
             }
         }
 
-        if (((SpriteAnimationTableView *)sprite)->frame_table == snowman_frame_set) {
+        if (sprite->frameTable == snowman_frame_set) {
             timer = actor->unk_A0.parts.low - 1;
             actor->unk_A0.parts.low = timer;
             if ((timer << 16) <= 0 &&
@@ -386,7 +387,7 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
             }
         }
 
-        if (((SpriteAnimationTableView *)sprite)->frame_table != snowman_frame_set_3) {
+        if (sprite->frameTable != snowman_frame_set_3) {
             shifted_direction = (s32)old_direction << 16;
         } else {
             timer = actor->unk_A0.parts.low - 1;
@@ -420,9 +421,9 @@ void update_actor_callbacks_animation_and_ground(ActorRecord *actor, ObjectPosit
         view_index = saved_direction;
         view_index_copy = saved_direction;
         if (actor->sprite_direction != view_index) {
-            animation = ((SpriteAnimationTableView *)sprite)->frame_table;
+            animation = (u8 *)sprite->frameTable;
             if (animation != 0) {
-                select_indirect_table_entry(sprite, animation[view_index], sprite->unk_04);
+                select_indirect_table_entry(sprite, animation[view_index], sprite->frame_index);
             }
             actor->sprite_direction = saved_direction;
         }
@@ -703,7 +704,7 @@ void advance_snowman_stored_path(ActorRecord *body, ObjectPosition *motion, Spri
         return;
     }
 
-    if (*(u8 **)&sprite->frameTable != snowman_move_direction_frames) {
+    if (sprite->frameTable != snowman_move_direction_frames) {
         (sprite->frameTable) = snowman_move_direction_frames;
         select_sprite_entry(
             sprite,
@@ -1225,7 +1226,7 @@ void hop_snowman_to_tile(ActorRecord *action, ObjectPosition *motion, SpriteFram
         break;
 
     case 3:
-        if (*(u8 * *)&map_entity->frameTable == snowman_direction_frames) {
+        if (map_entity->frameTable == snowman_direction_frames) {
             break;
         }
         map_entity->frameTable = snowman_direction_frames;
@@ -2191,7 +2192,7 @@ void advance_directional_attack_sequence(ActorRecord *action, ObjectPosition *po
             position->velocity_x.v = 0;
             set_record_integer_tile_center(position,
                 sprite->tile_x, sprite->tile_y);
-            if (*(u8 **)&sprite->frameTable != snowman_direction_frames) {
+            if (sprite->frameTable != snowman_direction_frames) {
                 sprite->frameTable = snowman_direction_frames;
                 sprite->flags &= 0xF7FF;
                 select_sprite_entry(sprite,
@@ -2665,7 +2666,7 @@ void advance_snowman_cd_image_sequence(ActorRecord *transition, ObjectPosition *
             sprite = NODE_HEADER(linked_state)->sprite;
             direction = ((g_game_work.view.camera_rotation.parts.viewAngle + linked_state->facing + 0x100) >> 9) & 7;
             direction_frames = (u8 *)sprite->frameTable;
-            select_indirect_table_entry(sprite, direction_frames[direction], sprite->unk_04);
+            select_indirect_table_entry(sprite, direction_frames[direction], sprite->frame_index);
             sprite->flags &= 0xFFFE;
         }
     }

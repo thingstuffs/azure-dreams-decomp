@@ -25,7 +25,7 @@ void create_bouncing_pickup(minigame_pickup_source *source_data, minigame_pickup
         part->scale_y = 0x1000;
         part->scale_x = 0x1000;
         part->source = minigame_pickup_sprite_sources[source_data->x];
-        part->unk_04 = 0;
+        part->frame_index = 0;
         part->frame_ticks = 0;
         part->color.word = 0x808080;
         part->flags |= 0x80;

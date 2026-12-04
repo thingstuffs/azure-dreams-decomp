@@ -12,7 +12,7 @@ typedef struct S_80172538_0 {
     u8 unk_A7;
 } S_80172538_0;   /* object in finish_pulunpa_linked_move */
 
-/* Selects the object's data pointer by its flag after both update checks succeed. */
+/* Selects the object's next action by its flag after both update checks succeed. */
 void finish_pulunpa_linked_move(void *state, ObjectPosition *motion, SpriteFrameState *entity, ActorRecord *actor) {
     S_80172538_0 *object = state;
 

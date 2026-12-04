@@ -26,7 +26,7 @@
 #include "dungeon/item.h"
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */                /* extern */
 s32 rand();                /* extern */
 
@@ -191,7 +191,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
                     sprite->flags = sprite_flags;
                     texture_word = particle_texture->unk_04;
                 }
-                sprite->unk_04 = 0;
+                sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->source = texture_word;
                 particle_data->unk_00 = effect;
@@ -314,7 +314,7 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
                 sprite_flags |= 0xC;
                 sprite->flags = sprite_flags;
                 texture_word = (s32) ((S_func_81832800_7 *) homing_particle_sprite_entries)->unk_04;
-                sprite->unk_04 = 0;
+                sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 sprite->source = texture_word;
                 object->unk_20 = effect;
@@ -379,12 +379,12 @@ void decrement_flagged_item_parameters(S_func_81832800_1 *effect, ObjectPosition
     }
 }
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 typedef struct S_81832FE8_0 {
     u8 pad_00[0x60];
     void * unk_60;
-} S_81832FE8_0;   /* arg0 in func_800247E8 */
+} S_81832FE8_0;
 
 typedef struct S_81832FE8_1 {
     u8 pad_00[0x14];
@@ -454,7 +454,7 @@ typedef struct S_818330F0_3 {
     u16 unk_52;
 } S_818330F0_3;
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 /* Ease the position toward its target, brighten the primitive, and flag completion. */
 void update_homing_brightening_effect(void *effect_arg, void *position_arg, SpriteFrameState *primitive) {
     ObjectPosition *position = position_arg;

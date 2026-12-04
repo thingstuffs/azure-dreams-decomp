@@ -112,7 +112,7 @@ void update_weadog_projectile_attack(ActorRecord *action_work, ObjectPosition *p
         }
         return;
     case 2:
-        if (((sprite->unk_04 == state) && (sprite->flags & 0x1000)) ||
+        if (((sprite->frame_index == state) && (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
             sprite->flags |= 0x800;
             action_work->action_timer = 0x23;

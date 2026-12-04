@@ -97,7 +97,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
                     particle->frame_entry = effect_sprite_sources;
                     particle->flags |= 12;
                     particle->source = effect_sprite_sources[0].source;
-                    particle->unk_04 = 0;
+                    particle->frame_index = 0;
                     particle->frame_ticks = 0;
                     particle->color.word = 0x808080;
                 }
@@ -137,7 +137,7 @@ void update_attached_sprite_burst(AttachedSpriteBurst *effect, ObjectPosition *p
             particle->flags |= 12;
             particle->frame_entry = &secondary_sprite;
             command = secondary_sprite.source;
-            particle->unk_04 = 0;
+            particle->frame_index = 0;
             particle->frame_ticks = 0;
             particle->color.word = 0x4040c0;
             particle->source = command;

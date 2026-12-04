@@ -53,7 +53,7 @@ void initialize_attached_message_window_node(void *node_storage, void *attached_
         render_state->color.word = color;
         render_state->source = attached_node_default_render_data;
         render_state->frame_entry = 0;
-        render_state->unk_04 = 0;
+        render_state->frame_index = 0;
         render_state->frame_ticks = 0;
         object->owner = owner;
         object->unk_78 = ((Rec_func_80034F58_arg0 *)owner)->unk_01;

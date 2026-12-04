@@ -9,7 +9,7 @@
 #include "dungeon/monster/naplass.h"
 
 /* Allocates an object, initializes its parts and actor state, and returns its work area. */
-/* Creates Naplass with default frames at D_80174194, applies spawn flags, and attempts valid tile
+/* Creates Naplass with default frames at naplass_frame_set_1, applies spawn flags, and attempts valid tile
  * placement. */
 void *allocate_actor_effect_object(s16 kind_flags, s16 x, s16 y, s16 part_value)
 {

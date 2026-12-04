@@ -19,7 +19,7 @@ typedef struct EntityPanelObjectBody {
 
 /* Phase timing and the map cell's height for the installed panel-motion update. */
 typedef struct TimedPanelMotionBody {
-    u16 *tile_height;
+    s16 *tile_height;
     s16 phase;
     s16 ticks_left;
     u8 pad_08[6];

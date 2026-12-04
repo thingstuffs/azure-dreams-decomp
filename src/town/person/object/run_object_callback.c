@@ -18,7 +18,7 @@ void run_object_callback(TownObjectRecord *object, ObjectPosition *context, Spri
     if (!(NODE_HEADER(object)->flags & 0x8000)) {
         entry_index = quantize_heading_to_sector(object->heading, ((s16)(object->direction_count)));
         if (((s16)(object->direction_index.as_u16)) != entry_index) {
-            clear_object_status_and_dispatch_target(object, record, object->direction_animations[entry_index], record->unk_04);
+            clear_object_status_and_dispatch_target(object, record, object->direction_animations[entry_index], record->frame_index);
             object->direction_index.as_u16 = entry_index;
         }
         if ((check_heading_past_half_sector(object->heading, ((s16)(object->direction_count))) << 0x10) != 0) {

@@ -39,7 +39,7 @@ void advance_actor_action_animation_to_completion(ActorRecord *action, ObjectPos
         return;
 
     case 1:
-        if (((animation->unk_04 == 3) &&
+        if (((animation->frame_index == 3) &&
              (animation->flags & 0x1000)) ||
             (animation->flags & 0x8000)) {
             play_sound_if_enabled(0x804);

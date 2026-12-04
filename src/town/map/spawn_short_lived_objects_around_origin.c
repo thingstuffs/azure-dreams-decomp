@@ -84,7 +84,7 @@ void spawn_short_lived_objects_around_origin(ShortLivedSpawnerObject *self, Copy
                 resource = short_lived_particle_sprite_sources;
                 primitive->frame_entry = resource;
                 primitive->source = resource->word;
-                primitive->unk_04 = 0;
+                primitive->frame_index = 0;
                 primitive->frame_ticks = 0;
                 primitive->color.word = 0x808080;
                 ((ShortLivedParticleBody *)object)->remaining_ticks = 10;

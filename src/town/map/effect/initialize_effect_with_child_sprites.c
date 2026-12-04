@@ -94,7 +94,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
             sprite->color.c.r = work->view.tint.parts.tint_r;
             sprite->color.c.g = work->view.tint.parts.tint_g;
             blue = work->view.tint.parts.tint_b;
-            sprite->source = part_index + 0x1A;
+            ((LitMeshSprite *)sprite)->mesh_index = part_index + 0x1A;
             sprite->color.c.b = blue;
             obj = node->position;
             obj->x.v = position->x.v;
@@ -206,7 +206,7 @@ void initialize_effect_with_child_sprites(TownObjectRecord *parent, ObjectPositi
         palette_blue = g_game_work.view.tint.parts.tint_b;
         sprite->color.c.b = palette_blue;
         obj = node->position;
-        sprite->source = 0x19;
+        ((LitMeshSprite *)sprite)->mesh_index = 0x19;
         obj->x.v = position->x.v;
         position_y = position->y.v;
         obj->z.v = 0;

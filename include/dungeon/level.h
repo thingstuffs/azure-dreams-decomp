@@ -6,6 +6,19 @@
 #include "shared/entity.h"
 #include "shared/sprite_frame_state.h"
 
+/* Camera slot body installed by initialize_random_effect_position. */
+typedef struct DungeonOpeningCameraWork {
+    void *unk_00;
+    u8 pad_04[8];
+    ObjectPosition *target_position;
+    s32 depth_offset;
+    s32 unk_14;
+    s32 phase;
+    u8 pad_1C[8];
+    s16 remaining_ticks;
+    s16 target_depth;
+} DungeonOpeningCameraWork;
+
 /* MapGrid.cells contains six-byte entries. The terrain sampler and the
  * settling-mesh constructor use the same index into MapGrid.cell_faces. */
 typedef struct TerrainMapCell {
@@ -16,6 +29,10 @@ typedef struct TerrainMapCell {
 
 void bank_selector_no_op(s32 selector);
 s32 find_first_free_map_entry(void);
+s16 classify_adjacent_tile_height(u32 direction_bits, ObjectPosition *position, SpriteFrameState *actor,
+    u32 source_height, s32 height_offset);
+s32 can_push_adjacent_actor(ActorRecord *facing_state, ActorRecord *actor, s16 tile_x, s16 tile_y,
+    s16 initial_height);
 s16 find_entry_at_tile_coordinates(s16 x, s16 y, s16 z);
 s32 find_valid_nearby_position(ActorRecord *entry, s16 target_x, s16 target_y, s16 *out_x, s16 *out_y);
 s32 is_neighbor_tile_blocked(s16 origin_x, s16 origin_y, s32 direction);

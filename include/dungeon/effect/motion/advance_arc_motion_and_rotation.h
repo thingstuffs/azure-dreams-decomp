@@ -12,7 +12,7 @@ typedef struct Row_8189E820_S_8189E820_0 {
     s16 unk_02;
     s32 unk_04;
     void * unk_08;
-} Row_8189E820_S_8189E820_0;   /* arg0 in func_80024020 */
+} Row_8189E820_S_8189E820_0;
 
 typedef struct Row_8189E820_S_8189E820_1 {
     u8 pad_00[0x14];
@@ -26,12 +26,12 @@ typedef struct Row_8189E820_S_8189E820_2 {
     s32 unk_0C;
     s32 unk_10;
     s32 unk_14;
-} Row_8189E820_S_8189E820_2;   /* arg1 in func_80024020 */
+} Row_8189E820_S_8189E820_2;
 
 typedef struct Row_8189E820_S_8189E820_3 {
     u8 pad_00[0x1A];
     u16 unk_1A;
-} Row_8189E820_S_8189E820_3;   /* arg2 in func_80024020 */
+} Row_8189E820_S_8189E820_3;
 
 /* Advances arcing motion and rotation, then flags completion when the duration expires. */
 s32 rsin();

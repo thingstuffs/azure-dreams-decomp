@@ -41,7 +41,6 @@ extern M2C_UNK camera_chase_script_action_handlers;
 extern Rec_D_80100D98 town_position_reference_state;
 extern void tcame_chase_fix(s32 *chase_fix);
 extern s32 camera_chase_override_target[];
-extern u8 message_motion_type_b[];
 extern void D_800C5100(struct TownObjectRecord *, struct ObjectPosition *, struct SpriteFrameState *);
 /* object in create_gray_sprite_user_object */
 extern s32 register_node(); /* Unprototyped: two, three or four arguments; retail reads only the node and draw key. */

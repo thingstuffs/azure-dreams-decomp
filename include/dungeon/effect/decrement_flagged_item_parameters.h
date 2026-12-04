@@ -15,8 +15,6 @@
 /* Advance a timed action, spawn its effect, and update completion flags. */
 s32 resolve_record_orientation_or_fallback(s32, void *, void *, s32);
 void *allocate_list_node(s32, void *);
-void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
-void func_80047784(void *, u8, s32);
 #include "slus.h"
 #include "dungeon/effect/attached_sprite_burst.h"
 typedef void (*TintedSpriteActionEntry)(void *action, ObjectPosition *saved_position);

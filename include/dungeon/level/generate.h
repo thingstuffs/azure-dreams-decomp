@@ -30,15 +30,6 @@ typedef struct {
     u16 value;
     u16 extra;
 } floor_generate_isolated_8028484C_MapCell;
-typedef struct floor_generate_isolated_80284BEC_S_80017BEC_T {
-    u8 pad_00[0x4];
-    u16 unk_04;
-} floor_generate_isolated_80284BEC_S_80017BEC_T;
-typedef struct floor_generate_isolated_80284BEC_S_80017BEC_M {
-    floor_generate_isolated_80284BEC_S_80017BEC_T *tiles;
-    u8 pad_04[0x10];
-    s16 unk_14;
-} floor_generate_isolated_80284BEC_S_80017BEC_M;
 typedef struct {
     u16 f0;
     u16 f2;
@@ -105,10 +96,11 @@ typedef struct floor_generate_isolated_80286AF8_DungeonCfg {
     s16 span_x;
     s16 span_y;
 } floor_generate_isolated_80286AF8_DungeonCfg;
-typedef struct floor_generate_isolated_80286AF8_Pair {
-    u8 a;
-    u8 b;
-} floor_generate_isolated_80286AF8_Pair;
+/* Room indices joined by a generated corridor. */
+typedef struct DungeonRoomLink {
+    u8 from_room;
+    u8 to_room;
+} DungeonRoomLink;
 typedef struct {
     s16 x;
     s16 y;
@@ -147,10 +139,6 @@ typedef struct {
     u8 *entries;
     u8 pad10[4];
 } floor_generate_isolated_8028A0F4_DungeonGroup;
-typedef struct {
-    s16 unused[10];
-    s16 stride;
-} floor_generate_isolated_8028A5D8_DungeonState;
 typedef struct {
     u8 unused[0x146E];
     s16 level;
@@ -274,7 +262,7 @@ extern u8 gpu_scratch_buffer_base[];
 extern u8 gpu_scratch_write_pointer[];
 extern u8 floor_species_pool[];
 extern u8 generation_room_link_count[];
-extern u8 generation_room_link_pairs[];
+extern DungeonRoomLink generation_room_link_pairs[];
 extern u8 generation_blocked_direction_marks[];
 extern u8 generation_search_side_marks_alias[];
 void empty_dungeon_hook(s32 x, s32 y, u16 *tile, s32 kind, s32 amount);

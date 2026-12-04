@@ -4,7 +4,7 @@
 
 
 /*
- * Dispatches effect type 3 to concentric layers, 4 to draw_static_cylinder_pair, and 5 to func_80024EF8;
+ * Dispatches effect type 3 to concentric layers, 4 to draw_static_cylinder_pair, and 5 to draw_counter_rotating_cylinders;
  * other types draw nothing, and all paths return zero.
  */
 s32 dispatch_effect_rendering(B22_81893474_EffectState *effect, s32 position, s32 render_param)

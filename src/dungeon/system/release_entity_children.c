@@ -6,7 +6,6 @@
 #include "dungeon/menu.h"
 #include "dungeon/menu/state.h"
 #include "engine/menu.h"
-struct ObjA464;
 
 extern void remove_selection_child_object();
 
@@ -17,9 +16,9 @@ void release_entity_children(ItemViewBody *entity) {
     close_item_window(entity->children[ITEM_VIEW_WINDOW]);
     retire_menu_object(entity->children[ITEM_VIEW_MENU]);
     remove_selection_child_object(entity->children[ITEM_VIEW_SELECTION]);
-    flag_object_and_release_inner((struct ObjA464 *)entity->panels[0], 0);
-    flag_object_and_release_inner((struct ObjA464 *)entity->panels[1], 0);
-    flag_object_and_release_inner((struct ObjA464 *)entity->panels[2], 0);
+    flag_object_and_release_inner(entity->panels[0], 0);
+    flag_object_and_release_inner(entity->panels[1], 0);
+    flag_object_and_release_inner(entity->panels[2], 0);
     if (runtime_dispatch_state.mode != 1) {
         set_dungeon_menu_flag_if_idle();
     }

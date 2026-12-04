@@ -1,6 +1,6 @@
 #include "sdk/libgte.h"
 #include "sdk/libgte_matrix.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "slus/data.h"
 #include "shared/game_work.h"

@@ -1,13 +1,12 @@
 #include "slus/command_slots_81554.h"
 #include "slus.h"
 
-/* D_80083D98: 32-slot table of command words and addresses (0x80 bytes to
-   the next symbol D_80083E18, /4 = 32 word entries).
-   D_80081554: gp-rel "next free slot" counter, reset alongside D_80081558 in
-   func_8004DDB4 (D_80081554 = 0;).
-   D_80080B68: fallback return-script byte whose ADDRESS is registered when
-   the caller passes NULL. The audited opcode 0x16 pops/restores the caller
-   cursor; this one-byte used view does not assert historical allocation. */
+/*
+   * script_message_command_words has thirty-two entries. Registration advances
+   * message_command_write_index, which reset_message_command_queue clears along with
+   * message_command_start_index. A null object registers script_message_default_record, the
+   * one-byte command that restores the caller's script cursor.
+   */
 
 /* Registers the object or its fallback in the next slot and advances the slot counter. */
 void register_message_command_object(const void *object)

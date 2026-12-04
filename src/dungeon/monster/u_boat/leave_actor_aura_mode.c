@@ -75,7 +75,7 @@ void leave_actor_aura_mode(ActorRecord *state, ObjectPosition *motion, SpriteFra
     state->action_timer = finish_ticks - 1;
     if (((finish_ticks << 0x10) <= 0) || (sprite->flags & 0xE000)) {
         sprite->depth_bias = 0;
-        state->unk_8C.address = uboat_behavior_entry;
+        state->unk_8C.handler = update_actor_turn_and_action;
         clear_slots_of_type(entity, STATUS_NO_TILE_OCCUPANCY);
         if (state->unk_B4.parts.mode == 0) {
             g_dungeon_status.active_actor = 0;

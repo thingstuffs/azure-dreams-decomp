@@ -24,7 +24,7 @@ void initialize_indexed_render_state(DoorProjectionChild *object, ObjectPosition
     s32 halfword_offset;
     variant_offset = object->index;
     render_state->frame_entry = 0;
-    render_state->unk_04 = 0;
+    render_state->frame_index = 0;
     render_state->frame_ticks = 0;
     render_state->source = dimmed_sprite_source;
     register_node(NODE_HEADER(object), draw_sprites_with_dimmed_copies);

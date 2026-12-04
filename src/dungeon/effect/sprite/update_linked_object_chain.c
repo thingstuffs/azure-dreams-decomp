@@ -139,12 +139,12 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                     || (steps_left = effect_in->steps_left - 1,
                         effect_in->steps_left = steps_left, (steps_left << 0x10) <= 0)) {
                     effect_in->phase = 0x10;
-                    ((Fixed1616 *)&motion_in->velocity_x.v)->w.i =
+                    motion_in->velocity_x.w.i =
                         dir_step_x[effect_in->direction] * 8;
-                    ((Fixed1616 *)&motion_in->velocity_y.v)->w.i =
+                    motion_in->velocity_y.w.i =
                         dir_step_y[effect_in->direction] * 8;
                     x_step = 8;
-                    ((Fixed1616 *)&motion_in->velocity_z.v)->w.i = x_step;
+                    motion_in->velocity_z.w.i = x_step;
                     effect_in->ticks_left = x_step;
                 } else {
                     update_ptr = &dir_step_x[effect_in->direction];
@@ -183,7 +183,6 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                 found_tile = find_eligible_entry_at_coordinates(dungeon_actor_ring_anchor, (u16) effect_in->tile_x,
                     (u16) effect_in->tile_y);
                 if (found_tile != 0) {
-                    /* BYTES: Keep the tile displacement local for the target word. */
                     tile_object = (s32)(unsigned long)found_tile;
                     apply_attack_power_and_element_effects((ActorRecord *)(unsigned long)tile_object, 0xC, linked_effect_chain_attack_option, 9,
                         (s32) (s16) (effect_in->direction << 9), linked_effect_chain_attack_event[0], 5);
@@ -221,7 +220,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
                 linked_global->flags |= 0x8000;
                 return;
             }
-            frame = ((u8)(sprite->unk_04));
+            frame = ((u8)(sprite->frame_index));
             if ((s8) frame == effect_in->last_frame) {
                 effect_in->frame_step = -1;
             } else if ((s8) frame == effect_in->first_frame) {
@@ -244,7 +243,7 @@ void update_linked_object_chain(LinkedObjectChainBody *effect_in, ObjectPosition
         motion_in->y.w.i = source_data->y.w.i;
         motion_in->z.w.i = source_data->z.w.i;
         linked_sprite = effect_in->head->sprite;
-        func_800266D0(sprite, linked_sprite->unk_04);
+        func_800266D0(sprite, linked_sprite->frame_index);
         func_80026548(&effect_in->transform, sprite->frame_entry);
         sprite->scale_x = linked_sprite->scale_x;
         sprite->scale_y = linked_sprite->scale_y;

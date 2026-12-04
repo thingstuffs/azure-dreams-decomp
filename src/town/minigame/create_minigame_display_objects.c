@@ -109,7 +109,7 @@ void create_minigame_display_objects(void)
         draw_state->angle_y = 0;
         draw_state->angle_z = 0;
         draw_state->frame_entry = 0;
-        draw_state->unk_04 = 0;
+        draw_state->frame_index = 0;
         draw_state->frame_ticks = 0;
         draw_state = (u8 *)&draw_state->color.word;
         draw_state->frame_entry = neutral_color;

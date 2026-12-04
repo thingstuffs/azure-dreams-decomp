@@ -914,7 +914,7 @@ void *create_effect_from_endpoints(ObjectPosition *endpoints, SpriteFrameState *
 }
 
 
-/* Conditionally applies dungeon_wind_reflect_gained_tail_message using a check indexed by the supplied value's low byte. */
+/* Unless the target's own effect triggers, sets one status slot to a value from packedValue and shows dungeon_wind_reflect_gained_tail_message. */
 void apply_indexed_effect_condition(ActorRecord *target, u8 packedValue, ActorRecord *owner_context) {
     if (try_trigger_target_record_effect(target, 1, owner_context) == 0) {
         s32 valueGroupIndex = packedValue >> 2;

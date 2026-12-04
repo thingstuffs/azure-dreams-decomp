@@ -132,7 +132,7 @@ void enter_actor_aura_mode(ActorRecord *body, ObjectPosition *position, SpriteFr
             body->action_phase++;
             body->action_state_flags &= 0xFFF7;
             sprite->depth_bias = 0;
-            body->unk_8C.address = uboat_behavior_entry;
+            body->unk_8C.handler = update_actor_turn_and_action;
             g_dungeon_status.active_actor = 0;
             actor->action_flags &= 0x7FFF;
         }

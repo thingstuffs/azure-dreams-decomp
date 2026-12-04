@@ -12,7 +12,7 @@
 #include "town/player/position.h"
 
 
-/* Plays sound 0x500, selects linked_position_direction_frames, and installs D_80093524 with count 0x1E. */
+/* Plays the action sound, selects linked_position_direction_frames and installs follow_linked_position_until_timeout with count 0x1E. */
 void init_linked_position_action(TownPlayerRecord *record, struct ObjectPosition *unused_position, SpriteFrameState *setup_value) {
     SD_Call(0x500);
     dispatch_selected_entry_if_nonzero(&linked_position_direction_frames, record, setup_value);

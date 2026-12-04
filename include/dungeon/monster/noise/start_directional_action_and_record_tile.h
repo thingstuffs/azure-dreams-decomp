@@ -44,19 +44,8 @@ typedef struct T_801748D0_S_801748D0_4 {
     void * unk_10;
 } T_801748D0_S_801748D0_4;   /* obj in func_801748D0 */
 
-typedef struct T_801748D0_S_801748D0_10 {
-    u8 pad_00[0xC];
-    void * unk_0C;
-} T_801748D0_S_801748D0_10;   /* scratch in func_801748D0 */
-
-typedef struct T_801748D0_S_801748D0_11 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} T_801748D0_S_801748D0_11;   /* link in func_801748D0 */
-
 typedef struct {
-    s16 delta[3];
-    u16 pad06;
+    SVECTOR delta;
     u16 pos[3];
     u16 pad0E;
     s32 out0[2];
@@ -71,7 +60,6 @@ typedef struct {
 extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
 extern void * find_eligible_actor_at_tile_and_height();
-extern s32 resolve_record_orientation_or_fallback(s32, void *, s16 *, s16);
 
 
 u32 try_apply_magic_bind_scaled(ActorRecord *record, ActorRecord *target);

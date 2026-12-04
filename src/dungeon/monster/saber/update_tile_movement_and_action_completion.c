@@ -102,7 +102,7 @@ void update_tile_movement_and_action_completion(ActorRecord *action, ObjectPosit
         break;
 
     case 3:
-        if (*(u8 * *)&map_entity->frameTable == saber_frame_set_8) {
+        if (map_entity->frameTable == saber_frame_set_8) {
             break;
         }
         map_entity->frameTable = saber_frame_set_8;

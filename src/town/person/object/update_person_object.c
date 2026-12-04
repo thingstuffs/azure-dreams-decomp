@@ -38,7 +38,7 @@ void update_person_object(void *object_arg, s32 update_ctx, SpriteFrameState *di
     if (!(((ObjectRetirementFlags *)object)[-1].flags & 0x8000)) {
         frame_index = quantize_heading_to_sector(object->unk_72, object->unk_64);
         if (object->unk_74 != frame_index) {
-            select_record_entry_and_value(display, object->unk_78[frame_index], display->unk_04);
+            select_record_entry_and_value(display, object->unk_78[frame_index], display->frame_index);
             object->unk_74 = frame_index;
         }
         {

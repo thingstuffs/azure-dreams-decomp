@@ -5,7 +5,6 @@
 
 struct S_80047784;
 
-void func_80047784(void *, s16, s16);
 void select_sprite_entry(void *, s16, s16);
 
 #endif

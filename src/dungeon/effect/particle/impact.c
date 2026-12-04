@@ -100,12 +100,12 @@ typedef struct S_func_80024064_7 {
 typedef struct S_func_80024064_8 {
     u8 pad_00[0x4];
     s16 unk_04;
-} S_func_80024064_8;   /* planes + ((S_func_80024064_3 *)best)->unk_10 * 8 in func_80024064 */
+} S_func_80024064_8;
 
 typedef struct S_func_80024064_9 {
     u8 pad_00[0x4];
     s16 unk_04;
-} S_func_80024064_9;   /* planes + ((S_func_80024064_4 *)current)->unk_10 * 8 in func_80024064 */
+} S_func_80024064_9;
 
 extern s32 is_point_in_quad(void *);
 
@@ -331,7 +331,7 @@ typedef struct S_800244BC_3 {
     s32 unk_00;
     s32 unk_04;
     s32 unk_08;
-} S_800244BC_3;   /* arg1 in func_800244BC */
+} S_800244BC_3;
 
 /* Creates an object at the supplied position and initializes its state and appearance. */
 void create_scaling_impact_sprite(ObjectNodeHeader *scale_target, S_800244BC_3 *source_pos)
@@ -365,7 +365,7 @@ void create_scaling_impact_sprite(ObjectNodeHeader *scale_target, S_800244BC_3 *
     }
 }
 
-/* Selector 72, retail file [0x19DED8C, 0x19DEEB0); complete callable clone. */
+/* Complete callable clone in selector 72. */
 
 /* Returns a uniform random sample in [0, limit) by rejection: the rand() bits are masked down to the
  * smallest bit range that covers limit, and the draw repeats while it is out of range.  Zero when limit is zero. */
@@ -604,7 +604,7 @@ void create_shrinking_entry_particle_effect(ObjectNodeHeader *target, ObjectPosi
     }
 }
 
-/* Selector 72, retail file [0x19DF3A0, 0x19DF3F4); complete callable clone. */
+/* Complete callable clone in selector 72. */
 #include "shared/entity.h"
 
 /* Clears flag 0x2000 on every object in the circular list. */
@@ -617,7 +617,7 @@ void clear_circular_list_flags(void)
     s32 next;
 
     link = primary_actor_record;
-    /* unk_5C links to the next object's header; its record follows the header */
+    /* next_actor_header links to the next object's header; its record follows the header */
     next = (s32)(unsigned long)link->next_actor_header;
     link_value = (u32)link;
     next += 0x20;
@@ -811,7 +811,7 @@ void project_visible_textured_quad(S_80024BF4_4 *quad, ObjectPosition *position,
     PopMatrix();
 }
 
-/* Selector 72, retail file [0x19DF834, 0x19DF888); complete callable clone. */
+/* Complete callable clone in selector 72. */
 
 /* Draw each linked mesh with zero depth bias; follow the node stored before its mesh. */
 s32 draw_linked_meshes(void *initial_mesh, void *transform, void *object) {
@@ -1393,7 +1393,7 @@ void update_owner_following_effect(OwnerFollowingWork *effect_in, ObjectPosition
         flags |= 0xC;
         visual_in->flags = flags;
         visual_in->tpage_abr = half_tile;
-        select_mesh_entry(visual_in, owner_visual->unk_04);
+        select_mesh_entry(visual_in, owner_visual->frame_index);
         copy_effect_transform(&effect_in->transform, visual_in->frame_entry);
         visual_in->scale_x = owner_visual->scale_x;
         visual_in->scale_y = owner_visual->scale_y;
@@ -1601,7 +1601,7 @@ void copy_effect_transform(S_80025FB0_1 *dst, S_80025FB0_0 *src) {
     }
 }
 
-/* Selector 72, retail file [0x19E0860, 0x19E092C); complete callable clone. */
+/* Complete callable clone in selector 72. */
 
 /* update_owner_following_effect selects a transform entry from this sprite source. */
 typedef struct ImpactMeshSource {
@@ -1614,33 +1614,33 @@ void step_entry_index_clamped(SpriteFrameState *sprite, s16 *index_step, s32 min
     s16 step;
     u32 clamp_flags;
     s8 index;
-    s32 initial_index = sprite->unk_04;
+    s32 initial_index = sprite->frame_index;
     ImpactMeshSource *source = sprite->source;
 
     sprite->frame_entry = &source->entries[initial_index];
     step = *index_step;
     if (step > 0) {
-        sprite->unk_04 = sprite->unk_04 + 1;
+        sprite->frame_index = sprite->frame_index + 1;
     } else if (step < 0) {
-        sprite->unk_04 = sprite->unk_04 - 1;
+        sprite->frame_index = sprite->frame_index - 1;
     }
-    index = sprite->unk_04;
+    index = sprite->frame_index;
     if (index < (s16)min_index) {
         clamp_flags = sprite->flags | 0x4000;
-        sprite->unk_04 = min_index;
+        sprite->frame_index = min_index;
         sprite->flags = clamp_flags;
         return;
     }
     if (index > (s16)max_index) {
         clamp_flags = sprite->flags | 0x4000;
-        sprite->unk_04 = max_index;
+        sprite->frame_index = max_index;
         sprite->flags = clamp_flags;
         return;
     }
     sprite->flags &= 0xBFFF;
 }
 
-/* Selector 72, retail file [0x19E092C, 0x19E095C); complete callable clone. */
+/* Complete callable clone in selector 72. */
 
 /* Select the transform entry used by the owner's mesh. */
 void select_mesh_entry(SpriteFrameState *sprite, s16 entry_index) {

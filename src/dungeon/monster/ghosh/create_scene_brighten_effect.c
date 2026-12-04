@@ -14,7 +14,7 @@
 
 
 /* Allocate a type 0x12 object and initialize its state and default data. */
-/* Creates a zero-sized black sprite at the origin with a copied 12-byte entry from D_80077818 and its
+/* Creates a zero-sized black sprite at the origin with a copied 12-byte entry from ghosh_sprite_payload_template and its
  * update callbacks. */
 void create_scene_brighten_effect(void)
 {

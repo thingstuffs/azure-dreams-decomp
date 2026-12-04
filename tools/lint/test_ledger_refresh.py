@@ -255,6 +255,18 @@ class LedgerTests(Fixture):
         r, _ = self.refresh('floors')
         self.assertTrue(any('1 calls of new_fn' in u[3] for u in r.unresolved))
 
+    def test_floor_owner_follows_unique_declaration_from_umbrella(self):
+        self.write('include/town/owner.h', '#include "town/moved.h"\n')
+        self.write('include/town/moved.h', 'void new_fn(void);\n')
+        floor = dict(name='new_fn', owner='include/town/owner.h',
+                     definition=dict(path='src/town/new_fn.c', proto='void new_fn(void);'),
+                     evidence=dict(header='include/town/owner.h'))
+        self.write(R.FLOORS, json.dumps(floor) + '\n')
+        self.refresh('floors', write=True)
+        row = self.jsonl(R.FLOORS)[0]
+        self.assertEqual(row['owner'], 'include/town/moved.h')
+        self.assertEqual(row['evidence']['header'], 'include/town/moved.h')
+
     def test_moved_blocking_declaration_follows_its_spelling(self):
         self.write('include/town/moved.h', 'void new_fn(s32 a);\n')
         floor = dict(name='new_fn', definition=dict(path='src/town/new_fn.c', proto='void new_fn(void);'),

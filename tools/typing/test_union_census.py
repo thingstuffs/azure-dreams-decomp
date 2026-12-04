@@ -223,6 +223,31 @@ class UnionCensusTests(unittest.TestCase):
                 'packet.c:1 (u16 *)&packet->u1',
             ]))
 
+    def test_retired_cast_citations_distinguish_named_members_on_one_line(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ledger = root / 'unions.jsonl'
+            field = 'packet.c::Packet.unk_14'
+            row = dict(id=field, status='retired', retired_to_cast=[])
+            original = json.dumps(row) + '\n'
+            ledger.write_text(original)
+            (root / 'packet.c').write_text('return (s16)packet->x1 < (s16)packet->x0;\n')
+
+            with self.assertRaisesRegex(ValueError, 'cast anchor does not read member y1'):
+                retire_view_unions(root, ledger, [], cast_sites=[
+                    (field, 'packet.c', '(s16) of y1', '(s16)packet->x1 <'),
+                ])
+            self.assertEqual(ledger.read_text(), original)
+
+            retire_view_unions(root, ledger, [], cast_sites=[
+                (field, 'packet.c', '(s16) of x1', '(s16)packet->x1 <'),
+                (field, 'packet.c', '(s16) of x0', '< (s16)packet->x0;'),
+            ])
+            self.assertEqual(json.loads(ledger.read_text()), dict(row, retired_to_cast=[
+                'packet.c:1 (s16) of x1',
+                'packet.c:1 (s16) of x0',
+            ]))
+
     def test_loads_count_retail_opcodes_and_report_majority(self):
         row = dict(id='include/e.h::Effect.ticks', file='include/e.h', line=7,
                    owner='Effect', path='ticks', status='retired',

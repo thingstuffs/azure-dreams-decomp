@@ -26,7 +26,7 @@ void (*const dungeon_1918800_entry)(struct ProjectileSelf *self, struct ObjectPo
 const PackedGpuRect wave_texture_rect = {832, 340, {.half = {96, 84}}};
 const PackedGpuRect wave_source_rect = {832, 256, {.half = {96, 84}}};
 const Copy24 wave_direction_steps = {{{32,0},{32,32},{0,32},{-32,32},{-32,0},{-32,65504},{0,65504},{32,65504}}};
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "shared/game_work.h"
 
 
@@ -454,7 +454,7 @@ void draw_wave_sprite_in_draw_area(ParticleState *wave, void *context, GpuRect *
 #include "shared/game_work.h"
 #include "shared/object_node.h"
 
-/* Retail 818F96DC (draw_linked_brightness_points): projects each linked point and queues a brightness-scaled shaded point
+/* Projects each linked point and queues a brightness-scaled shaded point
  * followed by a draw-mode packet for it. */
 s32 draw_linked_brightness_points(PointRecord *start_node, ObjectPosition *start_coords)
 {
@@ -576,7 +576,7 @@ void raise_entity_to_ground(PointRecord *state, ObjectPosition *position)
 }
 
 
-/* Retail 818F9A28 (create_random_jitter_child): spawn an effect object under the parent node, placed at the parent's
+/* Spawn an effect object under the parent node, placed at the parent's
  * position plus a random jitter (0..31 per axis) and the given offsets (minus half the jitter range). */
 void create_random_jitter_child(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
                    s16 offset_y, s16 offset_z) {

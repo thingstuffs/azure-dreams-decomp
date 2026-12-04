@@ -70,7 +70,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
 
         sprite->frame_entry = bouncing_pickup_frames;
         sprite->source = bouncing_pickup_frames[0].source;
-        sprite->unk_04 = 0;
+        sprite->frame_index = 0;
         sprite->frame_ticks = rand() & 3;
         sprite->flags &= 0xFF7F;
         denomination = pickup->x;
@@ -128,7 +128,7 @@ void update_bouncing_pickup(minigame_pickup_source *pickup, ObjectPosition *moti
         pickup->kind = 4;
         idle_frame = minigame_pickup_sprite_sources[pickup->x];
         sprite->clut = 0;
-        sprite->unk_04 = 0;
+        sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->source = idle_frame;
         motion->z.v = floor_z;

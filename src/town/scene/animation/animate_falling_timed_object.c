@@ -162,7 +162,7 @@ state0_finish:
             entry_slot = &out->frame_entry;
             *entry_slot = falling_timed_object_frames;
             out->source = D_8028E56C.source;
-            out->unk_04 = 0;
+            out->frame_index = 0;
             out->frame_ticks = 0;
             if (func_80071494() & 7) {
                 u16 phase3;
@@ -203,7 +203,7 @@ state0_finish:
             entry_slot = &out->frame_entry;
             *entry_slot = falling_timed_object_frames;
             out->source = D_8028E56C.source;
-            out->unk_04 = 0;
+            out->frame_index = 0;
             out->frame_ticks = 0;
         }
         if (((s16)(obj->timer)) <= 0) {
@@ -311,7 +311,7 @@ state0_finish:
         entry_slot = &out->frame_entry;
         *entry_slot = falling_timed_object_frames;
         out->source = D_8028E56C.source;
-        out->unk_04 = 0;
+        out->frame_index = 0;
         out->frame_ticks = 0;
         obj->timer = 14;
         obj->state = 9;

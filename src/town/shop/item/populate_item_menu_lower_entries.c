@@ -17,7 +17,7 @@ void populate_item_menu_lower_entries(ItemMenuObject *context) {
     register s32 entry_index;
     s32 page_index;
     s32 index_offset;
-    s32 value;
+    void *value;
     register s32 has_entry;
     s32 slot_index;
     s32 has_slot;
@@ -43,7 +43,7 @@ void populate_item_menu_lower_entries(ItemMenuObject *context) {
         slots = ctx->parts;
         slot = slots[slot_index];
         slot_index += 1;
-        slot->handler = (void *)value;
+        slot->handler = value;
         has_slot = slot_index < 0x10;
         if (has_slot == 0) {
             break;

@@ -12,7 +12,6 @@
 #include "dungeon/system.h"
 #include "dungeon/actor/spend_actor_mp_api.h"
 
-extern u8 kewne_uncached_action_resume_address[];
 
 /* Updates action movement and directional animation through three states. */
 void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *motion, SpriteFrameState *object, ActorRecord *actor)
@@ -62,7 +61,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *mot
             motion->velocity_y.v = 0;
             motion->velocity_x.v = 0;
         }
-        if (object->unk_04 == 5 && (object->flags & 0x9000)) {
+        if (object->frame_index == 5 && (object->flags & 0x9000)) {
             resolve_attack_damage_and_effects(actor, object, actor->facing, 1);
         }
         if ((object->flags & 0x6000) == 0) {
@@ -82,7 +81,7 @@ void advance_kewne_uncached_leap_attack(ActorRecord *action, ObjectPosition *mot
             return;
         }
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.address = kewne_uncached_action_resume_address;
+        action->unk_8C.handler = dispatch_kewne_uncached_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         actor->action_flags &= 0x7FFF;

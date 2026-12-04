@@ -32,7 +32,7 @@ typedef struct T_80170D40_S_80170D40_0 {
     u8 unk_02;
     u8 pad_03[0x15];
     u16 unk_18;
-} T_80170D40_S_80170D40_0;   /* arg0 in func_80170D40 */
+} T_80170D40_S_80170D40_0;
 
 
 typedef struct {
@@ -56,7 +56,7 @@ typedef struct T_80170F94_S_80170F94_0 {
         struct { u8 pad[0x2]; s16 v; } at02;
         struct { u8 pad[0x2]; u16 v; } at02u;
     } unk_08;   /* overlapping accesses */
-} T_80170F94_S_80170F94_0;   /* arg1 in func_80170F94 */
+} T_80170F94_S_80170F94_0;
 
 typedef struct T_80170F94_S_80170F94_1 {
     u8 pad_00[0xE];
@@ -71,7 +71,7 @@ typedef struct T_80170F94_S_80170F94_1 {
     s32 unk_4C;
     s32 unk_50;
     s32 unk_54;
-} T_80170F94_S_80170F94_1;   /* arg0 in func_80170F94 */
+} T_80170F94_S_80170F94_1;
 
 #include "shared/object_node.h"
 #include "shared/entity_height_offsets.h"
@@ -199,8 +199,6 @@ typedef struct {
 
 extern s16 sample_terrain_surface_height(u16 x, u16 y, s16 min_height);
 extern s32 resolve_record_orientation_or_fallback(void *, void *, T_8017121C_Vec3u16 *, s32);
-extern void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
-extern void func_80047784(SpriteFrameState *object, s16 table_index, s16 entry_index);
 extern s32 generate_random_value(void);
 extern u8 troll_facing_effect_xy_offsets[];
 extern u8 troll_ranged_effect_direction_frames[];

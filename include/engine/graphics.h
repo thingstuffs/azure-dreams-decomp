@@ -6,6 +6,7 @@
 #include "engine/graphics/image_commands.h"
 #include "common.h"
 #include "engine/graphics/sprite_attachments.h"
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/sprite_frame_state.h"
 #include "sdk/libgte_matrix.h"
 
@@ -223,10 +224,6 @@ void load_scene_texture_and_data(s8 *status);
 
 /* load_variant_texture_set.c */
 void load_variant_texture_set(void);
-
-/* select_sprite_entry.c */
-void func_80047784(void *object, s16 table_index, s16 entry_index);
-void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
 
 /* set_gauge_color_ratio.c */
 void set_gauge_color_ratio(struct S_80050550_Outer *outputs, s32 numerator, s32 denominator);

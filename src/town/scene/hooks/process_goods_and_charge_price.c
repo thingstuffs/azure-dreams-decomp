@@ -7,7 +7,7 @@
 #include "town/scene/hooks.h"
 #include "town/data.h"
 
-/* Refresh the shared state and subtract D_8001B210 from the context counter. */
+/* Refresh the shared state and subtract scene_price from the context counter. */
 void process_goods_and_charge_price(void) {
     TownStateRecord *context;
 

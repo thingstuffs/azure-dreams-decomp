@@ -1,4 +1,4 @@
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "dungeon/monster/mandara/spawn_api_slot_c.h"
 #include "engine/node/registration.h"
 #include "dungeon/system/random.h"

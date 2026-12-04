@@ -8,7 +8,7 @@
 
 
 
-/* Clear the root and linked object flags, saving and resetting D_80081484 when the root flag is set. */
+/* Clear the root and linked object flags, saving and resetting held_item_record when the root flag is set. */
 void clear_player_linked_action_flags(void) {
     ActorRecord *root;
     ActorRecord *linkedObject;

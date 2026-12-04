@@ -1,3 +1,4 @@
+#include "engine/message/data.h"
 #include "engine/message.h"
 #include "shared/object_index_slots.h"
 #include "town/player/record.h"

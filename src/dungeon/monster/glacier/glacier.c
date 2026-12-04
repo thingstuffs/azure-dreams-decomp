@@ -9,9 +9,9 @@
 #include "shared/object_node.h"
 
 
-   /* the 0x2 bytes before arg0 in func_8102F348, addressed as arg0[-1] */
+   /* The terrain-colliding sprite reads and writes its node header flags. */
 
-   /* arg0 in func_8102F348 */
+
 
 /* Updates effect motion and collision, grows its sprite, and flags expired effects. */
 void grow_terrain_colliding_sprite(CollidingSpriteParticleBody *effect, ObjectPosition *position, SpriteFrameState *sprite) {

@@ -7,7 +7,7 @@
 extern s32 D_800189BC[];
 #include "town/scene.h"
 
-/* Call close_dialogue_if_open_hand, then copy the table entry selected by the current index. */
+/* Call process_history_entries_by_mode, then copy the table entry selected by the current index. */
 void process_history_and_copy_entry_value(s32 first_input, s32 second_input)
 {
     process_history_entries_by_mode();

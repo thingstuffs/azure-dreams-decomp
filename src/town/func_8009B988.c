@@ -11,8 +11,8 @@
 #include "town.h"
 
 /*
- * Selects sixty_tick_target_action_direction_frames, clears town_action_reset_byte and entity motion fields, and installs
- * target_action_update_address with count 60.
+ * Selects sixty_tick_target_action_direction_frames, clears town_action_reset_byte and the
+ * velocity, and installs tick_countdown_and_initialize_target with count 60.
  */
 void init_sixty_tick_target_action(TownPlayerRecord *object, ObjectPosition *motion_context, void *handler_context) {
     dispatch_selected_entry_if_nonzero(&sixty_tick_target_action_direction_frames, object, handler_context);

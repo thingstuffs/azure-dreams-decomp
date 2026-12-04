@@ -6,7 +6,6 @@
 #include "shared/sprite_frame_state.h"
 
 /* Monster-owned imports; preserve their registered declaration contracts. */
-extern u8 uboat_behavior_entry[];
 
 /* Facing, countdown, and reference position for the spawned item-action effect. */
 typedef struct ActorItemActionEffectBody {
@@ -53,6 +52,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
 void update_rotating_actor_aura(UBoatAuraEffectBody *effect, ObjectPosition *position, SpriteFrameState *visual);
 void update_u_boat_aura_effect(UBoatAuraEffectBody *effect, void *output, void *render_data);
 
+void update_actor_timed_effect_action(ActorRecord *action, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor);
 void update_actor_movement_state(ActorRecord *body, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor_arg);
 
 void choose_and_execute_actor_step(ActorRecord *work_data, ObjectPosition *action_context, SpriteFrameState *position, ActorRecord *actor);
@@ -70,7 +70,7 @@ void update_actor_movement_history(ActorRecord *motion, ObjectPosition *position
 
 void begin_u_boat_attack_action(ActorRecord *state, ObjectPosition *world_pos, SpriteFrameState *sprite, ActorRecord *actor);
 void begin_actor_exclusive_action(ActorRecord *entity, ObjectPosition *unused_1, SpriteFrameState *unused_sprite, s32 unused_3, s32 requested_mode);
-void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *action_param, SpriteFrameState *action_sprite, u8 *frame_table, s32 fallback_state);
+void prepare_actor_directional_action(ActorRecord *entity, ObjectPosition *action_param, SpriteFrameState *action_sprite, u8 *frame_table, ActorActionHandler fallback_handler);
 
 void advance_aura_actor_turn_path(ActorRecord *actor, ObjectPosition *actor_slot, SpriteFrameState *entity_arg, ActorRecord *state_arg);
 void complete_actor_action(ActorRecord *actor, ObjectPosition *unused_1, SpriteFrameState *unused_2, ActorRecord *entity);

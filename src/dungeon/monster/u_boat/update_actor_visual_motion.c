@@ -6,7 +6,6 @@
 #include "shared/sprite_frame_state.h"
 #include "dungeon/level.h"
 
-typedef void (*Callback)(void *, void *, void *, void *);
 
 
 #include "dungeon/monster/u_boat.h"
@@ -52,7 +51,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
 
     if (g_dungeon_status.flags & 0x2000) {
         paused_callback = body->unk_8C.handler;
-        if (paused_callback == (Callback)uboat_behavior_entry) {
+        if (paused_callback == update_actor_turn_and_action) {
             void *callback_obj = body;
 
             paused_callback(callback_obj, motion_arg, sprite, callback_obj);
@@ -106,7 +105,7 @@ void update_actor_visual_motion(ActorRecord *body, ObjectPosition *motion_arg, S
         if (body->sprite_direction != state_or_dir) {
             select_indirect_table_entry(sprite,
                 (*((*(unsigned char **)&sprite->frameTable) + (state_or_dir))),
-                sprite->unk_04);
+                sprite->frame_index);
             body->sprite_direction = direction;
         }
 

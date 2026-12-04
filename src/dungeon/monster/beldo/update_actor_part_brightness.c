@@ -70,7 +70,7 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
     transform->unk_01 &= 0xFE;
 
     if (root_data->offset_id == 1) {
-        phase = source_part->unk_04;
+        phase = source_part->frame_index;
         if (phase < 8) {
             s32 brightness = (phase * 14) + 0x20;
 
@@ -85,13 +85,13 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
             output_part->color.c.r = brightness;
         }
         if (!(source_part->flags & 0x8000) &&
-            source_part->unk_04 == 0xC && source_part->frame_ticks == 1) {
+            source_part->frame_index == 0xC && source_part->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }
 
     if (root_data->offset_id == 2) {
-        phase = source_part->unk_04;
+        phase = source_part->frame_index;
         if (phase < 8) {
             s32 brightness = ((7 - phase) * 14) + 0x20;
 
@@ -106,7 +106,7 @@ void update_actor_part_brightness(AttachedSpriteWithOffsetBody *root_data, Objec
             output_part->color.c.r = brightness;
         }
         if (!(source_part->flags & 0x8000) &&
-            source_part->unk_04 == 0x4 && source_part->frame_ticks == 1) {
+            source_part->frame_index == 0x4 && source_part->frame_ticks == 1) {
             play_sound_if_enabled(0x709);
         }
     }

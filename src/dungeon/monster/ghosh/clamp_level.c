@@ -1,5 +1,5 @@
 /* Ghosh level clamping and actor animation, movement, and terrain updates. */
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "shared/game_state.h"
 #include "dungeon/level/experience_data.h"
@@ -264,7 +264,7 @@ void update_ghosh_actor(ActorRecord *entity, ObjectPosition *motion, SpriteFrame
                 direction_animations = ((S_8016B0E8_14 *)sprite)->unk_2C;
                 if (direction_animations != 0) {
                     animation_id = *(direction_animations + direction_index);
-                    select_indirect_table_entry(sprite, animation_id, sprite->unk_04);
+                    select_indirect_table_entry(sprite, animation_id, sprite->frame_index);
                 }
                 entity->sprite_direction = view_direction;
             }

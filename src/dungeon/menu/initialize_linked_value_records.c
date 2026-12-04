@@ -3,42 +3,30 @@
 #include "dungeon/menu.h"
 #include "town/menu/catalog_parts.h"
 
-typedef struct S_80123700_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-} S_80123700_0;
-
-typedef struct S_80123700_1 {
-    u8 pad_00[0x2];
-    s16 unk_02;
-} S_80123700_1;
-
-
-extern s32 menu_initial_value_pairs;
-
+#include "shared/menu_values.h"
 
 /* Initialize 14 entries from the value table and set each linked field to 0x800. */
 void initialize_linked_value_records(void) {
-    s8 *entry_table;
-    s8 *source_record;
-    s32 source_value;
-    s32 *entry_value;
+    ItemMenuPart **entry_table;
+    CatalogInitialHandler *source_record;
+    void *source_value;
+    ItemMenuPart *entry_value;
     s32 entry_index;
     s32 initial_value;
-    void **entry_slot;
+    ItemMenuPart **entry_slot;
 
     entry_index = 0;
     initial_value = 0x800;
-    entry_table = (s8 *)catalog_display_node_slots;
-    entry_slot = (void **)(entry_table + 0x38);
-    source_record = (s8 *)&menu_initial_value_pairs;
+    entry_table = catalog_display_node_slots;
+    entry_slot = entry_table + 14;
+    source_record = menu_initial_value_pairs;
     do {
-        entry_value = *(s32 **)entry_slot;
-        source_value = *(s32 *)source_record;
-        source_record += 8;
-        *entry_value = source_value;
+        entry_value = *entry_slot;
+        source_value = source_record->handler;
+        source_record++;
+        entry_value->handler = source_value;
         entry_index += 1;
-        ((S_80123700_1 *)(((S_80123700_0 *)(*entry_slot))->unk_08))->unk_02 = initial_value;
-        entry_slot = (void **)((s8 *)((void **)((s8 *)entry_slot + 4)));
+        ((CatalogDisplayVector *)(*entry_slot)->vector)->unsigned_halves.unk_02 = initial_value;
+        entry_slot++;
     } while (entry_index < 0xE);
 }

@@ -53,7 +53,7 @@ typedef struct S_80174B20_9 {
     u8 * unk_2C;
 } S_80174B20_9;
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "engine/graphics/run_cd_image_commands_api.h" /* extern */
 #include "engine/texture/select_indirect_table_entry_api.h"              /* extern */
 s32 lookup_masked_byte_table(ActorRecord *actor);  /* extern */

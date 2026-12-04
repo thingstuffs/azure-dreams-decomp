@@ -5,7 +5,7 @@
 
 
 
-/* Clear the table flag, update the target move, and install D_800C5FDC. */
+/* Clears the slot motion ID, starts the target move, initializes the entries and installs reset_menu_state. */
 void install_update_after_flag_clear(TownObjectRecord *object, ObjectPosition *position, SpriteFrameState *output) {
     void *updateObject;
     SpriteFrameState *stagedUpdateValue;

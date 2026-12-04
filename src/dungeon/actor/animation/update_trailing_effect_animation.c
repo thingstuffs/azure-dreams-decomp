@@ -16,7 +16,7 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
     s16 phase;
     s16 frames_left;
     u16 fade_brightness;
-    u8 *next_frame;
+    SpritePartTexture *next_frame;
     u8 fade_in_brightness;
     u8 fade_out_brightness;
     void *history_src;
@@ -124,10 +124,11 @@ void update_trailing_effect_animation(ActorTrailWork *effect, ObjectPosition *tr
     transform->velocity_y.w.i = effect->history[4].y + (rand() & 0xF) - 8;
     transform->velocity_z.w.i = effect->history[4].z + (rand() & 0xF) - 8;
 
-    next_frame = (u8 *)render_data->source + 0xC;
+    next_frame = (SpritePartTexture *)render_data->source;
+    next_frame++;
     render_data->source = next_frame;
     if (trailing_effect_frame_limit < next_frame) {
-        render_data->source = trailing_effect_frame_limit - 0x48;
+        render_data->source = trailing_effect_frame_limit - 6;
     }
     effect->ticks++;
 }

@@ -5,6 +5,7 @@
 
 #include "common.h"
 #include "shared/position_views.h"
+#include "shared/vector.h"
 #include "town/map/surface_queries.h"
 #include "m2c_compat.h"
 #include "shared/game_work.h"
@@ -65,12 +66,6 @@ typedef struct Vec8 {
     s16 pad;
 } Vec8;
 
-typedef union Quad {
-    u32 words[4];
-    u16 halves[8];
-    s16 vals[8];
-} Quad;
-
 typedef struct MapSurfacePlaneScratch {
     void *result;
     MapSurfaceCell lookup;
@@ -83,7 +78,7 @@ typedef struct MapSurfacePlaneScratch {
     u16 base_x;
     u16 base_y;
     MapSurfaceScan scan;
-    Quad quad;
+    ScreenPoint16 quad[4];
 } MapSurfacePlaneScratch;
 
 struct ScratchQuad;

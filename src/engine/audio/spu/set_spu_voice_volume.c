@@ -2,7 +2,7 @@
 #include "slus/audio_voice_data.h"
 #include "engine/audio/spu.h"
 
-/* struct passed to func_8005F134: flags word, count word, an unused word,
+/* struct passed to apply_spu_voice_attributes: flags word, count word, an unused word,
  * then two packed 16-bit fields; the (0x40-byte) struct's remaining tail is
  * padding never touched here. Only the fields this function sets are
  * known/used. */

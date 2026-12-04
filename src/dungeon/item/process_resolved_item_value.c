@@ -1,3 +1,4 @@
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/actor_status_ids.h"
 /* Directional item effects, moving sprite copies, and target completion messages. */
 #include "common.h"

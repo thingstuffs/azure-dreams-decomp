@@ -66,7 +66,9 @@ void restore_item_text_before_edit(void *item_object)
  */
 void select_item_window_entry_data(void *object)
 {
-    if (has_text_editor_content(*(s32 *)((u8 *)*(void **)((u8 *)object + 0x18) + 0x28))) {
+    ItemWindowBody *window = (ItemWindowBody *)object;
+
+    if (has_text_editor_content((s32)(unsigned long)window->owner_body->children[ITEM_VIEW_SELECTION])) {
         **(void ***)((u8 *)*(void **)((u8 *)object + 0x54) + 0x30) = 0;
         return;
     }
@@ -304,17 +306,16 @@ void initialize_item_window_layout(ItemWindowBody *source, struct ItemMenuPart *
 
 /* Initializes editor sprite descriptors, stores the edit range, backs up the text, and starts its
    opening update. */
-void initialize_text_editor_context(void *object, s32 range_start, s32 initial_value, s32 text_addr)
+void initialize_text_editor_context(ItemWindowBody *window, ObjectNodeHeader *owner, s32 initial_value, char *text)
 {
-    u8 *data = object;
-    ItemWindowBody *window = (ItemWindowBody *)object;
+    u8 *data = (u8 *)window;
 
     init_large_editor_descriptor(*(s32 *)(data + 0x74));
     init_small_editor_descriptor(*(s32 *)(data + 0x74) + 0xC);
     window->item_kind = initial_value;
-    *(s32 *)(data + 0x14) = range_start;
-    *(s32 *)(data + 0x18) = range_start + 0x20;
-    window->item_text = (char *)(unsigned long)text_addr;
+    window->owner = owner;
+    window->owner_body = NODE_BODY(owner);
+    window->item_text = text;
     strcpy(window->text_backup, window->item_text);
     NODE_HEADER(window)->update_callback = step_inventory_open_animation;
 }
@@ -323,11 +324,9 @@ void initialize_text_editor_context(void *object, s32 range_start, s32 initial_v
  * Initializes the text editor context, binds the three embedded owner-data blocks, and initializes
  * pointers from the linked owner state.
  */
-void init_item_window_object(void *object, s32 init_value, s32 init_value_2, s32 init_value_3) {
-    ItemWindowBody *state = (ItemWindowBody *)object;
-
-    initialize_text_editor_context(object, init_value, init_value_2, init_value_3);
-    init_item_window_display_defaults(object, &state->draw_root, &state->display, &state->position);
+void init_item_window_object(ItemWindowBody *state, ObjectNodeHeader *owner, s32 initial_value, char *text) {
+    initialize_text_editor_context(state, owner, initial_value, text);
+    init_item_window_display_defaults(state, &state->draw_root, &state->display, &state->position);
     initialize_item_window_layout(state, state->parts);
 }
 
@@ -355,7 +354,7 @@ s32 allocate_item_window_buffers(ItemWindowBody *state, s32 input)
 }
 
 /* Creates an inventory editor child with buffers and drawing, retiring the object if buffer setup fails. */
-ovl_1830850_81811168_DungeonObj81811168 *create_item_window(s32 parent_obj, s32 initial_value, s32 text_addr)
+ovl_1830850_81811168_DungeonObj81811168 *create_item_window(ObjectNodeHeader *parent, s32 initial_value, char *text)
 {
     ovl_1830850_81811168_DungeonObj81811168 *obj;
     ItemWindowBody *state;
@@ -366,7 +365,7 @@ ovl_1830850_81811168_DungeonObj81811168 *create_item_window(s32 parent_obj, s32 
         if (allocate_item_window_buffers(state, 13) != 0) {
             obj->draw_root = &state->draw_root;
             state->draw_root.next = create_item_window_chain(state->parts);
-            init_item_window_object(state, parent_obj, initial_value, text_addr);
+            init_item_window_object(state, parent, initial_value, text);
             register_node(obj, (void *)draw_tinted_node_sprites_scratch);
             enable_item_window(obj);
         } else {
@@ -380,9 +379,9 @@ ovl_1830850_81811168_DungeonObj81811168 *create_item_window(s32 parent_obj, s32 
 }
 
 /* Flags the referenced object for removal and clears its handle. */
-void release_item_window_handle(ovl_1830850_81811250_S_80026250_0 *context) {
-    flag_optional_object_for_removal(*context->unk_14);
-    *context->unk_14 = 0;
+void release_item_window_handle(struct ItemMenuPart **parts) {
+    flag_optional_object_for_removal(parts[5]->handler);
+    parts[5]->handler = 0;
 }
 
 /*
@@ -395,11 +394,14 @@ void close_item_window(void *object)
     s32 global_flags;
 
     if (object != 0) {
-        release_item_window_handle(*(void **)((u8 *)object + 0x74));
-        release_null_terminated_entries(((u8 *)object + 0x78));
-        object_flags = *(u16 *)((u8 *)object + 0x1E);
+        ObjectNodeHeader *node = (ObjectNodeHeader *)object;
+        ItemWindowBody *body = NODE_BODY(node);
+
+        release_item_window_handle(body->parts);
+        release_null_terminated_entries(body->buffers);
+        object_flags = node->flags;
         global_flags = object_flag_block.flags;
-        *(u16 *)((u8 *)object + 0x1E) = object_flags | 0x8000;
+        node->flags = object_flags | 0x8000;
         object_flag_block.flags = global_flags | 0x8000;
     }
 }

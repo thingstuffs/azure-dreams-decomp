@@ -64,7 +64,7 @@ void update_minigame_child_positions(PairedIndicators *state)
                 ((SpriteFrameState *)kind)->scale_y = 0x800;
                 ((SpriteFrameState *)kind)->scale_x = 0x800;
                 ((SpriteFrameState *)kind)->source = minigame_paired_indicator_sprite_source;
-                ((SpriteFrameState *)kind)->unk_04 = 0;
+                ((SpriteFrameState *)kind)->frame_index = 0;
                 ((SpriteFrameState *)kind)->frame_ticks = 0;
                 ((SpriteFrameState *)kind)->color.word = color;
                 child_obj->work.source = state;

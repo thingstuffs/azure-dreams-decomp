@@ -180,11 +180,11 @@ void update_actor_targeted_action(ActorRecord *action, ObjectPosition *motion, S
             return;
         }
 
-        if ((sprite->unk_04 == 2) && (sprite_flags & 0x1000)) {
+        if ((sprite->frame_index == 2) && (sprite_flags & 0x1000)) {
             sprite->flags = sprite_flags | 0x800;
             action->action_timer = 0x16;
         }
-        if (sprite->unk_04 < 2) {
+        if (sprite->frame_index < 2) {
             return;
         }
 

@@ -7,7 +7,7 @@
  * which takes a pointer to a four-byte-entry list.  Evidence: docs/evidence/r121_rem_opus.md. */
 
 
-/* Calls func_80017108 with D_800188D0. */
+/* Calls process_flagged_entries_after_header with D_800188D0. */
 void process_entry_list_in_mode_one(void) {
     process_flagged_entries_after_header(D_800188D0);
 }

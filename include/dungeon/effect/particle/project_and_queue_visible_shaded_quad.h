@@ -63,6 +63,8 @@ typedef struct OriginFollowingFadeSpriteBody {
 
 /* Bank flag: scalar declaration matches retail scheduling; following tail views remain external. */
 extern s16 fading_quad_effect_updated;
+extern SpritePartTexture fading_sprite_sequence_source;
+extern SpritePartTexture visible_quad_payload_template;
 void run_fading_sprite_sequence(FadingSpriteSequenceBody *, void *, void *);
 void follow_origin_and_fade_sprite(OriginFollowingFadeSpriteBody *state, ObjectPosition *position, SpriteFrameState *sprite);
 

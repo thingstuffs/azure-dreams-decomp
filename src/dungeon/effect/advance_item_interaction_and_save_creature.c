@@ -59,7 +59,7 @@ typedef struct S_func_800B1364_15 {
     s32 unk_00;
 } S_func_800B1364_15;
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "engine/graphics.h"
 struct EntityLinkNode;
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"

@@ -6,7 +6,7 @@
 extern u8 D_800189EC[], nico_house_low_id_required_flags[];
 
 /*
- * Calls func_80017960 with the two local tables, request, and selector only when the selector has
+ * Calls apply_entry_position with the two local tables, request, and selector only when the selector has
  * no special data.
  */
 void lookup_special_data_or_dispatch_request(TownObjectSet *request, s32 unused, s32 selector)

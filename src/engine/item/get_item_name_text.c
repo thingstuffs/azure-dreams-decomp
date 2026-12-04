@@ -10,7 +10,7 @@
 extern s32 submit_script_with_registered_context(char *);
 
 
-/* Selects item text or a fallback, adjusts its special suffix, and passes it to func_8004DD2C. */
+/* Selects item text or a fallback, adjusts its special suffix, and passes it to submit_script_with_registered_context. */
 s32 get_item_name_text(DungeonItemEntry *item, char *const *fallbacks) {
     char *item_text;
     s32 item_id;

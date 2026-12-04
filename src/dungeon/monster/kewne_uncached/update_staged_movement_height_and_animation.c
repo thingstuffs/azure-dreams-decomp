@@ -19,7 +19,6 @@
 
 extern void create_parent_attached_effect(void *, void *, void *);
 
-extern u8 kewne_uncached_action_resume_address[9];
 
 
 
@@ -158,7 +157,7 @@ void update_staged_movement_height_and_animation(ActorRecord *motion, ObjectPosi
         velocity->velocity_x.v = 0;
         set_record_integer_tile_center(velocity, sprite->tile_x, sprite->tile_y);
         spend_actor_mp(actor, 0x100);
-        motion->unk_8C.byte_ptr = kewne_uncached_action_resume_address;
+        motion->unk_8C.handler = dispatch_kewne_uncached_actions;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         actor->action_flags &= ACTOR_ACTION_CLEAR_PENDING_MASK;

@@ -142,7 +142,7 @@ void advance_action_through_recovery(ActorRecord *action_state, ObjectPosition *
         action_state->action_phase = action_state->action_phase + 1;
                                         /* fallthrough */
     case 2:
-        if ((sprite->unk_04 == 3 && (sprite->flags & 0x1000))
+        if ((sprite->frame_index == 3 && (sprite->flags & 0x1000))
             ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;

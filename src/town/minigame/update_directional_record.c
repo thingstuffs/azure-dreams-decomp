@@ -34,7 +34,7 @@ void update_directional_record(KeimaPathActor *orientation, KeimaPathActor *stat
     } else {
         direction_data = record->frameTable;
         if (direction_data != 0) {
-            select_indirect_table_entry(record, direction_data[direction], record->unk_04);
+            select_indirect_table_entry(record, direction_data[direction], record->frame_index);
         }
         state_ptr->sprite_direction = direction;
         flags_page = (u8 *)0x80070000;

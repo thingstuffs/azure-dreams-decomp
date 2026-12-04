@@ -67,7 +67,7 @@ void create_settings_controller(void) {
             sprite->scale_y = unit_scale;
             sprite->scale_x = unit_scale;
             sprite_id = *(s32 *)((s8 *)sprite_ids + (s32)id_offset);
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word = 0x808080;
             sprite->source = sprite_id;

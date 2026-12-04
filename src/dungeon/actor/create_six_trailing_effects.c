@@ -11,12 +11,7 @@
 #include "engine/node.h"
 #include "dungeon/actor.h"
 
-typedef struct {
-    s32 words[3];
-} TableEntry;
 
-
-extern TableEntry linked_effect_direction_entries[];
 
 
 /* Create and link up to six objects with source-relative positions and initialized render data. */
@@ -24,7 +19,7 @@ void *create_six_trailing_effects(s16 x, s16 y, s16 z, SpriteFrameState *source)
 {
     SVECTOR position_offset;
     void (*callback)(ActorTrailWork *, ObjectPosition *, SpriteFrameState *);
-    TableEntry *table_entry;
+    SpritePartTexture *table_entry;
     s32 object_index;
 
     ObjectPosition *coords;

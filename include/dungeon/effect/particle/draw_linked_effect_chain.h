@@ -54,7 +54,7 @@ typedef struct Row_819A1450_S_819A1450_4 {
     u16 unk_84;
     u16 unk_86;
     u16 unk_88;
-} Row_819A1450_S_819A1450_4;   /* arg0 in func_80024C50 */
+} Row_819A1450_S_819A1450_4;
 
 typedef struct {
     s16 first;

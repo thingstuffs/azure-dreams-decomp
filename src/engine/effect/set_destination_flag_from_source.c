@@ -18,7 +18,7 @@ void initialize_shared_sprite_fade_display(void) {
     dst->color.word = 0x808080;
     dst->source = shared_fade_initial_sprite_commands;
     dst->frame_entry = 0;
-    dst->unk_04 = 0;
+    dst->frame_index = 0;
     dst->frame_ticks = 0;
     select_record_entry_and_value(dst, context->source, 0);
     dst->flags = 0;

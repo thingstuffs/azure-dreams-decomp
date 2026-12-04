@@ -1,6 +1,6 @@
 #include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/entity.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "slus/imports.h"
 #include "shared/dir_step.h"
@@ -19,7 +19,6 @@ struct ActorRecord;
 struct ObjectPosition;
 struct SpriteFrameState;
 #include "dungeon/actor/lifecycle.h"
-void kid_action_resume_address(ActorRecord *actor, ObjectPosition *context, SpriteFrameState *sprite_in, ActorRecord *entity);
 extern u8 kid_direction_frames[12];
 extern u8 kid_alt_direction_frames[12];
 extern u8 kid_frame_set_1[12];
@@ -71,7 +70,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
     s16 state_or_facing;
     if (initial_flags & 0x2000) {
         paused_callback = actor_arg->unk_8C.handler;
-        if (paused_callback == &kid_action_resume_address) {
+        if (paused_callback == update_kid_behavior) {
             paused_callback(actor_arg, motion_arg, object_arg, ({ void *actor_value = (actor_arg);  actor_value; }));
             return;
         }
@@ -110,7 +109,7 @@ void update_actor_callbacks_and_terrain(ActorRecord *actor_arg, ObjectPosition *
             state_or_facing = (s16) facing;
             if (actor_arg->sprite_direction != state_or_facing) {
                 select_indirect_table_entry(object_arg, *(((SpriteAnimationTableView *)object_arg)->frame_table + state_or_facing),
-                    object_arg->unk_04);
+                    object_arg->frame_index);
                 actor_arg->sprite_direction = facing;
             }
             if (dir_sprite_flag[state_or_facing] != 0) {

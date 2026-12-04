@@ -12,7 +12,7 @@
 s32 func_80167088(s32 limit);                         /* extern */
 
 
-   /* ((S_80165D0C_0 *)arg0)->unk_08 in create_ballistic_landing_particle */
+
 
 /* Spawn an effect relative to the source with randomized motion and sprite size. */
 void create_ballistic_landing_particle(ObjectNodeHeader *source, s16 duration, s32 scale, s16 offset_x, s16 offset_y, s16 offset_z,

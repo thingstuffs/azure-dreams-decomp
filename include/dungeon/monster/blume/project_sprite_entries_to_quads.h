@@ -1,6 +1,6 @@
 #ifndef DUNGEON_OVL_DD9000_P03_H
 #define DUNGEON_OVL_DD9000_P03_H
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "slus/data.h"
 /* Keep this bank's existing matrix return contract pending its own probe. */

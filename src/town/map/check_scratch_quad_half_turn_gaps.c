@@ -2,49 +2,46 @@
 #include "sdk/libgte.h"
 #include "town/map.h"
 #include "shared/scratchpad.h"
-
-typedef union Quad {
-    u32 words[4];
-    s16 vals[8];
-} Quad;
+#include "shared/vector.h"
 
 typedef struct ScratchQuad {
     u8 pad00[0x6C];
-    Quad quad;
+    ScreenPoint16 corners[4];
     ScratchQuadTurnOutput turn;
 } ScratchQuad;
 
 /* Checks the quad's angular gaps against a half-turn limit. */
 s32 check_scratch_quad_half_turn_gaps(ScratchQuad *scratch) {
-    if (scratch->quad.words[0] == 0) {
+    /* BYTES: The zero tests read each corner as one packed coordinate word. */
+    if (*(u32 *)&scratch->corners[0] == 0) {
         return 1;
     }
-    if (scratch->quad.words[3] == 0) {
+    if (*(u32 *)&scratch->corners[3] == 0) {
         return 1;
     }
 
-    scratch->turn.angles[0] = ratan2(scratch->quad.vals[1], scratch->quad.vals[0]);
-    scratch->turn.angles[3] = ratan2(scratch->quad.vals[7], scratch->quad.vals[6]);
+    scratch->turn.angles[0] = ratan2(scratch->corners[0].vy, scratch->corners[0].vx);
+    scratch->turn.angles[3] = ratan2(scratch->corners[3].vy, scratch->corners[3].vx);
     scratch->turn.angles[3] -= scratch->turn.angles[0];
     scratch->turn.gaps[2] = (4096 - scratch->turn.angles[3]) & 0xFFF;
     if (scratch->turn.gaps[2] >= 2049) {
         return 0;
     }
-    if (scratch->quad.words[2] == 0) {
+    if (*(u32 *)&scratch->corners[2] == 0) {
         return 1;
     }
 
-    scratch->turn.angles[2] = ratan2(scratch->quad.vals[5], scratch->quad.vals[4]);
+    scratch->turn.angles[2] = ratan2(scratch->corners[2].vy, scratch->corners[2].vx);
     scratch->turn.angles[2] -= scratch->turn.angles[0];
     scratch->turn.gaps[1] = (scratch->turn.angles[3] - scratch->turn.angles[2]) & 0xFFF;
     if (scratch->turn.gaps[1] >= 2049) {
         return 0;
     }
-    if (scratch->quad.words[1] == 0) {
+    if (*(u32 *)&scratch->corners[1] == 0) {
         return 1;
     }
 
-    scratch->turn.angles[1] = ratan2(scratch->quad.vals[3], scratch->quad.vals[2]);
+    scratch->turn.angles[1] = ratan2(scratch->corners[1].vy, scratch->corners[1].vx);
     scratch->turn.angles[1] = (scratch->turn.angles[1] - scratch->turn.angles[0]) & 0xFFF;
     if (scratch->turn.angles[1] >= 2049) {
         return 0;

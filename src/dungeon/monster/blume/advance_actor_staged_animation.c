@@ -71,7 +71,7 @@ void advance_actor_staged_animation(ActorRecord *action_data, ObjectPosition *mo
     case 3:
         if (animation->flags & 0xE000) {
             spend_actor_mp(actor, 0x100);
-            action->unk_8C.address = blume_action_resume_address;
+            action->unk_8C.handler = dispatch_blume_actions;
             g_dungeon_status.active_actor = 0;
             advance_status_timers(actor);
             actor->action_flags = (u16) (actor->action_flags & ACTOR_ACTION_CLEAR_PENDING_MASK);

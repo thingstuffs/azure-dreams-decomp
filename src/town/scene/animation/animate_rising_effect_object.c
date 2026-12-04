@@ -196,7 +196,7 @@ void animate_rising_effect_object(RisingEffectObject *obj, ObjectPosition *state
                     child_sprite->source = rising_effect_split_negative_velocity_y_sprite_source;
                     position->velocity_y.v = 0xFFF80000;
                 }
-                child_sprite->unk_04 = 0;
+                child_sprite->frame_index = 0;
                 child_sprite->frame_ticks = 0;
                 child_sprite->color.word = 0x808080;
             }

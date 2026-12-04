@@ -11,7 +11,7 @@
 #include "shared/game_work.h"
 #include "sdk/libgpu.h"
 #include "shared/vector.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 typedef struct { s32 w[4]; } Blk16;
 typedef struct { s32 w[2]; } Blk8;

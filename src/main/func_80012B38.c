@@ -2,7 +2,7 @@
 #include "m2c_compat.h"
 #include "main.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 typedef struct S_80025B38_0 {
     u8 pad_00[0x20];
     s32 unk_20;

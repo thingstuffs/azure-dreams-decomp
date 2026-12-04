@@ -31,11 +31,11 @@ ObjectNodeHeader *create_jittering_effect(void *source, s32 x, s32 y, s32 z, Obj
         sprite->y.w.i = (u16)position->y.w.i;
         sprite->z.w.i = (u16)position->z.w.i;
         work = effect->work;
-        ((Fixed1616 *)&sprite->velocity_x.v)->w.i = x;
+        sprite->velocity_x.w.i = x;
         work->base_position[0] = x;
-        ((Fixed1616 *)&sprite->velocity_y.v)->w.i = y;
+        sprite->velocity_y.w.i = y;
         work->base_position[1] = y;
-        ((Fixed1616 *)&sprite->velocity_z.v)->w.i = z;
+        sprite->velocity_z.w.i = z;
         work->base_position[2] = z;
         render = effect->render;
         render->source = command;

@@ -8,7 +8,7 @@
 
 extern ScenePositionEntry cherrl_house_oyako_genka_response_entries;
 
-// Returns func_800182E4's result when func_80018D6C(0xFDD) is nonzero, otherwise zero.
+// Returns the applied entry position result while F_oyako_genka is set, or zero otherwise.
 s32 select_response_if_oyako_genka(TownObjectSet *firstInput, s32 unusedInput, s32 secondInput) {
     s32 result;
 

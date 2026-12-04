@@ -21,7 +21,7 @@ struct ObjectPosition;
 #include "dungeon/item/message.h"
 #include "dungeon/data.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 extern s32 menu_action_argument[];
 s32 check_familiar_deployment_placement(); /* extern */
 void *create_familiar_selection_marker(ActorRecord **entity_ref);

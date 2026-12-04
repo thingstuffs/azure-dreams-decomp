@@ -18,7 +18,7 @@
 
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "dungeon/player/item.h"
 #include "dungeon/system.h"
 #include "dungeon/player/state.h"

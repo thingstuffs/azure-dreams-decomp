@@ -190,7 +190,7 @@ void advance_jittered_effect_toward_terrain(JitteredTerrainSeekingPointBody *obj
 
    /* dest3 in func_80024358 */
 
-   /* ((B32_818CEB58_S_818CEB58_1 *)held_arg0)->unk_08 in func_80024358 */
+
 
 
 /* Creates an object at a randomized offset from the source and initializes its fields. */
@@ -309,11 +309,11 @@ void tick_route_effect_countdown(ChasingStarEffectBody *record)
 #include "records/Rec_D_80082E80.h"
 #include "shared/dungeon_height_query.h"
 
-   /* arg1 in func_800245C8 */
+
 
    /* the 0x2 bytes before arg0 in func_800245C8, addressed as arg0[-1] */
 
-   /* arg0 in func_800245C8 */
+
 
 
 /* Updates effect motion, collisions, animation, scale, and expiration. */

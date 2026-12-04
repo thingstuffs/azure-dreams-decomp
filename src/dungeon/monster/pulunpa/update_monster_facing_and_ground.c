@@ -65,7 +65,7 @@ void update_monster_facing_and_ground(ActorRecord *body, ObjectPosition *motion,
         if (body->sprite_direction != direction_index) {
             u8 *tile_map = *(unsigned char **)&sprite->frameTable;
             if (tile_map != 0) {
-                select_indirect_table_entry(sprite, tile_map[direction_index], sprite->unk_04);
+                select_indirect_table_entry(sprite, tile_map[direction_index], sprite->frame_index);
             }
             body->sprite_direction = direction;
         }

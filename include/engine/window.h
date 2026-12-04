@@ -76,7 +76,7 @@ struct S_80036900;
 struct AnimatedMenuPanelBody;
 struct AnimatedMenuPanelNode;
 struct S_func_80035484_4;
-struct S_func_80035484_5;
+struct ScriptController;
 struct S_func_800362D0_0;
 struct S_func_8003666C_0;
 struct S_func_800368D0_0;
@@ -112,7 +112,7 @@ void create_cursor_object(void *task_buffer, Rec_D_80081FDC *record, Rec_func_80
 void initialize_message_window_runtime_task(void);
 
 /* create_window_object.c */
-void create_window_object(void *object_addr, struct S_func_80035484_4 *model, struct S_func_80035484_5 *config);
+void create_window_object(void *object_addr, struct S_func_80035484_4 *model, struct ScriptController *config);
 
 /* create_window_overlay_object.c */
 void create_window_overlay_object(void *node_addr, void *display, struct MessageWindowImage *image, s32 *state_ref, s32 option, u8 *owner);

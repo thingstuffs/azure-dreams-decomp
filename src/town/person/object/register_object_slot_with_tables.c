@@ -18,8 +18,8 @@ typedef struct {
 
 
 /*
- * Installs message_motion_type_a and D_800C3438, stores the four supplied data pointers, and
- * registers the object header in object_index_slots.
+ * Installs update_object_position_or_cleanup and initialize_person_object, stores the supplied
+ * tables and descriptor, and registers the node in object_index_slots.
  */
 void register_object_slot_with_tables(TownObjectRecord *object, s32 slot_index, void *field_58_value, void *field_5c_value, void *field_7c_value,
     void *field_80_value)

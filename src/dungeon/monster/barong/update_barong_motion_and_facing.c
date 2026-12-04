@@ -82,7 +82,7 @@ void update_barong_motion_and_facing(ActorRecord *body, ObjectPosition *motion, 
             u8 *tile_map = *(unsigned char **)&sprite->frameTable;
             if (tile_map != 0) {
                 select_indirect_table_entry(sprite, tile_map[direction_index],
-                              sprite->unk_04);
+                              sprite->frame_index);
             }
             body->sprite_direction = direction;
         }

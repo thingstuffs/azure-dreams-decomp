@@ -153,7 +153,7 @@ top:
                 (*(u8 **)&aux->frameTable) = start_sequence;
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
                 frame = sequence_index + start_sequence;
-                select_sprite_entry(aux, *frame, aux->unk_04);
+                select_sprite_entry(aux, *frame, aux->frame_index);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;
@@ -198,7 +198,7 @@ top:
                 (*(u8 **)&aux->frameTable) = event_sequence;
                 sequence_index = ((*angle_base + actor->facing + 0x100) >> 9) & 7;
                 frame = sequence_index + event_sequence;
-                select_sprite_entry(aux, *frame, aux->unk_04);
+                select_sprite_entry(aux, *frame, aux->frame_index);
                 entity->action_phase++;
                 entity->action_timer = 0;
                 break;

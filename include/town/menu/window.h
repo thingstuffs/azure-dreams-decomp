@@ -128,8 +128,6 @@ typedef struct func_800A10FC_S_8009E85C_6 {
 typedef struct TownWindowItemRecord { u8 pad_00[0x14]; u8 unk_14; u8 pad_15[0x37]; u8 kind; u8 type; s8 value; u8 monster_index; } TownWindowItemRecord;
 
 #define NULL 0
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define FIELD(base, type, offset) (*(type *)((u8 *)(base) + (offset)))
 #define TOWN_SYSTEM_SCRATCH ((func_8009FE60_TownSystemScratch *)0x80016000U)
 #define TB(idx, off) (D_80010000[(idx) * 4 + (off)])
 
@@ -173,8 +171,6 @@ s32 check_four_vector_half_turn_gaps();
 extern void *allocate_list_node(s32 size, void *template);
 struct S_8008B23C_0;
 extern void ensure_packed_resource_list(struct S_8008B23C_0 *entries_in);
-void select_sprite_entry(void *object, s16 table_index, s16 entry_index);
-void func_80047784(SpriteFrameState *object, s16 table_index, s16 entry_index);
 void unlink_node_if_registered(void *block_data);
 #include "town/player/state.h"
 void register_node_if_unregistered(void *block_data, void *registration_id);

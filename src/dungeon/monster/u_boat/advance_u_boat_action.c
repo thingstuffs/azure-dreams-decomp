@@ -127,7 +127,7 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
             0);
         entity->flags1C = ((entity->flags1C) | (0x40000));
         if (sprite->flags & 0x8000) {
-            action->unk_8C.address = uboat_behavior_entry;
+            action->unk_8C.handler = update_actor_turn_and_action;
             return;
         }
         {
@@ -142,7 +142,7 @@ void advance_u_boat_action(ActorRecord *action, ObjectPosition *context, SpriteF
             return;
         }
         g_dungeon_status.activity_counts.parts.pending_action_count--;
-        action->unk_8C.address = uboat_behavior_entry;
+        action->unk_8C.handler = update_actor_turn_and_action;
         return;
     default:
         return;

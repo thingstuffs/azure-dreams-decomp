@@ -2,7 +2,7 @@
 #include "dungeon/monster/ghosh.h"
 #include "m2c_compat.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Clear the current object's two state fields. */
 void clear_ghosh_scripted_action(void) {

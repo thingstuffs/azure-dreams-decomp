@@ -86,7 +86,7 @@ void create_picket_held_item_sprite(ObjectPosition *source, Rec_func_800AD058_ar
             sprite->unk_08 = (s32)texture;
             record_byte = record->unk_24;
         } else {
-            texture = (void *)lookup_item_category_mapped_value((appearance->carried_item.kind),
+            texture = lookup_item_category_mapped_value((appearance->carried_item.kind),
                           (appearance->carried_item.subtype));
             sprite->unk_08 = (s32)texture;
             record_byte = record->unk_24;

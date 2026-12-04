@@ -38,22 +38,6 @@ typedef struct {
     s8 green;
     s8 blue;
 } dungeon_setup_80283000_ColorState;
-typedef struct {
-    u32 unk00;
-    u8 pad04[0x10];
-    u16 unk14;
-    u16 unk16;
-    u16 unk18;
-    u16 unk1A;
-    u16 unk1C;
-    u16 unk1E;
-} dungeon_setup_802831D8_InitBlock;
-typedef struct {
-    u8 pad00[0xA8];
-    u32 unkA8;
-    u8 padAC[0x130];
-    dungeon_setup_802831D8_InitBlock unk1DC;
-} dungeon_setup_802831D8_GlobalState;
 typedef struct dungeon_setup_8028325C_S_8001625C_2 {
     u8 pad_00[0x4];
     s32 unk_04;
@@ -190,17 +174,6 @@ typedef union
     dungeon_setup_80284068_Cursor *entry;
 }
 dungeon_setup_80284068_CursorPtr;
-typedef struct dungeon_setup_802842A0_S_800172A0_3 {
-    void * unk_00;
-    u8 pad_04[0x8];
-    void * unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    u8 pad_1C[0x8];
-    s16 unk_24;
-    s16 unk_26;
-} dungeon_setup_802842A0_S_800172A0_3;
 extern u8 monster_spawn_records;
 extern dungeon_setup_80283000_ColorState lower_draw_context;
 extern u8 D_80080AA0[16];
@@ -239,11 +212,11 @@ extern void zero_words(void *dst, s32 count);
 extern s16 select_dungeon_spawn_tile(u8 *, u8 *); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */
 extern s32 test_resident_bit(s16 value);
 extern s32 func_80033BC0(s32);
-extern void set_record_integer_tile_center(void *, u8, u8);
+#include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern void restore_inventory_and_familiars(void *, void *, u8, u8);
 #include "engine/texture.h"
 extern s32 get_entity_effect_value(void *, s32);
-extern void select_record_entry_and_value(void *, void *, s32);
+#include "shared/sprite_source.h"
 #include "dungeon/effect/tracked_sprite.h"
 extern s8 find_active_rect_containing_point(s32, s32, void *, u16); /* Unprototyped: retail call passes more arguments than the callee reads */
 extern void process_global_buffer_and_submit(void);

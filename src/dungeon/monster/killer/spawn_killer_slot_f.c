@@ -23,7 +23,7 @@
 
 
 /* Creates a dungeon object and initializes its kind flags and part parameters. */
-/* Creates Killer with default frames at D_8016E038, applies spawn flags, and attempts valid tile
+/* Creates Killer with default frames at killer_slot_f_default_frames, applies spawn flags, and attempts valid tile
  * placement. */
 void *spawn_killer_slot_f(s16 kind_flags, s32 part_value_24, s32 part_value_25, s16 part_value_0a)
 {
@@ -85,7 +85,7 @@ void *spawn_killer_slot_f(s16 kind_flags, s32 part_value_24, s32 part_value_25, 
         initialize_actor_sprite_and_animation(obj, part_a, part_b, kind_flags);
         actor->action_id = 0xFF;
         actor->route_room = -1;
-        actor->unk_8C.address = &killer_slot_f_action_address;
+        actor->unk_8C.handler = update_dungeon_entity_action_and_facing;
         try_move_actor_to_valid_position(actor, part_a, part_b, work);
     }
     return work;

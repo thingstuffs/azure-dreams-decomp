@@ -7,7 +7,7 @@
 #include "town/scene/event.h"
 #include "town/shop.h"
 
-/* Checks whether the selected entry is 8 or 9 and get_record_value_tier returns zero. */
+/* Checks whether the selected entry is 8 or 9 and query_priority_event_state returns zero. */
 s32 check_selected_entry_8(S_80017EB8_0 *position) {
     s32 entry_value;
     u8 column;

@@ -35,7 +35,7 @@ typedef struct Row_818A4A64_S_818A4A64_2 {
     u16 unk_06;
     u8 pad_08[0x2];
     u16 unk_0A;
-} Row_818A4A64_S_818A4A64_2;   /* arg1 in func_80024264 */
+} Row_818A4A64_S_818A4A64_2;
 
 /* Creates an object, initializes its rendering state, and copies its position. */
 
@@ -46,7 +46,7 @@ typedef struct Row_818A4B40_S_818A4B40_0 {
     u16 unk_08;
     u16 unk_0A;
     u16 unk_0C;
-} Row_818A4B40_S_818A4B40_0;   /* arg0 in func_80024340 */
+} Row_818A4B40_S_818A4B40_0;
 
 typedef struct Row_818A4B40_S_818A4B40_1 {
     u8 pad_00[0x14];
@@ -71,7 +71,7 @@ typedef struct Row_818A4CA0_S_818A4CA0_1 {
     u16 unk_08;
     u16 unk_0A;
     u16 unk_0C;
-} Row_818A4CA0_S_818A4CA0_1;   /* arg0 in func_800244A0 */
+} Row_818A4CA0_S_818A4CA0_1;
 
 
 /* Create a sprite effect at a random offset from the supplied position. */

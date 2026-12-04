@@ -98,7 +98,7 @@ void update_actor_callbacks_movement_and_terrain(ActorRecord *body, ObjectPositi
             if (body->sprite_direction != view_direction) {
                 select_indirect_table_entry(sprite_arg,
                     *(((u8 *)sprite_arg->frameTable) + view_direction),
-                    sprite_arg->unk_04);
+                    sprite_arg->frame_index);
                 body->sprite_direction = view_direction;
             }
             if (dir_sprite_flag[view_direction] != 0) {

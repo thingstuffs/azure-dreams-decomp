@@ -24,18 +24,16 @@ extern u8 player_carry_frames[8];
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern s16 classify_adjacent_tile_height(s16, void *,struct SpriteFrameState *, s16, s32);
 
-/* Synthetic batch key: func_800869DC; true rowbase link symbol: try_move_carrying_player. */
 /* Attempts a move and updates the actor position, animation, and movement state. */
-void try_move_carrying_player(ActorRecord *controller, void *actor_id, SpriteFrameState *actor, ActorRecord *actor_data) {
+void try_move_carrying_player(ActorRecord *controller, ObjectPosition *motion, SpriteFrameState *actor, ActorRecord *actor_data) {
     GameWork *dungeon_state;
     s16 move_result;
     u8 direction_index;
     u8 tile_x;
 
     dungeon_state = &g_game_work;
-    move_result = classify_adjacent_tile_height(actor_data->facing, actor_id, actor,
+    move_result = classify_adjacent_tile_height(actor_data->facing, motion, actor,
                            actor_data->ground_height, 0x20);
 
     if (move_result > 0) {
@@ -73,7 +71,7 @@ void try_move_carrying_player(ActorRecord *controller, void *actor_id, SpriteFra
         } else {
             controller->action_state_flags |= 0xC;
             actor->flags |= 0x4000;
-            check_tile_entry_at_adjusted_height(controller, actor_id, actor, actor_data);
+            check_tile_entry_at_adjusted_height(controller, motion, actor, actor_data);
             if (move_result == 2) {
                 controller->action_phase = 8;
             }
@@ -94,7 +92,7 @@ void try_move_carrying_player(ActorRecord *controller, void *actor_id, SpriteFra
     }
 
     clear_pending_action_event();
-    check_tile_entry_at_adjusted_height(controller, actor_id, actor, actor_data);
+    check_tile_entry_at_adjusted_height(controller, motion, actor, actor_data);
     actor_data->flags1C |= ACTOR_REFRESH_GROUND;
     g_dungeon_status.flags |= 0x812;
 }

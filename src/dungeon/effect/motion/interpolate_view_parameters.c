@@ -18,72 +18,70 @@ void (*const D_80024000)(TargetedDamageSpell *action, ObjectPosition *motion, Sp
 
 /* Eases the camera toward its tracked object, blends the vertical view offset, and damps horizontal
    view offsets. */
-void interpolate_view_parameters(void *tracker) {
+void interpolate_view_parameters(TrackedCameraWork *tracker) {
     s16 blend_ticks;
     s16 next_ticks;
-    Row_81916800_S_81916800_2 *target_values;
+    ObjectPosition *target_values;
     GameView *blend_state;
-    Row_81916800_S_81916800_3 *third_pending;
 
-    blend_ticks = (*(s16 *)((u8 *)tracker + 0x24));
+    blend_ticks = tracker->transition_frames_left;
     blend_state = &g_game_work.view;
     if (blend_ticks > 0) {
-        blend_state->view_offset.parts.view_offset_z = (u16) ((u16)blend_state->view_offset.parts.view_offset_z) + ((s32) ((*(s16 *)((u8 *)tracker + 0x26))
+        blend_state->view_offset.parts.view_offset_z = (u16) ((u16)blend_state->view_offset.parts.view_offset_z) + ((s32) (tracker->target_view_offset_z
             - blend_state->view_offset.parts.view_offset_z) / blend_ticks);
     }
-    next_ticks = (u16) (*(s16 *)((u8 *)tracker + 0x24)) - 1;
-    (*(s16 *)((u8 *)tracker + 0x24)) = next_ticks;
+    next_ticks = (u16) tracker->transition_frames_left - 1;
+    tracker->transition_frames_left = next_ticks;
     if (next_ticks < -0x80) {
-        (*(s16 *)((u8 *)tracker + 0x24)) = -0x80;
+        tracker->transition_frames_left = -0x80;
     }
     if (camera_transition_timer != 0) {
         camera_transition_timer--;
     }
-    (*(u16 *)((u8 *)tracker + 4)) = (u16) ((Row_81916800_S_81916800_4 *)(*(void **)((u8 *)tracker + 0xC)))->unk_02;
-    target_values = (*(void **)((u8 *)tracker + 0xC));
-    (*(u16 *)((u8 *)tracker + 6)) = (u16) target_values->unk_06;
-    (*(u16 *)((u8 *)tracker + 8)) = (u16) target_values->unk_0A;
-    blend_state->camera_position.camera_position_x = (u16) ((u16)blend_state->camera_position.camera_position_x) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 4))
+    tracker->target_x = tracker->target->x.w.i;
+    target_values = tracker->target;
+    tracker->target_y = target_values->y.w.i;
+    tracker->target_z = target_values->z.w.i;
+    blend_state->camera_position.camera_position_x = (u16) ((u16)blend_state->camera_position.camera_position_x) + ((s32) (tracker->target_x
         - blend_state->camera_position.camera_position_x) >> 2);
-    blend_state->camera_position.camera_position_y = (u16) ((u16)blend_state->camera_position.camera_position_y) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 6))
+    blend_state->camera_position.camera_position_y = (u16) ((u16)blend_state->camera_position.camera_position_y) + ((s32) (tracker->target_y
         - blend_state->camera_position.camera_position_y) >> 2);
-    third_pending = (Row_81916800_S_81916800_3 *)camera_z_ease_pending_flag;
-    if (third_pending->unk_00 != 0) {
-        blend_state->camera_position.camera_position_z = (u16) ((u16)blend_state->camera_position.camera_position_z) + ((s32) ((s16) (*(u16 *)((u8 *)tracker + 8))
+    if (camera_z_ease_pending_flag[0] != 0) {
+        blend_state->camera_position.camera_position_z = (u16) ((u16)blend_state->camera_position.camera_position_z) + ((s32) (tracker->target_z
             - blend_state->camera_position.camera_position_z) >> 2);
     }
-    third_pending->unk_00 = blend_state->camera_position.camera_position_z != (s16) (*(u16 *)((u8 *)tracker + 8));
+    camera_z_ease_pending_flag[0] = blend_state->camera_position.camera_position_z != tracker->target_z;
     blend_state->view_offset.parts.view_offset_x = (u16) ((s32) (((u16)blend_state->view_offset.parts.view_offset_x) << 0x10) >> 0x12);
     blend_state->view_offset.parts.view_offset_y = (u16) ((s32) (((u16)blend_state->view_offset.parts.view_offset_y) << 0x10) >> 0x12);
 }
 
 /* Sets camera tracking mode 12, its target and timing, installs the tracking callback, and returns
    change flags. */
-s32 begin_view_parameter_transition(s32 unused, s32 request_id, s32 request_value, s16 request_param) {
+s32 begin_view_parameter_transition(ObjectNodeHeader *unused, ObjectPosition *request_id, s32 request_value, s16 request_param) {
     GameView *state = &g_game_work.view;
-    Row_8191696C_S_8191696C_state *dispatch = (Row_8191696C_S_8191696C_state *)&state->slot[0].unk_04;
+    TrackedCameraWork *dispatch = (TrackedCameraWork *)&state->slot[0].unk_04;
     void *payload_start = ((u8 *)&state->slot[0].unk_04 + 4);
     s16 saved_value;
-    s32 prev_request_id;
+    ObjectPosition *prev_request_id;
     s32 change_flags;
 
-    prev_request_id = dispatch->unkC4;
-    dispatch->unkC4 = request_id;
-    dispatch->unkE0 = 0;
-    dispatch->field_B8 = payload_start;
+    prev_request_id = dispatch->target;
+    dispatch->target = request_id;
+    dispatch->unk_28 = 0;
+    dispatch->payload_start = payload_start;
     saved_value = request_value;
     change_flags = prev_request_id != request_id;
-    if (dispatch->unkCC != 9) {
+    if (dispatch->mode != 9) {
         change_flags |= 2;
     }
-    dispatch->unkCC = 0xC;
-    dispatch->unkD0 = 0;
-    dispatch->unkDE = request_param;
+    dispatch->mode = 0xC;
+    dispatch->unk_18 = 0;
+    dispatch->target_view_offset_z = request_param;
     state->slot[0].callback = view_interpolation_update_address;
     if (change_flags & 1) {
         camera_transition_timer = saved_value;
     }
-    dispatch->unkDC = request_value;
+    dispatch->transition_frames_left = request_value;
     return change_flags;
 }
 
@@ -153,19 +151,19 @@ void *create_blue_decelerating_sprite(TargetedDamageSpell *owner, ObjectPosition
     return NULL;
 }
 
-/* Queues a translucent screen polygon with a countdown-dependent edge and removes the controller when
-   the count ends. */
-void queue_screen_flash_tile(void *context, s32 unused, Row_81916C1C_Arg81916C1C *countdown)
+/* Queues a translucent full-screen tile whose red and green levels depend on the countdown, and removes
+   the controller when the count ends. */
+void queue_screen_flash_tile(ScreenFlashBody *flash, ObjectPosition *unused, SpriteFrameState *sprite)
 {
-    Row_81916C1C_Inner81916C1C *tick_state;
+    TargetedDamageSpell *owner;
     GpuContext *render_state;
     Row_81916C1C_Prim81916C1C *prim;
     s32 step;
     s8 x_value;
     s8 remaining;
 
-    tick_state = *(Row_81916C1C_Inner81916C1C **)context;
-    tick_state->counter++;
+    owner = flash->owner;
+    owner->active_child_count++;
     render_state = g_game_work.draw_buffer;
     prim = render_state->packetCursor;
     render_state->packetCursor = prim + 1;
@@ -173,7 +171,7 @@ void queue_screen_flash_tile(void *context, s32 unused, Row_81916C1C_Arg81916C1C
     prim->x2 = 0;
     prim->y2 = 0;
     prim->y3 = 0xE0;
-    step = countdown->count;
+    step = (s8)sprite->frame_ticks;
     prim->y0 = 0xC0;
     x_value = -0x40 - step * 0x30;
     prim->x1 = x_value;
@@ -181,22 +179,24 @@ void queue_screen_flash_tile(void *context, s32 unused, Row_81916C1C_Arg81916C1C
     SetTile(prim, step);
     prim->flags |= 2;
     AddPrim(&g_game_work.draw_buffer->orderTag[GPU_ORDER_DEPTH_BASE], prim);
-    remaining = (u8)countdown->count - 1;
-    countdown->count = remaining;
+    remaining = sprite->frame_ticks - 1;
+    sprite->frame_ticks = remaining;
     if ((remaining << 24) == 0) {
-        *(u16 *)((u8 *)context - 2) |= NODE_REMOVE;
+        NODE_HEADER(flash)->flags |= NODE_REMOVE;
         object_flag_block.flags |= OBJECT_REMOVE_PENDING;
     }
 }
 
-void create_translucent_screen_quad(s32 initial_value) {
-    Row_81916D2C_S_8002452C_0 *object;
+void create_translucent_screen_quad(TargetedDamageSpell *owner) {
+    ObjectNodeHeader *object;
+    ScreenFlashBody *flash;
 
     object = allocate_flagged_object_node(0x212);
     if (object != NULL) {
-        object->unk_10 = &D_8002441C;
-        ((ObjectNodeHeader *)object)->sprite->frame_ticks = 4;
-        object->unk_20 = initial_value;
+        object->update_callback = &D_8002441C;
+        object->sprite->frame_ticks = 4;
+        flash = NODE_BODY(object);
+        flash->owner = owner;
     }
 }
 

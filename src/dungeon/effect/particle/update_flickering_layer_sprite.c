@@ -8,7 +8,7 @@
 #include "sdk/libc.h"
 #include "dungeon/effect/particle.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 s32 func_80167088(s32 limit);                         /* extern */
 
 /* Scale effect channels by remaining lifetime, randomize flags, and mark expiration. */

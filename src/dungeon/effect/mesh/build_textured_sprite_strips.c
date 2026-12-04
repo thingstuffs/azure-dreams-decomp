@@ -80,7 +80,7 @@ void try_halve_actor_counter(ActorRecord *entity, s32 chance, void *unused_conte
     adjust_source_value_and_finalize(effect_input, counter_halve_failed_message);
     create_actor_value_popup(0x53, entity, -1, 1);
 }
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Build textured sprite strips and append their packets to the ordering table. */
 void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *sprite, u32 *ordering_table, s32 draw_mode) {
@@ -457,6 +457,7 @@ void build_textured_sprite_strips(void *screen_pos, TravelingSpriteEffectBody *s
         packet = (POLY_FT4 *)((u8 *)packet + sizeof(DR_PRIO));
         *restore_link = (*restore_link & 0xFF000000) | (s32) restore_packet;
     }
+    /* The preceding packet link leaves restore_packet available. The SDK PopMatrix takes no arguments. */
     PopMatrix();
     {
         GameWork *state_slot = state_page;
@@ -555,7 +556,7 @@ void draw_clipped_sprite_strips(TravelingSpriteEffectBody *draw_data, ScreenRect
 }
 #include "shared/entity.h"
 
-/* Retail 81905564 (draw_linked_brightness_points): projects each linked point and queues a brightness-scaled shaded tile
+/* Projects each linked point and queues a brightness-scaled shaded tile
  * followed by a draw-mode packet for it. */
 s32 draw_linked_brightness_points(PointRecord *first_point, ObjectPosition *first_position)
 {
@@ -666,7 +667,7 @@ void raise_effect_to_height_limit(PointRecord *object, ObjectPosition *source)
     }
 }
 
-/* Retail 81905880 (spawn_jittered_rising_tile_effect): spawn an effect object under the parent node, placed at the parent's
+/* Spawn an effect object under the parent node, placed at the parent's
  * position plus a random jitter (0..31 per axis) and the given offsets (minus half the jitter range). */
 void spawn_jittered_rising_tile_effect(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
                    s16 offset_y, s16 offset_z) {

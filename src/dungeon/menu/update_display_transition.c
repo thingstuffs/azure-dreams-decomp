@@ -3,7 +3,7 @@
 #include "shared/record_ptrs.h"
 #include "dungeon/menu.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 void *create_label_glyph_entries();                    /* extern */
 u32 strlen();                             /* extern */
 typedef struct S_800DC1F8_0 {

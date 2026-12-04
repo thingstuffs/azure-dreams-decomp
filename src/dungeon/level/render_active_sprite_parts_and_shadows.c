@@ -7,7 +7,7 @@
 #else
 #define GEOM_SIDE_EFFECTS() (GeomSideEffects){}
 #endif
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "slus/data.h"
 #include "shared/game_work.h"

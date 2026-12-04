@@ -16,7 +16,7 @@
 
 
 
-   /* ((S_80092018_0 *)arg0)->unk_124 in update_player_push */
+   /* The player push update reads the attached object from the player record. */
 
 s32 has_action_input_without_modifier(); /* Unprototyped: zero or one argument; retail replaces all incoming argument registers. */
 

@@ -62,7 +62,7 @@ void create_brief_randomized_particle(S_80026978_1 *origin)
         sprite->scale_y = 0x1000;
         sprite->scale_x = 0x1000;
         sprite->source = tako_particle_sprite_data;
-        sprite->unk_04 = 0;
+        sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = color;
         sprite->flags = sprite->flags | 0xC;

@@ -21,7 +21,7 @@ void update_throw_carried_object(ActorRecord *actor, ObjectPosition *motion, Spr
 
 /* dungeon/player/object/can_entity_gain_level.c */
 u32 check_entity_interaction_compatibility(void *entity, ActorRecord *other_entity);
-void set_record_integer_tile_center(ObjectPosition *record, s32 tile_x, s32 tile_y);
+#include "dungeon/player/object/set_record_integer_tile_center_api.h"
 
 /* Owner declarations appended by tools/headers (append-only; the lines above are hand-kept). */
 

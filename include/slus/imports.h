@@ -3,9 +3,9 @@
 
 #include "common.h"
 
-/* Functions exported by the resident SLUS program to overlays. */
-extern void advance_sprite_animation_and_textures(void *);
+#include "engine/graphics/sprite_animation.h"
 
+/* Functions exported by the resident SLUS program to overlays. */
 struct ObjectNodeHeader;
 void unlink_node(struct ObjectNodeHeader *node);
 

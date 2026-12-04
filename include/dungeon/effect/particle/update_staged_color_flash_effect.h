@@ -75,7 +75,7 @@ typedef struct S_81844800_12 {
 typedef struct S_81844800_16 {
     u8 pad_00[0x8];
     void * unk_08;
-} S_81844800_16;   /* ((S_81844800_10 *)base_before)->unk_0C in func_80024020 */
+} S_81844800_16;
 
 
 typedef struct Vec3 {

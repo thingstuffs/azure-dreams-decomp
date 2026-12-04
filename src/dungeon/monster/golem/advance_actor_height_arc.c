@@ -173,7 +173,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
     {
         s32 direction;
 
-        if (((record->unk_04 == 0xC) &&
+        if (((record->frame_index == 0xC) &&
              (record->flags & 0x1000)) ||
             (record->flags & 0xE000)) {
             if (resolve_attack_damage_and_effects(actor, record, actor->facing, 1) != 0) {
@@ -182,7 +182,7 @@ void advance_actor_height_arc(ActorRecord *action, ObjectPosition *motion, Sprit
             }
         }
 
-        if (((record->unk_04 == 0x14) &&
+        if (((record->frame_index == 0x14) &&
              (record->flags & 0x1000)) ||
             (record->flags & 0xE000)) {
             if (action->unk_AC.parts.motion_flag == 0) {

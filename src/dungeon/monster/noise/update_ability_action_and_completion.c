@@ -21,7 +21,7 @@
 #include "dungeon/actor.h"
 #include "dungeon/monster/noise/move_fade_and_accelerate_effect.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 void noise_ability_resume_address(ActorRecord *motion, ObjectPosition *render_ctx, SpriteFrameState *map_entity, ActorRecord *actor);
 extern u8 noise_direction_frames[9];
 

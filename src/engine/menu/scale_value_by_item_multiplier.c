@@ -5,7 +5,7 @@
 
 /*
  * Adds the unsigned base shifted right two bits times the slot snapshot byte +0x11 multiplier
- * selected by the low five bits of field_3.
+ * selected by the low five bits of entry_selector->flags.
  */
 s32 scale_value_by_item_multiplier(u32 base_value, DungeonItemEntry *entry_selector) {
     TownSlotSnapshot *table = GAME_STATE->item_monsters;

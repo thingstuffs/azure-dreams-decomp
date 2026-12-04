@@ -4,7 +4,7 @@
 #include "town/data.h"
 
 
-/* Stores the supplied value in D_80019BC0. */
+/* Stores the supplied value in scene_stored_handler_value. */
 void set_scene_handler_value_c(s32 handler_value) {
     scene_stored_handler_value = handler_value;
 }

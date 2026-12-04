@@ -48,7 +48,7 @@ typedef struct TrapFadeWork {
 void fade_trap_color_to_black(TrapFadeWork *fade, void *unused, SpriteFrameState *color);
 
 typedef struct TrapOwnedTimedEffectBody {
-    void *owner;
+    ActorRecord *owner;
     u8 pad_04[2];
     u16 ticks_remaining;
 } TrapOwnedTimedEffectBody;

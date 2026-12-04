@@ -4,7 +4,7 @@
 
 extern s16 D_80016498;
 
-/* Returns whether func_800198D0 accepts D_80016498, skipping the test when scene_choice_index is 3. */
+/* Returns whether get_script_flag_mask accepts D_80016498, skipping the test when scene_choice_index is 3. */
 s32 test_flag_unless_choice_3(void) {
     s32 check_passed;
 

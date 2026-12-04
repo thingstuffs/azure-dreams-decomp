@@ -98,7 +98,7 @@ void *find_adjacent_actor(ActorRecord *entity, u16 x, u16 y);
 u8 *find_monster_entry_by_type_and_id(s16 entry_id, s32 entry_type);
 struct DungeonRoomEntry;
 struct DungeonRoomEntry *get_active_room_entries(s16 entry_index);
-struct ovl_1830850_81811168_DungeonObj81811168 *create_item_window(s32 parent_obj, s32 initial_value, s32 text_addr);
+struct ovl_1830850_81811168_DungeonObj81811168 *create_item_window(struct ObjectNodeHeader *parent, s32 initial_value, char *text);
 void *probe_directional_neighbor(void *entity, s32 x, s32 y, u32 direction);
 u8 *append_item_reveal_text(struct Object *object, u8 *input_value);
 void *teleport_familiar_near_player(void *object, s16 action_arg);

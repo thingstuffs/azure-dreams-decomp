@@ -28,10 +28,8 @@ extern u8 active_actor_command_code[];
 #include "dungeon/player/position.h"
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-extern s16 classify_adjacent_tile_height();
-
 /* Update movement state, position, and animation from the movement result. */
-void try_move_player(ActorRecord *move_state, s32 actor_id, SpriteFrameState *sprite, EntityRec *actor) {
+void try_move_player(ActorRecord *move_state, ObjectPosition *motion, SpriteFrameState *sprite, ActorRecord *actor) {
     GameWork *dungeon_state = &g_game_work;
     u8 *alt_anim;
     DungeonGlobalStatus *flags;
@@ -43,8 +41,8 @@ void try_move_player(ActorRecord *move_state, s32 actor_id, SpriteFrameState *sp
     s32 actor_flags;
     u16 blocked_ticks;
 
-    move_result = classify_adjacent_tile_height(actor->facing, actor_id, sprite,
-                                actor->unk_88, 0x20);
+    move_result = classify_adjacent_tile_height(actor->facing, motion, sprite,
+                                actor->ground_height, 0x20);
     if (move_result > 0) {
         move_state->action_phase = 0;
         update_map_cell_flags_with_item_limit(sprite->tile_x, sprite->tile_y, 0x300);
@@ -80,8 +78,8 @@ void try_move_player(ActorRecord *move_state, s32 actor_id, SpriteFrameState *sp
 
         check_flags = &g_dungeon_status;
         if ((check_flags->flags & 0x80) || (move_result == 1)) {
-            process_unflagged_linked_entries_alt(actor->unk_5C);
-            process_unflagged_linked_entries(actor->unk_5C);
+            process_unflagged_linked_entries_alt(actor->next_actor_header);
+            process_unflagged_linked_entries(actor->next_actor_header);
             if (!(check_flags->flags & 0x80) &&
                 ((active_actor_command_code[0] == 8) || (active_actor_command_code[0] == 0))) {
                 if (sprite->frameTable != player_push_start_frames) {
@@ -104,11 +102,11 @@ void try_move_player(ActorRecord *move_state, s32 actor_id, SpriteFrameState *sp
             } else if ((move_result == 2) || (move_result == 4)) {
                 move_state->action_phase = 8;
             }
-            check_tile_entry_at_adjusted_height(move_state, actor_id, sprite, actor);
+            check_tile_entry_at_adjusted_height(move_state, motion, sprite, actor);
             D_80083464[0] = 8;
             if (sprite->frameTable == player_push_start_frames) {
                 sprite->flags |= 0x6000;
-                update_player_height_step(move_state, actor_id, sprite, actor);
+                update_player_height_step(move_state, motion, sprite, (EntityRec *)actor);
             } else {
                 sprite->frameTable = actor_attack_frames;
                 set_sprite_animation_frame(
@@ -119,7 +117,7 @@ void try_move_player(ActorRecord *move_state, s32 actor_id, SpriteFrameState *sp
             }
             move_state->action_id = 0x10;
             {
-                register EntityRec *flag_actor;
+                register ActorRecord *flag_actor;
                 flag_actor = actor;
                 flag_actor->flags1C |= ACTOR_REFRESH_GROUND;
             }
@@ -134,7 +132,7 @@ void try_move_player(ActorRecord *move_state, s32 actor_id, SpriteFrameState *sp
                 (blocked_ticks = move_state->action_timer + 1,
                  move_state->action_timer = blocked_ticks,
                  (s16)blocked_ticks >= 0x15)) {
-                begin_player_push(move_state, actor_id, sprite, actor, (s32)move_result);
+                begin_player_push(move_state, motion, sprite, actor, (s32)move_result);
                 if (move_state->action_phase >= 0x10) {
                     actor->flags1C |= ACTOR_REFRESH_GROUND;
                     return;
@@ -161,7 +159,7 @@ void try_move_player(ActorRecord *move_state, s32 actor_id, SpriteFrameState *sp
     flags_2 = &g_dungeon_status;
     flags_2->flags |= 0x812;
     clear_pending_action_event();
-    check_tile_entry_at_adjusted_height(move_state, actor_id, sprite, actor);
+    check_tile_entry_at_adjusted_height(move_state, motion, sprite, actor);
     if (!(system_update_flags & 8)) {
         return;
     }

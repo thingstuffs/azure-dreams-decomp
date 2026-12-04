@@ -9,8 +9,8 @@
 
 
 /*
- * Initializes entries from offset_target_motion_heading_entries, clears the indexed object slot, and installs func_800CC644
- * with count 120.
+ * Initializes offset_target_motion_heading_entries, clears the indexed object slot and installs
+ * move_toward_offset_target with count 120.
  */
 void initialize_offset_target_entry_group(TownObjectRecord *object, struct ObjectPosition *unused_position, SpriteFrameState *output)
 {

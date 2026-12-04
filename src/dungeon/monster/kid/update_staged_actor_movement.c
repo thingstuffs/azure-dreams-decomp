@@ -44,7 +44,6 @@ typedef struct S_80172790_3 {
 } S_80172790_3;   /* part in update_staged_actor_movement */
 
 #include "dungeon/data.h"
-extern u8 kid_action_resume_address[];
 
 /* Updates an actor's staged movement, particle effects, and return to its tile. */
 /* Animates a backward leap and forward strike with particle trails, resolves damage, then recenters and
@@ -140,7 +139,7 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
                 (*(u16 *)((u8 *)sprite + 0x14)) |= 0xC;
                 sprite_params = *(s32 *)(sprite_data + 4);
                 color |= 0xC0C0;
-                sprite->unk_04 = 0;
+                sprite->frame_index = 0;
                 sprite->frame_ticks = 0;
                 (*(s32 *)((u8 *)sprite + 0xC)) = color;
                 sprite->source = sprite_params;
@@ -250,7 +249,7 @@ void update_staged_actor_movement(ActorRecord *action, ObjectPosition *motion, S
         actor->flags1C |= 0x40000;
         set_record_integer_tile_center(motion, tile->tile_x, tile->tile_y);
         spend_actor_mp(actor, 0x100);
-        action->unk_8C.address = kid_action_resume_address;
+        action->unk_8C.handler = update_kid_behavior;
         g_dungeon_status.active_actor = 0;
         advance_status_timers(actor);
         motion->velocity_z.v = 0;

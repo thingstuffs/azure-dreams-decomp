@@ -56,7 +56,7 @@ void *create_item_object_at(S_800A027C_5 *config, ObjectPosition *position) {
     if (type == 0x12 && type == state->unk_4D) {
         render->source = &item_effect_descriptor;
     } else {
-        render->source = (void *)(unsigned long)(u32)lookup_item_category_mapped_value(state->unk_4D, state->unk_4C);
+        render->source = lookup_item_category_mapped_value(state->unk_4D, state->unk_4C);
     }
     object->update_callback = &dispatch_object_or_switch_alternate_state;
     start_item_object_motion((S_800A022C_2 *)state, (S_800A022C_0 *)state, coords, render);

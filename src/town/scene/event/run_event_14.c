@@ -3,7 +3,7 @@
 #include "town/player/state.h"
 
 
-/* Calls func_800198D0 with argument 0x14. */
+/* Queries the sn_open_sekkyo_end script flag. */
 void run_event_14(void) {
     get_script_flag_mask(sn_open_sekkyo_end);
 }

@@ -75,7 +75,7 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
     direction_index = bob_step;
     if (actor->sprite_direction != direction_index) {
         select_indirect_table_entry(sprite, *((u8 *) ((sprite->frameTable) + direction_index)),
-            sprite->unk_04);
+            sprite->frame_index);
         actor->sprite_direction = bob_step;
     }
     if (dir_sprite_flag[direction_index] != 0) {
@@ -106,11 +106,11 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         if (physics_flags) {
             if ((!((sprite->flags) & 0x40))
                 && ((sprite->frameTable) == kewne_direction_frames)) {
-                if ((*(u16 *)&sprite->unk_04) == 0x100) {
+                if ((*(u16 *)&sprite->frame_index) == 0x100) {
                     actor->unk_9E = 0;
                     actor->unk_A0.value = 0;
                 }
-                if (((u32) ((((u8)(sprite->unk_04))) - 1)) < 4) {
+                if (((u32) ((((u8)(sprite->frame_index))) - 1)) < 4) {
                     s16 bob_tick = actor->unk_9E;
                     actor->unk_9E++;
                     actor->unk_A0.value += rsin(bob_tick * 0xAA) << 5;
@@ -163,11 +163,11 @@ void update_kewne_actor(ActorRecord *actor, ObjectPosition *position, SpriteFram
         }
         else {
             if ((!((sprite->flags) & 0x40)) && ((sprite->frameTable) == kewne_direction_frames)) {
-                if ((*(u16 *)&sprite->unk_04) == 0x100) {
+                if ((*(u16 *)&sprite->frame_index) == 0x100) {
                     actor->unk_9E = 0;
                     actor->unk_A0.value = 0;
                 }
-                if (((u32) ((((u8)(sprite->unk_04))) - 1)) < 4) {
+                if (((u32) ((((u8)(sprite->frame_index))) - 1)) < 4) {
                     s16 bob_tick = actor->unk_9E;
                     actor->unk_9E++;
                     actor->unk_A0.value += rsin(bob_tick * 0xAA) << 5;

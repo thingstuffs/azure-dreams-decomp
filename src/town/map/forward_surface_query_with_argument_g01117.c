@@ -2,6 +2,7 @@
  * Original-file evidence: inferred (adjacency/recipe/locality), inferred-weak - CL:town/func_8008F958, CL:town/func_8008FE64, CL:town/func_80090320, CL:town/func_80090854, CL:town/func_80090D8C, CL:town/func_800912C0, PD:town/engine:800FE480, PD:town/engine:800FE484.
  */
 #include "town/map/forward_surface_query_with_argument_g01117.h"
+#include "sdk/libc.h"
 
 /* Pass the signed position components and plane output to the height query. */
 s16 find_min_qualifying_plane_height_at(SignedPositionView *record, void **plane_out) {
@@ -36,9 +37,8 @@ s32 find_highest_valid_cell_height_at(const SurfaceQueryPosition *components) {
 /* Set the two view scales from the stored shift counts. */
 void update_map_world_extents(void)
 {
-    u8 *work = (u8 *)&g_game_work;
-    /* BYTES: Form the work address before adding the map displacement. */
-    MapGrid *map = (MapGrid *)(work + 0x1DC);
+    GameWork *work = &g_game_work;
+    MapGrid *map = &work->map;
 
     town_map_column_extent = 0x40 << map->shiftX;
     town_map_row_extent = 0x40 << map->shiftY;
@@ -81,7 +81,7 @@ s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height,
     result_plane = plane_out;
     scratch = (MapSurfacePlaneScratch *)0x1F800000;
     scratch->plane_range.best = 0x400;
-    scratch->result = (void *)town_default_surface_plane;
+    scratch->result = town_default_surface_plane;
     masked_y = query_y & 0x3F;
     globals = &g_game_work;
     world = &globals->map;
@@ -162,21 +162,21 @@ s32 find_min_qualifying_plane_height(u32 query_x, u32 query_y, s16 query_height,
                         local_x = scratch->x;
                         local_y = scratch->y;
 
-                        scratch->quad.words[0] = vertices[face->v0].xy;
-                        scratch->quad.halves[0] -= local_x;
-                        scratch->quad.halves[1] -= local_y;
+                        memcpy(&scratch->quad[0], &vertices[face->v0].xy, sizeof(vertices[face->v0].xy));
+                        scratch->quad[0].vx -= local_x;
+                        scratch->quad[0].vy -= local_y;
 
-                        scratch->quad.words[1] = vertices[face->v2].xy;
-                        scratch->quad.halves[2] -= local_x;
-                        scratch->quad.halves[3] -= local_y;
+                        memcpy(&scratch->quad[1], &vertices[face->v2].xy, sizeof(vertices[face->v2].xy));
+                        scratch->quad[1].vx -= local_x;
+                        scratch->quad[1].vy -= local_y;
 
-                        scratch->quad.words[2] = vertices[face->v6].xy;
-                        scratch->quad.halves[4] -= local_x;
-                        scratch->quad.halves[5] -= local_y;
+                        memcpy(&scratch->quad[2], &vertices[face->v6].xy, sizeof(vertices[face->v6].xy));
+                        scratch->quad[2].vx -= local_x;
+                        scratch->quad[2].vy -= local_y;
 
-                        scratch->quad.words[3] = vertices[face->v4].xy;
-                        scratch->quad.halves[6] -= local_x;
-                        scratch->quad.halves[7] -= local_y;
+                        memcpy(&scratch->quad[3], &vertices[face->v4].xy, sizeof(vertices[face->v4].xy));
+                        scratch->quad[3].vx -= local_x;
+                        scratch->quad[3].vy -= local_y;
                         if (check_scratch_quad_half_turn_gaps(scratch) != 0) {
                             height = ((s16)scratch->planes[face->plane].xy *
                                       ((s16)vertices[face->v0].xy -
@@ -319,18 +319,18 @@ s32 find_highest_surface_within_range(s32 world_x, s32 world_y, s16 height) {
                     cell = (CellRecord *)((u8 *)cell - 0x0C);
                     do {
                         if ((scratch->planes[cell->v8].z > 0) && !(cell->edge_flags & 1)) {
-                            scratch->quad.words[0] = vertices[cell->v4].xy;
-                            scratch->quad.vals[0] -= scratch->x;
-                            scratch->quad.vals[1] -= scratch->y;
-                            scratch->quad.words[1] = vertices[cell->v6].xy;
-                            scratch->quad.vals[2] -= scratch->x;
-                            scratch->quad.vals[3] -= scratch->y;
-                            scratch->quad.words[2] = vertices[cell->v2].xy;
-                            scratch->quad.vals[4] -= scratch->x;
-                            scratch->quad.vals[5] -= scratch->y;
-                            scratch->quad.words[3] = vertices[cell->v0].xy;
-                            scratch->quad.vals[6] -= scratch->x;
-                            scratch->quad.vals[7] -= scratch->y;
+                            memcpy(&scratch->quad[0], &vertices[cell->v4].xy, sizeof(vertices[cell->v4].xy));
+                            scratch->quad[0].vx -= scratch->x;
+                            scratch->quad[0].vy -= scratch->y;
+                            memcpy(&scratch->quad[1], &vertices[cell->v6].xy, sizeof(vertices[cell->v6].xy));
+                            scratch->quad[1].vx -= scratch->x;
+                            scratch->quad[1].vy -= scratch->y;
+                            memcpy(&scratch->quad[2], &vertices[cell->v2].xy, sizeof(vertices[cell->v2].xy));
+                            scratch->quad[2].vx -= scratch->x;
+                            scratch->quad[2].vy -= scratch->y;
+                            memcpy(&scratch->quad[3], &vertices[cell->v0].xy, sizeof(vertices[cell->v0].xy));
+                            scratch->quad[3].vx -= scratch->x;
+                            scratch->quad[3].vy -= scratch->y;
                             result = check_scratch_quad_half_turn_gaps(scratch);
                             if (result != 0) {
                                 s32 term_x;
@@ -692,7 +692,7 @@ u16 query_z;
                             s32 end_flags;
                             end_flags = cell->flags & 0x80FF;
                             if (end_flags != 0x8001) {
-                                cell = (TownIndexedSurfaceCell *)((u8 *)cell + 0x18);
+                                cell++;
                             } else {
                                 break;
                             }
@@ -867,7 +867,7 @@ u16 world_z;
                             u16 flags;
                             flags = record->flags & 0x80FF;
                             if (flags != 0x8001) {
-                                record = (TownIndexedSurfaceCell *)((u8 *)record + 0x18);
+                                record++;
                                 continue;
                             }
                         }
@@ -1022,7 +1022,7 @@ s32 find_highest_valid_cell_height(s32 world_x, s32 world_z, s32 world_y)
                     if ((cell->flags & 0x80FF) == 0x8001) {
                         break;
                     }
-                    cell = (TownIndexedSurfaceCell *)((u8 *)cell + 0x18);
+                    cell++;
                 }
             }
 

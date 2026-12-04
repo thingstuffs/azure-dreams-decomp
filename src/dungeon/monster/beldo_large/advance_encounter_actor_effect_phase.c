@@ -1,4 +1,4 @@
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "dungeon/monster/beldo_large_data.h"
 #include "shared/sprite_frame_state.h"
@@ -229,7 +229,7 @@ void advance_encounter_actor_effect_phase(ActorRecord *effect, ObjectPosition *p
         old_direction = effect->sprite_direction;
         sprite_direction = direction;
         if (old_direction != sprite_direction) {
-            select_indirect_table_entry(sprite, *(*(u8 **)&sprite->frameTable + sprite_direction), sprite->unk_04);
+            select_indirect_table_entry(sprite, *(*(u8 **)&sprite->frameTable + sprite_direction), sprite->frame_index);
             effect->sprite_direction = direction;
         }
         advance_sprite_animation_and_textures(sprite);

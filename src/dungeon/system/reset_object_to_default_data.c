@@ -8,7 +8,7 @@ typedef struct S_80025598_0 {
     s32 unk_2C;
 } S_80025598_0;   /* arg0 in reset_object_to_default_data */
 
-/* Clear the object's state and set its default data pointer. */
+/* Clear the object's state and install its default update callback. */
 void reset_object_to_default_data(S_80025598_0 *object) {
     object->unk_2C = 0;
     object->unk_10 = &call_indexed_handler_and_clear;

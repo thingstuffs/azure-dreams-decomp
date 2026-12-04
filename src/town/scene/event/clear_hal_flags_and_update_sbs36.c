@@ -3,7 +3,7 @@
 #include "town/scene/event.h"
 #include "town/player/state.h"
 
-/* Apply five operations through func_8001779C, then process 0x9E1. */
+/* Clears the five cancellation and setup flags, then sets F_sbs36_pad11. */
 void clear_hal_flags_and_update_sbs36(void) {
     clear_script_flag_bit(F_hal_cansel);
     clear_script_flag_bit(F_hal_build);

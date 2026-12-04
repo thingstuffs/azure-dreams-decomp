@@ -16,6 +16,24 @@ struct Row_81916F10_S_80024710_0;
 struct Row_81916F10_S_80024710_2;
 void update_orbit_projectile_trail(struct Row_81916F10_S_80024710_0 *object, ObjectPosition *position);
 
+/* Position callback work shared by the motion and launcher camera setters. */
+typedef struct TrackedCameraWork {
+    void *payload_start;
+    s16 target_x;
+    s16 target_y;
+    s16 target_z;
+    u8 pad_0A[2];
+    ObjectPosition *target;
+    u8 pad_10[4];
+    s32 mode;
+    s32 unk_18;
+    u8 pad_1C[4];
+    void *unk_20;
+    s16 transition_frames_left;
+    s16 target_view_offset_z;
+    s32 unk_28;
+} TrackedCameraWork;
+
 /* Body allocated by create_item_drop_effect and advanced until the item is
  * placed at its saved grid position. */
 typedef struct ItemDropEffectBody {

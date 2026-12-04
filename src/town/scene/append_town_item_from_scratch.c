@@ -12,7 +12,7 @@ typedef struct {
 
 extern TownSystemScratch town_system_scratch;
 
-/* Pass a four-byte copy of the system scratch data to append_shop_entry. */
+/* Pass a four-byte copy of the system scratch data to append_town_item. */
 void append_town_item_from_scratch(void)
 {
     s8 copied_bytes[4];

@@ -24,7 +24,7 @@ extern u8 zu_frame_set_6[];
 extern u8 zu_slot_f_sleep_direction_frames[];
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
-/* Creates Zu with default frames at D_8016EAD4, applies spawn flags, and attempts valid tile placement. */
+/* Creates Zu with default frames at zu_frame_set_6, applies spawn flags, and attempts valid tile placement. */
 void *spawn_zu_slot_f(s16 spawn_flags, s16 attr_a, s16 attr_b, s16 attr_c)
 {
     s32 kind;

@@ -65,7 +65,6 @@ void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteF
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
 s32 resolve_record_orientation_or_fallback();
-void func_80047784(void *object_data, s16 table_index, s16 entry_index);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 void update_actor_status_and_mp(ActorRecord *entity);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);

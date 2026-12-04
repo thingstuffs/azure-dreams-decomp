@@ -11,8 +11,8 @@
 
 
 /*
- * Clears entity motion fields, selects approach_action_handler_table, installs D_80098244 at
- * offset 4, and stores 0x400 at offset 0x10.
+ * Clears velocity, selects approach_action_handler_table, installs step_x_toward_fixed_target and
+ * sets facing to 0x400.
  */
 s32 init_record_target_approach(TownPlayerRecord *record, ObjectPosition *position, SpriteFrameState *init_context) {
     s32 result;

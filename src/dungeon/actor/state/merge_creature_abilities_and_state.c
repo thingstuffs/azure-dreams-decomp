@@ -3,7 +3,7 @@
 #include "shared/monster_ids.h"
 #include "shared/actor_property_flags.h"
 #include "shared/actor_status_flags.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "shared/def_table.h"
 #include "shared/record_ptrs.h"

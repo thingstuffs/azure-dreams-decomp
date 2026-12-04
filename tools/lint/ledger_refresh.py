@@ -939,6 +939,8 @@ def floor_row(r, row, where):
                    f'({len(found)} defining files)')
     if name and isinstance(new.get('arity_evidence'), list):
         call_lines(r, where, name, new['arity_evidence'])
+    if name and isinstance(definition, dict):
+        floor_owner(r, where, new, definition.get('proto'))
     if name and isinstance(new.get('blocking'), list):
         blockers(r, where, new)
     return new
@@ -976,6 +978,31 @@ class Declarations:
             found = self.D.declarations(self.r.tree.cached(rel) or '', {name}, self.aliases)
             self.sigs[key] = {I._sig(d) for d in found if d[2] == kind}
         return self.sigs[key]
+
+
+def floor_owner(r, where, row, prototype):
+    """Follow a uniquely owned prototype moved beneath its former umbrella header."""
+    owner = row.get('owner')
+    if not isinstance(owner, str) or not owner.startswith('include/') or not isinstance(prototype, str):
+        return
+    if r.declarations is None:
+        r.declarations = Declarations(r)
+    decls = r.declarations
+    name = row['name']
+    if decls.signatures(owner, name, 'decl'):
+        return
+    signature = I.blocking_signature(prototype, name, decls.aliases)
+    if signature is None:
+        return
+    candidates = [file for file in r.includes(owner)
+                  if file.startswith('include/') and signature in decls.signatures(file, name, 'decl')]
+    if len(candidates) == 1:
+        new_owner = candidates[0]
+        row['owner'] = new_owner
+        evidence = row.get('evidence')
+        if isinstance(evidence, dict) and evidence.get('header') == owner:
+            evidence['header'] = new_owner
+        r.note('floors', where, owner, new_owner, 'declaration home')
 
 
 def blockers(r, where, row):

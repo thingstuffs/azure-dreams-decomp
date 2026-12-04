@@ -140,7 +140,7 @@ void advance_tyrant_spell_action(ActorRecord *action, ObjectPosition *motion, Sp
 
         /* fall through */
     case 2:
-        if ((sprite->unk_04 == 8 &&
+        if ((sprite->frame_index == 8 &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;

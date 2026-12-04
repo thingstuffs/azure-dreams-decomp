@@ -74,7 +74,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                         sprite->flags = flags | 0xC;
                         {
                             void *texture_page = sprite_page->source;
-                            sprite->unk_04 = 0;
+                            sprite->frame_index = 0;
                             sprite->frame_ticks = 0;
                             sprite->color.word = 0x00404040;
                             sprite->source = texture_page;
@@ -260,7 +260,7 @@ void run_fading_target_projectile(FadingProjectileSpellBody *effect, ObjectPosit
                     sprite->flags = flags | 0xC;
                     {
                         void *texture_page = fading_sprite_entries->source;
-                        sprite->unk_04 = 0;
+                        sprite->frame_index = 0;
                         sprite->frame_ticks = 0;
                         sprite->color.word = 0x00404040;
                         sprite->source = texture_page;
@@ -577,7 +577,7 @@ void fade_effect_sprite_to_black(FadingProjectileEffectBody *effect, ObjectPosit
     case 1:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & 0x6000) {
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
         if (sprite->color.c.r <= effect->brightness_step.s) {

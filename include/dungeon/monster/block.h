@@ -1,5 +1,6 @@
 #ifndef MODULE_DUNGEON_OVL_CB3000_H
 #define MODULE_DUNGEON_OVL_CB3000_H
+#include "engine/graphics/select_sprite_entry_api.h"
 struct ActorRecord;
 
 #include "shared/dungeon_effect_status.h"
@@ -50,7 +51,7 @@ typedef struct CB_80170920_S_80170920_0 {
     u8 pad_1E[0x6];
     s16 unk_24;
     s16 unk_26;
-} CB_80170920_S_80170920_0;   /* arg0 in func_80170920 */
+} CB_80170920_S_80170920_0;
 
 
 /* Expands and brightens the effect, then shrinks and fades it until expiration. */
@@ -98,7 +99,7 @@ typedef struct CB_80171590_S_80171590_1 {
     u8 unk_25;
     u8 pad_26[0x6];
     u8 * unk_2C;
-} CB_80171590_S_80171590_1;   /* arg2 in func_80171590 */
+} CB_80171590_S_80171590_1;
 
 
 
@@ -264,7 +265,7 @@ typedef struct S_80173364_0 {
 typedef struct S_80173A38_0 {
     u8 pad_00[0x8C];
     ActorActionHandler CB_80173A38_unk_8C;
-} S_80173A38_0;   /* arg0 in func_80173A38 */
+} S_80173A38_0;
 
 /* Restore the main action handler after movement, or select its fallback animation. */
 
@@ -355,7 +356,7 @@ typedef struct S_80174B3C_1 {
 typedef struct CB_80174D14_S_80C97514_15 {
     u8 pad_00[0x2A];
     u16 unk_2A;
-} CB_80174D14_S_80C97514_15;   /* ((Rec_D_80082E80 *)arg3)->unk_60.as_pv in func_80174D14 */
+} CB_80174D14_S_80C97514_15;
 
 typedef struct CB_80174D14_S_80C97514_0_pre {
     u16 unk_00;
@@ -370,7 +371,7 @@ typedef struct CB_80174D14_S_80C97514_0 {
     s16 unk_A4;
     u8 pad_A6[0x6];
     void * unk_AC;
-} CB_80174D14_S_80C97514_0;   /* arg0 in func_80174D14 */
+} CB_80174D14_S_80C97514_0;
 
 
 
@@ -398,7 +399,7 @@ typedef struct CB_80174D14_S_80C97514_9 {
     u16 unk_2A;
 } CB_80174D14_S_80C97514_9;   /* temp_v1_3 in func_80174D14 */
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
      /* extern */
 s32 Control_CD(); /* extern */
  /* extern */
@@ -459,7 +460,6 @@ extern s32 func_80042900(ActorRecord *entry, s32 effect_id);
 extern void func_80042B68(ActorRecord *owner, s8 match_type);
 extern void unlink_node(void *node);
 extern void select_sprite_entry(void *, s16, s16);
-extern void func_80047784(void *, s16, s16);
 extern s32 lookup_masked_byte_table(ActorRecord *actor);
 extern void unlink_entity_node(struct EntityLinkNode *node);
 extern void cycle_map_cell_flags(s16 x, s16 y, u16 flags);
@@ -472,7 +472,7 @@ extern s16 get_tile_chebyshev_distance(void *, void *);
 extern s16 get_actor_height_difference(void *,void *);
 #include "dungeon/item.h"
 s32 update_actor_proximity_flag(void *source, ActorRecord *state, s32 lower_limit, s32 upper_limit, s8 *result);
-extern void set_record_integer_tile_center(ObjectPosition *, s32, s32);
+#include "dungeon/player/object/set_record_integer_tile_center_api.h"
 extern s16 try_claim_dungeon_action_slot(ActorRecord *actor);
 #include "dungeon/player/object/action_state.h"
 

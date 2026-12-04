@@ -30,7 +30,7 @@ typedef struct S_80810220_2 {
 typedef struct S_80810220_4 {
     u8 pad_00[0x22];
     s16 unk_22;
-} S_80810220_4;   /* ((S_80810220_0 *)control_data)->unk_04 in func_80810220 */
+} S_80810220_4;
 
 #include "town/scene/value_total_data.h"
 extern u8 D_805300C4[0x100];

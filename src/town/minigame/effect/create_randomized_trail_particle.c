@@ -39,7 +39,7 @@ void create_randomized_trail_particle(ObjectPosition *source) {
         sprite->frame_entry = randomized_trail_particle_frames;
         sprite->flags |= 0xD;
         sprite->source = randomized_trail_particle_frames->source;
-        sprite->unk_04 = 0;
+        sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = 0x8080F0;
     }

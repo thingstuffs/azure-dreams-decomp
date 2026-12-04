@@ -102,7 +102,7 @@ void advance_actor_hop_and_complete(ActorRecord *action, ObjectPosition *motion,
         break;
 
     case 3:
-        if (*(u8 * *)&map_entity->frameTable == saber_frame_set_3) {
+        if (map_entity->frameTable == saber_frame_set_3) {
             break;
         }
         map_entity->frameTable = saber_frame_set_3;

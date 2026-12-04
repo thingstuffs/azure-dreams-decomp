@@ -87,7 +87,7 @@ void spawn_random_velocity_offset_effect(ObjectNodeHeader *parent, s16 effect_id
 }
 
 /* Spawn the overlay's 0x112 object: fill its two sub-parts from kind_id/variant/spawn_value, apply the 0x6000 or 0x2000 flag pair the low two bits of flags select (or the random 0x20-mask variant), and run the two setup calls. */
-/* Creates Noise with default frames at D_80174E88, applies spawn flags, and attempts valid tile placement. */
+/* Creates Noise with default frames at noise_direction_frames, applies spawn flags, and attempts valid tile placement. */
 void *spawn_noise(s16 flags, s16 kind_id, s16 variant, s16 spawn_value)
 {
     s32 kind;

@@ -103,7 +103,6 @@ typedef struct S_81934C5C_2 {
 } S_81934C5C_2;   /* temp_v0_3 in func_8002445C */
 
 
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 
 extern M2C_UNK D_80024928;
 #include "dungeon/effect/sprite/moving_entries.h"

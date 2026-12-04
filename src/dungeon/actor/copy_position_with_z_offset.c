@@ -18,5 +18,5 @@ typedef struct S_800B06C0_0 {
 void copy_position_with_z_offset(ObjectPosition *base_values, SpriteFrameState *offset_values, S_800B06C0_0 *output) {
     output->unk_B8 = (u16) base_values->x.w.i;
     output->unk_BA = (u16) base_values->y.w.i;
-    output->unk_C0 = (s32) (base_values->z.w.i + offset_values->unk_04);
+    output->unk_C0 = (s32) (base_values->z.w.i + offset_values->frame_index);
 }

@@ -521,6 +521,7 @@ def retire_view_unions(root, ledger, decisions, fields=(), cast_sites=(),
         path = Path(file)
         if path.is_absolute() or '..' in path.parts or path.suffix != '.c':
             raise ValueError('expected a repository-relative C source: ' + file)
+        cast, annotation, member_name = cast.partition(' of ')
         cast_pattern = (r'\((?:[A-Za-z_]\w*|(?:signed|unsigned) (?:char|short|int|long(?: long)?))'
                         r'(?: *\*)?\)')
         if not re.fullmatch(cast_pattern, cast) or anchor.count(cast) != 1:
@@ -531,7 +532,15 @@ def retire_view_unions(root, ledger, decisions, fields=(), cast_sites=(),
             raise ValueError('expected one source anchor in ' + file + ': ' + anchor)
         number, _ = matches[0]
         citation = f'{path}:{number} {cast}'
-        if '*' in cast:
+        if annotation:
+            if not ID.fullmatch(member_name):
+                raise ValueError('expected a cast member name: ' + member_name)
+            member_access = r'\s*(?:->|\.)\s*[A-Za-z_]\w*'
+            operand = re.search(re.escape(cast) + r'\s*[A-Za-z_]\w*((?:' + member_access + r')+)', anchor)
+            if not operand or re.findall(r'[A-Za-z_]\w*', operand[1])[-1] != member_name:
+                raise ValueError('cast anchor does not read member ' + member_name + ': ' + anchor)
+            citation += ' of ' + member_name
+        elif '*' in cast:
             member = re.search(re.escape(cast) + r'\s*(&\s*[A-Za-z_]\w*(?:\s*(?:->|\.)\s*[A-Za-z_]\w*)+)',
                                anchor)
             if member:
@@ -607,7 +616,8 @@ def main(argv=None):
                         help='retire a field after its union definition is replaced by a named field')
     parser.add_argument('--set-retired-cast', action='append', nargs=4,
                         metavar=('FILE::VIEW.MEMBER', 'SOURCE', 'CAST', 'ANCHOR'),
-                        help='replace a retired row’s cast citations with all supplied source anchors')
+                        help='replace a retired row’s cast citations with all supplied source anchors '
+                             '(CAST may name a direct operand member, for example "(s16) of x")')
     args = parser.parse_args(argv)
     root = args.root.resolve()
     if (args.retire_view or args.retire_view_without_casts or args.retire_field

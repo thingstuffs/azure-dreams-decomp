@@ -39,12 +39,12 @@ typedef struct Row_818FEF80_S_818FEF80_4 {
 typedef struct Row_818FF19C_S_818FF19C_3 {
     u8 pad_00[0x90];
     s16 unk_90;
-} Row_818FF19C_S_818FF19C_3;   /* ((ParticleCleanupEffectBody *)arg0)->unk_34 in func_8002499C */
+} Row_818FF19C_S_818FF19C_3;
 
 typedef struct Row_818FF19C_S_818FF19C_4 {
     u8 pad_00[0x13];
     u8 unk_13;
-} Row_818FF19C_S_818FF19C_4;   /* ((ParticleCleanupEffectBody *)arg0)->unk_30 in func_8002499C */
+} Row_818FF19C_S_818FF19C_4;
 
 typedef struct {
     s16 x;
@@ -58,7 +58,6 @@ typedef struct {
 #define NULL 0
 #endif
 
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_UNALIGNED32(expr) (expr)
 
 typedef struct {

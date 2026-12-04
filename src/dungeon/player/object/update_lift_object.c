@@ -136,7 +136,7 @@ void update_lift_object(PlayerRecord *effect_state, void *saved_effect_id, Sprit
 
     state = effect_state->actor.action_phase;
     if (state == 0) {
-        if (animation->unk_04 < 2) {
+        if (animation->frame_index < 2) {
             return;
         }
         animation->flags |= 0x800;

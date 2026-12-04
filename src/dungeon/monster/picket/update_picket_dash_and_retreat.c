@@ -23,7 +23,6 @@
 
 
 
-extern u8 picket_action_resume_address[];
 
 
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
@@ -192,7 +191,7 @@ void update_picket_dash_and_retreat(ActorRecord *state, ObjectPosition *motion, 
             set_record_integer_tile_center(motion, sprite->tile_x, sprite->tile_y);
             sprite->scale_y = 0x1000;
             sprite->scale_x = 0x1000;
-            state->unk_8C.byte_ptr = picket_action_resume_address;
+            state->unk_8C.handler = update_picket_behavior;
             advance_status_timers(actor);
             actor->pending_turn_updates = 0;
             actor->action_flags &= 0x7FFF;

@@ -16,7 +16,7 @@ typedef struct S_800CB374_3 {
     u16 unk_1E;
     u8 pad_20[0xAC];
     s32 unk_CC;
-} S_800CB374_3;   /* ((S_800CB374_0 *)arg0)->unk_A8 in fade_effect_primitive */
+} S_800CB374_3;   /* Source record reached through effect->unk_A8 in fade_effect_primitive. */
 
 /* Fades primitive colors or copies source attributes and propagates completion flags. */
 void fade_effect_primitive(SourceLinkedFadeEffectBody *effect, ObjectPosition *unused, SpriteFrameState *primitive) {

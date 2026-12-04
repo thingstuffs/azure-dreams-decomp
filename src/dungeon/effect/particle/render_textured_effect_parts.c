@@ -258,8 +258,7 @@ void advance_scattered_directional_particle(PointRecord *object, ObjectPosition 
     }
 }
 
-/* Retail 8181AF58 (func_80024758): spawn an effect object under the parent node, placed at the parent's
- * position plus a random jitter (0..31 per axis) and the given offsets (minus half the jitter range). */
+/* Spawns an effect under its parent with random offsets of up to 31 per axis. The supplied offsets subtract half the jitter range. */
 void spawn_scattered_point_particle(ObjectNodeHeader *parent, s16 field_34, s32 field_28, s16 field_52, s16 offset_x,
                    s16 offset_y, s16 offset_z) {
     ObjectNodeHeader *source_obj = parent;

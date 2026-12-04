@@ -20,7 +20,7 @@
 extern u8 golem_direction_frames[];
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
-/* Creates Golem with default frames at D_80175F10, applies spawn flags, and attempts valid tile placement. */
+/* Creates Golem with default frames at golem_direction_frames, applies spawn flags, and attempts valid tile placement. */
 void *create_golem_actor(s16 spawn_flags, s32 tile_x, s32 tile_y, s32 spawn_height)
 {
     ActorRecord *result = 0;

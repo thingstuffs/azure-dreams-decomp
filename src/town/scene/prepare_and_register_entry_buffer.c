@@ -11,7 +11,7 @@
 
 extern s8 D_80019440[];
 
-/* Prepare D_80019440 for the callback and store its result in D_80019540. */
+/* Prepares the shared entry buffer for the shop service and saves its result in scene_registered_entry_handle. */
 s32 prepare_and_register_entry_buffer(void) {
     clear_bytes(D_80019440, 0x100);
     copy_and_terminate_coordinate_entries(&D_80019440);

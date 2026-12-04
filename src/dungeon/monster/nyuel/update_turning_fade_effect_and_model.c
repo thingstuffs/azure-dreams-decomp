@@ -195,7 +195,7 @@ void update_turning_fade_effect_and_model(ActorRecord *sequence, ObjectPosition 
         model = target->target;
         sprite = NODE_HEADER(model)->sprite;
         select_indirect_table_entry(sprite, *(*(u8 **)&sprite->frameTable + (((s32) (g_game_work.view.camera_rotation.parts.viewAngle
-            + (s16) ((ActorRecord *)model)->facing + 0x100) >> 9) & 7)), sprite->unk_04);
+            + (s16) ((ActorRecord *)model)->facing + 0x100) >> 9) & 7)), sprite->frame_index);
         sprite->flags = (u16) (sprite->flags & 0xFFFE);
     case 8:
         ticks_left = sequence->action_timer - 1;

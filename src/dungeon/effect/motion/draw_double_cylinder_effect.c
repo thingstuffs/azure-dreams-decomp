@@ -3,9 +3,9 @@
 #include "sdk/libgte.h"
 #include "shared/dungeon_effect_state.h"
 
-   /* arg0 in func_80024EF8 */
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
+
 
 /* Draws two effect layers with opposing angles and phase-dependent sizes. */
 s32 draw_counter_rotating_cylinders(B22_81893474_EffectState *effect, MovingPosition *center, s32 unused_value) {

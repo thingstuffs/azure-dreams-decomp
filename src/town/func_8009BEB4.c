@@ -13,8 +13,8 @@
 
 
 /*
- * Selects stopped_target_action_direction_frames, clears both bytes of object slot one and the entity motion fields, and
- * installs target_action_update_address with count 0x15.
+ * Selects stopped_target_action_direction_frames, clears both bytes of object slot one and the
+ * velocity, and installs tick_countdown_and_initialize_target with count 0x15.
  */
 void init_stopped_target_action(TownPlayerRecord *object, void *position, void *handler_context) {
     dispatch_selected_entry_if_nonzero((s32 *) stopped_target_action_direction_frames, object, handler_context);

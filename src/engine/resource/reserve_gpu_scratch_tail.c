@@ -4,8 +4,7 @@
 #include "slus/data.h"
 #include "slus/gp_af3_pair.h"
 
-/* D_80081480 / D_8008148C / D_80080A7C are 4-byte words (retail neighbours D_80081485 /
- * D_80081490 / D_80080A80 bound them). */
+/* The scratch write pointer, buffer base and ring size each occupy one word. */
 /* Reserves bytes from the buffer's end, resetting its write pointer and waiting for the GPU on overlap. */
 s32 reserve_gpu_scratch_tail(s32 byte_count)
 {

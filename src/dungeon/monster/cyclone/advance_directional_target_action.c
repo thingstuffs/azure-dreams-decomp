@@ -41,7 +41,7 @@ void advance_directional_target_action(ActorRecord *action, ObjectPosition *posi
             action->action_phase = 2;
             return;
         }
-        if (!(sprite->unk_04 == 1 && (sprite_flags & 0x1000)) && (sprite_flags & 0x6000) == 0) {
+        if (!(sprite->frame_index == 1 && (sprite_flags & 0x1000)) && (sprite_flags & 0x6000) == 0) {
             break;
         }
         create_directional_target_object(action, position, sprite);

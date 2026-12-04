@@ -11,7 +11,7 @@ typedef struct S_80036154_2 {
     s32 unk_10;
     u8 pad_14[0x71];
     s8 unk_85;
-} S_80036154_2;   /* ((S_80036154_1 *)arg0)->unk_74 in func_80036154 */
+} S_80036154_2;   /* select_menu_initializer_from_message_handler reads the linked state through the message object's unk_74 field. */
 
 /* Selects a handler from the linked object, initializes its data, and sets its flag. */
 void select_menu_initializer_from_message_handler(Rec_func_80036210_arg0 *object) {

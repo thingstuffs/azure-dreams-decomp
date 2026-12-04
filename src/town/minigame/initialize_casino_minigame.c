@@ -90,7 +90,7 @@ s32 initialize_casino_minigame(void)
         sprite->angle_y = 0;
         sprite->angle_z = 0;
         sprite->frame_entry = 0;
-        sprite->unk_04 = 0;
+        sprite->frame_index = 0;
         sprite->frame_ticks = 0;
         sprite->color.word = 0x00808080;
         position->x.v = 0x03600000;
@@ -120,7 +120,7 @@ s32 initialize_casino_minigame(void)
             sprite->angle_y = 0;
             sprite->angle_z = 0;
             sprite->frame_entry = 0;
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->scale_x = ONE;
             sprite->scale_y = ONE;

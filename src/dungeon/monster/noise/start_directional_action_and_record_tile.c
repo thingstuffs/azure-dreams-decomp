@@ -7,6 +7,7 @@
 #include "dungeon/monster/manoeva.h"
 #include "dungeon/actor.h"
 #include "dungeon/effect.h"
+#include "engine/scene.h"
 
 /* Start the actor's directional action and record the adjacent tile result. */
 void start_directional_action_and_record_tile(ActorRecord *action_state, ObjectPosition *action_context, SpriteFrameState *sprite, ActorRecord *actor) {
@@ -46,7 +47,7 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
     TimedActorVisualEffectBody *effect_body;
     SpriteFrameState *effect_mesh;
     ObjectPosition *anchor_pos;
-    T_801748D0_S_801748D0_11 *owner_link;
+    SpriteFrameState *owner_sprite;
     void *linked_owner;
     ActorRecord *linked_body;
     ObjectNodeHeader *owner;
@@ -126,11 +127,12 @@ void advance_noise_sprite_copy_action(ActorRecord *effect_state, ObjectPosition 
             anchor_z = ((u16)(anchor_pos->z.w.i));
             ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_08.at02.v = anchor_z;
             if (actor->target == 0) {
-                owner_link = ((T_801748D0_S_801748D0_10 *)owner)->unk_0C;
-                if (resolve_record_orientation_or_fallback(owner_link->unk_08, owner_link, frame.delta, 0) != 0) {
-                    ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_02 += frame.delta[0];
-                    ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_06 += frame.delta[1];
-                    ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_08.at02.v += frame.delta[2];
+                owner_sprite = owner->sprite;
+                if (resolve_record_orientation_or_fallback((struct SpriteAttachmentEntry *)owner_sprite->source,
+                                                           owner_sprite, &frame.delta, 0) != 0) {
+                    ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_02 += frame.delta.vx;
+                    ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_06 += frame.delta.vy;
+                    ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_08.at02.v += frame.delta.vz;
                 }
                 frame.pos[0] = ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_02;
                 frame.pos[1] = ((T_801748D0_S_801748D0_4 *)((void *)object_or_height))->unk_06;

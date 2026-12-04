@@ -149,7 +149,7 @@ void advance_battnel_spell_cast(ActorRecord *state, ObjectPosition *position, Sp
         state->action_phase = state->action_phase + 1;
                                 /* fallthrough */
     case 2:
-        if ((sprite->unk_04 == 4 && (sprite->flags & 0x1000)) ||
+        if ((sprite->frame_index == 4 && (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;
             state->action_timer = 0x6;

@@ -11,7 +11,7 @@ struct LitMeshSprite;
 #include "shared/dungeon_moving_views.h"
 #include "dungeon/level/scripted_boundary.h"
 extern void *active_action_object;
-void select_record_entry_and_value(void *,void *,s32);
+#include "shared/sprite_source.h"
 struct DungeonObject;
 struct S807AF9A4;
 

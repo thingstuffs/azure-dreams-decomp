@@ -3,7 +3,7 @@
 #include "dungeon/effect/sprite/create_coordinate_sprite_effect.h"
 #include "dungeon/effect/particle.h"
 #include "shared/sprite_frame_state.h"
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "shared/entity.h"
 #include "shared/record_ptrs.h"

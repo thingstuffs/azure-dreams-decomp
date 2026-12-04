@@ -203,7 +203,7 @@ void advance_item_use_with_impact_effect(ActorRecord *body, ObjectPosition *moti
         if (resolve_record_orientation_or_fallback(sprite->source, sprite, delta, 0) == 0) {
             delta[0] = delta[1] = delta[2] = 0;
         }
-        if ((sprite->unk_04 == 3 && (sprite->flags & 0x1000)) ||
+        if ((sprite->frame_index == 3 && (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;
             body->action_timer = 6;

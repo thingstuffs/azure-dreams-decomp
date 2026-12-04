@@ -160,11 +160,11 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
                 action->action_phase = next_state;
                 return;
             }
-            if (sprite->unk_04 == 2 && (flags & 0x1000)) {
+            if (sprite->frame_index == 2 && (flags & 0x1000)) {
                 sprite->flags = flags | 0x800;
                 action->action_timer = 0x16;
             }
-            if (sprite->unk_04 < 2) {
+            if (sprite->frame_index < 2) {
                 return;
             }
             timer = action->action_timer - 1;
@@ -205,7 +205,7 @@ void update_item_action_animation_and_effects(ActorRecord *action, ObjectPositio
         return;
 
     case 3:
-        if ((sprite->unk_04 == 4 &&
+        if ((sprite->frame_index == 4 &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;

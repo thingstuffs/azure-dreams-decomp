@@ -40,7 +40,6 @@ struct ObjectPosition;
 struct ObjectPosition;
 
 #define NULL 0
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 typedef s32 R12_8017087C_M2C_UNK;
 
 
@@ -244,8 +243,6 @@ s32 generate_random_value(void);
 void initialize_actor_sprite_and_animation(void *entity, void *position, SpriteFrameState *sprite, s32 init_flags);
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();
-void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
-void func_80047784(void *object_data, s16 table_index, s16 entry_index);
 #include "dungeon/item/find_active_rect_containing_point_api.h"
 void update_actor_status_and_mp(ActorRecord *entity);
 s32 begin_ready_actor_directional_action(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, u8 *direction_frames);

@@ -43,23 +43,6 @@ struct Dst;
 struct Elem;
 
 
-typedef struct S_800CBB98_0 {
-    u8 pad_00[0x8];
-    void * unk_08;
-    void * unk_0C;
-    void (*unk_10)();
-    u8 pad_14[0xC];
-    TrapOwnedTimedEffectBody body;
-} S_800CBB98_0;
-
-
-typedef struct S_800CBB98_2 {
-    u8 pad_00[0xC];
-    s32 unk_0C;
-    u8 pad_10[0xC];
-    s16 unk_1C;
-    s16 unk_1E;
-} S_800CBB98_2;
 
 
    /* global_base in create_owned_tile_center_effect */
@@ -70,28 +53,30 @@ void *create_owned_tile_center_effect(s16 tile_x, u16 tile_y, s16 height, void *
     ActorRecord *saved_owner = owner;
     u16 saved_tile_x = tile_x;
     u16 saved_tile_y = tile_y;
-    S_800CBB98_2 *sprite;
-    S_800CBB98_0 *effect;
+    SpriteFrameState *sprite;
+    ObjectNodeHeader *effect;
+    TrapOwnedTimedEffectBody *body;
     ObjectPosition *position;
     u32 tile_x_low;
     u32 tile_y_low;
 
     effect = allocate_flagged_object_node(2);
     if (effect != 0) {
-        effect->unk_10 = &advance_go_up_trap_sequence;
+        effect->update_callback = advance_go_up_trap_sequence;
         register_node(effect, project_sprite_chain);
-        position = effect->unk_08;
+        position = effect->position;
         tile_x_low = (u32)saved_tile_x & 0xFFFFU;
         position->x.w.i = (s16) (tile_x_low * 64 + 0x20);
         tile_y_low = (u32)saved_tile_y & 0xFFFFU;
         position->y.w.i = (s16) (tile_y_low * 64 + 0x20);
         position->z.w.i = saved_height;
-        sprite = effect->unk_0C;
-        sprite->unk_0C = 0x808080;
-        sprite->unk_1E = 0x1000;
-        sprite->unk_1C = 0x1000;
+        sprite = effect->sprite;
+        sprite->color.word = 0x808080;
+        sprite->scale_y = 0x1000;
+        sprite->scale_x = 0x1000;
         select_record_entry_and_value(sprite, owned_tile_center_sprite_sources, 0);
-        effect->body.owner = saved_owner;
+        body = NODE_BODY(effect);
+        body->owner = saved_owner;
         saved_owner->flags14 = (s32) (saved_owner->flags14 | 0x100000);
         play_sound_if_enabled(0x614);
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
@@ -968,7 +953,7 @@ s32 resolve_trap_hit(ActorRecord *actor) {
     return 1;
 }
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 
 /* Checks the record and triggers the associated visual and sound effects on success. */
@@ -1180,7 +1165,7 @@ s32 create_four_owner_sprite_effects(ActorRecord *source, s16 slot_index, s32 sl
         effect_counts = &g_dungeon_status;
         x_offsets = dir_step_x;
         for (; effect_index < 4; x_offsets += 2) {
-            (effect = (ObjectNodeHeader *)allocate_flagged_object_node(2))->update_callback = (void *)update_callback;
+            (effect = allocate_flagged_object_node(2))->update_callback = (void *)update_callback;
             register_node(effect, draw_linked_sprites_clipped);
             color = 0x808080;
             y_offset = effect_index << 2;
@@ -1235,15 +1220,7 @@ s32 create_four_owner_sprite_effects(ActorRecord *source, s16 slot_index, s32 sl
     return 1;
 }
 
-/* Object shape as seen by tick_trap_effect_countdown: a 32-bit handle/value field at
- * offset 0x00 and a 16-bit countdown field at offset 0x06. The 16-bit
- * "used"/flags field one halfword before the object (offset -2) is the
- * same shape referenced by the D_800814A0 sibling family (code5.c,
- * code9.c, w_8004FE78.c, ...). */
-/* Shared counter/flags block; only the 16-bit field at offset 0xA is
- * touched here. */
-
-/* Ticks the object's countdown, releasing its handle and updating the shared counter and flags on expiry. */
+/* Applies the frog status to the owner when the effect countdown expires. */
 void tick_trap_effect_countdown(TrapOwnedTimedEffectBody *object)
 {
     s16 countdown;
@@ -1299,7 +1276,7 @@ s32 trigger_step_trap_effect(ActorRecord *object) {
     if ((get_entity_effect_value(object, STATUS_FROG) << 0x10) == 0) {
         index = 0;
         for (; index < 4; index++) {
-            if (*(s8 *)((u8 *)object + ((index << 0x10) >> 0xF) + 0x2C) == 0) {
+            if (object->status[index].type == 0) {
                 break;
             }
         }
@@ -1829,7 +1806,7 @@ void * create_dual_grid_trap_effect(s32 center_x, s32 center_y, s16 unused_value
     return object;
 }
 
-/* Return success if either global high flag is set, otherwise test the record lookup. */
+/* Return success if a dual-grid floor effect is already active, otherwise start one at the record's tile. */
 s32 check_trap_record_or_global_override(ActorRecord *record) {
     SpriteFrameState *source_record;
 
@@ -1841,7 +1818,7 @@ s32 check_trap_record_or_global_override(ActorRecord *record) {
         record, 0) != 0;
 }
 
-/* Checks the entity at its linked coordinates unless a global override is set. */
+/* Return success if a dual-grid floor effect is already active, otherwise start the reversed one at the entity's tile. */
 s32 check_linked_entity_or_global_override(ActorRecord *entity) {
     SpriteFrameState *position_record;
 

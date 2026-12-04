@@ -80,21 +80,21 @@ void init_dungeon_view(void) {
 /* Sets map dimensions and cell storage, generates the floor, and resets camera transition state. */
 void initialize_floor_generation_state(void) {
     u32 color_command = 0x2C808080;
-    dungeon_setup_802831D8_GlobalState *state = ((dungeon_setup_802831D8_GlobalState *)&g_game_work);
-    dungeon_setup_802831D8_InitBlock *init_block = &state->unk1DC;
+    GameWork *state = &g_game_work;
+    MapGrid *map = &state->map;
     u16 block_extent = 0x3F;
     u32 block_offset;
     u8 *flag_page;
 
-    init_block->unk14 = 6;
-    init_block->unk18 = block_extent;
+    map->shiftX = 6;
+    map->maskX = block_extent;
     block_offset = 6;
-    init_block->unk16 = block_offset;
-    init_block->unk1C = 0x180;
-    init_block->unk1E = 0x180;
-    init_block->unk1A = block_extent;
-    state->unkA8 = color_command;
-    state->unk1DC.unk00 = (u32)generation_cells;
+    map->shiftY = block_offset;
+    map->spanX = 0x180;
+    map->spanY = 0x180;
+    map->maskY = block_extent;
+    state->view.tint.word = color_command;
+    map->cells = generation_cells;
     build_dungeon_floor();
     flag_page = D_80080AA0 - 0xAA0;
     flag_page[0xAA0] = 0;
@@ -157,12 +157,12 @@ void reset_dungeon_runtime_state(void) {
 /*
  * Resets dungeon records and familiar storage, starts a new first floor or restores the saved
  * floor, and loads the sprite bundle when needed. Prepares item categories and any pending CD
- * resource request, installs monster data, invalidates sprite slots, and clears the button latch.
+ * resource request, resets the log data pointer, invalidates sprite slots, and clears the button latch.
  *
- * MECHANISM: Named g_dungeon_status and floor_generation_state bases reproduce the retail
- * held-address forms. The player_turn_fraction and 0x80012D60 symbol addresses avoid duplicated
- * byte displacements. Holding the 0x800E0000 page in s0 removes one addiu and closes the
- * branch-displacement cascade.
+ * The new-floor branch clears floor resource state before loading sprite data.
+ * The saved-floor branch reads the stored floor from game state.
+ * Category checks run only when the log flags allow them.
+ * The resource request is drained before timed sequence data is reset.
  */
 void initialize_dungeon_floor_state(void) {
     s32 floor_data;
@@ -226,7 +226,7 @@ void initialize_dungeon_actor(void) {
     ObjectNodeHeader *allocation;
     ObjectPosition *actor_storage;
     ObjectPosition *actor;
-    u8 *call_target;
+    ObjectPosition *call_target;
     u8 *state;
     u8 *obj;
     u8 *entity;
@@ -425,12 +425,13 @@ retry_position:
 
     {
         u32 tile_y;
+        s32 tile_x;
         s32 display_index;
         u16 height_index;
         u16 display_value;
 
         s16 *display_table = camera_pitch_presets;
-        call_target = (u8 *)(u32)((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_24;
+        tile_x = ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_24;
         display_index = *(u16 *)((u8 *)entry_index + 0x20A2);
         tile_y = ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_25;
         display_setting = *(u16 *)((u8 *)display_table + (s16)display_index * 2);
@@ -451,7 +452,7 @@ retry_position:
         bind_state->flags = final_flags;
         display_state->depth = lift_height;
         ((dungeon_setup_802835B8_S_800165B8_3 *)state)->unk_26 =
-            find_active_rect_containing_point((s32)call_target, tile_y, bind_state, lift_height);
+            find_active_rect_containing_point(tile_x, tile_y, bind_state, lift_height);
     }
     ((dungeon_setup_802835B8_S_800165B8_1 *)obj)->unk_9C = -2;
     process_global_buffer_and_submit();
@@ -797,7 +798,7 @@ void initialize_random_effect_position(ObjectPosition *source, s16 base_offset) 
     s16 position_x;
     s16 position_y;
     GameView *state;
-    dungeon_setup_802842A0_S_800172A0_3 *effect;
+    DungeonOpeningCameraWork *effect;
     s32 random_angle;
     GameWork *bounds;
     s16 rotation_step;
@@ -805,7 +806,7 @@ void initialize_random_effect_position(ObjectPosition *source, s16 base_offset) 
 
     state = &g_game_work.view;
     bounds = (u8 *)state + 0x1C4;
-    effect = (dungeon_setup_802842A0_S_800172A0_3 *)&state->slot[0].unk_04;
+    effect = (DungeonOpeningCameraWork *)&state->slot[0].unk_04;
     random_angle = (rand() & 0x1FFF) - 0x1000;
     if (!((u16) *((s16 *)&system_update_flags) & 2)) {
         position_x = ((u16)(source->x.w.i)) + (rcos(random_angle) * 2);
@@ -833,14 +834,14 @@ void initialize_random_effect_position(ObjectPosition *source, s16 base_offset) 
         state->camera_rotation.parts.viewAngle = rotation_step;
         effect->unk_00 = ((u8 *)effect + 4);
         effect->unk_14 = 1;
-        effect->unk_24 = 0x40;
-        effect->unk_0C = source;
-        effect->unk_18 = 0;
-        effect->unk_26 = base_offset;
+        effect->remaining_ticks = 0x40;
+        effect->target_position = source;
+        effect->phase = 0;
+        effect->target_depth = base_offset;
         state->slot[0].callback = &D_800C7B38;
-        state_offset = base_offset + ((effect->unk_24 + 1) * 0x30);
+        state_offset = base_offset + ((effect->remaining_ticks + 1) * 0x30);
         state->view_offset.parts.view_offset_z = state_offset;
-        effect->unk_10 = (s32) state_offset;
+        effect->depth_offset = (s32) state_offset;
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16) (g_dungeon_status.activity_counts.parts.pending_action_count + 1);
     }
 }

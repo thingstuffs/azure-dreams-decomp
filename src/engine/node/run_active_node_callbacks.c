@@ -9,7 +9,7 @@
 /* head of the active node list (8 bytes to D_800814A0; only the head word is read) */
 extern ObjectNodeHeader *active_node_list_head;
 
-/* Invokes negative-address callbacks on nodes in D_80081498 whose flags omit bit 0x400. */
+/* Invokes negative-address callbacks on nodes in active_node_list_head whose flags omit bit 0x400. */
 void run_active_node_callbacks(void)
 {
     ObjectNodeHeader *node;

@@ -287,7 +287,8 @@ def diag_tu(args):
     """One TU: (rel, sites, other).  sites = [(file, line, col, field, type, primary)], other = error lines."""
     root, rel, keys = args
     res = subprocess.run(['clang', '--target=mipsel-unknown-none', '-w', '-fsyntax-only', '-ferror-limit=0',
-                          '-I', 'include', rel], cwd=root, capture_output=True, text=True)
+                          '-Xclang', '-fno-diagnostics-use-presumed-location', '-I', 'include', rel],
+                         cwd=root, capture_output=True, text=True)
     heads = list(ERR_HEAD.finditer(res.stderr))
     cache = {}
 
@@ -333,7 +334,7 @@ def run_diag(root, tus, keys, workers):
         return list(ex.map(diag_tu, args, chunksize=4))
 
 
-def consumers(root, headers):
+def consumers(root, headers, workers=4):
     """Consumer TUs: the registered physical TUs whose include closure holds a header (as single mode does).
     A source-only tree (no disc assets for the recipe registry) falls back to the textual include closure
     over src/**/*.c, which is a superset; TUs that do not compile standalone are covered by the baseline."""
@@ -341,7 +342,7 @@ def consumers(root, headers):
         import layout_compile_identity as LCI
         from tu_identity import proof_set
         physical, _ = LCI.recipes(root)
-        tus, _ = proof_set(root, sorted(headers), physical, workers=6)
+        tus, _ = proof_set(root, sorted(headers), physical, workers=workers)
         return tus
     except Exception as exc:  # noqa: BLE001 - any registry failure selects the textual closure
         print('recipe registry unavailable (%s); using the textual include closure' % type(exc).__name__, file=sys.stderr)
@@ -368,7 +369,7 @@ def run_batch(root, rows, tus=None, dry_run=False, workers=4, max_rounds=8, max_
     headers = {r.header for r in live}
     if tus is None:
         log('consumer discovery over %d header(s)' % len(headers))
-        tus = consumers(root, headers)
+        tus = consumers(root, headers, workers)
     tus = [t for t in tus if (root / t).is_file()]
     log('%d consumer TUs' % len(tus))
     keys0 = {(r.old, t) for r in live for t in r.types}

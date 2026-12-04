@@ -6,7 +6,7 @@
 #include "town/data.h"
 
 
-/* Skips entries accepted by shop_test_indexed_flag and checks whether the next entry is zero. */
+/* Skips entries accepted by test_indexed_flag and checks whether the next entry is zero. */
 s32 test_flag_list_terminator(s32 list_index) {
     s16 *entry;
 

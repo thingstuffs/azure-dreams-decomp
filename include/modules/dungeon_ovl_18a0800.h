@@ -30,7 +30,7 @@ s32 queue_projected_point_primitives(struct JitteredSparkEffectBody *,ObjectPosi
 void create_spark_effect(struct ObjectPosition *,s16,s16,s16);
 void fade_effect_color_below_eight(void *,struct ObjectPosition *,SpriteFrameState *);
 void apply_indexed_effect_condition(struct ActorRecord *,u8,struct ActorRecord *);
-s32 select_record_entry_and_value(void *,void *,s32);
+#include "shared/sprite_source.h"
 s32 get_sprite_attachment_vector(void *,void *,s16 *,s32);
 s32 func_8003DF74(void *,void *,s16 *,s32);
 #endif

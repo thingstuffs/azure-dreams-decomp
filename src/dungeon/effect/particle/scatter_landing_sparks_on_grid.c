@@ -14,7 +14,7 @@ typedef void (*LandingParticleCallback)(ScatterLandingSparksOnGridBody *, Object
 
 s32 func_80167088(s32);
 
-   /* ((S_8016604C_0 *)arg0)->unk_08 in scatter_landing_sparks_on_grid */
+
 
 /* Spawn particles at random positions in a grid around the source. */
 void scatter_landing_sparks_on_grid(ObjectNodeHeader *source) {

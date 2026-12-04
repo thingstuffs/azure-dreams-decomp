@@ -108,7 +108,7 @@ void update_entity_callbacks_and_floor(ActorRecord *body, ObjectPosition *motion
             if (body->sprite_direction != direction) {
                 direction_frames = *(u8 **)&sprite->frameTable;
                 if (direction_frames != 0) {
-                    select_indirect_table_entry(sprite, direction_frames[direction], sprite->unk_04);
+                    select_indirect_table_entry(sprite, direction_frames[direction], sprite->frame_index);
                 }
                 body->sprite_direction = direction;
             }

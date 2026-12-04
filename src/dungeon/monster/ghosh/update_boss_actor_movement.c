@@ -105,7 +105,7 @@ void update_boss_actor_movement(ActorRecord *entity, ObjectPosition *motion, Spr
                 tile_slot = (u8 *)direction_tiles + direction_value;
                 select_indirect_table_entry(sprite,
                     *tile_slot,
-                    sprite->unk_04);
+                    sprite->frame_index);
             }
             entity->sprite_direction = old_direction;
         }

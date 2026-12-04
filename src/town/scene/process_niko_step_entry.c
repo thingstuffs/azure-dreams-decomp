@@ -5,7 +5,7 @@
 #include "town/scene.h"
 #include "town/player/state.h"
 /*
- * Sets the request's script flag (flag_18) while F_s04_niko_step is set, then passes the request and
+ * Sets the request's script flag (entry_flag) while F_s04_niko_step is set, then passes the request and
  * parameter to process_checked_entry.
  */
 void process_niko_step_entry(TownObjectSet *request, s32 parameter)

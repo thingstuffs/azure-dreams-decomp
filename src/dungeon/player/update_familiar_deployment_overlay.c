@@ -8,7 +8,7 @@
 #include "engine/graphics.h"
 #include "dungeon/data.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 enum DeploymentOverlayState {
     DEPLOY_OVERLAY_GROW = 0,

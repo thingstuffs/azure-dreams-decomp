@@ -7,7 +7,7 @@
 #include "town/player/object.h"
 
 
-/* Selects action_object_handler_table and installs D_8009221C. */
+/* Selects action_object_handler_table and installs update_airborne_object_with_land_effects. */
 void initialize_action_object(TownPlayerRecord *record, struct ObjectPosition *ptr, void *ptr2) {
     dispatch_selected_entry_if_nonzero(action_object_handler_table, record, ptr2);
     record->action_callback = &update_airborne_object_with_land_effects;

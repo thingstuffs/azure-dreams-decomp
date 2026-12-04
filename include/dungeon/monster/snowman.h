@@ -204,8 +204,6 @@ typedef struct { s16 x; u16 y; } Resource10DirectionOffset;
 extern const Resource10DirectionOffset snowman_attack_direction_offsets[8];
 extern const Resource10DirectionOffset oscillating_effect_directions[8];
 s32 generate_random_value(); /* Callers pass zero or one argument. The function replaces the argument value before reading it. */
-void select_sprite_entry(void *object_data, s16 table_index, s16 entry_index);
-void func_80047784(void *object_data, s16 table_index, s16 entry_index);
 struct ActorRecord;
 #include "dungeon/actor/lifecycle.h"
 s16 sample_terrain_surface_height();

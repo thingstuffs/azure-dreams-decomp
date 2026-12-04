@@ -4,18 +4,7 @@
 #include "town/menu.h"
 #include "town/menu/animation.h"
 
-typedef struct Inner {
-    u16 pad0;
-    u16 value;
-} Inner;
-
-typedef struct Entry {
-    u32 word0;
-    u32 pad4;
-    Inner *inner;
-} Entry;
-
-extern Entry *catalog_display_node_slots[28];
+#include "town/menu/catalog_parts.h"
 
 /* Resets the object or updates entry values and words according to its state. */
 void animate_catalog_next_detail(CatalogDisplay *obj)
@@ -34,9 +23,9 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
     case 9:
     {
         s32 entry_index;
-        Entry **entries;
-        Entry *entry;
-        Inner *inner;
+        ItemMenuPart **entries;
+        ItemMenuPart *entry;
+        CatalogDisplayVector *inner;
 
         /* BYTES: local/global alloc priority: the loop note adds loop-weighted refs (REG_N_REFS) to a value; unwrap swaps callee-saved registers (ledger/onetrip_loadbearing.jsonl: town/func_8096DE1C). */
         do {
@@ -45,8 +34,8 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         entries = catalog_display_node_slots;
         do {
             entry = entries[entry_index];
-            inner = entry->inner;
-            inner->value += 0x100;
+            inner = (CatalogDisplayVector *)entry->vector;
+            inner->unsigned_halves.unk_02 += 0x100;
             entry_index++;
         } while (entry_index < 28);
         break;
@@ -55,14 +44,14 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
     case 10:
     {
         s32 entry_index;
-        Entry **entries;
-        Entry *entry;
-        Inner *inner;
+        ItemMenuPart **entries;
+        ItemMenuPart *entry;
+        CatalogDisplayVector *inner;
 
         entry_index = 16;
         entries = catalog_display_node_slots;
         do {
-            entries[entry_index]->word0 = 0;
+            entries[entry_index]->handler = 0;
             entry_index++;
         } while (entry_index < 28);
 
@@ -73,8 +62,8 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
         entries = catalog_display_node_slots;
         do {
             entry = entries[entry_index];
-            inner = entry->inner;
-            inner->value += 0x100;
+            inner = (CatalogDisplayVector *)entry->vector;
+            inner->unsigned_halves.unk_02 += 0x100;
             entry_index++;
         } while (entry_index < 28);
         break;
@@ -83,23 +72,23 @@ void animate_catalog_next_detail(CatalogDisplay *obj)
     case 14:
     {
         s32 entry_index;
-        Entry **entries;
-        Entry *entry;
-        Inner *inner;
+        ItemMenuPart **entries;
+        ItemMenuPart *entry;
+        CatalogDisplayVector *inner;
 
         entry_index = 14;
         entries = catalog_display_node_slots;
         do {
             entry = entries[entry_index];
-            inner = entry->inner;
-            inner->value += 0x100;
+            inner = (CatalogDisplayVector *)entry->vector;
+            inner->unsigned_halves.unk_02 += 0x100;
             entry_index++;
         } while (entry_index < 28);
 
         entry_index = 14;
         entries = catalog_display_node_slots;
         do {
-            entries[entry_index]->word0 = 0;
+            entries[entry_index]->handler = 0;
             entry_index++;
         } while (entry_index < 16);
         break;

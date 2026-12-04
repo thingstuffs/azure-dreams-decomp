@@ -22,7 +22,7 @@
 
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 extern u8 actor_default_frames[];
 

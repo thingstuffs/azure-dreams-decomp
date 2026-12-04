@@ -167,33 +167,6 @@ typedef struct ovl_19a332c_81984BF0_S_81984BF0_0 {
     u8 pad_00[0x5C];
     s32 unk_5C;
 } ovl_19a332c_81984BF0_S_81984BF0_0;
-typedef struct ovl_19a332c_81984D4C_S_81984D4C_2 {
-    u8 pad_00[0x6];
-    u16 unk_06;
-    u8 pad_08[0x2];
-    u16 unk_0A;
-} ovl_19a332c_81984D4C_S_81984D4C_2;
-typedef struct ovl_19a332c_81984D4C_S_81984D4C_3 {
-    u8 unk_00;
-} ovl_19a332c_81984D4C_S_81984D4C_3;
-typedef struct ovl_19a332c_81984D4C_S_81984D4C_4 {
-    u8 pad_00[0x2];
-    u16 unk_02;
-} ovl_19a332c_81984D4C_S_81984D4C_4;
-typedef struct {
-    void *field_B8;
-    s32 unkBC;
-    char padC0[4];
-    s32 unkC4;
-    char padC8[4];
-    s32 unkCC;
-    s32 unkD0;
-    char padD4[4];
-    void *ptr;
-    s16 unkDC;
-    s16 unkDE;
-    s32 unkE0;
-} ovl_19a332c_81984E94_S_8191696C_state;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 extern u16 image_tint_update_count;
 extern s32 D_800269D0;
@@ -208,7 +181,7 @@ void draw_textured_ellipse(void *parameters, GpuRect *rectangle, u16 fill_rect, 
 extern s32 launcher_second_ellipse_parameters;
 extern s32 double_ellipse_effect_commands;
 extern s32 double_ellipse_first_parameters;
-extern void select_record_entry_and_value(void *state, void *entries, short index);
+#include "engine/graphics/sprite_animation.h"
 extern u8 random_motion_particle_sprite_sources[];
 extern u8 positioned_motion_sprite_data[];
 extern s16 curved_trail_sample_count;
@@ -245,6 +218,7 @@ void step_and_clamp_entry_index(SpriteFrameState *sprite, s16 *index_step, s32 m
 void set_animation_entry_address(SpriteFrameState *sprite, s16 entry_index);
 void clear_nonplayer_actor_node_flag(void *unused_actor);
 ActorRecord *find_eligible_nearby_entity(TileObject *source_entity);
-void ease_launcher_camera(void *tracker);
-s32 set_camera_track_target(s32 unused, s32 state_key, s32 value, s16 secondary_value);
+struct TrackedCameraWork;
+void ease_launcher_camera(struct TrackedCameraWork *tracker);
+s32 set_camera_track_target(ObjectNodeHeader *unused, ObjectPosition *state_key, s32 value, s16 secondary_value);
 #endif

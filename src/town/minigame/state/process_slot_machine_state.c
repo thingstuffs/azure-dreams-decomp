@@ -456,7 +456,7 @@ void process_slot_machine_state(State8081FF68 *state, ObjectPosition *position)
                     SpriteSourceEntry *sprite_data = bouncing_pickup_frames;
                     glyph->frame_entry = sprite_data;
                     glyph->source = sprite_data->source;
-                    glyph->unk_04 = 0;
+                    glyph->frame_index = 0;
                     glyph->frame_ticks = 0;
                     glyph->color.word = 0x00808080;
                 }

@@ -18,6 +18,7 @@
 #include "dungeon/item/message.h"
 #include "sdk/libgpu.h"
 #include "sdk/libgpu_packets.h"
+#include "engine/graphics/line_packet.h"
 #include "dungeon/system.h"
 
 #include "dungeon/effect/screen.h"
@@ -65,51 +66,6 @@ void try_apply_wind_protection(ActorRecord *target, s32 effect_arg, ActorRecord 
 
 typedef struct {} EmptyArg;
 
-typedef struct S_func_800241A8_6 {
-    struct {
-        u8 pad_00[0x3];
-        u8 unk_03;
-    } unk_00;
-    union {
-        u32 as_u32_04;
-        struct {
-            u8 pad_04[0x3];
-            u8 unk_07;
-        } as_u8_07;
-    } unk_04;
-    s16 unk_08;
-    s16 unk_0A;
-    u16 unk_0C;
-    u16 unk_0E;
-    u16 unk_10;
-    u16 unk_12;
-    union {
-        u16 as_u16_14;
-        u8 as_u8_14;
-    } unk_14;
-    u16 unk_16;
-    u16 unk_18;
-    u16 unk_1A;
-    union {
-        u16 as_u16_1C;
-        struct {
-            u8 pad_1C[0x1];
-            u8 unk_1D;
-        } as_u8_1D;
-    } unk_1C;
-    u8 pad_1E[0x2];
-    s16 unk_20;
-    s16 unk_22;
-    union {
-        u16 as_u16_24;
-        u8 as_u8_24;
-        struct {
-            u8 pad_24[0x1];
-            u8 unk_25;
-        } as_u8_25;
-    } unk_24;
-} S_func_800241A8_6;
-
 extern void CompMatrix(void *, void *, void *);
 extern void PushMatrix(void);
 extern void ReadRotMatrix(void *);
@@ -119,24 +75,12 @@ extern void SetTransMatrix(void *);
 extern s32 RotAverage4(void *, void *, void *, void *, void *, void *, void *, void *, void *, void *, EmptyArg);
 extern void RotMatrix(void *, void *);
 
-typedef struct {
-    u8 flags;
-    u8 texture_flags;
-    u8 pad_02[0x2];
-    u16 tpage;
-    u16 clut;
-    u8 r;
-    u8 g;
-    u8 b;
-    u8 a;
-} MeshTexture;
-
 
 /* Transform the mesh and enqueue textured quads or lines in the ordering table. */
-void transform_and_queue_mesh_primitives(S_func_800241A8_4 *mesh, ObjectPosition *transform, SpriteFrameState *object, s32 depth_bias)
+void transform_and_queue_mesh_primitives(StarEdgeEffectBody *mesh, ObjectPosition *transform, SpriteFrameState *object, s32 depth_bias)
 {
     ShadedQuadScratch *scratch = SHADED_QUAD_SCRATCH;
-    MeshTexture *texture;
+    SpritePartTexture *texture;
     s32 depth_offset;
     MATRIX matrix;
     u32 render_flags;
@@ -169,8 +113,8 @@ void transform_and_queue_mesh_primitives(S_func_800241A8_4 *mesh, ObjectPosition
     scratch->render_flags = object->flags;
 
     for (;;) {
-        if (mesh->unk_4E != 0) {
-            S_func_800241A8_6 *packet;
+        if (mesh->texture.width != 0) {
+            POLY_FT4 *packet;
             s32 ot_index;
             u8 texture_flags;
             s32 texture_adjust;
@@ -178,45 +122,45 @@ void transform_and_queue_mesh_primitives(S_func_800241A8_4 *mesh, ObjectPosition
 
             render_state = game_work->draw_buffer;
             packet = render_state->packetCursor;
-            render_state->packetCursor = (u8 *)packet + 0x28;
+            render_state->packetCursor = packet + 1;
 
-            scratch->uv_u_start = texture->r;
-            scratch->uv_v_start = texture->g;
-            scratch->uv_u_extent = texture->b;
-            scratch->uv_v_extent = texture->a;
+            scratch->uv_u_start = texture->u0;
+            scratch->uv_v_start = texture->v0;
+            scratch->uv_u_extent = texture->width;
+            scratch->uv_v_extent = texture->height;
 
-            scratch->vertices[0].vx = mesh->unk_58;
-            scratch->vertices[1].vx = mesh->unk_5A;
-            scratch->vertices[2].vx = mesh->unk_5C;
-            scratch->vertices[3].vx = mesh->unk_5E;
-            scratch->vertices[0].vy = mesh->unk_60;
-            scratch->vertices[1].vy = mesh->unk_62;
-            scratch->vertices[2].vy = mesh->unk_64;
-            scratch->vertices[3].vy = mesh->unk_66;
-            scratch->vertices[0].vz = mesh->unk_68;
-            scratch->vertices[1].vz = mesh->unk_6A;
-            scratch->vertices[2].vz = mesh->unk_6C;
-            scratch->vertices[3].vz = mesh->unk_6E;
+            scratch->vertices[0].vx = mesh->quad_x0;
+            scratch->vertices[1].vx = mesh->quad_x1;
+            scratch->vertices[2].vx = mesh->quad_x2;
+            scratch->vertices[3].vx = mesh->quad_x3;
+            scratch->vertices[0].vy = mesh->quad_y0;
+            scratch->vertices[1].vy = mesh->quad_y1;
+            scratch->vertices[2].vy = mesh->quad_y2;
+            scratch->vertices[3].vy = mesh->quad_y3;
+            scratch->vertices[0].vz = mesh->quad_z0;
+            scratch->vertices[1].vz = mesh->quad_z1;
+            scratch->vertices[2].vz = mesh->quad_z2;
+            scratch->vertices[3].vz = mesh->quad_z3;
 
             ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                                      &scratch->vertices[2], &scratch->vertices[3],
-                                     &packet->unk_08, &packet->unk_10,
-                                     &packet->unk_18, &packet->unk_20,
+                                     &packet->x0, &packet->x1,
+                                     &packet->x2, &packet->x3,
                                      &scratch->depth_cue, &scratch->gte_flag,
                                      ({ EmptyArg empty; empty; })) - depth_offset - 6;
             scratch->ot_index = ot_index;
 
             if ((u32)ot_index < 0x1E0 &&
-                ((((u16)(packet->unk_08 + 0x20) < 0x181) &&
-                  ((u16)(packet->unk_0A + 0x20) < 0x121)) |
-                 (((u16)(packet->unk_10 + 0x20) < 0x181) &&
-                  ((u16)(packet->unk_12 + 0x20) < 0x121)) |
-                 (((u16)(packet->unk_18 + 0x20) < 0x181) &&
-                  ((u16)(packet->unk_1A + 0x20) < 0x121)) |
-                 (((u16)(packet->unk_20 + 0x20) < 0x181) &&
-                  ((u16)(packet->unk_22 + 0x20) < 0x121)))) {
-                packet->unk_00.unk_03 = 9;
-                packet->unk_04.as_u8_07.unk_07 = 0x2C;
+                ((((u16)(packet->x0 + 0x20) < 0x181) &&
+                  ((u16)(packet->y0 + 0x20) < 0x121)) |
+                 (((u16)(packet->x1 + 0x20) < 0x181) &&
+                  ((u16)(packet->y1 + 0x20) < 0x121)) |
+                 (((u16)(packet->x2 + 0x20) < 0x181) &&
+                  ((u16)(packet->y2 + 0x20) < 0x121)) |
+                 (((u16)(packet->x3 + 0x20) < 0x181) &&
+                  ((u16)(packet->y3 + 0x20) < 0x121)))) {
+                ((GpuLinkTag *)&packet->tag)->len = 9;
+                packet->code = 0x2C;
                 object->flags &= 0x7FFF;
 
                 scratch->uv_u_extent += scratch->uv_u_start;
@@ -235,44 +179,45 @@ void transform_and_queue_mesh_primitives(S_func_800241A8_4 *mesh, ObjectPosition
                     texture_adjust = object->clut;
                     if (texture_adjust != 0) {
                         if (scratch->render_flags & 0x100) {
-                            packet->unk_0E = texture_adjust;
+                            packet->clut = texture_adjust;
                         } else {
                             palette_id = texture_adjust + texture->clut;
-                            packet->unk_0E = palette_id;
+                            packet->clut = palette_id;
                         }
                     } else {
                         palette_id = texture->clut;
-                        packet->unk_0E = palette_id;
+                        packet->clut = palette_id;
                     }
                 }
 
-                packet->unk_0C = scratch->uv_v_start +
+                /* BYTES: write each texture coordinate pair as a halfword. */
+                *(u16 *)&packet->u0 = scratch->uv_v_start +
                                            scratch->uv_u_start;
-                packet->unk_14.as_u16_14 = scratch->uv_v_start +
+                *(u16 *)&packet->u1 = scratch->uv_v_start +
                                            scratch->uv_u_extent;
 
                 texture_adjust = object->tpage_abr;
                 if (texture_adjust != 0) {
-                    packet->unk_16 = texture_adjust + (texture->tpage & 0xFF9F);
+                    packet->tpage = texture_adjust + (texture->tpage & 0xFF9F);
                 } else {
-                    packet->unk_16 = texture->tpage;
+                    packet->tpage = texture->tpage;
                 }
 
-                packet->unk_1C.as_u16_1C = scratch->uv_v_extent +
+                *(u16 *)&packet->u2 = scratch->uv_v_extent +
                                            scratch->uv_u_start;
-                packet->unk_24.as_u16_24 = scratch->uv_v_extent +
+                *(u16 *)&packet->u3 = scratch->uv_v_extent +
                                            scratch->uv_u_extent;
 
-                if (packet->unk_08 > packet->unk_20) {
-                    packet->unk_14.as_u8_14--;
-                    packet->unk_24.as_u8_24--;
+                if (packet->x0 > packet->x3) {
+                    packet->u1--;
+                    packet->u3--;
                 }
-                if (packet->unk_0A > packet->unk_22) {
-                    packet->unk_1C.as_u8_1D.unk_1D--;
-                    packet->unk_24.as_u8_25.unk_25--;
+                if (packet->y0 > packet->y3) {
+                    packet->v2--;
+                    packet->v3--;
                 }
 
-                texture_flags = texture->texture_flags;
+                texture_flags = texture->code;
                 object->color.c.code = texture_flags;
                 render_flags = scratch->render_flags;
                 if (render_flags & 8) {
@@ -280,13 +225,14 @@ void transform_and_queue_mesh_primitives(S_func_800241A8_4 *mesh, ObjectPosition
                         (texture_flags | 2) : (texture_flags & 0xFD);
                 }
 
-                packet->unk_04.as_u32_04 = ((u32)(object->color.word));
+                __builtin_memcpy(&packet->r0, &object->color.word, sizeof(object->color.word));
                 setaddr(packet, getaddr(scratch->ordering_table + scratch->ot_index));
-                setaddr(scratch->ordering_table + scratch->ot_index, packet);
+                scratch->ordering_table[scratch->ot_index] = (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
+                ((unsigned long)packet & 0x00FFFFFF);
             }
         }
 
-        if (mesh->unk_4E == 0) {
+        if (mesh->texture.width == 0) {
             s32 ot_index;
             s32 midpoint;
             s32 midpoint_z;
@@ -294,50 +240,50 @@ void transform_and_queue_mesh_primitives(S_func_800241A8_4 *mesh, ObjectPosition
             s32 coord_b;
             s32 end_z_a;
             s32 end_z_b;
-            S_func_800241A8_6 *line;
-            S_func_800241A8_6 *tpage;
+            ShadedLinePacket *line;
+            DR_MODE *tpage;
             GpuContext *render_state;
             GpuContext *tpage_state;
 
             render_state = game_work->draw_buffer;
             line = render_state->packetCursor;
-            render_state->packetCursor = &line->unk_10;
+            render_state->packetCursor = line + 1;
 
-            coord_a = mesh->unk_58;
-            coord_b = mesh->unk_5C;
+            coord_a = mesh->quad_x0;
+            coord_b = mesh->quad_x2;
             midpoint = (coord_a + coord_b) / 2;
             scratch->vertices[2].vx = midpoint;
             scratch->vertices[0].vx = midpoint;
-            coord_a = mesh->unk_5A;
-            coord_b = mesh->unk_5E;
+            coord_a = mesh->quad_x1;
+            coord_b = mesh->quad_x3;
             midpoint = (coord_a + coord_b) / 2;
             scratch->vertices[3].vx = midpoint;
             scratch->vertices[1].vx = midpoint;
-            coord_a = mesh->unk_60;
-            coord_b = mesh->unk_64;
+            coord_a = mesh->quad_y0;
+            coord_b = mesh->quad_y2;
             midpoint = (coord_a + coord_b) / 2;
             scratch->vertices[2].vy = midpoint;
             scratch->vertices[0].vy = midpoint;
-            coord_a = mesh->unk_62;
-            coord_b = mesh->unk_66;
+            coord_a = mesh->quad_y1;
+            coord_b = mesh->quad_y3;
             midpoint = (coord_a + coord_b) / 2;
             scratch->vertices[3].vy = midpoint;
             scratch->vertices[1].vy = midpoint;
-            coord_a = mesh->unk_68;
-            coord_b = mesh->unk_6C;
+            coord_a = mesh->quad_z0;
+            coord_b = mesh->quad_z2;
             midpoint = (coord_a + coord_b) / 2;
             scratch->vertices[2].vz = midpoint;
             scratch->vertices[0].vz = midpoint;
-            end_z_a = mesh->unk_6A;
-            end_z_b = mesh->unk_6E;
+            end_z_a = mesh->quad_z1;
+            end_z_b = mesh->quad_z3;
             midpoint_z = (end_z_a + end_z_b) / 2;
             scratch->vertices[3].vz = midpoint_z;
             scratch->vertices[1].vz = midpoint_z;
 
             ot_index = RotAverage4(&scratch->vertices[0], &scratch->vertices[1],
                                      &scratch->vertices[2], &scratch->vertices[3],
-                                     &line->unk_08, &line->unk_0C,
-                                     &line->unk_08, &line->unk_0C,
+                                     &line->x0, &line->x1,
+                                     &line->x0, &line->x1,
                                      &scratch->depth_cue, &scratch->gte_flag,
                                      ({ EmptyArg empty; empty; })) - depth_offset - 6;
             scratch->ot_index = ot_index;
@@ -352,18 +298,21 @@ void transform_and_queue_mesh_primitives(S_func_800241A8_4 *mesh, ObjectPosition
             }
 
             render_flags = ((u32)(object->color.word));
-            line->unk_00.unk_03 = 3;
-            line->unk_04.as_u32_04 = render_flags;
-            line->unk_04.as_u8_07.unk_07 = 0x42;
-            setaddr(line, getaddr(scratch->ordering_table + scratch->ot_index));
-            setaddr(scratch->ordering_table + scratch->ot_index, line);
+            line->tag.bytes.len = 3;
+            /* BYTES: copy the color word before setting the line command. */
+            *(u32 *)&line->r0 = render_flags;
+            line->code = 0x42;
+            line->tag.word = (line->tag.word & 0xFF000000) | (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
+            scratch->ordering_table[scratch->ot_index] = (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
+                ((unsigned long)line & 0x00FFFFFF);
 
             tpage_state = game_work->draw_buffer;
             tpage = tpage_state->packetCursor;
-            tpage_state->packetCursor = &tpage->unk_0C;
+            tpage_state->packetCursor = tpage + 1;
             SetDrawMode(tpage, 0, 0, GetTPage(0, 1, 0, 0) & 0xFFFF, 0);
-            setaddr(tpage, getaddr(scratch->ordering_table + scratch->ot_index));
-            setaddr(scratch->ordering_table + scratch->ot_index, tpage);
+            tpage->tag = (tpage->tag & 0xFF000000) | (scratch->ordering_table[scratch->ot_index] & 0x00FFFFFF);
+            scratch->ordering_table[scratch->ot_index] = (scratch->ordering_table[scratch->ot_index] & 0xFF000000) |
+                ((unsigned long)tpage & 0x00FFFFFF);
         }
 
         if ((s8)texture->flags < 0) {
@@ -376,10 +325,8 @@ void transform_and_queue_mesh_primitives(S_func_800241A8_4 *mesh, ObjectPosition
 #include "shared/object_node.h"
 
 
-/* Retail 8187B1A0 (draw_chained_mesh_records).
- * Draw the record and then every record chained through the previous header's unk_18 link (node + 0x20 is the
- * next record); each node supplies the context and data pointers for its record. */
-s32 draw_chained_mesh_records(void *record, ObjectPosition *context, SpriteFrameState *data) {
+/* Draw each registered star edge with its own position and sprite. */
+s32 draw_chained_mesh_records(StarEdgeEffectBody *record, ObjectPosition *context, SpriteFrameState *data) {
     ObjectNodeHeader *node;
 
     for (;;) {
@@ -388,7 +335,7 @@ s32 draw_chained_mesh_records(void *record, ObjectPosition *context, SpriteFrame
         if (node == 0) {
             return 0;
         }
-        record = node + 1;
+        record = (StarEdgeEffectBody *)(node + 1);
         context = node->position;
         data = node->sprite;
     }
@@ -797,7 +744,7 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
             (effect_data->end_x + effect_data->quad_x0) / 2;
         mid_y = (effect_data->end_y + effect_data->quad_y0) / 2;
         effect_data->tip_y = mid_y;
-        mid_x = *(u16 *)((u8 *)effect_data + 0x20);
+        mid_x = effect_data->tip_x;
         effect_data->quad_y3 = mid_y;
         effect_data->quad_y1 = mid_y;
         effect_data->quad_x3 = mid_x;
@@ -842,38 +789,38 @@ void advance_fading_effect_animation(StarEdgeEffectBody *effect_data, ObjectPosi
 
         case 1:
         effect_data->unk_40.at02.v = 2;
-        effect_data->texture_u += 0x20;
+        effect_data->texture.u0 += 0x20;
         break;
 
         case 2:
         effect_data->unk_40.at02.v = 3;
-        effect_data->texture_u += 0x20;
+        effect_data->texture.u0 += 0x20;
         break;
 
         case 3:
         effect_data->unk_40.at02.v = 4;
-        effect_data->texture_u += 0x20;
+        effect_data->texture.u0 += 0x20;
         break;
 
         case 4:
         effect_data->unk_40.at02.v = 5;
-        effect_data->texture_u = 0x80;
-        effect_data->texture_v += 0x20;
+        effect_data->texture.u0 = 0x80;
+        effect_data->texture.v0 += 0x20;
         break;
 
         case 5:
         effect_data->unk_40.at02.v = 6;
-        effect_data->texture_u += 0x20;
+        effect_data->texture.u0 += 0x20;
         break;
 
         case 6:
         effect_data->unk_40.at02.v = 7;
-        effect_data->texture_u += 0x20;
+        effect_data->texture.u0 += 0x20;
         break;
 
         case 7:
-        effect_data->texture_width = 0;
-        effect_data->texture_height = 0;
+        effect_data->texture.width = 0;
+        effect_data->texture.height = 0;
         colors->color.c.g = 0xFF;
         colors->color.c.r = 0xFF;
         colors->color.c.b = 0;
@@ -949,10 +896,6 @@ void update_projectile_trail_flash(ProjectileTrailFlashBody *effect, s32 unused,
     }
 }
 
-
-typedef struct {
-    u8 bytes[12];
-} Data12;
 
 extern s32 rsin(s32);
 extern s32 rcos(s32);
@@ -1118,8 +1061,8 @@ void initialize_star_effect_sequence(StarSequenceBody *state_data, ObjectPositio
             edge_data->base_blue = 0x20;
             sprite->scale_x = sprite->scale_y = 0x1000;
 
-            *(Data12 *)((u8 *)edge_data + 0x44) = *(Data12 *)mesh_edge_payload_template;
-            sprite->source = (u8 *)edge_data + 0x44;
+            edge_data->texture = mesh_edge_payload_template;
+            sprite->source = &edge_data->texture;
             return;
         } else {
             state_data->frame++;

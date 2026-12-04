@@ -814,7 +814,7 @@ s32 has_low_actor_mp(ActorRecord *record) {
     return record->mp < 0x40U;
 }
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 
 /* Checks entity status and shared flags against another entity. */

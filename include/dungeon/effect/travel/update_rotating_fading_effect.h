@@ -58,9 +58,8 @@ extern void func_8002488C(void);
 #include "sdk/libgte.h"
 #include "sdk/rand.h"
 extern s32 get_random_scaled_value(s16 input_value);
-extern void select_record_entry_and_value(void *state, void *entries, short index);
+#include "engine/graphics/sprite_animation.h"
 extern void register_node(void *, void *);
-extern void advance_sprite_animation_and_textures(void *);
 #include "shared/sprite_source.h"
 extern u8 randomized_target_effect_sprite_source[];
 void apply_large_random_value_gain(ActorRecord *target, s32 amount_input, ActorRecord *owner);

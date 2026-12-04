@@ -24,7 +24,7 @@ typedef struct OverlayWork {
     s32 words[13];
 } OverlayWork;
 
-/* Copies overlay state into ov_work, prints both kinds, and emits a source mark. */
+/* Copies the incoming overlay state to the devkit overlay page and logs the kind from both copies. */
 void dev_copy_overlay_work_and_trace_48(s8 *overlay_state) {
     s8 *kind_format;
     OverlayWork *p = (OverlayWork *)overlay_state;

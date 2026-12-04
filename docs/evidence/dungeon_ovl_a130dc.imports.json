@@ -62,17 +62,6 @@
       "map": "native_resource_04_slot_0",
       "evidence": "docs/evidence/dungeon_ovl_a130dc.imports.json"
     },
-    "D_80171400": {
-      "symbol": "D_80171400",
-      "kind": "data",
-      "vma": 2148996096,
-      "foff": 10566656,
-      "view_bytes": 1,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "native_resource_04_slot_0",
-      "evidence": "docs/evidence/dungeon_ovl_a130dc.imports.json"
-    },
     "D_80175140": {
       "symbol": "D_80175140",
       "kind": "data",

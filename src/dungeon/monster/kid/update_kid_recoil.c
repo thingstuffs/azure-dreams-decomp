@@ -13,7 +13,6 @@
 #include "dungeon/monster/kid_frames.h"
 
 
-extern u8 kid_action_resume_address[];
 #include "shared/gpu_packets.h"
 
 /* Updates directional hop motion and returns the actor to its tile on landing. */
@@ -145,7 +144,7 @@ void update_kid_recoil(ActorRecord *body, ObjectPosition *motion, SpriteFrameSta
                 (*(u32 *)&global_state->pending_display_owner) &= 0x7FFFFFFF;
             }
         }
-        body->unk_8C.address = ((u8 *)kid_action_resume_address);
+        body->unk_8C.handler = update_kid_behavior;
         return;
 
     default:

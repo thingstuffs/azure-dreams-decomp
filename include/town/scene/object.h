@@ -84,19 +84,6 @@ typedef struct FallingObjectState {
     s16 timer;
 } FallingObjectState;
 
-typedef union SpriteSixNodeView {
-    TownObjectRecord *state;
-    ObjectNodeHeader *header;
-} SpriteSixNodeView;
-
-typedef union SpriteSixRender {
-    SpriteFrameState sprite;
-    struct {
-        u8 pad_00[8];
-        s32 object_id;
-    } record;
-} SpriteSixRender;
-
 void init_lit_mesh_sprite(TownObjectRecord *state, ObjectPosition *position, LitMeshSprite *mesh);
 
 /* Callback entry points. */

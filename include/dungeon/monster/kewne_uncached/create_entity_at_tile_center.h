@@ -18,7 +18,7 @@
 #include "shared/record_ptrs.h"
 #include "shared/dungeon_floor.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 extern void *active_action_object[];
 void update_actor_scripts_and_motion(ActorRecord *actor_in, ObjectPosition *motion_in, SpriteFrameState *sprite_in);
@@ -79,12 +79,12 @@ typedef struct S_812A524C_36 {
 typedef struct S_812A524C_40 {
     u8 pad_00[0xC];
     void * unk_0C;
-} S_812A524C_40;   /* ((S_812A524C_5 *)(&D_800FBE54))->unk_00 in func_80170A4C */
+} S_812A524C_40;
 
 s32 queue_pool_service_script(void *input_data); /* extern */
 void clear_slots_of_type();
 void func_80042B68(ActorRecord *owner, s8 match_type);                /* extern */
-void advance_sprite_animation_and_textures(void *entity);                      /* extern */
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/player/object/action_state.h"
 struct ObjectNodeHeader;
 void update_actor_status_and_mp(ActorRecord *entity);                      /* extern */
@@ -116,7 +116,7 @@ typedef struct {
     u8 bytes[16];
 } __attribute__((packed)) Packed16;
 extern Packed16 kewne_uncached_anchor_facing_remap;
-extern u8 kewne_uncached_action_resume_address[16];
+#include "dungeon/monster/kewne_uncached.h"
 extern u8 kewne_uncached_frame_set_1[16];
 extern ActorActionHandler kewne_uncached_callbacks[];
 

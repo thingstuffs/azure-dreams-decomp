@@ -97,7 +97,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
         if (entity->sprite_direction != direction) {
             select_indirect_table_entry(sprite,
                 ((u8 *)sprite->frameTable)[direction],
-                sprite->unk_04);
+                sprite->frame_index);
             entity->sprite_direction = direction;
         }
         if (dir_sprite_flag[direction] != 0) {
@@ -123,7 +123,7 @@ void update_entity_motion_facing_and_ground(ActorRecord *entity, ObjectPosition 
                 u8 *direction_frames = (u8 *)sprite->frameTable;
 
                 if (direction_frames == death_slot_d_direction_frames) {
-                    if (sprite->unk_04 == 3 && (sprite_flags & 0x1000)) {
+                    if (sprite->frame_index == 3 && (sprite_flags & 0x1000)) {
                         entity->unk_AC.value = 0x60000;
                         entity->unk_B0.value = (s32)0xFFFF3000;
                     }

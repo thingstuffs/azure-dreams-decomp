@@ -9,7 +9,7 @@
 
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 /* Advance position, damp horizontal motion, and propagate object status flags. */
 void advance_damped_animated_sprite(void *entry, ObjectPosition *motion, SpriteFrameState *object) {
     s32 velocity_y;

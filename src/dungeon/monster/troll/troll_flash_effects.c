@@ -1,3 +1,4 @@
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "engine/graphics/sprite_animation.h"
 #include "shared/actor_status_flags.h"
 #include "shared/actor_property_flags.h"
@@ -511,23 +512,23 @@ void update_tracked_attachment_sprite(TrackedAttachmentSpriteBody *object, Objec
         base_position = record->position;
         part_state->depth_bias = part_value + 1;
 
-        if (part->unk_04 == 0) {
+        if (part->frame_index == 0) {
             part_state->scale_y = 0x400;
             part_state->scale_x = 0x400;
         }
-        if (part->unk_04 == 1) {
+        if (part->frame_index == 1) {
             part_state->scale_y = 0x700;
             part_state->scale_x = 0x700;
         }
-        if (part->unk_04 == 2) {
+        if (part->frame_index == 2) {
             part_state->scale_y = 0xa00;
             part_state->scale_x = 0xa00;
         }
-        if (part->unk_04 == 3) {
+        if (part->frame_index == 3) {
             part_state->scale_y = 0x700;
             part_state->scale_x = 0x700;
         }
-        if (part->unk_04 == 4) {
+        if (part->frame_index == 4) {
             part_state->scale_y = 0x400;
             part_state->scale_x = 0x400;
         }

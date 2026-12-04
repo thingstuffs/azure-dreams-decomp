@@ -149,7 +149,7 @@ void update_settings_effect(SettingsVisualEffectBody *effect) {
             sprite->tpage_abr = 0x60;
             sprite->flags = (u16) (sprite->flags | 0xC);
             sprite->source = (s32) effect_tables.source_words[color_step_or_index];
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->color.word =
                 (s32)(effect->color & effect_tables.masks[color_step_or_index]);

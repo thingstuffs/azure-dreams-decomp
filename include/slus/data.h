@@ -54,7 +54,6 @@ extern u8 D_80084548[ ];
 extern short D_800847F6[ 8 ];
 extern s32 D_8008485C[ 3 ];
 extern int sequence_tempo_step[ 4 ];
-extern u8 message_motion_type_b[ ];
 extern u32 creature_default_name_pointers[ 3 ];
 extern u8 script_indexed_callbacks[ ];
 extern u8 shared_fade_initial_sprite_commands[ 12 ];

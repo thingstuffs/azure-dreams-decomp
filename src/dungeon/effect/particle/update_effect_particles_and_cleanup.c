@@ -33,7 +33,7 @@ typedef union {
     } pair[8];
 } Local38;
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 void apply_random_actor_value_adjustment(ActorRecord *target, s32 level, void *record);          /* extern */
 #include "dungeon/effect/particle.h"
 #include "dungeon/effect/particle/particle_update_flag.h"

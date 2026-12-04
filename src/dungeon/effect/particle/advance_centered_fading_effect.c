@@ -1,4 +1,4 @@
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 #include "common.h"
 #include "dungeon/effect/particle.h"
 #include "m2c_compat.h"

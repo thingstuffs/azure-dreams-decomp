@@ -130,33 +130,11 @@
       "map": "dungeon_resident",
       "evidence": "docs/evidence/dungeon_engine_entity_effects.imports.json"
     },
-    "D_800A77AC": {
-      "symbol": "D_800A77AC",
-      "kind": "data",
-      "vma": 2148169644,
-      "foff": 794700,
-      "view_bytes": 4,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "dungeon_resident",
-      "evidence": "docs/evidence/dungeon_engine_entity_effects.imports.json"
-    },
     "D_800A7CC4": {
       "symbol": "D_800A7CC4",
       "kind": "data",
       "vma": 2148170948,
       "foff": 796004,
-      "view_bytes": 4,
-      "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",
-      "map": "dungeon_resident",
-      "evidence": "docs/evidence/dungeon_engine_entity_effects.imports.json"
-    },
-    "D_800A871C": {
-      "symbol": "D_800A871C",
-      "kind": "data",
-      "vma": 2148173596,
-      "foff": 798652,
       "view_bytes": 4,
       "owner": "retail_asset:work/disc/containers/DUNGEON_DUNGEON.BIN",
       "asset": "work/disc/containers/DUNGEON_DUNGEON.BIN",

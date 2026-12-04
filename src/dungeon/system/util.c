@@ -414,7 +414,7 @@ void place_actor_item(void *object_context, struct DungeonItemEntry *target) {
     place_item_at_valid_floor_position(*(u16 *)((s8 *)object + 2) >> 6,
                   *(u16 *)((s8 *)object + 6) >> 6,
                   *(s16 *)((s8 *)object + 0xA),
-                  lookup_item_category_mapped_value(target->kind, target->subtype), (s32 *)target);
+                  (s32)(unsigned long)lookup_item_category_mapped_value(target->kind, target->subtype), (s32 *)target);
     play_sound_if_enabled(0x50C);
     clear_item_slot(target);
     g_dungeon_status.activity_counts.parts.pending_action_count--;
@@ -659,7 +659,7 @@ void display_actor_item_status_message(void *actor, struct DungeonItemEntry *ite
 }
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 
 /* Passes dungeon_trap_did_not_work_message to display_formatted_context_message by address. */

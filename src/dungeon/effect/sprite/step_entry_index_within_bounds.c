@@ -9,23 +9,23 @@ void step_entry_index_within_bounds(SpriteFrameState *entry, s16 *step, s32 lowe
     s8 index;
 
     source = entry->source;
-    entry->frame_entry = &source->frames[entry->unk_04];
+    entry->frame_entry = &source->frames[entry->frame_index];
     if (*step > 0) {
-        entry->unk_04++;
+        entry->frame_index++;
     } else if (*step < 0) {
-        entry->unk_04--;
+        entry->frame_index--;
     }
 
-    index = entry->unk_04;
+    index = entry->frame_index;
     if (index < (s16)lower) {
         pending_update = entry->flags | 0x4000;
-        entry->unk_04 = lower;
+        entry->frame_index = lower;
         entry->flags = pending_update;
         return;
     }
     if (index > (s16)upper) {
         pending_update = entry->flags | 0x4000;
-        entry->unk_04 = upper;
+        entry->frame_index = upper;
         entry->flags = pending_update;
         return;
     }

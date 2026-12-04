@@ -111,8 +111,8 @@ s32 build_transformed_sprite_quads(InactiveTypeTwelveObjectBody *draw_area, Obje
 void build_owned_floating_number_widget(void *owner, s32 value_a, s32 value_b, s32 style, s16 compact, u16 flags);
 void *create_actor_status_panel(ActorRecord *owner);
 
-void *create_selection_child_object(struct ObjectNodeHeader *parent_object, s32 type_code, s32 config_value);
-void *create_menu_child_object(s32 parent_obj, s32 descriptor_value);
+void *create_selection_child_object(struct ObjectNodeHeader *parent_object, s32 type_code, char *text);
+void *create_menu_child_object(struct ObjectNodeHeader *parent, s32 descriptor_value);
 s8 *find_record_list_end(s8 *record);
 void *get_mapped_menu_table_entry(s32 row_id, s32 entry_index);
 void wrap_position_and_set_state_value(s32 state_value);

@@ -51,11 +51,9 @@ void *allocate_item_object(s32 value_00, s32 value_10, s32 value_18, void *descr
             ((S_80025198_3 *)display_ids)->unk_04);
         state->panels[2] = create_animated_menu_panel(0x10, 0xEC, 0x64, 0xEC, 0x84, 0x50, 1,
             ((S_80025198_3 *)display_ids)->unk_08);
-        state->children[ITEM_VIEW_WINDOW] = (ObjectNodeHeader *)create_item_window((s32)(unsigned long)object, state->item_category,
-            (s32)(unsigned long)state->item_text);
-        state->children[ITEM_VIEW_MENU] = create_menu_child_object((s32)(unsigned long)object, state->item_category);
-        state->children[ITEM_VIEW_SELECTION] = create_selection_child_object(object, state->item_category,
-            (s32)(unsigned long)state->item_text);
+        state->children[ITEM_VIEW_WINDOW] = (ObjectNodeHeader *)create_item_window(object, state->item_category, state->item_text);
+        state->children[ITEM_VIEW_MENU] = create_menu_child_object(object, state->item_category);
+        state->children[ITEM_VIEW_SELECTION] = create_selection_child_object(object, state->item_category, state->item_text);
         globals_base = (s32 *) 0x80080000;
         for (resource_index = 0; resource_index < ITEM_VIEW_CHILD_COUNT; resource_index++) {
             if (state->children[resource_index] == NULL) {

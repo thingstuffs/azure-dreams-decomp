@@ -168,7 +168,7 @@ end_state:
     }
 
     if ((check_actor_floor_trap(sprite, entity) << 16) > 0) {
-        body->unk_8C.address = blume_action_resume_address;
+        body->unk_8C.handler = dispatch_blume_actions;
         on_actor_status_updated(entity);
     }
 }

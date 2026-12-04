@@ -28,7 +28,7 @@ void update_actor_movement_state(ActorRecord *body, ObjectPosition *motion, Spri
             spend_actor_mp(actor, 0x10);
             advance_status_timers(actor);
         }
-        body->unk_8C.address = uboat_behavior_entry;
+        body->unk_8C.handler = update_actor_turn_and_action;
     }
 
     if (g_dungeon_status.flags & 0x80) {

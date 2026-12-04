@@ -741,7 +741,7 @@ s32 check_layer_offset_height(x, y, height, flags)
     return (offset_height << 16) > 0x02000000;
 }
 
-/* Checks the left tile and tests the height at the current tile center. */
+/* Checks the current tile flags and samples its center height when needed. */
 s32 check_left_tile_and_center_height(s32 x, s32 y, s16 z)
 {
     s16 height;

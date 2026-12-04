@@ -15,7 +15,7 @@ typedef struct TownStateEntryTable {
 } TownStateEntryTable;
 
 
-/* In event state 5, store build_selected_record_buffer(D_8001E950->unk_04) in the indexed entry and return 0; otherwise return 1. */
+/* In selection mode five, stores the buffer built for town_event_state->selected_entry in the indexed entry and returns zero. Otherwise returns one. */
 s32 store_selected_buffer_if_mode_five(TownStateEntryTable *table, s32 index) {
     if (town_event_state->selection_mode == 5) {
         table->entries[index].choice_data = build_selected_record_buffer(town_event_state->selected_entry);

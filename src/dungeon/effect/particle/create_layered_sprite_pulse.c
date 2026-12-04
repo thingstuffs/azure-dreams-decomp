@@ -10,7 +10,7 @@
 #include "engine/node.h"
 #include "slus.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 /* Creates sixteen effects at the given position with increasing sprite scales. */
 void create_layered_sprite_pulse(ObjectPosition *origin) {
     s16 scale_x;

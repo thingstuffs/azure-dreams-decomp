@@ -2,7 +2,7 @@
 #include "slus/audio_voice_data.h"
 #include "engine/audio/spu.h"
 
-/* Request struct passed to func_8005F134 (an ~0x40-byte object; here only
+/* Request struct passed to apply_spu_voice_attributes (an ~0x40-byte object; here only
  * flags word (offset 0), type/count word (offset 4), and two s16 params
  * (offsets 8/0xA) are initialized -- the rest is left as stack garbage). */
 

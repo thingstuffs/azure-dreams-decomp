@@ -159,7 +159,7 @@ void update_directional_actor_effect(DirectionalProjectileBody *effect, ObjectPo
                 launch_source = launch_texture->source;
                 sprite_color = 0x808080;
                 visual->color.word = sprite_color;
-                visual->unk_04 = 0;
+                visual->frame_index = 0;
                 visual->frame_ticks = 0;
                 visual->tpage_abr = 0x20;
                 visual->source = launch_source;
@@ -341,7 +341,7 @@ spawn_trail:
                 trail_sprite->frame_entry = trail_texture;
                 trail_sprite->flags = (u16) (trail_sprite->flags | 0xC);
                 trail_sprite->source = trail_texture->source;
-                trail_sprite->unk_04 = 0;
+                trail_sprite->frame_index = 0;
                 trail_sprite->frame_ticks = 0;
                 trail_sprite->color.word = 0x808080;
             }
@@ -373,7 +373,7 @@ spawn_trail:
                     flight_texture = directional_sprite_entries;
                     visual->frame_entry = flight_texture;
                     flight_source = flight_texture->source;
-                    visual->unk_04 = 0;
+                    visual->frame_index = 0;
                     visual->frame_ticks = 0;
                     visual->source = flight_source;
                 }
@@ -398,7 +398,7 @@ spawn_trail:
                     hit_texture = (SpriteSourceEntry *)&D_800DEB70;
                     visual->frame_entry = hit_texture;
                     hit_source = hit_texture->source;
-                    visual->unk_04 = 0;
+                    visual->frame_index = 0;
                     visual->frame_ticks = 0;
                     visual->color.word = 0xC0C0C0;
                     visual->tpage_abr = 0x20;
@@ -456,7 +456,7 @@ spawn_trail:
                         burst_sprite->frame_entry = burst_texture;
                         burst_sprite->flags = (u16) (burst_sprite->flags | 0xC);
                         burst_source = burst_texture->source;
-                        burst_sprite->unk_04 = 0;
+                        burst_sprite->frame_index = 0;
                         burst_sprite->frame_ticks = 0;
                         burst_sprite->color.word = 0x808080;
                         burst_sprite->source = burst_source;
@@ -531,7 +531,7 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect_arg, Ob
     case 1:
         advance_sprite_animation_and_textures(sprite);
         if (sprite->flags & 0x6000) {
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
         }
 
@@ -551,7 +551,7 @@ void update_sprite_fade_countdown_effect(SpriteFadeCountdownBody *effect_arg, Ob
     }
 }
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Advance motion with damping and downward acceleration, then count down or fade the effect. */
 void update_falling_damped_sprite_effect(SpriteFadeCountdownBody *object, ObjectPosition *motion, SpriteFrameState *effect) {
@@ -578,7 +578,7 @@ void update_falling_damped_sprite_effect(SpriteFadeCountdownBody *object, Object
     case 1:
         advance_sprite_animation_and_textures(effect);
         if (effect->flags & 0x6000) {
-            effect->unk_04 = 0;
+            effect->frame_index = 0;
             effect->frame_ticks = 0;
         }
         {

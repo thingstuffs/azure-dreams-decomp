@@ -3,7 +3,7 @@
 #include "m2c_compat.h"
 #include "dungeon/monster/beldo_large.h"
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 
 /* Return whether the actor script is inactive. */
 s32 is_first_entry_field_zero(void) {

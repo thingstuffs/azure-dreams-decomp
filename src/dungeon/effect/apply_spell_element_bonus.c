@@ -9,7 +9,7 @@
 
 
 
-/* cfail-repair: tf7-phase1-cache-v3 */
+
 s32 resolve_alternate_spell_id(); /* Unprototyped: retail call extends the result to this declared width; no shared prototype keeps it */                             /* extern */
 
 /* Apply effect flags and value bonuses based on the effect and attached record data. */

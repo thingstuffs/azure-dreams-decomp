@@ -1,3 +1,4 @@
+#include "engine/graphics/select_sprite_entry_api.h"
 #include "shared/entity.h"
 /* Handles actor action attempts and starts the directional display on success. */
 #include "dungeon/monster/golem/actor_action_display_g00034.h"

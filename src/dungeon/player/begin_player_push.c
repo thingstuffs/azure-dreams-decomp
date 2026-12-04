@@ -14,30 +14,21 @@
 
 
 
-typedef struct S_8008CD4C_2 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-    u8 pad_20[0xA];
-    u16 unk_2A;
-    u8 pad_2C[0x5C];
-    s16 unk_88;
-} S_8008CD4C_2;   /* actor in begin_player_push */
-
 #include "dungeon/level/update_map_cell_flags_with_item_limit_api.h"
 
-s32 can_push_adjacent_actor();
 void * find_eligible_actor_at_tile_and_height();
 
 /* Checks the next tile and updates the actor's movement state and directional animation. */
-void begin_player_push(Rec_func_8008ACDC_arg0 *action, s32 context, SpriteFrameState *sprite, S_8008CD4C_2 *actor,
+void begin_player_push(Rec_func_8008ACDC_arg0 *action, ObjectPosition *context, SpriteFrameState *sprite, ActorRecord *actor,
     s16 move_state) {
     s16 state;
     s32 direction_offset;
     s32 next_x;
     s32 next_y;
-    void *target;
+    ActorRecord *target;
     s16 *x_step;
     s16 *y_step;
+    u8 *frames;
 
     sprite->frameTable = player_push_frames;
     state = move_state;
@@ -46,16 +37,16 @@ void begin_player_push(Rec_func_8008ACDC_arg0 *action, s32 context, SpriteFrameS
     action->unk_8C.as_s32 = 0;
 
     if ((s16)state != -2) {
-        direction_offset = ((actor->unk_2A >> 8) & 0xE);
+        direction_offset = ((actor->facing >> 8) & 0xE);
         x_step = &dir_step_x[direction_offset >> 1];
         next_x = sprite->tile_x + (u16)*x_step;
         y_step = &dir_step_y[direction_offset >> 1];
         next_y = sprite->tile_y + (u16)*y_step;
         target = find_eligible_actor_at_tile_and_height(actor, next_x & 0xFFFF, next_y & 0xFFFF,
-                               actor->unk_88);
+                               actor->ground_height);
         if (target != 0) {
             if ((can_push_adjacent_actor(actor, target, (s16)next_x, (s16)next_y,
-                               actor->unk_88) << 16) != 0) {
+                               actor->ground_height) << 16) != 0) {
                 action->unk_124 = target;
                 update_map_cell_flags_with_item_limit(sprite->tile_x,
                               sprite->tile_y, 0x300);
@@ -66,7 +57,7 @@ void begin_player_push(Rec_func_8008ACDC_arg0 *action, s32 context, SpriteFrameS
                 cycle_map_cell_flags(sprite->tile_x,
                               sprite->tile_y, 0x300);
 
-                actor->unk_1C |= 0x40000000;
+                actor->flags1C |= 0x40000000;
                 g_dungeon_status.movement_frames_left = 0x20;
                 g_dungeon_status.flags |= 8;
                 action->unk_9B = 0x10;
@@ -79,9 +70,10 @@ void begin_player_push(Rec_func_8008ACDC_arg0 *action, s32 context, SpriteFrameS
         }
     }
 
+    frames = (u8 *)sprite->frameTable;
     set_sprite_animation_frame(
         sprite,
-        (*(u8 * *)&sprite->frameTable)
-            [((g_game_work.view.camera_rotation.parts.viewAngle + ((s16)actor->unk_2A) + 0x100) >> 9) & 7],
+        frames
+            [((g_game_work.view.camera_rotation.parts.viewAngle + actor->facing + 0x100) >> 9) & 7],
         0, 1);
 }

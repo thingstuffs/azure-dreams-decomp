@@ -161,7 +161,7 @@ void update_griffon_motion_and_facing(ActorRecord *entity, ObjectPosition *motio
             if (frame_table != 0) {
                 select_indirect_table_entry(sprite,
                               frame_table[direction_copy],
-                              sprite->unk_04);
+                              sprite->frame_index);
             }
             entity->sprite_direction = state_or_direction;
         }
@@ -496,7 +496,7 @@ void update_griffon_actor_behavior(ActorRecord *actor, ObjectPosition *position,
         sprite->flags |= 0xC;
         {
             void *anim_data = sprite_data->source;
-            sprite->unk_04 = 0;
+            sprite->frame_index = 0;
             sprite->frame_ticks = 0;
             sprite->source = anim_data;
         }
@@ -1200,13 +1200,13 @@ void advance_griffon_attack(ActorRecord *action, ObjectPosition *motion, SpriteF
             action->action_state_flags |= 8;
         }
 
-        if (((sprite->unk_04 == 3) &&
+        if (((sprite->frame_index == 3) &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
             resolve_attack_damage_and_effects(actor, sprite,actor->facing,(s16)(1));
         }
 
-        if (((sprite->unk_04 == 5) &&
+        if (((sprite->frame_index == 5) &&
              (sprite->flags & 0x1000)) ||
             (sprite->flags & 0x8000)) {
             motion->velocity_x.v =
@@ -1371,7 +1371,7 @@ void update_item_activation_and_cleanup(ActorRecord *action, ObjectPosition *mot
                         /* fall through */
 
     case 3:
-        if ((sprite->unk_04 == 5 &&
+        if ((sprite->frame_index == 5 &&
             (sprite->flags & 0x1000)) ||
             (sprite->flags & 0xE000)) {
             sprite->flags |= 0x800;
@@ -2252,7 +2252,7 @@ void advance_griffon_replacement(ActorRecord *effect_state, ObjectPosition *posi
             select_indirect_table_entry(replacement_sprite,
                 ((u8 *)replacement_sprite->frameTable)[((g_game_work.view.camera_rotation.parts.viewAngle
                     + replacement->facing + 0x100) >> 9) & 7],
-                replacement_sprite->unk_04);
+                replacement_sprite->frame_index);
             replacement_sprite->flags &= 0xFFFE;
         }
 

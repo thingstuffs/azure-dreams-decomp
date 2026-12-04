@@ -20,25 +20,6 @@
 struct EntityLinkNode;
 extern u8 resident_globals_page[];
 
-   /* the 0x2 bytes before arg0 in advance_go_up_trap_sequence, addressed as arg0[-1] */
-
-typedef struct S_800CB9DC_1_pre {
-    void * unk_00;
-    void * unk_04;
-    u8 pad_08[0xE];
-    u16 unk_16;
-} S_800CB9DC_1_pre;
-
-typedef struct S_800CB9DC_1 {
-    u8 pad_00[0x1C];
-    s32 unk_1C;
-} S_800CB9DC_1;
-
-
-typedef struct S_800CB9DC_3 {
-    u8 pad_00[0x8];
-    s32 unk_08;
-} S_800CB9DC_3;
 
 typedef struct S_800CB9DC_7 {
     u8 pad_00[0x14A0];
@@ -59,21 +40,21 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *mot
     SpriteFrameState *actor_data;
     s32 tile_mask;
     s32 vertical_speed;
-    u16 elapsed_frames;
-    S_800CB9DC_3 *position;
-    void *actor;
+    s16 elapsed_frames;
+    ObjectPosition *position;
+    ActorRecord *actor;
 
     advance_sprite_animation_and_textures(animation);
     actor = trap_state->owner;
-    actor_data = ((S_800CB9DC_1_pre *)actor)[-1].unk_04;
-    position = ((S_800CB9DC_1_pre *)actor)[-1].unk_00;
+    actor_data = NODE_HEADER(actor)->sprite;
+    position = NODE_HEADER(actor)->position;
     vertical_speed = motion_state->velocity_z.v + 0xFFFA0000;
     motion_state->velocity_z.v = vertical_speed;
-    position->unk_08 = (s32) (position->unk_08 + vertical_speed);
+    position->z.v += vertical_speed;
     elapsed_frames = trap_state->ticks_remaining + 1;
     trap_state->ticks_remaining = elapsed_frames;
-    if (((s16) elapsed_frames >= 0x41) || ((animation_in = (void *)(u32)(animation->flags & 0x8000), (u32)animation_in) != 0)) {
-        if (actor == ((u8 *)dungeon_actor_ring_anchor)) {
+    if ((elapsed_frames >= 0x41) || ((animation_in = (void *)(u32)(animation->flags & 0x8000), (u32)animation_in) != 0)) {
+        if (actor == dungeon_actor_ring_anchor) {
             DungeonFloorGenerationState *trap_counts;
             u8 transition_id;
             u8 *transition_page;
@@ -103,7 +84,7 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *mot
                 s32 tile_y;
                 s32 actor_flags;
 
-                actor_flags = ((S_800CB9DC_1 *)actor)->unk_1C;
+                actor_flags = actor->flags1C;
                 tile_x = actor_data->tile_x;
                 tile_y = actor_data->tile_y;
                 tile_mask = 0x3000;
@@ -113,18 +94,16 @@ void advance_go_up_trap_sequence(TrapOwnedTimedEffectBody *trap_state, void *mot
                 update_map_cell_flags_with_item_limit(tile_x, tile_y, tile_mask);
             }
             detach_record_and_update_slot_state(actor);
-            unlink_entity_node(actor);
+            unlink_entity_node((struct EntityLinkNode *)actor);
             {
                 S_800CB9DC_7 *status_page;
                 DungeonGlobalStatus *actor_counts;
                 s32 global_flags;
                 u16 actor_count;
-                u16 removal_flags;
 
                 status_page = (S_800CB9DC_7 *)0x80080000;
                 actor_counts = &g_dungeon_status;
-                removal_flags = ((S_800CB9DC_1_pre *)actor)[-1].unk_16;
-                ((S_800CB9DC_1_pre *)actor)[-1].unk_16 = removal_flags | 0x8000;
+                NODE_HEADER(actor)->flags |= NODE_REMOVE;
                 global_flags = status_page->unk_14A0 | 0x8000;
                 actor_count = actor_counts->activity_counts.parts.pending_action_count;
                 actor_count--;

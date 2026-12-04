@@ -85,7 +85,7 @@ void render_projected_sprite_with_depth_bias(ObjectPosition *position, SpriteFra
     world_x = ((u16) position->x.w.i);
     scratch_view->position.vx = world_x;
     world_y = ((u16) position->y.w.i);
-    root_ptr = (GpuContext **)&g_game_work;
+    root_ptr = &g_game_work.draw_buffer;
     scratch_view->position.vy = world_y;
     scratch_view->position.vz = world_z;
 

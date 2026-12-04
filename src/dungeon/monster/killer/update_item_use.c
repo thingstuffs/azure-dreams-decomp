@@ -96,7 +96,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
     S_func_80FDD1A0_4 *effect = 0;
     ActorRecord *target;
     u8 *item_slot;
-    S_func_80FDD1A0_2 *effect_sprite;
+    SpriteFrameState *effect_sprite;
     ShortVec sound_pos;
     u8 phase;
     u32 kind_index;
@@ -214,18 +214,18 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
                     effect->unk_4A = actor_data->facing;
                     {
                         s32 sprite_flags = sprite->animation_resource;
-                        effect_sprite = effect->unk_0C;
+                        effect_sprite = (SpriteFrameState *)effect->unk_0C;
 
-                        effect_sprite->unk_1E = 0x1000;
-                        effect_sprite->unk_1C = 0x1000;
-                        effect_sprite->unk_28 = sprite_flags;
-                        effect_sprite->unk_14 = sprite->flags;
-                        effect_sprite->unk_12 = sprite->clut;
+                        effect_sprite->scale_y = 0x1000;
+                        effect_sprite->scale_x = 0x1000;
+                        effect_sprite->animation_resource = sprite_flags;
+                        effect_sprite->flags = sprite->flags;
+                        effect_sprite->clut = sprite->clut;
                         {
                             s32 sprite_link = sprite->color.word;
 
-                            effect_sprite->unk_2C = killer_item_use_direction_frames;
-                            effect_sprite->unk_0C = sprite_link;
+                            effect_sprite->frameTable = killer_item_use_direction_frames;
+                            effect_sprite->color.word = sprite_link;
                         }
                     }
                 }
@@ -235,10 +235,11 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
             {
                 u8 *animations;
                 s32 direction;
+                ObjectNodeHeader *effect_node;
 
-                effect_sprite = actor->unk_A8;
-                effect_sprite = ((S_func_80FDD1A0_4 *)effect_sprite)->unk_0C;
-                animations = effect_sprite->unk_2C;
+                effect_node = (ObjectNodeHeader *)actor->unk_A8;
+                effect_sprite = effect_node->sprite;
+                animations = (u8 *)effect_sprite->frameTable;
                 direction = ((g_game_work.view.camera_rotation.parts.viewAngle + actor_data->facing + 0x100) >> 9) & 7;
                 select_sprite_entry(effect_sprite, animations[direction], 0);
             }
@@ -281,7 +282,7 @@ void update_item_use(S_func_80FDD1A0_1 *actor, VecData *motion, SpriteFrameState
             effect = actor->unk_A8;
             *effect->unk_08 = *motion;
         }
-        if ((sprite->unk_04 != 4 ||
+        if ((sprite->frame_index != 4 ||
              !(sprite->flags & 0x1000)) &&
             !(sprite->flags & 0xE000)) {
             return;

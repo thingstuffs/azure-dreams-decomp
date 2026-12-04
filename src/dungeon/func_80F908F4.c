@@ -20,7 +20,7 @@
 extern const u8 zu_slot_f_roar_suffix_text[20];
 #include "dungeon/data.h"
 
-/* Start the actor's hit reaction, then build and post the damage message for it. */
+/* Start the actor's action with the roar frames, then post its name followed by the roar suffix text. */
 void begin_actor_hit_reaction(ActorRecord *body, ObjectPosition *position, SpriteFrameState *sprite, ActorRecord *actor) {
     s32 flags;
     void *call_arg;
@@ -48,7 +48,7 @@ void begin_actor_hit_reaction(ActorRecord *body, ObjectPosition *position, Sprit
         table_base = zu_slot_f_roar_direction_frames;
         actor->target = field_60;
         sprite->frameTable = table_base;
-        func_80047784(sprite, table_base[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + (s16)((u16)actor->facing) + 0x100)
+        select_sprite_entry(sprite, table_base[((s32)(g_game_work.view.camera_rotation.parts.viewAngle + (s16)((u16)actor->facing) + 0x100)
             >> 9) & 7], 0);
         actor->pending_turn_updates = (u8)(((u8)actor->pending_turn_updates) - 1);
         g_dungeon_status.activity_counts.parts.pending_action_count = (u16)(g_dungeon_status.activity_counts.parts.pending_action_count + 1);

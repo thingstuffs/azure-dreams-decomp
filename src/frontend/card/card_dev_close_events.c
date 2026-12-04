@@ -4,7 +4,7 @@
 #include "frontend/card/server_imports.h"
 
 
-/* Checks eight c_server entries and asserts on failed checks. */
+/* Closes the eight software and hardware card events and asserts on any failed close. */
 void card_dev_close_events(void) {
     EnterCriticalSection_8007CA38();
     if (CloseEvent_8007C9A8(dev_card_sw_done_event) == 0) {

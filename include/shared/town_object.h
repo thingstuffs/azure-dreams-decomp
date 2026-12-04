@@ -15,8 +15,8 @@
  *
  * One record serves every callback the factory installs: +0x48..+0x9F is read and written by generic town
  * object helpers across callback sets with one width per offset; +0x00..+0x47 and +0xA0..+0xBB are per-callback
- * work words whose widths differ between callback sets, so they keep offset names (and union views where
- * callbacks read one word with several widths or signs).  Promoted from the struct-census record
+ * work words whose widths differ between callback sets; some carry names (player_facing, scene_mode, angle,
+ * carried_object, the move target), the others keep offset names or padding.  Promoted from the struct-census record
  * TownObjectRecord (122 functions) and widened with the runtime access widths of the town object kinds. */
 /* Descriptor table a town script object reaches through TownObjectRecord.descriptor (+0x80): pointers to its
  * data entries (callbacks read entries[1] at +0x04, entries[5] at +0x14, entries[6] at +0x18, entries[8] at +0x20). */
@@ -40,7 +40,7 @@ typedef struct TownObjectRecord {
     /* 0x12 */ u8 pad_12[0x2];
     /* 0x14 */ s8 scene_mode;
     /* 0x15 */ s8 scene_active;
-    /* 0x16 */ s16 unk_16;
+    /* 0x16 */ s16 angle;
     /* 0x18 */ u8 pad_18[0x14];
     /* 0x2C */ void * carried_object;
     /* 0x30 */ u16 move_target_x;
@@ -61,7 +61,7 @@ typedef struct TownObjectRecord {
     /* 0x5C */ TownIndexedHandler *indexed_handlers; /* dispatch_record_handler indexes this table for IDs starting at 0x16. */
     /* 0x60 */ s32 slot;
     /* 0x64 */ u16 direction_count;
-    /* 0x66 */ s16 unk_66;
+    /* 0x66 */ s16 unk_66; /* Particle angle, spin speed, or map-state table index, depending on the handler. */
     /* 0x68 */ u16 phase;
     /* 0x6A */ u16 sequence_step;
     /* 0x6C */ u16 timer;

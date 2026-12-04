@@ -15,7 +15,7 @@ void initialize_action_object_type_three(TownObjectRecord *object) {
 }
 
 /*
- * Dispatches the mode-selected sound, sets flags14 to 0xFFEF0000, selects D_800D00B0, and installs
+ * Dispatches the mode-selected sound, sets flags14 to 0xFFEF0000, selects action_state_direction_frames, and installs
  * update_actor_and_dispatch_state with count zero.
  */
 void initialize_actor_action_state(TownObjectRecord *object, EntityRec *state, s32 setupArg) {
@@ -60,7 +60,7 @@ void initialize_movement_actions(TownObjectRecord *object, s32 setup_arg, s32 co
 }
 
 /*
- * Plays sound 0x50B, stores the shared angle, selects D_800D0110, and installs
+ * Plays sound 0x50B, stores the shared angle, selects input_action_direction_frames, and installs
  * update_actor_input_actions.
  */
 void initialize_action_object_and_play_sound(s32 **object, s32 unused, s32 context) {
@@ -106,7 +106,7 @@ void initialize_actor_position_interaction_action(TownObjectRecord *object, s32 
 }
 
 /*
- * Dispatches the mode-selected sound, sets flags14 to 0xFFEF0000, selects D_800D0140, and installs
+ * Dispatches the mode-selected sound, sets flags14 to 0xFFEF0000, selects input_object_direction_frames, and installs
  * update_town_object_from_input.
  */
 void initialize_input_driven_scene_object(s32 **outputSlot, EntityRec *state, s32 initContext) {

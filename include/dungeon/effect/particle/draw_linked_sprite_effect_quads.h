@@ -2,14 +2,63 @@
 #define DUNGEON_OVL_19D2800_H
 #include "modules/dungeon_native_abi.h"
 #include "shared/sprite_frame_state.h"
+#include "dungeon/effect/spell_effect.h"
 
-void update_animated_target_effect(void *);
-void advance_radial_grid_age_and_expire(void *);
-s32 draw_fading_radial_effect_grid(void *);
+/* Timed spell that creates a textured sprite and a separate radial grid. */
+typedef struct DirectionalTargetSpell {
+    SpellEffectHeader effect;
+    u8 pad_0C[0x44];
+    s16 ticks_left;
+    s16 child_flags;
+} DirectionalTargetSpell;
 
-struct SpriteEffect;
-s32 draw_linked_sprite_effect_quads(struct SpriteEffect *);
-struct EffectRecord;
-void mark_owner_while_sprite_animates(struct EffectRecord *, void *, SpriteFrameState *);
+/* Allocated by the directional effect and used by its grid draw and age callbacks. */
+typedef struct RadialGridEffectBody {
+    DirectionalTargetSpell *owner;
+    s16 center_x;
+    s16 center_y;
+    u8 pad_08[4];
+    s16 origin_x;
+    s16 origin_y;
+    u16 origin_z;
+    u8 pad_12[0x36];
+    s16 age;
+    u8 pad_4A[2];
+    s16 initialized;
+} RadialGridEffectBody;
+
+void advance_radial_grid_age_and_expire(RadialGridEffectBody *grid);
+s32 draw_fading_radial_effect_grid(RadialGridEffectBody *grid);
+
+/* Textured child created in the first phase of the directional spell. */
+typedef struct SpriteEffect {
+    DirectionalTargetSpell *owner;
+    u8 pad_04[0x18];
+    Fixed1616 x;
+    Fixed1616 y;
+    Fixed1616 z;
+    u8 pad_28[0x18];
+    u16 tex_u;
+    u16 tex_v;
+    u16 tex_width;
+    u16 tex_height;
+    s16 age;
+    u16 ticks_left;
+    u16 phase;
+    u16 size;
+    u16 tpage;
+    u16 clut;
+} SpriteEffect;
+
+void update_animated_target_effect(SpriteEffect *effect);
+s32 draw_linked_sprite_effect_quads(SpriteEffect *);
+/* Scattered sprite with an owner flag and an initialized state slot. */
+typedef struct AnimatedTargetParticle {
+    DirectionalTargetSpell *owner;
+    u8 pad_04[0x48];
+    s16 unk_4C;
+} AnimatedTargetParticle;
+
+void mark_owner_while_sprite_animates(AnimatedTargetParticle *effect, void *unused, SpriteFrameState *sprite);
 
 #endif

@@ -169,7 +169,7 @@ void cast_mandara_spin_spell(ActorRecord *effect, ObjectPosition *motion, Sprite
                 tile->flags |= 0x0C;
                 {
                     void *texture_word = rotating_particle_sprite_entries[0].source;
-                    tile->unk_04 = 0;
+                    tile->frame_index = 0;
                     tile->frame_ticks = 0;
                     tile->color.word = 0x00208020;
                     tile->source = texture_word;

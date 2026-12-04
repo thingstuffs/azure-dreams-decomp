@@ -71,7 +71,7 @@ s32 initialize_gym_minigame(s32 unused_arg0, s32 unused_arg1, s32 unused_arg2, s
         render_record->scale_y = 0x1000;
         render_record->scale_x = 0x1000;
         render_record->source = &gym_sprite_source;
-        render_record->unk_04 = 0;
+        render_record->frame_index = 0;
         render_record->frame_ticks = 0;
         render_record->color.word = 0x00808080;
         object_data->shared_data = shared_data;

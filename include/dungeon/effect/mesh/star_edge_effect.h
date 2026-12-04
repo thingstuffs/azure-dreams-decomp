@@ -2,6 +2,7 @@
 #define DUNGEON_EFFECT_MESH_STAR_EDGE_EFFECT_H
 
 #include "common.h"
+#include "shared/sprite_part_command.h"
 
 /* Star center body initialized by the owner effect and advanced by
  * initialize_star_effect_sequence. The two arrays hold five planar vertices. */
@@ -35,24 +36,20 @@ typedef struct StarEdgeEffectBody {
     u8 base_blue;
     u8 pad_39[0x7];
     union { struct { s32 v; } at00; struct { s16 v; } at00u; struct { u16 v; } at00p; struct { u8 pad[0x2]; s16 v; } at02; } unk_40;   /* overlapping accesses */
-    u8 pad_44[0x8];
-    u8 texture_u;
-    u8 texture_v;
-    u8 texture_width;
-    u8 texture_height;
+    SpritePartTexture texture;
     u8 pad_50[0x8];
     s16 quad_x0;
-    u16 quad_x1;
-    u16 quad_x2;
-    u16 quad_x3;
+    s16 quad_x1;
+    s16 quad_x2;
+    s16 quad_x3;
     s16 quad_y0;
-    u16 quad_y1;
-    u16 quad_y2;
-    u16 quad_y3;
-    u16 quad_z0;
-    u16 quad_z1;
-    u16 quad_z2;
-    u16 quad_z3;
+    s16 quad_y1;
+    s16 quad_y2;
+    s16 quad_y3;
+    s16 quad_z0;
+    s16 quad_z1;
+    s16 quad_z2;
+    s16 quad_z3;
 } StarEdgeEffectBody;
 
 #endif

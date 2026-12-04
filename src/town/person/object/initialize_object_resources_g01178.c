@@ -119,7 +119,7 @@ void *create_gray_sprite_user_object(s32 user_data)
         part->color.c.r = 0x4C;
         part->source = dimmed_sprite_source;
         part->frame_entry = 0;
-        part->unk_04 = 0;
+        part->frame_index = 0;
         part->frame_ticks = 0;
         part->depth_bias = -0x10;
         register_node(object, D_800345B8);

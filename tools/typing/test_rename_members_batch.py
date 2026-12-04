@@ -90,6 +90,23 @@ class BatchTests(unittest.TestCase):
         self.assertEqual(len(rows[0].sites), 4)  # designator, al->, NODE_BODY(...)->, init.
         self.assertEqual(before, {p: p.read_bytes() for p in self.tmp.rglob('*') if p.is_file()})
 
+    def test_comments_do_not_supply_field_declarations(self):
+        header = self.tmp / 'include/rec.h'
+        header.write_text(HEADER.replace('int unk_04;', 'int unk_04; /* state; */', 1))
+        rows = [row('unk_04', 'state')]
+        self.run_rows(rows)
+        self.assertEqual(rows[0].status, 'renamed')
+        self.assertIn('int state; /* state; */', header.read_text())
+
+    def test_rename_uses_physical_location_after_line_directive(self):
+        source = self.tmp / 'src/a.c'
+        source.write_text(SRC.replace('int f(', '#line 1 "generated"\nint f('))
+        rows = [row('unk_04', 'state')]
+        self.run_rows(rows)
+        self.assertEqual(rows[0].status, 'renamed')
+        self.assertIn('#line 1 "generated"\nint f(', source.read_text())
+        self.assertIn('return x + init.state;', source.read_text())
+
     def test_collisions_and_absent_members_refused(self):
         rows = [row('unk_00', 'kind'),                 # new name exists
                 row('unk_04', 'a'), row('unk_04', 'b'),  # two rows for one member

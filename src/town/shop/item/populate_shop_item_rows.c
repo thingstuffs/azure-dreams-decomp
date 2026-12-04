@@ -30,8 +30,7 @@ void populate_shop_item_rows(ShopWindow *ctx) {
     item_index = page * 5;
     while (row < 5 && item_index < ctx->entry_count) {
         item = (DungeonItemEntry *)(item_index * sizeof(*item) + (unsigned long)ctx->items);
-        item_value = lookup_item_category_mapped_value(item->kind, item->subtype);
-        ctx->widgets->rows[0][row]->value.word = item_value;
+        ctx->widgets->rows[0][row]->value.pointer = lookup_item_category_mapped_value(item->kind, item->subtype);
         widget_data = create_label_glyph_entries(select_item_data(&ctx->items[item_index], &item_info), item_info);
         ctx->widgets->rows[2][row]->value.pointer = widget_data;
         if (check_shop_entry_type_and_flags(&ctx->items[item_index]) != 0) {

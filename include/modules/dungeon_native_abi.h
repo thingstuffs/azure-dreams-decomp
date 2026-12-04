@@ -2,7 +2,7 @@
 #define DUNGEON_NATIVE_ABI_H
 #include "common.h"
 #include "shared/object_node.h"
-/* Retail 8003FD64: links through *head and returns the allocated 0x20-byte node header.
+/* Links through *head and returns the allocated 0x20-byte node header.
  * Retail 8004491C: stores/compares a callback address key and returns 0 or 1.
  * Retail 800478B8: updates the supplied render entry in place; callers discard no value.
  * The registration key may carry a callback's address (project_sprite_chain).
@@ -16,6 +16,6 @@ ObjectNodeHeader *func_8003FD64(s32 flags, ObjectNodeHeader **head);
 #include "shared/dungeon_height_query.h"
 /* Some retail callers supply an additional ignored context word in a2. */
 s32 register_node(void *entry, void *registration_key, ...);
-void advance_sprite_animation_and_textures(void *render_entry);
+#include "engine/graphics/sprite_animation.h"
 #include "dungeon/system.h"
 #endif

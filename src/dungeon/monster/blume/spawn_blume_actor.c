@@ -20,7 +20,7 @@
 
 
 /* Spawn this overlay's effect object: allocate it, fill its two parts from the attributes and arm its handlers. */
-/* Creates Blume with default frames at D_801753BC, applies spawn flags, and attempts valid tile placement. */
+/* Creates Blume with default frames at blume_direction_frames, applies spawn flags, and attempts valid tile placement. */
 void *spawn_blume_actor(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
 {
     s32 kind;
@@ -80,7 +80,7 @@ void *spawn_blume_actor(s16 spawn_flags, s16 attr_a, s16 attr_b, s32 attr_c)
         initialize_actor_sprite_and_animation(object, part0, part1, spawn_flags);
         result_copy->action_id = 0xFF;
         result_copy->route_room = -1;
-        result_copy->unk_8C.address = blume_action_resume_address;
+        result_copy->unk_8C.handler = dispatch_blume_actions;
         try_move_actor_to_valid_position(result_copy, part0, part1, result);
     }
     return result;

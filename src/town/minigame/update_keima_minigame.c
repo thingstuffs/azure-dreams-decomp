@@ -129,8 +129,8 @@ void update_race_track_minigame(KeimaState *game) {
         } while (object_index >= 0);
         object_index = 2;
         motion_mode = 1;
-        game->second_finisher = -1;
-        game->first_finisher = -1;
+        game->finishers[1] = -1;
+        game->finishers[0] = -1;
         game->rec[0] = &view_reference_entity;
         game->angle[0] = &base_object->facing;
         for (; object_index >= 0; object_index--) {
@@ -265,22 +265,22 @@ loop_3:
         break;
     case 4:
         game->timer = (u16) (game->timer + 1);
-        if (game->second_finisher >= 0) {
+        if (game->finishers[1] >= 0) {
             s32 stage;
 
-            if (game->first_finisher != 0) {
+            if (game->finishers[0] != 0) {
                 clear_resident_bit(0x58F);
             } else {
                 set_resident_bit(0x58F);
             }
-            object_index = game->first_finisher;
-            if (game->second_finisher < object_index) {
-                game->first_finisher = (s16) (u16) game->second_finisher;
-                game->second_finisher = object_index;
+            object_index = game->finishers[0];
+            if (game->finishers[1] < object_index) {
+                game->finishers[0] = (s16) (u16) game->finishers[1];
+                game->finishers[1] = object_index;
             }
             one = 1;
-            collision_value = game->first_finisher;
-            pair_value = game->second_finisher;
+            collision_value = game->finishers[0];
+            pair_value = game->finishers[1];
             winning_mask = keima_selection_mask;
             collision_value = one << collision_value;
             pair_value = one << pair_value;
@@ -451,8 +451,8 @@ loop_3:
     effect_state = (u16) game->stage;
     if ((u32) (effect_state - 5) < 5U) {
         object_index = (s16) effect_state < 9;
-        func_80023E6C(0x50, game->first_finisher, game, object_index);
-        func_80023E6C(-0xF0, game->second_finisher, game, object_index);
+        func_80023E6C(0x50, game->finishers[0], game, object_index);
+        func_80023E6C(-0xF0, game->finishers[1], game, object_index);
         func_80023E6C(0xA0, 4, game, object_index);
         func_80023E6C(-0xA0, 4, game, object_index);
     }
